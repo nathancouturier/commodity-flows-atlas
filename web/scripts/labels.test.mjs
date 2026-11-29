@@ -10,8 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   COUNTRY_MINZOOM, COUNTRY_SIZE_STOPS, COUNTRY_TEXT, COUNTRY_TIERS, LABEL_COLOR, LABEL_FONT, LABEL_ON_FILL, GLYPH_STACK, SEA_MINZOOM, SEA_TEXT,
-  BOX_MARGIN, CAPITAL_ADVANCE, LOWER_ADVANCE, SPACE_ADVANCE, COUNTRY_NAME_LAYERS, EDGE_COPIES, ICON_LAYER, LAND_FLOW_LAYERS, NAME_STACK, OVERLAYS, OVERLAYS_WATCHED, OVERLAYS_WHEN_OPEN,
-  boxCrossesEdge, boxCrossesRect, landFlowBefore, moveUnder, overlayRects, countryEdgeNames, countryFilter, countryLayerSpecs, countryPoints, countrySizeAt, countryTier, namesAtEdge, oceanEdgeNames,
+  BOX_MARGIN, CAPITAL_ADVANCE, LOWER_ADVANCE, SPACE_ADVANCE, COUNTRY_NAME_LAYERS, EDGE_COPIES, ICON_LAYER, LANE_LAYERS, LAND_FLOW_LAYERS, NAME_STACK, ROUTE_LAYERS, OVERLAYS, OVERLAYS_WATCHED, OVERLAYS_WHEN_OPEN,
+  boxCrossesEdge, boxCrossesRect, landFlowBefore, moveUnder, overlayRects, countryEdgeNames, countryFilter, countryLayerSpecs, countryPoints, countrySizeAt, countryTier, namesAtEdge, oceanEdgeNames, raiseSeaLines,
   labelLayerSpecs, seaFilter, seaLayerSpecs, seaPoints, stackViolations, textBox,
   ASSET_LABEL_MINZOOM, ASSET_ORDER, assetLabel, assetLayerSpec, assetSelectedTextLayout, assetTextPaint,
 } from '../src/map/labelRules.ts';
@@ -751,6 +751,11 @@ const installInfra = (st) => {
   moveUnder(st, [...COUNTRY_NAME_LAYERS, ...LAND_FLOW_LAYERS], ICON_LAYER);
   st.addLayer('infra-halo');
   st.addLayer('infra-pts-sel');
+  raiseSeaLines(st);
+};
+// what the controller does for a line set: its layers on top, in its order (the pattern layer is the routes' only)
+const installLines = (st, key) => {
+  for (const id of key === 'lanes' ? LANE_LAYERS : ROUTE_LAYERS) st.addLayer(id);
 };
 
 test('the order holds whichever of the names, the overland flows and the icons is installed first (the six orders), and the sea lanes and routes added after stay on top', () => {
@@ -792,6 +797,82 @@ test('moveUnder puts the layers it finds under the one named, in order, and skip
   assert.equal(landFlowBefore(st), undefined);
   st.addLayer(ICON_LAYER);
   assert.equal(landFlowBefore(st), ICON_LAYER);
+});
+
+test('the lane and route layers are those that the controller adds for the line sets `lanes` and `routes`, in the order it adds them', () => {
+  const fn = controllerSrc.slice(controllerSrc.indexOf('function ensureLineSet'), controllerSrc.indexOf('export function setLineSet'));
+  const suffixes = [...fn.matchAll(/\n {2,4}add\(\{\n\s+id: ([^,]+),/g)].map((m) => (m[1] === 'hit' ? 'hit' : m[1].match(/^`\$\{src\}-(\w+)`$/)[1]));
+  assert.deepEqual(suffixes, ['glow', 'line', 'pat', 'alt', 'hit']);
+  // the pattern layer is added inside `if (key === 'routes')`, and only there
+  const patAt = fn.indexOf('id: `${src}-pat`');
+  assert.ok(fn.lastIndexOf("if (key === 'routes') {", patAt) > fn.lastIndexOf('id: `${src}-line`', patAt), 'the pattern layer of the routes only');
+  assert.deepEqual(ROUTE_LAYERS, suffixes.map((k) => `ls-routes-${k}`));
+  assert.deepEqual(LANE_LAYERS, suffixes.filter((k) => k !== 'pat').map((k) => `ls-lanes-${k}`));
+  // the keys the modules give the controller
+  assert.ok(/setLineSet\('lanes', /.test(text('web/src/map/modules/lanes.ts')) && /setLineSet\('routes', /.test(text('web/src/map/modules/routes.ts')));
+  assert.ok(new Set([...LANE_LAYERS, ...ROUTE_LAYERS, ...NAME_STACK]).size === LANE_LAYERS.length + ROUTE_LAYERS.length + NAME_STACK.length, 'no id is in two lists');
+});
+
+test('the sea lanes and routes are over the icons and the names whichever module added its layers first, and a lane layer added before the icons is raised', () => {
+  // the sea names are added at load, before every module; the country names are the names module's own step
+  const installCountryNames = (st) => {
+    for (const spec of countryLayerSpecs()) st.addLayer(spec.id);
+    if (st.getLayer(ICON_LAYER)) moveUnder(st, [...COUNTRY_NAME_LAYERS, ...LAND_FLOW_LAYERS], ICON_LAYER);
+  };
+  const steps = { names: installCountryNames, land: installLand, infra: installInfra };
+  const orders = [['names', 'land', 'infra'], ['names', 'infra', 'land'], ['land', 'names', 'infra'], ['land', 'infra', 'names'], ['infra', 'names', 'land'], ['infra', 'land', 'names']];
+  // when the sets are added: before every other module (the Freight tab), before the icons only, after the icons, or never
+  const lines = { 'lanes first': ['lanes', 'routes'], 'lanes before the icons, routes after': ['lanes'], 'routes before the icons, lanes after': ['routes'], 'none first': [] };
+  for (const order of orders) {
+    for (const [what, first] of Object.entries(lines)) {
+      const st = fakeStyle();
+      for (const spec of seaLayerSpecs()) st.addLayer(spec.id);
+      for (const key of first) installLines(st, key);
+      for (const k of order) steps[k](st);
+      for (const key of ['lanes', 'routes']) if (!first.includes(key)) installLines(st, key);
+      const label = `${what}: ${order.join(' then ')}`;
+      for (const id of [...LANE_LAYERS, ...ROUTE_LAYERS]) {
+        assert.ok(st.ids.indexOf(id) > st.ids.indexOf('infra-pts-sel'), `${id} over the opened asset: ${label}`);
+        assert.ok(st.ids.indexOf(id) > st.ids.indexOf(ICON_LAYER), `${id} over the icons: ${label}`);
+      }
+      const top = st.ids.slice(-(LANE_LAYERS.length + ROUTE_LAYERS.length));
+      // a set the controller adds after the icons goes on top as it is added (the lanes after the routes of an earlier load stay over them, as they always did)
+      if (first.join() === 'routes') assert.deepEqual([...top].sort(), [...LANE_LAYERS, ...ROUTE_LAYERS].sort(), label);
+      else assert.deepEqual(top, [...LANE_LAYERS, ...ROUTE_LAYERS], `the lanes, then the routes, each in its order, on top: ${label}`);
+      assert.deepEqual(stackViolations(st.ids), [], label);
+      // the names and the overland flows keep their place: the flows stay under the icons and over the country names
+      for (const id of LAND_FLOW_LAYERS) assert.ok(st.ids.indexOf(id) > st.ids.indexOf('names-countries-0') && st.ids.indexOf(id) < st.ids.indexOf(ICON_LAYER), `${id}: ${label}`);
+    }
+  }
+});
+
+test('raiseSeaLines moves only the lane and route layers a style holds, each to the top with no second argument; asking again changes nothing, and with none it does nothing', () => {
+  const st = fakeStyle();
+  for (const id of ['land', 'ls-lanes-glow', 'ls-lanes-line', 'x', 'ls-lanes-alt', 'ls-lanes-hit', ICON_LAYER, 'infra-pts-sel']) st.addLayer(id);
+  const calls = [];
+  const spy = { getLayer: st.getLayer, moveLayer: (...a) => (calls.push(a), st.moveLayer(...a)) };
+  raiseSeaLines(spy);
+  assert.deepEqual(st.ids, ['land', 'x', ICON_LAYER, 'infra-pts-sel', ...LANE_LAYERS]);
+  assert.deepEqual(calls, LANE_LAYERS.map((id) => [id]), 'one move for each layer that exists, with the layer alone');
+  raiseSeaLines(spy);
+  assert.deepEqual(st.ids, ['land', 'x', ICON_LAYER, 'infra-pts-sel', ...LANE_LAYERS], 'idempotent');
+  // none of the layers: nothing is moved and nothing is created
+  const bare = fakeStyle();
+  for (const id of ['land', 'x', ICON_LAYER]) bare.addLayer(id);
+  const calls2 = [];
+  raiseSeaLines({ getLayer: bare.getLayer, moveLayer: (...a) => (calls2.push(a), bare.moveLayer(...a)), addLayer: (...a) => calls2.push(['add', ...a]) });
+  assert.deepEqual(calls2, []);
+  assert.deepEqual(bare.ids, ['land', 'x', ICON_LAYER]);
+});
+
+test('the module of the icons puts the sea lanes and routes back on top right after the last layer it adds', () => {
+  assert.ok(/import \{[^}]*\braiseSeaLines\b[^}]*\} from '\.\.\/labelRules';/.test(infraSrc));
+  const adds = [...infraSrc.matchAll(/\bm\.addLayer\(/g)].map((m) => m.index);
+  const last = adds[adds.length - 1];
+  assert.ok(infraSrc.slice(last, last + 40).includes('{\n    id: \'infra-pts-sel\','), 'the opened asset is the last layer the module adds');
+  const call = infraSrc.indexOf('raiseSeaLines(m);');
+  assert.ok(call > last && call < infraSrc.indexOf('const hitLayers'), 'called right after it');
+  assert.equal(infraSrc.split('raiseSeaLines(m)').length, 2, 'once');
 });
 
 // ---------------------------------------------------------------- the names on a colouring
@@ -859,9 +940,14 @@ test('METHODOLOGY states the order of the layers, the names at the edge and the 
   assert.ok(md.includes('the sea names, the pipeline lines, the asset names, the country names, the overland flows, the icons and the opened asset, then every lane and route'));
   assert.ok(md.includes('the overland flows of a commodity page too, which lie over the names'));
   assert.ok(md.includes('`NAME_STACK`'));
+  assert.ok(md.includes("no test reads a browser's style: the tests run the installers' steps on a made-up style, in every order"), 'what the tests do');
+  assert.ok(md.includes('the lanes and routes are put back on top of the style when the icons are added, `raiseSeaLines`'), 'the rule of the lanes and routes');
+  assert.ok(!md.includes('which a test checks against the style a browser holds'), 'the sentence that no test makes true');
   assert.ok(md.includes('**Names at the edge.**') && md.includes('`namesAtEdge`') && md.includes('never during a move'));
   assert.ok(md.includes('the names of a smaller rank may be cut by the edge of the screen and by the panels'));
   assert.ok(md.includes('or by a panel drawn over it') && md.includes('wholly under a panel') && md.includes('`OVERLAYS`') && md.includes('a name can be seen cut for the time of a move'));
+  assert.ok(md.includes('the zoom and Reset view buttons are not looked at: on a phone a name of the largest class can cross them by a few pixels'), 'the buttons are named among what the rule does not cover');
+  assert.ok(!OVERLAYS.some((o) => /ctrl/.test(o)), 'the buttons are not among the overlays the rule looks at');
   for (const what of ['a page opens or closes', 'the Controls or the Legend fold or unfold', 'the sheet takes another snap', 'the price drawer or the History bar opens or closes']) assert.ok(md.includes(what), what);
   assert.ok(md.includes('`LABEL_ON_FILL`') && md.includes('No contrast of a glyph against a coloured fill is claimed'));
   assert.ok(md.includes(`white at ${LABEL_ON_FILL.opacity} with a halo ${LABEL_ON_FILL.haloWidth} px wide instead of the grey with a halo of ${LABEL_COLOR.haloWidth} px`));

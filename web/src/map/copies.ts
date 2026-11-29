@@ -23,3 +23,44 @@ export function copyShifts(coords: readonly (readonly number[])[], west: number,
 export function pathCopies(coords: readonly (readonly number[])[], west: number, east: number): [number, number][][] {
   return copyShifts(coords, west, east).map((shift) => coords.map((c): [number, number] => [c[0] + shift, c[1]]));
 }
+
+/** A path as the screen shows it, on one copy of the world: the projected points, the length up to each and the whole length. */
+export interface Projected<P> {
+  path: P;
+  xs: Float32Array;
+  ys: Float32Array;
+  cum: Float32Array;
+  len: number;
+}
+
+/**
+ * Every path with at least two points, projected once for each copy of it that the view shows (`pathCopies`), in the order of the paths and,
+ * within a path, of the copies. `project` takes one point of the copy and gives its pixel.
+ */
+export function projectPaths<P extends { coords: readonly (readonly number[])[] }>(
+  paths: readonly P[],
+  project: (point: [number, number]) => { x: number; y: number },
+  west: number,
+  east: number,
+): Projected<P>[] {
+  const out: Projected<P>[] = [];
+  for (const path of paths) {
+    const n = path.coords.length;
+    if (n < 2) continue;
+    for (const copy of pathCopies(path.coords, west, east)) {
+      const xs = new Float32Array(n);
+      const ys = new Float32Array(n);
+      const cum = new Float32Array(n);
+      let len = 0;
+      for (let i = 0; i < n; i++) {
+        const p = project(copy[i]);
+        xs[i] = p.x;
+        ys[i] = p.y;
+        if (i > 0) len += Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
+        cum[i] = len;
+      }
+      out.push({ path, xs, ys, cum, len });
+    }
+  }
+  return out;
+}

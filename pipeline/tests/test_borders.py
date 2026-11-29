@@ -43,7 +43,8 @@ HINT_WORDS = ("click", "hover", "tap", "drag", "choose", "select", "press")
 OLD_SENTENCES = ("imply any opinion", "Boundaries and names on the map come from", "keeps others inside the country that claims them",
                  "keeps others inside another country, for some the country that claims them and for others the country that administers them",
                  "a point inside others falls in the shape of the country that claims them, or of the country that administers them",
-                 "trade figures follow the customs codes of CEPII BACI")
+                 "trade figures follow the customs codes of CEPII BACI",
+                 "the trade flows between countries follow the customs codes of CEPII BACI and do not change with the map")
 # the sentence of the notice that says what Natural Earth does with the areas, and the clauses of it that the Convention paragraph of METHODOLOGY
 # says again; the test of the cases checks every clause against the rows of the table
 NOT_ONE_RULE = "Natural Earth does not apply one rule to every disputed or self-administered territory:"
@@ -53,8 +54,8 @@ NONE_CLAUSE = "some lie in no shape of the map."
 NOTICE = ("Country shapes are Natural Earth's default view (version {version}). " + NOT_ONE_RULE + " " + OWN_CLAUSE + " " + INSIDE_CLAUSE + " "
           + NONE_CLAUSE + " The boundaries, names and designations on the map do not "
           "imply official endorsement or acceptance, and the atlas takes no position on the status of any territory.")
-BULLET = ("The map follows Natural Earth's default boundaries; the trade flows between countries follow the customs codes of CEPII BACI and do "
-          "not change with the map. A territory that the customs data have no code for has no customs trade flow under its own name.")
+BULLET = ("The map follows Natural Earth's default boundaries; the trade flows between countries follow the customs codes of CEPII BACI, except "
+          "those of metallurgical coal (EIA and the Queensland Government, by destination), and do not change with the map. A territory that the customs data have no code for has no customs trade flow under its own name.")
 
 
 def read(*parts):
@@ -374,7 +375,8 @@ class KnownLimits(unittest.TestCase):
         bullet = known_limits_bullet()
         self.assertEqual(bullet, BULLET, "both sentences of the bullet, as written")
         self.assertIn("CEPII BACI", bullet)
-        self.assertIn("the trade flows between countries follow the customs codes of CEPII BACI and do not change with the map", bullet)
+        self.assertIn("the trade flows between countries follow the customs codes of CEPII BACI, except those of metallurgical coal "
+                      "(EIA and the Queensland Government, by destination), and do not change with the map", bullet)
         index = {e["c"]: e["name"] for e in load("data", "countries", "index.json")}
         for iso in ("KOS", "ESH", "SOL", "CYN"):
             self.assertNotIn(index[iso], bullet, iso)
@@ -383,6 +385,28 @@ class KnownLimits(unittest.TestCase):
         src = read("web", "src", "components", "AboutDialog.tsx")
         limits = src[src.index("<h3>Known limits</h3>"):]
         self.assertIn("The map follows Natural Earth's default boundaries;", limits[:limits.index("</ul>")])
+
+    def test_the_only_pair_flows_that_are_not_customs_ones_are_those_of_metallurgical_coal_and_the_bullet_says_so(self):
+        # every flow between two countries is BACI's or an estimate or conversion of the atlas made on customs figures; the exception is metallurgical coal
+        outside = {}
+        folder = os.path.join(ROOT, "data", "commodities")
+        for name in sorted(os.listdir(folder)):
+            if not name.endswith(".json"):
+                continue
+            doc = load("data", "commodities", name)
+            for flow in doc.get("flows", []) if isinstance(doc, dict) and isinstance(doc.get("flows"), list) else []:
+                if flow.get("s") not in ("baci", "atlas"):
+                    outside.setdefault(name, set()).add(flow.get("s"))
+        self.assertEqual(list(outside), ["met-coal.json"], "a flow whose source is neither baci nor atlas stands in another file: say so in the bullet")
+        self.assertEqual(outside["met-coal.json"], {"eia-coal", "qld-coal-sales"})
+        bullet = known_limits_bullet()
+        for word in ("metallurgical coal", "EIA", "the Queensland Government", "by destination"):
+            self.assertIn(word, bullet)
+        registry = {e["id"]: e for e in load("data", "sources.json")}
+        self.assertIn("U.S. Energy Information Administration", registry["eia-coal"]["publisher"])
+        self.assertIn("destination", registry["eia-coal"]["name"])
+        self.assertIn("Queensland Government", registry["qld-coal-sales"]["publisher"])
+        self.assertIn("destination", registry["qld-coal-sales"]["name"])
 
     def test_no_shape_without_a_customs_code_has_a_customs_flow_or_row_under_its_own_name(self):
         _, _, with_code = customs_codes()

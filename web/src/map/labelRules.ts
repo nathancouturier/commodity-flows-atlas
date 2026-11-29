@@ -253,6 +253,21 @@ export function moveUnder(m: LayerOrder, ids: readonly string[], before: string)
   for (const id of ids) if (m.getLayer(id)) m.moveLayer(id, before);
 }
 
+/** The four layers of the sea lanes (the line set `lanes`), in the order the controller adds them. */
+export const LANE_LAYERS = ['ls-lanes-glow', 'ls-lanes-line', 'ls-lanes-alt', 'ls-lanes-hit'] as const;
+
+/** The five layers of the sea routes (the line set `routes`), in the order the controller adds them; the pattern layer is theirs only. */
+export const ROUTE_LAYERS = ['ls-routes-glow', 'ls-routes-line', 'ls-routes-pat', 'ls-routes-alt', 'ls-routes-hit'] as const;
+
+/**
+ * Puts the layers of the sea lanes, then those of the sea routes, that the style holds on top of it (`moveLayer` with no second argument), so
+ * that every lane and route is over the names and the icons whichever module added its layers first: the lanes module adds its layers at load
+ * when no lane is drawn (the Freight tab), before the icons. Each layer keeps its place among its own set. Idempotent; nothing is created.
+ */
+export function raiseSeaLines(m: LayerOrder): void {
+  for (const id of [...LANE_LAYERS, ...ROUTE_LAYERS]) if (m.getLayer(id)) m.moveLayer(id);
+}
+
 /** The layer the overland flows are added under: the icons when they are there already, else the top of the style (their module then moves them). */
 export function landFlowBefore(m: Pick<LayerOrder, 'getLayer'>): string | undefined {
   return m.getLayer(ICON_LAYER) ? ICON_LAYER : undefined;

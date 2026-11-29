@@ -402,11 +402,20 @@ class G9Methodology(unittest.TestCase):
         lombok = next(e for e in chk["lombok"]["estimates"] if e["p"] == "iron-ore")
         self.assertEqual(lombok["mt"][1], 950.3)  # PortWatch's dry bulk at Lombok in 2024 as the sum of its daily values (one reading, see annual.vol)
         self.assertIn(f'Lombok iron ore "up to": {lombok["mt"][1]} Mt)', self.text)
+        tankers = chk["hormuz"]["typeNotes"]["tanker"]  # the notes keep the figure they were built from (one reading, see annual.vol)
+        self.assertEqual((tankers["y"], tankers["ref"]), (2024, 915.4))
+        self.assertIn(f'Hormuz tankers {tankers["y"]}: {tankers["ref"]} Mt;', self.text)
+        self.assertIn("the notes and caps of the estimates keep the figure they were built from", self.text)
+        self.assertIn("so does a passage among those 17 whose block has no full year (365 days of data) for the year of the estimates", self.text)
         self.assertIn("It binds on four groups of 138 estimates", self.text)
         whole = sum(len(c["estimates"]) for c in chk.values() if any(t["regime"] == "whole" for t in (c.get("typeNotes") or {}).values()))
         self.assertGreater(whole, 100)  # the 138 of the review: the estimates of the types under the whole-volume regime
         size = os.path.getsize(os.path.join(DATA, "freight", "chokepoints.json"))
-        self.assertIn(f"was 882,538 bytes and is {size:,}", self.text)
+        # the weekly job rewrites the headline figures of the file and moves its size by a few bytes: the text gives the size it had at a release
+        given = re.search(r"was 882,538 bytes and was ([\d,]+) at the eleventh release; the weekly job, which rewrites its headline figures, moves the size by a few bytes", self.text)
+        self.assertIsNotNone(given, "METHODOLOGY gives the size the file had and says that the weekly job moves it")
+        self.assertLess(size, 882_538)
+        self.assertAlmostEqual(int(given.group(1).replace(",", "")), size, delta=0.01 * size)
         # FNCI (GV8B.3): "the 18 passages that carry an estimate and a PortWatch counter of their own" were 17 by the builder's own test (`own` of
         # chokepoint_shares: a counter of the passage, not of a part of it); 20 passages carry estimates; Singapore and Cape Horn have no counter
         with_est = [c for c in chk.values() if c.get("estimates")]

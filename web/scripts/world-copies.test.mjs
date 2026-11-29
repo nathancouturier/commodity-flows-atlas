@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { copyShifts, pathCopies } from '../src/map/copies.ts';
+import { copyShifts, pathCopies, projectPaths } from '../src/map/copies.ts';
 import { WORLD_BOUNDS, fitZoomFor } from '../src/map/camera.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -100,6 +100,41 @@ test('the copies of a path are its coordinates moved by each shift, latitudes as
     assert.equal(copies.length, shifts.length, l.id);
     copies.forEach((c, k) => assert.deepEqual(c, l.g.map(([x, y]) => [x + shifts[k], y]), l.id));
   }
+});
+
+test('projecting the paths gives every path with two points or more, on every copy the view shows, in the order of the paths and of the copies', () => {
+  // a made-up projection: one pixel per degree, north up
+  const project = ([lng, lat]) => ({ x: lng, y: -lat });
+  const a = { id: 'a', coords: [[170, 0], [185, 10], [200, 10]] }; // meets the copies -360 and 0 of a view of one turn
+  const lone = { id: 'lone', coords: [[10, 5]] }; // one point: nothing to draw
+  const none = { id: 'none', coords: [] };
+  const b = { id: 'b', coords: [[10, 0], [13, 4]] }; // one copy
+  const c = { id: 'c', coords: [[-20, 1], [-20, 4], [-20, 5]] };
+  const out = projectPaths([a, lone, none, b, c], project, -190, 190);
+  assert.deepEqual(out.map((e) => e.path.id), ['a', 'a', 'b', 'c']);
+  assert.ok(out.every((e) => e.path.coords.length >= 2), 'a path with fewer than two points yields nothing');
+  // the entries of a path are in the order of its copies, each projected as the copy has it
+  assert.deepEqual([...out[0].xs], [-190, -175, -160]);
+  assert.deepEqual([...out[1].xs], [170, 185, 200]);
+  assert.deepEqual([...out[0].ys], [-0, -10, -10]);
+  // the length up to each point is the sum of the pixel distances, and `len` is the last of them
+  assert.deepEqual([...out[3].cum], [0, 3, 4]);
+  assert.equal(out[3].len, 4);
+  assert.equal(out[2].len, 5);
+  // the projected path is the path itself, not a copy of it
+  assert.equal(out[0].path, a);
+  assert.equal(out[1].path, a);
+  // a view that meets nothing, and no path, give nothing
+  assert.deepEqual(projectPaths([a], project, 300, 400), []);
+  assert.deepEqual(projectPaths([], project, -190, 190), []);
+  // the projection is called once for each point of each copy
+  let calls = 0;
+  projectPaths([a, b], (pt) => (calls++, project(pt)), -190, 190);
+  assert.equal(calls, 3 * 2 + 2);
+  // over the lane files: every lane yields as many entries as copies of it, and in the order of the lanes
+  const some = lanes.slice(0, 400).map((l) => ({ id: l.id, coords: l.g }));
+  const all = projectPaths(some, project, -180, 180);
+  assert.deepEqual(all.map((e) => e.path.id), some.flatMap((l) => pathCopies(l.coords, -180, 180).map(() => l.id)));
 });
 
 test('the lanes that continue past 180 degrees are counted, and those that get two copies at the first view', () => {

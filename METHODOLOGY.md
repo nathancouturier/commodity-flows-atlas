@@ -1110,7 +1110,7 @@ type, not one commercial class, whose fleet, age and orderbook are not published
     **The note of a ship type** is written once on the passage record (`typeNotes` of `chokepoints.json`, one object by ship type that has
     something to say: the 'at least' sum of the type, PortWatch's volume of the year and its best year, the regime of the cap, the number of groups of
     the type and of those that the cap cuts, a line `line` and its reason `n`), and not in the note of each estimate, where it had been repeated (the same
-    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and is 728,891). The passage page prints the line above the
+    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and was 728,891 at the eleventh release; the weekly job, which rewrites its headline figures, moves the size by a few bytes). The passage page prints the line above the
     list of estimates, and the reason folds. A type has a note where its 'at least' tonnage is above PortWatch's volume of the year, or from 85% of it. PortWatch's
     volume is an estimate made from ship movements, and the atlas's groups are not all the cargo these ships carry: where the atlas's own sum is above it, the ports,
     routes or ship types the atlas assumes probably overstate the passage (Bosphorus and Gibraltar dry bulk, Torres Strait tankers: 207 against 203 Mt, 394 against 384 Mt,
@@ -1128,9 +1128,12 @@ type, not one commercial class, whose fleet, age and orderbook are not published
     it from there, on every machine, with or without the daily table: the passage page ("Calendar years"), the notes and caps of the
     estimates, the K9 table of `QA.md` and the checks. There is one reading of a year's volume, so no difference at the turn of a
     year and none between a machine that holds the daily table and one that does not (Hormuz tankers 2024: 915.4 Mt; Lombok iron
-    ore "up to": 950.3 Mt). For the 17 passages that carry an estimate and a PortWatch counter of their own (20 passages carry estimates; Singapore and Cape Horn
+    ore "up to": 950.3 Mt). Between a revision of PortWatch's table (picked up by the weekly job, which rewrites `annual.vol` and the page's "Calendar
+    years") and the next yearly or full build, the notes and caps of the estimates keep the figure they were built from. For the 17 passages that carry an estimate and a PortWatch counter of their own (20 passages carry estimates; Singapore and Cape Horn
     have no counter, and the counter of the Danish Straits is the Oresund only) the yearly volume of a ship type is the cap of the "up to" figures and the reference
-    of the K9 findings; the others have no cap. A weekly file without the block stops `build_freight.py`, with a message that names the file. The weekly means
+    of the K9 findings; the others have no cap. A weekly file without the block stops `build_freight.py`, with a message that names the file; so does a passage among those 17 whose block has no
+    full year (365 days of data) for the year of the estimates, after a revision of PortWatch's table, with a message that names the passage and the year (the
+    yearly job then restores the previous files and records the failure), so that no passage loses its cap without a word. The weekly means
     (`vol` at the top of the file, rounded to four decimals of Mt a day) draw the chart only. The estimates and the K9 findings record the
     volume each cap and each comparison was computed from (`typeNotes` of `chokepoints.json`, `reference` and `best` of the K9 findings of
     `pipeline/cache/trade_checks.json`): the tests compare the estimates with those, not with the weekly files, which the weekly job
@@ -2617,7 +2620,7 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   name it overlaps. A name never moves to avoid a flow or an icon, and a name that would overlap a name already placed is
   not drawn at that zoom while the icon always is. A country name wins a collision with the name of an asset: the
   layers are stacked, from the bottom, as the sea names, the pipeline lines, the asset names, the country names, the overland flows, the icons
-  and the opened asset, then every lane and route (`NAME_STACK` in `web/src/map/labelRules.ts`, which a test checks against the style a browser holds), so that a country name
+  and the opened asset, then every lane and route (`NAME_STACK` in `web/src/map/labelRules.ts`; no test reads a browser's style: the tests run the installers' steps on a made-up style, in every order in which the names, the overland flows and the icons can be installed, and check the result against the stack; and since the layers of the lanes are added at load when no lane is drawn, as on the Freight tab, before the icons are, the lanes and routes are put back on top of the style when the icons are added, `raiseSeaLines`), so that a country name
   is under every icon and every flow (the overland flows of a commodity page too, which lie over the names) and over a pipeline line of the infrastructure layer. The atlas has no one measure of size across the asset types
   (capacities are in different units), so the name that wins a collision is chosen by type, in this order: port, LNG
   export terminal, LNG import terminal, refinery, smelter, mine, field, store (`ASSET_ORDER`), and inside a type by the
@@ -2639,7 +2642,12 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   too. This is an Atlas rule, chosen because the map library draws a name that is only partly on the screen: without it the first
   view of a phone showed "OUTH ACIFIC CEAN" and a window 1,024 by 768 pixels wide showed "TH PACIFIC OCEAN" beside the
   Controls panel. What it does not cover: the names of a smaller rank may be cut by the edge of the screen and by the panels, as
-  on any map that is panned, and a name can be seen cut for the time of a move, since the rule runs when the camera stops.
+  on any map that is panned, a name can be seen cut for the time of a move, since the rule runs when the camera stops, and the
+  zoom and Reset view buttons are not looked at: on a phone a name of the largest class can cross them by a few pixels (a
+  reviewer's pixel comparison found a box 8 px wide crossing the group of the two buttons by 2 px at the first view at 320 by 568,
+  and a box of 80 by 32 px, which may hold smaller names, overlapping it over 28 by 22 px at 390 by 844 with a page open; no such
+  case at the 28 other sizes and states looked at). The buttons are left out of `OVERLAYS` on purpose: adding them would take a
+  country name off the first view of a phone, which has not been looked at.
 - **Scale bar.** From zoom 4 the map shows a scale bar in nautical miles under its buttons (the map library's own
   control, 100 px wide at most; the unit of the distances on the freight pages). A nautical mile is 1,852 metres. The
   length is worked out on a sphere of the library's mean radius, 6,371,008.8 m (`earthRadius` in the installed
@@ -2850,9 +2858,12 @@ module, and the same test reads this section and fails if a number written here 
 - **Pairs that stay close.** The test lists each pair that falls under the thresholds with a cue from a closed list and a
   reason. `dash`: a pattern. `glyph`: a shape, the ring and badge of a status. `label`: a word beside the colour, in the
   legend or in the hover (for the four pairs of a lane and a pipeline the word is in the hover of the pipeline only, because
-  the legend does not key the colours of the pipelines). `place`: the marks are not drawn where each other is: the one
-  products pipeline of the data lies on land and a Tankers route at sea, and the freight cyan rings the opened asset and
-  colours no line. A `dash` or `glyph` cue is backed by a test of
+  the legend does not key the colours of the pipelines). `place`: the marks are not drawn where each other is: the
+  products pipeline lies on land and a Tankers route at sea, except at the pipeline's Houston end, where 17 routes (9 of them Tankers
+  routes) come within 11 km of the line and none does anywhere else along it (read from `data/freight/routes.geo.json`
+  and the line of the pipeline; there the hover of the pipeline names it and the hover of a route gives its name and its vessel
+  class, so the two are told apart by the word and not by the place); the freight cyan rings the opened asset and colours no
+  line; and the alert colour is drawn on no map mark. A `dash` or `glyph` cue is backed by a test of
   `web/scripts/palette.test.mjs`, which the colour test checks is still there; a `label` or `place` cue is a statement, and its
   entry names the files where it is true, which the test reads. A pair in the list that is already far enough apart fails
   the test, so the list cannot keep a pair that no longer needs it. The Energy lane and the Tankers route are one amber, the

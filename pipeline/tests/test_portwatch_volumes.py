@@ -187,6 +187,65 @@ class PwVolumes(unittest.TestCase):
 
 
 @unittest.skipUnless(glob.glob(os.path.join(SERIES, "*.json")), "the weekly series are not in this tree")
+class LostYear(unittest.TestCase):
+    """A revision of PortWatch's table can leave the year of the estimates (2024) under 365 days: the block `annual.vol` then has no figure for it.
+    The yearly build stops, with a message that names the passage and the year, for a passage whose estimates carry the cap of PortWatch's volume
+    (it has estimates and a counter of its own); it does not stop for one that has no estimate to cap, nor for a counter of a part of a passage."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def series(self, last, skip=()):
+        with redirect_stdout(io.StringIO()):
+            BW.build(daily_table("2019-01-01", last, skip), [{"id": "bosphorus", "portwatch": PID}], self.tmp.name)
+
+    def shares(self, **passage):
+        def row(o, d, t, via=(), alt=()):
+            return {"m": 0, "t": t, "via": set(via), "alt": set(alt), "o": o, "d": d, "load": 0}
+        crossing = passage.pop("crossing", True)
+        pairs = {"wheat": {"seaborne": 5000.0, "rows": [row("UKR", "EGY", 0.003, via=["bosphorus"] if crossing else []),
+                                                         row("RUS", "TUR", 3000.0, alt=["bosphorus"] if crossing else [])]}}
+        chk = [{"id": "bosphorus", "name": "Turkish Straits", "portwatch": PID, **passage}]
+        pw = BF.pw_volumes(chk, self.tmp.name)
+        with redirect_stdout(io.StringIO()):
+            BF.chokepoint_shares(chk, pairs, pw, {}, {}, 2024, None)
+        return chk[0]
+
+    def test_a_year_with_a_day_missing_is_not_in_the_block_and_a_passage_with_a_cap_stops_the_build(self):
+        self.series("2025-06-30", skip=("2024-03-03", "2024-03-04"))
+        self.assertNotIn(2024, BF.pw_volumes([{"id": "bosphorus", "portwatch": PID}], self.tmp.name)["bosphorus"])
+        with self.assertRaises(SystemExit) as cm:
+            self.shares()
+        self.assertEqual(str(cm.exception), "IMF PortWatch has no full year 2024 for bosphorus in annual.vol (fewer than 365 days of data): "
+                                            "the estimates would lose their cap")
+
+    def test_a_table_that_stops_before_the_year_of_the_estimates_stops_it_too(self):
+        self.series("2023-12-31")
+        with self.assertRaises(SystemExit) as cm:
+            self.shares()
+        self.assertIn("no full year 2024 for bosphorus", str(cm.exception))
+
+    def test_a_full_year_keeps_the_cap_and_the_build_goes_on(self):
+        self.series("2025-06-30")
+        c = self.shares()
+        self.assertEqual(len(c["estimates"]), 1)
+        self.assertIn("capped at IMF PortWatch's estimate", c["estimates"][0]["hi"]["n"])
+
+    def test_a_passage_with_nothing_to_cap_does_not_stop_the_build(self):
+        self.series("2025-06-30", skip=("2024-03-03", "2024-03-04"))
+        c = self.shares(crossing=False)
+        self.assertNotIn("estimates", c)
+
+    def test_a_counter_of_a_part_of_the_passage_or_no_counter_does_not_stop_it(self):
+        self.series("2025-06-30", skip=("2024-03-03", "2024-03-04"))
+        c = self.shares(portwatchLabel="the northern strait")
+        self.assertEqual(len(c["estimates"]), 1)
+        self.assertNotIn("capped", c["estimates"][0]["hi"]["n"])
+        c = self.shares(portwatch=None)
+        self.assertEqual(len(c["estimates"]), 1)
+
+
 class TrackedSeries(unittest.TestCase):
     """What holds for every state the weekly job can leave of the tracked series (a revised past year, a new week, a year that becomes
     full on 1 January): the shape of the block, not a figure."""
@@ -234,7 +293,9 @@ class TrackedSeries(unittest.TestCase):
         for cid, years in vol.items():
             s = self.series[cid]
             ys = sorted(years)
-            self.assertEqual(ys, list(range(ys[0], ys[-1] + 1)), cid)
+            # a revision of PortWatch's table can leave a past year under 365 days, and that year then drops out: no gap is asserted
+            self.assertEqual(s["annual"]["years"], sorted(set(s["annual"]["years"])), cid)
+            self.assertEqual(ys, s["annual"]["years"], cid)
             self.assertGreaterEqual(ys[0], int(s["start"][:4]), cid)
             self.assertLessEqual(ys[-1], int(s["y"][:4]), cid)
             for y, v in years.items():

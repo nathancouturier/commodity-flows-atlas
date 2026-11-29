@@ -6,7 +6,7 @@
  * Screen-space geometry is cached and recomputed only when the map moves.
  */
 import type { Map as MLMap } from 'maplibre-gl';
-import { pathCopies } from './copies';
+import { projectPaths, type Projected as ProjectedPath } from './copies';
 import { afterEvent, frameStep, lngRange, particlePhase, type OverlayEvent } from './overlayRules';
 
 export interface FlowPath {
@@ -18,13 +18,7 @@ export interface FlowPath {
   dim?: boolean;
 }
 
-interface Projected {
-  path: FlowPath;
-  xs: Float32Array;
-  ys: Float32Array;
-  cum: Float32Array;
-  len: number;
-}
+type Projected = ProjectedPath<FlowPath>;
 
 export class FlowOverlay {
   private canvas: HTMLCanvasElement;
@@ -107,27 +101,8 @@ export class FlowOverlay {
     const { clientWidth: w, clientHeight: h } = this.map.getContainer();
     // the longitudes in view, with the 20 px margin `draw` culls at
     const { west, east } = lngRange((x, y) => this.map.unproject([x, y]).lng, w, h, 20);
-    const out: Projected[] = [];
-    for (const path of this.paths) {
-      const n = path.coords.length;
-      if (n < 2) continue;
-      // the world is drawn again on each side: one projection per copy of the path that is in view
-      for (const copy of pathCopies(path.coords, west, east)) {
-        const xs = new Float32Array(n);
-        const ys = new Float32Array(n);
-        const cum = new Float32Array(n);
-        let len = 0;
-        for (let i = 0; i < n; i++) {
-          const p = this.map.project(copy[i]);
-          xs[i] = p.x;
-          ys[i] = p.y;
-          if (i > 0) len += Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
-          cum[i] = len;
-        }
-        out.push({ path, xs, ys, cum, len });
-      }
-    }
-    this.projected = out;
+    // the world is drawn again on each side: one projection per copy of each path that is in view
+    this.projected = projectPaths(this.paths, (c) => this.map.project(c), west, east);
     this.dirty = false;
   }
 

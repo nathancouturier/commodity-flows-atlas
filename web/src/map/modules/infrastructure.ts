@@ -21,7 +21,7 @@ import { PIPELINE_COLOR, PIPELINE_DASH, STATUS_COLOR, statusDecoration } from '.
 import { figuresOf } from '../../lib/capacity';
 import { OUTPUT_LABEL, figureText, isOperating, monthYear, sourceText, stateAt, statusClassOf, statusText, yearText, type Figure, type StatusClass } from '../../lib/infra';
 import { INFRA_META, infraSvg } from '../../components/ui';
-import { ASSET_ORDER, ICON_LAYER, assetLabel, assetLayerSpec, assetSelectedTextLayout, assetTextPaint } from '../labelRules';
+import { ASSET_ORDER, ICON_LAYER, assetLabel, assetLayerSpec, assetSelectedTextLayout, assetTextPaint, raiseSeaLines } from '../labelRules';
 import { raiseAboveAssetNames } from '../labels';
 
 // ---------------------------------------------------------------- data access (shared with the detail views)
@@ -278,6 +278,9 @@ registerLayerModule((m) => {
     layout: { ...iconLayout, ...assetSelectedTextLayout() } as never,
     paint: { 'icon-opacity': ['get', 'op'], ...assetTextPaint() } as never,
   });
+  // the sea lanes and routes are over the icons and the names: when their layers exist already (the lanes module adds them at load when
+  // no lane is drawn, as on the Freight tab, before this module runs) they are put back on top
+  raiseSeaLines(m);
 
   const hitLayers = ['infra-pts-all', 'infra-pts-sel', 'infra-lines-hit'];
   hitLayers.forEach(registerInteractiveLayer);

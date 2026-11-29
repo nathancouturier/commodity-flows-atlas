@@ -93,6 +93,10 @@ const SCREENS = [
 
 const CUES = ['dash', 'glyph', 'label', 'place'];
 
+/** How near to the products pipeline a route is said to run, and how far from one of its ends the nearest such route is allowed to be: the exception of the `place` cue between a Tankers route and that pipeline. */
+const NEAR_KM = 11;
+const ROUTE_END_REACH_KM = 30;
+
 /** Where a statement is true: a file of `src` and what it holds, or a check of the data. */
 const FILE = (rel, re, says) => ({ says, ok: () => re.test(src(rel)) });
 const EV = {
@@ -107,6 +111,10 @@ const EV = {
       const products = PIPELINES.filter((f) => f.properties.product === 'products');
       return products.length > 0 && products.every((f) => seaShare(f) <= LAND_SEA_SHARE);
     },
+  },
+  routesMeetColonialAtItsEnds: {
+    says: `every route of data/freight/routes.geo.json that comes within ${NEAR_KM} km of the products pipeline does so within ${ROUTE_END_REACH_KM} km of its first end, and none does near its last end, so that away from its first end no route runs beside it`,
+    ok: () => ROUTES_AT_COLONIAL.length > 0 && ROUTES_AT_COLONIAL.every((r) => r.fromFirstEnd <= ROUTE_END_REACH_KM && r.fromLastEnd > ROUTE_END_REACH_KM),
   },
   pipelineNotInLegend: FILE('components/Legend.tsx', /^(?![\s\S]*PIPELINE_COLOR)[\s\S]*Dashed pipeline = not operating/, 'the legend does not key the colours of the pipelines: it holds the overland item and the note on a dashed pipeline only (components/Legend.tsx)'),
   accentRing: FILE('map/modules/infrastructure.ts', /'circle-stroke-color': FAMILY_COLOR\.freight/, 'the accent is the ring of the opened asset (map/modules/infrastructure.ts)'),
@@ -181,6 +189,43 @@ const LAND_SEA_SHARE = 0.05;
 const SUBSEA_SEA_SHARE = 0.25;
 const SUBSEA = PIPELINES.filter((f) => seaShare(f) >= SUBSEA_SEA_SHARE);
 
+/**
+ * Where a route of the freight layer comes within `NEAR_KM` of the products pipeline (Colonial), read from `data/freight/routes.geo.json` and the
+ * pipeline's line: each route is sampled every 5 km, and a sample is near when it is within `NEAR_KM` of a leg of the line (a plane around the
+ * sample, longitudes scaled by the cosine of its latitude). The routes that are near (the alternative routing of a route is the route's own),
+ * their vessel segment, how far the farthest near sample of each is from the first end of the line and how far the nearest is from the other.
+ */
+const COLONIAL = PIPELINES.filter((f) => f.properties.product === 'products').map((f) => f.geometry.coordinates);
+const SEGMENT_OF = Object.fromEntries((() => { const v = JSON.parse(read(path.join(ROOT, 'data/freight/vessel-classes.json'))); return Array.isArray(v) ? v : Object.values(v).find(Array.isArray); })().map((v) => [v.id, v.segment]));
+const ROUTE_CLASS = Object.fromEntries((() => { const r = JSON.parse(read(path.join(ROOT, 'data/freight/routes.json'))); return Array.isArray(r) ? r : r.routes; })().map((r) => [r.id, r.vclass]));
+const distToLeg = (p, a, b) => {
+  const k = Math.cos((p[1] * Math.PI) / 180);
+  const [ax, ay, bx, by] = [(a[0] - p[0]) * k, a[1] - p[1], (b[0] - p[0]) * k, b[1] - p[1]];
+  const len2 = (bx - ax) ** 2 + (by - ay) ** 2;
+  const t = len2 ? Math.max(0, Math.min(1, -(ax * (bx - ax) + ay * (by - ay)) / len2)) : 0;
+  return Math.hypot(ax + t * (bx - ax), ay + t * (by - ay)) * 111.2;
+};
+const ROUTES_AT_COLONIAL = (() => {
+  const line = COLONIAL[0];
+  const ends = [line[0], line[line.length - 1]];
+  const out = [];
+  for (const f of JSON.parse(read(path.join(ROOT, 'data/freight/routes.geo.json'))).features) {
+    if (f.properties.id.includes(':alt')) continue;
+    const c = f.geometry.coordinates;
+    const near = [];
+    for (let i = 0; i < c.length - 1; i++) {
+      const n = Math.max(1, Math.ceil(km(c[i], c[i + 1]) / 5));
+      for (let j = 0; j <= n; j++) {
+        const q = [c[i][0] + ((c[i + 1][0] - c[i][0]) * j) / n, c[i][1] + ((c[i + 1][1] - c[i][1]) * j) / n];
+        if (q[1] < 28 || q[1] > 42 || q[0] < -97 || q[0] > -72) continue;
+        if (line.slice(1).some((b, k) => distToLeg(q, line[k], b) <= NEAR_KM)) near.push(q);
+      }
+    }
+    if (near.length) out.push({ id: f.properties.id, segment: SEGMENT_OF[ROUTE_CLASS[f.properties.id]], fromFirstEnd: Math.max(...near.map((q) => km(q, ends[0]))), fromLastEnd: Math.min(...near.map((q) => km(q, ends[1]))) });
+  }
+  return out;
+})();
+
 /** Proofs for the cue `dash`: a function that is true when the two marks of the pair are drawn with patterns that differ. */
 const SOLID = [1, 0]; // a lane, and a pipeline that is operating
 const dashRouteRoute = (x, y) => () => isDashed(ROUTE_DASH[x]) && isDashed(ROUTE_DASH[y]) && dashDistinct(ROUTE_DASH[x], ROUTE_DASH[y]);
@@ -191,7 +236,7 @@ const dashChart = (x, y) => () => Boolean(PW_DASH[x]) !== Boolean(PW_DASH[y]);
 /** The test of `palette.test.mjs` that backs each cue that is built, by the beginning of its title. */
 const BACKED_BY = { dash: ['cues exist for routes', 'cues exist for charts'], glyph: ['cues exist for statuses'] };
 
-const SEA_LAND = 'a Tankers route is a sea route and the products pipeline is on land';
+const SEA_LAND = 'the products pipeline lies on land and a Tankers route at sea, except at the port where routes end beside an end of the pipeline, where the hover names each: the pipeline by its name, a route by its vessel class';
 const HOVER_ONLY = 'the word is in the hover of a pipeline only: the legend does not key the colours of the pipelines';
 const ACCENT = 'the freight cyan is the accent that rings the opened asset and marks the Freight family; it is the colour of no lane, route or pipeline';
 const WORDS_LANE = 'a lane is named by its commodity in its hover and its family in the legend';
@@ -210,7 +255,7 @@ const ALLOWED = [
   ['map lines', 'lane:softs', 'route:dry', 'dash', 'a Dry bulk route is dashed, a Softs lane solid or [2, 2]; the two differ only under tritanopia', dashLaneRoute('dry')],
   ['map lines', 'lane:softs', 'route:gas', 'dash', 'a Gas carriers route is drawn in dots, a Softs lane solid or [2, 2]', dashLaneRoute('gas')],
   ['map lines', 'lane:energy', 'pipeline:products', 'label', `two ambers; ${HOVER_ONLY}; the hover of a pipeline names it, the hover of a lane names its commodity`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
-  ['map lines', 'route:tanker', 'pipeline:products', 'place', `two ambers; ${SEA_LAND}`, ['productsOnLand', 'routeHover']],
+  ['map lines', 'route:tanker', 'pipeline:products', 'place', `two ambers; ${SEA_LAND}`, ['productsOnLand', 'routesMeetColonialAtItsEnds', 'routeHover', 'pipelineHover']],
   ['map lines', 'lane:metals', 'lane:softs', 'label', `the two differ only under tritanopia; ${WORDS_LANE}`, ['laneLegend', 'laneHover']],
   ['map lines', 'lane:metals', 'pipeline:gas', 'label', `the two differ only under tritanopia; ${HOVER_ONLY}; the hover of a pipeline names it, ${WORDS_LANE}`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
   ['map lines', 'lane:softs', 'pipeline:products', 'label', `a pale amber and a green, one colour to a protanope; ${HOVER_ONLY}; the hover of a pipeline names it, a lane is named by its commodity`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
@@ -517,6 +562,69 @@ test('METHODOLOGY states the thresholds, the dash rule and the figures that the 
   assert.equal(lowestOf(C.land).label, 'STATUS_COLOR.closed', 'the lowest data colour on the land is the Closed ring');
   assert.equal(low[1], contrast(STATUS_COLOR.closed, C.ocean).toFixed(1));
   assert.equal(low[2], contrast(STATUS_COLOR.closed, C.land).toFixed(1));
+});
+
+// The sentences of section 16 that say which cue a kind of pair rests on are read against ALLOWED, so that neither can change alone.
+/** The marks of the sentence that lists them, as the ids of ALLOWED. */
+const SENTENCE_MARKS = { 'Gas carriers': 'route:gas', 'the freight cyan': 'accent:freight', Softs: 'lane:softs', 'the gas pipeline': 'pipeline:gas' };
+
+test('METHODOLOGY states the cue of each pair of the Gas carriers route, the freight cyan, Softs and the gas pipeline, and it is the cue of every entry of ALLOWED of that kind', () => {
+  const m = section.match(/(Gas carriers, [^:`]+): `(\w+)` for a route against a lane and for a route against a gas pipeline, `(\w+)` for the freight cyan, `(\w+)` otherwise\./);
+  assert.ok(m, 'the section states the cue of each kind of pair of the Gas carriers route, the freight cyan, Softs and the gas pipeline');
+  const [, list, routeCue, accentCue, otherCue] = m;
+  const marks = list.split(/, | and /).map((n) => {
+    assert.ok(SENTENCE_MARKS[n], `"${n}" is a mark of the sentence the test can read`);
+    return SENTENCE_MARKS[n];
+  });
+  assert.equal(new Set(marks).size, marks.length, 'no mark twice');
+  const kind = (e) => {
+    if ([e.a, e.b].includes('accent:freight')) return 'accent';
+    const k = [e.a, e.b].map((id) => id.split(':')[0]).sort().join(' and ');
+    return k === 'lane and route' ? 'route against a lane' : k === 'pipeline and route' ? 'route against a gas pipeline' : 'other';
+  };
+  const cueOf = { accent: accentCue, 'route against a lane': routeCue, 'route against a gas pipeline': routeCue, other: otherCue };
+  const entries = ALLOWED.filter((e) => marks.includes(e.a) && marks.includes(e.b));
+  // every pair of the marks the sentence lists is an entry, and every kind of pair it speaks of has one (a check that passes on nothing proves nothing)
+  for (let i = 0; i < marks.length; i++) for (let j = i + 1; j < marks.length; j++) assert.ok(entries.some((e) => [e.a, e.b].sort().join() === [marks[i], marks[j]].sort().join()), `${marks[i]} and ${marks[j]} are an entry of ALLOWED`);
+  assert.deepEqual([...new Set(entries.map(kind))].sort(), Object.keys(cueOf).sort(), 'every kind of pair the sentence speaks of is in ALLOWED');
+  for (const e of entries) assert.equal(e.cue, cueOf[kind(e)], `${e.a} and ${e.b} (${kind(e)}): the section says ${cueOf[kind(e)]}, ALLOWED has ${e.cue}`);
+});
+
+test('METHODOLOGY gives the routes that meet the products pipeline as the data and the line give them', () => {
+  const m = section.match(/at the pipeline's (\w+) end, where (\d+) routes \((\d+) of them Tankers routes\) come within (\d+) km of the line and none does anywhere else along it/);
+  assert.ok(m, 'the section says where and how many routes come within reach of the products pipeline');
+  assert.equal(COLONIAL.length, 1, 'the one products pipeline');
+  const port = JSON.parse(read(path.join(ROOT, 'data/infrastructure/ports.geojson'))).features.find((f) => f.properties.name === m[1]);
+  assert.ok(port, `${m[1]} is a port of data/infrastructure/ports.geojson`);
+  assert.ok(km(COLONIAL[0][0], port.geometry.coordinates) < ROUTE_END_REACH_KM, `${m[1]} is within ${ROUTE_END_REACH_KM} km of the first end of the line`);
+  assert.equal(num(m[2]), ROUTES_AT_COLONIAL.length, 'the routes within reach of the line');
+  assert.equal(num(m[3]), ROUTES_AT_COLONIAL.filter((r) => r.segment === 'tanker').length, 'of which Tankers routes');
+  assert.equal(num(m[4]), NEAR_KM);
+  assert.ok(EV.routesMeetColonialAtItsEnds.ok(), 'all of them at the first end of the line');
+});
+
+/** What each kind of `place` entry of ALLOWED is called in the definition of `place`, and which entries it is. */
+const PLACE_MARKS = {
+  'the products pipeline': (e) => [e.a, e.b].includes('pipeline:products'),
+  'the freight cyan': (e) => [e.a, e.b].includes('accent:freight'),
+  'the alert colour': (e) => [e.a, e.b].includes('alert'),
+};
+
+test('METHODOLOGY defines `place` by what ALLOWED uses it for: the products pipeline, the freight cyan and the alert colour, and nothing else', () => {
+  const def = section.match(/`place`: (.+?)\. A `dash` or `glyph` cue is backed/);
+  assert.ok(def, 'the section defines `place`');
+  const entries = ALLOWED.filter((e) => e.cue === 'place');
+  assert.ok(entries.length > 0);
+  for (const e of entries) {
+    const marks = Object.keys(PLACE_MARKS).filter((n) => PLACE_MARKS[n](e));
+    assert.ok(marks.length > 0, `${e.a} and ${e.b} rest on \`place\` and the definition has no name for that kind of pair: write it in section 16 and in PLACE_MARKS`);
+    for (const n of marks) assert.ok(def[1].includes(n), `the definition of \`place\` leaves out ${n}`);
+  }
+  for (const n of Object.keys(PLACE_MARKS)) {
+    assert.ok(entries.some(PLACE_MARKS[n]), `no entry of ALLOWED rests on \`place\` for ${n}: take it out of PLACE_MARKS`);
+    assert.ok(def[1].includes(n), `the definition of \`place\` leaves out ${n}`);
+  }
+  assert.ok(def[1].includes('the alert colour is drawn on no map mark'), 'the clause of the alert colour, in the section\'s words');
 });
 
 test('METHODOLOGY counts the container routes as the data does, and the legend does not name the class', () => {

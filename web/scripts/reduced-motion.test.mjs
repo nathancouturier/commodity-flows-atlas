@@ -174,10 +174,9 @@ test('the setting is read when the overlay is made, a projection clears the flag
   // the state at load is the setting's: an overlay made under reduced motion does not animate until the setting changes
   assert.match(o, /private reduced = this\.motionQuery\.matches;/);
   // the paths are projected again only once after a move: the projection clears `dirty` at its end
-  assert.match(o, /this\.projected = out; this\.dirty = false; \}/);
-  // the world is drawn again on each side: one projection for every copy the pure function returns, each point projected as the copy has it
-  assert.match(o, /for \(const copy of pathCopies\(path\.coords, west, east\)\) \{/);
-  assert.match(o, /this\.map\.project\(copy\[i\]\)/);
+  assert.match(o, /this\.projected = projectPaths\(this\.paths, \(c\) => this\.map\.project\(c\), west, east\); this\.dirty = false; \}/);
+  // the world is drawn again on each side: the projection of every path and every copy of it is the pure function's (world-copies.test.mjs)
+  assert.ok(!/pathCopies/.test(o), 'the copies are taken in copies.ts only');
   assert.ok(!/copyShifts/.test(o), 'the shifts are taken in copies.ts only');
   // the flag that frameStep reads is the one setVisible sets
   assert.match(o, /setVisible\(v: boolean\) \{ this\.visible = v;/);

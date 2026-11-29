@@ -475,6 +475,10 @@ def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None):
                 e["hi"] = {"v": round(100 * hi_pub / sea, 1), "u": "%", "y": latest, "s": "atlas", "n": hn}
             est.append(e)
         est.sort(key=lambda e: -e["f"]["v"])
+        if est and own and latest not in vols:
+            # a revision of PortWatch's table can leave the year of the estimates under 365 days: the block then has no figure for it, and the
+            # passage would be published with no cap, no typeNotes and no K9 rows. The yearly job restores the previous files and records the failure.
+            sys.exit(f"IMF PortWatch has no full year {latest} for {cid} in annual.vol (fewer than 365 days of data): the estimates would lose their cap")
         if est:
             c["estimates"] = est
         else:
