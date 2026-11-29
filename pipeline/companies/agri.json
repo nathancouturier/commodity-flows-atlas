@@ -123,7 +123,17 @@
     "role": "trader",
     "own": "listed",
     "detail": "US food processing and commodities trading company (Chicago); grain origination and export",
+    "fig": {
+     "v": 18.5,
+     "u": "Mt",
+     "what": "corn processed",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
+     "n": "Processed volumes by product, in thousands of metric tons: corn 18,525 in 2025 (18,541 in 2024); oilseeds, which cover several crops, are counted apart (36,324). Form 10-K 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
     "read": "2026-11"
    },
@@ -250,9 +260,10 @@
     "hq": "USA",
     "role": "trader",
     "own": "listed",
-    "detail": "US food processing and commodities trading company (Chicago); grain origination and export",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
+    "detail": "Chicago; originates, merchandises and crushes oilseeds; processed 36.3 Mt of oilseeds in 2025, soybeans and soft seeds together (Form 10-K)",
+    "s": "sec-edgar",
+    "y": 2025,
+    "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
     "read": "2026-11"
    },
    {
@@ -316,9 +327,10 @@
     "hq": "USA",
     "role": "crusher",
     "own": "listed",
-    "detail": "Soybean crusher and processor (Chicago)",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
+    "detail": "Chicago; crushes and processes oilseeds and produces oilseed protein meals; processed 36.3 Mt of oilseeds in 2025, soybeans and soft seeds together (Form 10-K)",
+    "s": "sec-edgar",
+    "y": 2025,
+    "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
     "read": "2026-11"
    },
    {
@@ -393,9 +405,10 @@
     "hq": "USA",
     "role": "crusher",
     "own": "listed",
-    "detail": "Soybean crusher and processor (Chicago)",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
+    "detail": "Chicago; crushes and processes oilseeds and produces vegetable oils; processed 36.3 Mt of oilseeds in 2025, soybeans and soft seeds together (Form 10-K)",
+    "s": "sec-edgar",
+    "y": 2025,
+    "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
     "read": "2026-11"
    },
    {
@@ -492,9 +505,10 @@
     "hq": "USA",
     "role": "trader",
     "own": "listed",
-    "detail": "Canola crusher and exporter",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
+    "detail": "Chicago; originates, merchandises and crushes oilseeds including canola and rapeseed; processed 36.3 Mt of oilseeds in 2025, all crops together (Form 10-K)",
+    "s": "sec-edgar",
+    "y": 2025,
+    "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
     "read": "2026-11"
    }
   ]
@@ -1111,7 +1125,17 @@
     "role": "producer",
     "own": "listed",
     "detail": "Phosphate and potash miner (Tampa, Florida); Mosaic Fertilizantes in Brazil",
+    "fig": {
+     "v": 8.8,
+     "u": "Mt",
+     "what": "potash production, Potash segment",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/mos-20251231.htm",
+     "n": "Potash segment production volume 8,797 thousand metric tonnes in 2025 (8,798 in 2024); segment sales volume 8,968 thousand tonnes. Metric tonnes of 2,205 pounds. Form 10-K 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/The_Mosaic_Company",
     "read": "2026-11"
    },
@@ -1144,7 +1168,17 @@
     "own": "listed",
     "parent": "Israel Corporation",
     "detail": "Israeli fertiliser and specialty chemicals group (Tel Aviv); Israel Corporation holds 43.98%",
+    "fig": {
+     "v": 4.38,
+     "u": "Mt",
+     "what": "potash production",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/941221/000117891326000817/zk2634483.htm",
+     "n": "In 2025 the potash business produced approximately 4.38 million tonnes, from its plants in Israel and Spain. Form 20-F 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/ICL_Group_Ltd.",
     "read": "2026-11"
    },
@@ -1163,7 +1197,17 @@
     "role": "producer",
     "own": "listed",
     "detail": "Potash and langbeinite producer (Denver); three mines near Carlsbad (New Mexico), Moab and Wendover (Utah)",
+    "fig": {
+     "v": 0.254,
+     "u": "Mt",
+     "what": "potash production",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1421461/000142146126000008/ipi-20251231.htm",
+     "n": "Potash production volumes 280 thousand tons in 2025 (295 in 2024), and potash sales volumes 289; the report defines a ton as a short ton of 2,000 pounds. Converted at 0.90718474 tonne per short ton. Form 10-K 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/Intrepid_Potash",
     "read": "2026-11"
    }
@@ -1262,7 +1306,17 @@
     "own": "listed",
     "parent": "Israel Corporation",
     "detail": "Israeli fertiliser and specialty chemicals group (Tel Aviv); Israel Corporation holds 43.98%",
+    "fig": {
+     "v": 1.7,
+     "u": "Mt",
+     "what": "phosphate fertilizers produced, Phosphate Solutions segment",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/941221/000117891326000817/zk2634483.htm",
+     "n": "In 2025 the segment produced about 1.7 million tonnes of phosphate fertilizers, besides approximately 4.7 million tonnes of enriched phosphate rock and about 1.2 million tonnes of green phosphoric acid. Form 20-F 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/ICL_Group_Ltd.",
     "read": "2026-11"
    }
@@ -1367,7 +1421,17 @@
     "role": "producer",
     "own": "listed",
     "detail": "Nitrogen fertiliser producer alongside its potash and phosphate businesses (Saskatoon)",
+    "fig": {
+     "v": 3099,
+     "u": "kt",
+     "what": "urea and ESN sales volumes, Nitrogen segment",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1725964/000119312526081326/d56746dex992.htm",
+     "n": "Nitrogen sales volumes, in thousands of tonnes: urea and ESN 3,099 in 2025 (3,188 in 2024); ammonia and the solutions, nitrates and sulfates are counted apart. This is a sales volume of manufactured product, not production. The report gives production in its table 'Nitrogen production' (page 40), where urea is 4.14 million tonnes in 2025 (4.00 in 2024), gross, as urea liquor before the final product upgrade (used for solid urea, UAN and DEF); the atlas keeps the sales line. The table names 'Urea and ESN' together; the report's list of terms (page 115) reads 'ESN®', 'Environmentally Smart Nitrogen®, 44% nitrogen'. 2025 annual report filed on Form 40-F."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/Nutrien",
     "read": "2026-11"
    }

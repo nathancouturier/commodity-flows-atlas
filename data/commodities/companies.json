@@ -321,8 +321,18 @@
     "role": "producer",
     "own": "listed",
     "detail": "US major, Houston",
+    "fig": {
+     "v": 1827,
+     "u": "kb/d",
+     "what": "crude oil production, net, including affiliates (includes condensate and synthetic oil)",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/cvx-20251231.htm",
+     "n": "Net production table, total including affiliates: crude oil 1,827 MBD (thousand barrels per day) in 2025, 1,560 in 2024; natural gas liquids (477) and natural gas are counted apart. Form 10-K 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/Chevron_Corporation",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -331,8 +341,18 @@
     "role": "producer",
     "own": "listed",
     "detail": "US exploration and production company, Houston",
+    "fig": {
+     "v": 1145,
+     "u": "kb/d",
+     "what": "crude oil production, net, consolidated operations and equity affiliates",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000009/cop-20251231.htm",
+     "n": "Average net production: total crude oil 1,145 MBD in 2025 (consolidated operations 1,133, equity affiliates 12); natural gas liquids (419) and bitumen (133) are counted apart. Form 10-K 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/ConocoPhillips",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -609,8 +629,18 @@
     "role": "refiner",
     "own": "listed",
     "detail": "US refiner, marketer and transporter, Findlay (Ohio); spun off from Marathon Oil in 2011",
+    "fig": {
+     "v": 2986,
+     "u": "kb/d",
+     "what": "crude oil refining capacity",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1510295/000151029526000009/mpc-20251231.htm",
+     "n": "Aggregate crude oil refining capacity of 2,986 mbpcd (thousand barrels per calendar day) at December 31, 2025; the refineries processed 2,787 mbpd of crude oil in 2025. Form 10-K 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/Marathon_Petroleum",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -619,8 +649,18 @@
     "role": "refiner",
     "own": "listed",
     "detail": "US fuels producer, San Antonio (Texas)",
+    "fig": {
+     "v": 2700,
+     "u": "kb/d",
+     "what": "crude oil refining capacity, approximately",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1035002/000162828026011499/vlo-20251231.htm",
+     "n": "Total estimated crude oil capacity of the 15 refineries 'approximately 2.7 million BPD' at December 31, 2025; their feedstock throughput capacity, which includes intermediates and other feedstocks, is 3,190,000 BPD. Form 10-K 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/Valero_Energy",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -629,8 +669,18 @@
     "role": "refiner",
     "own": "listed",
     "detail": "US energy company, Houston",
+    "fig": {
+     "v": 1868,
+     "u": "kb/d",
+     "what": "crude oil refining capacity, worldwide",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1534701/000153470126000006/psx-20251231.htm",
+     "n": "Operating statistics, refining operations worldwide (includes the share of equity affiliates): crude oil capacity 1,868 thousand barrels daily in 2025, crude oil processed 1,763. Form 10-K 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/Phillips_66",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -739,6 +789,15 @@
     "role": "liquefaction operator",
     "own": "listed",
     "detail": "Sabine Pass and Corpus Christi (United States); exported 670 cargoes in 2025",
+    "fig": {
+     "v": 60,
+     "u": "Mtpa",
+     "what": "LNG production capacity, stated as over 60: in operation plus over 9 under construction, including estimated debottlenecking",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm",
+     "n": "'Our total production capacity is expected to be over 60 mtpa of LNG, inclusive of estimated debottlenecking opportunities, of which over 9 mtpa was under construction and the remainder was in operation as of December 31, 2025' (stated as 'over 60'). Form 10-K 2025."
+    },
     "s": "company-reports",
     "url": "https://lngir.cheniere.com/_assets/_75dc2c9a1fb706f14e67cee93b0e9e5a/cheniere/news/2026-02-26_Cheniere_Reports_Fourth_Quarter_and_Full_Year_333.pdf",
     "y": 2025,
@@ -781,8 +840,18 @@
     "role": "liquefaction operator",
     "own": "listed",
     "detail": "Integrated LNG segment",
+    "fig": {
+     "v": 15.1,
+     "u": "Mt",
+     "what": "LNG sales from equity production",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231x20f.htm",
+     "n": "Integrated LNG, liquefied natural gas in Mt: sales from equity production 15.1 Mt in 2025 (15.5 Mt in 2024); the equity production may be sold by TotalEnergies or by the joint ventures. The report states Mt without defining it; read as million tonnes. Form 20-F 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/TotalEnergies",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -815,6 +884,17 @@
     "detail": "Algerian state oil and gas company; LNG among its products",
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/Sonatrach",
+    "read": "2026-11"
+   },
+   {
+    "name": "Golar LNG",
+    "hq": "BMU",
+    "role": "FLNG operator",
+    "own": "listed",
+    "detail": "Floating LNG (FLNG) company, Hamilton (Bermuda): two FLNG units on the water (nameplate liquefaction capacity of approximately 2.45 mtpa for Hilli and 2.7 mtpa for Gimi) and one in conversion at March 16, 2026; sold its last LNG carrier in March 2025",
+    "s": "sec-edgar",
+    "url": "https://www.sec.gov/Archives/edgar/data/1207179/000162828026021198/glng-20251231.htm",
+    "y": 2026,
     "read": "2026-11"
    }
   ],
@@ -1161,8 +1241,18 @@
     "role": "producer",
     "own": "listed",
     "detail": "US natural gas producer, known as Chesapeake Energy until 2024",
+    "fig": {
+     "v": 68.2,
+     "u": "bcm",
+     "what": "natural gas production, net",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/895126/000089512626000011/exe-20251231.htm",
+     "n": "Total natural gas production 2,409 Bcf in 2025 (1,321 Bcf in 2024), 6,600 MMcf per day; converted at 0.0283168 cubic metres per cubic foot. Form 10-K 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/Expand_Energy",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -1171,8 +1261,18 @@
     "role": "producer",
     "own": "listed",
     "detail": "US natural gas producer, Pittsburgh (Pennsylvania)",
+    "fig": {
+     "v": 63.4,
+     "u": "bcm",
+     "what": "natural gas sales volume",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/33213/000003321326000018/eqt-20251231.htm",
+     "n": "Natural gas sales volume 2,238,652 MMcf in 2025 (2,086,441 in 2024), upstream, NGLs and oil excluded; converted at 0.0283168 cubic metres per cubic foot. Form 10-K 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/EQT_Corporation",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -1276,9 +1376,10 @@
     "hq": "USA",
     "role": "producer",
     "own": "listed",
-    "detail": "US coal miner, St. Louis; mines in the United States and Australia",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Peabody_Energy",
+    "detail": "US coal miner, St. Louis; mines in the United States and Australia; tons sold in 2025 (short tons, 2,000 pounds, as the filing defines them): Powder River Basin 84.5 million, Seaborne Thermal 15.4 million, Other U.S. Thermal 13.4 million (122.0 million tons in all, thermal and metallurgical)",
+    "s": "sec-edgar",
+    "url": "https://www.sec.gov/Archives/edgar/data/1064728/000106472826000006/btu-20251231.htm",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -1434,8 +1535,18 @@
     "role": "producer",
     "own": "listed",
     "detail": "US coal miner; mines in the United States and Australia; coal for power and steelmaking",
+    "fig": {
+     "v": 7.8,
+     "u": "Mt",
+     "what": "metallurgical coal sold, Seaborne Metallurgical segment",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1064728/000106472826000006/btu-20251231.htm",
+     "n": "Seaborne Metallurgical segment tons sold 8.6 million tons in 2025 (7.3 in 2024); the report's ton is the short ton of 2,000 pounds, converted at 0.90718474 tonne per short ton. Total tons sold, all segments: 122.0 million tons. Form 10-K 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/Peabody_Energy",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -1444,8 +1555,18 @@
     "role": "producer",
     "own": "listed",
     "detail": "US met coal miner (Central and Northern Appalachia), formerly Contura Energy",
+    "fig": {
+     "v": 12.8,
+     "u": "Mt",
+     "what": "metallurgical coal sold",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1704715/000170471526000010/amr-20251231.htm",
+     "n": "Sales of met coal 14.1 million tons in 2025 (15.9 in 2024), about 93% of coal sales volume; the report states tonnage in short tons, converted at 0.90718474 tonne per short ton. Form 10-K 2025."
+    },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/Alpha_Metallurgical_Resources",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -1633,7 +1754,17 @@
     "role": "producer",
     "own": "listed",
     "detail": "US steelmaker that mines, beneficiates and pelletizes its own iron ore",
+    "fig": {
+     "v": 17,
+     "u": "Mt",
+     "what": "iron ore production, five mines, Hibbing at 85.3%",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/764065/000076406526000025/clf-20251231.htm",
+     "n": "Table 'Iron Ore Production': total 17 million long tons in 2025 (24 in 2024), whole millions as the table prints them; Hibbing is reported at its 85.3% ownership share. Converted at 1.0160469 tonne per long ton (2,240 pounds): 17 x 1.0160469 = 17.27, kept to the two figures of the table. Form 10-K 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/Cleveland-Cliffs",
     "read": "2026-11"
    }
@@ -3449,7 +3580,17 @@
     "role": "producer",
     "own": "listed",
     "detail": "Integrated US flat-rolled steelmaker (Cleveland, Ohio) with its own iron ore pellets",
+    "fig": {
+     "v": 14.7,
+     "u": "Mt",
+     "what": "steel shipments, Steelmaking segment",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/764065/000076406526000025/clf-20251231.htm",
+     "n": "Total steel shipments 16,229 thousand net tons in 2025 (15,596 in 2024); Steelmaking segment, net of intersegment eliminations. A net ton is 2,000 pounds, a short ton. Converted at 0.90718474 tonne per short ton. Form 10-K 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/Cleveland-Cliffs",
     "read": "2026-11"
    },
@@ -3533,7 +3674,17 @@
     "role": "producer",
     "own": "listed",
     "detail": "Phosphate and potash miner (Tampa, Florida); Mosaic Fertilizantes in Brazil",
+    "fig": {
+     "v": 8.8,
+     "u": "Mt",
+     "what": "potash production, Potash segment",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/mos-20251231.htm",
+     "n": "Potash segment production volume 8,797 thousand metric tonnes in 2025 (8,798 in 2024); segment sales volume 8,968 thousand tonnes. Metric tonnes of 2,205 pounds. Form 10-K 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/The_Mosaic_Company",
     "read": "2026-11"
    },
@@ -3566,7 +3717,17 @@
     "own": "listed",
     "parent": "Israel Corporation",
     "detail": "Israeli fertiliser and specialty chemicals group (Tel Aviv); Israel Corporation holds 43.98%",
+    "fig": {
+     "v": 4.38,
+     "u": "Mt",
+     "what": "potash production",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/941221/000117891326000817/zk2634483.htm",
+     "n": "In 2025 the potash business produced approximately 4.38 million tonnes, from its plants in Israel and Spain. Form 20-F 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/ICL_Group_Ltd.",
     "read": "2026-11"
    },
@@ -3585,7 +3746,17 @@
     "role": "producer",
     "own": "listed",
     "detail": "Potash and langbeinite producer (Denver); three mines near Carlsbad (New Mexico), Moab and Wendover (Utah)",
+    "fig": {
+     "v": 0.254,
+     "u": "Mt",
+     "what": "potash production",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1421461/000142146126000008/ipi-20251231.htm",
+     "n": "Potash production volumes 280 thousand tons in 2025 (295 in 2024), and potash sales volumes 289; the report defines a ton as a short ton of 2,000 pounds. Converted at 0.90718474 tonne per short ton. Form 10-K 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/Intrepid_Potash",
     "read": "2026-11"
    }
@@ -3684,7 +3855,17 @@
     "own": "listed",
     "parent": "Israel Corporation",
     "detail": "Israeli fertiliser and specialty chemicals group (Tel Aviv); Israel Corporation holds 43.98%",
+    "fig": {
+     "v": 1.7,
+     "u": "Mt",
+     "what": "phosphate fertilizers produced, Phosphate Solutions segment",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/941221/000117891326000817/zk2634483.htm",
+     "n": "In 2025 the segment produced about 1.7 million tonnes of phosphate fertilizers, besides approximately 4.7 million tonnes of enriched phosphate rock and about 1.2 million tonnes of green phosphoric acid. Form 20-F 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/ICL_Group_Ltd.",
     "read": "2026-11"
    }
@@ -3789,7 +3970,17 @@
     "role": "producer",
     "own": "listed",
     "detail": "Nitrogen fertiliser producer alongside its potash and phosphate businesses (Saskatoon)",
+    "fig": {
+     "v": 3099,
+     "u": "kt",
+     "what": "urea and ESN sales volumes, Nitrogen segment",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/1725964/000119312526081326/d56746dex992.htm",
+     "n": "Nitrogen sales volumes, in thousands of tonnes: urea and ESN 3,099 in 2025 (3,188 in 2024); ammonia and the solutions, nitrates and sulfates are counted apart. This is a sales volume of manufactured product, not production. The report gives production in its table 'Nitrogen production' (page 40), where urea is 4.14 million tonnes in 2025 (4.00 in 2024), gross, as urea liquor before the final product upgrade (used for solid urea, UAN and DEF); the atlas keeps the sales line. The table names 'Urea and ESN' together; the report's list of terms (page 115) reads 'ESN®', 'Environmentally Smart Nitrogen®, 44% nitrogen'. 2025 annual report filed on Form 40-F."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/Nutrien",
     "read": "2026-11"
    }
@@ -3940,7 +4131,17 @@
     "role": "trader",
     "own": "listed",
     "detail": "US food processing and commodities trading company (Chicago); grain origination and export",
+    "fig": {
+     "v": 18.5,
+     "u": "Mt",
+     "what": "corn processed",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
+     "n": "Processed volumes by product, in thousands of metric tons: corn 18,525 in 2025 (18,541 in 2024); oilseeds, which cover several crops, are counted apart (36,324). Form 10-K 2025."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
     "read": "2026-11"
    },
@@ -4067,9 +4268,10 @@
     "hq": "USA",
     "role": "trader",
     "own": "listed",
-    "detail": "US food processing and commodities trading company (Chicago); grain origination and export",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
+    "detail": "Chicago; originates, merchandises and crushes oilseeds; processed 36.3 Mt of oilseeds in 2025, soybeans and soft seeds together (Form 10-K)",
+    "s": "sec-edgar",
+    "y": 2025,
+    "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
     "read": "2026-11"
    },
    {
@@ -4133,9 +4335,10 @@
     "hq": "USA",
     "role": "crusher",
     "own": "listed",
-    "detail": "Soybean crusher and processor (Chicago)",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
+    "detail": "Chicago; crushes and processes oilseeds and produces oilseed protein meals; processed 36.3 Mt of oilseeds in 2025, soybeans and soft seeds together (Form 10-K)",
+    "s": "sec-edgar",
+    "y": 2025,
+    "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
     "read": "2026-11"
    },
    {
@@ -4210,9 +4413,10 @@
     "hq": "USA",
     "role": "crusher",
     "own": "listed",
-    "detail": "Soybean crusher and processor (Chicago)",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
+    "detail": "Chicago; crushes and processes oilseeds and produces vegetable oils; processed 36.3 Mt of oilseeds in 2025, soybeans and soft seeds together (Form 10-K)",
+    "s": "sec-edgar",
+    "y": 2025,
+    "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
     "read": "2026-11"
    },
    {
@@ -4309,9 +4513,10 @@
     "hq": "USA",
     "role": "trader",
     "own": "listed",
-    "detail": "Canola crusher and exporter",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Archer_Daniels_Midland",
+    "detail": "Chicago; originates, merchandises and crushes oilseeds including canola and rapeseed; processed 36.3 Mt of oilseeds in 2025, all crops together (Form 10-K)",
+    "s": "sec-edgar",
+    "y": 2025,
+    "url": "https://www.sec.gov/Archives/edgar/data/7084/000000708426000011/adm-20251231.htm",
     "read": "2026-11"
    }
   ]
@@ -4897,9 +5102,10 @@
     "hq": "USA",
     "role": "exporter",
     "own": "listed",
-    "detail": "US midstream company, Houston; NGL pipelines and export terminals",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Enterprise_Products",
+    "detail": "US midstream company, Houston; NGL pipelines, fractionation, storage and marine terminals, including LPG export; in 2025 NGL fractionation volumes were 1,706 thousand barrels a day and NGL marine terminal volumes 970 thousand barrels a day",
+    "s": "sec-edgar",
+    "url": "https://www.sec.gov/Archives/edgar/data/1061219/000106121926000006/epd-20251231.htm",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -4907,9 +5113,10 @@
     "hq": "USA",
     "role": "exporter",
     "own": "listed",
-    "detail": "US midstream company, Houston",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Targa_Resources",
+    "detail": "US midstream company, Houston; NGL fractionation and LPG export services; in 2025 the Logistics and Transportation segment's fractionation volumes were 1,057.6 thousand barrels a day and its NGL export volumes 429.1 thousand barrels a day",
+    "s": "sec-edgar",
+    "url": "https://www.sec.gov/Archives/edgar/data/1389170/000119312526059296/trgp-20251231.htm",
+    "y": 2025,
     "read": "2026-11"
    },
    {
@@ -5065,7 +5272,17 @@
     "role": "producer",
     "own": "listed",
     "detail": "Red Dog (zinc-lead concentrates) and Trail smelter",
+    "fig": {
+     "v": 107.0,
+     "u": "kt",
+     "what": "lead in concentrate production, Red Dog",
+     "y": 2025,
+     "s": "sec-edgar",
+     "url": "https://www.sec.gov/Archives/edgar/data/886986/000088698626000004/teck-20251231xexx993mda.htm",
+     "n": "Production table, units in thousand tonnes: Red Dog lead 107.0 in 2025, metal contained in concentrate; refined lead at Trail was 80,100 tonnes. 2025 MD&A filed on Form 40-F."
+    },
     "s": "wikipedia",
+    "y": 2025,
     "url": "https://en.wikipedia.org/wiki/Teck_Resources",
     "read": "2026-11"
    },
