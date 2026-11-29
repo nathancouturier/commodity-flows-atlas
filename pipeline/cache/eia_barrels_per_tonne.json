@@ -1,0 +1,12 @@
+{
+ "source": "eia-intl",
+ "file": "raw/eia/INTL.txt",
+ "file_date": "2026-11-22",
+ "series": "EIA international energy data: crude oil production of the United States, thousand barrels a day (TBPD) and thousand metric tons (MT)",
+ "years": [
+  1980,
+  1999
+ ],
+ "method": "median over the years of barrels a day times the days of the year, over tonnes (checks.barrels_per_tonne)",
+ "barrels_per_tonne": 7.332906965143472
+}

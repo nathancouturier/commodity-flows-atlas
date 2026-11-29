@@ -85,7 +85,7 @@ registerLayerModule((m: MLMap) => {
       return;
     }
     const meta = commodityMeta(k);
-    const color = meta ? FAMILY_COLOR[meta.family] : '#3ee6ff';
+    const color = meta ? FAMILY_COLOR[meta.family] : FAMILY_COLOR.freight;
     // with a History year, the table of that year when the measure has a series that holds it (the latest table otherwise)
     Promise.all([loadOptional<CommodityData>(`commodities/${k}.json`), yr != null ? loadHistory(k) : Promise.resolve(null)]).then(([d, h]) => {
       // ignore stale responses

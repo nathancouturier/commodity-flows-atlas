@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type uPlot from 'uplot';
 import { fmt, fmtEst, TOUCH } from '../../lib/format';
+import { HUES } from '../../lib/palette';
 import '../../styles/timechart.css';
 
 export interface TimeSeries {
@@ -97,7 +98,7 @@ export const DAY = 86400;
 export const YEAR = 365.25 * DAY;
 
 const MONO = '11px "IBM Plex Mono", ui-monospace, monospace';
-const MUTED = '#7d8a99';
+const MUTED = HUES.grey;
 const GRID = 'rgba(255,255,255,0.06)';
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** x-axis labels, day first like every other date of the site (uPlot's default writes 3/14). */
@@ -392,12 +393,12 @@ export function TimeChart(props: TimeChartProps) {
               ctx.clip();
               // subtle periods: ribbons along the bottom, so that a long one covers no point marker
               for (const b of layoutBands(u, markersRef.current)) {
-                ctx.fillStyle = (b.m.color ?? '#ff5c7a') + 'd9';
+                ctx.fillStyle = (b.m.color ?? HUES.red) + 'd9';
                 ctx.fillRect(left + b.x1 * dpr, top + ribbonTop(h / dpr, b.row) * dpr, Math.max(2 * dpr, (b.x2 - b.x1) * dpr), RIBBON.h * dpr);
               }
               for (const m of markersRef.current) {
                 if (m.subtle && m.end != null) continue;
-                const c = m.color ?? '#ff5c7a';
+                const c = m.color ?? HUES.red;
                 const x1 = u.valToPos(m.t, 'x', true);
                 if (m.shade && m.end != null) {
                   ctx.fillStyle = c + '26';
@@ -571,8 +572,8 @@ export function TimeChart(props: TimeChartProps) {
             {series.map((s) => (
               <span class="tc-item" key={s.label}>
                 {s.dash ? (
-                  <svg class="tc-dash" viewBox="0 0 16 4" aria-hidden="true">
-                    <line x1="0" y1="2" x2="16" y2="2" stroke={s.color} stroke-width="1.5" stroke-dasharray={s.dash.join(' ')} />
+                  <svg class="tc-dash" viewBox="0 0 12 4" aria-hidden="true">
+                    <line x1="0" y1="2" x2="12" y2="2" stroke={s.color} stroke-width="1.5" stroke-dasharray={s.dash.join(' ')} />
                   </svg>
                 ) : (
                   <i style={{ background: s.color }} />
@@ -599,7 +600,7 @@ export function TimeChart(props: TimeChartProps) {
           <div class="tc-mk-list">
             {mk.slice(0, MK_ROWS).map((m, k) => (
               <div class="tc-mk-row" key={k}>
-                <i style={{ background: m.color ?? '#ff5c7a' }} />
+                <i style={{ background: m.color ?? HUES.red }} />
                 <span>
                   {m.title}
                   {m.tag && <small> · {m.tag}</small>}

@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-11-26, after the eleventh release of audit fixes_
+_Last updated: 2026-11-30, after the eleventh release of audit fixes_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -20,10 +20,10 @@ released. This file is updated at each release.
 | 4 | Data already downloaded and unused | done, released on 23 November in the third and fourth releases. Left: cocoa and coffee product tables (the customs groups exist now), proved oil and gas reserves and refining capacity (not in the EIA file on disk), metals history before 2024 |
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals) |
-| 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 26 November). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, what the owner decides on the questions the release raises |
+| 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 30 November). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, what the owner decides on the questions the release raises |
 | all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release) |
 
-## Eleventh release (26 November 2026): what changed
+## Eleventh release (30 November 2026): what changed
 
 The map itself and the screens it is read on. The audit found the map bare (points M-099, M-107 and M-108: no
 name on it, no scale, a phone that opened on a cut world, a camera that ignored the system's reduced-motion
@@ -56,7 +56,8 @@ that falls outside every shape) and two minor ones. One package corrected them.
   itself (45 kB, with the font's licence beside it): no outside host is asked. They take no click and no hover.
   A country name wins a collision with an asset name. With a colouring on, the country names are white with a
   wider halo. An ocean name or a name of the largest class of countries is left out, not cut, when it would
-  cross an edge of the screen while the map is at rest; names of the smaller classes can be cut by an edge.
+  cross an edge of the screen or when a panel would cover part of it, while the map is at rest; names of the
+  smaller classes can be cut by an edge or half hidden by a panel.
 - The About window credits the lettering (Inter, SIL Open Font License 1.1) and the place names (Natural Earth);
   `NOTICE.md` quotes Natural Earth's terms and `THIRD-PARTY-NOTICES.md` carries the font's licence.
 
@@ -74,7 +75,8 @@ that falls outside every shape) and two minor ones. One package corrected them.
   the published site, because the flight to a passage left its padding on the camera.
 - A resize fits the first view again while the camera is where the atlas put it, so a phone turned on its side
   and back opens on its first view again; once the visitor or a page moved the map, a resize leaves it.
-- **A scale bar in nautical miles** from zoom 4 (below, a length on a world map means little).
+- **A scale bar in nautical miles** from zoom 4 (below, a length on a world map means little). It is a control
+  like the zoom buttons: it takes the pointer.
 - **Particles on both sides of the Pacific**: they are drawn on every copy of the world that is in view (245 of
   the 3,792 main lanes and 27 of the 341 route lines, 301 routes and 40 alternative paths, cross the 180th
   meridian).
@@ -98,7 +100,8 @@ that falls outside every shape) and two minor ones. One package corrected them.
 
 - From 761 to 1,024 px wide and at least 501 px tall, the controls are a column of 276 px at the left and a page
   is a column of 350 to 372 px at the right, one at a time: opening a page folds the controls into their
-  Controls button, closing it gives them back unless the visitor had folded them himself. The legend lies along
+  Controls button, closing it gives them back unless the visitor had folded them himself, and the fold is decided
+  again when the screen changes layout (a rotation, a resize). The legend lies along
   the bottom; the price drawer and the History bar sit right of the controls column. The phone layout (up to
   760 px wide, and any screen up to 1,024 px wide that is 500 px tall or less) and the desktop layout (1,025 px
   and wider) did not move (rectangles compared to the pixel).
@@ -128,17 +131,20 @@ that falls outside every shape) and two minor ones. One package corrected them.
   in the readout is a short dashed line: with Dry bulk it is one colour for a deuteranope.
 - **A test of the colours that share a screen**: their distance for unsimulated vision and under three simulated
   colour-vision deficiencies, with a second cue required (a dash, a glyph, a label, the place) for every pair
-  under the thresholds, and the contrast of every data colour on the land and on the ocean. METHODOLOGY (section
+  under the thresholds, and the contrast of every data colour on the land and on the ocean. Nine of the 31
+  pipelines of the data lie at sea, so a route and a gas pipeline are told apart by their dash, not by their
+  place. METHODOLOGY (section
   16) gives the method, the thresholds, the pairs that stay close and what is not done: no alternative palette
   (it would be a setting to remember, and the site stores nothing), no new hue, the land and the outline of the
   countries as they were.
 
 ### Seven older defects
 
-- **The yearly PortWatch volumes** that the passage pages compare the atlas's tonnages with are summed from the
-  weekly series on every machine. They depended on whether the building machine held PortWatch's daily table,
-  so the next yearly run on GitHub would have moved them. The figures move by 0.06% at the median and by 0.92% at
-  most for a passage and a year (Hormuz, tankers, 2024: 915.7 Mt where the daily sum gave 915.4).
+- **The yearly PortWatch volumes** that the passage pages print and compare the atlas's tonnages with have one
+  reading on every machine. They depended on whether the building machine held PortWatch's daily table, so the
+  next yearly run on GitHub would have moved them. The sums of the daily values, by ship type and for each full
+  year, are now kept in the weekly files themselves (written by the weekly job, which reads the whole table),
+  and the estimates, the checks and the passage pages read them there. No published figure moves.
 - **A file of recorded lanes for every passage**: the pages of the ten passages without recorded lanes no longer
   ask for a file that does not exist and no longer download the whole table (1.8 MB) for nothing.
 - **An unknown board** in the address shows "This board is not in the atlas catalogue." and no longer the heading
@@ -1628,8 +1634,10 @@ These were needed to finish the work; each is reversible.
      second cue, 3.0 for contrast) are the atlas's own rule, taken from the constants of the tool that
      METHODOLOGY section 16 names, not a standard. **No alternative or high-contrast palette, no new hue, the
      outline of the countries not brightened.**
-   - **The yearly PortWatch volumes are sums of weekly means**, one way of summing on every machine, where the
-     building machine summed the daily values.
+   - **The scale bar is a control like the zoom buttons**: a click or a hover on it does nothing, and a drag
+     that starts on it does not move the map.
+   - **A name that a panel covers in part is left out**, as at an edge of the map: at the first view of a window
+     of 1,024 by 768 px the North Pacific and Arctic oceans have no name while the Controls are open.
 
 ## Known limits
 
@@ -1657,10 +1665,8 @@ These were needed to finish the work; each is reversible.
   job has not run on GitHub.
 - Freight market digest: a digest dated after one weekly file fails the checks by design (a weekly file that
   lost its last week, which the table kept between runs makes very unlikely).
-- **The yearly PortWatch volumes are sums of weekly means**: a year's total differs from the sum of the daily
-  values by up to 0.92% for a passage and a year (0.06% at the median; up to 2.9% for one ship type of a small
-  passage, Kerch dry bulk in 2024). METHODOLOGY says so, with the measurement made against the daily pages read
-  on 22 November 2026.
+- IMF PortWatch's own total of a year's volume at a passage is not always the sum of its five ship types (the
+  largest gap seen is 0.0008 Mt a year); the atlas keeps PortWatch's total.
 - **The weekly PortWatch step has 25 minutes**: at its slowest pace that leaves room for a table of about
   107,000 rows, about 140 weekly runs from now (80,724 rows on 26 November 2026); a test warning says when the
   table passes it.
@@ -1798,8 +1804,7 @@ These were needed to finish the work; each is reversible.
   phone's while it is shown (focus, text, the open page and the zoom are kept). At 768 px wide, with a page
   open, a hover card (280 px) is wider than the free strip and runs about 25 px under the page. The vertical
   position of the first view varies by up to about 19 px between loads, because the legend is still settling
-  when the camera reads it. The price drawer covers the lower part of an open page, as on a phone. A rotation
-  with a page open keeps the controls folded. Under a touch screen some buttons are under 34 px tall on every
+  when the camera reads it. The price drawer covers the lower part of an open page, as on a phone. Under a touch screen some buttons are under 34 px tall on every
   layout (action buttons 29.4 px, section fold buttons 28 px).
 - **Colours.** For a deuteranope Dry bulk and Container are one colour, and so are the Weather and Policy
   kinds of event: the dash and the word carry the difference. The land is 1.12:1 on the ocean and the outline of
@@ -1808,6 +1813,8 @@ These were needed to finish the work; each is reversible.
   the routes do not read on the trunk of the corridor from Hormuz to Bab el-Mandeb at zoom 3.6. The Container
   class is drawn on four routes and is not named in the legend. The tick of the History bar and the marker of
   the price drawer give the date and the title of an event, not its kind.
+- The head of a route page is 7 px taller than before: the pattern of the vessel class takes a line of its own
+  beside a long class name.
 - The Sources tab of the About window shows the name, publisher, licence and update rhythm of a source, never
   what the atlas uses it for (that is in `DATA_SOURCES.md`).
 - The note of the Ghawar field says "Arabian Gulf"; the map and the other texts of the site write "Persian Gulf".
@@ -1955,7 +1962,8 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     of Japan, South China Sea, Gulf of Mexico): keep them all, or strike some (one line of a file each)? (b)
     Spain and Norway are in the largest class of names because of the Canary Islands and Svalbard: leave the
     convention, or set these two by hand? (c) On a phone's first view the ocean names that would be cut by the
-    edge are left out: acceptable, or should their points be moved inward? (d) Should the same rule cover the
+    edge are left out, and so is a name that a panel would cover in part (the North Pacific and the Arctic at
+    1,024 by 768 px with the Controls open): acceptable, or should such names be moved clear instead? (d) Should the same rule cover the
     22 seas of the second rank (SEA OF OKHOTSK is cut at the right edge of a 1,920 by 1,080 first view)? (e) The
     note of the Ghawar field says "Arabian Gulf": should it follow the map's "Persian Gulf"?
 39. **The map's first view and controls.** (a) A phone opens on the whole trading world, small: keep? (b) A

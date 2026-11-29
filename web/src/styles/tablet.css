@@ -100,6 +100,10 @@
   html .app .detail-panel.open {
     transform: none;
   }
+  /* as on a desktop, below the top bar (10) that holds the search results: the phone's 11 (app.css) would draw the page over them */
+  html .app .detail-panel {
+    z-index: 9;
+  }
   /* the History bar crosses the page's column: the page ends above it (--tl-h is set by Timeline.tsx), so that its last rows can be read */
   html .app.tl-open .detail-panel,
   html .app.tl-open .detail-panel.snap-peek,

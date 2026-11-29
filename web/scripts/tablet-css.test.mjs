@@ -19,6 +19,7 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const tabletCss = read('src/styles/tablet.css');
 const appCss = read('src/styles/app.css');
 const drawersCss = read('src/styles/drawers.css');
+const tokensCss = read('src/styles/tokens.css');
 const mainTsx = read('src/main.tsx');
 
 /** The block of the one @media rule: its condition and its body, found by balancing the braces. */
@@ -100,6 +101,47 @@ test('the folded Controls button keeps its width with History open', () => {
 test('the page ends above the History bar', () => {
   const { body } = theBlock(tabletCss);
   assert.match(body, /html \.app\.tl-open \.detail-panel[^{}]*\{\s*bottom: calc\(var\(--tl-h, 0px\) \+ var\(--gap\) \* 2\);/);
+});
+
+const ruleOf = (body, selector) => {
+  const found = [...body.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => sel.split(',').map((x) => norm(x)).includes(selector));
+  assert.ok(found.length, `a rule for ${selector}`);
+  return found.map(([, , decl]) => norm(decl));
+};
+const zOf = (css, selector) => {
+  const m = new RegExp(`(?:^|\\})\\s*${selector.replace(/[.]/g, '\\.')}\\s*\\{[^{}]*?z-index:\\s*(\\d+)`).exec(stripComments(css));
+  assert.ok(m, `the z-index of ${selector} in app.css`);
+  return Number(m[1]);
+};
+
+test('the page is below the top bar, as on a desktop, so that the search results are not under it', () => {
+  const { body } = theBlock(tabletCss);
+  const own = ruleOf(body, 'html .app .detail-panel').filter((d) => /z-index/.test(d));
+  assert.equal(own.length, 1, 'one z-index rule for the page');
+  const z = Number(/z-index: (\d+);/.exec(own[0])[1]);
+  assert.ok(z < zOf(appCss, '.topbar'), 'below the top bar, which holds the search results');
+  assert.equal(z, zOf(appCss, '.detail-panel'), 'the desktop value');
+  assert.ok(zOf(appCss, '.topbar') > zOf(appCss, '.side-panel'), 'the top bar is above the controls column');
+  // the price drawer and the History bar are meant to cover the page
+  const drawers = ruleOf(body, 'html .app .pd').concat(ruleOf(body, 'html .app .tl')).filter((d) => /z-index/.test(d));
+  assert.ok(drawers.length >= 1);
+  for (const d of drawers) assert.ok(Number(/z-index: (\d+);/.exec(d)[1]) > z, 'the drawers are above the page');
+});
+
+test('the columns: the width of the page, the left edge of the drawers and the width of the legend beside a page', () => {
+  const { body } = theBlock(tabletCss);
+  assert.match(body, /--detail-w: clamp\(320px, 46vw, 372px\);/, 'the width of the page column');
+  const drawerRule = [...body.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, sel]) => /html \.app \.pd,\s*html \.app \.tl,/.test(sel));
+  assert.ok(drawerRule, 'the rule of the drawers');
+  assert.match(norm(drawerRule[2]), /left: calc\(var\(--panel-w\) \+ var\(--gap\) \* 2\);/, 'the drawers start right of the controls column');
+  assert.match(norm(drawerRule[2]), /right: var\(--gap\);/);
+  assert.match(norm(ruleOf(body, 'html .app.detail-open .legend-dock').join(' ')), /max-width: calc\(100% - var\(--detail-w\) - var\(--gap\) \* 3\);/, 'the legend stops short of the page');
+  assert.match(norm(ruleOf(body, 'html .app.pd-open .legend-dock').join(' ')), /max-width: var\(--panel-w\);/, 'the legend sits in the controls column under a drawer');
+  // the page column and the controls column leave room: the narrowest tablet (761 px) holds both side by side with the bar of the legend
+  const detailMin = 320;
+  const panelW = Number(/--panel-w:\s*(\d+)px/.exec(stripComments(tokensCss))?.[1]);
+  assert.ok(panelW > 200 && panelW < 330, 'the controls column width is read from tokens.css');
+  assert.ok(761 - detailMin - panelW > 100, 'a tablet has at least 100 px of map between the columns');
 });
 
 // ---------------------------------------------------------------- the partition of the three layouts

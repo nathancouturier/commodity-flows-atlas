@@ -995,8 +995,9 @@ export interface PortwatchSeries {
   name?: string;
   /** PortWatch's estimated trade volume of the transiting vessels (tonnes of cargo, not deadweight), Mt per day */
   vol?: { unit: string; tanker: number[]; dry: number[]; container: number[]; other: number[]; total: number[] };
-  /** complete calendar years: transits and estimated trade volume (Mt) */
-  annual?: { years: number[]; transits: number[]; mt: number[] };
+  /** complete calendar years: transits and estimated trade volume (Mt), the sums of the daily values; `vol` is the volume by vessel type
+   * (to the tonne, one value per year; `total` is `mt` before its rounding to 0.1; container and other are the cargo ships together) */
+  annual?: { years: number[]; transits: number[]; mt: number[]; vol?: { tanker: number[]; dry: number[]; container: number[]; other: number[]; total: number[] } };
   headline?: Fig;
   headlineVol?: Fig;
   /** the last `days` days against the same days a year earlier and the average of `refYear` scaled to the same length (transits; Mt of estimated trade volume) */

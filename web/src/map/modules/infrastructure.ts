@@ -266,7 +266,7 @@ registerLayerModule((m) => {
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 13, 6, 20],
       'circle-color': 'rgba(62,230,255,0.12)',
-      'circle-stroke-color': '#3ee6ff',
+      'circle-stroke-color': FAMILY_COLOR.freight,
       'circle-stroke-width': 1.5,
     },
   });

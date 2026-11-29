@@ -28,7 +28,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALT_DASH, C, DASH_VOCABULARY, EVENT_COLOR, FAMILY_COLOR, HUES, NEUTRAL_LINE, PIPELINE_COLOR, PIPELINE_DASH, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, dashDistinct, statusDecoration, statusRingSvg } from '../src/lib/palette.ts';
+import { ALT_DASH, C, DASH_VOCABULARY, EVENT_COLOR, FAMILY_COLOR, HUES, NEUTRAL_LINE, PIPELINE_COLOR, PIPELINE_DASH, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, dashDistinct, isDashed, statusDecoration, statusRingSvg } from '../src/lib/palette.ts';
 import { LABEL_COLOR } from '../src/map/labelRules.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -39,13 +39,6 @@ const PALETTE_FILE = 'lib/palette.ts';
 const HUE_LITERALS_ALLOWED = [
   { file: 'components/ui.tsx', hex: '#3ee6ff', count: 1, reason: 'the brand mark (the arc of the logo), not a code' },
   { file: 'components/ui.tsx', hex: '#ffb547', count: 1, reason: 'the brand mark (the dot of the logo), not a code' },
-  { file: 'components/LayerSwitches.tsx', hex: '#3ee6ff', count: 1, reason: 'the accent of an infrastructure switch that is on' },
-  { file: 'components/charts/TimeChart.tsx', hex: '#7d8a99', count: 1, reason: 'the muted ink of the chart axes and readout (its own constant)' },
-  { file: 'components/charts/TimeChart.tsx', hex: '#ff5c7a', count: 3, reason: 'the colour of a marker that has none: the ribbon, the tick and the hover list' },
-  { file: 'components/views/BoardView.tsx', hex: '#7d8a99', count: 1, reason: 'fallback of a CSS variable inside an SVG attribute' },
-  { file: 'components/views/BoardView.tsx', hex: '#9db7ff', count: 1, reason: 'fallback of a CSS variable inside an SVG attribute' },
-  { file: 'map/modules/choropleth.ts', hex: '#3ee6ff', count: 1, reason: 'the colouring of a commodity that has no family' },
-  { file: 'map/modules/infrastructure.ts', hex: '#3ee6ff', count: 1, reason: 'the selected-asset ring, the accent' },
   { file: 'map/labelRules.ts', hex: '#05090f', count: 1, reason: 'the halo of the names is the ocean colour; a pure module with no value import (checked below against `C.ocean`)' },
 ];
 
@@ -236,12 +229,14 @@ test('cues exist for routes: the four vessel patterns are told apart from each o
     }
   }
   for (const s of SEGMENTS) {
+    assert.ok(isDashed(ROUTE_DASH[s]), `the ${s} pattern ${JSON.stringify(ROUTE_DASH[s])} has a gap: an even list of positive numbers, no more than the module's share drawn (a solid line is not a pattern)`);
     for (const v of DASH_VOCABULARY) {
       if (v.dash === ROUTE_DASH[s]) continue; // the entry of the route itself
       assert.ok(dashDistinct(ROUTE_DASH[s], v.dash), `the ${s} route pattern ${JSON.stringify(ROUTE_DASH[s])} is not told apart from "${v.name}" ${JSON.stringify(v.dash)}`);
     }
     assert.notDeepEqual(ROUTE_DASH[s], ALT_DASH, `${s} must not draw as an alternative routing`);
   }
+  for (const v of DASH_VOCABULARY) assert.ok(isDashed(v.dash), `"${v.name}" ${JSON.stringify(v.dash)} has a gap`);
   // the two patterns that exist (ALT_DASH, PIPELINE_DASH) are not asked to differ from each other: one is a sea or land route, the other a pipeline
   // the rule itself, on its three clauses and on the pair that made Container's first choice fail
   assert.ok(dashDistinct([6, 3], [6, 2, 1, 2]), 'the numbers of elements differ');
@@ -259,7 +254,7 @@ test('cues exist for routes: a lane and a route of one colour differ in the dash
   // a lane is solid, or ALT_DASH (a mixed lane, an overland arc); a route carries its pattern
   for (const [f, s] of pairs) {
     for (const [what, laneDash] of [['solid lane', null], ['mixed lane or overland arc', ALT_DASH]]) {
-      const differs = laneDash === null ? ROUTE_DASH[s].length > 0 : dashDistinct(laneDash, ROUTE_DASH[s]);
+      const differs = isDashed(ROUTE_DASH[s]) && dashDistinct(laneDash ?? [1, 0], ROUTE_DASH[s]);
       assert.ok(differs, `a ${f} ${what} and a ${s} route are of one colour and not told apart`);
     }
   }
@@ -336,6 +331,14 @@ test('the chart draws a series\' dash on its line and in its readout, and leaves
   assert.match(tc, /s\.dash \? \(\s*<svg class="tc-dash"[^>]*aria-hidden="true">\s*<line [^>]*stroke=\{s\.color\}[^>]*stroke-dasharray=\{s\.dash\.join\(' '\)\}/, 'the readout shows a line sample with the series\' colour and dash');
   assert.match(tc, /\) : \(\s*<i style=\{\{ background: s\.color \}\} \/>\s*\)\}/, 'the other series keep the dot');
   assert.match(fs.readFileSync(path.join(SRC, 'styles/timechart.css'), 'utf8'), /\.tc-item svg\.tc-dash \{/, 'the sample has its rule');
-  // the sample's width holds two dashes of the pattern at least (the viewBox is 16 wide)
-  assert.ok(PW_DASH.container[0] + PW_DASH.container[1] + PW_DASH.container[0] <= 16, 'the sample shows a dash, a gap and a dash');
+  // the sample shows a dash, a gap and the start of the next dash, and no more: the width of the css, of the viewBox and of the line are one number,
+  // and it is narrow enough for the readout of the passage chart at 1440 px not to wrap to a third row (measured in a browser: 13 px holds, 14 px wraps)
+  const css = fs.readFileSync(path.join(SRC, 'styles/timechart.css'), 'utf8');
+  const width = Number(/\.tc-item svg\.tc-dash \{\s*width: (\d+)px;/.exec(css)?.[1]);
+  assert.match(tc, new RegExp(`<svg class="tc-dash" viewBox="0 0 ${width} 4"`), 'the viewBox is as wide as the css');
+  assert.match(tc, new RegExp(`<line x1="0" y1="2" x2="${width}" y2="2"`), 'the line is as long as the viewBox');
+  const [dash, gap] = PW_DASH.container;
+  assert.ok(width > dash + gap, 'the sample shows a dash, a gap and the start of the next dash');
+  assert.ok(width < dash + gap + dash, 'and not the whole of the next dash');
+  assert.ok(width <= 13, 'narrow enough for the readout of the passage chart to keep its two rows at 1440 px');
 });

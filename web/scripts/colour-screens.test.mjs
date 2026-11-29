@@ -26,7 +26,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALT_DASH, C, DASH_PERIOD_RATIO, DASH_SHARE_GAP, EVENT_COLOR, FAMILY_COLOR, HUES, NEUTRAL_LINE, PIPELINE_COLOR, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, dashDistinct } from '../src/lib/palette.ts';
+import { feature } from 'topojson-client';
+import { ALT_DASH, C, DASH_MAX_SHARE, DASH_PERIOD_RATIO, DASH_SHARE_GAP, EVENT_COLOR, FAMILY_COLOR, HUES, NEUTRAL_LINE, PIPELINE_COLOR, PIPELINE_DASH, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, dashDistinct, isDashed } from '../src/lib/palette.ts';
 import { CONTRAST_MIN, CVD_FLOOR, CVD_TARGET, MATRICES, NORMAL_FLOOR, contrast, deltaE, simulate } from './cvd.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -100,8 +101,15 @@ const EV = {
   routeLegend: FILE('components/Legend.tsx', /<RouteSwatch segment=\{s\} \/>\s*\{SEGMENT_LABEL\[s\]\}/, 'the legend names each vessel class beside its swatch (components/Legend.tsx)'),
   routeHover: FILE('map/modules/routes.ts', /vesselName\(r\.vclass\)/, 'the hover of a route names its vessel class (map/modules/routes.ts)'),
   pipelineHover: FILE('map/modules/infrastructure.ts', /label: f\.p\.name/, 'the hover of a pipeline names it (map/modules/infrastructure.ts)'),
-  pipelineOnLand: FILE('map/modules/infrastructure.ts', /f\.p\.type === 'pipeline'/, 'a pipeline is an asset of the infrastructure layer, drawn from its own geometry on land (map/modules/infrastructure.ts); a route is a sea route (data/freight/routes.geo.json)'),
-  accentRing: FILE('map/modules/infrastructure.ts', new RegExp(`'circle-stroke-color': '${HUES.cyan}'`), 'the accent is the ring of the opened asset (map/modules/infrastructure.ts)'),
+  productsOnLand: {
+    says: 'every products pipeline of data/infrastructure/pipelines.geojson (Colonial) lies on land, read against the country shapes of data/geo/countries.topo.json; a Tankers route is a sea route',
+    ok: () => {
+      const products = PIPELINES.filter((f) => f.properties.product === 'products');
+      return products.length > 0 && products.every((f) => seaShare(f) <= LAND_SEA_SHARE);
+    },
+  },
+  pipelineNotInLegend: FILE('components/Legend.tsx', /^(?![\s\S]*PIPELINE_COLOR)[\s\S]*Dashed pipeline = not operating/, 'the legend does not key the colours of the pipelines: it holds the overland item and the note on a dashed pipeline only (components/Legend.tsx)'),
+  accentRing: FILE('map/modules/infrastructure.ts', /'circle-stroke-color': FAMILY_COLOR\.freight/, 'the accent is the ring of the opened asset (map/modules/infrastructure.ts)'),
   noFreightCommodity: {
     says: 'no commodity of the atlas is of the Freight family, so no lane takes the accent (data/commodities)',
     ok: () => {
@@ -129,15 +137,62 @@ const EV = {
   priceChip: FILE('components/PriceDrawer.tsx', /<span class="pd-chip-name" title=\{d\.meta\.name\}>/, 'the price drawer names each charted series beside its colour (components/PriceDrawer.tsx)'),
 };
 
+/** The country shapes the map draws, and the pipelines of the data: which of them lie at sea is read from the two, never typed. */
+const LAND = (() => {
+  const topo = JSON.parse(read(path.join(ROOT, 'data/geo/countries.topo.json')));
+  const rings = [];
+  for (const f of feature(topo, topo.objects.countries).features) {
+    for (const poly of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) {
+      const xs = poly[0].map((p) => p[0]);
+      const ys = poly[0].map((p) => p[1]);
+      rings.push({ poly, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+    }
+  }
+  return rings;
+})();
+const inRing = (x, y, r) => {
+  let c = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
+  return c;
+};
+const onLand = (x, y) => LAND.some(({ poly, box }) => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3] && inRing(x, y, poly[0]) && !poly.slice(1).some((h) => inRing(x, y, h)));
+const km = (a, b) => {
+  const t = Math.PI / 180;
+  const h = Math.sin(((b[1] - a[1]) * t) / 2) ** 2 + Math.cos(a[1] * t) * Math.cos(b[1] * t) * Math.sin(((b[0] - a[0]) * t) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+};
+/** The share of a line, sampled every 10 km along its segments, that lies outside every country shape. */
+const seaShare = (f) => {
+  const c = f.geometry.coordinates;
+  let n = 0;
+  let sea = 0;
+  for (let i = 0; i < c.length - 1; i++) {
+    const k = Math.max(1, Math.ceil(km(c[i], c[i + 1]) / 10));
+    for (let s = 0; s <= k; s++) {
+      n++;
+      if (!onLand(c[i][0] + ((c[i + 1][0] - c[i][0]) * s) / k, c[i][1] + ((c[i + 1][1] - c[i][1]) * s) / k)) sea++;
+    }
+  }
+  return sea / n;
+};
+const PIPELINES = JSON.parse(read(path.join(ROOT, 'data/infrastructure/pipelines.geojson'))).features;
+/** The country shapes are coarse: a line on land may show a few samples at sea along a coast. A pipeline is at sea when more than this of it is. */
+const LAND_SEA_SHARE = 0.05;
+const SUBSEA_SEA_SHARE = 0.25;
+const SUBSEA = PIPELINES.filter((f) => seaShare(f) >= SUBSEA_SEA_SHARE);
+
 /** Proofs for the cue `dash`: a function that is true when the two marks of the pair are drawn with patterns that differ. */
-const dashRouteRoute = (x, y) => () => dashDistinct(ROUTE_DASH[x], ROUTE_DASH[y]);
-const dashLaneRoute = (x) => () => ROUTE_DASH[x].length > 0 && dashDistinct(ALT_DASH, ROUTE_DASH[x]); // a solid lane, or a mixed lane or overland arc drawn ALT_DASH
+const SOLID = [1, 0]; // a lane, and a pipeline that is operating
+const dashRouteRoute = (x, y) => () => isDashed(ROUTE_DASH[x]) && isDashed(ROUTE_DASH[y]) && dashDistinct(ROUTE_DASH[x], ROUTE_DASH[y]);
+const dashLaneRoute = (x) => () => isDashed(ROUTE_DASH[x]) && dashDistinct(SOLID, ROUTE_DASH[x]) && dashDistinct(ALT_DASH, ROUTE_DASH[x]); // a solid lane, or a mixed lane or overland arc drawn ALT_DASH
+const dashPipelineRoute = (x) => () => isDashed(ROUTE_DASH[x]) && dashDistinct(SOLID, ROUTE_DASH[x]) && isDashed(PIPELINE_DASH) && dashDistinct(PIPELINE_DASH, ROUTE_DASH[x]); // an operating pipeline is solid, one that is not operating is PIPELINE_DASH
 const dashChart = (x, y) => () => Boolean(PW_DASH[x]) !== Boolean(PW_DASH[y]);
 
 /** The test of `palette.test.mjs` that backs each cue that is built, by the beginning of its title. */
 const BACKED_BY = { dash: ['cues exist for routes', 'cues exist for charts'], glyph: ['cues exist for statuses'] };
 
-const SEA_LAND = 'a route is a sea route and a pipeline is on land';
+const SEA_LAND = 'a Tankers route is a sea route and the products pipeline is on land';
+const HOVER_ONLY = 'the word is in the hover of a pipeline only: the legend does not key the colours of the pipelines';
 const ACCENT = 'the freight cyan is the accent that rings the opened asset and marks the Freight family; it is the colour of no lane, route or pipeline';
 const WORDS_LANE = 'a lane is named by its commodity in its hover and its family in the legend';
 const KIND_WORDS = 'the kind of an event is a word on its page and in the lists of events and in the price drawer; the tick of the History bar gives the date and the title, not the kind';
@@ -154,20 +209,20 @@ const ALLOWED = [
   ['map lines', 'route:dry', 'route:container', 'dash', 'the Dry bulk and Container patterns differ by the rule of dashDistinct, and the deuteranope sees one colour', dashRouteRoute('dry', 'container')],
   ['map lines', 'lane:softs', 'route:dry', 'dash', 'a Dry bulk route is dashed, a Softs lane solid or [2, 2]; the two differ only under tritanopia', dashLaneRoute('dry')],
   ['map lines', 'lane:softs', 'route:gas', 'dash', 'a Gas carriers route is drawn in dots, a Softs lane solid or [2, 2]', dashLaneRoute('gas')],
-  ['map lines', 'lane:energy', 'pipeline:products', 'label', `two ambers; ${'the hover of a pipeline names it, the hover of a lane names its commodity'}`, ['pipelineHover', 'laneHover']],
-  ['map lines', 'route:tanker', 'pipeline:products', 'place', `two ambers; ${SEA_LAND}`, ['pipelineOnLand', 'routeHover']],
+  ['map lines', 'lane:energy', 'pipeline:products', 'label', `two ambers; ${HOVER_ONLY}; the hover of a pipeline names it, the hover of a lane names its commodity`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
+  ['map lines', 'route:tanker', 'pipeline:products', 'place', `two ambers; ${SEA_LAND}`, ['productsOnLand', 'routeHover']],
   ['map lines', 'lane:metals', 'lane:softs', 'label', `the two differ only under tritanopia; ${WORDS_LANE}`, ['laneLegend', 'laneHover']],
-  ['map lines', 'lane:metals', 'pipeline:gas', 'label', `the two differ only under tritanopia; the hover of a pipeline names it, ${WORDS_LANE}`, ['pipelineHover', 'laneHover']],
-  ['map lines', 'lane:softs', 'pipeline:products', 'label', 'a pale amber and a green, one colour to a protanope; the hover of a pipeline names it, a lane is named by its commodity', ['pipelineHover', 'laneHover']],
-  ['map lines', 'lane:softs', 'pipeline:gas', 'label', `two greens; the hover of a pipeline names it, ${WORDS_LANE}`, ['pipelineHover', 'laneHover']],
+  ['map lines', 'lane:metals', 'pipeline:gas', 'label', `the two differ only under tritanopia; ${HOVER_ONLY}; the hover of a pipeline names it, ${WORDS_LANE}`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
+  ['map lines', 'lane:softs', 'pipeline:products', 'label', `a pale amber and a green, one colour to a protanope; ${HOVER_ONLY}; the hover of a pipeline names it, a lane is named by its commodity`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
+  ['map lines', 'lane:softs', 'pipeline:gas', 'label', `two greens; ${HOVER_ONLY}; the hover of a pipeline names it, ${WORDS_LANE}`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
   ['map lines', 'lane:metals', 'accent:freight', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
   ['map lines', 'lane:softs', 'accent:freight', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
   ['map lines', 'accent:freight', 'route:dry', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
   ['map lines', 'accent:freight', 'route:gas', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
   ['map lines', 'accent:freight', 'route:container', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
   ['map lines', 'accent:freight', 'pipeline:gas', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
-  ['map lines', 'route:dry', 'pipeline:gas', 'place', `lavender and teal, close under tritanopia; ${SEA_LAND}`, ['pipelineOnLand', 'routeLegend']],
-  ['map lines', 'route:gas', 'pipeline:gas', 'place', `two teals; ${SEA_LAND}, and the legend names the vessel class of a route`, ['pipelineOnLand', 'routeLegend']],
+  ['map lines', 'route:dry', 'pipeline:gas', 'dash', 'lavender and teal, close under tritanopia; some of the gas pipelines lie at sea, where Dry bulk routes run along them, so the place does not tell them apart: a Dry bulk route is drawn in long dashes, a pipeline that is operating solid and one that is not operating dashed with its own pattern', dashPipelineRoute('dry')],
+  ['map lines', 'route:gas', 'pipeline:gas', 'dash', 'two teals; some of the gas pipelines lie at sea, where Gas carriers routes run along them, so the place does not tell them apart: a Gas carriers route is drawn in dots, a pipeline that is operating solid and one that is not operating dashed with its own pattern', dashPipelineRoute('gas')],
   // ---- map points
   ['map points', 'status:damaged', 'status:closed', 'glyph', 'a round badge with an exclamation mark against a round badge with a cross; the two rings differ in width', ['statuses']],
   ['map points', 'status:damaged', 'chokepoint', 'glyph', 'one red: the ring of a damaged asset sits on an icon and carries a round badge, the chokepoint is a round marker with a pulse and no icon', ['statuses']],
@@ -279,6 +334,29 @@ test('screens: the figures of every pair under a threshold are printed', (t) => 
     const mine = rows.filter((r) => r.startsWith(`${screen.name}: `));
     if (mine.length) t.diagnostic(mine.map((r) => r.slice(screen.name.length + 2)).join('; '));
   }
+});
+
+test('the gas pipelines that lie at sea are the reason the gas pairs rest on the dash and not on the place', (t) => {
+  assert.ok(PIPELINES.length > 20, 'the pipelines were read');
+  assert.ok(SUBSEA.length > 0, 'some pipelines of the data lie at sea (read against the country shapes): if none does, the place cue may be used again');
+  t.diagnostic(`${SUBSEA.length} of ${PIPELINES.length} pipelines lie at sea for ${SUBSEA_SEA_SHARE * 100}% or more of their line: ${SUBSEA.map((f) => `${f.properties.name} (${f.properties.product}, ${(seaShare(f) * 100).toFixed(0)}%)`).join('; ')}`);
+  assert.ok(SUBSEA.some((f) => f.properties.product === 'gas'), 'a gas pipeline lies at sea');
+  // the pairs of a gas pipeline with a route of a vessel class rest on the dash, never on the place
+  for (const e of ALLOWED.filter((x) => (x.a === 'pipeline:gas' && x.b.startsWith('route:')) || (x.b === 'pipeline:gas' && x.a.startsWith('route:')))) {
+    assert.equal(e.cue, 'dash', `${e.a} and ${e.b} rest on the dash: a gas pipeline can lie at sea, where a route runs along it`);
+  }
+  // a cue that says "on land" is true only where the data says it
+  for (const e of ALLOWED.filter((x) => x.cue === 'place' && /on land/.test(x.reason))) {
+    assert.ok(e.proof.includes('productsOnLand'), `${e.a} and ${e.b}: "on land" is read from the data`);
+    assert.ok(!/gas/.test(`${e.a} ${e.b}`), `${e.a} and ${e.b}: no gas pipeline is said to lie on land`);
+  }
+});
+
+test('isDashed: a pattern with a gap, and a solid line written as a pattern is not one', () => {
+  for (const d of [ALT_DASH, PIPELINE_DASH, ...Object.values(ROUTE_DASH), PW_DASH.container]) assert.ok(isDashed(d), `${JSON.stringify(d)} is dashed`);
+  for (const d of [[], [6], [6, 0], [1, 0], [3, 0], [0, 3], [6, -1], [6, 2, 1], [6, NaN], [18, 2], [DASH_MAX_SHARE * 10, (1 - DASH_MAX_SHARE) * 10 - 0.01]]) assert.equal(isDashed(d), false, `${JSON.stringify(d)} is not`);
+  assert.ok(isDashed([DASH_MAX_SHARE * 10, (1 - DASH_MAX_SHARE) * 10 + 0.01]));
+  assert.equal(dashDistinct(SOLID, [6, 0]), true, 'the rule of dashDistinct alone takes [6, 0] for a pattern: isDashed is what rejects it');
 });
 
 // ---------------------------------------------------------------- 3. contrast
@@ -410,6 +488,21 @@ test('METHODOLOGY states the thresholds, the dash rule and the figures that the 
   const pat = section.match(/dashed with (\d+) px drawn and (\d+) px empty/);
   assert.ok(pat, 'the section states the pattern of the Container series');
   assert.deepEqual([num(pat[1]), num(pat[2])], PW_DASH.container);
+
+  const gap = section.match(/an even number of elements, each above 0, with at most (\d+\.\d+) of the length drawn/);
+  assert.ok(gap, 'the section states what a pattern with a gap is');
+  assert.equal(num(gap[1]), DASH_MAX_SHARE);
+  const wide = section.match(/the same pattern, (\d+) px wide/);
+  assert.ok(wide, 'the section states the width of the sample of the readout');
+  assert.match(src('styles/timechart.css'), new RegExp(`\\.tc-item svg\\.tc-dash \\{\\s*width: ${wide[1]}px;`), 'the css gives the sample that width');
+
+  const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  const sea = section.match(/(\w+) of the (\d+) pipelines of `data\/infrastructure\/pipelines\.geojson` lie at sea for a quarter or more of their line, read against the country shapes the map draws, and all \w+ carry gas/);
+  assert.ok(sea, 'the section says how many pipelines lie at sea');
+  assert.equal(SUBSEA_SEA_SHARE, 0.25, 'a quarter');
+  assert.equal(sea[1].toLowerCase(), WORDS[SUBSEA.length], 'the number of pipelines at sea, as the data and the country shapes give it');
+  assert.equal(num(sea[2]), PIPELINES.length, 'of the pipelines of the file');
+  assert.ok(SUBSEA.every((f) => f.properties.product === 'gas'), 'all of them carry gas');
 
   const s = STATED();
   const stated = section.match(/[Tt]he land is (\d+\.\d+):1 on the ocean; the country outline is (\d+\.\d+):1 on the ocean and (\d+\.\d+):1 on the land/);

@@ -397,11 +397,11 @@ class G9Methodology(unittest.TestCase):
         self.assertNotIn("Hormuz crude oil \"up to\": 601.4 or 601.7 Mt", self.text)
         chk = {c["id"]: c for c in load(DATA, "freight", "chokepoints.json")}
         hormuz = next(e for e in chk["hormuz"]["estimates"] if e["p"] == "crude-oil")
-        self.assertNotIn("capped", hormuz["hi"]["n"])  # the example of the weekly reading is a figure that the reading moves: Lombok iron ore
+        self.assertNotIn("capped", hormuz["hi"]["n"])  # the figure that a capped estimate shows is the cap's own: Lombok iron ore, below
         self.assertIn("up to 40.1% (751 Mt, not capped", self.text)
         lombok = next(e for e in chk["lombok"]["estimates"] if e["p"] == "iron-ore")
-        self.assertEqual(lombok["mt"][1], 949.9)
-        self.assertIn(f'Lombok iron ore "up to": {lombok["mt"][1]} Mt; 950.3 Mt before', self.text)
+        self.assertEqual(lombok["mt"][1], 950.3)  # PortWatch's dry bulk at Lombok in 2024 as the sum of its daily values (one reading, see annual.vol)
+        self.assertIn(f'Lombok iron ore "up to": {lombok["mt"][1]} Mt)', self.text)
         self.assertIn("It binds on four groups of 138 estimates", self.text)
         whole = sum(len(c["estimates"]) for c in chk.values() if any(t["regime"] == "whole" for t in (c.get("typeNotes") or {}).values()))
         self.assertGreater(whole, 100)  # the 138 of the review: the estimates of the types under the whole-volume regime

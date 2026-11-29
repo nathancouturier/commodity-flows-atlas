@@ -74,6 +74,30 @@ function check(file) {
   visit(doc, '$');
 }
 
+/** The yearly volumes of a weekly file (annual.vol: Mt by vessel type for each full year, the sums of the daily values that
+ * pipeline/freight/build_portwatch.py writes with annual.mt, which is their total to 0.1). The checks, the estimates and the passage
+ * page all read them. The four types add up to PortWatch's own total within a rounding of its tonnes (0.0008 Mt at most in the files of
+ * 22 November 2026): a mixed-up list is far outside 0.5% of the total. */
+function checkAnnualVolumes(id, a) {
+  const at = `freight/portwatch/${id}.json: annual`;
+  const types = ['tanker', 'dry', 'container', 'other', 'total'];
+  const n = a.years.length;
+  if (!a.vol || types.some((k) => !Array.isArray(a.vol[k]) || a.vol[k].length !== n || a.vol[k].some((x) => !Number.isFinite(x) || x < 0))) {
+    errors.push(`${at}.vol missing, or a list that is not one number for each of the ${n} years`);
+    return;
+  }
+  if (!Array.isArray(a.mt) || a.mt.length !== n) {
+    errors.push(`${at}.mt is not one number for each of the ${n} years`);
+    return;
+  }
+  a.years.forEach((y, i) => {
+    const total = a.vol.total[i];
+    if (Math.abs(total - a.mt[i]) > 0.05 + 1e-6) errors.push(`${at}.vol.total (${total}) and annual.mt (${a.mt[i]}) differ in ${y}`);
+    const sum = types.slice(0, 4).reduce((t, k) => t + a.vol[k][i], 0);
+    if (Math.abs(sum - total) > 0.005 * total + 0.01) errors.push(`${at}.vol of ${y}: the four vessel types add up to ${sum.toFixed(3)} Mt, not ${total}`);
+  });
+}
+
 /** PortWatch series and the lane table of the chokepoint pages: a weekly job that built too few series, or a
  * build that lost chokepoint-lanes.json, must not pass. */
 function checkChokepoints() {
@@ -98,6 +122,7 @@ function checkChokepoints() {
       if (lens.some((n) => n <= 0 || n !== lens[0])) errors.push(`freight/portwatch/${c.id}.json: ${name} series missing or of unequal length (${lens.join(', ')})`);
     }
     if (!doc.annual || !Array.isArray(doc.annual.years)) errors.push(`freight/portwatch/${c.id}.json: no annual block`);
+    else checkAnnualVolumes(c.id, doc.annual);
   }
   const lanes = read('freight/chokepoint-lanes.json');
   if (lanes) {

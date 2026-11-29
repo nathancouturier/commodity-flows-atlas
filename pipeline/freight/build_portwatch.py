@@ -11,7 +11,9 @@ Input   pipeline/cache/portwatch/daily_<year>.csv.gz (the daily table, one file 
         data/freight/chokepoints.json                (maps PortWatch ids to atlas chokepoint ids)
 Output  data/freight/portwatch/<chokepoint id>.json  weekly averages of daily vessel counts and of
                                                      PortWatch's estimated trade volume, by vessel type,
-                                                     plus the headline figures of the chokepoint card
+                                                     plus the headline figures of the chokepoint card and, for each full
+                                                     calendar year, the sums of the daily values (annual: transits, mt, and
+                                                     vol by vessel type, which build_freight.py reads for the shares)
         data/freight/chokepoints.json                ``traffic`` / ``trafficVol`` refreshed from those files
 
 The same functions are used by build_freight.py and fetch_portwatch.py, so the output is identical.
@@ -185,6 +187,14 @@ def compare(day):
             "perDay": {"week": per_day(n, last, 7), "prior28": per_day(n, before, 28), "prior365": per_day(n, before, 365)}}
 
 
+def annual_volumes(day, years):
+    """PortWatch's estimated trade volume of each full calendar year in ``years``, by vessel type, in Mt: the sum of the daily
+    values of ``day`` (DataFrame indexed by date, with the VOLUME columns). ``total`` is the daily ``capacity`` and ``other``
+    general cargo and ro-ro together. The daily values are whole tonnes, so a sum is kept to the tonne (six decimals of Mt):
+    nothing is rounded away that a figure built from the sum could print."""
+    return {k: [round(float(day.loc[day.index.year == y, col].sum()) / 1e6, 6) for y in years] for k, col in VOLUME.items()}
+
+
 def build(rows, chk, out_dir=OUT):
     """Write one weekly series file per chokepoint in ``chk`` (list of dicts with ``id`` and ``portwatch``)
     and delete the files of chokepoints that no longer have a PortWatch counter.
@@ -214,10 +224,12 @@ def build(rows, chk, out_dir=OUT):
             doc[k] = [round(x, 1) for x in wk[col]]
         # PortWatch's estimated trade volume of the transiting vessels, million tonnes a day
         doc["vol"] = {"unit": "Mt/day (weekly average)", **{k: [round(x / 1e6, 4) for x in wk[col]] for k, col in VOLUME.items()}}
-        # complete calendar years: transits and estimated trade volume
+        # complete calendar years: transits and estimated trade volume (Mt), the sums of the daily values: the one reading of a
+        # year's volume that the page, the checks and the estimates of the shares all use (``vol``, by vessel type; ``mt`` is its total)
         doc["annual"] = {"years": years,
                          "transits": [int(day.loc[day.index.year == y, "n_total"].sum()) for y in years],
-                         "mt": [round(float(day.loc[day.index.year == y, "capacity"].sum()) / 1e6, 1) for y in years]}
+                         "mt": [round(float(day.loc[day.index.year == y, "capacity"].sum()) / 1e6, 1) for y in years],
+                         "vol": annual_volumes(day, years)}
         # headline traffic on the chokepoint card: last 28 days, with yearly references
         doc["headline"] = _headline(day["n_total"], "vessels/day", "/day", 1, VESSELS + " (IMF PortWatch daily transits)")
         doc["headlineVol"] = _headline(day["capacity"] / 1e6, "Mt/day", " Mt/day", None,

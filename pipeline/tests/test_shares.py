@@ -13,7 +13,6 @@ import re
 import sys
 import unittest
 from collections import defaultdict
-from datetime import date, timedelta
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 for sub in ("freight", "trade", "geo", "commodities"):
@@ -93,31 +92,18 @@ def by_type(per_group):
     return out
 
 
-_pw = {}
-
-
 def portwatch(cid):
-    """IMF PortWatch estimated volume by vessel type and full year (Mt): the weekly series of data/freight/portwatch/<id>.json,
-    each day of a week counted at the week's mean Mt/day, which is what build_freight.py reads on every machine."""
-    if cid in _pw:
-        return _pw[cid]
-    out = defaultdict(dict)
-    path = os.path.join(FREIGHT, "portwatch", cid + ".json")
-    if not chokepoint(cid).get("portwatch") or not os.path.exists(path):
-        _pw[cid] = {}
+    """IMF PortWatch estimated volume by vessel type of YEAR (Mt, to the decimal the checks keep) that the build of chokepoints.json
+    recorded: the `reference` of the K9 findings of pipeline/cache/trade_checks.json, written by the same run as the estimates. Never the
+    weekly series of data/freight/portwatch: the weekly job rewrites those every week (a revised past year, a year that becomes full)
+    while the estimates are rewritten only by the yearly or the full build, so a test that read them would fail on a state the jobs
+    leave. `all` is the sum of the three types (container, general-cargo and ro-ro ships count as `cargo`)."""
+    out = {r["type"]: r["reference"] for r in k9()
+           if r.get("kind") == "passage" and r["chokepoint"] == cid and r["year"] == YEAR and r.get("reference") is not None}
+    if not out:
         return {}
-    s = load_json(path)
-    start = date.fromisoformat(s["start"])
-    for i in range(len(s["vol"]["tanker"])):
-        w0 = start + timedelta(days=7 * i)
-        for k in range(7):
-            dd = w0 + timedelta(days=k)
-            for t, key in (("dry", "dry"), ("tanker", "tanker"), ("cargo", "container"), ("cargo", "other"), ("all", "total")):
-                out[dd.year][t] = out[dd.year].get(t, 0.0) + s["vol"][key][i]
-    last = date.fromisoformat(s["y"])
-    out = {y: v for y, v in out.items() if y >= start.year + (start.month > 1 or start.day > 1) and date(y, 12, 31) <= last}
-    _pw[cid] = out
-    return out
+    out["all"] = sum(out.values())
+    return {YEAR: out}
 
 
 def cid_alert(cid):

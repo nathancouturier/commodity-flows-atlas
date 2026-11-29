@@ -23,7 +23,7 @@ import os
 import sys
 import time
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from urllib.parse import unquote
 
@@ -51,6 +51,7 @@ from clean import history_flags  # noqa: E402
 ROOT = BL.ROOT
 OUT = os.path.join(ROOT, "data", "freight")
 RAW = os.path.join(ROOT, "raw")
+EIA_CACHE = os.path.join(ROOT, "pipeline", "cache", "eia_barrels_per_tonne.json")
 
 # commodity id -> BACI groups used for corridor volumes
 GROUPS_OF = {
@@ -156,6 +157,14 @@ def ktn(v):
     return f"{kt:,} kt" if kt else "under 0.1 kt"
 
 
+def printed_mt(text):
+    """The tonnage a printed figure of the notes states ("9.51 Mt", "1,080 Mt", "412.5 kt", "under 0.1 kt"), in Mt."""
+    if text.startswith("under"):
+        return 0.0
+    num, unit = text.split()
+    return float(num.replace(",", "")) / (1e3 if unit == "kt" else 1)
+
+
 def mt3(v):
     """mt() with one more figure under 100 Mt, for comparisons of two close tonnages."""
     return f"{v:,.0f} Mt" if v >= 100 else f"{v:.1f} Mt" if v >= 1 else f"{v:.2f} Mt"
@@ -204,10 +213,10 @@ def frame():
 
 def pw_volumes(chk, series_dir=None):
     """IMF PortWatch estimated trade volume, Mt per full calendar year: {chokepoint: {year: {dry, tanker, cargo, all}}}
-    (cargo: container, general-cargo and ro-ro ships). Always from the weekly series of data/freight/portwatch, on every
-    machine: each day of a week is counted at the week's mean Mt/day (a week is Monday to Sunday), so a year's total is
-    the sum of its days and the week that straddles 1 January counts its mean on both sides. A year is full when its
-    first and last day lie inside the series (from the first week's Monday to the last day of the data)."""
+    (cargo: container, general-cargo and ro-ro ships). Read from the block `annual.vol` of the weekly series of
+    data/freight/portwatch, on every machine: the sums of the daily values that build_portwatch.py writes whenever it has
+    read the daily table (the weekly job, each run), so that the passage page, the checks and the estimates quote one
+    reading of a year's volume. A series file without the block stops the build."""
     series_dir = series_dir or os.path.join(OUT, "portwatch")
     out = defaultdict(dict)
     for c in chk:
@@ -215,19 +224,14 @@ def pw_volumes(chk, series_dir=None):
         if not c.get("portwatch") or not os.path.exists(path):
             continue
         with open(path, encoding="utf-8") as f:
-            s = json.load(f)
-        n = len(s["vol"]["total"])
-        start = date.fromisoformat(s["start"])
-        last = min(date.fromisoformat(s["y"]), start + timedelta(days=7 * n - 1))
-        acc = defaultdict(lambda: defaultdict(float))
-        for i in range(n):
-            for k in range(7):
-                day = start + timedelta(days=7 * i + k)
-                for t, key in (("dry", "dry"), ("tanker", "tanker"), ("cargo", "container"), ("cargo", "other"), ("all", "total")):
-                    acc[day.year][t] += s["vol"][key][i]
-        for y, v in acc.items():
-            if date(y, 1, 1) >= start and date(y, 12, 31) <= last:
-                out[c["id"]][y] = dict(v)
+            a = json.load(f).get("annual") or {}
+        vol = a.get("vol")
+        if not vol or any(len(vol.get(k) or []) != len(a["years"]) for k in ("tanker", "dry", "container", "other", "total")):
+            sys.exit(f"{path}: no block annual.vol (the yearly volumes by vessel type that build_portwatch.py writes): "
+                     "rebuild the weekly series from the daily table before this builder")
+        for i, y in enumerate(a["years"]):
+            out[c["id"]][y] = {"dry": vol["dry"][i], "tanker": vol["tanker"][i], "cargo": vol["container"][i] + vol["other"][i],
+                               "all": vol["total"][i]}
     return out
 
 
@@ -425,6 +429,12 @@ def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None):
             tf = mtp if tn is mtn else ktn
             digits = lambda v: 1 if v >= 10 else 3 if tn is mtn else 4
             low_s, hi_s, high_s = round(low, digits(low)), round(hi_pub, digits(hi_pub)), round(high, digits(high))
+            if hi_pub < high:
+                # a capped figure never reads above the cap its note prints beside it: the stored figure is the cap rounded to the file's
+                # decimals and the note prints that figure to three digits, which is a second rounding (a cap of 9.5046 Mt is stored as
+                # 9.505 and printed 9.51, where the cap is printed 9.5): lower it by a unit of its last decimal until it reads within the cap
+                while hi_s > low_s and printed_mt(tf(hi_s)) > printed_mt(mtn(pw_t)):
+                    hi_s = round(hi_s - 10 ** -digits(hi_s), digits(hi_s))
             # the part that has to cross rounds to nothing at the precision printed (e["mt"] below): said in words, not "at least 0.0"
             zero = round(low, 3 if tn is mtn else 4) == 0
             if zero:
@@ -537,15 +547,50 @@ def sensitivity(df, pairs, latest):
     return out
 
 
+def eia_barrels_per_tonne(raw=None, cache=None):
+    """EIA's own barrels-per-tonne ratio (checks.barrels_per_tonne), the one figure the K9 records of EIA need from raw/eia/INTL.txt.
+    Read from that file when it is on the machine and kept in the tracked cache (its name and date inside), read from the cache when
+    it is not: the builder gives the same records on every machine, as it does for the PortWatch volumes. None when neither exists."""
+    cache = cache or EIA_CACHE
+    path = os.path.join(raw or K.RAW, "eia", "INTL.txt")
+    if os.path.exists(path):
+        try:
+            eia = K.eia_series([("57-1", "MT"), ("57-1", "TBPD")], raw)
+            bpt = K.barrels_per_tonne(eia) if eia else None
+        except Exception as e:  # a QA line only: never stops the build; the cache is read instead
+            print(f"eia ratio: {path} not read ({type(e).__name__}: {e})")
+            bpt = None
+        if bpt:
+            bd, tonnes = eia[("57-1", "TBPD")].get("USA", {}), eia[("57-1", "MT")].get("USA", {})
+            years = sorted(y for y in set(bd) & set(tonnes) if tonnes[y])
+            doc = {"source": "eia-intl", "file": "raw/eia/INTL.txt",
+                   "file_date": datetime.fromtimestamp(os.path.getmtime(path), timezone.utc).strftime("%Y-%m-%d"),
+                   "series": "EIA international energy data: crude oil production of the United States, thousand barrels a day (TBPD) "
+                             "and thousand metric tons (MT)",
+                   "years": [years[0], years[-1]],
+                   "method": "median over the years of barrels a day times the days of the year, over tonnes (checks.barrels_per_tonne)",
+                   "barrels_per_tonne": bpt}
+            try:
+                with open(cache, encoding="utf-8") as f:
+                    # the date of the file is that of the reading that gave the figure: a restored copy of the same file does not move it
+                    same = {k: v for k, v in json.load(f).items() if k != "file_date"} == {k: v for k, v in doc.items() if k != "file_date"}
+            except (OSError, ValueError, AttributeError):
+                same = False
+            if not same:
+                with open(cache, "w", encoding="utf-8") as f:
+                    json.dump(doc, f, indent=1)
+            return bpt
+    try:
+        with open(cache, encoding="utf-8") as f:
+            return json.load(f).get("barrels_per_tonne")
+    except (OSError, ValueError):
+        return None
+
+
 def eia_ratio(chk, latest):
     """K9 records (QA only): EIA's crude oil flow through a passage (mb/d) in Mt a year next to the atlas's range,
-    converted with EIA's own barrels-per-tonne ratio (checks.barrels_per_tonne)."""
-    try:
-        eia = K.eia_series([("57-1", "MT"), ("57-1", "TBPD")])
-        bpt = K.barrels_per_tonne(eia) if eia else None
-    except Exception as e:  # a QA line only: never stops the build
-        print(f"eia ratio skipped ({type(e).__name__}: {e})")
-        return []
+    converted with EIA's own barrels-per-tonne ratio (eia_barrels_per_tonne)."""
+    bpt = eia_barrels_per_tonne()
     if not bpt:
         return []
     out = []

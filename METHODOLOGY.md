@@ -1094,8 +1094,8 @@ type, not one commercial class, whose fleet, age and orderbook are not published
       least', without subtracting the other groups. A group cannot exceed the whole volume of its
       ship type. In 2024 this is the rule at the Bosphorus, Gibraltar, Hormuz, Panama and Torres
       Strait (tankers or dry bulk, at 90% to 103% of PortWatch's volume), and at Lombok and Makassar
-      (dry bulk, 89% and 94%). It binds on four groups of 138 estimates: iron ore at Lombok (up to 949.9 Mt, the
-      whole of PortWatch's dry bulk there) and at Makassar (1,084.3 Mt), LNG and refined products
+      (dry bulk, 89% and 94%). It binds on four groups of 138 estimates: iron ore at Lombok (up to 950.3 Mt, the
+      whole of PortWatch's dry bulk there) and at Makassar (1,084.7 Mt), LNG and refined products
       at the Torres Strait (13.5 Mt, the whole of PortWatch's tankers there). The note of such a
       figure says "capped at IMF PortWatch's estimate of the cargo of all ... ships ..., which this
       cargo cannot exceed" and does not speak of the other groups; the note of the ship type, on the passage, says the rule (a group's
@@ -1110,7 +1110,7 @@ type, not one commercial class, whose fleet, age and orderbook are not published
     **The note of a ship type** is written once on the passage record (`typeNotes` of `chokepoints.json`, one object by ship type that has
     something to say: the 'at least' sum of the type, PortWatch's volume of the year and its best year, the regime of the cap, the number of groups of
     the type and of those that the cap cuts, a line `line` and its reason `n`), and not in the note of each estimate, where it had been repeated (the same
-    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and is 728,894). The passage page prints the line above the
+    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and is 728,891). The passage page prints the line above the
     list of estimates, and the reason folds. A type has a note where its 'at least' tonnage is above PortWatch's volume of the year, or from 85% of it. PortWatch's
     volume is an estimate made from ship movements, and the atlas's groups are not all the cargo these ships carry: where the atlas's own sum is above it, the ports,
     routes or ship types the atlas assumes probably overstate the passage (Bosphorus and Gibraltar dry bulk, Torres Strait tankers: 207 against 203 Mt, 394 against 384 Mt,
@@ -1119,22 +1119,26 @@ type, not one commercial class, whose fleet, age and orderbook are not published
     its note says it was capped (a figure whose cap is its own 'at least' has no 'up to' to tag). A tonnage that a note and the page both print is the same figure: the
     note is written from the figure the file stores, to three significant digits with a half rounded up (5.865 Mt is 5.87 in the headline and in the note). Both figures are
     estimates, and the note names both ("IMF PortWatch, data adapted").
-  - **The yearly PortWatch volumes are summed from the weekly series, on every machine.** The volumes by vessel type
-    (and the totals the checks compare with) are read from the tracked weekly series of `data/freight/portwatch`, whether or
-    not the daily table is on the machine that builds them (the series are rebuilt from that table first, when it is there): a
-    year's total is the sum of its days, each day of a week (Monday to Sunday) counted at that week's mean in Mt a day, and
-    a full year is a year whose first and last day lie inside the series. A week that straddles 1 January counts its mean on
-    both sides, so the total differs a little from the sum of the daily values. Measured once on 26 November 2026 against the daily
-    values saved in `raw/portwatch_pages_2026-11-22` (a local folder, not in git), over the 28 passages and every full year
-    since 2019 (196 passage-years of all vessel types): the median difference is 0.06% and the largest 0.92% (Kerch Strait, 2024:
-    4.92 Mt from the weekly means against 4.88 Mt from the daily values); for a single vessel type the largest is 2.9%
-    (Kerch dry bulk, 2024: 1.44 against 1.40 Mt, a small volume). For the 17 passages that carry an
-    estimate and a PortWatch counter of their own (20 passages carry estimates; Singapore and Cape Horn have no counter, and the counter of the
-    Danish Straits is the Oresund only) the two readings differ by under 0.5% in 2024 (largest: Makassar tankers, 21.2 Mt from the daily values
-    against 21.1 Mt from the weekly means, and Ombai dry bulk, 134.2 against 134.8 Mt), which moves a capped figure or a K9 reference by under 1 Mt.
-    The same series gives the same figures on a fresh clone, on
-    GitHub's yearly job and on a machine that holds the daily table (Hormuz tankers 2024: 915.7 Mt; 915.4 Mt before this reading,
-    from the daily values; Lombok iron ore "up to": 949.9 Mt; 950.3 Mt before).
+  - **The yearly PortWatch volumes are the sums of PortWatch's daily values, kept in the weekly files.** For each full calendar year
+    (a year with at least 365 days of data) the block `annual` of every weekly file (`data/freight/portwatch/<passage>.json`) holds the
+    estimated volume by vessel type, `vol` (tanker, dry bulk, container, other, total: general cargo and ro-ro ships together are
+    "other"), as the sum of the daily values to the tonne, with `mt` (its total to 0.1 Mt) and the transits. `build_portwatch.py` writes
+    the block each time the weekly job has read the daily table (the table the job keeps between runs is the whole table, whether
+    the run asked for one page or for all of it), so the block is rewritten every week. Everything that quotes a year's volume reads
+    it from there, on every machine, with or without the daily table: the passage page ("Calendar years"), the notes and caps of the
+    estimates, the K9 table of `QA.md` and the checks. There is one reading of a year's volume, so no difference at the turn of a
+    year and none between a machine that holds the daily table and one that does not (Hormuz tankers 2024: 915.4 Mt; Lombok iron
+    ore "up to": 950.3 Mt). For the 17 passages that carry an estimate and a PortWatch counter of their own (20 passages carry estimates; Singapore and Cape Horn
+    have no counter, and the counter of the Danish Straits is the Oresund only) the yearly volume of a ship type is the cap of the "up to" figures and the reference
+    of the K9 findings; the others have no cap. A weekly file without the block stops `build_freight.py`, with a message that names the file. The weekly means
+    (`vol` at the top of the file, rounded to four decimals of Mt a day) draw the chart only. The estimates and the K9 findings record the
+    volume each cap and each comparison was computed from (`typeNotes` of `chokepoints.json`, `reference` and `best` of the K9 findings of
+    `pipeline/cache/trade_checks.json`): the tests compare the estimates with those, not with the weekly files, which the weekly job
+    rewrites every week while the estimates are rewritten only by the yearly or the full build.
+  - **An "up to" figure never reads above its cap.** The stored figure is the cap to three decimals (one decimal from 10 Mt) and the note
+    prints it to three significant digits; where that second rounding would read above the cap printed beside it (a cap of 9.5046 Mt:
+    9.505, printed 9.51, against "9.5 Mt"), the stored figure is lowered by a unit of its last decimal until it reads within the cap.
+    No published note moves for it.
   - **Check K9** writes, for every passage with a counter, "at least" and "up to" by vessel type
     beside PortWatch's volume of the same year and of its best full year since 2019 (table in
     `QA.md`). A passage is flagged when "at least" is above 110% of the best year (the assumed ports
@@ -1148,8 +1152,10 @@ type, not one commercial class, whose fleet, age and orderbook are not published
   - **Published figures first**: where EIA publishes a flow for the passage (oil through Hormuz,
     Malacca, Suez and others), it is the headline and the atlas's range is shown below it. `QA.md`
     gives the ratio of the two for crude oil, at 7.33 barrels per tonne: 0.70 for Hormuz and Malacca
-    in 2024, 1.24 for Suez and 1.37 for Bab el-Mandeb (where the atlas keeps the normal itinerary).
-  - 2024 examples: Hormuz crude oil at least 27.2% (509 Mt) and up to 40.1% (751 Mt, not capped: it is under PortWatch's 916 Mt of tankers; Saudi
+    in 2024, 1.24 for Suez and 1.37 for Bab el-Mandeb (where the atlas keeps the normal itinerary). The ratio is read from EIA's file
+    (`raw/eia/INTL.txt`) when it is on the machine and kept, with the file's name and date, in `pipeline/cache/eia_barrels_per_tonne.json`,
+    which the builder reads when the file is not there: these findings are the same on every machine.
+  - 2024 examples: Hormuz crude oil at least 27.2% (509 Mt) and up to 40.1% (751 Mt, not capped: it is under PortWatch's 915 Mt of tankers; Saudi
     crude for westbound buyers and Emirati crude may load outside the strait); Hormuz LPG 31.3% (32.3% in the released file: its 40.6 Mt are the same, the seaborne LPG total grows by 3.8 Mt);
     Malacca crude 31.0% to 41.9%.
   - The cargo table of a chokepoint page lists these pairs one by one (commodity, origin,
@@ -1174,8 +1180,8 @@ type, not one commercial class, whose fleet, age and orderbook are not published
   table; when the monthly download fails it falls back to the incremental update in the same run and
   records the failure in the status file (`full_refresh_failed`). A table with fewer than 95% of the
   previous run's records, or ending earlier, is refused and the previous files are kept. The annual job
-  has no table on its runner: `build_freight.py` then does not rebuild the weekly series and reads the annual PortWatch
-  tonnages from them, as it does on every machine.
+  has no table on its runner: `build_freight.py` then does not rebuild the weekly series and reads the yearly PortWatch
+  volumes from the block `annual.vol` of the weekly files, as it does on every machine.
 - **Port traffic** (the "Weekly port traffic" block of a port page; `data/freight/port-traffic/`,
   `pipeline/freight/portwatch_ports.py`, `pipeline/freight/fetch_portwatch_port_traffic.py`). The block draws, for a port that
   has a PortWatch port, IMF PortWatch's weekly port calls and PortWatch's estimate of the tonnes exported and imported through
@@ -2842,14 +2848,21 @@ module, and the same test reads this section and fails if a number written here 
   and the seven event kinds of the History bar and the event pages. A line and a point differ in shape before they differ in
   colour, so lines are not compared with points. The lists are in the test and take their colours from the module.
 - **Pairs that stay close.** The test lists each pair that falls under the thresholds with a cue from a closed list and a
-  reason. `dash`: a pattern. `glyph`: a shape, the ring and badge of a status. `label`: a word beside the colour. `place`: the
-  marks are not drawn where each other is, such as sea and land. A `dash` or `glyph` cue is backed by a test of
+  reason. `dash`: a pattern. `glyph`: a shape, the ring and badge of a status. `label`: a word beside the colour, in the
+  legend or in the hover (for the four pairs of a lane and a pipeline the word is in the hover of the pipeline only, because
+  the legend does not key the colours of the pipelines). `place`: the marks are not drawn where each other is: the one
+  products pipeline of the data lies on land and a Tankers route at sea, and the freight cyan rings the opened asset and
+  colours no line. A `dash` or `glyph` cue is backed by a test of
   `web/scripts/palette.test.mjs`, which the colour test checks is still there; a `label` or `place` cue is a statement, and its
   entry names the files where it is true, which the test reads. A pair in the list that is already far enough apart fails
   the test, so the list cannot keep a pair that no longer needs it. The Energy lane and the Tankers route are one amber, the
   Metals lane and the Dry bulk route one lavender, and Dry bulk and Container are one colour to a deuteranope: `dash`. The
   Idle ring on the icon of an energy asset, and the Damaged ring against the chokepoint marker: `glyph`. Gas carriers, the
-  freight cyan, Softs and the gas pipeline: `dash` for a route against a lane, `place` and `label` otherwise. Conflict and Accident, Canal and Infrastructure, Weather and
+  freight cyan, Softs and the gas pipeline: `dash` for a route against a lane and for a route against a gas pipeline, `place`
+  for the freight cyan, `label` otherwise. Nine of the 31 pipelines of `data/infrastructure/pipelines.geojson` lie at sea for
+  a quarter or more of their line, read against the country shapes the map draws, and all nine carry gas; Dry bulk and Gas
+  carriers routes run along some of them, so the place does not tell a route from a gas pipeline: a route is dashed, a
+  pipeline that is operating is solid and one that is not operating has a pattern of its own. Conflict and Accident, Canal and Infrastructure, Weather and
   Policy, and the other event pairs that fall short: `label`, since the kind of an event is a word on its page, in the
   lists of events and in the price drawer; the tick of the History bar gives the date and the title, not the kind.
 - **One module.** The colours of the families, the vessel classes, the statuses, the pipelines, the events and the charts,
@@ -2860,8 +2873,11 @@ module, and the same test reads this section and fails if a number written here 
   routings, mixed lanes and overland arcs have a pattern of their own, and so do pipelines that are not operating. *Atlas
   convention*: two patterns are told apart when the numbers of their elements differ, or their shares of the drawn length
   differ by at least 0.15, or the longer period is at least 1.5 times the shorter; the module holds the two numbers, and the
-  test of the patterns applies the rule to the four routes and to every other pattern the map draws. The Container series of the port and passage charts is dashed with 6 px
-  drawn and 4 px empty, and the sample before its name in the readout has the same pattern; the pattern was chosen by looking.
+  test of the patterns applies the rule to the four routes and to every other pattern the map draws, after checking that each
+  has a gap: an even number of elements, each above 0, with at most 0.85 of the length drawn, so that a solid line written as a
+  pattern, such as `[6, 0]`, is not taken for one. The Container series of the port and passage charts is dashed with 6 px
+  drawn and 4 px empty, and the sample before its name in the readout has the same pattern, 12 px wide (a dash, a gap and the
+  start of the next dash; a wider sample makes the readout of the passage chart wrap at 1440 px); the pattern was chosen by looking.
   The dashed edge is cut at each weekly corner, so on a very jagged series it can read as dots.
 
 What is not done, and why:

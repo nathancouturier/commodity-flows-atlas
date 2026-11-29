@@ -191,15 +191,16 @@ class B1CapAgainstPortWatch(unittest.TestCase):
 
     def test_the_four_released_estimates_that_exceeded_their_ship_type(self):
         """FNCB published Lombok and Makassar iron ore and Torres LNG and refined products above PortWatch's whole volume of the ship type."""
-        import build_freight as BF
         catalogue = load(DATA, "freight", "chokepoints.json")
         chk = {c["id"]: {e["p"]: e for e in c.get("estimates") or []} for c in catalogue}
-        # the whole volume of the ship type in 2024, summed from the weekly series (build_freight.pw_volumes), to the decimal the file keeps
-        whole = BF.pw_volumes(catalogue)
-        self.assertEqual(chk["lombok"]["iron-ore"]["mt"][1], round(whole["lombok"][2024]["dry"], 1))
-        self.assertEqual(chk["makassar"]["iron-ore"]["mt"][1], round(whole["makassar"][2024]["dry"], 1))
-        self.assertEqual(chk["torres"]["lng"]["mt"][1], round(whole["torres"][2024]["tanker"], 1))
-        self.assertEqual(chk["torres"]["refined-products"]["mt"][1], round(whole["torres"][2024]["tanker"], 1))
+        # the whole volume of the ship type in 2024 that the same build recorded (the K9 findings of trade_checks.json, to the decimal the
+        # file keeps), not the weekly series: the weekly job rewrites those every week, the estimates only the yearly or the full build
+        whole = {(r["chokepoint"], r["type"]): r["reference"] for r in load(ROOT, "pipeline", "cache", "trade_checks.json")["findings"]
+                 if r["check"] == "K9" and r.get("kind") == "passage" and r["year"] == 2024}
+        self.assertEqual(chk["lombok"]["iron-ore"]["mt"][1], whole[("lombok", "dry")])
+        self.assertEqual(chk["makassar"]["iron-ore"]["mt"][1], whole[("makassar", "dry")])
+        self.assertEqual(chk["torres"]["lng"]["mt"][1], whole[("torres", "tanker")])
+        self.assertEqual(chk["torres"]["refined-products"]["mt"][1], whole[("torres", "tanker")])
         self.assertEqual(chk["hormuz"]["crude-oil"]["mt"][1], 750.7)  # not touched by the whole-volume cap (it is under 915 Mt)
         self.assertEqual(chk["panama"]["crude-oil"]["mt"][1], 43.8)
         self.assertIn("capped at IMF PortWatch's estimate", chk["lombok"]["iron-ore"]["hi"]["n"])

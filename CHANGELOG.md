@@ -4,7 +4,7 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
-## Release 11 (2026-11-26)
+## Release 11 (2026-11-30)
 
 ### Added
 - Names on the map: countries (the largest from the first view, the others as the map is zoomed), oceans, seas, bays
@@ -31,8 +31,6 @@ releases: the About window's "What changed" lists them. The full account of each
 
 ### Corrected
 - Closing a passage page returns the map to its first view.
-- The yearly IMF PortWatch volumes that the passage pages compare with are summed in one way on every machine;
-  they move by less than 1% (0.06% at the median).
 - The pages of ten passages without recorded lanes no longer ask for a file that does not exist.
 - An unknown board in the address says that the board is not in the atlas catalogue.
 

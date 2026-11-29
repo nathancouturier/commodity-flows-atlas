@@ -7,7 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TABLET_QUERY, SHEET_QUERY, isTabletLayout, isSheetLayout, foldStep } from '../src/lib/layoutQueries.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -90,22 +91,94 @@ test('opening a second page while one is open does not overwrite what was kept',
   assert.equal(f.collapsed, true);
 });
 
-test('not a tablet: nothing folds and what was kept is forgotten', () => {
+test('not a tablet: nothing folds', () => {
   const s = session();
   s.openPage(false);
   assert.equal(s.collapsed, false);
   assert.equal(s.before, null);
   s.closePage(false);
   assert.equal(s.collapsed, false);
-  // a page opened on a tablet, then the next step happens on a desktop width: the memory is reset, the fold is left as it is
+  const f = session({ collapsed: true });
+  f.openPage(false);
+  f.closePage(false);
+  assert.equal(f.collapsed, true, 'a panel the visitor folded stays folded on a desktop or a phone');
+});
+
+test('a screen that becomes a tablet with a page open folds the controls, and gives them back when it stops being one', () => {
+  const s = session();
+  s.openPage(false); // a desktop or a phone with a page open: nothing folds
+  assert.equal(s.collapsed, false);
+  s.step(true, true); // the layout changes to a tablet, the page is still open
+  assert.equal(s.collapsed, true);
+  assert.equal(s.before, false);
+  s.step(true, false); // and back
+  assert.equal(s.collapsed, false);
+  assert.equal(s.before, null);
+  s.closePage(false);
+  assert.equal(s.collapsed, false, 'a page that closes on a desktop leaves the controls as the visitor has them');
+});
+
+test('a tablet that becomes a desktop with a page open gives back what the fold folded', () => {
+  const s = session();
+  s.openPage(true);
+  assert.equal(s.collapsed, true);
+  s.step(true, false); // rotation to a desktop width, the page is still open
+  assert.equal(s.collapsed, false);
+  assert.equal(s.before, null);
+  s.closePage(false);
+  assert.equal(s.collapsed, false, 'closing the page on the desktop never leaves a folded button');
+  s.step(false, true); // and a rotation back, with no page: nothing folds
+  assert.equal(s.collapsed, false);
+});
+
+test('a panel the visitor folded himself is never unfolded by a change of layout', () => {
+  const s = session({ collapsed: true });
+  s.openPage(true);
+  s.step(true, false);
+  assert.equal(s.collapsed, true);
+  s.closePage(false);
+  assert.equal(s.collapsed, true);
   const t = session();
-  t.openPage(true);
-  assert.equal(t.before, false);
-  t.step(true, false);
-  assert.equal(t.before, null);
+  t.visitorFolds();
+  t.step(false, false); // a desktop with no page: nothing changes
+  t.step(false, true);
+  t.step(false, false);
   assert.equal(t.collapsed, true);
-  t.closePage(true);
-  assert.equal(t.collapsed, true, 'the next close on a tablet has nothing to give back');
+  // folded by the fold, unfolded by the visitor over the page, then a desktop: still open; folded again by the visitor over the page: given back as before the page
+  const u = session();
+  u.openPage(true);
+  u.visitorOpens();
+  u.step(true, false);
+  assert.equal(u.collapsed, false);
+  const v = session();
+  v.openPage(true);
+  v.visitorOpens();
+  v.visitorFolds();
+  v.step(true, false);
+  assert.equal(v.collapsed, false);
+});
+
+test('a desktop or a phone never folds the controls itself, whatever came before', () => {
+  // every sequence of a page opening or closing and of a change of layout, up to six steps, from either state of the controls
+  const events = [[true, true], [false, true], [true, false], [false, false]];
+  let runs = 0;
+  const check = (path, start) => {
+    const s = session({ collapsed: start });
+    let folded = false;
+    for (const [open, tab] of path) {
+      const was = s.collapsed;
+      s.step(open, tab);
+      if (!tab && s.collapsed && !was) folded = true;
+      if (!tab) assert.equal(s.before, null, `no memory kept off a tablet: ${JSON.stringify(path)}`);
+    }
+    assert.equal(folded, false, `a desktop folded the controls: ${JSON.stringify(path)} from ${start}`);
+    // with the page closed on a desktop, the controls are open unless the visitor had folded them before the first page
+    const last = path[path.length - 1];
+    if (!last[1] && !last[0] && !start) assert.equal(s.collapsed, false, `the controls are open: ${JSON.stringify(path)}`);
+  };
+  const seqs = (depth) => (depth === 0 ? [[]] : seqs(depth - 1).flatMap((p) => events.map((e) => [...p, e])));
+  for (let d = 1; d <= 6; d++) for (const p of seqs(d)) for (const start of [false, true]) check(p, start), runs++;
+  assert.ok(runs > 8000, 'the sequences were walked');
 });
 
 test('a step that changes nothing returns the same state', () => {
@@ -157,7 +230,7 @@ test('the predicates read matchMedia only when no function is given', () => {
 
 test('the effect hands the fold to foldStep and writes panelCollapsed', () => {
   const t = read('src/lib/tablet.ts');
-  assert.match(t, /import \{ effect \} from '@preact\/signals';/);
+  assert.match(t, /import \{[^}]*\beffect\b[^}]*\} from '@preact\/signals';/);
   assert.match(t, /import \{[^}]*\bpanelCollapsed\b[^}]*\} from '\.\/store';/);
   assert.match(t, /import \{[^}]*\bselection\b[^}]*\} from '\.\/store';/);
   assert.match(t, /import \{[^}]*\bfoldStep\b[^}]*\} from '\.\/layoutQueries';/);
@@ -165,6 +238,164 @@ test('the effect hands the fold to foldStep and writes panelCollapsed', () => {
   assert.match(t, /selection\.value/);
   assert.match(t, /panelCollapsed\.value\s*=/);
   assert.doesNotMatch(t, /localStorage|sessionStorage|indexedDB/, 'nothing is stored in the browser');
+});
+
+test('the effect reads the layout as a signal fed by matchMedia, and the controls with peek()', () => {
+  const t = read('src/lib/tablet.ts');
+  assert.match(t, /window\.matchMedia\(TABLET_QUERY\)/);
+  assert.match(t, /addEventListener\('change'/);
+  assert.match(t, /isTablet: tablet\.value/, 'the effect reads the signal, not a plain call');
+  assert.doesNotMatch(t, /isTablet: isTabletLayout\(\)/);
+  assert.match(t, /typeof window !== 'undefined'/, 'the module loads without a window');
+  assert.match(t, /panelCollapsed\.peek\(\)/);
+  // the only reads of panelCollapsed.value would make the effect depend on the controls it writes: it may assign and nothing else
+  assert.doesNotMatch(t, /panelCollapsed\.value(?!\s*=[^=])/, 'panelCollapsed.value is assigned and never read');
+  assert.doesNotMatch(t, /selection\.peek\(\)/, 'the page is a dependency of the effect');
+});
+
+// ---------------------------------------------------------------- the effect itself, run under Node with its imports rewritten
+
+const signalsUrl = import.meta.resolve('@preact/signals');
+const queriesUrl = pathToFileURL(path.join(here, '../src/lib/layoutQueries.ts')).href;
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tablet-fold-'));
+let loads = 0;
+
+/**
+ * lib/tablet.ts as it is, with its three imports pointed at a stub store (two signals), the real layoutQueries (wrapped to count the
+ * calls of foldStep) and the real signals, and a fake window and document: the effect, the media query listener and the focus run for real.
+ */
+async function loadFold({ tablet = false, page = false } = {}) {
+  const id = ++loads;
+  fs.writeFileSync(path.join(tmpDir, `store${id}.mjs`), `import { signal } from '${signalsUrl}';\nexport const panelCollapsed = signal(false);\nexport const selection = signal(${page ? '{ kind: "commodity", id: "x" }' : 'null'});\n`);
+  fs.writeFileSync(path.join(tmpDir, `queries${id}.mjs`), `import { foldStep as real } from '${queriesUrl}';\nexport { TABLET_QUERY } from '${queriesUrl}';\nexport const calls = { n: 0 };\nexport function foldStep(a) { calls.n++; return real(a); }\n`);
+  const src = read('src/lib/tablet.ts')
+    .replace("'@preact/signals'", `'${signalsUrl}'`)
+    .replace("'./store'", `'./store${id}.mjs'`)
+    .replace("'./layoutQueries'", `'./queries${id}.mjs'`);
+  fs.writeFileSync(path.join(tmpDir, `tablet${id}.ts`), src);
+  const listeners = [];
+  const mql = {
+    matches: tablet,
+    addEventListener: (type, fn) => type === 'change' && listeners.push(fn),
+    removeEventListener: (type, fn) => listeners.splice(listeners.indexOf(fn), 1),
+  };
+  const asked = [];
+  globalThis.window = { matchMedia: (q) => (asked.push(q), mql) };
+  const head = { name: 'panel-head', focus() { globalThis.document.activeElement = head; }, closest: () => null };
+  const body = { name: 'body', closest: () => null };
+  globalThis.document = { body, activeElement: body, querySelector: (q) => (q === '.side-panel .panel-head' ? head : null) };
+  const store = await import(pathToFileURL(path.join(tmpDir, `store${id}.mjs`)).href);
+  const queries = await import(pathToFileURL(path.join(tmpDir, `queries${id}.mjs`)).href);
+  const mod = await import(pathToFileURL(path.join(tmpDir, `tablet${id}.ts`)).href);
+  const stop = mod.startTabletFold();
+  return {
+    ...store, calls: queries.calls, asked, head, body, listeners, stop,
+    layout: (isTablet) => { mql.matches = isTablet; for (const fn of [...listeners]) fn(); },
+    openPage: () => { store.selection.value = { kind: 'commodity', id: 'x' }; },
+    closePage: () => { store.selection.value = null; },
+    focusInControls: () => {
+      const el = { name: 'row', closest: (s) => (s === '#controls-body' ? {} : null) };
+      globalThis.document.activeElement = el;
+      return el;
+    },
+    get active() { return globalThis.document.activeElement; },
+  };
+}
+const tick = () => new Promise((r) => queueMicrotask(r));
+
+test('run: the layout changes with a page open (a tablet becomes a desktop, a desktop becomes a tablet)', async () => {
+  const a = await loadFold({ tablet: true, page: true });
+  assert.deepEqual(a.asked, [TABLET_QUERY]);
+  assert.equal(a.panelCollapsed.value, true, 'loaded as a tablet with a page: folded');
+  a.layout(false);
+  assert.equal(a.panelCollapsed.value, false, 'a desktop reached by a rotation does not keep the tablet\'s fold');
+  a.closePage();
+  assert.equal(a.panelCollapsed.value, false);
+  a.layout(true);
+  assert.equal(a.panelCollapsed.value, false, 'a tablet with no page: nothing folds');
+  a.openPage();
+  assert.equal(a.panelCollapsed.value, true);
+  a.stop();
+  const b = await loadFold({ tablet: false, page: true });
+  assert.equal(b.panelCollapsed.value, false, 'a desktop loaded with a page: the controls are open');
+  b.layout(true);
+  assert.equal(b.panelCollapsed.value, true, 'a desktop with a page becomes a tablet: folded');
+  b.layout(false);
+  assert.equal(b.panelCollapsed.value, false);
+  b.closePage();
+  assert.equal(b.panelCollapsed.value, false);
+  b.stop();
+});
+
+test('run: a panel the visitor folded stays folded across the layouts', async () => {
+  const a = await loadFold({ tablet: true });
+  a.panelCollapsed.value = true;
+  a.openPage();
+  a.layout(false);
+  assert.equal(a.panelCollapsed.value, true);
+  a.closePage();
+  assert.equal(a.panelCollapsed.value, true);
+  a.layout(true);
+  assert.equal(a.panelCollapsed.value, true);
+  a.stop();
+});
+
+test('run: the effect does not depend on the controls it writes', async () => {
+  const a = await loadFold({ tablet: true, page: true });
+  const n = a.calls.n;
+  a.panelCollapsed.value = false;
+  a.panelCollapsed.value = true;
+  assert.equal(a.calls.n, n, 'a toggle of the Controls button does not run the fold again');
+  a.layout(false);
+  assert.equal(a.calls.n, n + 1, 'a change of layout does');
+  a.stop();
+});
+
+test('run: stopping the fold removes the listener', async () => {
+  const a = await loadFold({ tablet: true });
+  assert.equal(a.listeners.length, 1);
+  a.stop();
+  assert.equal(a.listeners.length, 0);
+});
+
+test('run: a focus inside the folded column goes to the Controls button, after the opener has been remembered', async () => {
+  const a = await loadFold({ tablet: true });
+  const row = a.focusInControls();
+  a.openPage();
+  assert.equal(a.panelCollapsed.value, true);
+  assert.equal(a.active, row, 'not at once: the effect that remembers the opener reads the focus first');
+  await tick();
+  assert.equal(a.active, a.head, 'the focus is on the Controls button');
+  a.stop();
+});
+
+test('run: the focus is moved only when it was inside the folded column and nothing took it since', async () => {
+  const a = await loadFold({ tablet: true });
+  const outside = { name: 'search', closest: () => null };
+  globalThis.document.activeElement = outside;
+  a.openPage();
+  await tick();
+  assert.equal(a.active, outside, 'a focus outside the column stays');
+  a.closePage();
+  a.focusInControls();
+  a.openPage();
+  const heading = { name: 'heading', closest: () => null };
+  globalThis.document.activeElement = heading; // the page took the focus before the microtask
+  await tick();
+  assert.equal(a.active, heading, 'the page\'s heading keeps the focus it took');
+  a.closePage();
+  const kept = a.focusInControls();
+  a.layout(false);
+  await tick();
+  assert.equal(a.active, kept, 'unfolding moves nothing');
+  a.stop();
+});
+
+test('the run tests leave no file and no global behind', () => {
+  delete globalThis.window;
+  delete globalThis.document;
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+  assert.equal(fs.existsSync(tmpDir), false);
 });
 
 test('the query module imports nothing and nothing stores the fold', () => {

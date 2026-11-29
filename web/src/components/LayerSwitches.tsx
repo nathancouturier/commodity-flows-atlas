@@ -4,7 +4,7 @@
  */
 import { commodities } from '../lib/data';
 import { commodity, family, infraAvailable, infraHidden, layers, toggleInSet, toggleLayer } from '../lib/store';
-import { FAMILY_LABEL } from '../lib/format';
+import { FAMILY_COLOR, FAMILY_LABEL } from '../lib/format';
 import { InfraIcon, INFRA_META, INFRA_ORDER, Switch } from './ui';
 import type { Family } from '../types';
 
@@ -50,7 +50,7 @@ export function InfraTypeChips() {
               onClick={() => toggleInSet(infraHidden, t)}
               title={`${on ? 'Hide' : 'Show'} ${INFRA_META[t].plural.toLowerCase()}`}
             >
-              <InfraIcon type={t} size={18} color={on ? '#3ee6ff' : '#7d8896'} />
+              <InfraIcon type={t} size={18} color={on ? FAMILY_COLOR.freight : '#7d8896'} />
               {INFRA_META[t].plural}
             </button>
           );

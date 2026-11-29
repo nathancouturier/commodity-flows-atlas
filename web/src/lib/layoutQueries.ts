@@ -37,12 +37,12 @@ export interface FoldState {
 }
 
 /**
- * The fold of the controls on a tablet: a page opens and folds them, its closing gives them back as they were,
- * unless the visitor opened them over the page (then they stay open). Off a tablet nothing folds.
+ * The fold of the controls on a tablet: a page opens and folds them (a screen that becomes a tablet with a page open
+ * does the same), its closing gives them back as they were, unless the visitor opened them over the page (then they
+ * stay open). A screen that stops being a tablet gives back what the fold had folded, as a closing does: a desktop
+ * never keeps a fold that the tablet made. Off a tablet, with nothing folded by the fold, nothing folds.
  */
 export function foldStep({ open, isTablet, before, collapsed }: FoldState): { before: boolean | null; collapsed: boolean } {
-  if (!isTablet) return { before: null, collapsed };
-  if (open && before === null) return { before: collapsed, collapsed: true };
-  if (!open && before !== null) return { before: null, collapsed: collapsed ? before : collapsed };
-  return { before, collapsed };
+  if (isTablet && open) return before === null ? { before: collapsed, collapsed: true } : { before, collapsed };
+  return before === null ? { before, collapsed } : { before: null, collapsed: collapsed ? before : collapsed };
 }

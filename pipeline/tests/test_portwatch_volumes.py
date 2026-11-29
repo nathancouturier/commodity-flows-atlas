@@ -1,18 +1,21 @@
-"""The yearly IMF PortWatch volumes of build_freight.py (pw_volumes): one reading, the tracked weekly series, on every
-machine, whether or not the daily table is there to rebuild those series first.
+"""The yearly IMF PortWatch volumes: one reading, the sums of PortWatch's daily values by vessel type, written into the weekly files
+(block `annual`, key `vol`) by build_portwatch.py each time the weekly job has read the daily table, and read from there by
+build_freight.py (pw_volumes) and by the passage page, on every machine.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_portwatch_volumes.py"
-The made-up series are written to a temporary folder; the test of the tracked files asserts only what holds for every state
-the weekly job can leave (no figure of today's data).
+The made-up tables are built in a temporary folder with hand-computed sums; the test of the tracked files asserts only what holds for
+every state the weekly job can leave (no figure of today's data).
 """
 import ast
 import glob
 import inspect
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import date, timedelta
 from unittest import mock
 
@@ -27,68 +30,144 @@ import build_portwatch as BW  # noqa: E402
 
 SERIES = os.path.join(ROOT, "data", "freight", "portwatch")
 TYPES = ("tanker", "dry", "container", "other", "total")
+PID = "chokepoint9"
 
 
-def write_series(folder, cid, start, last, weeks, pid="chokepoint9"):
-    """A weekly series file of ``weeks["n"]`` weeks: the other keys of ``weeks`` map a week index to its value (Mt/day, the
-    same for every type), 1.0 elsewhere."""
-    vals = [weeks.get(i, 1.0) for i in range(weeks["n"])]
-    doc = {"id": cid, "portwatch": pid, "start": start, "y": last, "vol": {k: list(vals) for k in TYPES}}
-    with open(os.path.join(folder, cid + ".json"), "w") as f:
-        json.dump(doc, f)
-    return [{"id": cid, "portwatch": pid}]
+def daily_table(first, last, skip=()):
+    """A made-up daily table of one counter from ``first`` to ``last`` (ISO dates), one row a day, in tonnes:
+    tanker 1,000,000 a day; dry bulk 3,000,000 on the 1st of a month; container 1,000 times the day of the month; general cargo
+    100,000 a day; ro-ro 50,000 on the 1st of a month; the total is the sum of the five, as PortWatch's is."""
+    rows, d = [], date.fromisoformat(first)
+    while d <= date.fromisoformat(last):
+        if d.isoformat() not in skip:
+            tanker, dry, container, general, roro = 1_000_000, 3_000_000 if d.day == 1 else 0, 1_000 * d.day, 100_000, 50_000 if d.day == 1 else 0
+            rows.append({"date": d.isoformat(), "portid": PID, "portname": "Made-up Strait", "n_tanker": 1, "n_dry_bulk": 1, "n_container": 1,
+                         "n_general_cargo": 1, "n_roro": 1, "n_total": 5, "capacity_tanker": tanker, "capacity_dry_bulk": dry,
+                         "capacity_container": container, "capacity_general_cargo": general, "capacity_roro": roro,
+                         "capacity": tanker + dry + container + general + roro})
+        d += timedelta(days=1)
+    return rows
 
 
-class Volumes(unittest.TestCase):
+def build(rows, out):
+    with redirect_stdout(io.StringIO()):
+        BW.build(rows, [{"id": "x", "portwatch": PID}], out)
+    with open(os.path.join(out, "x.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+class Builder(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
 
-    def read(self, chk):
-        return BF.pw_volumes(chk, self.tmp.name)
+    def test_a_year_is_the_sum_of_its_daily_values_by_vessel_type(self):
+        # 2019 and 2020 are full; 2021 stops on 15 March
+        a = build(daily_table("2019-01-01", "2021-03-15"), self.tmp.name)["annual"]
+        self.assertEqual(a["years"], [2019, 2020])
+        v = a["vol"]
+        # by hand, in Mt: tanker 365 and 366 days at 1; dry bulk 12 first days at 3; container 1,000 t times the day of the month (the
+        # months of 31 days add 496, of 30 days 465, February 406 or, in 2020, 435: 5,738 and 5,767 thousand tonnes); other: 100,000 t
+        # of general cargo a day and 50,000 t of ro-ro on 12 days (37.1 and 37.2); the total is the five types
+        self.assertEqual(sorted(v), sorted(TYPES))
+        self.assertEqual(v["tanker"], [365.0, 366.0])
+        self.assertEqual(v["dry"], [36.0, 36.0])
+        self.assertEqual(v["container"], [5.738, 5.767])
+        self.assertEqual(v["other"], [37.1, 37.2])
+        self.assertEqual(v["total"], [443.838, 444.967])
+        # mt stays: the total to 0.1; transits are the daily counts
+        self.assertEqual(a["mt"], [443.8, 445.0])
+        self.assertEqual(a["transits"], [5 * 365, 5 * 366])
 
-    def test_each_day_of_a_week_counts_at_the_weeks_mean(self):
-        # week 0 starts on Monday 2018-12-31; week 52 is 2019-12-30 .. 2020-01-05 and straddles the turn of the year
-        chk = write_series(self.tmp.name, "x", "2018-12-31", "2020-12-31", {"n": 105, 0: 2.0, 52: 3.0})
-        v = self.read(chk)["x"]
-        # 2019: 6 days of week 0 at 2, 2 days of week 52 at 3, the other 357 days at 1
-        self.assertAlmostEqual(v[2019]["all"], 6 * 2 + 2 * 3 + 357, places=9)
-        # 2020: 5 days of week 52 at 3, the other 361 days at 1
-        self.assertAlmostEqual(v[2020]["all"], 5 * 3 + 361, places=9)
-        for t in ("dry", "tanker", "cargo", "all"):
-            self.assertIn(t, v[2019])
-        # cargo is the container series and the "other" series (general cargo and ro-ro) together
-        self.assertAlmostEqual(v[2019]["cargo"], 2 * v[2019]["dry"], places=9)
+    def test_a_year_is_full_by_the_rule_of_the_builder(self):
+        # the rule that annual.years has always had: at least 365 days of data in the calendar year (a leap year may miss one)
+        rows = daily_table("2019-01-01", "2021-12-31", skip=("2019-05-05", "2019-05-06", "2020-03-01"))
+        a = build(rows, self.tmp.name)["annual"]
+        self.assertEqual(a["years"], [2020, 2021])  # 2019 has 363 days; 2020 has 365 of its 366
+        for k in TYPES:
+            self.assertEqual(len(a["vol"][k]), 2, k)
+        short = build(daily_table("2019-03-04", "2020-12-29"), self.tmp.name)["annual"]  # 2019 starts in March, 2020 has 364 days
+        self.assertEqual(short["years"], [])
+        self.assertEqual(short["vol"], {k: [] for k in TYPES})
 
-    def test_a_full_year_has_every_day_inside_the_series(self):
-        chk = write_series(self.tmp.name, "x", "2018-12-31", "2020-12-31", {"n": 105})
-        self.assertEqual(sorted(self.read(chk)["x"]), [2019, 2020])  # 2018 starts before the series, 2021 after it
-        chk = write_series(self.tmp.name, "x", "2018-12-31", "2020-12-30", {"n": 105})
-        self.assertEqual(sorted(self.read(chk)["x"]), [2019])  # the data stop on 30 December 2020
-        # the series is shorter than the date it declares: the days beyond its last week are not inside it
-        chk = write_series(self.tmp.name, "x", "2018-12-31", "2022-06-01", {"n": 105})
-        self.assertEqual(sorted(self.read(chk)["x"]), [2019, 2020])
-        # a series that starts in the middle of a year has no full year before the next 1 January
-        chk = write_series(self.tmp.name, "x", "2019-03-04", "2021-12-30", {"n": 148})
-        self.assertEqual(sorted(self.read(chk)["x"]), [2020])
-        self.assertAlmostEqual(self.read(chk)["x"][2020]["all"], 366.0, places=9)
+    def test_the_total_is_the_total_of_the_daily_table_not_the_sum_of_the_types(self):
+        # PortWatch's own total may differ from its five types by a few tonnes: the block keeps the total of the table, as mt always did
+        rows = daily_table("2019-01-01", "2019-12-31")
+        rows[10]["capacity"] += 700_000
+        v = build(rows, self.tmp.name)["annual"]["vol"]
+        self.assertEqual(v["total"], [443.838 + 0.7])
+        self.assertEqual(v["tanker"], [365.0])
 
-    def test_a_record_without_a_counter_or_without_a_file_has_no_volume(self):
-        chk = write_series(self.tmp.name, "x", "2018-12-31", "2020-12-31", {"n": 105})
-        chk += [{"id": "y", "portwatch": "chokepoint8"}, {"id": "z"}]
-        write_series(self.tmp.name, "z", "2018-12-31", "2020-12-31", {"n": 105})
-        self.assertEqual(sorted(self.read(chk)), ["x"])
+    def test_the_sums_do_not_come_from_the_weekly_means(self):
+        """The weekly means are rounded and a week straddles 1 January: the yearly volume must not be built from them."""
+        doc = build(daily_table("2018-12-31", "2020-12-31"), self.tmp.name)
+        self.assertEqual(doc["annual"]["years"], [2019, 2020])
+        self.assertEqual(doc["annual"]["vol"]["total"][0], 443.838)
+        weekly = sum(7 * x for x in doc["vol"]["total"][:52])  # 52 weekly means, each day at its week's mean
+        self.assertNotAlmostEqual(weekly, doc["annual"]["vol"]["total"][0], places=2)
 
-    def test_a_daily_table_changes_nothing(self):
-        """The yearly volumes come from the weekly files only: the daily rows, which disagree with them on purpose, are not
-        an input (the builder rebuilds the weekly files from them before it reads the volumes)."""
+
+class PwVolumes(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.chk = [{"id": "x", "portwatch": PID}]
+
+    def test_it_returns_exactly_the_values_of_the_block(self):
+        doc = build(daily_table("2019-01-01", "2021-03-15"), self.tmp.name)
+        v = BF.pw_volumes(self.chk, self.tmp.name)["x"]
+        self.assertEqual(sorted(v), [2019, 2020])
+        vol = doc["annual"]["vol"]
+        for i, y in enumerate(doc["annual"]["years"]):
+            self.assertEqual(v[y]["dry"], vol["dry"][i])
+            self.assertEqual(v[y]["tanker"], vol["tanker"][i])
+            self.assertEqual(v[y]["cargo"], vol["container"][i] + vol["other"][i])  # container, general-cargo and ro-ro ships
+            self.assertEqual(v[y]["all"], vol["total"][i])
+
+    def test_a_daily_table_or_the_weekly_means_change_nothing(self):
+        """The yearly volumes come from the block only: the daily rows, which disagree with it on purpose, are not an input, and
+        neither are the weekly means beside it."""
         self.assertEqual(list(inspect.signature(BF.pw_volumes).parameters), ["chk", "series_dir"])
-        chk = write_series(self.tmp.name, "x", "2018-12-31", "2020-12-31", {"n": 105})
-        before = self.read(chk)
-        made_up = [{"date": "2019-01-01", "portid": "chokepoint9", "capacity": 9e12, "capacity_tanker": 9e12}] * 400
+        build(daily_table("2019-01-01", "2021-03-15"), self.tmp.name)
+        before = BF.pw_volumes(self.chk, self.tmp.name)
+        path = os.path.join(self.tmp.name, "x.json")
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        for k in TYPES:
+            doc["vol"][k] = [9e9] * len(doc["vol"][k])
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+        made_up = [{"date": "2019-01-01", "portid": PID, "capacity": 9e12, "capacity_tanker": 9e12}] * 400
         with mock.patch.object(BW, "read_rows", return_value=made_up), mock.patch.object(BW, "read_cache", return_value=made_up), \
                 mock.patch.object(BW, "read_pages", return_value=made_up):
-            self.assertEqual(self.read(chk), before)
+            self.assertEqual(BF.pw_volumes(self.chk, self.tmp.name), before)
+
+    def test_a_record_without_a_counter_or_without_a_file_has_no_volume(self):
+        build(daily_table("2019-01-01", "2020-12-31"), self.tmp.name)
+        chk = self.chk + [{"id": "y", "portwatch": "chokepoint8"}, {"id": "z"}]
+        self.assertEqual(sorted(BF.pw_volumes(chk, self.tmp.name)), ["x"])
+
+    def test_a_file_without_the_block_stops_the_builder_and_names_the_file(self):
+        build(daily_table("2019-01-01", "2020-12-31"), self.tmp.name)
+        path = os.path.join(self.tmp.name, "x.json")
+        with open(path, encoding="utf-8") as f:
+            good = json.load(f)
+
+        def broken(change):
+            doc = json.loads(json.dumps(good))
+            change(doc)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(doc, f)
+            with self.assertRaises(SystemExit) as cm:
+                BF.pw_volumes(self.chk, self.tmp.name)
+            self.assertIn(path, str(cm.exception))
+            self.assertIn("annual.vol", str(cm.exception))
+
+        broken(lambda d: d["annual"].pop("vol"))                      # the weekly files of the tenth release had no such field
+        broken(lambda d: d.pop("annual"))
+        broken(lambda d: d["annual"]["vol"].pop("tanker"))
+        broken(lambda d: d["annual"]["vol"]["dry"].pop())             # a list one year short
+        broken(lambda d: d["annual"]["vol"]["total"].append(1.0))     # or one year too long
 
     def test_the_builder_rebuilds_the_weekly_files_before_it_reads_them(self):
         with open(BF.__file__, encoding="utf-8") as f:
@@ -109,37 +188,57 @@ class Volumes(unittest.TestCase):
 
 @unittest.skipUnless(glob.glob(os.path.join(SERIES, "*.json")), "the weekly series are not in this tree")
 class TrackedSeries(unittest.TestCase):
-    """What holds for every state the weekly job can leave of the tracked series."""
+    """What holds for every state the weekly job can leave of the tracked series (a revised past year, a new week, a year that becomes
+    full on 1 January): the shape of the block, not a figure."""
 
     @classmethod
     def setUpClass(cls):
+        cls.series = {}
+        for p in sorted(glob.glob(os.path.join(SERIES, "*.json"))):
+            with open(p, encoding="utf-8") as f:
+                cls.series[os.path.basename(p)[:-5]] = json.load(f)
         with open(os.path.join(ROOT, "data", "freight", "chokepoints.json"), encoding="utf-8") as f:
             cls.chk = json.load(f)
-        cls.vol = BF.pw_volumes(cls.chk)
 
-    def test_every_passage_with_a_series_file_is_read(self):
+    def test_every_weekly_file_has_the_volumes_by_type_of_every_full_year(self):
+        self.assertGreater(len(self.series), 20)
+        for cid, s in self.series.items():
+            a = s["annual"]
+            self.assertEqual(sorted(a["vol"]), sorted(TYPES), cid)
+            for k in TYPES:
+                self.assertEqual(len(a["vol"][k]), len(a["years"]), (cid, k))
+                self.assertTrue(all(x >= 0 for x in a["vol"][k]), (cid, k))
+            self.assertEqual(len(a["mt"]), len(a["years"]), cid)
+            self.assertEqual(len(a["transits"]), len(a["years"]), cid)
+
+    def test_the_total_of_the_block_is_the_mt_the_page_prints(self):
+        for cid, s in self.series.items():
+            a = s["annual"]
+            for i, y in enumerate(a["years"]):
+                # mt is the total to 0.1 Mt (vol.total is kept to the tonne)
+                self.assertAlmostEqual(a["vol"]["total"][i], a["mt"][i], delta=0.05 + 1e-6, msg=(cid, y))
+
+    def test_the_types_add_up_to_the_total_of_the_table(self):
+        for cid, s in self.series.items():
+            v = s["annual"]["vol"]
+            for i, y in enumerate(s["annual"]["years"]):
+                # PortWatch's own total may differ from its five types by a few thousand tonnes
+                self.assertAlmostEqual(v["tanker"][i] + v["dry"][i] + v["container"][i] + v["other"][i], v["total"][i],
+                                       delta=0.005 * v["total"][i] + 0.01, msg=(cid, y))
+
+    def test_every_passage_with_a_series_file_is_read_and_a_year_is_full_only_inside_the_series(self):
+        vol = BF.pw_volumes(self.chk)
         for c in self.chk:
-            if c.get("portwatch") and os.path.exists(os.path.join(SERIES, c["id"] + ".json")):
-                self.assertIn(c["id"], self.vol, c["id"])
-
-    def test_years_are_consecutive_and_the_types_add_up_to_the_total(self):
-        for cid, years in self.vol.items():
+            if c.get("portwatch") and c["id"] in self.series:
+                self.assertIn(c["id"], vol, c["id"])
+        for cid, years in vol.items():
+            s = self.series[cid]
             ys = sorted(years)
             self.assertEqual(ys, list(range(ys[0], ys[-1] + 1)), cid)
+            self.assertGreaterEqual(ys[0], int(s["start"][:4]), cid)
+            self.assertLessEqual(ys[-1], int(s["y"][:4]), cid)
             for y, v in years.items():
-                # a weekly value is stored to four decimals of Mt/day: the sum of a year differs by far less than 0.1 Mt
-                self.assertAlmostEqual(v["all"], v["dry"] + v["tanker"] + v["cargo"], delta=0.1, msg=(cid, y))
-
-    def test_a_year_is_full_only_inside_the_series(self):
-        for cid, years in self.vol.items():
-            with open(os.path.join(SERIES, cid + ".json"), encoding="utf-8") as f:
-                s = json.load(f)
-            self.assertGreaterEqual(min(years), int(s["start"][:4]), cid)
-            self.assertLessEqual(max(years), int(s["y"][:4]), cid)
-            # the series are weeks without a gap: the last week reaches the last day of the data
-            n = len(s["vol"]["total"])
-            end = date.fromisoformat(s["start"]) + timedelta(days=7 * n - 1)
-            self.assertGreaterEqual(end, date.fromisoformat(s["y"]), cid)
+                self.assertAlmostEqual(v["all"], v["dry"] + v["tanker"] + v["cargo"], delta=0.005 * v["all"] + 0.01, msg=(cid, y))
 
 
 if __name__ == "__main__":

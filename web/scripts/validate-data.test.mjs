@@ -181,6 +181,27 @@ try {
     undo();
     assert.equal(r.status, 0, r.stderr.slice(0, 1000));
   });
+  // the yearly volumes of a weekly PortWatch file (annual.vol): the weekly job rewrites them every week
+  ok('a weekly PortWatch file without annual.vol, with a list of the wrong length or with a total that is not annual.mt is refused', () => {
+    const rel = 'freight/portwatch/hormuz.json';
+    const cases = [
+      [(d) => delete d.annual.vol, /hormuz\.json: annual\.vol missing/],
+      [(d) => d.annual.vol.dry.pop(), /annual\.vol missing, or a list that is not one number for each of the \d+ years/],
+      [(d) => (d.annual.vol.total[0] += 0.5), /annual\.vol\.total \(.*\) and annual\.mt \(.*\) differ in \d{4}/],
+      [(d) => {
+        d.annual.vol.total[0] += 40;
+        d.annual.mt[0] += 40;
+      }, /the four vessel types add up to/],
+    ];
+    for (const [mutate, expected] of cases) {
+      const undo = edit(rel, (doc) => mutate(doc));
+      const r = run();
+      undo();
+      assert.equal(r.status, 1, String(expected));
+      assert.match(r.stderr, expected);
+    }
+    assert.equal(run().status, 0);
+  });
   // the weekly port traffic folder: the cases build their own folder in the copy, from the PortWatch ids of its port assets
   const ptDir = path.join(data, 'freight', 'port-traffic');
   const ptIds = [...new Set(JSON.parse(fs.readFileSync(path.join(data, 'infrastructure', 'ports.geojson'), 'utf8')).features.map((f) => f.properties.portwatch).filter(Boolean))].sort();

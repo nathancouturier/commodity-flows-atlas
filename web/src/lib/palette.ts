@@ -87,6 +87,15 @@ export const DASH_VOCABULARY: { name: string; dash: number[] }[] = [
 export const DASH_SHARE_GAP = 0.15;
 /** A longer period at least this many times the shorter one. */
 export const DASH_PERIOD_RATIO = 1.5;
+/** The most of its length a dashed pattern may draw: more than this and the gaps are too short to see. */
+export const DASH_MAX_SHARE = 0.85;
+
+/** Whether a pattern has a gap: an even number of elements, each above 0, and at most DASH_MAX_SHARE of the length drawn. `[6, 0]` is a solid line. */
+export function isDashed(a: number[]): boolean {
+  if (a.length === 0 || a.length % 2 || !a.every((n) => Number.isFinite(n) && n > 0)) return false;
+  const drawn = a.reduce((x, y, i) => (i % 2 ? x : x + y), 0);
+  return drawn / a.reduce((x, y) => x + y, 0) <= DASH_MAX_SHARE;
+}
 
 function dashShape(a: number[]): { count: number; period: number; share: number } {
   const e = a.length % 2 ? [...a, ...a] : a; // an odd list is read twice, as the renderer does
