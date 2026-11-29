@@ -7,6 +7,7 @@ Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_sec_get
 import contextlib
 import email.message
 import gzip
+import http.client
 import importlib.util
 import io
 import os
@@ -15,6 +16,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+import zlib
 from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -64,6 +66,13 @@ class Response:
 
     def close(self):
         pass
+
+
+class CutShort(Response):
+    """An answer whose body ends before its Content-Length: read() raises, as http.client does."""
+
+    def read(self):
+        raise http.client.IncompleteRead(b"abc", 997)
 
 
 class SecGet(unittest.TestCase):
@@ -378,6 +387,108 @@ class SecGet(unittest.TestCase):
         raw = gzip.compress(b"abc")
         self.run_main([other], mock.Mock(side_effect=[Response(raw)]))
         self.assertEqual(read(sec_get.cache_path(other), "rb"), raw)
+
+    # ---------------------------------------------------------------- a body cut short or corrupt
+    def test_a_body_cut_short_is_a_failed_request_and_the_run_goes_on(self):
+        self.robots()
+        by_url = {PAGE: CutShort(), SUBMISSIONS: Response(b'{"ok": 1}'), "https://data.sec.gov/robots.txt": Response(b"User-agent: *\nDisallow: /cgi-bin/\n")}
+        urlopen = mock.Mock(side_effect=lambda req, timeout=None: by_url[req.full_url])
+        rc, out, _ = self.run_main([PAGE, SUBMISSIONS], urlopen)
+        self.assertEqual(rc, 0)
+        self.assertTrue(out.startswith("-1\t0\t-\t"), out)
+        self.assertFalse(os.path.exists(sec_get.cache_path(PAGE)), "nothing is saved for a body cut short")
+        self.assertTrue(any(line.split("\t")[1:] == ["-1", "0", PAGE] for line in self.index_lines()))
+        self.assertEqual(read(sec_get.cache_path(SUBMISSIONS), "rb"), b'{"ok": 1}', "the next address of the run is read")
+        self.assertTrue(os.path.exists(sec_get.STAMP), "the pause is stamped after the failed request too")
+        self.assertFalse(os.path.exists(sec_get.STOP))
+
+    def test_a_gzip_body_with_a_corrupt_stream_is_a_failed_request_and_the_run_goes_on(self):
+        self.robots()
+        good = gzip.compress(b"x" * 5000)
+        corrupt = good[:20] + bytes([good[20] ^ 0xFF]) + good[21:]
+        with self.assertRaises(zlib.error):  # what the program must survive: neither BadGzipFile nor EOFError
+            gzip.decompress(corrupt)
+        by_url = {PAGE: Response(corrupt, headers={"Content-Encoding": "gzip"}), SUBMISSIONS: Response(b'{"ok": 1}'),
+                  "https://data.sec.gov/robots.txt": Response(b"User-agent: *\nDisallow: /cgi-bin/\n")}
+        urlopen = mock.Mock(side_effect=lambda req, timeout=None: by_url[req.full_url])
+        rc, out, _ = self.run_main([PAGE, SUBMISSIONS], urlopen)
+        self.assertEqual(rc, 0)
+        self.assertTrue(out.startswith("-1\t0\t-\t"), out)
+        self.assertFalse(os.path.exists(sec_get.cache_path(PAGE)))
+        self.assertTrue(any(line.split("\t")[1:] == ["-1", "0", PAGE] for line in self.index_lines()))
+        self.assertTrue(os.path.exists(sec_get.cache_path(SUBMISSIONS)))
+
+    # ---------------------------------------------------------------- the robots file
+    def test_no_robots_file_means_a_404_or_a_410_and_nothing_else(self):
+        for code in (404, 410):
+            for name in os.listdir(self.cache):
+                os.remove(os.path.join(self.cache, name))
+            gone = urllib.error.HTTPError(ROBOTS, code, "none", {}, None)
+            urlopen = mock.Mock(side_effect=[gone, Response(b"<html>a</html>")])
+            rc, out, _ = self.run_main([PAGE], urlopen)
+            self.assertEqual(rc, 0, code)
+            self.assertEqual([c.args[0].full_url for c in urlopen.call_args_list], [ROBOTS, PAGE])
+            self.assertTrue(os.path.exists(sec_get.cache_path(PAGE)))
+            # the answer is kept: the next run does not ask for the robots file again
+            rc, out, again = self.run_main([PAGE.replace("x-2025", "w-2025")], mock.Mock(side_effect=[Response()]))
+            self.assertEqual(rc, 0)
+            self.assertNotIn(ROBOTS, [c.args[0].full_url for c in again.call_args_list])
+
+    def test_any_other_answer_about_the_robots_file_stops_the_run_and_is_asked_again(self):
+        cases = [(302, urllib.error.HTTPError(ROBOTS, 302, "Found", {}, None), "answered 302"),
+                 (500, urllib.error.HTTPError(ROBOTS, 500, "Server Error", {}, None), "answered 500"),
+                 (-1, urllib.error.URLError("no network"), "did not answer")]
+        for status, error, words in cases:
+            for name in os.listdir(self.cache):
+                os.remove(os.path.join(self.cache, name))
+            urlopen = mock.Mock(side_effect=[error])
+            rc, out, _ = self.run_main([PAGE, SUBMISSIONS], urlopen)
+            self.assertEqual(rc, 3, status)
+            self.assertIn("STOPPED on robots.txt", out)
+            self.assertIn(words, out)
+            self.assertIn("no document is fetched from this host in this run", out)
+            self.assertEqual([c.args[0].full_url for c in urlopen.call_args_list], [ROBOTS], "no document was asked for")
+            self.assertFalse(os.path.exists(sec_get.cache_path(PAGE)))
+            self.assertTrue(self.index_lines()[-1].split("\t")[1:] == [str(status), "0", ROBOTS], "the answer is recorded")
+            self.assertIsNone(sec_get.cached(ROBOTS, sec_get.ROBOTS_ANSWERS), "and never counts as an answer")
+            self.assertFalse(os.path.exists(sec_get.STOP), "a person is not needed: the next run asks again")
+            # the next run asks for the robots file again, at the pace, and goes on when it is answered
+            self.sleep.reset_mock()
+            urlopen = mock.Mock(side_effect=[Response(b"User-agent: *\nDisallow: /cgi-bin/\n"), Response(b"<html>a</html>")])
+            rc, out, _ = self.run_main([PAGE], urlopen)
+            self.assertEqual(rc, 0, status)
+            self.assertEqual([c.args[0].full_url for c in urlopen.call_args_list], [ROBOTS, PAGE])
+
+    def test_a_robots_line_that_is_not_an_answer_is_never_a_hit(self):
+        with open(sec_get.INDEX, "a", encoding="utf-8") as f:
+            for status in (302, 500, 503, -1, 0):
+                f.write(f"2026-11-26T00:00:00Z\t{status}\t0\t{ROBOTS}\n")
+        self.assertIsNone(sec_get.cached(ROBOTS, sec_get.ROBOTS_ANSWERS))
+        self.assertEqual(sec_get.cached(ROBOTS)[0], 0, "cached() without a filter still returns the last line, as for any document")
+        self.robots()  # a later 200 settles it
+        self.assertEqual(sec_get.cached(ROBOTS, sec_get.ROBOTS_ANSWERS)[0], 200)
+        self.assertEqual(sec_get.NO_ROBOTS, (404, 410))
+
+    def test_a_robots_file_that_is_fetched_and_disallows_the_path_refuses_it(self):
+        robots = Response(b"User-agent: *\nDisallow: /Archives/\n")
+        urlopen = mock.Mock(side_effect=[robots])
+        rc, out, _ = self.run_main([PAGE], urlopen)
+        self.assertEqual(rc, 1)
+        self.assertIn("REFUSED (robots.txt disallows the path)", out)
+        self.assertEqual([c.args[0].full_url for c in urlopen.call_args_list], [ROBOTS], "the document is not asked for")
+        self.assertFalse(os.path.exists(sec_get.cache_path(PAGE)))
+
+    def test_a_403_or_a_429_on_the_robots_file_writes_the_stop_file(self):
+        for code in (403, 429):
+            for name in os.listdir(self.cache):
+                os.remove(os.path.join(self.cache, name))
+            refused = urllib.error.HTTPError(ROBOTS, code, "refused", {}, None)
+            urlopen = mock.Mock(side_effect=[refused])
+            rc, out, _ = self.run_main([PAGE, SUBMISSIONS], urlopen)
+            self.assertEqual(rc, 3)
+            self.assertEqual(urlopen.call_count, 1)
+            self.assertIn(str(code), read(sec_get.STOP))
+            self.assertIn(str(code), out)
 
     # ---------------------------------------------------------------- the contact
     def test_the_contact_goes_in_the_user_agent_header_and_nowhere_else(self):

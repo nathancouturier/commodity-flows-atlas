@@ -76,7 +76,8 @@ One company, one identity: where a company stands under several commodities or s
   owner sets, and no address is written in any file of the repository. A filing is read only with
   `.venv/bin/python -I pipeline/companies/sec_get.py <url> ...`, the one program that talks to sec.gov: two hosts
   (`www.sec.gov`, `data.sec.gov`), one request at a time and at least 3 seconds after the end of the previous one, no redirect
-  followed, the robots file respected, a stop at the first 403 or 429 (tested inside the lock, just before a request
+  followed, the robots file respected (only a 404 or a 410 means that a host has none: any other answer, a redirect, a server error or no
+  answer, stops the run and is asked again at the next one), a stop at the first 403 or 429 (tested inside the lock, just before a request
   is sent), bodies kept in `raw/sec-edgar/` (not tracked). Without the variable it fetches nothing. The SEC's page says
   "The SEC does not allow botnets or automated tools to crawl the site": the program fetches named documents only, never
   a listing or a search. The

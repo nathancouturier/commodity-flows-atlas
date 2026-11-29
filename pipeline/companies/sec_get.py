@@ -18,8 +18,11 @@
   before it is saved; any other body is saved as it is.
 - The SEC does not allow botnets or automated tools to crawl the site: this program fetches the named documents only,
   one by one, and never a listing or a search.
-- A path that robots.txt of the host disallows for every agent is refused (the file is fetched once per host and
-  cached like any other response).
+- A path that robots.txt of the host disallows for every agent is refused. The file is fetched once per host and kept
+  when the answer settles it: 200 (the file is read), 404 or 410 (there is no robots file). Any other answer (a redirect,
+  a 5xx, no answer at all) is recorded, stops the run with its code and never counts as an answer: the next run asks again.
+- A body that is cut short or corrupt (an incomplete read, a bad gzip stream) is recorded as a failed request (-1) and
+  nothing is saved; the run goes on to the next address.
 - Every response body is saved under raw/sec-edgar/ at the root of the repository (not tracked; file name: a hash of
   the URL) with a line in raw/sec-edgar/index.tsv (time, status, bytes, URL). A URL already in the cache with status
   200 is not fetched again. At most 700 requests are counted in the index; beyond it nothing is fetched until a person
@@ -29,6 +32,7 @@ Prints one line per URL: status, bytes, cache file. The response headers are not
 import fcntl
 import gzip
 import hashlib
+import http.client
 import os
 import sys
 import time
@@ -36,6 +40,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.abspath(os.path.join(HERE, "..", "..", "raw", "sec-edgar"))
@@ -48,6 +53,8 @@ MAX_REQUESTS = 700  # in all, counted in the index: beyond it nothing is fetched
 LOCK = os.path.join(CACHE, ".lock")
 CLIENT = "research-script/1.0"
 STOPPED = -2  # fetch() sentinel: the stop file exists, nothing was sent
+NO_ROBOTS = (404, 410)  # the answers that mean "this host has no robots file"
+ROBOTS_ANSWERS = (200,) + NO_ROBOTS  # the only answers about robots.txt that are kept: any other is asked again at the next run
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -65,14 +72,14 @@ def cache_path(url):
     return os.path.join(CACHE, hashlib.sha256(url.encode()).hexdigest()[:24])
 
 
-def cached(url):
-    """(status, path) of an earlier answer, or None."""
+def cached(url, statuses=None):
+    """(status, path) of an earlier answer, or None; with `statuses`, only the answers with one of those codes count."""
     if not os.path.exists(INDEX):
         return None
     hit = None
     for line in open(INDEX, encoding="utf-8"):
         parts = line.rstrip("\n").split("\t")
-        if len(parts) == 4 and parts[3] == url:
+        if len(parts) == 4 and parts[3] == url and (statuses is None or int(parts[1]) in statuses):
             hit = (int(parts[1]), cache_path(url))
     return hit
 
@@ -115,8 +122,8 @@ def fetch(url, contact):
                 return r.status, body
         except urllib.error.HTTPError as e:
             return e.code, b""
-        except (urllib.error.URLError, TimeoutError, OSError, EOFError, gzip.BadGzipFile) as e:
-            return -1, b""  # no answer (network): recorded, not retried here
+        except (urllib.error.URLError, TimeoutError, OSError, EOFError, gzip.BadGzipFile, http.client.HTTPException, zlib.error):
+            return -1, b""  # no answer, or a body cut short or corrupt: recorded, not retried here, nothing saved
         finally:
             # the pause counts from the END of this request: the next one starts at least PAUSE seconds after it
             with open(STAMP, "w") as f:
@@ -133,23 +140,29 @@ def record(url, status, body):
 
 
 def allowed_by_robots(url, contact):
+    """(True or False, "") when the host's robots file settles the address; (None, why) when the run must stop."""
     host = urllib.parse.urlsplit(url).netloc
     robots = f"https://{host}/robots.txt"
-    hit = cached(robots)
+    hit = cached(robots, ROBOTS_ANSWERS)
     if hit is None:
         status, body = fetch(robots, contact)
-        if status in (0, STOPPED):
-            return None
+        if status == STOPPED:
+            return None, "stop file"
+        if status == 0:
+            return None, "budget spent"
         record(robots, status, body)
         if status in (403, 429):
             open(STOP, "w").write(f"{status} on {robots}\n")
-            return None
+            return None, str(status)
+        if status not in ROBOTS_ANSWERS:
+            # a redirect, a 5xx or no answer is not "no robots file": the restriction stays on, and the next run asks again
+            return None, f"the robots file answered {status}" if status > 0 else "the robots file did not answer"
         hit = (status, cache_path(robots))
-    if hit[0] != 200:
-        return True  # no robots file: nothing is disallowed
+    if hit[0] in NO_ROBOTS:
+        return True, ""  # no robots file: nothing is disallowed
     rp = urllib.robotparser.RobotFileParser()
     rp.parse(open(hit[1], encoding="utf-8", errors="replace").read().splitlines())
-    return rp.can_fetch("*", url)
+    return rp.can_fetch("*", url), ""
 
 
 def main(urls):
@@ -179,9 +192,9 @@ def main(urls):
         if hit and hit[0] == 200:
             print(f"200 (cache)\t{os.path.getsize(hit[1])}\t{hit[1]}\t{url}")
             continue
-        ok = allowed_by_robots(url, contact)
+        ok, why = allowed_by_robots(url, contact)
         if ok is None:
-            print(f"STOPPED on robots.txt\t{url}")
+            print(f"STOPPED on robots.txt ({why}): no document is fetched from this host in this run\t{url}")
             return 3
         if not ok:
             print(f"REFUSED (robots.txt disallows the path)\t{url}")

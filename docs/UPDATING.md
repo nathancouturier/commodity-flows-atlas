@@ -252,7 +252,8 @@ The company lists (`pipeline/companies/`) are written by hand; no job reads them
 (Form 10-K, 20-F or 40-F) is read with `.venv/bin/python -I pipeline/companies/sec_get.py <url> ...` and with nothing
 else: it fetches only from `www.sec.gov` and `data.sec.gov`, one request at a time and at least 3 seconds after the end of the previous one, never follows a
 redirect (a 3xx answer is recorded and nothing is saved), asks for a gzip answer and saves it decompressed, refuses a
-path that the host's robots file disallows, saves what it gets in `raw/sec-edgar/` (not tracked) and stops for good at the
+path that the host's robots file disallows (only a 404 or a 410 on the robots file means that the host has none: any other answer
+stops the run and is asked again at the next one), records a body that is cut short or corrupt as a failed request and saves nothing, saves what it gets in `raw/sec-edgar/` (not tracked) and stops for good at the
 first 403 or 429 (the file `raw/sec-edgar/STOPPED`: a person decides what next) or after 700 requests. The contact address
 that sec.gov asks automated readers to declare is read from the environment variable `SEC_CONTACT_EMAIL`, which only the
 owner sets; it goes in the `User-Agent` header and nowhere else, and it is written in no file of the repository. Without

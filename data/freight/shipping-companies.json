@@ -266,7 +266,7 @@
    "hq": "MCO",
    "role": "shipowner",
    "own": "listed",
-   "detail": "Refined product tankers, Monaco; LR2 and MR tankers",
+   "detail": "Refined product tankers, Monaco; LR2, MR and Handymax tankers",
    "fig": {
     "v": 93,
     "u": "ships",
@@ -274,7 +274,7 @@
     "y": 2025,
     "s": "sec-edgar",
     "url": "https://www.sec.gov/Archives/edgar/data/1483934/000148393426000021/stng-20251231.htm",
-    "n": "'Our fleet as of December 31, 2025 consisted of 93 owned or sale and leaseback product tankers (14 Handymax, 42 MR and 37 LR2)'; as of March 19, 2026 the fleet consisted of 90 wholly owned product tankers (34 LR2, 42 MR and 14 Handymax). Form 20-F 2025."
+    "n": "'Our fleet as of December 31, 2025 consisted of 93 owned or sale and leaseback product tankers (14 Handymax, 42 MR and 37 LR2)'; as of March 19, 2026 the fleet consisted of 90 wholly owned product tankers (34 LR2, 42 MR and 14 Handymax); the fleet table gives each of the 14 Handymax as 38,734 dwt. Form 20-F 2025."
    },
    "s": "wikipedia",
    "url": "https://en.wikipedia.org/wiki/Scorpio_Tankers",
@@ -282,7 +282,8 @@
    "read": "2026-11",
    "classes": [
     "lr2",
-    "mr"
+    "mr",
+    "handy-tanker"
    ]
   },
   {

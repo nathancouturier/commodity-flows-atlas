@@ -1428,7 +1428,7 @@
      "y": 2025,
      "s": "sec-edgar",
      "url": "https://www.sec.gov/Archives/edgar/data/1725964/000119312526081326/d56746dex992.htm",
-     "n": "Nitrogen sales volumes, in thousands of tonnes: urea and ESN 3,099 in 2025 (3,188 in 2024); ammonia and the solutions, nitrates and sulfates are counted apart. 2025 annual report filed on Form 40-F."
+     "n": "Nitrogen sales volumes, in thousands of tonnes: urea and ESN 3,099 in 2025 (3,188 in 2024); ammonia and the solutions, nitrates and sulfates are counted apart. This is a sales volume of manufactured product, not production. The report gives production in its table 'Nitrogen production' (page 40), where urea is 4.14 million tonnes in 2025 (4.00 in 2024), gross, as urea liquor before the final product upgrade (used for solid urea, UAN and DEF); the atlas keeps the sales line. The table names 'Urea and ESN' together; the report's list of terms (page 115) reads 'ESN®', 'Environmentally Smart Nitrogen®, 44% nitrogen'. 2025 annual report filed on Form 40-F."
     },
     "s": "wikipedia",
     "y": 2025,

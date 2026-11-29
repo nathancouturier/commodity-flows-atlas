@@ -1755,13 +1755,13 @@
     "own": "listed",
     "detail": "US steelmaker that mines, beneficiates and pelletizes its own iron ore",
     "fig": {
-     "v": 17.3,
+     "v": 17,
      "u": "Mt",
      "what": "iron ore production, five mines, Hibbing at 85.3%",
      "y": 2025,
      "s": "sec-edgar",
      "url": "https://www.sec.gov/Archives/edgar/data/764065/000076406526000025/clf-20251231.htm",
-     "n": "Table 'Iron Ore Production': total 17 million long tons in 2025 (24 in 2024), whole millions as the table prints them; Hibbing is reported at its 85.3% ownership share. Converted at 1.0160469 tonne per long ton (2,240 pounds). Form 10-K 2025."
+     "n": "Table 'Iron Ore Production': total 17 million long tons in 2025 (24 in 2024), whole millions as the table prints them; Hibbing is reported at its 85.3% ownership share. Converted at 1.0160469 tonne per long ton (2,240 pounds): 17 x 1.0160469 = 17.27, kept to the two figures of the table. Form 10-K 2025."
     },
     "s": "wikipedia",
     "y": 2025,
@@ -3583,11 +3583,11 @@
     "fig": {
      "v": 14.7,
      "u": "Mt",
-     "what": "steel shipments, total",
+     "what": "steel shipments, Steelmaking segment",
      "y": 2025,
      "s": "sec-edgar",
      "url": "https://www.sec.gov/Archives/edgar/data/764065/000076406526000025/clf-20251231.htm",
-     "n": "Total steel shipments 16,229 thousand net tons in 2025 (15,596 in 2024); a net ton is 2,000 pounds, a short ton. Converted at 0.90718474 tonne per short ton. Form 10-K 2025."
+     "n": "Total steel shipments 16,229 thousand net tons in 2025 (15,596 in 2024); Steelmaking segment, net of intersegment eliminations. A net ton is 2,000 pounds, a short ton. Converted at 0.90718474 tonne per short ton. Form 10-K 2025."
     },
     "s": "wikipedia",
     "y": 2025,
@@ -3977,7 +3977,7 @@
      "y": 2025,
      "s": "sec-edgar",
      "url": "https://www.sec.gov/Archives/edgar/data/1725964/000119312526081326/d56746dex992.htm",
-     "n": "Nitrogen sales volumes, in thousands of tonnes: urea and ESN 3,099 in 2025 (3,188 in 2024); ammonia and the solutions, nitrates and sulfates are counted apart. 2025 annual report filed on Form 40-F."
+     "n": "Nitrogen sales volumes, in thousands of tonnes: urea and ESN 3,099 in 2025 (3,188 in 2024); ammonia and the solutions, nitrates and sulfates are counted apart. This is a sales volume of manufactured product, not production. The report gives production in its table 'Nitrogen production' (page 40), where urea is 4.14 million tonnes in 2025 (4.00 in 2024), gross, as urea liquor before the final product upgrade (used for solid urea, UAN and DEF); the atlas keeps the sales line. The table names 'Urea and ESN' together; the report's list of terms (page 115) reads 'ESN®', 'Environmentally Smart Nitrogen®, 44% nitrogen'. 2025 annual report filed on Form 40-F."
     },
     "s": "wikipedia",
     "y": 2025,
