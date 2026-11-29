@@ -68,6 +68,18 @@ class SecEdgarTerms(unittest.TestCase):
         self.assertIn("says nothing of the rights a company may hold in the text of its own report", licence)
         self.assertNotIn("were not read", licence)
 
+    def test_the_texts_say_that_short_quotations_are_copied(self):
+        phrase = "copies no text beyond short quotations of the figures' own sentences, with their link"
+        self.assertIn(phrase, self.entry["licence"])
+        self.assertNotIn("copies no text.", self.entry["licence"])
+        row = next(line for line in self.notice.splitlines() if line.startswith("| SEC EDGAR filings"))
+        self.assertIn("no text is copied beyond short quotations of the figures' own sentences, with their link", row)
+
+    def test_the_access_field_says_how_the_program_behaves_and_what_the_sec_says_of_automated_tools(self):
+        access = self.entry["access"]
+        for words in ("after the end of the previous one", "a redirect never followed", "named documents only", "never a listing or a search"):
+            self.assertIn(words, access)
+
     def test_the_access_field_names_the_program_and_never_an_address(self):
         access = self.entry["access"]
         self.assertIn("pipeline/companies/sec_get.py", access)

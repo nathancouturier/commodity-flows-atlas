@@ -224,6 +224,28 @@ class BuilderRefusesBrokenEntries(unittest.TestCase):
         # an entry without a figure may still cite its company's "about" page for who it is
         self.assertIsNone(B.url_problem("https://www.czarnikow.com/about-cz/"))
 
+    def test_a_fleet_carries_the_year_of_its_count(self):
+        ships = {e["name"]: e for e in B.load("shipping")["tankers"]}
+        scorpio, teekay = ships["Scorpio Tankers"], ships["Teekay"]
+        # the year-end count of the filing, with its year; the count of March 2026 only in the note
+        self.assertEqual((scorpio["fig"]["v"], scorpio["fig"]["y"], scorpio["y"]), (93, 2025, 2025))
+        self.assertIn("December 31, 2025", scorpio["fig"]["n"])
+        self.assertIn("March 19, 2026", scorpio["fig"]["n"])
+        # the filing gives no year-end total: the count of 1 March 2026 is dated 2026, in the figure and in the entry
+        self.assertEqual((teekay["fig"]["v"], teekay["fig"]["y"], teekay["y"]), (41, 2026, 2026))
+        self.assertIn("March 1, 2026", teekay["fig"]["n"])
+        self.assertEqual(teekay["classes"], ["vlcc", "suezmax", "aframax", "lr2"])
+        self.assertEqual(teekay["hq"], "BMU")
+        self.assertNotIn("Canadian", teekay["detail"])
+
+    def test_golar_is_an_flng_operator_of_the_lng_list_and_not_a_shipowner(self):
+        shipping = B.load("shipping")
+        self.assertEqual([e["name"] for seg in shipping.values() for e in seg if e["name"] == "Golar LNG"], [])
+        golar = [e for e in B.load("energy")["lng"]["producers"] if e["name"] == "Golar LNG"]
+        self.assertEqual(len(golar), 1)
+        self.assertEqual(golar[0]["role"], "FLNG operator")
+        self.assertNotIn("fig", golar[0], "the filing states a capacity per unit, not a total: no figure")
+
     def test_check_mode_passes_on_the_published_files(self):
         import subprocess
         r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "pipeline", "companies", "build_companies.py"), "--check"],

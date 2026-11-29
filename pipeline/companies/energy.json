@@ -792,7 +792,7 @@
     "fig": {
      "v": 60,
      "u": "Mtpa",
-     "what": "LNG production capacity, expected total including estimated debottlenecking",
+     "what": "LNG production capacity, stated as over 60: in operation plus over 9 under construction, including estimated debottlenecking",
      "y": 2025,
      "s": "sec-edgar",
      "url": "https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm",
@@ -847,7 +847,7 @@
      "y": 2025,
      "s": "sec-edgar",
      "url": "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231x20f.htm",
-     "n": "Integrated LNG, liquefied natural gas in Mt: sales from equity production 15.1 Mt in 2025 (15.5 Mt in 2024); the equity production may be sold by TotalEnergies or by the joint ventures. Form 20-F 2025."
+     "n": "Integrated LNG, liquefied natural gas in Mt: sales from equity production 15.1 Mt in 2025 (15.5 Mt in 2024); the equity production may be sold by TotalEnergies or by the joint ventures. The report states Mt without defining it; read as million tonnes. Form 20-F 2025."
     },
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/TotalEnergies",
@@ -884,6 +884,17 @@
     "detail": "Algerian state oil and gas company; LNG among its products",
     "s": "wikipedia",
     "url": "https://en.wikipedia.org/wiki/Sonatrach",
+    "read": "2026-11"
+   },
+   {
+    "name": "Golar LNG",
+    "hq": "BMU",
+    "role": "FLNG operator",
+    "own": "listed",
+    "detail": "Floating LNG (FLNG) company, Hamilton (Bermuda): two FLNG units on the water (nameplate liquefaction capacity of approximately 2.45 mtpa for Hilli and 2.7 mtpa for Gimi) and one in conversion at March 16, 2026; sold its last LNG carrier in March 2025",
+    "s": "sec-edgar",
+    "url": "https://www.sec.gov/Archives/edgar/data/1207179/000162828026021198/glng-20251231.htm",
+    "y": 2026,
     "read": "2026-11"
    }
   ],
@@ -1454,7 +1465,7 @@
     "hq": "USA",
     "role": "producer",
     "own": "listed",
-    "detail": "US coal miner, St. Louis; mines in the United States and Australia; tons sold in 2025: Powder River Basin 84.5 million, Seaborne Thermal 15.4 million, Other U.S. Thermal 13.4 million (122.0 million tons in all, thermal and metallurgical)",
+    "detail": "US coal miner, St. Louis; mines in the United States and Australia; tons sold in 2025 (short tons, 2,000 pounds, as the filing defines them): Powder River Basin 84.5 million, Seaborne Thermal 15.4 million, Other U.S. Thermal 13.4 million (122.0 million tons in all, thermal and metallurgical)",
     "s": "sec-edgar",
     "url": "https://www.sec.gov/Archives/edgar/data/1064728/000106472826000006/btu-20251231.htm",
     "y": 2025,

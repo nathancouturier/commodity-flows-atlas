@@ -75,8 +75,11 @@ One company, one identity: where a company stands under several commodities or s
   and to nobody else; it is held outside the repository, in the environment variable `SEC_CONTACT_EMAIL` that only the
   owner sets, and no address is written in any file of the repository. A filing is read only with
   `.venv/bin/python -I pipeline/companies/sec_get.py <url> ...`, the one program that talks to sec.gov: two hosts
-  (`www.sec.gov`, `data.sec.gov`), one request at a time and at least 3 seconds apart, the robots file respected, a stop at
-  the first 403 or 429, bodies kept in `raw/sec-edgar/` (not tracked). Without the variable it fetches nothing. The
+  (`www.sec.gov`, `data.sec.gov`), one request at a time and at least 3 seconds after the end of the previous one, no redirect
+  followed, the robots file respected, a stop at the first 403 or 429 (tested inside the lock, just before a request
+  is sent), bodies kept in `raw/sec-edgar/` (not tracked). Without the variable it fetches nothing. The SEC's page says
+  "The SEC does not allow botnets or automated tools to crawl the site": the program fetches named documents only, never
+  a listing or a search. The
   entry cites the filing by its address on `www.sec.gov/Archives/` (the document that states the figure).
 - Wikipedia (CC BY-SA 4.0): `wikipedia`, with the article address. Accepted for now; a company's own report is
   preferred whenever it gives the fact.

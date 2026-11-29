@@ -94,7 +94,7 @@
    "hq": "BEL",
    "role": "shipowner",
    "own": "listed",
-   "detail": "Antwerp maritime group, known as Euronav before October 2024; about 250 vessels: crude tankers, dry bulk carriers, container ships",
+   "detail": "Antwerp maritime group, known as Euronav before October 2024; 197.5 vessels at the end of 2025 (20-F fleet table: joint-venture vessels at the group's economic share) and 37 newbuildings on order",
    "fig": {
     "v": 105,
     "u": "ships",
@@ -268,13 +268,13 @@
    "own": "listed",
    "detail": "Refined product tankers, Monaco; LR2 and MR tankers",
    "fig": {
-    "v": 90,
+    "v": 93,
     "u": "ships",
-    "what": "fleet, owned",
+    "what": "fleet, owned or sale and leaseback",
     "y": 2025,
     "s": "sec-edgar",
     "url": "https://www.sec.gov/Archives/edgar/data/1483934/000148393426000021/stng-20251231.htm",
-    "n": "As of March 19, 2026 the fleet consisted of 90 wholly owned product tankers (34 LR2, 42 MR and 14 Handymax); at December 31, 2025 the operating fleet consisted of 93 owned or sale and leaseback vessels. Form 20-F 2025."
+    "n": "'Our fleet as of December 31, 2025 consisted of 93 owned or sale and leaseback product tankers (14 Handymax, 42 MR and 37 LR2)'; as of March 19, 2026 the fleet consisted of 90 wholly owned product tankers (34 LR2, 42 MR and 14 Handymax). Form 20-F 2025."
    },
    "s": "wikipedia",
    "url": "https://en.wikipedia.org/wiki/Scorpio_Tankers",
@@ -287,23 +287,29 @@
   },
   {
    "name": "Teekay",
-   "hq": "CAN",
+   "hq": "BMU",
    "role": "shipowner",
    "own": "listed",
-   "detail": "Canadian crude oil shipping group (Teekay Corporation and Teekay Tankers), Vancouver",
+   "detail": "Crude oil shipping group (Teekay Corporation and Teekay Tankers), Hamilton (Bermuda)",
    "fig": {
     "v": 41,
     "u": "ships",
     "what": "fleet, owned and chartered-in (Teekay Tankers)",
-    "y": 2025,
+    "y": 2026,
     "s": "sec-edgar",
     "url": "https://www.sec.gov/Archives/edgar/data/911971/000091197126000015/tk-20251231.htm",
     "n": "Fleet of Teekay Tankers as at March 1, 2026: 35 owned and 6 chartered-in vessels, 41 in all (38 tankers and 3 ship-to-ship support and bunker tanker vessels); Teekay Corporation holds 54.8% of the voting power of Teekay Tankers. Form 20-F 2025 of Teekay Corporation."
    },
    "s": "wikipedia",
    "url": "https://en.wikipedia.org/wiki/Teekay_Corporation",
-   "y": 2025,
-   "read": "2026-11"
+   "y": 2026,
+   "read": "2026-11",
+   "classes": [
+    "vlcc",
+    "suezmax",
+    "aframax",
+    "lr2"
+   ]
   },
   {
    "name": "COSCO Shipping Energy",
@@ -436,17 +442,6 @@
    "classes": [
     "lng"
    ]
-  },
-  {
-   "name": "Golar LNG",
-   "hq": "BMU",
-   "role": "shipowner",
-   "own": "listed",
-   "detail": "Floating LNG (FLNG) company, Hamilton (Bermuda): two FLNG units on the water and one in conversion at March 16, 2026; sold its last LNG carrier in March 2025",
-   "s": "sec-edgar",
-   "url": "https://www.sec.gov/Archives/edgar/data/1207179/000162828026021198/glng-20251231.htm",
-   "y": 2026,
-   "read": "2026-11"
   },
   {
    "name": "BW Group",

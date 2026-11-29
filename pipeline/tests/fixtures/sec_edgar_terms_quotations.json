@@ -25,6 +25,14 @@
    "address": "https://www.sec.gov/os/accessing-edgar-data",
    "kind": "page text",
    "quotation": "Download only what you need and please moderate requests to minimize server load."
+  },
+  {
+   "key": "sec-no-automated-crawl",
+   "registry": "sec-edgar",
+   "field": "access",
+   "address": "https://www.sec.gov/os/accessing-edgar-data",
+   "kind": "page text",
+   "quotation": "The SEC does not allow botnets or automated tools to crawl the site."
   }
  ]
 }

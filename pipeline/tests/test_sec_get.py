@@ -1,10 +1,12 @@
 """pipeline/companies/sec_get.py, the only program that talks to sec.gov: its refusals, its pause, what it saves and where the
-contact address goes. No test makes a request: urllib.request.urlopen is replaced, time.sleep and time.time are patched, the cache is a
+contact address goes. No test makes a request: the opener (sec_get.OPENER.open) is replaced, time.sleep and time.time are patched, the cache is a
 temporary folder, and the address used here is made up (it is set inside the tests only, and the tests need no variable and no network).
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_sec_get.py"
 """
 import contextlib
+import email.message
+import gzip
 import importlib.util
 import io
 import os
@@ -25,14 +27,21 @@ SUBMISSIONS = "https://data.sec.gov/submissions/CIK0000000001.json"
 ROBOTS = "https://www.sec.gov/robots.txt"
 
 
+def _headers(fields):
+    message = email.message.Message()
+    for key, value in fields.items():
+        message[key] = value
+    return message
+
+
 def read(path, mode="r"):
     with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8"})) as f:
         return f.read()
 
 
 class Response:
-    def __init__(self, body=b"<html>ok</html>", status=200):
-        self.body, self.status = body, status
+    def __init__(self, body=b"<html>ok</html>", status=200, headers=None):
+        self.body, self.status, self.headers = body, status, headers or {}
 
     def __enter__(self):
         return self
@@ -42,6 +51,19 @@ class Response:
 
     def read(self):
         return self.body
+
+    # what the handlers of urllib read from a response that comes through the real opener
+    @property
+    def code(self):
+        return self.status
+
+    msg = "answer"
+
+    def info(self):
+        return email.message.Message()
+
+    def close(self):
+        pass
 
 
 class SecGet(unittest.TestCase):
@@ -74,7 +96,7 @@ class SecGet(unittest.TestCase):
     def run_main(self, urls, urlopen=None):
         out = io.StringIO()
         urlopen = urlopen or mock.Mock(side_effect=AssertionError("no request expected"))
-        with mock.patch.object(sec_get.urllib.request, "urlopen", urlopen), contextlib.redirect_stdout(out):
+        with mock.patch.object(sec_get.OPENER, "open", urlopen), contextlib.redirect_stdout(out):
             rc = sec_get.main(urls)
         return rc, out.getvalue(), urlopen
 
@@ -116,7 +138,9 @@ class SecGet(unittest.TestCase):
     # ---------------------------------------------------------------- refusals
     def test_another_host_and_http_are_refused_without_a_request(self):
         for url in ("https://example.org/x", "https://efts.sec.gov/LATEST/search-index?q=oil", "http://www.sec.gov/robots.txt",
-                    "https://www.sec.gov.example.org/x", "ftp://www.sec.gov/x"):
+                    "https://www.sec.gov.example.org/x", "ftp://www.sec.gov/x", "https://evilwww.sec.gov/x",
+                    "https://data.sec.gov.evil.org/x", "https://user@www.sec.gov/x", "https://www.sec.gov:8443/x",
+                    "https://www.sec.gov./x"):
             rc, out, urlopen = self.run_main([url])
             self.assertEqual(rc, 1, url)
             self.assertIn("REFUSED (host not allowed)", out, url)
@@ -203,6 +227,35 @@ class SecGet(unittest.TestCase):
         self.assertEqual(waits, [2.0, 3.0, 3.0])
         self.assertEqual(urlopen.call_count, 3)
 
+    def test_the_pause_counts_from_the_end_of_a_request(self):
+        self.robots()
+        clock = [1000.0]
+
+        def slow_answer(req, timeout=None):
+            clock[0] += 40.0  # a long download
+            return Response()
+
+        urlopen = mock.Mock(side_effect=slow_answer)
+        with mock.patch.object(sec_get.time, "time", side_effect=lambda: clock[0]):
+            self.run_main([PAGE], urlopen)
+            self.assertEqual(float(read(sec_get.STAMP)), 1040.0, "the stamp is the time at which the answer was read")
+            self.sleep.reset_mock()
+            clock[0] += 1.0  # the next run starts one second after the end of the download
+            self.run_main([SUBMISSIONS], mock.Mock(side_effect=[Response(), Response()]))
+        self.assertEqual([c.args[0] for c in self.sleep.call_args_list][0], 2.0)
+
+    def test_the_stamp_is_written_after_an_answer_that_fails_too(self):
+        self.robots()
+        clock = [50.0]
+
+        def refused(req, timeout=None):
+            clock[0] += 7.0
+            raise urllib.error.URLError("no network")
+
+        with mock.patch.object(sec_get.time, "time", side_effect=lambda: clock[0]):
+            self.run_main([PAGE], mock.Mock(side_effect=refused))
+        self.assertEqual(float(read(sec_get.STAMP)), 57.0)
+
     def test_no_pause_when_the_last_request_is_old_enough(self):
         self.robots()
         with open(sec_get.STAMP, "w") as f:
@@ -247,6 +300,84 @@ class SecGet(unittest.TestCase):
             rc, out, again = self.run_main([PAGE])
             self.assertEqual(rc, 3)
             again.assert_not_called()
+
+    # ---------------------------------------------------------------- redirects, the stop file inside the lock, gzip
+    def test_a_redirect_is_never_followed_nor_saved(self):
+        # the real opener, with the network layer below it replaced: a 301 and a 302 name another host and http
+        for code in (301, 302):
+            for target in ("https://example.org/elsewhere", "http://www.sec.gov/Archives/x", "https://www.sec.gov/other"):
+                self.robots()
+                path = sec_get.cache_path(PAGE)
+                if os.path.exists(path):
+                    os.remove(path)
+                calls = []
+
+                def answer(self_, req, **kw):
+                    calls.append(req.full_url)
+                    if req.full_url == PAGE:
+                        answer_ = Response(b"<html>moved</html>", status=code)
+                        answer_.info = lambda: _headers({"Location": target})
+                        return answer_
+                    raise AssertionError(f"a second request was sent: {req.full_url}")
+
+                http = sec_get.urllib.request.HTTPSHandler
+                with mock.patch.object(http, "https_open", answer), mock.patch.object(sec_get.urllib.request.HTTPHandler, "http_open", answer):
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out):
+                        rc = sec_get.main([PAGE])
+                self.assertEqual(calls, [PAGE], (code, target))
+                self.assertIn(f"\t{code}\t", self.index_lines()[-1])
+                self.assertTrue(out.getvalue().startswith(f"{code}\t0\t-\t"), out.getvalue())
+                self.assertFalse(os.path.exists(path), "nothing is saved for a redirect")
+                self.assertFalse(os.path.exists(sec_get.STOP))
+
+    def test_the_opener_has_no_redirect_handling(self):
+        handlers = [type(h).__name__ for h in sec_get.OPENER.handlers]
+        self.assertIn("NoRedirect", handlers)
+        self.assertNotIn("HTTPRedirectHandler", handlers)
+        req = sec_get.urllib.request.Request(PAGE)
+        self.assertIsNone(sec_get.NoRedirect().redirect_request(req, None, 302, "Found", {}, "https://example.org/x"))
+
+    def test_a_stop_file_written_by_a_concurrent_run_is_honoured_inside_the_lock(self):
+        self.robots()
+
+        def lock_given_after_another_run_was_refused(handle, operation):
+            # another run got its 429 while this one waited for the lock: the file exists when the lock is given
+            with open(sec_get.STOP, "w") as f:
+                f.write("429 on https://www.sec.gov/other\n")
+
+        with mock.patch.object(sec_get.fcntl, "flock", lock_given_after_another_run_was_refused):
+            rc, out, urlopen = self.run_main([PAGE])
+        self.assertEqual(rc, 3)
+        self.assertIn("STOPPED earlier", out)
+        urlopen.assert_not_called()
+        self.assertEqual(self.index_lines()[-1].split("\t")[3], ROBOTS, "nothing was recorded for the page")
+
+    def test_the_request_asks_for_gzip_and_a_gzip_answer_is_saved_decompressed(self):
+        self.robots()
+        seen = []
+        page = b"<html>" + b"filing " * 400 + b"</html>"
+
+        def answer(req, timeout=None):
+            seen.append(req)
+            return Response(gzip.compress(page), headers={"Content-Encoding": "gzip"})
+
+        rc, out, _ = self.run_main([PAGE], mock.Mock(side_effect=answer))
+        self.assertEqual(rc, 0)
+        self.assertEqual(seen[0].get_header("Accept-encoding"), "gzip")
+        self.assertEqual(read(sec_get.cache_path(PAGE), "rb"), page)
+        self.assertTrue(self.index_lines()[-1].endswith(f"\t200\t{len(page)}\t{PAGE}"))
+
+    def test_an_answer_that_is_not_gzip_is_saved_as_it_is(self):
+        self.robots()
+        plain = b"<html>plain</html>"
+        self.run_main([PAGE], mock.Mock(side_effect=[Response(plain)]))
+        self.assertEqual(read(sec_get.cache_path(PAGE), "rb"), plain)
+        other = PAGE.replace("x-2025", "z-2025")
+        # a body that starts with the gzip magic but is not announced as gzip is not touched either
+        raw = gzip.compress(b"abc")
+        self.run_main([other], mock.Mock(side_effect=[Response(raw)]))
+        self.assertEqual(read(sec_get.cache_path(other), "rb"), raw)
 
     # ---------------------------------------------------------------- the contact
     def test_the_contact_goes_in_the_user_agent_header_and_nowhere_else(self):

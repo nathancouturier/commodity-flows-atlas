@@ -7,9 +7,17 @@
   SEC_CONTACT_EMAIL, which the owner sets himself. It goes into the User-Agent header after a generic client name and
   NOWHERE else: it is never printed, never written to a file, never put in a URL. Without the variable nothing is
   fetched.
-- One request at a time, at least 3 seconds after the previous one (a stamp file keeps the time of the last request
-  across runs), far under the SEC's published limit. No retry inside a run. After a 403 or a 429 a stop file is
-  written and every later run refuses to fetch: a person decides what happens next.
+- One request at a time, at least 3 seconds after the END of the previous one (a stamp file keeps the time at which the
+  last answer was read, across runs), far under the SEC's published limit. No retry inside a run. After a 403 or a 429 a
+  stop file is written and every later run refuses to fetch: a person decides what happens next. The stop file is
+  tested inside the lock, just before a request is sent, so a run that waited for the lock does not send its request
+  after another run was refused.
+- A redirect is never followed (the header that carries the contact would go with it to whatever host the answer
+  names): a 3xx answer is recorded with its code and nothing is saved.
+- The request asks for a gzip answer, as the SEC's page shows in its sample header, and a gzip body is decompressed
+  before it is saved; any other body is saved as it is.
+- The SEC does not allow botnets or automated tools to crawl the site: this program fetches the named documents only,
+  one by one, and never a listing or a search.
 - A path that robots.txt of the host disallows for every agent is refused (the file is fetched once per host and
   cached like any other response).
 - Every response body is saved under raw/sec-edgar/ at the root of the repository (not tracked; file name: a hash of
@@ -19,6 +27,7 @@
 Prints one line per URL: status, bytes, cache file. The response headers are not saved.
 """
 import fcntl
+import gzip
 import hashlib
 import os
 import sys
@@ -38,6 +47,18 @@ PAUSE = 3.0  # seconds between two requests
 MAX_REQUESTS = 700  # in all, counted in the index: beyond it nothing is fetched until a person raises the figure
 LOCK = os.path.join(CACHE, ".lock")
 CLIENT = "research-script/1.0"
+STOPPED = -2  # fetch() sentinel: the stop file exists, nothing was sent
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect is never followed: the header that carries the contact would go with it, to whatever host the answer names.
+    A 3xx answer is recorded with its code, as any answer that is not 200, and nothing is saved."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
 
 
 def cache_path(url):
@@ -80,17 +101,26 @@ def fetch(url, contact):
     os.makedirs(CACHE, exist_ok=True)
     with open(LOCK, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if os.path.exists(STOP):
+            return STOPPED, b""  # a run that held the lock was refused while this one waited: no request is sent
         if requests_made() >= MAX_REQUESTS:
             return 0, b""  # the budget of requests is spent
         wait_turn()
-        req = urllib.request.Request(url, headers={"User-Agent": f"{CLIENT} {contact}", "Accept-Encoding": "identity"})
+        req = urllib.request.Request(url, headers={"User-Agent": f"{CLIENT} {contact}", "Accept-Encoding": "gzip"})
         try:
-            with urllib.request.urlopen(req, timeout=120) as r:
-                return r.status, r.read()
+            with OPENER.open(req, timeout=120) as r:
+                body = r.read()
+                if r.headers.get("Content-Encoding", "").lower() == "gzip" and body[:2] == b"\x1f\x8b":
+                    body = gzip.decompress(body)
+                return r.status, body
         except urllib.error.HTTPError as e:
             return e.code, b""
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
+        except (urllib.error.URLError, TimeoutError, OSError, EOFError, gzip.BadGzipFile) as e:
             return -1, b""  # no answer (network): recorded, not retried here
+        finally:
+            # the pause counts from the END of this request: the next one starts at least PAUSE seconds after it
+            with open(STAMP, "w") as f:
+                f.write(str(time.time()))
 
 
 def record(url, status, body):
@@ -108,7 +138,7 @@ def allowed_by_robots(url, contact):
     hit = cached(robots)
     if hit is None:
         status, body = fetch(robots, contact)
-        if status == 0:
+        if status in (0, STOPPED):
             return None
         record(robots, status, body)
         if status in (403, 429):
@@ -158,6 +188,9 @@ def main(urls):
             rc = 1
             continue
         status, body = fetch(url, contact)
+        if status == STOPPED:
+            print(f"STOPPED earlier ({open(STOP).read().strip()}): nothing fetched\t{url}")
+            return 3
         if status == 0:
             print(f"BUDGET SPENT ({MAX_REQUESTS} requests in the index): nothing fetched\t{url}")
             return 4
