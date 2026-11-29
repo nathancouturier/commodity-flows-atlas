@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-11-30, after the eleventh release of audit fixes_
+_Last updated: 2026-12-01, after the eleventh release of audit fixes_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -20,10 +20,10 @@ released. This file is updated at each release.
 | 4 | Data already downloaded and unused | done, released on 23 November in the third and fourth releases. Left: cocoa and coffee product tables (the customs groups exist now), proved oil and gas reserves and refining capacity (not in the EIA file on disk), metals history before 2024 |
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals) |
-| 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 30 November). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, what the owner decides on the questions the release raises |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,204 and 402 at the eleventh, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release) |
+| 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, what the owner decides on the questions the release raises |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,251 and 410 at the eleventh, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release) |
 
-## Eleventh release (30 November 2026): what changed
+## Eleventh release (1 December 2026): what changed
 
 The map itself and the screens it is read on. The audit found the map bare (points M-099, M-107 and M-108: no
 name on it, no scale, a phone that opened on a cut world, a camera that ignored the system's reduced-motion
@@ -49,8 +49,17 @@ selected the country under it; an ocean name was half hidden by a panel; the cou
 overland flows; on a tablet the open page covered the search results; the fold of the controls ignored a change of
 layout; the colour test said that a pipeline is on land, which nine of the 31 are not; the yearly PortWatch
 volumes had two readings on the site; two tests were tied to files that the weekly job rewrites. Four packages
-corrected them and most of the minor points, and four reviewers then read the corrections on a new frozen copy
-(see "Checks").
+corrected them and most of the minor points, and four reviewers then read the corrections on a new frozen copy.
+Two of them found nothing that blocks (the tablet layout and the colours). The others found four important
+points: the sentence of the Method tab on customs codes was still false for the 63 flows of metallurgical coal,
+which come from the EIA and the Queensland Government; a page opened on the Freight tab drew the sea lanes under
+the icons and the names, where the tenth release draws them above; a test compared the size in bytes that
+METHODOLOGY gives for the passage file with the file itself, whose headline figures the weekly job rewrites (the
+same test is in the tenth release); another demanded that the full years of a passage have no gap, which a
+revision of PortWatch's table can open. Two last packages corrected these and the minor points: the sentence
+names the exception and a test recounts it; the lanes and routes are put back on top when the icons are added;
+the two tests assert only what every weekly state allows; and the yearly build stops, with the previous files
+kept, rather than publish a passage without its cap when PortWatch's table lacks the year of the estimates.
 
 ### Names on the map
 
@@ -168,12 +177,41 @@ corrected them and most of the minor points, and four reviewers then read the co
   (the form shows the address as the address bar has it); the port page of Seria is right (the crawl that flagged
   it tested for the word "Loading", which its World Port Index entry, "Seria Oil Loading Terminal", contains).
 
+### Company figures read from annual reports filed with the SEC
+
+- **25 company entries gained a figure** with its year, its basis and a link to the filing: the latest annual report
+  (fiscal year 2025) of 35 companies was read on sec.gov. Energy and shipping: the crude oil production of Chevron
+  and ConocoPhillips, the refining capacity of Marathon Petroleum, Valero and Phillips 66, LNG at Cheniere and
+  TotalEnergies, the gas of Expand Energy and EQT, the metallurgical coal of Alpha and Peabody, the fleets of
+  CMB.TECH (dry bulk; tankers), Scorpio Tankers, Teekay and Navigator Gas. Metals and agriculture: the iron ore
+  and the steel of Cleveland-Cliffs, Teck's lead, ADM's corn, the potash of Mosaic, Intrepid Potash and ICL, ICL's
+  phosphate, Nutrien's urea. Nine more entries had their line of text corrected from the filing (Enterprise,
+  Targa, Peabody's thermal coal, Kinder Morgan, Golar LNG, four of ADM). 120 of the 435 company entries now carry
+  a figure (95 before); 315 have none: most of those companies file nothing with the SEC (state, private and
+  foreign-listed companies), and where a report gives a figure only for several commodities together, or in a
+  unit that it does not define, no figure was written.
+- **How the SEC is read.** One program, `pipeline/companies/sec_get.py`, is the only one that talks to sec.gov:
+  named documents only (no search, no crawl), one request at a time, a pause of at least 3 seconds counted from
+  the end of the previous answer, the robots file honoured (only a 404 or a 410 means that there is none), no
+  redirect followed, a stop for good at the first refusal, a budget of requests, and a contact address in the
+  request's header, as the SEC asks of automated tools: the owner agreed on 24 November that his address goes to
+  the SEC and to nobody else; it is read from an environment variable and stands in no file. 83 requests were
+  made in all, on 26 and 29 November 2026; none was refused. The program is run by hand and by no scheduled job.
+  The registry quotes what sec.gov says of reuse.
+- **Read twice.** A reviewer read the first set against the saved filings: three important defects (the program
+  would have followed a redirect with the contact in its header; the fleets of Scorpio Tankers and Teekay, counted
+  in March 2026, carried the year 2025; Golar LNG, which sold its last carrier in 2025, was still listed among
+  the gas-carrier owners) and eleven minor or older points. A package corrected them. A second reviewer then read
+  the second set and those corrections: no important defect, eight minor points (a segment not named, a
+  conversion that showed more figures than the filing's table, a sales line not said to be one, a ship class
+  missing, two failures that the program did not handle), corrected by a last package.
+
 ### Checks
 
-- 2,204 unit tests (2,121 at the tenth release) and 402 web tests (207), all passing without the raw downloads
-  and with the variables a GitHub machine sets; the checks of GitHub rehearsed on a fresh clone. The script of
-  the site stands at 577 of its 600 kB (the map library apart: 1,054 kB), the styles at 175 kB, the lettering of
-  the map at 51 of its 60 kB, the data at 38,110 of 42,400 kB.
+- 2,251 unit tests (2,121 at the tenth release; 118 skip without the raw downloads) and 410 web tests (207), all passing without the raw
+  downloads and with the variables a GitHub machine sets; the checks of GitHub rehearsed on a fresh clone. The
+  script of the site stands at 578 of its 600 kB (the map library apart: 1,054 kB), the styles at 175 kB, the
+  lettering of the map at 51 of its 60 kB, the data at 38,126 of 42,400 kB.
 
 ## Tenth release (26 November 2026): what changed
 
@@ -1216,7 +1254,7 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
   - 32 shipping companies by segment.
 - **51 commodities**: production and reserves (USGS, EIA), agriculture (USDA PSD, FAOSTAT), trade
   and flows (CEPII BACI 2024), every country in every table, series by country and year, monthly
-  energy series, crop balances, metals consumption estimates, 403 company entries (88 with a dated figure).
+  energy series, crop balances, metals consumption estimates, 435 company entries (120 with a dated figure).
   Energy (7): Crude oil, Refined products, LNG, Natural gas, LPG, Thermal coal, Uranium.
   Metals and minerals (23): Iron ore, Metallurgical coal, Steel, Ferrous scrap, Pig iron & DRI, Copper,
   Aluminium, Bauxite & alumina, Nickel, Zinc, Lead, Tin, Lithium, Cobalt, Rare earths, Manganese, Chromium,
@@ -1654,8 +1692,22 @@ These were needed to finish the work; each is reversible.
      outline of the countries not brightened.**
    - **The scale bar is a control like the zoom buttons**: a click or a hover on it does nothing, and a drag
      that starts on it does not move the map.
-   - **A name that a panel covers in part is left out**, as at an edge of the map: at the first view of a window
-     of 1,024 by 768 px the North Pacific and Arctic oceans have no name while the Controls are open.
+   - **A name that a panel covers in part is left out**, as at an edge of the map: for example, at the first view
+     of a window of 1,024 by 768 px the North Pacific and Arctic oceans have no name while the Controls are open,
+     at 1,280 by 720 the North Pacific, and at 1,280 by 800 the Southern Ocean (the Legend covers it). The rule
+     does not look at the zoom and "Reset view" buttons.
+   - **The yearly volumes of PortWatch are kept to the tonne** in the weekly files, by ship type, where the total
+     is rounded to 0.1 Mt: the estimates, the checks and the passage pages then keep the tenth release's figures.
+     A new tracked file, `pipeline/cache/eia_barrels_per_tonne.json`, keeps the EIA ratio that the conversion of
+     crude oil uses.
+   - **The yearly build stops** (a recorded failure, the previous files kept, no red job) rather than publish a
+     passage without its cap when PortWatch's table lacks the year of the estimates for it.
+   - **Company figures from SEC filings**: Golar LNG moved from the gas-carrier owners to the LNG producers as an
+     "FLNG operator", with no figure; Teekay's fleet is dated 2026 (the filing counts it at 1 March 2026 and
+     gives no count at the end of 2025); a fleet reported as "owned or sale and leaseback" (Scorpio Tankers) is
+     ranked with the owned fleets, and rows are ordered within a block whatever their year; a converted figure
+     keeps no more significant figures than the filing states (Cleveland-Cliffs' iron ore: 17 Mt for 17 million
+     long tons); Nutrien's urea is its sales line "Urea and ESN", not the production table's urea liquor.
 
 ## Known limits
 
@@ -1683,6 +1735,31 @@ These were needed to finish the work; each is reversible.
   job has not run on GitHub.
 - Freight market digest: a digest dated after one weekly file fails the checks by design (a weekly file that
   lost its last week, which the table kept between runs makes very unlikely).
+- **Yearly PortWatch volumes.** The weekly job has not run on GitHub with the builder that writes the yearly
+  volumes into the weekly files: the weekly rewriting is proved by simulation only (first run: Wednesday 2
+  December 2026). Between a revision of PortWatch's table, which the weekly job picks up (the passage page's
+  "Calendar years" then shows the revised figure), and the next yearly or full build, the notes and caps of the
+  estimates keep the figure they were built from. If a revision leaves the year of the estimates with fewer than
+  365 days at a passage that has a cap, the yearly build stops and the previous passage file stays until the
+  table is whole again. The data checks discard a weekly update whose yearly block is missing or whose ship
+  types differ from the total by more than 0.5% plus 0.01 Mt. The K9 table of `pipeline/commodities/QA.md` was
+  put back to the tenth release's rows by a script; a full rebuild with the raw downloads has not confirmed it.
+- The tests of the published alerts and of the freight market digest fail if the job's own alerts or digest step
+  failed while the weekly files were committed: the week is then not republished, and an issue says so.
+- Two tests of yearly price series carry a typed end year (the World Bank's barley and sorghum series in
+  `test_fncc.py`) and will need it moved after the next yearly edition; no weekly run can trip them.
+- With the price drawer open, the drawer covers the last rows of the search results (as at the tenth release on
+  a desktop). On a phone a country name of the largest class can cross the zoom and "Reset view" buttons by a
+  few pixels.
+- A Tankers route and the only products pipeline (Colonial) share an amber and meet at Houston, where nine
+  Tankers routes end beside the pipeline's end; elsewhere the pipeline is on land and the routes at sea, and
+  the hover names each. A click on an icon that lies under a lane or a route opens the line, while the hover
+  shows the icon (as at the tenth release).
+- **Company figures.** 315 of the 435 entries have no figure. The figures read on sec.gov are those of the
+  annual reports of fiscal year 2025 as first filed: two amended filings (Mosaic's 10-K/A of March 2026, Cosan's
+  20-F/A of October 2026) were not read. 13 of the 83 requests followed the previous answer by less than 3
+  seconds (the pause was then counted from the start of a request; the program now counts it from the end). The
+  older fleet figures of seven shipping companies cite documents that were not read again.
 - IMF PortWatch's own total of a year's volume at a passage is not always the sum of its five ship types (the
   largest gap seen is 0.0008 Mt a year); the atlas keeps PortWatch's total.
 - **The weekly PortWatch step has 25 minutes**: at its slowest pace that leaves room for a table of about
@@ -1980,18 +2057,25 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     of Japan, South China Sea, Gulf of Mexico): keep them all, or strike some (one line of a file each)? (b)
     Spain and Norway are in the largest class of names because of the Canary Islands and Svalbard: leave the
     convention, or set these two by hand? (c) On a phone's first view the ocean names that would be cut by the
-    edge are left out, and so is a name that a panel would cover in part (the North Pacific and the Arctic at
-    1,024 by 768 px with the Controls open): acceptable, or should such names be moved clear instead? (d) Should the same rule cover the
+    edge are left out, and so is a name that a panel would cover in part (for example the North Pacific and the
+    Arctic at 1,024 by 768 px, the North Pacific at 1,280 by 720, the Southern Ocean at 1,280 by 800): acceptable,
+    or should such names be moved clear instead? Should the rule also look at the zoom and "Reset view" buttons,
+    which a country name can cross by a few pixels on a phone? (d) Should the same rule cover the
     22 seas of the second rank (SEA OF OKHOTSK is cut at the right edge of a 1,920 by 1,080 first view)? (e) The
     note of the Ghawar field says "Arabian Gulf": should it follow the map's "Persian Gulf"?
 39. **The map's first view and controls.** (a) A phone opens on the whole trading world, small: keep? (b) A
     globe or a view centred on the Pacific was studied and not built: wanted? (c) "Reset view" and the scale
     bar are two new controls: keep both? (d) Should a phone that was dragged, turned and turned back return to
-    its earlier zoom? (e) A monitor turned upright opens on the whole frame with empty bands: acceptable?
+    its earlier zoom? (e) A monitor turned upright opens on the whole frame with empty bands: acceptable? (f) A
+    click on an icon that lies under a lane or a route opens the line, while the hover shows the icon: should
+    the icon win the click too?
 40. **Boundaries.** (a) The map keeps Natural Earth's default view and says so; the disputed areas are not
     drawn: is that the convention he wants? (b) METHODOLOGY names every area of Natural Earth's disputed layer
     in a table (Crimea, Taiwan, Kashmir, Gibraltar, the Falkland Islands among them), with Natural Earth's own
-    notes: keep the table? (c) The wording of the notice.
+    notes: keep the table? (c) The wording of the notice. (d) The Method tab says that the trade flows between
+    countries follow the customs codes of CEPII BACI, except those of metallurgical coal: should the pair United
+    States to Mexico of LPG, an estimate that sets BACI's value against the Census Bureau's volume, be named too,
+    and should the description of the data in the page's header (`web/index.html`) carry the exception?
 41. **Tablets.** (a) Should the controls stay open beside a page at 1,000 to 1,024 px, where both would fit?
     (b) On a portrait tablet the first view cuts the Pacific and Japan equally: or keep the Americas and cut
     East Asia? (c) The legend is about 5 px taller for status keys of 20 px: acceptable?
@@ -2004,7 +2088,16 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     their hover?
 44. **PortWatch.** Should the limit of 25 minutes of the weekly step be raised before the table reaches about
     107,000 rows (about 2.7 years away)?
-45. The choices listed above, each reversible.
+45. **Company figures from SEC filings.** (a) Golar LNG among the LNG producers as an "FLNG operator": accepted,
+    another place, or none? (b) Teekay's fleet dated 2026 (a count at 1 March 2026): acceptable, or no figure
+    until a year-end count can be read? (c) Nutrien's urea: the sales line "Urea and ESN" (3,099 kt, shown) or
+    the production table's urea (4.14 Mt, urea liquor before the final upgrade)? (d) Kinder Morgan states its
+    terminal capacity in barrels: add a barrel-to-cubic-metre factor to METHODOLOGY section 12 so that it becomes
+    a figure? (e) May a company's figure be taken from the filing of its shareholder (Raízen's sugar in Cosan's
+    20-F)? (f) May a company without a ticker (Pemex) be identified from the SEC's own page of its filings? (g)
+    Older entries convert pounds and troy ounces with factors that section 12 does not list: add them? (h) Read
+    the two amended filings (Mosaic, Cosan) under the same rules?
+46. The choices listed above, each reversible.
 
 ## Update jobs
 

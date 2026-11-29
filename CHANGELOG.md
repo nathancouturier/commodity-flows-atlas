@@ -4,7 +4,7 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
-## Release 11 (2026-11-30)
+## Release 11 (2026-12-01)
 
 ### Added
 - Names on the map: countries (the largest from the first view, the others as the map is zoomed), oceans, seas, bays
@@ -22,12 +22,20 @@ releases: the About window's "What changed" lists them. The full account of each
   vessel-class pages. The Container series is dashed in the weekly charts of the passages and of the ports.
 - The About window credits the map's lettering (Inter, SIL Open Font License 1.1) and its place names (Natural
   Earth).
+- Company figures read from annual reports filed with the SEC: in the lists of main companies of the commodity
+  pages and of the vessel-class pages, 25 more entries carry a figure with its year, its basis and a link to the
+  filing (oil and gas producers, refiners, LNG, coal, iron ore and steel, fertilisers, tanker and gas-carrier
+  fleets); 120 of the 435 entries now have one.
 
 ### Changed
 - A phone opens on the whole trading world, from the Americas to Japan, where it opened on part of it.
 - Particles run on both sides of the Pacific: they are drawn on every copy of the world in view.
 - With the system's reduced-motion setting on, the camera moves in one step and the particles stand still.
 - The legend draws the five status keys with the rings and badges that the map's icons carry.
+- Golar LNG is listed among the LNG producers as an FLNG operator (it left shipping in 2025); Scorpio Tankers
+  appears on the Handy tanker page.
+- The Method tab says that the trade flows of metallurgical coal come from the EIA and the Queensland Government,
+  not from the customs data of CEPII BACI.
 
 ### Corrected
 - Closing a passage page returns the map to its first view.
