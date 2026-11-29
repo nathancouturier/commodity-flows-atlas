@@ -21,7 +21,7 @@ released. This file is updated at each release.
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals) |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 30 November). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, what the owner decides on the questions the release raises |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,204 and 402 at the eleventh, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release) |
 
 ## Eleventh release (30 November 2026): what changed
 
@@ -40,6 +40,17 @@ packages) was read by one reviewer: four important defects, all in the words (am
 keeps disputed areas "inside the country that claims them", which is false for Crimea and eight other areas; the
 table read as the whole of Natural Earth's layer and listed 26 of its 99 areas; a wrong cause given for a point
 that falls outside every shape) and two minor ones. One package corrected them.
+
+The whole release (those corrections, the tablet layout, the colour cues and seven older defects) was then
+merged with the tenth release and read by seven independent reviewers on frozen copies: ten important defects and
+about thirty minor or older points. The important ones: the notice on boundaries still said of every disputed
+area what is true of some; its sentence on customs codes spoke of every trade figure; a click on the scale bar
+selected the country under it; an ocean name was half hidden by a panel; the country names were drawn over the
+overland flows; on a tablet the open page covered the search results; the fold of the controls ignored a change of
+layout; the colour test said that a pipeline is on land, which nine of the 31 are not; the yearly PortWatch
+volumes had two readings on the site; two tests were tied to files that the weekly job rewrites. Four packages
+corrected them and most of the minor points, and four reviewers then read the corrections on a new frozen copy
+(see "Checks").
 
 ### Names on the map
 
@@ -156,6 +167,13 @@ that falls outside every shape) and two minor ones. One package corrected them.
 - Two points were checked and needed no change: the address that "Report an error" builds is not encoded twice
   (the form shows the address as the address bar has it); the port page of Seria is right (the crawl that flagged
   it tested for the word "Loading", which its World Port Index entry, "Seria Oil Loading Terminal", contains).
+
+### Checks
+
+- 2,204 unit tests (2,121 at the tenth release) and 402 web tests (207), all passing without the raw downloads
+  and with the variables a GitHub machine sets; the checks of GitHub rehearsed on a fresh clone. The script of
+  the site stands at 577 of its 600 kB (the map library apart: 1,054 kB), the styles at 175 kB, the lettering of
+  the map at 51 of its 60 kB, the data at 38,110 of 42,400 kB.
 
 ## Tenth release (26 November 2026): what changed
 
