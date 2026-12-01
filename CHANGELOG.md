@@ -16,8 +16,8 @@ releases: the About window's "What changed" lists them. The full account of each
   month the port pages were read.
 - Passage pages: the third quarter of 2026 of the EIA's table on Hormuz (9.1 million barrels a day), Suez (7.1),
   Bab el-Mandeb (6.3) and the Cape of Good Hope (8.7); every "Physical limits" block, every note of an alternative
-  route and every opening summary lists the pages it rests on, each linked at its own address with its date or the
-  month it was read.
+  route and every opening summary that rests on a page list those pages, each linked at its own address with its
+  date or the month it was read.
 - Vessel-class pages: every statement of the Constraints and Canals blocks names its page, with its date or the
   month it was read, or says that it is an Atlas rule.
 - The About window gives the version of the SeaRoute library and the date of its changelog, and says what the year
@@ -26,8 +26,9 @@ releases: the About window's "What changed" lists them. The full account of each
 ### Changed
 - The passage flows that cited a news site are the EIA's own table (supplement of 16 November 2026): Hormuz in the
   second quarter of 2026 reads 5.1 million barrels a day (4.9 before) and the Cape of Good Hope 9.5 (9.4).
-- The Panama page gives the Panama Canal Authority's draught for the Neopanamax locks, 15.24 m, where it gave a
-  rounded 15.2 m; the vessel-class pages word the canal's limits as the greatest width, beam and draught of a ship.
+- The Panama page's "Physical limits" block gives the beam of each lock system and the Panama Canal Authority's
+  draught for the Neopanamax locks, 15.24 m (it gave no draught before), each with its page; the vessel-class pages
+  word the canal's limits as the greatest width, beam and draught of a ship.
 - The opening summaries of 16 passage pages say only what the pages they name say, in the atlas's own words where
   the page is a Wikipedia article.
 - Vessel-class pages: 22 figures whose page carries no date read "read 2026"; the two size bands that rest on a

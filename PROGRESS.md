@@ -21,7 +21,7 @@ released. This file is updated at each release.
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals) |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, what the owner decides on the questions the release raises |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,442 and 504 at the twelfth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release) |
 
 ## Twelfth release (2 December 2026): what changed
 
@@ -51,7 +51,9 @@ Wikipedia's articles; three vessel-class pages repeated a phrase of the Panama C
 which the registry said that no text is copied; a sentence of METHODOLOGY said that the owner had decided a
 rule that is the atlas's; a note called a figure of the EIA "its own" where the EIA's page cites two outside
 sources for it; and the changelog announced a change of "Copy citation" that had not happened. One last package
-corrected them.
+corrected them, and a last reader checked it: every point was closed, and what it found (two lines of the
+changelog that said more than the pages show, one sentence on the depth of the Strait of Dover that had lost
+its range, two tests to tighten) was corrected before publication.
 
 ### Distances and laden days say where they come from
 
@@ -112,7 +114,7 @@ corrected them.
   chokepoints page in its own sentences; Wikipedia's articles restated in the atlas's words), with those pages
   printed under it; statements that no page read holds are gone, and three passages say only that IMF PortWatch
   counts them. On the passage pages a test refuses a text that shares a run of more than five words with the
-  Wikipedia article it rests on.
+  passage of the Wikipedia article quoted for it, and with the saved article where it is on the machine.
 
 ### Vessel-class pages
 
@@ -154,7 +156,7 @@ corrected them.
 
 ### Checks
 
-- 2,442 unit tests (2,252 at the eleventh release; 118 skip without the raw downloads) and 504 web tests
+- 2,446 unit tests (2,252 at the eleventh release; 118 skip without the raw downloads) and 504 web tests
   (410), all passing without the raw downloads and with the variables a GitHub machine sets; the checks of GitHub
   rehearsed on a fresh clone. The script of the site stands at 584 of its 600 kB (the map library apart:
   1,054 kB), the styles at 176 kB, the data at 38,167 of 42,400 kB.
@@ -1896,9 +1898,10 @@ These were needed to finish the work; each is reversible.
      Wikipedia's article, which gives two other figures elsewhere; the records of the Baltic Exchange's pages
      read "read 2026" like those of every page without a date (one date of a note, 2 January 2026, is kept
      because the route records hold it).
-   - **Classes barred from a canal when laden by an Atlas rule** where no page read gives the class's laden
-     draught (Newcastlemax, VLCC and Suezmax): the text says "Does not transit laden" with the dimensions that
-     the pages do hold, and is labelled "Atlas rules".
+   - **Classes barred from the Panama Canal when laden by an Atlas rule** where no page read gives the class's
+     laden draught (Newcastlemax and Suezmax): the text says "Does not transit laden (Atlas rule)" with the
+     dimensions that the pages do hold, and the source line reads "Atlas rules"; the texts of the Capesize, the
+     Valemax and the VLCC give the page's reason.
    - **The Simandou route**: its closing line carries the date of its page (3 December 2025); the day of the
      ship's arrival left its notes, because no page the atlas cites states it.
    - **Texts that rest on Wikipedia**: on the passage pages they state the article's facts in the atlas's words
@@ -1979,9 +1982,9 @@ These were needed to finish the work; each is reversible.
   no longer holds, the freight build stops and names the missing cell.
 - The summaries of the passage pages say only what their source pages say: the cargoes that pass and the state
   of a passage are on the page in the lanes, the flows and the events, not in the summary.
-- The statements of the vessel-class pages that rest on Wikipedia's articles stay close to the articles' wording
-  in 16 places (each credited with its article, and listed in `NOTICE.md`); the rule of the passage pages (the
-  facts restated, no run of more than five words shared) is not applied to them yet.
+- The statements of the vessel-class pages that rest on Wikipedia's articles share runs of 6 to 20 words with
+  them in 16 places (each credited with its article, and listed in `NOTICE.md`); the rule of the passage pages
+  (the facts restated, no run of more than five words shared) is not applied to them yet.
 - The closing line of the Simandou route links only its news item; the article that its note names for the
   ship's arrival is linked from the event's page.
 - The description of the "Physical flows" switch and the Method tab name the exception of metallurgical coal but

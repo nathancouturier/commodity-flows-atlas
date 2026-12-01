@@ -625,11 +625,16 @@ class TheLicenceTextsOfTheCanalPages(unittest.TestCase):
         15.24 m draft): no statement of a vessel page, no limit of the Panama page, no text of the two registry entries of the Authority (but the name of
         the entry, which is the title of the page it links) and no line of the NOTICE row shares a run of more than five words with the saved release.
         The quotation of the fixture is the release's own sentence and stays word for word: it is the passage the figure is held to."""
-        copy = "the 15.24 m draft that the Panama Canal Authority offers, the highest level allowed at the waterway"
-        self.assertGreater(longest_shared_run(copy, "it is now offering 15.24 meters (50 feet) draft, the highest level allowed at the waterway.")[0], MAX_SHARED)
+        # the release's words stand in the fixture only: the sentence is read from there, and so are the phrase and the tail the checks look for
         quoted = [x for q in QUOTATIONS for x in q["quotations"] if "15.24 meters (50 feet) draft" in x]
         self.assertTrue(quoted)
-        self.assertTrue(all("the highest level allowed at the waterway" in x for x in quoted), "the fixture's quotation of the release is unchanged")
+        self.assertEqual(len(set(quoted)), 1, "the fixture quotes the release's sentence the same way under every statement")
+        sentence = quoted[0]
+        tail = sentence.split("draft, ", 1)[1].rstrip(".")
+        phrase = " ".join(tail.split()[1:4])
+        self.assertEqual(len(phrase.split()), 3, "the fixture's quotation of the release is unchanged")
+        copy = "the 15.24 m draft that the Panama Canal Authority offers, " + tail
+        self.assertGreater(longest_shared_run(copy, sentence)[0], MAX_SHARED)
         texts = {f"{cid} {field}": text for cid in CLASSES for field, i, text, pages in statements(cid)}
         for passage in load("pipeline", "freight", "chokepoints.json"):
             if passage["id"] == "panama":
@@ -640,13 +645,13 @@ class TheLicenceTextsOfTheCanalPages(unittest.TestCase):
         with open(os.path.join(ROOT, "NOTICE.md"), encoding="utf-8") as f:
             texts["NOTICE row"] = next(line for line in f if line.startswith("| Panama Canal Authority, Suez Canal Authority"))
         for where, text in texts.items():
-            self.assertNotIn("highest level allowed", text, where)
+            self.assertNotIn(phrase, text, where)
         page = next((p for p in self.RELEASE_SAVED if os.path.isfile(p)), None)
         if page is None:
             self.skipTest("the saved copy of the release is not on this machine")
         with open(page, encoding="utf-8") as f:
             release = f.read()
-        self.assertIn("highest level allowed at the waterway", release)
+        self.assertIn(" ".join(tail.split()[1:]), release)
         for where, text in texts.items():
             n, run = longest_shared_run(text, release)
             self.assertLessEqual(n, MAX_SHARED, f"{where}: {n} words in common with the release: {run!r}")

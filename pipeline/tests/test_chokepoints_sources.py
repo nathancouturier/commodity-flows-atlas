@@ -832,6 +832,84 @@ class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
             self.assertLessEqual(n, MAX_SHARED, f"{q['key']}: {n} words in common with the saved article: {run!r}")
 
 
+def wikipedia_articles_of_the_passages(passages):
+    """The titles of the Wikipedia articles that the pages of the texts name (`summarySrc`, `limitsSrc`, the `src` of the alternatives), read from the label
+    "Wikipedia, <title>" of the page reference; each label must be the title its address gives."""
+    from urllib.parse import unquote
+    pages = []
+    for c in passages:
+        pages += c.get("summarySrc", []) + c.get("limitsSrc", [])
+        for a in c.get("alternatives", []):
+            pages += a.get("src", [])
+    titles = set()
+    for p in pages:
+        if p["url"].startswith("https://en.wikipedia.org/wiki/"):
+            title = unquote(p["url"].rsplit("/", 1)[1]).replace("_", " ")
+            assert p["label"] == f"Wikipedia, {title}", f"the label {p['label']!r} is not the article of {p['url']}"
+            titles.add(title)
+    return titles
+
+
+NOTICE_BULLET = "- `data/freight/chokepoints.json`"
+
+
+def the_wikipedia_bullet_of_the_notice(notice):
+    """The articles the NOTICE bullet for `data/freight/chokepoints.json` lists, "(articles A, B and C)": the bullet is found by its text (it opens with the
+    file's name and names `summarySrc`) and runs to the next bullet or blank line."""
+    lines = notice.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith(NOTICE_BULLET) and "`summarySrc`" in " ".join(lines[i:i + 3]):
+            end = i + 1
+            while end < len(lines) and lines[end].strip() and not lines[end].startswith("- "):
+                end += 1
+            bullet = " ".join(l.strip() for l in lines[i:end])
+            break
+    else:
+        raise AssertionError("NOTICE.md has no bullet that lists the Wikipedia articles of data/freight/chokepoints.json")
+    listed = re.search(r"\(articles ([^()]+)\)", bullet)
+    assert listed, "the bullet of data/freight/chokepoints.json lists no '(articles ...)'"
+    return {t.strip() for t in re.split(r",\s*|\s+and\s+", listed.group(1)) if t.strip()}
+
+
+class TheNoticeListsTheWikipediaArticlesOfThePassages(unittest.TestCase):
+    """What NOTICE.md says that the passage file adapts from Wikipedia is the set of articles its pages name: an article a page names and the bullet omits
+    is an attribution missing, an article the bullet lists and no page names is a stale entry."""
+    @classmethod
+    def setUpClass(cls):
+        cls.notice = text(os.path.join(ROOT, "NOTICE.md"))
+        cls.named = wikipedia_articles_of_the_passages(load(DATA))
+
+    def test_the_built_file_names_every_article_of_the_specification_and_those_of_the_pipeline_layer(self):
+        # the built file is what the site publishes: the pages of the two oil pipelines are added to it by the builder, from the pipeline layer
+        self.assertEqual(self.named - wikipedia_articles_of_the_passages(load(SPEC)), {"East–West Crude Oil Pipeline", "Habshan–Fujairah oil pipeline"})
+        self.assertGreater(len(self.named), 10)
+
+    def test_every_article_a_page_names_is_in_the_bullet_of_the_notice(self):
+        listed = the_wikipedia_bullet_of_the_notice(self.notice)
+        self.assertEqual(sorted(self.named - listed), [], "named by a page of the data and missing from NOTICE.md")
+
+    def test_every_article_the_bullet_lists_is_named_by_a_page(self):
+        listed = the_wikipedia_bullet_of_the_notice(self.notice)
+        self.assertEqual(sorted(listed - self.named), [], "listed in NOTICE.md and named by no page of the data (a stale entry)")
+
+    def test_an_article_removed_from_a_copy_of_the_notice_or_added_to_it_is_found(self):
+        # the copy is changed inside the bullet only: some titles are listed in other bullets too
+        head, bullet_and_rest = self.notice.split(NOTICE_BULLET, 1)
+        self.assertEqual(the_wikipedia_bullet_of_the_notice(self.notice) ^ self.named, set())
+        for title in ("Singapore Strait", "Cape Horn", "Suezmax", "Bab-el-Mandeb", "Strait of Hormuz"):
+            self.assertIn(f"{title}, ", bullet_and_rest)
+            without = head + NOTICE_BULLET + bullet_and_rest.replace(f"{title}, ", "", 1)
+            self.assertEqual(self.named - the_wikipedia_bullet_of_the_notice(without), {title}, title)
+        extra = head + NOTICE_BULLET + bullet_and_rest.replace("Suezmax, Sunda Strait)", "Suezmax, Sunda Strait, Strait of Gibraltar)", 1)
+        self.assertEqual(the_wikipedia_bullet_of_the_notice(extra) - self.named, {"Strait of Gibraltar"})
+        with self.assertRaises(AssertionError):
+            the_wikipedia_bullet_of_the_notice(head + bullet_and_rest)  # the bullet's opening text is gone: no bullet is found
+        self.assertEqual(wikipedia_articles_of_the_passages([{"summarySrc": [{"url": "https://en.wikipedia.org/wiki/Strait_of_Gibraltar", "label": "Wikipedia, Strait of Gibraltar"}]}]),
+                         {"Strait of Gibraltar"})
+        with self.assertRaises(AssertionError):
+            wikipedia_articles_of_the_passages([{"summarySrc": [{"url": "https://en.wikipedia.org/wiki/Strait_of_Gibraltar", "label": "Wikipedia, Gibraltar"}]}])
+
+
 class TheEiaPageDateIsWrittenOnce(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
