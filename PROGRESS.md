@@ -160,9 +160,20 @@ its range, two tests to tighten) was corrected before publication.
   (410), all passing without the raw downloads and with the variables a GitHub machine sets; the checks of GitHub
   rehearsed on a fresh clone. The script of the site stands at 584 of its 600 kB (the map library apart:
   1,054 kB), the styles at 176 kB, the data at 38,167 of 42,400 kB.
-- On a frozen copy of the corrected release, served as GitHub Pages serves it (a missing file answers 404): the
-  four check scripts (19, 50, 25 and 29 checks) pass and the browser check of sources and years passes on its
-  193 pages.
+- On a frozen copy of the final state, served as GitHub Pages serves it (a missing file answers 404): the four
+  check scripts of a release pass (19, 50, 25 and 29 checks: the first view and the main pages, the pages of the
+  earlier releases, the freight-market page, the port blocks), and so do the five browser suites and the
+  browser check of sources and years (193 pages at two widths, every excused line matched).
+- 1,780 pages were read (every commodity, country, passage, route, vessel-class and event page, 402 lane pages
+  and 655 asset pages; the passage and vessel-class pages and the two route pages that the last corrections
+  changed were read again on the final copy) and the 1,396 that the reading of the eleventh release also holds
+  were compared with it. The 240 country pages, the 271 asset pages, 79 of the 80 event pages, 14 of the 30 passage
+  pages and 7 of the 51 commodity pages read the same. The others differ by what this release adds or
+  rewrites: one line that names the routing edition under the lane table of 44 commodity pages; the tiles, the
+  ports line and the closing lines of the 402 lane pages and the 301 route pages; the dates and the statements
+  of the 20 vessel-class pages; the summaries, the limits and the rows of the third quarter on 16 passage pages;
+  the date of the EIA's table on one event page.
+
 ## Eleventh release (1 December 2026): what changed
 
 The map itself and the screens it is read on. The audit found the map bare (points M-099, M-107 and M-108: no
