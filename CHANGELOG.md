@@ -41,6 +41,8 @@ releases: the About window's "What changed" lists them. The full account of each
 - Closing a passage page returns the map to its first view.
 - The pages of ten passages without recorded lanes no longer ask for a file that does not exist.
 - An unknown board in the address says that the board is not in the atlas catalogue.
+- Three company figures keep the significant figures of their filing (Cameco 8,080 t, Barrick 101 t, Albemarle
+  220 kt).
 
 ## Release 10 (2026-11-26)
 
