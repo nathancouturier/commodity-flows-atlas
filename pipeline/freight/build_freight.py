@@ -37,6 +37,7 @@ import build_portwatch as BW  # noqa: E402
 import build_chokepoint_lanes as BCL  # noqa: E402
 import build_port_index as BPI  # noqa: E402
 import routing as RT  # noqa: E402
+import routing_edition as RE  # noqa: E402
 import vessel_rules as VR  # noqa: E402
 import route_countries as RC  # noqa: E402
 import generated_routes as GR  # noqa: E402
@@ -1196,6 +1197,9 @@ def main():
             if s["id"] not in have:
                 reg.append(s)
                 have.add(s["id"])
+    # the version of the routing package and the date of its changelog, read from the installed package
+    for line in RE.stamp_registry(reg, RE.network_edition()):
+        print(line)
     json.dump(reg, open(os.path.join(ROOT, "data", "sources.json"), "w"), indent=1, ensure_ascii=False)
     BL.save_geom_cache()
     print(f"build_freight: {time.time() - t_start:.0f} s")

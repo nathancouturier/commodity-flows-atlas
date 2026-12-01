@@ -443,6 +443,23 @@ test('a digest file that is not JSON is reported', () => {
   }
 });
 
+// ---- the edition of the routing network, written in the registry by the builder
+const NET = (o) => ({ id: 'eurostat-searoute', version: '1.6.0', released: '2026-03-15', ...o });
+const withNet = (o) => (d) => (d.sources = [{ id: 'atlas' }, NET(o)]);
+test('a registry entry of the routing network with a version and an ISO date passes', () => {
+  const { errors, status } = run(withNet());
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+test('a registry without the entry of the routing network is not an error of this rule', () => {
+  const { errors } = run((d) => (d.sources = [{ id: 'atlas' }]));
+  assert.deepEqual(errors, []);
+});
+rejects('a routing network without a version', withNet({ version: '' }), 'eurostat-searoute: version is missing');
+rejects('a routing network without the date of its changelog', withNet({ released: undefined }), 'eurostat-searoute: released');
+rejects('a routing network whose date is not an ISO date', withNet({ released: '15/03/2026' }), 'is not an ISO date');
+rejects('a routing network whose date does not exist', withNet({ released: '2026-02-31' }), 'is not an ISO date');
+
 // ---- the split lane files of the chokepoint pages: one for every passage of the catalogue
 const withLaneRows = (d) => (d.laneRows = { suez: [['coal', 'AUS', 'CHN', 1.2, 1]] });
 test('a split file for every passage, empty where no lane crosses it, passes', () => {

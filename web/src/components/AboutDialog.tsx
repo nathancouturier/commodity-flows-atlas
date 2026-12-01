@@ -133,6 +133,8 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
   for (const r of props.status?.rows ?? []) if (r.dataTo) for (const s of r.sources) dated.set(s, r.dataTo);
   const vintage = (id: string) => dated.get(id) ?? (props.vintages[id] ? fmtDate(props.vintages[id]) : null);
   const lic = (id: string) => sources.value[id]?.licence;
+  const net = sources.value['eurostat-searoute'];
+  const edition = net?.version ? ` (version ${net.version}${net.released ? `, changelog dated ${longDate(net.released)}` : ''})` : '';
   /** The credit a registry licence text carries after "Credit: ", where it has one. */
   const credit = (id: string) => /Credit: (.+)$/s.exec(lic(id) ?? '')?.[1];
   const st = props.status;
@@ -188,7 +190,7 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
         </li>
         <li>
           <b>Sea routes.</b> Routes, lanes and distances are computed on the SeaRoute maritime network of Eurostat with the{' '}
-          <Ext href="https://github.com/genthalili/searoute-py">searoute</Ext> package.{lic('eurostat-searoute') ? ` Licences: ${lic('eurostat-searoute')}.` : ''}
+          <Ext href="https://github.com/genthalili/searoute-py">searoute</Ext> package{edition}.{lic('eurostat-searoute') ? ` Licences: ${lic('eurostat-searoute')}.` : ''}
         </li>
         <li>
           <b>Trade flows.</b> BACI, CEPII{st?.baciVersion ? `, version ${st.baciVersion}` : ''}. Reference: Gaulier, G. and Zignago, S. (2010) BACI:
@@ -371,6 +373,7 @@ function MethodTabView() {
           Sea lanes and benchmark routes follow the shortest path on Eurostat's SeaRoute network between typical ports, an Atlas assumption, and keep
           a vessel class out of the canals and straits it cannot use. Where nothing decides between several coasts or passages, the lane lists them.
           Distances and laden days are computed, not measured.
+          The year printed with a distance is the date of the package's changelog for the edition used; the package states no date for the network itself.
         </li>
         <li>The vessel classes shown on a lane are the typical ones for the cargo and the ports. They are not measured shares.</li>
         <li>

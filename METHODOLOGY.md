@@ -606,7 +606,15 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   weight. When a coast rule chose the principal port of such a lane, the lane page says so in the same sentence (`portRule` in the lane file: 181 lanes). No measured split is loaded (`pipeline/freight/splits/` is empty). Freight zones: 36, in
   `data/freight/zones.json`.
 - **Geometry**: shortest sea path on Eurostat's SeaRoute maritime network, using the `searoute`
-  package (version pinned at 1.6.0). Port coordinates come from the UN/LOCODE list bundled with the
+  package (version pinned in `pipeline/requirements-lock.txt`; the build records the version and the date of its
+  changelog in the registry). The package's changelog dates version 1.6.0 "15/03/2026" (the line is read from the
+  installed package by `pipeline/freight/routing_edition.py`, never typed); the package states no date for the network
+  itself, and credits Eurostat's SeaRoute Java library for it. The year printed with a distance is therefore the date of
+  that changelog line, a statement about the edition and not about when the sea was surveyed. The package's README
+  says: "Not for routing purposes! This library was developed to generate realistic-looking sea routes for
+  visualizations of maritime routes, not for mariners to route their ships." The atlas draws the consequence that its
+  distances and laden days are schematic and are not a transit time (the About window says "Not for navigation"); keeping
+  them and the laden days computed from them, in spite of that sentence, is a choice made without the owner, listed in `PROGRESS.md`. Port coordinates come from the UN/LOCODE list bundled with the
   package, with terminals added by hand from their pages. Always avoided: the Northwest Passage,
   and the network's lane along 50 S that no cargo ship uses between South America and Asia (every
   edge with a point south of 42 S between 55 W and 140 E). Two passages are closed to every route:

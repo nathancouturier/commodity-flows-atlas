@@ -40,6 +40,12 @@ export interface Source {
   update: string;
   /** what the source feeds; an entry whose use says that no value is stored or shown is a publisher the atlas only links to */
   use?: string;
+  /** a package version, written by the builder (`eurostat-searoute`) */
+  version?: string;
+  /** the date a release states in its own changelog or title page, "YYYY-MM-DD" (`eurostat-searoute`) */
+  released?: string;
+  /** the date a page says it was last updated, "YYYY-MM-DD" */
+  pageUpdated?: string;
 }
 
 /** A ranked country table (production, reserves, exports...). Shares are computed against `world`. */

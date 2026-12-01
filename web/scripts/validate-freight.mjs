@@ -19,6 +19,8 @@
  *  - vessel classes (freight/vessel-classes.json): a `std` that gives speed or fuel gives both, a laden and a ballast figure each, finite
  *    and above 0, with a source id of sources.json and a year; a `bench` names a class that exists and has a standard vessel with speed
  *    and fuel (the voyage calculator of the route pages reads both);
+ *  - the registry entry of the routing network (sources.json, `eurostat-searoute`, when the registry holds it): a `version` and a `released`
+ *    that is an ISO date;
  *  - events (freight/events.json): unique ids, a date, every chokepoint, commodity, country and asset an event names
  *    exists in the atlas (the commodity catalogue, the country index, the infrastructure files); an optional date of
  *    check, other source pages (`also`) and price series (`series`: a commodity of the atlas and a series of prices/index.json
@@ -292,11 +294,21 @@ export function validateFreight(root, errors) {
   }
   validateRoutes(read('freight/routes.json'), pairDocs, chokepoints, bad);
   validateVesselClasses(read('freight/vessel-classes.json'), read('sources.json'), bad);
+  validateRoutingEdition(read('sources.json'), bad);
   validateEvents(root, errors, { read, list, chokepoints, knownCountries });
   if (read('freight/market-now.json') === null && fs.existsSync(path.join(root, 'freight/market-now.json'))) errors.push('freight/market-now.json: unreadable');
   else validateMarketNow(read('freight/market-now.json'), read('sources.json'), errors);
   // a port that no gateway row sources (the typical ports of the older tables) is allowed with s = null, and said once
   if (unsourced.size) console.warn(`freight: ${unsourced.size} lane ports have no source yet (s = null): ${[...unsourced].sort().slice(0, 12).join(', ')}...`);
+}
+
+/** The registry entry of the routing network names the installed package's version and the date of its changelog (written by build_freight.py). */
+function validateRoutingEdition(sources, bad) {
+  const e = Array.isArray(sources) ? sources.find((x) => x?.id === 'eurostat-searoute') : null;
+  if (!e) return;
+  if (typeof e.version !== 'string' || !e.version.trim()) bad('sources.json', 'eurostat-searoute: version is missing (the builder writes it from the installed package)');
+  if (typeof e.released !== 'string' || !ISO_DATE.test(e.released) || new Date(`${e.released}T00:00:00Z`).toISOString().slice(0, 10) !== e.released)
+    bad('sources.json', `eurostat-searoute: released "${e.released}" is not an ISO date (YYYY-MM-DD)`);
 }
 
 /**

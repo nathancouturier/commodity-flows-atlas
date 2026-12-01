@@ -478,7 +478,10 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   endorsed by NGA or by the United States Government, and the atlas uses neither NGA's seal nor its name to suggest otherwise
   (its name only names the publisher).
 - **SeaRoute**: the `searoute` Python package is under Apache 2.0; the maritime network of Eurostat's SeaRoute is
-  under EUPL 1.2.
+  under EUPL 1.2. The version used (1.6.0, pinned in `pipeline/requirements-lock.txt`) and the date of its changelog
+  (15 March 2026) are recorded in the registry (`data/sources.json`, `eurostat-searoute`); the package states no date for
+  the network itself. Its README says: "Not for routing purposes! This library was developed to generate
+  realistic-looking sea routes for visualizations of maritime routes, not for mariners to route their ships."
 
 The use of data from the U.S. Bureau of Labor Statistics, the IMF, the FAO or any other publisher does not mean that
 they endorse the atlas.

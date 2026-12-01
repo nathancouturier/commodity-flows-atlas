@@ -279,6 +279,10 @@ Run it on the files that are published, not on a rebuild that is not: the file i
 since the last release leaves the atlas: `pipeline/freight/QA_routes.md` lists the routes that ended, and the two tests that hold the lists
 (`test_fncf.py`, `test_lanes.py` S07b) fail until each one is written in their `ENDED_SINCE_RELEASE` table with its reason.
 
+### The routing package (`searoute`)
+
+`build-freight` records the version of the installed `searoute` package and the date of its changelog in the registry entry `eurostat-searoute` (`version`, `released`; `pipeline/freight/routing_edition.py`): they are read from the package, never typed, and the About window and the distances' year read them there. A newer `searoute` is a deliberate change of `pipeline/requirements-lock.txt`: it discards the route caches (`routing.VERSION` includes the release), and the next cold build of the lanes takes about 15 minutes (the annual step's limit is 205 minutes). `pipeline/tests/test_routing_edition.py` fails when the registry and the installed package disagree, so a scheduled update that moves the package opens "Site not republished: a check failed" and does not publish a stale year.
+
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 
 The Main flows block of the Metallurgical coal page reads `pipeline/cache/metcoal_pairs.csv`, `metcoal_ports.csv` and

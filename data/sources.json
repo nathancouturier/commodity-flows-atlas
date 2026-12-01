@@ -186,8 +186,10 @@
   "url": "https://github.com/genthalili/searoute-py",
   "licence": "Package searoute-py: Apache 2.0. Eurostat SeaRoute network: EUPL 1.2, built on the Oak Ridge National Laboratory Global Shipping Lane Network (terms to be confirmed)",
   "update": "n/a",
-  "access": "Python package searoute 1.6.0 (pip), which bundles the network",
-  "use": "Sea-route geometry and distances"
+  "access": "Python package searoute (pip), which bundles the network; the build records its version and its changelog date in this entry",
+  "use": "Sea-route geometry and distances",
+  "version": "1.6.0",
+  "released": "2026-03-15"
  },
  {
   "id": "atlas",
