@@ -15,7 +15,11 @@ import { fileURLToPath } from 'node:url';
 const KB = 1000;
 export const BUDGET = {
   mapChunk: 1300 * KB,
-  otherJs: 600 * KB,
+  // The other JavaScript measured 578 kB at the release of 1 December 2026 (names on the map, the tablet layout, the tables by year, the freight
+  // market page). The work that follows adds scripts on purpose (what assistive technology gets from the charts and the map, units and
+  // currencies in the price tool, a guide), and its designs measured that together they pass 600 kB. The budget is that measured size plus a
+  // fifth, rounded up to 100 kB: 700 kB. What a visitor waits for at the start is guarded by the first-view measures, not by this total.
+  otherJs: 700 * KB,
   css: 220 * KB,
   // Package NC3 (audit A-010, the metal bulks that were missing: ferrous scrap, chromium, ferro-alloys, pig iron and direct-reduced iron, coke,
   // molybdenum, graphite) took the data folder from 31,715 kB to 34,657 kB (+2,942 kB) and the largest file, the chokepoint lanes, from 1,634 kB
