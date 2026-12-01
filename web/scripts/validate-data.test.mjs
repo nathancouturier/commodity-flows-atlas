@@ -1,6 +1,8 @@
 /**
  * Tests of the range checks of scripts/validate-data.mjs on a copy of the data folder: the copy passes as the real
  * folder does, and a swapped coordinate pair, a share above 1, an implausible year and an unknown country code each fail.
+ * The year of a figure ({v, s}: a text that says no year, null), the note of a figure of the atlas and the dates and the version of a
+ * registry entry are tested the same way, each with failing and passing samples made from real files.
  *
  *     node web/scripts/validate-data.test.mjs
  */
@@ -201,6 +203,124 @@ try {
       assert.match(r.stderr, expected);
     }
     assert.equal(run().status, 0);
+  });
+  // the year of a figure and the note of an atlas figure: the defects of the ninth release (a year that says nothing, an estimate with no method)
+  /** The first `n` objects that have a source id and a value and satisfy `pred`, found in the document `doc` (a mutation is applied to them). */
+  const figuresIn = (doc, pred, n = 1) => {
+    const found = [];
+    const visit = (o) => {
+      if (found.length >= n) return;
+      if (Array.isArray(o)) return o.forEach(visit);
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.s === 'string' && 'v' in o && pred(o)) {
+        found.push(o);
+        return;
+      }
+      Object.values(o).forEach(visit);
+    };
+    visit(doc);
+    assert.equal(found.length, n, 'the file has fewer such figures than the case needs');
+    return found;
+  };
+  /** One run of the validator with the first figures of `rel` that satisfy `pred` changed, one change for each: `mutate(figure, i)`. */
+  const withFigures = (rel, pred, n, mutate) => {
+    const undo = edit(rel, (doc) => figuresIn(doc, pred, n).forEach(mutate));
+    const r = run();
+    undo();
+    return r;
+  };
+  const dated = (o) => typeof o.y === 'number';
+  // a text year of the chokepoint shares that no other rule holds to a form (the rows of the EIA's table must carry a quarter)
+  const textYear = (o) => typeof o.y === 'string' && !o.y.startsWith('28 days') && o.s === 'eia-chokepoints';
+  ok('a figure whose year is a text that names no year (undated, n/a, empty), is null or is not a text or a number is refused', () => {
+    const bad = ['undated', 'n/a', '', 'unknown', null, true, ['2024'], { y: 2024 }];
+    const r = withFigures('commodities/copper.json', dated, bad.length, (f, i) => (f.y = bad[i]));
+    assert.equal(r.status, 1);
+    for (const y of ['undated', 'n/a', '', 'unknown']) assert.match(r.stderr, new RegExp(`commodities/copper\\.json: figure with a year that names no year: "${y}" at`), JSON.stringify(y));
+    for (const what of ['null', 'boolean', 'object']) assert.match(r.stderr, new RegExp(`figure with a year that is ${what} at`), what);
+    assert.equal((r.stderr.match(/commodities\/copper\.json: figure with a year/g) ?? []).length, bad.length, 'one finding for each figure');
+    // a figure with no year at all is still refused, with its own message
+    const none = withFigures('commodities/copper.json', dated, 1, (f) => delete f.y);
+    assert.equal(none.status, 1);
+    assert.match(none.stderr, /figure without year/);
+  });
+  ok('a figure whose year is a text that holds a year, a quarter, a half, a fiscal year or "28 days to <date>" passes', () => {
+    const good = ['2024', '2024/25', '2026/27 forecast', '2Q26', '4Q25', '1H25', '2H24', 'FY25', 'FY2025', '28 days to 2026-11-22', '2005–2024'];
+    const r = withFigures('freight/chokepoints.json', textYear, good.length, (f, i) => (f.y = good[i]));
+    assert.equal(r.status, 0, r.stderr.slice(-600));
+  });
+  ok('a year of more than four digits, or of three, or a quarter or a half that does not exist, is not a year', () => {
+    const bad = ['20240', '202', 'Q2', '5Q26', '3H25'];
+    const r = withFigures('freight/chokepoints.json', textYear, bad.length, (f, i) => (f.y = bad[i]));
+    assert.equal(r.status, 1);
+    assert.equal((r.stderr.match(/chokepoints\.json: figure with a year that names no year/g) ?? []).length, bad.length);
+  });
+  ok('a figure of the atlas with no note (n) and no basis is refused; with a basis alone, or a note alone, it passes', () => {
+    const atlas = (o) => o.s === 'atlas' && typeof o.n === 'string' && o.basis === undefined;
+    let r = withFigures('freight/routes.json', atlas, 1, (f) => delete f.n);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /freight\/routes\.json: figure of the atlas without a note \(n\) or a basis at/);
+    r = withFigures('freight/routes.json', atlas, 1, (f) => (f.n = '   '));
+    assert.equal(r.status, 1, 'a note of blanks is no note');
+    r = withFigures('freight/routes.json', atlas, 2, (f, i) => {
+      if (i === 0) {
+        delete f.n;
+        f.basis = 'concentrate, gross weight';
+      } else f.basis = 'what it counts';
+    });
+    assert.equal(r.status, 0, r.stderr.slice(0, 300));
+    // a figure of another source needs no note: the real files hold such figures and pass
+    assert.equal(figuresIn(JSON.parse(fs.readFileSync(path.join(data, 'commodities/copper.json'), 'utf8')), (o) => o.s !== 'atlas' && o.n === undefined, 1).length, 1);
+    assert.equal(run().status, 0);
+  });
+  // the registry: the dates and the version of an entry
+  const registryEdit = (mutate) => {
+    const undo = edit('sources.json', (reg) => mutate(reg));
+    const r = run();
+    undo();
+    return r;
+  };
+  const entriesWith = (reg, key, n = 1) => {
+    const e = reg.filter((x) => key in x);
+    assert.ok(e.length >= n, `fewer than ${n} registry entries with ${key}`);
+    return e.slice(0, n);
+  };
+  ok('a registry date that is not a real ISO day is refused: 15/03/2026, 2026-3-5, 2026-02-30, a month, a time, a number', () => {
+    const bad = ['15/03/2026', '2026-3-5', '2026-02-30', '2026-13-01', '2026-03', '2026', '2026-03-15T10:00:00Z', '15 March 2026', 20260315, null, ''];
+    // one run for the whole list: the registry gets an entry for each bad value
+    const r = registryEdit((reg) => {
+      const model = entriesWith(reg, 'released')[0];
+      bad.forEach((b, i) => reg.push({ ...model, id: `sample-${i}`, released: b }));
+    });
+    assert.equal(r.status, 1);
+    for (let i = 0; i < bad.length; i++) assert.match(r.stderr, new RegExp(`sources\\.json: sample-${i} has released ${JSON.stringify(bad[i]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, which is not an ISO day`), JSON.stringify(bad[i]));
+    const p = registryEdit((reg) => (entriesWith(reg, 'pageUpdated')[0].pageUpdated = '03/03/2026'));
+    assert.equal(p.status, 1);
+    assert.match(p.stderr, /sources\.json: eia-chokepoints has pageUpdated "03\/03\/2026", which is not an ISO day/);
+    const q = registryEdit((reg) => (entriesWith(reg, 'released')[0].released = '15/03/2026'));
+    assert.equal(q.status, 1);
+    assert.match(q.stderr, /sources\.json: eurostat-searoute has released "15\/03\/2026", which is not an ISO day/);
+  });
+  ok('a registry entry may carry a `published` day, and refuses one that is not a day', () => {
+    let r = registryEdit((reg) => (reg[0].published = '2014-09-17'));
+    assert.equal(r.status, 0, r.stderr.slice(0, 300));
+    r = registryEdit((reg) => (reg[0].published = '17 September 2014'));
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /has published "17 September 2014", which is not an ISO day/);
+  });
+  ok('a registry version must be a text that says something; a new version and a new day pass', () => {
+    const bad = ['', '  ', 1.6, null, ['1.6.0']];
+    const r = registryEdit((reg) => {
+      const model = entriesWith(reg, 'version')[0];
+      bad.forEach((b, i) => reg.push({ ...model, id: `sample-${i}`, version: b }));
+    });
+    assert.equal(r.status, 1);
+    assert.equal((r.stderr.match(/has a version that is not a text/g) ?? []).length, bad.length);
+    const good = registryEdit((reg) => {
+      entriesWith(reg, 'version')[0].version = '2.0.0-rc.1';
+      entriesWith(reg, 'released')[0].released = '2027-01-31';
+    });
+    assert.equal(good.status, 0, good.stderr.slice(0, 300));
   });
   // the weekly port traffic folder: the cases build their own folder in the copy, from the PortWatch ids of its port assets
   const ptDir = path.join(data, 'freight', 'port-traffic');

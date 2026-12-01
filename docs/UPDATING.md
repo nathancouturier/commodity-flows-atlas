@@ -658,7 +658,16 @@ What a release does today, in this order:
    `pipeline/freight/released_ids.json` (the section "At each release" above gives the command).
 5. **The checks.** `.github/workflows/ci.yml` runs the type check, the node tests, `node web/scripts/validate-data.mjs`,
    the Python unit suite, the production build and `npm run check-size`; `deploy.yml` calls it and publishes nothing
-   unless all pass.
+   unless all pass. Two of the checks guard "every figure with its source and its year". `validate-data.mjs` refuses a figure
+   `{v, s}` whose year is `null` or a text that names no year (`undated`, `n/a`; a quarter such as `2Q26`, a half, a fiscal year or
+   `28 days to <date>` pass), a figure of the atlas (`s: "atlas"`) with neither a note `n` nor a `basis`, and a registry entry whose
+   `released`, `pageUpdated` or `published` is not a real ISO day or whose `version` is empty. `web/scripts/source-lines.test.mjs`
+   (part of `npm test`) reads the text of the views and refuses a tile (`<Kpi>`) with neither `f=` nor both `s=` and `y=`, a
+   `<SourceLine>` with no `y=`, a `<PagesLine>` with no `pages=`, the sentences found on the pages of the ninth release, and a
+   reading year typed in a string or a template. A tile that is a calculation or one attribute of a record, and not a figure of a
+   source, is listed in `web/scripts/provenance-allow.json` with its reason. The list is strict: a tile that is not in it fails, and an
+   entry that matches no tile fails too, so a tile that was fixed must leave the list. The scan reads the source, not the page: a `y=`
+   that comes out undefined when the page runs is not seen by it, so the rendered pages are looked at before a release.
 6. **The push.** A push to `main` runs `deploy.yml`, which builds the site and publishes it on GitHub Pages.
 
 ## A site that refuses the downloader

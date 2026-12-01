@@ -152,19 +152,19 @@ export default function LaneView({ id }: { id: string }) {
         )}
         <div class="kpis">
           {flowV == null ? (
-            <Kpi label={flowLabel} value="—" sub={`${pub} · ${flowY}`} note={n ?? lane.histNote ?? `No figure for ${flowY}`} span />
+            <Kpi label={flowLabel} value="—" sub={`${pub} · ${flowY}`} note={n ?? lane.histNote ?? `No figure for ${flowY}`} span s={file.s} y={flowY} />
           ) : flowV === 0 ? (
-            <Kpi label={flowLabel} value="—" sub={`${pub} · ${flowY}`} note={`No flow recorded in ${flowY}.${lane.set === 'history' ? ' The lane is drawn on the map only in the years when it was among the largest pairs of its group.' : ''}`} span />
+            <Kpi label={flowLabel} value="—" sub={`${pub} · ${flowY}`} note={`No flow recorded in ${flowY}.${lane.set === 'history' ? ' The lane is drawn on the map only in the years when it was among the largest pairs of its group.' : ''}`} span s={file.s} y={flowY} />
           ) : est ? (
-            <Kpi label={flowLabel} value={`${fmtEst(flowV, true)} ${file.unit}`} sub={`Atlas estimate · ${flowY}`} title={`Atlas estimate, ${flowY}`} note={n ?? 'Atlas estimate: tonnage computed from the declared value (CEPII BACI).'} span />
+            <Kpi label={flowLabel} value={`${fmtEst(flowV, true)} ${file.unit}`} sub={`Atlas estimate · ${flowY}`} title={`Atlas estimate, ${flowY}`} note={n ?? 'Atlas estimate: tonnage computed from the declared value (CEPII BACI).'} span s="atlas" y={flowY} />
           ) : (
             <Kpi label={flowLabel} f={past ? { v: flowV, u: file.unit, y: flowY, s: file.s } : lane.flow} value={`${fmtFlow(flowV, file.unit)} ${file.unit}`} note={n} span={!!n} />
           )}
           {!mixed && !noFigure && !(lane.histAll && past) && (
-            <Kpi label="Share of seaborne trade" value={pct(share, (flowV ?? 0) > 0)} sub={`${pub} · ${shareY}`} title={`Share of seaborne ${groupName} trade (${file.s}, ${shareY}); Atlas calc`} />
+            <Kpi label="Share of seaborne trade" value={pct(share, (flowV ?? 0) > 0)} sub={`${pub} · ${shareY}`} title={`Share of seaborne ${groupName} trade (${file.s}, ${shareY}); Atlas calc`} s={file.s} y={shareY} />
           )}
           {lane.shareDest != null && !noFigure && !lane.flow.est && (
-            <Kpi label={`Share of ${countryName(lane.d)} imports${past ? ` · ${file.y}` : ''}`} value={pct(lane.shareDest, lane.flow.v > 0)} sub={`${pub} · ${file.y}`} title={`Share of ${countryName(lane.d)}'s imports of ${groupName} (${file.s}, ${file.y}); Atlas calc`} />
+            <Kpi label={`Share of ${countryName(lane.d)} imports${past ? ` · ${file.y}` : ''}`} value={pct(lane.shareDest, lane.flow.v > 0)} sub={`${pub} · ${file.y}`} title={`Share of ${countryName(lane.d)}'s imports of ${groupName} (${file.s}, ${file.y}); Atlas calc`} s={file.s} y={file.y} />
           )}
           <Kpi label="Distance" value={`${fmt(lane.distanceNm)} nm`} sub={routingSub(edition, { mainPorts: opts.length > 0 })} title={`${mixed ? 'Along the sea route the atlas draws; this trade also moves overland' : 'Along the mapped sea route'}. ${routingTitle(edition)}`} s="eurostat-searoute" y={editionYear(edition) ?? undefined} />
           <Kpi

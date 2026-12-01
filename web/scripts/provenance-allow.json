@@ -1,0 +1,74 @@
+[
+  {
+    "file": "components/views/CountryView.tsx",
+    "kind": "Kpi",
+    "label": "World top-10 in",
+    "reason": "A count of the commodities in which the country ranks in the top 10 of production, exports or imports. The lines it counts come from several sources and years, so the tile names them in its sub-line as a list and a range; a single s and y would name one of them. Each row of the country page below carries its own source and year (entry C-101 of the audit is the country pages)."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "k === 'draught' && lim.depth ? 'Depth' : label",
+    "reason": "Port limits read from the World Port Index or a port page: the year of such a figure is its own year or the month the page was read, written by yearSource of lib/infra.ts into the sub-line. The reading-year rule of the infrastructure pages is entry C-067 of the audit; this scan does not decide it here."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "label",
+    "reason": "A capacity or an output of an infrastructure asset (FigureKpi): its year is the figure's own, or the month the page was read, written by yearSource of lib/infra.ts into the sub-line. The reading-year rule of the infrastructure pages is entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "Opened",
+    "reason": "A fact of the asset's record (the year it opened), not a measured figure. The page's own source line names the record's source and the month it was read; the infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "Length",
+    "reason": "A fact of the asset's record (the length of a pipeline), not a measured figure. The page's own source line names the record's source and the month it was read; the infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "Carries",
+    "reason": "A fact of the asset's record (the product a pipeline carries), not a figure. The page's own source line names the record's source and the month it was read; the infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/RouteView.tsx",
+    "kind": "Kpi",
+    "label": "Corridor share",
+    "reason": "The tile prints n/a and the sentence that says why a share is not given (shareNa): there is no figure, so no source and no year to name."
+  },
+  {
+    "file": "components/views/RouteVoyage.tsx",
+    "kind": "Kpi",
+    "label": "Freight to cover the hire",
+    "reason": "A result of the voyage calculator, computed in the browser from the figures typed in its fields. Every default of those fields carries its own source, year and note (voyageDefaults, tested in voyage.test.mjs); the result is a calculation, not a figure of a source."
+  },
+  {
+    "file": "components/views/RouteVoyage.tsx",
+    "kind": "Kpi",
+    "label": "Time-charter equivalent",
+    "reason": "A result of the voyage calculator, computed in the browser from the figures typed in its fields. Every default of those fields carries its own source, year and note (voyageDefaults, tested in voyage.test.mjs); the result is a calculation, not a figure of a source."
+  },
+  {
+    "file": "components/views/VesselView.tsx",
+    "kind": "Kpi",
+    "label": "Assumed laden service speed",
+    "reason": "The branch for a class that has a speed in knots and no speed object (no year). It is not reached: every class of data/freight/vessel-classes.json has a speed object with its year, which provenance.test.mjs holds. It is kept for a class file of the older shape."
+  },
+  {
+    "file": "components/views/ChokepointView.tsx",
+    "kind": "SourceLine",
+    "label": "cp.s",
+    "reason": "The page's own credit for the passage record, printed only where the page shows no PortWatch chart. The figures under it each carry their own source and year (data-src and data-y on the flow and traffic rows, the pages and dates of PagesLine on the limits), so the line names a record and not a figure."
+  },
+  {
+    "file": "components/views/BoardView.tsx",
+    "kind": "year-literal",
+    "text": "closure of Hormuz in 2026",
+    "reason": "A sentence of the page that explains the reference year of its comparison: 2026 is the year of an event (the closure of Hormuz), not the year of a figure or of a reading. No source line is built from it."
+  }
+]
