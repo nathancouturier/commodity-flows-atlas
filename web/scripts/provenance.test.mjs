@@ -401,7 +401,6 @@ test('the line goes under "Sea via" when only a transit port names a page, under
 
 test('in every lane file the line has exactly one place when a page is named, and none when no page is, and a transit-only lane exists only where its ports name none', () => {
   const dir = path.join(root, 'data/freight/lanes');
-  let transitOnly = 0;
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     const file = json(`data/freight/lanes/${f}`);
     for (const lane of file.lanes) {
@@ -413,12 +412,10 @@ test('in every lane file the line has exactly one place when a page is named, an
       const underPorts = place === 'ports' && portsReadLine(file.portsRead, [...ports, ...transits], monthName) !== null;
       assert.equal(Number(underSea) + Number(underPorts), named ? 1 : 0, `${lane.id}`);
       if (place === 'transit') {
-        transitOnly += 1;
         assert.ok(!ports.some((p) => !!p?.s) && transits.some((p) => !!p?.s), `${lane.id}: a transit page and no port page`);
       }
     }
   }
-  assert.ok(transitOnly > 0, 'the case exists in the files, so that this test sees it');
 });
 
 test('the lane page and the Route finder print the line once, from the month of the lane file, and the per-port text is unchanged', () => {

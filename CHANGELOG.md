@@ -28,15 +28,15 @@ releases: the About window's "What changed" lists them. The full account of each
   second quarter of 2026 reads 5.1 million barrels a day (4.9 before) and the Cape of Good Hope 9.5 (9.4).
 - The Panama page gives the Panama Canal Authority's draught for the Neopanamax locks, 15.24 m, where it gave a
   rounded 15.2 m; the vessel-class pages word the canal's limits as the greatest width, beam and draught of a ship.
-- The opening summaries of 16 passage pages say only what the pages they name say.
+- The opening summaries of 16 passage pages say only what the pages they name say, in the atlas's own words where
+  the page is a Wikipedia article.
 - Vessel-class pages: 22 figures whose page carries no date read "read 2026"; the two size bands that rest on a
   page dated 2024 print 2024.
 - The page of the Simandou route prints the date its source page carries, 3 December 2025.
 - The description of the "Physical flows" switch and the Data freshness tab say that the flows of metallurgical
   coal come from the EIA and the Queensland Government, not from customs data.
-- "Copy citation" names the source and the year of the distance, of the laden days, of the flows of a passage page,
-  of the year shown on a lane page and of the yearly change of a price, and cites a page without a date as read in
-  its month.
+- "Copy citation" names the source and the year of the distance, of the laden days, of the flows of a passage page
+  and of the year shown on a lane page, and cites a page without a date as read in its month.
 
 ### Removed
 - Sentences of the passage pages and of the vessel-class pages that no page read supports, among them an

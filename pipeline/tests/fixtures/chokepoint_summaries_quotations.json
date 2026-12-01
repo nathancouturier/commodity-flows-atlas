@@ -1,9 +1,9 @@
 {
- "about": "Quotations of the sentences of the summaries of the chokepoint pages (pipeline/freight/chokepoints.json, `summary`, with its pages in `summarySrc`), word for word from the pages they rest on, with each page's address and the day or month it was read or the date it carries: the EIA's World Oil Transit Chokepoints page (last updated 3 March 2026, saved 25 November 2026) and the Wikipedia articles (saved 22 November 2026, or read on 1 December 2026). A sentence is kept under its key; a summary that states only what the atlas's own data hold (\"One of the 28 passages counted by IMF PortWatch.\") has no entry.",
+ "about": "Quotations of the sentences of the summaries of the chokepoint pages (pipeline/freight/chokepoints.json, `summary`, with its pages in `summarySrc`): the passages are word for word from the pages the sentences rest on (the sentence of an EIA page, which is public domain, may be the passage itself; the sentence that rests on a Wikipedia article restates its fact in the atlas's own words and shares no run of six words with the passage), with each page's address and the day or month it was read or the date it carries: the EIA's World Oil Transit Chokepoints page (last updated 3 March 2026, saved 25 November 2026) and the Wikipedia articles (saved 22 November 2026, or read on 1 December 2026). A sentence is kept under its key; a summary that states only what the atlas's own data hold (\"One of the 28 passages counted by IMF PortWatch.\") has no entry.",
  "quotations": [
   {
    "key": "hormuz.summary.1",
-   "sentence": "The Strait of Hormuz provides the only sea passage from the Persian Gulf to the open ocean.",
+   "sentence": "Ships leaving the Persian Gulf for the open sea have no other way out than the Strait of Hormuz.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Hormuz",
    "read": "2026-12",
    "quotations": [
@@ -22,7 +22,7 @@
   },
   {
    "key": "hormuz.summary.3",
-   "sentence": "During 2023 to 2025, 20% of the world's liquefied natural gas passed through the strait annually.",
+   "sentence": "The strait carried 20% of the world's LNG each year from 2023 to 2025.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Hormuz",
    "read": "2026-12",
    "quotations": [
@@ -31,7 +31,7 @@
   },
   {
    "key": "hormuz.summary.4",
-   "sentence": "Before the 2026 Iran war, the strait had not been closed for any extended time during Middle East conflicts.",
+   "sentence": "The strait was not shut for any long period during Middle East conflicts before the 2026 Iran war.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Hormuz",
    "read": "2026-12",
    "quotations": [
@@ -40,7 +40,7 @@
   },
   {
    "key": "hormuz.summary.5",
-   "sentence": "The closure of the strait caused by Iranian blockades became a major focus during the war.",
+   "sentence": "Iranian blockades closed the strait during that war, and the closure became a major focus.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Hormuz",
    "read": "2026-12",
    "quotations": [
@@ -49,7 +49,7 @@
   },
   {
    "key": "malacca.summary.1",
-   "sentence": "As the main shipping channel between the Indian and Pacific oceans, the Strait of Malacca is one of the most important shipping lanes in the world.",
+   "sentence": "The Strait of Malacca is the main waterway for shipping from the Indian Ocean to the Pacific, and one of the world's most important shipping lanes.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Malacca",
    "read": "2026-11",
    "quotations": [
@@ -69,7 +69,7 @@
   },
   {
    "key": "singapore.summary.1",
-   "sentence": "The Singapore Strait is a strait between the Strait of Malacca in the west and the South China Sea in the east.",
+   "sentence": "The Singapore Strait links the Strait of Malacca, to its west, with the South China Sea, to its east.",
    "address": "https://en.wikipedia.org/wiki/Singapore_Strait",
    "read": "2026-11",
    "quotations": [
@@ -78,7 +78,7 @@
   },
   {
    "key": "sunda.summary.1",
-   "sentence": "The Sunda Strait is the strait between the Indonesian islands of Java and Sumatra.",
+   "sentence": "The Sunda Strait separates Java from Sumatra, two Indonesian islands.",
    "address": "https://en.wikipedia.org/wiki/Sunda_Strait",
    "read": "2026-11",
    "quotations": [
@@ -87,7 +87,7 @@
   },
   {
    "key": "sunda.summary.2",
-   "sentence": "It connects the Java Sea with the Indian Ocean.",
+   "sentence": "It links the Java Sea to the Indian Ocean.",
    "address": "https://en.wikipedia.org/wiki/Sunda_Strait",
    "read": "2026-11",
    "quotations": [
@@ -96,7 +96,7 @@
   },
   {
    "key": "lombok.summary.1",
-   "sentence": "The Lombok Strait is a strait of the Bali Sea connecting to the Indian Ocean, located between the islands of Bali and Lombok in Indonesia.",
+   "sentence": "The Lombok Strait runs between Bali and Lombok, two Indonesian islands, and connects the Bali Sea and the Indian Ocean.",
    "address": "https://en.wikipedia.org/wiki/Lombok_Strait",
    "read": "2026-11",
    "quotations": [
@@ -141,7 +141,7 @@
   },
   {
    "key": "bab-el-mandeb.summary.3",
-   "sentence": "On 20 July 2026, the Houthis announced a marine blockade of ships from Saudi Arabia trying to transit through the Bab al-Mandab.",
+   "sentence": "The Houthis announced on 20 July 2026 that they would blockade at sea ships from Saudi Arabia that try to pass through the Bab al-Mandab.",
    "address": "https://en.wikipedia.org/wiki/Bab-el-Mandeb",
    "read": "2026-12",
    "quotations": [
@@ -197,7 +197,7 @@
   },
   {
    "key": "dover.summary.1",
-   "sentence": "The Strait of Dover is the strait at the narrowest part of the English Channel, marking the boundary between the Channel and the North Sea.",
+   "sentence": "The Strait of Dover lies where the English Channel is narrowest, and marks where the Channel gives way to the North Sea.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Dover",
    "read": "2026-12",
    "quotations": [
@@ -206,7 +206,7 @@
   },
   {
    "key": "dover.summary.2",
-   "sentence": "It is one of the busiest international seaways in the world, used by over 400 commercial vessels daily.",
+   "sentence": "More than 400 commercial vessels use the strait every day, and it ranks among the world's busiest international waterways.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Dover",
    "read": "2026-12",
    "quotations": [
@@ -233,7 +233,7 @@
   },
   {
    "key": "cape-horn.summary.1",
-   "sentence": "Cape Horn is the southernmost headland of the Tierra del Fuego archipelago of southern Chile.",
+   "sentence": "Cape Horn lies in southern Chile and is the most southerly headland of Tierra del Fuego.",
    "address": "https://en.wikipedia.org/wiki/Cape_Horn",
    "read": "2026-11",
    "quotations": [
@@ -242,7 +242,7 @@
   },
   {
    "key": "cape-horn.summary.2",
-   "sentence": "The waters around Cape Horn are particularly hazardous, owing to strong winds, large waves, strong currents and icebergs.",
+   "sentence": "The waters off the cape are especially hazardous: winds and currents are strong, waves are large and icebergs occur.",
    "address": "https://en.wikipedia.org/wiki/Cape_Horn",
    "read": "2026-11",
    "quotations": [

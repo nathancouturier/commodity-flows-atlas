@@ -359,7 +359,7 @@ class F5ReleasedRoutes(unittest.TestCase):
         "TD8": (("notes",), "fc4d64653eb0791eaad3c778e320a00c1020f2d63abec42720866df66add73a5",
                 "its note no longer says \"heated to 135 F\": no field of the route holds a temperature"),
         "BLNG1": (("notes",), "ef4f5b3b6672d47c4d0778e6465d151c318f56cfadd1d566fa1a354f01b91869",
-                  "its note names the earlier Baltic series by its code (LNGC160) and no longer gives its size"),
+                  "its note no longer gives the size of the earlier Baltic series or its code: the code stands only in a page that the atlas does not cite"),
         "uspnw-asia-grain": (("notes",), "e4c021cfcc90243612f134434c66cbee049662141068932ecb9a19f95f2ad68c",
                              "its note no longer says \"~43 ft\": no field of the route holds a draft"),
         "argentina-soymeal-corn": (("notes",), "4180a0ba3ec03095b7c847a13e970938f2146e305951fa1ec4a1cca71ffdaa7a",

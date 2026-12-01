@@ -1079,8 +1079,8 @@ ship taken from a page that carries no date (a Wikipedia article, the dry, gas a
 `typicalRead`) and no year, and a test holds the rule (a page record whose own note says "read in <Month YYYY>" has the month, no other record
 does). The Baltic's Guide to Market Benchmarks keeps the year of the guide, the ship manager's page the year it says it was updated (2024), the
 version of an article its year, and an Atlas convention the year it was set. Every saved copy of a page that a record calls undated was opened for a
-visible date of publication or update: the Baltic Exchange's service pages show none (the saved copies of 23 November 2026), a Wikipedia article is
-"read" by the owner's decision. Laden days use the assumed laden service speed of the class, not the
+visible date of publication or update: the Baltic Exchange's service pages show none (the saved copies of 23 November 2026), a Wikipedia article carries no date of its own and is
+labelled "read <month year>", the month the atlas read it (a rule of the atlas, listed under "Choices made without the owner" in PROGRESS.md). Laden days use the assumed laden service speed of the class, not the
 standard vessel's speed; the voyage calculator of the route pages takes the standard vessel's speed with its fuel figure ("Voyage calculator" in section 3). A class page lists the routes of its class, ended benchmarks last, then, under "Also served
 by", routes of another class that it also serves (the Kamsarmax benchmarks on the Panamax page, the palm oil route on
 the chemical tanker page); choosing a class in the side panel shows both. The world fleet is UNCTADstat's count by ship type
@@ -1276,16 +1276,19 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   Omani traffic separation scheme, the Suez draft and lightering, the width of Bab el-Mandeb, the daylight rule of the Bosporus) were
   removed or re-sourced to the page that does hold them, and an instruction addressed to the visitor is never a limit. A depth that a
   page gives for a channel is shown as a depth, not as a draught limit, unless the page says so. The capacities of the pipelines of the
-  atlas's own layer are the layer's stated capacities (the infobox of each Wikipedia article, with the month read); the EIA's own figure
+  atlas's own layer are the layer's stated capacities (the infobox of each Wikipedia article, with the month read); the EIA's figure
   for the two Hormuz pipelines together is shown beside them, and the two are neither added nor reconciled: the note says that the capacities are each
-  pipeline's stated capacity, that the EIA's figure is its own for the two together, and that its page does not say how it is derived (the EIA's page
-  gives no capacity for either pipeline alone). The Neopanamax draft of the Panama page is the Panama Canal Authority's 15.24 m, as on the vessel pages,
+  pipeline's stated capacity, that the EIA's figure is for the two together, and that its page cites a Middle East Economic Survey article (22 March 2024)
+  and Vortexa tanker tracking for it (its endnote 9) without saying how it is derived (the EIA's page gives no capacity for either pipeline alone). The Neopanamax draft of the Panama page is the Panama Canal Authority's 15.24 m, as on the vessel pages,
   with its release of 14 June 2021; Wikipedia gives the beam and the effect of the lake. The Bab el-Mandeb block gives the widths and depths that the article gives for the two
   channels either side of Perim; the article's "two 2-mile-wide channels" for tanker traffic, which it does not tie to them, is not published. The `summary` that opens each passage page says only what a page
   says: each of its sentences is kept with its page in `pipeline/tests/fixtures/chokepoint_summaries_quotations.json` and the pages are printed under it
-  (`summarySrc`); a passage that no page read describes says that it is one of the 28 that IMF PortWatch counts. Every
-  such sentence is kept word for word, with its page, in `pipeline/tests/fixtures/chokepoint_limits_quotations.json`, and a test holds
-  each figure of the text to its quotation. The pages are read by hand each January with the Baltic figures (`docs/UPDATING.md`); no
+  (`summarySrc`); a passage that no page read describes says that it is one of the 28 that IMF PortWatch counts. The passage of the page
+  that each sentence of a `limits` text or of an alternative's note rests on is kept word for word, with its page, in
+  `pipeline/tests/fixtures/chokepoint_limits_quotations.json`, and a test holds each figure of the text to its quotation. A sentence that
+  rests on a Wikipedia article restates the article's fact in the atlas's own words (the article is under CC BY-SA 4.0: see `NOTICE.md`): a test holds that
+  it shares no run of more than five words with its passage, nor with the saved article where the article is on the machine; the sentences of the EIA's
+  pages, which are public domain, may stay as the page words them. The pages are read by hand each January with the Baltic figures (`docs/UPDATING.md`); no
   encyclopaedia page is watched.
 - **Incremental update of the traffic**: the weekly job keeps the daily table as a working file,
   `pipeline/cache/portwatch/daily_<year>.csv.gz`, which is **not in git** (the atlas publishes only its

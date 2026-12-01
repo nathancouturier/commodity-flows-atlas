@@ -16,6 +16,8 @@ FREIGHT = os.path.join(ROOT, "pipeline", "freight")
 sys.path.insert(0, FREIGHT)
 import fleet  # noqa: E402
 import vessel_rules as VR  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
+from shared_text_runs import MAX_SHARED, longest_shared_run  # noqa: E402
 
 
 def load(*p):
@@ -560,6 +562,7 @@ class TheLicenceTextsOfTheCanalPages(unittest.TestCase):
                  "requires prior express authorization from the Panama Canal Authority"]
     TERMS_SAVED = ["/tmp/claude-0/audit/work/6B/VOYAGE/dl/pancanal-terms.txt"]
     EIA_SAVED = ["/tmp/claude-0/audit/work/7A/C111/dl/eia_copyright.txt"]
+    RELEASE_SAVED = ["/tmp/claude-0/audit/work/CF8/pca/page-2026-12-01.txt"]
 
     @staticmethod
     def file_text(*parts):
@@ -595,6 +598,58 @@ class TheLicenceTextsOfTheCanalPages(unittest.TestCase):
         page = self.saved_text(self.TERMS_SAVED)
         if page is not None:
             self.assertIn(squash(quote.group(1)), page)
+
+    def test_the_authoritys_statistics_page_carries_the_same_terms_as_its_release(self):
+        """The two pages are on pancanal.com, under the terms of the site: the registry entry of the fiscal-year statistics quotes the same sentence and
+        says what the atlas does with the page (cites the transits of one fiscal year as facts, with the address and the fiscal year, copies no text, offers
+        no download), and its two copies are one text."""
+        stats, release = SOURCES["pca-stats"]["licence"], SOURCES["pca-vessel-requirements"]["licence"]
+        sentence = re.search(r'say: "(Copyright @ Panama Canal Authority 2021.*?requires prior express authorization from the Panama Canal Authority\.)"', release)
+        self.assertTrue(sentence)
+        self.assertIn(sentence.group(1), stats)
+        self.assertIn("https://pancanal.com/en/terms-of-use/, read on 25 November 2026", stats)
+        self.assertTrue(stats.rstrip().endswith("(terms to be confirmed)"))
+        self.assertNotIn("No licence stated", stats)
+        for w in ("cites the transits of one fiscal year", "with the page's address and the fiscal year", "copies no text", "offers no download"):
+            self.assertIn(w, stats)
+        copies = [s for s in load("pipeline", "freight", "sources_chokepoints.json") if s["id"] == "pca-stats"]
+        self.assertEqual(copies[0]["licence"], stats)
+        with open(os.path.join(ROOT, "NOTICE.md"), encoding="utf-8") as f:
+            row = next(line for line in f if line.startswith("| Panama Canal Authority, Suez Canal Authority"))
+        self.assertIn(SOURCES["pca-stats"]["url"], row)
+        self.assertIn("the vessel pages and the Panama Canal page cite one figure of its news release", row)
+        self.assertIn("the Panama Canal page cites the transits of fiscal year 2025", row)
+
+    def test_no_statement_and_no_registry_text_copies_a_run_of_six_words_of_the_authoritys_release_when_the_page_is_on_the_machine(self):
+        """The registry says that the atlas "copies no text of" the Panama Canal Authority's news release of 14 June 2021 and cites one figure of it (the
+        15.24 m draft): no statement of a vessel page, no limit of the Panama page, no text of the two registry entries of the Authority (but the name of
+        the entry, which is the title of the page it links) and no line of the NOTICE row shares a run of more than five words with the saved release.
+        The quotation of the fixture is the release's own sentence and stays word for word: it is the passage the figure is held to."""
+        copy = "the 15.24 m draft that the Panama Canal Authority offers, the highest level allowed at the waterway"
+        self.assertGreater(longest_shared_run(copy, "it is now offering 15.24 meters (50 feet) draft, the highest level allowed at the waterway.")[0], MAX_SHARED)
+        quoted = [x for q in QUOTATIONS for x in q["quotations"] if "15.24 meters (50 feet) draft" in x]
+        self.assertTrue(quoted)
+        self.assertTrue(all("the highest level allowed at the waterway" in x for x in quoted), "the fixture's quotation of the release is unchanged")
+        texts = {f"{cid} {field}": text for cid in CLASSES for field, i, text, pages in statements(cid)}
+        for passage in load("pipeline", "freight", "chokepoints.json"):
+            if passage["id"] == "panama":
+                texts["panama limits"] = passage["limits"]
+        for entry in ("pca-vessel-requirements", "pca-stats"):
+            for field in ("licence", "update", "access", "use"):
+                texts[f"registry {entry} {field}"] = SOURCES[entry][field]
+        with open(os.path.join(ROOT, "NOTICE.md"), encoding="utf-8") as f:
+            texts["NOTICE row"] = next(line for line in f if line.startswith("| Panama Canal Authority, Suez Canal Authority"))
+        for where, text in texts.items():
+            self.assertNotIn("highest level allowed", text, where)
+        page = next((p for p in self.RELEASE_SAVED if os.path.isfile(p)), None)
+        if page is None:
+            self.skipTest("the saved copy of the release is not on this machine")
+        with open(page, encoding="utf-8") as f:
+            release = f.read()
+        self.assertIn("highest level allowed at the waterway", release)
+        for where, text in texts.items():
+            n, run = longest_shared_run(text, release)
+            self.assertLessEqual(n, MAX_SHARED, f"{where}: {n} words in common with the release: {run!r}")
 
     def test_the_eia_article_carries_the_eias_own_statement(self):
         lic = SOURCES["sca-rules"]["licence"]

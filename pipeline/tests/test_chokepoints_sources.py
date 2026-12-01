@@ -9,7 +9,9 @@ The limits and the alternatives of the chokepoint pages stand on pages, each wit
 alternative's note is in fixtures/chokepoint_limits_quotations.json with the passage of the page it rests on, word for word (the figures of the sentence
 must be in it), and the pages named by `limitsSrc` and `src` are the ones the fixture quotes, with the dates it records. A sentence that is the
 atlas's own (`atlasNote` in the fixture) quotes nothing and holds no figure; where it says that a page gives no such thing, the fixture lists words
-(`notOnPage`) that the saved page must not contain.
+(`notOnPage`) that the saved page must not contain, and where it says that a page gives something, words (`onPage`) that it must contain. A sentence
+that rests on a Wikipedia article restates the article's fact in the atlas's own words and shares no run of more than five words with its passage
+(class AWikipediaArticleIsRestatedNeverCopied): the passages are the words of the page, the sentences are the atlas's.
 
 THE COMPARISON OF THE QUOTATIONS WITH THE PAGES RUNS ONLY WHERE THE PAGES ARE SAVED. The pages are not in the repository (the EIA's and Wikipedia's
 pages were saved under /tmp/claude-0/audit/work/ when they were read), so on the machines of GitHub, which hold none of them, the two comparisons
@@ -23,7 +25,11 @@ import html
 import json
 import os
 import re
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from shared_text_runs import MAX_SHARED, longest_shared_run, run_words  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CACHE = os.path.join(ROOT, "pipeline", "cache", "eia_steo_security.json")
@@ -69,6 +75,11 @@ def long_date(iso):
 
 def squash(s):
     return " ".join(s.split())
+
+
+def plain_text(markup):
+    """The text of a piece of a page: tags removed without a space, entities read, white space normalised."""
+    return squash(html.unescape(re.sub(r"<[^>]+>", "", markup)).replace("\xa0", " "))
 
 
 def plain(path):
@@ -465,6 +476,7 @@ class TheSentencesOfTheLimitsAndAlternativesStandOnPages(unittest.TestCase):
             else:
                 self.assertTrue(q["quotations"], q["key"])
                 self.assertNotIn("notOnPage", q, q["key"])
+                self.assertNotIn("onPage", q, q["key"])
             for quote in q["quotations"]:
                 self.assertEqual(quote, squash(quote), f"{q['key']}: spacing is normalised")
             same = {x["sentence"] for x in self.entries if x["key"] == q["key"]}
@@ -536,6 +548,34 @@ class TheSentencesOfTheLimitsAndAlternativesStandOnPages(unittest.TestCase):
                 self.assertIn(squeeze(quote), pages[path], f"{q['key']}: {quote[:80]}")
             for word in q.get("notOnPage", []):
                 self.assertIsNone(re.search(r"\b" + re.escape(word), plain(path), re.I), f"{q['key']}: {word!r} is on the page the atlas note says gives no such thing")
+            for word in q.get("onPage", []):
+                self.assertIn(word.lower(), plain(path).lower(), f"{q['key']}: {word!r} is not on the page the atlas note says gives it")
+
+    def test_the_figure_of_the_two_hormuz_pipelines_carries_the_endnote_that_names_its_two_sources_when_the_page_is_on_the_machine(self):
+        """The atlas note says that the EIA's page cites a Middle East Economic Survey article and Vortexa tanker tracking for the 4.7 million b/d of the
+        two pipelines together: the superscript that follows that sentence on the saved page is the endnote the fixture names, and the endnote holds both."""
+        note = next(q for q in self.entries if q["key"] == "hormuz.alt.0.0")
+        sentence = next(q for q in self.entries if q["key"] == "hormuz.alt.0.1")
+        self.assertEqual(sentence["endnote"], 9)
+        self.assertEqual(note["onPage"], ["Middle East Economic Survey", "Vortexa"])
+        self.assertIn("cites a Middle East Economic Survey article and Vortexa tanker tracking", note["sentence"])
+        self.assertNotIn("its own", note["sentence"])
+        path = saved_page(sentence["address"])
+        if path is None:
+            self.skipTest("the saved page of the EIA is not on this machine")
+        raw = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", "", text(path))
+        words = squeeze(sentence["quotations"][0]).replace("\u2019", "'")
+        after = None
+        for m in re.finditer(r"<sup>\s*(\d+)\s*</sup>", raw):
+            before = squeeze(re.sub(r"<[^>]+>", "", raw[:m.start()]))
+            if before.endswith(words):
+                after = int(m.group(1))
+                break
+        self.assertEqual(after, sentence["endnote"], "the superscript that follows the sentence on the page")
+        items = re.findall(r"(?s)<li>(.*?)</li>", raw[raw.index('<ol class="footnotes sup">'):])
+        endnote = plain_text(items[sentence["endnote"] - 1])
+        for word in note["onPage"]:
+            self.assertIn(word, endnote, f"endnote {sentence['endnote']} of the page")
 
     def test_a_partial_set_of_saved_pages_fails_naming_the_missing_ones_and_none_skips(self):
         case = unittest.TestCase()
@@ -738,6 +778,58 @@ class TheSummariesStandOnPages(unittest.TestCase):
             pages.setdefault(path, squeezed_page(path))
             for quote in q["quotations"]:
                 self.assertIn(squeeze(quote), pages[path], f"{q['key']}: {quote[:80]}")
+
+
+class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
+    """A sentence of a summary, of a limits text or of the note of an alternative that rests on a Wikipedia article states the article's fact in the atlas's
+    own words (the article is licensed CC BY-SA 4.0 and NOTICE.md says that its facts are restated, each with the article named and linked): it shares no
+    run of more than MAX_SHARED words with the passage quoted for it in the fixtures, nor, where the article is saved, with the article. The EIA's pages
+    are public domain: their sentences may stay as the page words them."""
+    # sentences the corrected texts replace, as they were: each shares a long run with its quotation (the mutation of this test)
+    COPIES = [
+        ("The Strait of Hormuz provides the only sea passage from the Persian Gulf to the open ocean.",
+         "It provides the only sea passage from the Persian Gulf to the open ocean"),
+        ("The waters around Cape Horn are particularly hazardous, owing to strong winds, large waves, strong currents and icebergs.",
+         "The waters around Cape Horn are particularly hazardous, owing to strong winds, large waves, strong currents and icebergs"),
+        ("Its narrowness, shallowness and lack of accurate charting make it unsuitable for many modern, large ships, most of which use the Strait of Malacca instead.",
+         "its narrowness, shallowness, and lack of accurate charting make it unsuitable for many modern, large ships, most of which use the Strait of Malacca instead."),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = [q for path in (SUMMARIES_FIXTURE, LIMITS_FIXTURE) for q in load(path)["quotations"]
+                       if q["address"].startswith("https://en.wikipedia.org/wiki/") and not q.get("atlasNote")]
+
+    def test_the_fixtures_hold_wikipedia_sentences_to_check(self):
+        self.assertGreater(len(self.entries), 30)
+        self.assertEqual({q["key"].split(".")[0] for q in self.entries if ".summary." in q["key"]},
+                         {"hormuz", "malacca", "singapore", "sunda", "lombok", "bab-el-mandeb", "dover", "cape-horn"})
+
+    def test_no_sentence_shares_a_run_of_six_words_with_the_passage_quoted_for_it(self):
+        for q in self.entries:
+            for quote in q["quotations"]:
+                n, run = longest_shared_run(q["sentence"], quote)
+                self.assertLessEqual(n, MAX_SHARED, f"{q['key']}: {n} words in common with the article: {run!r}")
+
+    def test_a_sentence_that_copies_its_quotation_is_found(self):
+        for sentence, quotation in self.COPIES:
+            self.assertGreater(longest_shared_run(sentence, quotation)[0], MAX_SHARED, sentence)
+        # five words in common are allowed, six are not
+        self.assertEqual(longest_shared_run("a b c d e f", "x a b c d e y")[0], 5)
+        self.assertEqual(longest_shared_run("a b c d e f", "x a b c d e f y")[0], 6)
+        # a name or a figure keeps its point and its comma, a hyphen separates the words
+        self.assertEqual(run_words("A draught of 20.5 m, 300,000 dwt in the so-called post-Malaccamax world's"),
+                         ["a", "draught", "of", "20.5", "m", "300,000", "dwt", "in", "the", "so", "called", "post", "malaccamax", "world's"])
+
+    def test_no_sentence_shares_a_run_of_six_words_with_the_saved_article_when_the_article_is_on_the_machine(self):
+        """Run only where the articles are saved (see the header): none saved, skipped; some saved and some not, failed with the missing ones named."""
+        require_saved(self, {a: saved_page(a) for a in sorted({q["address"] for q in self.entries})})
+        pages = {}
+        for q in self.entries:
+            path = saved_page(q["address"])
+            pages.setdefault(path, plain(path))
+            n, run = longest_shared_run(q["sentence"], pages[path])
+            self.assertLessEqual(n, MAX_SHARED, f"{q['key']}: {n} words in common with the saved article: {run!r}")
 
 
 class TheEiaPageDateIsWrittenOnce(unittest.TestCase):

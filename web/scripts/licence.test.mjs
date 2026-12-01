@@ -25,6 +25,11 @@ assert.equal(licenceAllows('No licence stated; facts cited with attribution (ter
 const pca = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/sources.json'), 'utf8')).find((s) => s.id === 'pca-vessel-requirements');
 assert.equal(licenceAllows(pca.licence), false);
 assert.ok(pca.licence.includes('requires prior express authorization from the Panama Canal Authority') && pca.licence.trimEnd().endsWith('(terms to be confirmed)'));
+// the Authority's fiscal-year statistics are on the same site, under the same terms: the same quoted sentence, and the same answer
+const pcaStats = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/sources.json'), 'utf8')).find((s) => s.id === 'pca-stats');
+assert.equal(licenceAllows(pcaStats.licence), false);
+assert.ok(pcaStats.licence.includes('requires prior express authorization from the Panama Canal Authority') && pcaStats.licence.trimEnd().endsWith('(terms to be confirmed)'));
+assert.ok(!pcaStats.licence.includes('No licence stated'));
 assert.equal(licenceAllows('Terms not read: the open-data page could not be opened, so no licence is stated here'), false);
 assert.equal(licenceAllows('Index values are proprietary and not shown'), false);
 assert.equal(licenceAllows('CC BY 4.0, but the terms were not read'), false);

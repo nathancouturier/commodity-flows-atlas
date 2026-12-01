@@ -152,6 +152,8 @@ class ThePatternOverEveryNote(unittest.TestCase):
 
 QUOTATIONS = load("pipeline/tests/fixtures/simandou_news_quotations.json")
 SAVED_PAGE = "/tmp/claude-0/audit/work/FG13B/dl/page.html"
+# the copy of the Maritime Executive's article of 21 January 2026 that the arrival of the first cargo rests on (saved on 23 November 2026)
+SAVED_ARRIVAL = "/tmp/claude-0/audit/work/EV2/p2/maritime_executive_com_article_first_cargo_of_iron_ore_from_giant_simandou_mine__5557d6.txt"
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
@@ -208,6 +210,20 @@ class TheNewsRoute(unittest.TestCase):
         for key in ("title", "destination", "ramp_up"):
             self.assertIn(item[key].replace("’", "’"), text, key)
         self.assertIn(item["departure"].split(". ")[0], text)
+
+    def test_the_sentence_of_the_arrival_is_in_the_saved_article_when_it_is_on_the_machine(self):
+        """The note names the Maritime Executive of 21 January 2026 for the arrival; the route's closing line links the news item only (a route
+        record carries one source), and the article is linked from the event page. Its sentence, its address and its date are compared with the copy."""
+        if not os.path.exists(SAVED_ARRIVAL):
+            self.skipTest("the saved copy of the Maritime Executive's article is not on this machine")
+        with open(SAVED_ARRIVAL, encoding="utf-8") as f:
+            saved = f.read()
+        arrival = QUOTATIONS["arrival"]
+        self.assertTrue(saved.startswith(f"URL: {arrival['url']}"), "the copy is the article the fixture names")
+        self.assertIn(arrival["published"], saved, "the day the article carries")
+        self.assertIn(re.sub(r"\s+", " ", arrival["statement"]), re.sub(r"\s+", " ", saved))
+        events = {e["id"]: e for e in load("data/freight/events.json")}
+        self.assertIn(arrival["url"], [a["url"] for a in events["simandou-first-2025"]["also"]], "the page the note names is linked from the event")
 
     def test_no_route_carries_a_field_date(self):
         self.assertEqual([rid for rid, r in ROUTES.items() if "date" in r], [])

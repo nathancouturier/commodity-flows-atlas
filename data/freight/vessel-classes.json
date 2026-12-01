@@ -54,7 +54,7 @@
 ],
 "canals": {
 "suez": "Transits laden within the Suezmax limits: a draft of 20.1 m and a width of 50 m",
-"panama": "Does not transit laden. A typical capesize is 45 m wide and draws 18 m: wider than the 32.3 m greatest width of a ship in the original locks, and deeper than the 15.24 m draft that the Panama Canal Authority offers, the highest level allowed at the waterway"
+"panama": "Does not transit laden. A typical capesize is 45 m wide and draws 18 m: wider than the 32.3 m greatest width of a ship in the original locks, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks"
 },
 "canalsSrc": {
 "suez": [
@@ -174,7 +174,7 @@
 ],
 "canals": {
 "suez": "Transits laden. The largest ships of the class have a beam of 50 m, the beam the canal allows at a draft of 20.1 m",
-"panama": "Does not transit laden. The largest ships of the class have a beam of 50 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship"
+"panama": "Does not transit laden (Atlas rule). The largest ships of the class have a beam of 50 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship"
 },
 "canalsSrc": {
 "suez": [
@@ -283,7 +283,7 @@
 ],
 "canals": {
 "suez": "Does not transit laden. A loaded Valemax draws 22 to 23 m, more than the canal's maximum draft of 20.1 m",
-"panama": "Does not transit laden. A Valemax is 65 m wide and draws 22 to 23 m loaded: wider than the 51.25 m greatest beam of a New Panamax ship, and deeper than the 15.24 m draft that the Panama Canal Authority offers, the highest level allowed at the waterway"
+"panama": "Does not transit laden. A Valemax is 65 m wide and draws 22 to 23 m loaded: wider than the 51.25 m greatest beam of a New Panamax ship, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks"
 },
 "canalsSrc": {
 "suez": [
@@ -1186,7 +1186,7 @@
 ],
 "canals": {
 "suez": "Transits laden; the canal's maximum draft is 20.1 m",
-"panama": "Does not transit laden. The typical beam is about 48 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship. The Panama Canal Authority offers a draft of 15.24 m, the highest level allowed at the waterway"
+"panama": "Does not transit laden (Atlas rule). The typical beam is about 48 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship. The Panama Canal Authority offers a draft of 15.24 m in the Neopanamax locks"
 },
 "canalsSrc": {
 "suez": [

@@ -8,7 +8,7 @@
    26.55
   ],
   "portwatch": "chokepoint6",
-  "limits": "EIA: the strait is deep enough and wide enough to handle the world's largest crude oil tankers. Wikipedia: the traffic separation scheme is in Omani territorial waters; to the south-east of the strait, very large vessels need to use Iranian waters, as the alternative waters closer to the United Arab Emirates coastline are relatively shallow.",
+  "limits": "EIA: the strait is deep enough and wide enough to handle the world's largest crude oil tankers. Wikipedia: the traffic separation scheme lies in Omani territorial waters, but south-east of the strait ships of very large size have to use Iranian waters, because the waters nearer the coast of the United Arab Emirates are relatively shallow.",
   "limitsSrc": [
    {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Hormuz", "label": "Wikipedia, Strait of Hormuz", "read": "2026-12"}
@@ -85,7 +85,7 @@
    {
     "label": "Saudi East-West pipeline to Yanbu (Red Sea) plus UAE Abu Dhabi-Fujairah pipeline",
     "pipelines": ["east-west-petroline", "adcop"],
-    "note": "Atlas note: the capacities above are each pipeline's stated capacity; the EIA's figure that follows is its own, for what the two pipelines together could provide to bypass the strait, and its page does not say how it is derived. EIA: Saudi Aramco's East-West pipeline and the UAE's Abu Dhabi pipeline together could provide about 4.7 million b/d of capacity to bypass the strait in the event of a supply disruption. EIA: the effective capacity of Iran's Goreh-Jask pipeline remains around 0.3 million b/d, and by 2027 the UAE plans to build another 1.5 million b/d pipeline, from the Jebel Dhanna export terminal to Fujairah.",
+    "note": "Atlas note: the capacities above are each pipeline's stated capacity; the EIA's figure that follows is for the two pipelines together, and its page cites a Middle East Economic Survey article and Vortexa tanker tracking for it without saying how it is derived. EIA: Saudi Aramco's East-West pipeline and the UAE's Abu Dhabi pipeline together could provide about 4.7 million b/d of capacity to bypass the strait in the event of a supply disruption. EIA: the effective capacity of Iran's Goreh-Jask pipeline remains around 0.3 million b/d, and by 2027 the UAE plans to build another 1.5 million b/d pipeline, from the Jebel Dhanna export terminal to Fujairah.",
     "src": [
      {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
     ]
@@ -100,7 +100,7 @@
    "hormuz-memorandum-2026",
    "hormuz-collapse-2026"
   ],
-  "summary": "The Strait of Hormuz provides the only sea passage from the Persian Gulf to the open ocean. In the first half of 2025, total oil flows through the strait were the equivalent of about 20% of global petroleum liquids consumption. During 2023 to 2025, 20% of the world's liquefied natural gas passed through the strait annually. Before the 2026 Iran war, the strait had not been closed for any extended time during Middle East conflicts. The closure of the strait caused by Iranian blockades became a major focus during the war.",
+  "summary": "Ships leaving the Persian Gulf for the open sea have no other way out than the Strait of Hormuz. In the first half of 2025, total oil flows through the strait were the equivalent of about 20% of global petroleum liquids consumption. The strait carried 20% of the world's LNG each year from 2023 to 2025. The strait was not shut for any long period during Middle East conflicts before the 2026 Iran war. Iranian blockades closed the strait during that war, and the closure became a major focus.",
   "summarySrc": [
    {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Hormuz", "label": "Wikipedia, Strait of Hormuz", "read": "2026-12"}
@@ -116,7 +116,7 @@
    2.5
   ],
   "portwatch": "chokepoint5",
-  "limits": "Wikipedia gives the strait a minimum depth of 25 m, at a shallow point in the Singapore Strait, and says the draught of some of the world's largest ships, mostly oil tankers, exceeds it. A typical Malaccamax tanker, the largest tonnage of ship able to fit through the strait, has a maximum length of 333 m, a beam of 60 m, a draught of 20.5 m and 300,000 dwt.",
+  "limits": "Wikipedia gives the strait a minimum depth of 25 m, at a shallow point in the Singapore Strait, and says that some of the largest ships in the world, mostly oil tankers, draw more water than that. Malaccamax is the term for the largest ship that can pass the strait; a typical Malaccamax tanker is up to 333 m long and 60 m wide, with a draught of 20.5 m and 300,000 dwt.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Malacca", "label": "Wikipedia, Strait of Malacca", "read": "2026-11"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Malaccamax", "label": "Wikipedia, Malaccamax", "read": "2026-11"}
@@ -153,7 +153,7 @@
   "alternatives": [
    {
     "label": "Lombok / Makassar and Sunda Straits",
-    "note": "EIA: the Sunda Strait and the Lombok Strait, two smaller Pacific Ocean chokepoints in the Indonesian archipelago, are alternatives to the Strait of Malacca; flows could also travel a longer route around the entire archipelago. Wikipedia: the Sunda Strait is even shallower and narrower than the Strait of Malacca, so ships exceeding the Malaccamax must detour a few thousand nautical miles and use the Lombok Strait, Makassar Strait, Sibutu Passage and Mindoro Strait instead.",
+    "note": "EIA: the Sunda Strait and the Lombok Strait, two smaller Pacific Ocean chokepoints in the Indonesian archipelago, are alternatives to the Strait of Malacca; flows could also travel a longer route around the entire archipelago. Wikipedia: the Sunda Strait, the next passage eastwards, is shallower and narrower still, so a ship that exceeds the Malaccamax must make a detour of a few thousand nautical miles, by way of the Lombok Strait, the Makassar Strait, the Sibutu Passage and the Mindoro Strait.",
     "src": [
      {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
      {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Malacca", "label": "Wikipedia, Strait of Malacca", "read": "2026-11"}
@@ -168,7 +168,7 @@
    }
   ],
   "events": [],
-  "summary": "As the main shipping channel between the Indian and Pacific oceans, the Strait of Malacca is one of the most important shipping lanes in the world. It is the largest chokepoint in the world in terms of oil transit volume, with an estimated 23.2 million b/d of oil flow in the first half of 2025.",
+  "summary": "The Strait of Malacca is the main waterway for shipping from the Indian Ocean to the Pacific, and one of the world's most important shipping lanes. It is the largest chokepoint in the world in terms of oil transit volume, with an estimated 23.2 million b/d of oil flow in the first half of 2025.",
   "summarySrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Malacca", "label": "Wikipedia, Strait of Malacca", "read": "2026-11"},
    {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
@@ -187,7 +187,7 @@
   "seeAlso": [
    "malacca"
   ],
-  "summary": "The Singapore Strait is a strait between the Strait of Malacca in the west and the South China Sea in the east.",
+  "summary": "The Singapore Strait links the Strait of Malacca, to its west, with the South China Sea, to its east.",
   "summarySrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Singapore_Strait", "label": "Wikipedia, Singapore Strait", "read": "2026-11"}
   ],
@@ -203,12 +203,12 @@
    -5.97
   ],
   "portwatch": "chokepoint19",
-  "summary": "The Sunda Strait is the strait between the Indonesian islands of Java and Sumatra. It connects the Java Sea with the Indian Ocean.",
+  "summary": "The Sunda Strait separates Java from Sumatra, two Indonesian islands. It links the Java Sea to the Indian Ocean.",
   "summarySrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Sunda_Strait", "label": "Wikipedia, Sunda Strait", "read": "2026-11"}
   ],
   "s": "portwatch",
-  "limits": "The strait becomes much shallower towards its north-eastern end, with a minimum depth of only 20 m in parts. Its narrowness, shallowness and lack of accurate charting make it unsuitable for many modern, large ships, most of which use the Strait of Malacca instead.",
+  "limits": "The strait narrows towards the north-east and becomes much shallower; its shallowest parts, at that end, are only 20 m deep. Because the strait is narrow and shallow and has not been charted accurately, many large modern ships are unsuited to it, and most of them take the Strait of Malacca.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Sunda_Strait", "label": "Wikipedia, Sunda Strait", "read": "2026-11"}
   ]
@@ -222,11 +222,11 @@
    -8.42
   ],
   "portwatch": "chokepoint15",
-  "limits": "The strait is at least 250 m deep, much deeper than the Strait of Malacca, so ships that draw too much water to pass through the Strait of Malacca (so-called post-Malaccamax vessels) often use it instead.",
+  "limits": "The strait is at least 250 m deep, a good deal deeper than the Malacca Strait, and ships with too great a draught for Malacca, known as post-Malaccamax vessels, often use it instead.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Lombok_Strait", "label": "Wikipedia, Lombok Strait", "read": "2026-11"}
   ],
-  "summary": "The Lombok Strait is a strait of the Bali Sea connecting to the Indian Ocean, located between the islands of Bali and Lombok in Indonesia.",
+  "summary": "The Lombok Strait runs between Bali and Lombok, two Indonesian islands, and connects the Bali Sea and the Indian Ocean.",
   "summarySrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Lombok_Strait", "label": "Wikipedia, Lombok Strait", "read": "2026-11"}
   ],
@@ -242,7 +242,7 @@
    30.5
   ],
   "portwatch": "chokepoint1",
-  "limits": "The Suezmax limit is a draft of 66 feet (20.1 m) and a width of 164 feet (50 m). Wikipedia: a few fully laden supertankers are too deep to fit through; they either unload part of their cargo to other ships or to a pipeline terminal before passing through, or avoid the canal. EIA: most vessels do not transit the canal fully laden; they unload into the Suez-Mediterranean (Sumed) pipeline, which runs parallel to the canal, before the transit and reload after it.",
+  "limits": "The Suezmax limit is a draft of 66 feet (20.1 m) and a width of 164 feet (50 m). Wikipedia: a small number of fully loaded supertankers draw too much water for the canal; they move part of the cargo to a pipeline terminal or to other ships before the transit, or stay out of the canal. EIA: most vessels do not transit the canal fully laden; they unload into the Suez-Mediterranean (Sumed) pipeline, which runs parallel to the canal, before the transit and reload after it.",
   "limitsSrc": [
    {"s": "sca-rules", "url": "https://www.eia.gov/todayinenergy/detail.php?id=18011", "label": "EIA, Today in Energy", "published": "2014-09-17"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Suezmax", "label": "Wikipedia, Suezmax", "read": "2026-11"}
@@ -331,7 +331,7 @@
    12.65
   ],
   "portwatch": "chokepoint4",
-  "limits": "The strait is 26 km (14 nautical miles) wide at its narrowest point. The island of Perim divides it into two channels: the eastern, Bab Iskender, is 5.37 km wide and has a depth of 29 m; the western, Dact-el-Mayun, is 20.3 km wide and has a depth of 310 m; the article gives them as depths of the channels, not as draught limits.",
+  "limits": "At its narrowest the strait is 26 km across, or 14 nautical miles. The island of Perim splits the strait in two: the eastern channel, Bab Iskender, is 5.37 km wide and 29 m deep, and the western channel, Dact-el-Mayun, is 20.3 km wide and 310 m deep; the article gives these as the depths of the channels, not as draught limits.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Bab-el-Mandeb", "label": "Wikipedia, Bab-el-Mandeb", "read": "2026-12"}
   ],
@@ -398,7 +398,7 @@
    "houthi-saudi-2026",
    "suez-return-2026"
   ],
-  "summary": "The Bab el-Mandeb Strait is between the Horn of Africa and the Middle East, connecting the Red Sea to the Gulf of Aden and Arabian Sea. Yemen-based Houthi militia attacks on commercial ships transiting the Red Sea started in November 2023. On 20 July 2026, the Houthis announced a marine blockade of ships from Saudi Arabia trying to transit through the Bab al-Mandab.",
+  "summary": "The Bab el-Mandeb Strait is between the Horn of Africa and the Middle East, connecting the Red Sea to the Gulf of Aden and Arabian Sea. Yemen-based Houthi militia attacks on commercial ships transiting the Red Sea started in November 2023. The Houthis announced on 20 July 2026 that they would blockade at sea ships from Saudi Arabia that try to pass through the Bab al-Mandab.",
   "summarySrc": [
    {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Bab-el-Mandeb", "label": "Wikipedia, Bab-el-Mandeb", "read": "2026-12"}
@@ -414,7 +414,7 @@
    9.12
   ],
   "portwatch": "chokepoint2",
-  "limits": "The original locks take Panamax ships, with a beam of up to 32.3 m; the larger locks, in use since 26 June 2016, take New Panamax ships, with a beam of up to 51.25 m. The Panama Canal Authority offers a draft of 15.24 m (50 feet) in the Neopanamax locks. When the water level of Lake Gatún is low in an exceptionally dry season, the maximum permitted draft may be reduced.",
+  "limits": "The original locks take Panamax ships, with a beam of up to 32.3 m; the larger locks, in use since 26 June 2016, take New Panamax ships, with a beam of up to 51.25 m. The Panama Canal Authority offers a draft of 15.24 m (50 feet) in the Neopanamax locks. The maximum draft allowed may be lowered when the water level of Lake Gatún is low in an exceptionally dry season.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Panamax", "label": "Wikipedia, Panamax", "read": "2026-11"},
    {"s": "pca-vessel-requirements", "url": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/", "label": "Panama Canal Authority, news release", "published": "2021-06-14"}
@@ -498,7 +498,7 @@
    41.17
   ],
   "portwatch": "chokepoint3",
-  "limits": "EIA: the Bosporus is a 17-nautical-mile waterway and the Dardanelles a 37-nautical-mile waterway; the Turkish Straits are less than half a nautical mile wide at the narrowest point. Wikipedia: there is no set limit on the depth and length of a ship in the Bosporus, but ships over 150 m long or with a draught of 10 m must pre-book their passage, those over 300 m long must follow a special clearance procedure, and there is an air draft limit of 57 m.",
+  "limits": "EIA: the Bosporus is a 17-nautical-mile waterway and the Dardanelles a 37-nautical-mile waterway; the Turkish Straits are less than half a nautical mile wide at the narrowest point. Wikipedia: the Bosporus has no fixed limit on a ship's depth or length, but a ship more than 150 m long or drawing 10 m must book its passage in advance, one longer than 300 m has to go through a special clearance procedure, and the air draft is limited to 57 m.",
   "limitsSrc": [
    {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Bosporus", "label": "Wikipedia, Bosporus", "read": "2026-12"}
@@ -578,7 +578,7 @@
   "portwatch": "chokepoint10",
   "portwatchLabel": "Oresund (PortWatch); Great Belt not covered",
   "portwatchNote": "IMF PortWatch counts the Oresund only. It has no counter for the Great Belt, the other main passage of the Danish Straits, so this series is not the traffic of the Danish Straits as a whole.",
-  "limits": "Wikipedia describes Drogden as a channel through the Oresund, on the Danish side between Saltholm and Amager, and gives 8 m as the maximum depth for ships to pass; it does not say that this is an official draught limit.",
+  "limits": "Wikipedia describes Drogden as a channel through the Oresund, on the Danish side between Saltholm and Amager, and gives a maximum depth of 8 m for the passage of ships; it does not say that this is an official draught limit.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Drogden", "label": "Wikipedia, Drogden", "read": "2026-12"}
   ],
@@ -651,11 +651,11 @@
    51.0
   ],
   "portwatch": "chokepoint9",
-  "limits": "The depth of the strait varies between 68 m in the Lobourg strait and 20 m at the highest banks; the article gives them as depths of the strait, not as draught limits. The traffic separation scheme became mandatory on 15 July 1977 for all vessels over 300 gross tonnes.",
+  "limits": "The strait is 20 m deep over its highest banks and 68 m deep in the Lobourg strait; the article gives these as depths of the strait, not as draught limits. From 15 July 1977 every vessel of more than 300 gross tonnes was required to follow the traffic separation scheme.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Dover", "label": "Wikipedia, Strait of Dover", "read": "2026-12"}
   ],
-  "summary": "The Strait of Dover is the strait at the narrowest part of the English Channel, marking the boundary between the Channel and the North Sea. It is one of the busiest international seaways in the world, used by over 400 commercial vessels daily.",
+  "summary": "The Strait of Dover lies where the English Channel is narrowest, and marks where the Channel gives way to the North Sea. More than 400 commercial vessels use the strait every day, and it ranks among the world's busiest international waterways.",
   "summarySrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Dover", "label": "Wikipedia, Strait of Dover", "read": "2026-12"}
   ],
@@ -741,7 +741,7 @@
   "alternatives": [
    {
     "label": "Magellan Strait",
-    "note": "Wikipedia: the strait is shorter and more sheltered than the Drake Passage, the open sea route around Cape Horn, and maritime piloting is now compulsory.",
+    "note": "Wikipedia: the strait is shorter and better sheltered than the Drake Passage, which is the open-sea route round Cape Horn, and taking a maritime pilot is now compulsory.",
     "src": [
      {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Magellan", "label": "Wikipedia, Strait of Magellan", "read": "2026-11"}
     ]
@@ -749,7 +749,7 @@
   ],
   "seriesFrom": "magellan",
   "portwatchNote": "IMF PortWatch has no counter for Cape Horn. It counts the Magellan Strait, the sheltered passage to the north: that series is shown here under its own name.",
-  "summary": "Cape Horn is the southernmost headland of the Tierra del Fuego archipelago of southern Chile. The waters around Cape Horn are particularly hazardous, owing to strong winds, large waves, strong currents and icebergs. The EIA lists Cape Horn among the alternatives to the Panama Canal that add up to 8,000 miles of travel or involve traversing dangerous waterways.",
+  "summary": "Cape Horn lies in southern Chile and is the most southerly headland of Tierra del Fuego. The waters off the cape are especially hazardous: winds and currents are strong, waves are large and icebergs occur. The EIA lists Cape Horn among the alternatives to the Panama Canal that add up to 8,000 miles of travel or involve traversing dangerous waterways.",
   "summarySrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Cape_Horn", "label": "Wikipedia, Cape Horn", "read": "2026-11"},
    {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
