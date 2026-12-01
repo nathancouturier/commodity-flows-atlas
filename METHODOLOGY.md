@@ -1076,6 +1076,19 @@ the chemical tanker page); choosing a class in the side panel shows both. The wo
 (oil tankers, bulk carriers, container ships), rebuilt by `pipeline/freight/fleet.py`: it covers every ship of the
 type, not one commercial class, whose fleet, age and orderbook are not published for free.
 
+Constraints and canals. Each statement of the "Constraints" and "Canals" blocks of a class page has the page it rests on, linked at its own
+address, with the date that page carries or the month it was read: the EIA's Today in Energy article carries its date, the Panama Canal Authority's
+release of the Neopanamax draft carries its date, a Wikipedia article or the ship manager's page carries none and is "read <month year>", a Baltic
+Exchange web page keeps the year of its record and its Guide to Market Benchmarks the year of the guide. A figure is kept only when a page that was read
+holds it, in that page's own numbers (a draft of 66 feet is 20.1 m: the EIA article gives the feet, Wikipedia's Suezmax article the metres and the
+wetted section; the Neopanamax draft is the Authority's 15.24 m, where Wikipedia's Panamax article rounds it to 15.2 m); a statement that no page read
+supports is not published, and a page is never cited for a figure it lacks. The statements that say how the Atlas rules treat a class (the classes
+barred from a canal when laden, and the others, which transit) are the atlas's own: the source line names them "Atlas rules", with the year the
+rules were set, and a test compares each text with the lists of classes barred from the Panama and Suez canals in `pipeline/freight/routing.py`
+(`NO_PANAMA`, `NO_SUEZ`); a class whose canal text is "No restriction applied by the Atlas rules" has no source line for that canal. Every
+statement that rests on a page has the passage it rests on quoted, word for word, in
+`pipeline/tests/fixtures/vessel_statements_quotations.json`, and a test holds each figure of the statement to its quotation.
+
 ## 5. Shares
 
 - **Route share of a commodity's seaborne trade** = corridor volume ÷ world seaborne volume of

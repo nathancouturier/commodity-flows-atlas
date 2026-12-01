@@ -405,6 +405,45 @@ rejects('a std of dimensions only with neither', withClasses((d) => delete d.cla
 rejects('a standard vessel with speed and fuel that has a month read as well as its year', withClasses((d) => (d.classes[0].std.read = '2026-11')), 'class big: std has speed and fuel, so it keeps its year');
 rejects('a standard vessel with speed and fuel that has a month read in place of its year', withClasses((d) => toRead(d.classes[0].std, 'y', 'read')), 'class big: std has no year');
 rejects('a class with no size', withClasses((d) => delete d.classes[0].size), 'class big: has no size');
+// ---- the pages of the statements of the constraints and canals blocks of a class
+const wiki = (over = {}) => ({ s: 'baltic', url: 'https://en.wikipedia.org/wiki/Capesize', label: 'Wikipedia, Capesize', read: '2026-11', ...over });
+const rules = (over = {}) => ({ s: 'atlas', url: 'https://example.org/METHODOLOGY.md', label: 'Atlas rules', y: 2026, ...over });
+const withStatements = (mutate) => withClasses((d) => {
+  const c = d.classes[0];
+  c.constraints = ['Only the largest deep-water terminals can take them'];
+  c.constraintsSrc = [wiki()];
+  c.canals = { suez: 'Transits laden within the canal limits: a draft of 20.1 m', panama: 'Transits laden' };
+  c.canalsSrc = { suez: [rules(), wiki({ label: 'Wikipedia, Suezmax' })], panama: [rules()] };
+  d.classes.push({ id: 'free', size: SIZE(), constraints: [], canals: { suez: 'No restriction applied by the Atlas rules (no sourced limit read)', panama: 'No restriction applied by the Atlas rules' } });
+  mutate?.(d);
+});
+test('statements with their pages, a canal with no restriction and no pages, and a block with no statement pass', () => {
+  const { errors, status } = run(withStatements());
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+rejects('constraints with no constraintsSrc', withStatements((d) => delete d.classes[0].constraintsSrc), 'has constraints and no constraintsSrc');
+rejects('constraints with an empty constraintsSrc', withStatements((d) => (d.classes[0].constraintsSrc = [])), 'has constraints and no constraintsSrc');
+rejects('constraintsSrc with no constraint', withStatements((d) => (d.classes[3].constraintsSrc = [wiki()])), 'class free: has constraintsSrc and no constraint');
+rejects('a canal limit with no canalsSrc for it', withStatements((d) => delete d.classes[0].canalsSrc.suez), 'canals.suez is a limit or a rule and has no canalsSrc.suez');
+rejects('a canal statement with no canalsSrc at all', withStatements((d) => delete d.classes[0].canalsSrc), 'canals.panama is a limit or a rule');
+rejects('a canal with no restriction that has pages', withStatements((d) => (d.classes[3].canalsSrc = { suez: [rules()] })), 'class free: canals.suez says no restriction is applied and has canalsSrc.suez');
+rejects('a canal that is neither a statement nor a string', withStatements((d) => (d.classes[0].canals.panama = '')), 'canals.panama is missing');
+rejects('a page of an unknown canal', withStatements((d) => (d.classes[0].canalsSrc.suez2 = [wiki()])), 'canalsSrc.suez2 is not a canal');
+rejects('a page whose source is not in sources.json', withStatements((d) => (d.classes[0].constraintsSrc[0].s = 'nobody')), 'constraints page 1 source id "nobody"');
+rejects('a page with no address', withStatements((d) => delete d.classes[0].constraintsSrc[0].url), 'constraints page 1 address');
+rejects('a page with an address that is not https', withStatements((d) => (d.classes[0].canalsSrc.panama[0].url = 'http://example.org')), 'canals.panama page 1 address');
+rejects('a page with no date', withStatements((d) => delete d.classes[0].constraintsSrc[0].read), 'constraints page 1 has none of y, published, updated and read');
+rejects('a page with a date field doubled', withStatements((d) => (d.classes[0].constraintsSrc[0].y = 2026)), 'has y and read');
+rejects('a page whose month read is month 13', withStatements((d) => (d.classes[0].constraintsSrc[0].read = '2026-13')), 'is not a month');
+rejects('a page whose published day does not exist', withStatements((d) => { const p = d.classes[0].canalsSrc.suez[1]; delete p.read; p.published = '2014-02-31'; }), 'is not an ISO date');
+test('a page with a published day passes', () => {
+  const { errors } = run(withStatements((d) => { const p = d.classes[0].canalsSrc.suez[1]; delete p.read; p.published = '2014-09-17'; }));
+  assert.deepEqual(errors, []);
+});
+rejects('a page of the atlas that is not labelled Atlas rules', withStatements((d) => (d.classes[0].canalsSrc.panama[0].label = 'The atlas')), 'is labelled "The atlas", not "Atlas rules"');
+rejects('a canal statement with a figure that only the Atlas rules stand for', withStatements((d) => (d.classes[0].canalsSrc.suez = [rules()])), 'canals.suez has a figure and no page that holds it');
+rejects('constraints with a figure that only the Atlas rules stand for', withStatements((d) => { d.classes[0].constraints = ['A beam of 50 m']; d.classes[0].constraintsSrc = [rules()]; }), 'constraints has a figure and no page that holds it');
 
 // ---- the digest of the freight market page: its shape only, never stricter than the builder (a rule here discards the whole weekly update)
 // the example is the builder's own file (a digest of the real weekly files): its passages are not those of chokepoints.json of base(),

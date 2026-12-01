@@ -6,7 +6,7 @@ import { load, sourceLabel } from '../../lib/data';
 import { loadRoutes, loadVesselClasses, SEGMENT_COLOR, SEGMENT_LABEL, vesselName } from '../../lib/freight';
 import { select } from '../../lib/store';
 import { figureYear, pageDateText } from '../../lib/provenance';
-import { Section, SourceLine, Kpi, Skeleton, Placeholder } from '../ui';
+import { Section, SourceLine, PagesLine, Kpi, Skeleton, Placeholder } from '../ui';
 import { CommodityChips, FreightWayBack, publisher, useFreightCatalogue, useLoaded } from './shared';
 import { ShippingCompaniesBlock } from '../Companies';
 import { RouteSwatch } from '../RouteSwatch';
@@ -222,19 +222,17 @@ export default function VesselView({ id }: { id: string }) {
             <CommodityChips ids={v.cargoes} labels={v.cargoLabels} />
           </Section>
         )}
-        {v.constraints.length > 0 && (
+        {v.constraints.length > 0 && !!v.constraintsSrc?.length && (
           <Section title="Constraints">
             <ul class="bullets">{v.constraints.map((c) => <li key={c}>{c}</li>)}</ul>
-            <SourceLine s={v.s} />
+            <PagesLine pages={v.constraintsSrc} />
           </Section>
         )}
         <Section title="Canals">
           <div class="ft">
-            <div class="ft-row"><span class="ft-k">Suez</span><span>{v.canals.suez}</span></div>
-            <div class="ft-row"><span class="ft-k">Panama</span><span>{v.canals.panama}</span></div>
+            <div class="ft-row"><span class="ft-k">Suez</span><span>{v.canals.suez}<PagesLine pages={v.canalsSrc?.suez} /></span></div>
+            <div class="ft-row"><span class="ft-k">Panama</span><span>{v.canals.panama}<PagesLine pages={v.canalsSrc?.panama} /></span></div>
           </div>
-          {!v.canals.suez.startsWith('No restriction') && <SourceLine s="sca-rules" />}
-          {!v.canals.panama.startsWith('No restriction') && <SourceLine s="pca-vessel-requirements" />}
         </Section>
         {served.length > 0 && <RoutesServed key={`${v.id}-routes`} v={v} own={own} also={also} />}
         {v.notes && (

@@ -245,13 +245,13 @@
  },
  {
   "id": "pca-vessel-requirements",
-  "name": "Panama Canal vessel size limits (Panamax/Neopanamax)",
-  "publisher": "Panama Canal Authority (via PCA news release and Wikipedia Panamax)",
+  "name": "Panama Canal Authority news release: Panama Canal Extends Maximum Length Overall and Increases Draft for Neopanamax Locks, 14 June 2021",
+  "publisher": "Panama Canal Authority",
   "url": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/",
   "licence": "No licence stated; facts cited with attribution (terms to be confirmed)",
   "update": "irregular",
   "access": "Web page, read by hand",
-  "use": "Panama Canal vessel size limits"
+  "use": "The draft of the Neopanamax locks of the Panama Canal: the release gives 15.24 meters (50 feet), the highest level allowed at the waterway; the beams of the locks and the dimensions of the Panamax size are in Wikipedia's Panamax article (read November 2026)"
  },
  {
   "id": "sca-rules",

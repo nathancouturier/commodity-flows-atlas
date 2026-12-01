@@ -23,7 +23,10 @@
  *    and above 0, with a source id of sources.json and a year; a `bench` names a class that exists and has a standard vessel with speed
  *    and fuel (the voyage calculator of the route pages reads both); the size band, the typical size and a `std` without speed or fuel
  *    each carry exactly one of a year (`y`, `typicalY`; an integer) and the month the page was read (`read`, `typicalRead`; YYYY-MM): a
- *    page that carries no date has the month, so that no reading year is printed as the year of a figure;
+ *    page that carries no date has the month, so that no reading year is printed as the year of a figure; the statements of the constraints
+ *    and canals blocks have the pages they rest on (`constraintsSrc`, `canalsSrc.suez`, `canalsSrc.panama`: a source id of sources.json, the page's
+ *    own address, exactly one date), a canal text that is not "No restriction applied by the Atlas rules ..." has its pages, and a page of the
+ *    atlas's own (`atlas`, label "Atlas rules") alone holds no figure;
  *  - the registry entry of the routing network (sources.json, `eurostat-searoute`, when the registry holds it): a `version` and a `released`
  *    that is an ISO date;
  *  - the share rows of a chokepoint (chokepoints.json, `shares`): no note that names a third party the figure was read through ("via" and a capitalised name,
@@ -408,6 +411,42 @@ function validateVesselClasses(classes, sources, bad) {
       const named = byId.get(c.bench?.id);
       if (!named) bad('vessel-classes.json', `${at}: bench names "${c.bench?.id}", which is not a class`);
       else if (!complete(named.std)) bad('vessel-classes.json', `${at}: bench names ${named.id}, which has no standard vessel with speed and fuel`);
+    }
+    validateStatements(c, at, sourceIds, bad);
+  }
+}
+
+/**
+ * The statements of the constraints and canals blocks of a class: each block that says something has the pages it rests on (`constraintsSrc`,
+ * `canalsSrc.suez`, `canalsSrc.panama`: a source id, the page's own address, exactly one date); a canal that says "No restriction applied by the
+ * Atlas rules" has no pages (the text says so by itself); a page of source `atlas` is labelled "Atlas rules" and, alone, holds no figure.
+ */
+function validateStatements(c, at, sourceIds, bad) {
+  const check = (what, text, pages) => {
+    const list = Array.isArray(pages) ? pages : [];
+    list.forEach((p, i) => {
+      const why = pageRefProblem(p, sourceIds);
+      if (why) bad('vessel-classes.json', `${at}: ${what} page ${i + 1} ${why}`);
+      else if (p.s === 'atlas' && p.label !== 'Atlas rules') bad('vessel-classes.json', `${at}: ${what} page ${i + 1} is the atlas's own and is labelled "${p.label}", not "Atlas rules"`);
+    });
+    if (/\d/.test(text) && list.length && list.every((p) => p?.s === 'atlas')) bad('vessel-classes.json', `${at}: ${what} has a figure and no page that holds it (the Atlas rules do not)`);
+    return list.length;
+  };
+  if (Array.isArray(c.constraints)) {
+    const n = check('constraints', c.constraints.join(' '), c.constraintsSrc);
+    if (c.constraints.length && !n) bad('vessel-classes.json', `${at}: has constraints and no constraintsSrc (a statement without a page is not published)`);
+    if (!c.constraints.length && c.constraintsSrc !== undefined) bad('vessel-classes.json', `${at}: has constraintsSrc and no constraint`);
+  }
+  if (c.canals && typeof c.canals === 'object') {
+    const src = c.canalsSrc ?? {};
+    for (const k of Object.keys(src)) if (k !== 'suez' && k !== 'panama') bad('vessel-classes.json', `${at}: canalsSrc.${k} is not a canal`);
+    for (const k of ['suez', 'panama']) {
+      const text = c.canals[k];
+      if (typeof text !== 'string' || !text) { bad('vessel-classes.json', `${at}: canals.${k} is missing`); continue; }
+      const n = check(`canals.${k}`, text, src[k]);
+      if (/^No restriction/.test(text)) {
+        if (src[k] !== undefined) bad('vessel-classes.json', `${at}: canals.${k} says no restriction is applied and has canalsSrc.${k}`);
+      } else if (!n) bad('vessel-classes.json', `${at}: canals.${k} is a limit or a rule and has no canalsSrc.${k} (a statement without a page is not published)`);
     }
   }
 }

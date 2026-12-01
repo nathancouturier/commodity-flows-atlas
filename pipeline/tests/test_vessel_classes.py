@@ -3,6 +3,8 @@ segment follow each other, the lane rules name classes that exist, and the world
 
     python -m unittest discover -s pipeline/tests -p "test_vessel_classes.py"
 """
+import decimal
+import html
 import json
 import os
 import re
@@ -219,6 +221,203 @@ class TheYearOfAFigure(unittest.TestCase):
                 self.assertEqual(built[cid]["size"].get(k), c["size"].get(k), (cid, k))
             for k in ("y", "read"):
                 self.assertEqual((built[cid].get("std") or {}).get(k), (c.get("std") or {}).get(k), (cid, "std", k))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# The statements of the constraints and canals blocks: each rests on a page that is named with the date it carries or the
+# month it was read, or says how the Atlas rules treat the class (source `atlas`, label "Atlas rules").
+
+QUOTATIONS = load("pipeline", "tests", "fixtures", "vessel_statements_quotations.json")["quotations"]
+SAVED_IN = [os.path.join("/tmp/claude-0/audit/work", d) for d in
+            ("review/GE2/wp", "VC1/wp", "VC1/pages", "review/GVC1/pages", "7A/C111/dl", "CF8/pca")]
+DATE_FIELDS = ("y", "published", "updated", "read")
+ISO_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ROUTE_CODE = re.compile(r"\b[A-Z]{2,4}\d+(?:_\d+)?\b")
+
+
+def statements(cid):
+    """(field, index, text, pages) of every statement of a class's two blocks."""
+    c = CLASSES[cid]
+    for i, text in enumerate(c["constraints"]):
+        yield "constraints", i, text, c.get("constraintsSrc") or []
+    for canal in ("suez", "panama"):
+        yield f"canals.{canal}", 0, c["canals"][canal], (c.get("canalsSrc") or {}).get(canal) or []
+
+
+def figures(text):
+    """The numbers of a statement (a route code such as TC20 is a name, not a figure), without their thousands commas."""
+    nums = re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d{3})", "", ROUTE_CODE.sub("", text)))
+    return {format(decimal.Decimal(n).normalize(), "f") for n in nums}
+
+
+def squash(s):
+    return re.sub(r"\s+", "", s.replace("\xa0", " ").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"'))
+
+
+def saved_page(names):
+    for n in names:
+        for d in SAVED_IN:
+            p = os.path.join(d, n)
+            if os.path.isfile(p):
+                with open(p, encoding="utf-8") as f:
+                    t = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", "", f.read())
+                return squash(html.unescape(re.sub(r"<[^>]+>", "", t)))
+    return None
+
+
+def routing_set(name):
+    """A set of class ids of routing.py (read from its text: importing the module loads the routing network)."""
+    with open(os.path.join(FREIGHT, "routing.py"), encoding="utf-8") as f:
+        m = re.search(rf"^{name} = \{{([^}}]*)\}}", f.read(), re.M)
+    return set(re.findall(r'"([a-z-]+)"', m.group(1)))
+
+
+def date_of(p):
+    return next((k, p[k]) for k in DATE_FIELDS if k in p)
+
+
+class TheStatementsOfTheBlocks(unittest.TestCase):
+    def pages(self):
+        for cid, c in CLASSES.items():
+            for p in c.get("constraintsSrc") or []:
+                yield cid, "constraintsSrc", p
+            for canal, ps in (c.get("canalsSrc") or {}).items():
+                for p in ps:
+                    yield cid, f"canalsSrc.{canal}", p
+
+    def test_a_block_that_says_something_has_its_pages_and_a_canal_with_no_restriction_has_none(self):
+        for cid, c in CLASSES.items():
+            if c["constraints"]:
+                self.assertTrue(c.get("constraintsSrc"), f"{cid}: a statement without a page is not published")
+            else:
+                self.assertNotIn("constraintsSrc", c, cid)
+            src = c.get("canalsSrc") or {}
+            self.assertLessEqual(set(src), {"suez", "panama"}, cid)
+            for canal in ("suez", "panama"):
+                if c["canals"][canal].startswith("No restriction"):
+                    self.assertNotIn(canal, src, f"{cid}: {canal} says no restriction is applied and needs no page")
+                else:
+                    self.assertTrue(src.get(canal), f"{cid}: canals.{canal} is a limit or a rule and has no page")
+
+    def test_every_page_has_a_registry_id_an_address_and_exactly_one_date_and_the_atlas_page_is_the_registrys(self):
+        n = 0
+        for cid, where, p in self.pages():
+            n += 1
+            at = (cid, where, p.get("label"))
+            self.assertIn(p["s"], SOURCES, at)
+            self.assertTrue(p["url"].startswith("https://"), at)
+            given = [k for k in DATE_FIELDS if k in p]
+            self.assertEqual(len(given), 1, f"{at}: exactly one of y, published, updated and read")
+            k, v = date_of(p)
+            if k == "y":
+                self.assertIsInstance(v, int, at)
+            elif k == "read":
+                self.assertRegex(v, MONTH, at)
+            else:
+                self.assertRegex(v, ISO_DAY, at)
+            if p["s"] == "atlas":
+                self.assertEqual(p["label"], "Atlas rules", at)
+                self.assertEqual(p["url"], SOURCES["atlas"]["url"], at)
+        self.assertGreater(n, 60)
+
+    def test_a_page_that_carries_no_date_has_the_month_it_was_read(self):
+        for cid, where, p in self.pages():
+            if p["s"] in PAGE_SOURCES:
+                self.assertIn("read", p, (cid, where, p["url"]))
+
+    def test_the_published_file_carries_the_same_statements_and_pages(self):
+        built = {c["id"]: c for c in load("data", "freight", "vessel-classes.json")}
+        for cid, c in CLASSES.items():
+            for k in ("constraints", "constraintsSrc", "canals", "canalsSrc"):
+                self.assertEqual(built[cid].get(k), c.get(k), (cid, k))
+
+    def test_a_class_the_rules_bar_from_a_canal_says_so_and_no_other_class_does(self):
+        barred = {"panama": routing_set("NO_PANAMA"), "suez": routing_set("NO_SUEZ")}
+        self.assertTrue(barred["panama"] and barred["suez"])
+        for cid, c in CLASSES.items():
+            for canal in ("suez", "panama"):
+                says = c["canals"][canal].startswith("Does not transit laden")
+                self.assertEqual(says, cid in barred[canal], f"{cid}: {canal}: the text and the rule (routing.py) agree")
+                if cid not in barred[canal]:
+                    self.assertNotRegex(c["canals"][canal], r"(?i)cannot|does not transit|too wide", (cid, canal))
+
+    def test_no_statement_tells_the_visitor_what_to_do(self):
+        for cid in CLASSES:
+            for field, i, text, pages in statements(cid):
+                self.assertNotRegex(text, r"(?i)\b(verify|check)\b ", (cid, field, text))
+
+    def test_a_statement_that_rests_on_a_page_is_quoted_and_a_statement_of_the_rules_is_not(self):
+        quoted = {(q["class"], q["field"], q["index"]) for q in QUOTATIONS}
+        for cid in CLASSES:
+            for field, i, text, pages in statements(cid):
+                on_page = any(p["s"] != "atlas" for p in pages)
+                if text.startswith("No restriction"):
+                    self.assertEqual(pages, [], (cid, field))
+                    self.assertNotIn((cid, field, i), quoted, (cid, field))
+                    continue
+                self.assertEqual((cid, field, i) in quoted, on_page, (cid, field, i, text))
+        for q in QUOTATIONS:
+            self.assertIn(q["class"], CLASSES, q)
+
+    def test_the_sentences_of_the_fixture_are_the_statements_word_for_word(self):
+        by = {(cid, f, i): t for cid in CLASSES for f, i, t, _ in statements(cid)}
+        for q in QUOTATIONS:
+            self.assertEqual(q["sentence"], by[(q["class"], q["field"], q["index"])], q)
+
+    def test_every_figure_of_a_statement_is_in_the_passages_quoted_for_it(self):
+        quotes = {}
+        for q in QUOTATIONS:
+            quotes.setdefault((q["class"], q["field"], q["index"]), []).append(q)
+        n = 0
+        for (cid, field, i), qs in quotes.items():
+            text = qs[0]["sentence"]
+            held = figures(" ".join(x for q in qs for x in q["quotations"]))
+            for fig in figures(text):
+                n += 1
+                self.assertIn(fig, held, f"{cid} {field}: {fig} of '{text}' is in none of its quotations")
+        self.assertGreater(n, 60)
+
+    def test_every_statement_with_a_figure_has_a_page_that_holds_it(self):
+        quoted = {(q["class"], q["field"], q["index"]) for q in QUOTATIONS}
+        for cid in CLASSES:
+            for field, i, text, pages in statements(cid):
+                if figures(text) and not text.startswith("No restriction"):
+                    self.assertIn((cid, field, i), quoted, f"{cid} {field}: a figure that no page quoted holds")
+
+    def test_the_pages_of_a_block_are_the_pages_its_statements_are_quoted_from_with_the_dates_recorded_there(self):
+        for cid, c in CLASSES.items():
+            for field, src in [("constraints", c.get("constraintsSrc") or [])] + [
+                    (f"canals.{k}", v) for k, v in (c.get("canalsSrc") or {}).items()]:
+                want = {(p["url"], date_of(p)) for p in src if p["s"] != "atlas"}
+                got = {(q["address"], date_of(q)) for q in QUOTATIONS if q["class"] == cid and q["field"] == field}
+                self.assertEqual(got, want, (cid, field))
+
+    def test_the_quotations_are_on_the_saved_pages_when_the_pages_are_on_the_machine(self):
+        found = 0
+        for q in QUOTATIONS:
+            if "saved" not in q:
+                continue
+            page = saved_page(q["saved"])
+            if page is None:
+                continue
+            found += 1
+            for quote in q["quotations"]:
+                self.assertIn(squash(quote), page, f"{q['class']} {q['field']}: {quote[:80]}")
+        if not found:
+            self.skipTest("the saved pages are not on this machine")
+
+    def test_the_baltic_guide_quotations_are_the_route_definitions_the_atlas_holds(self):
+        text = squash(" ".join(str(v) for r in load("data", "freight", "routes.json") for v in (r.get("definition") or {}).values()
+                               if isinstance(v, (str, int))))
+        n = 0
+        for q in QUOTATIONS:
+            if q.get("checkedAgainst") == "data/freight/routes.json":
+                for quote in q["quotations"]:
+                    n += 1
+                    self.assertIn(squash(quote), text, f"{q['class']} {q['field']}: {quote[:80]}")
+        self.assertGreater(n, 5)
+        for q in QUOTATIONS:  # a quotation names where it is checked: a saved page, or the route definitions
+            self.assertTrue(("saved" in q) != ("checkedAgainst" in q), q)
 
 
 class TypicalSize(unittest.TestCase):

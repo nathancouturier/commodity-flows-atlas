@@ -623,7 +623,11 @@ export interface VesselClass {
   /** the product of a cargo page when only one group of the page sails in this class (urea page -> "Ammonia" on a gas carrier) */
   cargoLabels?: Record<string, string>;
   constraints: string[];
+  /** the pages the constraints rest on, each with the date it carries or the month it was read */
+  constraintsSrc?: PageRef[];
   canals: { suez: string; panama: string };
+  /** the pages of each canal's statement; a page of source `atlas` (label "Atlas rules") stands for a statement of how the Atlas rules treat the class; absent for "No restriction applied by the Atlas rules" */
+  canalsSrc?: { suez?: PageRef[]; panama?: PageRef[] };
   fleet?: Fig;
   routes: string[];
   notes?: string;

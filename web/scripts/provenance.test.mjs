@@ -490,3 +490,59 @@ test('the page line of a read record prints the month and the citation keeps "re
   assert.deepEqual(yearsOf('read 2026'), ['read 2026']);
   assert.deepEqual(yearsOf('2024'), ['2024']);
 });
+
+// ---------------------------------------------------------------- the constraints and canals blocks of the vessel pages
+const linesOf = (c) => [c.constraints?.length ? c.constraintsSrc : null, c.canalsSrc?.suez, c.canalsSrc?.panama].filter((l) => l?.length);
+
+test('every source line of the constraints and canals blocks holds a year, a date or "read", and each of its pages its own address', () => {
+  let lines = 0;
+  let pages = 0;
+  for (const c of classes) {
+    for (const list of linesOf(c)) {
+      lines += 1;
+      assert.equal(new Set(list.map((p) => p.url)).size, list.length, `${c.id}: a line never names the same address twice`);
+      for (const p of list) {
+        pages += 1;
+        const t = pageDateText(p);
+        assert.match(t, /\b\d{4}\b/, `${c.id} ${p.url}: ${t}`);
+        assert.notEqual(t, NOT_STATED, `${c.id} ${p.url}`);
+        assert.match(p.url, /^https:\/\/\S+$/, c.id);
+        assert.equal(yearsOf(pageDateToken(p)).length, 1, `${c.id}: one date for the citation`);
+      }
+    }
+  }
+  assert.ok(lines > 40 && pages > 80, `${lines} lines, ${pages} pages`);
+});
+
+test('a class has a line for each canal that is not "No restriction applied by the Atlas rules", and no block that says nothing', () => {
+  for (const c of classes) {
+    for (const k of ['suez', 'panama']) assert.equal(!!c.canalsSrc?.[k]?.length, !c.canals[k].startsWith('No restriction'), `${c.id} ${k}`);
+    assert.equal(!!c.constraintsSrc?.length, c.constraints.length > 0, c.id);
+  }
+});
+
+test('the statements of the rules are labelled "Atlas rules", with the registry\'s address for the atlas, and the page of a statement is never the registry\'s general name', () => {
+  const atlas = registry.find((s) => s.id === 'atlas');
+  let n = 0;
+  for (const c of classes)
+    for (const list of linesOf(c))
+      for (const p of list)
+        if (p.s === 'atlas') {
+          n += 1;
+          assert.equal(p.label, 'Atlas rules');
+          assert.equal(p.url, atlas.url);
+          assert.equal(pageDateText(p), String(p.y));
+        } else {
+          assert.ok(p.label, `${c.id} ${p.url}`);
+        }
+  assert.ok(n > 25, `${n} lines name the Atlas rules`);
+});
+
+test('the vessel page prints the constraints and each canal through the page line, and a class with no statement prints no block', () => {
+  const view = text('components/views/VesselView.tsx');
+  assert.match(view, /v\.constraints\.length > 0 && !!v\.constraintsSrc\?\.length && \(/, 'the block needs a statement and its pages');
+  assert.match(view, /<PagesLine pages=\{v\.constraintsSrc\} \/>/);
+  assert.match(view, /<PagesLine pages=\{v\.canalsSrc\?\.suez\} \/>/);
+  assert.match(view, /<PagesLine pages=\{v\.canalsSrc\?\.panama\} \/>/);
+  assert.doesNotMatch(view, /s="sca-rules"|s="pca-vessel-requirements"|<SourceLine s=\{v\.s\} \/>/, 'no source line with a generic name under the blocks');
+});

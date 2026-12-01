@@ -272,6 +272,14 @@ id `eia-chokepoints`): when it opens an issue, `known` there and `pageUpdated` o
 dates of the pages in `chokepoints.json` (a test requires all three to agree). No encyclopaedia page is watched: a Last-Modified watch of
 a Wikipedia article would open an issue every week.
 
+The constraints and the canal limits of the vessel pages (`constraints` and `canals` in `pipeline/freight/vessel_classes.json`) are read again
+in the same January reading, with the Baltic figures: the pages named by `constraintsSrc` and `canalsSrc` (the month of a Wikipedia article or of
+the ship manager's page is its `read`; the Baltic pages and guide carry the year of their record; the EIA article of 17 September 2014 and the
+Panama Canal Authority's release of 14 June 2021 their own dates), and the passage of each page that holds a statement with a figure
+(`pipeline/tests/fixtures/vessel_statements_quotations.json`). A statement that says how the Atlas rules treat a class stands for `NO_PANAMA`
+and `NO_SUEZ` in `pipeline/freight/routing.py`: when a list changes, the texts of the classes change with it (`test_vessel_classes.py` compares
+them). A statement that a page no longer holds is removed, never kept for the look of it.
+
 ### Company filings on sec.gov (by hand, after the annual reports)
 
 The company lists (`pipeline/companies/`) are written by hand; no job reads them. An annual report filed with the SEC

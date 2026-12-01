@@ -101,7 +101,9 @@ articles and their infoboxes):
 - the events of `data/freight/events.json` and `data/freight/alerts.json` whose `src` is a Wikipedia article;
 - `data/freight/vessel-classes.json`: the size ranges, typical ships and notes whose source id is
   `wikipedia-vessel-classes` or `wikipedia` (articles Bulk carrier, Capesize, Valemax, Chinamax, Panamax, Handymax,
-  Handysize, Oil tanker, Suezmax, Aframax, Chemical tanker, LNG carrier, Q-Max, Q-Flex, Malaccamax, Container ship);
+  Handysize, Oil tanker, Suezmax, Aframax, Chemical tanker, LNG carrier, Q-Max, Q-Flex, Malaccamax, Container ship), and the
+  statements of the constraints and canals blocks (`constraints`, `canals`) whose pages (`constraintsSrc`, `canalsSrc`) include one of
+  those articles, each with its address and the month it was read;
 - `data/freight/chokepoints.json`: the `limits` texts and the notes of the alternatives whose pages (`limitsSrc`, `src`) include a
   Wikipedia article of the registry entry `wikipedia-vessel-classes` (articles Strait of Hormuz, Strait of Malacca, Malaccamax,
   Sunda Strait, Lombok Strait, Suezmax, Bab-el-Mandeb, Panamax, Bosporus, Drogden, Strait of Dover, Strait of Magellan), each with its
@@ -514,7 +516,7 @@ verdict (redistribute, cite a few facts, link only).
 | Norwegian Offshore Directorate (FactMaps) | The outline and status of two fields, cited with attribution. Its licence page could not be read: terms not read. |
 | Cochilco (Chilean copper export tables) | Used only to check the atlas's estimate of Chilean copper concentrate (METHODOLOGY.md, section 1); none of its figures is published. Licence not confirmed. |
 | Press reports (Bloomberg via gCaptain, Cyprus Mail, GMK Center and others) | Short facts with a link to the article. No article text is copied. |
-| Panama Canal Authority, Suez Canal Authority, port authorities | Published statistics and transit limits are cited as facts with attribution. No licence is stated on the pages; terms to be confirmed. Their toll tariffs are linked from the voyage calculator of the route pages and not copied (see below). |
+| Panama Canal Authority, Suez Canal Authority, port authorities | Published statistics and transit limits are cited as facts with attribution. No licence is stated on the pages; terms to be confirmed. The vessel pages cite the Panama Canal Authority's news release of 14 June 2021 (the 15.24 m draft of the Neopanamax locks) as a fact, with its address and date; the Suez limits rest on the EIA's Today in Energy article of 17 September 2014 and on Wikipedia's Suezmax article, not on a page of the Suez Canal Authority. Their toll tariffs are linked from the voyage calculator of the route pages and not copied (see below). |
 | Company reports | Facts cited with a link to the report. |
 | SEC EDGAR filings (annual reports on Form 10-K and 20-F) | Facts (production, capacity and fleet figures) cited with a link to the filing; no text is copied beyond short quotations of the figures' own sentences, with their link. The SEC's privacy page (https://www.sec.gov/about/privacy-information, read 26 November 2026) says: "Information presented on sec.gov is considered public information and may be copied or further distributed by users of the web site without the SEC’s permission. Please consider appropriate citation to the SEC as the source." Not affiliated with the SEC. |
 | World Nuclear Association | Annual uranium production figures cited with attribution. Terms to be confirmed. |
