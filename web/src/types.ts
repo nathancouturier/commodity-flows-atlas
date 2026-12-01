@@ -606,10 +606,11 @@ export interface VesselClass {
   segment: Segment;
   /** deadweight range in tonnes (or cbm for gas carriers, see unit) */
   /** typicalS: source id of the typical size when it is not the class's own source (the atlas, for a convention) */
-  /** s, url, y, n: the page and year of the band (`atlas` for an Atlas convention) and what it says; typicalUrl, typicalY: the same for the typical size */
+  /** s, url, y, n: the page and year of the band (`atlas` for an Atlas convention) and what it says; typicalUrl, typicalY: the same for the typical size.
+   *  A page that carries no date has `read` ("YYYY-MM", the month the atlas read it) in place of `y`, and `typicalRead` in place of `typicalY`: exactly one of the two. */
   size: {
-    min: number; max: number; typical: number; typicalS?: string; typicalUrl?: string; typicalY?: number; u: 'dwt' | 'cbm' | 'teu';
-    s?: string; url?: string; y?: number; n?: string;
+    min: number; max: number; typical: number; typicalS?: string; typicalUrl?: string; typicalY?: number; typicalRead?: string; u: 'dwt' | 'cbm' | 'teu';
+    s?: string; url?: string; y?: number; read?: string; n?: string;
   };
   dims?: { loa?: number; beam?: number; draft?: number; s?: string };
   /** standard vessel of the class as a page describes it: metres, knots, tonnes of fuel a day; n names the fuel and the wording */
@@ -645,7 +646,9 @@ export interface VesselStd {
   n: string;
   s: string;
   url?: string;
-  y: number;
+  /** the year of the figures; a page that carries no date has `read` ("YYYY-MM") instead. A std with speed and fuel (the calculator's) always has `y`. */
+  y?: number;
+  read?: string;
 }
 
 /** data/freight/fleet.json: world fleet by UNCTADstat ship type, latest year and the last years */

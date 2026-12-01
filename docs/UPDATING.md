@@ -256,7 +256,10 @@ The standard-vessel figures (speed and fuel a day, laden and in ballast, in the 
 `pipeline/freight/vessel_classes.json`, copied into `data/freight/vessel-classes.json` by `build_freight.py`) are read by hand,
 from the Baltic Exchange's dry services page for the dry classes and from its Guide to Market Benchmarks for tankers and gas
 carriers. Nothing watches them. Re-read them each January, with the circulars, and whenever a circular changes a standard vessel
-(the Capesize vessel moved to 182,000 dwt on 2 January 2026): the figure, its year (`std.y`) and the sentence of `std.n`. The class
+(the Capesize vessel moved to 182,000 dwt on 2 January 2026): the figure, its year (`std.y`) or its month read (`read`, for a page that
+carries no date of its own) and the sentence of `std.n`. A size band or a typical size read from such a page (Wikipedia, the ship manager) keeps
+`read` or `typicalRead` in place of a year: when the page is read again the month moves with the sentence of its note that says "read in
+<Month YYYY>", and `test_vessel_classes.py` fails when the two differ. The class
 page states them, and the voyage calculator of the route pages (`web/src/lib/voyage.ts`) starts its speed and fuel fields from
 them, so a changed figure moves the defaults of the calculator at the next build. `node web/scripts/validate-freight.mjs` fails
 a standard vessel that gives the speed or the fuel for one leg only, or whose `bench` names a class that has none.

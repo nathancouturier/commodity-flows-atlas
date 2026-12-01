@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { distanceSourceCell, editionText, editionYear, ladenSub, longDate, pageDateText, pageDateToken, portsReadLine, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
+import { distanceSourceCell, editionText, editionYear, figureYear, ladenSub, longDate, pageDateText, pageDateToken, portsReadLine, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
 import { yearsOf } from '../src/lib/years.ts';
 import { voyageDefaults } from '../src/lib/voyage.ts';
 
@@ -420,4 +420,73 @@ test('the chokepoint page prints its limits and its alternatives through the pag
 
 test('the years of the limits sentences are not typed in the text of a passage: no page name and year in brackets', () => {
   for (const c of chokepoints) if (c.limits) assert.doesNotMatch(c.limits, /\([A-Z][^()]*, \d{4}\)/, c.id);
+});
+
+// ---------------------------------------------------------------- the year of a figure of a vessel class, or the year its page was read
+
+test('a figure with a month read prints "read" and the year of that month, even when it also has a year; a year prints as a year; neither is not stated', () => {
+  assert.equal(figureYear({ read: '2031-02' }), 'read 2031');
+  assert.equal(figureYear({ y: 2031 }), '2031');
+  assert.equal(figureYear({ y: 2030, read: '2031-02' }), 'read 2031', 'a reading year is never printed as the year of the figure');
+  assert.equal(figureYear({ y: undefined, read: undefined }), NOT_STATED);
+  assert.equal(figureYear({}), NOT_STATED);
+  assert.equal(figureYear({ y: null, read: null }), NOT_STATED);
+  assert.equal(figureYear({ y: '' }), NOT_STATED);
+  assert.equal(figureYear({ y: 2031, read: '' }), '2031', 'an empty month is no month');
+  for (const bad of ['2031', '2031-13', '2031-00', '2031-02-03', 'February 2031']) assert.equal(figureYear({ y: 2031, read: bad }), NOT_STATED, `"${bad}": a read that is not a month is refused, not guessed`);
+});
+
+test('the real vessel classes: no record prints a plain year where it has a month read, and none prints "year not stated"', () => {
+  let read = 0;
+  let kept = 0;
+  for (const c of classes) {
+    const recs = [
+      ['size', c.size, { y: c.size.y, read: c.size.read }],
+      ['typical size', c.size, { y: c.size.typicalY, read: c.size.typicalRead }],
+      ...(c.std ? [['standard vessel', c.std, { y: c.std.y, read: c.std.read }]] : []),
+    ];
+    for (const [what, , f] of recs) {
+      const t = figureYear(f);
+      assert.notEqual(t, NOT_STATED, `${c.id} ${what}`);
+      if (f.read) {
+        read += 1;
+        assert.equal(f.y, undefined, `${c.id} ${what}: a record with a month read has no year`);
+        assert.match(t, /^read \d{4}$/, `${c.id} ${what}`);
+      } else {
+        kept += 1;
+        assert.match(t, /^\d{4}$/, `${c.id} ${what}: a plain year`);
+        assert.equal(t, String(f.y), `${c.id} ${what}`);
+      }
+    }
+  }
+  assert.ok(read > 0 && kept > read, `${read} read, ${kept} years`);
+});
+
+test('the calculator keeps its standard vessel with an integer year: every class that has speed and fuel has y and no month read', () => {
+  for (const c of classes) {
+    if (c.std?.speed || c.std?.cons) {
+      assert.ok(Number.isInteger(c.std.y), c.id);
+      assert.equal(c.std.read, undefined, c.id);
+    }
+  }
+  const voyage = text('lib/voyage.ts');
+  assert.match(voyage, /y: std\.y!,/, 'the calculator reads the integer year of a standard vessel with speed and fuel');
+});
+
+test('the vessel page prints the year of a figure through figureYear, on the tile, its title and its data-y, and the page line says "read <month>" for a read record', () => {
+  const view = text('components/views/VesselView.tsx');
+  assert.match(view, /figureYear\(\{ y: z\.y, read: z\.read \}\)/);
+  assert.match(view, /figureYear\(\{ y: z\.typicalY, read: z\.typicalRead \}\)/);
+  assert.match(view, /sub=\{typicalSub\}[\s\S]*?y=\{typicalYear\}/, 'the typical size tile passes the same text to data-y');
+  assert.match(view, /title=\{`Size range \(\$\{z\.s \?\? v\.s\} · \$\{rangeYear\}\)`\} s=\{z\.s \?\? v\.s\} y=\{rangeYear\}/);
+  assert.doesNotMatch(view, /z\.typicalY \?|z\.y \?|\$\{z\.y\}|\$\{z\.typicalY\}/, 'no tile prints a year of the record itself');
+  assert.match(view, /pageDateText\(\{ read: props\.read \}\)/, 'the line says "read November 2026"');
+  assert.match(view, /<PageLine s=\{z\.s\} url=\{z\.url\} y=\{z\.y\} read=\{z\.read\} \/>/);
+  assert.match(view, /<PageLine s=\{std\.s\} url=\{std\.url\} y=\{std\.y\} read=\{std\.read\} \/>/);
+});
+
+test('the page line of a read record prints the month and the citation keeps "read 2026" whole', () => {
+  assert.equal(pageDateText({ read: '2026-11' }), 'read November 2026');
+  assert.deepEqual(yearsOf('read 2026'), ['read 2026']);
+  assert.deepEqual(yearsOf('2024'), ['2024']);
 });

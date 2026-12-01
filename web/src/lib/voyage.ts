@@ -131,7 +131,7 @@ export function standardVessel(r: Pick<Route, 'vclass'>, classes: VesselClass[])
     speed: { laden: std.speed!.laden!, ballast: std.speed!.ballast! },
     fuel: NO_FUEL_DEFAULT.has(from.id) ? null : { laden: std.cons!.laden!, ballast: std.cons!.ballast! },
     s: std.s,
-    y: std.y,
+    y: std.y!, // a standard vessel with speed and fuel keeps its integer year: validate-freight.mjs refuses one without
     url: std.url,
     n: std.n,
   };

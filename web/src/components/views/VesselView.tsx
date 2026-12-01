@@ -5,21 +5,26 @@ import { fmt } from '../../lib/format';
 import { load, sourceLabel } from '../../lib/data';
 import { loadRoutes, loadVesselClasses, SEGMENT_COLOR, SEGMENT_LABEL, vesselName } from '../../lib/freight';
 import { select } from '../../lib/store';
+import { figureYear, pageDateText } from '../../lib/provenance';
 import { Section, SourceLine, Kpi, Skeleton, Placeholder } from '../ui';
 import { CommodityChips, FreightWayBack, publisher, useFreightCatalogue, useLoaded } from './shared';
 import { ShippingCompaniesBlock } from '../Companies';
 import { RouteSwatch } from '../RouteSwatch';
 
-/** A figure's own page (an article or a service page) when it has one, else the registry entry. */
-function PageLine(props: { s?: string; url?: string; y?: number }) {
+/**
+ * A figure's own page (an article or a service page) when it has one, else the registry entry. A page that carries no date has `read`
+ * (the month it was read): the line says "read November 2026" and the citation takes "read 2026", never the year of the figure.
+ */
+function PageLine(props: { s?: string; url?: string; y?: number; read?: string }) {
   if (!props.s) return null;
   if (!props.url || props.s === 'atlas') return <SourceLine s={props.s} y={props.y} />;
+  const dated = props.read ? pageDateText({ read: props.read }) : props.y != null ? String(props.y) : undefined;
   const wiki = props.url.match(/wikipedia\.org\/wiki\/([^#?]+)/);
   const baltic = props.url.match(/balticexchange\.com\/.*\/([^/]+)\.html$/);
   // the guide is one document for every class: it is named, not labelled with the registry's general name
   const guide = /balticexchange\.com\/.*\/GMB\.pdf$/.test(props.url);
   return (
-    <div class="src-line" data-src={props.s} data-y={props.y != null ? String(props.y) : undefined}>
+    <div class="src-line" data-src={props.s} data-y={props.read ? figureYear({ read: props.read }) : dated}>
       Source:{' '}
       <a href={props.url} target="_blank" rel="noopener">
         {wiki
@@ -30,7 +35,7 @@ function PageLine(props: { s?: string; url?: string; y?: number }) {
               ? 'The Baltic Exchange, Guide to Market Benchmarks'
               : sourceLabel(props.s)}
       </a>
-      {props.y != null && <> · {props.y}</>}
+      {dated && <> · {dated}</>}
     </div>
   );
 }
@@ -64,7 +69,7 @@ function StdBlock({ std, u, assumed }: { std: VesselStd; u: string; assumed?: nu
           ? ` Laden days in the atlas use the assumed laden service speed of ${fmt(assumed)} kn above, an Atlas assumption that happens to equal this laden speed.`
           : ` Laden days in the atlas use the assumed laden service speed of ${fmt(assumed)} kn above, not this speed.`)}
       </p>
-      <PageLine s={std.s} url={std.url} y={std.y} />
+      <PageLine s={std.s} url={std.url} y={std.y} read={std.read} />
     </>
   );
 }
@@ -160,8 +165,11 @@ export default function VesselView({ id }: { id: string }) {
   const z = v.size;
 
   const short = (s: string) => (s === 'wikipedia' ? 'Wikipedia' : publisher(s));
-  const rangeSub = z.s === 'atlas' ? `${u} · Atlas convention${z.y ? ` · ${z.y}` : ''}` : `${u} · ${short(z.s ?? v.s)}${z.y ? ` · ${z.y}` : ''}`;
-  const typicalSub = z.typicalS === 'atlas' ? `Atlas convention${z.typicalY ? ` · ${z.typicalY}` : ''}` : `${short(z.typicalS ?? v.s)}${z.typicalY ? ` · ${z.typicalY}` : ''}`;
+  // the year of a figure, or "read 2026" where its page carries no date: a reading year is never printed as the year of the figure
+  const rangeYear = figureYear({ y: z.y, read: z.read });
+  const typicalYear = figureYear({ y: z.typicalY, read: z.typicalRead });
+  const rangeSub = `${u} · ${z.s === 'atlas' ? 'Atlas convention' : short(z.s ?? v.s)} · ${rangeYear}`;
+  const typicalSub = `${z.typicalS === 'atlas' ? 'Atlas convention' : short(z.typicalS ?? v.s)} · ${typicalYear}`;
   return (
     <>
       <div class="detail-head" style={{ '--kicker': SEGMENT_COLOR[v.segment] }}>
@@ -174,11 +182,11 @@ export default function VesselView({ id }: { id: string }) {
             label="Typical size"
             value={`${fmt(z.typical)} ${u}`}
             sub={typicalSub}
-            title={`Typical size (${z.typicalS ?? v.s}${z.typicalY ? ` · ${z.typicalY}` : ''})`}
+            title={`Typical size (${z.typicalS ?? v.s} · ${typicalYear})`}
             s={z.typicalS ?? v.s}
-            y={z.typicalY}
+            y={typicalYear}
           />
-          <Kpi label="Size range" value={z.min > 0 ? `${fmt(z.min)}–${fmt(z.max)}` : `up to ${fmt(z.max)}`} sub={rangeSub} title={`Size range (${z.s ?? v.s}${z.y ? ` · ${z.y}` : ''})`} s={z.s ?? v.s} y={z.y} />
+          <Kpi label="Size range" value={z.min > 0 ? `${fmt(z.min)}–${fmt(z.max)}` : `up to ${fmt(z.max)}`} sub={rangeSub} title={`Size range (${z.s ?? v.s} · ${rangeYear})`} s={z.s ?? v.s} y={rangeYear} />
           {v.speed ? (
             <Kpi label="Assumed laden service speed" value={`${fmt(v.speed.v)} ${v.speed.u}`} sub={`Atlas assumption · ${v.speed.y}`} title={`${v.speed.s} · ${v.speed.y}`} note={v.speed.n} span s={v.speed.s} y={v.speed.y} />
           ) : v.speedKn ? (
@@ -189,7 +197,7 @@ export default function VesselView({ id }: { id: string }) {
         {z.n && (
           <Section key={`${v.id}-band`} fold title="Size band">
             <p class="prose small">{z.n}</p>
-            <PageLine s={z.s} url={z.url} y={z.y} />
+            <PageLine s={z.s} url={z.url} y={z.y} read={z.read} />
           </Section>
         )}
         {v.std && (

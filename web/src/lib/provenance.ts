@@ -137,3 +137,17 @@ export function pageDateToken(p: Pick<PageRef, 'y' | 'published' | 'updated' | '
   const t = p.y != null ? p.y : p.published ?? p.updated ?? p.read;
   return t != null && t !== '' ? String(t) : null;
 }
+
+/**
+ * The year printed with a figure of a vessel class (a size band, a typical size, a standard vessel). A record whose page carries no date
+ * has `read` ("YYYY-MM", the month the atlas read the page) and prints `read 2026`: a reading year is never printed as the year of the
+ * figure, so a record that also has `y` still prints the `read` form (the validator refuses such a record). A record with `y` prints the
+ * year, one with neither or with a `read` that is not a month prints `year not stated`.
+ */
+export function figureYear(f: { y?: number | string | null; read?: string | null }): string {
+  if (f.read) {
+    const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(f.read);
+    return m ? `read ${m[1]}` : 'year not stated';
+  }
+  return f.y != null && f.y !== '' ? String(f.y) : 'year not stated';
+}

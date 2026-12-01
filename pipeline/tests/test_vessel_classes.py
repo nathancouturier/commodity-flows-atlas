@@ -5,6 +5,7 @@ segment follow each other, the lane rules name classes that exist, and the world
 """
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -23,6 +24,27 @@ def load(*p):
 CLASSES = {c["id"]: c for c in load("pipeline", "freight", "vessel_classes.json")}
 SOURCES = {s["id"]: s for s in load("data", "sources.json")}
 
+MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+READ_IN = re.compile(r"read in ((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4})")
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+# registry ids of pages that carry no date of their own: the year printed with a figure from one of them is the year it was read
+PAGE_SOURCES = {"wikipedia", "wikipedia-vessel-classes", "wilhelmsen-lpg-sizes"}
+
+
+def one_year_or_read(test, rec, y, read, where):
+    """A figure carries exactly one of a year (an integer) and the month its page was read (YYYY-MM)."""
+    test.assertNotEqual(y in rec, read in rec, f"{where}: exactly one of {y} and {read}")
+    if y in rec:
+        test.assertIsInstance(rec[y], int, where)
+    else:
+        test.assertRegex(rec[read], MONTH, where)
+
+
+def months_read(*texts):
+    """The months ("2026-11") that a text says a page was read in ("read in November 2026")."""
+    return {f"{y}-{MONTHS.index(m) + 1:02d}" for t in texts for m, y in (x.split() for x in READ_IN.findall(t or ""))}
+
+
 # size steps of a segment, smallest first: each band ends where the next starts (classes defined by a port or a cargo,
 # Newcastlemax, LR2 and the chemical tanker, sit inside these steps on purpose and are checked apart)
 DRY = ["handysize", "supramax", "ultramax", "panamax", "kamsarmax", "capesize", "vloc"]
@@ -34,10 +56,10 @@ class Bands(unittest.TestCase):
         for cid, c in CLASSES.items():
             z = c["size"]
             self.assertIn(z["s"], SOURCES, cid)
-            self.assertIsInstance(z["y"], int, cid)
+            one_year_or_read(self, z, "y", "read", f"{cid} size")
             self.assertTrue(z["n"], cid)
             self.assertIn(z["typicalS"], SOURCES, cid)
-            self.assertIsInstance(z["typicalY"], int, cid)
+            one_year_or_read(self, z, "typicalY", "typicalRead", f"{cid} typical size")
             self.assertLessEqual(z["min"], z["typical"], cid)
             self.assertLessEqual(z["typical"], z["max"], cid)
             if z["s"] == "wikipedia":
@@ -75,7 +97,9 @@ class StandardVessel(unittest.TestCase):
             if not s:
                 continue
             self.assertIn(s["s"], SOURCES, cid)
-            self.assertIsInstance(s["y"], int, cid)
+            one_year_or_read(self, s, "y", "read", f"{cid} standard vessel")
+            if "speed" in s or "cons" in s:
+                self.assertIn("y", s, cid)  # the calculator's standard vessel keeps its integer year
             self.assertTrue(s["n"] and s["url"], cid)
             for k in ("dwt", "loa", "beam", "draught", "cubic"):
                 if k in s:
@@ -138,6 +162,63 @@ class StandardVessel(unittest.TestCase):
                 self.assertIn(w, lic, sid)
             self.assertNotIn("verdict", lic, sid)
             self.assertNotIn("owner", lic, sid)
+
+
+class TheYearOfAFigure(unittest.TestCase):
+    """A figure whose page carries no date is printed with the month the atlas read it ("read 2026"), never with a year: a page record
+    whose own text says "read in <Month YYYY>" has `read`, no other record does. A Baltic record keeps its year (the Baltic page or
+    guide carries its own date), an Atlas convention keeps the year it was set, and a version of 2025 read in 2026 keeps 2025."""
+
+    def records(self):
+        """(class id, group, source id, record, y key, read key, the texts of the class that can say when the page was read)."""
+        out = []
+        for cid, c in CLASSES.items():
+            z, std = c["size"], c.get("std")
+            texts = (z.get("n"), (std or {}).get("n"), c.get("notes"))
+            out.append((cid, "size", z["s"], z, "y", "read", texts))
+            out.append((cid, "typical size", z["typicalS"], z, "typicalY", "typicalRead", texts))
+            if std:
+                out.append((cid, "std", std["s"], std, "y", "read", texts))
+        return out
+
+    def test_a_record_with_read_has_a_note_that_says_when_the_page_was_read(self):
+        n = 0
+        for cid, group, s, rec, y, read, texts in self.records():
+            if read not in rec:
+                continue
+            n += 1
+            self.assertIn(s, PAGE_SOURCES, (cid, group))
+            self.assertNotIn(y, rec, (cid, group))  # a reading year is not kept beside the month: it would be printed as a year
+            self.assertIn(rec[read], months_read(*texts), (cid, group, rec[read]))
+        self.assertGreater(n, 0)
+
+    def test_every_page_record_whose_note_says_read_in_has_read_and_no_other_record_does(self):
+        for cid, group, s, rec, y, read, texts in self.records():
+            version = group == "size" and re.search(r"version of (\d{4}) read in", rec["n"])
+            expect = s in PAGE_SOURCES and not version
+            if expect:
+                self.assertTrue(months_read(*texts), (cid, group, "a page that carries no date says when it was read"))
+            self.assertEqual(read in rec, expect, (cid, group, s))
+            if version:  # the year of the version, not the year it was read
+                self.assertEqual(rec[y], int(version.group(1)), (cid, group))
+
+    def test_the_baltic_and_atlas_records_keep_their_year(self):
+        kept = [(cid, group) for cid, group, s, rec, y, read, texts in self.records() if s not in PAGE_SOURCES]
+        self.assertGreater(len(kept), 30)
+        for cid, group, s, rec, y, read, texts in self.records():
+            if s not in PAGE_SOURCES:
+                self.assertIsInstance(rec[y], int, (cid, group))
+                self.assertNotIn(read, rec, (cid, group))
+        # the Baltic Capesize vessel moved to 182,000 dwt on a date its page carries: 2026 stays a year there
+        self.assertEqual((CLASSES["capesize"]["std"]["s"], CLASSES["capesize"]["std"]["y"]), ("baltic", 2026))
+
+    def test_the_published_file_carries_the_same_years_and_months(self):
+        built = {c["id"]: c for c in load("data", "freight", "vessel-classes.json")}
+        for cid, c in CLASSES.items():
+            for k in ("y", "read", "typicalY", "typicalRead"):
+                self.assertEqual(built[cid]["size"].get(k), c["size"].get(k), (cid, k))
+            for k in ("y", "read"):
+                self.assertEqual((built[cid].get("std") or {}).get(k), (c.get("std") or {}).get(k), (cid, "std", k))
 
 
 class TypicalSize(unittest.TestCase):

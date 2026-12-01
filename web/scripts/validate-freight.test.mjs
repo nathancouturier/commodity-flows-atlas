@@ -361,9 +361,10 @@ rejects('a benchmark whose unnamed cargo has no reading in cargoNote', withRoute
 rejects('a definition without the year of its document', withRoutes((d) => d.routes.push(bench({ y: undefined }, { cargoNote: "atlas's reading" }))), 'no year of its document');
 // ---- the standard vessels of the classes (the voyage calculator reads them)
 const STD = () => ({ speed: { laden: 14, ballast: 14 }, cons: { laden: 52, ballast: 44 }, n: 'x', s: 'baltic', y: 2026 });
+const SIZE = () => ({ s: 'baltic', y: 2026, typicalS: 'baltic', typicalY: 2026 });
 const withClasses = (mutate) => (d) => {
   d.sources = [{ id: 'baltic' }, { id: 'atlas' }];
-  d.classes = [{ id: 'big', std: STD() }, { id: 'bigger', bench: { id: 'big', n: 'Benchmarks: the big routes' } }, { id: 'odd', std: { dwt: 400000, s: 'atlas', y: 2026, n: 'x' } }];
+  d.classes = [{ id: 'big', size: SIZE(), std: STD() }, { id: 'bigger', size: SIZE(), bench: { id: 'big', n: 'Benchmarks: the big routes' } }, { id: 'odd', size: SIZE(), std: { dwt: 400000, s: 'atlas', y: 2026, n: 'x' } }];
   mutate?.(d);
 };
 test('vessel classes with a standard vessel, a bench and a std of dimensions only pass', () => {
@@ -381,6 +382,29 @@ rejects('a standard vessel with no year', withClasses((d) => (d.classes[0].std.y
 rejects('a bench that names a class that does not exist', withClasses((d) => (d.classes[1].bench.id = 'nowhere')), 'bench names "nowhere"');
 rejects('a bench that names a class with no standard vessel', withClasses((d) => (d.classes[1].bench.id = 'odd')), 'bench names odd');
 rejects('a bench whose class lost the legs of its standard vessel', withClasses((d) => delete d.classes[0].std.cons.laden), 'bench names big');
+// ---- the year of a figure of a class, or the month its page was read (a page with no date): exactly one of the two
+const toRead = (o, y, r) => { delete o[y]; o[r] = '2026-11'; };
+test('a size band, a typical size and a std of dimensions only that carry the month read in place of a year pass', () => {
+  const { errors, status } = run(withClasses((d) => {
+    toRead(d.classes[0].size, 'y', 'read');
+    toRead(d.classes[1].size, 'typicalY', 'typicalRead');
+    toRead(d.classes[2].std, 'y', 'read');
+  }));
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+rejects('a size band with a year and a month read', withClasses((d) => (d.classes[0].size.read = '2026-11')), 'class big: size has both y and read');
+rejects('a size band with neither', withClasses((d) => delete d.classes[0].size.y), 'class big: size has neither y nor read');
+rejects('a size band whose year is a string', withClasses((d) => (d.classes[0].size.y = '2026')), 'class big: size y "2026" is not a year');
+rejects('a size band whose month read is a year', withClasses((d) => toRead(d.classes[0].size, 'y', 'read') || (d.classes[0].size.read = '2026')), 'class big: size read "2026" is not a month');
+rejects('a size band whose month read is month 13', withClasses((d) => toRead(d.classes[0].size, 'y', 'read') || (d.classes[0].size.read = '2026-13')), 'is not a month');
+rejects('a typical size with a year and a month read', withClasses((d) => (d.classes[0].size.typicalRead = '2026-11')), 'class big: typical size has both typicalY and typicalRead');
+rejects('a typical size with neither', withClasses((d) => delete d.classes[1].size.typicalY), 'class bigger: typical size has neither typicalY nor typicalRead');
+rejects('a std of dimensions only with a year and a month read', withClasses((d) => (d.classes[2].std.read = '2026-11')), 'class odd: std has both y and read');
+rejects('a std of dimensions only with neither', withClasses((d) => delete d.classes[2].std.y), 'class odd: std has neither y nor read');
+rejects('a standard vessel with speed and fuel that has a month read as well as its year', withClasses((d) => (d.classes[0].std.read = '2026-11')), 'class big: std has speed and fuel, so it keeps its year');
+rejects('a standard vessel with speed and fuel that has a month read in place of its year', withClasses((d) => toRead(d.classes[0].std, 'y', 'read')), 'class big: std has no year');
+rejects('a class with no size', withClasses((d) => delete d.classes[0].size), 'class big: has no size');
 
 // ---- the digest of the freight market page: its shape only, never stricter than the builder (a rule here discards the whole weekly update)
 // the example is the builder's own file (a digest of the real weekly files): its passages are not those of chokepoints.json of base(),

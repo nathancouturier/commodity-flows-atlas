@@ -21,7 +21,9 @@
  *    closing line of its page carries a date; a `date` is always an ISO day;
  *  - vessel classes (freight/vessel-classes.json): a `std` that gives speed or fuel gives both, a laden and a ballast figure each, finite
  *    and above 0, with a source id of sources.json and a year; a `bench` names a class that exists and has a standard vessel with speed
- *    and fuel (the voyage calculator of the route pages reads both);
+ *    and fuel (the voyage calculator of the route pages reads both); the size band, the typical size and a `std` without speed or fuel
+ *    each carry exactly one of a year (`y`, `typicalY`; an integer) and the month the page was read (`read`, `typicalRead`; YYYY-MM): a
+ *    page that carries no date has the month, so that no reading year is printed as the year of a figure;
  *  - the registry entry of the routing network (sources.json, `eurostat-searoute`, when the registry holds it): a `version` and a `released`
  *    that is an ISO date;
  *  - the share rows of a chokepoint (chokepoints.json, `shares`): no note that names a third party the figure was read through ("via" and a capitalised name,
@@ -358,6 +360,19 @@ export function pageRefProblem(p, sourceIds) {
 }
 
 /**
+ * A figure of a vessel class carries exactly one of a year (`y`, an integer) and the month its page was read (`read`, YYYY-MM; the page
+ * carries no date of its own): what is wrong with it, or null. A reading year kept as `y` would be printed as the year of the figure.
+ */
+function yearOrRead(o, yKey, readKey) {
+  const given = (k) => o[k] !== undefined && o[k] !== null;
+  if (given(yKey) && given(readKey)) return `has both ${yKey} and ${readKey} (a page with no date has ${readKey}, any other ${yKey})`;
+  if (!given(yKey) && !given(readKey)) return `has neither ${yKey} nor ${readKey}`;
+  if (given(yKey) && !(Number.isInteger(o[yKey]) && o[yKey] >= 1000 && o[yKey] <= 9999)) return `${yKey} "${o[yKey]}" is not a year`;
+  if (given(readKey) && !(typeof o[readKey] === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(o[readKey]))) return `${readKey} "${o[readKey]}" is not a month (YYYY-MM)`;
+  return null;
+}
+
+/**
  * The standard vessels of the classes (see the header): the voyage calculator reads the speed and the fuel of a class's `std`, or of the
  * class its `bench` names. Checked only when the file exists; the source ids only when data/sources.json exists.
  */
@@ -378,7 +393,17 @@ function validateVesselClasses(classes, sources, bad) {
       }
       if (typeof std.s !== 'string' || !std.s || (sourceIds && !sourceIds.has(std.s))) bad('vessel-classes.json', `${at}: std.s "${std.s}" is not a source id of sources.json`);
       if (!Number.isInteger(std.y)) bad('vessel-classes.json', `${at}: std has no year (y)`);
+      else if (std.read !== undefined) bad('vessel-classes.json', `${at}: std has speed and fuel, so it keeps its year (y), and has a month read (read) as well`);
+    } else if (std) {
+      const p = yearOrRead(std, 'y', 'read');
+      if (p) bad('vessel-classes.json', `${at}: std ${p}`);
     }
+    if (!c?.size || typeof c.size !== 'object') bad('vessel-classes.json', `${at}: has no size`);
+    else
+      for (const [what, y, r] of [['size', 'y', 'read'], ['typical size', 'typicalY', 'typicalRead']]) {
+        const p = yearOrRead(c.size, y, r);
+        if (p) bad('vessel-classes.json', `${at}: ${what} ${p}`);
+      }
     if (c?.bench !== undefined) {
       const named = byId.get(c.bench?.id);
       if (!named) bad('vessel-classes.json', `${at}: bench names "${c.bench?.id}", which is not a class`);

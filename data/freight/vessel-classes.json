@@ -13,7 +13,7 @@
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Bulk_carrier",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Bulk carrier, size categories, read in November 2026) puts Capesize at 80,000 dwt and over, and the very large ore and bulk carriers of over 200,000 dwt in a subset of their own. The Atlas starts the class at 85,000 dwt, where its Kamsarmax band ends, and ends it at 200,000 dwt, where its VLOC band starts; Newcastlemax is a port-defined class that sits inside this band and the next."
 },
 "std": {
@@ -94,11 +94,11 @@
 "typical": 185000,
 "typicalS": "wikipedia",
 "typicalUrl": "https://en.wikipedia.org/wiki/Bulk_carrier",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Bulk_carrier",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Bulk carrier, read in November 2026) defines Newcastlemax by the port of Newcastle, Australia: at most 50 m beam and 300 m length overall, the largest vessel able to enter the port at about 185,000 dwt. That figure is the typical size. The band, 185,000 to 210,000 dwt, is an Atlas convention for ships built to the port's beam and length limits (no page read gives a band). The class sits inside the Capesize and VLOC bands: it is defined by a port, not by a size step."
 },
 "cargoes": [
@@ -145,11 +145,11 @@
 "typical": 400000,
 "typicalS": "wikipedia",
 "typicalUrl": "https://en.wikipedia.org/wiki/Valemax",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Bulk_carrier",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Bulk carrier, read in November 2026): very large ore and bulk carriers are a subset of the Capesize category reserved for ships over 200,000 dwt. The upper end is the Valemax's 400,000 dwt (Wikipedia, Valemax: 380,000 to 400,000 dwt), which meets the Chinamax standard."
 },
 "std": {
@@ -160,7 +160,7 @@
 "n": "Not a Baltic standard vessel: the Valemax as Wikipedia (Valemax, read in November 2026) gives it, 380,000 to 400,000 dwt, 360 to 362 m long, about 65 m wide, 22 to 23 m loaded draught (about 12 m in ballast); the figures above are the upper deadweight and the lower length and draught.",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Valemax",
-"y": 2026
+"read": "2026-11"
 },
 "cargoes": [
 "iron-ore"
@@ -202,7 +202,7 @@
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Panamax",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Panamax, read in November 2026): a Panamax cargo ship would typically have 65,000 to 80,000 dwt. (Wikipedia, Bulk carrier, starts the category at 60,000 dwt; the Atlas uses the Panamax article's band so that it does not overlap Ultramax.) The typical size, 74,000 dwt, is an Atlas convention: the size in the name of the Baltic's Panamax 74 time-charter average (P4TC), which the Baltic's Guide to Market Benchmarks (December 2025) derives from its 82,500 dwt routes without describing a 74,000 dwt vessel; the Baltic's Panamax vessel of the P*_82 routes is an 82,500 dwt ship, filed under Kamsarmax."
 },
 "cargoes": [
@@ -726,7 +726,7 @@
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Oil_tanker",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Oil tanker, size categories, read in November 2026), flexible market scale: VLCC 200,000 to 320,000 dwt. The typical size is the Baltic Exchange's standard VLCC of the benchmark routes (VLCC300), from its Guide to Market Benchmarks (December 2025)."
 },
 "std": {
@@ -793,12 +793,12 @@
 "typical": 160000,
 "typicalS": "wikipedia",
 "typicalUrl": "https://en.wikipedia.org/wiki/Suezmax",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Oil_tanker",
-"y": 2026,
-"n": "Wikipedia (Oil tanker, size categories, read in November 2026), flexible market scale: Suezmax 120,000 to 200,000 dwt. Typical size: Wikipedia (Suezmax), about 160,000 dwt, the deadweight of the Baltic Exchange's standard Suezmax (SUEZ160) too."
+"read": "2026-11",
+"n": "Wikipedia (Oil tanker, size categories, read in November 2026), flexible market scale: Suezmax 120,000 to 200,000 dwt. Typical size: Wikipedia (Suezmax, read in November 2026), about 160,000 dwt, the deadweight of the Baltic Exchange's standard Suezmax (SUEZ160) too."
 },
 "std": {
 "dwt": 160000,
@@ -864,7 +864,7 @@
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Aframax",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Aframax, read in November 2026): an oil tanker of 80,000 to 120,000 dwt. The typical size is the Baltic Exchange's standard Aframax (AFRA115, 115,000 dwt), from its Guide to Market Benchmarks (December 2025)."
 },
 "std": {
@@ -1277,7 +1277,7 @@
 "u": "cbm",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/LNG_carrier",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (LNG carrier, read in November 2026): LNG carriers have grown to the Q-Max of up to 266,000 cbm; the Q-Flex and Q-Max carry 210,000 to 266,000 cbm. The lower end, 140,000 cbm, is an Atlas convention for the conventional carriers (no page read gives it); small-scale carriers below 40,000 cbm (same page) are not an Atlas class. The typical size is the Baltic's LNG carrier of the BLNG routes (174,000 cbm)."
 },
 "std": {
@@ -1355,7 +1355,7 @@
 "u": "cbm",
 "s": "wilhelmsen-lpg-sizes",
 "url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management",
-"y": 2026,
+"read": "2026-11",
 "n": "Wilhelmsen (LPG vessel management, read in November 2026): very large gas carriers are LPG ships of 70,000 cbm and above. The upper end, 100,000 cbm, is an Atlas convention. Large gas carriers (50,000 to 70,000 cbm, same page) are not an Atlas class: no lane rule uses them, so the bands leave that step out. The typical size is the Baltic Exchange's standard LPG carrier of the LPG routes (VLGC84, 84,000 cbm), from its Guide to Market Benchmarks (December 2025)."
 },
 "std": {
@@ -1428,7 +1428,7 @@
 "u": "cbm",
 "s": "wilhelmsen-lpg-sizes",
 "url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management",
-"y": 2026,
+"read": "2026-11",
 "n": "Wilhelmsen (LPG vessel management, read in November 2026): mid-size, fully refrigerated LPG ships of 25,000 to 50,000 cbm, used on intra-regional routes and medium-haul cross-trades. The typical size is the middle of the band, an Atlas convention."
 },
 "cargoes": [
@@ -1476,7 +1476,7 @@
 "u": "teu",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Container_ship",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Container ship, read in November 2026): size categories from small feeders of up to 1,000 TEU to ultra-large ships of 14,501 TEU and more, and a capacity of up to 24,000 TEU in the infobox. The typical size is the middle of the band, an Atlas convention that describes no single lane."
 },
 "cargoes": [

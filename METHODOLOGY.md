@@ -752,6 +752,10 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   class and distance were chosen from (or the last year of its history), and for the two routes of the atlas that have neither, the routing
   edition the distance rests on (`distance on SeaRoute <version>`, with its year). The route sourced from a news item carries the date of its
   own notes, in the field `date` of `routes_def.json`, which a test requires to appear in those notes.
+  On a vessel class page the size band, the typical size and the standard vessel of a class each print a year, or, where their page
+  carries no date of its own (a Wikipedia article, the ship manager's page), `read YYYY`, and the source line under the band and
+  the standard vessel says the month ("read November 2026"). A Baltic page or guide, a version of an article ("version of 2025 read
+  in November 2026" keeps 2025) and an Atlas convention keep their year (section 4).
 - **Generated corridors** (`pipeline/freight/generated_routes.py`, called by `build_freight.py`). The 133 hand-written
   routes name 43.5% of the 8,298 Mt of 2024 seaborne tonnes of the 71 customs groups. For the rest, the pairs table
   is grouped, for each group, into corridors: the freight zone of the typical loading port and the zone of the typical
@@ -1061,7 +1065,11 @@ vessel). The standard vessel gives the figures of the Baltic Exchange's standard
 for dry bulk from its dry services page, for tankers and gas carriers from its Guide to Market Benchmarks (version
 7.09, December 2025), stated as facts in the atlas's words with a link to the page (the Baltic Exchange's site terms
 restrict copying; see the `baltic` entry of DATA_SOURCES.md). The Suezmax adds the beam of Wikipedia's typical ship;
-the VLOC, which has no Baltic standard vessel, shows the typical ship of its Wikipedia article. Laden days use the assumed laden service speed of the class, not the
+the VLOC, which has no Baltic standard vessel, shows the typical ship of its Wikipedia article. A size band, a typical size or a typical
+ship taken from a page that carries no date (a Wikipedia article, the ship manager's page) is labelled "read YYYY", the year the page was
+read, never the year of the figure: its record in `vessel_classes.json` carries the month (`read`, `typicalRead`) and no year, and a test
+holds the rule (a page record whose own note says "read in <Month YYYY>" has the month, no other record does); a Baltic page or guide, the
+version of an article and an Atlas convention keep their year. Laden days use the assumed laden service speed of the class, not the
 standard vessel's speed; the voyage calculator of the route pages takes the standard vessel's speed with its fuel figure ("Voyage calculator" in section 3). A class page lists the routes of its class, ended benchmarks last, then, under "Also served
 by", routes of another class that it also serves (the Kamsarmax benchmarks on the Panamax page, the palm oil route on
 the chemical tanker page); choosing a class in the side panel shows both. The world fleet is UNCTADstat's count by ship type
