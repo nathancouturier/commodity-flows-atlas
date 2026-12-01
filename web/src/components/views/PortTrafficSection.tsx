@@ -87,6 +87,7 @@ function Block({ doc, name, note }: { doc: PortTraffic; name: string; note?: str
         view={win.current}
         onRange={(min, max) => { win.current = { min, max }; }}
         height={190}
+        datePrefix="week of "
         ariaLabel={`${doc.name} weekly ${measure === 'calls' ? 'port calls' : `estimated ${measure} tonnes`}`}
       />
       <div class="pt-tab" role="table" aria-label="Sums of the last 52 weeks">

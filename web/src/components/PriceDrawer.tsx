@@ -55,7 +55,7 @@ import {
   type PriceGroup,
   type PriceMeta,
 } from '../lib/prices';
-import { TimeChart, parseDate, parseEnd, type TimeMarker, type TimeSeries } from './charts/TimeChart';
+import { TimeChart, fmtTime, parseDate, parseEnd, type TimeMarker, type TimeSeries } from './charts/TimeChart';
 import { PriceBoard, PriceStatusLine } from './PriceBoard';
 import { CloseIcon } from './ui';
 import type { FreightEvent } from '../types';
@@ -707,7 +707,8 @@ export function PriceDrawer() {
                     // keep the controlled view in step so that rebasing never snaps a drag-zoom back
                     if (idxOn) setView((v) => (v && Math.abs(v.min - min) < 1 && Math.abs(v.max - max) < 1 ? v : { min, max }));
                   }}
-                  ariaLabel={`Price chart: ${data.map((d) => d.meta.name).join(', ')}`}
+                  summary={false}
+                  ariaLabel={`Price chart: ${data.map((d) => d.meta.name).join(', ')}${win ? `, ${fmtTime(win.min, 'month')} to ${fmtTime(win.max, 'month')}` : ''}`}
                 />
               ) : (
                 <div class="pd-msg">
