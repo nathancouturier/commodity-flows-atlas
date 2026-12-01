@@ -3030,7 +3030,7 @@ plan is `web/src/lib/firstViewPlan.ts`):
 
 | Starting state | Asked for when the script runs, in this order | Asked for later |
 |---|---|---|
-| The default view: no address, or an address whose keys leave the view at its default (only a colouring of the countries, for instance) | the country shapes, the sea names, the route lines, the lane file of each group of the overview, then each asset file, all requested at once | nothing else at the start |
+| The default view: no address, or an address whose keys leave the view at its default (only a colouring of the countries, for instance) | the country shapes, the sea names, the route lines, the lanes of the overview (one file the build writes, see "The overview lanes"), then each asset file, all requested at once | nothing else at the start |
 | Any other state: a commodity, a family tab, a selection of any kind, a year, a vessel filter, a Route finder question, the price drawer | nothing | everything, by the layers, when the state needs it, as before |
 
 For a state other than the default the plan asks for nothing at all: `OTHER_STARTS_ASK` in `firstViewPlan.ts` is false. The constant is
@@ -3100,3 +3100,28 @@ inside `<noscript>`.
 
 *Assumption, named as such.* Whether a search engine reads the links of a `<noscript>` block in the first document, and whether it
 indexes what they lead to, is not known and is not claimed: it is its decision. The sitemap is the second route.
+
+### The overview lanes
+
+The map's first view draws the largest lanes of ten groups of goods, a few of each (`OVERVIEW` in `web/src/lib/laneOverview.ts`). The
+lane file of a group holds every lane of the group, in every year, with its geometry and its history, and the first view draws a small
+part of it. The build therefore writes one file, `data/freight/lanes-overview.json` in the build folder, that holds exactly what the first
+view draws: for each group, the lanes it would pick from the full file, whole and unchanged, the ports those lanes name, the fields of the
+group that the layer reads, and the scale the lanes are drawn at (the largest figure of the whole group in any year, in Mt, as the layer
+finds it from the full file). The file is made from the lane files of the commit that is built, by `web/scripts/site-build.mjs`; it is not
+tracked.
+
+The layer uses the file only in the default view: no commodity, no country, no family tab, no vessel filter, no selected lane, and no
+past year in any group. Any other state loads the full lane files, as before, and so does a visitor's page when the file is absent or is
+not the overview (the dev server, a build that could not write it). The rule that picks the lanes is one function (`overviewItems`),
+which the build and the layer both call.
+
+On the audit's profile, with the first view asking for the one file, the lanes were received about 1.4 to 1.9 s sooner than when it asked
+for the ten lane files, the last asset file about 0.9 to 1.4 s sooner, and the country shapes no later; nine requests fewer. The
+panels and the map canvas were within the noise of the machine. A page opened from a link (a commodity, for instance) asks for the same
+files as before. Measured on 1 December 2026, three runs of each build, one after the other, with the local server and the conditions
+described under "The first view": the figures compare two builds and are not a promise about the public site.
+
+*Assumption, named as such.* The lanes of the overview are the lanes the layer would pick from the full files of the same commit. A
+test proves it on the real files (`web/scripts/lane-overview.test.mjs`): it restates the layer's own loop, compares the lanes and their
+order, the scale and the ports for every group, and fails when a lane file changes shape.

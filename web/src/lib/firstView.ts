@@ -5,7 +5,6 @@
  * It changes when a file is asked for, never which layer is drawn.
  */
 import { load } from './data';
-import { OVERVIEW } from './laneOverview';
 import { firstViewFiles, type StartState } from './firstViewPlan';
 import { commodity, family, priceDrawer, rfDest, rfOrigin, routeFinderOpen, selection, vesselClasses, year } from './store';
 
@@ -29,7 +28,7 @@ export function prefetchFirstView(): void {
   try {
     // every request is made now, none waits for another; a failure is left to the layer that asks for the file later (a failed load
     // is forgotten, so the layer asks again)
-    for (const path of firstViewFiles(startState(), OVERVIEW, INFRA_FILES)) load<unknown>(path).catch(() => undefined);
+    for (const path of firstViewFiles(startState(), INFRA_FILES)) load<unknown>(path).catch(() => undefined);
   } catch {
     /* a prefetch never stops the page */
   }

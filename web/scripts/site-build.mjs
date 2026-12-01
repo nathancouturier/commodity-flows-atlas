@@ -12,12 +12,18 @@
  *  - `INTRO_WHILE_LOADING` true: the block is an ordinary `<div id="intro">` under the app, invisible for the first half second, visible until the
  *    app has painted. It is the owner's to accept (a sentence on the first screen) and is off.
  *
- * The functions are pure and importable by a node test; `siteBuild()` is the Vite plugin. The plugin never fails the build for the intro: on any exception it
- * prints a `::warning::` line and returns the page as it was. It reads one file of the repository (`src/styles/tokens.css`) and writes none.
+ * The same plugin writes the overview lanes: once Vite has copied `public/` into the build folder, `data/freight/lanes-overview.json` is made there from
+ * the ten lane files of the commit that is built (the lanes the layer draws in the default view, `src/lib/laneOverview.ts`). The file is never under the
+ * repository's `data/`, and when anything is wrong the step writes nothing and the app loads the full lane files.
+ *
+ * The functions are pure and importable by a node test; `siteBuild()` is the Vite plugin. The plugin never fails the build for the intro or for the overview
+ * file: on any exception it prints a `::warning::` line and leaves the build as it was. It reads `src/styles/tokens.css` and the ten lane files of
+ * `data/freight/lanes/` (no `raw/`, no `pipeline/cache/`, no network) and writes only `<build folder>/data/freight/lanes-overview.json`.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { INTRO } from '../src/lib/intro.ts';
+import { buildOverview, OVERVIEW } from '../src/lib/laneOverview.ts';
 
 /** The variant that shows the block while the app starts. Off: the owner has not accepted a sentence on the first screen. */
 export const INTRO_WHILE_LOADING = false;
@@ -136,14 +142,88 @@ export function applyIntro(html, { whileLoading = false, tokens, intro = INTRO, 
   return page.replace(MARKER, () => (whileLoading ? block : `<noscript>${block}</noscript>`)).replace(/<\/head>/i, () => `${head}</head>`);
 }
 
-/** The Vite plugin. It never fails the build: any exception becomes a `::warning::` line and the page is left as it was. */
-export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFile, log = console.log } = {}) {
+/** Where the overview file goes, relative to the build folder: the address `loadLaneOverview` (src/lib/freight.ts) asks for, under `data/`. */
+export const OVERVIEW_FILE = 'data/freight/lanes-overview.json';
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * The fields of a lane file that the overview is made from, checked one by one, so that a file that changed shape stops the step (and the app loads the
+ * full files) instead of giving a file that draws something else. Throws with the group and the field.
+ */
+export function checkLaneFile(group, f) {
+  const bad = (what) => {
+    throw new Error(`${group}: ${what}`);
+  };
+  if (!isObj(f)) bad('not an object');
+  if (f.group !== group) bad(`group is ${JSON.stringify(f.group)}`);
+  for (const k of ['k', 'unit', 's']) if (typeof f[k] !== 'string' || !f[k]) bad(`${k} is not a string`);
+  if (typeof f.y !== 'number') bad('y is not a number');
+  for (const k of ['years', 'seaborne', 'lanes']) if (!Array.isArray(f[k])) bad(`${k} is not a list`);
+  if (!isObj(f.ports)) bad('ports is not an object');
+  f.lanes.forEach((l, i) => {
+    if (!isObj(l) || typeof l.id !== 'string') bad(`lane ${i} has no id`);
+    if (!isObj(l.flow) || typeof l.flow.v !== 'number') bad(`${l.id}: flow.v is not a number`);
+    if (!Array.isArray(l.hist)) bad(`${l.id}: hist is not a list`);
+  });
+}
+
+/**
+ * The text of the overview file, made from the lane files under `lanesDir`. Throws, naming the reason, when a file of a group of the overview is missing
+ * or unreadable, has changed shape, or when a group has no lane to draw (the layer would then draw less than it does from the full file).
+ */
+export function overviewFileText(lanesDir) {
+  const files = {};
+  for (const { group } of OVERVIEW) {
+    const file = path.join(lanesDir, `${group}.json`);
+    if (!existsSync(file)) throw new Error(`the lane file of ${group} is missing`);
+    files[group] = JSON.parse(readFileSync(file, 'utf8'));
+    checkLaneFile(group, files[group]);
+  }
+  const missing = [];
+  const entries = buildOverview(files, (g) => missing.push(g));
+  if (missing.length) throw new Error(`no lane file for ${missing.join(', ')}`);
+  for (const e of entries) if (!e.lanes.length) throw new Error(`${e.group}: no lane to draw`);
+  return JSON.stringify(entries);
+}
+
+/**
+ * Writes the overview file into the build folder, which must already hold `data/` (Vite has copied `public/`). `public/data` is a link to the repository's
+ * `data/`: the folder is checked to be inside the build folder before anything is written, so that the file can never land in the tracked data.
+ * Returns the path written. Throws on any failure and writes nothing then.
+ */
+export function writeOverview({ outDir, lanesDir }) {
+  const text = overviewFileText(lanesDir);
+  const dir = path.join(outDir, path.dirname(OVERVIEW_FILE));
+  if (!existsSync(path.join(outDir, 'data'))) throw new Error('the build folder has no data/ folder');
+  if (lstatSync(path.join(outDir, 'data')).isSymbolicLink()) throw new Error('data/ of the build folder is a link: not written');
+  mkdirSync(dir, { recursive: true });
+  const real = realpathSync(dir);
+  const root = realpathSync(outDir);
+  if (real !== root && !real.startsWith(root + path.sep)) throw new Error('the overview folder is outside the build folder');
+  const out = path.join(dir, path.basename(OVERVIEW_FILE));
+  writeFileSync(out, text);
+  return out;
+}
+
+/** The Vite plugin. It never fails the build: any exception becomes a `::warning::` line and the page, or the overview file, is left as it was. */
+export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFile, lanesDir, log = console.log } = {}) {
   let root = process.cwd();
+  let outDir = path.join(root, 'dist');
   return {
     name: 'site-build',
     apply: 'build',
     configResolved(config) {
       root = config.root;
+      outDir = path.resolve(config.root, config.build?.outDir ?? 'dist');
+    },
+    // after Vite has copied `public/` (so `<build folder>/data` exists) and written the bundle
+    closeBundle() {
+      try {
+        writeOverview({ outDir, lanesDir: lanesDir ?? path.join(root, '..', 'data', 'freight', 'lanes') });
+      } catch (e) {
+        log(`::warning::lanes overview: ${e instanceof Error ? e.message : String(e)}`);
+      }
     },
     transformIndexHtml: {
       order: 'post',

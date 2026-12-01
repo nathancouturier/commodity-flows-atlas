@@ -684,6 +684,18 @@ What a release does today, in this order:
      could not be reached.
 6. **The push.** A push to `main` runs `deploy.yml`, which builds the site and publishes it on GitHub Pages.
 
+### What the build also writes
+
+The build makes files that are not in the repository and writes them into the build folder only, so a data update has nothing to do for them.
+
+- `data/freight/lanes-overview.json`: the largest lanes of the ten groups that the map draws in its first view (`OVERVIEW` in
+  `web/src/lib/laneOverview.ts`), with the scale they are drawn at, in one small file. `web/scripts/site-build.mjs` makes it from the lane files
+  of the commit it publishes (`data/freight/lanes/<group>.json`), once Vite has copied `public/` into the build folder, so it cannot
+  disagree with them. It reads no `raw/`, no `pipeline/cache/` and no network, and it never writes under `data/` of the repository.
+  If a lane file changes shape (a renamed field, a missing file, a group with no lane to draw), the build prints
+  `::warning::lanes overview: <reason>`, writes no overview file and goes on: the app then loads the full lane files, as it did
+  before. `web/scripts/lane-overview.test.mjs` fails in a pull request in that case and names the field.
+
 ## A site that refuses the downloader
 
 The downloader (`pipeline/common/fetch.py`) identifies itself plainly, with the one constant `USER_AGENT`

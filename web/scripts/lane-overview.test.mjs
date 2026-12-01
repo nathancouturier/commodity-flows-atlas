@@ -1,0 +1,303 @@
+/**
+ * The overview lanes (src/lib/laneOverview.ts, scripts/site-build.mjs): the lanes the map draws in the default view, in one file written by the build.
+ * Over the real lane files of data/freight/lanes: the lanes of the overview are the lanes the layer picks from the full file (same lanes, same order,
+ * whole), its scale is the scale the layer finds, and the ports are the ports those lanes name; a table of made cases proves the rule; the fields the layer
+ * reads are in the file; a missing group is reported; the build step writes the file into the build folder only, and nothing when anything is wrong.
+ * Reads files of the repository only (no browser, no build, no network): `node web/scripts/lane-overview.test.mjs`.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { buildOverview, laneMt, OVERVIEW, overviewItems, scaleMaxMt } from '../src/lib/laneOverview.ts';
+import { checkLaneFile, OVERVIEW_FILE, overviewFileText, siteBuild, writeOverview } from './site-build.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const lanesDir = path.join(here, '../../data/freight/lanes');
+const src = (rel) => fs.readFileSync(path.join(here, '../src', rel), 'utf8');
+const real = () => Object.fromEntries(OVERVIEW.map(({ group }) => [group, JSON.parse(fs.readFileSync(path.join(lanesDir, `${group}.json`), 'utf8'))]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/**
+ * The rule written once, in the form of the layer's own loop for the default view (map/modules/lanes.ts, the loop over `file.lanes` with no commodity,
+ * country, family tab, vessel filter or past year): the main set, a figure above zero, largest first by a stable sort, the first `top`.
+ */
+function layerPicks(file, top) {
+  let part = [];
+  for (const lane of file.lanes) {
+    if (lane.set === 'history') continue; // `!past && lane.set === 'history'`
+    const v = lane.flow.v; // `laneValue` with no past year
+    if (v == null) continue;
+    if (v > 0) part.push({ lane, v });
+  }
+  part.sort((a, b) => b.v - a.v);
+  return part.slice(0, top).map((p) => p.lane);
+}
+
+/** The scale the layer finds over a group's whole file, in Mt (the block "one scale for every year"). */
+function layerScale(file) {
+  let max = 0;
+  for (const lane of file.lanes) max = Math.max(max, laneMt(lane.flow.v, file.unit), ...lane.hist.map((h) => laneMt(h ?? 0, file.unit)));
+  return max;
+}
+
+/** A made lane file: lanes are [id, flow, hist, extra]. */
+function made(lanes, { unit = 'Mt', ports = {} } = {}) {
+  return {
+    group: 'g',
+    k: 'k',
+    unit,
+    y: 2024,
+    s: 'src',
+    years: [2023, 2024],
+    seaborne: [1, 2],
+    world: [1, 2],
+    ports,
+    lanes: lanes.map(([id, v, hist = [null, null], extra = {}]) => ({ id, flow: { v, u: unit, y: 2024, s: 'src' }, hist, load: [], discharge: [], ...extra })),
+  };
+}
+
+test('the layer still picks the lanes of the default view by the loop this test restates', () => {
+  const layer = src('map/modules/lanes.ts');
+  for (const line of [
+    "if (!past && lane.set === 'history') continue;",
+    'const v = laneValue(lane, file, yr);',
+    'if (v == null) {',
+    'if (v > 0) part.push({ lane, file, v });',
+    'part.sort((a, b) => b.v - a.v);',
+    'if (top) part = part.slice(0, top);',
+    'max = Math.max(max, laneMt(lane.flow.v, file.unit), ...lane.hist.map((h) => laneMt(h ?? 0, file.unit)));',
+  ]) {
+    assert.ok(layer.includes(line), `the layer's loop changed: ${line}`);
+  }
+  // and it calls the one rule of the overview where it uses the overview file
+  assert.match(layer, /overviewItems\(file, top \?\? file\.lanes\.length\)/);
+});
+
+test('for each group of the overview, the lanes of the overview are the lanes the layer picks from the real file, in the same order, whole', () => {
+  const files = real();
+  const out = buildOverview(files);
+  assert.deepEqual(out.map((e) => e.group), OVERVIEW.map((o) => o.group), 'the groups are in the order of OVERVIEW');
+  for (const [i, { group, top }] of OVERVIEW.entries()) {
+    const want = layerPicks(files[group], top);
+    assert.ok(want.length > 0, `${group}: the layer draws no lane in the default view`);
+    assert.deepEqual(out[i].lanes.map((l) => l.id), want.map((l) => l.id), `${group}: lane ids and order`);
+    assert.deepEqual(out[i].lanes, want, `${group}: each lane is the file's, whole and unchanged`);
+    assert.ok(out[i].lanes.length <= top, `${group}: at most ${top} lanes`);
+    assert.deepEqual(overviewItems(files[group], top), want, `${group}: overviewItems`);
+  }
+});
+
+test('the scale of each entry equals the scale the layer finds over the whole real file, whatever the lanes kept', () => {
+  const files = real();
+  const out = buildOverview(files);
+  for (const [i, { group }] of OVERVIEW.entries()) {
+    assert.equal(out[i].scaleMaxMt, layerScale(files[group]), `${group}: scale`);
+    assert.equal(scaleMaxMt(files[group]), layerScale(files[group]), `${group}: scaleMaxMt`);
+    assert.ok(out[i].scaleMaxMt > 0, `${group}: a scale above zero`);
+  }
+});
+
+test('every port a kept lane names is in the entry\'s ports, and no other is, and each port is the file\'s own', () => {
+  const files = real();
+  for (const e of buildOverview(files)) {
+    const named = new Set(e.lanes.flatMap((l) => [...l.load, ...l.discharge, ...[l.transit, l.transit2].filter(Boolean).map((t) => t.port)]));
+    assert.deepEqual(new Set(Object.keys(e.ports)), new Set([...named].filter((p) => p in files[e.group].ports)), `${e.group}: ports`);
+    for (const id of Object.keys(e.ports)) assert.deepEqual(e.ports[id], files[e.group].ports[id], `${e.group}: port ${id} unchanged`);
+    // every port the tooltip looks up (the transit ports) is there; a load or discharge port the file does not know is not invented
+    for (const l of e.lanes) for (const t of [l.transit, l.transit2].filter(Boolean)) assert.ok(t.port in e.ports, `${e.group}: ${l.id} transit ${t.port}`);
+  }
+});
+
+test('the rule on made cases', () => {
+  // fewer lanes than `top`: all of them, the largest first
+  assert.deepEqual(overviewItems(made([['a', 1], ['b', 3], ['c', 2]]), 10).map((l) => l.id), ['b', 'c', 'a']);
+  // more than `top`: the first `top`
+  assert.deepEqual(overviewItems(made([['a', 1], ['b', 3], ['c', 2]]), 2).map((l) => l.id), ['b', 'c']);
+  // a lane with no history and a null in the history are still lanes, and a null never moves the scale
+  const f = made([['a', 5, undefined, {}], ['b', 4, [null, 9]], ['c', 3, [7, null]]]);
+  assert.deepEqual(overviewItems(f, 3).map((l) => l.id), ['a', 'b', 'c']);
+  assert.equal(scaleMaxMt(f), 9);
+  const noHist = made([['a', 5]]);
+  delete noHist.lanes[0].hist;
+  assert.equal(scaleMaxMt(noHist), 5);
+  assert.deepEqual(buildOverview({ ...Object.fromEntries(OVERVIEW.map((o) => [o.group, null])), 'crude-oil': { ...noHist, group: 'crude-oil' } }).map((e) => e.group), ['crude-oil']);
+  // a group in kt: figures compared and scaled in Mt, the file's own figures kept
+  const kt = made([['a', 700], ['b', 900, [2500, 100]]], { unit: 'kt' });
+  assert.equal(scaleMaxMt(kt), 2.5);
+  assert.deepEqual(overviewItems(kt, 2).map((l) => l.id), ['b', 'a']);
+  assert.equal(overviewItems(kt, 2)[0].flow.v, 900);
+  // two lanes of equal value: the order of the file is kept (a stable sort)
+  const ties = made([['x', 2], ['y', 5], ['z', 2], ['w', 5], ['v', 2]]);
+  assert.deepEqual(overviewItems(ties, 4).map((l) => l.id), ['y', 'w', 'x', 'z']);
+  // a lane `set: 'history'` above the others is left out; one `main` or with no set stays
+  const hist = made([['small', 1], ['big', 99, [null, null], { set: 'history' }], ['main', 2, [null, null], { set: 'main' }]]);
+  assert.deepEqual(overviewItems(hist, 5).map((l) => l.id), ['main', 'small']);
+  // ...but its figures still count for the scale: the layer finds the scale over every lane of the file
+  assert.equal(scaleMaxMt(hist), 99);
+  // the scale is the file's, not the kept lanes': a lane that is cut by `top` still sets it through its history
+  const cut = made([['a', 5], ['b', 1, [50, null]]]);
+  assert.deepEqual(overviewItems(cut, 1).map((l) => l.id), ['a']);
+  assert.equal(buildOverview({ 'crude-oil': { ...cut, group: 'crude-oil' } })[0].scaleMaxMt, 50);
+  // a flow of zero is left out, and so is a missing one
+  const zero = made([['z', 0], ['n', null], ['ok', 1]]);
+  assert.deepEqual(overviewItems(zero, 5).map((l) => l.id), ['ok']);
+  // the lanes are the file's own objects' content, not copies that differ
+  assert.deepEqual(overviewItems(f, 3)[0], f.lanes[0]);
+  // ports: only those the kept lanes name; the transit ports too
+  const withPorts = made(
+    [['a', 5, [null, null], { load: ['p1'], discharge: ['p2'], transit: { port: 'p3', c: 'XXX', s: 's' }, transit2: { port: 'p4', c: 'YYY', s: 's' } }], ['b', 1, [null, null], { load: ['p5'], discharge: ['p6'] }]],
+    { ports: { p1: { id: 'p1' }, p2: { id: 'p2' }, p3: { id: 'p3' }, p4: { id: 'p4' }, p5: { id: 'p5' }, p6: { id: 'p6' }, p7: { id: 'p7' } } },
+  );
+  const [entry] = buildOverview({ 'crude-oil': { ...withPorts, group: 'crude-oil', lanes: withPorts.lanes } }).map((e) => ({ ...e }));
+  assert.deepEqual(Object.keys(entry.ports).sort(), ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']);
+  assert.deepEqual(Object.keys(buildOverview({ 'crude-oil': { ...withPorts, group: 'crude-oil', lanes: withPorts.lanes.slice(0, 1) } })[0].ports).sort(), ['p1', 'p2', 'p3', 'p4']);
+});
+
+test('the overview does not copy a field the layer does not read, and the layer reads only what the overview holds', () => {
+  const layer = src('map/modules/lanes.ts');
+  const read = new Set([...layer.matchAll(/\bfile\.(\w+)/g)].map((m) => m[1]));
+  assert.ok(read.size >= 6, 'the extraction found the fields');
+  const files = real();
+  const [first] = buildOverview(files);
+  const have = new Set(Object.keys(first));
+  for (const field of read) assert.ok(have.has(field), `lanes.ts reads file.${field}, the overview entry has no ${field}`);
+  assert.ok(have.has('group'), 'the layer keys the files by their group');
+  assert.match(layer, /\.scaleMaxMt\b/);
+  assert.ok(have.has('scaleMaxMt'));
+  // what the layer does not read stays in the full file
+  for (const gone of ['rest', 'yearNotes', 'world', 'mixed', 'est', 'estY', 'coverage']) assert.ok(!have.has(gone), `${gone} is not copied`);
+  // every entry of the real build has the same keys
+  for (const e of buildOverview(files)) assert.deepEqual(Object.keys(e).sort(), Object.keys(first).sort());
+});
+
+test('a group with no lane file is left out of the overview and reported', () => {
+  const files = real();
+  files['iron-ore'] = null;
+  delete files.corn;
+  const missing = [];
+  const out = buildOverview(files, (g) => missing.push(g));
+  assert.deepEqual(missing, ['iron-ore', 'corn']);
+  assert.equal(out.length, OVERVIEW.length - 2);
+  assert.ok(!out.some((e) => e.group === 'iron-ore' || e.group === 'corn'));
+  // the order of the others is the order of OVERVIEW
+  assert.deepEqual(out.map((e) => e.group), OVERVIEW.map((o) => o.group).filter((g) => g !== 'iron-ore' && g !== 'corn'));
+});
+
+test('freight.ts re-exports laneMt from laneOverview.ts and loads the overview file from the build folder', () => {
+  const freight = src('lib/freight.ts');
+  assert.ok(freight.includes("export { laneMt } from './laneOverview';"));
+  assert.doesNotMatch(freight, /const laneMt\b/, 'a second laneMt would drift from the first');
+  assert.match(freight, /export const loadLaneOverview = \(\) => load<[^>]*>\('freight\/lanes-overview\.json'\);/);
+  assert.equal(OVERVIEW_FILE, 'data/freight/lanes-overview.json');
+  assert.doesNotMatch(src('lib/laneOverview.ts'), /^import (?!type\b)/m, 'laneOverview.ts has no import but types');
+});
+
+test('the build step makes a file of ten entries from the real lane files, compact, and nothing else', () => {
+  const text = overviewFileText(lanesDir);
+  const entries = JSON.parse(text);
+  assert.equal(entries.length, OVERVIEW.length);
+  assert.deepEqual(entries.map((e) => e.group), OVERVIEW.map((o) => o.group));
+  assert.equal(text, JSON.stringify(entries), 'compact: no indentation');
+  assert.deepEqual(entries, JSON.parse(JSON.stringify(buildOverview(real()))));
+  // smaller than the files it replaces
+  const full = OVERVIEW.reduce((n, o) => n + fs.statSync(path.join(lanesDir, `${o.group}.json`)).size, 0);
+  assert.ok(text.length < full / 4, 'the overview is a small part of the ten files');
+});
+
+test('the build step writes into the build folder only, makes the folder it needs, and never into a data folder that is a link', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lane-overview-'));
+  try {
+    // a build folder with data/ (Vite has copied public/ by then)
+    const out = path.join(tmp, 'dist');
+    fs.mkdirSync(path.join(out, 'data'), { recursive: true });
+    const written = writeOverview({ outDir: out, lanesDir });
+    assert.equal(written, path.join(out, OVERVIEW_FILE));
+    assert.equal(JSON.parse(fs.readFileSync(written, 'utf8')).length, OVERVIEW.length);
+    // no data folder: nothing is made
+    const bare = path.join(tmp, 'bare');
+    fs.mkdirSync(bare);
+    assert.throws(() => writeOverview({ outDir: bare, lanesDir }), /no data\//);
+    assert.deepEqual(fs.readdirSync(bare), []);
+    // data/ is a link (the repository's data folder): nothing is written through it
+    const target = path.join(tmp, 'tracked-data');
+    fs.mkdirSync(path.join(target, 'freight'), { recursive: true });
+    const linked = path.join(tmp, 'linked');
+    fs.mkdirSync(linked);
+    fs.symlinkSync(target, path.join(linked, 'data'));
+    assert.throws(() => writeOverview({ outDir: linked, lanesDir }), /link/);
+    assert.deepEqual(fs.readdirSync(path.join(target, 'freight')), []);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('the build step stops, naming the reason, when a lane file is missing, empty of lanes, or has changed shape', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lane-overview-'));
+  const copy = path.join(tmp, 'lanes');
+  try {
+    fs.mkdirSync(copy);
+    for (const { group } of OVERVIEW) fs.copyFileSync(path.join(lanesDir, `${group}.json`), path.join(copy, `${group}.json`));
+    assert.doesNotThrow(() => overviewFileText(copy));
+    const edit = (group, fn) => {
+      const f = path.join(copy, `${group}.json`);
+      const keep = fs.readFileSync(f, 'utf8');
+      const o = JSON.parse(keep);
+      fn(o);
+      fs.writeFileSync(f, JSON.stringify(o));
+      return () => fs.writeFileSync(f, keep);
+    };
+    let undo = edit('coal', (o) => o.lanes.forEach((l) => { l.flux = l.flow; delete l.flow; }));
+    assert.throws(() => overviewFileText(copy), /coal: .*flow\.v/);
+    undo();
+    undo = edit('lng', (o) => o.lanes.forEach((l) => delete l.hist));
+    assert.throws(() => overviewFileText(copy), /lng: .*hist/);
+    undo();
+    undo = edit('corn', (o) => { o.lanes = o.lanes.map((l) => ({ ...l, set: 'history' })); });
+    assert.throws(() => overviewFileText(copy), /corn: no lane to draw/);
+    undo();
+    undo = edit('wheat', (o) => { o.years = 'x'; });
+    assert.throws(() => overviewFileText(copy), /wheat: years/);
+    undo();
+    fs.rmSync(path.join(copy, 'lpg.json'));
+    assert.throws(() => overviewFileText(copy), /lpg is missing/);
+    assert.throws(() => checkLaneFile('g', { ...made([['a', 1]]), group: 'other' }), /group is "other"/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('the plugin warns and writes nothing when the step fails, and never throws', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lane-overview-'));
+  try {
+    const lines = [];
+    const out = path.join(tmp, 'dist');
+    fs.mkdirSync(path.join(out, 'data'), { recursive: true });
+    const plugin = siteBuild({ lanesDir: path.join(tmp, 'no-such-folder'), log: (l) => lines.push(l) });
+    plugin.configResolved({ root: tmp, build: { outDir: out } });
+    assert.doesNotThrow(() => plugin.closeBundle());
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /^::warning::lanes overview: the lane file of crude-oil is missing$/);
+    assert.deepEqual(fs.readdirSync(path.join(out, 'data')), []);
+    // and with the lane files in place it writes the file
+    const ok = siteBuild({ lanesDir, log: (l) => lines.push(l) });
+    ok.configResolved({ root: tmp, build: { outDir: out } });
+    ok.closeBundle();
+    assert.equal(lines.length, 1);
+    assert.ok(fs.existsSync(path.join(out, OVERVIEW_FILE)));
+    // a build folder with no data/ (a failed build): a warning, no exception
+    const bare = siteBuild({ lanesDir, log: (l) => lines.push(l) });
+    bare.configResolved({ root: tmp, build: { outDir: path.join(tmp, 'never-built') } });
+    assert.doesNotThrow(() => bare.closeBundle());
+    assert.match(lines.at(-1), /^::warning::lanes overview: /);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('the real build folder is not the repository: the step never writes under data/', () => {
+  const dataDir = path.join(here, '../../data');
+  assert.ok(!fs.existsSync(path.join(dataDir, 'freight', 'lanes-overview.json')), 'data/freight/lanes-overview.json must not be a tracked file');
+});

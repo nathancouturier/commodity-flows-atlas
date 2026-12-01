@@ -6,11 +6,13 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { firstViewFiles, isDefaultStart, MAP_FILES, OTHER_STARTS_ASK } from '../src/lib/firstViewPlan.ts';
+import { firstViewFiles, isDefaultStart, LANE_OVERVIEW_FILE, MAP_FILES, OTHER_STARTS_ASK } from '../src/lib/firstViewPlan.ts';
 import { OVERVIEW } from '../src/lib/laneOverview.ts';
+import { OVERVIEW_FILE, writeOverview } from './site-build.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = (rel) => fs.readFileSync(path.join(here, '../src', rel), 'utf8');
@@ -40,21 +42,47 @@ const ONE_KEY = {
 };
 const start = (change = {}) => ({ ...DEFAULT, ...change });
 
-test('the default start asks for the map base, one lane file per group of the overview, then one file per asset name, in that order', () => {
-  const files = firstViewFiles(DEFAULT, OVERVIEW, planInfra());
+test('the default start asks for the map base, the overview lanes in one file, then one file per asset name, in that order, and no lane file', () => {
+  const files = firstViewFiles(DEFAULT, planInfra());
   assert.deepEqual(files, [
     'geo/countries.topo.json',
     'geo/seas.json',
     'freight/routes.geo.json',
-    ...OVERVIEW.map((o) => `freight/lanes/${o.group}.json`),
+    'freight/lanes-overview.json',
     ...layerAssets().map((t) => `infrastructure/${t}.geojson`),
   ]);
   assert.equal(new Set(files).size, files.length, 'a path is listed twice');
-  assert.equal(files.length, MAP_FILES.length + OVERVIEW.length + layerAssets().length);
+  assert.equal(files.length, MAP_FILES.length + 1 + layerAssets().length);
+  assert.ok(!files.some((f) => f.startsWith('freight/lanes/')), 'a lane file of a group is asked for at the start');
 });
 
-test('every file of the default plan exists under data/', () => {
-  for (const f of firstViewFiles(DEFAULT, OVERVIEW, planInfra())) assert.ok(fs.existsSync(path.join(dataDir, f)), `data/${f} is missing`);
+test('every file of the default plan exists under data/, except the overview file, which the build writes: that one is checked against the generator\'s output', () => {
+  const files = firstViewFiles(DEFAULT, planInfra());
+  for (const f of files.filter((x) => x !== LANE_OVERVIEW_FILE)) assert.ok(fs.existsSync(path.join(dataDir, f)), `data/${f} is missing`);
+  // the overview file is not under data/ (it is not tracked); the build makes it in the build folder, at the address the plan asks for
+  assert.ok(files.includes(LANE_OVERVIEW_FILE));
+  assert.ok(!fs.existsSync(path.join(dataDir, LANE_OVERVIEW_FILE)), `data/${LANE_OVERVIEW_FILE} must not be tracked`);
+  assert.equal(OVERVIEW_FILE, `data/${LANE_OVERVIEW_FILE}`);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'first-view-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'data'));
+    writeOverview({ outDir: tmp, lanesDir: path.join(dataDir, 'freight/lanes') });
+    const made = path.join(tmp, 'data', LANE_OVERVIEW_FILE);
+    assert.ok(fs.existsSync(made), 'the generator did not write the file the plan asks for');
+    const entries = JSON.parse(fs.readFileSync(made, 'utf8'));
+    assert.equal(entries.length, OVERVIEW.length);
+    assert.deepEqual(entries.map((e) => e.group), OVERVIEW.map((o) => o.group));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('the overview file of the plan is the address the loader and the layer use', () => {
+  assert.ok(src('lib/freight.ts').includes(`load<`) && src('lib/freight.ts').includes(`'${LANE_OVERVIEW_FILE}'`));
+  assert.match(src('lib/freight.ts'), /export const loadLaneOverview = \(\) => load</);
+  assert.match(src('map/modules/lanes.ts'), /loadLaneOverview\(\)/);
+  // the first view asks through load(), so the layer that asks later gets the same promise: one request
+  assert.match(src('lib/firstView.ts'), /load<unknown>\(path\)/);
 });
 
 test('the asset names of the plan are the names the infrastructure layer asks for', () => {
@@ -71,7 +99,7 @@ test('the map files of the plan are the paths the map, the names and the route l
   assert.deepEqual([...MAP_FILES], ['geo/countries.topo.json', 'geo/seas.json', 'freight/routes.geo.json']);
 });
 
-test('the lane files of the plan follow the pattern of the loader, and every group of the overview has a file', () => {
+test('the lane files the overview is made from follow the pattern of the loader, and every group of the overview has a file', () => {
   assert.match(src('lib/freight.ts'), /`freight\/lanes\/\$\{group\}\.json`/);
   const have = new Set(fs.readdirSync(path.join(dataDir, 'freight/lanes')).map((f) => f.replace(/\.json$/, '')));
   for (const { group } of OVERVIEW) assert.ok(have.has(group), `data/freight/lanes/${group}.json is missing`);
@@ -87,18 +115,18 @@ test('isDefaultStart is true for the default and false for each key alone', () =
 test('every other start asks for the map base or nothing, never a lane or an asset file', () => {
   const expected = OTHER_STARTS_ASK ? [...MAP_FILES] : [];
   for (const [name, change] of Object.entries(ONE_KEY)) {
-    const files = firstViewFiles(start(change), OVERVIEW, planInfra());
+    const files = firstViewFiles(start(change), planInfra());
     assert.deepEqual(files, expected, name);
     assert.ok(!files.some((f) => f.startsWith('freight/lanes/') || f.startsWith('infrastructure/')), name);
   }
   // several keys together are no more of a default
   const all = start({ family: 'metals', commodity: 'copper', selection: true, year: 2016, vessels: 2, finder: true, prices: true });
-  assert.deepEqual(firstViewFiles(all, OVERVIEW, planInfra()), expected);
+  assert.deepEqual(firstViewFiles(all, planInfra()), expected);
 });
 
 test('the plan asks for nothing that is not a path of a layer, whatever the lists it is given', () => {
-  assert.deepEqual(firstViewFiles(DEFAULT, [], []), [...MAP_FILES]);
-  assert.deepEqual(firstViewFiles(DEFAULT, [{ group: 'g' }], ['t']), [...MAP_FILES, 'freight/lanes/g.json', 'infrastructure/t.geojson']);
+  assert.deepEqual(firstViewFiles(DEFAULT, []), [...MAP_FILES, LANE_OVERVIEW_FILE]);
+  assert.deepEqual(firstViewFiles(DEFAULT, ['t']), [...MAP_FILES, LANE_OVERVIEW_FILE, 'infrastructure/t.geojson']);
 });
 
 test('the first view stores nothing in the browser', () => {
@@ -130,7 +158,7 @@ test('freight.ts still exports the overview, and it is the constant of laneOverv
   assert.ok(freight.includes("export { OVERVIEW } from './laneOverview';"));
   assert.doesNotMatch(freight, /const OVERVIEW\b/, 'a second constant would drift from the first');
   assert.match(src('map/modules/lanes.ts'), /import \{[^}]*\bOVERVIEW\b[^}]*\} from '\.\.\/\.\.\/lib\/freight';/);
-  assert.match(src('lib/laneOverview.ts'), /^\/\*\*[\s\S]*?\*\/\nexport const OVERVIEW\b/);
-  assert.doesNotMatch(src('lib/laneOverview.ts'), /^import\b/m, 'laneOverview.ts must have no import');
+  assert.match(src('lib/laneOverview.ts'), /^(?:import type [^\n]*\n\n)?\/\*\*[\s\S]*?\*\/\nexport const OVERVIEW\b/);
+  assert.doesNotMatch(src('lib/laneOverview.ts'), /^import (?!type\b)/m, 'laneOverview.ts must have no import but types');
   assert.doesNotMatch(src('lib/firstViewPlan.ts'), /^import\b/m, 'firstViewPlan.ts must have no import');
 });

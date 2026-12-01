@@ -78,6 +78,8 @@ export const SHARE_LABEL: Record<string, string> = {
 // ---------------------------------------------------------------- loaders
 
 export const loadLaneFile = (group: string) => load<LaneFile>(`freight/lanes/${group}.json`);
+/** The lanes of the first view in one file, written by the build (scripts/site-build.mjs); absent in the dev server, where the layer loads the full files. */
+export const loadLaneOverview = () => load<LaneFile[]>('freight/lanes-overview.json');
 export const loadPairs = (group: string) => load<PairsFile>(`freight/pairs/${group}.json`);
 export const loadCaveats = () => load<CaveatsFile>('freight/caveats.json');
 export const loadRoutes = () => load<Route[]>('freight/routes.json');
@@ -160,9 +162,8 @@ export function laneEst(lane: { flow: { s: string; est?: boolean; n?: string } }
   return atlasKind(lane.flow) === 'est';
 }
 
-/** A lane figure in Mt, whatever the unit of its file: a group under 1 Mt a year is published in kt (build_lanes.py SMALL_MT),
- * so figures of several files are compared, summed or scaled in Mt. */
-export const laneMt = (v: number, unit: string | undefined): number => (unit === 'kt' ? v / 1e3 : v);
+// the conversion to Mt lives with the overview rule (lib/laneOverview.ts), which the build also runs
+export { laneMt } from './laneOverview';
 
 /** Who ships through the foreign port of "Sea via ...": "Zambia is landlocked", or for an end with a coast of its own that the
  * atlas sends through another country's port, "DR Congo ships through a port of Tanzania" (from the adjacency data the files

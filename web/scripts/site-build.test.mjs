@@ -162,12 +162,13 @@ test('the hook never throws: a made page without the marker, an unreadable token
   assert.throws(() => readTokens(css, ['--no-such-token']), /--no-such-token/);
 });
 
-test('the plugin builds only, and reads one file of the repository', () => {
+test('the plugin builds only, writes one file (the overview lanes, in the build folder: lane-overview.test.mjs) and reads files of the repository only', () => {
   const plugin = siteBuild({ log() {} });
   assert.equal(plugin.apply, 'build', 'the dev server shows the page as the source has it');
   const text = read('./site-build.mjs');
-  assert.ok(!/writeFile|appendFile|unlink|rmSync|mkdirSync/.test(text), 'it writes nothing');
-  assert.ok(!/from '(?!node:|\.\.\/src\/lib\/intro\.ts)/.test(text), 'no import but node: modules and intro.ts');
+  assert.ok(!/appendFile|unlink|rmSync|rmdir|rename/.test(text), 'it deletes and moves nothing');
+  assert.equal((text.match(/writeFileSync\(/g) ?? []).length, 1, 'it writes one file');
+  assert.ok(!/from '(?!node:|\.\.\/src\/lib\/(?:intro|laneOverview)\.ts)/.test(text), 'no import but node: modules, intro.ts and laneOverview.ts');
   assert.ok(!/https?:\/\//.test(text), 'no address');
 });
 
