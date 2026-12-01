@@ -27,17 +27,70 @@ function* nodes(n) {
   for (const c of kids) yield* nodes(c);
 }
 
-/** The text of an attribute's value as written: a string is its content, an expression its source, no value is `true`. */
+/** The expression without the parentheses, `as` casts and `!` around it. */
+function unwrap(e) {
+  while (e && (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isNonNullExpression(e) || ts.isSatisfiesExpression(e))) e = e.expression;
+  return e;
+}
+
+/**
+ * Is this expression written as nothing: `undefined`, `null`, `void 0`, `false`, an empty or blank string, an empty template? The text
+ * of the code says so, whatever the page does at run time: `y={undefined}` is a year that is missing, not a year.
+ */
+function isEmptyExpr(e) {
+  e = unwrap(e);
+  if (!e) return true;
+  if (ts.isIdentifier(e)) return e.text === 'undefined';
+  if (ts.isVoidExpression(e)) return true;
+  if (e.kind === ts.SyntaxKind.NullKeyword || e.kind === ts.SyntaxKind.FalseKeyword) return true;
+  if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return e.text.trim() === '';
+  return false;
+}
+
+/** The text of an attribute's value as written: a string is its content, an expression its source, no value is `true`. `missing`: the value is written as nothing. */
 function attrValue(a, sf) {
   const i = a.initializer;
-  if (!i) return { literal: true, text: 'true' };
-  if (ts.isStringLiteral(i)) return { literal: true, text: i.text };
+  if (!i) return { literal: true, text: 'true', missing: false };
+  if (ts.isStringLiteral(i)) return { literal: true, text: i.text, missing: i.text.trim() === '' };
   if (ts.isJsxExpression(i) && i.expression) {
     const e = i.expression;
-    if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return { literal: true, text: e.text };
-    return { literal: false, text: squash(e.getText(sf)) };
+    if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return { literal: true, text: e.text, missing: e.text.trim() === '' };
+    return { literal: false, text: squash(e.getText(sf)), missing: isEmptyExpr(e) };
   }
-  return { literal: false, text: squash(i.getText(sf)) };
+  // an empty expression container (`y={}`) holds nothing
+  if (ts.isJsxExpression(i)) return { literal: false, text: '', missing: true };
+  return { literal: false, text: squash(i.getText(sf)), missing: false };
+}
+
+/** The properties of an object literal written as attributes (`{...{ s: 'baci', y: 2024 }}` is `s="baci" y={2024}`); false when a property is not readable (a spread inside it). */
+function literalProps(obj, sf, attrs) {
+  let opaque = false;
+  for (const p of obj.properties) {
+    if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))) {
+      const e = unwrap(p.initializer);
+      attrs[p.name.text] = { literal: ts.isStringLiteral(e), text: ts.isStringLiteral(e) ? e.text : squash(e.getText(sf)), missing: isEmptyExpr(e) };
+    } else if (ts.isShorthandPropertyAssignment(p)) attrs[p.name.text] = { literal: false, text: p.name.text, missing: p.name.text === 'undefined' };
+    else opaque = true;
+  }
+  return !opaque;
+}
+
+/**
+ * The attributes and the spreads of an opening tag. A spread of an object literal is read as the attributes it lists, and a spread of
+ * nothing (`{...{}}`, `{...undefined}`) carries nothing; any other spread (`{...routeLineYear(r)}`) is opaque and is taken to carry them.
+ */
+function attributesOf(el, sf) {
+  const attrs = {};
+  const spreads = [];
+  for (const p of el.attributes.properties) {
+    if (ts.isJsxSpreadAttribute(p)) {
+      const e = unwrap(p.expression);
+      if (isEmptyExpr(e)) continue;
+      if (ts.isObjectLiteralExpression(e) && literalProps(e, sf, attrs)) continue;
+      spreads.push(squash(p.expression.getText(sf)));
+    } else attrs[p.name.getText(sf)] = attrValue(p, sf);
+  }
+  return { attrs, spreads };
 }
 
 /** The elements called `names` (`<Kpi .../>`): their attributes by name, the spreads (`{...x}`) and the text of the element. */
@@ -49,12 +102,7 @@ export function elements(text, names, file) {
     if (!el) continue;
     const name = el.tagName.getText(sf);
     if (!names.includes(name)) continue;
-    const attrs = {};
-    const spreads = [];
-    for (const p of el.attributes.properties) {
-      if (ts.isJsxSpreadAttribute(p)) spreads.push(squash(p.expression.getText(sf)));
-      else attrs[p.name.getText(sf)] = attrValue(p, sf);
-    }
+    const { attrs, spreads } = attributesOf(el, sf);
     out.push({ name, line: line(el), attrs, spreads, text: squash(el.getText(sf)) });
   }
   return out;
@@ -63,15 +111,20 @@ export function elements(text, names, file) {
 /**
  * The tiles and source lines that print a figure without saying where it comes from or what year it is. Each finding has the kind
  * of element, its line, the text that names it in the allow list (`label`: a Kpi's label, a source line's `s`) and what is missing.
+ * An attribute counts only if it says something: `y={undefined}`, `y={null}`, `s=""` and `{...{}}` are the attribute missing.
  *  - a `<Kpi>` has `f=` (a figure with its own source and year), or both `s=` and `y=` (the source and the year of a tile given as
  *    text; they become `data-src` and `data-y`, which "Copy citation" reads);
- *  - a `<SourceLine>` has `y=` and a `<PagesLine>` has `pages=` (each page carries its own date). A spread (`{...x}`) is taken to
- *    carry them: the spread of a helper that computes the year is tested with the data, not here.
+ *  - a `<SourceLine>` has `y=`, a `<PageLine>` (the line of a figure's own page, local to the vessel-class view) has `y=` or `read=`
+ *    (the month its page was read), and a `<PagesLine>` has `pages=` (each page carries its own date). A spread (`{...x}`) of
+ *    anything but an object literal is taken to carry them: the spread of a helper that computes the year is tested with the data,
+ *    not here;
+ *  - a `<SourcesLine>` has `items=`, and each object literal written in it that names a source (`{ s: ... }`) names a year (`y:`) too.
+ *    An `items` that is a variable or a list built elsewhere (`items={props.flows}`) is not readable here.
  */
 export function tileFindings(text, file) {
   const out = [];
-  for (const e of elements(text, ['Kpi', 'SourceLine', 'PagesLine'], file)) {
-    const has = (k) => k in e.attrs;
+  for (const e of elements(text, ['Kpi', 'SourceLine', 'PageLine', 'PagesLine', 'SourcesLine'], file)) {
+    const has = (k) => k in e.attrs && !e.attrs[k].missing;
     const spread = e.spreads.length > 0;
     if (e.name === 'Kpi') {
       if (has('f') || (has('s') && has('y')) || spread) continue;
@@ -79,9 +132,74 @@ export function tileFindings(text, file) {
     } else if (e.name === 'SourceLine') {
       if (has('y') || spread) continue;
       out.push({ kind: 'SourceLine', line: e.line, label: e.attrs.s?.text ?? '', text: e.text, problem: 'has no y=' });
+    } else if (e.name === 'PageLine') {
+      if (has('y') || has('read') || spread) continue;
+      out.push({ kind: 'PageLine', line: e.line, label: e.attrs.s?.text ?? '', text: e.text, problem: 'has neither y= nor read=' });
+    } else if (e.name === 'SourcesLine') {
+      if (has('items') || spread) continue;
+      out.push({ kind: 'SourcesLine', line: e.line, label: 'items', text: e.text, problem: 'has no items=' });
     } else if (!has('pages') && !spread) {
       out.push({ kind: 'PagesLine', line: e.line, label: '', text: e.text, problem: 'has no pages=' });
     }
+  }
+  return out;
+}
+
+/**
+ * The sources of a `<SourcesLine items=...>` written in the code: an object literal with `s:` and no `y:` (or `y: undefined`) prints a
+ * source with no year. Only the literals of the attribute are read; a list built elsewhere and passed by name is not.
+ */
+export function itemFindings(text, file) {
+  const out = [];
+  const { sf, line } = parse(text, file);
+  for (const n of nodes(sf)) {
+    const el = ts.isJsxSelfClosingElement(n) ? n : ts.isJsxOpeningElement(n) ? n : null;
+    if (!el || el.tagName.getText(sf) !== 'SourcesLine') continue;
+    const items = el.attributes.properties.find((p) => ts.isJsxAttribute(p) && p.name.getText(sf) === 'items');
+    if (!items?.initializer || !ts.isJsxExpression(items.initializer) || !items.initializer.expression) continue;
+    for (const o of nodes(items.initializer.expression)) {
+      if (!ts.isObjectLiteralExpression(o)) continue;
+      const props = {};
+      const opaque = !literalProps(o, sf, props) || o.properties.some((p) => ts.isSpreadAssignment(p));
+      if (!('s' in props) || props.s.missing || opaque) continue;
+      if ('y' in props && !props.y.missing) continue;
+      out.push({ kind: 'SourcesLine', line: line(o), label: 'items', text: squash(o.getText(sf)).slice(0, 160), problem: 'names a source in items= with no y:' });
+    }
+  }
+  return out;
+}
+
+/** The names that carry a year or a date in the code of a source line: `y`, `doc.y`, `d.read`, `monthYear(...)`, `when`. */
+const YEAR_NAMES = /^(?:y|ys|year|years|read|date|dated|day|when|updated|published|released|edition|month|monthYear|dayText|pageDate|pageDateText|figureYear|yearText|stateDate)$/i;
+/** A year written in the text of a line. */
+const YEAR_DIGITS = /\b(?:1[89]|20)\d{2}\b/;
+
+/**
+ * The lines written inline with the class of a source line (`<div class="src-line">`, `<FoldNote class="src-line" .../>`): a line must
+ * carry its year or date. It does if it has a `data-y` or a `data-srcs` (the attributes "Copy citation" reads), or if its code names a
+ * year or a date (an identifier such as `doc.y` or `d.read`, or a year written in its text). A line with none is the credit of a
+ * record with no year of its own, or a description printed in the class of a source line. This reads the names, not the values: an
+ * expression that names `y` and comes out undefined at run time passes it.
+ */
+export function lineFindings(text, file) {
+  const out = [];
+  const { sf, line } = parse(text, file);
+  for (const n of nodes(sf)) {
+    const open = ts.isJsxElement(n) ? n.openingElement : ts.isJsxSelfClosingElement(n) ? n : null;
+    if (!open) continue;
+    const { attrs, spreads } = attributesOf(open, sf);
+    const cls = attrs.class ?? attrs.className;
+    if (!cls?.literal || !/(?:^|\s)src-line(?:\s|$)/.test(cls.text)) continue;
+    const has = (k) => k in attrs && !attrs[k].missing;
+    if (has('data-y') || has('data-srcs') || spreads.length) continue;
+    let dated = false;
+    for (const m of nodes(n)) {
+      if (ts.isIdentifier(m) && YEAR_NAMES.test(m.text)) dated = true;
+      else if ((ts.isStringLiteral(m) || ts.isNoSubstitutionTemplateLiteral(m) || ts.isTemplateHead(m) || ts.isTemplateMiddle(m) || ts.isTemplateTail(m) || ts.isJsxText(m)) && YEAR_DIGITS.test(m.text)) dated = true;
+      if (dated) break;
+    }
+    if (dated) continue;
+    out.push({ kind: 'src-line', line: line(open), label: '', text: squash(n.getText(sf)).slice(0, 400), problem: 'is printed with the class of a source line and names no year or date' });
   }
   return out;
 }

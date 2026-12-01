@@ -672,7 +672,10 @@ What a release does today, in this order:
    `28 days to <date>` pass), a figure of the atlas (`s: "atlas"`) with neither a note `n` nor a `basis`, and a registry entry whose
    `released`, `pageUpdated` or `published` is not a real ISO day or whose `version` is empty. `web/scripts/source-lines.test.mjs`
    (part of `npm test`) reads the text of the views and refuses a tile (`<Kpi>`) with neither `f=` nor both `s=` and `y=`, a
-   `<SourceLine>` with no `y=`, a `<PagesLine>` with no `pages=`, the sentences found on the pages of the ninth release, and a
+   `<SourceLine>` with no `y=`, a `<PageLine>` (the line of a figure's own page, in the vessel-class view) with neither `y=` nor `read=`, a
+   `<PagesLine>` with no `pages=`, a `<SourcesLine>` whose `items=` names a source with no year, a line written inline with the class
+   `src-line` whose code names no year or date, an attribute written as nothing (`y={undefined}`, `y={null}`, `s=""`, `{...{}}`: it is
+   read as missing), the sentences found on the pages of the ninth release, and a
    reading year typed in a string or a template, and a distance in nautical miles (`<number> nm`) printed in a block that does not name the
    routing edition (its `<Section>` or `<Kpi>`, else its function, must call `editionText`, `routingSub`, `routingTitle` or `distancesNote`, hold a
    `<DistancesNote />` or carry `s="eurostat-searoute"`). A tile that is a calculation or one attribute of a record, and not a figure of a
@@ -684,8 +687,10 @@ What a release does today, in this order:
    no browser dependency); Playwright must be installed where it runs (`NODE_PATH` if it is not found, exit code 2 if it is not).
    - `BASE=<address of the built site, with the slash> node web/scripts/check-provenance.mjs` (default `http://localhost:4173/`, the
      preview of the build). It opens a page of each kind (lanes, vessel classes, chokepoints, routes, commodity, country, event,
-     assets, the Route finder; every id is read from `data/`) at 1440x900 and 390x844 and checks that every tile and every source
-     line holds a year, a date or `read`, that tiles carry `data-src` and `data-y`, that nothing scrolls sideways, that nothing is
+     assets, the Route finder; every id is read from `data/`, and the commodity pages are the richest of each family: a metal, an
+     energy commodity, a crop) at 1440x900 and 390x844 and checks that every tile and every source
+     line holds a year, a date, a quarter, a half or a fiscal year (a number such as `1850 nm` or `2026 TEU` is not a year, and the
+     word `read` alone is not a date), that tiles carry `data-src` and `data-y`, that nothing scrolls sideways, that nothing is
      stored in the browser and that the address keeps the page. A full run takes under ten minutes.
    - `PAGES=quick` runs a tenth of the pages of each kind, for a look after a change. `DATA=<folder>` is the data folder of the site
      at `BASE` when it is not this repository's; `DETAIL=1` lists every failing element; `SHOTS=<folder>` photographs the first page

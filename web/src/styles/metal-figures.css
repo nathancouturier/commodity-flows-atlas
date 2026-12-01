@@ -2,6 +2,12 @@
 .mf-block + .mf-block {
   margin-top: 10px;
 }
+/* a sentence that describes a column or a block: the look of a source line (app.css .src-line), which it is not */
+.mf-note {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 8px;
+}
 .mf-head {
   display: flex;
   justify-content: space-between;

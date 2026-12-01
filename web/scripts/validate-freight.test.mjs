@@ -330,6 +330,7 @@ rejects('a route with no definition, share or history and no source id', bare({ 
 rejects('a news-sourced route with no share, no history and no page date', bare({ s: 'simandou-news' }), 'has no pageDate');
 rejects('a route whose page date is not an ISO day', bare({ s: 'simandou-news', pageDate: '17 Jan 2026' }), 'is not an ISO date');
 rejects('a route whose page date does not exist', bare({ s: 'simandou-news', pageDate: '2026-02-31' }), 'is not an ISO date');
+rejects('a route whose page date is in month 13', bare({ s: 'simandou-news', pageDate: '2026-13-01' }), 'pageDate "2026-13-01" is not an ISO date');
 rejects('a route that carries the date of its notes in a field "date"', bare({ s: 'simandou-news', pageDate: '2025-12-03', date: '2026-01-17' }), 'the date of the page its source names is "pageDate"');
 
 // ---- the month the pages of the ports were read, in the header of every lane file
@@ -363,9 +364,10 @@ rejects('a definition without the year of its document', withRoutes((d) => d.rou
 // ---- the standard vessels of the classes (the voyage calculator reads them)
 const STD = () => ({ speed: { laden: 14, ballast: 14 }, cons: { laden: 52, ballast: 44 }, n: 'x', s: 'baltic', y: 2026 });
 const SIZE = () => ({ s: 'baltic', y: 2026, typicalS: 'baltic', typicalY: 2026 });
+const SPEED = () => ({ v: 12, u: 'kn', y: 2026, s: 'atlas', n: 'x' });
 const withClasses = (mutate) => (d) => {
   d.sources = [{ id: 'baltic' }, { id: 'atlas' }];
-  d.classes = [{ id: 'big', size: SIZE(), std: STD() }, { id: 'bigger', size: SIZE(), bench: { id: 'big', n: 'Benchmarks: the big routes' } }, { id: 'odd', size: SIZE(), std: { dwt: 400000, s: 'atlas', y: 2026, n: 'x' } }];
+  d.classes = [{ id: 'big', size: SIZE(), speed: SPEED(), std: STD() }, { id: 'bigger', size: SIZE(), speed: SPEED(), bench: { id: 'big', n: 'Benchmarks: the big routes' } }, { id: 'odd', size: SIZE(), speed: SPEED(), std: { dwt: 400000, s: 'atlas', y: 2026, n: 'x' } }];
   mutate?.(d);
 };
 test('vessel classes with a standard vessel, a bench and a std of dimensions only pass', () => {
@@ -411,6 +413,12 @@ test('a standard vessel with speed and fuel whose page carries no date has the m
   assert.equal(status, 0);
 });
 rejects('a class with no size', withClasses((d) => delete d.classes[0].size), 'class big: has no size');
+// the class page prints the speed tile with no fallback: every class has its record
+rejects('a class with no speed record', withClasses((d) => delete d.classes[1].speed), 'class bigger: has no speed record');
+rejects('a class whose speed record is null', withClasses((d) => (d.classes[0].speed = null)), 'class big: has no speed record');
+rejects('a class whose speed is zero', withClasses((d) => (d.classes[0].speed.v = 0)), 'class big: speed needs a value above 0 and a year');
+rejects('a class whose speed has no year', withClasses((d) => delete d.classes[2].speed.y), 'class odd: speed needs a value above 0 and a year');
+rejects('a class whose speed year is a string', withClasses((d) => (d.classes[0].speed.y = '2026')), 'class big: speed needs a value above 0 and a year');
 // ---- the pages of the statements of the constraints and canals blocks of a class
 const wiki = (over = {}) => ({ s: 'baltic', url: 'https://en.wikipedia.org/wiki/Capesize', label: 'Wikipedia, Capesize', read: '2026-11', ...over });
 const rules = (over = {}) => ({ s: 'atlas', url: 'https://example.org/METHODOLOGY.md', label: 'Atlas rules', y: 2026, ...over });
@@ -420,7 +428,7 @@ const withStatements = (mutate) => withClasses((d) => {
   c.constraintsSrc = [wiki()];
   c.canals = { suez: 'Transits laden within the canal limits: a draft of 20.1 m', panama: 'Transits laden' };
   c.canalsSrc = { suez: [rules(), wiki({ label: 'Wikipedia, Suezmax' })], panama: [rules()] };
-  d.classes.push({ id: 'free', size: SIZE(), constraints: [], canals: { suez: 'No restriction applied by the Atlas rules (no sourced limit read)', panama: 'No restriction applied by the Atlas rules' } });
+  d.classes.push({ id: 'free', size: SIZE(), speed: SPEED(), constraints: [], canals: { suez: 'No restriction applied by the Atlas rules (no sourced limit read)', panama: 'No restriction applied by the Atlas rules' } });
   mutate?.(d);
 });
 test('statements with their pages, a canal with no restriction and no pages, and a block with no statement pass', () => {
@@ -508,6 +516,7 @@ const market_rejects = (name, mutate, expected) => rejects(name, withMarket(muta
 market_rejects('a digest whose source is not in the registry', (m) => (m.s = 'nobody'), 's "nobody" is not a source id');
 market_rejects('a date that is not ISO', (m) => (m.to = '22 Nov 2026'), 'to "22 Nov 2026" is not a date');
 market_rejects('a date that does not exist', (m) => (m.yearAgoTo = '2025-02-30'), 'yearAgoTo "2025-02-30" is not a date');
+market_rejects('a date in month 13', (m) => (m.to = '2026-13-01'), 'to "2026-13-01" is not a date');
 market_rejects('two dates 363 days apart', (m) => (m.yearAgoTo = '2025-11-24'), 'are not 364 days apart');
 market_rejects('a window of three weeks', (m) => (m.weeks = 3), 'weeks, days and rankWeeks must be 4, 28 and 52');
 market_rejects('a window of 27 days', (m) => (m.days = 27), 'weeks, days and rankWeeks must be 4, 28 and 52');
@@ -562,6 +571,14 @@ rejects('a routing network without a version', withNet({ version: '' }), 'eurost
 rejects('a routing network without the date of its changelog', withNet({ released: undefined }), 'eurostat-searoute: released');
 rejects('a routing network whose date is not an ISO date', withNet({ released: '15/03/2026' }), 'is not an ISO date');
 rejects('a routing network whose date does not exist', withNet({ released: '2026-02-31' }), 'is not an ISO date');
+// a month that does not exist: `new Date` is invalid and `toISOString` throws, so the message must come from the validator and not from a stack trace
+rejects('a routing network whose month is 13', withNet({ released: '2026-13-01' }), 'eurostat-searoute: released "2026-13-01" is not an ISO date');
+rejects('a routing network whose day is 00', withNet({ released: '2026-03-00' }), 'is not an ISO date');
+test('a routing network whose date is month 13 is reported, not thrown, by the function and by the command', () => {
+  const { errors, status } = run(withNet({ released: '2026-13-01' }));
+  assert.equal(errors.length, 1, JSON.stringify(errors));
+  assert.equal(status, 1);
+});
 
 // ---- the share rows of a chokepoint: no figure read through a third party, a quarter for the EIA's table
 const withShare = (f, k = 'petroleum-liquids') => (d) => (d.chokepoints[0].shares = [{ k, f }]);

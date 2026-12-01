@@ -125,10 +125,11 @@ test('the registry holds the edition of the network, and its tile text carries a
   assert.ok(routingTitle(entry).includes(`searoute ${entry.version}`));
 });
 
-test('every vessel class that has a speed has an integer year for it, so that no laden-days tile prints without one', () => {
+test('every vessel class has a speed with an integer year for it, so that the speed tile of the class page and no laden-days tile prints without one', () => {
   let seen = 0;
   for (const c of classes) {
-    if (c.speed == null) continue;
+    // the class page prints the speed tile from `speed` alone: the builder writes it for every class and the validator requires it
+    assert.ok(c.speed != null, `${c.id}: has a speed record`);
     seen++;
     assert.ok(Number.isInteger(c.speed.y), `${c.id}: speed.y`);
     assert.ok(c.speed.y >= 2020 && c.speed.y <= new Date().getFullYear(), `${c.id}: speed.y ${c.speed.y}`);

@@ -635,8 +635,8 @@ export interface VesselClass {
   /** typical laden speed, knots (Atlas assumption, see speedNote): laden days = distance / (speed x 24) */
   speedKn?: number;
   speedNote?: string;
-  /** the same speed as a figure: an assumed laden service speed, `s` is `atlas` */
-  speed?: Fig;
+  /** the same speed as a figure: an assumed laden service speed, `s` is `atlas`; the builder writes it for every class and the validator requires it */
+  speed: Fig;
 }
 
 export interface VesselStd {

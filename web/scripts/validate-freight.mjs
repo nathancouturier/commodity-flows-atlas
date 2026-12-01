@@ -343,7 +343,7 @@ function validateRoutingEdition(sources, bad) {
   const e = Array.isArray(sources) ? sources.find((x) => x?.id === 'eurostat-searoute') : null;
   if (!e) return;
   if (typeof e.version !== 'string' || !e.version.trim()) bad('sources.json', 'eurostat-searoute: version is missing (the builder writes it from the installed package)');
-  if (typeof e.released !== 'string' || !ISO_DATE.test(e.released) || new Date(`${e.released}T00:00:00Z`).toISOString().slice(0, 10) !== e.released)
+  if (!isCalendarDay(e.released))
     bad('sources.json', `eurostat-searoute: released "${e.released}" is not an ISO date (YYYY-MM-DD)`);
 }
 
@@ -408,6 +408,10 @@ function validateVesselClasses(classes, sources, bad) {
       const p = yearOrRead(std, 'y', 'read');
       if (p) bad('vessel-classes.json', `${at}: std ${p}`);
     }
+    // the class page prints the speed tile with no fallback: the builder writes the record for every class (a class with no speed of its own gets the default)
+    const sp = c?.speed;
+    if (!sp || typeof sp !== 'object') bad('vessel-classes.json', `${at}: has no speed record (the page prints the assumed laden service speed of every class)`);
+    else if (!(typeof sp.v === 'number' && Number.isFinite(sp.v) && sp.v > 0) || !(Number.isInteger(sp.y) && sp.y >= 1000 && sp.y <= 9999)) bad('vessel-classes.json', `${at}: speed needs a value above 0 and a year`);
     if (!c?.size || typeof c.size !== 'object') bad('vessel-classes.json', `${at}: has no size`);
     else
       for (const [what, y, r] of [['size', 'y', 'read'], ['typical size', 'typicalY', 'typicalRead']]) {
@@ -510,7 +514,7 @@ function validateRoutes(routes, pairDocs, chokepoints, bad) {
     if (r.definition) checkDefinition(at, r, routes, bad);
     else if (r.benchmark) bad('routes.json', `${at}: a benchmark has no definition`);
     if (r.date !== undefined) bad('routes.json', `${at}: has a field "date"; the date of the page its source names is "pageDate"`);
-    if (r.pageDate !== undefined && !(typeof r.pageDate === 'string' && ISO_DATE.test(r.pageDate) && new Date(`${r.pageDate}T00:00:00Z`).toISOString().slice(0, 10) === r.pageDate)) bad('routes.json', `${at}: pageDate "${r.pageDate}" is not an ISO date (YYYY-MM-DD)`);
+    if (r.pageDate !== undefined && !isCalendarDay(r.pageDate)) bad('routes.json', `${at}: pageDate "${r.pageDate}" is not an ISO date (YYYY-MM-DD)`);
     if (!r.definition && !r.shareCommodity && !r.history) {
       if (!r.s) bad('routes.json', `${at}: a route with no definition, no corridor share and no history has no source id`);
       else if (r.s !== 'atlas' && r.pageDate === undefined) bad('routes.json', `${at}: a route sourced "${r.s}" with no corridor share and no history has no pageDate (the closing line of its page needs the date of the page)`);
@@ -563,6 +567,12 @@ function validateRoutes(routes, pairDocs, chokepoints, bad) {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** A day of the calendar: 2026-02-30 and 2026-13-01 have the shape of a date and are not days (`new Date` of the second is invalid and its `toISOString` throws). */
+const isCalendarDay = (v) => {
+  if (typeof v !== 'string' || !ISO_DATE.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+};
 const EVENT_DATE = /^\d{4}-\d{2}(-\d{2})?$/;
 const SEVERITIES = ['low', 'medium', 'high'];
 
@@ -655,7 +665,7 @@ const MARKET_KEYS = ['s', 'to', 'yearAgoTo', 'weeks', 'days', 'rankWeeks', 'unit
 const MARKET_ROW_KEYS = ['id', 'now', 'ago', 'pct', 'mt', 'rankMt'];
 const MARKET_TYPES = ['tanker', 'dry'];
 const MARKET_ROWS = 5;
-const isoDay = (v) => (typeof v === 'string' && ISO_DATE.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v ? Date.parse(`${v}T00:00:00Z`) : NaN);
+const isoDay = (v) => (isCalendarDay(v) ? Date.parse(`${v}T00:00:00Z`) : NaN);
 const figure = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const sameKeys = (o, keys) => o !== null && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).length === keys.length && keys.every((k) => k in o);
 

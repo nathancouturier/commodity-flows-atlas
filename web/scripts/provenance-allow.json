@@ -54,12 +54,6 @@
     "reason": "A result of the voyage calculator, computed in the browser from the figures typed in its fields. Every default of those fields carries its own source, year and note (voyageDefaults, tested in voyage.test.mjs); the result is a calculation, not a figure of a source."
   },
   {
-    "file": "components/views/VesselView.tsx",
-    "kind": "Kpi",
-    "label": "Assumed laden service speed",
-    "reason": "The branch for a class that has a speed in knots and no speed object (no year). It is not reached: every class of data/freight/vessel-classes.json has a speed object with its year, which provenance.test.mjs holds. It is kept for a class file of the older shape."
-  },
-  {
     "file": "components/views/ChokepointView.tsx",
     "kind": "SourceLine",
     "label": "cp.s",
@@ -100,6 +94,54 @@
     "kind": "distance",
     "text": "r.nm.toLocaleString('en-US')} nm",
     "reason": "A row of the country page's Suppliers and Customers tables. Left on purpose with the block-level credit lines of the country pages: the line under the table names the customs source and the year of the flows (\"all transport modes; shares are of the country's recorded imports or exports\"), and each row is a lane or a pair that has its own page, where the distance carries the routing edition."
+  },
+  {
+    "file": "components/views/CommodityView.tsx",
+    "kind": "src-line",
+    "text": "Series by year:",
+    "reason": "The notes on a series as a whole (a first year set by a rule, a change of membership or coverage, a country that split), printed under the source line of the table in the same class. A note is not a credit and names the years it speaks of in its own text; the source line above it carries the source and the year of the table."
+  },
+  {
+    "file": "components/views/CommodityView.tsx",
+    "kind": "src-line",
+    "text": "{defsText}",
+    "reason": "The definition of the flows the table counts (what a demand series is, which statistic a column is), printed with the table whose heading and source line give the years. It is a description in the class of a source line, not a credit."
+  },
+  {
+    "file": "components/views/CountryBlocks.tsx",
+    "kind": "SourcesLine",
+    "text": "{ s: srcs.get(a)! }",
+    "reason": "The sources of the infrastructure layers an operator list is read from: an asset's record carries its own year, or the month its page was read, and the line's note says that each asset's page gives its source and year. The infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/InfraList.tsx",
+    "kind": "SourcesLine",
+    "text": "{ s: r.f.p.s }",
+    "reason": "The foot of a ranked list of infrastructure assets: each row carries its own figure with its source and year (the comment above the line says so), and the foot names and links the sources. The infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/EventView.tsx",
+    "kind": "src-line",
+    "text": "href={ev.src}",
+    "reason": "The block credit line of an event page, which the design leaves out on purpose: the event's own dates are on its first lines and the line under this one, where the event has one, says on which day its text was checked against the source."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "src-line",
+    "text": "sourceText(sourceLabel(lim.s), lim.url)",
+    "reason": "The credit line of the port-limits block: each limit tile above it prints its year (its own, or the month the page was read) beside the source. A bare year added to this line would be read by \"Copy citation\" as a second source (lib/cite.ts takes each part of a hand-written line, split at the middle dot, for one source and only \"read <month> <year>\" for a date). The infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/RouteView.tsx",
+    "kind": "src-line",
+    "text": "{d.stateNote}",
+    "reason": "The link, in the Status row of a Baltic definition, to the page where the status is read. The row's own text carries the date (\"since ...\") and the block's source line below says when the definition was read."
+  },
+  {
+    "file": "components/ui.tsx",
+    "kind": "src-line",
+    "text": "text={data.n}",
+    "reason": "The note of a ranked table that is long enough to fold, printed under the table's source line, which carries the source and the year (y=) of the table: the note continues that line and is not a second credit."
   },
   {
     "kind": "page",
@@ -157,19 +199,6 @@
       "kpi-data"
     ],
     "reason": "A count of the commodities in which the country ranks in the top 10, over several sources and years, so it names none of them in data-src; its sub-line lists them. Each row of the country page below carries its own source and year (entry C-101 of the audit)."
-  },
-  {
-    "kind": "page",
-    "element": "kpi",
-    "pages": [
-      "commodity",
-      "lane-table"
-    ],
-    "label": "Change on one year",
-    "skip": [
-      "kpi-data"
-    ],
-    "reason": "The change of a price series over a year: its sub-line names the source and the date (\"to 24 Nov 2026 · EIA\"), but the tile does not carry data-src and data-y, so \"Copy citation\" does not read it. The price tiles are another entry of the audit, outside the dating of figures; listed here so that the check does not hide it."
   },
   {
     "kind": "page",
@@ -322,18 +351,6 @@
     "kind": "page",
     "element": "line",
     "pages": [
-      "vessel"
-    ],
-    "textStart": "Source: UNCTADstat: Merchant fleet by flag",
-    "skip": [
-      "line-year"
-    ],
-    "reason": "The foot of the World fleet block of a class that has no fleet figure: the block says that the source counts the fleet by ship type and none of its types is this class alone. There is no figure, so no year to name."
-  },
-  {
-    "kind": "page",
-    "element": "line",
-    "pages": [
       "infra"
     ],
     "text": "Source: Wikipedia",
@@ -366,19 +383,6 @@
       "line-year"
     ],
     "reason": "The definition of a demand series, printed with the table whose heading gives its years (\"World, 2005 to ...\"); it is a description, not a credit line."
-  },
-  {
-    "kind": "page",
-    "element": "line",
-    "pages": [
-      "commodity",
-      "lane-table"
-    ],
-    "textStart": "First: the largest country and its share",
-    "skip": [
-      "line-year"
-    ],
-    "reason": "The explanation of the columns of the concentration table; its tables are each dated in their own heading. It is a description, not a credit line."
   },
   {
     "kind": "page",

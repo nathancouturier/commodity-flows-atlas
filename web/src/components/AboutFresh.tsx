@@ -61,7 +61,7 @@ export function FamilySummary(props: { status: StatusView; vintages: Record<stri
           .filter(Boolean);
         const upd = latest(rs.map((r) => r.checked));
         const named = (f.byHand?.ids ?? []).filter((id) => sources.value[id]).map((id) => shortSource(id));
-        const byHand = f.byHand && named.length ? `${f.byHand.what} are not customs data: they come from ${named.join(' and ')}, read by hand; the Sources tab dates each file.` : null;
+        const byHand = f.byHand && named.length ? `${f.byHand.what} are not customs data: they come from ${named.join(' and ')}, read by hand.` : null;
         return (
           <li key={f.name} data-family={f.name}>
             <b>{f.name}:</b> {runs.length ? <>run to <span class="num">{runs.join(', ')}</span>.</> : 'no end date recorded.'}{' '}
