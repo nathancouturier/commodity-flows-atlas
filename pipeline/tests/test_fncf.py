@@ -331,14 +331,31 @@ class F5ReleasedRoutes(unittest.TestCase):
                 self.assertIn(rid, now, rid)
         self.assertEqual(set(self.ENDED) & set(_released_routes()), set(self.ENDED))
 
+    # the hand-written routes whose text changed on purpose since the fifth release, with the reason: a note that stated a figure which stands in no field of the
+    # data was rewritten without it, and the route of a news item gained the date of its own notes (a test reads both: test_routes_notes.py)
+    CHANGED = {
+        "guinea-china-bauxite": "its note no longer says \"(>100 Mt/yr)\": the figure stood in no field of the route",
+        "brazil-china-vloc-iron-ore": "its note no longer says \"400,000 dwt\": the size of the class is a field of the vessel classes",
+        "simandou-china-iron-ore": "it carries the ISO date of the newest event of its notes (`date`), for the closing line of its page",
+        "P1A_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
+        "P2A_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
+        "P3A_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
+        "P4_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
+        "P6_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
+    }
+
     def test_the_hand_written_routes_are_identical_field_by_field(self):
         now = {r["id"]: r for r in load(DATA, "freight", "routes.json")}
         n = 0
         for rid, e in _released_routes().items():
             if not e["generated"]:
+                if rid in self.CHANGED:
+                    self.assertIn(rid, now, rid)
+                    continue
                 self.assertEqual(digest(now[rid]), e["sha256"], rid)
                 n += 1
         self.assertGreater(n, 100)
+        self.assertTrue(set(self.CHANGED) <= set(_released_routes()), "a route changed on purpose is a route of the fifth release")
 
     def test_the_caps_are_what_they_were_and_no_route_of_the_last_release_needs_a_raise(self):
         """The released routes stay whatever the caps (generated_routes.select_group, `keep`): the cap of the whole atlas is 120 again and wheat has no

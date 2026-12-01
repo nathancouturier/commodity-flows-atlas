@@ -577,7 +577,12 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   evidence; the brief names the refinery, not the berth); Taiwan's crude ports are the two named by
   its EIA brief; the Netherlands' crude ports come from the Wikipedia list of oil refineries. LNG
   rows are the terminals of the atlas's own layer (GIIGNL annual report). A row for which no page
-  was read is not added; the candidates are listed in the `UNSOURCED` tables of the three files.
+  was read is not added; the candidates are listed in the `UNSOURCED` tables of the three files. The lane page and the Route finder say once,
+  under the ports, "Port pages read in <month>" when at least one of the ports shown names a page, and nothing when every port says "no source
+  page yet". The month is the constant `PORTS_READ` of `pipeline/freight/ports.py`, written into the header of each lane file (`portsRead`). It
+  states what the three modules say of their own rows (the pages were read in that month); it does not date each row, and a row whose page was
+  read at another date would have to carry its own date. The country pages do not carry it: their ports come from the profile files, which have
+  no field for it, and they keep saying "no source page yet" port by port.
 - **Coast rules** (`COAST_RULES`, Atlas assumptions with their reason) choose a gateway from the
   other end of the pair: Russia by destination basin (Far East for East Asia, Black Sea for the
   Mediterranean, Baltic otherwise; crude for India may load on the Baltic or the Black Sea); Saudi
@@ -743,6 +748,10 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   in its `distance_source` column (the network, the version of the package and the date of its changelog, read from the
   registry) and, for a row that has a distance, ends its `licence` cell with the registry's own text for the network, which says
   its terms are to be confirmed; the file is offered or not by the sources of the tonnage, as before.
+  The closing line of the page of a route without a Baltic definition names its source with a year: the customs year of the corridor its ports,
+  class and distance were chosen from (or the last year of its history), and for the two routes of the atlas that have neither, the routing
+  edition the distance rests on (`distance on SeaRoute <version>`, with its year). The route sourced from a news item carries the date of its
+  own notes, in the field `date` of `routes_def.json`, which a test requires to appear in those notes.
 - **Generated corridors** (`pipeline/freight/generated_routes.py`, called by `build_freight.py`). The 133 hand-written
   routes name 43.5% of the 8,298 Mt of 2024 seaborne tonnes of the 71 customs groups. For the rest, the pairs table
   is grouped, for each group, into corridors: the freight zone of the typical loading port and the zone of the typical

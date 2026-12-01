@@ -283,6 +283,16 @@ since the last release leaves the atlas: `pipeline/freight/QA_routes.md` lists t
 
 `build-freight` records the version of the installed `searoute` package and the date of its changelog in the registry entry `eurostat-searoute` (`version`, `released`; `pipeline/freight/routing_edition.py`): they are read from the package, never typed, and the About window and the distances' year read them there. A newer `searoute` is a deliberate change of `pipeline/requirements-lock.txt`: it discards the route caches (`routing.VERSION` includes the release), and the next cold build of the lanes takes about 15 minutes (the annual step's limit is 205 minutes). `pipeline/tests/test_routing_edition.py` fails when the registry and the installed package disagree, so a scheduled update that moves the package opens "Site not republished: a check failed" and does not publish a stale year.
 
+### The month the port pages were read (by hand, when the gateway pages are read again)
+
+The lane pages and the Route finder say once "Port pages read in <month>". The month is `PORTS_READ` of `pipeline/freight/ports.py` (`YYYY-MM`), written by
+`build_lanes.py` into the header of every lane file (`portsRead`). No scheduled job changes it. It is the month that the three gateway modules
+(`pipeline/freight/gateways/food.py`, `coasts.py`, `energy.py`) state for the pages named in their rows ("read on 22 November 2026", "read in November 2026"):
+when pages are read again, write the month in the modules' own statements first, then change the constant, then run `.venv/bin/python -I pipeline/freight/build_lanes.py`
+(a warm run, about two to three minutes; the header does not touch the route cache key, which `routing.py` alone decides). `pipeline/tests/test_ports_read.py` compares the
+constant with the modules' statements and with every lane file, and fails on a change that is not made in all three places. It proves what the modules state, not the date of
+each row: a row whose page was read at another date would have to carry its own.
+
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 
 The Main flows block of the Metallurgical coal page reads `pipeline/cache/metcoal_pairs.csv`, `metcoal_ports.csv` and
