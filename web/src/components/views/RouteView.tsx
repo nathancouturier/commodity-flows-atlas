@@ -1,16 +1,18 @@
 /** Freight route card: Baltic benchmark or heavy-traffic route. */
 import { useEffect, useMemo } from 'preact/hooks';
 import type { BenchmarkDefinition, Route } from '../../types';
-import { commodityMeta, countryName } from '../../lib/data';
+import { commodityMeta, countryName, sources } from '../../lib/data';
+import { editionText, editionYear, ladenSub, routeLineYear, routingSub, routingTitle } from '../../lib/provenance';
 import { select } from '../../lib/store';
 import { fmt, fig as fmtFig } from '../../lib/format';
-import { GROUP_LABEL, knownSegmentOf, loadRoutes, loadRouteGeo, routeCargoLabels, SEGMENT_LABEL, segmentOf, SEGMENT_COLOR } from '../../lib/freight';
+import { GROUP_LABEL, knownSegmentOf, loadRoutes, loadRouteGeo, routeCargoLabels, SEGMENT_LABEL, segmentOf, SEGMENT_COLOR, vesselById } from '../../lib/freight';
 import { lowerName } from '../../lib/prices';
 import { flyToLine } from '../../map/controller';
 import { Section, SourceLine, Kpi, Skeleton, Placeholder, AlertBanners } from '../ui';
 import { RouteSwatch } from '../RouteSwatch';
 import { AltBox, CommodityChips, FreightWayBack, HistoryChart, RiverNotes, ViaSection, VesselChip, publisher, useFreightCatalogue, useLoaded } from './shared';
 import { EventList } from '../EventList';
+import { fmtEventDate } from './EventView';
 import { RoutePorts } from './RoutePorts';
 import { routeGroups } from '../../lib/infra';
 import { RouteRates } from './RouteRates';
@@ -55,6 +57,9 @@ function Body({ r }: { r: Route }) {
   const seg = segmentOf(r.vclass);
   const color = SEGMENT_COLOR[seg];
   const pub = publisher(r.s);
+  // undefined until the registry has loaded: the tile then prints the label without version and year
+  const edition = sources.value['eurostat-searoute'];
+  const speed = vesselById.value[r.vclass]?.speed;
   const shares = useMemo(() => {
     const out: { label: string; f: NonNullable<Route['shareCommodity']> }[] = [];
     const seen = new Set<string>();
@@ -120,8 +125,8 @@ function Body({ r }: { r: Route }) {
       <div class="panel-scroll">
         <AlertBanners route={r.id} chokepoints={r.via} status={r.status} />
         <div class="kpis">
-          <Kpi label={r.standIn ? 'Distance · stand-in trace' : leg ? 'Distance · laden leg only' : 'Distance'} value={`${fmt(r.distanceNm)} nm`} sub={r.standIn ? 'Not a distance of this benchmark' : 'SeaRoute network · Atlas routing'} title="Sea-route distance between the representative ports, computed on Eurostat's SeaRoute maritime network" s={r.standIn ? undefined : 'eurostat-searoute'} />
-          <Kpi label={r.standIn ? 'Laden days · stand-in trace' : leg ? 'Laden days · laden leg only' : 'Laden days'} value={`${fmt(r.days)} d`} sub={`at ${fmt(r.speedKn)} kn · no port, canal or ballast time`} title={`Distance divided by the assumed laden service speed of the class, ${fmt(r.speedKn)} kn (Atlas assumption): no port time, no canal wait, no ballast leg`} />
+          <Kpi label={r.standIn ? 'Distance · stand-in trace' : leg ? 'Distance · laden leg only' : 'Distance'} value={`${fmt(r.distanceNm)} nm`} sub={r.standIn ? `Not a distance of this benchmark · ${editionText(edition)}` : routingSub(edition)} title={routingTitle(edition, 'the representative ports')} s="eurostat-searoute" y={editionYear(edition) ?? undefined} />
+          <Kpi label={r.standIn ? 'Laden days · stand-in trace' : leg ? 'Laden days · laden leg only' : 'Laden days'} value={`${fmt(r.days)} d`} sub={speed ? ladenSub(fmt(r.speedKn), speed.y) : `at ${fmt(r.speedKn)} kn · Atlas assumption`} note="No port, canal or ballast time." s={speed ? 'atlas' : undefined} y={speed?.y} title={`Distance divided by the assumed laden service speed of the class, ${fmt(r.speedKn)} kn (Atlas assumption): no port time, no canal wait, no ballast leg`} />
           {dfn?.duration && <Kpi label="Duration as defined" value={dfn.duration} sub={`Whole trip · Baltic definition${dfn.y ? `, ${dfn.y}` : ''}`} title={`Duration of the whole time-charter trip or round voyage, as the Baltic definition gives it (${dfn.doc})`} s={r.s} y={dfn.y} />}
           {shares.map((s) => (
             <Kpi key={s.label} label={s.label} f={s.f} value={fmtFig(s.f)} note={s.f.n} span={!!s.f.n} />
@@ -191,7 +196,7 @@ function Body({ r }: { r: Route }) {
         ) : (
           // a route without a definition has only its source: no heading over a line that defines nothing
           <section class="section">
-            <SourceLine s={r.s} />
+            <SourceLine s={r.s} {...routeLineYear(r, edition, fmtEventDate)} />
           </section>
         )}
       </div>

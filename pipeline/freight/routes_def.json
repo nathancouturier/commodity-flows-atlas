@@ -584,7 +584,7 @@
    "soybeans",
    "thermal-coal"
   ],
-  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its 82 kdwt Panamax time-charter routes), not part of the definition; no corridor is attached.",
+  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its Panamax time-charter routes), not part of the definition; no corridor is attached.",
   "from": {
    "region": "Skaw-Gibraltar (delivery)",
    "ports": []
@@ -623,7 +623,7 @@
    "soybeans",
    "thermal-coal"
   ],
-  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its 82 kdwt Panamax time-charter routes), not part of the definition; no corridor is attached.",
+  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its Panamax time-charter routes), not part of the definition; no corridor is attached.",
   "from": {
    "region": "Skaw-Gibraltar (delivery)",
    "ports": []
@@ -661,7 +661,7 @@
    "soybeans",
    "thermal-coal"
   ],
-  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its 82 kdwt Panamax time-charter routes), not part of the definition; no corridor is attached.",
+  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its Panamax time-charter routes), not part of the definition; no corridor is attached.",
   "from": {
    "region": "Hong Kong-South Korea including Taiwan (delivery)",
    "ports": []
@@ -708,7 +708,7 @@
    "region": "Skaw-Gibraltar (redelivery)",
    "ports": []
   },
-  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its 82 kdwt Panamax time-charter routes), not part of the definition; no corridor is attached.",
+  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its Panamax time-charter routes), not part of the definition; no corridor is attached.",
   "notes": "Backhaul time-charter trip from the Far East to Europe; it weighs 10% in the Panamax timecharter average. The definition names no loading area: the line is drawn as a laden leg from Newcastle (Australia) to Rotterdam, an atlas choice.",
   "s": "baltic",
   "url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
@@ -773,7 +773,7 @@
    "soybeans",
    "thermal-coal"
   ],
-  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its 82 kdwt Panamax time-charter routes), not part of the definition; no corridor is attached.",
+  "cargoNote": "The Baltic definition (Guide to Market Benchmarks) names no cargo, only delivery and redelivery areas and a duration. These are cargoes typical of the class in the atlas (the atlas's own choice, shared by its Panamax time-charter routes), not part of the definition; no corridor is attached.",
   "from": {
    "region": "Singapore (delivery)",
    "ports": [
@@ -4796,7 +4796,7 @@
     ]
    }
   ],
-  "notes": "Largest bauxite flow (>100 Mt/yr); mainly Capesize via the Cape. Ports Kamsar/Boke are the main export terminals.",
+  "notes": "Mainly Capesize via the Cape. Ports Kamsar/Boke are the main export terminals.",
   "s": "atlas"
  },
  {
@@ -4840,6 +4840,7 @@
    }
   ],
   "notes": "First cargo (Winning Youth, ~200kt) sailed 2 Dec 2025 and arrived Majishan, Zhejiang on 17 Jan 2026; ramping through 2026.",
+  "date": "2026-01-17",
   "shareNa": "The first Simandou cargo sailed in December 2025, so no Simandou volume exists in the 2024 customs data; the small Guinea to China iron-ore flow of that year is not Simandou ore",
   "noHistory": true,
   "s": "simandou-news",
@@ -7066,7 +7067,7 @@
     ]
    }
   ],
-  "notes": "Carajás ore on 400,000 dwt Valemax and Guaibamax VLOCs; same country-pair corridor as C3 (Tubarão), which prices the Capesize market.",
+  "notes": "Carajás ore on Valemax and Guaibamax VLOCs; same country-pair corridor as C3 (Tubarão), which prices the Capesize market.",
   "s": "atlas"
  }
 ]

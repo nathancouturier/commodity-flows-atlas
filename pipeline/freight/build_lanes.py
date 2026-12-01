@@ -1032,6 +1032,7 @@ def main():
             "y": latest,
             "s": "atlas" if group in EST_GROUP else "baci",
             **({"n": EST_GROUP[group] + (f". {first[1]}" if first else "")} if group in EST_GROUP else {}),
+            "portsRead": P.PORTS_READ,
             "years": years,
             "seaborne": [None if first and y < first[0] else round(sea_tot[y] / div, nt) for y in years],
             # three significant digits, not two decimals: 23,849 t of DAP read "Plus 0.020 Mt" (review GNC1.9)

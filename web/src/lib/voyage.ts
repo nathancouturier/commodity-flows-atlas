@@ -171,11 +171,13 @@ export const routingOptions = (r: Pick<Route, 'alts'>): AltRouting[] => (r.alts 
  * What each field starts from for a route and one of its routings (`alt`: an index into `routingOptions`, null for the main
  * routing). A field that no file holds and the atlas does not supply stays null.
  * - cargo: the parcel of the definition, when it is in tonnes;
- * - laden distance: the distance of the routing (SeaRoute, as the Distance tile shows it; no year);
- * - ballast distance: the laden one, an Atlas estimate (the ship is taken to return in ballast by the same routing);
- * - speeds and fuel: the standard vessel's, else the speed assumed for the class (Atlas assumption) and no fuel.
+ * - laden distance: the distance of the routing (SeaRoute, as the Distance tile shows it), with the year of the edition when
+ *   `edition` (the registry entry of the network) carries its release date;
+ * - ballast distance: the laden one, an Atlas estimate (the ship is taken to return in ballast by the same routing), dated alike;
+ * - speeds and fuel: the standard vessel's, else the speed assumed for the class (Atlas assumption, with the year it was set) and
+ *   no fuel.
  */
-export function voyageDefaults(r: Route, alt: number | null, classes: VesselClass[]): Defaults {
+export function voyageDefaults(r: Route, alt: number | null, classes: VesselClass[], edition?: { version?: string; released?: string }): Defaults {
   const values = emptyInputs();
   const traces: Partial<Record<Field, Trace>> = {};
   const options = routingOptions(r);
@@ -194,10 +196,14 @@ export function voyageDefaults(r: Route, alt: number | null, classes: VesselClas
   const ladenNm = chosen ? chosen.distanceNm : r.distanceNm;
   if (pos(ladenNm)) {
     values.ladenNm = ladenNm;
-    traces.ladenNm = { s: 'eurostat-searoute', n: 'SeaRoute network, Atlas routing' };
+    // the year of the release is read as lib/provenance.ts reads it (this module imports no other module)
+    const ed = /^(\d{4})-\d{2}-\d{2}$/.exec(edition?.released ?? '');
+    const editionY = ed ? Number(ed[1]) : undefined;
+    traces.ladenNm = { s: 'eurostat-searoute', y: editionY, n: `SeaRoute${edition?.version ? ` ${edition.version}` : ''} network, Atlas routing` };
     values.ballastNm = ladenNm;
     traces.ballastNm = {
       s: 'atlas',
+      y: editionY,
       label: 'Atlas estimate',
       n: 'Atlas estimate: the ship is taken to return in ballast by the same routing, so the ballast distance is the laden distance of the routing chosen. The benchmark definitions give no ballast leg.',
     };
@@ -224,7 +230,7 @@ export function voyageDefaults(r: Route, alt: number | null, classes: VesselClas
       values.ladenKn = kn;
       traces.ladenKn = { s: 'atlas', y: typeof cls?.speed?.y === 'number' ? cls.speed.y : undefined, label: 'Atlas assumption', n: cls?.speed?.n ?? 'Atlas assumption: the laden service speed assumed for the class' };
       values.ballastKn = kn;
-      traces.ballastKn = { s: 'atlas', label: 'Atlas estimate', n: 'Atlas estimate: the ballast speed is taken equal to the laden speed' };
+      traces.ballastKn = { s: 'atlas', y: typeof cls?.speed?.y === 'number' ? cls.speed.y : undefined, label: 'Atlas estimate', n: 'Atlas estimate: the ballast speed is taken equal to the laden speed' };
     }
   }
   return { values, traces, routing: { label: chosen ? chosen.label : null, via: via ?? [] }, canals: tollCanals(via), vessel };

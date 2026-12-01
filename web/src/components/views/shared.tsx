@@ -7,6 +7,8 @@ import { NEUTRAL_LINE } from '../../lib/palette';
 import { BASIS_QUALIFIER, SOURCED_BASES, altLabel, altOptions, chokepointName, loadFreightCatalogue, openFreightView, openVesselClass, vesselById, vesselClassList, vesselName, segmentOf, SEGMENT_COLOR } from '../../lib/freight';
 import { commodity, select } from '../../lib/store';
 import { Section, WayBack, shortSource } from '../ui';
+import { monthYear } from '../../lib/infra';
+import { portsReadLine, routingSub } from '../../lib/provenance';
 import { TimeChart, type TimeMarker } from '../charts/TimeChart';
 import '../../styles/lane-engine.css';
 
@@ -140,6 +142,15 @@ export function PortSource({ p, basis, settled = true, cls = 'le-src' }: { p?: P
 }
 
 /**
+ * The month the pages named for the ports above were read, once per block (the lane file's `portsRead`). Nothing when no port of the
+ * block names a page: the gap is already said port by port, and nothing was read for this block.
+ */
+export function PortsRead({ month, refs, cls = 'muted small le-read' }: { month?: string; refs: (Partial<PortRef> | null | undefined)[]; cls?: string }) {
+  const text = portsReadLine(month, refs, monthYear);
+  return text ? <div class={cls}>{text}</div> : null;
+}
+
+/**
  * The ports of a lane, route or pair that are up a river (pipeline/freight/river_legs.py): the distance includes the leg and the
  * line is drawn straight from the port to the mouth. One sentence per port, with the page that gives the length.
  */
@@ -215,7 +226,7 @@ function AltOne(props: { a: AltRouting; last: boolean }) {
       )}
       {a.when && <div class="muted small" style={{ marginTop: '6px' }}>{a.when}</div>}
       {a.status?.map((n) => <div class="muted small alt-status" key={n.text}>{n.text}</div>)}
-      {props.last && <div class="muted small" style={{ marginTop: '6px' }}>Atlas estimate</div>}
+      {props.last && <div class="muted small" style={{ marginTop: '6px' }}>{routingSub(sources.value['eurostat-searoute'])}</div>}
     </div>
   );
 }

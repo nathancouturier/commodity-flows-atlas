@@ -1,0 +1,352 @@
+/**
+ * The words that say where a distance and the laden days come from (src/lib/provenance.ts): every combination of present and
+ * absent fields, and the real files, so that no lane or route tile can print without a year: `node web/scripts/provenance.test.mjs`.
+ *
+ * The test holds no date, version or speed of the data: it reads them from data/sources.json and data/freight/vessel-classes.json.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { distanceSourceCell, editionText, editionYear, ladenSub, longDate, portsReadLine, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
+import { voyageDefaults } from '../src/lib/voyage.ts';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../..');
+const json = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+const text = (rel) => fs.readFileSync(path.join(here, '../src', rel), 'utf8');
+const registry = json('data/sources.json');
+const entry = registry.find((s) => s.id === 'eurostat-searoute');
+const classes = json('data/freight/vessel-classes.json');
+const routes = json('data/freight/routes.json');
+
+const NOT_STATED = 'year not stated';
+
+// ---------------------------------------------------------------- the year of an edition
+
+test('the year of an edition is the year of its ISO release date, and nothing else', () => {
+  assert.equal(editionYear({ released: '2031-02-03' }), 2031);
+  assert.equal(editionYear({ released: '2031-02-03', version: '9.9.9' }), 2031);
+  for (const bad of [undefined, '', '2031', '2031-02', '03/02/2031', '3 February 2031', 'x2031-02-03', '2031-02-03T10:00:00Z'])
+    assert.equal(editionYear({ released: bad }), null, `"${bad}"`);
+  assert.equal(editionYear({}), null);
+  assert.equal(editionYear(undefined), null);
+  assert.equal(editionYear(null), null);
+});
+
+test('a date is written as the pages write it: day, month in full, year', () => {
+  assert.equal(longDate('2031-02-03'), '3 February 2031');
+  assert.equal(longDate('2031-12-31'), '31 December 2031');
+  assert.equal(longDate('not a date'), 'not a date');
+  assert.equal(longDate('2031-13-01'), '2031-13-01', 'a month that does not exist is not turned into a word');
+});
+
+// ---------------------------------------------------------------- the sub-line of a distance tile, every combination
+
+test('the edition phrase, with each of version and date present or absent, and with no entry', () => {
+  const v = '9.8.7';
+  const released = '2031-02-03';
+  assert.equal(editionText({ version: v, released }), 'SeaRoute 9.8.7 · 2031');
+  assert.equal(editionText({ released }), 'SeaRoute · 2031');
+  assert.equal(editionText({ version: v }), `SeaRoute 9.8.7 · ${NOT_STATED}`);
+  assert.equal(editionText({}), `SeaRoute · ${NOT_STATED}`);
+  assert.equal(editionText({ version: v, released: 'soon' }), `SeaRoute 9.8.7 · ${NOT_STATED}`, 'a date that is not a day is no year');
+  // the registry has not loaded: the label without version and year, never "undefined" and never "year not stated"
+  assert.equal(editionText(undefined), 'SeaRoute');
+  assert.equal(editionText(null), 'SeaRoute');
+});
+
+test('the sub-line of a distance tile reads "Atlas estimate · SeaRoute <version> · <year>", with "main ports" where the lane has options', () => {
+  const full = { version: '9.8.7', released: '2031-02-03' };
+  assert.equal(routingSub(full), 'Atlas estimate · SeaRoute 9.8.7 · 2031');
+  assert.equal(routingSub(full, {}), 'Atlas estimate · SeaRoute 9.8.7 · 2031');
+  assert.equal(routingSub(full, { mainPorts: false }), 'Atlas estimate · SeaRoute 9.8.7 · 2031');
+  assert.equal(routingSub(full, { mainPorts: true }), 'Atlas estimate · SeaRoute 9.8.7 · 2031 · main ports');
+  assert.equal(routingSub({ released: full.released }), 'Atlas estimate · SeaRoute · 2031');
+  assert.equal(routingSub({ released: full.released }, { mainPorts: true }), 'Atlas estimate · SeaRoute · 2031 · main ports');
+  assert.equal(routingSub({ version: full.version }), `Atlas estimate · SeaRoute 9.8.7 · ${NOT_STATED}`);
+  assert.equal(routingSub({}), `Atlas estimate · SeaRoute · ${NOT_STATED}`);
+  assert.equal(routingSub({}, { mainPorts: true }), `Atlas estimate · SeaRoute · ${NOT_STATED} · main ports`);
+  assert.equal(routingSub(undefined), 'Atlas estimate · SeaRoute');
+  assert.equal(routingSub(undefined, { mainPorts: true }), 'Atlas estimate · SeaRoute · main ports');
+});
+
+test('the tooltip of a distance tile gives the version and the date of the changelog, says the package states no date for the network, and gives no order', () => {
+  const t = routingTitle({ version: '9.8.7', released: '2031-02-03' });
+  assert.equal(
+    t,
+    'Sea route between the typical ports on the SeaRoute network (searoute 9.8.7; its changelog dates this release 3 February 2031; the package states no date for the network itself). Atlas estimate: schematic, not for navigation.',
+  );
+  assert.match(routingTitle({ version: '9.8.7', released: '2031-02-03' }, 'the representative ports'), /^Sea route between the representative ports on the SeaRoute network \(/);
+  // no date: no date is invented
+  const noDate = routingTitle({ version: '9.8.7' });
+  assert.ok(!/changelog dates/.test(noDate) && !/20\d\d/.test(noDate), noDate);
+  assert.match(noDate, /searoute 9\.8\.7;/);
+  // no version
+  const noVersion = routingTitle({ released: '2031-02-03' });
+  assert.match(noVersion, /searoute; its changelog dates the release 3 February 2031;/);
+  // nothing loaded: the sentence without the parenthesis
+  assert.equal(routingTitle(undefined), 'Sea route between the typical ports on the SeaRoute network. Atlas estimate: schematic, not for navigation.');
+  for (const src of [{ version: '9.8.7', released: '2031-02-03' }, { version: '9.8.7' }, { released: '2031-02-03' }, {}, undefined]) {
+    const s = routingTitle(src);
+    assert.ok(!/undefined|null/.test(s), s);
+    assert.ok(!/\b(?:measured|survey)/i.test(s), 'a distance is not called measured');
+  }
+});
+
+// ---------------------------------------------------------------- the sub-line of a laden-days tile
+
+test('the sub-line of laden days names the speed, the assumption and the year the speed was set', () => {
+  assert.equal(ladenSub(12, 2031), 'at 12 kn · Atlas assumption · 2031');
+  assert.equal(ladenSub('11.5', 2031), 'at 11.5 kn · Atlas assumption · 2031');
+  assert.equal(ladenSub(12, '2031'), 'at 12 kn · Atlas assumption · 2031');
+  assert.equal(ladenSub(12, undefined), `at 12 kn · Atlas assumption · ${NOT_STATED}`);
+  assert.equal(ladenSub(12, null), `at 12 kn · Atlas assumption · ${NOT_STATED}`);
+});
+
+// ---------------------------------------------------------------- the real files
+
+test('the registry holds the edition of the network, and its tile text carries a four-digit year', () => {
+  assert.ok(entry, 'the registry has eurostat-searoute');
+  assert.ok(entry.version, 'a version');
+  assert.match(entry.released, /^\d{4}-\d{2}-\d{2}$/);
+  const y = editionYear(entry);
+  assert.ok(Number.isInteger(y) && y >= 2020);
+  for (const opts of [{}, { mainPorts: true }]) {
+    const sub = routingSub(entry, opts);
+    assert.ok(sub.includes(`SeaRoute ${entry.version} · ${y}`), sub);
+    assert.match(sub, /\b\d{4}\b/);
+    assert.ok(!sub.includes(NOT_STATED), sub);
+  }
+  assert.ok(!editionText(entry).includes(NOT_STATED));
+  assert.ok(routingTitle(entry).includes(longDate(entry.released)));
+  assert.ok(routingTitle(entry).includes(`searoute ${entry.version}`));
+});
+
+test('every vessel class that has a speed has an integer year for it, so that no laden-days tile prints without one', () => {
+  let seen = 0;
+  for (const c of classes) {
+    if (c.speed == null) continue;
+    seen++;
+    assert.ok(Number.isInteger(c.speed.y), `${c.id}: speed.y`);
+    assert.ok(c.speed.y >= 2020 && c.speed.y <= new Date().getFullYear(), `${c.id}: speed.y ${c.speed.y}`);
+    assert.ok(c.speed.v > 0);
+    const sub = ladenSub(c.speed.v, c.speed.y);
+    assert.match(sub, /\b\d{4}$/);
+    assert.ok(!sub.includes(NOT_STATED));
+  }
+  assert.ok(seen > 0);
+  // a route reads the speed of its class: every route has a class with a speed
+  const byId = Object.fromEntries(classes.map((c) => [c.id, c]));
+  for (const r of routes) assert.ok(byId[r.vclass]?.speed, `${r.id}: the class ${r.vclass} has a speed`);
+});
+
+test('the calculator of every route that has one dates the traces of its distance and of its speed on the published data', () => {
+  const y = editionYear(entry);
+  let eligible = 0;
+  for (const r of routes) {
+    const d = voyageDefaults(r, null, classes, entry);
+    if (!d.traces.ladenNm) continue;
+    eligible++;
+    assert.equal(d.traces.ladenNm.s, 'eurostat-searoute', r.id);
+    assert.equal(d.traces.ladenNm.y, y, `${r.id}: laden distance`);
+    assert.equal(d.traces.ballastNm.y, y, `${r.id}: ballast distance`);
+    for (const f of ['ladenKn', 'ballastKn']) assert.ok(Number.isInteger(d.traces[f].y), `${r.id}: ${f} has a year`);
+    assert.ok(!JSON.stringify(d.traces).includes(NOT_STATED));
+  }
+  assert.ok(eligible > 100);
+});
+
+// ---------------------------------------------------------------- the views
+
+test('the year helper and the calculator read a release date alike', () => {
+  for (const released of [undefined, '', '2031-02-03', '2031', '03/02/2031', '2031-02-03T10:00:00Z']) {
+    const d = voyageDefaults(routes.find((r) => r.distanceNm > 0 && r.parcelUnit === 't'), null, classes, { version: '9.8.7', released });
+    assert.equal(d.traces.ladenNm.y ?? null, editionYear({ released }), `released ${released}`);
+  }
+});
+
+test('lane and route pages print their distance and laden days through the helpers, not through typed text', () => {
+  for (const rel of ['components/views/LaneView.tsx', 'components/views/RouteView.tsx']) {
+    const t = text(rel);
+    assert.ok(t.includes('routingSub('), `${rel} builds the distance sub-line with routingSub`);
+    assert.ok(t.includes('ladenSub('), `${rel} builds the laden-days sub-line with ladenSub`);
+    assert.ok(!t.includes("'Atlas routing"), `${rel}: "Atlas routing" is no sub-line any more`);
+    assert.ok(!/sub=(?:\{`|")[^`"]*no port, canal or ballast time/.test(t), `${rel}: the definition of the laden days is no sub-line`);
+    assert.ok(!/\b1\.6\.0\b/.test(t), `${rel} types no version`);
+  }
+  // the tiles carry their source and year, so that "Copy citation" cites them
+  for (const rel of ['components/views/LaneView.tsx', 'components/views/RouteView.tsx']) {
+    const t = text(rel);
+    assert.ok(t.includes('s="eurostat-searoute"') && t.includes('editionYear('), `${rel}: the distance tile cites the registry entry and its year`);
+  }
+});
+
+// ---------------------------------------------------------------- the other surfaces: alternatives, lane table, finder, map labels
+
+test('the short edition phrase (alternatives box, finder, map labels) is the same one every surface prints', () => {
+  const src = { version: '9.8.7', released: '2031-02-03' };
+  assert.equal(editionText(src), 'SeaRoute 9.8.7 · 2031');
+  // the closing line of an alternative routing box is the sub-line of a distance tile, without the ports
+  assert.equal(routingSub(src), `Atlas estimate · ${editionText(src)}`);
+  assert.equal(routingSub(undefined), 'Atlas estimate · SeaRoute', 'before the registry has loaded: no year, no "undefined"');
+  assert.equal(routingSub(entry), `Atlas estimate · SeaRoute ${entry.version} · ${entry.released.slice(0, 4)}`);
+});
+
+test('the distance_source cell of the lane CSV: network, package version, date of its changelog, "Atlas estimate"; the entry gives each part', () => {
+  assert.equal(distanceSourceCell({ version: '9.8.7', released: '2031-02-03' }), 'SeaRoute network, searoute 9.8.7 (changelog of 3 February 2031); Atlas estimate');
+  assert.equal(distanceSourceCell({ version: '9.8.7' }), 'SeaRoute network, searoute 9.8.7; Atlas estimate');
+  assert.equal(distanceSourceCell({ released: '2031-02-03' }), 'SeaRoute network (changelog of 3 February 2031); Atlas estimate');
+  assert.equal(distanceSourceCell({}), 'SeaRoute network; Atlas estimate');
+  assert.equal(distanceSourceCell(undefined), 'SeaRoute network; Atlas estimate');
+  assert.equal(distanceSourceCell(entry), `SeaRoute network, searoute ${entry.version} (changelog of ${longDate(entry.released)}); Atlas estimate`);
+});
+
+test('the alternative routing box closes with the edition, not with a bare "Atlas estimate"', () => {
+  const t = text('components/views/shared.tsx');
+  const box = t.slice(t.indexOf('function AltOne('), t.indexOf('export function AltBox('));
+  assert.ok(box.includes("routingSub(sources.value['eurostat-searoute'])"), 'the last box prints routingSub of the registry entry');
+  assert.ok(!/>\s*Atlas estimate\s*</.test(box), 'no line of the box is the bare words "Atlas estimate"');
+  assert.ok(!/\b1\.6\.0\b/.test(box), 'no typed version');
+});
+
+test('the lane table prints its edition once, under the table, and none per row', () => {
+  const t = text('components/LaneTable.tsx');
+  assert.equal(t.split('Distances: Atlas estimate').length - 1, 1, 'one line, written once');
+  assert.ok(t.includes("editionText(sources.value['eurostat-searoute'])"));
+  const row = t.slice(t.indexOf('function LaneLine('), t.indexOf('export default function LaneTable('));
+  assert.ok(!/SeaRoute|editionText|provenance/.test(row), 'a row of the table carries no year');
+  assert.ok(!/\b1\.6\.0\b/.test(t) && !/\b15 March 2026\b/.test(t), 'no typed version or date');
+});
+
+test('the finder names the edition on its distance, on its closing line, and the year of the speed beside the days', () => {
+  const t = text('components/RouteFinder.tsx');
+  assert.ok(t.includes("sources.value['eurostat-searoute']"));
+  assert.ok(t.includes('routingTitle(edition'), 'the title of the distance row names the edition');
+  assert.ok(/vessel classes · \{editionText\(edition\)\} distances/.test(t), 'the closing line names the edition of the distances, after the vessel classes');
+  assert.ok(!/vessel classes, distances/.test(t), 'the old closing line is gone');
+  assert.ok(t.includes('speed?.y'), 'the year of the class speed is read from the catalogue');
+  assert.ok(!/\b1\.6\.0\b/.test(t), 'no typed version');
+});
+
+test('the labels of the map name the edition after the customs source and year, from the registry, and print no year before it has loaded', () => {
+  for (const rel of ['map/modules/routes.ts', 'map/modules/lanes.ts']) {
+    const t = text(rel);
+    assert.ok(t.includes("sources.value['eurostat-searoute']"), `${rel} reads the registry entry when the label is built`);
+    assert.ok(t.includes('editionText('), `${rel} prints the edition phrase`);
+    assert.ok(t.includes('editionYear('), `${rel}: no entry or no date, no suffix`);
+    assert.ok(!/\b1\.6\.0\b/.test(t), `${rel} types no version`);
+  }
+  const routes = text('map/modules/routes.ts');
+  assert.ok(/!r\.standIn \? ` · \$\{editionText\(ed\)\}`/.test(routes), 'a stand-in trace has no distance of its own and carries no edition');
+  const routeLine = routes.split('\n').find((l) => l.includes('class="src-line"')) ?? '';
+  assert.ok(routeLine.includes('${esc(edition)}'), 'the source line of a route label ends with the edition');
+  const laneLine = text('map/modules/lanes.ts').split('\n').find((l) => l.includes('class="src-line"')) ?? '';
+  assert.ok(laneLine.includes('${edition}</div>'), 'the source line of a lane label ends with the edition');
+});
+
+// ---------------------------------------------------------------- the closing line of a route page without a Baltic definition
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** The form of fmtEventDate (src/components/views/EventView.tsx), which the page passes: "2026-01-17" -> "17 Jan 2026". */
+const eventDate = (iso) => {
+  const [y, m, d] = iso.split('-');
+  return `${Number(d)} ${MON[Number(m) - 1]} ${y}`;
+};
+const noDefinition = routes.filter((r) => !r.definition);
+const bare = noDefinition.filter((r) => !r.shareCommodity && !r.history);
+const THREE = ['simandou-china-iron-ore', 'guyana-europe-crude', 'middle-east-japan-products'];
+
+test('the year of the closing line: the corridor year, else the last year of the history, else the date of the notes, else the edition', () => {
+  const ed = { version: '9.8.7', released: '2031-02-03' };
+  const share = { v: 1, u: '%', y: 2019, s: 'atlas' };
+  const history = [{ y: 2001, v: 1 }, { y: 2017, v: 2 }];
+  assert.deepEqual(routeLineYear({ s: 'atlas', shareCommodity: share, history, date: '2020-05-06' }, ed), { y: 2019 });
+  assert.deepEqual(routeLineYear({ s: 'atlas', history, date: '2020-05-06' }, ed), { y: 2017 });
+  assert.deepEqual(routeLineYear({ s: 'atlas', date: '2020-05-06' }, ed, eventDate), { y: '6 May 2020' });
+  assert.deepEqual(routeLineYear({ s: 'news', date: '2020-05-06' }, ed), { y: '2020-05-06' }, 'with no formatter the day is left as it is');
+  assert.deepEqual(routeLineYear({ s: 'atlas' }, ed), { y: 2031, n: 'distance on SeaRoute 9.8.7' });
+  assert.deepEqual(routeLineYear({ s: 'atlas' }, { released: '2031-02-03' }), { y: 2031, n: 'distance on SeaRoute' });
+});
+
+test('an atlas route with nothing else, before the registry has loaded or when it lacks the date: no year invented, no "undefined"', () => {
+  assert.deepEqual(routeLineYear({ s: 'atlas' }, undefined), { n: 'distance on SeaRoute' });
+  assert.deepEqual(routeLineYear({ s: 'atlas' }, null), { n: 'distance on SeaRoute' });
+  assert.deepEqual(routeLineYear({ s: 'atlas' }, { version: '9.8.7' }), { y: NOT_STATED, n: 'distance on SeaRoute 9.8.7' });
+  assert.deepEqual(routeLineYear({ s: 'news' }, { version: '9.8.7', released: '2031-02-03' }), {}, 'a route of another source with no date keeps its source alone: the validator refuses it');
+});
+
+test('every route without a Baltic definition has a year or a date to print, and a stand-in trace is not among them', () => {
+  assert.ok(noDefinition.length > 0);
+  for (const r of noDefinition) {
+    const { y } = routeLineYear(r, entry, eventDate);
+    assert.ok(y !== undefined && y !== NOT_STATED, `${r.id} prints a year or a date`);
+    assert.ok(/^(\d{4}|\d{1,2} [A-Z][a-z]{2} \d{4})$/.test(String(y)), `${r.id}: "${y}" is a year or a day`);
+  }
+  for (const r of routes.filter((x) => x.standIn)) assert.ok(r.definition, `${r.id}: a stand-in trace is a benchmark with a definition, so its page does not carry this line`);
+});
+
+test('the routes with neither a corridor share nor a history are the two atlas routes (the edition) and the news route (the date of its notes), by id', () => {
+  for (const id of THREE) assert.ok(bare.some((r) => r.id === id), `${id} has neither shareCommodity nor history`);
+  const byId = (id) => routes.find((r) => r.id === id);
+  for (const id of ['guyana-europe-crude', 'middle-east-japan-products']) {
+    assert.equal(byId(id).s, 'atlas');
+    assert.deepEqual(routeLineYear(byId(id), entry, eventDate), { y: editionYear(entry), n: `distance on SeaRoute ${entry.version}` }, id);
+  }
+  const news = byId('simandou-china-iron-ore');
+  assert.notEqual(news.s, 'atlas');
+  assert.match(news.date, /^\d{4}-\d{2}-\d{2}$/);
+  const line = routeLineYear(news, entry, eventDate);
+  assert.deepEqual(line, { y: eventDate(news.date) });
+  assert.ok(news.notes.includes(line.y), `the notes of ${news.id} give "${line.y}"`);
+  assert.ok(registry.some((s) => s.id === news.s), 'the source id of the news route is in the registry');
+});
+
+test('the route page passes the year and the note to its closing line, in the form the page writes dates', () => {
+  const t = text('components/views/RouteView.tsx');
+  assert.ok(t.includes('<SourceLine s={r.s} {...routeLineYear(r, edition, fmtEventDate)} />'), 'the closing line takes the year of routeLineYear');
+  assert.ok(!/<SourceLine s=\{r\.s\} \/>/.test(t), 'no closing line without a year');
+  assert.ok(!/\b1\.6\.0\b/.test(t), 'no typed version');
+});
+
+// ---------------------------------------------------------------- the month the pages of the ports were read
+
+const monthName = (m) => `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
+
+test('the line of the month the port pages were read: printed when at least one port names a page, never when none does', () => {
+  assert.equal(portsReadLine('2031-04', [{ s: 'wikipedia' }, { s: null }], monthName), 'Port pages read in April 2031');
+  assert.equal(portsReadLine('2031-04', [null, undefined, { s: 'giignl-2026' }], monthName), 'Port pages read in April 2031');
+  assert.equal(portsReadLine('2031-04', [{ s: null }, { s: undefined }, {}, null], monthName), null, 'every port says "no source page yet": nothing was read');
+  assert.equal(portsReadLine('2031-04', [], monthName), null);
+  for (const bad of [undefined, '', '2031', '2031-4', '2031-13', '2031-00', '2031-04-02', 'April 2031'])
+    assert.equal(portsReadLine(bad, [{ s: 'wikipedia' }], monthName), null, `"${bad}"`);
+});
+
+test('every lane file names the month its port pages were read, and the line is a text or nothing for each of its lanes', () => {
+  const dir = path.join(root, 'data/freight/lanes');
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const file = json(`data/freight/lanes/${f}`);
+    assert.match(file.portsRead ?? '', /^\d{4}-(0[1-9]|1[0-2])$/, `${f}: portsRead`);
+    for (const lane of file.lanes) {
+      const refs = [...lane.load, ...lane.discharge].map((p) => file.ports[p]);
+      const line = portsReadLine(file.portsRead, refs, monthName);
+      const hasPage = refs.some((p) => !!p?.s);
+      assert.equal(line, hasPage ? `Port pages read in ${monthName(file.portsRead)}` : null, `${lane.id}`);
+    }
+  }
+});
+
+test('the lane page and the Route finder print the line once, from the month of the lane file, and the per-port text is unchanged', () => {
+  const lane = text('components/views/LaneView.tsx');
+  assert.equal(lane.split('<PortsRead').length - 1, 1, 'the lane page prints it once');
+  assert.ok(lane.includes('month={file.portsRead}'));
+  assert.ok(lane.includes('<PortSource p={file.ports[p]} />'), 'the text of each port is the same');
+  const finder = text('components/RouteFinder.tsx');
+  assert.equal(finder.split('<PortsRead').length - 1, 1, 'the finder prints it once');
+  assert.ok(finder.includes('month={laneFile?.portsRead}'), 'the month is read from the lane file the finder loads');
+  const shared = text('components/views/shared.tsx');
+  assert.ok(shared.includes('portsReadLine(month, refs, monthYear)'), 'the month is written with monthYear of lib/infra.ts');
+  assert.ok(/no source page yet/.test(shared), 'the words of a port with no page are still there');
+  for (const t of [lane, finder, shared]) assert.ok(!/November 2026|2026-11/.test(t), 'the month is read from the data, not typed');
+});

@@ -1,13 +1,14 @@
 /** Seaborne lane (origin -> destination for one commodity group). */
 import { useEffect } from 'preact/hooks';
 import type { CaveatsFile, HistFlag, LaneFile, Lane, LaneTransit, Route } from '../../types';
-import { countryName, commodityMeta } from '../../lib/data';
+import { countryName, commodityMeta, sources } from '../../lib/data';
+import { editionYear, ladenSub, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { select, year } from '../../lib/store';
 import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack } from '../ui';
-import { AltBox, CommodityChips, HistoryChart, PortSource, RiverNotes, ViaSection, VesselChip, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
+import { AltBox, CommodityChips, HistoryChart, PortSource, PortsRead, RiverNotes, ViaSection, VesselChip, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
 import '../../styles/lane-engine.css';
 
 interface Loaded { file: LaneFile; lane: Lane }
@@ -112,6 +113,8 @@ export default function LaneView({ id }: { id: string }) {
   if (lane.transit2) transits.push({ t: lane.transit2, end: lane.d });
   const who = transitWho(transits.filter((x) => !!x.end).map((x) => ({ end: x.end!, c: x.t.c, landlocked: x.t.landlocked })), countryName);
   const classSpeed = lane.vclass[0] ? vesselById.value[lane.vclass[0]]?.speed : undefined;
+  // undefined until the registry has loaded: the tile then prints the label without version and year
+  const edition = sources.value['eurostat-searoute'];
   const noSpeed = !classSpeed && lacksSpeed(lane.vclass[0]);
   // coast options: "9,251 nm from New Orleans, or 4,352 nm from Kalama"
   const opts = lane.opts ?? [];
@@ -163,11 +166,13 @@ export default function LaneView({ id }: { id: string }) {
           {lane.shareDest != null && !noFigure && !lane.flow.est && (
             <Kpi label={`Share of ${countryName(lane.d)} imports${past ? ` · ${file.y}` : ''}`} value={pct(lane.shareDest, lane.flow.v > 0)} sub={`${pub} · ${file.y}`} title={`Share of ${countryName(lane.d)}'s imports of ${groupName} (${file.s}, ${file.y}); Atlas calc`} />
           )}
-          <Kpi label="Distance" value={`${fmt(lane.distanceNm)} nm`} sub={opts.length ? 'Atlas routing · main ports' : 'Atlas routing'} title={mixed ? 'Along the sea route the atlas draws; this trade also moves overland' : 'Along the mapped sea route'} />
+          <Kpi label="Distance" value={`${fmt(lane.distanceNm)} nm`} sub={routingSub(edition, { mainPorts: opts.length > 0 })} title={`${mixed ? 'Along the sea route the atlas draws; this trade also moves overland' : 'Along the mapped sea route'}. ${routingTitle(edition)}`} s="eurostat-searoute" y={editionYear(edition) ?? undefined} />
           <Kpi
             label="Laden days"
             value={lane.days != null && !noSpeed ? `${fmt(lane.days)} d` : '—'}
-            sub={classSpeed ? `at ${fmt(classSpeed.v)} kn · Atlas assumption` : noSpeed ? 'No assumed speed for this class' : 'Atlas estimate'}
+            sub={classSpeed ? ladenSub(fmt(classSpeed.v), classSpeed.y) : noSpeed ? 'No assumed speed for this class' : 'Atlas estimate'}
+            s={classSpeed ? 'atlas' : undefined}
+            y={classSpeed?.y}
             title={
               classSpeed
                 ? `Distance at the assumed laden service speed of the primary vessel class, ${fmt(classSpeed.v)} kn (Atlas assumption)`
@@ -211,6 +216,7 @@ export default function LaneView({ id }: { id: string }) {
                 <div class="ft-row"><span class="ft-k">Discharge</span><span>{lane.discharge.map((p, i) => <span class="le-port" key={p}>{disP[i]}<PortSource p={file.ports[p]} /></span>)}</span></div>
               )}
             </div>
+            <PortsRead month={file.portsRead} refs={[...lane.load.map((p) => file.ports[p]), ...lane.discharge.map((p) => file.ports[p]), ...transits.map((x) => x.t)]} />
             {distances.length > 0 && (
               <div class="le-dist">
                 {distances.map((x, i) => (

@@ -722,7 +722,27 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   Panamax, Kamsarmax, Supramax and Ultramax; 11.5 kn for Handysize; 12.5 kn for VLCC, MR and
   handy tankers; 13 kn for Suezmax, Aframax, LR1 and LR2; 15.5 kn for VLGCs; 12 kn for mid-size gas
   carriers; and 17 kn for LNG carriers and container ships. These are Atlas assumptions, published
-  with each class (`vessel-classes.json`, source id `atlas`).
+  with each class (`vessel-classes.json`, source id `atlas`). The year printed beside the days (`at 12 kn · Atlas
+  assumption · <year>`) is the year the speed table was set (`speed.y` of the class), an Atlas assumption: it is not the year of
+  a measurement, and the route page's tile and the lane page's tile read it from the same field.
+
+  **Dating of figures.** A figure the atlas computes wears one of four labels, and the year beside it is the year of the newest
+  thing it rests on:
+  - *Atlas estimate*: computed from sources and rules (shares, tonne-miles, a tonnage from a declared value, a distance and its
+    days). The year is that of the newest input: the customs year of the tonnage; for a distance, the year of the release of the
+    SeaRoute edition, written `SeaRoute <version> · <year>` and read from the registry (section 3, "Geometry"). That year is the
+    date of the package's changelog for the version used. It does not say when the sea was surveyed.
+  - *Atlas assumption*: a value the atlas chose (the laden speed of a class, the typical port, the typical class). The year is the
+    year it was set.
+  - *Atlas convention*: a bound the atlas set so that bands neither overlap nor leave a gap. The year is the year it was set.
+  - *read YYYY*: a page that carries no date of its own, read in that year; the year is always said to be the year read.
+
+  The year of a figure is, by kind: the customs year, the marketing year, a quarter (`2Q26`), a span of days ("28 days to" a
+  date), the year of an edition, or "read YYYY". A distance whose edition has no release date prints `year not stated`, and
+  `validate-freight.mjs` refuses the registry that lacks it. The CSV of the lane table of a commodity page names the edition
+  in its `distance_source` column (the network, the version of the package and the date of its changelog, read from the
+  registry) and, for a row that has a distance, ends its `licence` cell with the registry's own text for the network, which says
+  its terms are to be confirmed; the file is offered or not by the sources of the tonnage, as before.
 - **Generated corridors** (`pipeline/freight/generated_routes.py`, called by `build_freight.py`). The 133 hand-written
   routes name 43.5% of the 8,298 Mt of 2024 seaborne tonnes of the 71 customs groups. For the rest, the pairs table
   is grouped, for each group, into corridors: the freight zone of the typical loading port and the zone of the typical
@@ -895,10 +915,12 @@ What each field starts from. Every default has its source and its year beside it
 and the atlas does not supply starts empty.
 - Cargo, t: the parcel of the benchmark definition, when the definition gives it in tonnes (source and year of the definition;
   the smaller one, and the line says so, when the definition allows two sizes, as C5 does); else empty (a route whose definition gives the capacity of its carrier, not a cargo, has none).
-- Laden distance, nm: the distance of the routing chosen, as the Distance tile shows it (the SeaRoute network, no year). The
+- Laden distance, nm: the distance of the routing chosen, as the Distance tile shows it (the SeaRoute network, with the year of
+  its edition, as on the tile). The
   routing is the main one or an alternative that has a distance of its own; the parallel passages listed beside a route have
   none and are not offered. The distance is shown, not typed.
-- Ballast distance, nm: the laden distance of the routing chosen, an Atlas estimate (source id `atlas`, no year): the ship is
+- Ballast distance, nm: the laden distance of the routing chosen, an Atlas estimate (source id `atlas`, with the year of the
+  edition of the laden distance): the ship is
   taken to return in ballast by the same routing. The benchmark definitions give no ballast leg. It is wrong for a backhaul and
   differs from the Baltic's own time-charter equivalent, which counts a ballast leg from a named starting place to the loading
   port. The visitor types another distance, or 0.

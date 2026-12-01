@@ -26,6 +26,7 @@ const base = () => ({
     unit: 'Mt',
     y: 2024,
     s: 'baci',
+    portsRead: '2026-11',
     years: [2023, 2024],
     seaborne: [1, 2],
     world: [1, 2],
@@ -299,19 +300,52 @@ rejects("a generated route with a distance that is not its pair's", withRoutes((
 rejects("a generated route with a class that is not its pair's", withRoutes((d) => (d.routes[0].vclass = 'vlcc')), 'vessel class vlcc');
 rejects('a generated route with other ports', withRoutes((d) => (d.routes[0].to.ports = ['C'])), 'ports are not those');
 rejects('a corridor entry without a customs group', withRoutes((d) => delete d.routes[0].corridor[0].g), 'names its customs group');
-rejects('a corridor entry with neither g nor gs', withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, via: [], corridor: [{ k: 'copper', o: ['AUS'], d: ['CHN'] }] })), 'neither a customs group');
+rejects('a corridor entry with neither g nor gs', withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, s: 'atlas', via: [], corridor: [{ k: 'copper', o: ['AUS'], d: ['CHN'] }] })), 'neither a customs group');
 test('a hand-written corridor entry with gs passes', () => {
-  const { errors } = run(withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, via: [], corridor: [{ k: 'copper', gs: ['copper-ore'], o: ['AUS'], d: ['CHN'] }] })));
+  const { errors } = run(withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, s: 'atlas', via: [], corridor: [{ k: 'copper', gs: ['copper-ore'], o: ['AUS'], d: ['CHN'] }] })));
   assert.deepEqual(errors, []);
 });
 rejects("a generated route whose passages are not its pair's", withRoutes((d) => (d.routes[0].via = ['malacca', 'suez'])), 'every port option');
 rejects("a generated route whose alternatives are not its pair's", withRoutes((d) => (d.routes[0].viaAlt = [])), 'may cross');
 rejects('a pair in two generated corridors', withRoutes((d) => d.routes.push(route({ id: 'gen-coal-y-y' }))), 'is in the corridor of');
 rejects('two routes with one id', withRoutes((d) => d.routes.push(route())), 'appears twice');
+// ---- the closing line of a route page: a year or a date for every route without a definition, a share or a history
+const bare = (extra) => (d) => {
+  d.routes = [route(), { id: 'hand', benchmark: false, via: [], s: 'atlas', ...extra }];
+};
+test('a hand-written route of the atlas with no share and no history passes: its line carries the routing edition', () => {
+  const { errors, status } = run(bare({}));
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+test('a news-sourced route with the ISO date of its notes passes', () => {
+  const { errors } = run(bare({ s: 'simandou-news', date: '2026-01-17' }));
+  assert.deepEqual(errors, []);
+});
+test('a news-sourced route with a corridor share needs no date', () => {
+  const { errors } = run(bare({ s: 'simandou-news', shareCommodity: { v: 1, u: '%', y: 2024, s: 'atlas' } }));
+  assert.deepEqual(errors, []);
+});
+rejects('a route with no definition, share or history and no source id', bare({ s: undefined }), 'has no source id');
+rejects('a news-sourced route with no share, no history and no date', bare({ s: 'simandou-news' }), 'has no date');
+rejects('a route whose date is not an ISO day', bare({ s: 'simandou-news', date: '17 Jan 2026' }), 'is not an ISO date');
+rejects('a route whose date does not exist', bare({ s: 'simandou-news', date: '2026-02-31' }), 'is not an ISO date');
+
+// ---- the month the pages of the ports were read, in the header of every lane file
+test('a lane file with its month of reading passes', () => {
+  const { errors } = run();
+  assert.deepEqual(errors, []);
+});
+rejects('a lane file without the month of reading', (d) => delete d.lane.portsRead, 'portsRead "undefined" is not a month');
+rejects('a lane file whose month of reading is a year', (d) => (d.lane.portsRead = '2026'), 'portsRead "2026" is not a month');
+rejects('a lane file whose month of reading is a day', (d) => (d.lane.portsRead = '2026-11-22'), 'is not a month');
+rejects('a lane file whose month of reading is month 13', (d) => (d.lane.portsRead = '2026-13'), 'is not a month');
+rejects('a lane file whose month of reading is month 0', (d) => (d.lane.portsRead = '2026-00'), 'is not a month');
+
 rejects('a route that names a passage that does not exist', withRoutes((d) => (d.routes[0].via = ['atlantis'])), '"atlantis"');
-rejects('a route whose shareOn is not a generated route', withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, via: [], shareNa: 'x', shareOn: 'hand' })), 'shareOn "hand"');
+rejects('a route whose shareOn is not a generated route', withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, s: 'atlas', via: [], shareNa: 'x', shareOn: 'hand' })), 'shareOn "hand"');
 test('a route whose shareOn is a generated route passes', () => {
-  const { errors } = run(withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, via: [], shareNa: 'x', shareOn: 'gen-coal-z-z' })));
+  const { errors } = run(withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, s: 'atlas', via: [], shareNa: 'x', shareOn: 'gen-coal-z-z' })));
   assert.deepEqual(errors, []);
 });
 // ---- a benchmark's definition

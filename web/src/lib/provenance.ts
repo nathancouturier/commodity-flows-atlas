@@ -1,0 +1,110 @@
+/**
+ * The words that say where a figure comes from and when: the routing network behind a distance, the speed behind laden days.
+ * Pure text from the registry entry and the vessel class (no signal, no component, no import but types), so that a node test
+ * loads it as it is: `web/scripts/provenance.test.mjs`.
+ *
+ * An entry that is not there is a registry that has not loaded yet: the text then says what it can and prints no year. An entry
+ * that is there without a `released` date is a registry that lacks it: the text says `year not stated`, and the validator refuses
+ * such a registry before it is published.
+ */
+import type { Route, Source } from '../types';
+
+/** The part of a registry entry that names an edition. */
+export type Edition = Pick<Source, 'version' | 'released'>;
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "2026-03-15" -> "15 March 2026"; anything that is not a day is returned as it is. */
+export function longDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso;
+}
+
+/** The year of the release date of an edition ("2026-03-15" -> 2026), null when the entry has none or it is not an ISO day. */
+export function editionYear(src: Pick<Source, 'released'> | null | undefined): number | null {
+  const m = /^(\d{4})-\d{2}-\d{2}$/.exec(src?.released ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * The routing edition as one phrase: `SeaRoute 1.6.0 · 2026`. With no entry (the registry has not loaded) `SeaRoute`; with an entry
+ * and no date `SeaRoute 1.6.0 · year not stated`; with no version `SeaRoute · 2026`.
+ */
+export function editionText(src: Edition | null | undefined): string {
+  if (!src) return 'SeaRoute';
+  const y = editionYear(src);
+  return `SeaRoute${src.version ? ` ${src.version}` : ''} · ${y ?? 'year not stated'}`;
+}
+
+/** The sub-line of a distance tile: `Atlas estimate · SeaRoute 1.6.0 · 2026`, with ` · main ports` where the lane has port options. */
+export function routingSub(src: Edition | null | undefined, opts: { mainPorts?: boolean } = {}): string {
+  return `Atlas estimate · ${editionText(src)}${opts.mainPorts ? ' · main ports' : ''}`;
+}
+
+/**
+ * The tooltip of a distance tile. The date is the one the package's changelog gives for the version: the package states none for
+ * the network itself, and the sentence says so.
+ */
+export function routingTitle(src: Edition | null | undefined, ports = 'the typical ports'): string {
+  const what = `Sea route between ${ports} on the SeaRoute network`;
+  const tail = 'Atlas estimate: schematic, not for navigation.';
+  if (!src) return `${what}. ${tail}`;
+  const date = src.released ? longDate(src.released) : null;
+  const ed = `searoute${src.version ? ` ${src.version}` : ''}`;
+  const dated = date ? `its changelog dates ${src.version ? 'this release' : 'the release'} ${date}; ` : '';
+  return `${what} (${ed}; ${dated}the package states no date for the network itself). ${tail}`;
+}
+
+/** The sub-line of a laden-days tile: `at 12 kn · Atlas assumption · 2026`; the year is the one the class's speed was set (`speed.y`). */
+export function ladenSub(kn: number | string, y: number | string | null | undefined): string {
+  return `at ${kn} kn · Atlas assumption · ${y ?? 'year not stated'}`;
+}
+
+/**
+ * The `distance_source` cell of the lane CSV: the network, the package version and the date of its changelog (both from the
+ * registry entry), and what the atlas did to it. With no entry the cell still names the network and the estimate.
+ */
+export function distanceSourceCell(src: Edition | null | undefined): string {
+  const version = src?.version ? `, searoute ${src.version}` : '';
+  const date = src?.released ? ` (changelog of ${longDate(src.released)})` : '';
+  return `SeaRoute network${version}${date}; Atlas estimate`;
+}
+
+/**
+ * What the closing line of a route page without a Baltic definition prints after its source. The year, in this order: the customs
+ * year the corridor's ports, class and distance were chosen from (`shareCommodity`), the last year of its history, the date of the
+ * route's own notes (a route whose source is a news item), and, for a route of the atlas with none of them, the routing edition the
+ * distance rests on. A route never loses its line: with none of these it has the source alone. With no registry entry (not loaded
+ * yet) the edition prints no year; an entry without a release date says `year not stated`.
+ *
+ * `fmtDate` writes the ISO day of `date` as the page writes dates (`17 Jan 2026`); the default leaves it as it is.
+ */
+export function routeLineYear(
+  r: Pick<Route, 's' | 'date' | 'shareCommodity' | 'history'>,
+  edition: Edition | null | undefined,
+  fmtDate: (iso: string) => string = (iso) => iso,
+): { y?: number | string; n?: string } {
+  if (r.shareCommodity?.y != null) return { y: r.shareCommodity.y };
+  const last = r.history?.[r.history.length - 1];
+  if (last) return { y: last.y };
+  if (r.date) return { y: fmtDate(r.date) };
+  if (r.s === 'atlas' && edition) {
+    return { y: editionYear(edition) ?? 'year not stated', n: `distance on SeaRoute${edition.version ? ` ${edition.version}` : ''}` };
+  }
+  // an atlas route while the registry has not loaded: the line says where the distance comes from and no year yet
+  return r.s === 'atlas' ? { n: 'distance on SeaRoute' } : {};
+}
+
+/**
+ * `Port pages read in November 2026`, or null. The month is the one written into the lane file's header; the line is printed only
+ * when at least one of the ports shown names a page (`s` set): when every port says "no source page yet" nothing was read for the
+ * lane. `fmtMonth` writes "2026-11" as the window writes months (`monthYear` of lib/infra.ts).
+ */
+export function portsReadLine(
+  month: string | undefined,
+  refs: ReadonlyArray<{ s?: string | null } | null | undefined>,
+  fmtMonth: (m: string) => string,
+): string | null {
+  if (!month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return null;
+  return refs.some((p) => !!p?.s) ? `Port pages read in ${fmtMonth(month)}` : null;
+}

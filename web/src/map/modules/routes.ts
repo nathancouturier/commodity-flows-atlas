@@ -13,6 +13,7 @@ import { commodities, commodityMeta, sourceLabel, sources } from '../../lib/data
 import { GROUP_LABEL, SEGMENT_COLOR, loadRoutes, loadRouteGeo, routeMatches, routeTouches, knownSegmentOf, segmentOf, vesselClassList, vesselName } from '../../lib/freight';
 import { escapeHtml as esc, fmt, pctText } from '../../lib/format';
 import { lowerName } from '../../lib/prices';
+import { editionText, editionYear } from '../../lib/provenance';
 
 /**
  * Route line widths, as a fraction of the lane width range: fixed, they do not show a volume
@@ -23,12 +24,15 @@ export const ROUTE_W = { selected: 0.85, benchmark: 0.45, other: 0.3, generated:
 
 function routeLabel(r: Route): string {
   const share = r.shares?.[0];
+  // the distance is the atlas's, routed on the SeaRoute network whoever defines the route; no registry yet or no date in it, no suffix
+  const ed = sources.value['eurostat-searoute'];
+  const edition = editionYear(ed) != null && !r.standIn ? ` · ${editionText(ed)}` : '';
   const what = share ? lowerName((share.g && GROUP_LABEL[share.g]) || (commodityMeta(share.k)?.name ?? share.k)) : '';
   return (
     `<div>${r.benchmark ? `<b>${esc(r.id)}</b> ` : '<b>'}${esc(r.name)}${r.benchmark ? '' : '</b>'}</div>` +
     `<div class="muted">${esc(vesselName(r.vclass))}${r.benchmark ? '' : ' (typical)'}${r.standIn ? ' · stand-in trace, no distance of its own' : ` · ${fmt(r.distanceNm)} nm · ${fmt(r.days)} days`}</div>` +
     (share ? `<div class="num">${pctText(share.f.v)} of seaborne ${esc(what)} (${esc(String(share.f.y))})</div>` : '') +
-    `<div class="src-line">${esc(r.generated ? 'Atlas corridor, generated from customs pairs' : r.s === 'atlas' ? 'Atlas estimate' : sourceLabel(r.s))}${r.discontinued ? ` · discontinued ${esc(r.discontinued)}` : ''}</div>`
+    `<div class="src-line">${esc(r.generated ? 'Atlas corridor, generated from customs pairs' : r.s === 'atlas' ? 'Atlas estimate' : sourceLabel(r.s))}${esc(edition)}${r.discontinued ? ` · discontinued ${esc(r.discontinued)}` : ''}</div>`
   );
 }
 

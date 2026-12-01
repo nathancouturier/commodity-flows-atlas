@@ -11,11 +11,14 @@
  *    sea and transit tonnes adding up to `seaborne` (within 0.1%), the optional `bases` and `notes` well formed, `f` below 64 (bit 4: a row
  *    added from the importer's own declaration, which `added` then names with its source id; bit 5: an estimate made from a volume),
  *    the optional `rest` (the overland part of a pair whose split by mode is known) naming pairs that have a row.
+ *  - the header of every lane file names the month the pages of its ports were read (`portsRead`, "YYYY-MM": the constant of ports.py);
  *  - routes (freight/routes.json): unique ids, every passage named in `via` and `viaAlt` is a chokepoint; a generated corridor
  *    route (`generated`: id "gen-...", never a benchmark, source "atlas", a note that says how it was made, corridor entries
  *    that name a customs group with a pairs file) has no pair in common with another generated route, and its distance,
  *    vessel class, ports and passages (`via`, `viaAlt`) are those of the largest pair of its corridor in the pairs table;
- *    every corridor entry names its customs group (`g`) or the groups of its commodity (`gs`);
+ *    every corridor entry names its customs group (`g`) or the groups of its commodity (`gs`); a route with no Baltic definition, no
+ *    `shareCommodity` and no `history` has a source id and, when that is not `atlas`, the ISO date of its own notes (`date`), so that the
+ *    closing line of its page carries a date; a `date` is always an ISO day;
  *  - vessel classes (freight/vessel-classes.json): a `std` that gives speed or fuel gives both, a laden and a ballast figure each, finite
  *    and above 0, with a source id of sources.json and a year; a `bench` names a class that exists and has a standard vessel with speed
  *    and fuel (the voyage calculator of the route pages reads both);
@@ -247,6 +250,7 @@ export function validateFreight(root, errors) {
     }
     const group = f.replace(/\.json$/, '');
     if (hasPairs && !pairGroups.has(group)) bad(file, `no pairs file freight/pairs/${f}`);
+    if (typeof doc.portsRead !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(doc.portsRead)) bad(file, `portsRead "${doc.portsRead}" is not a month (YYYY-MM): the month the pages of the ports were read (ports.py PORTS_READ)`);
     const ports = doc.ports ?? {};
     for (const [id, port] of Object.entries(ports)) if (port?.basis !== undefined && !PORT_BASES.includes(port.basis)) bad(file, `port ${id}: basis "${port.basis}" is not one of the port bases of ports.py`);
     for (const [id, port] of Object.entries(ports)) if (port?.river !== undefined && riverProblem(port.river)) bad(file, `port ${id}: river ${riverProblem(port.river)}`);
@@ -392,6 +396,11 @@ function validateRoutes(routes, pairDocs, chokepoints, bad) {
     for (const c of r.corridor ?? []) if (!c.g && !(Array.isArray(c.gs) && c.gs.length)) bad('routes.json', `${at}: a corridor entry has neither a customs group (g) nor a list of them (gs)`);
     if (r.definition) checkDefinition(at, r, routes, bad);
     else if (r.benchmark) bad('routes.json', `${at}: a benchmark has no definition`);
+    if (r.date !== undefined && !(typeof r.date === 'string' && ISO_DATE.test(r.date) && new Date(`${r.date}T00:00:00Z`).toISOString().slice(0, 10) === r.date)) bad('routes.json', `${at}: date "${r.date}" is not an ISO date (YYYY-MM-DD)`);
+    if (!r.definition && !r.shareCommodity && !r.history) {
+      if (!r.s) bad('routes.json', `${at}: a route with no definition, no corridor share and no history has no source id`);
+      else if (r.s !== 'atlas' && r.date === undefined) bad('routes.json', `${at}: a route sourced "${r.s}" with no corridor share and no history has no date (the closing line of its page needs one)`);
+    }
     if (r.shareOn !== undefined && (!r.shareNa || !routes.some((x) => x.id === r.shareOn && x.generated))) bad('routes.json', `${at}: shareOn "${r.shareOn}" is not a generated route, or the route has no shareNa that says why`);
     if (!r.generated) {
       if (String(at).startsWith('gen-')) bad('routes.json', `${at}: an id that starts with "gen-" is for a generated route`);

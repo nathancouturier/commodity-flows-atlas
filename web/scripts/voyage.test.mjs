@@ -30,7 +30,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const data = (rel) => JSON.parse(fs.readFileSync(path.join(here, '../../data', rel), 'utf8'));
 const routes = data('freight/routes.json');
 const classes = data('freight/vessel-classes.json');
-const sources = new Set(data('sources.json').map((s) => s.id));
+const registry = data('sources.json');
+const sources = new Set(registry.map((s) => s.id));
+/** The registry entry of the routing network: what the page hands to the calculator as the edition of the distance. */
+const edition = registry.find((s) => s.id === 'eurostat-searoute');
 const classOf = (id) => classes.find((c) => c.id === id);
 const route = (id) => routes.find((r) => r.id === id);
 
@@ -147,7 +150,7 @@ test('every default has a source that exists, and an estimate says so', () => {
   let seen = 0;
   for (const r of eligible) {
     for (const alt of [null, ...routingOptions(r).map((_, i) => i)]) {
-      const { traces, values } = voyageDefaults(r, alt, classes);
+      const { traces, values } = voyageDefaults(r, alt, classes, edition);
       for (const [f, t] of Object.entries(traces)) {
         seen++;
         assert.ok(sources.has(t.s), `${r.id} ${f}: source "${t.s}" is not in sources.json`);
@@ -156,12 +159,12 @@ test('every default has a source that exists, and an estimate says so', () => {
         if (t.s === 'atlas') assert.match(t.n ?? '', /^Atlas (estimate|assumption)/, `${r.id} ${f}: an atlas figure says what it is`);
       }
       for (const [f, v] of Object.entries(values)) if (v != null) assert.ok(traces[f], `${r.id} ${f}: a default with no source`);
-      // the ballast distance: an estimate of the atlas, with no year (it is not a figure of a file)
+      // the ballast distance: an estimate of the atlas, dated as the laden distance it is the same as
       if (values.ballastNm != null) {
         const b = traces.ballastNm;
         assert.equal(b.s, 'atlas');
         assert.equal(b.label, 'Atlas estimate');
-        assert.equal(b.y, undefined);
+        assert.equal(b.y, traces.ladenNm.y);
         assert.match(b.n, /^Atlas estimate/);
         assert.match(b.n, /same routing/);
       }
@@ -179,6 +182,47 @@ test('every default has a source that exists, and an estimate says so', () => {
     }
   }
   assert.ok(seen > 1000);
+});
+
+test('the distance and the speed with no standard vessel carry the year they rest on, and a run without the edition carries none', () => {
+  const year = Number(edition.released.slice(0, 4));
+  assert.ok(Number.isInteger(year) && edition.version, 'the registry holds the edition of the network');
+  let noStandard = 0;
+  for (const r of eligible) {
+    for (const alt of [null, ...routingOptions(r).map((_, i) => i)]) {
+      const d = voyageDefaults(r, alt, classes, edition);
+      // the laden distance: the registry entry of the network, its release year and its version
+      assert.equal(d.traces.ladenNm.s, 'eurostat-searoute', r.id);
+      assert.equal(d.traces.ladenNm.y, year, `${r.id}: the laden distance has the year of the edition`);
+      assert.ok(d.traces.ladenNm.n.includes(`SeaRoute ${edition.version}`), `${r.id}: the edition is named: ${d.traces.ladenNm.n}`);
+      // the ballast distance is the laden one of the routing chosen: the same year
+      assert.equal(d.traces.ballastNm.y, year, `${r.id}: the ballast distance has the year of the edition`);
+      if (!d.vessel) {
+        // the path with no standard vessel: the speeds are the class's assumed one, with the year it was set
+        noStandard++;
+        const speed = classOf(r.vclass).speed;
+        assert.equal(d.traces.ladenKn.y, speed.y, `${r.id}: the laden speed`);
+        assert.equal(d.traces.ballastKn.y, speed.y, `${r.id}: the ballast speed has the year of the laden one`);
+        assert.equal(d.traces.ballastKn.s, 'atlas');
+        assert.equal(d.traces.ballastKn.label, 'Atlas estimate');
+      } else {
+        // the traces of a standard vessel keep the year of its page
+        assert.equal(d.traces.ballastKn.y, d.vessel.y, `${r.id}: unchanged`);
+        assert.equal(d.traces.ladenKn.y, d.vessel.y, `${r.id}: unchanged`);
+      }
+      // with no edition handed in, the traces are what they were: no year on the distance, the name without a version
+      const bare = voyageDefaults(r, alt, classes);
+      assert.equal(bare.traces.ladenNm.y, undefined, r.id);
+      assert.equal(bare.traces.ballastNm.y, undefined, r.id);
+      assert.equal(bare.traces.ladenNm.n, 'SeaRoute network, Atlas routing');
+      assert.deepEqual(bare.values, d.values, 'the edition changes no number');
+      // an entry with no release date gives no year either: the trace never invents one
+      const undated = voyageDefaults(r, alt, classes, { version: edition.version });
+      assert.equal(undated.traces.ladenNm.y, undefined, r.id);
+      assert.equal(undated.traces.ballastNm.y, undefined, r.id);
+    }
+  }
+  assert.ok(noStandard > 0, 'a route whose class has no standard vessel is among the eligible ones');
 });
 
 test('the cargo size of a route whose definition allows two sizes says that the default is the smaller', () => {
@@ -486,6 +530,13 @@ test('the calculator keeps nothing in the browser and writes nothing to the addr
     const text = fs.readFileSync(file, 'utf8');
     for (const word of FORBIDDEN) assert.ok(!text.includes(word), `${rel} mentions ${word}`);
   }
+});
+
+test('the block hands the registry entry of the routing network to the defaults, and rebuilds them when it changes', () => {
+  const text = fs.readFileSync(path.join(here, '../src/components/views/RouteVoyage.tsx'), 'utf8');
+  assert.match(text, /sources\.value\['eurostat-searoute'\]/, 'the entry is read from the registry');
+  assert.match(text, /voyageDefaults\(r, state\.alt, classes, edition\)/);
+  assert.match(text, /\[r, state\.alt, classes, edition\]/, 'the entry is a dependency of the memo: the year appears when the registry has loaded');
 });
 
 test('the module has no import that a browser or a build would be needed for', () => {

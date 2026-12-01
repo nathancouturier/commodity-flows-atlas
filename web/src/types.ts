@@ -710,6 +710,8 @@ export interface Route {
   /** an Atlas corridor generated from the customs pairs table (never a benchmark): ports, class, distance and passages are those of its largest pair */
   generated?: boolean;
   discontinued?: string;
+  /** ISO day of the newest event the notes give, for a route whose source is a news item (read from its own notes) */
+  date?: string;
   roundVoyage?: boolean;
   /** "typical laden leg" when a time-charter trip is drawn as its laden leg */
   drawnAs?: string;
@@ -1150,6 +1152,8 @@ export interface LaneFile {
   unit: string;
   y: number;
   s: string;
+  /** "YYYY-MM": the month the pages named for the ports of this file were read (the gateway modules state it; no row carries its own) */
+  portsRead?: string;
   years: number[];
   /** seaborne total per year (unit): sea and transit pairs, after cleaning */
   seaborne: number[];
