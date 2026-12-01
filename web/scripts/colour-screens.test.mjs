@@ -113,8 +113,8 @@ const EV = {
     },
   },
   routesMeetColonialAtItsEnds: {
-    says: `every route of data/freight/routes.geo.json that comes within ${NEAR_KM} km of the products pipeline does so within ${ROUTE_END_REACH_KM} km of its first end, and none does near its last end, so that away from its first end no route runs beside it`,
-    ok: () => ROUTES_AT_COLONIAL.length > 0 && ROUTES_AT_COLONIAL.every((r) => r.fromFirstEnd <= ROUTE_END_REACH_KM && r.fromLastEnd > ROUTE_END_REACH_KM),
+    says: `every route of data/freight/routes.geo.json that comes within ${NEAR_KM} km of the products pipeline does so within ${ROUTE_END_REACH_KM} km of its first end, and none does near its last end, so that away from its first end no route runs beside it, and at least one Tankers route does come near, which is what makes the two ambers meet there`,
+    ok: () => ROUTES_AT_COLONIAL.some((r) => r.segment === 'tanker') && ROUTES_AT_COLONIAL.every((r) => r.fromFirstEnd <= ROUTE_END_REACH_KM && r.fromLastEnd > ROUTE_END_REACH_KM),
   },
   pipelineNotInLegend: FILE('components/Legend.tsx', /^(?![\s\S]*PIPELINE_COLOR)[\s\S]*Dashed pipeline = not operating/, 'the legend does not key the colours of the pipelines: it holds the overland item and the note on a dashed pipeline only (components/Legend.tsx)'),
   accentRing: FILE('map/modules/infrastructure.ts', /'circle-stroke-color': FAMILY_COLOR\.freight/, 'the accent is the ring of the opened asset (map/modules/infrastructure.ts)'),
@@ -197,7 +197,10 @@ const SUBSEA = PIPELINES.filter((f) => seaShare(f) >= SUBSEA_SEA_SHARE);
  */
 const COLONIAL = PIPELINES.filter((f) => f.properties.product === 'products').map((f) => f.geometry.coordinates);
 const SEGMENT_OF = Object.fromEntries((() => { const v = JSON.parse(read(path.join(ROOT, 'data/freight/vessel-classes.json'))); return Array.isArray(v) ? v : Object.values(v).find(Array.isArray); })().map((v) => [v.id, v.segment]));
-const ROUTE_CLASS = Object.fromEntries((() => { const r = JSON.parse(read(path.join(ROOT, 'data/freight/routes.json'))); return Array.isArray(r) ? r : r.routes; })().map((r) => [r.id, r.vclass]));
+const ROUTE_LIST = (() => { const r = JSON.parse(read(path.join(ROOT, 'data/freight/routes.json'))); return Array.isArray(r) ? r : r.routes; })();
+const ROUTE_CLASS = Object.fromEntries(ROUTE_LIST.map((r) => [r.id, r.vclass]));
+/** The routes the yearly build draws from the customs pairs (`generated: true`): which of them exist, and in which class, is not fixed. */
+const ROUTE_GENERATED = Object.fromEntries(ROUTE_LIST.map((r) => [r.id, Boolean(r.generated)]));
 const distToLeg = (p, a, b) => {
   const k = Math.cos((p[1] * Math.PI) / 180);
   const [ax, ay, bx, by] = [(a[0] - p[0]) * k, a[1] - p[1], (b[0] - p[0]) * k, b[1] - p[1]];
@@ -221,7 +224,7 @@ const ROUTES_AT_COLONIAL = (() => {
         if (line.slice(1).some((b, k) => distToLeg(q, line[k], b) <= NEAR_KM)) near.push(q);
       }
     }
-    if (near.length) out.push({ id: f.properties.id, segment: SEGMENT_OF[ROUTE_CLASS[f.properties.id]], fromFirstEnd: Math.max(...near.map((q) => km(q, ends[0]))), fromLastEnd: Math.min(...near.map((q) => km(q, ends[1]))) });
+    if (near.length) out.push({ id: f.properties.id, generated: ROUTE_GENERATED[f.properties.id], segment: SEGMENT_OF[ROUTE_CLASS[f.properties.id]], fromFirstEnd: Math.max(...near.map((q) => km(q, ends[0]))), fromLastEnd: Math.min(...near.map((q) => km(q, ends[1]))) });
   }
   return out;
 })();
@@ -591,14 +594,16 @@ test('METHODOLOGY states the cue of each pair of the Gas carriers route, the fre
 });
 
 test('METHODOLOGY gives the routes that meet the products pipeline as the data and the line give them', () => {
-  const m = section.match(/at the pipeline's (\w+) end, where (\d+) routes \((\d+) of them Tankers routes\) come within (\d+) km of the line and none does anywhere else along it/);
-  assert.ok(m, 'the section says where and how many routes come within reach of the products pipeline');
+  // only the hand-written routes are counted: the generated corridors are rebuilt from the customs pairs every year, so their number is not a figure the text may keep
+  const m = section.match(/at the pipeline's (\w+) end, where (\d+) hand-written routes \((\d+) of them Tankers routes\) come within (\d+) km of the line, and so do the generated corridors that the yearly build draws there \(their number depends on that build\), and none does anywhere else along it/);
+  assert.ok(m, 'the section says where and how many hand-written routes come within reach of the products pipeline');
   assert.equal(COLONIAL.length, 1, 'the one products pipeline');
   const port = JSON.parse(read(path.join(ROOT, 'data/infrastructure/ports.geojson'))).features.find((f) => f.properties.name === m[1]);
   assert.ok(port, `${m[1]} is a port of data/infrastructure/ports.geojson`);
   assert.ok(km(COLONIAL[0][0], port.geometry.coordinates) < ROUTE_END_REACH_KM, `${m[1]} is within ${ROUTE_END_REACH_KM} km of the first end of the line`);
-  assert.equal(num(m[2]), ROUTES_AT_COLONIAL.length, 'the routes within reach of the line');
-  assert.equal(num(m[3]), ROUTES_AT_COLONIAL.filter((r) => r.segment === 'tanker').length, 'of which Tankers routes');
+  const hand = ROUTES_AT_COLONIAL.filter((r) => !r.generated);
+  assert.equal(num(m[2]), hand.length, 'the hand-written routes within reach of the line');
+  assert.equal(num(m[3]), hand.filter((r) => r.segment === 'tanker').length, 'of which Tankers routes');
   assert.equal(num(m[4]), NEAR_KM);
   assert.ok(EV.routesMeetColonialAtItsEnds.ok(), 'all of them at the first end of the line');
 });
@@ -627,11 +632,13 @@ test('METHODOLOGY defines `place` by what ALLOWED uses it for: the products pipe
   assert.ok(def[1].includes('the alert colour is drawn on no map mark'), 'the clause of the alert colour, in the section\'s words');
 });
 
-test('METHODOLOGY counts the container routes as the data does, and the legend does not name the class', () => {
-  const routes = JSON.parse(read(path.join(ROOT, 'data/freight/routes.json')));
-  const n = (Array.isArray(routes) ? routes : routes.routes).filter((r) => r.vclass === 'container').length;
-  const WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-  assert.ok(n >= 1 && n < WORD.length, 'the number of container routes has a word');
-  assert.match(section, new RegExp(`Container class is drawn on ${WORD[n]} routes`), `the section says that ${WORD[n]} routes are Container (data/freight/routes.json)`);
-  assert.match(src('components/Legend.tsx'), /const SEGMENTS: Segment\[\] = \['dry', 'tanker', 'gas'\];/, 'the legend of the routes lists three classes, and Container is not one');
+test('METHODOLOGY says the container routes are fewer than those of each class the legend names, as the data has them, and the legend does not name the class', () => {
+  // no number: the container routes are all generated corridors, which the yearly build can add, drop or reclassify
+  const count = (seg) => ROUTE_LIST.filter((r) => SEGMENT_OF[r.vclass] === seg).length;
+  const legend = src('components/Legend.tsx').match(/const SEGMENTS: Segment\[\] = \[((?:'\w+',? ?)+)\];/);
+  assert.ok(legend, 'the legend lists the classes of the routes');
+  const named = [...legend[1].matchAll(/'(\w+)'/g)].map((x) => x[1]);
+  assert.deepEqual(named, ['dry', 'tanker', 'gas'], 'the legend of the routes lists three classes, and Container is not one');
+  assert.match(section, /The Container class is drawn on fewer routes than any of the three classes the legend names/, 'the section says the Container class has fewer routes than each class of the legend');
+  for (const seg of named) assert.ok(count('container') < count(seg), `fewer container routes (${count('container')}) than ${seg} routes (${count(seg)}) in data/freight/routes.json`);
 });

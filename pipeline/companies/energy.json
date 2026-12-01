@@ -1710,13 +1710,13 @@
     "own": "listed",
     "detail": "Canadian uranium company, Saskatoon; McArthur River/Key Lake and Cigar Lake (Saskatchewan), JV Inkai (Kazakhstan)",
     "fig": {
-     "v": 8078,
+     "v": 8080,
      "u": "t",
      "what": "uranium production (tU), Cameco share",
      "y": 2025,
      "s": "company-reports",
      "url": "https://www.cameco.com/invest/financial-information/quarterly-reports/2025/q4",
-     "n": "Stated as 21.0 million pounds of uranium (U3O8), Cameco share; converted at 0.45359 kg per pound and 0.848 kg of uranium per kg of U3O8."
+     "n": "Stated as 21.0 million pounds of uranium (U3O8), Cameco share; converted at 0.45359 kg per pound and 0.848 kg of uranium per kg of U3O8: 21.0 x 0.45359 x 0.848 = 8,077.5 t, kept to the three figures of the filing."
     },
     "s": "company-reports",
     "url": "https://www.cameco.com/invest/financial-information/quarterly-reports/2025/q4",

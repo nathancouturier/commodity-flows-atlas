@@ -2484,7 +2484,9 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   LNG sold in Mt, a fleet in ships) form a block ordered by value; each other kind of figure forms its own block;
   rows without a figure follow in the order of the file. Bases differ inside a block (attributable, 100%, a
   company's share), and each row says which; fleets are blocked by their basis too (owned, chartered-in, leased,
-  managed, with ships on order), and a fleet of several kinds of ship is written in the text, not ranked. The basis
+  managed, with ships on order). A fleet figure counts all the ships of the company that its row names, so on a class page it is the
+  company's whole fleet and not its ships of that class; the row's note gives the split where the filing does (Scorpio Tankers: 93 ships,
+  14 of them Handymax), and the fleet is ranked with the others of its basis whatever the mix of its ships. The basis
   is read from the words of the row's `what` ("owned", "leased", "chartered", "managed", and "on order" or its like):
   a fleet that a company reports as owned together with ships sold and leased back ("owned or sale and leaseback") is
   ranked with the owned fleets, and the row's own words say what it holds. Rows are ordered by value within a block
@@ -2652,9 +2654,11 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   Controls panel. What it does not cover: the names of a smaller rank may be cut by the edge of the screen and by the panels, as
   on any map that is panned, a name can be seen cut for the time of a move, since the rule runs when the camera stops, and the
   zoom and Reset view buttons are not looked at: on a phone a name of the largest class can cross them by a few pixels (a
-  reviewer's pixel comparison found a box 8 px wide crossing the group of the two buttons by 2 px at the first view at 320 by 568,
-  and a box of 80 by 32 px, which may hold smaller names, overlapping it over 28 by 22 px at 390 by 844 with a page open; no such
-  case at the 28 other sizes and states looked at). The buttons are left out of `OVERLAYS` on purpose: adding them would take a
+  reviewer's pixel comparison found a box 8 px wide crossing the group of the two buttons by 2 px at 320 by 568, and found it
+  again in most of the states driven there (the first view, the Legend open or closed, a page closed, the History bar open or
+  closed; not with a page or the price drawer open); at 390 by 844 it found it once, with a page open, a box of 80 by 32 px,
+  which may hold smaller names, overlapping the group over 28 by 22 px; it found no such case at 768, 1,024, 1,280 and 1,440
+  px wide). The buttons are left out of `OVERLAYS` on purpose: adding them would take a
   country name off the first view of a phone, which has not been looked at.
 - **Scale bar.** From zoom 4 the map shows a scale bar in nautical miles under its buttons (the map library's own
   control, 100 px wide at most; the unit of the distances on the freight pages). A nautical mile is 1,852 metres. The
@@ -2867,8 +2871,9 @@ module, and the same test reads this section and fails if a number written here 
   reason. `dash`: a pattern. `glyph`: a shape, the ring and badge of a status. `label`: a word beside the colour, in the
   legend or in the hover (for the four pairs of a lane and a pipeline the word is in the hover of the pipeline only, because
   the legend does not key the colours of the pipelines). `place`: the marks are not drawn where each other is: the
-  products pipeline lies on land and a Tankers route at sea, except at the pipeline's Houston end, where 17 routes (9 of them Tankers
-  routes) come within 11 km of the line and none does anywhere else along it (read from `data/freight/routes.geo.json`
+  products pipeline lies on land and a Tankers route at sea, except at the pipeline's Houston end, where 12 hand-written routes (8 of them Tankers
+  routes) come within 11 km of the line, and so do the generated corridors that the yearly build draws there (their number
+  depends on that build), and none does anywhere else along it (read from `data/freight/routes.geo.json`
   and the line of the pipeline; there the hover of the pipeline names it and the hover of a route gives its name and its vessel
   class, so the two are told apart by the word and not by the place); the freight cyan rings the opened asset and colours no
   line; and the alert colour is drawn on no map mark. A `dash` or `glyph` cue is backed by a test of
@@ -2913,7 +2918,8 @@ What is not done, and why:
   solid band under the glow, the particles and several routes laid exactly on each other, and longer elements did not help. So on that
   corridor the Energy lane and the Tankers route, and the Metals lane and the Dry bulk route, are told apart only where a line
   stands alone.
-- **The Container class is drawn on four routes** (the test counts them in `data/freight/routes.json`) and is not named in the
-  legend, which lists Dry bulk, Tankers and Gas carriers.
+- **The Container class is drawn on fewer routes than any of the three classes the legend names** (the test compares them in
+  `data/freight/routes.json`; the routes of the class are generated corridors, which the yearly build can add or drop, so no
+  number is kept) and is not named in the legend, which lists Dry bulk, Tankers and Gas carriers.
 
 These are choices made without the owner, listed in PROGRESS.md.

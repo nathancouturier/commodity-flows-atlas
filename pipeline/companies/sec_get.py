@@ -20,7 +20,8 @@
   one by one, and never a listing or a search.
 - A path that robots.txt of the host disallows for every agent is refused. The file is fetched once per host and kept
   when the answer settles it: 200 (the file is read), 404 or 410 (there is no robots file). Any other answer (a redirect,
-  a 5xx, no answer at all) is recorded, stops the run with its code and never counts as an answer: the next run asks again.
+  a 5xx, no answer at all) is recorded, stops the run with its code and never counts as an answer: the next run asks again,
+  except a 403 or a 429, which write the stop file and stop every later run, as on any address.
 - A body that is cut short or corrupt (an incomplete read, a bad gzip stream) is recorded as a failed request (-1) and
   nothing is saved; the run goes on to the next address.
 - Every response body is saved under raw/sec-edgar/ at the root of the repository (not tracked; file name: a hash of
@@ -54,7 +55,7 @@ LOCK = os.path.join(CACHE, ".lock")
 CLIENT = "research-script/1.0"
 STOPPED = -2  # fetch() sentinel: the stop file exists, nothing was sent
 NO_ROBOTS = (404, 410)  # the answers that mean "this host has no robots file"
-ROBOTS_ANSWERS = (200,) + NO_ROBOTS  # the only answers about robots.txt that are kept: any other is asked again at the next run
+ROBOTS_ANSWERS = (200,) + NO_ROBOTS  # the only answers about robots.txt that are kept: any other is asked again at the next run (a 403 or a 429 stops for good)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -194,7 +195,7 @@ def main(urls):
             continue
         ok, why = allowed_by_robots(url, contact)
         if ok is None:
-            print(f"STOPPED on robots.txt ({why}): no document is fetched from this host in this run\t{url}")
+            print(f"STOPPED on robots.txt ({why}): no document is fetched in this run\t{url}")
             return 3
         if not ok:
             print(f"REFUSED (robots.txt disallows the path)\t{url}")

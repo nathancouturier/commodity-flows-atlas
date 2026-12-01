@@ -16,6 +16,7 @@ With the saved pages of Natural Earth (the folder that holds ne_50m_cultural.htm
 the two quotations with the pages): NATURALEARTH_BOUNDARIES_PAGES=<folder> .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_borders.py"
 """
 import ast
+import collections
 import csv
 import html
 import json
@@ -54,6 +55,10 @@ NONE_CLAUSE = "some lie in no shape of the map."
 NOTICE = ("Country shapes are Natural Earth's default view (version {version}). " + NOT_ONE_RULE + " " + OWN_CLAUSE + " " + INSIDE_CLAUSE + " "
           + NONE_CLAUSE + " The boundaries, names and designations on the map do not "
           "imply official endorsement or acceptance, and the atlas takes no position on the status of any territory.")
+# the first bullet of "How the figures are made" on the Method tab
+FIRST_BULLET = ("Trade flows between countries come from CEPII BACI, which reconciles the customs declarations of exporters and importers, except those of "
+                "metallurgical coal (EIA and the Queensland Government, by destination). Quantities are in tonnes.")
+OLD_FIRST_BULLET = "come from CEPII BACI, which reconciles the customs declarations of exporters and importers. Quantities"
 BULLET = ("The map follows Natural Earth's default boundaries; the trade flows between countries follow the customs codes of CEPII BACI, except "
           "those of metallurgical coal (EIA and the Queensland Government, by destination), and do not change with the map. A territory that the customs data have no code for has no customs trade flow under its own name.")
 
@@ -386,6 +391,14 @@ class KnownLimits(unittest.TestCase):
         limits = src[src.index("<h3>Known limits</h3>"):]
         self.assertIn("The map follows Natural Earth's default boundaries;", limits[:limits.index("</ul>")])
 
+    def test_the_first_bullet_of_the_method_tab_makes_the_same_exception_for_metallurgical_coal(self):
+        src = read("web", "src", "components", "AboutDialog.tsx")
+        method = src[src.index("function MethodTabView()"):]
+        self.assertEqual(jsx_text(about_item("Trade flows between countries come from")), FIRST_BULLET)
+        self.assertIn("<h3>How the figures are made</h3>\n      <ul>\n        <li>Trade flows between countries come from", method)
+        self.assertNotIn(OLD_FIRST_BULLET, flat(method))
+        self.assertNotIn(OLD_FIRST_BULLET, flat(src))
+
     def test_the_only_pair_flows_that_are_not_customs_ones_are_those_of_metallurgical_coal_and_the_bullet_says_so(self):
         # every flow between two countries is BACI's or an estimate or conversion of the atlas made on customs figures; the exception is metallurgical coal
         outside = {}
@@ -399,6 +412,26 @@ class KnownLimits(unittest.TestCase):
                     outside.setdefault(name, set()).add(flow.get("s"))
         self.assertEqual(list(outside), ["met-coal.json"], "a flow whose source is neither baci nor atlas stands in another file: say so in the bullet")
         self.assertEqual(outside["met-coal.json"], {"eia-coal", "qld-coal-sales"})
+        # the lanes and the pairs of the freight files are drawn from customs flows only: a lane's flow carries its source, a pairs file holds one for
+        # all its rows (and, for the rows the atlas adds from an importer's declaration, `added` names the source of that row)
+        lanes_folder = os.path.join(ROOT, "data", "freight", "lanes")
+        pairs_folder = os.path.join(ROOT, "data", "freight", "pairs")
+        lane_sources, pair_sources, added = collections.Counter(), collections.Counter(), {}
+        for name in sorted(os.listdir(lanes_folder)):
+            if name.endswith(".json"):
+                for lane in load("data", "freight", "lanes", name)["lanes"]:
+                    lane_sources[lane["flow"]["s"]] += 1
+        for name in sorted(os.listdir(pairs_folder)):
+            if name.endswith(".json"):
+                doc = load("data", "freight", "pairs", name)
+                pair_sources[doc["s"]] += 1
+                if doc.get("added"):
+                    added[name] = doc["added"]
+        self.assertTrue(lane_sources and pair_sources)
+        self.assertEqual(set(lane_sources), {"baci", "atlas"}, "a lane whose flow is neither BACI's nor the atlas's: say so in the first bullet of the Method tab")
+        self.assertEqual(set(pair_sources), {"baci", "atlas"}, "a pairs file whose source is neither BACI's nor the atlas's: say so in the first bullet of the Method tab")
+        # the one row added from an importer's declaration (tin ore, Myanmar to China, UN Comtrade) is a row of the atlas, noted as such on its page
+        self.assertEqual(dict(added), {"tin-ore.json": {"MMR-CHN": "comtrade"}}, "a new added row: its source belongs in the first bullet of the Method tab")
         bullet = known_limits_bullet()
         for word in ("metallurgical coal", "EIA", "the Queensland Government", "by destination"):
             self.assertIn(word, bullet)

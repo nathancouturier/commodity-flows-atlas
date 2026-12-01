@@ -362,7 +362,7 @@ function MethodTabView() {
     <>
       <h3>How the figures are made</h3>
       <ul>
-        <li>Trade flows between countries come from CEPII BACI, which reconciles the customs declarations of exporters and importers. Quantities are in tonnes.</li>
+        <li>Trade flows between countries come from CEPII BACI, which reconciles the customs declarations of exporters and importers, except those of metallurgical coal (EIA and the Queensland Government, by destination). Quantities are in tonnes.</li>
         <li>
           Each flow is classed from coastlines, land borders and lists of exceptions given in the methodology: by sea, by sea through a foreign port
           (for a landlocked country), by sea and overland when the split is not known, or overland. Only the first two count as seaborne.
