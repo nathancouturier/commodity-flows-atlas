@@ -6,6 +6,10 @@ table agree with the cache, and the documents say where the figures come from. T
 The sentences quoted from the EIA's pages are kept, with their address and the day they were read, in fixtures/eia_steo_security_quotations.json;
 when the pages saved on 25 November 2026 are on the machine they are compared with them (and the comparison is skipped otherwise).
 
+The limits and the alternatives of the chokepoint pages stand on pages, each with an address and a date: every sentence of a `limits` text and of an
+alternative's note is in fixtures/chokepoint_limits_quotations.json with the passage of the page it rests on, word for word (the figures of the sentence
+must be in it), and the pages named by `limitsSrc` and `src` are the ones the fixture quotes, with the dates it records.
+
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_chokepoints_sources.py"
 """
 import datetime
@@ -27,6 +31,15 @@ VALIDATOR = os.path.join(ROOT, "web", "scripts", "validate-freight.mjs")
 SAVED = "/tmp/claude-0/audit/work/7A/C111/dl"
 ID = "eia-steo-security"
 READ = "read 25 November 2026"
+LIMITS_FIXTURE = os.path.join(ROOT, "pipeline", "tests", "fixtures", "chokepoint_limits_quotations.json")
+PIPELINES = os.path.join(ROOT, "data", "infrastructure", "pipelines.geojson")
+WATCH = os.path.join(ROOT, "pipeline", "common", "release_watch.json")
+SOURCES_FREIGHT = os.path.join(ROOT, "pipeline", "freight", "sources_freight.json")
+# where the pages the sentences rest on were saved (the files are not in the repository: GitHub's machines do not hold them, and the comparison is skipped)
+SAVED_WIKIPEDIA = ["/tmp/claude-0/audit/work/review/GE2/wp", "/tmp/claude-0/audit/work/CF6/wp"]
+SAVED_EIA = {"https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints": "eia_chokepoints.html",
+             "https://www.eia.gov/todayinenergy/detail.php?id=18011": "eia_tie18011.html"}
+DATE_FIELDS = ("y", "published", "updated", "read")
 
 
 def load(path):
@@ -320,6 +333,295 @@ class TheDocumentsSayWhereTheFiguresComeFrom(unittest.TestCase):
                        "build_freight.py", "--from-file PAGE.html --read YYYY-MM", "nothing is scheduled"):
             self.assertIn(needle, u)
         self.assertIn("EIA Global Energy Security Data page", squash(text(os.path.join(ROOT, ".github", "workflows", "watch-releases.yml"))))
+
+
+def saved_page(address):
+    """The local copy of a page a sentence rests on, or None."""
+    if address in SAVED_EIA:
+        path = os.path.join(SAVED, SAVED_EIA[address])
+        return path if os.path.exists(path) else None
+    if address.startswith("https://en.wikipedia.org/wiki/"):
+        title = address.rsplit("/", 1)[1]
+        for folder in SAVED_WIKIPEDIA:
+            path = os.path.join(folder, title + ".html")
+            if os.path.exists(path):
+                return path
+    return None
+
+
+def squeeze(s):
+    """A text as the comparison with a saved page reads it: entities read, citation marks ("[ 3 ]", "[a]") and the shape of quotes ignored, no white space."""
+    s = html.unescape(s).replace("\xa0", " ")
+    s = re.sub(r"\[[^\]]{1,14}\]", "", s)
+    s = s.translate(str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "−": "-"}))
+    return re.sub(r"\s+", "", s)
+
+
+def squeezed_page(path):
+    t = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", "", text(path))
+    return squeeze(re.sub(r"<[^>]+>", "", t))
+
+
+def figures(sentence):
+    """The digit strings of a sentence: "20.1", "300,000"; "1H25" gives "1" and "25"."""
+    return re.findall(r"\d+(?:[.,]\d+)*", sentence)
+
+
+def passages_with_limits(path):
+    return {c["id"]: c for c in load(path) if c.get("limits")}
+
+
+def spec_notes(path):
+    return {(c["id"], i): a["note"] for c in load(path) for i, a in enumerate(c.get("alternatives", [])) if a.get("note")}
+
+
+def layer_label(props):
+    """The label the builder gives a page of the pipeline layer: "Wikipedia" and the title of the article of its address."""
+    from urllib.parse import unquote
+    return f"Wikipedia, {unquote(props['url'].rsplit('/', 1)[1]).replace('_', ' ')}"
+
+
+class TheSentencesOfTheLimitsAndAlternativesStandOnPages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fx = load(LIMITS_FIXTURE)
+        cls.entries = cls.fx["quotations"]
+        cls.data = load(DATA)
+
+    def sentences_of(self, prefix):
+        """The sentences of the fixture under keys that start with `prefix`, in key order: {key: sentence}."""
+        keys = {}
+        for q in self.entries:
+            if q["key"].startswith(prefix):
+                keys.setdefault(q["key"], q["sentence"])
+        return dict(sorted(keys.items(), key=lambda kv: [int(x) if x.isdigit() else x for x in kv[0].split(".")]))
+
+    def test_the_fixture_says_what_it_is_and_every_entry_is_there_once(self):
+        self.assertTrue(self.fx["about"].startswith("Quotations of the sentences of the limits and alternatives of the chokepoint pages"))
+        pairs = [(q["key"], q["address"]) for q in self.entries]
+        self.assertEqual(len(pairs), len(set(pairs)), "one entry for a sentence and a page")
+        every = [(q["address"], quote) for q in self.entries for quote in q["quotations"]]
+        self.assertEqual(len(every), len(set(every)), "a passage of a page is quoted once")
+        for q in self.entries:
+            self.assertEqual(sum(1 for f in DATE_FIELDS if f in q), 1, f"{q['key']}: exactly one date field")
+            self.assertTrue(q["address"].startswith("https://"), q["key"])
+            self.assertTrue(q["quotations"], q["key"])
+            for quote in q["quotations"]:
+                self.assertEqual(quote, squash(quote), f"{q['key']}: spacing is normalised")
+            same = {x["sentence"] for x in self.entries if x["key"] == q["key"]}
+            self.assertEqual(len(same), 1, f"{q['key']}: one sentence under a key")
+
+    def test_the_sentences_of_the_fixture_are_the_limits_of_the_passages_word_for_word(self):
+        for path in (SPEC, DATA):
+            for cid, c in passages_with_limits(path).items():
+                mine = self.sentences_of(f"{cid}.limits.")
+                self.assertTrue(mine, f"{cid}: no sentence of its limits is in the fixture")
+                self.assertEqual(" ".join(mine.values()), c["limits"], f"{os.path.basename(os.path.dirname(path))} {cid}")
+        keys = {q["key"].split(".")[0] for q in self.entries if ".limits." in q["key"]}
+        self.assertEqual(keys, set(passages_with_limits(SPEC)), "a fixture entry for a passage with no limits, or the other way round")
+
+    def test_the_sentences_of_the_fixture_are_the_notes_of_the_alternatives_word_for_word(self):
+        notes = spec_notes(SPEC)
+        for (cid, i), note in notes.items():
+            mine = self.sentences_of(f"{cid}.alt.{i}.")
+            if mine:
+                self.assertEqual(" ".join(mine.values()), note, f"{cid} alternative {i}")
+            else:
+                # only the atlas's own wording has no page: a note with a figure or a page's name needs its quotation
+                self.assertNotRegex(note, r"\d|EIA|Wikipedia", f"{cid} alternative {i}: a note with a figure or a page's name has no quotation")
+
+    def test_every_figure_of_a_sentence_is_in_the_passages_quoted_for_it(self):
+        sentences = {q["key"]: q["sentence"] for q in self.entries}
+        for key, sentence in sentences.items():
+            quoted = " ".join(quote for q in self.entries if q["key"] == key for quote in q["quotations"])
+            for f in figures(sentence):
+                self.assertIn(f, quoted, f"{key}: the figure {f} is not in the quotation")
+
+    def test_a_figure_a_quotation_lacks_is_found(self):
+        # the rule above, on a sentence whose figure the quotation does not hold
+        self.assertEqual([f for f in figures("a depth of 21 m and 300,000 dwt") if f not in "a depth of 20 m and 300,000 dwt"], ["21"])
+
+    def test_no_sentence_of_the_limits_tells_the_visitor_what_to_do_or_names_a_year_of_reading_in_brackets(self):
+        verb = re.compile(r"(?:^|(?<=[.;:] ))(Check|See|Read|Use|Consult|Note|Ask|Look|Visit|Refer|Contact|Verify|Confirm)\b")
+        for path in (SPEC, DATA):
+            for cid, c in passages_with_limits(path).items():
+                self.assertNotRegex(c["limits"], r"\bCheck ", cid)
+                self.assertIsNone(verb.search(c["limits"]), f"{cid}: an imperative addressed to the visitor")
+                self.assertNotRegex(c["limits"], r"\([A-Z][^()]*, \d{4}\)", f"{cid}: the page and its date belong to limitsSrc, not to the sentence")
+                self.assertNotIn("PortWatch", c["limits"], cid)
+
+    def test_the_sentences_the_audit_found_missing_from_the_eia_page_are_gone_or_re_sourced(self):
+        gone = {"hormuz": "deep and wide enough for the largest crude tankers", "suez": "larger ballast VLCCs transit", "bab-el-mandeb": "About 18 miles wide",
+                "bosphorus": "Daylight-only transit"}
+        data = {c["id"]: c for c in self.data}
+        for cid, old in gone.items():
+            self.assertNotIn(old, data[cid]["limits"], cid)
+        self.assertNotIn("Check", data["suez"]["limits"])
+        # the Omani sentence comes back with its own page, Wikipedia's article, and the EIA page is cited only for what it says
+        self.assertIn("Omani", data["hormuz"]["limits"])
+        self.assertEqual([q["address"] for q in self.entries if q["key"] == "hormuz.limits.2"], ["https://en.wikipedia.org/wiki/Strait_of_Hormuz"])
+        self.assertEqual([q["address"] for q in self.entries if q["key"] == "hormuz.limits.1"], [data["hormuz"]["limitsSrc"][0]["url"]])
+        for q in self.entries:
+            if q["key"].startswith(("suez.limits", "bab-el-mandeb.limits", "panama.limits")):
+                self.assertNotIn("eia.gov/international", q["address"], q["key"])
+
+    def test_the_quotations_are_on_the_saved_pages_when_the_pages_are_on_the_machine(self):
+        pages, missing = {}, set()
+        for q in self.entries:
+            path = saved_page(q["address"])
+            if path is None:
+                missing.add(q["address"])
+                continue
+            pages.setdefault(path, squeezed_page(path))
+            for quote in q["quotations"]:
+                self.assertIn(squeeze(quote), pages[path], f"{q['key']}: {quote[:80]}")
+        if missing and not pages:
+            self.skipTest(f"the saved pages are not on this machine ({len(missing)} addresses)")
+
+
+class EveryPageNamedIsRegisteredAddressedAndDated(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load(LIMITS_FIXTURE)["quotations"]
+        cls.registry = {s["id"]: s for s in load(REGISTRY)}
+        cls.data = load(DATA)
+        cls.spec = load(SPEC)
+
+    def pages(self, chokepoints):
+        for c in chokepoints:
+            for i, p in enumerate(c.get("limitsSrc", [])):
+                yield c["id"], f"limitsSrc[{i}]", p, "limits"
+            for j, a in enumerate(c.get("alternatives", [])):
+                for i, p in enumerate(a.get("src", [])):
+                    yield c["id"], f"alternatives[{j}].src[{i}]", p, f"alt.{j}"
+
+    def test_every_passage_with_limits_has_pages_and_no_passage_has_the_old_field(self):
+        for chokepoints in (self.spec, self.data):
+            for c in chokepoints:
+                self.assertNotIn("limitsS", c, c["id"])
+                if c.get("limits"):
+                    self.assertTrue(c.get("limitsSrc"), f"{c['id']}: limits and no limitsSrc")
+                else:
+                    self.assertNotIn("limitsSrc", c, c["id"])
+
+    def test_every_page_has_a_registry_id_an_address_and_exactly_one_date(self):
+        n = 0
+        for cid, where, p, _ in self.pages(self.data):
+            n += 1
+            self.assertIn(p["s"], self.registry, f"{cid} {where}")
+            self.assertRegex(p["url"], r"^https://\S+$", f"{cid} {where}")
+            self.assertEqual(sum(1 for f in DATE_FIELDS if p.get(f) is not None), 1, f"{cid} {where}: exactly one of y, published, updated, read")
+            for f, rule in (("published", r"^\d{4}-\d{2}-\d{2}$"), ("updated", r"^\d{4}-\d{2}-\d{2}$"), ("read", r"^\d{4}-(0[1-9]|1[0-2])$")):
+                if f in p:
+                    self.assertRegex(p[f], rule, f"{cid} {where}")
+                    if f != "read":
+                        datetime.date.fromisoformat(p[f])
+            if "y" in p:
+                self.assertIsInstance(p["y"], int)
+        self.assertGreater(n, 20)
+
+    def test_the_pages_of_a_passage_are_the_pages_its_sentences_were_read_on_with_the_dates_recorded_there(self):
+        for cid, where, p, kind in self.pages(self.spec):
+            key = f"{cid}.{kind}."
+            quoted = [q for q in self.entries if q["key"].startswith(key) and q["address"] == p["url"]]
+            self.assertTrue(quoted, f"{cid} {where}: no sentence of its text is quoted from {p['url']}")
+            for q in quoted:
+                for f in DATE_FIELDS:
+                    self.assertEqual(q.get(f), p.get(f), f"{cid} {where}: {f}")
+        # and the other way round: a page quoted for a sentence is listed for it
+        listed = {(cid, kind, p["url"]) for cid, _, p, kind in self.pages(self.spec)}
+        for q in self.entries:
+            cid, rest = q["key"].split(".", 1)
+            kind = "limits" if rest.startswith("limits") else "alt." + rest.split(".")[1]
+            self.assertIn((cid, kind, q["address"]), listed, f"{q['key']}: quoted from a page its box does not list")
+
+    def test_the_built_file_carries_the_pages_of_the_specification_and_those_of_the_pipeline_layer(self):
+        built = {c["id"]: c for c in self.data}
+        for c in self.spec:
+            b = built[c["id"]]
+            self.assertEqual(b.get("limitsSrc"), c.get("limitsSrc"), c["id"])
+            self.assertEqual(b.get("limits"), c.get("limits"), c["id"])
+            for i, a in enumerate(c.get("alternatives", [])):
+                src = b["alternatives"][i].get("src", [])
+                for p in a.get("src", []):
+                    self.assertIn(p, src, f"{c['id']} alternative {i}")
+                if not a.get("pipelines"):
+                    self.assertEqual(src, a.get("src", []), f"{c['id']} alternative {i}")
+
+    def test_the_hormuz_alternative_shows_the_layers_capacities_and_the_eias_bypass_figure_each_with_its_definition_and_page(self):
+        layer = {f["properties"]["id"]: f["properties"] for f in load(PIPELINES)["features"]}
+        a = next(c for c in self.data if c["id"] == "hormuz")["alternatives"][0]
+        note = a["note"]
+        self.assertTrue(note.startswith("Stated capacities in the atlas's pipeline layer: "))
+        for i in ("east-west-petroline", "adcop"):
+            cap = layer[i]["capacity"]
+            self.assertIn(f"{layer[i]['name']} {cap['v']:,} {cap['u']}", note)
+            self.assertIn({"s": layer[i]["s"], "url": layer[i]["url"], "label": layer_label(layer[i]), "read": layer[i]["read"]}, a["src"])
+        quoted = " ".join(q for e in self.entries if e["key"] == "hormuz.alt.0.1" for q in e["quotations"])
+        self.assertIn("together could provide about 4.7 million b/d of capacity to bypass the strait", note)
+        self.assertIn("4.7 million b/d", quoted)
+        self.assertIn("EIA: ", note)
+        self.assertIn(f"Wikipedia, read {layer['adcop']['read'][:4]})", note, "the layer's own reading year is in the note, said to be the year it was read")
+        self.assertNotRegex(note, r"\(Wikipedia, 2026\)")  # a year that does not say it is the year of reading
+
+
+class TheEiaPageDateIsWrittenOnce(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.registry = {s["id"]: s for s in load(REGISTRY)}
+        cls.data = load(DATA)
+
+    def test_every_updated_date_of_the_eia_page_is_the_registrys_page_date_and_the_watchers_known_date(self):
+        entry = self.registry["eia-chokepoints"]
+        known = next(w for w in load(WATCH) if w["id"] == "eia-chokepoints")["known"]
+        d = datetime.date.fromisoformat(entry["pageUpdated"])
+        self.assertEqual(known, f"{d.strftime('%B')} {d.day}, {d.year}")
+        self.assertIn(f"last updated {long_date(entry['pageUpdated'])}", entry["update"])
+        seen = 0
+        for c in self.data:
+            pages = list(c.get("limitsSrc", [])) + [p for a in c.get("alternatives", []) for p in a.get("src", [])]
+            for p in pages:
+                if p["s"] == "eia-chokepoints":
+                    seen += 1
+                    self.assertEqual(p["updated"], entry["pageUpdated"], f"{c['id']}: {p['url']}")
+                    self.assertEqual(p["url"], entry["url"], c["id"])
+        self.assertGreater(seen, 5)
+        for q in load(LIMITS_FIXTURE)["quotations"]:
+            if q["address"] == entry["url"]:
+                self.assertEqual(q["updated"], entry["pageUpdated"], q["key"])
+
+    def test_the_registry_copies_of_the_two_entries_say_the_same_in_all_three_files(self):
+        for entry_id in ("eia-chokepoints", "sca-rules"):
+            main = self.registry[entry_id]
+            for path in (SOURCES_FILE, SOURCES_FREIGHT):
+                copies = [s for s in load(path) if s["id"] == entry_id]
+                if copies:
+                    self.assertEqual(copies[0], main, f"{os.path.basename(path)}: {entry_id}")
+        self.assertIn("eia-chokepoints", [s["id"] for s in load(SOURCES_FILE)])
+        self.assertIn("sca-rules", [s["id"] for s in load(SOURCES_FREIGHT)])
+
+    def test_the_entry_of_the_2014_article_is_named_for_the_article_it_links_and_says_where_the_wetted_section_is(self):
+        e = self.registry["sca-rules"]
+        quotations = load(LIMITS_FIXTURE)["quotations"]
+        article = next(q for q in quotations if q["address"] == e["url"])
+        self.assertTrue(e["name"].startswith("EIA, Today in Energy: Panama Canal expansion will allow transit of larger ships with greater volumes"))
+        self.assertTrue(e["name"].endswith(long_date(article["published"])))
+        self.assertEqual(e["publisher"], "U.S. Energy Information Administration")
+        self.assertEqual(e["licence"], "No licence stated; facts cited with attribution (terms to be confirmed)")
+        quoted = " ".join(q for x in quotations if x["key"].startswith("suez.limits") for q in x["quotations"])
+        for f in figures(e["use"]):
+            if f != "2026":
+                self.assertIn(f.replace(",", ""), quoted.replace(",", ""), f"the figure {f} of the entry's use is not in a quotation about Suez")
+        self.assertIn("Wikipedia's Suezmax article (read November 2026)", e["use"])
+        self.assertNotIn("Suez Canal Authority", e["name"] + e["use"])
+        suez_pages = [p for c in self.data if c["id"] == "suez" for p in c["limitsSrc"]]
+        self.assertEqual([p["s"] for p in suez_pages].count("sca-rules"), 1)
+        self.assertEqual(next(p for p in suez_pages if p["s"] == "sca-rules")["published"], article["published"])
+
+    def test_panama_limits_no_longer_cite_the_authoritys_fiscal_year_statistics(self):
+        panama = next(c for c in self.data if c["id"] == "panama")
+        self.assertNotIn("pca-stats", [p["s"] for p in panama["limitsSrc"]])
+        self.assertEqual(panama["s"], "pca-stats")  # the traffic reference of the page keeps its source: it is not a limit
 
 
 if __name__ == "__main__":

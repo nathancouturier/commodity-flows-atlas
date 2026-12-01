@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { distanceSourceCell, editionText, editionYear, ladenSub, longDate, portsReadLine, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
+import { distanceSourceCell, editionText, editionYear, ladenSub, longDate, pageDateText, pageDateToken, portsReadLine, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
+import { yearsOf } from '../src/lib/years.ts';
 import { voyageDefaults } from '../src/lib/voyage.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -349,4 +350,74 @@ test('the lane page and the Route finder print the line once, from the month of 
   assert.ok(shared.includes('portsReadLine(month, refs, monthYear)'), 'the month is written with monthYear of lib/infra.ts');
   assert.ok(/no source page yet/.test(shared), 'the words of a port with no page are still there');
   for (const t of [lane, finder, shared]) assert.ok(!/November 2026|2026-11/.test(t), 'the month is read from the data, not typed');
+});
+
+// ---------------------------------------------------------------- the pages a block of sentences rests on, and when they are from
+
+test('the date of a page is written as the block prints it: a year, "published", "updated" or "read"', () => {
+  assert.equal(pageDateText({ y: 2014 }), '2014');
+  assert.equal(pageDateText({ published: '2014-09-17' }), 'published 17 September 2014');
+  assert.equal(pageDateText({ updated: '2026-03-03' }), 'updated 3 March 2026');
+  assert.equal(pageDateText({ read: '2026-11' }), 'read November 2026');
+  assert.equal(pageDateText({ read: '2026-12' }), 'read December 2026');
+  assert.equal(pageDateText({ read: '2026-13' }), 'read 2026-13', 'a month that does not exist is not turned into a word');
+  assert.equal(pageDateText({}), NOT_STATED);
+  assert.equal(pageDateText({ y: undefined, read: undefined }), NOT_STATED);
+});
+
+test('the date token of a page is the one the citation keeps whole, and a ref with no date has none', () => {
+  assert.equal(pageDateToken({ y: 2014 }), '2014');
+  assert.equal(pageDateToken({ published: '2014-09-17' }), '2014-09-17');
+  assert.equal(pageDateToken({ updated: '2026-03-03' }), '2026-03-03');
+  assert.equal(pageDateToken({ read: '2026-11' }), '2026-11');
+  assert.equal(pageDateToken({}), null);
+  for (const t of ['2014', '2014-09-17', '2026-03-03', '2026-11']) assert.deepEqual(yearsOf(t), [t], `the citation keeps ${t} whole`);
+});
+
+const chokepoints = json('data/freight/chokepoints.json');
+const pagesOf = (c) => [...(c.limitsSrc ?? []), ...(c.alternatives ?? []).flatMap((a) => a.src ?? [])];
+
+test('every page of the chokepoint pages prints a date with a four-digit year, never "year not stated", and its own address', () => {
+  const pages = chokepoints.flatMap((c) => pagesOf(c).map((p) => ({ id: c.id, ...p })));
+  assert.ok(pages.length > 20);
+  for (const p of pages) {
+    const t = pageDateText(p);
+    assert.match(t, /\b\d{4}\b/, `${p.id} ${p.url}: ${t}`);
+    assert.notEqual(t, NOT_STATED, `${p.id} ${p.url}`);
+    assert.match(p.url, /^https:\/\/\S+$/, p.id);
+    assert.equal(yearsOf(pageDateToken(p)).length, 1, `${p.id}: one date for the citation`);
+  }
+  // two pages of one publisher are two links: a line never names the same address twice
+  for (const c of chokepoints) for (const list of [c.limitsSrc ?? [], ...(c.alternatives ?? []).map((a) => a.src ?? [])]) assert.equal(new Set(list.map((p) => p.url)).size, list.length, c.id);
+});
+
+test('the date of the EIA page on a chokepoint page is the registry\'s pageUpdated, printed as "updated 3 March 2026" would be', () => {
+  const eia = registry.find((s) => s.id === 'eia-chokepoints');
+  assert.match(eia.pageUpdated, /^\d{4}-\d{2}-\d{2}$/);
+  const pages = chokepoints.flatMap(pagesOf).filter((p) => p.s === 'eia-chokepoints');
+  assert.ok(pages.length > 5);
+  for (const p of pages) assert.equal(pageDateText(p), `updated ${longDate(eia.pageUpdated)}`);
+});
+
+test('the chokepoint page prints its limits and its alternatives through the page line, and a passage with no pages prints no block', () => {
+  const view = text('components/views/ChokepointView.tsx');
+  const ui = text('components/ui.tsx');
+  const block = view.slice(view.indexOf('title="Physical limits"') - 120, view.indexOf('title="Physical limits"') + 260);
+  assert.match(block, /cp\.limits && cp\.limitsSrc && cp\.limitsSrc\.length > 0/, 'the block needs the pages');
+  assert.match(block, /<PagesLine pages=\{cp\.limitsSrc\} \/>/);
+  assert.doesNotMatch(block, /SourceLine/, 'no page-level source line under the limits');
+  assert.doesNotMatch(view, /limitsS\b/);
+  assert.match(view, /a\.src && a\.src\.length > 0 && <PagesLine pages=\{a\.src\} \/>/, 'the pages of an alternative are printed under its box');
+  const line = ui.slice(ui.indexOf('export function PagesLine'), ui.indexOf('// ---------------------------------------------------------------- active disruptions'));
+  assert.match(line, /href=\{p\.url\}/, 'each link goes to its own address');
+  assert.match(line, /pageDateText\(p\)/);
+  assert.match(line, /data-srcs=\{JSON\.stringify\(cited\)\}/, 'the citation reads the line');
+  assert.match(line, /p\.label \?\? shortSource\(p\.s\)\]\)/, 'and gets the name of each page, so that two articles of one source are two entries');
+  assert.match(text('lib/cite.ts'), /\[s, ys, name\] of JSON\.parse\(el\.dataset\.srcs\) as \[string, string\[\], string\?\]\[\]/, 'the citation reads that name');
+  assert.match(line, /pages\.length > 1 \? 'Sources: ' : 'Source: '/);
+  assert.doesNotMatch(line, /registry|sources\.value\[p\.s\]\?\.url/, 'not the registry\'s general address');
+});
+
+test('the years of the limits sentences are not typed in the text of a passage: no page name and year in brackets', () => {
+  for (const c of chokepoints) if (c.limits) assert.doesNotMatch(c.limits, /\([A-Z][^()]*, \d{4}\)/, c.id);
 });

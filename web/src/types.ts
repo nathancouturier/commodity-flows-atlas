@@ -907,14 +907,29 @@ export interface ChokepointTypeNote {
   n: string;
 }
 
+/**
+ * A page a block of sentences rests on, and when: `s` is the registry id, `url` the page's own address (not the registry's general one),
+ * `label` a short name for the link. Exactly one of `y` (a year the document carries), `published` and `updated` ("YYYY-MM-DD", a date the page
+ * states) and `read` ("YYYY-MM", the month it was read, for a page that carries no date).
+ */
+export interface PageRef {
+  s: string;
+  url: string;
+  label?: string;
+  y?: number;
+  published?: string;
+  updated?: string;
+  read?: string;
+}
+
 export interface Chokepoint {
   id: string;
   name: string;
   kind: 'strait' | 'canal' | 'cape' | 'channel' | 'passage';
   at: [number, number];
   limits?: string;
-  /** source id of the depth figures quoted in `limits`, when they do not come from `s` */
-  limitsS?: string;
+  /** the pages the sentences of `limits` rest on, each with its own address and the date it carries or was read: a passage with `limits` has them */
+  limitsSrc?: PageRef[];
   traffic?: Fig;
   /** PortWatch's estimated trade volume of the vessels counted, last 28 days (Mt/day) */
   trafficVol?: Fig;
@@ -935,7 +950,8 @@ export interface Chokepoint {
   typeNotes?: Partial<Record<'dry' | 'tanker' | 'cargo', ChokepointTypeNote>>;
   /** a route of similar length around this passage that the atlas does not count as a choice (or counts as one), one sentence */
   parallelNote?: string;
-  alternatives?: { label: string; extraNm?: number; extraDays?: number; note?: string }[];
+  /** `src`: the pages the figures of `note` rest on (printed under the box) */
+  alternatives?: { label: string; extraNm?: number; extraDays?: number; note?: string; src?: PageRef[] }[];
   events?: string[];
   portwatch?: string;
   /** PortWatch's own name for the counter behind `traffic` and the weekly series (e.g. "Oresund Strait") */

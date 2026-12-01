@@ -5,7 +5,10 @@
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
   "licence": "Public domain (US Government)",
-  "update": "irregular (last updated 3 March 2026)"
+  "update": "irregular (last updated 3 March 2026)",
+  "pageUpdated": "2026-03-03",
+  "access": "Web page, read by hand",
+  "use": "Oil and LNG flows through chokepoints"
  },
  {
   "id": "eia-steo-security",

@@ -1149,7 +1149,7 @@ type, not one commercial class, whose fleet, age and orderbook are not published
     **The note of a ship type** is written once on the passage record (`typeNotes` of `chokepoints.json`, one object by ship type that has
     something to say: the 'at least' sum of the type, PortWatch's volume of the year and its best year, the regime of the cap, the number of groups of
     the type and of those that the cap cuts, a line `line` and its reason `n`), and not in the note of each estimate, where it had been repeated (the same
-    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and was 728,891 at the eleventh release; the weekly job, which rewrites its headline figures, moves the size by a few bytes). The passage page prints the line above the
+    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and was 737,558 at the twelfth release; the weekly job, which rewrites its headline figures, moves the size by a few bytes). The passage page prints the line above the
     list of estimates, and the reason folds. A type has a note where its 'at least' tonnage is above PortWatch's volume of the year, or from 85% of it. PortWatch's
     volume is an estimate made from ship movements, and the atlas's groups are not all the cargo these ships carry: where the atlas's own sum is above it, the ports,
     routes or ship types the atlas assumes probably overstate the passage (Bosphorus and Gibraltar dry bulk, Torres Strait tankers: 207 against 203 Mt, 394 against 384 Mt,
@@ -1222,6 +1222,21 @@ type, not one commercial class, whose fleet, age and orderbook are not published
   counts"); the counts are aggregated, no vessel position or track is used. PortWatch counts the Oresund but not the Great Belt, so the Danish Straits series is
   labelled as Oresund only; it has no counter for the Singapore Strait or for Cape Horn, whose
   page shows the Magellan Strait counter under its own name.
+- **Physical limits and alternatives of a passage** (`limits` and `alternatives` of `pipeline/freight/chokepoints.json`, copied into
+  `data/freight/chokepoints.json`). Each sentence of the limits has a page and a date: the block "Physical limits" of the page lists its
+  pages (`limitsSrc`), each linked at its own address and followed by the date the page carries ("published", "updated") or, for a page
+  that carries none, the month it was read ("read November 2026"); the figures of an alternative's note are listed the same way under
+  its box (`src`). The EIA's chokepoints page is dated by the date it gives for itself (`pageUpdated` of its registry entry, which the
+  monthly release watcher also reads), the 2014 Today in Energy article by its publication date, a Wikipedia article by the month it was
+  read. A sentence that no page read supports is not published: the sentences of this block that the EIA's page does not hold (the
+  Omani traffic separation scheme, the Suez draft and lightering, the width of Bab el-Mandeb, the daylight rule of the Bosporus) were
+  removed or re-sourced to the page that does hold them, and an instruction addressed to the visitor is never a limit. A depth that a
+  page gives for a channel is shown as a depth, not as a draught limit, unless the page says so. The capacities of the pipelines of the
+  atlas's own layer are the layer's stated capacities (the infobox of each Wikipedia article, with the month read); the EIA's own figure
+  for the two Hormuz pipelines together is shown beside them with its definition, and the two are neither added nor reconciled. Every
+  such sentence is kept word for word, with its page, in `pipeline/tests/fixtures/chokepoint_limits_quotations.json`, and a test holds
+  each figure of the text to its quotation. The pages are read by hand each January with the Baltic figures (`docs/UPDATING.md`); no
+  encyclopaedia page is watched.
 - **Incremental update of the traffic**: the weekly job keeps the daily table as a working file,
   `pipeline/cache/portwatch/daily_<year>.csv.gz`, which is **not in git** (the atlas publishes only its
   own weekly averages and comparisons: NOTICE.md, "IMF PortWatch"). On GitHub the job restores it at its

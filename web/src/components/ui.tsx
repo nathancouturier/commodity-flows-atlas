@@ -1,7 +1,7 @@
 /** Small shared UI primitives: switches, ranked bars, KPI tiles, source lines. */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { Alert, Chokepoint, Fig, HistTable, InfraType, Ranked, StatusNote } from '../types';
+import type { Alert, Chokepoint, Fig, HistTable, InfraType, PageRef, Ranked, StatusNote } from '../types';
 import { commodityMeta, countryName, isCountry, load, sourceLabel, sources } from '../lib/data';
 import { trendOf } from '../lib/tableYears';
 import { atlasKind, fmt, fmtEst, pct, fig as fmtFig } from '../lib/format';
@@ -10,6 +10,7 @@ import { select, year } from '../lib/store';
 import { statusClassOf, statusText } from '../lib/infra';
 import { downloadRanked, rankedSources } from '../lib/rankedCsv';
 import { gapLabel, gapTitle } from '../lib/gapRow';
+import { pageDateText, pageDateToken } from '../lib/provenance';
 import { CsvAction } from './CsvAction';
 import { openAbout } from './AboutHost';
 import { checkedLabel } from '../lib/events';
@@ -175,6 +176,32 @@ export function SourcesLine(props: { items: { s: string; y?: number | string }[]
         );
       })}
       {props.n && <> · {props.n}</>}
+    </div>
+  );
+}
+
+/**
+ * "Sources: EIA, World Oil Transit Chokepoints · updated 3 March 2026 · Wikipedia, Strait of Dover · read November 2026": the pages a block
+ * of sentences rests on, each linked at its own address and followed by the date it carries or the month it was read (`pageDateText`).
+ * `data-srcs` carries the same pages, each with its name and its date as one token, so that "Copy citation" (lib/cite.ts) names them.
+ */
+export function PagesLine(props: { pages?: PageRef[] }) {
+  const pages = props.pages;
+  if (!pages?.length) return null;
+  const cited = pages.map((p) => [p.s, [pageDateToken(p)].filter((t): t is string => !!t), p.label ?? shortSource(p.s)]);
+  return (
+    <div class="src-line" data-srcs={JSON.stringify(cited)}>
+      {pages.length > 1 ? 'Sources: ' : 'Source: '}
+      {pages.map((p, i) => (
+        <>
+          {i > 0 && ' · '}
+          <a href={p.url} target="_blank" rel="noopener" title={sources.value[p.s]?.name}>
+            {p.label ?? shortSource(p.s)}
+          </a>
+          {' · '}
+          {pageDateText(p)}
+        </>
+      ))}
     </div>
   );
 }

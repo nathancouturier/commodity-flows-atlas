@@ -26,6 +26,9 @@
  *    that is an ISO date;
  *  - the share rows of a chokepoint (chokepoints.json, `shares`): no note that names a third party the figure was read through ("via" and a capitalised name,
  *    "as reported by ..."), and a row whose source is the EIA's Global Energy Security Data (`eia-steo-security`) has a quarter ("2Q26") for its year;
+ *  - the pages a sentence of a chokepoint page rests on (chokepoints.json): a passage with `limits` has a non-empty `limitsSrc`, and every page of
+ *    `limitsSrc` and of `alternatives[].src` has a source id of sources.json, its own address (starting https://) and exactly one date: `y` (an integer
+ *    year), `published` or `updated` (an ISO day) or `read` ("YYYY-MM"); the old `limitsS` is gone;
  *  - events (freight/events.json): unique ids, a date, every chokepoint, commodity, country and asset an event names
  *    exists in the atlas (the commodity catalogue, the country index, the infrastructure files); an optional date of
  *    check, other source pages (`also`) and price series (`series`: a commodity of the atlas and a series of prices/index.json
@@ -103,6 +106,8 @@ export function validateFreight(root, errors) {
     return;
   }
   const chokepoints = new Set(chk.map((c) => c.id));
+  const registry = read('sources.json');
+  const registryIds = Array.isArray(registry) ? new Set(registry.map((x) => x?.id)) : null;
   // the note of a ship type against PortWatch's volume is written once on the passage (`typeNotes`): a known type, a line and its reason,
   // a known regime of the cap, and no repetition of it in the estimates
   for (const c of chk) {
@@ -119,6 +124,15 @@ export function validateFreight(root, errors) {
       if (THIRD_PARTY_NOTE.test(sh.f?.n ?? '')) errors.push(`${at}: the note names a third party the figure was read through ("${sh.f.n}"); cite the publisher's own table`);
       if (sh.f?.s === 'eia-steo-security' && !/^[1-4]Q\d{2}$/.test(String(sh.f.y ?? ''))) errors.push(`${at}: a figure of the EIA's Global Energy Security Data has a quarter (2Q26) for its year, not "${sh.f?.y}"`);
     }
+    const pages = (list, what) => (Array.isArray(list) ? list : []).forEach((p, i) => {
+      const why = pageRefProblem(p, registryIds);
+      if (why) errors.push(`freight/chokepoints.json: ${c.id} ${what}[${i}]: ${why}`);
+    });
+    if (c.limits && !(Array.isArray(c.limitsSrc) && c.limitsSrc.length)) errors.push(`freight/chokepoints.json: ${c.id} has limits and no limitsSrc: every sentence of the limits rests on a page and a date`);
+    if (c.limitsSrc !== undefined && !c.limits) errors.push(`freight/chokepoints.json: ${c.id} has limitsSrc and no limits`);
+    if (c.limitsS !== undefined) errors.push(`freight/chokepoints.json: ${c.id} still has limitsS, which limitsSrc replaces`);
+    pages(c.limitsSrc, 'limitsSrc');
+    (c.alternatives ?? []).forEach((a, j) => pages(a?.src, `alternatives[${j}].src`));
     for (const e of c.estimates ?? []) {
       if (/PortWatch's (?:volume|estimate for all)/.test(e.f?.n ?? '')) errors.push(`freight/chokepoints.json: ${c.id} ${e.p ?? e.k}: the note of the ship type is repeated in the estimate (it belongs to typeNotes)`);
     }
@@ -322,6 +336,25 @@ function validateRoutingEdition(sources, bad) {
   if (typeof e.version !== 'string' || !e.version.trim()) bad('sources.json', 'eurostat-searoute: version is missing (the builder writes it from the installed package)');
   if (typeof e.released !== 'string' || !ISO_DATE.test(e.released) || new Date(`${e.released}T00:00:00Z`).toISOString().slice(0, 10) !== e.released)
     bad('sources.json', `eurostat-searoute: released "${e.released}" is not an ISO date (YYYY-MM-DD)`);
+}
+
+/**
+ * What is wrong with a page named by a block of sentences (`limitsSrc` and `alternatives[].src` of chokepoints.json; the vessel classes use the
+ * same shape), or null: a source id of the registry (`sourceIds`, when the registry is there), the page's own address, and exactly one date.
+ */
+export function pageRefProblem(p, sourceIds) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return 'is not an object';
+  if (typeof p.s !== 'string' || !p.s || (sourceIds && !sourceIds.has(p.s))) return `source id "${p.s}" is not in sources.json`;
+  if (typeof p.url !== 'string' || !/^https:\/\/\S+$/.test(p.url)) return `address "${p.url}" is not an address starting https://`;
+  if (p.label !== undefined && (typeof p.label !== 'string' || !p.label)) return 'label is empty';
+  const given = ['y', 'published', 'updated', 'read'].filter((k) => p[k] !== undefined && p[k] !== null);
+  if (given.length !== 1) return `has ${given.length ? given.join(' and ') : 'none'} of y, published, updated and read: it needs exactly one`;
+  const [k] = given;
+  const v = p[k];
+  if (k === 'y' && !(Number.isInteger(v) && v >= 1000 && v <= 9999)) return `y "${v}" is not a year`;
+  if ((k === 'published' || k === 'updated') && Number.isNaN(isoDay(v))) return `${k} "${v}" is not an ISO date (YYYY-MM-DD)`;
+  if (k === 'read' && !(typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v))) return `read "${v}" is not a month (YYYY-MM)`;
+  return null;
 }
 
 /**

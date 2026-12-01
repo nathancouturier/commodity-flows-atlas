@@ -7,7 +7,7 @@ import { ESTIMATE_DEFINITION, GROUP_LABEL, chokepointName, loadChokepoints, load
 import { getMap, isTabletLayout, viewPadding } from '../../map/controller';
 import { centerForPadding, passagePadding } from '../../map/camera';
 import { select } from '../../lib/store';
-import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, FoldNote, WayBack } from '../ui';
+import { Section, SourceLine, SourcesLine, PagesLine, Kpi, Skeleton, Placeholder, AlertBanners, FoldNote, WayBack } from '../ui';
 import { TimeChart, DAY, parseDate, parseEnd } from '../charts/TimeChart';
 import type { TimeMarker } from '../charts/TimeChart';
 import { PW_COLORS, PW_DASH, RANGES } from '../charts/pwChart';
@@ -524,11 +524,11 @@ export default function ChokepointView({ id }: { id: string }) {
           <Estimates cp={cp} withDefinition={estimatesNew} small={(g) => !!g && (lanes?.groups[g]?.seaborne ?? Infinity) < 1} />
         )}
         {lanes && laneRows && laneRows.length > 0 && <LaneTable doc={lanes} id={cp.id} name={cp.name} definitionHere={!estimatesNew} estimates={cp.estimates ?? []} />}
-        {cp.limits && (
+        {/* a sentence of the limits stands on a page and a date: with no page the block is not shown */}
+        {cp.limits && cp.limitsSrc && cp.limitsSrc.length > 0 && (
           <Section title="Physical limits">
             <p class="prose">{cp.limits}</p>
-            <SourceLine s={cp.s} />
-            {cp.limitsS && <SourceLine s={cp.limitsS} />}
+            <PagesLine pages={cp.limitsSrc} />
           </Section>
         )}
         {((cp.alternatives && cp.alternatives.length > 0) || cp.detour) && (
@@ -551,6 +551,7 @@ export default function ChokepointView({ id }: { id: string }) {
                   </div>
                 )}
                 {a.note && <div class="muted small" style={{ marginTop: '6px' }}>{a.note}</div>}
+                {a.src && a.src.length > 0 && <PagesLine pages={a.src} />}
               </div>
             ))}
           </Section>

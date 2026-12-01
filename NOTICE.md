@@ -102,8 +102,10 @@ articles and their infoboxes):
 - `data/freight/vessel-classes.json`: the size ranges, typical ships and notes whose source id is
   `wikipedia-vessel-classes` or `wikipedia` (articles Bulk carrier, Capesize, Valemax, Chinamax, Panamax, Handymax,
   Handysize, Oil tanker, Suezmax, Aframax, Chemical tanker, LNG carrier, Q-Max, Q-Flex, Malaccamax, Container ship);
-- `data/freight/chokepoints.json`: the `limits` texts whose `limitsS` is `wikipedia-vessel-classes` (articles Malaccamax,
-  Sunda Strait, Lombok Strait, Drogden, Strait of Dover);
+- `data/freight/chokepoints.json`: the `limits` texts and the notes of the alternatives whose pages (`limitsSrc`, `src`) include a
+  Wikipedia article of the registry entry `wikipedia-vessel-classes` (articles Strait of Hormuz, Strait of Malacca, Malaccamax,
+  Sunda Strait, Lombok Strait, Suezmax, Bab-el-Mandeb, Panamax, Bosporus, Drogden, Strait of Dover, Strait of Magellan), each with its
+  address and the month it was read;
 - the notes of `data/freight/routes.json` that say they take a fact from a Wikipedia article (Handysize);
 - the port tables of `data/freight/lanes/*.json` (the typical ports, transit ports and their notes whose source id is
   `wikipedia`, each with the `url` of its article) and the same ports in `data/freight/pairs/*.json`;

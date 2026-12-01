@@ -7,7 +7,7 @@
  * that is there without a `released` date is a registry that lacks it: the text says `year not stated`, and the validator refuses
  * such a registry before it is published.
  */
-import type { Route, Source } from '../types';
+import type { PageRef, Route, Source } from '../types';
 
 /** The part of a registry entry that names an edition. */
 export type Edition = Pick<Source, 'version' | 'released'>;
@@ -107,4 +107,33 @@ export function portsReadLine(
 ): string | null {
   if (!month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return null;
   return refs.some((p) => !!p?.s) ? `Port pages read in ${fmtMonth(month)}` : null;
+}
+
+/** "2026-11" -> "November 2026"; anything that is not a month is returned as it is. */
+function monthYear(ym: string): string {
+  const m = /^(\d{4})-(\d{2})$/.exec(ym);
+  return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : ym;
+}
+
+/**
+ * When a page named by a block of sentences is from, in the words the block prints: `2014` (a year the document carries),
+ * `published 17 September 2014`, `updated 3 March 2026` (dates the page states) or `read November 2026` (a page that carries no
+ * date: the month it was read). A ref with none of the four says `year not stated`; the validator refuses such a file. A ref
+ * with several is read in that order: the validator refuses it too.
+ */
+export function pageDateText(p: Pick<PageRef, 'y' | 'published' | 'updated' | 'read'>): string {
+  if (p.y != null) return String(p.y);
+  if (p.published) return `published ${longDate(p.published)}`;
+  if (p.updated) return `updated ${longDate(p.updated)}`;
+  if (p.read) return `read ${monthYear(p.read)}`;
+  return 'year not stated';
+}
+
+/**
+ * The same date as one token for the citation (`data-srcs`): `2014`, `2014-09-17`, `2026-03-03`, `2026-11`. The citation keeps such a
+ * token whole (lib/years.ts), where the words above would be cut to their year.
+ */
+export function pageDateToken(p: Pick<PageRef, 'y' | 'published' | 'updated' | 'read'>): string | null {
+  const t = p.y != null ? p.y : p.published ?? p.updated ?? p.read;
+  return t != null && t !== '' ? String(t) : null;
 }

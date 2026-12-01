@@ -632,10 +632,17 @@ def bypass_notes(chk, reg):
                     parts.append(f"{p['name']} {cap['v']:,} {cap['u']}")
             if parts:
                 # the layer's year of reading: `y`, or `read` (year-month) in the newer infrastructure shape
-                src = sorted({f"{names.get(layer[i]['s'], layer[i]['s'])}, {layer[i].get('y') or str(layer[i].get('read', ''))[:4]}"
+                src = sorted({f"{names.get(layer[i]['s'], layer[i]['s'])}, {layer[i].get('y') or 'read ' + str(layer[i].get('read', ''))[:4]}"
                               for i in ids if i in layer})
                 lead = "Stated capacities in the atlas's pipeline layer: " + "; ".join(parts) + f" ({'; '.join(src)})"
                 a["note"] = lead + (". " + a["note"] if a.get("note") else "")
+                # the pages of those capacities, printed under the box with the other pages of the alternative
+                for i in ids:
+                    p = layer.get(i)
+                    if p and p.get("capacity") and p.get("url"):
+                        page = {"s": p["s"], "url": p["url"], "label": f"{names.get(p['s'], p['s'])}, {unquote(p['url'].rsplit('/', 1)[1]).replace('_', ' ')}"}
+                        page.update({"y": p["y"]} if p.get("y") else {"read": str(p.get("read", ""))[:7]})
+                        a.setdefault("src", []).append(page)
 
 
 # Time-charter trips and round voyages have delivery/redelivery areas rather than ports.

@@ -17,11 +17,13 @@
  },
  {
   "id": "sca-rules",
-  "name": "Suez Canal transit limits (20.1 m draft, 1,006 m2 wetted area, 50 m beam)",
-  "publisher": "Suez Canal Authority (via Wikipedia Suezmax and EIA)",
+  "name": "EIA, Today in Energy: Panama Canal expansion will allow transit of larger ships with greater volumes, 17 September 2014",
+  "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/todayinenergy/detail.php?id=18011",
-  "licence": "Public web page, facts cited",
-  "update": "irregular"
+  "licence": "No licence stated; facts cited with attribution (terms to be confirmed)",
+  "update": "irregular",
+  "access": "Web page, read by hand",
+  "use": "Suez Canal transit limits: the article gives the Suezmax draft of 66 feet and width of 164 feet; the wetted section of 1,006 m2 is given in Wikipedia's Suezmax article (read November 2026)"
  },
  {
   "id": "simandou-news",

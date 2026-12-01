@@ -511,6 +511,46 @@ rejects('a row of the EIA table with a year in place of a quarter', withShare(ei
 rejects('a row of the EIA table with a half-year', withShare(eiaFig({ y: '1H26' })), 'has a quarter (2Q26) for its year');
 rejects('a row of the EIA table with no year', withShare(eiaFig({ y: undefined })), 'has a quarter (2Q26) for its year');
 
+// ---- the pages a sentence of a chokepoint page rests on: a page and a date for the limits and for the alternatives
+const eiaPage = (over = {}) => ({ s: 'eia-chokepoints', url: 'https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints', label: 'EIA, World Oil Transit Chokepoints', updated: '2026-03-03', ...over });
+const wikiPage = (over = {}) => ({ s: 'wikipedia-vessel-classes', url: 'https://en.wikipedia.org/wiki/Sunda_Strait', label: 'Wikipedia, Sunda Strait', read: '2026-11', ...over });
+const withPages = (limitsSrc, src) => (d) => {
+  d.sources = [{ id: 'eia-chokepoints' }, { id: 'wikipedia-vessel-classes' }];
+  d.chokepoints[0].limits = 'The strait is 25 m deep.';
+  d.chokepoints[0].limitsSrc = limitsSrc;
+  d.chokepoints[0].alternatives = [{ label: 'Cape', note: 'EIA: the cape is an alternative.', ...(src ? { src } : {}) }];
+};
+test('limits with their pages, and an alternative with its pages, pass', () => {
+  assert.deepEqual(run(withPages([eiaPage(), wikiPage()], [eiaPage()])).errors, []);
+});
+test('every kind of date passes: a year, a published day, an updated day, a month read', () => {
+  const pages = [eiaPage({ updated: undefined, y: 2014 }), eiaPage({ updated: undefined, published: '2014-09-17' }), eiaPage(), wikiPage()];
+  assert.deepEqual(run(withPages(pages, [eiaPage()])).errors, []);
+});
+test('a passage with no limits needs no pages, and an alternative with no pages passes', () => {
+  assert.deepEqual(run((d) => { d.sources = [{ id: 'eia-chokepoints' }]; d.chokepoints[0].alternatives = [{ label: 'Cape', note: 'Atlas wording' }]; }).errors, []);
+});
+rejects('limits with no limitsSrc', (d) => { withPages([eiaPage()])(d); delete d.chokepoints[0].limitsSrc; }, 'has limits and no limitsSrc');
+rejects('limits with an empty limitsSrc', withPages([]), 'has limits and no limitsSrc');
+rejects('a limitsSrc with no limits', (d) => { withPages([eiaPage()])(d); delete d.chokepoints[0].limits; }, 'has limitsSrc and no limits');
+rejects('the old limitsS left in a passage', (d) => { withPages([eiaPage()])(d); d.chokepoints[0].limitsS = 'wikipedia-vessel-classes'; }, 'still has limitsS');
+rejects('a page whose source id is not in the registry', withPages([eiaPage({ s: 'nowhere' })]), 'source id "nowhere" is not in sources.json');
+rejects('a page without an address', withPages([eiaPage({ url: undefined })]), 'is not an address starting https://');
+rejects('a page whose address is not https', withPages([eiaPage({ url: 'http://www.eia.gov/page' })]), 'is not an address starting https://');
+rejects('a page with no date', withPages([eiaPage({ updated: undefined })]), 'none of y, published, updated and read');
+rejects('a page with two dates', withPages([wikiPage({ y: 2026 })]), 'has y and read of y, published, updated and read');
+rejects('a page whose year is a string', withPages([eiaPage({ updated: undefined, y: '2014' })]), 'y "2014" is not a year');
+rejects('a page whose updated day does not exist', withPages([eiaPage({ updated: '2026-02-31' })]), 'updated "2026-02-31" is not an ISO date');
+rejects('a page whose published day is written as text', withPages([eiaPage({ updated: undefined, published: '17 September 2014' })]), 'published "17 September 2014" is not an ISO date');
+rejects('a page whose month read has a day', withPages([wikiPage({ read: '2026-11-22' })]), 'read "2026-11-22" is not a month');
+rejects('a page whose month read is month 13', withPages([wikiPage({ read: '2026-13' })]), 'read "2026-13" is not a month');
+rejects('a page of an alternative that has no date', withPages([eiaPage()], [eiaPage({ updated: undefined })]), 'alternatives[0].src[0]');
+rejects('a page of an alternative whose source id is unknown', withPages([eiaPage()], [eiaPage({ s: 'nowhere' })]), 'alternatives[0].src[0]: source id "nowhere"');
+test('a folder with no registry is not checked for source ids', () => {
+  const { errors } = run((d) => { withPages([eiaPage({ s: 'nowhere' })])(d); delete d.sources; });
+  assert.deepEqual(errors, []);
+});
+
 // ---- the split lane files of the chokepoint pages: one for every passage of the catalogue
 const withLaneRows = (d) => (d.laneRows = { suez: [['coal', 'AUS', 'CHN', 1.2, 1]] });
 test('a split file for every passage, empty where no lane crosses it, passes', () => {

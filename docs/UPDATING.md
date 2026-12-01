@@ -261,6 +261,14 @@ page states them, and the voyage calculator of the route pages (`web/src/lib/voy
 them, so a changed figure moves the defaults of the calculator at the next build. `node web/scripts/validate-freight.mjs` fails
 a standard vessel that gives the speed or the fuel for one leg only, or whose `bench` names a class that has none.
 
+The physical limits and the alternatives of the chokepoint pages (`limits` and `alternatives` in `pipeline/freight/chokepoints.json`) are
+read by hand each January with the Baltic figures, page by page: the pages named by `limitsSrc` and `src` (the month of a Wikipedia
+article is its `read`), the passage of each page that holds the sentence (`pipeline/tests/fixtures/chokepoint_limits_quotations.json`),
+and again whenever the EIA's chokepoints page changes. The release watcher already reads that page (`pipeline/common/release_watch.json`,
+id `eia-chokepoints`): when it opens an issue, `known` there and `pageUpdated` of the registry entry move together, and so do the `updated`
+dates of the pages in `chokepoints.json` (a test requires all three to agree). No encyclopaedia page is watched: a Last-Modified watch of
+a Wikipedia article would open an issue every week.
+
 ### Company filings on sec.gov (by hand, after the annual reports)
 
 The company lists (`pipeline/companies/`) are written by hand; no job reads them. An annual report filed with the SEC
