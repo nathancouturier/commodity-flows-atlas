@@ -1,0 +1,230 @@
+/**
+ * What the polite status line says when a choice changes the view, and when it may say it. Pure and import-free, so that
+ * scripts/announce.test.mjs runs this file as it is; the signals are read by components/Status.tsx.
+ *
+ * The line says only what is true of the view it speaks about. A count of lines is the number the map has drawn for that
+ * very change: each change that can move a line set raises the stamp of that set (`moves`), the map copies the stamp into
+ * the count it writes (`lineCounts`), and a sentence waits for a count that carries the stamp of its own change. If the
+ * count does not arrive within SETTLE_CAP_MS, the sentence is spoken without it.
+ */
+
+/** How long a sentence waits for the counts, the colouring or the title it needs, before it is spoken without them. */
+export const SETTLE_CAP_MS = 2000;
+
+/** A page that a click or a link opened says so this long after, if the focus is still outside its panel. */
+export const OPENED_AFTER_MS = 700;
+
+/** The line sets whose size a sentence can print: `lanes` and `routes` are what the map draws as such. */
+export type LineKey = 'lanes' | 'routes';
+
+/** What a sentence waits for: the count of a line set, the colouring that loaded, the title of the page that opened. */
+export type Need = LineKey | 'colour' | 'title';
+
+/** The part of the view that decides what is said. Ids are compared; names are printed (a name can load after its id). */
+export interface ViewFacts {
+  /** the family tab: 'all', 'energy', 'metals', 'softs' or 'freight' */
+  family: string;
+  /** its name as the panel prints it ("All commodities", "Energy") */
+  familyLabel: string;
+  /** the commodities of the family in the catalogue (all of them for 'all'); 0 while the catalogue is loading */
+  familyCount: number;
+  commodity: string | null;
+  commodityName: string | null;
+  /** the measure the countries are coloured by: 'none' (off), 'production', 'reserves', ... */
+  measure: string;
+  /** what the colouring that is drawn shows, null while one loads or when none is drawn (not the same as off) */
+  colour: { commodity: string; metric: string; year: string | number; source: string } | null;
+  /** ids of the vessel classes chosen, sorted */
+  vessels: string[];
+  /** what the sentence calls them */
+  vesselNames: string[];
+  /** the length of the vessel class list; 0 while it loads */
+  vesselClassCount: number;
+  /** the page that is open, `kind:id`, or '' */
+  page: string;
+  pageKind: string | null;
+  /** the country the map is isolated on (a country page is an isolation), by id and by name */
+  isolated: string | null;
+  isolatedName: string | null;
+  /** the title of the open page, null while it loads */
+  title: string | null;
+  /** the year of the History bar: it moves lines, and its caption says it */
+  year: number | null;
+  /** the layer switches */
+  flows: boolean;
+  routes: boolean;
+}
+
+export type Kind = 'vessels' | 'freight' | 'isolated' | 'released' | 'colour' | 'colour-off' | 'commodity' | 'family' | 'opened';
+
+export interface Plan {
+  kind: Kind;
+  needs: Need[];
+}
+
+/** What is known of a line set: the distinct lines drawn, and the number of the last change that could move it when they were drawn. */
+export interface Entry {
+  n: number;
+  stamp: number;
+}
+
+export type Counts = Partial<Record<LineKey, number | null>>;
+
+/**
+ * The part of the view that each line set depends on: the signals that the effect of `map/modules/lanes.ts` reads
+ * (Physical flows, family, commodity, vessel classes, selection, year) and that of `routes.ts` (vessel classes, the
+ * Freight routes switch, selection). A source test keeps this table and those two files in step: when a module reads
+ * something else, the table is revised, never the test.
+ */
+export const MOVES = {
+  vessels: ['lanes', 'routes'],
+  page: ['lanes', 'routes'],
+  commodity: ['lanes'],
+  family: ['lanes'],
+  year: ['lanes'],
+  flows: ['lanes'],
+  routes: ['routes'],
+} as const satisfies Record<string, readonly LineKey[]>;
+
+const sameList = (p: readonly string[], q: readonly string[]) => p.length === q.length && p.every((v, i) => v === q[i]);
+
+/** The line sets that the change from `a` to `b` can move; none for the first facts. */
+export function moves(a: ViewFacts | null, b: ViewFacts): LineKey[] {
+  if (!a) return [];
+  const hit = new Set<LineKey>();
+  const add = (field: keyof typeof MOVES) => MOVES[field].forEach((k) => hit.add(k));
+  if (!sameList(a.vessels, b.vessels)) add('vessels');
+  if (a.page !== b.page) add('page');
+  if (a.commodity !== b.commodity) add('commodity');
+  if (a.family !== b.family) add('family');
+  if (a.year !== b.year) add('year');
+  if (a.flows !== b.flows) add('flows');
+  if (a.routes !== b.routes) add('routes');
+  return [...hit];
+}
+
+/**
+ * The number of lines the map draws in a set: distinct ids of the features of that kind. A mixed lane is drawn dashed and counts
+ * once; the alternative routings of a selected lane carry the lane's id (kind `lane`) and the `alt` features of a route carry
+ * `<id>:alt` (kind `alt`), so neither is counted again. Routes that were discontinued are not drawn, and so are not counted.
+ */
+export function distinctLines(features: readonly { properties: { id: string; kind?: string } }[], kind: string): number {
+  const ids = new Set<string>();
+  for (const f of features) if (f.properties.kind === kind) ids.add(f.properties.id.replace(/:alt$/, ''));
+  return ids.size;
+}
+
+/** The count of an entry when it was written for this change or a later one; null for a count that predates it. */
+export function usable(entry: Entry | undefined, stamp: number): number | null {
+  return entry && entry.stamp >= stamp ? entry.n : null;
+}
+
+/** Whether lanes.ts draws any lanes on a view: Physical flows on, and a commodity or a family tab that is not Freight. */
+export function lanesDrawn(b: ViewFacts): boolean {
+  return b.flows && (b.commodity != null || b.family !== 'freight');
+}
+
+const sameColourOf = (b: ViewFacts) => b.colour != null && b.colour.metric === b.measure && b.colour.commodity === b.commodityName;
+
+/** Whether the colouring that is drawn is the one the measure and the commodity of these facts ask for (not the one before a change). */
+export function colourLoaded(b: ViewFacts): boolean {
+  return b.measure !== 'none' && sameColourOf(b);
+}
+
+/**
+ * The sentence a change calls for, as a kind and what it must wait for, or null when nothing is worth saying. The first match
+ * of the list wins. A year alone says nothing (the History caption says it); the Search, the Route finder, the price readout
+ * and the copy buttons speak for themselves and are not repeated.
+ */
+export function plan(a: ViewFacts | null, b: ViewFacts): Plan | null {
+  if (!a) return null;
+  // a vessel class chosen, or the classes cleared on the Freight view (cleared anywhere else, the next rule that matches speaks)
+  if (!sameList(a.vessels, b.vessels)) {
+    if (b.vessels.length) return { kind: 'vessels', needs: ['routes'] };
+    if (b.family === 'freight') return { kind: 'freight', needs: ['routes'] };
+  }
+  // a country isolated (a country page is one: it is not also "opened"), or released
+  if (a.isolated !== b.isolated) {
+    if (b.isolated) return { kind: 'isolated', needs: lanesDrawn(b) ? ['lanes', 'routes'] : ['routes'] };
+    if (!b.page) return { kind: 'released', needs: [] };
+  }
+  // the colouring: another measure for the same commodity (a new commodity says itself first)
+  if (a.commodity === b.commodity && a.measure !== b.measure) {
+    if (b.measure === 'none') return { kind: 'colour-off', needs: [] };
+    if (b.commodity != null) return { kind: 'colour', needs: ['colour'] };
+  }
+  // a commodity chosen or cleared; a family header that clears the commodity is a family
+  if (a.commodity !== b.commodity && (b.commodity != null || a.family === b.family)) return { kind: 'commodity', needs: ['lanes'] };
+  if (a.family !== b.family) return b.family === 'freight' ? { kind: 'freight', needs: ['routes'] } : { kind: 'family', needs: [] };
+  // a page that opened: spoken only if nothing else did, and (by the caller) only when the keyboard did not open it
+  if (a.page !== b.page && b.page) return { kind: 'opened', needs: ['title'] };
+  return null;
+}
+
+const n = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
+const end = (s: string) => (s.endsWith('.') ? s : `${s}.`);
+
+/** The sentence of a plan, for the facts `b` and the counts that are usable; '' when it would say something untrue or empty. */
+export function render(p: Plan | null, b: ViewFacts, counts: Counts = {}): string {
+  if (!p) return '';
+  const lanes = counts.lanes ?? null;
+  const routes = counts.routes ?? null;
+  switch (p.kind) {
+    case 'vessels':
+      return `Routes by vessel class: ${b.vesselNames.join(', ')}.${routes != null ? ` ${n(routes, 'route')} shown.` : ''}`;
+    case 'freight': {
+      const body = [b.vesselClassCount > 0 ? n(b.vesselClassCount, 'vessel class', 'vessel classes') : '', routes != null ? `${n(routes, 'route')} shown` : '']
+        .filter(Boolean)
+        .join(', ');
+      return body ? `Freight view: ${body}.` : 'Freight view.';
+    }
+    case 'isolated': {
+      const who = b.isolatedName ?? b.isolated ?? '';
+      if (!who) return '';
+      // with no commodity the lanes are the largest of each commodity group: the sentence says so and counts only the routes;
+      // with none drawn it says that there are none
+      const top = lanesDrawn(b) && b.commodity == null && lanes != null && lanes > 0;
+      const parts = [lanesDrawn(b) && lanes != null ? (top ? 'the largest lanes of each commodity group' : n(lanes, 'lane')) : '', routes != null ? n(routes, 'route') : ''].filter(Boolean);
+      return parts.length ? `${who} isolated: ${parts.join(' and ')} ${top ? 'are ' : ''}shown.` : `${who} isolated.`;
+    }
+    case 'released':
+      return 'All countries shown.';
+    case 'colour':
+      // a colouring that has not loaded is not described: it may never load (a measure without a table)
+      return colourLoaded(b) && b.colour ? end(`${b.colour.commodity}: countries coloured by ${b.measure}, ${b.colour.year}, ${b.colour.source}`) : '';
+    case 'colour-off':
+      return 'Country colours off.';
+    case 'commodity': {
+      const name = b.commodity == null ? 'All commodities' : (b.commodityName ?? b.commodity);
+      return lanes != null ? `${name}: ${n(lanes, 'lane')} shown.` : `${name}.`;
+    }
+    case 'family':
+      return b.familyCount > 0 ? `${b.familyLabel}: ${n(b.familyCount, 'commodity', 'commodities')}.` : `${b.familyLabel}.`;
+    case 'opened':
+      return b.title ? end(`Opened: ${b.title}`) : '';
+  }
+}
+
+/**
+ * What a plan can say now: the counts that carry the stamp it required, and whether everything it waits for is there.
+ * `required` is the stamp of each line set when the plan was made (after the change had raised it).
+ */
+export function gather(p: Plan, b: ViewFacts, entries: Record<string, Entry>, required: Record<string, number>): { counts: Counts; complete: boolean } {
+  const counts: Counts = {};
+  let complete = true;
+  for (const need of p.needs) {
+    if (need === 'lanes' || need === 'routes') {
+      const k = usable(entries[need], required[need] ?? 0);
+      counts[need] = k;
+      if (k == null) complete = false;
+    } else if (need === 'colour') {
+      if (!colourLoaded(b)) complete = false;
+    } else if (!b.title) complete = false;
+  }
+  return { counts, complete };
+}
+
+/** The sentence for the change from `a` to `b` with the counts given; '' for the first facts and for a change that says nothing. */
+export function say(a: ViewFacts | null, b: ViewFacts, counts: Counts = {}): string {
+  return render(plan(a, b), b, counts);
+}

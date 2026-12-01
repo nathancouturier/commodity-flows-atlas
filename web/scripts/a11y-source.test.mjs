@@ -304,3 +304,91 @@ test('a percentage of the monthly table says what it is against, for assistive t
   // the visible figure is the same call as before
   assert.match(pct[0].inner, /\{signedPct\(r\.p\)\}/);
 });
+
+test('the status line is one polite region, mounted once, fed by the pure module', () => {
+  const status = src('components/Status.tsx');
+  const node = elements(status, 'div').filter((e) => /role="status"/.test(e.tag));
+  assert.equal(node.length, 1);
+  for (const attr of ['role="status"', 'aria-live="polite"', 'aria-atomic="true"']) assert.ok(node[0].tag.includes(attr), attr);
+  assert.match(node[0].tag, /class="sr-only"/);
+  const app = src('App.tsx');
+  assert.equal(app.match(/<Status\b/g)?.length, 1, 'App mounts the status line once');
+  assert.equal(app.match(/import \{ Status \} from/g)?.length, 1);
+  // the same node is not mounted anywhere else
+  for (const [file, text] of ALL) if (file !== 'App.tsx') assert.doesNotMatch(text, /<Status\b/, `${file}: a second status line`);
+  // the text is replaced in the next frame, so that the same sentence is spoken twice
+  assert.match(status, /el\.textContent = ''/);
+  assert.match(status, /requestAnimationFrame\(/);
+  // it says nothing before the visitor has acted: a key, a press or the history of the page
+  assert.match(status, /\['keydown', 'pointerdown', 'popstate'\]/);
+  assert.match(status, /!acted/);
+  // a country the catalogue does not have is a page that opened, not an isolation of the map
+  assert.match(status, /!unknownKind\(sel\)/);
+});
+
+test('the status line reads the same clock as the page focus, and the cap of the module', () => {
+  const status = src('components/Status.tsx');
+  assert.match(status, /import \{[^}]*\bkeyboardActivated\b[^}]*\bpeekPageFocus\b[^}]*\} from '\.\.\/lib\/pageFocus'/);
+  assert.match(status, /SETTLE_CAP_MS/);
+  assert.match(status, /OPENED_AFTER_MS/);
+  assert.match(status, /keyboardActivated\(\) \|\| peekPageFocus\(\)/);
+  // no second listener for Enter or Space: the clock is the one of lib/pageFocus.ts
+  assert.doesNotMatch(status, /e\.key === 'Enter'/);
+  assert.match(src('lib/announce.ts'), /export const SETTLE_CAP_MS = \d+;/);
+});
+
+test('the pure module of the status line imports nothing, and no file of it stores or reads the address', () => {
+  const announce = src('lib/announce.ts');
+  assert.doesNotMatch(announce, /^\s*import\b/m, 'announce.ts must run as it is, without a build');
+  const files = ['lib/announce.ts', 'components/Status.tsx', 'lib/chartText.ts', 'components/charts/ChartTable.tsx'].filter((f) => fs.existsSync(path.join(SRC, f)));
+  assert.ok(files.length >= 3);
+  for (const f of files) {
+    for (const word of ['localStorage', 'sessionStorage', 'indexedDB', 'location.', '.hash']) assert.ok(!src(f).includes(word), `${f} holds ${word}`);
+  }
+});
+
+test('the map writes the counts the status line needs, from the one place that draws the lines; the layer modules are not touched', () => {
+  const controller = src('map/controller.ts');
+  const at = controller.indexOf('export function setLineSet(');
+  assert.ok(at > 0);
+  const body = controller.slice(at, controller.indexOf('\n}\n', at));
+  assert.match(body, /distinctLines\(features, kind\)/);
+  assert.match(body, /lineCounts\.value = \{ \.\.\.lineCounts\.peek\(\), \[key\]: \{ n: distinctLines\(features, kind\), stamp: lineStamp\.peek\(\)\[key\] \?\? 0 \} \}/);
+  assert.match(body, /key === 'lanes' \? 'lane' : key === 'routes' \? 'route' : 'land'/);
+  assert.match(controller, /import \{ distinctLines \} from '\.\.\/lib\/announce'/);
+  // the effect of a layer module runs setLineSet: reading the counts there would make it depend on what it writes
+  assert.doesNotMatch(body, /lineCounts\.value\b(?! =)/);
+  for (const f of ['map/modules/lanes.ts', 'map/modules/routes.ts', 'map/modules/landflows.ts']) {
+    assert.doesNotMatch(src(f), /lineCounts|lineStamp|announce/, `${f} does not know about the counts`);
+  }
+  const store = src('lib/store.ts');
+  assert.match(store, /export const lineCounts = signal<Record<string, \{ n: number; stamp: number \}>>\(\{\}\);/);
+  assert.match(store, /export const lineStamp = signal<Record<string, number>>\(\{\}\);/);
+});
+
+test('MOVES agrees with the effects of the lane and route modules: what one reads, the table says it moves', () => {
+  const effectOf = (file) => {
+    const text = src(file);
+    const from = text.indexOf('effect(() => {');
+    assert.ok(from > 0, `${file}: its effect`);
+    // up to the first await of the effect's own data: the signals are read before it
+    return text.slice(from, text.indexOf('Promise.all', from));
+  };
+  const lanes = effectOf('map/modules/lanes.ts');
+  for (const read of ['layers.value.flows', 'family.value', 'commodity.value', 'vesselClasses.value', 'selection.value', 'year.value']) assert.ok(lanes.includes(read), `lanes.ts no longer reads ${read}`);
+  const routes = effectOf('map/modules/routes.ts');
+  for (const read of ['vesselClasses.value', 'layers.value.routes', 'selection.value']) assert.ok(routes.includes(read), `routes.ts no longer reads ${read}`);
+  for (const read of ['commodity.value', 'family.value', 'year.value']) assert.ok(!routes.includes(read), `routes.ts now reads ${read}: the table must say that it moves the routes`);
+  // and the table says the same, in the module's own words
+  const table = src('lib/announce.ts');
+  const row = (name) => table.match(new RegExp(`\\b${name}: \\[([^\\]]*)\\]`))?.[1].replace(/['\s]/g, '').split(',');
+  assert.deepEqual(row('vessels'), ['lanes', 'routes']);
+  assert.deepEqual(row('page'), ['lanes', 'routes']);
+  assert.deepEqual(row('commodity'), ['lanes']);
+  assert.deepEqual(row('family'), ['lanes']);
+  assert.deepEqual(row('year'), ['lanes']);
+  assert.deepEqual(row('flows'), ['lanes']);
+  assert.deepEqual(row('routes'), ['routes']);
+  // the lanes drawn on a view are decided by these two reads
+  assert.match(lanes, /else if \(fam === 'freight'\) plan = \[\]/);
+});

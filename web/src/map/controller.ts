@@ -12,7 +12,8 @@ import { installLabels } from './labels';
 import { landFlowBefore } from './labelRules';
 import { FlowOverlay, type FlowPath } from './flowOverlay';
 import { load, countryName, countries } from '../lib/data';
-import { hovered, linkApplied, mapFailed, panelCollapsed, select, selection } from '../lib/store';
+import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, panelCollapsed, select, selection } from '../lib/store';
+import { distinctLines } from '../lib/announce';
 import { escapeHtml } from '../lib/format';
 import { isSheetLayout, isTabletLayout } from '../lib/layoutQueries';
 import { ALT_DASH, ROUTE_DASH } from '../lib/palette';
@@ -395,6 +396,9 @@ export function setLineSet(key: string, features: Feature<LineString, LineFeatur
       features: features.map((f, i) => ({ ...f, id: i + 1 })),
     };
     (m.getSource(`ls-${key}`) as GeoJSONSource).setData(fc);
+    const kind = key === 'lanes' ? 'lane' : key === 'routes' ? 'route' : 'land';
+    // peek: a layer module calls this inside its effect, which must not depend on the counts it writes
+    lineCounts.value = { ...lineCounts.peek(), [key]: { n: distinctLines(features, kind), stamp: lineStamp.peek()[key] ?? 0 } };
     // feature ids are re-assigned: drop any stale hover tooltip from the previous data
     if (lineHover()) {
       hoverLayers.clear();
