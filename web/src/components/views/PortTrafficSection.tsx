@@ -91,10 +91,12 @@ function Block({ doc, name, note }: { doc: PortTraffic; name: string; note?: str
         ariaLabel={`${doc.name} weekly ${measure === 'calls' ? 'port calls' : `estimated ${measure} tonnes`}`}
       />
       <div class="pt-tab" role="table" aria-label="Sums of the last 52 weeks">
-        <span role="columnheader" />
-        <span class="pt-h" role="columnheader">Calls</span>
-        <span class="pt-h" role="columnheader">Exports (est.)</span>
-        <span class="pt-h" role="columnheader">Imports (est.)</span>
+        <div class="pt-row" role="row">
+          <span role="columnheader" />
+          <span class="pt-h" role="columnheader">Calls</span>
+          <span class="pt-h" role="columnheader">Exports (est.)</span>
+          <span class="pt-h" role="columnheader">Imports (est.)</span>
+        </div>
         {rows.map(([s, label]) => (
           <div class="pt-row" role="row" key={label}>
             <span class="pt-k" role="rowheader">{label}</span>
@@ -142,7 +144,7 @@ export default function PortTrafficSection({ id, name, note }: { id: string; nam
   if (got.failed)
     return (
       <Section title={TITLE}>
-        <div class="muted small">Weekly port traffic is not available.</div>
+        <div class="muted small" role="status">Weekly port traffic is not available.</div>
       </Section>
     );
   if (!got.doc || weekCount(got.doc) < 1) return null;

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import '../styles/views.css';
 import { selection, select, type SheetSnap } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
-import { takePageFocus } from '../lib/pageFocus';
+import { keyboardActivated, takePageFocus } from '../lib/pageFocus';
 import { CloseIcon, Placeholder, Skeleton, WayBack } from './ui';
 import { DetailActions } from './DetailActions';
 
@@ -58,18 +58,6 @@ function readTitle(panel: HTMLElement): string | null {
 
 const SNAPS: SheetSnap[] = ['peek', 'half', 'full'];
 
-// A page opened from the keyboard (Enter or Space on a marker, a button or a row) takes the focus to its heading, so
-// that the next Tab reads the page; a click leaves the focus where it is. Enter or Space within the last 1.5 s is what
-// tells the two apart, since a selection can come from anywhere (Back, a pasted link, the timeline).
-let lastActivation = -Infinity;
-addEventListener(
-  'keydown',
-  (e) => {
-    if (e.key === 'Enter' || e.key === ' ') lastActivation = performance.now();
-  },
-  true,
-);
-
 /** Grab handle of the detail sheet (tablet / phone, hidden by CSS elsewhere): same gestures as the controls sheet. */
 function DetailHandle({ snap, setSnap }: { snap: SheetSnap; setSnap: (s: SheetSnap) => void }) {
   const start = useRef<number | null>(null);
@@ -118,7 +106,7 @@ export function DetailPanel() {
     const stepping = !!document.activeElement?.closest('.tl-step');
     // a result of the search field chosen with Enter says so itself: its page can open well after the key
     const asked = takePageFocus();
-    focusHeading.current = !!selKey && !stepping && (asked || performance.now() - lastActivation < 1500);
+    focusHeading.current = !!selKey && !stepping && (asked || keyboardActivated());
     given.current = null;
   }, [selKey]);
   // the views load their own data and write their own heading: follow it as it appears

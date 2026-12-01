@@ -76,6 +76,7 @@ function LatestTable(props: { block: MonthlyBlock; rows: MonthlyRow[]; lead?: Mo
       <TrendLine vals={r.v.slice(-24)} at={r.v.slice(-24).length - 1} w={56} title={trendTitle(r, block.from, 24, block.u)} />
       <Cell v={r.la.v} m={r.la.m} />
       <span class={`mo-pct${tone(r.p)}`} title={r.b != null ? `${base} average ${fmt(r.b)} ${block.u}` : undefined}>
+        {r.p != null && <span class="sr-only">against the {base} average: </span>}
         {signedPct(r.p)}
       </span>
     </div>

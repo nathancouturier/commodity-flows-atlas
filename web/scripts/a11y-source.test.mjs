@@ -102,13 +102,13 @@ test('a chart is one image: role="img" is on the plot, which has a name, and the
 
 test('nothing that can be operated lies inside an image', () => {
   const imgs = images();
-  assert.ok(imgs.length >= 4, 'the images of the pages were not found');
+  assert.ok(imgs.length >= 3, 'the images of the pages were not found');
   for (const i of imgs) assert.doesNotMatch(i.inner, /<button|<input|<select|<textarea|<a[\s>]|role="group"|tabIndex|tabindex/, `${i.file}: <${i.name}> holds a control`);
   // the range buttons, the "Go to" field and the readout of a chart follow the image, not the other way round
   const t = src('components/charts/TimeChart.tsx');
   assert.ok(t.indexOf('role="group" aria-label="Time range"') < t.indexOf('role="img"'));
-  // the small images are leaves: the sparkline of a board row, the bar of a price board, the marks of the coverage matrix
-  for (const [file, name] of [['components/views/BoardView.tsx', 'svg'], ['components/PriceBoard.tsx', 'span'], ['components/Coverage.tsx', 'span']]) {
+  // the small images are leaves: the bar of a price board, the marks of the coverage matrix (the sparkline of a board row is decoration)
+  for (const [file, name] of [['components/PriceBoard.tsx', 'span'], ['components/Coverage.tsx', 'span']]) {
     const mine = imgs.filter((i) => i.file === file.replaceAll('/', path.sep));
     assert.ok(mine.length > 0, `${file}: no image`);
     for (const i of mine) assert.equal(i.name, name, `${file}`);
@@ -225,4 +225,82 @@ test('the colour choice is a group of buttons, and a dropdown hands the focus ba
   assert.match(body, /document\.activeElement/);
   assert.match(body, /requestAnimationFrame/);
   assert.equal(body.match(/querySelector\('summary'\)\?\.focus\(\)/g)?.length, 2, 'the summary takes the focus once for Escape and once after a choice');
+});
+
+test('one keyboard clock: the pages and the drawers ask lib/pageFocus.ts, which holds the only listener', () => {
+  const focus = src('lib/pageFocus.ts');
+  assert.doesNotMatch(src('components/DetailPanel.tsx'), /lastActivation/);
+  assert.equal(focus.match(/let lastActivation\b/g)?.length, 1);
+  assert.equal(focus.match(/addEventListener\(/g)?.length, 1, 'one listener');
+  assert.match(focus, /typeof addEventListener === 'function'/, 'the module can be imported where there is no window');
+  assert.match(focus, /export function keyboardActivated\(ms = 1500\): boolean/);
+  assert.match(focus, /export function peekPageFocus\(\): boolean/);
+  // peek reads the wish of the search field and does not use it up
+  const peek = focus.slice(focus.indexOf('export function peekPageFocus'));
+  assert.doesNotMatch(peek.slice(0, peek.indexOf('\n}\n')), /until = /);
+  assert.match(src('components/DetailPanel.tsx'), /asked \|\| keyboardActivated\(\)/);
+  // no other file keeps a clock of the same kind
+  for (const [file, text] of ALL) assert.doesNotMatch(text, /lastActivation/, `${file}: a second keyboard clock`);
+});
+
+test('Prices and History take the focus when a key opens them: the region is focusable, and nothing else moves the focus', () => {
+  for (const [file, label, css] of [
+    ['components/PriceDrawer.tsx', 'Price explorer', 'pd'],
+    ['components/Timeline.tsx', 'History timeline', 'tl'],
+  ]) {
+    const text = src(file);
+    assert.match(text, /import \{[^}]*\bkeyboardActivated\b[^}]*\} from '\.\.\/lib\/pageFocus'/, `${file}: the clock is not imported`);
+    const sections = elements(text, 'section').filter((e) => e.tag.includes(`aria-label="${label}"`));
+    assert.equal(sections.length, 1, `${file}: the section named "${label}"`);
+    assert.match(sections[0].tag, /tabIndex=\{-1\}/, `${file}: the region cannot take the focus`);
+    assert.match(sections[0].tag, /aria-hidden=\{!open\}/, `${file}: the closed region is hidden from assistive technology`);
+    assert.match(text, /opened && el && keyboardActivated\(\)/, `${file}: the focus moves on a key only, and only when the drawer opens`);
+    assert.match(text, /const wasOpen = useRef\(open\)/, `${file}: a drawer that is open at load does not take the focus`);
+    assert.ok(css);
+  }
+  const css = src('styles/drawers.css');
+  assert.match(css, /\.pd:focus-visible,\s*\.tl:focus-visible\s*\{\s*outline: none;\s*\}/);
+  // the Escape handling is the app's own, as before: the opener gets the focus back
+  assert.match(src('App.tsx'), /restoreFocus\('prices'\)/);
+  assert.match(src('App.tsx'), /restoreFocus\('history'\)/);
+});
+
+test('the header cells of the port table are in a row', () => {
+  const port = src('components/views/PortTrafficSection.tsx');
+  const rows = elements(port, 'div').filter((e) => /role="row"/.test(e.tag));
+  const heads = elements(port, 'span').filter((e) => /role="columnheader"/.test(e.tag));
+  assert.equal(heads.length, 4);
+  assert.ok(rows.some((r) => elements(r.inner, 'span').filter((e) => /role="columnheader"/.test(e.tag)).length === 4), 'the header cells are not in one row');
+});
+
+test('a failure to load a block is said: the message is a status', () => {
+  assert.match(src('components/views/PortTrafficSection.tsx'), /<div class="muted small" role="status">Weekly port traffic is not available\.<\/div>/);
+  assert.match(src('components/PriceDrawer.tsx'), /<div class="pd-msg" role="status">Could not load the price series/);
+});
+
+test('the sparkline of a board row is decoration: the row\'s button already says the transits and the gap', () => {
+  const board = src('components/views/BoardView.tsx');
+  assert.doesNotMatch(board, /role="img"/);
+  const spark = elements(board, 'svg').filter((e) => /viewBox=\{`0 0 \$\{w\} \$\{h\}`\}/.test(e.tag));
+  assert.equal(spark.length, 1);
+  assert.match(spark[0].tag, /aria-hidden="true"/);
+  assert.doesNotMatch(spark[0].tag, /aria-label/);
+});
+
+test('the glyph of a fold has an empty alternative text: a fold reads without the name of the glyph', () => {
+  // a browser that does not know the syntax reads the glyph, as before
+  assert.match(src('styles/section-fold.css'), /\.sec-fold-btn::before\s*\{\s*content: '▸' \/ '';/);
+  assert.match(src('styles/app.css'), /\.route-group > summary::before\s*\{\s*content: '▸' \/ '';/);
+});
+
+test('a percentage of the monthly table says what it is against, for assistive technology only', () => {
+  const text = src('components/EnergyMonthly.tsx');
+  const at = text.indexOf('function LatestTable(');
+  assert.ok(at > 0);
+  const body = text.slice(at, text.indexOf('\n}\n', at));
+  const pct = elements(body, 'span').filter((e) => /class=\{`mo-pct/.test(e.tag));
+  assert.equal(pct.length, 1);
+  assert.match(pct[0].inner, /r\.p != null && <span class="sr-only">against the \{base\} average: <\/span>/);
+  // the visible figure is the same call as before
+  assert.match(pct[0].inner, /\{signedPct\(r\.p\)\}/);
 });

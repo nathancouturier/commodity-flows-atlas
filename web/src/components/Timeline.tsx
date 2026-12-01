@@ -12,6 +12,7 @@ import { lowerName, toggleHistory } from '../lib/prices';
 import { fmt, TOUCH } from '../lib/format';
 import { EVENT_COLOR } from '../lib/palette';
 import { isSheetLayout } from '../map/controller';
+import { focusWhenVisible, keyboardActivated } from '../lib/pageFocus';
 import { parseDate } from './charts/TimeChart';
 import { CloseIcon } from './ui';
 import type { FreightEvent, LaneFile } from '../types';
@@ -80,6 +81,16 @@ export function Timeline() {
     if (y < first) year.value = first;
     else if (y > last) year.value = last;
   }, [open, first, last, y]);
+
+  // opened from the keyboard (Enter or Space on History): the bar takes the focus, so that the next Tab is in it.
+  // A click, a link, a restored address do not move it. Closing is the opener's: App.tsx hands the focus back on Escape.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    const opened = open && !wasOpen.current;
+    wasOpen.current = open;
+    const el = barRef.current;
+    if (opened && el && keyboardActivated()) return focusWhenVisible(el);
+  }, [open]);
 
   // phones and tablets: the bar takes the bottom edge, so the sheets sit above it (see --tl-h in drawers.css)
   // and the controls sheet folds to its handle while History is open
@@ -231,7 +242,7 @@ export function Timeline() {
     .filter(Boolean) as { label: string; v: number; u: string; s: string }[];
 
   return (
-    <section ref={barRef} class={`tl glass${open ? ' open' : ''}`} aria-label="History timeline" aria-hidden={!open}>
+    <section ref={barRef} class={`tl glass${open ? ' open' : ''}`} aria-label="History timeline" aria-hidden={!open} tabIndex={-1}>
       <button class="tl-play" onClick={togglePlay} aria-label={playing ? 'Pause animation' : 'Play animation'} title={playing ? 'Pause' : 'Play through the years'}>
         {playing ? (
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
