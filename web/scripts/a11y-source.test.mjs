@@ -185,3 +185,44 @@ test('the source and the years stay beside the summary of an annual chart: the s
     assert.match(rest.slice(0, close), /<SourceLine\b|<SourcesLine\b/, `${f}: the source line left the chart`);
   }
 });
+
+/** Every tag of a text, as written, skipping what the scanner cannot read (a comparison that looks like a tag). */
+function tags(text) {
+  const out = [];
+  for (const m of text.matchAll(/<[A-Za-z][\w.]*(?=[\s>/])/g)) {
+    try {
+      out.push(readTag(text, m.index).tag);
+    } catch {
+      /* not a tag */
+    }
+  }
+  return out;
+}
+
+test('the colour choice is a group of buttons, and a dropdown hands the focus back to its summary when a choice takes it away', () => {
+  // aria-pressed is not a state a radio supports: a button that says it is pressed is a button, not a radio
+  for (const [file, text] of ALL) {
+    for (const tag of tags(text)) {
+      assert.ok(!(/role="radio"/.test(tag) && /aria-pressed/.test(tag)), `${file}: a radio that carries aria-pressed: ${tag.slice(0, 80)}`);
+    }
+  }
+  const panel = src('components/SidePanel.tsx');
+  assert.doesNotMatch(panel, /radiogroup/);
+  const group = elements(panel, 'div').filter((e) => /aria-label="Colour countries by"/.test(e.tag));
+  assert.equal(group.length, 1);
+  assert.match(group[0].tag, /role="group"/);
+  const buttons = elements(group[0].inner, 'button');
+  assert.ok(buttons.length > 0, 'the colour buttons are gone');
+  for (const b of buttons) assert.match(b.tag, /aria-pressed=/);
+  assert.doesNotMatch(group[0].inner, /aria-checked|role="radio"/);
+
+  // a choice folds the dropdown under the focused button, and the x unmounts with its value: the focus falls to the page.
+  // Dropdown reads where the focus is before it renders, and gives it to the summary if it was lost by the next frame
+  // (the Escape key's own hand-back is the other summary focus)
+  const at = panel.indexOf('function Dropdown(');
+  assert.ok(at > 0, 'Dropdown is gone');
+  const body = panel.slice(at, panel.indexOf('\n}\n', at));
+  assert.match(body, /document\.activeElement/);
+  assert.match(body, /requestAnimationFrame/);
+  assert.equal(body.match(/querySelector\('summary'\)\?\.focus\(\)/g)?.length, 2, 'the summary takes the focus once for Escape and once after a choice');
+});
