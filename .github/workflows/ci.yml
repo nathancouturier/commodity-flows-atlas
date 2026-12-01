@@ -70,6 +70,9 @@ jobs:
       - name: Node tests
         id: node
         continue-on-error: ${{ inputs.soft == true }}
+        env:
+          # a page that lost its data (or a figure the pages leave out where one was expected) is a warning in a scheduled update, a failure in a pull request
+          PAGES_CHECKS: ${{ inputs.soft == true && 'warn' || 'fail' }}
         run: npm test
         working-directory: web
       - name: Data validators

@@ -1,0 +1,562 @@
+/**
+ * The static pages the build writes (scripts/pages.mjs), over the real data of the repository: how many pages each kind gets (computed from the data and the
+ * rule, never typed), what every page holds, the sitemap, the runs of links of the root document, what happens when a file is missing or a template throws,
+ * and the order the plugin writes in. Reads files of the repository only (no browser, no build, no network): `node web/scripts/static-pages.test.mjs`.
+ *
+ * What depends on the data (a page that lost its description, a template that threw on real data) goes through `dataCheck`: with `PAGES_CHECKS=warn` (a
+ * scheduled update) it is a `::warning::` line. What depends on the code alone (a rule on a made input) is an `assert` and always fails.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { BUDGET } from './check-size.mjs';
+import { buildPages, formatWarning, LEFT_OUT_CODES, PAGE_TOKENS, readSiteData, renderCss, renderPage, renderSitemap, writePages } from './pages.mjs';
+import { applyIntro, noticeText, readTokens, siteBuild, siteName, TOKEN_NAMES } from './site-build.mjs';
+import { dataLine, hashFor, pageTitle, printable } from '../src/lib/pageFacts.ts';
+import { fig as figText } from '../src/lib/figureText.ts';
+import { dataCheck } from './pages-checks.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(here, '../..');
+const pub = path.join(here, '../public');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const J = (rel) => JSON.parse(read(rel));
+
+const site = readSiteData(root);
+const built = buildPages(site);
+const registry = Object.fromEntries(site.sources.map((s) => [s.id, s]));
+const NAME = siteName(site.html);
+const CANONICAL = /<link rel="canonical" href="([^"]+)"/.exec(site.html)[1];
+const KIND_DIR = { commodity: 'commodity', chokepoint: 'passage', vessel: 'vessel-class' };
+
+const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const attrs = (html, tag, name) => [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi'))].map((m) => new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(m[0])?.[1]).filter((v) => v !== undefined).map(decode);
+const pageHtml = (p) => built.files.get(p.path);
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+const stillHeld = (id) => id.startsWith('portwatch') || (['usgs-mcs', 'usgs-myb', 'usda-psd'].includes(id) && !new RegExp(`\\bread \\d{1,2} (${MONTHS}) \\d{4}\\b`).test(registry[id].licence));
+const FORBIDDEN_LD = ['license', 'isBasedOn', 'creator', 'publisher', 'dateModified', 'datePublished'];
+
+console.log(`pages written: ${built.pages.length} (${Object.values(KIND_DIR).map((d) => `${d} ${built.pages.filter((p) => p.dir === d).length}`).join(', ')}); warnings printed by a build: ${built.warnings.length}`);
+
+// ---------------------------------------------------------------- how many pages
+
+test('the pages written are the entries of the data that have a description the rule lets through: counted from the data, the left-out ones listed', () => {
+  const written = (dir) => built.pages.filter((p) => p.dir === dir).map((p) => p.id);
+  const entries = { commodity: site.index, passage: site.chokepoints, 'vessel-class': site.vessels };
+  for (const [dir, list] of Object.entries(entries)) {
+    const lost = list.filter((e) => !written(dir).includes(e.id));
+    const why = lost.map((e) => `${e.id} (${built.warnings.filter((w) => w.kind === dir && w.id === e.id).map((w) => w.code).join('/') || 'no warning'})`);
+    console.log(`${dir}: ${written(dir).length} of ${list.length} written${lost.length ? `; left out: ${why.join(', ')}` : ''}`);
+    // an entry that is not written has a warning that says why, and the page of an entry that has a description is lost only on purpose (the rule) or to a loss the warning names
+    for (const e of lost) assert.ok(built.warnings.some((w) => w.kind === dir && w.id === e.id && LEFT_OUT_CODES.includes(w.code)), `${dir} ${e.id} is not written and no warning says why`);
+    const lostNoReason = lost.filter((e) => !built.warnings.some((w) => w.kind === dir && w.id === e.id && ['rule', 'no-description', 'bounds'].includes(w.code)));
+    dataCheck(lostNoReason.length === 0, `static pages: ${dir} pages lost for a reason that is not the rule or the description: ${lostNoReason.map((e) => e.id).join(', ')}`);
+    assert.equal(new Set(written(dir)).size, written(dir).length, `${dir}: an id twice`);
+  }
+  assert.ok(built.pages.length > 0);
+});
+
+test('every warning has a kind, an id, a code of the fixed list and a reason, and prints as a ::warning:: line; a build of the real data has no template or unreadable-file warning', () => {
+  for (const w of built.warnings) {
+    assert.ok(w.kind && w.id && w.reason, JSON.stringify(w));
+    assert.ok(LEFT_OUT_CODES.includes(w.code), `${w.code} is not in LEFT_OUT_CODES`);
+    assert.match(formatWarning(w), /^::warning::static pages: \S+ \S+ left out: .+/);
+  }
+  assert.deepEqual([...LEFT_OUT_CODES], ['rule', 'host', 'missing-field', 'unreadable', 'no-description', 'bounds', 'template']);
+  const bad = built.warnings.filter((w) => ['template', 'unreadable'].includes(w.code));
+  dataCheck(bad.length === 0, `static pages: ${bad.map((w) => `${w.kind} ${w.id}: ${w.reason}`).join('; ')}`);
+});
+
+// ---------------------------------------------------------------- what every page holds
+
+test('every page has one h1, a title, a description of 50 to 200 characters, a canonical address equal to its sitemap entry, and one JSON-LD block of WebPage and BreadcrumbList only', () => {
+  const sitemapLocs = [...built.files.get('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]));
+  for (const p of built.pages) {
+    const html = pageHtml(p);
+    const where = `${p.dir}/${p.slug}`;
+    assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${where}: one h1`);
+    assert.equal(textOf(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)[1]), p.name, where);
+    assert.equal(decode(/<title>([^<]*)<\/title>/.exec(html)[1]), pageTitle(p.name, NAME), `${where}: title`);
+    const desc = decode(/<meta name="description" content="([^"]*)"/.exec(html)[1]);
+    assert.ok(desc.length >= 50 && desc.length <= 200, `${where}: description of ${desc.length} characters`);
+    assert.equal(desc, p.facts.meta, `${where}: the meta description is the one pageFacts makes`);
+    const canonical = decode(/<link rel="canonical" href="([^"]*)"/.exec(html)[1]);
+    assert.equal(canonical, `${CANONICAL}${p.dir}/${p.slug}/`, `${where}: canonical is the address under the site's`);
+    assert.ok(sitemapLocs.includes(canonical), `${where}: canonical is in the sitemap`);
+    for (const [prop, v] of [['og:title', pageTitle(p.name, NAME)], ['og:description', p.facts.meta], ['og:url', canonical], ['og:site_name', NAME], ['og:type', 'website']]) {
+      const m = new RegExp(`<meta property="${prop}" content="([^"]*)"`).exec(html);
+      assert.ok(m && decode(m[1]) === v, `${where}: ${prop}`);
+    }
+    assert.match(html, /<html lang="en">/);
+    // the one JSON-LD block: two types, none of the keys that claim a licence, an author or a date
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(blocks.length, 1, `${where}: one JSON-LD block`);
+    const ld = JSON.parse(blocks[0][1]);
+    const types = [];
+    const keys = [];
+    (function walk(v) {
+      if (Array.isArray(v)) return v.forEach(walk);
+      if (v && typeof v === 'object')
+        for (const [k, x] of Object.entries(v)) {
+          keys.push(k);
+          if (k === '@type') types.push(x);
+          walk(x);
+        }
+    })(ld);
+    assert.deepEqual([...types].sort(), ['BreadcrumbList', 'ListItem', 'ListItem', 'WebPage'], `${where}: types`);
+    for (const k of FORBIDDEN_LD) assert.ok(!keys.includes(k), `${where}: JSON-LD has ${k}`);
+    assert.equal(ld['@graph'].find((n) => n['@type'] === 'WebPage').url, canonical);
+  }
+});
+
+test('a page holds no script but its JSON-LD, no event attribute, no font, no image and no outside stylesheet', () => {
+  for (const p of built.pages) {
+    const html = pageHtml(p);
+    const where = `${p.dir}/${p.slug}`;
+    const scripts = html.match(/<script\b[^>]*>/g) ?? [];
+    assert.deepEqual(scripts, ['<script type="application/ld+json">'], `${where}: scripts`);
+    assert.ok(!/\son[a-z]+\s*=/i.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), `${where}: an event attribute`);
+    assert.ok(!/<img\b|<picture\b|<video\b|<iframe\b|<object\b|<embed\b|<style\b|@font-face|<link[^>]*rel="(?:preload|prefetch|preconnect|modulepreload)"/i.test(html), `${where}: an image, a font or a preload`);
+    const sheets = attrs(html, 'link', 'href').filter((_, i) => /rel="stylesheet"/.test([...html.matchAll(/<link\b[^>]*>/g)][i][0]));
+    assert.deepEqual(sheets, ['../../pages.css'], `${where}: one stylesheet`);
+  }
+});
+
+test('the link "Open on the map" is the one link into the app, at the hash the app writes for the page', () => {
+  for (const p of built.pages) {
+    const html = pageHtml(p);
+    const where = `${p.dir}/${p.slug}`;
+    const open = [...html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].filter((m) => textOf(m[1]) === 'Open on the map');
+    assert.equal(open.length, 1, `${where}: one link`);
+    const href = decode(/href="([^"]*)"/.exec(open[0][0])[1]);
+    assert.equal(href, `../../${hashFor(p.kind, p.id)}`, where);
+    assert.equal(p.facts.hash, hashFor(p.kind, p.id), where);
+    assert.equal(KIND_DIR[p.kind], p.dir);
+    // nothing else on the page goes to the app with a hash
+    const intoApp = attrs(html, 'a', 'href').filter((h) => h.startsWith('../../#'));
+    assert.deepEqual(intoApp, [href], `${where}: links into the app`);
+  }
+});
+
+test('every relative link and every icon of a page resolves to a file of the run, of web/public, or the root document', () => {
+  const exists = (rel) => rel === '' || built.files.has(rel) || fs.existsSync(path.join(pub, rel)) || (rel === 'index.html' && fs.existsSync(path.join(here, '../index.html')));
+  let checked = 0;
+  for (const p of built.pages) {
+    const html = pageHtml(p);
+    for (const [tag, name] of [['a', 'href'], ['link', 'href']]) {
+      for (const h of attrs(html, tag, name)) {
+        if (/^(?:[a-z][a-z0-9+.-]*:|#)/i.test(h)) continue;
+        const clean = h.split('#')[0];
+        let rel = path.posix.normalize(path.posix.join(`${p.dir}/${p.slug}`, clean));
+        if (rel === '.' || rel === './') rel = '';
+        else if (clean.endsWith('/')) rel = `${rel.replace(/\/$/, '')}/index.html`;
+        assert.ok(exists(rel), `${p.dir}/${p.slug}: ${h} does not resolve to a file (${rel})`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 300, 'links were checked');
+});
+
+/** The value a `data-fact` path points to, read from the data: false when there is none. */
+function factExists(fact) {
+  const [kind, id, ...tail] = fact.split(':');
+  const rest = tail.join(':');
+  if (kind === 'alert') return J('data/freight/alerts.json').some((a) => a.id === id);
+  if (kind === 'commodity') {
+    const d = site.commodities[id];
+    if (!d) return false;
+    let m = /^summary\.(\w+)$/.exec(rest);
+    if (m) return !!d.summary?.[m[1]];
+    m = /^(.+)\.rows\.(\d+)$/.exec(rest);
+    if (!m) return false;
+    const table = m[1] === 'refinery' ? d.refinery : (d[m[1]] ?? d.extra?.find((x) => x.key === m[1])?.table);
+    return !!table?.rows?.[Number(m[2])];
+  }
+  if (kind === 'chokepoint') {
+    const cp = site.chokepoints.find((c) => c.id === id);
+    if (!cp) return false;
+    if (rest === 'limits') return !!cp.limits;
+    const m = /^shares\.(\d+)\.f$/.exec(rest);
+    return !!(m && cp.shares?.[Number(m[1])]?.f);
+  }
+  const v = site.vessels.find((c) => c.id === id);
+  if (!v) return false;
+  if (['size', 'size.typical'].includes(rest)) return !!v.size;
+  if (rest === 'speed') return !!v.speed;
+  if (rest === 'fleet') return !!v.fleet;
+  if (rest === 'notes') return !!v.notes;
+  let m = /^constraints\.(\d+)$/.exec(rest);
+  if (m) return !!v.constraints?.[Number(m[1])];
+  m = /^canals\.(suez|panama)$/.exec(rest);
+  return !!(m && v.canals?.[m[1]]);
+}
+
+test('every figure carries a data-fact path that exists in the data, and its closing line names every source of the page', () => {
+  let n = 0;
+  for (const p of built.pages) {
+    const html = pageHtml(p);
+    const where = `${p.dir}/${p.slug}`;
+    const paths = attrs(html, 'div', 'data-fact').concat(attrs(html, 'li', 'data-fact'));
+    const rows = p.facts.blocks.flatMap((b) => b.rows);
+    assert.deepEqual(paths.sort(), rows.map((r) => r.fact).sort(), `${where}: the data-fact paths are the rows of the facts`);
+    for (const f of paths) {
+      assert.ok(factExists(f), `${where}: ${f} is not in the data`);
+      n++;
+    }
+    // the closing line
+    const line = decode(/<p class="data">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '');
+    const ids = [...new Set(rows.flatMap((r) => r.refs.map((x) => x.s)))];
+    for (const id of ids) assert.ok(p.facts.sources.includes(id), `${where}: ${id} is a source of a row and not of the page`);
+    // no figure of a source the licence rule leaves out is on a page, and no figure is on it without a year
+    for (const r of rows) {
+      for (const ref of r.refs) {
+        assert.equal(printable(registry[ref.s]), true, `${where}: ${r.fact} rests on ${ref.s}, which the rule leaves out`);
+        // the held-back ids are checked here without the constant that holds them, so that emptying it is seen (the US ids leave when the registry quotes a page read and its date: page-facts.test.mjs)
+        assert.ok(!stillHeld(ref.s), `${where}: ${r.fact} rests on ${ref.s}, which is held back`);
+        assert.ok(!/^baltic/.test(ref.s), `${where}: a Baltic source`);
+      }
+      if (['tile', 'row', 'fig'].includes(r.kind)) assert.ok(r.refs.every((x) => x.y != null && x.y !== ''), `${where}: ${r.fact} has no year`);
+    }
+    if (!p.facts.sources.length) assert.equal(line, '', `${where}: a page with no source has no Data line`);
+    for (const id of p.facts.sources) assert.ok(line.includes(registry[id].publisher), `${where}: the closing line does not name ${id} (${registry[id].publisher})`);
+    assert.equal(line, dataLine(p.facts.sources, registry), where);
+    assert.match(html, /<a href="[^"]*NOTICE\.md">Sources and licences: NOTICE\.md<\/a>/, where);
+  }
+  assert.ok(n > 100, 'figures were checked');
+});
+
+test('the closing line of a page whose figures come from two sources names both, with the licence short name each carries in the registry', () => {
+  const two = built.pages.filter((p) => new Set(p.facts.sources).size >= 2);
+  assert.ok(two.length > 0, 'a real page rests on two sources');
+  for (const p of two.slice(0, 20)) {
+    const line = decode(/<p class="data">([\s\S]*?)<\/p>/.exec(pageHtml(p))[1]);
+    for (const id of p.facts.sources) assert.ok(line.includes(registry[id].publisher), `${p.dir}/${p.slug}: ${id}`);
+  }
+  // a made page, two made sources
+  const reg = { a: { id: 'a', publisher: 'Alpha Agency', licence: 'CC BY 4.0' }, b: { id: 'b', publisher: 'Beta Board', licence: 'Etalab Open Licence 2.0' } };
+  const ctx = madeCtx(reg);
+  const html = renderPage(ctx, madePage({ sources: ['a', 'b'] }), () => null);
+  const line = decode(/<p class="data">([\s\S]*?)<\/p>/.exec(html)[1]);
+  assert.ok(line.includes('Alpha Agency') && line.includes('Beta Board'), line);
+});
+
+test('no figure is typed in the template: what a page says outside the words of its facts holds no digit', () => {
+  for (const p of built.pages) {
+    const f = p.facts;
+    const body = /<body[\s\S]*<\/body>/.exec(pageHtml(p))[0];
+    let text = ` ${textOf(body)} `;
+    const known = [f.title, f.kicker, f.description, ...f.blocks.flatMap((b) => [b.heading, ...b.rows.flatMap((r) => [r.label, r.value, r.source, r.note ?? ''])]), ...f.links.map((l) => l.name), dataLine(f.sources, registry), NAME];
+    // the page's own text has its spaces folded (a figure keeps no break inside it), the facts' have not
+    for (const s of known.filter(Boolean).map((k) => k.replace(/\s+/g, ' ')).sort((a, b) => b.length - a.length)) text = text.split(s).join(' ');
+    assert.ok(!/\d/.test(text), `${p.dir}/${p.slug}: text that is neither in the facts nor a fixed word holds a digit: "${text.replace(/\s+/g, ' ').trim().slice(0, 120)}"`);
+  }
+});
+
+// ---------------------------------------------------------------- the fixed words
+
+function madeCtx(reg = {}) {
+  return { name: 'Made Site', canonical: 'https://example.invalid/site/', icons: [{ rel: 'icon', href: './favicon.svg', type: 'image/svg+xml' }], themeColor: undefined, tokens: readTokens(site.css, PAGE_TOKENS), registry: reg };
+}
+function madePage(over = {}) {
+  const facts = {
+    title: 'Alpha', kicker: 'Kind · Part', description: 'Beta gamma.', meta: 'Alpha: a made page with words only, to read what the template says by itself.',
+    blocks: [{ heading: 'Parts', rows: [{ label: 'One', value: 'Two', source: 'Three · Four', note: 'Five', fact: 'x:y:z', kind: 'tile', refs: [{ s: 'a', y: 1 }] }] }],
+    links: [{ kind: 'commodity', id: 'c', name: 'Gamma' }, { kind: 'event', id: 'e', name: 'Delta' }],
+    hash: '#sel=thing:alpha', sources: ['a'], left: [], ...over,
+  };
+  return { dir: 'commodity', hash: 'commodity', id: 'alpha', slug: 'alpha', facts, name: 'Alpha' };
+}
+
+test('the template tells the visitor nothing to do: its fixed text holds none of click, tap, press, choose, select, use the; nor "public domain", "open licence" or "free to reuse"', () => {
+  const reg = { a: { id: 'a', publisher: 'Alpha Agency', licence: 'CC BY 4.0' } };
+  const html = renderPage(madeCtx(reg), madePage(), (k) => (k === 'commodity' ? '../../commodity/c/' : null));
+  const text = textOf(/<body[\s\S]*<\/body>/.exec(html)[0]).replace(/Alpha|Beta gamma|Kind · Part|Parts|One|Two|Three · Four|Five|Gamma|Delta|Made Site/g, ' ');
+  assert.ok(text.length > 0);
+  for (const w of ['click', 'tap', 'press', 'choose', 'select', 'use the', 'public domain', 'open licence', 'free to reuse', 'download', 'visit']) assert.ok(!new RegExp(`\\b${w}\\b`, 'i').test(`${text} ${renderCss(madeCtx().tokens)}`), `the fixed text holds "${w}"`);
+  assert.match(text, /Open on the map/);
+  assert.match(text, /Sources and licences: NOTICE\.md/);
+  // the same words in the source of the template (its strings, not the data's)
+  const src = fs.readFileSync(path.join(here, 'pages.mjs'), 'utf8').replace(/\/\*\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  for (const w of ['click', 'tap ', 'press', 'choose', 'select', 'use the', 'public domain', 'open licence', 'free to reuse']) assert.ok(!new RegExp(`['"\`][^'"\`\\n]*\\b${w.trim()}\\b`, 'i').test(src.replace(/\.select\b/g, '')), `pages.mjs has "${w}" in a string`);
+});
+
+test('the stylesheet reads its colours from tokens.css, holds no typed colour, no import and no outside address, and stays small', () => {
+  const css = built.files.get('pages.css');
+  const tokens = readTokens(site.css, PAGE_TOKENS);
+  for (const name of ['--ocean-0', '--ink-0', '--ink-1', '--accent']) assert.ok(css.includes(tokens[name]), `${name} is in the stylesheet`);
+  assert.ok(css.length > 1000 && css.length < 4000, `pages.css is ${css.length} bytes`);
+  assert.ok(!/@import|url\(|https?:/.test(css));
+  const src = fs.readFileSync(path.join(here, 'pages.mjs'), 'utf8');
+  assert.ok(!/#[0-9a-f]{3,8}\b|\brgba?\(/i.test(src), 'no colour is typed in pages.mjs');
+  for (const t of PAGE_TOKENS) assert.ok(tokens[t], t);
+  // the page is one column of at most 44 rem with 24 px edges, 16 px on a phone, tiles in two columns then one
+  assert.match(css, /max-width:44rem/);
+  assert.match(css, /padding-left:24px/);
+  assert.match(css, /@media \(max-width:600px\)\{[^}]*padding-left:16px/);
+  assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media \(max-width:600px\)\{[^@]*grid-template-columns:minmax\(0,1fr\)/);
+});
+
+// ---------------------------------------------------------------- the sitemap
+
+test('the sitemap has the root address and one entry per page, no duplicate, nothing else', () => {
+  const xml = built.files.get('sitemap.xml');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]));
+  assert.equal(locs[0], CANONICAL, 'the root first');
+  assert.deepEqual(locs.slice(1).sort(), built.pages.map((p) => `${CANONICAL}${p.dir}/${p.slug}/`).sort());
+  assert.equal(new Set(locs).size, locs.length, 'no duplicate');
+  assert.ok(!/<lastmod|<changefreq|<priority/.test(xml), 'nothing but the addresses');
+  assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.equal(renderSitemap('https://x/', ['https://x/a/&b/']).includes('&amp;'), true, 'an address is escaped');
+  // the page's own address is the canonical of the page, and every page file is in the sitemap
+  for (const p of built.pages) assert.ok(locs.includes(p.url));
+  assert.ok(![...built.files.keys()].some((f) => /robots/.test(f)) && !fs.existsSync(path.join(pub, 'robots.txt')), 'no robots file is written or published');
+  // the fallback the build replaces is still the root address only
+  const fallback = fs.readFileSync(path.join(pub, 'sitemap.xml'), 'utf8');
+  assert.deepEqual([...fallback.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), [CANONICAL]);
+});
+
+// ---------------------------------------------------------------- the root document
+
+test('the root document after applyIntro with the links: the app and the module script are there, one link for each page, the notice once', () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'static-pages-'));
+  try {
+    const copy = path.join(tmp, 'index.html');
+    fs.copyFileSync(path.join(here, '../index.html'), copy);
+    const html = fs.readFileSync(copy, 'utf8');
+    const tokens = readTokens(site.css, TOKEN_NAMES);
+    const out = applyIntro(html, { tokens, links: built.rootLinks });
+    assert.ok(out.includes('<div id="app"></div>'), 'the app element');
+    assert.ok(out.includes('<script type="module"'), 'the module script');
+    assert.equal(out.split(noticeText(html)).length - 1, 1, 'the notice once');
+    const nav = /<nav aria-label="Pages">[\s\S]*?<\/nav>/.exec(out)[0];
+    assert.equal((nav.match(/<h2>/g) ?? []).length, 3);
+    const links = [...nav.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map((m) => ({ href: decode(m[1]), name: decode(m[2]) }));
+    for (const [list, dir] of [[site.index, 'commodity'], [site.chokepoints, 'passage'], [site.vessels, 'vessel-class']]) {
+      const pages = built.pages.filter((p) => p.dir === dir);
+      const mine = links.filter((l) => l.href.startsWith(`./${dir}/`));
+      assert.equal(mine.length, pages.length, `${dir}: one link per page`);
+      assert.ok(list.length >= pages.length);
+      for (const p of pages) assert.ok(mine.some((l) => l.href === `./${dir}/${p.slug}/` && l.name === p.name), `${dir} ${p.id}`);
+    }
+    // the commodities come in the order of the dropdown (rank), and every link goes to a file of the run
+    const ranks = [...site.index].sort((a, b) => a.rank - b.rank).map((c) => c.name).filter((n) => built.pages.some((p) => p.dir === 'commodity' && p.name === n));
+    assert.deepEqual(links.filter((l) => l.href.startsWith('./commodity/')).map((l) => l.name), ranks);
+    for (const l of links) assert.ok(built.files.has(`${l.href.replace(/^\.\//, '')}index.html`), l.href);
+    // inside <noscript>: a visitor with scripts never sees it
+    assert.ok(/<noscript><div id="intro">[\s\S]*<nav aria-label="Pages">/.test(out));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------- size and sameness
+
+test('no page is above the budget of the largest page, the pages and the stylesheet are under the total budget, and the same data give the same bytes', () => {
+  let total = 0;
+  let largest = { n: '', size: 0 };
+  for (const [f, text] of built.files) {
+    const size = Buffer.byteLength(text);
+    if (f.endsWith('.html')) {
+      assert.ok(size <= BUDGET.pageFile, `${f}: ${size} bytes, over the budget of ${BUDGET.pageFile}`);
+      if (size > largest.size) largest = { n: f, size };
+    }
+    if (f.endsWith('.html') || f === 'pages.css') total += size;
+  }
+  assert.ok(total <= BUDGET.pages, `the pages measure ${total} bytes, over ${BUDGET.pages}`);
+  console.log(`pages: ${Math.round(total / 1000)} kB in all, the largest ${largest.n} (${(largest.size / 1000).toFixed(1)} kB)`);
+  const again = buildPages(readSiteData(root));
+  assert.deepEqual([...again.files.keys()], [...built.files.keys()]);
+  for (const [k, v] of built.files) assert.equal(again.files.get(k), v, k);
+  assert.deepEqual(again.warnings, built.warnings);
+  assert.deepEqual(again.rootLinks, built.rootLinks);
+});
+
+// ---------------------------------------------------------------- when the data fail
+
+test('the generator reads the page, the registry and the files of the data, and nothing else: no raw/, no cache, no PortWatch file, no network', () => {
+  const src = fs.readFileSync(path.join(here, 'pages.mjs'), 'utf8');
+  const paths = [...src.matchAll(/read\((?:'([^']+)'|`([^`]+)`)/g)].map((m) => m[1] ?? m[2]);
+  assert.ok(paths.length >= 10, 'the reads were found');
+  for (const p of paths) {
+    assert.ok(/^(?:web\/|data\/)/.test(p), `${p}: a tracked file of web/ or data/`);
+    assert.ok(!/raw|cache|portwatch|pipeline/i.test(p), p);
+  }
+  assert.ok(!/\bfetch\(|node:https?|node:net|XMLHttpRequest|child_process|process\.env/.test(src), 'no network, no process');
+  assert.ok(!/from '(?!node:|\.\.\/src\/lib\/(?:links|pageFacts)\.ts|\.\/site-build\.mjs)/.test(src), 'no import but node: modules, links.ts, pageFacts.ts and site-build.mjs');
+  // and on a root that holds none of them it reads nothing and says so
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'static-pages-empty-'));
+  try {
+    const empty = readSiteData(tmp);
+    assert.ok(empty.html === null && empty.sources === null && empty.warnings.length >= 9 && empty.warnings.every((w) => w.code === 'unreadable'));
+    const r = buildPages(empty);
+    assert.equal(r.files.size, 0);
+    assert.ok(r.warnings.length > 0 && r.rootLinks.length === 0);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('a data file that is missing: the pages that can be made are written, and each loss is a warning', () => {
+  // no chokepoints: no passage page, the others stay
+  let r = buildPages({ ...site, chokepoints: null, warnings: [{ kind: 'data', id: 'data/freight/chokepoints.json', code: 'unreadable', reason: 'cannot be read' }] });
+  assert.ok(r.pages.every((p) => p.dir !== 'passage') && r.pages.some((p) => p.dir === 'commodity') && r.pages.some((p) => p.dir === 'vessel-class'));
+  assert.ok(r.warnings.some((w) => w.code === 'unreadable' && /chokepoints/.test(w.id)));
+  assert.ok(!r.rootLinks.some((g) => g.heading === 'Passages'));
+  // a commodity file missing: the page keeps its name and description and has no figure
+  r = buildPages({ ...site, commodities: { ...site.commodities, copper: null } });
+  const copper = r.pages.find((p) => p.id === 'copper');
+  assert.ok(copper, 'the page is written');
+  assert.equal(copper.facts.blocks.length, 0, 'with no figure');
+  assert.ok(r.warnings.some((w) => w.kind === 'commodity' && w.id === 'copper' && w.code === 'unreadable'));
+  // no alerts file: the passages are written without a banner
+  r = buildPages({ ...site, alerts: null });
+  assert.ok(r.pages.some((p) => p.dir === 'passage'));
+  assert.ok(!/class="alert"/.test(r.files.get(r.pages.find((p) => p.id === 'hormuz').path)));
+  // no registry: nothing can be vouched for, nothing is written
+  r = buildPages({ ...site, sources: null });
+  assert.equal(r.files.size, 0);
+  assert.ok(r.warnings.some((w) => w.code === 'unreadable' && /sources/.test(w.reason)));
+});
+
+test('an index.html that cannot be read, or has no canonical address or no site name, writes nothing and gives one warning', () => {
+  for (const html of [null, site.html.replace(/<link rel="canonical"[^>]*>/, ''), site.html.replace(/<meta property="og:site_name"[^>]*>/, ''), site.html.replace('https://nathancouturier.github.io/commodity-flows-atlas/"', 'http://x')]) {
+    const r = buildPages({ ...site, html });
+    assert.equal(r.files.size, 0);
+    assert.equal(r.pages.length, 0);
+    assert.deepEqual(r.rootLinks, []);
+    assert.equal(r.warnings.filter((w) => w.kind === 'site').length, 1);
+  }
+});
+
+test('a template that throws on one page leaves the others, no link points to the page that is missing, and one that throws on every page writes nothing', () => {
+  const real = renderPage;
+  const r = buildPages(site, { render: (ctx, p, address) => (p.id === 'copper' ? (() => { throw new Error('made failure'); })() : real(ctx, p, address)) });
+  assert.ok(!r.pages.some((p) => p.id === 'copper'), 'copper is not written');
+  assert.ok(r.pages.length === built.pages.length - 1, 'every other page is');
+  assert.ok(r.warnings.some((w) => w.kind === 'commodity' && w.id === 'copper' && w.code === 'template' && /made failure/.test(w.reason)));
+  assert.ok(!r.files.has('commodity/copper/index.html'));
+  assert.ok(![...r.files.entries()].some(([f, h]) => f.endsWith('.html') && h.includes('../../commodity/copper/')), 'no page links to it');
+  assert.ok(!r.files.get('sitemap.xml').includes('/commodity/copper/'));
+  assert.ok(!r.rootLinks.flatMap((g) => g.items).some((i) => i.href === './commodity/copper/'));
+  const none = buildPages(site, { render: () => { throw new Error('every page'); } });
+  assert.equal(none.files.size, 0);
+  assert.equal(none.warnings.filter((w) => w.code === 'template' && w.kind === 'site').length, 1);
+});
+
+// ---------------------------------------------------------------- writing
+
+test('writePages writes the sitemap last, through a temporary file, and removes what it wrote when a write fails; a path outside the build folder is refused', () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'static-pages-write-'));
+  try {
+    const dist = path.join(tmp, 'dist');
+    fs.mkdirSync(dist);
+    fs.writeFileSync(path.join(dist, 'sitemap.xml'), 'FALLBACK');
+    fs.writeFileSync(path.join(dist, 'index.html'), 'ROOT');
+    // a good run
+    const wrote = writePages(dist, built.files);
+    assert.equal(wrote.at(-1), 'sitemap.xml', 'the sitemap is last');
+    assert.equal(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'), built.files.get('sitemap.xml'), 'it replaces the fallback');
+    assert.ok(!fs.readdirSync(dist).some((f) => f.endsWith('.tmp')), 'no temporary file is left');
+    assert.equal(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'), 'ROOT', 'the root document is not touched');
+    for (const p of built.pages) assert.equal(fs.readFileSync(path.join(dist, p.path), 'utf8'), pageHtml(p));
+    assert.deepEqual(fs.readdirSync(dist).sort(), ['commodity', 'index.html', 'pages.css', 'passage', 'sitemap.xml', 'vessel-class']);
+    // a write that fails in the middle: a file stands where a folder is needed; nothing of the run is left and the fallback sitemap is kept
+    const dist2 = path.join(tmp, 'dist2');
+    fs.mkdirSync(path.join(dist2, 'vessel-class'), { recursive: true });
+    fs.writeFileSync(path.join(dist2, 'sitemap.xml'), 'FALLBACK');
+    fs.writeFileSync(path.join(dist2, 'vessel-class', 'capesize'), 'a file where a folder goes');
+    const before = fs.readdirSync(dist2).sort();
+    assert.throws(() => writePages(dist2, built.files));
+    assert.deepEqual(fs.readdirSync(dist2).sort(), before, 'the folders and files of the run are removed');
+    assert.equal(fs.readFileSync(path.join(dist2, 'sitemap.xml'), 'utf8'), 'FALLBACK', 'the sitemap was not replaced');
+    assert.deepEqual(fs.readdirSync(path.join(dist2, 'vessel-class')), ['capesize']);
+    // a path that leaves the build folder, an absolute path, a folder that does not exist
+    assert.throws(() => writePages(dist2, new Map([['../outside.html', 'x']])), /outside the build folder/);
+    assert.throws(() => writePages(dist2, new Map([['/etc/outside.html', 'x']])), /outside the build folder/);
+    assert.ok(!fs.existsSync(path.join(tmp, 'outside.html')));
+    assert.throws(() => writePages(path.join(tmp, 'nothing'), new Map([['a/index.html', 'x']])), /does not exist/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------- the plugin
+
+test('the plugin makes the pages once when the build starts, hands the links to the root document, and writes them after the overview file; a throw anywhere leaves the build as it was', async () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'static-pages-plugin-'));
+  try {
+    const lines = [];
+    const log = (l) => lines.push(l);
+    const web = path.resolve(here, '..');
+    const dist = path.join(tmp, 'dist');
+    fs.mkdirSync(path.join(dist, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(dist, 'sitemap.xml'), 'FALLBACK');
+    // what the build folder holds when the pages are written: the overview file must be there already
+    const seen = [];
+    const real = await import('./pages.mjs');
+    const loadPages = async () => ({ ...real, writePages: (d, f) => { seen.push(fs.existsSync(path.join(d, 'data/freight/lanes-overview.json'))); return real.writePages(d, f); } });
+    const plugin = siteBuild({ log, loadPages });
+    plugin.configResolved({ root: web, build: { outDir: dist } });
+    await plugin.buildStart();
+    assert.ok(lines.every((l) => /^::warning::static pages: \S+ \S+ left out: /.test(l)), lines.find((l) => !/^::warning::static pages: \S+ \S+ left out: /.test(l)));
+    assert.equal(lines.length, built.warnings.length, 'one line for each warning');
+    const html = plugin.transformIndexHtml.handler(site.html);
+    assert.ok(html.includes('<nav aria-label="Pages">') && html.includes('./commodity/copper/'), 'the root document holds the links');
+    await plugin.closeBundle();
+    assert.deepEqual(seen, [true], 'the overview file is written before the pages');
+    assert.ok(fs.existsSync(path.join(dist, 'commodity/copper/index.html')) && fs.existsSync(path.join(dist, 'pages.css')));
+    assert.equal(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'), built.files.get('sitemap.xml'));
+
+    // a module that throws: the hook returns, the root document has no list, nothing is written
+    for (const [name, loader] of [
+      ['buildPages throws', async () => ({ readSiteData: () => ({}), buildPages: () => { throw new Error('made failure'); }, formatWarning, writePages })],
+      ['the module cannot be loaded', async () => { throw new Error('cannot load'); }],
+    ]) {
+      const l2 = [];
+      const d2 = path.join(tmp, `dist-${name.length}`);
+      fs.mkdirSync(path.join(d2, 'data'), { recursive: true });
+      const p2 = siteBuild({ log: (x) => l2.push(x), loadPages: loader });
+      p2.configResolved({ root: web, build: { outDir: d2 } });
+      await p2.buildStart();
+      assert.ok(l2.some((x) => /^::warning::static pages: /.test(x)), name);
+      const out = p2.transformIndexHtml.handler(site.html);
+      assert.ok(out.includes('id="intro"') && !out.includes('<nav aria-label="Pages">'), `${name}: the intro without links`);
+      await p2.closeBundle();
+      assert.ok(!fs.existsSync(path.join(d2, 'commodity')), `${name}: nothing half-written`);
+    }
+    // a write that throws: a warning, no exception, nothing left
+    const l3 = [];
+    const d3 = path.join(tmp, 'dist3');
+    fs.mkdirSync(path.join(d3, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(d3, 'sitemap.xml'), 'FALLBACK');
+    const p3 = siteBuild({ log: (x) => l3.push(x), loadPages: async () => ({ ...real, writePages: () => { throw new Error('disk full'); } }) });
+    p3.configResolved({ root: web, build: { outDir: d3 } });
+    await p3.buildStart();
+    await p3.closeBundle();
+    assert.ok(l3.some((x) => /^::warning::static pages: nothing written: disk full/.test(x)));
+    assert.equal(fs.readFileSync(path.join(d3, 'sitemap.xml'), 'utf8'), 'FALLBACK');
+    // the plugin itself only builds
+    assert.equal(plugin.apply, 'build');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('the value of a figure on a page is what the app writes for it: fig() of the figure, and for a key figure the text of altKpi', () => {
+  const p = built.pages.find((x) => x.id === 'crude-oil');
+  const html = pageHtml(p);
+  let n = 0;
+  for (const r of p.facts.blocks.flatMap((b) => b.rows)) {
+    if (!r.fig) continue;
+    if (r.kind !== 'tile') assert.equal(r.value, figText(r.fig), r.fact);
+    assert.ok(html.includes(`>${r.value.replace(/&/g, '&amp;')}<`), `${r.fact}: the value is on the page`);
+    n++;
+  }
+  assert.ok(n > 3, 'figures were checked');
+});

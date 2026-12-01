@@ -1,7 +1,7 @@
 /**
  * Size budget of the built site (web/dist), checked after `vite build` by the CI and deploy workflows:
- *   the map library chunk, the rest of the JavaScript, the CSS, the largest data file, the whole data folder and the
- *   glyph files of the map's lettering (dist/glyphs).
+ *   the map library chunk, the rest of the JavaScript, the CSS, the largest data file, the whole data folder, the
+ *   glyph files of the map's lettering (dist/glyphs) and the static pages (every .html file but the root page and 404.html, and pages.css).
  * The budgets leave about a fifth of room over the release of November 2026 (map library 1,054 kB, other JavaScript
  * 471 kB, CSS 165 kB, largest data file 1,328 kB, data 24.4 MB): a jump beyond them is a regression to look at, not
  * a hard limit of the platform. Change a budget here, with the reason, when the growth is wanted.
@@ -34,6 +34,12 @@ export const BUDGET = {
   // rounded up to 10 kB, and leaves 18% over the whole 51 kB. They are served as they are, outside assets/ and data/, so they had no
   // budget before: a second range or a larger character set is a growth to look at.
   glyphs: 60 * KB,
+  // The static pages the build writes (one for each commodity, passage and vessel class: scripts/pages.mjs) are outside assets/, data/ and glyphs/, so a
+  // growth in their number or their size would go unseen. `pages` is the sum of every .html file of the build folder other than the root index.html and
+  // 404.html, plus pages.css; `pageFile` is the largest of those .html files. Set from the first build that wrote them (536 kB in all, the largest page
+  // 9.6 kB) plus a fifth, rounded up to 100 kB for the total and to 10 kB for one page. The kinds of page that follow (routes, events, countries) raise the total.
+  pages: 700 * KB,
+  pageFile: 20 * KB,
 };
 
 function files(dir) {
@@ -47,6 +53,21 @@ function files(dir) {
   return out;
 }
 
+/** The static pages of a dist folder: every .html file other than the root index.html and 404.html (the app's own folders are not searched), and pages.css. */
+function pageFiles(dist) {
+  const skip = new Set(['assets', 'data', 'glyphs']);
+  const walk = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = path.join(dir, e.name);
+      if (dir === dist && skip.has(e.name)) return [];
+      return e.isDirectory() ? walk(p) : [{ p, size: fs.statSync(p).size }];
+    });
+  const all = fs.existsSync(dist) ? walk(dist) : [];
+  const html = all.filter((f) => f.p.endsWith('.html') && !['index.html', '404.html'].includes(path.relative(dist, f.p)));
+  const css = all.filter((f) => path.relative(dist, f.p) === 'pages.css');
+  return { html, css };
+}
+
 /** {measures, problems} of a dist folder. */
 export function measure(dist) {
   const assets = files(path.join(dist, 'assets'));
@@ -56,6 +77,8 @@ export function measure(dist) {
   const largest = data.reduce((a, f) => (f.size > a.size ? f : a), { p: '', size: 0 });
   const glyphs = fs.existsSync(path.join(dist, 'glyphs')) ? files(path.join(dist, 'glyphs')) : [];
   const largestGlyph = glyphs.reduce((a, f) => (f.size > a.size ? f : a), { p: '', size: 0 });
+  const page = pageFiles(dist);
+  const largestPage = page.html.reduce((a, f) => (f.size > a.size ? f : a), { p: '', size: 0 });
   const m = {
     mapChunk: Math.max(0, ...map.map((f) => f.size)),
     otherJs: js.filter((f) => !map.includes(f)).reduce((a, f) => a + f.size, 0),
@@ -63,10 +86,12 @@ export function measure(dist) {
     dataFile: largest.size,
     data: data.reduce((a, f) => a + f.size, 0),
     glyphs: glyphs.reduce((a, f) => a + f.size, 0),
+    pages: [...page.html, ...page.css].reduce((a, f) => a + f.size, 0),
+    pageFile: largestPage.size,
   };
   const problems = Object.entries(BUDGET)
     .filter(([k, b]) => m[k] > b)
-    .map(([k, b]) => `${k}: ${Math.round(m[k] / KB)} kB, over its budget of ${Math.round(b / KB)} kB${k === 'dataFile' ? ` (${path.relative(dist, largest.p)})` : ''}${k === 'glyphs' ? ` (largest: ${path.relative(dist, largestGlyph.p)})` : ''}`);
+    .map(([k, b]) => `${k}: ${Math.round(m[k] / KB)} kB, over its budget of ${Math.round(b / KB)} kB${k === 'dataFile' ? ` (${path.relative(dist, largest.p)})` : ''}${k === 'glyphs' ? ` (largest: ${path.relative(dist, largestGlyph.p)})` : ''}${k === 'pageFile' ? ` (${path.relative(dist, largestPage.p)})` : ''}`);
   if (!js.length) problems.push('no JavaScript in assets/: is this a built site?');
   return { m, problems };
 }

@@ -695,6 +695,18 @@ The build makes files that are not in the repository and writes them into the bu
   If a lane file changes shape (a renamed field, a missing file, a group with no lane to draw), the build prints
   `::warning::lanes overview: <reason>`, writes no overview file and goes on: the app then loads the full lane files, as it did
   before. `web/scripts/lane-overview.test.mjs` fails in a pull request in that case and names the field.
+- `commodity/<slug>/`, `passage/<slug>/` and `vessel-class/<slug>/` (one `index.html` each), `pages.css` and `sitemap.xml` (it replaces the copy of
+  `web/public`, which stays as the fallback): the static pages a search engine can read. `web/scripts/pages.mjs` makes them from the tracked data of
+  the commit it publishes (the registry, the commodity files and the lists of passages and vessel classes, with the page's own `index.html` and
+  `tokens.css`), once when the build starts, and writes them after the overview file. A data update needs nothing: the deploy builds the pages from the
+  data of the commit it publishes. A page whose data lost what its kind needs (a description, a file) is not written, and a figure the pages leave out
+  (the licence rule) is left off its page; each is one line, `::warning::static pages: <kind> <id> left out: <reason>`, in the build step of the log,
+  with `figures left out: <why> (<source id>) <number>` for a page that lost figures. A reason that names the licence rule (`no permission`,
+  `held back`, `link only`) is deliberate and lasts until the registry changes; any other reason is a loss to look at. In a pull request the tests of
+  the pages (`web/scripts/static-pages.test.mjs`, `page-facts.test.mjs`) fail on a lost page; in a scheduled update, which `ci.yml` calls with `soft`,
+  `PAGES_CHECKS=warn` makes the same findings warnings. If the pages cannot be made the build prints `::warning::static pages: ...`, leaves the build
+  as Vite made it and goes on: the root document then has no list of links and the sitemap is the root address alone. The size of the pages is the
+  `pages` and `pageFile` lines of `web/scripts/check-size.mjs`.
 
 ## A site that refuses the downloader
 

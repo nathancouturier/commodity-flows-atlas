@@ -16,9 +16,13 @@
  * the ten lane files of the commit that is built (the lanes the layer draws in the default view, `src/lib/laneOverview.ts`). The file is never under the
  * repository's `data/`, and when anything is wrong the step writes nothing and the app loads the full lane files.
  *
- * The functions are pure and importable by a node test; `siteBuild()` is the Vite plugin. The plugin never fails the build for the intro or for the overview
- * file: on any exception it prints a `::warning::` line and leaves the build as it was. It reads `src/styles/tokens.css` and the ten lane files of
- * `data/freight/lanes/` (no `raw/`, no `pipeline/cache/`, no network) and writes only `<build folder>/data/freight/lanes-overview.json`.
+ * The same plugin makes the static pages (`scripts/pages.mjs`): it computes them once when the build starts, hands the runs of links to the root document
+ * (`rootLinks`), and writes them into the build folder after the overview file. Each step is in its own `try`.
+ *
+ * The functions are pure and importable by a node test; `siteBuild()` is the Vite plugin. The plugin never fails the build for the intro, the overview
+ * file or the pages: on any exception it prints a `::warning::` line and leaves the build as it was. It reads `src/styles/tokens.css`, the ten lane files of
+ * `data/freight/lanes/` and the tracked files the pages are made from (no `raw/`, no `pipeline/cache/`, no network); it writes
+ * `<build folder>/data/freight/lanes-overview.json` and, through `pages.mjs`, the pages, `pages.css` and `sitemap.xml` of the build folder.
  */
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -206,10 +210,12 @@ export function writeOverview({ outDir, lanesDir }) {
   return out;
 }
 
-/** The Vite plugin. It never fails the build: any exception becomes a `::warning::` line and the page, or the overview file, is left as it was. */
-export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFile, lanesDir, log = console.log } = {}) {
+/** The Vite plugin. It never fails the build: any exception becomes a `::warning::` line and the page, the overview file or the pages are left as they were. */
+export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFile, lanesDir, repoRoot, loadPages = () => import('./pages.mjs'), log = console.log } = {}) {
   let root = process.cwd();
   let outDir = path.join(root, 'dist');
+  // the static pages, made once when the build starts (null when they could not be made)
+  let pages = null;
   return {
     name: 'site-build',
     apply: 'build',
@@ -217,12 +223,28 @@ export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFil
       root = config.root;
       outDir = path.resolve(config.root, config.build?.outDir ?? 'dist');
     },
+    async buildStart() {
+      pages = null;
+      try {
+        const m = await loadPages();
+        const made = m.buildPages(m.readSiteData(repoRoot ?? path.join(root, '..')));
+        for (const w of made.warnings) log(m.formatWarning(w));
+        pages = made;
+      } catch (e) {
+        log(`::warning::static pages: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    },
     // after Vite has copied `public/` (so `<build folder>/data` exists) and written the bundle
-    closeBundle() {
+    async closeBundle() {
       try {
         writeOverview({ outDir, lanesDir: lanesDir ?? path.join(root, '..', 'data', 'freight', 'lanes') });
       } catch (e) {
         log(`::warning::lanes overview: ${e instanceof Error ? e.message : String(e)}`);
+      }
+      try {
+        if (pages?.files.size) (await loadPages()).writePages(outDir, pages.files);
+      } catch (e) {
+        log(`::warning::static pages: nothing written: ${e instanceof Error ? e.message : String(e)}`);
       }
     },
     transformIndexHtml: {
@@ -230,7 +252,7 @@ export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFil
       handler(html) {
         try {
           const css = readFileSync(tokensFile ?? path.join(root, 'src', 'styles', 'tokens.css'), 'utf8');
-          return applyIntro(html, { whileLoading, tokens: readTokens(css, TOKEN_NAMES), links });
+          return applyIntro(html, { whileLoading, tokens: readTokens(css, TOKEN_NAMES), links: links ?? pages?.rootLinks });
         } catch (e) {
           log(`::warning::static intro: ${e instanceof Error ? e.message : String(e)}`);
           return html;

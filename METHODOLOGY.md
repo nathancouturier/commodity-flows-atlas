@@ -3180,3 +3180,30 @@ A name too long for any candidate gives no description, and the page is not writ
 
 *What is not claimed.* That a search engine will index these pages, or in what order or when, is not known and is not claimed. Which
 pages are written depends on the data and on this rule at the time of the build.
+
+### The static pages
+
+The build writes one static document for each commodity, each passage and each vessel class, and a sitemap that lists them. Which kinds exist, and
+which do not: lanes do not (thousands of near-identical pages, whose substance is on the page of their route and of their commodity, and which no
+search names), nor do the infrastructure assets, the status board or the prices (live data, and the terms of some of it are the least settled of the
+site). Pages for routes, events and countries are written in the same way by the steps that follow. A page is not a second interface: it prints a part
+of what the app prints for the same page, with the functions the app uses, and links into the app.
+
+**What a page holds.** Its name, with a kicker in the words the app's own heading uses; its description; the banner of an active disruption that
+names a passage, first; its figures as a list of tiles (a label, the value, the line `publisher · year` and the note the app prints under the figure),
+each with the path in the data it was read from, so that a test can find it again; the pages it relates to, as links where the page exists and as
+names where it does not yet; one link, "Open on the map", at the address the app writes for the page; and a closing line that names the publisher and
+the licence short name of every source of its figures. The rule that decides which figures are printed is the one of "Which figures a static page
+prints", by reference: the page never prints a figure that rule leaves out. A page holds no script (but a block of structured data that names the page
+and its place under the site and claims no licence, author or date), no font and no image, and one stylesheet whose colours are read from
+`tokens.css`.
+
+**The addresses.** A page is `<kind>/<slug>/` under the site's address, with the kinds `commodity`, `passage` and `vessel-class`; the slug is the
+page's id made of lower-case letters, digits and hyphens, one for each page of a kind. Its canonical address is itself, and is the one the sitemap
+lists; the site's address is read from the root document's own canonical link and its name from the root document's `og:site_name`, never typed. The
+app's addresses, with the `#`, keep their meaning. The root document lists the pages as runs of links inside its `<noscript>` block. The build makes the
+pages from the tracked data of the commit it publishes and stores nothing between two builds. A page whose data lack what its kind needs, a description
+or a file, is not written, and the build says so in one line for each page; the build does not fail for the pages.
+
+*What is not claimed.* That a search engine reads the links of a `<noscript>` block, indexes the pages, or in what order or when, is not known and is
+not claimed: the sitemap is the second way in, and a search engine finds it only if somebody submits it (a choice of the owner's account, not made).

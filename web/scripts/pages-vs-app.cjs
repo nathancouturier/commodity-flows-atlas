@@ -1,0 +1,141 @@
+/**
+ * Compares the static pages of a build with the app: for a sample of each kind of page (the first, the last, and two chosen from the sitemap's own list), it
+ * opens the page from a built folder and the app at the address the page's "Open on the map" link gives, and fails when a figure of the page (an element with
+ * `data-fact`) is not in the text of the app's page. The app's folded blocks are opened first. Both texts are compared in lower case with the spaces folded: the
+ * app sets its labels in capitals with CSS and keeps a figure's units together with no-break spaces.
+ *
+ * What is compared depends on how the app prints that kind of figure (read from the path the page records in `data-fact`):
+ *  - a key figure of a commodity, a speed, a fleet, a size band, a block of sentences: its value and its source line, as the page prints them (the app's source
+ *    line of a share-alike page has no licence name in brackets, the page adds it: it is taken off before comparing);
+ *  - a row of a ranked table: the country and the value side by side, and the year. The app prints the source of a table once, in the table's heading and in the
+ *    registry's short name, not on each row, so the page's line is not looked for;
+ *  - a published flow of a passage: its value beside its label, and the app's own order of its source line (period first, then publisher);
+ *  - the banner of a disruption: its text. The app credits it with a link, not with a line.
+ *
+ * Run by hand, not by CI (it needs a browser: Playwright is not a dependency of the project, `require('playwright')` has to resolve), after a build:
+ *
+ *     node web/scripts/serve-dist.cjs <built folder> 5525 &
+ *     BASE=http://127.0.0.1:5525/ node web/scripts/pages-vs-app.cjs [shots folder]
+ *
+ * The sample comes from `sitemap.xml` of the served folder and the values from the pages themselves: nothing is typed here. With a folder argument it saves
+ * a screenshot of each page and of the app at 1440x900. Exit code 1 when a figure of a page is not in the app.
+ */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const BASE = process.env.BASE || 'http://127.0.0.1:5525/';
+const SHOTS = process.argv[2];
+const norm = (s) => s.replace(/[\s ]+/g, ' ').trim().toLowerCase();
+/** The page's source line as the app prints it: without the licence short name of a share-alike source in brackets. */
+const noLicence = (s) => s.replace(/\s*\((?:CC BY-SA|CC BY|ODbL)[^)]*\)/g, '');
+/** True when `b` follows `a` within `gap` characters. */
+const near = (text, a, b, gap = 90) => {
+  for (let i = text.indexOf(a); i >= 0; i = text.indexOf(a, i + 1)) if (text.slice(i + a.length, i + a.length + gap).includes(b)) return true;
+  return false;
+};
+/** How the app prints the figure a path names. */
+const kindOf = (fact) => (/:summary\./.test(fact) ? 'tile' : /\.rows\.\d+$/.test(fact) ? 'row' : /:shares\.\d+\.f$/.test(fact) ? 'flow' : /^alert:/.test(fact) ? 'banner' : 'line');
+
+/** The sample of a kind: the first, the last and the pages a third and two thirds of the way through the list ordered by address (read from the sitemap). */
+function sample(urls) {
+  const sorted = [...urls].sort();
+  const pick = [urls[0], urls[urls.length - 1], sorted[Math.floor(sorted.length / 3)], sorted[Math.floor((2 * sorted.length) / 3)]];
+  return [...new Set(pick)];
+}
+
+async function settled(page, selector) {
+  let last = -1;
+  let same = 0;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 45000) {
+    const n = await page.evaluate((sel) => (document.querySelector(sel)?.innerText ?? '').length, selector);
+    same = n === last && n > 0 ? same + 1 : 0;
+    if (same >= 4) return;
+    last = n;
+    await page.waitForTimeout(600);
+  }
+}
+
+(async () => {
+  const sitemap = await (await fetch(`${BASE}sitemap.xml`)).text();
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const base = locs[0];
+  const kinds = {};
+  for (const loc of locs.slice(1)) (kinds[loc.slice(base.length).split('/')[0]] ??= []).push(loc.slice(base.length));
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const failures = [];
+  let figures = 0;
+  let pages = 0;
+  for (const [kind, list] of Object.entries(kinds)) {
+    for (const rel of sample(list)) {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await ctx.route(/github\.com/, (r) => r.abort());
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(`${BASE}${rel}`, { waitUntil: 'load' });
+      const facts = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-fact]')].map((e) => ({
+          fact: e.getAttribute('data-fact'),
+          label: (e.querySelector('dt, .l')?.textContent ?? '').trim(),
+          value: e.querySelector('.v')?.textContent ?? '',
+          source: e.querySelector('.s')?.textContent ?? '',
+        })),
+      );
+      const open = await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Open on the map')?.getAttribute('href'));
+      const h1 = await page.evaluate(() => document.querySelector('h1')?.textContent ?? '');
+      const scrollW = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      if (SHOTS) {
+        fs.mkdirSync(SHOTS, { recursive: true });
+        await page.screenshot({ path: path.join(SHOTS, `${kind}-${rel.split('/')[1]}-page-1440.png`), fullPage: true });
+      }
+      const app = await ctx.newPage();
+      app.on('pageerror', (e) => errors.push(`app: ${e.message}`));
+      await app.goto(new URL(open, `${BASE}${rel}`).href, { waitUntil: 'load' });
+      await app.waitForSelector('.detail-title', { timeout: 45000 });
+      await settled(app, '#app');
+      // open what the app folds
+      await app.evaluate(() => document.querySelectorAll('.panel-scroll [aria-expanded="false"], .panel-scroll details:not([open]) > summary').forEach((b) => b.click()));
+      await settled(app, '#app');
+      const text = norm(await app.evaluate(() => document.querySelector('#app').innerText));
+      const title = norm(await app.evaluate(() => document.querySelector('.detail-title')?.innerText ?? ''));
+      if (SHOTS) await app.screenshot({ path: path.join(SHOTS, `${kind}-${rel.split('/')[1]}-app-1440.png`) });
+      const missing = [];
+      for (const f of facts) {
+        figures++;
+        const value = norm(f.value);
+        const source = norm(noLicence(f.source));
+        const kind = kindOf(f.fact);
+        const [publisher, year] = source.split(' · ');
+        if (kind === 'row') {
+          if (!near(text, norm(f.label), value)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
+          if (!text.includes(year)) missing.push(`${f.fact}: the year ${year} is not in the app`);
+        } else if (kind === 'flow') {
+          if (!near(text, norm(f.label), value, 400)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
+          if (!text.includes(`${year} · ${publisher}`)) missing.push(`${f.fact}: "${year} · ${publisher}" is not in the app`);
+        } else if (kind === 'banner') {
+          if (!text.includes(value)) missing.push(`${f.fact}: the text "${f.value.slice(0, 80)}" is not in the app`);
+        } else {
+          if (!text.includes(value)) missing.push(`${f.fact}: value "${f.value.slice(0, 80)}" is not in the app`);
+          if (!text.includes(source)) missing.push(`${f.fact}: source line "${noLicence(f.source).slice(0, 100)}" is not in the app`);
+        }
+      }
+      if (title !== norm(h1)) missing.push(`heading "${h1}" is "${title}" in the app`);
+      if (scrollW[0] > scrollW[1]) missing.push(`the page scrolls sideways at 1440 (${scrollW.join(' > ')})`);
+      pages++;
+      console.log(`${missing.length ? 'FAIL' : 'ok  '} ${rel} (${facts.length} figures) -> ${open}${errors.length ? ` [errors: ${errors.join('; ')}]` : ''}`);
+      for (const m of missing) {
+        console.log(`       ${m}`);
+        failures.push(`${rel}: ${m}`);
+      }
+      await ctx.close();
+    }
+  }
+  await browser.close();
+  console.log(`${pages} pages, ${figures} figures compared, ${failures.length} not found in the app`);
+  process.exit(failures.length ? 1 : 0);
+})().catch((e) => {
+  console.error(e);
+  process.exit(2);
+});

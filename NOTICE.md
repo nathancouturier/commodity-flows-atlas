@@ -679,6 +679,10 @@ Not investment advice. Routes, lanes and distances are schematic and must not be
 provided as is, without warranty of any kind. The full text is in the "Disclaimer" section of
 [README.md](README.md) and in the About window of the site.
 
+The pages that the build writes for the commodities, the passages and the vessel classes, and the sitemap that lists them, repeat figures of the
+app, carry the same publisher and year beside each figure, and are covered by the same notices as the app. They leave out any figure whose terms
+are not settled (the rule is in METHODOLOGY.md, section 18).
+
 A report opened through the site is a public issue of the repository under GitHub's terms: the site sends nothing to
 GitHub until the visitor clicks "Report an error", and then only the address of the page, what is selected on it, its
 heading and the release.
