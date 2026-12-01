@@ -607,7 +607,10 @@ class TheEiaPageDateIsWrittenOnce(unittest.TestCase):
         self.assertTrue(e["name"].startswith("EIA, Today in Energy: Panama Canal expansion will allow transit of larger ships with greater volumes"))
         self.assertTrue(e["name"].endswith(long_date(article["published"])))
         self.assertEqual(e["publisher"], "U.S. Energy Information Administration")
-        self.assertEqual(e["licence"], "No licence stated; facts cited with attribution (terms to be confirmed)")
+        # the entry is an article of the EIA: its licence text is the EIA's own sentence on its publications (test_vessel_classes.py quotes it against the page)
+        self.assertIn('"U.S. government publications are in the public domain and are not subject to copyright protection.', e["licence"])
+        self.assertIn("https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026", e["licence"])
+        self.assertNotIn("No licence stated", e["licence"])
         quoted = " ".join(q for x in quotations if x["key"].startswith("suez.limits") for q in x["quotations"])
         for f in figures(e["use"]):
             if f != "2026":

@@ -130,11 +130,13 @@ export function pageDateText(p: Pick<PageRef, 'y' | 'published' | 'updated' | 'r
 }
 
 /**
- * The same date as one token for the citation (`data-srcs`): `2014`, `2014-09-17`, `2026-03-03`, `2026-11`. The citation keeps such a
- * token whole (lib/years.ts), where the words above would be cut to their year.
+ * The same date as one token for the citation (`data-srcs`): `2014`, `2014-09-17`, `2026-03-03`, `read 2026-11`. The citation keeps such a
+ * token whole (lib/years.ts), where the words above would be cut to their year. A page that carries no date is cited with the word `read`
+ * in front of the month, as the page's line says it ("read November 2026"): a bare `2026-11` would read as a version or an issue.
  */
 export function pageDateToken(p: Pick<PageRef, 'y' | 'published' | 'updated' | 'read'>): string | null {
-  const t = p.y != null ? p.y : p.published ?? p.updated ?? p.read;
+  if (p.y == null && !p.published && !p.updated && p.read) return `read ${p.read}`;
+  const t = p.y != null ? p.y : p.published ?? p.updated;
   return t != null && t !== '' ? String(t) : null;
 }
 

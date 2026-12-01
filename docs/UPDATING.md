@@ -256,10 +256,11 @@ The standard-vessel figures (speed and fuel a day, laden and in ballast, in the 
 `pipeline/freight/vessel_classes.json`, copied into `data/freight/vessel-classes.json` by `build_freight.py`) are read by hand,
 from the Baltic Exchange's dry services page for the dry classes and from its Guide to Market Benchmarks for tankers and gas
 carriers. Nothing watches them. Re-read them each January, with the circulars, and whenever a circular changes a standard vessel
-(the Capesize vessel moved to 182,000 dwt on 2 January 2026): the figure, its year (`std.y`) or its month read (`read`, for a page that
-carries no date of its own) and the sentence of `std.n`. A size band or a typical size read from such a page (Wikipedia, the ship manager) keeps
-`read` or `typicalRead` in place of a year: when the page is read again the month moves with the sentence of its note that says "read in
-<Month YYYY>", and `test_vessel_classes.py` fails when the two differ. The class
+(the Capesize vessel moved to 182,000 dwt on 2 January 2026): the figure, its year (`std.y`, for the guide) or its month read (`read`, for a page that
+carries no date of its own, the dry and gas service pages) and the sentence of `std.n`. A size band or a typical size read from such a page (Wikipedia, the Baltic's
+service pages) keeps `read` or `typicalRead` in place of a year: when the page is read again the month moves with the sentence of its note that says "read in
+<Month YYYY>", and `test_vessel_classes.py` fails when the two differ. The ship manager's page (Wilhelmsen) says when it was updated: when the date it shows
+changes, `updated` of its pages in `constraintsSrc` and the year `y` of the size bands (the note says "version of <year> read in <Month YYYY>") move with it. The class
 page states them, and the voyage calculator of the route pages (`web/src/lib/voyage.ts`) starts its speed and fuel fields from
 them, so a changed figure moves the defaults of the calculator at the next build. `node web/scripts/validate-freight.mjs` fails
 a standard vessel that gives the speed or the fuel for one leg only, or whose `bench` names a class that has none.
@@ -274,11 +275,13 @@ a Wikipedia article would open an issue every week.
 
 The constraints and the canal limits of the vessel pages (`constraints` and `canals` in `pipeline/freight/vessel_classes.json`) are read again
 in the same January reading, with the Baltic figures: the pages named by `constraintsSrc` and `canalsSrc` (the month of a Wikipedia article or of
-the ship manager's page is its `read`; the Baltic pages and guide carry the year of their record; the EIA article of 17 September 2014 and the
-Panama Canal Authority's release of 14 June 2021 their own dates), and the passage of each page that holds a statement with a figure
+the Baltic's service pages are their `read`; the ship manager's page its `updated` date, the Baltic guide the year of the guide, the EIA article of
+17 September 2014 and the Panama Canal Authority's release of 14 June 2021 their own dates), and the passage of each page that holds a statement with a figure
 (`pipeline/tests/fixtures/vessel_statements_quotations.json`). A statement that says how the Atlas rules treat a class stands for `NO_PANAMA`
 and `NO_SUEZ` in `pipeline/freight/routing.py`: when a list changes, the texts of the classes change with it (`test_vessel_classes.py` compares
-them). A statement that a page no longer holds is removed, never kept for the look of it.
+them). A statement that a page no longer holds is removed, never kept for the look of it. The comparison of each quotation with its saved page is made by
+the test only on a machine that holds the saved pages (GitHub's machines do not: the test skips it there), so the January reading is also the check that the
+quotations are on the pages.
 
 ### Company filings on sec.gov (by hand, after the annual reports)
 

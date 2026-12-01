@@ -753,8 +753,9 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   edition the distance rests on (`distance on SeaRoute <version>`, with its year). The route sourced from a news item carries the date of its
   own notes, in the field `date` of `routes_def.json`, which a test requires to appear in those notes.
   On a vessel class page the size band, the typical size and the standard vessel of a class each print a year, or, where their page
-  carries no date of its own (a Wikipedia article, the ship manager's page), `read YYYY`, and the source line under the band and
-  the standard vessel says the month ("read November 2026"). A Baltic page or guide, a version of an article ("version of 2025 read
+  carries no date of its own (a Wikipedia article, a service page of the Baltic Exchange), `read YYYY`, and the source line under the
+  band and the standard vessel says the month ("read November 2026"). The Baltic's Guide to Market Benchmarks, a page that states its own
+  date (the ship manager's page says "Updated 22. Feb 2024": its figures print 2024), a version of an article ("version of 2025 read
   in November 2026" keeps 2025) and an Atlas convention keep their year (section 4).
 - **Generated corridors** (`pipeline/freight/generated_routes.py`, called by `build_freight.py`). The 133 hand-written
   routes name 43.5% of the 8,298 Mt of 2024 seaborne tonnes of the 71 customs groups. For the rest, the pairs table
@@ -1066,10 +1067,13 @@ for dry bulk from its dry services page, for tankers and gas carriers from its G
 7.09, December 2025), stated as facts in the atlas's words with a link to the page (the Baltic Exchange's site terms
 restrict copying; see the `baltic` entry of DATA_SOURCES.md). The Suezmax adds the beam of Wikipedia's typical ship;
 the VLOC, which has no Baltic standard vessel, shows the typical ship of its Wikipedia article. A size band, a typical size or a typical
-ship taken from a page that carries no date (a Wikipedia article, the ship manager's page) is labelled "read YYYY", the year the page was
-read, never the year of the figure: its record in `vessel_classes.json` carries the month (`read`, `typicalRead`) and no year, and a test
-holds the rule (a page record whose own note says "read in <Month YYYY>" has the month, no other record does); a Baltic page or guide, the
-version of an article and an Atlas convention keep their year. Laden days use the assumed laden service speed of the class, not the
+ship taken from a page that carries no date (a Wikipedia article, the dry, gas and chemical service pages of the Baltic Exchange) is labelled
+"read YYYY", the year the page was read, never the year of the figure: its record in `vessel_classes.json` carries the month (`read`,
+`typicalRead`) and no year, and a test holds the rule (a page record whose own note says "read in <Month YYYY>" has the month, no other record
+does). The Baltic's Guide to Market Benchmarks keeps the year of the guide, the ship manager's page the year it says it was updated (2024), the
+version of an article its year, and an Atlas convention the year it was set. Every saved copy of a page that a record calls undated was opened for a
+visible date of publication or update: the Baltic Exchange's service pages show none (the saved copies of 23 November 2026), a Wikipedia article is
+"read" by the owner's decision. Laden days use the assumed laden service speed of the class, not the
 standard vessel's speed; the voyage calculator of the route pages takes the standard vessel's speed with its fuel figure ("Voyage calculator" in section 3). A class page lists the routes of its class, ended benchmarks last, then, under "Also served
 by", routes of another class that it also serves (the Kamsarmax benchmarks on the Panamax page, the palm oil route on
 the chemical tanker page); choosing a class in the side panel shows both. The world fleet is UNCTADstat's count by ship type
@@ -1078,16 +1082,24 @@ type, not one commercial class, whose fleet, age and orderbook are not published
 
 Constraints and canals. Each statement of the "Constraints" and "Canals" blocks of a class page has the page it rests on, linked at its own
 address, with the date that page carries or the month it was read: the EIA's Today in Energy article carries its date, the Panama Canal Authority's
-release of the Neopanamax draft carries its date, a Wikipedia article or the ship manager's page carries none and is "read <month year>", a Baltic
-Exchange web page keeps the year of its record and its Guide to Market Benchmarks the year of the guide. A figure is kept only when a page that was read
-holds it, in that page's own numbers (a draft of 66 feet is 20.1 m: the EIA article gives the feet, Wikipedia's Suezmax article the metres and the
-wetted section; the Neopanamax draft is the Authority's 15.24 m, where Wikipedia's Panamax article rounds it to 15.2 m); a statement that no page read
+release of the Neopanamax draft carries its date, the ship manager's page says when it was updated ("updated 22 February 2024"), a Wikipedia article
+or a service page of the Baltic Exchange carries none and is "read <month year>", and the Baltic's Guide to Market Benchmarks keeps the year of the guide. A figure is kept only when a page that was read
+holds it, in that page's own numbers and terms (a draft of 66 feet is 20.1 m: the EIA article gives the feet, Wikipedia's Suezmax article the metres and the
+wetted section; the Neopanamax draft is the Authority's 15.24 m, where Wikipedia's Panamax article rounds it to 15.2 m; the Panamax article gives 32.3 m as the
+greatest width of a ship in the original locks and 51.25 m as the greatest beam of a New Panamax ship, so a statement says "wider than the greatest width of a
+ship in the original locks", never that a ship is wider than the locks, which are 33.5 m and 55 m wide); a statement that no page read
 supports is not published, and a page is never cited for a figure it lacks. The statements that say how the Atlas rules treat a class (the classes
 barred from a canal when laden, and the others, which transit) are the atlas's own: the source line names them "Atlas rules", with the year the
 rules were set, and a test compares each text with the lists of classes barred from the Panama and Suez canals in `pipeline/freight/routing.py`
-(`NO_PANAMA`, `NO_SUEZ`); a class whose canal text is "No restriction applied by the Atlas rules" has no source line for that canal. Every
+(`NO_PANAMA`, `NO_SUEZ`); a class whose canal text is "No restriction applied by the Atlas rules" has no source line for that canal. The rules
+apply nothing else to the two canals (the draught rule of `vessel_rules.py` is for straits, and `CAPE_PREFERRED` only chooses the Cape of Good Hope
+when it costs no more than `CAPE_MAX_EXTRA_DAYS` more days), so no text says that the Atlas compares a ship with a canal's limit: where a text puts a ship's size beside a
+limit, both figures are the pages' and the source lines are theirs. Every
 statement that rests on a page has the passage it rests on quoted, word for word, in
-`pipeline/tests/fixtures/vessel_statements_quotations.json`, and a test holds each figure of the statement to its quotation.
+`pipeline/tests/fixtures/vessel_statements_quotations.json`, and a test holds each figure of the statement to its quotation. The comparison of each
+quotation with its saved page runs only on the machine that holds the saved pages (they are not in the repository), so on GitHub's machines it is skipped:
+there the test holds the figures to the quotations and the Baltic's quotations to the route definitions, and the quotations are compared with the pages by
+hand, at the January reading of the pages (`docs/UPDATING.md`).
 
 ## 5. Shares
 

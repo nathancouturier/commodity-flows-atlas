@@ -650,7 +650,7 @@ export interface VesselStd {
   n: string;
   s: string;
   url?: string;
-  /** the year of the figures; a page that carries no date has `read` ("YYYY-MM") instead. A std with speed and fuel (the calculator's) always has `y`. */
+  /** the year of the figures; a page that carries no date has `read` ("YYYY-MM") instead (a std with speed and fuel too: the calculator prints `read 2026`). */
   y?: number;
   read?: string;
 }

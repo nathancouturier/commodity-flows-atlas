@@ -153,7 +153,11 @@ test('the calculator of every route that has one dates the traces of its distanc
     assert.equal(d.traces.ladenNm.s, 'eurostat-searoute', r.id);
     assert.equal(d.traces.ladenNm.y, y, `${r.id}: laden distance`);
     assert.equal(d.traces.ballastNm.y, y, `${r.id}: ballast distance`);
-    for (const f of ['ladenKn', 'ballastKn']) assert.ok(Number.isInteger(d.traces[f].y), `${r.id}: ${f} has a year`);
+    for (const f of ['ladenKn', 'ballastKn']) {
+      const ty = d.traces[f].y;
+      // the year of the speed, or `read 2026` where the page of the standard vessel carries no date (a standard vessel of the Baltic's service pages)
+      assert.ok(Number.isInteger(ty) || /^read \d{4}$/.test(ty), `${r.id}: ${f} has a year or a month read`);
+    }
     assert.ok(!JSON.stringify(d.traces).includes(NOT_STATED));
   }
   assert.ok(eligible > 100);
@@ -369,9 +373,10 @@ test('the date token of a page is the one the citation keeps whole, and a ref wi
   assert.equal(pageDateToken({ y: 2014 }), '2014');
   assert.equal(pageDateToken({ published: '2014-09-17' }), '2014-09-17');
   assert.equal(pageDateToken({ updated: '2026-03-03' }), '2026-03-03');
-  assert.equal(pageDateToken({ read: '2026-11' }), '2026-11');
+  assert.equal(pageDateToken({ read: '2026-11' }), 'read 2026-11', 'a page that carries no date is cited as read, never as a bare month that reads as a version');
+  assert.equal(pageDateToken({ updated: '2024-02-22', read: '2026-11' }), '2024-02-22', 'a date the page states wins over the month it was read');
   assert.equal(pageDateToken({}), null);
-  for (const t of ['2014', '2014-09-17', '2026-03-03', '2026-11']) assert.deepEqual(yearsOf(t), [t], `the citation keeps ${t} whole`);
+  for (const t of ['2014', '2014-09-17', '2026-03-03', 'read 2026-11']) assert.deepEqual(yearsOf(t), [t], `the citation keeps ${t} whole`);
 });
 
 const chokepoints = json('data/freight/chokepoints.json');
@@ -462,15 +467,20 @@ test('the real vessel classes: no record prints a plain year where it has a mont
   assert.ok(read > 0 && kept > read, `${read} read, ${kept} years`);
 });
 
-test('the calculator keeps its standard vessel with an integer year: every class that has speed and fuel has y and no month read', () => {
+test('the calculator prints the year of its standard vessel, or "read 2026" where its page carries no date: every class that has speed and fuel has exactly one of y and read', () => {
+  let read = 0;
   for (const c of classes) {
     if (c.std?.speed || c.std?.cons) {
-      assert.ok(Number.isInteger(c.std.y), c.id);
-      assert.equal(c.std.read, undefined, c.id);
+      assert.ok(Number.isInteger(c.std.y) !== (c.std.read !== undefined), `${c.id}: exactly one of y and read`);
+      if (c.std.read !== undefined) read += 1;
+      // the calculator's text is the vessel page's: figureYear of the same record
+      const d = voyageDefaults(routes.find((r) => r.vclass === c.id && r.distanceNm > 0 && r.parcelUnit === 't') ?? routes[0], null, classes, entry);
+      if (d.vessel?.classId === c.id) assert.equal(String(d.vessel.y), figureYear({ y: c.std.y, read: c.std.read }), c.id);
     }
   }
+  assert.ok(read > 0, 'a standard vessel read from a page with no date is among them');
   const voyage = text('lib/voyage.ts');
-  assert.match(voyage, /y: std\.y!,/, 'the calculator reads the integer year of a standard vessel with speed and fuel');
+  assert.match(voyage, /y: std\.y \?\? /, 'the calculator reads the year of a standard vessel with speed and fuel, else the month read');
 });
 
 test('the vessel page prints the year of a figure through figureYear, on the tile, its title and its data-y, and the page line says "read <month>" for a read record', () => {
@@ -489,6 +499,17 @@ test('the page line of a read record prints the month and the citation keeps "re
   assert.equal(pageDateText({ read: '2026-11' }), 'read November 2026');
   assert.deepEqual(yearsOf('read 2026'), ['read 2026']);
   assert.deepEqual(yearsOf('2024'), ['2024']);
+});
+
+test('a read page is cited as "read 2026-11" on the vessel pages and on the passage pages, which print their pages through one helper', () => {
+  const ui = text('components/ui.tsx');
+  assert.match(ui, /\[pageDateToken\(p\)\]/, 'PagesLine cites the token of pageDateToken');
+  for (const file of ['components/views/VesselView.tsx', 'components/views/ChokepointView.tsx']) assert.match(text(file), /<PagesLine /, `${file} prints its pages with PagesLine`);
+  for (const read of ['2026-11', '2026-12']) {
+    const token = pageDateToken({ read });
+    assert.equal(token, `read ${read}`);
+    assert.deepEqual(yearsOf(token), [token]);
+  }
 });
 
 // ---------------------------------------------------------------- the constraints and canals blocks of the vessel pages

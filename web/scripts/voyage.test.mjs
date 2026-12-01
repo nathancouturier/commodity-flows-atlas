@@ -154,7 +154,8 @@ test('every default has a source that exists, and an estimate says so', () => {
       for (const [f, t] of Object.entries(traces)) {
         seen++;
         assert.ok(sources.has(t.s), `${r.id} ${f}: source "${t.s}" is not in sources.json`);
-        if (t.y !== undefined) assert.ok(Number.isInteger(t.y) && t.y >= 2020 && t.y <= year, `${r.id} ${f}: year ${t.y}`);
+        // a year, or `read 2026` for a standard vessel whose page carries no date
+        if (t.y !== undefined) assert.ok(Number.isInteger(t.y) ? t.y >= 2020 && t.y <= year : /^read \d{4}$/.test(t.y) && Number(t.y.slice(5)) <= year, `${r.id} ${f}: year ${t.y}`);
         assert.notEqual(values[f], null, `${r.id}: a trace for ${f}, which has no value`);
         if (t.s === 'atlas') assert.match(t.n ?? '', /^Atlas (estimate|assumption)/, `${r.id} ${f}: an atlas figure says what it is`);
       }
@@ -172,7 +173,7 @@ test('every default has a source that exists, and an estimate says so', () => {
       if (traces.ladenFuel) {
         const std = refStd(r.vclass);
         assert.equal(traces.ladenFuel.s, std.s);
-        assert.equal(traces.ladenFuel.y, std.y);
+        assert.equal(traces.ladenFuel.y, std.y ?? `read ${std.read.slice(0, 4)}`);
       }
       // the cargo: the source and the year of the definition
       if (traces.cargoT) {

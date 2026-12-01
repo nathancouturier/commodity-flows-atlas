@@ -98,7 +98,8 @@ export interface StandardVessel {
   fuel: { laden: number; ballast: number } | null;
   /** source id, year, page and the sentence the class page prints */
   s: string;
-  y: number;
+  /** the year of the figures, or `read 2026` where their page carries no date (the validator holds one of `y` and `read` in the class) */
+  y: number | string;
   url?: string;
   n: string;
 }
@@ -131,7 +132,9 @@ export function standardVessel(r: Pick<Route, 'vclass'>, classes: VesselClass[])
     speed: { laden: std.speed!.laden!, ballast: std.speed!.ballast! },
     fuel: NO_FUEL_DEFAULT.has(from.id) ? null : { laden: std.cons!.laden!, ballast: std.cons!.ballast! },
     s: std.s,
-    y: std.y!, // a standard vessel with speed and fuel keeps its integer year: validate-freight.mjs refuses one without
+    // a standard vessel has a year or, where its page carries no date, the month it was read: printed `read 2026`, never as the year of the
+    // figures (the same words as figureYear of lib/provenance.ts; this module imports no other module). validate-freight.mjs refuses neither or both
+    y: std.y ?? (/^(\d{4})-(0[1-9]|1[0-2])$/.exec(std.read ?? '') ? `read ${std.read!.slice(0, 4)}` : 'year not stated'),
     url: std.url,
     n: std.n,
   };
@@ -142,7 +145,7 @@ export function standardVessel(r: Pick<Route, 'vclass'>, classes: VesselClass[])
 /** Where a default comes from: a source id, the year of the page when a file gives one, and what the atlas did to it. */
 export interface Trace {
   s: string;
-  y?: number;
+  y?: number | string;
   /** "Atlas estimate" or "Atlas assumption" for a figure the atlas supplies itself */
   label?: string;
   n?: string;

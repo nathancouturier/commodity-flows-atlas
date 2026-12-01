@@ -378,7 +378,7 @@ rejects('a standard vessel with a fuel figure that is not a number', withClasses
 rejects('a standard vessel with speed and no fuel', withClasses((d) => delete d.classes[0].std.cons), 'std gives speed but no fuel');
 rejects('a standard vessel with fuel and no speed', withClasses((d) => delete d.classes[0].std.speed), 'std gives fuel but no speed');
 rejects('a standard vessel whose source is not in sources.json', withClasses((d) => (d.classes[0].std.s = 'nobody')), 'std.s "nobody"');
-rejects('a standard vessel with no year', withClasses((d) => (d.classes[0].std.y = '2026')), 'std has no year');
+rejects('a standard vessel with a year that is not an integer', withClasses((d) => (d.classes[0].std.y = '2026')), 'class big: std y "2026" is not a year');
 rejects('a bench that names a class that does not exist', withClasses((d) => (d.classes[1].bench.id = 'nowhere')), 'bench names "nowhere"');
 rejects('a bench that names a class with no standard vessel', withClasses((d) => (d.classes[1].bench.id = 'odd')), 'bench names odd');
 rejects('a bench whose class lost the legs of its standard vessel', withClasses((d) => delete d.classes[0].std.cons.laden), 'bench names big');
@@ -402,8 +402,13 @@ rejects('a typical size with a year and a month read', withClasses((d) => (d.cla
 rejects('a typical size with neither', withClasses((d) => delete d.classes[1].size.typicalY), 'class bigger: typical size has neither typicalY nor typicalRead');
 rejects('a std of dimensions only with a year and a month read', withClasses((d) => (d.classes[2].std.read = '2026-11')), 'class odd: std has both y and read');
 rejects('a std of dimensions only with neither', withClasses((d) => delete d.classes[2].std.y), 'class odd: std has neither y nor read');
-rejects('a standard vessel with speed and fuel that has a month read as well as its year', withClasses((d) => (d.classes[0].std.read = '2026-11')), 'class big: std has speed and fuel, so it keeps its year');
-rejects('a standard vessel with speed and fuel that has a month read in place of its year', withClasses((d) => toRead(d.classes[0].std, 'y', 'read')), 'class big: std has no year');
+rejects('a standard vessel with speed and fuel that has a month read as well as its year', withClasses((d) => (d.classes[0].std.read = '2026-11')), 'class big: std has both y and read');
+rejects('a standard vessel with speed and fuel that has neither a year nor a month read', withClasses((d) => delete d.classes[0].std.y), 'class big: std has neither y nor read');
+test('a standard vessel with speed and fuel whose page carries no date has the month read in place of its year', () => {
+  const { errors, status } = run(withClasses((d) => toRead(d.classes[0].std, 'y', 'read')));
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
 rejects('a class with no size', withClasses((d) => delete d.classes[0].size), 'class big: has no size');
 // ---- the pages of the statements of the constraints and canals blocks of a class
 const wiki = (over = {}) => ({ s: 'baltic', url: 'https://en.wikipedia.org/wiki/Capesize', label: 'Wikipedia, Capesize', read: '2026-11', ...over });

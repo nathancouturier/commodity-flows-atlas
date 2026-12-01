@@ -20,10 +20,11 @@
  *    `shareCommodity` and no `history` has a source id and, when that is not `atlas`, the ISO date of its own notes (`date`), so that the
  *    closing line of its page carries a date; a `date` is always an ISO day;
  *  - vessel classes (freight/vessel-classes.json): a `std` that gives speed or fuel gives both, a laden and a ballast figure each, finite
- *    and above 0, with a source id of sources.json and a year; a `bench` names a class that exists and has a standard vessel with speed
- *    and fuel (the voyage calculator of the route pages reads both); the size band, the typical size and a `std` without speed or fuel
- *    each carry exactly one of a year (`y`, `typicalY`; an integer) and the month the page was read (`read`, `typicalRead`; YYYY-MM): a
- *    page that carries no date has the month, so that no reading year is printed as the year of a figure; the statements of the constraints
+ *    and above 0, with a source id of sources.json; a `bench` names a class that exists and has a standard vessel with speed
+ *    and fuel (the voyage calculator of the route pages reads both); the size band, the typical size and every `std` (the one with speed
+ *    and fuel too: the calculator prints "read 2026" for it) each carry exactly one of a year (`y`, `typicalY`; an integer) and the month the
+ *    page was read (`read`, `typicalRead`; YYYY-MM): a page that carries no date has the month, so that no reading year is printed as the year
+ *    of a figure; the statements of the constraints
  *    and canals blocks have the pages they rest on (`constraintsSrc`, `canalsSrc.suez`, `canalsSrc.panama`: a source id of sources.json, the page's
  *    own address, exactly one date), a canal text that is not "No restriction applied by the Atlas rules ..." has its pages, and a page of the
  *    atlas's own (`atlas`, label "Atlas rules") alone holds no figure;
@@ -395,9 +396,8 @@ function validateVesselClasses(classes, sources, bad) {
         else if (!legs(std[k])) bad('vessel-classes.json', `${at}: std.${k} needs a laden and a ballast figure, finite and above 0`);
       }
       if (typeof std.s !== 'string' || !std.s || (sourceIds && !sourceIds.has(std.s))) bad('vessel-classes.json', `${at}: std.s "${std.s}" is not a source id of sources.json`);
-      if (!Number.isInteger(std.y)) bad('vessel-classes.json', `${at}: std has no year (y)`);
-      else if (std.read !== undefined) bad('vessel-classes.json', `${at}: std has speed and fuel, so it keeps its year (y), and has a month read (read) as well`);
-    } else if (std) {
+    }
+    if (std) {
       const p = yearOrRead(std, 'y', 'read');
       if (p) bad('vessel-classes.json', `${at}: std ${p}`);
     }
