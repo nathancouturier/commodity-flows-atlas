@@ -60,20 +60,11 @@ export const LANE_GROUPS: Record<string, string[]> = {
 // the overview's groups are in a file with no import, so the plan of the first view and its test can read them
 export { OVERVIEW } from './laneOverview';
 
-export const SEGMENT_LABEL: Record<Segment, string> = {
-  dry: 'Dry bulk',
-  tanker: 'Tankers',
-  gas: 'Gas carriers',
-  container: 'Container',
-};
+// the labels are written once, in the file the static pages load too
+export { SEGMENT_LABEL, SHARE_LABEL } from './figureText';
 
 /** Route line colours by vessel segment (freight layer): lib/palette.ts. */
 export { SEGMENT_COLOR } from './palette';
-
-/** Human labels for chokepoint share keys that are not commodity ids. */
-export const SHARE_LABEL: Record<string, string> = {
-  'petroleum-liquids': 'All oil (crude + products)',
-};
 
 // ---------------------------------------------------------------- loaders
 

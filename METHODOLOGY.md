@@ -3125,3 +3125,58 @@ described under "The first view": the figures compare two builds and are not a p
 *Assumption, named as such.* The lanes of the overview are the lanes the layer would pick from the full files of the same commit. A
 test proves it on the real files (`web/scripts/lane-overview.test.mjs`): it restates the layer's own loop, compares the lanes and their
 order, the scale and the ports for every group, and fails when a lane file changes shape.
+
+### Which figures a static page prints
+
+A page made at build time says what the app says, with the same functions: a figure is written by `fig()` (`web/src/lib/figureText.ts`,
+which the app's `format.ts` re-exports), a key figure keeps the labels and the conversion brackets of `altKpi()` and `exportsLabel()`,
+and the line under it is `publisher · year` from `factSource()`, the function the app's key figure prints its own source line with. A
+page is not a second reading of the data: it prints a part of what the app prints, under a rule that the registry's own text supports.
+
+**The rule.** A figure is printed on a page only when its source is in the registry (`data/sources.json`), the registry entry is not one of
+the publishers the atlas only links to, the entry's licence text states a permission to reuse (`licenceAllows()`, the test the CSV
+downloads use: a text that says "terms to be confirmed" is no permission, whatever else it says), the entry is not on the held-back
+list, the figure has a year and its value is a number. The rule is one function, `printable()` in `web/src/lib/pageFacts.ts`, and a
+test runs it over every entry of the registry. A figure that fails is left out, never printed as a dash, and a page keeps its
+description and its link into the app when it loses every figure. A page with no description of its own is not written. Where the
+registry changes (a licence is settled, a source is added) the pages follow at the next build.
+
+**What the rule rests on.** The terms pages of the EIA, of CEPII (the BACI database) and of FAO were read on 1 December 2026, and what
+they say is what the registry says: the EIA's publications are in the public domain and may be reproduced with an acknowledgment that
+carries the publication date, BACI is under the Etalab licence 2.0, and FAO's databases are under CC BY 4.0 with a citation format. No
+page that states the terms of the USGS publications or of the USDA's production data was read, and the IMF's special terms for
+statistical data list datasets that do not include PortWatch. The rule does not go beyond this; the held-back list holds the entries
+that a licence text names a permission for and that no page read supports.
+
+**The held-back list.** `HELD_BACK` holds six registry ids, each with the reason and what lifts it. `usgs-mcs` and `usgs-myb` (USGS) and
+`usda-psd` (USDA): the registry text is "Public domain (US Government)" with no sentence, address or date read; the id leaves the list when
+the registry quotes the sentence of the publisher's own terms page with its address and the date it was read, and a test fails when
+the registry does so, so that the list is not kept by habit. `portwatch`, `portwatch-ports` and `portwatch-port-traffic` (IMF
+PortWatch): the owner decided how the atlas reads PortWatch, not that its figures may be printed on pages that a search engine copies;
+they stay in the app and leave the list only by his answer. This is a choice made without the owner, listed in PROGRESS.md. What it costs
+is counted from the data by `web/scripts/page-facts.test.mjs`, which prints, by source, the figures the pages leave out; no count is
+written here.
+
+**Prose.** A sentence is quoted on a page only from a page whose terms the registry carries: an English Wikipedia article (the page then
+prints the licence short name, CC BY-SA 4.0, read from the registry's text and not typed, beside the words) or a page of the EIA. The
+hosts are one constant, `EVENT_PROSE_HOSTS`, and a test reads it against the registry; a text from any other host is not quoted. The
+prose of a passage's limits and of a vessel class's constraints and canal limits is printed only when every page it rests on passes the
+rule. A sentence that names a source the rule leaves out stays off the page whatever source stands under it (the data quote one source
+inside the sentences of another), and so does a figure of the atlas that its own note says is converted or estimated from such a source.
+
+**What a page prints.** A commodity: its name, family and description, the key figures of its summary with their publisher and year, and
+the five largest rows of its production, exports and imports tables. A passage: its name and kind, the description, the banner of an
+active disruption that names it, the published flows whose source passes with their period, its physical limits, and links to its
+events and commodities; the traffic that PortWatch counts and the atlas's own estimates are not printed. A vessel class: its name and
+segment, the size band and, when its own source passes, the typical size, the assumed laden speed, the constraints and canal limits whose
+pages pass, the first sentence of its notes, and links to the routes it serves; the Baltic Exchange's standard vessel and typical size are
+left out because that source fails the rule. Every page ends with one line that names the publisher and the licence short name of each
+source of its figures, in the order of first use, and a link into the app at the address the app itself writes for that page.
+
+**The description** that a search engine shows is built from fields by one function, `metaDescription()`: an ordered list of candidates,
+of which the first that is 50 to 200 characters is used. No candidate is cut inside a sentence, a sentence that holds a number is not used
+(a number is not printed without its source on the same page), and the last candidate of each kind is made of the labels the page prints.
+A name too long for any candidate gives no description, and the page is not written.
+
+*What is not claimed.* That a search engine will index these pages, or in what order or when, is not known and is not claimed. Which
+pages are written depends on the data and on this rule at the time of the build.

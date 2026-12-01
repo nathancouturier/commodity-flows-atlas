@@ -1,0 +1,633 @@
+/**
+ * What a static page says, and the rule that decides which figures it may print. The pages of the build and the app
+ * write a figure with the same functions (`figureText.ts`, `factSource`, `altKpi`, `exportsLabel`); this file adds what
+ * only a page needs: the licence rule (`printable`), the description a search engine shows (`metaDescription`), the
+ * address of a page (`slug`, `uniqueSlugs`), the link that opens the same page in the app (`hashFor`), the closing line
+ * of credits (`dataLine`) and, for a commodity, a passage and a vessel class, the facts of the page.
+ *
+ * Pure: it imports only other pure modules and types, so that a node test loads it as it is
+ * (`web/scripts/page-facts.test.mjs`). The app imports three functions of it (`factSource`, `altKpi`, `exportsLabel`):
+ * the rest must stay out of its bundle, and the top level of this file holds literals only so that it does.
+ */
+import type { Alert, Chokepoint, CommodityData, CommodityMeta, Fig, FreightEvent, PageRef, Ranked, Source, VesselClass } from '../types';
+import { atlasKind, fig as fmtFig, fmt, FAMILY_LABEL, SEGMENT_LABEL, SHARE_LABEL } from './figureText.ts';
+import { licenceAllows, licenceShort } from './licence.ts';
+import { isLinkOnly } from './linkOnly.ts';
+import { pageTables } from './commodityTables.ts';
+import { figureYear, pageDateText, pageDateToken } from './provenance.ts';
+
+// ---------------------------------------------------------------- the licence rule
+
+/**
+ * Registry entries whose licence text states a permission but whose terms no page read supports, or whose terms do not name the
+ * way the atlas uses the data. Their figures stay in the app and stay off the static pages (a search engine copies a page; the
+ * app is a reading of the data). Each leaves this list by a decision written elsewhere, never because this file is edited.
+ */
+export const HELD_BACK: readonly string[] = [
+  // The registry text is "Public domain (US Government)" with no sentence, address or date read. Leaves when the registry quotes
+  // the sentence of the USGS copyright and permissions page with its address and the date it was read.
+  'usgs-mcs',
+  // The same text and the same reason as usgs-mcs (the Minerals Yearbook is a publication of the same bureau).
+  'usgs-myb',
+  // The registry text is "Public domain (US Government)" with no sentence, address or date read. Leaves when the registry quotes
+  // the sentence of the USDA's terms of use with its address and the date it was read.
+  'usda-psd',
+  // The IMF's special terms for statistical data name a list of datasets that does not include PortWatch; the registry says that
+  // applying them to PortWatch is the atlas's reading. Leaves only when the owner decides that these figures may be printed on
+  // pages a search engine copies; the credit the registry quotes and the statement that the weekly figures are the atlas's
+  // averages then travel with each figure.
+  'portwatch',
+  // The same terms and the same reason, for the ports database.
+  'portwatch-ports',
+  // The same terms and the same reason, for the port calls and estimated trade volumes.
+  'portwatch-port-traffic',
+];
+
+/**
+ * The hosts whose pages a static page may quote prose from (an event's text, an alert's banner), with the registry entry whose
+ * licence stands beside the words. English Wikipedia: CC BY-SA 4.0, named next to the text. The EIA: US government publications,
+ * with the acknowledgment the EIA asks for. The terms of any other host are in no registry entry, so its text is not quoted.
+ */
+export const EVENT_PROSE_HOSTS: Readonly<Record<string, string>> = {
+  'en.wikipedia.org': 'wikipedia',
+  'www.eia.gov': 'eia-todayinenergy',
+};
+
+export type Registry = Record<string, Source>;
+
+/** True when the figures and sentences of this registry entry may be printed on a page: the entry is there, it is not a publisher the atlas only links to, its licence text states a permission and it is not held back. */
+export function printable(source: Source | null | undefined): boolean {
+  return !!source && !isLinkOnly(source) && licenceAllows(source.licence) && !HELD_BACK.includes(source.id);
+}
+
+export type Reason = 'unknown source' | 'link only' | 'no permission' | 'held back' | 'no year' | 'no value';
+
+/** Why a figure may not be printed, or null when it may: a source in the registry that passes `printable`, a year and a finite value. */
+export function printableReason(f: { s: string; y?: number | string | null; v?: number | null }, sources: Registry): Reason | null {
+  return sourceReason(f.s, sources) ?? (f.y == null || f.y === '' ? 'no year' : typeof f.v !== 'number' || !Number.isFinite(f.v) ? 'no value' : null);
+}
+
+/** Why a registry id may not be printed, or null when it may. */
+export function sourceReason(id: string, sources: Registry): Reason | null {
+  const s = sources[id];
+  if (!s) return 'unknown source';
+  if (isLinkOnly(s)) return 'link only';
+  if (!licenceAllows(s.licence)) return 'no permission';
+  if (HELD_BACK.includes(s.id)) return 'held back';
+  return null;
+}
+
+/**
+ * A sentence that names a source the rule leaves out stays off the page whatever source stands under it: the data quote one
+ * source inside the sentences of another (a class's notes quote the Baltic Exchange's standard vessel under a Wikipedia label, the
+ * note of a cocoa figure quotes ICCO's). A figure of the atlas that its own note says is converted or estimated from such a source
+ * is left out too. The names are those of the registry's entries that fail the rule or are held back; a test reads the registry
+ * and lists an entry the pattern does not name.
+ */
+const NAMES_HELD_SOURCE = /\b(Baltic|Wilhelmsen|PortWatch|USGS|USDA|Geological Survey|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|SeaRoute|Shanghai Shipping|World Port Index|Panama Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa)\b/i;
+
+/** True when the text names a source that the rule leaves out. */
+export function namesHeldSource(text: string): boolean {
+  return NAMES_HELD_SOURCE.test(text);
+}
+
+/** The licence short name beside text adapted from a share-alike source (Wikipedia), read from the registry's text; '' for any other. */
+export function shareAlike(id: string, sources: Registry): string {
+  const short = licenceShort(sources[id]?.licence);
+  return /^CC BY-SA/.test(short) ? short : '';
+}
+
+/**
+ * The credit of a quoted prose page: the registry entry of its host (`EVENT_PROSE_HOSTS`) and, for a share-alike source, the
+ * licence short name. Null when the address is not on a host the atlas quotes or the entry does not pass `printable`.
+ */
+export function proseCredit(url: string | null | undefined, sources: Registry): { s: string; credit: string } | null {
+  let host = '';
+  try {
+    host = new URL(url ?? '').hostname;
+  } catch {
+    return null;
+  }
+  const id = EVENT_PROSE_HOSTS[host];
+  if (!id || sourceReason(id, sources)) return null;
+  const sa = shareAlike(id, sources);
+  return { s: id, credit: `${sources[id].publisher}${sa ? ` · ${sa}` : ''}` };
+}
+
+// ---------------------------------------------------------------- what the app prints too
+
+/** The line `publisher · year` under a figure: the app's key figure and the static page print this one string. */
+export function factSource(f: { s: string; y: number | string }, sources: Record<string, { publisher?: string }>): string {
+  return `${sources[f.s]?.publisher ?? f.s} · ${f.y}`;
+}
+
+/** "World exports (concentrate, gross wt)" when the figure counts ore or concentrate rather than metal. */
+export function exportsLabel(f: Fig, tbl?: Ranked): string {
+  const n = `${f.n ?? ''} ${tbl?.n ?? ''}`;
+  const parts: string[] = [];
+  if (/concentrate/i.test(n)) parts.push('concentrate');
+  else if (/\bores?\b/i.test(n)) parts.push('ore');
+  if (/gross weight/i.test(n)) parts.push('gross wt');
+  return parts.length ? `World exports (${parts.join(', ')})` : 'World exports';
+}
+
+/**
+ * Value, source line and note of a KPI. The second unit of an Atlas conversion goes in brackets, its factor after the source's own note.
+ * An estimated figure (`est`) is printed to two significant digits and says "Atlas estimate"; a figure the atlas only converted
+ * (source `atlas`, no `est`) is printed as the file gives it and says "Atlas conversion".
+ */
+export function altKpi(f: Fig): { value?: string; sub?: string; note?: string } {
+  const kind = atlasKind(f);
+  const g = kind === 'est' ? { ...f, est: true } : f;
+  const sub = kind ? `${kind === 'est' ? 'Atlas estimate' : 'Atlas conversion'} · ${f.y}` : undefined;
+  // the History year can replace the seaborne figure by another year's: the conversion belongs to the latest year only
+  if (!f.alt || String(f.alt.y) !== String(f.y)) return { value: kind === 'est' ? fmtFig(g) : undefined, sub, note: f.n };
+  // no break inside a figure: a narrow card wraps before the bracket, not inside "3,140 Mt LNG"
+  const nb = (t: string) => t.replace(/ /g, '\u00a0');
+  return { value: `${nb(fmtFig(g))} (${nb(`${fmt(f.alt.v)} ${f.alt.u}`)})`, sub, note: f.n ? `${f.n} · ${f.alt.n}` : f.alt.n };
+}
+
+// ---------------------------------------------------------------- the description a search engine shows
+
+const META_MIN = 50;
+const META_MAX = 200;
+/** A name longer than this gives no description: the page is not written (the fixed words of the last candidate need room). */
+const META_NAME_MAX = 80;
+
+export type MetaKind = 'commodity' | 'passage' | 'vessel';
+
+export interface MetaParts {
+  /** the page's name, as its heading prints it */
+  name: string;
+  /** the label the page prints with the name: the family of a commodity, the kind of a passage, the segment of a vessel class */
+  label: string;
+  /** the page's own words: the blurb of a commodity, the summary of a passage (a vessel class's are not used) */
+  text?: string | null;
+  /** the blocks the page has, in the words their headings use ("world production", "published flows") */
+  blocks?: string[];
+}
+
+/** "a, b and c". */
+function listWords(xs: string[]): string {
+  return xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : (xs[0] ?? '');
+}
+
+/**
+ * The first full sentence of a text, with its closing mark, or null when the text holds no sentence end. A full stop after a
+ * single capital letter or an abbreviation ("U.S.", "St.", "e.g.") does not end a sentence.
+ */
+export function firstSentence(text: string): string | null {
+  const t = text.trim();
+  const re = /[.!?]+["')\]]*(?=\s+["'(\[]?[A-Z0-9])|[.!?]+["')\]]*$/g;
+  for (const m of t.matchAll(re)) {
+    const before = t.slice(0, m.index);
+    if (m[0].startsWith('.') && /(?:^|[\s(])(?:[A-Z]|U\.S|U\.K|e\.g|i\.e|etc|vs|approx|Dr|Mr|Mrs|Ms|Inc|Ltd|Co|Corp)$/.test(before)) continue;
+    return t.slice(0, m.index! + m[0].length);
+  }
+  return null;
+}
+
+/**
+ * The description of a page (the meta description and the Open Graph description), from an ordered list of candidates built from
+ * fields: the first that is 50 to 200 characters wins. No candidate is cut inside a sentence, and a sentence that holds a digit is
+ * not used (a number must not be printed without its source on the same page). The last candidate of each kind is made of labels
+ * the page prints and is within the bounds for any name up to 80 characters; a longer name gives null.
+ */
+export function metaDescription(kind: MetaKind, p: MetaParts): string | null {
+  const name = p.name.trim();
+  if (!name || name.length > META_NAME_MAX) return null;
+  const s = p.text ? firstSentence(p.text) : null;
+  const first = s && !/\d/.test(s) ? s : null;
+  // the last candidates are made of the labels the page prints: with every block it has, then with fewer (so that a long list never pushes a long name past the bound), then with the one the kind always has
+  const labels = (head: string, tail: string, words: string[]) => {
+    const out: string[] = [];
+    for (let k = words.length; k >= 1; k--) out.push(`${head}${listWords(words.slice(0, k))}${tail}`);
+    return out;
+  };
+  const cands: string[] = [];
+  if (kind === 'commodity') {
+    if (first) cands.push(`${name}: ${first}`, `${name}, ${p.label}: ${first}`);
+    cands.push(...labels(`${name}: ${p.label} commodity; `, ' with sources and years.', p.blocks?.length ? p.blocks : ['key figures']), `${name}: ${p.label} commodity; key figures with sources and years.`);
+  } else if (kind === 'passage') {
+    if (first) cands.push(`${name}: ${p.label}. ${first}`);
+    cands.push(...labels(`${name}: ${p.label}; `, ' with sources and years.', p.blocks?.length ? p.blocks : ['summary']), `${name}: ${p.label}; summary with sources and years.`);
+  } else {
+    // the words of a class's band are quotations with figures and a missing-page statement: only the labels of the page make its description
+    const words = p.blocks?.length ? p.blocks : ['size band', 'constraints and routes'];
+    cands.push(...labels(`${name}: Vessel class, ${p.label}; `, '.', words), ...labels(`${name}: Vessel class, ${p.label}; `, ' with sources and years.', words));
+  }
+  return cands.find((c) => c.length >= META_MIN && c.length <= META_MAX) ?? null;
+}
+
+/** The title of a page: its name and the site's (the site name is the `og:site_name` of the document, read by the generator). */
+export function pageTitle(name: string, siteName: string): string {
+  return `${name} · ${siteName}`;
+}
+
+// ---------------------------------------------------------------- addresses
+
+/** A text as an address segment: lower case, accents folded, every run of characters outside a-z and 0-9 one hyphen, none at either end ("C10_14" gives "c10-14"). */
+export function slug(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * One address segment per item, all different. The first choice is the id's own slug (or the name's with `first: 'name'`); the items
+ * that collapse onto one segment move to the other of the two, then to the code's, then take a number. Same items, same segments.
+ */
+export function uniqueSlugs(items: { id: string; name?: string; code?: string }[], opts: { first?: 'id' | 'name' } = {}): Map<string, string> {
+  const order = opts.first === 'name' ? (i: { id: string; name?: string; code?: string }) => [i.name, i.id, i.code] : (i: { id: string; name?: string; code?: string }) => [i.id, i.name, i.code];
+  const chain = items.map((i) => order(i).map((t) => slug(t ?? '')).filter((t, k, a) => t && a.indexOf(t) === k));
+  const at = items.map(() => 0);
+  const seg = (i: number) => chain[i][Math.min(at[i], chain[i].length - 1)] ?? '';
+  for (let round = 0; round <= 3; round++) {
+    const by = new Map<string, number[]>();
+    items.forEach((_, i) => by.set(seg(i), [...(by.get(seg(i)) ?? []), i]));
+    let moved = false;
+    for (const group of by.values())
+      if (group.length > 1)
+        for (const i of group)
+          if (at[i] < chain[i].length - 1) {
+            at[i]++;
+            moved = true;
+          }
+    if (!moved) break;
+  }
+  const out = new Map<string, string>();
+  const taken = new Set<string>();
+  items.forEach((it, i) => {
+    let s = seg(i) || slug(it.id) || 'page';
+    for (let n = 2; taken.has(s); n++) s = `${seg(i) || 'page'}-${n}`;
+    taken.add(s);
+    out.set(it.id, s);
+  });
+  return out;
+}
+
+export type PageKind = 'commodity' | 'chokepoint' | 'vessel' | 'route' | 'event' | 'country';
+
+/** The hash the app writes for a page, so that a link into the app opens the same page. */
+export function hashFor(kind: PageKind, id: string): string {
+  switch (kind) {
+    case 'commodity':
+      return `#c=${id}&sel=commodity:${id}`;
+    case 'vessel':
+      return `#f=freight&sel=vessel:${id}`;
+    case 'route':
+      return `#f=freight&sel=route:${id}`;
+    default:
+      return `#sel=${kind}:${id}`;
+  }
+}
+
+// ---------------------------------------------------------------- the closing line
+
+/** "Data: U.S. Energy Information Administration (Public domain); CEPII (Etalab Open Licence 2.0)": the publisher and the licence short name of every source of the page's figures, in the order of first use; nothing for a page with no source. */
+export function dataLine(sourceIds: string[], sources: Registry): string {
+  if (!sourceIds.length) return '';
+  const parts: string[] = [];
+  for (const id of sourceIds) {
+    const s = sources[id];
+    const p = `${s?.publisher ?? id}${s ? ` (${licenceShort(s.licence)})` : ''}`;
+    if (!parts.includes(p)) parts.push(p);
+  }
+  return `Data: ${parts.join('; ')}`;
+}
+
+// ---------------------------------------------------------------- the facts of a page
+
+/** The source and year a row rests on: what the test checks against the registry and the data. */
+export interface Ref {
+  s: string;
+  y?: number | string;
+}
+
+export interface FactRow {
+  label: string;
+  /** the text of the figure, made by `fig()` (`altKpi` for a key figure of a commodity), or the prose */
+  value: string;
+  /** the line under it: `publisher · year` from `factSource()`, the pages of a block of sentences, the credit of a quotation */
+  source: string;
+  note?: string;
+  /** where the row was read from: `commodity:crude-oil:summary.production` */
+  fact: string;
+  /** tile: a key figure; row: a row of a ranked table; fig: a published figure; range, text: a size band, a sentence */
+  kind: 'tile' | 'row' | 'fig' | 'range' | 'text';
+  /** the figure as printed (kinds tile, row, fig) */
+  fig?: Fig;
+  refs: Ref[];
+}
+
+export interface FactBlock {
+  heading: string;
+  rows: FactRow[];
+}
+
+export interface FactLink {
+  kind: PageKind;
+  id: string;
+  name: string;
+}
+
+/** A figure or a block the rule left out: `what` is its path, `why` the reason, `s` the source, `n` how many figures. */
+export interface Left {
+  what: string;
+  why: string;
+  s?: string;
+  n: number;
+  /** the kind of page and of block, for the table of what the pages lose */
+  kind: 'commodity' | 'passage' | 'vessel';
+}
+
+export interface PageFacts {
+  /** the name, as the heading prints it */
+  title: string;
+  kicker: string;
+  /** the page's own words, printed under the heading */
+  description: string;
+  /** the meta and Open Graph description */
+  meta: string;
+  blocks: FactBlock[];
+  links: FactLink[];
+  hash: string;
+  /** the registry ids of the figures and sentences printed, in the order of first use */
+  sources: string[];
+  left: Left[];
+}
+
+/** The lists the facts of a page link to; each is read from the data files the generator already loads. */
+export interface Catalog {
+  countries?: { c: string; name: string }[];
+  commodities?: { id: string; name: string }[];
+  chokepoints?: Chokepoint[];
+  vessels?: VesselClass[];
+  routes?: { id: string; name: string }[];
+  events?: Pick<FreightEvent, 'id' | 'title' | 'chokepoints'>[];
+}
+
+type Kind = Left['kind'];
+
+class Page {
+  blocks: FactBlock[] = [];
+  left: Left[] = [];
+  refs: Ref[] = [];
+  kind: Kind;
+  sources: Registry;
+  constructor(kind: Kind, sources: Registry) {
+    this.kind = kind;
+    this.sources = sources;
+  }
+  /** a row that passes the rule, or a note of what was left out */
+  add(heading: string, row: FactRow): void {
+    let b = this.blocks.find((x) => x.heading === heading);
+    if (!b) this.blocks.push((b = { heading, rows: [] }));
+    b.rows.push(row);
+    this.refs.push(...row.refs);
+  }
+  skip(what: string, why: string, s?: string, n = 1): void {
+    this.left.push({ what, why, s, n, kind: this.kind });
+  }
+  /**
+   * A figure: printed when the rule passes, else left out. A figure of the atlas whose basis (its note, or its table's) names a source
+   * the rule leaves out is left out; the note of any figure that names such a source is not printed.
+   */
+  fig(heading: string, row: Omit<FactRow, 'refs'>, f: Fig, s = f.s, basis = f.n): void {
+    const why = printableReason({ ...f, s }, this.sources) ?? (s === 'atlas' && basis && namesHeldSource(basis) ? 'derived from a source the rule leaves out' : null);
+    if (why) {
+      this.skip(row.fact, why, s);
+      return;
+    }
+    if (row.note && namesHeldSource(row.note)) {
+      this.skip(`${row.fact}:note`, 'note names a source the rule leaves out', s, 0);
+      row = { ...row, note: undefined };
+    }
+    this.add(heading, { ...row, fig: f, refs: [{ s, y: f.y }] });
+  }
+  ids(): string[] {
+    return [...new Set(this.refs.map((r) => r.s))];
+  }
+}
+
+const monthYear = (iso: string): string => {
+  const m = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(iso);
+  return m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : iso;
+};
+
+/** The pages a block of sentences rests on, in the words the app's source line uses: `label · date`, the licence of a share-alike page in brackets. */
+function pagesSource(pages: PageRef[], sources: Registry): string {
+  return pages
+    .map((p) => {
+      const sa = shareAlike(p.s, sources);
+      return `${p.label ?? sources[p.s]?.publisher ?? p.s} · ${pageDateText(p)}${sa ? ` (${sa})` : ''}`;
+    })
+    .join(' · ');
+}
+
+/** Why a block of sentences may not be printed: it needs at least one page and every page must pass; the text must not name a source the rule leaves out. */
+function pagesReason(pages: PageRef[] | undefined, text: string, sources: Registry): { why: string; s?: string } | null {
+  if (!pages?.length) return { why: 'no page' };
+  for (const p of pages) {
+    const why = sourceReason(p.s, sources);
+    if (why) return { why, s: p.s };
+  }
+  if (namesHeldSource(text)) return { why: 'names a source the rule leaves out' };
+  return null;
+}
+
+const nameOf = (list: { id: string; name: string }[] | undefined, id: string) => list?.find((x) => x.id === id)?.name;
+
+// ---- commodity
+
+const TILES = ['production', 'exports', 'reserves', 'consumption', 'seaborne'] as const;
+const TABLES = ['production', 'exports', 'imports'] as const;
+/** Rows of a table a page prints: the largest five. */
+const TOP_ROWS = 5;
+
+/**
+ * The facts of a commodity page: the tiles of its summary with the app's labels, and the five largest rows of its production, exports
+ * and imports tables, each with publisher and year; the passages and vessel classes that carry it, as links. Null when the commodity
+ * has no description or its name is too long for a description.
+ */
+export function commodityFacts(index: CommodityMeta, file: CommodityData | null | undefined, sources: Registry, cat: Catalog = {}): PageFacts | null {
+  if (!index.blurb) return null;
+  const p = new Page('commodity', sources);
+  const d = file ?? undefined;
+  const id = index.id;
+  if (d?.summary) {
+    const labels: Record<(typeof TILES)[number], string> = {
+      production: d.kpis?.production ?? 'World production',
+      exports: d.kpis?.exports ?? (d.summary.exports ? exportsLabel(d.summary.exports, d.exports) : 'World exports'),
+      reserves: d.kpis?.reserves ?? 'World reserves',
+      consumption: d.kpis?.consumption ?? 'World consumption',
+      seaborne: d.kpis?.seaborne ?? 'Seaborne trade',
+    };
+    for (const k of TILES) {
+      const f = d.summary[k];
+      if (!f) continue;
+      const a = altKpi(f);
+      p.fig('Key figures', { label: labels[k], value: a.value ?? fmtFig(f), source: a.sub ?? factSource(f, sources), note: a.note, fact: `commodity:${id}:summary.${k}`, kind: 'tile' }, f);
+    }
+  }
+  if (d) {
+    const tables = pageTables(d, id);
+    for (const k of TABLES) {
+      const t = tables.kinds[k][0];
+      if (!t) continue;
+      const kind = atlasKind(t.data);
+      t.data.rows.slice(0, TOP_ROWS).forEach((r, i) => {
+        const s = r.s ?? t.data.s;
+        const f: Fig = { v: r.v, u: t.data.u, y: t.data.y, s, ...(kind === 'est' || r.est ? { est: true } : {}) };
+        const name = r.name ?? cat.countries?.find((c) => c.c === r.c)?.name ?? r.c;
+        const note = r.est || kind === 'est' ? 'Atlas estimate' : r.conv || kind === 'conv' ? 'Atlas conversion' : undefined;
+        p.fig(t.title, { label: name, value: fmtFig(f), source: factSource(f, sources), note, fact: `commodity:${id}:${t.key}.rows.${i}`, kind: 'row' }, f, s, t.data.n);
+      });
+    }
+  }
+  const links: FactLink[] = [];
+  for (const c of cat.chokepoints ?? [])
+    if (c.estimates?.some((e) => e.k === id) || c.shares?.some((s) => s.k === id)) links.push({ kind: 'chokepoint', id: c.id, name: c.name });
+  for (const v of cat.vessels ?? []) if (v.cargoes.includes(id)) links.push({ kind: 'vessel', id: v.id, name: v.name });
+  const tileHas = (k: string) => p.blocks.some((b) => b.rows.some((r) => r.fact.endsWith(`.${k}`)));
+  const tableHas = (k: string) => p.blocks.some((b) => b.rows.some((r) => r.fact.startsWith(`commodity:${id}:${k}.rows`)));
+  const blocks = [
+    ...(tileHas('production') || tableHas('production') ? ['world production'] : []),
+    ...(tileHas('exports') || tableHas('exports') ? ['exports'] : []),
+    ...(tableHas('imports') ? ['imports'] : []),
+    ...(tileHas('reserves') ? ['reserves'] : []),
+    ...(tileHas('consumption') ? ['consumption'] : []),
+  ];
+  const meta = metaDescription('commodity', { name: index.name, label: FAMILY_LABEL[index.family], text: index.blurb, blocks });
+  if (!meta) return null;
+  return { title: index.name, kicker: `Commodity · ${FAMILY_LABEL[index.family]}`, description: index.blurb, meta, blocks: p.blocks, links, hash: hashFor('commodity', id), sources: p.ids(), left: p.left };
+}
+
+// ---- passage
+
+/** The word that stands before the kind of a passage ("Strait chokepoint"). */
+const kindLabel = (k: string) => `${k.charAt(0).toUpperCase()}${k.slice(1)} chokepoint`;
+
+/**
+ * The facts of a passage page: the banner of an alert that names it, the published flows whose source passes, with their period,
+ * and its physical limits when every page they rest on passes; the events and commodities it links. PortWatch's traffic and the
+ * atlas's estimates are not printed. Null when the passage has no summary or its name is too long for a description.
+ */
+export function passageFacts(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Catalog = {}): PageFacts | null {
+  if (!cp.summary) return null;
+  const p = new Page('passage', sources);
+  const id = cp.id;
+  for (const a of alerts.filter((x) => x.chokepoints.includes(id))) {
+    const fact = `alert:${a.id}`;
+    const c = proseCredit(a.src, sources);
+    if (!c) p.skip(fact, 'prose source not quoted');
+    else if (namesHeldSource(`${a.title} ${a.text}`)) p.skip(fact, 'names a source the rule leaves out', c.s);
+    else p.add('Active disruption', { label: a.title, value: a.text, source: c.credit, note: `Since ${monthYear(a.since)}`, fact, kind: 'text', refs: [{ s: c.s, y: a.since.slice(0, 4) }] });
+  }
+  (cp.shares ?? []).forEach((sh, i) => {
+    const label = SHARE_LABEL[sh.k] ?? nameOf(cat.commodities, sh.k) ?? sh.k;
+    p.fig('Published flows', { label, value: fmtFig(sh.f), source: factSource(sh.f, sources), note: sh.f.n, fact: `chokepoint:${id}:shares.${i}.f`, kind: 'fig' }, sh.f);
+  });
+  if (cp.limits) {
+    const fact = `chokepoint:${id}:limits`;
+    const r = pagesReason(cp.limitsSrc, cp.limits, sources);
+    if (r) p.skip(fact, r.why, r.s);
+    else p.add('Physical limits', { label: 'Limits', value: cp.limits, source: pagesSource(cp.limitsSrc!, sources), fact, kind: 'text', refs: cp.limitsSrc!.map((x) => ({ s: x.s, y: pageDateToken(x) ?? undefined })) });
+  }
+  // the summary is the atlas's own sentence about the passage; its source, when it passes, is credited with the figures
+  if (!sourceReason(cp.s, sources)) p.refs.push({ s: cp.s });
+  const links: FactLink[] = [];
+  const evIds = new Set(cp.events ?? []);
+  for (const e of cat.events ?? []) if (evIds.has(e.id) || e.chokepoints?.includes(id)) links.push({ kind: 'event', id: e.id, name: e.title });
+  const ks = new Set<string>();
+  for (const k of [...(cp.estimates ?? []).map((e) => e.k), ...(cp.shares ?? []).map((s) => s.k)]) {
+    const name = nameOf(cat.commodities, k);
+    if (name && !ks.has(k)) {
+      ks.add(k);
+      links.push({ kind: 'commodity', id: k, name });
+    }
+  }
+  const blocks = [...(p.blocks.some((b) => b.heading === 'Published flows') ? ['published flows'] : []), ...(p.blocks.some((b) => b.heading === 'Physical limits') ? ['physical limits'] : []), ...(links.length ? ['related events and commodities'] : [])];
+  const meta = metaDescription('passage', { name: cp.name, label: kindLabel(cp.kind), text: cp.summary, blocks });
+  if (!meta) return null;
+  return { title: cp.name, kicker: `Chokepoint · ${cp.kind}`, description: cp.summary, meta, blocks: p.blocks, links, hash: hashFor('chokepoint', id), sources: p.ids(), left: p.left };
+}
+
+// ---- vessel class
+
+/** "Wikipedia" for the article source, the publisher for any other (as the app's vessel page names them). */
+const shortSource = (s: string, sources: Registry) => (s === 'wikipedia' ? 'Wikipedia' : (sources[s]?.publisher ?? s));
+
+/**
+ * The facts of a vessel class page: its size band and, when its own source passes, its typical size, the assumed laden speed, the
+ * fleet, the constraints and the canal limits whose pages pass, the first sentence of its notes and the routes it serves as links.
+ * The Baltic Exchange's standard vessel and typical size are left out because their source fails the rule. Null when the class has
+ * no description of its own (the first sentence of its size band, else of its notes) or its name is too long for a description.
+ */
+export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}): PageFacts | null {
+  const p = new Page('vessel', sources);
+  const id = v.id;
+  const z = v.size;
+  const u = z.u === 'teu' ? 'TEU' : z.u;
+  const bandSource = z.s ?? v.s;
+  const bandYear = z.y ?? z.read;
+  // the description: the first sentence of the size band's own words, else of the notes, each only when its source passes
+  const sentence = (text: string | undefined) => (text ? firstSentence(text) : null);
+  const usable = (s: string, text: string | undefined) => {
+    const t = sentence(text);
+    return t && !sourceReason(s, sources) && !namesHeldSource(t) ? t : null;
+  };
+  const fromBand = usable(bandSource, z.n);
+  const description = fromBand ?? usable(v.s, v.notes);
+  if (!description) return null;
+  const range = z.min > 0 ? `${fmt(z.min)}–${fmt(z.max)} ${u}` : `up to ${fmt(z.max)} ${u}`;
+  const rangeSource = `${bandSource === 'atlas' ? 'Atlas convention' : shortSource(bandSource, sources)} · ${figureYear({ y: z.y, read: z.read })}`;
+  const sa = (s: string) => (shareAlike(s, sources) ? ` (${shareAlike(s, sources)})` : '');
+  const bandWhy = printableReason({ s: bandSource, y: bandYear, v: z.max }, sources);
+  if (bandWhy) p.skip(`vessel:${id}:size`, bandWhy, bandSource);
+  else p.add('Size', { label: 'Size range', value: range, source: `${rangeSource}${sa(bandSource)}`, fact: `vessel:${id}:size`, kind: 'range', refs: [{ s: bandSource, y: bandYear }] });
+  const typicalS = z.typicalS ?? v.s;
+  const typicalWhy = printableReason({ s: typicalS, y: z.typicalY ?? z.typicalRead, v: z.typical }, sources);
+  if (typicalWhy) p.skip(`vessel:${id}:size.typical`, typicalWhy, typicalS);
+  else p.add('Size', { label: 'Typical size', value: `${fmt(z.typical)} ${u}`, source: `${typicalS === 'atlas' ? 'Atlas convention' : shortSource(typicalS, sources)} · ${figureYear({ y: z.typicalY, read: z.typicalRead })}${sa(typicalS)}`, fact: `vessel:${id}:size.typical`, kind: 'range', refs: [{ s: typicalS, y: z.typicalY ?? z.typicalRead }] });
+  // the standard vessel of a class is not printed; the rule leaves it out when its source fails (the Baltic Exchange's)
+  const stdWhy = v.std ? sourceReason(v.std.s, sources) : null;
+  if (v.std && stdWhy) p.skip(`vessel:${id}:std`, stdWhy, v.std.s);
+  if (v.speed) p.fig('Size', { label: 'Assumed laden service speed', value: fmtFig(v.speed), source: `Atlas assumption · ${v.speed.y}`, note: v.speed.n, fact: `vessel:${id}:speed`, kind: 'fig' }, v.speed);
+  if (v.fleet) p.fig('Size', { label: 'Fleet', value: fmtFig(v.fleet), source: factSource(v.fleet, sources), note: v.fleet.n, fact: `vessel:${id}:fleet`, kind: 'fig' }, v.fleet);
+  if (v.constraints.length) {
+    const r = pagesReason(v.constraintsSrc, v.constraints.join(' '), sources);
+    if (r) p.skip(`vessel:${id}:constraints`, r.why, r.s, v.constraints.length);
+    else
+      v.constraints.forEach((c, i) =>
+        p.add('Constraints', { label: '', value: c, source: pagesSource(v.constraintsSrc!, sources), fact: `vessel:${id}:constraints.${i}`, kind: 'text', refs: v.constraintsSrc!.map((x) => ({ s: x.s, y: pageDateToken(x) ?? undefined })) }),
+      );
+  }
+  for (const [k, label] of [['suez', 'Suez'], ['panama', 'Panama']] as const) {
+    const pages = v.canalsSrc?.[k];
+    const r = pagesReason(pages, v.canals[k], sources);
+    if (r) p.skip(`vessel:${id}:canals.${k}`, r.why, r.s);
+    else p.add('Canals', { label, value: v.canals[k], source: pagesSource(pages!, sources), fact: `vessel:${id}:canals.${k}`, kind: 'text', refs: pages!.map((x) => ({ s: x.s, y: pageDateToken(x) ?? undefined })) });
+  }
+  // the first sentence of the notes, when it is not the description already printed
+  const noteSentence = sentence(v.notes);
+  if (noteSentence && noteSentence !== description) {
+    const why = sourceReason(v.s, sources) ?? (namesHeldSource(noteSentence) ? 'names a source the rule leaves out' : null);
+    if (why) p.skip(`vessel:${id}:notes`, why, v.s);
+    else p.add('Notes', { label: '', value: noteSentence, source: `${shortSource(v.s, sources)}${sa(v.s)}`, fact: `vessel:${id}:notes`, kind: 'text', refs: [{ s: v.s }] });
+  }
+  // the description is printed whatever the rest of the page keeps: its source is credited with the figures
+  p.refs.push(fromBand ? { s: bandSource, y: bandYear } : { s: v.s });
+  const links: FactLink[] = [];
+  for (const rid of v.routes) {
+    const name = nameOf(cat.routes, rid);
+    if (name) links.push({ kind: 'route', id: rid, name });
+  }
+  const blocks = [...(p.blocks.some((b) => b.heading === 'Size') ? ['size band'] : []), ...(p.blocks.some((b) => b.heading === 'Constraints' || b.heading === 'Canals') ? ['constraints'] : []), ...(links.length ? ['routes'] : [])];
+  const meta = metaDescription('vessel', { name: v.name, label: SEGMENT_LABEL[v.segment], blocks });
+  if (!meta) return null;
+  return { title: v.name, kicker: `Vessel class · ${SEGMENT_LABEL[v.segment]}`, description, meta, blocks: p.blocks, links, hash: hashFor('vessel', id), sources: p.ids(), left: p.left };
+}
