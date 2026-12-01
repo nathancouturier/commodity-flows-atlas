@@ -1,39 +1,8 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-11-29. The tenth release is published; the eleventh is complete on the session branch and **not published** (see the next section)._
+_Last updated: 2026-12-01, after the eleventh release of audit fixes_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
-
-## State of the work on 29 November 2026, and where to resume
-
-The work was paused on 29 November 2026 at the owner's request (his weekly allowance was nearly spent) and resumes
-on Tuesday 1 December 2026. Read this section first; it is removed when the eleventh release is published.
-
-- **Published**: the tenth release (`main`, commit `392087e`, on the public site since 26 November 06:25 UTC).
-  Nothing was published since.
-- **On the session branch `claude/funny-mendel-7ze27e`, complete and not published**: the eleventh release as the
-  section "Eleventh release" below describes it, with the company figures read from annual reports filed with
-  the SEC. `release.json`, `CHANGELOG.md` and that section carry the planned date of 1 December 2026.
-- **Checked so far**: the release was read by seven independent reviewers, corrected, read again by four, and
-  corrected again by two last packages; the company figures were read twice and corrected twice. The checks of
-  GitHub rehearsed on a fresh clone of the head of the branch: all steps passed (2,251 unit tests, 118 of them skipped for lack of the raw downloads; 410 web tests; build and size budgets).
-- **Still to do before the eleventh release is published**, in this order:
-  1. One last independent reading of what nobody has read: the two last correction packages (the sentence of the
-     Method tab on metallurgical coal, the order of the sea lanes over the icons, the tests that a weekly run
-     could trip, the stop of the yearly build), the last corrections of the company figures and their merge into
-     the release. Its instructions are written.
-  2. Correct what it finds; rehearse the checks again.
-  3. The page-by-page comparison of the candidate with the tenth release, on an idle machine (expected
-     differences: the company rows only), and the browser suites.
-  4. Publication to `main`, the checks on the public site, the "Published on" line, the audit page.
-- **Why before Wednesday 2 December**: the tenth release holds a test that compares the size in bytes that
-  METHODOLOGY gives for the passage file with the file itself, which the weekly PortWatch job rewrites; if that
-  run moves the size by a byte, the week is not republished and an issue is opened (no e-mail, nothing lost).
-  The eleventh release removes the cause.
-- **Not started**: everything after the eleventh release (the figures without a year or a source on the route
-  pages, the smaller points listed under "Known limits").
-- **Questions waiting for the owner**: "Open questions" 38 to 45 below; none blocks the publication, each has its
-  default.
 
 ## Where the project stands
 
