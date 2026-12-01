@@ -435,8 +435,10 @@ class SecGet(unittest.TestCase):
             self.assertNotIn(ROBOTS, [c.args[0].full_url for c in again.call_args_list])
 
     def test_any_other_answer_about_the_robots_file_stops_the_run_and_is_asked_again(self):
-        cases = [(302, urllib.error.HTTPError(ROBOTS, 302, "Found", {}, None), "answered 302"),
+        cases = [(301, urllib.error.HTTPError(ROBOTS, 301, "Moved Permanently", {}, None), "answered 301"),
+                 (302, urllib.error.HTTPError(ROBOTS, 302, "Found", {}, None), "answered 302"),
                  (500, urllib.error.HTTPError(ROBOTS, 500, "Server Error", {}, None), "answered 500"),
+                 (503, urllib.error.HTTPError(ROBOTS, 503, "Service Unavailable", {}, None), "answered 503"),
                  (-1, urllib.error.URLError("no network"), "did not answer")]
         for status, error, words in cases:
             for name in os.listdir(self.cache):
@@ -446,7 +448,7 @@ class SecGet(unittest.TestCase):
             self.assertEqual(rc, 3, status)
             self.assertIn("STOPPED on robots.txt", out)
             self.assertIn(words, out)
-            self.assertIn("no document is fetched from this host in this run", out)
+            self.assertIn("no document is fetched in this run", out)
             self.assertEqual([c.args[0].full_url for c in urlopen.call_args_list], [ROBOTS], "no document was asked for")
             self.assertFalse(os.path.exists(sec_get.cache_path(PAGE)))
             self.assertTrue(self.index_lines()[-1].split("\t")[1:] == [str(status), "0", ROBOTS], "the answer is recorded")

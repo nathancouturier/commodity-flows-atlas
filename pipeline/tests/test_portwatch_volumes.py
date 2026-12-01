@@ -186,7 +186,6 @@ class PwVolumes(unittest.TestCase):
         self.assertLess(calls["build"][0], calls["volumes"][0])
 
 
-@unittest.skipUnless(glob.glob(os.path.join(SERIES, "*.json")), "the weekly series are not in this tree")
 class LostYear(unittest.TestCase):
     """A revision of PortWatch's table can leave the year of the estimates (2024) under 365 days: the block `annual.vol` then has no figure for it.
     The yearly build stops, with a message that names the passage and the year, for a passage whose estimates carry the cap of PortWatch's volume
@@ -246,6 +245,7 @@ class LostYear(unittest.TestCase):
         self.assertEqual(len(c["estimates"]), 1)
 
 
+@unittest.skipUnless(glob.glob(os.path.join(SERIES, "*.json")), "the weekly series are not in this tree")
 class TrackedSeries(unittest.TestCase):
     """What holds for every state the weekly job can leave of the tracked series (a revised past year, a new week, a year that becomes
     full on 1 January): the shape of the block, not a figure."""

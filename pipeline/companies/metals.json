@@ -1322,13 +1322,13 @@
     "own": "listed",
     "detail": "Greenbushes and Wodgina (Australia), Salar de Atacama (Chile), Silver Peak (Nevada)",
     "fig": {
-     "v": 224,
+     "v": 220,
      "u": "kt",
      "what": "lithium carbonate equivalent production, Albemarle share of joint ventures",
      "y": 2025,
      "s": "sec-edgar",
      "url": "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm",
-     "n": "Filing states 42 kt of lithium metal; converted with the filing's own factor of 0.1878 t lithium metal per t LCE (42 / 0.1878 = 223.6). Greenbushes at 49%, Wodgina at 50% since 18 October 2023 (60% before). Form 10-K 2025."
+     "n": "Filing states 42 kt of lithium metal; converted with the filing's own factor of 0.1878 t lithium metal per t LCE (42 / 0.1878 = 223.6 kt), kept to the two figures of the filing. Greenbushes at 49%, Wodgina at 50% since 18 October 2023 (60% before). Form 10-K 2025."
     },
     "s": "sec-edgar",
     "y": 2025,
@@ -1808,13 +1808,13 @@
     "own": "listed",
     "detail": "Gold and copper miner; named Barrick Gold Corporation until 2025",
     "fig": {
-     "v": 101.4,
+     "v": 101,
      "u": "t",
      "what": "attributable gold production, Barrick's interest in each mine",
      "y": 2025,
      "s": "sec-edgar",
      "url": "https://www.sec.gov/Archives/edgar/data/756894/000119312526079253/d833573dex991.htm",
-     "n": "Stated as 3.26 million ounces; Nevada Gold Mines at 61.5%, Pueblo Viejo 60%, Kibali 45%. Annual information form filed on Form 40-F."
+     "n": "Stated as 3.26 million ounces; converted at 31.1035 g per troy ounce: 3.26 x 31.1035 = 101.40 t, kept to the three figures of the filing. Nevada Gold Mines at 61.5%, Pueblo Viejo 60%, Kibali 45%. Annual information form filed on Form 40-F."
     },
     "s": "sec-edgar",
     "y": 2025,
