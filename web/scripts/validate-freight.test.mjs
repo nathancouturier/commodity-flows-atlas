@@ -318,8 +318,8 @@ test('a hand-written route of the atlas with no share and no history passes: its
   assert.deepEqual(errors, []);
   assert.equal(status, 0);
 });
-test('a news-sourced route with the ISO date of its notes passes', () => {
-  const { errors } = run(bare({ s: 'simandou-news', date: '2026-01-17' }));
+test('a news-sourced route with the ISO date of its page passes', () => {
+  const { errors } = run(bare({ s: 'simandou-news', pageDate: '2026-01-17' }));
   assert.deepEqual(errors, []);
 });
 test('a news-sourced route with a corridor share needs no date', () => {
@@ -327,9 +327,10 @@ test('a news-sourced route with a corridor share needs no date', () => {
   assert.deepEqual(errors, []);
 });
 rejects('a route with no definition, share or history and no source id', bare({ s: undefined }), 'has no source id');
-rejects('a news-sourced route with no share, no history and no date', bare({ s: 'simandou-news' }), 'has no date');
-rejects('a route whose date is not an ISO day', bare({ s: 'simandou-news', date: '17 Jan 2026' }), 'is not an ISO date');
-rejects('a route whose date does not exist', bare({ s: 'simandou-news', date: '2026-02-31' }), 'is not an ISO date');
+rejects('a news-sourced route with no share, no history and no page date', bare({ s: 'simandou-news' }), 'has no pageDate');
+rejects('a route whose page date is not an ISO day', bare({ s: 'simandou-news', pageDate: '17 Jan 2026' }), 'is not an ISO date');
+rejects('a route whose page date does not exist', bare({ s: 'simandou-news', pageDate: '2026-02-31' }), 'is not an ISO date');
+rejects('a route that carries the date of its notes in a field "date"', bare({ s: 'simandou-news', pageDate: '2025-12-03', date: '2026-01-17' }), 'the date of the page its source names is "pageDate"');
 
 // ---- the month the pages of the ports were read, in the header of every lane file
 test('a lane file with its month of reading passes', () => {

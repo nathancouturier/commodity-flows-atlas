@@ -916,7 +916,7 @@ def main():
         if b is None:
             tp = r["to"]["ports"][0]
             b = find_port(tp["name"], tp["c"], g0)
-        out = {k: r[k] for k in ("id", "name", "benchmark", "vclass", "cargoes", "cargoNote", "notes", "s", "date") if k in r}
+        out = {k: r[k] for k in ("id", "name", "benchmark", "vclass", "cargoes", "cargoNote", "notes", "s", "pageDate") if k in r}
         if r.get("generated"):
             out["generated"] = True
         if r.get("discontinued"):

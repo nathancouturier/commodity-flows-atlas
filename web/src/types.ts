@@ -717,8 +717,8 @@ export interface Route {
   /** an Atlas corridor generated from the customs pairs table (never a benchmark): ports, class, distance and passages are those of its largest pair */
   generated?: boolean;
   discontinued?: string;
-  /** ISO day of the newest event the notes give, for a route whose source is a news item (read from its own notes) */
-  date?: string;
+  /** ISO day the page named by `s` gives as its own publication date, for a route whose source is one news item: the date of the page, never of an event its notes tell */
+  pageDate?: string;
   roundVoyage?: boolean;
   /** "typical laden leg" when a time-charter trip is drawn as its laden leg */
   drawnAs?: string;

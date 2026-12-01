@@ -750,8 +750,9 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   its terms are to be confirmed; the file is offered or not by the sources of the tonnage, as before.
   The closing line of the page of a route without a Baltic definition names its source with a year: the customs year of the corridor its ports,
   class and distance were chosen from (or the last year of its history), and for the two routes of the atlas that have neither, the routing
-  edition the distance rests on (`distance on SeaRoute <version>`, with its year). The route sourced from a news item carries the date of its
-  own notes, in the field `date` of `routes_def.json`, which a test requires to appear in those notes.
+  edition the distance rests on (`distance on SeaRoute <version>`, with its year). The route sourced from a news item carries the date that
+  page gives as its own, in the field `pageDate` of `routes_def.json` (never the date of an event its notes tell), which a test compares
+  with the page's quoted date.
   On a vessel class page the size band, the typical size and the standard vessel of a class each print a year, or, where their page
   carries no date of its own (a Wikipedia article, a service page of the Baltic Exchange), `read YYYY`, and the source line under the
   band and the standard vessel says the month ("read November 2026"). The Baltic's Guide to Market Benchmarks, a page that states its own

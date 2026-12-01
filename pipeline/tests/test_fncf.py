@@ -331,17 +331,43 @@ class F5ReleasedRoutes(unittest.TestCase):
                 self.assertIn(rid, now, rid)
         self.assertEqual(set(self.ENDED) & set(_released_routes()), set(self.ENDED))
 
-    # the hand-written routes whose text changed on purpose since the fifth release, with the reason: a note that stated a figure which stands in no field of the
-    # data was rewritten without it, and the route of a news item gained the date of its own notes (a test reads both: test_routes_notes.py)
+    # the hand-written routes whose text changed on purpose since the fifth release: the fields that changed, the digest of the released record without
+    # those fields (every other field of the route is compared: a later change of a distance, an end, a share or a class fails), and the reason. A note
+    # that stated a figure which stands in no field of the data was rewritten without it, and the route of a news item carries the date of its page
+    # (a test reads both: test_routes_notes.py).
     CHANGED = {
-        "guinea-china-bauxite": "its note no longer says \"(>100 Mt/yr)\": the figure stood in no field of the route",
-        "brazil-china-vloc-iron-ore": "its note no longer says \"400,000 dwt\": the size of the class is a field of the vessel classes",
-        "simandou-china-iron-ore": "it carries the ISO date of the newest event of its notes (`date`), for the closing line of its page",
-        "P1A_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
-        "P2A_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
-        "P3A_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
-        "P4_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
-        "P6_82": "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)",
+        "guinea-china-bauxite": (("notes",), "ff943ecf76285d1ba5f88607a92a7a52930393642278c98c89640e9524db43b7",
+                                 "its note no longer says \"(>100 Mt/yr)\": the figure stood in no field of the route"),
+        "brazil-china-vloc-iron-ore": (("notes",), "7165962cc10282343615bd414aef82e694bdedb08344d24c4a19498c1fd4ba5e",
+                                       "its note no longer says \"400,000 dwt\": the size of the class is a field of the vessel classes"),
+        "simandou-china-iron-ore": (("notes", "pageDate"), "04514437a6d9c018f446aa727cb0fb18b9afd89d0d2efdf62afab27df4710b70",
+                                    "its notes tell what the news item and the article of the arrival say, and it carries the date of its page (`pageDate`), for the closing line"),
+        "P1A_82": (("cargoNote",), "69c5600be9686f23e97f27582647f3708f51526ebac004e94a908c28d848b70e",
+                   "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
+        "P2A_82": (("cargoNote",), "e6b21d86360dc8128090b252406b2ef6c8e4bf68cd875a6f6fe7daee8fc90834",
+                   "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
+        "P3A_82": (("cargoNote",), "aa813bd389ec26356e000e203c198f9193ef4cb3355208d94c630f92d3a66a5a",
+                   "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
+        "P4_82": (("cargoNote",), "b0adf991f61901b946ffcf936767cbafdc4eb5a5fded7319ba50ae3a19e23984",
+                  "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
+        "P6_82": (("cargoNote",), "af6dba01e53e825774cca7a547c0cb10cddaf6b07a81e4485efd1b55e7be0bd0",
+                  "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
+        "P7": (("notes",), "26d662b9ca1a81cf6c42001e3f872d3279ac7012e8104242d7dd296765c039b0",
+               "its note no longer says \"minimum 13 m arrival draft\": no field of the route holds a draft"),
+        "P8": (("notes",), "bfb630d6dce697b1691522357cfc58e44ebb317df6102c1a6e9669f58165fef9",
+               "its note no longer says \"minimum 13 m arrival draft\": no field of the route holds a draft"),
+        "TD8": (("notes",), "fc4d64653eb0791eaad3c778e320a00c1020f2d63abec42720866df66add73a5",
+                "its note no longer says \"heated to 135 F\": no field of the route holds a temperature"),
+        "BLNG1": (("notes",), "ef4f5b3b6672d47c4d0778e6465d151c318f56cfadd1d566fa1a354f01b91869",
+                  "its note names the earlier Baltic series by its code (LNGC160) and no longer gives its size"),
+        "uspnw-asia-grain": (("notes",), "e4c021cfcc90243612f134434c66cbee049662141068932ecb9a19f95f2ad68c",
+                             "its note no longer says \"~43 ft\": no field of the route holds a draft"),
+        "argentina-soymeal-corn": (("notes",), "4180a0ba3ec03095b7c847a13e970938f2146e305951fa1ec4a1cca71ffdaa7a",
+                                   "its note no longer says \"~34 ft\": no field of the route holds a draft"),
+        "kozmino-china-espo": (("notes",), "498da930f8c11ea33eb8fc8ab847fc363a5a411a331180a4fbdfcff03fce8616",
+                               "its note no longer gives the size of the Baltic route TD24, which no field of the atlas holds"),
+        "qatar-europe-lng": (("notes",), "837bb60340c63f502971557557435f1c619ffb4d8806c2a893f153868088f170",
+                             "its note no longer says \"adds ~ 2 weeks each way\": the alternative of the route holds its extra days"),
     }
 
     def test_the_hand_written_routes_are_identical_field_by_field(self):
@@ -350,7 +376,12 @@ class F5ReleasedRoutes(unittest.TestCase):
         for rid, e in _released_routes().items():
             if not e["generated"]:
                 if rid in self.CHANGED:
+                    fields, without, _ = self.CHANGED[rid]
                     self.assertIn(rid, now, rid)
+                    # every field but the ones changed on purpose is the released one
+                    self.assertEqual(digest({k: v for k, v in now[rid].items() if k not in fields}), without, rid)
+                    # and the entry is not stale: the record as a whole differs from the released one
+                    self.assertNotEqual(digest(now[rid]), e["sha256"], f"{rid} is the released record: leave it out of CHANGED")
                     continue
                 self.assertEqual(digest(now[rid]), e["sha256"], rid)
                 n += 1

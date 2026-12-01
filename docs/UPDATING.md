@@ -327,8 +327,9 @@ The lane pages and the Route finder say once "Port pages read in <month>". The m
 (`pipeline/freight/gateways/food.py`, `coasts.py`, `energy.py`) state for the pages named in their rows ("read on 22 November 2026", "read in November 2026"):
 when pages are read again, write the month in the modules' own statements first, then change the constant, then run `.venv/bin/python -I pipeline/freight/build_lanes.py`
 (a warm run, about two to three minutes; the header does not touch the route cache key, which `routing.py` alone decides). `pipeline/tests/test_ports_read.py` compares the
-constant with the modules' statements and with every lane file, and fails on a change that is not made in all three places. It proves what the modules state, not the date of
-each row: a row whose page was read at another date would have to carry its own.
+constant with the modules' statements and with every lane file, and fails on a change that is not made in all three places; it also fails as soon as a module says that pages
+were read in a month later than the constant, so that the constant cannot be forgotten. It proves what the modules state, not the date of each row: a row whose page was read
+at another date would have to carry its own.
 
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 

@@ -17,8 +17,8 @@
  *    that name a customs group with a pairs file) has no pair in common with another generated route, and its distance,
  *    vessel class, ports and passages (`via`, `viaAlt`) are those of the largest pair of its corridor in the pairs table;
  *    every corridor entry names its customs group (`g`) or the groups of its commodity (`gs`); a route with no Baltic definition, no
- *    `shareCommodity` and no `history` has a source id and, when that is not `atlas`, the ISO date of its own notes (`date`), so that the
- *    closing line of its page carries a date; a `date` is always an ISO day;
+ *    `shareCommodity` and no `history` has a source id and, when that is not `atlas`, the ISO date its page gives as its own (`pageDate`), so that the
+ *    closing line of its page carries a date; a `pageDate` is always an ISO day, and no route has a field `date`;
  *  - vessel classes (freight/vessel-classes.json): a `std` that gives speed or fuel gives both, a laden and a ballast figure each, finite
  *    and above 0, with a source id of sources.json; a `bench` names a class that exists and has a standard vessel with speed
  *    and fuel (the voyage calculator of the route pages reads both); the size band, the typical size and every `std` (the one with speed
@@ -502,10 +502,11 @@ function validateRoutes(routes, pairDocs, chokepoints, bad) {
     for (const c of r.corridor ?? []) if (!c.g && !(Array.isArray(c.gs) && c.gs.length)) bad('routes.json', `${at}: a corridor entry has neither a customs group (g) nor a list of them (gs)`);
     if (r.definition) checkDefinition(at, r, routes, bad);
     else if (r.benchmark) bad('routes.json', `${at}: a benchmark has no definition`);
-    if (r.date !== undefined && !(typeof r.date === 'string' && ISO_DATE.test(r.date) && new Date(`${r.date}T00:00:00Z`).toISOString().slice(0, 10) === r.date)) bad('routes.json', `${at}: date "${r.date}" is not an ISO date (YYYY-MM-DD)`);
+    if (r.date !== undefined) bad('routes.json', `${at}: has a field "date"; the date of the page its source names is "pageDate"`);
+    if (r.pageDate !== undefined && !(typeof r.pageDate === 'string' && ISO_DATE.test(r.pageDate) && new Date(`${r.pageDate}T00:00:00Z`).toISOString().slice(0, 10) === r.pageDate)) bad('routes.json', `${at}: pageDate "${r.pageDate}" is not an ISO date (YYYY-MM-DD)`);
     if (!r.definition && !r.shareCommodity && !r.history) {
       if (!r.s) bad('routes.json', `${at}: a route with no definition, no corridor share and no history has no source id`);
-      else if (r.s !== 'atlas' && r.date === undefined) bad('routes.json', `${at}: a route sourced "${r.s}" with no corridor share and no history has no date (the closing line of its page needs one)`);
+      else if (r.s !== 'atlas' && r.pageDate === undefined) bad('routes.json', `${at}: a route sourced "${r.s}" with no corridor share and no history has no pageDate (the closing line of its page needs the date of the page)`);
     }
     if (r.shareOn !== undefined && (!r.shareNa || !routes.some((x) => x.id === r.shareOn && x.generated))) bad('routes.json', `${at}: shareOn "${r.shareOn}" is not a generated route, or the route has no shareNa that says why`);
     if (!r.generated) {

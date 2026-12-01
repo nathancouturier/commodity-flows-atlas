@@ -869,7 +869,7 @@
     ]
    }
   ],
-  "notes": "Grain voyage from the Mississippi river to Qingdao, minimum 13 m arrival draft. The cargo is heavy grain, soya and sorghum; the corridor counts US soybeans, corn and wheat to China.",
+  "notes": "Grain voyage from the Mississippi river to Qingdao. The cargo is heavy grain, soya and sorghum; the corridor counts US soybeans, corn and wheat to China.",
   "s": "baltic",
   "url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
   "definition": {
@@ -925,7 +925,7 @@
     ]
    }
   ],
-  "notes": "Grain voyage from Santos to Qingdao, minimum 13 m arrival draft. The cargo is heavy grain, soya and sorghum; the corridor counts Brazilian soybeans to China only, so that the corn corridors of the atlas stay as they are.",
+  "notes": "Grain voyage from Santos to Qingdao. The cargo is heavy grain, soya and sorghum; the corridor counts Brazilian soybeans to China only, so that the corn corridors of the atlas stay as they are.",
   "s": "baltic",
   "url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
   "definition": {
@@ -2374,7 +2374,7 @@
   ],
   "s": "baltic",
   "url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
-  "notes": "Kuwaiti crude and/or dirty products to Singapore, heated to 135 F.",
+  "notes": "Kuwaiti crude and/or dirty products to Singapore.",
   "definition": {
    "code": "TD8",
    "cargo": "crude oil and/or dirty petroleum products, 80,000 t",
@@ -4416,7 +4416,7 @@
     ]
    }
   ],
-  "notes": "Round voyage from Gladstone via Tokyo on the Baltic 174,000 cbm carrier burning LNG, live since December 2023 (Baltic Exchange circular 35/23). The 160,000 cbm series ceased in 2025 (the Baltic guide, version 7.09).",
+  "notes": "Round voyage from Gladstone via Tokyo on the Baltic 174,000 cbm carrier burning LNG, live since December 2023 (Baltic Exchange circular 35/23). The earlier Baltic LNG carrier series (LNGC160) ceased in 2025 (the Baltic guide, version 7.09).",
   "s": "baltic-circulars",
   "url": "https://www.balticexchange.com/en/data-services/Circulars/market-announcements-/category-a/2023/circular-35-23---new-index--blng1-174--blng2-174--blng3-174-goes.html",
   "definition": {
@@ -4839,8 +4839,8 @@
     ]
    }
   ],
-  "notes": "First cargo (Winning Youth, ~200kt) sailed 2 Dec 2025 and arrived Majishan, Zhejiang on 17 Jan 2026; ramping through 2026.",
-  "date": "2026-01-17",
+  "notes": "First cargo (the Winning Youth) left Morebaya on 2 Dec 2025 for Majishan, Zhejiang, according to the news item, which gives Kpler ship tracking as its source and expected it in China in mid-January. The Maritime Executive of 21 Jan 2026 reports that an initial cargo had arrived at the Majishan terminal earlier that week. The news item says the ramp-up is planned over the next 2.5 years.",
+  "pageDate": "2025-12-03",
   "shareNa": "The first Simandou cargo sailed in December 2025, so no Simandou volume exists in the 2024 customs data; the small Guinea to China iron-ore flow of that year is not Simandou ore",
   "noHistory": true,
   "s": "simandou-news",
@@ -5406,7 +5406,7 @@
     ]
    }
   ],
-  "notes": "Columbia River draft limit ~43 ft limits Panamax cargo size.",
+  "notes": "The draft of the Columbia River channel limits Panamax cargo size.",
   "s": "atlas"
  },
  {
@@ -5486,7 +5486,7 @@
     ]
    }
   ],
-  "notes": "Up-River channel draft ~34 ft; vessels top off at Bahia Blanca/Necochea.",
+  "notes": "The draft of the Up-River channel limits the cargo; vessels top off at Bahia Blanca/Necochea.",
   "s": "atlas"
  },
  {
@@ -6168,7 +6168,7 @@
     ]
    }
   ],
-  "notes": "Seaborne ESPO exports from Kozmino. The corridor volume is the customs total of Russian crude to China for all modes, pipeline included: the sea and overland split is not known. The Baltic Exchange route on this trade, TD24 (100,000 t, Kozmino to Qingdao), was suspended in October 2022 and ceased from 24 December 2025 (Circular 35/25).",
+  "notes": "Seaborne ESPO exports from Kozmino. The corridor volume is the customs total of Russian crude to China for all modes, pipeline included: the sea and overland split is not known. The Baltic Exchange route on this trade, TD24 (Kozmino to Qingdao), was suspended in October 2022 and ceased from 24 December 2025 (Circular 35/25).",
   "s": "atlas"
  },
  {
@@ -6758,7 +6758,7 @@
     ]
    }
   ],
-  "notes": "Suez routing normally; Cape of Good Hope when Red Sea disrupted (adds ~ 2 weeks each way).",
+  "notes": "Suez routing normally; Cape of Good Hope when Red Sea disrupted.",
   "s": "atlas"
  },
  {

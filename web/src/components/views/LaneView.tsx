@@ -2,7 +2,7 @@
 import { useEffect } from 'preact/hooks';
 import type { CaveatsFile, HistFlag, LaneFile, Lane, LaneTransit, Route } from '../../types';
 import { countryName, commodityMeta, sources } from '../../lib/data';
-import { editionYear, ladenSub, routingSub, routingTitle } from '../../lib/provenance';
+import { editionYear, ladenSub, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
@@ -112,6 +112,9 @@ export default function LaneView({ id }: { id: string }) {
   if (lane.transit) transits.push({ t: lane.transit, end: lane.transit2 ? lane.o : lane.load.includes(lane.transit.port) ? lane.o : lane.discharge.includes(lane.transit.port) ? lane.d : null });
   if (lane.transit2) transits.push({ t: lane.transit2, end: lane.d });
   const who = transitWho(transits.filter((x) => !!x.end).map((x) => ({ end: x.end!, c: x.t.c, landlocked: x.t.landlocked })), countryName);
+  // the line that dates the port pages sits where the page it dates is named: under "Sea via" when only a transit port names one
+  const portRefs = [...lane.load, ...lane.discharge].map((p) => file.ports[p]);
+  const readAt = portsReadPlace(portRefs, transits.map((x) => x.t));
   const classSpeed = lane.vclass[0] ? vesselById.value[lane.vclass[0]]?.speed : undefined;
   // undefined until the registry has loaded: the tile then prints the label without version and year
   const edition = sources.value['eurostat-searoute'];
@@ -206,6 +209,7 @@ export default function LaneView({ id }: { id: string }) {
                   );
                 })}
                 .{who && <> {who}</>}
+                {readAt === 'transit' && <PortsRead month={file.portsRead} refs={transits.map((x) => x.t)} />}
               </div>
             )}
             <div class="ft">
@@ -216,7 +220,7 @@ export default function LaneView({ id }: { id: string }) {
                 <div class="ft-row"><span class="ft-k">Discharge</span><span>{lane.discharge.map((p, i) => <span class="le-port" key={p}>{disP[i]}<PortSource p={file.ports[p]} /></span>)}</span></div>
               )}
             </div>
-            <PortsRead month={file.portsRead} refs={[...lane.load.map((p) => file.ports[p]), ...lane.discharge.map((p) => file.ports[p]), ...transits.map((x) => x.t)]} />
+            {readAt === 'ports' && <PortsRead month={file.portsRead} refs={[...portRefs, ...transits.map((x) => x.t)]} />}
             {distances.length > 0 && (
               <div class="le-dist">
                 {distances.map((x, i) => (
