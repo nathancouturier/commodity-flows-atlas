@@ -202,7 +202,7 @@ export interface CommodityMeta {
   /** price series ids available for this commodity */
   prices?: string[];
   /** which panels/layers have data */
-  has: Array<'production' | 'reserves' | 'consumption' | 'exports' | 'imports' | 'flows' | 'infrastructure' | 'prices' | 'companies'>;
+  has: Array<'production' | 'reserves' | 'consumption' | 'exports' | 'imports' | 'flows' | 'infrastructure' | 'prices' | 'companies' | 'history'>;
   /** display order inside its family */
   rank: number;
   /** sub-heading in the commodity list ("Fertilisers"), shown before the first commodity that has it */

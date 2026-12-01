@@ -2782,7 +2782,10 @@ def main():
             for k in [k for k in t if k.startswith("_")]:  # the recipes of the series (history.py) are not published
                 del t[k]
         mine = [k for k in HAS if k in d]
-        e["has"] = mine + [h for h in e.get("has", []) if h not in HAS]
+        # `history`: the page has a file of tables by country and year (written above by history.write_all, which removes the file of a page that has none)
+        if os.path.exists(os.path.join(OUT, "history", e["id"] + ".json")):
+            mine.append("history")
+        e["has"] = mine + [h for h in e.get("has", []) if h not in HAS and h != "history"]
         if e["id"] in INDEX_SUB:
             e["sub"] = INDEX_SUB[e["id"]]
         # field order

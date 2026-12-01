@@ -2872,8 +2872,9 @@ module, and the same test reads this section and fails if a number written here 
   legend or in the hover (for the four pairs of a lane and a pipeline the word is in the hover of the pipeline only, because
   the legend does not key the colours of the pipelines). `place`: the marks are not drawn where each other is: the
   products pipeline lies on land and a Tankers route at sea, except at the pipeline's Houston end, where 12 hand-written routes (8 of them Tankers
-  routes) come within 11 km of the line, and so do the generated corridors that the yearly build draws there (their number
-  depends on that build), and none does anywhere else along it (read from `data/freight/routes.geo.json`
+  routes) come within 11 km of the line and none does anywhere else along it, and except where a generated corridor, which the yearly build
+  draws (their number depends on that build), ends at a port beside either end of the line: such a corridor comes within 11 km of the line only
+  within 30 km of one of its own two ends and never runs along it (read from `data/freight/routes.geo.json`
   and the line of the pipeline; there the hover of the pipeline names it and the hover of a route gives its name and its vessel
   class, so the two are told apart by the word and not by the place); the freight cyan rings the opened asset and colours no
   line; and the alert colour is drawn on no map mark. A `dash` or `glyph` cue is backed by a test of
