@@ -22,6 +22,10 @@ export interface TextInput {
   unit?: string;
   /** written before every date of the sentence ("week of ") */
   datePrefix?: string;
+  /** per point of `x`: what a table says of that point (a year flagged as an estimate, a year with no figure); the table has a Note column only when a point has one */
+  notes?: (string | undefined)[];
+  /** the header of a table's first column (default "Date") */
+  head?: string;
   /** a value of series `i`'s point, as the readout writes it */
   num: (v: number, i: number) => string;
   /** a total, as the readout writes it */
@@ -118,4 +122,44 @@ export function summary(inp: TextInput): string {
     `Lowest ${at(f.low)}.`,
     `Highest ${at(f.high)}.`,
   ].join(' ') + est;
+}
+
+/** The most rows a table behind a chart may have: a table of more is not an equivalent anyone navigates (the weekly and the price charts are not offered one). */
+export const MAX_TABLE_ROWS = 160;
+
+export interface TextTable {
+  head: string[];
+  rows: string[][];
+}
+
+/**
+ * Every point of the window as a row, oldest first: the date, one value per series ("—" where it has none), the total of a stack,
+ * and a Note column when some point has a note. The values are written with the chart's own formats. Null when the window has no
+ * point or more than MAX_TABLE_ROWS.
+ */
+export function tableOf(inp: TextInput): TextTable | null {
+  const { x, series, num, numTotal } = inp;
+  const from = Math.max(0, inp.from ?? 0);
+  const to = Math.min(x.length - 1, inp.to ?? x.length - 1);
+  if (to < from || to - from + 1 > MAX_TABLE_ROWS) return null;
+  const sum = inp.total ? sumSeries(series) : [];
+  const note = (i: number) => inp.notes?.[i] ?? '';
+  let withNote = false;
+  for (let i = from; i <= to; i++) if (note(i)) withNote = true;
+  const head = [inp.head ?? 'Date', ...series.map((s) => s.label), ...(inp.total ? ['Total'] : []), ...(withNote ? ['Note'] : [])];
+  const rows: string[][] = [];
+  for (let i = from; i <= to; i++) {
+    const row = [inp.date(x[i])];
+    for (const s of series) {
+      const v = s.values[i];
+      row.push(has(v) ? num(v, i) : '—');
+    }
+    if (inp.total) {
+      const t = sum[i];
+      row.push(has(t) ? numTotal(t) : '—');
+    }
+    if (withNote) row.push(note(i));
+    rows.push(row);
+  }
+  return { head, rows };
 }

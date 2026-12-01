@@ -514,3 +514,67 @@ test('the description of the map reads the counts of the status line by the same
   // only the two sets the status line counts
   assert.doesNotMatch(body, /counts\.land/);
 });
+
+test('the table behind an annual chart is a plain table in a clipped wrapper: no control, no download, nothing stored', () => {
+  const t = src('components/charts/ChartTable.tsx');
+  for (const word of ['<table', '<caption', 'scope="col"', 'scope="row"', '<thead', '<tbody']) assert.ok(t.includes(word), `ChartTable.tsx: no ${word}`);
+  // the wrapper clips: a bare .sr-only table could still widen the page
+  const wrapper = elements(t, 'div');
+  assert.equal(wrapper.length, 1);
+  assert.match(wrapper[0].tag, /class="sr-only"/);
+  assert.ok(wrapper[0].inner.includes('<table'), 'the table is not inside the wrapper');
+  assert.doesNotMatch(t, /<button|<input|<select|<textarea|<a[\s>]|<script|tabIndex|tabindex|onClick|onKeyDown/);
+  assert.doesNotMatch(t, /download|csv|clipboard|copy/i);
+  for (const word of ['localStorage', 'sessionStorage', 'indexedDB', 'location.', '.hash']) assert.ok(!t.includes(word), `ChartTable.tsx holds ${word}`);
+  // the first column of a row is its header; the cells carry no class: .num would load the mono face before the chart draws its axis labels
+  assert.match(t, /<th scope="row"/);
+  assert.match(t, /<td key=\{k\}>\{c\}<\/td>/);
+  assert.doesNotMatch(t, /class="num"|class=\{/);
+});
+
+test('only the annual history asks for a table: HistoryChart passes it with its notes, no other chart does', () => {
+  let seen = 0;
+  let asking = [];
+  for (const [file, text] of ALL) {
+    for (const e of elements(text, 'TimeChart')) {
+      seen++;
+      if (/\stable(?=[\s=/>])/.test(e.tag)) asking.push(file.replaceAll(path.sep, '/'));
+    }
+  }
+  assert.ok(seen >= 4, 'the callers of the chart were not found');
+  assert.deepEqual(asking, ['components/views/shared.tsx']);
+  const shared = src('components/views/shared.tsx');
+  const at = shared.indexOf('export function HistoryChart(');
+  assert.ok(at > 0);
+  const chart = elements(shared.slice(at), 'TimeChart');
+  assert.equal(chart.length, 1);
+  assert.match(chart[0].tag, /\stable\s+notes=\{notes\}/);
+  assert.match(chart[0].tag, /xFormat="year"/);
+  // the note of a year is the hover list's own string, from one function, and "Atlas estimate" for the other estimated years
+  assert.equal([...shared.matchAll(/Atlas estimate \(tonnage from a volume/g)].length, 1);
+  assert.match(shared, /const title = flagTitle\(f, y, props\.volumeYears\);/);
+  assert.match(shared, /\?\? \(estimated\[i\] && props\.values\[i\] != null \? 'Atlas estimate' : undefined\)/);
+  // the pages that hold the chart are not touched: the props go through HistoryChart
+  for (const f of ['components/views/LaneView.tsx', 'components/views/RouteView.tsx']) assert.doesNotMatch(src(f), /<TimeChart|ChartTable/, f);
+});
+
+test('the table follows the summary of the chart, before the footer line, and uses the readout\'s own formats', () => {
+  const t = src('components/charts/TimeChart.tsx');
+  assert.match(t, /\{text && <p class="sr-only">\{text\}<\/p>\}\n\s*\{tab && <ChartTable caption=\{name\} table=\{tab\} \/>\}\n/);
+  assert.ok(t.indexOf('<ChartTable') < t.indexOf('class="tc-foot"'));
+  assert.equal([...t.matchAll(/<ChartTable/g)].length, 1);
+  // the table is asked for, never on: the weekly and the price charts have none
+  assert.match(t, /props\.table\s*\? tableOf\(/);
+  assert.match(t, /head: xf === 'year' \? 'Year' : 'Date'/);
+  assert.match(t, /label: props\.unit \? `\$\{s\.label\}, \$\{props\.unit\}` : s\.label/);
+  // the same number and date expressions as the readout and the summary
+  const tab = t.slice(t.indexOf('const tab = useMemo('), t.indexOf('return (\n    <div class="tc">'));
+  assert.ok(tab.length > 100);
+  assert.match(tab, /num: \(v, i\) => \(props\.readoutFormat \? props\.readoutFormat\(v\) : fmtEst\(v, !!props\.estimated\?\.\[i\]\)\)/);
+  assert.match(tab, /numTotal: \(v\) => \(props\.readoutFormat \? props\.readoutFormat\(v\) : fmt\(v\)\)/);
+  assert.match(tab, /date: \(t\) => fmtTime\(t, xf\)/);
+  assert.match(tab, /total: !!stacked && props\.showTotal !== false/);
+  // still one image, one paragraph, no second scrolling region and no colour of its own
+  assert.equal(t.match(/role="img"/g)?.length, 1);
+  assert.equal([...t.matchAll(/<p class="sr-only">/g)].length, 1);
+});

@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { facts, sumSeries, summary, windowOf } from '../src/lib/chartText.ts';
+import { MAX_TABLE_ROWS, facts, sumSeries, summary, tableOf, windowOf } from '../src/lib/chartText.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const data = path.resolve(here, '../../data/freight');
@@ -247,4 +247,142 @@ test('the module is a pure function of its input: the same input gives the same 
   const before = JSON.stringify(input.series);
   assert.equal(summary(input), summary(input));
   assert.equal(JSON.stringify(input.series), before);
+});
+
+// ---- the table behind an annual chart (tableOf) ----
+
+const NONE = '\u2014';
+
+/** The rows the table must have, by a loop of the test's own: the year, the value (String) or the dash, and the note when the table has a Note column. */
+function rowsOf({ years, values, notes }) {
+  const withNote = notes.some(Boolean);
+  const rows = years.map((y, i) => [String(y), finite(values[i]) ? String(values[i]) : NONE, ...(withNote ? [notes[i] ?? ''] : [])]);
+  return { head: ['Year', 'Volume, Mt', ...(withNote ? ['Note'] : [])], rows };
+}
+
+const tableFor = ({ years, values, notes, label = 'Volume, Mt' }) =>
+  tableOf({ x: years.map((y) => Date.UTC(y, 0, 1) / 1000), series: [{ label, values }], notes, head: 'Year', date: yearOf, ...formats });
+
+/** The note the test gives a flagged year: the module writes whatever the caller passes. */
+const noteOf = (flags, y) => (flags?.[String(y)] ? `flag ${flags[String(y)]}` : undefined);
+
+test('every annual history of a lane file is a table with one row per year, the values of its hist and a note for each flagged year', () => {
+  let checked = 0;
+  let flaggedYears = 0;
+  let withNoFigure = 0;
+  let longest = 0;
+  for (const file of jsonIn('lanes').filter((d) => Array.isArray(d.lanes) && Array.isArray(d.years))) {
+    for (const lane of file.lanes) {
+      if (!Array.isArray(lane.hist) || lane.hist.length < 2) continue;
+      const notes = file.years.map((y) => noteOf(lane.histFlags, y));
+      const got = tableFor({ years: file.years, values: lane.hist, notes });
+      assert.ok(got, `${lane.id}: no table`);
+      assert.deepEqual(got, rowsOf({ years: file.years, values: lane.hist, notes }), lane.id);
+      // one row per year, the year first, then the value as the hist holds it
+      assert.equal(got.rows.length, file.years.length, `${lane.id}: one row per year`);
+      got.rows.forEach((r, i) => {
+        assert.equal(r[0], String(file.years[i]), `${lane.id}: oldest first`);
+        assert.equal(r[1], lane.hist[i] == null ? NONE : String(lane.hist[i]), `${lane.id}: the value of ${file.years[i]}`);
+        if (lane.hist[i] == null) withNoFigure++;
+      });
+      // the Note column exists exactly when a year is flagged, and holds the note of that year only
+      const flagged = notes.filter(Boolean).length;
+      assert.equal(got.head.includes('Note'), flagged > 0, `${lane.id}: the Note column`);
+      if (got.head.includes('Note')) got.rows.forEach((r, i) => assert.equal(r[2], notes[i] ?? '', `${lane.id}: the note of ${file.years[i]}`));
+      flaggedYears += flagged;
+      longest = Math.max(longest, got.rows.length);
+      checked++;
+    }
+  }
+  assert.ok(checked > 0, 'no lane file was read');
+  assert.ok(flaggedYears > 0, 'no lane has a flagged year: the Note column was not exercised');
+  assert.ok(withNoFigure > 0, 'no lane has a year with no figure: the dash was not exercised');
+  assert.ok(longest <= MAX_TABLE_ROWS, `the longest annual history of the lane files has ${longest} rows, ${longest - MAX_TABLE_ROWS} over the guard`);
+});
+
+test('every corridor history of routes.json is a table with one row per year and the values of its history', () => {
+  const routes = fs.existsSync(path.join(data, 'routes.json')) ? read(path.join(data, 'routes.json')) : [];
+  let checked = 0;
+  let longest = 0;
+  for (const r of routes) {
+    if (!Array.isArray(r.history) || r.history.length < 2) continue;
+    const years = r.history.map((h) => h.y);
+    const values = r.history.map((h) => h.v);
+    const got = tableFor({ years, values });
+    assert.deepEqual(got, rowsOf({ years, values, notes: [] }), r.id);
+    assert.ok(!got.head.includes('Note'));
+    longest = Math.max(longest, got.rows.length);
+    checked++;
+  }
+  assert.ok(checked > 0, 'no route has a history');
+  assert.ok(longest <= MAX_TABLE_ROWS, `the longest annual history of the routes has ${longest} rows, ${longest - MAX_TABLE_ROWS} over the guard`);
+});
+
+test('the guard: a table is refused over MAX_TABLE_ROWS points and made at MAX_TABLE_ROWS', () => {
+  const make = (n) => {
+    const x = Array.from({ length: n }, (_, i) => i * 86400);
+    return { x, series: [{ label: 'v', values: x.map((_, i) => i) }], date: String, ...formats };
+  };
+  assert.equal(tableOf(make(MAX_TABLE_ROWS + 1)), null);
+  assert.equal(tableOf(make(MAX_TABLE_ROWS))?.rows.length, MAX_TABLE_ROWS);
+  assert.equal(tableOf(make(MAX_TABLE_ROWS - 1))?.rows.length, MAX_TABLE_ROWS - 1);
+  // it is the window that counts: a long chart's last rows are a table
+  assert.equal(tableOf({ ...make(MAX_TABLE_ROWS + 40), from: 40 })?.rows.length, MAX_TABLE_ROWS);
+  assert.equal(tableOf({ ...make(MAX_TABLE_ROWS + 40), from: 39 }), null);
+});
+
+test('a table over no point is null, and a window is held to the points', () => {
+  assert.equal(tableOf({ x: [], series: [{ label: 'v', values: [] }], date: String, ...formats }), null);
+  const t = (extra) => tableOf({ x: X, series: [{ label: 'v', values: [1, 2, 3, 4, 5] }], date: yearOf, ...formats, ...extra });
+  assert.equal(t({ from: 3, to: 2 }), null);
+  assert.deepEqual(t({ from: -4, to: 99 }).rows.map((r) => r[0]), ['2020', '2021', '2022', '2023', '2024']);
+  assert.deepEqual(t({ from: 1, to: 2 }).rows, [['2021', '2'], ['2022', '3']]);
+  // the first column's header is the caller's, "Date" by default
+  assert.equal(t({}).head[0], 'Date');
+  assert.equal(t({ head: 'Year' }).head[0], 'Year');
+});
+
+test('a missing value and NaN are a row with a dash; the numbers are written by the number format with the point', () => {
+  const t = tableOf({ x: X, series: [{ label: 'v', values: [1, null, NaN, 4, 5] }], date: yearOf, num: (v, i) => (i === 3 ? `~${v}` : String(v)), numTotal: String });
+  assert.deepEqual(t.rows, [['2020', '1'], ['2021', NONE], ['2022', NONE], ['2023', '~4'], ['2024', '5']]);
+  // a point with no value is a row even when nothing else says anything about it
+  assert.equal(t.rows.length, 5);
+  assert.ok(!t.head.includes('Note'));
+});
+
+test('the Note column exists only when a point of the window has a note; a point without one is an empty cell', () => {
+  const base = { x: X, series: [{ label: 'v', values: [1, 2, 3, 4, 5] }], date: yearOf, ...formats };
+  assert.deepEqual(tableOf({ ...base, notes: [undefined, undefined, undefined, undefined, undefined] }).head, ['Date', 'v']);
+  assert.deepEqual(tableOf({ ...base, notes: [undefined, undefined, '', undefined, undefined] }).head, ['Date', 'v']);
+  const t = tableOf({ ...base, notes: [undefined, 'checked', undefined, undefined, 'estimate'] });
+  assert.deepEqual(t.head, ['Date', 'v', 'Note']);
+  assert.deepEqual(t.rows.map((r) => r[2]), ['', 'checked', '', '', 'estimate']);
+  assert.ok(t.head.includes('Note'));
+  // a note outside the window does not make the column
+  assert.equal(tableOf({ ...base, notes: [undefined, 'checked', undefined, undefined, 'estimate'], from: 2, to: 3 }).head.includes('Note'), false);
+  // a flagged point with no value is a row with the dash and its note
+  const nf = tableOf({ ...base, series: [{ label: 'v', values: [1, null, 3, 4, 5] }], notes: [undefined, 'No figure', undefined, undefined, undefined] });
+  assert.deepEqual(nf.rows[1], ['2021', NONE, 'No figure']);
+});
+
+test('a stack has a Total column, with a dash where no series has a value; no other table has one', () => {
+  const s = stack([1, null, 4], [2, null, 5], [3, null, null]);
+  const x = X.slice(0, 3);
+  const t = tableOf({ x, series: s, total: true, date: yearOf, num: (v) => `<${v}>`, numTotal: (v) => `[${v}]`, notes: [undefined, 'gap', undefined] });
+  assert.deepEqual(t.head, ['Date', 'Tanker', 'Dry bulk', 'Container', 'Total', 'Note']);
+  assert.deepEqual(t.rows, [
+    ['2020', '<1>', '<2>', '<3>', '[6]', ''],
+    ['2021', NONE, NONE, NONE, NONE, 'gap'],
+    ['2022', '<4>', '<5>', NONE, '[9]', ''],
+  ]);
+  const plain = tableOf({ x, series: s, date: yearOf, num: String, numTotal: String });
+  assert.deepEqual(plain.head, ['Date', 'Tanker', 'Dry bulk', 'Container']);
+  assert.equal(plain.rows[0].length, 4);
+});
+
+test('the table is a pure function of its input', () => {
+  const input = { x: X, series: [{ label: 'v', values: [3, 1, 4, 1, 5] }], notes: [undefined, 'n'], date: yearOf, ...formats };
+  const before = JSON.stringify([input.series, input.notes]);
+  assert.deepEqual(tableOf(input), tableOf(input));
+  assert.equal(JSON.stringify([input.series, input.notes]), before);
 });

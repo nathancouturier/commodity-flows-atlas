@@ -8,7 +8,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type uPlot from 'uplot';
 import { fmt, fmtEst, TOUCH } from '../../lib/format';
-import { summary, windowOf } from '../../lib/chartText';
+import { summary, tableOf, windowOf } from '../../lib/chartText';
+import { ChartTable } from './ChartTable';
 import { HUES } from '../../lib/palette';
 import '../../styles/timechart.css';
 
@@ -97,6 +98,10 @@ export interface TimeChartProps {
   summary?: boolean;
   /** written before every date of that paragraph ("week of " for weekly points) */
   datePrefix?: string;
+  /** a table of every point after the paragraph, for assistive technology only (never painted; refused over MAX_TABLE_ROWS points); only the annual charts ask for one */
+  table?: boolean;
+  /** per point of `x`: what the table says of that point (its Note column) */
+  notes?: (string | undefined)[];
 }
 
 export const DAY = 86400;
@@ -572,6 +577,24 @@ export function TimeChart(props: TimeChartProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantText, win, x, series, stacked, props.showTotal, props.estimated, props.unit, props.datePrefix, props.readoutFormat, props.view?.min, props.view?.max, initial, xf]);
 
+  const tab = useMemo(
+    () =>
+      props.table
+        ? tableOf({
+            x,
+            series: series.map((s) => ({ label: props.unit ? `${s.label}, ${props.unit}` : s.label, values: s.values })),
+            total: !!stacked && props.showTotal !== false,
+            notes: props.notes,
+            head: xf === 'year' ? 'Year' : 'Date',
+            num: (v, i) => (props.readoutFormat ? props.readoutFormat(v) : fmtEst(v, !!props.estimated?.[i])),
+            numTotal: (v) => (props.readoutFormat ? props.readoutFormat(v) : fmt(v)),
+            date: (t) => fmtTime(t, xf),
+          })
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [props.table, x, series, stacked, props.showTotal, props.notes, props.estimated, props.unit, props.readoutFormat, xf],
+  );
+
   return (
     <div class="tc">
       {hasTools && (
@@ -653,6 +676,7 @@ export function TimeChart(props: TimeChartProps) {
       </div>
       <div ref={host} class="tc-plot" style={{ height: `${height}px` }} role="img" aria-label={name} />
       {text && <p class="sr-only">{text}</p>}
+      {tab && <ChartTable caption={name} table={tab} />}
       {zoom && props.foot !== false && (
         <div class="tc-foot">{TOUCH ? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click to reset'}</div>
       )}
