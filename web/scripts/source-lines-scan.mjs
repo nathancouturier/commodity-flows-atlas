@@ -140,6 +140,45 @@ export function yearLiteralFindings(text, file) {
   return out;
 }
 
+/** The unit that follows a figure: `nm` or `nautical miles`, at the start of a piece of text that follows an expression. */
+const DISTANCE_UNIT = /^\s*(?:nm|nautical miles?)\b/i;
+/** What names the routing network in a block: the edition phrase, the tile sub-line, the distances note, or a tile of the network (`s="eurostat-searoute"`). */
+const NAMES_EDITION = /\beditionText\(|\broutingSub\(|\broutingTitle\(|\bdistancesNote\(|<DistancesNote\b|\bs="eurostat-searoute"/;
+
+/** The block a printed distance belongs to: its section or tile, else the whole function (component or label builder) that prints it. */
+function blockOf(n, sf) {
+  let top = null;
+  for (let a = n.parent; a; a = a.parent) {
+    if ((ts.isJsxElement(a) || ts.isJsxSelfClosingElement(a)) && ['Section', 'Kpi'].includes((ts.isJsxElement(a) ? a.openingElement : a).tagName.getText(sf))) return a;
+    if (a.parent && ts.isSourceFile(a.parent)) top = a;
+  }
+  return top ?? n;
+}
+
+/**
+ * A distance printed in nautical miles (`{fmt(x.distanceNm)} nm`, `${n} nm`, `nautical miles` after an expression) in a block that
+ * does not name the routing edition: a block is the `<Section>` or `<Kpi>` that holds it, or the function when it is in neither. A
+ * block names it by calling `editionText`, `routingSub`, `routingTitle` or `distancesNote`, by holding a `<DistancesNote />`, or by a
+ * tile with `s="eurostat-searoute"`. The text of a finding is the smallest element or template that holds the unit, so that an allow
+ * entry can name it by a part of it.
+ */
+export function distanceFindings(text, file) {
+  const out = [];
+  const { sf, line } = parse(text, file);
+  for (const p of pieces(text, file)) {
+    // the unit follows an expression: the text between tags, or the middle or the tail of a template (a whole string such as 'nm' is a key)
+    if (p.kind === 'string' || ts.isTemplateHead(p.node) || !DISTANCE_UNIT.test(p.text)) continue;
+    const holder = (() => {
+      for (let a = p.node.parent; a; a = a.parent) if (ts.isJsxElement(a) || ts.isTemplateExpression(a) || ts.isJsxSelfClosingElement(a)) return a;
+      return p.node;
+    })();
+    const block = blockOf(p.node, sf);
+    if (NAMES_EDITION.test(block.getText(sf))) continue;
+    out.push({ kind: 'distance', line: line(p.node), text: squash(holder.getText(sf)).slice(0, 240), problem: 'prints a distance in a block that does not name the routing edition' });
+  }
+  return out;
+}
+
 /** Does an entry of the allow list name this finding? The file and the kind must agree, then the label (exactly) or the text (a part). */
 export function allows(entry, file, f) {
   if (entry.file !== file || entry.kind !== f.kind) return false;

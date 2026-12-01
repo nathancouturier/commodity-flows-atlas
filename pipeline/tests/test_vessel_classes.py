@@ -670,6 +670,36 @@ class Rules(unittest.TestCase):
         self.assertNotIn("palm-oil", CLASSES["handy-tanker"]["cargoes"])
 
 
+class TheSpeedOfAClass(unittest.TestCase):
+    """The laden speed is the atlas's: a table entry for most classes, the default of speed() for a class with no entry."""
+
+    BUILT = {c["id"]: c for c in load("data", "freight", "vessel-classes.json")}
+
+    def test_a_class_with_no_entry_says_it_has_the_default_and_a_class_with_one_says_it_was_assumed_for_it(self):
+        no_entry = [c for c in self.BUILT if c not in VR.SPEED]
+        self.assertTrue(no_entry, "every class has an entry: the default is unused and this test has nothing to say")
+        for cid, c in self.BUILT.items():
+            note = c["speed"]["n"]
+            self.assertEqual(c["speed"]["v"], VR.speed(cid), cid)
+            self.assertEqual(note, c["speedNote"], cid)
+            self.assertIn("not a measured speed", note, cid)
+            if cid in VR.SPEED:
+                self.assertIn("typical laden service speed of the class", note, cid)
+                self.assertNotIn("default", note, cid)
+            else:
+                self.assertEqual(c["speed"]["v"], VR.speed("no-such-class"), f"{cid}: the speed is the default's")
+                self.assertIn("default laden service speed", note, cid)
+                self.assertNotIn("typical laden service speed of the class", note, cid)
+
+    def test_the_classes_with_no_entry_are_named_in_the_methodology_as_having_the_default(self):
+        with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
+            doc = " ".join(f.read().split())
+        no_entry = [c for c in self.BUILT if c not in VR.SPEED]
+        self.assertIn(f"{VR.speed('no-such-class'):g} kn for a class that has no entry of its own", doc)
+        for cid in no_entry:
+            self.assertIn(self.BUILT[cid]["name"].lower(), doc.lower(), cid)
+
+
 class WorldFleet(unittest.TestCase):
     def test_fleet_file(self):
         doc = load("data", "freight", "fleet.json")

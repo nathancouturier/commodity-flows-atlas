@@ -36,6 +36,11 @@ export function editionText(src: Edition | null | undefined): string {
   return `SeaRoute${src.version ? ` ${src.version}` : ''} · ${y ?? 'year not stated'}`;
 }
 
+/** The line under a list of distances that have no tile of their own: `Distances: Atlas estimate · SeaRoute 1.6.0 · 2026` (the lane table's note). */
+export function distancesNote(src: Edition | null | undefined): string {
+  return `Distances: Atlas estimate · ${editionText(src)}`;
+}
+
 /** The sub-line of a distance tile: `Atlas estimate · SeaRoute 1.6.0 · 2026`, with ` · main ports` where the lane has port options. */
 export function routingSub(src: Edition | null | undefined, opts: { mainPorts?: boolean } = {}): string {
   return `Atlas estimate · ${editionText(src)}${opts.mainPorts ? ' · main ports' : ''}`;

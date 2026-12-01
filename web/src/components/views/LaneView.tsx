@@ -8,7 +8,7 @@ import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGrou
 import { flyToLine } from '../../map/controller';
 import { select, year } from '../../lib/store';
 import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack } from '../ui';
-import { AltBox, CommodityChips, HistoryChart, PortSource, PortsRead, RiverNotes, ViaSection, VesselChip, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
+import { AltBox, CommodityChips, DistancesNote, HistoryChart, PortSource, PortsRead, RiverNotes, ViaSection, VesselChip, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
 import '../../styles/lane-engine.css';
 
 interface Loaded { file: LaneFile; lane: Lane }
@@ -231,6 +231,7 @@ export default function LaneView({ id }: { id: string }) {
                 ))}
               </div>
             )}
+            {distances.length > 0 && <DistancesNote />}
             {basisNote && <div class="muted small" style={{ marginTop: '6px' }}>{basisNote}</div>}
             <RiverNotes rivers={[...lane.load, ...lane.discharge, ...opts.flatMap((o) => [o.load, o.discharge])].map((id) => file.ports[id]?.river)} />
           </Section>
@@ -261,6 +262,7 @@ export default function LaneView({ id }: { id: string }) {
                 <span class="meta num">{fmt(r.distanceNm)} nm</span>
               </button>
             ))}
+            <DistancesNote />
           </Section>
         )}
         <Section title="Commodity">

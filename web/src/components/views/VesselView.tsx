@@ -7,7 +7,7 @@ import { loadRoutes, loadVesselClasses, SEGMENT_COLOR, SEGMENT_LABEL, vesselName
 import { select } from '../../lib/store';
 import { figureYear, pageDateText } from '../../lib/provenance';
 import { Section, SourceLine, PagesLine, Kpi, Skeleton, Placeholder } from '../ui';
-import { CommodityChips, FreightWayBack, publisher, useFreightCatalogue, useLoaded } from './shared';
+import { CommodityChips, DistancesNote, FreightWayBack, publisher, useFreightCatalogue, useLoaded } from './shared';
 import { ShippingCompaniesBlock } from '../Companies';
 import { RouteSwatch } from '../RouteSwatch';
 
@@ -138,6 +138,8 @@ function RoutesServed({ v, own, also }: { v: VesselClass; own: Route[]; also: Ro
           {alsoShown.map((r) => row(r, true))}
         </>
       )}
+      {/* a row prints a distance unless it is a stand-in trace or a route of another class: those rows name none */}
+      {ownShown.some((r) => !r.standIn) && <DistancesNote />}
       {n > FIRST_ROUTES && (
         <button class="act-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setAll(!all)} aria-expanded={all}>
           {all ? 'Show fewer' : `Show all (${n})`}

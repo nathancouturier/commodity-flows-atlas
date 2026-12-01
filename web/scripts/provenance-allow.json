@@ -72,6 +72,36 @@
     "reason": "A sentence of the page that explains the reference year of its comparison: 2026 is the year of an event (the closure of Hormuz), not the year of a figure or of a reading. No source line is built from it."
   },
   {
+    "file": "components/LaneTable.tsx",
+    "kind": "distance",
+    "text": "r.nm.toLocaleString('en-US')} nm",
+    "reason": "A row of the lane table (LaneLine). The table names the routing edition once, in its closing note \"Distances: Atlas estimate · SeaRoute <version> · <year>\", and the CSV names it in its distance_source column; provenance.test.mjs holds the note and check-provenance.mjs expects it on the commodity page that carries the table. The row is a separate component, so this scan does not see the note."
+  },
+  {
+    "file": "components/RouteFinder.tsx",
+    "kind": "distance",
+    "text": "(typical class), ${fmt(sel.nm)} nautical miles",
+    "reason": "The sentence the Route finder announces to a screen reader when a pair is chosen (a live region that is not drawn). The card it announces ends with the line that names the routing edition for its distances; the announcement repeats the card's figure and is not a second place a figure is shown."
+  },
+  {
+    "file": "components/views/ChokepointView.tsx",
+    "kind": "distance",
+    "text": "cp.detour.nm.toLocaleString('en-US')} nm",
+    "reason": "The typical detour of a passage page. Left on purpose: the passage pages belong to another piece of work. Today the line says \"(Atlas estimate)\", its tooltip names the registry source and the year, and the note under it gives the method (a volume-weighted median over the mapped lanes) and the year of the lanes' flows; it does not name the routing network."
+  },
+  {
+    "file": "components/views/ChokepointView.tsx",
+    "kind": "distance",
+    "text": "a.extraNm.toLocaleString('en-US')} nm",
+    "reason": "The extra distance of an alternative of a passage page, a figure of the page named under it (the alternative's own PagesLine gives the page and its date), not a distance of the atlas's routing. No alternative of the published data carries one today. The passage pages belong to another piece of work."
+  },
+  {
+    "file": "components/views/CountryView.tsx",
+    "kind": "distance",
+    "text": "r.nm.toLocaleString('en-US')} nm",
+    "reason": "A row of the country page's Suppliers and Customers tables. Left on purpose with the block-level credit lines of the country pages: the line under the table names the customs source and the year of the flows (\"all transport modes; shares are of the country's recorded imports or exports\"), and each row is a lane or a pair that has its own page, where the distance carries the routing edition."
+  },
+  {
     "kind": "page",
     "element": "kpi",
     "pages": [

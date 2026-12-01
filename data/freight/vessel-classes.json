@@ -1808,13 +1808,13 @@
 "notes": "The Atlas puts the class second on vegetable-oil lanes (palm oil, soybean oil, and the sunflower and rapeseed oils of M-023), after the MR: the Baltic's 40,000 t vegetable-oil basis is larger than the largest chemical tanker on the Wikipedia scale (35,000 dwt) and the size of an MR cargo, which is why the MR comes first. Speed: the class has none of its own, so the default speed the Atlas assumes for such a class applies (see the assumed laden service speed). It is also first on the lanes of UAN solution (the Urea & nitrogen page) and of phosphoric acid (the Phosphate page), the Handy tanker second: liquids that are not dry bulk. This is an Atlas assumption: no page was read for the class of these lanes.",
 "s": "wikipedia-vessel-classes",
 "speedKn": 12.0,
-"speedNote": "Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder",
+"speedNote": "Atlas assumption: the atlas's default laden service speed, which this class has because it has no speed of its own, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder",
 "speed": {
 "v": 12.0,
 "u": "kn",
 "y": 2026,
 "s": "atlas",
-"n": "Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder"
+"n": "Atlas assumption: the atlas's default laden service speed, which this class has because it has no speed of its own, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder"
 }
 },
 {
@@ -2103,13 +2103,13 @@
 "notes": "Band as a ship manager states it for its mid-size, fully refrigerated LPG ships (25,000 to 50,000 cbm); other published scales cut the gas-carrier classes differently. The typical size is the middle of the band, an Atlas convention: no typical size was read. The Atlas puts the class first on LPG lanes shorter than 1,000 nm, and on lanes under 3,000 nm that load less than one VLGC parcel a week (44 kt x 52); the two distances are Atlas assumptions. Speed: the class has none of its own, so the default speed the Atlas assumes for such a class applies (see the assumed laden service speed). The Atlas also puts it first on ammonia lanes (the Urea & nitrogen page), the VLGC second: ammonia is a refrigerated liquid carried in gas carriers like LPG. This is an Atlas assumption: no page was read for the class of ammonia lanes.",
 "s": "wilhelmsen-lpg-sizes",
 "speedKn": 12.0,
-"speedNote": "Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder",
+"speedNote": "Atlas assumption: the atlas's default laden service speed, which this class has because it has no speed of its own, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder",
 "speed": {
 "v": 12.0,
 "u": "kn",
 "y": 2026,
 "s": "atlas",
-"n": "Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder"
+"n": "Atlas assumption: the atlas's default laden service speed, which this class has because it has no speed of its own, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder"
 }
 },
 {

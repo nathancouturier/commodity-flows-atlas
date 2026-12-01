@@ -2,7 +2,8 @@
  * A scan of the source text of the views for the ways a figure is printed with no source or no year: a tile (`<Kpi>`) with neither
  * `f=` nor `s=` and `y=`, a `<SourceLine>` with no `y=`, a sentence found in the pages of the ninth release that must not come back
  * (`Various`, `via <a news site>`, `Check ... for current`, `Atlas routing` as a whole sub-line, the bare words `Atlas estimate` closing the
- * alternative routing box) and a reading year typed in the code. `node web/scripts/source-lines.test.mjs`
+ * alternative routing box), a reading year typed in the code and a distance in nautical miles printed in a block that does not name the
+ * routing edition. `node web/scripts/source-lines.test.mjs`
  *
  * A tile that is not a figure of a source (a calculation, a record's attribute, a count over several sources) is listed in
  * provenance-allow.json with its reason. The scan is strict both ways: a finding that is not listed fails, and an entry that no
@@ -18,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { allows, applyAllow, elements, literalFindings, tileFindings, yearLiteralFindings } from './source-lines-scan.mjs';
+import { allows, applyAllow, distanceFindings, elements, literalFindings, tileFindings, yearLiteralFindings } from './source-lines-scan.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.resolve(here, '../src');
@@ -37,6 +38,8 @@ const rel = (f) => path.relative(src, f).split(path.sep).join('/');
 const all = walk(src).map(rel).sort();
 /** The views, and the three components that print figures and source lines outside them. */
 const SCANNED = all.filter((f) => /^components\/views\/[^/]+\.tsx$/.test(f) || /^components\/(Companies|LaneTable|RouteFinder)\.tsx$/.test(f));
+/** The files that print a distance: those above, and the labels of the map. */
+const DISTANCE_SCANNED = [...SCANNED, ...all.filter((f) => /^map\/modules\/[^/]+\.tsx?$/.test(f))];
 const read = (f) => fs.readFileSync(path.join(src, f), 'utf8');
 
 // ---------------------------------------------------------------- the scan, on made text
@@ -137,6 +140,34 @@ test('a reading year typed in the code is found, a year inside an identifier, an
   assert.equal(yr("const a = 'since 2023';").length, 0, 'a year before 2025 is a reference year of the text');
 });
 
+test('a distance in nautical miles needs the routing edition in its block: a section or a tile, else the function', () => {
+  const dist = (code) => distanceFindings(code, 'made.tsx');
+  // the defect of the vessel class page: rows with a distance and no line that names the network
+  const bare = 'function Rows() { return <Section title="Routes served">{rows.map((r) => <span class="meta num">{fmt(r.distanceNm)} nm</span>)}</Section>; }';
+  const found = dist(bare);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].kind, 'distance');
+  assert.match(found[0].text, /fmt\(r\.distanceNm\)\} nm/);
+  // the line under the rows, in the section, is the fix
+  assert.equal(dist(bare.replace('</Section>', '<DistancesNote /></Section>')).length, 0);
+  assert.equal(dist(bare.replace('</Section>', '<div>{distancesNote(ed)}</div></Section>')).length, 0);
+  // a line of another section does not name it
+  assert.equal(dist('function Rows() { return <div><Section title="A">{x}<DistancesNote /></Section><Section title="B"><b>{fmt(n)} nm</b></Section></div>; }').length, 1);
+  // a tile of the network names it by its own source; a tile of another source does not
+  assert.equal(dist('const a = <Kpi label="Distance" value={`${fmt(d)} nm`} sub="x" s="eurostat-searoute" y={2026} />;').length, 0);
+  assert.equal(dist('const a = <Kpi label="Distance" value={`${fmt(d)} nm`} sub="x" s="atlas" y={2026} />;').length, 1);
+  // outside a section or a tile the function is the block: a label builder that calls editionText is covered, one that does not is not
+  assert.equal(dist('function label(r) { return `${fmt(r.distanceNm)} nm · ${editionText(ed)}`; }').length, 0);
+  assert.equal(dist('function label(r) { return `${fmt(r.distanceNm)} nm`; }').length, 1);
+  assert.equal(dist('function label(r) { return `${esc(a)} · ${fmt(r.distanceNm)} nm · ${fmt(r.days)} days`; }').length, 1);
+  // the words the unit is told in
+  assert.equal(dist('const a = `${fmt(n)} nautical miles`;').length, 1);
+  assert.equal(dist('const a = <p>{fmt(n)} NM</p>;').length, 1);
+  // not a distance: a key, a label of a field, a comment, a word that starts with the letters, a number with no unit
+  assert.equal(dist("const k = 'nm'; const l = 'Laden distance, nm'; // 9,251 nm\nconst a = <p>{x} nmap</p>;").length, 0);
+  assert.equal(dist('const a = <p>{fmt(days)} days</p>;').length, 0);
+});
+
 test('the allow list names a finding by file, kind and label, or by a part of its text', () => {
   const f = { file: 'components/views/A.tsx', kind: 'Kpi', label: 'Flow', text: '<Kpi label="Flow" value="5" />' };
   assert.ok(allows({ file: f.file, kind: 'Kpi', label: 'Flow', reason: 'x' }, f.file, f));
@@ -178,6 +209,7 @@ function findings() {
     for (const x of literalFindings(text, f)) out.push({ ...x, file: f });
   }
   for (const f of all) for (const x of yearLiteralFindings(read(f), f)) out.push({ ...x, file: f });
+  for (const f of DISTANCE_SCANNED) for (const x of distanceFindings(read(f), f)) out.push({ ...x, file: f });
   return (found = out);
 }
 const describe = (f) => `${f.file}:${f.line} ${f.kind} ${f.label ? `"${f.label}" ` : ''}${f.problem}`;
@@ -207,6 +239,20 @@ test('no sentence of the ninth release is back in the views', () => {
   assert.deepEqual(r.unallowed.map(describe), []);
 });
 
+test('every distance of the views, the lane table, the finder and the map labels is in a block that names the routing edition, or is listed with its reason', () => {
+  const r = applyAllow(findings().filter((f) => f.kind === 'distance'), allow.filter((e) => e.kind === 'distance'));
+  assert.deepEqual(r.unallowed.map((f) => `${describe(f)} | ${f.text}`), [], 'a distance with no edition: add the line `<DistancesNote />` under it, or list it in provenance-allow.json with the reason');
+});
+
+test('the scan of distances reads the files that print them', () => {
+  // a scan that read nothing would pass everything: the pages and labels that carry the edition are read, and each is found to print a distance
+  for (const f of ['components/views/LaneView.tsx', 'components/views/RouteView.tsx', 'components/views/VesselView.tsx', 'components/views/shared.tsx', 'components/RouteFinder.tsx', 'components/LaneTable.tsx', 'map/modules/routes.ts']) {
+    assert.ok(DISTANCE_SCANNED.includes(f), `${f} is scanned for distances`);
+    assert.match(read(f), /\bnm\b/, `${f} prints a distance`);
+  }
+  assert.ok(findings().filter((f) => f.kind === 'distance').length >= 4, 'the places left on purpose are found, so their entries are not stale');
+});
+
 test('no reading year is typed in a .ts or .tsx file of the site', () => {
   const r = applyAllow(findings().filter((f) => f.kind === 'year-literal'), allow.filter((e) => e.kind === 'year-literal'));
   assert.deepEqual(r.unallowed.map((f) => `${describe(f)} | ${f.text}`), [], 'a year in a string or a template is a year typed in the code: read it from the data');
@@ -216,7 +262,7 @@ test('the allow list holds no stale entry, and every entry has a reason', () => 
   const r = applyAllow(findings(), allow);
   assert.deepEqual(r.stale.map((e) => `${e.file} ${e.kind} ${e.label ?? e.text}`), [], 'an entry that matches nothing: the tile was fixed or renamed, remove the entry');
   assert.deepEqual(r.invalid.map((e) => `${e.file} ${e.kind} ${e.label ?? e.text}`), [], 'an entry needs a file, a kind, a label or a text, and a reason of a sentence');
-  const kinds = new Set(['Kpi', 'SourceLine', 'PagesLine', 'literal', 'year-literal']);
+  const kinds = new Set(['Kpi', 'SourceLine', 'PagesLine', 'literal', 'year-literal', 'distance']);
   for (const e of allow) assert.ok(kinds.has(e.kind), `${e.file}: unknown kind ${e.kind}`);
   assert.equal(new Set(allow.map((e) => `${e.file}|${e.kind}|${e.label ?? ''}|${e.text ?? ''}`)).size, allow.length, 'an entry is listed twice');
 });

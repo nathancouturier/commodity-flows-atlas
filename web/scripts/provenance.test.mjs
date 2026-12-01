@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { distanceSourceCell, editionText, editionYear, figureYear, ladenSub, longDate, pageDateText, pageDateToken, portsReadLine, portsReadPlace, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
+import { distanceSourceCell, distancesNote, editionText, editionYear, figureYear, ladenSub, longDate, pageDateText, pageDateToken, portsReadLine, portsReadPlace, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
 import { yearsOf } from '../src/lib/years.ts';
 import { voyageDefaults } from '../src/lib/voyage.ts';
 
@@ -225,11 +225,40 @@ test('the lane table prints its edition once, under the table, and none per row'
   assert.ok(!/\b1\.6\.0\b/.test(t) && !/\b15 March 2026\b/.test(t), 'no typed version or date');
 });
 
+test('the line under a list of distances is the lane table\'s note, written once, from the registry entry', () => {
+  const src = { version: '9.8.7', released: '2031-02-03' };
+  assert.equal(distancesNote(src), 'Distances: Atlas estimate · SeaRoute 9.8.7 · 2031');
+  assert.equal(distancesNote(undefined), 'Distances: Atlas estimate · SeaRoute', 'before the registry has loaded: no year, no "undefined"');
+  assert.equal(distancesNote(entry), `Distances: Atlas estimate · ${editionText(entry)}`);
+  assert.ok(text('components/LaneTable.tsx').includes('Distances: Atlas estimate · {editionText(sources.value[\'eurostat-searoute\'])}'), 'the lane table says the same words');
+  const shared = text('components/views/shared.tsx');
+  const note = shared.slice(shared.indexOf('export function DistancesNote('), shared.indexOf('function AltOne('));
+  assert.ok(note.includes("distancesNote(sources.value['eurostat-searoute'])"), 'the component reads the registry entry');
+  assert.ok(!/Distances:|\bSeaRoute\b|\b1\.6\.0\b|\b20\d\d\b/.test(note), 'the component types neither the words, the version nor a year');
+  // the words are written in provenance.ts and in the lane table only
+  const views = ['components/views/LaneView.tsx', 'components/views/RouteView.tsx', 'components/views/VesselView.tsx', 'components/views/shared.tsx'];
+  for (const rel of views) assert.ok(!text(rel).includes('Distances: '), `${rel} does not type the line`);
+});
+
+test('a vessel class page names the routing edition under its "Routes served" rows, once, when a row prints a distance', () => {
+  const t = text('components/views/VesselView.tsx');
+  const block = t.slice(t.indexOf('function RoutesServed('), t.indexOf('export default function VesselView('));
+  assert.equal(block.split('<DistancesNote />').length - 1, 1, 'one line under the rows');
+  assert.ok(block.indexOf('<DistancesNote />') > block.indexOf('{alsoShown.map(') && block.indexOf('<DistancesNote />') < block.indexOf('{n > FIRST_ROUTES'), 'under the rows, before the "Show all" button');
+  assert.ok(/\{ownShown\.some\(\(r\) => !r\.standIn\) && <DistancesNote \/>\}/.test(block), 'only when a row shown prints a distance (a stand-in trace and a route of another class print none)');
+  assert.ok(/<span class="meta num">\{fmt\(r\.distanceNm\)\} nm<\/span>/.test(block), 'the row that prints a distance is the one the condition counts');
+  assert.ok(/import \{[^}]*\bDistancesNote\b[^}]*\} from '\.\/shared'/.test(t));
+  // the other pages that list distances with no tile of their own
+  for (const rel of ['components/views/LaneView.tsx', 'components/views/RouteView.tsx']) assert.ok(text(rel).includes('<DistancesNote />'), `${rel} names the edition under its lists of distances`);
+});
+
 test('the finder names the edition on its distance, on its closing line, and the year of the speed beside the days', () => {
   const t = text('components/RouteFinder.tsx');
   assert.ok(t.includes("sources.value['eurostat-searoute']"));
   assert.ok(t.includes('routingTitle(edition'), 'the title of the distance row names the edition');
-  assert.ok(/vessel classes · \{editionText\(edition\)\} distances/.test(t), 'the closing line names the edition of the distances, after the vessel classes');
+  assert.ok(t.includes('vessel classes · distances {editionText(edition)}'), 'the closing line names the edition of the distances, after the vessel classes');
+  assert.ok(/days \$\{ladenSub\(fmt\(speedKn\), speedYear\)\}/.test(t), 'the days have their own source and year: the speed of the class, an Atlas assumption, and the year it was set');
+  assert.ok(!/\{editionText\(edition\)\} distances/.test(t) && !/distances\{days != null \? ' and days'/.test(t), 'the edition is not put after the distances, and the days are not attached to it');
   assert.ok(!/vessel classes, distances/.test(t), 'the old closing line is gone');
   assert.ok(t.includes('speed?.y'), 'the year of the class speed is read from the catalogue');
   assert.ok(!/\b1\.6\.0\b/.test(t), 'no typed version');

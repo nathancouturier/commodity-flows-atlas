@@ -725,9 +725,10 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
 - **Laden days** are distance ÷ typical laden speed for the class (`SPEED` in
   `pipeline/freight/vessel_rules.py`): 11 kn for Capesize, Newcastlemax and VLOC; 12 kn for
   Panamax, Kamsarmax, Supramax and Ultramax; 11.5 kn for Handysize; 12.5 kn for VLCC, MR and
-  handy tankers; 13 kn for Suezmax, Aframax, LR1 and LR2; 15.5 kn for VLGCs; 12 kn for mid-size gas
-  carriers; and 17 kn for LNG carriers and container ships. These are Atlas assumptions, published
-  with each class (`vessel-classes.json`, source id `atlas`). The year printed beside the days (`at 12 kn · Atlas
+  handy tankers; 13 kn for Suezmax, Aframax, LR1 and LR2; 15.5 kn for VLGCs; 17 kn for LNG carriers and
+  container ships; and 12 kn for a class that has no entry of its own, which is the default of `speed()` and today the
+  chemical tanker and the mid-size gas carrier (their 12 kn is the atlas's default, not a speed chosen for the class). These
+  are Atlas assumptions, published with each class (`vessel-classes.json`, source id `atlas`). The year printed beside the days (`at 12 kn · Atlas
   assumption · <year>`) is the year the speed table was set (`speed.y` of the class), an Atlas assumption: it is not the year of
   a measurement, and the route page's tile and the lane page's tile read it from the same field.
 
@@ -747,7 +748,12 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   `validate-freight.mjs` refuses the registry that lacks it. The CSV of the lane table of a commodity page names the edition
   in its `distance_source` column (the network, the version of the package and the date of its changelog, read from the
   registry) and, for a row that has a distance, ends its `licence` cell with the registry's own text for the network, which says
-  its terms are to be confirmed; the file is offered or not by the sources of the tonnage, as before.
+  its terms are to be confirmed; the file is offered or not by the sources of the tonnage, as before. A list of distances that has
+  no tile of its own ends with one line, `Distances: Atlas estimate · SeaRoute <version> · <year>`, read from the same registry
+  entry: the lane table, the "Routes served" of a vessel class page, the port options and the routes of a lane page and the
+  "In the Route finder" paragraph of a route page. The closing line of the Route finder names the distances (the edition) and the days
+  (the speed of the class, an Atlas assumption, and the year it was set) each with its own year. The distances of the country pages'
+  partner tables and of the passage pages' detours are not named this way: they carry the credit line of their block.
   The closing line of the page of a route without a Baltic definition names its source with a year: the customs year of the corridor its ports,
   class and distance were chosen from (or the last year of its history), and for the two routes of the atlas that have neither, the routing
   edition the distance rests on (`distance on SeaRoute <version>`, with its year). The route sourced from a news item carries the date that

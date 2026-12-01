@@ -37,7 +37,7 @@ import {
   type Pair,
 } from '../lib/freight';
 import { fmt, pct, sig2 } from '../lib/format';
-import { editionText, portsReadPlace, routingTitle } from '../lib/provenance';
+import { editionText, ladenSub, portsReadPlace, routingTitle } from '../lib/provenance';
 import { rfCommodity, rfDest, rfFrom, rfGroup, rfOrigin, routeFinderOpen, select } from '../lib/store';
 import { isSheetLayout } from '../map/controller';
 import { SourceLine } from './ui';
@@ -509,7 +509,9 @@ function Answer({
   const speed = !shown ? ladenDays(nm, typical ?? null) : null;
   // the distances rest on the routing network (its edition, from the registry), the days on the class's assumed speed (the year it was set)
   const edition = sources.value['eurostat-searoute'];
-  const speedYear = typical ? vesselById.value[typical]?.speed?.y : undefined;
+  const speedClass = typical ? vesselById.value[typical] : undefined;
+  const speedYear = speedClass?.speed?.y;
+  const speedKn = speedClass?.speed?.v ?? speedClass?.speedKn;
 
   return (
     <div class="rf-card">
@@ -690,7 +692,7 @@ function Answer({
               Days at {speed.speedKn} kn, the assumed laden service speed of the {vesselName(typical!)} (Atlas assumption{speedYear != null ? ` · ${speedYear}` : ''}).
             </p>
           )}
-          <div class="src-line">Atlas estimate · {pf.y} · vessel classes · {editionText(edition)} distances{days != null ? ' and days' : ''}</div>
+          <div class="src-line">Atlas estimate · {pf.y} · vessel classes · distances {editionText(edition)}{days != null && speedKn != null ? ` · days ${ladenSub(fmt(speedKn), speedYear)}` : ''}</div>
           {!shown && !pair.lane && <p class="rf-small">Not drawn on the map (below the lanes shown for this commodity).</p>}
 
           {benchmarks.length > 0 && (
