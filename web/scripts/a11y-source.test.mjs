@@ -392,3 +392,125 @@ test('MOVES agrees with the effects of the lane and route modules: what one read
   // the lanes drawn on a view are decided by these two reads
   assert.match(lanes, /else if \(fam === 'freight'\) plan = \[\]/);
 });
+
+test('the map keeps its two names and its role, and the paragraph that describes it is hidden on purpose, once', () => {
+  const view = src('components/MapView.tsx');
+  const main = elements(view, 'main').filter((e) => /id="map"/.test(e.tag));
+  assert.equal(main.length, 1);
+  assert.match(main[0].tag, /<main id="map" class="map-main" aria-label="Map">/);
+  const app = elements(view, 'div').filter((e) => /role="application"/.test(e.tag));
+  assert.equal(app.length, 1);
+  assert.match(app[0].tag, /role="application" aria-label="World map of commodity flows"/);
+  // the paragraph: once in the whole of web/src, aria-hidden, after the application div and inside the main
+  let found = 0;
+  for (const [, text] of ALL) found += (text.match(/id="map-summary"/g) ?? []).length;
+  assert.equal(found, 1);
+  const para = elements(view, 'p').filter((e) => /id="map-summary"/.test(e.tag));
+  assert.equal(para.length, 1);
+  assert.match(para[0].tag, /<p id="map-summary" class="sr-only" aria-hidden="true">/);
+  assert.match(para[0].inner, /<MapSummary \/>/);
+  assert.ok(main[0].inner.includes('id="map-summary"') && main[0].inner.indexOf('role="application"') < main[0].inner.indexOf('id="map-summary"'));
+  // the two choices side by side: the chart's paragraph is read in order and is not hidden, the map's is read once, on focus
+  const chart = src('components/charts/TimeChart.tsx');
+  assert.doesNotMatch(chart, /aria-hidden[^>]*>\{text\}/);
+  assert.match(chart, /<p class="sr-only">\{text\}<\/p>/);
+});
+
+test('the canvas is named "Map view" through the library\'s own string, and described by the paragraph', () => {
+  const c = src('map/controller.ts');
+  const at = c.indexOf('export function initMap(');
+  assert.ok(at > 0);
+  const body = c.slice(at, c.indexOf('\n}\n', at));
+  const ctor = body.indexOf('new maplibregl.Map({');
+  const tryAt = body.lastIndexOf('try {', ctor);
+  const catchAt = body.indexOf('} catch', ctor);
+  assert.ok(tryAt >= 0 && tryAt < ctor && ctor < catchAt);
+  const guarded = body.slice(tryAt, catchAt);
+  assert.match(guarded, /locale: \{ 'Map\.Title': 'Map view' \}/);
+  assert.match(guarded, /map\.getCanvas\(\)\.setAttribute\('aria-describedby', 'map-summary'\);/);
+  // no handler of the keyboard on the canvas, and the application role is not set from here
+  assert.doesNotMatch(body, /getCanvas\(\)\.addEventListener\('key/);
+  assert.doesNotMatch(body, /setAttribute\('role'/);
+  // the string is the one this build of the library reads for the name of its canvas
+  const lib = path.join(here, '../node_modules/maplibre-gl/dist/maplibre-gl-dev.js');
+  if (fs.existsSync(lib)) {
+    const js = fs.readFileSync(lib, 'utf8');
+    assert.match(js, /'Map\.Title': 'Map'/);
+    assert.match(js, /setAttribute\('aria-label', this\._getUIString\('Map\.Title'\)\)/);
+  }
+});
+
+test('the skip links are the way past the markers, and are not touched', () => {
+  const app = src('App.tsx');
+  const links = elements(app, 'a').filter((e) => /class="skip-link"/.test(e.tag));
+  assert.equal(links.length, 2);
+  assert.deepEqual(links.map((e) => e.inner.trim()), ['Skip to controls', 'Skip map markers']);
+});
+
+test('a chokepoint marker keeps its name and is described by what its hover card says', () => {
+  const t = src('map/modules/chokepoints.ts');
+  assert.match(t, /el\.setAttribute\('role', 'button'\);/);
+  assert.match(t, /el\.setAttribute\('aria-label', c\.name\);/);
+  assert.match(t, /el\.setAttribute\('aria-describedby', `cp-desc-\$\{c\.id\}`\);/);
+  assert.match(t, /<span class="sr-only" id="cp-desc-\$\{esc\(c\.id\)\}"><\/span>/);
+  // the description is made again: on every run of the effect that makes the markers (before the `continue` of a marker that
+  // exists), when a selection changes what a lane may use, and when the marker takes the focus
+  const effect1 = t.slice(t.indexOf('/** (Re)create markers'), t.indexOf('// which chokepoints are crossed'));
+  assert.ok(effect1.indexOf('describeMarker(known)') > 0 && effect1.indexOf('describeMarker(known)') < effect1.indexOf('continue;'));
+  assert.match(effect1, /el\.addEventListener\('focus', \(\) => describeMarker\(entry\)\)/);
+  const apply = t.slice(t.indexOf('const apply = '), t.indexOf('syncTap();', t.indexOf('const apply = ')));
+  assert.match(apply, /describeMarker\(entry\)/);
+  // the pieces are the card's own, and the raw id of a source is never written
+  const fn = t.slice(t.indexOf('function describeMarker('), t.indexOf('registerLayerModule('));
+  assert.match(fn, /chokepointDescription\(\{/);
+  for (const piece of ['mayCross.has(c.id)', 'c.portwatchLabel', 'fmt(t.v)', 't?.u', 'String(t.y)', 'sources.peek()[t.s]?.name']) assert.ok(fn.includes(piece), piece);
+  assert.match(fn, /t\.s === 'atlas' \? sourceLabel\(t\.s\) : sources\.peek\(\)\[t\.s\]\?\.name/);
+  // the hover card still prints the same note: the description holds the same words
+  const note = src('lib/announce.ts').match(/export const MAY_USE_NOTE = '([^']+)'/)[1];
+  assert.ok(t.includes(`<div class="muted">${note}</div>`));
+  // the registry is not read as a tracked value by the description (the selection effect would depend on it)
+  assert.doesNotMatch(fn, /sources\.value/);
+});
+
+test('the About window states the limit of the canvas in the list of known limits, as a fact', () => {
+  const about = src('components/AboutDialog.tsx').replace(/\s+/g, ' ');
+  const at = about.indexOf('<h3>Known limits</h3>');
+  assert.ok(at > 0);
+  const list = about.slice(at, about.indexOf('</ul>', at));
+  const items = [...list.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1].trim());
+  const sentence =
+    'The lanes, routes, assets and country fills are drawn on a canvas and cannot be reached one by one with a keyboard or a screen reader. The same lanes, routes, assets, passages and countries are listed on their own pages.';
+  assert.equal(items.filter((i) => i === sentence).length, 1);
+  // it follows the infrastructure item
+  const infra = items.findIndex((i) => i.startsWith('Infrastructure is a selection'));
+  assert.equal(items[infra + 1], sentence);
+  // no item of the list begins with an imperative, and the sentence points at no action
+  const IMPERATIVE_FIRST = /^(use|press|click|tap|choose|pick|drag|open|see|try|select|switch|turn|zoom|pan|hover|scroll|go|visit|read|search|find|toggle|check|move)\b/i;
+  for (const i of items) assert.ok(!IMPERATIVE_FIRST.test(i.replace(/<[^>]+>/g, '')), `an item of Known limits begins with an imperative: ${i.slice(0, 40)}`);
+  assert.doesNotMatch(sentence, /\b(press|click|use|search|try)\b/i);
+});
+
+test('the files that describe the map store nothing and read no address', () => {
+  for (const f of ['components/MapView.tsx', 'map/modules/chokepoints.ts', 'lib/announce.ts', 'components/Status.tsx']) {
+    for (const word of ['localStorage', 'sessionStorage', 'indexedDB', 'location.', '.hash']) assert.ok(!src(f).includes(word), `${f} holds ${word}`);
+  }
+  // nothing visible is added to the map: the new words are in .sr-only elements only
+  const view = src('components/MapView.tsx');
+  assert.equal([...view.matchAll(/<MapSummary/g)].length, 1);
+});
+
+test('the description of the map reads the counts of the status line by the same rule: a count only with the stamp of the view as it is now', () => {
+  const status = src('components/Status.tsx');
+  const at = status.indexOf('export function MapSummary(');
+  assert.ok(at > 0);
+  const body = status.slice(at);
+  assert.match(body, /usable\(counts\.lanes, stamps\.lanes \?\? 0\)/);
+  assert.match(body, /usable\(counts\.routes, stamps\.routes \?\? 0\)/);
+  assert.match(body, /lineStamp\.value/);
+  // the entry is never read for its number without the stamp, and the facts are those of the status line
+  assert.doesNotMatch(body, /\.n\b/);
+  assert.match(body, /viewFacts\(\)/);
+  assert.match(body, /describe\(b, /);
+  // only the two sets the status line counts
+  assert.doesNotMatch(body, /counts\.land/);
+});

@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { MOVES, OPENED_AFTER_MS, SETTLE_CAP_MS, colourLoaded, distinctLines, gather, lanesDrawn, moves, plan, render, say, usable } from '../src/lib/announce.ts';
+import { MAY_USE_NOTE, MOVES, OPENED_AFTER_MS, SETTLE_CAP_MS, chokepointDescription, colourLoaded, describe, distinctLines, gather, lanesDrawn, moves, plan, render, say, usable } from '../src/lib/announce.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CLASSES = JSON.parse(fs.readFileSync(path.resolve(here, '../../data/freight/vessel-classes.json'), 'utf8'));
@@ -38,6 +38,8 @@ const base = {
   year: null,
   flows: true,
   routes: true,
+  chokepoints: true,
+  infrastructure: true,
 };
 const facts = (o = {}) => ({ ...base, ...o });
 
@@ -361,4 +363,181 @@ test('distinctLines: the lines the map draws, not its features', () => {
   // a set holds one kind: another kind is not counted
   assert.equal(distinctLines([f('a', 'lane'), f('b', 'route'), f('c', 'land')], 'land'), 1);
   assert.equal(distinctLines([f('a', 'lane')], 'route'), 0);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// the description of the map, and the description of a chokepoint marker
+
+/** Words that begin a sentence that tells somebody to do something. */
+const IMPERATIVE_WORDS = /^(use|press|click|tap|choose|pick|drag|open|see|try|select|switch|turn|zoom|pan|hover|scroll|go|visit|read|search|find|toggle|check|move)\b/i;
+/** The sentences of a paragraph. */
+const sentences = (text) => text.split(/(?<=\.)\s+/).filter(Boolean);
+
+test('describe: the name of what is shown comes first, for a commodity, a family and none', () => {
+  assert.equal(describe(facts({ ...copper }), { lanes: 142, routes: 296 }).split(' ')[0], 'Copper.');
+  assert.equal(describe(facts({ family: 'energy', familyLabel: 'Energy', familyCount: 7 })).split(' ')[0], 'Energy.');
+  assert.equal(describe(facts()).split(' ')[0], 'All');
+  assert.ok(describe(facts()).startsWith('All commodities. '));
+  assert.ok(describe(facts({ family: 'freight', familyLabel: 'Freight', flows: false })).startsWith('Freight. '));
+  // a commodity whose name has not loaded is named by its id, as the status line does
+  assert.ok(describe(facts({ commodity: 'copper', commodityName: null })).startsWith('copper. '));
+});
+
+test('describe: a copper view in full, in the order of the facts', () => {
+  const b = facts({ ...copper, measure: 'production', colour: copperColour, year: 2023 });
+  assert.equal(
+    describe(b, { lanes: 142, routes: 296 }),
+    'Copper. Countries coloured by production, 2025, U.S. Geological Survey Mineral Commodity Summaries. Flows for 2023. Drawn: 142 lanes, 296 routes, chokepoints, infrastructure.',
+  );
+  // no colouring, no year: those sentences are not there
+  assert.equal(describe(facts({ ...copper }), { lanes: 142, routes: 296 }), 'Copper. Drawn: 142 lanes, 296 routes, chokepoints, infrastructure.');
+});
+
+test('describe: a country isolated says so, and with no commodity the lanes are not counted as the country\'s own', () => {
+  assert.equal(describe(facts({ ...copper, ...china }), { lanes: 45, routes: 82 }), 'Copper. China isolated. Drawn: 45 lanes, 82 routes, chokepoints, infrastructure.');
+  assert.equal(
+    describe(facts({ ...china }), { lanes: 45, routes: 82 }),
+    'All commodities. China isolated. Drawn: the largest lanes of each commodity group, 82 routes, chokepoints, infrastructure.',
+  );
+  // no lane drawn: it says so, in numbers
+  assert.equal(describe(facts({ ...china }), { lanes: 0, routes: 3 }), 'All commodities. China isolated. Drawn: 0 lanes, 3 routes, chokepoints, infrastructure.');
+  // the name of the country is the name the facts give
+  assert.match(describe(facts({ isolated: 'XYZ', isolatedName: null })), /^All commodities\. XYZ isolated\. /);
+});
+
+test('describe: the colouring is the one that is drawn, with its year and its source, and not one that is loading', () => {
+  const on = facts({ ...copper, measure: 'production', colour: copperColour });
+  const s = describe(on);
+  assert.ok(s.includes(`Countries coloured by production, ${copperColour.year}, ${copperColour.source}.`));
+  // the same words, year and source as the status line's sentence
+  const said = say(facts({ ...copper, measure: 'exports', colour: { ...copperColour, metric: 'exports' } }), on);
+  assert.equal(said, `Copper: countries coloured by production, ${copperColour.year}, ${copperColour.source}.`);
+  // another measure asked for and the old colouring still in place: nothing is said of it
+  assert.ok(!describe(facts({ ...copper, measure: 'exports', colour: copperColour })).includes('coloured'));
+  // a colouring of another commodity
+  assert.ok(!describe(facts({ ...copper, measure: 'production', colour: { ...copperColour, commodity: 'Nickel' } })).includes('coloured'));
+  // the colouring off, or none loaded
+  assert.ok(!describe(facts({ ...copper, measure: 'none', colour: null })).includes('coloured'));
+  assert.ok(!describe(facts({ ...copper, measure: 'production', colour: null })).includes('coloured'));
+});
+
+test('describe: the year is said when the History bar has moved it, and follows it', () => {
+  assert.ok(!describe(facts({ ...copper })).includes('Flows for'));
+  assert.ok(describe(facts({ ...copper, year: 2023 })).includes(' Flows for 2023. '));
+  assert.ok(describe(facts({ ...copper, year: 2019 })).includes(' Flows for 2019. '));
+  assert.notEqual(describe(facts({ ...copper, year: 2019 })), describe(facts({ ...copper, year: 2020 })));
+});
+
+test('describe: what is drawn, for every combination of the four layers', () => {
+  const names = ['flows', 'routes', 'chokepoints', 'infrastructure'];
+  for (let mask = 0; mask < 16; mask++) {
+    const on = Object.fromEntries(names.map((k, i) => [k, !!(mask & (1 << i))]));
+    const s = describe(facts({ ...copper, ...on }), { lanes: 11, routes: 22 });
+    if (!mask) {
+      assert.equal(s, 'Copper. No layer is drawn.');
+      continue;
+    }
+    const want = [on.flows ? '11 lanes' : '', on.routes ? '22 routes' : '', on.chokepoints ? 'chokepoints' : '', on.infrastructure ? 'infrastructure' : ''].filter(Boolean);
+    assert.equal(s, `Copper. Drawn: ${want.join(', ')}.`, JSON.stringify(on));
+  }
+});
+
+test('describe: a count that is not usable is left out with its number, a count of zero and of one are said', () => {
+  const b = facts({ ...copper });
+  assert.equal(describe(b, {}), 'Copper. Drawn: lanes, routes, chokepoints, infrastructure.');
+  assert.equal(describe(b, { lanes: null, routes: null }), 'Copper. Drawn: lanes, routes, chokepoints, infrastructure.');
+  assert.equal(describe(b, { lanes: 12 }), 'Copper. Drawn: 12 lanes, routes, chokepoints, infrastructure.');
+  assert.equal(describe(b, { routes: 5 }), 'Copper. Drawn: lanes, 5 routes, chokepoints, infrastructure.');
+  assert.equal(describe(b, { lanes: 1, routes: 1 }), 'Copper. Drawn: 1 lane, 1 route, chokepoints, infrastructure.');
+  assert.equal(describe(b, { lanes: 0, routes: 0 }), 'Copper. Drawn: 0 lanes, 0 routes, chokepoints, infrastructure.');
+  // a count of a layer that is off is not printed
+  assert.equal(describe(facts({ ...copper, flows: false }), { lanes: 9, routes: 4 }), 'Copper. Drawn: 4 routes, chokepoints, infrastructure.');
+});
+
+test('describe: only a count that carries the stamp of the view is used, as the status line uses it', () => {
+  const b = facts({ ...copper });
+  const stamped = { lanes: { n: 142, stamp: 3 }, routes: { n: 296, stamp: 1 } };
+  const stamps = (lanes, routes) => ({ lanes: usable(stamped.lanes, lanes), routes: usable(stamped.routes, routes) });
+  assert.equal(describe(b, stamps(3, 1)), 'Copper. Drawn: 142 lanes, 296 routes, chokepoints, infrastructure.');
+  // the lanes were drawn before the last change that could move them: no number
+  assert.equal(describe(b, stamps(4, 1)), 'Copper. Drawn: lanes, 296 routes, chokepoints, infrastructure.');
+  // a count that was never written
+  assert.equal(describe(b, { lanes: usable(undefined, 0), routes: usable(stamped.routes, 0) }), 'Copper. Drawn: lanes, 296 routes, chokepoints, infrastructure.');
+});
+
+test('describe: no number that is not one of the facts\' own, and no sentence that begins with an imperative or says what cannot be done', () => {
+  const cases = [
+    [facts(), { lanes: 55, routes: 296 }],
+    [facts({ ...copper, measure: 'production', colour: copperColour, year: 2023 }), { lanes: 142, routes: 296 }],
+    [facts({ ...china }), { lanes: 45, routes: 82 }],
+    [facts({ ...copper, ...china, year: 2010 }), { lanes: 5, routes: 12 }],
+    [facts({ ...capesize, year: 2016, flows: false }), { routes: 19 }],
+    [facts({ flows: false, routes: false, chokepoints: false, infrastructure: false }), {}],
+    [facts({ ...copper }), {}],
+  ];
+  for (const [b, counts] of cases) {
+    const s = describe(b, counts);
+    const ok = own(b, counts);
+    for (const num of numbers(s)) assert.ok(ok.has(num), `"${s}" holds ${num}, which no fact or count has`);
+    for (const one of sentences(s)) {
+      assert.ok(!IMPERATIVE.test(one) && !IMPERATIVE_WORDS.test(one), `"${one}" begins with an imperative`);
+      assert.ok(!/\b(cannot|can't|not possible|unable)\b/i.test(one), `"${one}" says what cannot be done: that sentence is in the About window`);
+      assert.ok(!/\b(arrow|keys?|press|click|tab)\b/i.test(one), `"${one}" names a key or an action`);
+    }
+  }
+});
+
+test('describe: a different state is a different paragraph (it is recomputed with every fact it reads)', () => {
+  const seen = new Set();
+  const states = [
+    facts(),
+    facts({ ...copper }),
+    facts({ family: 'energy', familyLabel: 'Energy' }),
+    facts({ ...copper, measure: 'production', colour: copperColour }),
+    facts({ ...copper, year: 2001 }),
+    facts({ ...copper, ...china }),
+    facts({ ...copper, routes: false }),
+    facts({ ...copper, chokepoints: false }),
+    facts({ ...copper, infrastructure: false }),
+    facts({ ...copper, flows: false }),
+  ];
+  for (const b of states) seen.add(describe(b, { lanes: 3, routes: 4 }));
+  assert.equal(seen.size, states.length);
+});
+
+test('chokepointDescription: a passage with a counter holds the figure as the card prints it, and nothing else numeric', () => {
+  const parts = { value: '3.3', unit: 'vessels/day', source: 'IMF PortWatch', year: '28 days to 2026-11-22' };
+  const s = chokepointDescription(parts);
+  assert.equal(s, '3.3 vessels/day \u00b7 IMF PortWatch \u00b7 28 days to 2026-11-22');
+  for (const part of Object.values(parts)) assert.ok(s.includes(part));
+  // every digit of the text is a digit of the parts
+  assert.deepEqual(numbers(s), numbers(Object.values(parts).join(' ')));
+});
+
+test('chokepointDescription: a counter that covers part of the passage is named, the note of a lane that may use it comes first', () => {
+  const parts = { value: '41.2', unit: 'vessels/day', source: 'IMF PortWatch', year: '28 days to 2026-11-22' };
+  const withLabel = chokepointDescription({ ...parts, label: 'Oresund Strait' });
+  assert.equal(withLabel, 'Oresund Strait. 41.2 vessels/day \u00b7 IMF PortWatch \u00b7 28 days to 2026-11-22');
+  const may = chokepointDescription({ ...parts, may: true });
+  assert.equal(may, `${MAY_USE_NOTE}. 41.2 vessels/day \u00b7 IMF PortWatch \u00b7 28 days to 2026-11-22`);
+  const both = chokepointDescription({ ...parts, may: true, label: 'Oresund Strait' });
+  assert.equal(both, `${MAY_USE_NOTE}. Oresund Strait. 41.2 vessels/day \u00b7 IMF PortWatch \u00b7 28 days to 2026-11-22`);
+  assert.deepEqual(numbers(both), numbers(Object.values(parts).join(' ')), 'the notes add no number');
+  assert.ok(both.indexOf(MAY_USE_NOTE) < both.indexOf('Oresund') && both.indexOf('Oresund') < both.indexOf('41.2'));
+});
+
+test('chokepointDescription: a passage with no counter has no figure, and no description unless a lane may use it', () => {
+  assert.equal(chokepointDescription({}), '');
+  assert.equal(chokepointDescription({ may: false }), '');
+  assert.equal(chokepointDescription({ may: false, label: null, value: null, unit: null, source: null, year: null }), '');
+  assert.equal(chokepointDescription({ may: true }), MAY_USE_NOTE);
+  // a figure needs its unit, its source and its year: the source name that has not loaded leaves the figure out, not the raw id
+  const parts = { value: '3.3', unit: 'vessels/day', source: 'IMF PortWatch', year: '28 days to 2026-11-22' };
+  for (const missing of ['value', 'unit', 'source', 'year']) assert.equal(chokepointDescription({ ...parts, [missing]: undefined }), '', `without ${missing}`);
+  assert.equal(chokepointDescription({ ...parts, source: '' }), '');
+});
+
+test('chokepointDescription: no sentence of it begins with an imperative', () => {
+  const s = chokepointDescription({ may: true, label: 'Oresund Strait', value: '3.3', unit: 'vessels/day', source: 'IMF PortWatch', year: '28 days to 2026-11-22' });
+  for (const one of s.split('. ')) assert.ok(!IMPERATIVE.test(one) && !IMPERATIVE_WORDS.test(one), one);
 });

@@ -53,6 +53,8 @@ export interface ViewFacts {
   /** the layer switches */
   flows: boolean;
   routes: boolean;
+  chokepoints: boolean;
+  infrastructure: boolean;
 }
 
 export type Kind = 'vessels' | 'freight' | 'isolated' | 'released' | 'colour' | 'colour-off' | 'commodity' | 'family' | 'opened';
@@ -227,4 +229,52 @@ export function gather(p: Plan, b: ViewFacts, entries: Record<string, Entry>, re
 /** The sentence for the change from `a` to `b` with the counts given; '' for the first facts and for a change that says nothing. */
 export function say(a: ViewFacts | null, b: ViewFacts, counts: Counts = {}): string {
   return render(plan(a, b), b, counts);
+}
+
+/**
+ * The paragraph that names what the map draws, read once when the canvas takes the focus (`aria-describedby`): facts only, each
+ * sentence when it applies. A count is printed only when the caller passes one that is usable for the view as it is now
+ * (`usable`): while a layer loads, the words stand without the number. It is recomputed with every signal it reads, the year
+ * included, and is not a live region.
+ */
+export function describe(b: ViewFacts, counts: Counts = {}): string {
+  const lanes = counts.lanes ?? null;
+  const routes = counts.routes ?? null;
+  const out = [end(b.commodity == null ? b.familyLabel : (b.commodityName ?? b.commodity))];
+  if (b.isolated) out.push(`${b.isolatedName ?? b.isolated} isolated.`);
+  // the colouring that is drawn, in the words of the status line
+  if (colourLoaded(b) && b.colour) out.push(end(`Countries coloured by ${b.measure}, ${b.colour.year}, ${b.colour.source}`));
+  if (b.year != null) out.push(`Flows for ${b.year}.`);
+  // with a country isolated and no commodity the lanes are the largest of each commodity group, not the country's own
+  const top = b.isolated != null && lanesDrawn(b) && b.commodity == null && lanes != null && lanes > 0;
+  const drawn = [
+    b.flows ? (lanes == null ? 'lanes' : top ? 'the largest lanes of each commodity group' : n(lanes, 'lane')) : '',
+    b.routes ? (routes == null ? 'routes' : n(routes, 'route')) : '',
+    b.chokepoints ? 'chokepoints' : '',
+    b.infrastructure ? 'infrastructure' : '',
+  ].filter(Boolean);
+  out.push(drawn.length ? `Drawn: ${drawn.join(', ')}.` : 'No layer is drawn.');
+  return out.join(' ');
+}
+
+/** The note a chokepoint's hover card prints for a passage that the selected lane may use: the description holds the same words. */
+export const MAY_USE_NOTE = 'A passage the selected lane may use, not on every option';
+
+/** What the hover card of a chokepoint says besides its name. A part that is not given is left out, and with none the text is empty. */
+export interface ChokepointParts {
+  /** the selected lane may use this passage, though not on every option */
+  may?: boolean;
+  /** the name of a counter that covers only part of the passage */
+  label?: string | null;
+  /** the figure, its unit, its source's name and its year or period, as the card prints them */
+  value?: string | null;
+  unit?: string | null;
+  source?: string | null;
+  year?: string | null;
+}
+
+/** The description of a chokepoint marker: what its hover card says besides its name, as text. A figure needs all four of its parts. */
+export function chokepointDescription(p: ChokepointParts): string {
+  const figure = p.value && p.unit && p.source && p.year ? `${p.value} ${p.unit} · ${p.source} · ${p.year}` : '';
+  return [p.may ? MAY_USE_NOTE : '', p.label ?? '', figure].filter(Boolean).join('. ');
 }

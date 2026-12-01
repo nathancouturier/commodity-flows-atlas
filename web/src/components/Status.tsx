@@ -6,7 +6,7 @@ import { vesselClassList } from '../lib/freight';
 import { keyboardActivated, peekPageFocus } from '../lib/pageFocus';
 import { choroInfo, commodity, family, layers, lineCounts, lineStamp, metric, selection, vesselClasses, year } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
-import { OPENED_AFTER_MS, SETTLE_CAP_MS, gather, moves, plan, render, type Plan, type ViewFacts } from '../lib/announce';
+import { OPENED_AFTER_MS, SETTLE_CAP_MS, describe, gather, moves, plan, render, usable, type Plan, type ViewFacts } from '../lib/announce';
 
 /** "VLOC (Valemax/Guaibamax)" -> "VLOC", as the Controls list the classes. */
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '');
@@ -45,6 +45,8 @@ export function viewFacts(): ViewFacts {
     year: year.value,
     flows: lay.flows,
     routes: lay.routes,
+    chokepoints: lay.chokepoints,
+    infrastructure: lay.infrastructure,
   };
 }
 
@@ -168,4 +170,15 @@ export function Status() {
     };
   }, []);
   return <div ref={node} class="sr-only" role="status" aria-live="polite" aria-atomic="true" />;
+}
+
+/**
+ * The text of the map's description, in the paragraph that the canvas points to. It reads every signal the description names, the
+ * year included, and only the counts that carry the stamp of the view as it is now: while a layer loads, the words stand without them.
+ */
+export function MapSummary() {
+  const b = viewFacts();
+  const counts = lineCounts.value;
+  const stamps = lineStamp.value;
+  return <>{describe(b, { lanes: usable(counts.lanes, stamps.lanes ?? 0), routes: usable(counts.routes, stamps.routes ?? 0) })}</>;
 }

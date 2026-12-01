@@ -113,7 +113,10 @@ export function initMap(container: HTMLElement): MLMap | null {
       dragRotate: false,
       pitchWithRotate: false,
       fadeDuration: 0,
+      // the library's own name for its canvas ("Map"), so that the three nested names do not read the same
+      locale: { 'Map.Title': 'Map view' },
     });
+    map.getCanvas().setAttribute('aria-describedby', 'map-summary');
   } catch (e) {
     // MapLibre throws when the browser gives it no WebGL context (switched off by policy, remote desktop)
     console.warn('the map could not start', e);
