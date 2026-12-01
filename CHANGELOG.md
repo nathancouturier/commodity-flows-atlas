@@ -4,6 +4,39 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 12 (2026-12-02)
+
+### Added
+- Lane and route pages: the Distance tile names the routing edition and its year ("Atlas estimate · SeaRoute 1.6.0
+  · 2026") and the Laden days tile the speed it assumes and the year that speed was set. The same edition is named
+  in the alternative-routing box, under the lane table of a commodity page, in the Route finder and in the hover
+  labels of the map; the lane CSV gains a column `distance_source`.
+- Route pages without a Baltic definition close with a year or a date; lane pages and the Route finder say in which
+  month the port pages were read.
+- Passage pages: every "Physical limits" block and every note of an alternative route lists the pages it rests on,
+  each linked at its own address with its date or the month it was read.
+- Vessel-class pages: every statement of the Constraints and Canals blocks names its page, with its date or the
+  month it was read, or says that it is an Atlas rule.
+- The About window gives the version of the SeaRoute library and the date of its changelog, and says what the year
+  printed with a distance is.
+
+### Changed
+- The five passage flows that cited a news site are the EIA's own table (supplement of 16 November 2026): Hormuz in
+  the second quarter of 2026 reads 5.1 million barrels a day (4.9 before) and the Cape of Good Hope 9.5 (9.4).
+- Vessel-class pages: 15 figures whose page carries no date read "read 2026".
+- The description of the "Physical flows" switch and the Data freshness tab say that the flows of metallurgical
+  coal come from the EIA and the Queensland Government, not from customs data.
+- "Copy citation" names the source and the year of the distance, of the laden days, of the flows of a passage page
+  and of the year shown on a lane page.
+
+### Removed
+- Sentences of the passage pages and of the vessel-class pages that no page read supports, among them an
+  instruction to check the Suez Canal Authority's limits; four constraints of vessel classes; three typed figures
+  in route notes.
+
+### Corrected
+- The page of the platinum-group metals no longer asks for a file that does not exist.
+
 ## Release 11 (2026-12-01)
 
 ### Added
