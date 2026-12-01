@@ -385,7 +385,8 @@ export default function ChokepointView({ id }: { id: string }) {
     return (<><div class="detail-head"><div class="detail-kicker">Chokepoint</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Placeholder>This chokepoint is not in the atlas catalogue.<WayBack onClick={() => select({ kind: 'board', id: 'chokepoints' })}>All passages</WayBack></Placeholder></div></>);
 
   const FlowRow = ({ k, f, before }: { k: string; f: Fig; before?: Fig[] }) => (
-    <div class="flow-row" title={`${sources.value[f.s]?.name ?? f.s} · ${f.y}`}>
+    // data-src and data-y: what "Copy citation" reads; a source that gives its release date (the EIA asks for the publication date) adds it
+    <div class="flow-row" title={`${sources.value[f.s]?.name ?? f.s} · ${f.y}`} data-src={f.s} data-y={[sources.value[f.s]?.released, f.y].filter(Boolean).join(' ')}>
       <div class="flow-main">
         <span class="flow-k">{shareLabel(k)}</span>
         <span class="flow-v num">{fmtFig(f)}</span>

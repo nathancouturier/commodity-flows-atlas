@@ -1197,6 +1197,17 @@ type, not one commercial class, whose fleet, age and orderbook are not published
     in 2024, 1.24 for Suez and 1.37 for Bab el-Mandeb (where the atlas keeps the normal itinerary). The ratio is read from EIA's file
     (`raw/eia/INTL.txt`) when it is on the machine and kept, with the file's name and date, in `pipeline/cache/eia_barrels_per_tonne.json`,
     which the builder reads when the file is not there: these findings are the same on every machine.
+  - **The EIA's quarterly flows through four passages** (Hormuz, Suez, Bab el-Mandeb, the Cape of Good Hope; the rows of `shares` of
+    `data/freight/chokepoints.json` whose source is `eia-steo-security`) are the cells of Table 2 of the EIA's own "Global Energy
+    Security Data", the supplement released on 16 November 2026 to the Short-Term Energy Outlook of 10 November. The page is read by
+    hand with `pipeline/freight/read_eia_security.py` (the robots file first; nothing is scheduled) into
+    `pipeline/cache/eia_steo_security.json`, and `build_freight.py` copies each cell into its row from that cache: no figure of these
+    rows is typed, and the build stops if a cell is missing. The Suez row is the EIA's "Suez Canal and SUMED Pipeline", the canal and
+    the pipeline together. The EIA writes that tanker tracking data for the 2026 volumes of Hormuz "are being revised frequently";
+    the row says so. The table's source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the
+    EIA's own analysis, and the page says that the data rest on information that ships broadcast through AIS signals: the atlas
+    publishes the EIA's quarterly totals through a passage, no vessel position, and the registry entry says that no page read settles
+    whether these totals may be redistributed, so no download of them is offered.
   - 2024 examples: Hormuz crude oil at least 27.2% (509 Mt) and up to 40.1% (751 Mt, not capped: it is under PortWatch's 915 Mt of tankers; Saudi
     crude for westbound buyers and Emirati crude may load outside the strait); Hormuz LPG 31.3% (32.3% in the released file: its 40.6 Mt are the same, the seaborne LPG total grows by 3.8 Mt);
     Malacca crude 31.0% to 41.9%.

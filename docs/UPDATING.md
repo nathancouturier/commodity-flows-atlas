@@ -231,11 +231,26 @@ a complete archive already on disk is not downloaded again.
 ### Pages read by hand
 
 `pipeline/common/release_watch.json` lists the yearly pages whose figures are entered by hand and the release each
-was read at: the EIA World Oil Transit Chokepoints page, the GIIGNL annual report, the WNA uranium table. When the
+was read at: the EIA World Oil Transit Chokepoints page, the EIA Global Energy Security Data page (new with each
+Short-Term Energy Outlook), the GIIGNL annual report, the WNA uranium table. When the
 monthly watcher sees a new date or file, its issue lists the steps; set `known` to the new value once the figures are
 updated, and the issue closes. Not watched, because there is no fixed page to watch: the Panama Canal Authority's
 fiscal-year results (a new press release each year, after the fiscal year ends on 30 September) and the Baltic
 Exchange route changes (circulars). Look for them each autumn.
+
+The quarterly oil flows through the chokepoints (Strait of Hormuz, Suez Canal and SUMED pipeline, Bab el-Mandeb, Cape of
+Good Hope) are the EIA's own table, Table 2 of its Global Energy Security Data, and nothing is scheduled for them. After a
+release run `.venv/bin/python -I pipeline/freight/read_eia_security.py` by hand: it asks for the robots file of
+`www.eia.gov` first, requests the page only if its path is allowed (through the shared downloader, so with its pause and its plain
+identification), parses Tables 2 and 4 and writes `pipeline/cache/eia_steo_security.json` only if every check passes; otherwise it
+prints the reason and the old file stays (`--from-file PAGE.html --read YYYY-MM` reads a saved copy and requests nothing). Then
+rebuild the chokepoint data with `.venv/bin/python -I pipeline/freight/build_freight.py`: each row of
+`pipeline/freight/chokepoints.json` written as a table, a row and a quarter takes its value from the cache, and the build stops if
+a cell is missing. A newer quarter is one more line of that file. Set the `released` field of `eia-steo-security` in
+`data/sources.json` and in `pipeline/freight/sources_chokepoints.json` to the cache's date, and `known` in
+`pipeline/common/release_watch.json` to the page's date. A test fails if they differ. The impact sentences of the events
+`iran-war-hormuz-2026` and `houthi-saudi-2026` (`pipeline/freight/events.json`) quote figures of this table; a test compares them
+with the cache, so reread them and edit them by hand when the table is revised.
 
 The standard-vessel figures (speed and fuel a day, laden and in ballast, in the `std` of each class of
 `pipeline/freight/vessel_classes.json`, copied into `data/freight/vessel-classes.json` by `build_freight.py`) are read by hand,

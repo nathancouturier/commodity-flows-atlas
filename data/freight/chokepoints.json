@@ -13,11 +13,11 @@
 {
 "k": "petroleum-liquids",
 "f": {
-"v": 4.9,
+"v": 5.1,
 "u": "mb/d",
 "y": "2Q26",
-"s": "eia-tie",
-"n": "EIA estimate via Rigzone, 12 Aug 2026"
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. The EIA writes: \"For 2026 Hormuz volumes, tanker tracking data are being revised frequently based on the best available information.\""
 }
 },
 {
@@ -26,8 +26,8 @@
 "v": 21.6,
 "u": "mb/d",
 "y": "4Q25",
-"s": "eia-tie",
-"n": "Pre-war level per EIA STEO, as reported by Rigzone"
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. Pre-war level: the last quarter before the strikes of 28 February 2026"
 }
 },
 {
@@ -6240,8 +6240,8 @@
 "v": 5.8,
 "u": "mb/d",
 "y": "2Q26",
-"s": "eia-tie",
-"n": "EIA via Rigzone"
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. Suez Canal and SUMED pipeline together, as the table's row reads"
 }
 },
 {
@@ -7507,8 +7507,8 @@
 "v": 8.1,
 "u": "mb/d",
 "y": "2Q26",
-"s": "eia-tie",
-"n": "EIA via Rigzone"
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2"
 }
 },
 {
@@ -13725,11 +13725,11 @@
 {
 "k": "petroleum-liquids",
 "f": {
-"v": 9.4,
+"v": 9.5,
 "u": "mb/d",
 "y": "2Q26",
-"s": "eia-tie",
-"n": "EIA via Rigzone"
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2"
 }
 },
 {

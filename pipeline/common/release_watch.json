@@ -30,5 +30,16 @@
   "known": "23 October 2026",
   "todo": ["Run the annual job by hand (Actions, Update annual sources) or wait for it: it reads this table at most every 80 days (pipeline/commodities/fetch_external.py)",
            "Set known in pipeline/common/release_watch.json to the new date once pipeline/cache/wna_uranium.json shows it"]
+ },
+ {
+  "id": "eia-steo-security",
+  "name": "EIA Global Energy Security Data (Short-Term Energy Outlook supplement)",
+  "url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+  "rule": "text",
+  "pattern": "<span class=\"releasedate\">Release Date:\\s*([A-Z][a-z]+ \\d{1,2}, \\d{4})</span>",
+  "known": "November 16, 2026",
+  "todo": ["Read the new page with .venv/bin/python -I pipeline/freight/read_eia_security.py (it asks for the robots file first and writes pipeline/cache/eia_steo_security.json only if every check passes)",
+           "Rebuild the freight data with .venv/bin/python -I pipeline/freight/build_freight.py: the chokepoint rows that cite the table take their values from the cache",
+           "Set known in pipeline/common/release_watch.json to the new date, and the released field of eia-steo-security in data/sources.json and pipeline/freight/sources_chokepoints.json"]
  }
 ]

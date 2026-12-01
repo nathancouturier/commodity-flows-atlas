@@ -108,7 +108,7 @@ const SHORT_SOURCE: Record<string, string> = {
   'usda-psd': 'USDA',
   'eia-intl': 'EIA',
   'eia-spot': 'EIA (source: Refinitiv)',
-  'eia-tie': 'EIA',
+  'eia-steo-security': 'EIA',
   'eia-chokepoints': 'EIA',
   'wb-pink': 'World Bank',
   faostat: 'FAOSTAT',

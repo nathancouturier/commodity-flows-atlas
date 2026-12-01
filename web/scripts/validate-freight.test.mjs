@@ -494,6 +494,23 @@ rejects('a routing network without the date of its changelog', withNet({ release
 rejects('a routing network whose date is not an ISO date', withNet({ released: '15/03/2026' }), 'is not an ISO date');
 rejects('a routing network whose date does not exist', withNet({ released: '2026-02-31' }), 'is not an ISO date');
 
+// ---- the share rows of a chokepoint: no figure read through a third party, a quarter for the EIA's table
+const withShare = (f, k = 'petroleum-liquids') => (d) => (d.chokepoints[0].shares = [{ k, f }]);
+const eiaFig = (over = {}) => ({ v: 5.1, u: 'mb/d', y: '2Q26', s: 'eia-steo-security', n: 'EIA, Global Energy Security Data, 16 November 2026, Table 2', ...over });
+test('a share row of the EIA table with a quarter and a plain note passes', () => {
+  const { errors } = run(withShare(eiaFig()));
+  assert.deepEqual(errors, []);
+});
+test('a share row with no note and a share row whose note says "via" in lower case pass', () => {
+  assert.deepEqual(run(withShare(eiaFig({ n: undefined }))).errors, []);
+  assert.deepEqual(run(withShare({ v: 1, u: 'mb/d', y: '1H25', s: 'eia-chokepoints', n: 'crude oil via the Cape' })).errors, []);
+});
+rejects('a share row cited "via" a news site', withShare(eiaFig({ s: 'eia-chokepoints', n: 'EIA via Newswire' })), 'the note names a third party');
+rejects('a share row "as reported by" a third party', withShare(eiaFig({ n: 'Pre-war level per EIA STEO, as reported by Newswire' })), 'the note names a third party');
+rejects('a row of the EIA table with a year in place of a quarter', withShare(eiaFig({ y: 2026 })), 'has a quarter (2Q26) for its year');
+rejects('a row of the EIA table with a half-year', withShare(eiaFig({ y: '1H26' })), 'has a quarter (2Q26) for its year');
+rejects('a row of the EIA table with no year', withShare(eiaFig({ y: undefined })), 'has a quarter (2Q26) for its year');
+
 // ---- the split lane files of the chokepoint pages: one for every passage of the catalogue
 const withLaneRows = (d) => (d.laneRows = { suez: [['coal', 'AUS', 'CHN', 1.2, 1]] });
 test('a split file for every passage, empty where no lane crosses it, passes', () => {

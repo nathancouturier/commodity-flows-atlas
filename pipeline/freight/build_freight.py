@@ -38,6 +38,7 @@ import build_chokepoint_lanes as BCL  # noqa: E402
 import build_port_index as BPI  # noqa: E402
 import routing as RT  # noqa: E402
 import routing_edition as RE  # noqa: E402
+import read_eia_security as ES  # noqa: E402
 import vessel_rules as VR  # noqa: E402
 import route_countries as RC  # noqa: E402
 import generated_routes as GR  # noqa: E402
@@ -1145,6 +1146,9 @@ def main():
     # chokepoints: Atlas estimates of the share of every lane group's seaborne trade (pairs table), against PortWatch
     chk = load("chokepoints.json")
     reg = json.load(open(os.path.join(ROOT, "data", "sources.json")))
+    # the rows that cite the EIA's table (written as a table, a row and a quarter) take their value from the cache that
+    # read_eia_security.py wrote: the numbers are typed nowhere else, and a cell the cache lacks stops the build
+    print(f"EIA security data: {ES.fill_shares(chk, ES.load_cache(), events)} share rows filled from pipeline/cache/eia_steo_security.json")
     bypass_notes(chk, reg)
     # the daily table kept by fetch_portwatch.py (pipeline/cache/portwatch, not in git), else the saved raw pages
     rows = BW.read_rows()

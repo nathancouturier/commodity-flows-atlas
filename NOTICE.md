@@ -406,9 +406,18 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
 - **World Bank Pink Sheet**, **FAOSTAT**: CC BY 4.0. FAOSTAT is also subject to the FAO statistical database terms of
   use (no endorsement by FAO, no promotion of a commercial product).
 - **U.S. Energy Information Administration, USGS, USDA**: U.S. Government publications, public domain; EIA asks for an
-  acknowledgment ("Source: U.S. Energy Information Administration"). The EIA material used includes the International
+  acknowledgment that carries the publication date: its "Copyrights and Reuse" page (https://www.eia.gov/about/copyrights_reuse.php,
+  read 25 November 2026) says "you should use an acknowledgment, which includes the publication date, such as: "Source: U.S. Energy
+  Information Administration (Oct 2008)."" The date is shown on the dated source lines of the pages and, for the sources updated on a
+  schedule, as "Data to" and "Last successful update" in the About window. The EIA material used includes the International
   Energy Data, the country analysis briefs (refinery towns and ports of entry of the gateway tables, the Saudi coast
-  rule), the company-level crude and products imports, the refinery capacity report and the natural gas data.
+  rule), the company-level crude and products imports, the refinery capacity report and the natural gas data, and the
+  quarterly oil flows through four chokepoints of Table 2 of the "Global Energy Security Data" (the supplement of 16 November 2026 to the
+  Short-Term Energy Outlook, https://www.eia.gov/outlooks/steo/report/energysecurity/article.php, read 25 November 2026). That table's
+  source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the EIA's own analysis: the atlas
+  publishes the EIA's quarterly totals through a passage, not vessel positions, and the totals are not covered by this line either:
+  no page read says whether EIA's analysis of those inputs may be redistributed, so no download of them is offered (terms to be
+  confirmed; the pages read, with their quotations, are in the registry entry `eia-steo-security` and in DATA_SOURCES.md).
   The EIA's daily spot prices (Brent, WTI, Henry Hub and the five other series of the price drawer) are not covered by this line:
   the EIA's pages give Refinitiv, an LSEG business, as their source, and no page read says whether they may be redistributed. The
   eight series are published in full in `data/prices/*-d.json`, which the charts read. They are shown with the credit "EIA (source:

@@ -36,7 +36,7 @@ assert.equal(licenceShort('Etalab Open Licence 2.0'), 'Etalab Open Licence 2.0')
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data');
 const registry = JSON.parse(fs.readFileSync(path.join(root, 'sources.json'), 'utf8'));
 const allowed = new Set([
-  'naturalearth', 'naturalearth-marine', 'usgs-mcs', 'usgs-myb', 'baci', 'wb-pink', 'bls', 'dallasfed', 'nyfed', 'usda-psd', 'portwatch', 'portwatch-ports', 'portwatch-port-traffic', 'atlas', 'eia-chokepoints', 'eia-tie',
+  'naturalearth', 'naturalearth-marine', 'usgs-mcs', 'usgs-myb', 'baci', 'wb-pink', 'bls', 'dallasfed', 'nyfed', 'usda-psd', 'portwatch', 'portwatch-ports', 'portwatch-port-traffic', 'atlas', 'eia-chokepoints',
   'eia-intl', 'faostat', 'wikipedia', 'wikipedia-vessel-classes', 'vessel-size-conventions', 'eia-ng', 'eia-cab-russia',
   'eia-refinery-capacity', 'eia-storage-capacity', 'unctadstat-fleet', 'eia-dpr', 'eia-todayinenergy', 'openstreetmap', 'wikidata', 'faostat-rfb', 'eia-cab', 'eia-company-imports',
   'eia-exports-destination', 'disr-req', 'qld-coal-sales', 'eia-coal',
@@ -93,10 +93,29 @@ assert.ok(!/public domain/i.test(`${spot.name} ${spot.use}`));
 assert.notEqual(licenceShort(spot.licence), 'Public domain');
 assert.equal(licenceShort('Not settled: "public domain" is quoted here (terms to be confirmed)').startsWith('Not settled'), true);
 // the other EIA entries are the EIA's own statistics and keep their text and their permission
-for (const id of ['eia-intl', 'eia-ng', 'eia-tie', 'eia-chokepoints']) {
+for (const id of ['eia-intl', 'eia-ng', 'eia-chokepoints']) {
   const e = registry.find((s) => s.id === id);
   assert.ok(e && licenceAllows(e.licence) && !/Refinitiv/.test(`${e.name} ${e.use}`), `${id} stays an EIA statistic with a permission`);
 }
+
+// The EIA's Global Energy Security Data: the table's own source line names Vortexa tanker tracking and the Panama Canal Authority as the inputs of the
+// EIA's analysis, and no page read says whether that analysis may be redistributed. The registry says what was read and "terms to be confirmed", no text
+// calls the totals public domain outside the quotation of the EIA's own sentence, and no file of them is offered. The quotations themselves are kept in
+// pipeline/tests/fixtures/eia_steo_security_quotations.json and compared with the registry by pipeline/tests/test_chokepoints_sources.py.
+const security = registry.find((s) => s.id === 'eia-steo-security');
+assert.ok(security && refused.includes('eia-steo-security'), 'eia-steo-security: no permission, so no file');
+assert.equal(licenceAllows(security.licence), false);
+assert.ok(!allowed.has('eia-steo-security'), 'eia-steo-security is not in the list of sources that may be downloaded');
+assert.ok(/^Not settled/.test(security.licence), 'eia-steo-security: the text starts with what is not settled');
+assert.ok(security.licence.trimEnd().endsWith('(terms to be confirmed)'), 'eia-steo-security: the text ends with "(terms to be confirmed)"');
+assert.ok(security.licence.includes('Vortexa tanker tracking'), 'eia-steo-security: names Vortexa as the input of the EIA analysis');
+assert.ok(security.licence.includes('25 November 2026'), 'eia-steo-security: says the day the pages were read');
+assert.ok(!/public domain/i.test(security.licence.replace('"U.S. government publications are in the public domain and are not subject to copyright protection."', '')), 'eia-steo-security: "public domain" appears only inside the quotation of the EIA\'s sentence');
+assert.ok(!/\bopen\b|free to reuse|open licen[cs]e/i.test(`${security.name} ${security.licence} ${security.access} ${security.use}`), 'eia-steo-security: the totals are not called open or free to reuse');
+assert.ok(!/decided|accepted/i.test(security.licence), 'eia-steo-security: nobody decided anything, a page was read');
+assert.notEqual(licenceShort(security.licence), 'Public domain');
+// the entry that cited the same flows through a news article is gone: nothing cites it
+assert.ok(!registry.some((s) => s.id === 'eia-tie'), 'eia-tie is not in the registry (no row, event or note cites it)');
 
 // The three PortWatch entries carry the same permission, so that the CSV of a port series is offered as the CSV of a chokepoint series is: the IMF's
 // special terms for statistical data, which the atlas applies to PortWatch (the page lists examples and does not name it). None says that the data

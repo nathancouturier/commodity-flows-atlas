@@ -1,0 +1,55 @@
+{
+ "about": "Quotations of a few sentences, with their address and the day they were read, from the EIA's page \"Global Energy Security Data\" (the supplement of the Short-Term Energy Outlook) and from its page \"Copyrights and Reuse\", kept so that the text of data/sources.json (the entry eia-steo-security) and the notes of the chokepoint rows can be compared with them on every machine. Nothing else of those pages is copied here; their text belongs to their publisher. Spacing is normalised: runs of white space are one space.",
+ "read": "2026-11-25",
+ "quotations": [
+  {
+   "key": "page-source-line-table-2",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text",
+   "quotation": "U.S. Energy Information Administration, Short-Term Energy Outlook, November 2026 and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data, using EIA conversion factors and calculations"
+  },
+  {
+   "key": "page-ais-signals",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text",
+   "quotation": "Much of the data underlying this analysis are based on information that ships broadcast through Automatic Identification System (AIS) signals."
+  },
+  {
+   "key": "page-eia-volumes-vortexa",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text",
+   "quotation": "EIA volumes are based on Vortexa data with additional EIA analysis."
+  },
+  {
+   "key": "page-hormuz-revised",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text",
+   "quotation": "For 2026 Hormuz volumes, tanker tracking data are being revised frequently based on the best available information."
+  },
+  {
+   "key": "reuse-public-domain",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/about/copyrights_reuse.php",
+   "kind": "page text",
+   "quotation": "U.S. government publications are in the public domain and are not subject to copyright protection."
+  },
+  {
+   "key": "reuse-acknowledgment",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/about/copyrights_reuse.php",
+   "kind": "page text",
+   "quotation": "you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\""
+  },
+  {
+   "key": "reuse-protected-materials",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/about/copyrights_reuse.php",
+   "kind": "page text",
+   "quotation": "information resources contributed or licensed by private individuals, companies, or organizations that may be protected by U.S. and foreign copyright laws"
+  }
+ ]
+}

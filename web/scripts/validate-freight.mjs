@@ -24,6 +24,8 @@
  *    and fuel (the voyage calculator of the route pages reads both);
  *  - the registry entry of the routing network (sources.json, `eurostat-searoute`, when the registry holds it): a `version` and a `released`
  *    that is an ISO date;
+ *  - the share rows of a chokepoint (chokepoints.json, `shares`): no note that names a third party the figure was read through ("via" and a capitalised name,
+ *    "as reported by ..."), and a row whose source is the EIA's Global Energy Security Data (`eia-steo-security`) has a quarter ("2Q26") for its year;
  *  - events (freight/events.json): unique ids, a date, every chokepoint, commodity, country and asset an event names
  *    exists in the atlas (the commodity catalogue, the country index, the infrastructure files); an optional date of
  *    check, other source pages (`also`) and price series (`series`: a commodity of the atlas and a series of prices/index.json
@@ -68,6 +70,8 @@ const FLOOR = {
   'ferro-manganese': 0.02, 'silico-manganese': 0.02, 'ferro-silicon': 0.005,
 };
 const floorOf = (g) => FLOOR[g] ?? 0.05;
+/** A note that names a third party the figure was read through: "via" and a capitalised name, or "as reported by". The Python test of the chokepoint sources reads this line. */
+export const THIRD_PARTY_NOTE = /\bvia [A-Z]|\b[Aa]s reported by\b/;
 /** The river leg of a port up a river (pipeline/freight/river_legs.py): what a lane file's port (`river`) and a pairs file's `rivers` carry. */
 const riverProblem = (r) =>
   !r || typeof r !== 'object'
@@ -109,6 +113,11 @@ export function validateFreight(root, errors) {
       if (typeof tn?.n !== 'string' || !tn.n) errors.push(`freight/${at}: no reason (n)`);
       if (!['sub', 'whole', 'none', null].includes(tn?.regime)) errors.push(`freight/${at}: regime "${tn?.regime}" is not sub, whole, none or null`);
       if (!c.estimates?.length) errors.push(`freight/${at}: a note of a ship type on a passage with no estimate`);
+    }
+    for (const [i, sh] of (c.shares ?? []).entries()) {
+      const at = `freight/chokepoints.json: ${c.id} shares[${i}]`;
+      if (THIRD_PARTY_NOTE.test(sh.f?.n ?? '')) errors.push(`${at}: the note names a third party the figure was read through ("${sh.f.n}"); cite the publisher's own table`);
+      if (sh.f?.s === 'eia-steo-security' && !/^[1-4]Q\d{2}$/.test(String(sh.f.y ?? ''))) errors.push(`${at}: a figure of the EIA's Global Energy Security Data has a quarter (2Q26) for its year, not "${sh.f?.y}"`);
     }
     for (const e of c.estimates ?? []) {
       if (/PortWatch's (?:volume|estimate for all)/.test(e.f?.n ?? '')) errors.push(`freight/chokepoints.json: ${c.id} ${e.p ?? e.k}: the note of the ship type is repeated in the estimate (it belongs to typeNotes)`);
