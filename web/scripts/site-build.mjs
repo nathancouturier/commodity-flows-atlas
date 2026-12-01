@@ -1,0 +1,161 @@
+/**
+ * What the page's own document says before the script runs, written at build time.
+ *
+ * `web/index.html` holds an empty `<div id="app">`, a marker line `<!--static-intro-->` and a one-line `<noscript>`. The build replaces the marker with a
+ * block that holds the site name, the sentences of `src/lib/intro.ts` (the ones the About window prints), the notice that the `<noscript>` line says, and,
+ * when a page passes them, runs of links to the pages of the site. The words are read from the source files, so nothing is typed twice, and no colour is
+ * written here: the four the block needs are read from `src/styles/tokens.css`.
+ *
+ * Two forms, chosen by one constant:
+ *  - default (`INTRO_WHILE_LOADING` false): the block sits inside `<noscript>` in the body, with a `<noscript><style>` in the head, so a visitor who runs
+ *    scripts never sees it and a visitor or crawler who does not, reads it;
+ *  - `INTRO_WHILE_LOADING` true: the block is an ordinary `<div id="intro">` under the app, invisible for the first half second, visible until the
+ *    app has painted. It is the owner's to accept (a sentence on the first screen) and is off.
+ *
+ * The functions are pure and importable by a node test; `siteBuild()` is the Vite plugin. The plugin never fails the build for the intro: on any exception it
+ * prints a `::warning::` line and returns the page as it was. It reads one file of the repository (`src/styles/tokens.css`) and writes none.
+ */
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { INTRO } from '../src/lib/intro.ts';
+
+/** The variant that shows the block while the app starts. Off: the owner has not accepted a sentence on the first screen. */
+export const INTRO_WHILE_LOADING = false;
+
+export const MARKER = '<!--static-intro-->';
+
+/** The custom properties of `tokens.css` the block uses: page background, the two inks, the link colour (the one `a` takes in the app). */
+export const TOKEN_NAMES = ['--ocean-0', '--ink-0', '--ink-1', '--accent'];
+
+// the system stack only: the block asks for no web font
+const FONT = "system-ui,-apple-system,'Segoe UI',sans-serif";
+
+const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+const decode = (s) => s.replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => ENTITIES[m]);
+/** Text node: the apostrophe is safe there, so the sentences stay as they are written. */
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escAttr = (s) => esc(s).replace(/'/g, '&#39;');
+
+/** The brand: `content` of `<meta property="og:site_name">` (not `<title>`, which says more). */
+export function siteName(html) {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    if (!/\bproperty\s*=\s*"og:site_name"/i.test(tag)) continue;
+    const m = /\bcontent\s*=\s*"([^"]*)"/i.exec(tag);
+    if (m && m[1].trim()) return decode(m[1].trim());
+  }
+  throw new Error('no og:site_name in the page');
+}
+
+const BODY_NOSCRIPT = /[ \t]*<noscript>([\s\S]*?)<\/noscript>[ \t]*\r?\n?/i;
+
+/** The sentence the body's `<noscript>` line holds today. */
+export function noticeText(html) {
+  const body = html.slice(Math.max(0, html.search(/<body\b/i)));
+  const m = BODY_NOSCRIPT.exec(body);
+  const text = m ? decode(m[1].replace(/<[^>]*>/g, '').trim()) : '';
+  if (!text) throw new Error('no <noscript> sentence in the body');
+  return text;
+}
+
+/** The value of each custom property of a stylesheet; a `var(--other)` is followed to its value. Throws when one is missing. */
+export function readTokens(css, names) {
+  const raw = (name) => {
+    const m = new RegExp(`(?:^|[;{\\s])${name.replace(/[-]/g, '\\-')}\\s*:\\s*([^;}]+)`).exec(css);
+    return m ? m[1].trim() : null;
+  };
+  const out = {};
+  for (const name of names) {
+    let v = raw(name);
+    for (let i = 0; v !== null && i < 5; i++) {
+      const ref = /^var\(\s*(--[\w-]+)\s*\)$/.exec(v);
+      if (!ref) break;
+      v = raw(ref[1]);
+    }
+    if (!v || /^var\(/.test(v)) throw new Error(`token ${name} not found in the stylesheet`);
+    out[name] = v;
+  }
+  return out;
+}
+
+/** The block: name, sentences, notice and, from a non-empty list of `{ heading, items: [{ name, href }] }`, the runs of links. */
+export function introBlock({ name, intro, notice, links }) {
+  const groups = (Array.isArray(links) ? links : []).filter((g) => g && Array.isArray(g.items) && g.items.length);
+  const nav = groups.length
+    ? `<nav aria-label="Pages">${groups
+        .map((g) => `<h2>${esc(g.heading)}</h2><ul>${g.items.map((i) => `<li><a href="${escAttr(i.href)}">${esc(i.name)}</a></li>`).join(' ')}</ul>`)
+        .join('')}</nav>`
+    : '';
+  return `<div id="intro"><h1>${esc(name)}</h1><p>${esc(intro)}</p><p>${esc(notice)}</p>${nav}</div>`;
+}
+
+/** The rules both forms share: a column of at most 44 rem, 24 px gutters (16 px on a phone), the links inline and wrapping. */
+export function introStyle(tokens) {
+  const [, ink0, ink1, accent] = TOKEN_NAMES.map((n) => tokens[n]);
+  return [
+    `#intro{box-sizing:border-box;padding:32px 24px 48px;color:${ink0};font-family:${FONT};font-size:15px;line-height:1.5}`,
+    '#intro>*{max-width:44rem;margin-left:auto;margin-right:auto}',
+    '#intro h1{margin-top:0;margin-bottom:12px;font-size:26px;line-height:1.2;font-weight:600}',
+    '#intro p{margin-top:0;margin-bottom:12px}',
+    `#intro>p:nth-of-type(2){color:${ink1}}`,
+    `#intro h2{margin:20px auto 6px;font-size:14px;font-weight:600;color:${ink1}}`,
+    '#intro ul{margin-top:0;margin-bottom:0;padding:0;list-style:none;font-size:14px}',
+    '#intro li{display:inline-block;margin-right:14px}',
+    `#intro a{color:${accent};text-decoration:underline;text-underline-offset:2px}`,
+    '@media (max-width:600px){#intro{padding:24px 16px 40px}#intro h1{font-size:22px}}',
+  ].join('');
+}
+
+/** What goes in the head: the style of the form. */
+export function introHead({ tokens, whileLoading }) {
+  const bg = tokens['--ocean-0'];
+  const ink0 = tokens['--ink-0'];
+  if (whileLoading) {
+    return (
+      `<style>#intro{position:fixed;inset:0;overflow:auto;background:${bg};opacity:0;animation:intro-in 0.01s 0.5s forwards}` +
+      '@keyframes intro-in{to{opacity:1}}#app{position:relative;z-index:1}#app:empty{pointer-events:none}' +
+      `${introStyle(tokens)}</style>` +
+      '<noscript><style>#intro{opacity:1;animation:none}</style></noscript>'
+    );
+  }
+  return (
+    `<noscript><style>html body{overflow:auto;height:auto;min-height:100%;background:${bg};color:${ink0};font-family:${FONT}}#app{display:none}` +
+    `${introStyle(tokens)}</style></noscript>`
+  );
+}
+
+/** The page with the marker replaced. Throws when the marker is missing or a part cannot be read. */
+export function applyIntro(html, { whileLoading = false, tokens, intro = INTRO, name, notice, links } = {}) {
+  if (!tokens) throw new Error('no tokens');
+  if (!html.includes(MARKER)) throw new Error(`the page has no ${MARKER} marker`);
+  if (!/<\/head>/i.test(html) || html.search(/<body\b/i) < 0) throw new Error('the page has no head or no body');
+  const block = introBlock({ name: name ?? siteName(html), intro, notice: notice ?? noticeText(html), links });
+  const head = introHead({ tokens, whileLoading });
+  // the old `<noscript>` line of the body goes: its sentence is inside the block
+  const at = html.search(/<body\b/i);
+  const page = html.slice(0, at) + html.slice(at).replace(BODY_NOSCRIPT, '');
+  return page.replace(MARKER, () => (whileLoading ? block : `<noscript>${block}</noscript>`)).replace(/<\/head>/i, () => `${head}</head>`);
+}
+
+/** The Vite plugin. It never fails the build: any exception becomes a `::warning::` line and the page is left as it was. */
+export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFile, log = console.log } = {}) {
+  let root = process.cwd();
+  return {
+    name: 'site-build',
+    apply: 'build',
+    configResolved(config) {
+      root = config.root;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        try {
+          const css = readFileSync(tokensFile ?? path.join(root, 'src', 'styles', 'tokens.css'), 'utf8');
+          return applyIntro(html, { whileLoading, tokens: readTokens(css, TOKEN_NAMES), links });
+        } catch (e) {
+          log(`::warning::static intro: ${e instanceof Error ? e.message : String(e)}`);
+          return html;
+        }
+      },
+    },
+  };
+}

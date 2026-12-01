@@ -3071,3 +3071,32 @@ no layer asks for, fails it.
 
 These are choices made without the owner, listed in PROGRESS.md: the prefetch depends on the starting state, and the page opened from a
 link is left as it was unless the measure shows that it is not delayed.
+
+### What the page shows before the script runs
+
+The document that the site serves is an empty `<div id="app">` until the script runs. For a visitor who runs no script, and for a
+program that reads the document as it is served, the build writes into it, at the marker `<!--static-intro-->` of `web/index.html`
+(`web/scripts/site-build.mjs`, a step of the build that reads the page's own files and writes none):
+
+- the name of the site, which is the `og:site_name` of the page (not its `<title>`, which may say more);
+- the sentences that say what the atlas is, read from `web/src/lib/intro.ts`: the About window prints the same constant, so the two
+  cannot differ, and a test reads the window's source for it;
+- the sentence the page already carried for a visitor without scripts (that the page needs JavaScript to draw the map), read from the
+  page and not typed again;
+- a run of links for each list of pages that the build is given (the pages of the site that are made at build time). It holds none
+  until the build is given a list.
+
+The block holds no figure and no image, asks for no font and no file, and its colours are read from the stylesheet of the atlas's own
+design tokens (`web/src/styles/tokens.css`), not typed. It is written inside a `<noscript>` element: a visitor who runs scripts never
+has it on the screen and never has it in the page's elements, and one who does not run them reads it as a short page in a column, in the
+system fonts. The build never fails for it: if the marker, the name or a token cannot be read, the build prints a warning and leaves the
+page as it was.
+
+A second form exists and is off: the same block as an ordinary element under the app, invisible for half a second and then shown until
+the app has painted its first screen, which then removes it. It would put a sentence on the first screen of the visitors who run
+scripts, so it is the owner's to accept, and it is built behind one constant (`INTRO_WHILE_LOADING` in `site-build.mjs`) and tested in both
+forms. Its measure is given to him with the question. This is a choice made without the owner, listed in PROGRESS.md: the block is
+inside `<noscript>`.
+
+*Assumption, named as such.* Whether a search engine reads the links of a `<noscript>` block in the first document, and whether it
+indexes what they lead to, is not known and is not claimed: it is its decision. The sitemap is the second route.

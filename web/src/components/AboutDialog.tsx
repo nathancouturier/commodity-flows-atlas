@@ -17,6 +17,7 @@ import { Calendar, FamilySummary } from './AboutFresh';
 import { ReportLink } from './ReportLink';
 import { QualityTabView } from './Coverage';
 import { DOC, REPO } from '../lib/links';
+import { INTRO } from '../lib/intro';
 
 const TABS: { id: AboutTab; label: string }[] = [
   { id: 'about', label: 'About' },
@@ -58,11 +59,7 @@ function AboutTabView(props: { changes: Changes | null | undefined }) {
       )}
       <WhatChanged changes={props.changes} />
       <h3>What the atlas is</h3>
-      <p>
-        Commodity Flows Atlas is an interactive map of the world's raw material trade: who produces, exports and imports energy, metals and
-        minerals, agricultural goods and fertilisers, and the ships, routes and chokepoints that carry them. Every figure shows its source and
-        its year.
-      </p>
+      <p>{INTRO}</p>
       <h3>Who it is for</h3>
       <p>Analysts, traders, shipbrokers, students and journalists who need a quick, sourced picture of a commodity, a country, a route or a chokepoint.</p>
       <h3>What it does not do</h3>
