@@ -3010,3 +3010,64 @@ What is not done, and why:
   number is kept) and is not named in the legend, which lists Dry bulk, Tankers and Gas carriers.
 
 These are choices made without the owner, listed in PROGRESS.md.
+
+## 18. The first load and the pages a search engine can read
+
+What the page asks for when it opens, and in which order. The document that is served before the script runs and the pages made at
+build time for search engines are described below it as they are built. No figure of the atlas depends on this section.
+
+### The first view
+
+The page's own script (`web/src/main.tsx`) asks for the catalogues first (the sources, the commodities, the countries, the freight
+catalogue). Then, in the same script, `prefetchFirstView()` (`web/src/lib/firstView.ts`) asks for the files that the first view is about
+to need, instead of leaving them to the map: the map's layers start only after the map's `load` event and the country shapes, which on
+a slow connection is about three seconds after the script could have asked. It asks through the page's own loader (`load()` in
+`web/src/lib/data.ts`), which keeps the answer, so the layer that asks for the same file later gets the same promise: a file is asked for
+once. It changes when a file is asked for, never which layer is drawn, and it keeps nothing in the browser.
+
+What it asks for depends on the state the address starts the page in (the store has applied the address when the script runs; the
+plan is `web/src/lib/firstViewPlan.ts`):
+
+| Starting state | Asked for when the script runs, in this order | Asked for later |
+|---|---|---|
+| The default view: no address, or an address whose keys leave the view at its default (only a colouring of the countries, for instance) | the country shapes, the sea names, the route lines, the lane file of each group of the overview, then each asset file, all requested at once | nothing else at the start |
+| Any other state: a commodity, a family tab, a selection of any kind, a year, a vessel filter, a Route finder question, the price drawer | nothing | everything, by the layers, when the state needs it, as before |
+
+For a state other than the default the plan asks for nothing at all: `OTHER_STARTS_ASK` in `firstViewPlan.ts` is false. The constant is
+set from a measure, not by a rule: with the country shapes, the sea names and the route lines asked for at the start of a page opened
+from a link, the files that page asks for itself once its catalogue is in (the route's events file, for a route) arrived later than
+without them, by more than the 0.3 s that was allowed, so those files are left to the layers, as before. The files of the first view
+are asked for all at once and not the shapes first: asked alone, the shapes arrived about as early as they do now but the lanes gained
+almost nothing.
+
+Three rules decide the order:
+
+- **The files that the owner's decisions make necessary are all kept.** Every layer is on at the start and every asset is drawn at
+  every zoom, so no file waits for a click: only the moment it is asked for changes.
+- **A file is asked for as soon as the page's own script runs, through the page's own loader.** A `<link rel="preload">` in the document
+  was measured and was worse (the files then compete with the page's own script for the connection, and the panels came later); a font
+  preload moved the first text later. Neither is used.
+- **A page opened from a link is not delayed by files it does not draw yet.** Whatever the address describes beyond the default view is
+  a view that draws other files first; the lane and asset files of the default view are not asked for there.
+
+What the load leaves, because it is not part of this change: the files for a control that starts folded and a page that is not opened
+are still asked for at the start. The Route finder is mounted while folded, so `pairs/coal` and `caveats` are asked for; the History
+bar asks for `alerts`; the whole of `routes.json` and `chokepoints.json` are asked for, because twelve readers need the full objects.
+
+On the audit's profile the lane files and the last asset file were received about 1.2 to 1.7 s sooner than without the prefetch, and
+the country shapes 0.4 to 0.7 s later, since they now share the connection with the other files; the map draws its lanes when both are
+in, so the first view is complete about as much sooner as the lanes. The routes catalogue, which the page asks for after its first
+render, queues behind the prefetched files and arrived about 2 s later. The panels and the map canvas were within 0.2 s of what they
+were. Measured on 1 December 2026, three runs of each build, one after the other.
+
+*Assumptions, named as such.* The times in the measure are those of the audit's slow profile (1.6 Mbit/s down, 750 kbit/s up, 150 ms of
+latency, processor four times slower, cache off, the page served by a local static server of the built folder that compresses text and
+`.geojson` and sends `Cache-Control: max-age=600`), three runs, on a machine shared with other work: they compare two builds run one
+after the other in the same conditions and are not a promise about any other connection or any other server. That local server
+speaks HTTP/1.1; the headers and the protocol of GitHub Pages were not read by this measure. The measure is a script run by hand
+(`web/scripts/first-view.cjs`, with `web/scripts/serve-dist.cjs`), not by the checks: a throttled browser run is too unsteady for them. What
+the checks keep is the list of files by starting state (`web/scripts/first-view.test.mjs`): a file added to the first view, or one that
+no layer asks for, fails it.
+
+These are choices made without the owner, listed in PROGRESS.md: the prefetch depends on the starting state, and the page opened from a
+link is left as it was unless the measure shows that it is not delayed.
