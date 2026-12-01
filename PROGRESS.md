@@ -230,6 +230,9 @@ release (see "Known limits").
   country, passage, route, vessel class, event and asset page, and 402 lane pages) were read and compared with the
   tenth release: 1,386 read the same, and the ten that differ do so through the company entries (the LNG page, the
   pages of Belgium, Bermuda, Canada and the United States, five tanker class pages).
+- **Published on 1 December 2026 at 12:55 UTC** (commit `d6548c4`; GitHub's checks and deployment green in ten
+  minutes). On the public site the same four scripts pass (123 checks), and a page opened on the Freight tab makes
+  no failed request.
 
 ## Tenth release (26 November 2026): what changed
 
