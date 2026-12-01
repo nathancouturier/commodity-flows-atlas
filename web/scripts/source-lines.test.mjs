@@ -22,7 +22,8 @@ import { allows, applyAllow, elements, literalFindings, tileFindings, yearLitera
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.resolve(here, '../src');
-const allow = JSON.parse(fs.readFileSync(path.join(here, 'provenance-allow.json'), 'utf8'));
+// the entries of kind "page" excuse rendered text in the browser check (check-provenance.mjs); this scan reads the source only
+const allow = JSON.parse(fs.readFileSync(path.join(here, 'provenance-allow.json'), 'utf8')).filter((e) => e.kind !== 'page');
 
 const walk = (dir, out = []) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

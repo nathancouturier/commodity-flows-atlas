@@ -667,7 +667,21 @@ What a release does today, in this order:
    reading year typed in a string or a template. A tile that is a calculation or one attribute of a record, and not a figure of a
    source, is listed in `web/scripts/provenance-allow.json` with its reason. The list is strict: a tile that is not in it fails, and an
    entry that matches no tile fails too, so a tile that was fixed must leave the list. The scan reads the source, not the page: a `y=`
-   that comes out undefined when the page runs is not seen by it, so the rendered pages are looked at before a release.
+   that comes out undefined when the page runs is not seen by it, so the rendered pages are looked at before a release:
+
+   **Before a release**, run `web/scripts/check-provenance.mjs`. It is not part of `npm test` or of any workflow (the repository has
+   no browser dependency); Playwright must be installed where it runs (`NODE_PATH` if it is not found, exit code 2 if it is not).
+   - `BASE=<address of the built site, with the slash> node web/scripts/check-provenance.mjs` (default `http://localhost:4173/`, the
+     preview of the build). It opens a page of each kind (lanes, vessel classes, chokepoints, routes, commodity, country, event,
+     assets, the Route finder; every id is read from `data/`) at 1440x900 and 390x844 and checks that every tile and every source
+     line holds a year, a date or `read`, that tiles carry `data-src` and `data-y`, that nothing scrolls sideways, that nothing is
+     stored in the browser and that the address keeps the page. A full run takes under ten minutes.
+   - `PAGES=quick` runs a tenth of the pages of each kind, for a look after a change. `DATA=<folder>` is the data folder of the site
+     at `BASE` when it is not this repository's; `DETAIL=1` lists every failing element; `SHOTS=<folder>` photographs the first page
+     of each kind.
+   - Exit code 0: nothing failed. Exit code 1: a rule failed, or an entry of `provenance-allow.json` of kind `page` excuses nothing
+     any more (a full run only): fix the page, or remove the entry; add one only with a reason. Exit code 2: Playwright or the site
+     could not be reached.
 6. **The push.** A push to `main` runs `deploy.yml`, which builds the site and publishes it on GitHub Pages.
 
 ## A site that refuses the downloader

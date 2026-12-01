@@ -1,0 +1,121 @@
+/**
+ * The rules of the browser check (check-provenance.mjs) on made-up pages: what it fails, what it excuses, how it chooses its pages.
+ * No browser runs here (Playwright is not loaded by the script until it runs); the check itself is run by hand before a release.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { BALTIC_EVERY, GENERATED, LANE_EVERY, YEAR, buildPages, entryProblems, excuses, hashDiff, judge } from './check-provenance.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const data = path.join(here, '../../data');
+
+const dom = (over = {}) => ({
+  scroll: [{ what: 'detail-panel', sw: 300, cw: 300 }],
+  kpis: [],
+  lines: [],
+  notes: [],
+  notStated: [],
+  bad: [],
+  errors: [],
+  storage: null,
+  hashLost: [],
+  hashAdded: [],
+  hash: '#sel=lane:x',
+  loadFailed: null,
+  ...over,
+});
+const page = { kind: 'lane', id: 'x', h: '#sel=lane:x' };
+const rules = (f) => f.map((x) => x.rule);
+
+test('a year, a date, a quarter, the word read, or year not stated passes; a bare source name does not', () => {
+  for (const t of ['Atlas estimate · SeaRoute 1.6.0 · 2026', 'at 17 kn · Atlas assumption · 2026', '1H25', '2Q26', 'FY25', 'read November 2026', '17 Jan 2026', 'year not stated']) {
+    assert.ok(YEAR.test(t), t);
+  }
+  for (const t of ['Atlas routing', 'SeaRoute network · Atlas routing', 'Source: Wikipedia ship-size and strait articles', 'USD/t', 'version 1.6.0']) {
+    assert.ok(!YEAR.test(t), t);
+  }
+});
+
+test('a tile with no source line, no year, or no data-src and data-y fails, each by its own rule', () => {
+  const tile = (o) => ({ label: 'Distance', value: '3,557 nm', src: 'Atlas estimate · 2026', dsrc: 'eurostat-searoute', dy: '2026', ...o });
+  assert.deepEqual(judge(page, dom({ kpis: [tile()] }), []), []);
+  assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ src: null })] }), [])), ['kpi-src']);
+  assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ src: 'Atlas routing' })] }), [])), ['kpi-year']);
+  assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ dy: null })] }), [])), ['kpi-data']);
+  assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ dsrc: '' })] }), [])), ['kpi-data']);
+});
+
+test('a source line with no year fails; "year not stated", undefined, a console error, stored data and a lost page fail too', () => {
+  assert.deepEqual(rules(judge(page, dom({ lines: [{ text: 'Source: Wikipedia ship-size and strait articles' }] }), [])), ['line-year']);
+  assert.deepEqual(judge(page, dom({ lines: [{ text: 'Source: Wikipedia, Suezmax · read November 2026' }] }), []), []);
+  assert.deepEqual(rules(judge(page, dom({ notStated: ['x · year not stated'] }), [])), ['not-stated']);
+  assert.deepEqual(rules(judge(page, dom({ bad: ['Distance undefined'] }), [])), ['bad-text']);
+  assert.deepEqual(rules(judge(page, dom({ errors: ['pageerror: x'] }), [])), ['console']);
+  assert.deepEqual(rules(judge(page, dom({ storage: 'localStorage holds 1' }), [])), ['storage']);
+  assert.deepEqual(rules(judge(page, dom({ hashLost: ['sel=lane:x'] }), [])), ['hash']);
+  assert.deepEqual(rules(judge(page, dom({ scroll: [{ what: 'detail-panel', sw: 500, cw: 390 }] }), [])), ['scroll']);
+  assert.deepEqual(rules(judge(page, dom({ loadFailed: 'empty' }), [])), ['load']);
+});
+
+test('the lane table must carry its distances note', () => {
+  const t = { kind: 'lane-table', id: 'c', h: '#c=c', expectNote: true };
+  assert.deepEqual(rules(judge(t, dom(), [])), ['expect']);
+  assert.deepEqual(judge(t, dom({ notes: ['Distances: Atlas estimate · SeaRoute 1.6.0 · 2026'] }), []), []);
+});
+
+test('an entry excuses only the element, the page kind and the check it names, and is counted as used only then', () => {
+  const entry = { kind: 'page', element: 'kpi', pages: ['route'], label: 'Corridor share', skip: ['kpi-src', 'kpi-data'], reason: 'The tile prints n/a and says why: no figure.' };
+  const tile = { label: 'Corridor share', value: 'n/a', src: null, dsrc: null, dy: null };
+  const used = new Set();
+  const route = { kind: 'route', id: 'r' };
+  assert.deepEqual(judge(route, dom({ kpis: [tile] }), [entry], used), []);
+  assert.ok(used.has(entry));
+  assert.deepEqual(rules(judge(page, dom({ kpis: [tile] }), [entry])), ['kpi-src', 'kpi-data'], 'another page kind is not excused');
+  assert.deepEqual(rules(judge(route, dom({ kpis: [{ ...tile, label: 'Other' }] }), [entry])), ['kpi-src', 'kpi-data'], 'another tile is not excused');
+  const unused = new Set();
+  assert.deepEqual(judge(route, dom({ kpis: [{ label: 'Corridor share', value: '5%', src: 'x · 2024', dsrc: 's', dy: '2024' }] }), [entry], unused), []);
+  assert.equal(unused.size, 0, 'an entry that excuses nothing is stale');
+  assert.ok(!excuses({ ...entry, skip: ['kpi-year'] }, route, { element: 'kpi', label: 'Corridor share' }, 'kpi-src'), 'a check it does not name');
+});
+
+test('an entry of the allow file needs its element, page kinds, checks, a name and a reason', () => {
+  assert.deepEqual(entryProblems({ kind: 'page', element: 'line', pages: ['event'], skip: ['line-year'], text: 'Source: example.org', reason: 'A reason of a whole sentence.' }), []);
+  assert.ok(entryProblems({ kind: 'page', element: 'line', pages: ['event'], skip: ['line-year'], text: 'Source: example.org', reason: 'short' }).length);
+  assert.ok(entryProblems({ kind: 'page', element: 'kpi', pages: [], skip: [], reason: 'A reason of a whole sentence.' }).length);
+  const real = JSON.parse(fs.readFileSync(path.join(here, 'provenance-allow.json'), 'utf8')).filter((e) => e.kind === 'page');
+  assert.deepEqual(real.flatMap((e) => entryProblems(e).map((p) => `${e.label ?? e.text ?? e.textStart ?? e.textHas}: ${p}`)), []);
+  const key = (e) => `${e.element}|${e.label ?? e.text ?? e.textStart ?? e.textHas}|${[...e.pages].sort()}`;
+  assert.equal(new Set(real.map(key)).size, real.length, 'an entry is listed twice');
+});
+
+test('the address: the page opened must stay, the site may rewrite its own state, nothing may be added under another key', () => {
+  assert.deepEqual(hashDiff('#c=alumina&sel=lane:alumina:BRA-CAN', '#sel=lane%3Aalumina%3ABRA-CAN'), { lost: [], added: [] });
+  assert.deepEqual(hashDiff('#sel=lane:x', '#m=exports&sel=lane%3Ax'), { lost: [], added: [] });
+  assert.deepEqual(hashDiff('#sel=lane:x', '#sel=lane%3Ay').lost, ['sel=lane:x']);
+  assert.deepEqual(hashDiff('#sel=lane:x', '#sel=lane%3Ax&src=baci').added, ['src=baci']);
+  assert.deepEqual(hashDiff('#rf=coal:o:IDN-CHN', '#rf=coal:o:IDN-CHN&sel=lane%3Acoal%3AIDN-CHN'), { lost: [], added: [] });
+});
+
+test('the pages are read from the data and chosen by a rule: the same twice, every id in the files, a tenth in quick mode', () => {
+  const full = buildPages(data);
+  assert.deepEqual(buildPages(data), full);
+  const kinds = new Set(full.map((p) => p.kind));
+  for (const k of ['lane', 'vessel', 'chokepoint', 'route', 'route-generated', 'route-other', 'lane-table', 'commodity', 'country', 'event', 'infra', 'finder']) assert.ok(kinds.has(k), k);
+  const lanes = fs.readdirSync(path.join(data, 'freight/lanes')).filter((f) => f.endsWith('.json')).length;
+  assert.equal(full.filter((p) => p.kind === 'lane').length, Math.ceil(lanes / LANE_EVERY), 'the first lane of every third customs group');
+  assert.equal(full.filter((p) => p.kind === 'vessel').length, JSON.parse(fs.readFileSync(path.join(data, 'freight/vessel-classes.json'), 'utf8')).length);
+  assert.equal(full.filter((p) => p.kind === 'chokepoint').length, JSON.parse(fs.readFileSync(path.join(data, 'freight/chokepoints.json'), 'utf8')).length);
+  const routes = JSON.parse(fs.readFileSync(path.join(data, 'freight/routes.json'), 'utf8'));
+  const ids = new Set(routes.map((r) => r.id));
+  for (const p of full.filter((x) => x.kind.startsWith('route'))) assert.ok(ids.has(p.id), p.id);
+  assert.equal(full.filter((p) => p.kind === 'route').length, Math.ceil(routes.filter((r) => r.definition).length / BALTIC_EVERY), 'every fifth route with a definition');
+  assert.equal(full.filter((p) => p.kind === 'route-generated').length, GENERATED);
+  const quick = buildPages(data, true);
+  assert.ok(quick.length < full.length / 5 && quick.length >= kinds.size);
+  for (const p of quick) assert.ok(full.some((x) => x.h === p.h));
+  for (const k of kinds) assert.ok(quick.some((p) => p.kind === k), `quick mode keeps a page of ${k}`);
+  assert.equal(new Set(full.map((p) => `${p.kind}|${p.h}`)).size, full.length, 'no page twice');
+});
