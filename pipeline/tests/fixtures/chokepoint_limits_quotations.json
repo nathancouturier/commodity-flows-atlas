@@ -106,11 +106,11 @@
   },
   {
    "key": "bab-el-mandeb.limits.1",
-   "sentence": "The strait is 26 km (14 nautical miles) wide at its narrowest point, which limits tanker traffic to two 2-mile-wide channels for inbound and outbound shipments.",
+   "sentence": "The strait is 26 km (14 nautical miles) wide at its narrowest point.",
    "address": "https://en.wikipedia.org/wiki/Bab-el-Mandeb",
    "read": "2026-12",
    "quotations": [
-    "The Bab al-Mandab Strait is 26 kilometres (14 nautical miles) wide at its narrowest point, limiting tanker traffic to two 2-mile-wide channels for inbound and outbound shipments."
+    "The Bab al-Mandab Strait is 26 kilometres (14 nautical miles) wide at its narrowest point"
    ]
   },
   {
@@ -124,19 +124,28 @@
   },
   {
    "key": "panama.limits.1",
-   "sentence": "The original locks take Panamax ships, with a beam of up to 32.3 m; the larger locks, in use since 26 June 2016, take New Panamax ships, with a beam of up to 51.25 m and a draft of up to 15.2 m.",
+   "sentence": "The original locks take Panamax ships, with a beam of up to 32.3 m; the larger locks, in use since 26 June 2016, take New Panamax ships, with a beam of up to 51.25 m.",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
    "quotations": [
     "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
     "Width over outer surface of the shell plating: 32.3 m (106 ft).",
     "This was expanded to 51.25 m (168.1 ft) during June 2018.",
-    "New Panamax increases allowable draft to 15.2 m (49.9 ft)",
     "which came into effect when the canal's third set of locks, larger than the original two, opened on 26 June 2016."
    ]
   },
   {
    "key": "panama.limits.2",
+   "sentence": "The Panama Canal Authority offers a draft of 15.24 m (50 feet) in the Neopanamax locks.",
+   "address": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/",
+   "published": "2021-06-14",
+   "quotations": [
+    "Panama Canal Extends Maximum Length Overall and Increases Draft for Neopanamax Locks",
+    "the Canal has announced that it is now offering 15.24 meters (50 feet) draft"
+   ]
+  },
+  {
+   "key": "panama.limits.3",
    "sentence": "When the water level of Lake Gatún is low in an exceptionally dry season, the maximum permitted draft may be reduced.",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
@@ -191,6 +200,15 @@
    "quotations": [
     "on 15 July 1977 the traffic separation scheme became mandatory, for all vessels over 300 gross tonnes."
    ]
+  },
+  {
+   "key": "hormuz.alt.0.0",
+   "sentence": "Atlas note: the capacities above are each pipeline's stated capacity; the EIA's figure that follows is its own, for what the two pipelines together could provide to bypass the strait, and its page does not say how it is derived.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "atlasNote": "The atlas's own sentence: it quotes no passage and holds no figure. What it says of the EIA page is that the page gives no capacity for either pipeline alone and no derivation of its figure, which holds while none of these words is on the saved page.",
+   "notOnPage": ["Petroline", "Habshan", "ADCOP", "derived", "derive", "Yanbu"],
+   "quotations": []
   },
   {
    "key": "hormuz.alt.0.1",

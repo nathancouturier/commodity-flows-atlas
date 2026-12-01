@@ -242,11 +242,16 @@ The quarterly oil flows through the chokepoints (Strait of Hormuz, Suez Canal an
 Good Hope) are the EIA's own table, Table 2 of its Global Energy Security Data, and nothing is scheduled for them. After a
 release run `.venv/bin/python -I pipeline/freight/read_eia_security.py` by hand: it asks for the robots file of
 `www.eia.gov` first, requests the page only if its path is allowed (through the shared downloader, so with its pause and its plain
-identification), parses Tables 2 and 4 and writes `pipeline/cache/eia_steo_security.json` only if every check passes; otherwise it
-prints the reason and the old file stays (`--from-file PAGE.html --read YYYY-MM` reads a saved copy and requests nothing). Then
+identification), parses Tables 2 and 4, checks the whole of both and keeps in `pipeline/cache/eia_steo_security.json` only the cells
+the build uses (the rows of `pipeline/freight/chokepoints.json` written as a table, a row and a quarter, and the cells the sentences of the two
+events below quote: `EVENT_CELLS` in the script), and writes it only if every check passes; otherwise it prints the reason and the old file
+stays (`--from-file PAGE.html --read YYYY-MM` reads a saved copy and requests nothing). The registry says that no page read settles whether these
+totals may be redistributed, so the tracked cache holds no more of the tables than the site shows. Then
 rebuild the chokepoint data with `.venv/bin/python -I pipeline/freight/build_freight.py`: each row of
 `pipeline/freight/chokepoints.json` written as a table, a row and a quarter takes its value from the cache, and the build stops if
-a cell is missing. A newer quarter is one more line of that file. Set the `released` field of `eia-steo-security` in
+a cell is missing (a cell added to that file is kept by reading the page again). A newer quarter is one more line of that file for each
+passage that shows a row of the table: a passage whose rows stop before the last quarter of the table would be tagged "latest" on a
+quarter the table has passed, and a test fails (`web/scripts/chokepoint-flows.test.mjs`). Set the `released` field of `eia-steo-security` in
 `data/sources.json` and in `pipeline/freight/sources_chokepoints.json` to the cache's date, and `known` in
 `pipeline/common/release_watch.json` to the page's date. A test fails if they differ. The impact sentences of the events
 `iran-war-hormuz-2026` and `houthi-saudi-2026` (`pipeline/freight/events.json`) quote figures of this table; a test compares them

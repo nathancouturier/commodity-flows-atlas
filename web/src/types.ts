@@ -937,6 +937,8 @@ export interface Chokepoint {
   limits?: string;
   /** the pages the sentences of `limits` rest on, each with its own address and the date it carries or was read: a passage with `limits` has them */
   limitsSrc?: PageRef[];
+  /** the pages the sentences of `summary` rest on (a summary that states more than the atlas's own data has them), printed under it */
+  summarySrc?: PageRef[];
   traffic?: Fig;
   /** PortWatch's estimated trade volume of the vessels counted, last 28 days (Mt/day) */
   trafficVol?: Fig;

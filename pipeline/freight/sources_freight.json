@@ -5,7 +5,9 @@
   "publisher": "The Baltic Exchange",
   "url": "https://www.balticexchange.com/en/data-services/Circulars/",
   "licence": "The site's terms restrict copying and sharing. Clause 5.1 of the Baltic Exchange Terms and Conditions: no part of the website or its content \"may be copied or reproduced (except for your personal use), shared with third parties, reverse engineered, reverse assembled, or used to create any derivative work (whether in physical or electronic form) without the prior written consent of the Baltic\". The atlas states route changes, cessations and standard-vessel sizes as facts, in its own words, each with a link to the document; it shows no index value (index values are proprietary); it offers no download of this material; it is not affiliated with the Baltic Exchange",
-  "update": "as published"
+  "update": "as published",
+  "access": "Web pages, read by hand",
+  "use": "Benchmark route changes and cessations"
  },
  {
   "id": "pca-vessel-requirements",
@@ -15,7 +17,7 @@
   "licence": "The site's terms restrict commercial use. The Panama Canal Authority's Terms of Use (https://pancanal.com/en/terms-of-use/, read on 25 November 2026) say: \"Copyright @ Panama Canal Authority 2021 – The information, documents, reports, maps and photographs appearing on this site are the property of the Panama Canal Authority; therefore, their modification or alteration, as well as their copying, distribution, transmission, reproduction or publication for commercial or lucrative purposes is prohibited. Their use for commercial or lucrative purposes requires prior express authorization from the Panama Canal Authority.\" The atlas cites one figure of this release as a fact (the 15.24 m draft), with the release's address and its date, 14 June 2021, and copies no text of it; it offers no download of this material (terms to be confirmed)",
   "update": "irregular",
   "access": "Web page, read by hand",
-  "use": "The draft of the Neopanamax locks of the Panama Canal: the release gives 15.24 meters (50 feet), the highest level allowed at the waterway; the greatest width and draft of a ship in the original locks and the greatest beam of a New Panamax ship are in Wikipedia's Panamax article (read November 2026)"
+  "use": "The draft of the Neopanamax locks of the Panama Canal: the release gives 15.24 meters (50 feet), the highest level allowed at the waterway; the greatest width and draft of a ship in the original locks and the greatest beam of a New Panamax ship are in Wikipedia's Panamax article (read November 2026). The same figure is the draft of the Neopanamax locks on the Panama Canal page (physical limits) and on the vessel pages"
  },
  {
   "id": "sca-rules",
@@ -32,16 +34,20 @@
   "name": "The first commercial shipment of iron ore from Simandou has departed for China",
   "publisher": "GMK Center (press; the article names Bloomberg as its source)",
   "url": "https://gmk.center/en/news/the-first-commercial-shipment-of-iron-ore-from-simandou-has-departed-for-china/",
-  "licence": "Public web page, facts cited",
-  "update": "n/a"
+  "licence": "Press article; facts cited with a link (terms to be confirmed)",
+  "update": "n/a",
+  "access": "Web page, read by hand",
+  "use": "One dated event: the first Simandou shipment, as the article of 3 December 2025 reports it (day it left Guinea, ship, destination)"
  },
  {
   "id": "wikipedia-vessel-classes",
-  "name": "Wikipedia ship-size and strait articles (Bulk carrier, Capesize, Valemax, Chinamax, Panamax, Handymax, Handysize, Oil tanker, Suezmax, Aframax, Chemical tanker, LNG carrier, Q-Max, Q-Flex, Malaccamax, Sunda Strait, Lombok Strait, Strait of Dover, Drogden)",
+  "name": "Wikipedia ship-size and strait articles",
   "publisher": "Wikipedia contributors",
   "url": "https://en.wikipedia.org/wiki/Suezmax",
   "licence": "CC BY-SA 4.0 (Wikipedia)",
-  "update": "irregular"
+  "update": "irregular",
+  "access": "Web pages, read by hand",
+  "use": "Vessel class constraints and strait limits. Articles read: Bulk carrier, Capesize, Valemax, Chinamax, Panamax, Handymax, Handysize, Oil tanker, Suezmax, Aframax, Chemical tanker, LNG carrier, Q-Max, Q-Flex, Malaccamax, Sunda Strait, Lombok Strait, Strait of Dover, Drogden, Strait of Malacca, Strait of Hormuz, Bab-el-Mandeb, Bosporus, Strait of Magellan, Singapore Strait, Cape Horn"
  },
  {
   "id": "eia-cab",

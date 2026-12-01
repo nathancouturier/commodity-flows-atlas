@@ -1,0 +1,262 @@
+{
+ "about": "Quotations of the sentences of the summaries of the chokepoint pages (pipeline/freight/chokepoints.json, `summary`, with its pages in `summarySrc`), word for word from the pages they rest on, with each page's address and the day or month it was read or the date it carries: the EIA's World Oil Transit Chokepoints page (last updated 3 March 2026, saved 25 November 2026) and the Wikipedia articles (saved 22 November 2026, or read on 1 December 2026). A sentence is kept under its key; a summary that states only what the atlas's own data hold (\"One of the 28 passages counted by IMF PortWatch.\") has no entry.",
+ "quotations": [
+  {
+   "key": "hormuz.summary.1",
+   "sentence": "The Strait of Hormuz provides the only sea passage from the Persian Gulf to the open ocean.",
+   "address": "https://en.wikipedia.org/wiki/Strait_of_Hormuz",
+   "read": "2026-12",
+   "quotations": [
+    "It provides the only sea passage from the Persian Gulf to the open ocean"
+   ]
+  },
+  {
+   "key": "hormuz.summary.2",
+   "sentence": "In the first half of 2025, total oil flows through the strait were the equivalent of about 20% of global petroleum liquids consumption.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "In the first half of 2025 (1H25)",
+    "In 1H25, total oil flows through the strait averaged 20.9 million b/d, or the equivalent of about 20% of global petroleum liquids consumption"
+   ]
+  },
+  {
+   "key": "hormuz.summary.3",
+   "sentence": "During 2023 to 2025, 20% of the world's liquefied natural gas passed through the strait annually.",
+   "address": "https://en.wikipedia.org/wiki/Strait_of_Hormuz",
+   "read": "2026-12",
+   "quotations": [
+    "During 2023–2025, 20% of the world's liquefied natural gas and 25% of seaborne oil trade passed through the strait annually"
+   ]
+  },
+  {
+   "key": "hormuz.summary.4",
+   "sentence": "Before the 2026 Iran war, the strait had not been closed for any extended time during Middle East conflicts.",
+   "address": "https://en.wikipedia.org/wiki/Strait_of_Hormuz",
+   "read": "2026-12",
+   "quotations": [
+    "Before the 2026 Iran war, the strait had not been closed for any extended time during Middle East conflicts"
+   ]
+  },
+  {
+   "key": "hormuz.summary.5",
+   "sentence": "The closure of the strait caused by Iranian blockades became a major focus during the war.",
+   "address": "https://en.wikipedia.org/wiki/Strait_of_Hormuz",
+   "read": "2026-12",
+   "quotations": [
+    "The closure of the strait caused by Iranian blockades became a major focus during the war"
+   ]
+  },
+  {
+   "key": "malacca.summary.1",
+   "sentence": "As the main shipping channel between the Indian and Pacific oceans, the Strait of Malacca is one of the most important shipping lanes in the world.",
+   "address": "https://en.wikipedia.org/wiki/Strait_of_Malacca",
+   "read": "2026-11",
+   "quotations": [
+    "As the main shipping channel between the Indian and Pacific oceans, it is one of the most important shipping lanes in the world"
+   ]
+  },
+  {
+   "key": "malacca.summary.2",
+   "sentence": "It is the largest chokepoint in the world in terms of oil transit volume, with an estimated 23.2 million b/d of oil flow in the first half of 2025.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "In the first half of 2025 (1H25)",
+    "This strait is the primary chokepoint in Asia and Oceania, with an estimated 23.2 million b/d of oil flow in 1H25",
+    "it is the largest chokepoint in the world in terms of oil transit volume"
+   ]
+  },
+  {
+   "key": "singapore.summary.1",
+   "sentence": "The Singapore Strait is a strait between the Strait of Malacca in the west and the South China Sea in the east.",
+   "address": "https://en.wikipedia.org/wiki/Singapore_Strait",
+   "read": "2026-11",
+   "quotations": [
+    "The Singapore Strait is a 113 km-long (70 mi), 19 km-wide (12 mi) strait between the Strait of Malacca in the west and the South China Sea in the east"
+   ]
+  },
+  {
+   "key": "sunda.summary.1",
+   "sentence": "The Sunda Strait is the strait between the Indonesian islands of Java and Sumatra.",
+   "address": "https://en.wikipedia.org/wiki/Sunda_Strait",
+   "read": "2026-11",
+   "quotations": [
+    "is the strait between the Indonesian islands of Java and Sumatra"
+   ]
+  },
+  {
+   "key": "sunda.summary.2",
+   "sentence": "It connects the Java Sea with the Indian Ocean.",
+   "address": "https://en.wikipedia.org/wiki/Sunda_Strait",
+   "read": "2026-11",
+   "quotations": [
+    "It connects the Java Sea with the Indian Ocean"
+   ]
+  },
+  {
+   "key": "lombok.summary.1",
+   "sentence": "The Lombok Strait is a strait of the Bali Sea connecting to the Indian Ocean, located between the islands of Bali and Lombok in Indonesia.",
+   "address": "https://en.wikipedia.org/wiki/Lombok_Strait",
+   "read": "2026-11",
+   "quotations": [
+    "is a strait of the Bali Sea connecting to the Indian Ocean, and is located between the islands of Bali and Lombok in Indonesia"
+   ]
+  },
+  {
+   "key": "suez.summary.1",
+   "sentence": "The Suez Canal and SUMED pipeline are in Egypt and connect the Red Sea with the Mediterranean Sea.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "The Suez Canal and SUMED pipeline are in Egypt and connect the Red Sea with the Mediterranean Sea"
+   ]
+  },
+  {
+   "key": "suez.summary.2",
+   "sentence": "After Yemen-based Houthi militia attacks on commercial ships transiting the Red Sea started in November 2023, some vessels began taking longer, more costly routes around the Cape of Good Hope, which avoids the Bab el-Mandeb as well as the Suez Canal.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "after Yemen-based Houthi militia attacks on commercial ships transiting the Red Sea started in November 2023, some vessels began taking longer, more costly routes around the Cape of Good Hope, which avoids the Bab el-Mandeb as well as the Suez Canal"
+   ]
+  },
+  {
+   "key": "bab-el-mandeb.summary.1",
+   "sentence": "The Bab el-Mandeb Strait is between the Horn of Africa and the Middle East, connecting the Red Sea to the Gulf of Aden and Arabian Sea.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "The Bab el-Mandeb Strait is between the Horn of Africa and the Middle East, connecting the Red Sea to the Gulf of Aden and Arabian Sea"
+   ]
+  },
+  {
+   "key": "bab-el-mandeb.summary.2",
+   "sentence": "Yemen-based Houthi militia attacks on commercial ships transiting the Red Sea started in November 2023.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "Yemen-based Houthi militia attacks on commercial ships transiting the Red Sea started in November 2023"
+   ]
+  },
+  {
+   "key": "bab-el-mandeb.summary.3",
+   "sentence": "On 20 July 2026, the Houthis announced a marine blockade of ships from Saudi Arabia trying to transit through the Bab al-Mandab.",
+   "address": "https://en.wikipedia.org/wiki/Bab-el-Mandeb",
+   "read": "2026-12",
+   "quotations": [
+    "On 20 July 2026, the Houthis announced that it would stage a marine blockade of ships from Saudi Arabia trying to transit through the Bab al-Mandab"
+   ]
+  },
+  {
+   "key": "panama.summary.1",
+   "sentence": "The Panama Canal connects the Pacific Ocean with the Caribbean Sea and the Atlantic Ocean.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "The Panama Canal connects the Pacific Ocean with the Caribbean Sea and the Atlantic Ocean"
+   ]
+  },
+  {
+   "key": "panama.summary.2",
+   "sentence": "Total oil flows through the canal fell in FY 2024 because of drought, limiting ship traffic.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "Total oil flows through the canal fell in FY 2024 because of drought, limiting ship traffic"
+   ]
+  },
+  {
+   "key": "bosphorus.summary.1",
+   "sentence": "The Bosporus connects the Black Sea with the Sea of Marmara, and the Dardanelles links the Sea of Marmara with the Aegean and Mediterranean Seas.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "The Bosporus is a 17-nautical mile waterway that connects the Black Sea with the Sea of Marmara",
+    "The Dardanelles is a 37-nautical mile waterway that links the Sea of Marmara with the Aegean and Mediterranean Seas"
+   ]
+  },
+  {
+   "key": "danish-straits.summary.1",
+   "sentence": "The Danish Straits are a series of channels that connect the Baltic Sea to the North Sea.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "The Danish Straits are a series of channels that connect the Baltic Sea to the North Sea"
+   ]
+  },
+  {
+   "key": "danish-straits.summary.2",
+   "sentence": "Russia remained the largest oil exporter through the Danish Straits in the first half of 2025.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "In the first half of 2025 (1H25)",
+    "Although Russia remained the largest oil exporter through the Danish Straits in 1H25"
+   ]
+  },
+  {
+   "key": "dover.summary.1",
+   "sentence": "The Strait of Dover is the strait at the narrowest part of the English Channel, marking the boundary between the Channel and the North Sea.",
+   "address": "https://en.wikipedia.org/wiki/Strait_of_Dover",
+   "read": "2026-12",
+   "quotations": [
+    "The Strait of Dover or Dover Strait is the strait at the narrowest part of the English Channel, marking the boundary between the Channel and the North Sea"
+   ]
+  },
+  {
+   "key": "dover.summary.2",
+   "sentence": "It is one of the busiest international seaways in the world, used by over 400 commercial vessels daily.",
+   "address": "https://en.wikipedia.org/wiki/Strait_of_Dover",
+   "read": "2026-12",
+   "quotations": [
+    "The strait is one of the busiest international seaways in the world, used by over 400 commercial vessels daily"
+   ]
+  },
+  {
+   "key": "cape-good-hope.summary.1",
+   "sentence": "The Cape of Good Hope is not a chokepoint but is a major trade route and alternative route to other chokepoints.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "not a chokepoint but is a major trade route and alternative route to other chokepoints"
+   ]
+  },
+  {
+   "key": "cape-good-hope.summary.2",
+   "sentence": "It is an alternative sea route for vessels traveling westward that want to bypass the Gulf of Aden, Bab el-Mandeb Strait, and the Suez Canal.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "The cape is an alternative sea route for vessels traveling westward that want to bypass the Gulf of Aden, Bab el-Mandeb Strait, and the Suez Canal"
+   ]
+  },
+  {
+   "key": "cape-horn.summary.1",
+   "sentence": "Cape Horn is the southernmost headland of the Tierra del Fuego archipelago of southern Chile.",
+   "address": "https://en.wikipedia.org/wiki/Cape_Horn",
+   "read": "2026-11",
+   "quotations": [
+    "Cape Horn is the southernmost headland of the Tierra del Fuego archipelago of southern Chile"
+   ]
+  },
+  {
+   "key": "cape-horn.summary.2",
+   "sentence": "The waters around Cape Horn are particularly hazardous, owing to strong winds, large waves, strong currents and icebergs.",
+   "address": "https://en.wikipedia.org/wiki/Cape_Horn",
+   "read": "2026-11",
+   "quotations": [
+    "The waters around Cape Horn are particularly hazardous, owing to strong winds, large waves, strong currents and icebergs"
+   ]
+  },
+  {
+   "key": "cape-horn.summary.3",
+   "sentence": "The EIA lists Cape Horn among the alternatives to the Panama Canal that add up to 8,000 miles of travel or involve traversing dangerous waterways.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "quotations": [
+    "Alternatives to the Panama Canal include the Straits of Magellan, Cape Horn, and Drake Passage at the southern tip of South America, but these routes add up to 8,000 miles of travel or involve traversing dangerous waterways"
+   ]
+  }
+ ]
+}

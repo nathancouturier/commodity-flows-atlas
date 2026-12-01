@@ -1242,9 +1242,13 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     Security Data", the supplement released on 16 November 2026 to the Short-Term Energy Outlook of 10 November. The page is read by
     hand with `pipeline/freight/read_eia_security.py` (the robots file first; nothing is scheduled) into
     `pipeline/cache/eia_steo_security.json`, and `build_freight.py` copies each cell into its row from that cache: no figure of these
-    rows is typed, and the build stops if a cell is missing. The Suez row is the EIA's "Suez Canal and SUMED Pipeline", the canal and
+    rows is typed, and the build stops if a cell is missing. The reader checks the whole of Tables 2 and 4 and the cache keeps only the
+    cells the rows and the sentences of two events use, so that the tracked file holds no more
+    of the tables than the site shows. Each of the four passages shows the quarters 2Q26 and 3Q26 of the table, the latest it holds, and the
+    page tags the latest quarter of a passage "latest"; the Hormuz page also shows 4Q25, which is the atlas's own choice of the last full quarter
+    before the strikes of 28 February 2026, said so in its note ("Atlas note"), not the EIA's label. The Suez row is the EIA's "Suez Canal and SUMED Pipeline", the canal and
     the pipeline together. The EIA writes that tanker tracking data for the 2026 volumes of Hormuz "are being revised frequently";
-    the row says so. The table's source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the
+    the rows of 2026 say so. The table's source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the
     EIA's own analysis, and the page says that the data rest on information that ships broadcast through AIS signals: the atlas
     publishes the EIA's quarterly totals through a passage, no vessel position, and the registry entry says that no page read settles
     whether these totals may be redistributed, so no download of them is offered.
@@ -1273,7 +1277,13 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   removed or re-sourced to the page that does hold them, and an instruction addressed to the visitor is never a limit. A depth that a
   page gives for a channel is shown as a depth, not as a draught limit, unless the page says so. The capacities of the pipelines of the
   atlas's own layer are the layer's stated capacities (the infobox of each Wikipedia article, with the month read); the EIA's own figure
-  for the two Hormuz pipelines together is shown beside them with its definition, and the two are neither added nor reconciled. Every
+  for the two Hormuz pipelines together is shown beside them, and the two are neither added nor reconciled: the note says that the capacities are each
+  pipeline's stated capacity, that the EIA's figure is its own for the two together, and that its page does not say how it is derived (the EIA's page
+  gives no capacity for either pipeline alone). The Neopanamax draft of the Panama page is the Panama Canal Authority's 15.24 m, as on the vessel pages,
+  with its release of 14 June 2021; Wikipedia gives the beam and the effect of the lake. The Bab el-Mandeb block gives the widths and depths that the article gives for the two
+  channels either side of Perim; the article's "two 2-mile-wide channels" for tanker traffic, which it does not tie to them, is not published. The `summary` that opens each passage page says only what a page
+  says: each of its sentences is kept with its page in `pipeline/tests/fixtures/chokepoint_summaries_quotations.json` and the pages are printed under it
+  (`summarySrc`); a passage that no page read describes says that it is one of the 28 that IMF PortWatch counts. Every
   such sentence is kept word for word, with its page, in `pipeline/tests/fixtures/chokepoint_limits_quotations.json`, and a test holds
   each figure of the text to its quotation. The pages are read by hand each January with the Baltic figures (`docs/UPDATING.md`); no
   encyclopaedia page is watched.

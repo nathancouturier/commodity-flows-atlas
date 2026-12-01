@@ -416,7 +416,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   schedule, as "Data to" and "Last successful update" in the About window. The EIA material used includes the International
   Energy Data, the country analysis briefs (refinery towns and ports of entry of the gateway tables, the Saudi coast
   rule), the company-level crude and products imports, the refinery capacity report and the natural gas data, and the
-  quarterly oil flows through four chokepoints of Table 2 of the "Global Energy Security Data" (the supplement of 16 November 2026 to the
+  quarterly oil flows through four chokepoints (the quarters 2Q26 and 3Q26, and 4Q25 for Hormuz) of Table 2 of the "Global Energy Security Data" (the supplement of 16 November 2026 to the
   Short-Term Energy Outlook, https://www.eia.gov/outlooks/steo/report/energysecurity/article.php, read 25 November 2026). That table's
   source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the EIA's own analysis: the atlas
   publishes the EIA's quarterly totals through a passage, not vessel positions, and the totals are not covered by this line either:

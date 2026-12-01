@@ -613,6 +613,28 @@ rejects('a page whose updated day does not exist', withPages([eiaPage({ updated:
 rejects('a page whose published day is written as text', withPages([eiaPage({ updated: undefined, published: '17 September 2014' })]), 'published "17 September 2014" is not an ISO date');
 rejects('a page whose month read has a day', withPages([wikiPage({ read: '2026-11-22' })]), 'read "2026-11-22" is not a month');
 rejects('a page whose month read is month 13', withPages([wikiPage({ read: '2026-13' })]), 'read "2026-13" is not a month');
+// the label names the article: with none, two articles of one publisher print as one page
+rejects('a page with no label', withPages([wikiPage({ label: undefined })]), 'has no label');
+rejects('a page with a null label', withPages([wikiPage({ label: null })]), 'has no label');
+rejects('a page with an empty label', withPages([wikiPage({ label: '' })]), 'label is empty');
+rejects('a page whose label is only white space', withPages([wikiPage({ label: '  ' })]), 'label is empty');
+rejects('a page of an alternative that has no label', withPages([eiaPage()], [eiaPage({ label: undefined })]), 'alternatives[0].src[0]: has no label');
+rejects('a page of a vessel class that has no label', withStatements((d) => { delete d.classes[0].canalsSrc.suez[1].label; }), 'has no label');
+const withSummary = (summarySrc) => (d) => { d.sources = [{ id: 'eia-chokepoints' }, { id: 'wikipedia-vessel-classes' }]; d.chokepoints[0].summary = 'It is a strait.'; d.chokepoints[0].summarySrc = summarySrc; };
+test('a summary with its pages passes', () => {
+  assert.deepEqual(run(withSummary([eiaPage(), wikiPage()])).errors, []);
+});
+rejects('a page of a summary with no label', withSummary([wikiPage({ label: undefined })]), 'summarySrc[0]: has no label');
+rejects('a page of a summary with no date', withSummary([eiaPage({ updated: undefined })]), 'summarySrc[0]');
+rejects('a page of a summary whose source id is unknown', withSummary([eiaPage({ s: 'nowhere' })]), 'summarySrc[0]: source id "nowhere"');
+rejects('an empty list of pages for a summary', withSummary([]), 'has an empty summarySrc');
+test('the real files: every page of the passages and of the vessel classes has a label', () => {
+  const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/freight/${f}`, import.meta.url), 'utf8'));
+  const pages = read('chokepoints.json').flatMap((c) => [...(c.limitsSrc ?? []), ...(c.summarySrc ?? []), ...(c.alternatives ?? []).flatMap((a) => a.src ?? [])]);
+  const vessel = read('vessel-classes.json').flatMap((c) => [...(c.constraintsSrc ?? []), ...Object.values(c.canalsSrc ?? {}).flat()]);
+  assert.ok(pages.length > 20 && vessel.length > 50, `${pages.length} passage pages and ${vessel.length} vessel pages are read`);
+  for (const p of [...pages, ...vessel]) assert.ok(typeof p.label === 'string' && p.label.trim(), `${p.s} ${p.url}`);
+});
 rejects('a page of an alternative that has no date', withPages([eiaPage()], [eiaPage({ updated: undefined })]), 'alternatives[0].src[0]');
 rejects('a page of an alternative whose source id is unknown', withPages([eiaPage()], [eiaPage({ s: 'nowhere' })]), 'alternatives[0].src[0]: source id "nowhere"');
 test('a folder with no registry is not checked for source ids', () => {

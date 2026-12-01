@@ -33,8 +33,9 @@
  *  - the share rows of a chokepoint (chokepoints.json, `shares`): no note that names a third party the figure was read through ("via" and a capitalised name,
  *    "as reported by ..."), and a row whose source is the EIA's Global Energy Security Data (`eia-steo-security`) has a quarter ("2Q26") for its year;
  *  - the pages a sentence of a chokepoint page rests on (chokepoints.json): a passage with `limits` has a non-empty `limitsSrc`, and every page of
- *    `limitsSrc` and of `alternatives[].src` has a source id of sources.json, its own address (starting https://) and exactly one date: `y` (an integer
- *    year), `published` or `updated` (an ISO day) or `read` ("YYYY-MM"); the old `limitsS` is gone;
+ *    `limitsSrc` and of `alternatives[].src` has a source id of sources.json, its own address (starting https://), a label (the name of its article) and
+ *    exactly one date: `y` (an integer year), `published` or `updated` (an ISO day) or `read` ("YYYY-MM"); the old `limitsS` is gone; the pages of a
+ *    `summary` (`summarySrc`) are held to the same rules and are never empty;
  *  - events (freight/events.json): unique ids, a date, every chokepoint, commodity, country and asset an event names
  *    exists in the atlas (the commodity catalogue, the country index, the infrastructure files); an optional date of
  *    check, other source pages (`also`) and price series (`series`: a commodity of the atlas and a series of prices/index.json
@@ -138,6 +139,8 @@ export function validateFreight(root, errors) {
     if (c.limitsSrc !== undefined && !c.limits) errors.push(`freight/chokepoints.json: ${c.id} has limitsSrc and no limits`);
     if (c.limitsS !== undefined) errors.push(`freight/chokepoints.json: ${c.id} still has limitsS, which limitsSrc replaces`);
     pages(c.limitsSrc, 'limitsSrc');
+    pages(c.summarySrc, 'summarySrc');
+    if (c.summarySrc !== undefined && !(Array.isArray(c.summarySrc) && c.summarySrc.length)) errors.push(`freight/chokepoints.json: ${c.id} has an empty summarySrc`);
     (c.alternatives ?? []).forEach((a, j) => pages(a?.src, `alternatives[${j}].src`));
     for (const e of c.estimates ?? []) {
       if (/PortWatch's (?:volume|estimate for all)/.test(e.f?.n ?? '')) errors.push(`freight/chokepoints.json: ${c.id} ${e.p ?? e.k}: the note of the ship type is repeated in the estimate (it belongs to typeNotes)`);
@@ -346,13 +349,17 @@ function validateRoutingEdition(sources, bad) {
 
 /**
  * What is wrong with a page named by a block of sentences (`limitsSrc` and `alternatives[].src` of chokepoints.json; the vessel classes use the
- * same shape), or null: a source id of the registry (`sourceIds`, when the registry is there), the page's own address, and exactly one date.
+ * same shape), or null: a source id of the registry (`sourceIds`, when the registry is there), the page's own address, its label (the name of its
+ * article) and exactly one date.
  */
 export function pageRefProblem(p, sourceIds) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return 'is not an object';
   if (typeof p.s !== 'string' || !p.s || (sourceIds && !sourceIds.has(p.s))) return `source id "${p.s}" is not in sources.json`;
   if (typeof p.url !== 'string' || !/^https:\/\/\S+$/.test(p.url)) return `address "${p.url}" is not an address starting https://`;
-  if (p.label !== undefined && (typeof p.label !== 'string' || !p.label)) return 'label is empty';
+  // the label names the article ("Wikipedia, Suezmax"): with none the line prints the publisher's short name, and two articles of one publisher
+  // read as the same page
+  if (p.label === undefined || p.label === null) return 'has no label (the name of its article, such as "Wikipedia, Suezmax")';
+  if (typeof p.label !== 'string' || !p.label.trim()) return 'label is empty';
   const given = ['y', 'published', 'updated', 'read'].filter((k) => p[k] !== undefined && p[k] !== null);
   if (given.length !== 1) return `has ${given.length ? given.join(' and ') : 'none'} of y, published, updated and read: it needs exactly one`;
   const [k] = given;
