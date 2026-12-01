@@ -67,7 +67,9 @@ important points and about fifteen minor or older ones: the first bullet of the 
 trade flow comes from CEPII BACI, one screen above the corrected sentence; and a new test counted exactly the
 routes that end beside the products pipeline at Houston, five of which are corridors that the yearly build
 redraws (a second test counted the Container routes, all four of them such corridors). Two small packages
-corrected these and the minor points, and one reader checked those two packages before publication.
+corrected these and the minor points. One reader then checked those two packages: a product miswritten in a note
+(8,077.7 for 8,077.5 t; the figure shown was right) was corrected, and two minor points are left for the next
+release (see "Known limits").
 
 ### Names on the map
 
@@ -222,7 +224,15 @@ corrected these and the minor points, and one reader checked those two packages 
 - 2,252 unit tests (2,121 at the tenth release; 118 skip without the raw downloads) and 410 web tests (207), all passing without the raw
   downloads and with the variables a GitHub machine sets; the checks of GitHub rehearsed on a fresh clone. The
   script of the site stands at 578 of its 600 kB (the map library apart: 1,054 kB), the styles at 175 kB, the
-  lettering of the map at 51 of its 60 kB, the data at 38,126 of 42,400 kB.
+  lettering of the map at 51 of its 60 kB, the data at 38,127 of 42,400 kB.
+- On a frozen copy of the final state, served as GitHub Pages serves it (a missing file answers 404): the four
+  check scripts (19, 50, 25 and 29 checks) and the five browser suites pass; 1,396 pages (every commodity,
+  country, passage, route, vessel class, event and asset page, and 402 lane pages) were read and compared with the
+  tenth release: 1,386 read the same, and the ten that differ do so through the company entries (the LNG page, the
+  pages of Belgium, Bermuda, Canada and the United States, five tanker class pages).
+- **Published on 1 December 2026 at 12:55 UTC** (commit `d6548c4`; GitHub's checks and deployment green in ten
+  minutes). On the public site the same four scripts pass (123 checks), and a page opened on the Freight tab makes
+  no failed request.
 
 ## Tenth release (26 November 2026): what changed
 
@@ -1768,6 +1778,14 @@ These were needed to finish the work; each is reversible.
   the hover names each. A click on an icon that lies under a lane or a route opens the line, while the hover
   shows the icon; and where a sea lane and a freight route overlap, which of the two takes the hover and the
   click depends on which of their files arrived first (both as at the tenth release).
+- The switch "Physical flows" of the controls and the Data freshness tab still describe every flow between
+  countries as customs data of CEPII BACI; those of metallurgical coal come from the EIA and the Queensland
+  Government, as the Method tab says.
+- The page of the platinum-group metals asks for a file of yearly series that does not exist (a failed request in
+  the browser's console, nothing missing on the page), as at the tenth release.
+- The test of the routes beside the products pipeline still requires that no route, hand-written or generated,
+  runs beside the pipeline's New York end: a corridor that a yearly build drew there would hold back that
+  publication until the test is narrowed.
 - **Company figures.** 315 of the 435 entries have no figure. The figures read on sec.gov are those of the
   latest annual reports as first filed: two amended filings (Mosaic's 10-K/A of March 2026, Cosan's
   20-F/A of October 2026) were not read. 13 of the 83 requests followed the previous answer by less than 3

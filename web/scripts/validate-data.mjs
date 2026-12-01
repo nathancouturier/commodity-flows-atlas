@@ -399,6 +399,16 @@ function checkCommodityTables() {
     }
   }
   const hdir = path.join(dir, 'history');
+  // the index says `history` of exactly the commodities that have a file there (the page asks for the file only when it does)
+  const withFile = new Set(fs.existsSync(hdir) ? fs.readdirSync(hdir).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : []);
+  const flagged = new Set();
+  try {
+    for (const e of JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'))) if (Array.isArray(e.has) && e.has.includes('history')) flagged.add(e.id);
+  } catch {
+    // an index that cannot be read is reported by its own check
+  }
+  for (const id of flagged) if (!withFile.has(id)) errors.push(`commodities/index.json: ${id} says it has a history but commodities/history/${id}.json does not exist`);
+  for (const id of withFile) if (!flagged.has(id)) errors.push(`commodities/index.json: ${id} has commodities/history/${id}.json but its \`has\` list does not say history`);
   if (!fs.existsSync(hdir)) return;
   let bytes = 0;
   for (const f of fs.readdirSync(hdir)) {

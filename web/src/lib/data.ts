@@ -39,9 +39,14 @@ export function loadProfile(iso3: string): Promise<CountryProfile | null> {
   );
 }
 
-/** A commodity's tables by country and year (data/commodities/history), null when it has none. */
+/**
+ * A commodity's tables by country and year (data/commodities/history), null when it has none: the file is asked for only when the
+ * catalogue says the commodity has one (`has` of commodities/index.json), so a page without it makes no request that fails.
+ */
 export function loadHistory(id: string): Promise<CommodityHistory | null> {
-  return loadOptional<CommodityHistory>(`commodities/history/${id}.json`);
+  return loadOptional<CommodityMeta[]>('commodities/index.json').then((list) =>
+    list?.find((c) => c.id === id)?.has.includes('history') ? loadOptional<CommodityHistory>(`commodities/history/${id}.json`) : null,
+  );
 }
 
 // ---------------------------------------------------------------- catalogue (loaded at start)

@@ -393,6 +393,36 @@ try {
     fs.rmSync(ptDir, { recursive: true, force: true });
     assert.match(refused('no folder'), /freight\/port-traffic: missing, and \d+ port assets carry a PortWatch id/);
   });
+  ok('the index says history of exactly the commodities that have a history file, both ways', () => {
+    const histDir = path.join(data, 'commodities', 'history');
+    const withFile = fs.readdirSync(histDir).map((f) => f.slice(0, -5));
+    const index = JSON.parse(fs.readFileSync(path.join(data, 'commodities', 'index.json'), 'utf8'));
+    const flagged = index.filter((e) => e.has.includes('history')).map((e) => e.id);
+    assert.deepEqual([...flagged].sort(), [...withFile].sort(), 'the published index and folder agree');
+    // a commodity that has a file but whose entry lacks the word
+    let undo = edit('commodities/index.json', (doc) => {
+      const e = doc.find((x) => x.id === withFile[0]);
+      e.has = e.has.filter((h) => h !== 'history');
+    });
+    let r = run();
+    undo();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`${withFile[0]}.json but its \`has\` list does not say history`));
+    // an entry that says history with no file behind it
+    const bare = index.find((e) => !withFile.includes(e.id));
+    if (bare) {
+      undo = edit('commodities/index.json', (doc) => doc.find((x) => x.id === bare.id).has.push('history'));
+    } else {
+      const file = path.join(histDir, `${withFile[0]}.json`);
+      const before = fs.readFileSync(file);
+      fs.rmSync(file);
+      undo = () => fs.writeFileSync(file, before);
+    }
+    r = run();
+    undo();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /says it has a history but commodities\/history\/.+\.json does not exist/);
+  });
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
