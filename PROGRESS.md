@@ -187,8 +187,9 @@ Two packages corrected them, one for each reviewer.
   EIA asks for is not yet printed with their figures. The six other entries that quote the request give a date of the
   EIA's in their own text or in the note printed with their figures.
 - The yearly job: when the FAO's files are unchanged but the date the FAO gives for them moved, or can no longer be
-  read, the step that downloads them reports a change, so that the rebuild rewrites the registry's citation. The first
-  run of the job after this release reports that change once.
+  read, the step that downloads them reports a change, so that the rebuild rewrites the registry's citation. The step
+  is skipped until 80 days have passed since its last success (22 November 2026), so its first run that is not skipped,
+  from 10 February 2027, reports that change once.
 - Tests: the test of the committed registry's citations holds in every state a job can leave (it checks the form of
   each citation, and its words where the builder's text rests on the same facts), and a new test runs the registry's
   writer on copies of today's files; two page tests warn instead of failing, in the soft mode of a scheduled update,
@@ -244,7 +245,8 @@ assistive technology gets", says so and states what is claimed.
   twenty seconds of the key, so that a slow first load does not lose it, unless the focus has moved elsewhere in the
   meantime, a pointer has been pressed, or the address has changed (a move back or forward in the history, an edited
   address); a click and a restored address never move it. One listener for the keyboard serves the pages and
-  the drawers. A price result chosen with Enter in the Search takes the focus into the price drawer. Escape gives the
+  the drawers. The "Price history" button of a page used with Enter takes the focus into the price drawer; a price
+  result chosen with Enter in the Search opens the drawer and leaves the focus on the page body (see the limits). Escape gives the
   focus back to the control that opened what it closes (the Prices or History button, the About button, the Search
   field for a page opened from a result, a passage marker for a page opened from it; the "Price board" button for the price board); a
   page opened by the address or by a click on the map has no opener, and the focus stays on the page body. One Escape
@@ -681,16 +683,26 @@ script imports it statically; this is unchanged.
   32 of 40 kB, the data at 38,278 of 42,400 kB.
 - Static pages: the validator of the pages, the size step, the data validators and the page tests pass as they are and
   with the variables a GitHub machine sets. The soft mode of a scheduled update was proved on a damaged copy of the data.
-- On a frozen copy of the final state, served as GitHub Pages serves it (a missing file answers 404): [result: the four check
-  scripts of a release pass ([checks per script]), and so do the five browser suites and the browser check of sources
-  and years ([provenance pages] pages at two widths, every excused line matched)].
-- [pages read] pages were read (every commodity, country, passage, route, vessel-class and event page, the lane pages and the
-  asset pages) and the [pages compared] that the reading of the twelfth release also holds were compared with it:
-  [pages unchanged] read the same; the others differ by what this release adds or rewrites.
-- [LAST READING RESULT: written by the orchestrator]
-- **Published on [DATE] at [TIME] UTC** (commit `[COMMIT]`; GitHub's checks and deployment [result] in [minutes]
-  minutes). [On the public site the same four scripts pass ([public checks] checks), and the list of what only the public
-  site can show (below) was read: result].
+- On a frozen copy of the assembled state, served as GitHub Pages serves it (a missing file answers 404): the four check
+  scripts of a release pass (19, 50, 25 and 29 checks), and so do the five browser suites and the browser check of
+  sources and years (193 pages at two widths, every excused line matched). The copy is the state before the last edits
+  of this record, which changed one clause of the release notes that the About window shows, the record itself and one
+  test; the four scripts were run again on the final state.
+- 345 pages were read, one in four of the commodity, country, passage, route, vessel-class, event and asset pages, none
+  with an error or a missing value, and compared with the reading of the twelfth release: 223 read the same; 121 differ
+  by what this release adds or corrects (the text of a chart for a screen reader and the table of the annual chart on
+  the route, passage and port pages, the reworded note of the corridor share, the restated statements of two vessel
+  classes, a doubled full stop removed on four country pages); one pairs two assets that share an identifier (the port
+  and the refinery of Mina Al-Ahmadi), so its difference says nothing. The lane pages were read by the check of sources
+  and years.
+- A last independent reviewer read the two packages of corrections and this record on that frozen copy: the thirteen
+  points are closed (the tablet's view is left as a limit), no credit is lost or added on the pages, the status line
+  gives no partial count and the focus is not taken back from a visitor who moved it. It found one statement of this
+  record and of the changelog that the application does not hold: a price result chosen with Enter in the Search was
+  said to take the focus into the price drawer, where the drawer opens and the focus stays on the page body. The
+  statement was removed and the behaviour is listed as a limit. Its three minor points: the wording on the yearly job's
+  first reported change (corrected above), a test that no longer noticed an EIA entry that had lost its citation
+  (tightened), and the EIA named twice in the closing line of one page (kept, and listed with the choices).
 
 On the public site, after publication, to read: the root document with scripts off (the name, the sentences, the notice
 and its runs of links, 85 of them in the frozen copy, no sideways scroll at 390 px) and with scripts on (one request for `data/freight/lanes-overview.json`
@@ -2633,8 +2645,9 @@ These were needed to finish the work; each is reversible.
    - **The focus after a click in a dropdown** goes to the dropdown's summary, where it used to go to the page body: it
      is the hand-back that Escape already did. A "no" gives the page body back after a click.
    - **Keyboard focus into the drawers and the pages.** Prices and History take the focus when opened with Enter or
-     Space, and a price result chosen with Enter in the Search, or the "Price history" button of a page used with
-     Enter, also takes the focus into the drawer, as a page opened from the Search takes it to its heading. A drawer or
+     Space, and the "Price history" button of a page used with Enter also takes the focus into the drawer, as a page
+     opened from the Search takes it to its heading (a price result chosen with Enter in the Search does not: the
+     drawer opens and the focus stays on the page body, see the limits). A drawer or
      bar opened from the keyboard shows a 2 px accent ring inside its box (none after a click). The ring was first left
      out, as the next Tab shows the first control's ring; a reviewer saw a focused element with nothing to show it, and
      the ring is a visible change for keyboard visitors. A "no" takes the ring out (one rule covers both boxes) and puts
@@ -2870,8 +2883,10 @@ These were needed to finish the work; each is reversible.
      not as a job: GitHub's checks hold no browser, and a full run took 52 minutes on a loaded machine. A "no" makes it a
      scheduled step with its own cost, or drops the claim that the Guide's sentences are still true at each release.
    - **The closing line of a page prints a citation that is a sentence after the list of publishers,** and a page
-     whose only credits are such sentences carries no label "Data:". A "no" returns one list joined by semicolons, which
-     printed "Data: Source: ..." and "CC-BY-4.0.;".
+     whose only credits are such sentences carries no label "Data:". A publisher that two entries of the registry name
+     is printed for each (on the page of the Suez Canal the EIA stands in the list with its licence and in the dated
+     sentence), because each entry states something the other does not. A "no" returns one list joined by semicolons,
+     which printed "Data: Source: ..." and "CC-BY-4.0.;".
    - **The status line names the choice alone when it does not know every count yet** ("Natural gas." where it could
      say "Natural gas: 0 seaborne lanes shown." before the overland flows were counted). A "no" returns the partial
      count.
@@ -3248,6 +3263,10 @@ These were needed to finish the work; each is reversible.
   every count.
 - **A click on an empty part of the page after Enter in the Search does not cancel the Search's wish for the focus.**
   The heading of the page then takes the focus when it arrives; a Tab cancels it.
+- **A price result chosen with Enter in the Search does not take the focus into the price explorer.** The explorer
+  opens and the focus is left on the page body, where a page chosen the same way takes the focus to its heading and
+  the "Price history" button of a page takes it into the explorer. Found by the last reading of this release, in the
+  record, which said the opposite; left for the release that rebuilds the price explorer.
 
 ## Open questions for the owner
 
@@ -3462,12 +3481,14 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     component and one test each). (b) A visible "Table" button under the annual volume chart of every lane and route page
     (it would be a new control)? Default: not built; the hidden table stays. (c) The sentence added to "Known limits"
     of the About window ("The lanes, routes, assets and country fills are drawn on a canvas and cannot be reached one
-    by one ..."): keep? Default: added. (d) A price result chosen with Enter in the Search now takes the focus into the
-    price drawer: should the Search keep the focus in its own field? Should the status line say something for a page
+    by one ..."): keep? Default: added. (d) A page chosen with Enter in the Search takes the focus to its heading: should the Search keep
+    the focus in its own field? A price result chosen the same way opens the price explorer and leaves the focus on the
+    page body: should it take the focus into the explorer, as the "Price history" button of a page does (it would come
+    with the rebuilt price explorer of the next release)? Should the status line say something for a page
     opened with the keyboard whose heading did not take the focus (the focus is taken when the page arrives, within
     twenty seconds, unless it has moved), which today is silent? Is the colouring that follows a commodity choice allowed to stay silent (the
-    alternative is one longer sentence that adds the colouring, its year and its source)? Default: the focus goes into the
-    drawer; silent; silent. (e) Is "seaborne lanes" acceptable in the status sentences and in the map's hidden
+    alternative is one longer sentence that adds the colouring, its year and its source)? Default: the heading takes the focus, and the
+    explorer will; silent; silent. (e) Is "seaborne lanes" acceptable in the status sentences and in the map's hidden
     description for every commodity, or should "seaborne" appear only when a commodity also has overland or pipeline
     flows? Is the ring inside the Prices drawer and the History bar, shown only when they are opened with the keyboard,
     acceptable as a visible change, or should the earlier behaviour (no ring) return? Default: always "seaborne"; the

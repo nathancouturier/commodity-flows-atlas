@@ -462,9 +462,12 @@ class RealRegistry(unittest.TestCase):
         for s in self.reg:
             built = cite.build(s, self.facts)
             if "cite" not in s:
-                # the registry may be behind the status for the entries the builder knows (the facts give a citation the writer has not yet written); no other entry has a citation
+                # the registry may be behind the status for the FAO's and CEPII's entries (the facts give a citation the writer has not yet written); no other entry has a citation,
+                # and no job rewrites the facts of the EIA's two entries (a date typed in the registry, the meta file of coal): an EIA entry that lost its citation is a damaged registry
                 if s["id"] not in known:
                     self.assertIsNone(built, f"{s['id']}: the facts give a citation to an entry the builder does not know")
+                elif s["id"] in cite.EIA_IDS:
+                    self.assertIsNone(built, f"{s['id']}: the facts give a citation that the registry does not hold")
                 continue
             seen += 1
             self.assertIsInstance(s["cite"], str)

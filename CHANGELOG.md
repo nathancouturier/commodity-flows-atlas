@@ -50,7 +50,8 @@ releases: the About window's "What changed" lists them. The full account of each
 - For the keyboard and for screen readers: after a choice in the Controls the focus stays on the dropdown; Prices,
   History and a page opened with Enter or Space take the focus when they arrive, within twenty seconds, unless the
   focus has moved meanwhile; Prices and History show a ring inside their box, and Escape gives the focus back to the
-  control that opened what it closes, a passage marker included; a price result chosen with Enter in the Search opens the price drawer with the focus in it; the
+  control that opened what it closes, a passage marker included; the "Price history" button of a page used with Enter
+  takes the focus into the price drawer; the
   colour choice of the Controls is a group of buttons; the table of a port has a header row; the small trend lines of
   the passages board and the arrow glyphs of the folds are no longer read out; the monthly energy tables say what
   their percentage is against; the message "Weekly port traffic is not available." is announced when it appears. On a tablet, "Reset view" removes a
