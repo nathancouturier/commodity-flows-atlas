@@ -1,0 +1,109 @@
+{
+ "about": "Quotations of a few cells and sentences, each with its page, from the pages that give the factors of the units the price drawer offers (pipeline/common/constants.py, pipeline/prices/units.py), kept word for word so that the quotations of constants.py can be compared with them on every machine. Nothing else of these pages is copied here, no table: the pages belong to their publishers. Where a page writes a number and its unit with a non-breaking space, or puts a footnote mark after a sentence, the quotation writes a plain space and leaves the mark out.",
+ "read": "2026-12-02",
+ "pages": {
+  "nist_b8": {
+   "title": "NIST Guide to the SI, Appendix B.8: Factors for Units Listed Alphabetically",
+   "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8",
+   "read": "2026-12-01",
+   "page_dates": "Created February 1, 2016, Updated August 18, 2025",
+   "rule": "Factors in boldface are exact",
+   "rows": {
+    "metric_ton": {"from": "ton, metric (t)", "to": "kilogram (kg)", "multiply_by": "1.0", "power": "E+03", "boldface": true},
+    "btu_it": {"from": "British thermal unit IT (Btu IT)", "to": "joule (J)", "multiply_by": "1.055 056", "power": "E+03", "boldface": false},
+    "kilowatt_hour": {"from": "kilowatt hour (kW · h)", "to": "joule (J)", "multiply_by": "3.6", "power": "E+06", "boldface": true},
+    "pound": {"from": "pound (avoirdupois) (lb)", "to": "kilogram (kg)", "multiply_by": "4.535 924", "power": "E-01", "boldface": false},
+    "barrel_petroleum": {"from": "barrel [for petroleum, 42 gallons (U.S.)] (bbl)", "to": "liter (L)", "multiply_by": "1.589 873", "power": "E+02", "boldface": false},
+    "gallon_us": {"from": "gallon (U.S.) (gal)", "to": "liter (L)", "multiply_by": "3.785 412", "power": "E+00", "boldface": false}
+   }
+  },
+  "nist_terms": {
+   "title": "NIST, Copyrights and disclaimers",
+   "url": "https://www.nist.gov/copyrights-disclaimers",
+   "read": "2026-12-01",
+   "quotations": {
+    "use_of_nist_information": "With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may be distributed or copied. Use of appropriate byline/photo/image credits is requested."
+   }
+  },
+  "eia_units": {
+   "title": "Units and calculators explained, U.S. Energy Information Administration (EIA)",
+   "url": "https://www.eia.gov/energyexplained/units-and-calculators/",
+   "read": "2026-12-01",
+   "quotations": {
+    "barrel_equivalents": "Barrel equivalents for different fuel types. For example, 1 barrel of: Crude oil or petroleum products 42 U.S. gallons",
+    "kilowatthour": "Electricity 1 kilowatthour=3,412 Btu",
+    "btu_content": "The Btu content of fuels varies slightly from country to country because the fuels come from different places, giving them slightly different characteristics."
+   },
+   "searched_for": "a number of barrels per tonne of crude oil, of a named crude or of propane: the page gives none"
+  },
+  "ers_ah697": {
+   "title": "USDA Economic Research Service, Agricultural Handbook 697 (June 1992), table 5: Factors for converting domestic and metric weights and measures commonly used for agricultural commodities",
+   "url": "https://ers.usda.gov/sites/default/files/_laserfiche/publications/41880/33132_ah697_002.pdf",
+   "read": "2026-11-23",
+   "quotations": {
+    "bushel_60": "60-pound bushel of wheat, white potatoes, and soybeans",
+    "bushel_60_per_tonne": "1 metric ton = 36.7437 bushels",
+    "bushel_56": "56-pound bushel of shelled corn, rye, sorghum grain, and flaxseed",
+    "bushel_56_per_tonne": "1 metric ton = 39.368 bushels",
+    "bushel_48": "48-pound bushel of barley, buckwheat, and apples",
+    "bushel_48_per_tonne": "1 metric ton = 45.9296 bushels",
+    "pound_misprint": "1 pound = 0.455 924 kilogram"
+   }
+  },
+  "ers_website": {
+   "title": "Economic Research Service, Website",
+   "url": "https://www.ers.usda.gov/about-ers/policies-and-standards/website",
+   "read": "2026-12-01",
+   "quotations": {
+    "follows_usda": "ERS follows the website policies of USDA. Visit USDA Policies and Links for more information."
+   },
+   "note": "the page it points to, https://www.usda.gov/policies-and-links, was not read: https://www.usda.gov/robots.txt answered 403 (Access Denied) to the research client on 1 December 2026, twice"
+  },
+  "wikipedia_bushel": {
+   "title": "Bushel, Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Bushel",
+   "read": "2026-12-02",
+   "quotations": {
+    "mass_or_weight": "Bushels are now most often used as units of mass or weight rather than of volume.",
+    "standard_weight": "This is done by assigning a standard weight to each commodity that is to be measured in bushels.",
+    "barley": "Barley: 48 lb (21.7724 kg)",
+    "maize": "Shelled maize (corn) at 15.5% moisture by weight: 56 lb (25.4012 kg)",
+    "wheat": "Wheat at 13.5% moisture by weight: 60 lb (27.2155 kg)",
+    "soybeans": "Soybeans at 13% moisture by weight: 60 lb (27.2155 kg)"
+   },
+   "note": "the article names no sorghum"
+  },
+  "wikipedia_barrel": {
+   "title": "Barrel (unit), Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Barrel_(unit)",
+   "read": "2026-12-02",
+   "quotations": {
+    "no_single_conversion": "Since different varieties of petroleum have different densities, however, there is not a single conversion between mass and volume.",
+    "crude_6_5": "In contrast, one tonne of crude oil might occupy 6.5 barrels (1,030 litres; 273 US gallons)",
+    "between_6_and_8": "Overall, the conversion is usually between 6 and 8 barrels (954 and 1,270 litres; 252 and 336 US gallons) per tonne."
+   },
+   "searched_for": "a number of barrels per tonne of Brent, WTI or Dubai, or of propane, with a source of its own: the page gives none; it gives one figure for crude oil in general and a range, without naming a crude"
+  },
+  "wikipedia_boe": {
+   "title": "Barrel of oil equivalent, Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Barrel_of_oil_equivalent",
+   "read": "2026-12-02",
+   "quotations": {
+    "depends_on_density": "Since this is a measurement of mass, any conversion to barrels of oil equivalent depends on the density of the oil in question, as well as the energy content.",
+    "typical_range": "Typically 1 tonne of oil has a volume of 1.08 to 1.19 cubic metres (6.8 to 7.5 bbl)."
+   },
+   "searched_for": "a number of barrels per tonne of Brent, WTI or Dubai, or of propane, with a source of its own: the page gives none; it gives a range for oil in general"
+  }
+ },
+ "entries": {
+  "KG_PER_TONNE": ["nist_b8.rows.metric_ton"],
+  "BTU_IT_J": ["nist_b8.rows.btu_it", "eia_units.quotations.kilowatthour"],
+  "J_PER_KWH": ["nist_b8.rows.kilowatt_hour", "nist_b8.rule"],
+  "BUSHEL_LB_60": ["ers_ah697.quotations.bushel_60", "wikipedia_bushel.quotations.wheat", "wikipedia_bushel.quotations.soybeans"],
+  "BUSHEL_LB_56": ["ers_ah697.quotations.bushel_56", "wikipedia_bushel.quotations.maize"],
+  "BUSHEL_LB_48": ["ers_ah697.quotations.bushel_48", "wikipedia_bushel.quotations.barley"],
+  "ERS_BUSHELS_PER_TONNE_60": ["ers_ah697.quotations.bushel_60_per_tonne"],
+  "ERS_BUSHELS_PER_TONNE_56": ["ers_ah697.quotations.bushel_56_per_tonne"],
+  "ERS_BUSHELS_PER_TONNE_48": ["ers_ah697.quotations.bushel_48_per_tonne"]
+ }
+}

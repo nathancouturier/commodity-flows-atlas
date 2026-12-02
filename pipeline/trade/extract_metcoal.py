@@ -8,6 +8,8 @@ METHODOLOGY.md §1 and §10). Writes the three tracked cache files that pipeline
     pipeline/cache/metcoal_ports.csv   src,year,d,port,kind,tonnes          Queensland by port; the United States by customs district
     pipeline/cache/metcoal_meta.json   definitions, dates, credit words, file names and hashes, totals by year (the tests read them)
 
+    python pipeline/trade/extract_metcoal.py --price [--zip COAL.zip]   writes only pipeline/cache/metcoal_price.json (see extract_price)
+
 Two sources, never added to each other and never to the customs file (CEPII BACI), whose coal group is all coal:
 
   qld-coal-sales  Queensland Government, Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development:
@@ -43,6 +45,7 @@ CACHE = os.path.join(ROOT, "pipeline", "cache")
 PAIRS_FILE = os.path.join(CACHE, "metcoal_pairs.csv")
 PORTS_FILE = os.path.join(CACHE, "metcoal_ports.csv")
 META_FILE = os.path.join(CACHE, "metcoal_meta.json")
+PRICE_FILE = os.path.join(CACHE, "metcoal_price.json")
 RAW_QLD = os.path.join(ROOT, "raw", "australia", "queensland-sales", "coal-sales-data-2010-2026.xlsx")
 RAW_EIA = os.path.join(ROOT, "raw", "eia", "coal", "COAL.zip")
 
@@ -52,6 +55,23 @@ QLD_TYPES = {"Hard Coking Coal": ("hard-coking", "metallurgical"), "Semi-Soft Co
 EIA_RANKS = {"MET": ("metallurgical", "metallurgical"), "STM": ("steam", "thermal")}
 FIRST_YEAR = 2010
 EIA_FILE_DATE = "2026-10-01"  # the Last-Modified date of COAL.zip when it was downloaded (the zip itself holds no date): written by hand at each download
+PRICE_SERIES = "COAL.EXPORT_PRICE.MET-TOT-TOT.A"
+PRICE_UNITS = "$/short ton"
+# What the EIA says an average price of its metallurgical coal exports is. Quoted word for word from the note under Table 12 of the Quarterly Coal
+# Report, April-June 2026 (the series' own description names that report as its source); the page is the one linked from
+# https://www.eia.gov/coal/production/quarterly/. Read again at each download of COAL.zip: rewrite it here if the EIA changed it.
+PRICE_DEFINITION = {
+    "text": "Average price is based on the free alongside ship (f.a.s) value, including value for shipments of specialty coal not used as a fuel source "
+            "(about 0.05 percent of all shipments).",
+    "page": "https://www.eia.gov/coal/production/quarterly/pdf/t12p01p1.pdf",
+    "read": "2026-12-02",
+    "in": "Note under Table 12, \"Average price of U.S. metallurgical coal exports\", Quarterly Coal Report, April-June 2026",
+}
+# the two sentences of the series' description about the most current periods and about when a year is final, and the report its exports come from,
+# as the file words them (the extractor cuts them out of the description and stops when the description no longer holds them)
+PRICE_PRELIMINARY = re.compile(r"Note that data for the most current time periods typically represent preliminary estimates[^.]*\.")
+PRICE_FINAL = re.compile(r"Normally all data are final by the fall following the data collection year \(e\.g\.[^)]*\)\.")
+PRICE_REPORT = re.compile(r'Exports: U\.S\. Department of Commerce, Bureau of the Census, "(Monthly Report [^;"]+);?"')
 EIA_TOLERANCE = 0.005  # destinations against the world row, districts against "all terminals"
 # names of the Queensland file that no table of the atlas spells the same way
 ALIASES = {"Taiwan": "TWN", "Hong Kong": "HKG", "Turkey": "TUR", "Viet Nam": "VNM", "Russian Federation": "RUS",
@@ -322,7 +342,81 @@ def check_2024(pairs, meta):
             raise SystemExit(f"extract_metcoal: EIA metallurgical 2024 is {st:,} short tons but {tot(EIA, 'metallurgical'):,} t in the pairs: the conversion has changed")
 
 
+# ---------------------------------------------------------------------------------------------------------------- EIA export price
+def extract_price(zip_path):
+    """The annual export price of metallurgical coal (series COAL.EXPORT_PRICE.MET-TOT-TOT.A of COAL.txt in the zip), as the dict that is written to
+    pipeline/cache/metcoal_price.json. Stops (SystemExit, naming the cause) when the series is missing, its units are not "$/short ton", its years are
+    not consecutive from its start to its end, or a value is not a positive number. Nothing is converted: the values are the file's."""
+    line = None
+    with zipfile.ZipFile(zip_path) as z, z.open("COAL.txt") as fh:
+        for raw in fh:
+            if raw.startswith(b'{"series_id":"' + PRICE_SERIES.encode() + b'"'):
+                line = raw
+                break
+    if line is None:
+        raise SystemExit(f"extract_metcoal: the series {PRICE_SERIES} is not in {os.path.basename(zip_path)}")
+    o = json.loads(line)
+    if o.get("units") != PRICE_UNITS:
+        raise SystemExit(f"extract_metcoal: the units of {PRICE_SERIES} are {o.get('units')!r}, not {PRICE_UNITS!r}: nothing was written")
+    if o.get("f") != "A":
+        raise SystemExit(f"extract_metcoal: {PRICE_SERIES} is not annual (frequency {o.get('f')!r}): nothing was written")
+    years = {}
+    for p, v in o.get("data") or []:
+        if not (isinstance(p, str) and re.fullmatch(r"\d{4}", p)) or p in years:
+            raise SystemExit(f"extract_metcoal: {PRICE_SERIES} has a period {p!r} that is not a year, or a year twice: nothing was written")
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not v > 0 or v != v or v == float("inf"):
+            raise SystemExit(f"extract_metcoal: {PRICE_SERIES} has the value {v!r} for {p}: not a positive number, nothing was written")
+        years[p] = v
+    if not years:
+        raise SystemExit(f"extract_metcoal: {PRICE_SERIES} has no value: nothing was written")
+    first, last = min(years, key=int), max(years, key=int)
+    if sorted(years, key=int) != [str(y) for y in range(int(first), int(last) + 1)]:
+        raise SystemExit(f"extract_metcoal: the years of {PRICE_SERIES} are not consecutive ({first} to {last}, {len(years)} values): nothing was written")
+    if (o.get("start"), o.get("end")) != (first, last):
+        raise SystemExit(f"extract_metcoal: {PRICE_SERIES} says it runs {o.get('start')} to {o.get('end')} but its values run {first} to {last}: nothing was written")
+    if not o.get("last_updated"):
+        raise SystemExit(f"extract_metcoal: {PRICE_SERIES} has no last_updated: nothing was written")
+    text = o.get("description") or ""
+    prelim, final, report = PRICE_PRELIMINARY.search(text), PRICE_FINAL.search(text), PRICE_REPORT.search(text)
+    if not (prelim and final and report):
+        raise SystemExit(f"extract_metcoal: the description of {PRICE_SERIES} no longer says which periods are preliminary, when a year is final and which "
+                         "Census report the exports come from: nothing was written")
+    return {
+        "source": EIA, "series": PRICE_SERIES, "name": o["name"], "units": o["units"], "copyright": o.get("copyright"),
+        "last_updated": o["last_updated"], "start": first, "end": last,
+        "file": {"name": os.path.basename(zip_path), "date": EIA_FILE_DATE},
+        "preliminary": prelim.group(0), "final_by": final.group(0), "report": report.group(1), "definition": dict(PRICE_DEFINITION),
+        "years": {y: years[y] for y in sorted(years, key=int)},
+    }
+
+
+def write_price(cache, path=None):
+    """Write the cache dict as the tracked file, only when its text changed. Returns True when the file was rewritten."""
+    path = path or PRICE_FILE
+    text = json.dumps(cache, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            if f.read() == text:
+                return False
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return True
+
+
+def price_main(argv):
+    zip_path = argv[argv.index("--zip") + 1] if "--zip" in argv and argv.index("--zip") + 1 < len(argv) else RAW_EIA
+    if not os.path.exists(zip_path):
+        raise SystemExit(f"extract_metcoal: {zip_path} is not here")
+    cache = extract_price(zip_path)
+    changed = write_price(cache)
+    ys = cache["years"]
+    print(f"extract_metcoal: {PRICE_SERIES}: {len(ys)} years, {cache['start']} to {cache['end']}, last_updated {cache['last_updated']}; "
+          + ("pipeline/cache/metcoal_price.json written" if changed else "no change"))
+
+
 def main():
+    if "--price" in sys.argv[1:]:
+        return price_main(sys.argv[1:])
     pairs, ports, meta = read_cache()
     names = None
     for src, raw, reader in ((QLD, RAW_QLD, read_queensland), (EIA, RAW_EIA, read_eia)):

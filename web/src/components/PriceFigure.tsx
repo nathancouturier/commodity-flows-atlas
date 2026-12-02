@@ -9,7 +9,8 @@
 import { useEffect } from 'preact/hooks';
 import { basisSuffix } from '../lib/credit';
 import { sourceLabel, sources } from '../lib/data';
-import { annualWord, fmtPct, fmtSeriesValue, inEstimate, isAnnualSeries, isLate, loadPriceFigures, priceFigures } from '../lib/prices';
+import { fmtPct, fmtSeriesValue, inEstimate, isAnnualSeries, isLate, loadPriceFigures, priceFigures } from '../lib/prices';
+import { priceWords } from '../lib/priceWords';
 import { fmtDate } from '../lib/status';
 import { shortSource } from './ui';
 import '../styles/price-board.css';
@@ -32,7 +33,9 @@ export function PriceFigure({ commodity }: { commodity: string }) {
   const late = isLate(m);
   const closed = !!m.closed; // the publisher stopped the series (barley, sorghum): its last price is not a current one
   const y = st.chg?.y;
-  const what = m.freq === 'D' ? 'daily spot' : annual ? `${annualWord(m)} ${when}` : 'monthly average';
+  // what a value is (a price, a unit value, an index) comes from lib/priceWords.ts, the same words as the drawer's
+  const w = priceWords(m, { name: m.name, closed });
+  const what = annual ? `${w.tip} ${when}` : w.tip;
   const est = m.freq !== 'D' && inEstimate(m, lastStamp(st.last.t));
   // the name of an annual series already says "annual average": the label says it once
   const name = annual ? m.name.replace(/,? annual average$/, '') : m.name;
@@ -41,24 +44,15 @@ export function PriceFigure({ commodity }: { commodity: string }) {
       {/* data-src: read by "Copy citation" (lib/cite.ts), like a source line */}
       <div class="kpi" title={`${m.name} · ${sourceLabel(m.s)} · ${what}${annual ? '' : ` · ${when}`}${basisSuffix(m.basis, sources.value[m.s])}`} data-src={m.s} data-y={st.last.t.slice(0, 4)}>
         <div class="kpi-label">
-          {annual ? `Annual average ${when}` : closed ? 'Last price' : 'Latest price'} · {name}
+          {annual ? `${w.lead} ${when}` : w.lead} · {name}
         </div>
         <div class="kpi-value num">
           {fmtSeriesValue(m, st.last.v)}
           <small>{m.unit}</small>
         </div>
         <div class="kpi-src">
-          {annual ? (
-            <>
-              {shortSource(m.s)} · {when} · calendar-year average
-              {est ? ' · estimated' : ''}
-            </>
-          ) : (
-            <>
-              {shortSource(m.s)} · {when} · {what}
-              {est ? ' · estimated' : ''}
-            </>
-          )}
+          {shortSource(m.s)} · {when} · {w.source}
+          {est ? ' · estimated' : ''}
           {late ? ' · late' : ''}
           {closed ? ' · series closed' : ''}
         </div>

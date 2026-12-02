@@ -295,6 +295,119 @@
   color: var(--accent);
 }
 
+/* the Units button and its popover: a line of choices for each charted series that has other units */
+.pd-units-btn[data-active] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.pd-units-btn:disabled {
+  opacity: 0.4;
+}
+.pd-pop.pdu-pop {
+  display: block;
+  left: var(--pdu-shift, 0px);
+  width: min(320px, 86vw);
+  min-height: 0;
+  max-height: min(340px, 50vh);
+  padding: 4px 10px 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
+.pdu-h {
+  padding: 6px 0 4px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.pdu-row {
+  padding: 6px 0 8px;
+}
+.pdu-row + .pdu-row {
+  border-top: 1px solid var(--hairline);
+}
+.pdu-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  color: var(--ink-0);
+}
+.pdu-name i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+.pdu-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.pdu-opt {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--font-num);
+  font-size: 11.5px;
+  color: var(--ink-1);
+  text-align: left;
+}
+.pdu-opt:hover {
+  color: var(--ink-0);
+  background: rgba(255, 255, 255, 0.05);
+}
+.pdu-opt[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+.pdu-text,
+.pdu-note {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.pdu-cur {
+  margin-top: 6px;
+  border-top: 1px solid var(--hairline);
+}
+.pdu-cur .pdu-opts {
+  margin-top: 2px;
+}
+.pdu-opt:disabled {
+  opacity: 0.4;
+}
+.pd-tools {
+  position: relative;
+}
+@media (pointer: coarse) {
+  .pdu-opt {
+    min-height: 34px;
+  }
+}
+/* phones: the popover is as wide as the drawer's controls and sits under the row of its button; it scrolls when it is taller than the screen */
+@media (max-width: 760px) {
+  .pd-units {
+    position: static;
+  }
+  .pd-pop.pdu-pop {
+    top: var(--pdu-top, calc(100% + 6px));
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: min(60vh, 420px);
+  }
+}
+
 .pd-tools {
   display: flex;
   align-items: center;
@@ -457,14 +570,15 @@
   font-size: 15px;
   font-weight: 500;
   color: var(--ink-0);
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* the unit goes to a line of its own when it does not fit beside the figure (US cents/lb) rather than being cut */
 .pd-tile-v small {
   margin-left: 4px;
   font-size: 9.5px;
   color: var(--ink-2);
+  white-space: nowrap;
 }
 .pd-tile-v.up {
   color: var(--positive);
@@ -478,6 +592,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* the fifth tile (Volatility) takes a row of its own at every width, so that the grid has no hole */
+.pd-tile-wide {
+  grid-column: 1 / -1;
 }
 
 .pd-read {
@@ -499,6 +617,25 @@
   letter-spacing: 0;
   text-transform: none;
   color: var(--accent);
+}
+/* "Quoted at <place>" under the basis of a series: muted like the key line of the block; each place is a link to its asset page, drawn as .port-link is on the route
+   pages (infra.css, which loads with the views and not with the drawer: a drawer opened first would show plain text) */
+.pd-bs .pd-bs-at {
+  color: var(--ink-2);
+}
+.pd-bs-at .port-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.pd-bs-at .port-link:hover {
+  color: var(--ink-0);
 }
 .pd-row {
   display: flex;
@@ -902,6 +1039,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* a figure of nine characters or more (yen a tonne): the columns give the figures what the change column does not need, and the figures a size less */
+.pd-stats-wide .pd-st-g {
+  grid-template-columns: 1fr 0.8fr 1fr 1fr;
+  gap: 0 4px;
+}
+.pd-stats-wide .pd-st-g b {
+  font-size: 10px;
+}
 
 /* three series: a taller sheet, so that the plot keeps its height under three chips and three source lines */
 @media (min-width: 1025px) {
@@ -910,6 +1055,18 @@
   }
   .pd.pd-tall3 {
     height: clamp(440px, 50vh, 560px);
+  }
+}
+/* a currency is on: the sources carry the ECB's line and longer lines for each series, and the sheet is as much taller as they are */
+@media (min-width: 1025px) {
+  .pd.pd-fx {
+    height: calc(clamp(330px, 39vh, 470px) + 32px);
+  }
+  .pd.pd-fx.pd-tall {
+    height: calc(clamp(390px, 46vh, 530px) + 52px);
+  }
+  .pd.pd-fx.pd-tall3 {
+    height: calc(clamp(440px, 50vh, 560px) + 30px);
   }
 }
 /* three series: the plot keeps at least 180 px (its box less the axis); the source lines fold under one line and scroll when opened */
@@ -925,6 +1082,81 @@
 }
 .pd-src-fold:hover {
   color: var(--ink-0);
+}
+
+/* the fold "Seasonal pattern" in the side column: a muted summary like the sources fold; closed it is one line, open it holds the drawing and its caption */
+.pd-fold {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+.pd-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink-1);
+}
+.pd-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.pd-fold > summary::before {
+  content: '\25B8  ';
+}
+.pd-fold[open] > summary::before {
+  content: '\25BE  ';
+}
+.pd-fold > summary:hover {
+  color: var(--ink-0);
+}
+.pd-fold-none {
+  color: var(--ink-3);
+}
+.pdf {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+}
+.pdf-svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  touch-action: pan-y;
+}
+.pdf-100 {
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.pdf-guide {
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+}
+.pdf-line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.pdf-dot {
+  fill: var(--c);
+}
+.pdf-dot.on {
+  stroke: var(--ink-0);
+  stroke-width: 1;
+}
+.pdf-mon {
+  fill: currentColor;
+  font-size: 8px;
+}
+.pdf-at {
+  min-height: 1.3em;
+  color: var(--ink-0);
+}
+.pdf-cap,
+.pdf-none {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 
 /* notes in the main column: no series for the commodity, partial coverage */

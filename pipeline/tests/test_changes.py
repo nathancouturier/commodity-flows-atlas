@@ -80,9 +80,12 @@ class PriceMoves(unittest.TestCase):
             # every source of the weekly job that prices come from has a word the site uses
             with open(os.path.join(ROOT, "web", "src", "components", "PriceBoard.tsx"), encoding="utf-8") as fh:
                 board = fh.read()
-            for sid, word in (("wb-pink", "World Bank"), ("bls", "BLS"), ("dallasfed", "Dallas Fed"), ("nyfed", "New York Fed")):
+            for sid, word in (("wb-pink", "World Bank"), ("bls", "BLS"), ("dallasfed", "Dallas Fed"), ("nyfed", "New York Fed"), ("imf-pcps", "IMF")):
                 self.assertEqual(C.SOURCE_WORDS[sid], word)
                 self.assertIn(f"{sid}: {{ by: '{word}'" if sid.isidentifier() else f"'{sid}': {{ by: '{word}'", board)
+            # the ECB's rates are read by the same job but are no row of the board: the digest has a word for them, the board has none
+            self.assertEqual(C.SOURCE_WORDS["ecb-fx"], "ECB")
+            self.assertNotIn("ecb-fx", board)
 
     def test_a_series_without_a_quote_a_week_before_is_left_out(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -44,6 +44,8 @@ TRACKED = {
     "bls": ("month", WEEKLY),
     "dallasfed": ("month", WEEKLY),
     "nyfed": ("month", WEEKLY),
+    # the ECB's monthly exchange rates, read by the same job (once a month; every other run records "up to date" without a request)
+    "ecb-fx": ("month", WEEKLY),
     "usda-psd": ("none", MONTHLY),
     "usgs-mcs": ("edition", MONTHLY),
     "eia-intl": ("none", MONTHLY),

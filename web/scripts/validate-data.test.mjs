@@ -42,7 +42,265 @@ try {
   ok('the copy of the data folder gives the same verdict as the real one', () => assert.equal(base.status, real.status, base.stderr.slice(0, 2000)));
   // the cases below need a folder that passes: the real one, as published
   assert.equal(base.status, 0, `the data folder does not pass the validator:\n${base.stderr.slice(0, 2000)}`);
-  const geo = fs.readdirSync(path.join(data, 'infrastructure')).find((f) => f.endsWith('.geojson'));
+  // decimals published by a price series: the test's own count, on the series files of the copy (a series with more than three has no `dp`)
+  const decimalsIn = (id) => {
+    const doc = JSON.parse(fs.readFileSync(path.join(data, 'prices', `${id}.json`), 'utf8'));
+    const top = Math.max(...doc.v.filter((x) => x !== null).map((x) => (x.toFixed(9).replace(/0+$/, '').split('.')[1] ?? '').length));
+    return top <= 3 ? top : null;
+  };
+  const priceIndex = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'index.json'), 'utf8'));
+  const monthly = priceIndex.filter((m) => m.freq === 'M');
+  // set the dp of every series, in the index and in the figures that copy it (the validator holds the two to each other)
+  const setDp = (dpOf) => {
+    const put = (m) => (dpOf(m.id) === undefined ? delete m.dp : (m.dp = dpOf(m.id)));
+    const undoIndex = edit('prices/index.json', (doc) => doc.forEach(put));
+    const undoFigures = edit('prices/figures.json', (doc) => Object.values(doc).forEach(put));
+    return () => {
+      undoFigures();
+      undoIndex();
+    };
+  };
+  ok('a dp is the decimals of the series file: the right one, or none, passes', () => {
+    let undo = setDp((id) => decimalsIn(id) ?? undefined);
+    let r = run();
+    undo();
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+    undo = setDp(() => undefined);
+    r = run();
+    undo();
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+  });
+  ok('a dp of 2 on a series whose file holds whole numbers is refused', () => {
+    const whole = monthly.find((m) => decimalsIn(m.id) === 0);
+    assert.ok(whole, 'no monthly series with whole numbers to test with');
+    const undo = edit('prices/index.json', (doc) => (doc.find((m) => m.id === whole.id).dp = 2));
+    const r = run();
+    undo();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`prices/${whole.id}: dp is 2, the file holds 0 decimals`));
+  });
+  ok('a dp of 4, or one that is not an integer, is refused', () => {
+    for (const dp of [4, 1.5, -1, '2']) {
+      const undo = edit('prices/index.json', (doc) => (doc[0].dp = dp));
+      const r = run();
+      undo();
+      assert.equal(r.status, 1, `dp ${JSON.stringify(dp)}`);
+      assert.match(r.stderr, new RegExp(`prices/${priceIndex[0].id}: dp ${JSON.stringify(dp).replace(/[.]/g, '\\.')} is not an integer from 0 to 3`));
+    }
+  });
+  ok('a series that holds more than three decimals has no dp, so that a dp on it is refused', () => {
+    const id = monthly[0].id;
+    const file = `prices/${id}.json`;
+    const undoFile = edit(file, (doc) => (doc.v[0] = 1.23456));
+    const undoIndex = edit('prices/index.json', (doc) => (doc.find((m) => m.id === id).dp = 3));
+    const r = run();
+    undoIndex();
+    undoFile();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`prices/${id}: dp is 3, the file holds more than 3 decimals`));
+  });
+  // `kind` of a price series: "unit-value" or "index", never on a real-price twin or on an index of the atlas, always on a USGS average unit value.
+  // The samples are found in the copy by the rule the validator holds, with no id typed.
+  const isUnitValue = (m) => m.s === 'usgs-mcs' && (m.basis ?? '').startsWith('Price, average unit value') && !m.realOf;
+  const kindFailsWith = (id, change, pattern, label) => {
+    const undo = edit('prices/index.json', (doc) => change(doc.find((m) => m.id === id)));
+    const r = run();
+    undo();
+    assert.equal(r.status, 1, `expected a refusal: ${label}`);
+    assert.match(r.stderr, pattern, label);
+  };
+  ok('the unit values carry kind in the index and in the figures, and the published data passes', () => {
+    const unitValues = priceIndex.filter(isUnitValue);
+    assert.ok(unitValues.length, 'no USGS average unit value in the index');
+    for (const m of unitValues) assert.equal(m.kind, 'unit-value', m.id);
+    // the figure of a commodity is compared with its entry key by key: both carry kind
+    const figures = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8'));
+    const shown = Object.values(figures).filter((f) => unitValues.some((m) => m.id === f.id));
+    assert.ok(shown.length && shown.every((f) => f.kind === 'unit-value'));
+    // a series that has a kind and is not a USGS average unit value is named by the builder: `index` on a series whose unit says it is an index with a base (the steel
+    // producer price index), `unit-value` on one whose unit is a price (the EIA export price of metallurgical coal); never on a twin or an index of the atlas
+    for (const m of priceIndex) {
+      if (isUnitValue(m) || !('kind' in m)) continue;
+      assert.ok(['index', 'unit-value'].includes(m.kind), `${m.id} has a kind that is not index or unit-value`);
+      assert.equal(/^index/.test(m.unit), m.kind === 'index', `${m.id}: an index kind needs an index unit, and only an index kind has one`);
+      assert.ok(!m.realOf && !m.hidden && m.k !== 'index' && m.k !== 'freight', `${m.id} has a kind it may not have`);
+    }
+  });
+  ok('a kind that is neither unit-value nor index is refused', () => {
+    const m = priceIndex.find((x) => !x.realOf && !x.hidden && x.k !== 'index' && x.k !== 'freight' && !isUnitValue(x));
+    for (const kind of ['price', 'Index', null, 3]) {
+      kindFailsWith(m.id, (e) => (e.kind = kind), new RegExp(`prices/${m.id}: kind ${JSON.stringify(kind).replace(/[.]/g, '\\.')} is neither`), `kind ${JSON.stringify(kind)}`);
+    }
+  });
+  ok('a kind on a series that has none by rule is refused: a real-price twin, an index of the atlas, a freight indicator', () => {
+    const twin = priceIndex.find((m) => m.realOf);
+    const atlasIndex = priceIndex.find((m) => m.k === 'index' && !m.hidden);
+    const freight = priceIndex.find((m) => m.k === 'freight' && !m.hidden);
+    for (const m of [twin, atlasIndex, freight]) {
+      assert.ok(m, 'no sample of this kind of series');
+      kindFailsWith(m.id, (e) => (e.kind = 'unit-value'), new RegExp(`prices/${m.id}: a real-price twin, an atlas index or a freight indicator has no kind`), m.id);
+    }
+    // the series that quote the Manufactures Unit Value Index in their basis are in those families, so a rule on the words "unit value" would be wrong
+    assert.ok(priceIndex.some((m) => (m.basis ?? '').includes('Unit Value') && !isUnitValue(m)), 'the sample has no series whose text says unit value and that is none');
+  });
+  ok('a USGS average unit value without kind is refused, and so is a figure that says another kind than its entry', () => {
+    const uv = priceIndex.find(isUnitValue);
+    kindFailsWith(uv.id, (e) => delete e.kind, new RegExp(`prices/${uv.id}: a USGS average unit value has kind "unit-value"`), 'kind removed');
+    // the figure of a commodity is copied from its first series: a kind that differs from its entry's is refused
+    const first = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8'));
+    const fig = Object.values(first).find((f) => f.kind === 'unit-value');
+    assert.ok(fig, 'no figure with a kind');
+    const undo = edit('prices/figures.json', (doc) => (Object.values(doc).find((f) => f.id === fig.id).kind = 'index'));
+    const r = run();
+    undo();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /prices\/figures\.json: the figure of .* is not the first series of the index/);
+  });
+  ok('a kind of index on a quote of a commodity passes: the rule only checks the values and the families', () => {
+    const m = priceIndex.find((x) => !x.realOf && !x.hidden && x.k !== 'index' && x.k !== 'freight' && !isUnitValue(x) && x.freq === 'M');
+    const undo = edit('prices/index.json', (doc) => (doc.find((e) => e.id === m.id).kind = 'index'));
+    const figures = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8'));
+    const undoFigures = Object.values(figures).some((f) => f.id === m.id) ? edit('prices/figures.json', (doc) => (Object.values(doc).find((f) => f.id === m.id).kind = 'index')) : () => {};
+    const r = run();
+    undoFigures();
+    undo();
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 2000));
+  });
+  // `at` of a price series: where it is quoted, copied from the `prices` lists of the assets. The expected places are read from the geojson files of the copy by the
+  // test's own loop (no id typed); the two-way rule between the index and the assets is validate-infra.mjs, which validate-data.mjs runs as well.
+  const placesListed = () => {
+    const dir = path.join(data, 'infrastructure');
+    const out = new Map();
+    for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.geojson')).sort()) {
+      for (const ft of JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')).features) {
+        for (const sid of ft.properties.prices ?? []) out.set(sid, [...(out.get(sid) ?? []), { t: ft.properties.type, id: ft.properties.id, n: ft.properties.name }]);
+      }
+    }
+    return out;
+  };
+  const withAt = priceIndex.filter((m) => 'at' in m);
+  ok('the places of the published index are those the assets list, and the published data passes', () => {
+    const listed = placesListed();
+    assert.ok(withAt.length && listed.size, 'no series with a place, or no asset with a price list');
+    for (const m of priceIndex) assert.deepEqual(m.at ?? null, listed.get(m.id) ?? null, `${m.id}: at differs from what the assets list`);
+    // a series that no asset lists has no `at`, an absent key and not an empty list; a quote of a commodity with no asset in sight is among them
+    assert.ok(priceIndex.some((m) => !listed.has(m.id) && !('at' in m) && m.freq === 'D'), 'no daily series without a place');
+    // the figures of a commodity do not carry it
+    for (const f of Object.values(JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8')))) assert.ok(!('at' in f), `${f.id}: a figure carries at`);
+  });
+  ok('an at that is not a non-empty list of places made of texts is refused', () => {
+    const m = withAt[0];
+    const bad = { 'an empty list': [], 'a text': 'Cushing', 'an entry without a name': [{ t: m.at[0].t, id: m.at[0].id }], 'an id that is a number': [{ ...m.at[0], id: 3 }], 'an entry that is a text': ['Cushing'], null: null };
+    for (const [label, value] of Object.entries(bad)) kindFailsWith(m.id, (e) => (e.at = value), new RegExp(`prices/${m.id}: at must be a non-empty list of places`), label);
+  });
+  ok('more places than assets list the series is refused, and so is a place on a real-price twin or a hidden series', () => {
+    const m = withAt[0];
+    kindFailsWith(m.id, (e) => (e.at = [...e.at, ...e.at]), new RegExp(`prices/${m.id}: at names ${m.at.length * 2} place\\(s\\), the assets list the series ${m.at.length} time`), 'a place twice');
+    const twin = priceIndex.find((x) => x.realOf);
+    assert.ok(twin, 'no real-price twin in the index');
+    kindFailsWith(twin.id, (e) => (e.at = m.at), new RegExp(`prices/${twin.id}: a real-price twin or a hidden series has no place`), 'a twin');
+  });
+  ok('a place the assets do not list, and a series an asset lists without a place, are refused (the two ways)', () => {
+    const m = withAt[0];
+    const other = priceIndex.find((x) => !('at' in x) && x.freq === m.freq && !x.realOf && !x.hidden);
+    // `at` removed from a series an asset lists
+    kindFailsWith(m.id, (e) => delete e.at, new RegExp(`${m.at[0].id} lists the price series "${m.id}", which has no "at"`), 'at removed');
+    // an `at` on a series no asset lists: refused by the count here, and by the lists in validate-infra.mjs
+    kindFailsWith(other.id, (e) => (e.at = m.at), new RegExp(`prices/${other.id}: at names 1 place\\(s\\), the assets list the series 0 time`), 'a place nobody lists');
+  });
+  // price-tools/units.json (written by hand with pipeline/prices/units.py): the groups against the price index, k, the factors. These sit before the test
+  // that removes freight/port-traffic from the copy, after which the copy no longer passes.
+  const unitsFile = 'price-tools/units.json';
+  const failsWith = (change, pattern) => {
+    const undo = edit(unitsFile, change);
+    const r = run();
+    undo();
+    assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+    assert.match(r.stderr, pattern);
+  };
+  ok('the units file of the copy passes, and the copy without it passes as well', () => {
+    assert.ok(fs.existsSync(path.join(data, unitsFile)), 'the units file is not in the data folder');
+    const moved = path.join(data, `${unitsFile}.moved`);
+    fs.renameSync(path.join(data, unitsFile), moved);
+    const r = run();
+    fs.renameSync(moved, path.join(data, unitsFile));
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+  });
+  ok('a group that names a series the price index does not hold is refused', () => {
+    failsWith((doc) => doc.groups[0].ids.push('no-such-series'), /group metals-t: the series no-such-series is not in prices\/index.json/);
+  });
+  ok('a group whose unit is not the unit of its series is refused', () => {
+    failsWith((doc) => (doc.groups[0].from = 'USD/kg'), /group metals-t: the series \S+ is in USD\/t, the group converts from USD\/kg/);
+  });
+  ok('a hidden series, or one that is in two groups, is refused', () => {
+    const hidden = priceIndex.find((m) => m.hidden && m.unit === 'USD/t (2010 dollars)');
+    assert.ok(hidden, 'no hidden series to test with');
+    const undo = edit(unitsFile, (doc) => {
+      doc.groups[0].from = hidden.unit;
+      doc.groups[0].ids = [hidden.id];
+    });
+    const r = run();
+    undo();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`the series ${hidden.id} is hidden`));
+    failsWith((doc) => doc.groups[1].ids.push(doc.groups[0].ids[0]), /is also in the group metals-t/);
+  });
+  ok('a k that is not a positive finite number is refused', () => {
+    for (const k of [0, -1, '2', null]) failsWith((doc) => (doc.groups[0].alts[0].k = k), /alternative lb: k .* is not a positive finite number/);
+  });
+  ok('an alternative that names a factor the file does not hold, or none, is refused', () => {
+    failsWith((doc) => doc.groups[0].alts[0].by.push('no_such_factor'), /alternative lb: the factor no_such_factor is not in factors/);
+    failsWith((doc) => (doc.groups[0].alts[0].by = []), /alternative lb: no factor named/);
+  });
+  ok('an alternative id that repeats in a group is refused', () => {
+    failsWith((doc) => doc.groups.find((g) => g.alts.length > 1).alts.forEach((a) => (a.id = 'x')), /an alternative without an id, or an id used twice/);
+  });
+  ok('a factor without a page or a day read, a format that is not 1, are refused', () => {
+    failsWith((doc) => delete Object.values(doc.factors)[0].page, /factor \S+ has no page/);
+    failsWith((doc) => delete Object.values(doc.factors)[0].read, /factor \S+ has no day read/);
+    failsWith((doc) => (Object.values(doc.factors)[0].v = 0), /factor \S+ has no positive value/);
+    failsWith((doc) => (doc.format = 2), /format 2, expected 1/);
+  });
+  // price-tools/fx-monthly.json (written by pipeline/prices/fx.py from the ECB's file): the source, the months, the arrays. Same place, for the same reason.
+  const fxFile = 'price-tools/fx-monthly.json';
+  const fxFailsWith = (change, pattern) => {
+    const undo = edit(fxFile, change);
+    const r = run();
+    undo();
+    assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+    assert.match(r.stderr, pattern);
+  };
+  ok('the rate file of the copy passes, and the copy without it passes as well', () => {
+    assert.ok(fs.existsSync(path.join(data, fxFile)), 'the rate file is not in the data folder');
+    const moved = path.join(data, `${fxFile}.moved`);
+    fs.renameSync(path.join(data, fxFile), moved);
+    const r = run();
+    fs.renameSync(moved, path.join(data, fxFile));
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+  });
+  ok('a rate file with another source, base or first month is refused', () => {
+    fxFailsWith((doc) => (doc.s = 'wb-pink'), /fx-monthly.json: s is "wb-pink", expected "ecb-fx"/);
+    fxFailsWith((doc) => (doc.base = 'USD'), /base is "USD", expected "EUR"/);
+    fxFailsWith((doc) => (doc.start = '2000-01'), /start is "2000-01", expected "1999-01"/);
+    fxFailsWith((doc) => (doc.to = '1998-12'), /to is "1998-12", not a month from start on/);
+  });
+  ok('an array that is not one entry for each month, or a missing currency, is refused', () => {
+    fxFailsWith((doc) => doc.ccy.JPY.pop(), /JPY has \d+ entries, \d+ months from 1999-01 to \d{4}-\d{2}/);
+    fxFailsWith((doc) => doc.ccy.AUD.push(1.5), /AUD has \d+ entries/);
+    fxFailsWith((doc) => delete doc.ccy.BRL, /no array for BRL/);
+    fxFailsWith((doc) => (doc.ccy.KRW = doc.ccy.USD.slice()), /the currency KRW is not one of the six/);
+  });
+  ok('a rate that is not a positive number or null, a null in USD, a null after a first rate, are refused', () => {
+    for (const bad of [0, -1.2, '1.1']) fxFailsWith((doc) => (doc.ccy.INR[doc.ccy.INR.length - 1] = bad), /INR month \d+ is .*, not a positive number or null/);
+    fxFailsWith((doc) => (doc.ccy.USD[5] = null), /USD has no rate in month 5 \(a null\)/);
+    fxFailsWith((doc) => (doc.ccy.JPY[7] = null), /JPY has no rate in month 7, after its first rate/);
+    fxFailsWith((doc) => (doc.ccy.CNY = doc.ccy.CNY.map(() => null)), /CNY has no rate at all/);
+  });
+  ok('an asof that is not a day in a month after the last month is refused', () => {
+    fxFailsWith((doc) => (doc.asof = `${doc.to}-15`), /asof "\d{4}-\d{2}-15" is not a day in a month after to/);
+    fxFailsWith((doc) => (doc.asof = '2026-13-01'), /asof "2026-13-01" is not a day in a month after to/);
+  });
+  const geo =fs.readdirSync(path.join(data, 'infrastructure')).find((f) => f.endsWith('.geojson'));
   const findPoint = (doc) => doc.features.find((f) => f.geometry?.type === 'Point');
   ok('a point with longitude and latitude swapped is refused', () => {
     const undo = edit(`infrastructure/${geo}`, (doc) => {

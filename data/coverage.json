@@ -206,7 +206,7 @@
     "trade": "p",
     "lanes": "m",
     "routes": "m",
-    "price": "m",
+    "price": "p",
     "assets": "p",
     "companies": "p",
     "monthly": "m"
@@ -235,7 +235,7 @@
     "trade": "p",
     "lanes": "p",
     "routes": "p",
-    "price": "m",
+    "price": "p",
     "assets": "p",
     "companies": "p"
    }
@@ -249,7 +249,7 @@
     "trade": "p",
     "lanes": "p",
     "routes": "p",
-    "price": "m",
+    "price": "p",
     "assets": "p",
     "companies": "p"
    }
@@ -865,9 +865,6 @@
    "consumption",
    "monthly"
   ],
-  "steel": [
-   "price"
-  ],
   "bauxite": [
    "consumption"
   ],
@@ -903,8 +900,7 @@
    "companies"
   ],
   "met-coal": [
-   "reserves",
-   "price"
+   "reserves"
   ],
   "aluminium": [
    "routes"
@@ -985,7 +981,6 @@
    "consumption",
    "lanes",
    "routes",
-   "price",
    "monthly"
   ],
   "molybdenum": [

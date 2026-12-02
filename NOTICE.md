@@ -430,12 +430,13 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   publishes the EIA's quarterly totals through a passage, not vessel positions, and the totals are not covered by this line either:
   no page read says whether EIA's analysis of those inputs may be redistributed, so no download of them is offered (terms to be
   confirmed; the pages read, with their quotations, are in the registry entry `eia-steo-security` and in DATA_SOURCES.md).
-  The EIA's daily spot prices (Brent, WTI, Henry Hub and the five other series of the price drawer) are not covered by this line:
+  The EIA's daily spot prices (Brent, WTI, Henry Hub and the nine other series of the price drawer) are not covered by this line:
   the EIA's pages give Refinitiv, an LSEG business, as their source, and no page read says whether they may be redistributed. The
-  eight series are published in full in `data/prices/*-d.json`, which the charts read. They are shown with the credit "EIA (source:
+  twelve series are published in full in `data/prices/*-d.json`, which the charts read. They are shown with the credit "EIA (source:
   Refinitiv)" on the commodity pages, the price drawer and the price board, and as a few figures of the weekly digest and its feed.
   No button offers a CSV file or a copy of them, and no text of the atlas calls them public domain. The owner decided on 25 November
-  2026 to keep them, saying where they come from. Terms to be confirmed; the pages read, with their quotations, are in the registry
+  2026 to keep the first eight, saying where they come from; the four read since (US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles
+  reformulated RBOB gasoline and CARB diesel) carry the same credit and the same reservation, a choice made without the owner, listed in PROGRESS.md. Terms to be confirmed; the pages read, with their quotations, are in the registry
   entry `eia-spot` and in DATA_SOURCES.md.
 - **Queensland Government** (the Metallurgical coal page): the dataset "Quarterly coal reports", workbook "Quarterly Coal Sales" (exports by country and
   by port), CC BY 4.0. Credit as the workbook gives it: "Source: Department of Natural Resources and Mines, Manufacturing and Regional and Rural
@@ -444,6 +445,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   atlas's sums of its quarters. The workbook is downloaded by hand (the site refuses scripts) and is not refreshed by the scheduled updates.
 - **EIA coal exports** (the Metallurgical coal page): the bulk file COAL.zip (exports by rank, destination and customs district; underlying source: U.S.
   Census Bureau, Monthly Report EM 545), public domain. "Source: U.S. Energy Information Administration", file dated 1 October 2026.
+  The same file gives the annual export price of metallurgical coal (series COAL.EXPORT_PRICE.MET-TOT-TOT.A), shown in the price drawer as a unit value and not as a
+  market price.
 - **Department of Industry, Science and Resources, Commonwealth of Australia** (the LNG page): table 41 of the historical data workbook of the Resources and Energy
   Quarterly, December 2025, CC BY 4.0 as the About sheet of the workbook states. Credit as the department asks: "Department of Industry, Science, and
   Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025." The workbook is downloaded by hand (the site refuses scripts) and is not
@@ -471,6 +474,47 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   https://www.newyorkfed.org/research/policy/gscpi. Content from the New York Fed subject to the Terms of Use at
   newyorkfed.org. The GSCPI is not an official estimate of the Federal Reserve Bank of New York, its President, the
   Federal Reserve System, or the Federal Open Market Committee.
+- **International Monetary Fund** (the Primary Commodity Price System, https://data.imf.org/en/datasets/IMF.RES:PCPS; the uranium, cobalt, palladium and molybdenum prices): four monthly
+  series, packed from answers of the IMF's data service that a person saved by hand (no script asks the IMF for them and no scheduled job reads it). The IMF's terms of use for
+  statistical data (https://www.imf.org/en/About/Copyright-and-Terms, read on 1 December 2026) list "Primary Commodity Prices;" among the Data and say: "Users may download, extract,
+  copy, create derivative works, publish, distribute, and use Data obtained from IMF Sites subject to these conditions: Distributed or reproduced Data must appear accurately with
+  attribution to the IMF as the source, e.g. “Source: International Monetary Fund, Database Name, <<link to the dataset>>.”" and "If material transformation occurs, it must be
+  stated explicitly along with the required source citation." The same page says: "The IMF prohibits bulk download of information by automated technology without explicit
+  permission and reserves the right to terminate access to its Sites or Content.", "IMF written permission must be obtained for other uses, including: Copying or downloading IMF
+  Content in any systematic way." and "For material not attributed to the IMF, users should obtain permission directly from the respective third-party copyright holder." The IMF's
+  technical documentation (https://www.imf.org/-/media/files/research/commodityprices/monthly/pcps-technical-documentation.pdf, read on 1 December 2026) says "Benchmark prices are
+  obtained from various sources at high frequency and converted to monthly frequency by averaging weekly or daily values." and names Argus, Refinitiv, the London Metal Exchange and
+  Nuexco among the sources of its price series. The atlas gives the IMF's own form of credit, "Source: International Monetary Fund, Primary Commodity Price System (PCPS),
+  https://data.imf.org/en/datasets/IMF.RES:PCPS", keeps the values as the IMF gives them and changes none (it packs them into a file), and reads the unit of cobalt as US dollars per
+  tonne: the IMF's code names US dollars per pound and its description says USD/ton, the values can only be dollars per tonne, and a test of the atlas holds that reading against the
+  USGS annual price of cobalt. No decision of the owner names these series, and the site offers no download of them (terms to be confirmed).
+- **European Central Bank**: the euro foreign exchange reference rates (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html,
+  the file eurofxref-hist.zip), which the currency switch of the price drawer uses for the euro, the Chinese yuan, the Japanese yen, the Indian rupee, the Australian dollar and the
+  Brazilian real. The ECB's copyright page (https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html, read on 1 December 2026) says: "Subject to the
+  exception below, users of this website may make free use of the information obtained directly from it subject to the following conditions:", among them "When such
+  information is distributed or reproduced, it must appear accurately and the ECB must be cited as the source." and "If the information is modified by the user (e.g. by seasonal
+  adjustment of statistical data or calculation of growth rates) this must be stated explicitly." The atlas cites the ECB as the source, and it modifies the rates: it keeps the
+  monthly average of the daily rates and, for a currency other than the euro, the quotient of two monthly averages, and it says so on each converted line. The rates page (the
+  address that opens this paragraph, read on 1 December 2026) says: "The reference rates are published for information purposes only. Using the rates for transaction purposes is strongly
+  discouraged." A converted price is therefore an indication and not a quotation. The repository keeps the monthly averages (`pipeline/cache/fx/ecb-monthly.json`,
+  `data/price-tools/fx-monthly.json`) and no copy of the ECB's file, and the site offers no file of the rates.
+- **Unit definitions** (the units the price drawer shows a price in: US dollars per pound, US cents per pound, per bushel, per gram, per
+  megawatt hour, per tonne): each factor is the definition of a unit, written in `pipeline/common/constants.py` with its page and the day it was
+  read, and from there in `data/price-tools/units.json`; no table of any of these pages is copied. NIST, Guide to the SI (SP 811), appendix B.8
+  (the metric ton, the pound, the British thermal unit IT, the kilowatt hour, the barrel and the US gallon; the page reads "Created February 1,
+  2016, Updated August 18, 2025"), read on 1 December 2026; NIST's terms page, https://www.nist.gov/copyrights-disclaimers, read on 1 December
+  2026, says: "With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may
+  be distributed or copied. Use of appropriate byline/photo/image credits is requested." (NIST's own words: the atlas does not write that the
+  pages are in the public domain). EIA, "Units and calculators explained" (42 U.S. gallons to the barrel; 3,412 Btu to the kilowatthour, which the
+  atlas compares with the NIST values), read on 1 December 2026, under the terms the registry gives for the EIA's pages (entry `eia-spot`).
+  USDA Economic Research Service, Agricultural Handbook 697 (June 1992), table 5, for the weight of a bushel of wheat and soybeans (60 lb), of
+  maize and sorghum (56 lb) and of barley (48 lb), from the text of the handbook saved on 23 November 2026; the terms are not read: the ERS page
+  "Website" (https://www.ers.usda.gov/about-ers/policies-and-standards/website, read on 1 December 2026) says "ERS follows the website policies of
+  USDA. Visit USDA Policies and Links for more information.", and https://www.usda.gov/policies-and-links was not read, because
+  https://www.usda.gov/robots.txt answered 403 to the research client on 1 December 2026. Wikipedia, "Bushel" (https://en.wikipedia.org/wiki/Bushel,
+  read on 2 December 2026, CC BY-SA 4.0 like the other material of that site, see above) gives the same weights for wheat, soybeans, maize and barley
+  and names no sorghum; the few sentences of these pages that the tests compare with the constants are in
+  `pipeline/tests/fixtures/unit_factors_quotations.json`.
 - **World Port Index (Pub. 150), US National Geospatial-Intelligence Agency (NGA)** (the "World Port Index" block of the port
   pages): depths, maximum vessel size, harbour size and type, tidal range and pilotage of the entry that matches a port, shown
   with the publication's name, the entry's name and number and a link. A person took the CSV (UpdatedPub150.csv) on 24 November 2026 from the Internet Archive's copy, captured on 29 September 2026,
@@ -518,6 +562,7 @@ verdict (redistribute, cite a few facts, link only).
 | Baltic Exchange route names and definitions | Names and codes of the benchmark routes and their public definitions are used as facts. No index value or rate is shown. Not affiliated with the Baltic Exchange. |
 | Shanghai Shipping Exchange indices | Two index pages are linked from the "Freight market now" page; no value is stored or shown. The only statement read on its pages is the footer "All Rights Reserved". See below. |
 | USDA Agricultural Marketing Service (weekly port region grain ocean vessel activity, grain ocean freight rates) | The datasets page is linked from the "Freight market now" page; no value is stored or shown. The sentences read are quoted below. |
+| Ship & Bunker (bunker fuel prices, as credited by a dataset of the USDA's AgTransport platform) | No value is stored or shown. The sentences of its terms that were read are quoted below. |
 | GIIGNL and other association reports | A few cited figures with attribution. No table, text or file is redistributed. |
 | World Steel Association, World Gold Council, International Cocoa Organization, International Gas Union | One world total each (crude steel production, gold mine production, cocoa bean production, LNG trade), with publisher, year and link, beside the atlas's own table. Their tables are not copied. |
 | Natural Resources Canada (conversion factors), Wilhelmsen (LPG carrier sizes) | A conversion factor and a size band, cited with attribution. Reuse terms to be confirmed. |
@@ -681,6 +726,18 @@ prohibited" and that their use for such purposes "requires prior express authori
 Suez Canal Authority's pages carry "Copyright 2017 | All Right Reserved Suez Canal Authority" and no page read states terms of
 reuse. Terms to be confirmed.
 
+### Ship & Bunker (bunker fuel prices: not stored)
+
+The USDA's AgTransport platform serves a dataset "Daily Bunker Fuel Prices" (https://agtransport.usda.gov/api/views/4v3x-mj86.json) whose attribution field reads "Ship & Bunker"
+(link https://www.shipandbunker.com/) and whose licence field is empty. The atlas stores no value of it and shows none. The terms of Ship & Bunker, read on 1 December 2026
+(https://shipandbunker.com/terms):
+
+- "Big Ranch retains all rights to the Content and the Content may not be reproduced, transmitted or distributed without the prior written consent of Big Ranch." and "Where our
+  information is quoted or referenced you agree to quote Ship & Bunker (or other website as appropriate) with a link to the source being quoted."
+
+A series of the table would be a reproduction, which the first sentence does not allow without written consent; the atlas does not read the dataset's being open on the USDA's
+platform as a release of figures that the terms of Ship & Bunker reserve to the company. Ship & Bunker is not affiliated with the atlas and does not endorse it. METHODOLOGY.md, section 7, records the page under "References looked at and not used".
+
 ## Use of the data
 
 Not investment advice. Routes, lanes and distances are schematic and must not be used for navigation. The data are
@@ -706,7 +763,15 @@ heading and the release.
   ODbL's share-alike clause, or should be re-sourced.
 - Terms of the Norwegian Offshore Directorate, Natural Resources Canada, Wilhelmsen and Cochilco.
 - Whether the EIA's daily spot prices, which the EIA credits to Refinitiv, may be redistributed (registry entry `eia-spot`): the
-  eight series stay on the site with that credit and are served as JSON for the charts, without a CSV button.
+  twelve series stay on the site with that credit and are served as JSON for the charts, without a CSV button (the first eight by his decision of 25 November 2026, the other four by a choice made without him).
+- Whether a scheduled monthly request to the IMF's data service for the four commodity series is acceptable, given the IMF's sentences on bulk download by automated technology and
+  on copying "in any systematic way" (the owner was asked on 1 December 2026; no job exists until he answers), and whether the IMF's terms cover the third-party content of the four
+  series (the prices of the London Metal Exchange and Nuexco; registry entry `imf-pcps`), which is why no file of them is offered.
+- Whether the atlas may show three prices that the pages read leave unsettled, none of which is shown: the EU LNG assessment of ACER (its legal notice says both that downloading and
+  republication are prohibited and that its webpages' material may be reproduced for commercial and non-commercial purposes with the Agency acknowledged), the Western Canadian
+  Select series of the Government of Alberta (its disclaimer allows copying for non-commercial use only, against the CC BY 4.0 of the atlas's own derived figures), and the series of the
+  Australian Government's Resources and Energy Quarterly that may be content supplied by third parties, which its About sheet leaves out of its CC BY 4.0 (the sheet does not say
+  which rows; METHODOLOGY.md, section 7, "References looked at and not used").
 - The terms of use, and the edition, of the World Port Index file used: the statement read is on the 2017 edition of the
   publication and not on the file, the publisher's page held no text in the archived copies, and the file is the Internet Archive's
   copy of 29 September 2026, for which no terms of the archive's own were read.

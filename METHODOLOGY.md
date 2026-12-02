@@ -1678,16 +1678,18 @@ totals of the series by year are the same for every country: they are in one fil
   with its year, and which the price drawer opens beside the closed monthly series (`defaultSeriesIds` in `prices.ts`: a closed series is
   never opened alone). The workbook does not say how its annual values after August 2020 are built, and the series says so. Both series have the
   same real twin, and the "Real prices" switch opens the real series on its own window (to 2025), not on the window of the monthly series. The
-  monthly series of the IMF, which has both, is not loaded (a new source: an open question for the owner). Sunflower oil, which had no page, is on the
+  IMF's monthly series of uranium, cobalt, palladium and molybdenum are loaded ("Monthly prices of the IMF", below); the IMF's codes for barley and sorghum may continue the two closed series and have not been read. Sunflower oil, which had no page, is on the
   sunflower page; the rapeseed page keeps the rapeseed oil series, and both pages say that the price is the oil's.
 - Daily prices: EIA spot series (Brent, WTI, Henry Hub, New York Harbor gasoline, ULSD and heating
-  oil, US Gulf jet fuel, Mont Belvieu propane). The EIA's table page of the petroleum spot prices reads "Source: Refinitiv" under
+  oil, US Gulf jet fuel, Mont Belvieu propane, US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles reformulated RBOB gasoline and CARB diesel). The EIA's table page of the petroleum spot prices reads "Source: Refinitiv" under
   the table and its natural gas definitions page gives "Spot Price: Refinitiv, an LSEG business." (read on 25 November 2026); no
   page read says whether these prices may be redistributed, whatever the EIA's sentence on its own publications. The atlas
   therefore credits them as "EIA (source: Refinitiv)" and offers no download of them: the files `data/prices/*-d.json` that the charts
   read are served with the site, and no button offers a CSV file or a copy of them (the owner decided on 25 November 2026 to
-  keep these series, saying where they come from: see "Decisions of the owner" in PROGRESS.md); the quotations and the
-  addresses are in the registry entry `eia-spot` (terms to be confirmed).
+  keep the first eight of these series, saying where they come from: see "Decisions of the owner" in PROGRESS.md); the quotations and the
+  addresses are in the registry entry `eia-spot` (terms to be confirmed). The four series of US Gulf Coast gasoline and ultra-low sulphur diesel and of Los Angeles
+  reformulated RBOB gasoline and CARB diesel were first read on 2 December 2026, are read by the weekly job like the other eight, and carry the same credit and the
+  same reservation: a choice made without the owner, listed in PROGRESS.md. The registry entry counts, file by file, the files whose "Contents" sheet gives a source.
 - Freight (the "Freight" family of the price drawer and the board): the atlas shows no freight rate: for none
   of the sources it has read has it established that the rates may be republished (see "Freight rates that are not stored" below). Three indicators are shown, each taken
   from its publisher and each labelled for what it is (`pipeline/prices/freight_indicators.py`):
@@ -1719,7 +1721,8 @@ totals of the series by year are the same for every country: they are in one fil
 - Freight rates that are not stored. The atlas stores no value of the Baltic Exchange (its terms restrict
   the copying of its content: NOTICE.md), of the Shanghai Shipping Exchange (the pages read say "All Rights
   Reserved" and state no licence) or of Clarksons, Platts, Argus and Ship & Bunker, for which it has read no
-  terms that allow republication. The USDA Agricultural Marketing Service publishes
+  terms that allow republication. The USDA's AgTransport table "Daily Bunker Fuel Prices" (dataset 4v3x-mj86) credits "Ship & Bunker" and has no licence field, and Ship & Bunker's
+  terms are quoted in NOTICE.md: the atlas stores no value of it (see "References looked at and not used"). The USDA Agricultural Marketing Service publishes
   free grain ocean rates on its AgTransport platform: US Gulf and Pacific Northwest to Japan (dataset
   ehs5-yac3, source "O'Neil Commodity Consulting"), Brazilian ports to Shanghai and Hamburg (j6ns-hzra,
   source University of São Paulo ESALQ and USDA), Ukrainian ports to Egypt and other buyers (2n8s-739j,
@@ -1758,10 +1761,10 @@ totals of the series by year are the same for every country: they are in one fil
   values "dollars per metric ton at foreign ports", flake, lump and chip (Sri Lanka) and amorphous; sulphur, ammonia and ferrosilicon as above). One row does not say what
   its unit is a unit of: molybdenum's reads "dollars per kilogram", names the product ("U.S. molybdic oxide (MoO3) price, 57% molybdenum content") and sits under a chapter
   header that reads "Data in metric tons, molybdenum content, unless otherwise specified". The series, its basis and the page's note give the file's words and say that the file
-  does not say whether the kilogram is of the oxide or of the contained molybdenum. Monthly series for
-  these commodities exist in the IMF Primary Commodity Prices (in other forms: lithium metal,
-  electrolytic manganese, rare-earth carbonate); they are not used, because the terms of use for
-  scripted downloads are not confirmed.
+  does not say whether the kilogram is of the oxide or of the contained molybdenum. Monthly series of the IMF
+  Primary Commodity Prices exist for uranium, cobalt, palladium and molybdenum, which are loaded ("Monthly prices of the IMF", below), and for lithium metal, electrolytic
+  manganese and rare-earth carbonate, which are not: the IMF's description of lithium metal and of the carbonate names no unit of quantity, and the manganese is the metal
+  and not the ore of the manganese page.
 - Real prices: the annual workbook of the Pink Sheet (sheet "Annual Prices (Real)", constant 2010 US
   dollars, deflated by the Manufactures Unit Value (MUV) index, column "MUV Index"; the "Definitions"
   sheet gives the deflator). They are annual averages from 1960, shown by the "Real prices" switch of
@@ -1771,6 +1774,193 @@ totals of the series by year are the same for every country: they are in one fil
   `raw/DOWNLOAD_REPORT.md`, last saved by the publisher on 3 November 2026) opens on a cover sheet that calls itself a comparison of
   the real annual prices against an earlier copy of the file and speaks of nine values that differ; the atlas reads the workbook as
   published, for the real annual prices and for the annual nominal series of barley and sorghum above, and has checked neither against another copy.
+- **Decimals.** A monthly or daily price is printed with the decimals its series publishes: `dp` in `data/prices/index.json` (and in `figures.json`, which copies the
+  entry) is the largest number of decimals found among the values of the series' own file, counted after rounding each value to nine places so that the noise of a
+  floating-point sum (0.30000000000000004) is not a decimal, a whole number and a stored `x.0` counting none. The builder writes it each time it writes a series
+  file (`decimals_of` in `pipeline/prices/build_prices.py`; `--dp-only` refreshes it in the two index files alone, from the series files, with no download and no
+  series rewritten). A value is then printed with exactly `dp` decimals and grouped thousands, the price of aluminium as the source gives it, whole dollars, and not with
+  the two the price format adds. `dp` is absent when the file holds more than three decimals (today the two deviation series, supply chain pressure and real economic
+  activity): the series is printed as a price is, two decimals, three below 1, none from 10,000. It is absent as well from an entry the weekly job has not yet
+  written it for, and the data validator checks it only when it is there: an integer from 0 to 3 equal to the count of the series' file. An annual series does not use it:
+  its values mix decimals (USGS gives 9,000 and 4.5 in one file), so each is printed with the decimals of the number itself, at most six. The same rule prints the
+  board, the statistics tiles, the readout and the lookup, the 52-week range, the event pages and the "Freight market now" lines. The rounding of a figure the atlas
+  computes follows its legs: the average, the low and the high of a period take the decimals of their series; the difference of two series (a spread) takes the larger
+  `dp` of its two legs when both have one, and a ratio, which has no leg to follow, is printed as a price. A negative number is written with the minus sign U+2212, as
+  a change in per cent is.
+- **Units.** The price drawer can show a series in another unit than its source's, for the series of the groups of `data/price-tools/units.json`: the six London
+  Metal Exchange metals of the Pink Sheet (aluminium, copper, lead, nickel, tin, zinc) from US dollars per tonne to dollars per pound; wheat (hard red winter and soft red
+  winter) and soybeans from dollars per tonne to dollars per bushel of 60 pounds; maize and sorghum, monthly and annual, per bushel of 56 pounds; barley, monthly and annual,
+  per bushel of 48 pounds; cocoa, the two coffees, cotton and the three sugars from dollars per kilogram to dollars per tonne and to US cents per pound; soybean oil from
+  dollars per tonne to US cents per pound; gold, silver, platinum, palladium and rhodium from dollars per troy ounce to dollars per gram; Brent, WTI, Dubai and the crude
+  average from dollars per barrel to dollars per tonne; the four products of the New York Harbor and Gulf Coast daily series from dollars per gallon to dollars per barrel;
+  propane from dollars per gallon to dollars per barrel and to dollars per tonne; Henry Hub, TTF and Japan LNG from dollars per million Btu to dollars per megawatt hour;
+  ammonia from dollars per short ton to dollars per tonne; cobalt and ferrochromium from dollars per pound to dollars per tonne; ferrosilicon from US cents per pound to
+  dollars per tonne. The file lists the series of each group by id; the number of series with an alternative is counted from it. The series of the price item that have a
+  unit of a group join it (the IMF's monthly palladium price, in dollars per troy ounce, the precious metals; the IMF's monthly cobalt price, in dollars per tonne, the London
+  Metal Exchange metals, to dollars per pound, as the USGS series of cobalt already have; the four EIA daily product prices of the Gulf Coast and Los Angeles, in dollars per
+  gallon, the products, to dollars per barrel; the EIA's export price of metallurgical coal, in dollars per short ton, the group of the USGS price of ammonia, to dollars per
+  tonne, a group whose own id names ammonia and whose sentence does not); these do not, each for its reason: the IMF's uranium price (dollars per pound in a description
+  that does not say whether the pound is of the oxide or of the uranium in it, so that no definition turns it into a price per tonne of uranium), the IMF's molybdenum price
+  (no page read quotes a roasted concentrate per pound), the USGS steel index (an index, not a price) and the USGS import unit values already listed above as not converted;
+  the IMF's monthly series in dollars are in the currency switch below by its rule, not by this file. A conversion of a unit is linear: the
+  value shown is the published value times a factor `k`, kept with ten significant digits, and the file changes no published figure (`data/prices` stays in the units of
+  the sources). A unit change is not a change of basis: the basis of a series, on its source line, is the source's own. The file is written by `pipeline/prices/units.py`
+  from `pipeline/common/constants.py` and the price index, by hand, when a constant or the unit of a series changes; it is not part of the weekly job, so that a fault in a
+  file that depends on nothing which changes from week to week cannot turn the prices update red. A test holds that the file is what the script writes, the data validator
+  holds its groups against the index, and no digit of a factor is typed in a builder or in the script of the site: the text of each alternative, which the popover and the
+  source line print, is written by the script from the factors.
+  *The three kinds of factor*, each with its page and the day it was read in `pipeline/common/constants.py` (and, from there, in the file). A **definition**: the pound
+  (0.45359237 kilogram, exact by the agreement of 1959; Wikipedia, "International yard and pound", and NIST SP 811 appendix B.8), the metric ton (NIST B.8, printed in boldface,
+  that is exact), the short ton of 2,000 pounds, the troy ounce of 480 grains (NIST B.9, Wikipedia "Troy ounce"), the barrel of 42 US gallons (EIA, "Units and calculators
+  explained", and NIST B.8), the kilowatt hour (3.6 million joules, printed in boldface on NIST B.8) and the British thermal unit of the international table (1,055.056 joules,
+  as NIST B.8 prints it: seven digits, in a cell that is not in boldface, so that the page does not mark it exact). A **convention** of a page: the weight of a bushel, 60
+  pounds of wheat and of soybeans, 56 of maize and of sorghum, 48 of barley, from the table of factors of the USDA Economic Research Service's Agricultural Handbook 697
+  (June 1992, table 5, from the text saved on 23 November 2026) and, for wheat, soybeans, maize and barley, from Wikipedia's article "Bushel" (read on 2 December 2026), which
+  names no sorghum, so that the 56 pounds of sorghum rests on the handbook alone. The atlas uses the exact pound and checks that the bushels per metric ton it derives
+  reproduce the digits the handbook prints: 36.7437, 39.368 (printed with three decimals) and 45.9296. An **assumption**, called an "Atlas conversion" with its assumption in the
+  same line, as the commodity pages call the same ratio (section 10): 7.33 barrels per tonne of crude oil, which is EIA's ratio of its own series for United States crude, 1980
+  to 1999, applied to Brent, WTI, Dubai and the average of the three, and 11.60 barrels per tonne of liquefied petroleum gases, EIA's ratio for United States LPG consumption,
+  applied to Mont Belvieu propane alone, which is one part of that mix; with 42 gallons to the barrel, a tonne of propane is 487.2 gallons.
+  *Assumptions, named as such.* The two barrels-per-tonne ratios above; the weight of the bushel of the grain each series prices (no claim that every market, or every moisture, uses
+  these weights: Wikipedia gives wheat at 13.5%, maize at 15.5% and soybeans at 13% moisture); and one heating-value basis on both sides of a million Btu and a megawatt hour: the
+  international table Btu and the exact kilowatt hour give 3.412141 million Btu to the megawatt hour, which EIA's 3,412 Btu to the kilowatthour matches within 0.01%
+  (3.412141 / 3.412 = 1.0000414), and EIA says that "the Btu content of fuels varies slightly from country to country because the fuels come from different places", so the
+  atlas does not say that the Btu of a series and the megawatt hour of a hub are on one basis.
+  *The recorded search for a ratio of barrels to tonnes of a named crude or of propane* (2 December 2026; the EIA page is the copy saved on 1 December): EIA's "Units and
+  calculators explained" gives the 42 gallons of a barrel and the 3,412 Btu of a kilowatthour and no number of barrels per tonne. Wikipedia, "Barrel (unit)"
+  (https://en.wikipedia.org/wiki/Barrel_(unit)): "Since different varieties of petroleum have different densities, however, there is not a single conversion between mass and
+  volume.", "one tonne of crude oil might occupy 6.5 barrels (1,030 litres; 273 US gallons)" and "Overall, the conversion is usually between 6 and 8 barrels (954 and 1,270 litres;
+  252 and 336 US gallons) per tonne."; Wikipedia, "Barrel of oil equivalent" (https://en.wikipedia.org/wiki/Barrel_of_oil_equivalent): "Typically 1 tonne of oil has a volume of
+  1.08 to 1.19 cubic metres (6.8 to 7.5 bbl)." Neither article names a crude, and none of the three pages gives a ratio for Brent, WTI, Dubai or propane with a source of its own. The 7.33
+  lies in the ranges the two articles give, and above the one figure the first gives for crude oil in general (6.5; 7.33 / 6.5 = 1.13): a price per tonne of one named crude is
+  therefore uncertain by more than the digits it could show, which is why it is printed with two significant digits and labelled.
+  *What is shown.* A converted price is shown with at most four significant digits, and no decimal finer than the source's last decimal allows once scaled (a price in whole
+  dollars per tonne has no decimal in cents per pound beyond what its step gives); a conversion that rests on an assumption is shown with two significant digits and the
+  words of its assumption on the same line. *No conversion where no sound factor exists:* refined products per tonne (the density of gasoline, diesel, heating oil and jet fuel
+  differs by grade and no page read gives one for the EIA series); LNG per tonne (the energy of a tonne depends on the composition, and the atlas's LNG factor turns a tonnage into a
+  volume of gas, not into an energy price); iron ore (a price per dry tonne, and the annual contract price in US cents per dry metric tonne unit, 1% of iron, cannot become a price
+  per tonne without the grade); manganese ore (a price per metric tonne unit); the fertilisers and the coals in dollars per tonne (no trading convention other than the tonne is
+  claimed); fish meal; rice; the vegetable oils other than soybean oil; the rare earths and the USGS molybdenum price (the file does not say what the kilogram is of: contained
+  metal, oxide or alloy); the USGS import unit values of bauxite, alumina, sulphur and graphite (the value of a unit of imports, with no trading convention) and the other USGS
+  annual series; the indices and the two deviation series, which are not prices; and a spread, which the browser builds from two legs.
+  *In the drawer.* A "Units" button, after the CSV button, opens one popover: for each charted series that has other units, a line with the published unit first and marked
+  as published, then its alternatives, and under the selected one the sentence of the file that states the factor and, for a definition or a convention, its kind. A
+  converted price is the published price times a constant, made in the browser when the series is loaded: the value, the unit on the chip, on the axis and on the tiles, the
+  readout and the lookup, and the source line ("converted by the Atlas from" the published unit, with the sentence of the factor) all follow, and the source of a figure in
+  the readout, the lookup and the statistics reads "Atlas conversion" (for an assumption, "Atlas conversion, assumption"). The percentage change, the index to 100 and the
+  log scale are not changed by a conversion, which only multiplies. The button is not available while "Real prices" is on, which are constant 2010 dollars and not in a unit of
+  the table, nor when no charted series has another unit; the table of units is read the first time the button is used, or when an address names a unit, and a table that
+  cannot be read leaves the chart in the published units. The CSV of the drawer holds the values as published, never the converted ones, and says so. The number of decimals
+  of a converted figure is the smaller of the decimals that give its significant digits (four, or two for an assumption) and the decimals the source's own step allows once
+  scaled (the step of the last published decimal, times the factor; none where the series has no `dp`, and then the digits alone decide); the figure is rounded once, at the
+  decimals it is printed with. The choice is in the address, `pu=<series>.<unit>` (`pu=copper-m.lb,brent-m.t`, at most three pairs, the unit being the `id` of the
+  alternative in the file), and a link that names a unit a series does not have is read as the published unit.
+- **Currencies.** The price drawer can show a monthly price published in US dollars in euros, Chinese yuan, Japanese yen, Indian rupees, Australian dollars or Brazilian reais,
+  with the rates that the European Central Bank publishes: the euro foreign exchange reference rates (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html),
+  one row for each TARGET working day since 4 January 1999, in the file eurofxref-hist.zip. The ECB's copyright page (https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html,
+  read on 1 December 2026) says: "Subject to the exception below, users of this website may make free use of the information obtained directly from it subject to the
+  following conditions:" and, among them, that the ECB must be cited as the source and that a modification must be stated explicitly; the atlas does both, on each converted
+  line. The rates page (read the same day) says "The reference rates are published for information purposes only. Using the rates for transaction purposes is strongly
+  discouraged.": a converted price is an indication, not a quotation. *The monthly average.* The file `data/price-tools/fx-monthly.json` holds, for each of the six currencies
+  that the ECB's file gives (the US dollar, in which every price is published, and the yen, yuan, rupee, Australian dollar and real; the euro is the ECB's base and has no
+  array), one value for each month from January 1999: the arithmetic mean of the daily rates published in that month (a day with no rate, `N/A`, is left out), in units of the
+  currency for one euro, kept to five significant digits. A month is in the file only when it is complete, that is when the ECB's file holds a rate dated in a later month: `to`
+  is the month before the month of the newest rate, `asof`. The repository keeps the same means at full precision, with the number of rates behind each, in
+  `pipeline/cache/fx/ecb-monthly.json`, and no copy of the ECB's file. *Why these six.* The euro is the audit's own ask and the ECB's base. For the others, the atlas's own
+  commodity tables were counted on 1 December 2026: in the 51 tables of `data/commodities`, how many times a country is among the three largest importers or exporters of
+  the table. China is one of the three largest importers 38 times, the United States 17, India 14, Japan 13, the EU 8 and Korea 8; Russia is one of the three largest
+  exporters 14 times, the United States 14, Australia 13, Brazil 11, Canada 9 and China 7. The ECB quotes the yuan, the rupee, the yen, the Australian dollar and the real, and
+  has suspended its rate for the Russian rouble (its rates page, read on 1 December 2026; the last rouble rate in its file is of 1 March 2022). The Canadian dollar (9 times
+  among the exporters), the Korean won (8 among the importers) and the Indonesian rupiah (7 among the importers) come next of the currencies that the ECB quotes, and each is
+  one more array of the file if it is wanted. *The first month of each.* The US dollar, the yen and the Australian dollar from January 1999; the real from January 2008; the yuan from April 2005; the rupee from January 2009 (the tests read
+  them in the file). *A month with no rate* is not converted: a converted series starts at the first month of its currency and stops at `to`, and nothing is interpolated or
+  carried forward. *The cross rate is an assumption.* A price in US dollars becomes a price in euros by division by the month's US dollar entry, and a price in another currency by
+  multiplication by that currency's entry over the US dollar entry: a quotient of two monthly means, which is not the mean of the daily quotients. On the file of 30 November
+  2026 (the daily rates are not kept, so no test holds the figure) the two differ, over every month since 1999, by at most 0.21% (the Australian dollar in October 2008; the
+  yen and the real 0.11%, the rupee 0.04%, the yuan 0.02%), and a converted price is shown to four significant digits at most, so that the difference is at the last digit.
+  *A converted price* is the monthly price times the monthly rate (or over it); it is not the mean of the daily prices converted day by day, and it is the atlas's modification of
+  the ECB's rates, as the conversions of the drawer say. A daily series and an annual series are not converted: a monthly rate applied to the price of one day would be wrong by
+  that day's move, and no rate is kept for a year. *The refusals.* The rate file is read once a month by the weekly prices job (docs/UPDATING.md), which refuses the ECB's file,
+  and keeps the last rates, when it does not look like the file that the reader was written for: it is not a zip with `eurofxref-hist.csv`, the header lacks the date, the dollar
+  or one of the other five currencies, it holds fewer than 6,500 rows (it has about 7,100), its last row (the file is newest first) is not dated 4 January 1999, its newest rate
+  is older than the last one kept, a value is not a positive number, a currency has no rate in a month after its first, or a month already kept has gone or has moved by more
+  than 0.5%. The last rule is an assumption: no page read says that the ECB does not revise a rate it has published, and a change that large is treated as another file. A
+  refusal leaves the cache and the data file as they were, and the converted series end at the last month that has a rate. The job asks for the file only when the cache does not
+  hold the month before the current one: once a month when the file already holds a rate of the new month, and again at the next weekly run when it does not (a file with no rate
+  of the new month yet is not a failure: the cache stays as it is). A failure of the rates is recorded for the rates alone: the price series and the sources they come from are
+  neither held back nor marked late by it. *In the drawer.* The "Units" button opens one popover; its second section, Currency, offers US dollars as published and the
+  currencies of the rate file (the buttons are the codes the file holds a rate for). A currency applies to a monthly series whose unit starts with USD/, after the unit chosen in
+  the first section when there is one: a series in US cents, an index, a daily series and an annual series stay as they are, and the popover names the charted series that stay.
+  A converted series is trimmed to the months that have a rate: it starts at the first month of the currency (or of the series, if that is later) and stops at the last month of
+  the rate file, a month with no rate is not shown, nothing is carried forward, and a series with no month that has a rate is not drawn (its chip stays, reads "no rate" and gives
+  the first month of the currency in its title). The value is the published value times the month's rate, the unit is the code and the rest of the unit (EUR/t), and the digits
+  follow the rule of the units: four significant digits at most, and no decimal finer than the source's last decimal scaled by the largest rate of the months shown. Each line says
+  what was done: the chip's title, the source line ("EUR/t, converted by the Atlas from USD/t at the ECB's monthly average rates"), the readout and the lookup, which give the rate or
+  rates of the month next to the figure ("Atlas conversion: ECB average of Oct 2026, 1 EUR = 1.1202 USD", and for another currency "1 EUR = 176.91 JPY and 1 EUR = 1.1202 USD", the
+  numbers the file holds), and one closing line under the chart names the European Central Bank, says that the rates are monthly averages of the daily rates and that the atlas
+  modified them. A date before the first month, or after the last month, of the converted series reads "no exchange rate before ..." or "no exchange rate after ..., the latest
+  month of the ECB's average" while the published series goes on. A 12-month average is of the converted values. The "Real prices" switch turns the currency off (the real series
+  are in constant 2010 dollars). The CSV is of the series as published, in US dollars, and says so. The address carries the currency as `pc=` (one of the six codes, only
+  while it is applied); the rate file is read when the popover is first opened or an address names a currency, not at the first page load.
+- **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
+  logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
+  in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a
+  power of ten, so that a close zoom never leaves the axis without a label. The scale is padded by a factor of 1.08 above the highest and below the lowest value in view
+  (the library's own log scale would round out to whole powers of ten). The switch is not available while any value of a charted series is zero or negative, and the
+  rule is on the whole series, never on the window in view, so that the switch does not change when the visitor zooms; a series that is not drawn (the second deviation
+  of an indexed chart, which has no axis left) is not counted. A test reads the published files to say which series that is: today the daily WTI spot price, which went
+  below zero, a Thai rice series that holds months recorded as zero, and the two deviation series (supply chain pressure and real economic activity). The switch works
+  with "Index to 100", whose rebased values are above zero when the series is. The address carries it as the flag `l` in `pf` (the flags come in the order `i`, `r`, `l`);
+  a link that asks for it where it is not available is read as if it did not, and the address is not written back with it. *Unit on the axis.* Each vertical axis is
+  labelled with the unit of the series drawn against it, `index (start = 100)` when the chart is indexed, and a deviation series kept on the right axis of an indexed chart
+  keeps its own unit. The line under an indexed chart names the observation each series is set to 100 at: one date when the series share it, else each series with its date.
+  *12-month average.* The "12-month average" switch draws, for each charted series that is monthly or daily, a dashed line in the colour of its series, on the same axis;
+  it has no chip, tile, statistic or source line of its own. Monthly series: the simple mean of the 12 monthly values of the 12 consecutive calendar months ending at
+  the month, a trailing window counted by the calendar, so that a month the series does not carry is a hole; a month has no average when any of its 12 values is missing,
+  and the first 11 months of a series have none. Daily series: the simple mean of all the quotes dated after the day 365 days earlier and up to the day itself, drawn at the
+  days that have a quote; a day has no average when that window holds fewer than 200 quotes (about 80% of the trading days of a year: the Henry Hub file has 58 to 99
+  quotes a year from 1998 to 2006, see "Gaps" below, so no average is drawn there rather than a distorted one). Annual series have none: the switch is greyed when every
+  charted series is annual, and when only some are, the annual ones are left without a line. Months that the source itself estimates are averaged like any other, and the
+  amber bands of the chart still mark them. Nothing is interpolated: the line stops where an average is missing and starts again where the next one exists, and it is not
+  drawn over a stretch of more than seven days without a quote either. The average is computed in the browser on the series as it is shown, so after a change of unit it
+  is in the unit shown, and in an indexed chart it is rebased with its series (the average of rebased values is the rebased average); it is not in the CSV, which holds
+  the values as published, and the date lookup does not give it. Under the cursor a second row, under the row of its series, gives its value at that date with the words
+  "computed by the Atlas from" and the series' source; this is a figure of the atlas, not of the source. The address carries it as the flag `a` in `pf` (the order is `i`,
+  `r`, `l`, `a`); a link that asks for it where every charted series is annual is read as if it did not. There is one window, 12 months for a monthly series and 365
+  days for a daily one, because one definition reads the same on both and one dashed line per series keeps a chart of three series legible. The 50-day and 200-day
+  averages of trading practice are not drawn: two windows would double the lines, and a count of days means something else on a monthly series.
+  *Seasonal pattern.* The closed fold "Seasonal pattern" in the side column of the drawer shows, for the series of the focused chip over the window in view, the index
+  of each calendar month against the level of its year (100 = no seasonal effect): twelve points, January first, with a line at 100. The definition: a daily series is
+  first reduced to monthly means, over the months that hold at least 10 quotes (the other months are holes). For each month *t* whose first day lies in the window,
+  *C(t)* = (*v*(*t*−6) / 2 + *v*(*t*−5) + ... + *v*(*t*+5) + *v*(*t*+6) / 2) / 12, the centred 2 × 12-month moving average, and *r(t)* = 100 × *v(t)* / *C(t)*.
+  *C(t)* is made from the series' own months, which may lie outside the window: the window chooses which ratios are averaged, not which values are read, so that the
+  months at its edges are not lost. A month is left out when one of its 13 values is missing or is not above zero, and when its calendar year is one of the runs of
+  twelve identical monthly values that the series lists as `annual` in `data/prices/index.json` (a source that publishes one price a year). The index of a calendar
+  month is the mean of its *r(t)*; the twelve indices are then multiplied by 100 over their own mean, so that they average 100. At least three values for each calendar
+  month are needed, otherwise the fold says "Fewer than 3 years in view"; the caption gives the number of calendar years that contributed, the first and the last. The
+  method assumes the seasonal effect is stable over the window: over a few years one unusual year can dominate a month, and a pattern is not a forecast. An annual
+  series has none. Why this and not the simpler ratio of each month to the mean of its calendar year: that ratio mixes the trend of the year into the pattern (in a
+  year in which the price rises, January reads low and December high whatever the season), whereas the centred average follows the trend and leaves the season; the
+  cost is that a month needs six months of the series on each side. The pattern is computed in the browser, when the fold is opened, on the series as it is shown (a
+  ratio does not change with the unit; a series converted to a currency has its own months and so its own pattern); it is a figure of the atlas, with the words
+  "computed by the Atlas from" and the series' source, it is not in the CSV, which holds the values as published, and the fold's state is not in the address. Like the
+  12-month average it is also drawn for the daily EIA series, on screen only and never exported, under the credit those series carry.
+  *Volatility.* One more tile, "Volatility", after "High" in the statistics of a single series, gives the realised volatility of the series of the chip over the window
+  in view: the sample standard deviation of the log returns *r* = ln(*v(t)* / *v(t−1)*) between consecutive observations that both lie in the window, times the square
+  root of 12 for a monthly series or of 252 for a daily one, times 100: a percent a year. The standard deviation is the sample one (divided by *n* − 1, with *n* the
+  number of returns). The 252 trading days of a year are a convention of the atlas, not a count of days that a source records. A return is made only between two
+  neighbours of the series: a missing value, a month the series does not carry, or on a daily series a stretch of more than seven days without a quote (the stretch the
+  chart does not join either) is a break, and nothing is filled in. The tile prints the nearest percent, and one decimal below 10 percent ("23%", "8.4%"), under the
+  words "monthly returns" or "daily returns" with the dates of the first and of the last observation used. It prints "—", and says why, for an annual series and for a
+  deviation from a trend or an average (which crosses zero): "not for this series"; for a window that holds a price at or below zero, since the log return of such a
+  price does not exist (the WTI spot price of 20 April 2020 is negative: every window that holds that day has no figure, and the window that starts after it has one;
+  the Thai rice file records some months as zero, and the windows that hold them have none either); and for a window with fewer than 12 returns. The series is the one shown: a price converted to a unit moves by a constant, so its log returns do not
+  change, but a price converted to a currency has the returns of the converted months, and its own figure. Why one figure of the window and not a rolling line: a line
+  of the volatility would need a third unit, a percentage axis, on a chart that already holds two price axes; the one figure is defined in the same way for a monthly and
+  for a daily series and changes with the window (a year, or the whole series). A monthly series is made of monthly averages,
+  which are smoother than the daily prices they average: the figure of a monthly series and that of a daily series of the same benchmark are not the same measure. It
+  describes the movement of the window, it is not a forecast. It is a figure of the atlas, computed in the browser, and it is not in the CSV, which holds the values as
+  published; like the other analysis options it is also given for the daily EIA series, on screen only and never exported, under the credit those series carry.
 - Price indices: the 16 indices of the sheet "Monthly Indices" (World Bank, nominal US dollars,
   2010 = 100), the natural gas index and the MUV index. The header of that sheet is spread over four
   rows, so a column is found by the text above it, never by its position, and the builder refuses a
@@ -1817,8 +2007,8 @@ totals of the series by year are the same for every country: they are in one fil
   is the one its page, its price figure and the price drawer open on. A commodity with a daily or a
   monthly series never opens on an annual one, and `OPENS_ON` in `pipeline/prices/build_prices.py`
   names the series for every commodity that has more than one (bauxite opens on bauxite and not on
-  alumina, rare earths on NdPr oxide, cobalt on the US spot price of cathode, the row of the USGS
-  file that names its product and its source); a test fails for a commodity with several series and
+  alumina, rare earths on NdPr oxide, cobalt and molybdenum on the IMF's monthly
+  series, the USGS annual series after them); a test fails for a commodity with several series and
   no entry. The commodity pages load `data/prices/figures.json` (one entry per commodity, the first
   series with its board figures) and not the whole index.
 - **Price board.** For every price series the builder precomputes the last value and its date, the
@@ -1855,6 +2045,169 @@ totals of the series by year are the same for every country: they are in one fil
   its family line says "retrying"; at the threshold the badge reads "Check failing". The annual job rebuilds the prices after a new USGS edition. On a price
   chart an event that names commodities is shown when one of them is charted, or when an alert that covers
   one points to it, and an event that names none is always shown (the rule of the timeline). `web/scripts/validate-data.mjs` checks that the series files agree with the index.
+- **What a price is.** The key figure of a commodity page and the readouts of the price drawer say what a value is, in three cases. A *quote*, or an
+  average of quotes (a daily spot price, a monthly average, a calendar-year average), is a price: the figure reads "Latest price", "monthly average",
+  "daily spot", "calendar-year average". A *unit value* is a customs or survey value divided by a quantity (an import or export value over the tonnes
+  recorded); it is not a quote, and the figure reads "Annual value <year>", "unit value, not a market price", and "annual unit value" in the drawer. A *price
+  index* is an index with a base, not a price in dollars; its figure reads "Latest value" (or "Annual value <year>") and "price index, not a price in dollars". The
+  series entry says which it is: its `kind` is `unit-value` or `index`, and it has none for a quote. The builder sets it by a rule, not by a list of
+  names: every series of the USGS Mineral Commodity Summaries whose statistic is an "average unit value" is a unit value (the USGS import unit values of
+  bauxite, alumina, the three graphites, and sulphur); any other series that is not a quote is named in `KIND_OF_ID` of `pipeline/prices/build_prices.py`,
+  and the data validator refuses a `kind` on a real-price twin or on an index of the atlas. The words come from one function, `web/src/lib/priceWords.ts`, which the
+  key figure and the drawer both read. A series whose own name already says "unit value" or "price index" does not repeat it in the source line of its tile.
+  The classification is the atlas's reading of what each source says its series is; it is not a statement about the quality of the series. No existing
+  index series is tagged: the World Bank indices, the freight indicators and the deviation series keep the word "monthly value" that they had.
+- **Monthly prices of the IMF.** Four monthly series of the IMF's Primary Commodity Price System (PCPS, https://data.imf.org/en/datasets/IMF.RES:PCPS; source id `imf-pcps`, credited
+  "IMF"): `imf-uranium-m` (code `PURAN`), `imf-cobalt-m` (`PCOBA`), `imf-palladium-m` (`PPALLA`) and `imf-molybdenum-m` (`PLMMODY`), world, US dollars, monthly, from January 1992
+  (molybdenum from May 2010). The IMF describes them, in the words of its code list (read on 1 December 2026, https://api.imf.org/external/sdmx/3.0/structure/codelist/IMF.RES/CL_PCPS_INDICATOR/+),
+  as "Uranium, NUEXCO, Restricted Price, Nuexco exchange spot, US$ per pound", "Cobalt, minimum 99.80% purity, LME spot price, USD/ton", "Palladium, LME spot price, USD/ troy
+  ounce" and "Molybdenum, 57 to 63% purity contained in roasted molybdenum concentrate, LME spot price, USD/ton" (each followed by the IMF's generic sentence on the unit of the
+  code); the basis of each series quotes the description "as the IMF describes it", and the names use its words ("NUEXCO restricted price", "LME spot price"), never "LME cash"
+  (the USGS's word for another series) and never "spot price of uranium". The IMF's technical documentation (https://www.imf.org/-/media/files/research/commodityprices/monthly/pcps-technical-documentation.pdf,
+  read on 1 December 2026) says: "Benchmark prices are obtained from various sources at high frequency and converted to monthly frequency by averaging weekly or daily values."
+  and lists among the sources of its price series Argus, Refinitiv, the London Metal Exchange and Nuexco, so the note of each series says "IMF monthly average of weekly or daily
+  values". The values are the IMF's, as its service gives them, and the atlas changes none: it packs them into a file, one value a month (`data/prices/imf-*.json`), from the cache
+  `pipeline/cache/imf/pcps.json`, which is not served and which `pipeline/prices/imf_pcps.py` fills from saved answers. *The terms.* The IMF's terms of use for statistical data
+  (https://www.imf.org/en/About/Copyright-and-Terms, read on 1 December 2026) list "Primary Commodity Prices;" among the Data and say "Users may download, extract, copy, create
+  derivative works, publish, distribute, and use Data obtained from IMF Sites subject to these conditions: Distributed or reproduced Data must appear accurately with attribution
+  to the IMF as the source, e.g. “Source: International Monetary Fund, Database Name, <<link to the dataset>>.”" and "If material transformation occurs, it must be stated
+  explicitly along with the required source citation."; the same page says "The IMF prohibits bulk download of information by automated technology without explicit permission and
+  reserves the right to terminate access to its Sites or Content.", "IMF written permission must be obtained for other uses, including: Copying or downloading IMF Content in any
+  systematic way." and "For material not attributed to the IMF, users should obtain permission directly from the respective third-party copyright holder." The credit line is the
+  IMF's own form: "Source: International Monetary Fund, Primary Commodity Price System (PCPS), https://data.imf.org/en/datasets/IMF.RES:PCPS" (the About window, the registry, the
+  source line of each chart). *No scheduled request, and no download.* The page does not define "bulk" or "systematic", and the atlas does not read them for the IMF. The owner was
+  asked on 1 December 2026 whether one request a month, credited, is acceptable and has not answered: a choice made without the owner, listed in `PROGRESS.md`, is that no job
+  asks the IMF for anything (no script of the repository makes a request to an IMF host). A person asks the IMF's data service once, saves
+  the answer, and reads it with `imf_pcps.py --from-file` (`docs/UPDATING.md`); the command refuses an answer of another shape, one that returns less than the cache already holds
+  or one that moves a month by more than half. The four series therefore stand at the month of the answers saved on 1 December 2026, and are marked late by the page, like any
+  monthly series, from the 15th of the second month after their last; nothing is recorded in the status file for them. The robots files were tried on 1 December 2026 and none
+  could be read: `api.imf.org/robots.txt` answered 502 four times (three attempts by one reader and one by another), `www.imf.org/robots.txt` answered 404 and, once, 429 ("Rate limit
+  is exceeded"), and `data.imf.org/robots.txt` answered 404 (a page, no rules). The series are drawn with their credit and no file of them is offered, since the sentence on material
+  "not attributed to the IMF" says nothing of whether the owners of the London Metal Exchange and Nuexco figures agreed, and no page read says it (the registry text ends "(terms
+  to be confirmed)", which the CSV rule reads as no permission). *The cobalt unit is a reading.* The code's name says US dollars per pound ("Cobalt, US dollars per pound, Unit
+  prices") and its description says "USD/ton"; the values (tens of thousands) can only be dollars per tonne, so the series says USD/t and its basis names the reading. A test
+  holds it: the yearly mean of the twelve months, divided by the pounds in a tonne (`1000 / KG_PER_LB`), is within 1.5% of the USGS "LME cash" annual price of cobalt in dollars per
+  pound (`usgs-cobalt-lme-a`) in every year both series cover that the USGS does not mark estimated, and a unit of dollars per pound would be more than a thousand times the USGS
+  figure. The same test holds palladium (US dollars per troy ounce) within 3% of the USGS annual price (`usgs-palladium-a`), and molybdenum (dollars per tonne) within 10% of
+  the USGS annual price of the oxide in dollars per kilogram once divided by a thousand (`usgs-molybdenum-a`): an order check, since a roasted concentrate and an oxide are not
+  the same product. *Uranium.* The IMF's series is what its description says, a restricted price ("Uranium, NUEXCO, Restricted Price, Nuexco exchange spot"), and the note under the
+  "Price history" button calls it "the Nuexco restricted price". The atlas compared it with another published series, the "Uranium industry spot price" of the Resources and Energy Quarterly of the Australian
+  Government (December 2025 edition, historical data workbook, sheet 22: third-party content, not in the repository and not shown): the yearly mean of the monthly differences
+  is below zero in 2022, 2023, 2024 and 2025, between 17 and 22 percent (a test that skips where the workbook is not on the machine; the figures were measured by the atlas, and
+  are −18.1, −21.3, −18.1 and −19.8 percent for the four years). The atlas does not know which of the two is the better reference and says only what each one is. *Equal months.*
+  When the last two values of a series are the same number in the IMF's answer, the note of the series says so ("the last two months carry the same value in the IMF's answer"); the
+  sentence is worked out by the builder from the values and goes by itself when it stops being true. *What is not loaded.* The IMF's series for lithium metal and rare-earth
+  carbonate (their descriptions name no unit of quantity), for electrolytic manganese (the metal, not the ore of the manganese page), for barley and sorghum (codes that may
+  continue the two closed series; not read), and its OPEC basket (an empty answer for US dollars, monthly).
+- **Steel and metallurgical coal.** No free source gives a market quote of either. Looked at on 1 December 2026: the IMF's Primary Commodity Price System (its code list of
+  136 indicators has no steel and no coking coal), the columns of the World Bank Pink Sheet that the atlas maps (none), the US Bureau of Labor Statistics, the USGS Mineral
+  Commodity Summaries, the EIA and the Australian Government's Resources and Energy Quarterly (REQ). *Steel.* The page shows one series, the USGS's own row "Producer price index,
+  steel mill products (1982=100)" of the Salient Statistics of the iron and steel chapter (statistic "Price"), annual, five values, the last marked "Estimated." by the USGS. Its
+  notes name "U.S. Department of Labor, Bureau of Labor Statistics, North American Industry Classification System Code 331100 and 332100"; the basis of the series quotes them. It is a
+  producer price index with a base, not a price in dollars: its `kind` is `index` (see "What a price is"), so the key figure reads "Annual value <year>" and "not a price in
+  dollars", and the note under the "Price history" button says that the sources the atlas reads give no price of steel in dollars. The BLS publishes the commodity index of steel mill
+  products as series WPU1017, monthly; its service answers without a key for the last three years only (the same helper that reads the deep-sea freight index, which asked for older
+  years in November 2026 and was given the last three years instead). The atlas asked it once, on 2 December 2026, for the current window of that series: the service answered that
+  the daily quota of requests allocated to the address had been reached (the quota is shared by everyone who uses the address), so no value of the series was read, none is held,
+  and the monthly series is not shown. The atlas has therefore not compared the USGS row with WPU1017, and does not say that they are one index or two. Whether a free BLS key, which only the
+  owner of the atlas can create, would give more years has not been tested. *Metallurgical coal.* The one benchmark in a free file that the atlas found is the "Premium hard coking
+  coal fob East Coast Australia" series of the REQ's December 2025 historical workbook (sheet 22, monthly to November 2023, in US dollars a tonne); it is not shown. The workbook's About sheet
+  licenses its material under CC BY 4.0 "with the exception of" content supplied by third parties, and the footnote of the sheet names the London Metal Exchange, the London Bullion
+  Market Association, The Ux Consulting Company, the US Department of Energy, Metal Bulletin and Argus without saying which row comes from which: whether the coking coal row is third-party
+  content is not stated, and the atlas does not read it as free.
+  The page shows the EIA's annual export price of metallurgical coal of the United States (series COAL.EXPORT_PRICE.MET-TOT-TOT.A, titled in the file "Export price :
+  metallurgical : total world : all terminals : annual", in dollars per short ton, from 2000 to the last year of the file), read from the bulk file COAL.zip that the owner
+  downloads by hand for the flows of the page, into the cache `pipeline/cache/metcoal_price.json` (which carries the file's own dates; the file's `copyright` field reads "None"),
+  never by a scheduled job. The series' description names the Census Bureau's "Monthly Report 545" as the source of the exports and the Quarterly Coal Report as the report it
+  belongs to. The page of that report (https://www.eia.gov/coal/production/quarterly/), read on 2 December 2026, does not say what the average price is; the note under its Table
+  12, "Average price of U.S. metallurgical coal exports" (https://www.eia.gov/coal/production/quarterly/pdf/t12p01p1.pdf, read the same day), says: "Average price is based on the
+  free alongside ship (f.a.s) value, including value for shipments of specialty coal not used as a fuel source (about 0.05 percent of all shipments)." It is the only definition
+  the atlas found, and it does not say "divided by a quantity": the atlas reads the average price as a unit value, a value over a quantity (see "What a price is"), so its `kind`
+  is `unit-value` and the key figure reads "Annual value <year>" and "not a market price". It is an average over everything the United States shipped as metallurgical coal, all
+  destinations and terminals together, with no grade and no contract: not a quote and not a benchmark of any market. The last year is marked estimated, as the series' description
+  says of the most current periods ("Note that data for the most current time periods typically represent preliminary estimates based on samples collected by the surveys." and
+  "Normally all data are final by the fall following the data collection year") and as the report's page says on 2 December 2026 ("All data for 2024 and previous years are final.
+  All data for 2025 and 2026 are preliminary."); the rule is the last year of the cache, so it moves with the file. The file also holds a quarterly series of the same price,
+  which the atlas does not show because it has no quarterly frequency.
+  The sources the atlas reads give no price of steel in dollars and no benchmark price of metallurgical coal.
+- **Where a price is quoted.** The price drawer says, under the definition of a series, "Quoted at <place>" and links the place to its asset page, when the source's own
+  definition of the series names a place and an asset of that name exists. The `prices` list of an asset (`data/infrastructure/*.geojson`, typed by hand as the assets are) is
+  the single source: the builder copies the type, id and name of each asset that lists a series into the `at` field of the series' entry in `data/prices/index.json` at every
+  build, and the drawer prints at most two places. Nothing is typed twice, and a check reads the index and the lists against each other both ways. The asset pages already list the
+  series quoted at them ("Price series quoted at this place"); the line is the way back. Series with a place: WTI (Cushing), propane (Mont Belvieu), gasoline, heating oil and
+  ultra-low sulphur diesel of New York Harbor (the port of New York / New Jersey), Los Angeles RBOB gasoline and CARB diesel (Los Angeles / Long Beach), Australian and South African
+  thermal coal (Newcastle, Richards Bay) and four Rotterdam prices (rapeseed oil, soybean meal, sunflower oil, palm kernel oil); a test holds, for each asset, the words of the series'
+  definition that name the place. Series left without a place, read from their definitions: Henry Hub gas ("Henry Hub", a pricing point on a pipeline system that no asset of the
+  atlas stands for), the Thai and Vietnamese rice prices ("f.o.b. Bangkok", "f.o.b. Hanoi": no asset of those names exists), TTF ("Netherlands Title Transfer Facility", a trading
+  point with no place), the US Gulf Coast series (a coast, not a point), Brent ("Europe Brent Spot Price FOB") and Dubai (no place), iron ore ("c.f.r. China"), silver ("London
+  afternoon fixing") and gold (an average of daily rates), potash ("Brazil CFR granular spot price"; the source's description gives it from January 2020 and names f.o.b. Vancouver
+  before) and palm oil ("Malaysia"), and the IMF, USGS, EIA coal and LME series, whose definitions name no point or a country. The audit asked for about forty places. The ports of
+  Fujairah, Qingdao and Vancouver exist as assets but no series' definition names them, so no list links them; no asset of Zurich or of the warehouses of the LME exists, and the
+  LME's list of warehouses was not read. No asset type, layer or marker was added for pricing points: a type for Henry Hub alone would put one more row in the legend for one dot.
+- **References looked at and not used.** On 1 December 2026 the atlas read the pages below, one request at a time, to find a free price that could be added, and shows none of
+  them. Each entry gives the address, what the page said and why nothing is shown. The atlas has looked at these references and has not looked at the world: no sentence here says that
+  no other reference exists. *Liquefied natural gas and coal.* The spot LNG price statistics of Japan's Ministry of Economy, Trade and Industry
+  (https://www.meti.go.jp/english/statistics/sho/slng/index.html): the page, the site's home page and its robots file answered HTTP 403 to a script, and so did one attempt a little
+  later; the atlas stopped. Its copy in e-Stat (https://www.e-stat.go.jp/en/statistics/00550710) is titled "Spot LNG Price Statistics" and reads "Update date 2021-05-14"; that the
+  series ended in March 2021 comes from a search engine's summary and not from a page of the Ministry. e-Stat's terms (https://www.e-stat.go.jp/en/terms-of-use) say "may be freely
+  used, copied, publicly transmitted, translated or otherwise modified on condition that the user complies with provisions 1) to 6) below. Commercial use of Content is also
+  permitted."; nothing is shown, because the series is closed and its form is one PDF a month, none of which was read. The monthly spot LNG price of JOGMEC
+  (https://journal.jogmec.go.jp/oilgas/nglng-en/spotprice/index.html, with a history file in Excel): the site's policy (https://www.jogmec.go.jp/about/policy/sitepolicy.html, in
+  Japanese) says, in the atlas's translation, that beyond personal non-commercial use and the quotation that copyright law allows, reproducing or reusing all or part of the site, as it
+  is or modified, is prohibited ("著作権法等で認められている非営利目的の個人的な使用、引用の範囲を超え、当サイトの一部又は全部について既存のままあるいは改変して転用、複製を禁止いたします。");
+  the page says "We can publish the price of the spot LNG only in the cases where there are two or more companies that imported spot LNG.", and the history file reads "not disclosed"
+  for the contract-based price of many months; nothing is copied or shown. The EU LNG assessment of ACER (https://www.acer.europa.eu/gas/lng-price-assessment; the data of its Terminal
+  application are offered as a CSV file): the legal notice (https://www.acer.europa.eu/legal-notice) says, in this order, "Downloading of this Licensed Material other than for personal
+  use is prohibited. The republication, retransmission, reproduction or other use of this Licensed Material is prohibited." and "Information and documents made available on the Agency's
+  webpages are public and may be reproduced and/or distributed, totally or in part, irrespective of the means and/or the formats used, for non-commercial and commercial purposes,
+  provided that the Agency is always acknowledged as the source of the material."; the Terminal's own robots file answered 503 twice and no terms page of the Terminal was read; nothing
+  is shown, and the question is open. Indonesia's coal reference price (HBA): the ministry's page of reference prices (https://www.minerba.esdm.go.id/harga_acuan) showed only a
+  maintenance notice ("SISTEM SEDANG DALAM PERBAIKAN"); each period is announced in the prose of a news item on https://www.esdm.go.id, with no table and no licence statement (the
+  footer of the page reads "Hak Cipta © 2026 Kementerian Energi dan Sumber Daya Mineral"); nothing is shown. The EIA's NYMEX futures (https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm):
+  the title of the page reads "NYMEX Futures Prices (Futures prices after April 5, 2024, are not available)", and the page of natural gas futures says the same; no series.
+  *Refined products and bunker fuel.* The European Commission's Weekly Oil Bulletin (https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en): "the European Commission's
+  Oil Bulletin presents weekly consumer prices for petroleum products in EU countries.", so the prices are those of consumers (its files give them by member state, with and without taxes)
+  and not the price of a cargo; its history file ("Price developments 2005 onwards (xlsx)") was never read, only its header was asked for, so its sheets, units and gaps are unknown to the atlas. The Commission's
+  legal notice (https://commission.europa.eu/legal-notice_en) says "Unless otherwise indicated (e.g. in individual copyright notices), content owned by the EU on this website is licensed
+  under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence. This means that reuse is allowed, provided appropriate credit is given and changes are indicated." and "To
+  use or reproduce content that is not owned by the EU, you may need to seek permission directly from the rightholders."; whether the national data that the Bulletin collects are owned by
+  the EU is not stated; nothing is shown. The USDA's "Daily Bunker Fuel Prices" (https://agtransport.usda.gov/api/views/4v3x-mj86.json): the dataset credits "Ship & Bunker" and has no
+  licence field, and Ship & Bunker's terms (https://shipandbunker.com/terms, quoted in NOTICE.md) say "Big Ranch retains all rights to the Content and the Content may not be reproduced,
+  transmitted or distributed without the prior written consent of Big Ranch."; a series would be a reproduction, so the atlas stores no value of it (see also "Freight rates that are not
+  stored"). *Crude oil.* The OPEC Reference Basket (https://www.opec.org/basket-price.html) answered HTTP 403 twice, with the page of a protection service ("Attention Required!"); the
+  atlas stopped, and the IMF's code for the basket (`POPEC`) returns no data for US dollars, monthly. Urals: the site of the Ministry of Economic Development of Russia (economy.gov.ru)
+  reset the connection twice, and that of the Ministry of Finance (minfin.gov.ru) answered HTTP 503 with a notice that access to the site was temporarily restricted; the atlas stopped.
+  The Japan Crude Cocktail and the ten-day prices of China's National Bureau of Statistics were not reached. The Indian basket of the Petroleum Planning and Analysis Cell
+  (https://ppac.gov.in/prices/international-prices-of-crude-oil): its button "Download Historical Report" opens a sign-in, and the history is behind it; its terms
+  (https://ppac.gov.in/terms-conditions) say "Material featured on this website may be reproduced free of charge."; not shown, since the history cannot be read without signing in.
+  Western Canadian Select (https://economicdashboard.alberta.ca/OilPrice, whose data an open interface serves as JSON): the disclaimer of the Government of Alberta
+  (https://www.alberta.ca/disclaimer/) says "Unless indicated otherwise, this website (and materials on it) may be copied and distributed for non-commercial use without charge or
+  further permission" and "This website (and materials on it) may not be copied and/or distributed for commercial purposes without prior written permission"; the Open Government Licence
+  - Alberta (https://open.alberta.ca/licence) "grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes", but it
+  applies to an older dataset of the province (https://open.alberta.ca/opendata/energy-prices) and the pages read do not say that it covers the dashboard's interface; the atlas
+  publishes its own derived figures under CC BY 4.0, which allows commercial reuse, and a source that allows non-commercial copying only does not fit it, so the series is not shown and the
+  question is open. *Third-party series in a free workbook.* The Resources and Energy Quarterly of the Australian Government (December 2025 historical workbook, downloaded by hand):
+  its premium hard coking coal series ends in November 2023 (monthly, sheet 22), the About sheet licenses the publication under CC BY 4.0 "with the exception of" content supplied by
+  third parties, and the sheet's footnote names its sources without saying which row is whose (see "Steel and metallurgical coal"); the workbook also holds a uranium industry spot price
+  and other series of the same kind. The atlas does not read any of them as free, and none is shown; the question is open. *The IMF's other codes.* Lithium metal and rare-earth carbonate
+  (the code list's descriptions name no unit of quantity) and electrolytic manganese (the metal, not the ore of the manganese page) are not loaded (see "Monthly prices of the IMF"); and
+  the IMF's robots files could not be read on 1 December 2026: `api.imf.org` answered 502 four times, `www.imf.org` 404 and, once, 429, and `data.imf.org` 404.
+- **Long histories.** The longest histories the atlas holds are the World Bank's monthly series (from 1960) and the EIA's daily series (from 1986). For a longer history of annual
+  unit values the atlas looked at three datasets on 1 December 2026, and could read none by script. *USGS Data Series 140*, "Historical statistics for mineral and material commodities in
+  the United States": its publication record (https://pubs.usgs.gov/pubs-services/publication/ds140) says "The database contains information on approximately 90 mineral commodities,
+  including production, imports, exports, and stocks; reported and apparent consumption; and unit value (the real and nominal price in U.S. dollars of a metric ton of apparent
+  consumption). For many of the commodities, data are reported as far back as 1900."; the pages that carry the files
+  (https://www.usgs.gov/centers/nmic/historical-statistics-mineral-and-material-commodities-united-states: its robots file, the page and one file) answered HTTP 403 to a script, and
+  again on one retry, two searches of ScienceBase's catalogue returned no item, and the item address that a search engine gave answered "Item not found". The terms of the files were not
+  read, and a unit value of apparent consumption is not a market price. *D. Jacks's dataset of long commodity price series*, listed by search engines as "From Boom to Bust": the address they give for the author's page
+  (https://www.sfu.ca/~djacks/data/boombust/index.html) answered HTTP 404 to a script, the openICPSR project page answered 403 and the Princeton catalogue showed a check for automated clients; no terms were read. *USDA NASS Quick Stats*: its
+  robots file (https://quickstats.nass.usda.gov/robots.txt) reads "User-agent: *" and "Disallow: /", and its documentation page says "To use the Quick Stats API, you must first agree to
+  the NASS Terms of Service and obtain an API key"; that page was requested in the same command as the robots file, and nothing more of the host was read. *What a person would
+  do by hand,* if a century of annual unit values is wanted for the commodities that have no market series (nothing of it is built, and nothing in the atlas depends on it): open the
+  page of Data Series 140 above in a browser, download the workbook of each commodity it lists that the atlas lacks a price for (the list itself could not be read by the atlas), read
+  the page's own sentence on the reuse of the files, put the files in a folder of `raw/usgs/` and send the sentence back. A package could then write a reader from a real file (a reader
+  cannot be designed from a file nobody here has opened) and build annual series labelled "unit value of apparent consumption", with the `kind` `unit-value`, and a registry entry whose
+  licence text is the sentence sent back.
 - Baltic Exchange freight indices are proprietary and are not shown.
 
 ## 8. Discrepancies
@@ -1910,13 +2263,20 @@ source; where the atlas converts a figure or estimates it, the figure says so.
     barrel (EIA, units and calculators) one tonne is 487 gallons, which the page note gives.
   - every constant behind these factors (the pound, the short ton, the troy ounce, the foot and the
     nautical mile, the atomic weights, the gallons in a barrel, the bcf per Mt of LNG, the PSD bag and bale,
-    the Earth radius) is read from `pipeline/common/constants.py`, which gives for each its value, what it
+    the Earth radius, the metric ton, the British thermal unit and the kilowatt hour, the three bushel weights
+    and the bushels per metric ton the handbook prints for them) is read from `pipeline/common/constants.py`, which gives for each its value, what it
     is, the page it was read on and the date; a test checks that every entry has a page and a date and that
     no builder types one of the values. The two barrels-per-tonne ratios are not constants of nature: they
-    are read in EIA's own data and the module says which series.
+    are read in EIA's own data and the module says which series. The price drawer reads the units it offers in
+    `data/price-tools/units.json`, which `pipeline/prices/units.py` writes from these constants (section 7, "Units"). The 7.33 that the commodity pages
+    print as an "Atlas conversion" of a quantity of crude oil is the same ratio the price drawer applies to the price of one named crude, and it keeps the same words there, with
+    its assumption in the line: for a quantity it is an arithmetic conversion of a published figure, and for the price of Brent, WTI or Dubai a United States ratio is applied to another grade.
 - **Rounding**: the data keep full precision; a figure the atlas estimated or converted is
   published with three significant digits, and an estimated figure is shown with two at display
   (section 1).
+  An Atlas conversion of a quantity keeps three significant digits; a converted price in the price drawer is shown with four where the factor is a definition or a convention of
+  a page, and with two where it rests on an assumption, because the drawer prints the series it converts with the decimals its source publishes (up to six digits), and a figure
+  converted to three digits would be coarser than the line it stands under.
 - **Natural gas** is ranked on EIA's dry natural gas exports and imports in bcm (pipeline and LNG
   together), not on customs tonnes, which are unreliable for pipeline gas.
 - **LNG**: the headline world total is the industry's (GIIGNL annual report, 2026 edition: world LNG

@@ -311,19 +311,20 @@ class C3UsgsPrices(unittest.TestCase):
         for page in ("chromium", "ferro-alloys", "ferrous-scrap", "molybdenum", "graphite"):
             with self.subTest(page):
                 self.assertIn(page, fig)
-                self.assertEqual(fig[page]["freq"], "A")  # an annual average, never shown as a current price
+                # an annual average, never shown as a current price; molybdenum has the IMF's monthly series as well, which its page opens on
+                self.assertEqual(fig[page]["freq"], "M" if page == "molybdenum" else "A")
                 notes = " ".join(load(DATA, "commodities", page + ".json")["notes"])
                 self.assertIn("USGS", notes)
                 self.assertNotIn("No free price series", notes)
-                self.assertRegex(read("web", "src", "lib", "prices.ts"), rf"['\"]?{re.escape(page)}['\"]?: '[^']*USGS")
+                self.assertRegex(read("web", "src", "lib", "priceNotes.ts"), rf"['\"]?{re.escape(page)}['\"]?: '[^']*USGS")
         self.assertEqual(fig["ferro-alloys"]["id"], "usgs-ferrochromium-a")  # the page opens on ferro-chromium: its key figure is that alloy's
         self.assertEqual(P.OPENS_ON["graphite"], "usgs-graphite-flake-a")
         self.assertEqual(P.opening_problems(list(price_index().values())), [])
 
     def test_a_page_with_no_free_series_keeps_its_wording(self):
         fig = load(DATA, "prices", "figures.json")
-        # sulphur has a USGS price since package FNCD (D5)
-        for page in ("pig-iron", "met-coal", "npk", "pulses"):
+        # sulphur has a USGS price since package FNCD (D5); steel, uranium and metallurgical coal have one now (test_metcoal.py holds the last)
+        for page in ("pig-iron", "npk", "pulses"):
             with self.subTest(page):
                 self.assertNotIn(page, fig)
         notes = " ".join(load(DATA, "commodities", "pig-iron.json")["notes"])
@@ -332,7 +333,7 @@ class C3UsgsPrices(unittest.TestCase):
 
 class C4Superphosphate(unittest.TestCase):
     def test_the_tsp_price_is_not_the_price_of_the_group(self):
-        prices = read("web", "src", "lib", "prices.ts")
+        prices = read("web", "src", "lib", "priceNotes.ts")
         self.assertIn("TSP (triple superphosphate only; the superphosphate tables hold single and triple together, HS 310310)", prices)
         txt = " ".join(load(DATA, "commodities", "phosphate.json")["notes"])
         self.assertIn("TSP, the triple grade, has no code of its own", txt)

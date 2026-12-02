@@ -1,7 +1,7 @@
 /**
  * The CSV of the price drawer holds only the series whose source states a permission to reuse its data (src/lib/priceFile.ts,
  * src/lib/licence.ts, data/sources.json): `node web/scripts/price-file.test.mjs`. The daily EIA spot prices, which the EIA credits to
- * Refinitiv and whose terms are to be confirmed, stay on the chart and are never in the file.
+ * Refinitiv and whose terms are to be confirmed, stay on the chart and are never in the file; so do the IMF's monthly prices (terms to be confirmed).
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,14 +30,36 @@ assert.deepEqual(ids(mixed.withheld), ['brent-d']);
 assert.deepEqual(splitOffered([{ id: 'x' }], () => ['wb-pink', 'eia-spot'], allowed).offered, []);
 assert.deepEqual(splitOffered([], () => [], allowed), { offered: [], withheld: [] });
 
-// every series of the price index
+// every series of the price index: it is in the file exactly when the registry text of its source states a permission (licenceAllows); the series
+// withheld are those whose source is refused, and nothing is counted by hand
 const daily = index.filter((m) => m.s === 'eia-spot');
-assert.equal(daily.length, 8, 'the eight daily EIA series');
+assert.ok(daily.length > 0, 'the daily EIA series');
 for (const m of index) {
   const { offered } = offer([m]);
-  assert.equal(offered.length === 1, m.s !== 'eia-spot', `${m.id} (${m.s}): ${offered.length ? 'in the file' : 'not in the file'}`);
+  assert.equal(offered.length === 1, allowed(m.s), `${m.id} (${m.s}): ${offered.length ? 'in the file' : 'not in the file'}`);
 }
-assert.deepEqual(offer(index).withheld.map((m) => m.s), daily.map(() => 'eia-spot'));
+const all = offer(index);
+assert.deepEqual(ids(all.withheld), ids(index.filter((m) => !allowed(m.s))));
+assert.deepEqual(ids(all.offered), ids(index.filter((m) => allowed(m.s))));
+assert.equal(all.offered.length + all.withheld.length, index.length);
+assert.ok(daily.every((m) => !allowed(m.s)) && daily.every((m) => ids(all.withheld).includes(m.id)), 'every daily EIA series is withheld');
+// the four daily product prices that follow the first eight (US Gulf Coast, Los Angeles) are daily EIA series like the others: drawn with the credit, never in the file
+for (const id of ['usgc-gasoline-d', 'la-rbob-d', 'usgc-ulsd-d', 'la-carb-d']) {
+  const m = index.find((x) => x.id === id);
+  assert.ok(m && m.s === 'eia-spot', `${id} is a daily EIA series`);
+  assert.deepEqual(offer([m]).offered, [], `${id}: no file`);
+  assert.deepEqual(ids(offer([m, wb]).offered), ['brent-m'], `${id} beside a World Bank series: the file holds the World Bank series only`);
+}
+// the IMF's monthly series (terms to be confirmed): drawn with their credit and never in the file, alone or beside a series that may be offered
+const imf = index.filter((m) => m.s === 'imf-pcps');
+assert.ok(imf.length > 0, 'the IMF series');
+for (const m of imf) {
+  assert.deepEqual(offer([m]).offered, [], `${m.id}: no file`);
+  assert.deepEqual(ids(offer([m]).withheld), [m.id]);
+  assert.deepEqual(ids(offer([m, wb]).offered), ['brent-m'], `${m.id} beside a World Bank series: the file holds the World Bank series only`);
+  assert.deepEqual(ids(offer([wb, m]).withheld), [m.id]);
+}
+assert.ok(imf.every((m) => ids(all.withheld).includes(m.id)), 'every IMF series is withheld');
 
 // the decision is made in src/lib/pricesCsv.ts and the drawer, which this test reads as text: the file is built from the offered series only,
 // whoever calls it, and the button is the one of the other tables (it says why there is none)
@@ -56,6 +78,11 @@ assert.ok(/CSV · \$\{fileOf\.offered\.length\} of \$\{data\.length\}/.test(draw
 // the credit of a daily series, wherever the page shows it: "EIA (source: Refinitiv)" (the short label of ui.tsx, the board's status line and footer)
 const ui = fs.readFileSync(path.join(here, '../src/components/ui.tsx'), 'utf8');
 assert.ok(/'eia-spot': 'EIA \(source: Refinitiv\)',/.test(ui), 'the short label of the daily EIA series names Refinitiv');
+assert.ok(/'imf-pcps': 'IMF',/.test(ui), 'the short label of the IMF series names the IMF');
 const board = fs.readFileSync(path.join(here, '../src/components/PriceBoard.tsx'), 'utf8');
 assert.ok(/'eia-spot': \{ by: 'EIA \(source: Refinitiv\)'/.test(board) && /\(EIA, daily; source: Refinitiv\)/.test(board), 'the board names Refinitiv beside the EIA');
+// what the "No download" line calls the IMF's commodity prices: the name of the publisher alone would name the International Monetary Fund, whose PortWatch tables are offered
+const csvLib = fs.readFileSync(path.join(here, '../src/lib/csv.ts'), 'utf8');
+assert.ok(/'imf-pcps': 'the IMF commodity prices \(PCPS\)'/.test(csvLib), 'csv.ts words the refusal of the IMF commodity prices');
+assert.ok(/'eia-spot': 'the EIA spot prices \(source: Refinitiv\)'/.test(csvLib));
 console.log('price file: all checks passed');

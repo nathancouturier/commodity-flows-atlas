@@ -11,12 +11,16 @@
 8  without raw/: the reader names no path under raw/, and the extractor leaves the cache as it is
 9  the web: the rules of the Main flows block are tested on fixtures in web/scripts/flow-sources.test.mjs (npm test)
 10 the figures that METHODOLOGY types for the layer are the cache's and the page's
+11 the export price: pipeline/cache/metcoal_price.json against COAL.txt, the extractor's --price path and its stops, the quoted definition, the registry text
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_*.py"
-No test reads raw/: they read the cache and the data files as the builders last wrote them.
+No test reads raw/: they read the cache and the data files as the builders last wrote them. The tests of 11 that compare the cache with the bulk file read
+COAL.zip when it is on the machine (raw/eia/coal/COAL.zip, or the path in the environment variable METCOAL_COAL_ZIP) and skip otherwise.
 """
 import contextlib
 import csv
+import hashlib
+import html as H
 import io
 import json
 import os
@@ -26,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 import pandas as pd
 
@@ -621,6 +626,284 @@ class MethodologyFigures(unittest.TestCase):
         three = ("hard-coking", "semi-soft", "pci")
         self.assertIn(f"({tot(2022, three) / 1e6:.1f} Mt to the named destinations in 2022 against {tot(2021, three) / 1e6:.1f} Mt in 2021, whereas semi-soft coking alone falls from "
                       f"{tot(2021, ('semi-soft',)) / 1e6:.1f} to {tot(2022, ('semi-soft',)) / 1e6:.1f} Mt)", self.sec)
+
+
+PRICE_SERIES = "COAL.EXPORT_PRICE.MET-TOT-TOT.A"
+PRICE_CACHE = os.path.join(CACHE, "metcoal_price.json")
+PRICE_FIXTURE = os.path.join(ROOT, "pipeline", "tests", "fixtures", "eia_export_price_quotation.json")
+COAL_ZIP = os.environ.get("METCOAL_COAL_ZIP") or X.RAW_EIA
+# the description of the series as the file words it (the sentences the extractor cuts out of it)
+MADE_DESCRIPTION = ("The U.S. coal data is collected and prepared for release by the Office of Oil, Gas, and Coal Supply Statistics. The data are compiled from the following sources: "
+                    "Exports: U.S. Department of Commerce, Bureau of the Census, \"Monthly Report 545;\" and Imports: U.S. Department of Commerce, Bureau of the Census, \"Monthly Report IM 145.\" "
+                    "Note that data for the most current time periods typically represent preliminary estimates based on samples collected by the surveys. After the end of a calendar year "
+                    "the estimates are replaced by actual values from a final data collection, except in the case of missing values. Normally all data are final by the fall following the "
+                    "data collection year (e.g., data for 2012 should be final by the fall of 2013). ")
+
+
+def made_price_line(**kw):
+    o = {"series_id": PRICE_SERIES, "name": "Export price : metallurgical : total world : all terminals : annual", "units": "$/short ton", "f": "A",
+         "description": MADE_DESCRIPTION, "copyright": "None", "source": "EIA, U.S. Energy Information Administration; U.S. Census Bureau", "start": "2000", "end": "2004",
+         "last_updated": "2026-09-28T16:28:08-04:00", "data": [["2004", 63.63], ["2003", 44.55], ["2002", 45.41], ["2001", 41.63], ["2000", 38.99]]}
+    o.update(kw)
+    return json.dumps(o, separators=(",", ":"))  # compact, as the file is: the extractor finds the line by its first bytes
+
+
+def made_zip(path, price_line=None, name="COAL.txt"):
+    """A zip with a few lines in the format of the file: an export quantity series, the export price series (or none), another price series."""
+    other = json.dumps({"series_id": "COAL.EXPORT_PRICE.STM-TOT-TOT.A", "name": "Export price : steam coal", "units": "$/short ton", "f": "A", "start": "2000", "end": "2001",
+                        "data": [["2001", 1.0], ["2000", 2.0]]}, separators=(",", ":"))
+    qty = json.dumps({"series_id": "COAL.EXPORT_QTY.MET-TOT-TOT.A", "name": "Exports : metallurgical", "units": "short tons", "data": [["2001", 5]]}, separators=(",", ":"))
+    lines = [qty, other] + ([price_line] if price_line is not None else [])
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr(name, "\n".join(lines) + "\n")
+    return path
+
+
+class ExportPrice(unittest.TestCase):
+    """11: the annual export price of metallurgical coal, kept in its own file so that the page's three caches are never touched."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(PRICE_CACHE, encoding="utf-8") as f:
+            cls.cache = json.load(f)
+        with open(PRICE_FIXTURE, encoding="utf-8") as f:
+            cls.quoted = json.load(f)
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+
+    def stop(self, line, fragment):
+        z = made_zip(os.path.join(self.tmp.name, "stop.zip"), line)
+        with self.assertRaises(SystemExit) as cm:
+            X.extract_price(z)
+        self.assertIn(fragment, str(cm.exception))
+        self.assertIn("nothing was written" if "is not in" not in str(cm.exception) else "is not in", str(cm.exception))
+
+    # ---- the tracked cache, as it stands
+
+    def test_the_years_are_consecutive_from_the_start_to_the_end_and_the_values_are_positive_numbers(self):
+        c = self.cache
+        years = list(c["years"])
+        self.assertEqual(years, [str(y) for y in range(int(years[0]), int(years[-1]) + 1)])
+        self.assertEqual((c["start"], c["end"]), (years[0], years[-1]))
+        self.assertGreaterEqual(len(years), 20)
+        for y, v in c["years"].items():
+            self.assertIsInstance(v, (int, float), y)
+            self.assertGreater(v, 0, y)
+
+    def test_the_cache_carries_its_own_dates_the_units_and_the_files_word_on_copyright(self):
+        c = self.cache
+        self.assertEqual((c["source"], c["series"], c["units"]), (EIA, PRICE_SERIES, "$/short ton"))
+        self.assertRegex(c["last_updated"], r"^\d{4}-\d{2}-\d{2}T")
+        self.assertEqual(c["file"]["name"], "COAL.zip")
+        self.assertRegex(c["file"]["date"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertEqual(c["copyright"], "None", "recorded as the file's word, nothing more")
+        self.assertEqual(c["file"]["date"], X.EIA_FILE_DATE)
+        self.assertEqual(c["file"]["date"], metcoal.meta(EIA)["file_date"], "one date for the file that gave the flows and the price")
+
+    def test_the_sentences_on_preliminary_and_final_periods_are_the_files_and_the_last_year_is_what_they_are_about(self):
+        c = self.cache
+        self.assertTrue(c["preliminary"].startswith("Note that data for the most current time periods"))
+        self.assertTrue(c["final_by"].startswith("Normally all data are final by the fall following the data collection year"))
+        self.assertEqual(c["report"], "Monthly Report 545")
+
+    def test_the_definition_is_the_quoted_sentence_with_its_address_and_the_date_read(self):
+        d, q = self.cache["definition"], self.quoted["pages"]["table12"]
+        self.assertEqual(d, X.PRICE_DEFINITION)
+        self.assertEqual((d["text"], d["page"], d["read"]), (q["definition"], q["address"], q["read"]))
+        self.assertIn(q["title"].split(". ", 1)[1].lower(), d["in"].lower())
+        self.assertTrue(self.quoted["about"].startswith("The sentences of the EIA"), "the first field says what the file is")
+        self.assertNotRegex(d["text"], r"(?i)divided|per unit|quantity", "the sentence says what the EIA says, and the atlas's reading of it is not put in its mouth")
+
+    def test_the_page_that_was_read_says_which_years_are_final_and_does_not_define_the_price(self):
+        q = self.quoted["pages"]["quarterly_coal_report"]
+        self.assertIn("All data for 2024 and previous years are final.", q["sentences"]["final_and_preliminary"])
+        self.assertIn("No sentence of this page says that the average price is a value divided by a quantity", q["not_on_the_page"])
+
+    def test_the_quotations_are_the_saved_pages_when_those_are_on_the_machine(self):
+        t, q = self.quoted["pages"]["table12"], self.quoted["pages"]["quarterly_coal_report"]
+        if not (os.path.exists(t["saved"]) and os.path.exists(q["saved"])):
+            self.skipTest("the two saved EIA pages are not on this machine")
+        with open(q["saved"], encoding="utf-8", errors="replace") as f:
+            page_html = f.read()
+        html = " ".join(H.unescape(re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", page_html, flags=re.S)).split())
+        html = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", html)).split())
+        for sentence in q["sentences"].values():
+            self.assertIn(sentence, html)
+        self.assertIn("12. Average Price of U.S. Metallurgical Coal Exports", html)
+        for bad in ("divided by", "unit value"):
+            self.assertNotIn(bad, html, "the page the atlas read does not define the price: the quotation file says so")
+        out = subprocess.run(["pdftotext", "-layout", t["saved"], "-"], capture_output=True, text=True)
+        if out.returncode != 0:
+            self.skipTest("pdftotext is not available")
+        text = " ".join(out.stdout.split())
+        for key in ("title", "unit_line", "footer", "definition", "source_line"):
+            self.assertIn(" ".join(t[key].split()), text, key)
+
+    # ---- the cache against the bulk file
+
+    @unittest.skipUnless(os.path.exists(COAL_ZIP), "raw/ is not tracked in git: COAL.zip is not on this machine (set METCOAL_COAL_ZIP to run this)")
+    def test_every_year_and_value_is_the_bulk_files_and_the_extractor_reproduces_the_cache(self):
+        with zipfile.ZipFile(COAL_ZIP) as z, z.open("COAL.txt") as fh:
+            line = next(json.loads(r) for r in fh if r.startswith(b'{"series_id":"' + PRICE_SERIES.encode() + b'"'))
+        file_years = {p: v for p, v in line["data"]}
+        self.assertEqual(self.cache["years"], {y: file_years[y] for y in sorted(file_years, key=int)})
+        self.assertEqual(sorted(self.cache["years"], key=int), [str(y) for y in range(int(line["start"]), int(line["end"]) + 1)])
+        self.assertEqual((self.cache["start"], self.cache["end"], self.cache["last_updated"]), (line["start"], line["end"], line["last_updated"]))
+        self.assertEqual(self.cache["name"], line["name"])
+        self.assertIn(self.cache["preliminary"], line["description"])
+        self.assertIn(self.cache["final_by"], line["description"])
+        self.assertIn(self.cache["report"], line["description"])
+        self.assertEqual(self.cache["copyright"], line["copyright"])
+        self.assertEqual(X.extract_price(COAL_ZIP), self.cache, "the extractor gives the tracked cache: a run changes nothing")
+
+    @unittest.skipUnless(os.path.exists(COAL_ZIP), "raw/ is not tracked in git: COAL.zip is not on this machine (set METCOAL_COAL_ZIP to run this)")
+    def test_the_zip_is_the_one_the_flows_of_the_page_were_read_from(self):
+        h = hashlib.sha256()
+        with open(COAL_ZIP, "rb") as f:
+            for b in iter(lambda: f.read(1 << 20), b""):
+                h.update(b)
+        self.assertEqual(h.hexdigest(), metcoal.meta(EIA)["file"]["sha256"])
+
+    # ---- the extractor on a made zip
+
+    def test_extract_price_reads_the_series_in_order_and_keeps_the_files_words(self):
+        z = made_zip(os.path.join(self.tmp.name, "ok.zip"), made_price_line())
+        c = X.extract_price(z)
+        self.assertEqual(list(c["years"].items()), [("2000", 38.99), ("2001", 41.63), ("2002", 45.41), ("2003", 44.55), ("2004", 63.63)])
+        self.assertEqual((c["start"], c["end"], c["units"], c["series"], c["source"]), ("2000", "2004", "$/short ton", PRICE_SERIES, EIA))
+        self.assertEqual(c["file"], {"name": "ok.zip", "date": X.EIA_FILE_DATE})
+        self.assertEqual(c["definition"], X.PRICE_DEFINITION)
+        self.assertEqual(c["report"], "Monthly Report 545")
+        self.assertEqual(c["last_updated"], "2026-09-28T16:28:08-04:00")
+
+    def test_the_price_path_writes_the_one_file_and_not_the_three_others(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel in ("pipeline/trade/extract_metcoal.py", "pipeline/common/constants.py", "pipeline/cache/metcoal_pairs.csv", "pipeline/cache/metcoal_ports.csv",
+                        "pipeline/cache/metcoal_meta.json"):
+                os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
+                shutil.copy(os.path.join(ROOT, rel), os.path.join(tmp, rel))
+            base = os.path.join(tmp, "pipeline", "cache")
+            others = ("metcoal_pairs.csv", "metcoal_ports.csv", "metcoal_meta.json")
+            before = {n: (open_bytes(os.path.join(base, n)), os.stat(os.path.join(base, n)).st_mtime_ns) for n in others}
+            z = made_zip(os.path.join(tmp, "COAL.zip"), made_price_line())
+            run = lambda: subprocess.run([sys.executable, "-I", "-B", os.path.join(tmp, "pipeline", "trade", "extract_metcoal.py"), "--price", "--zip", z],  # noqa: E731
+                                         capture_output=True, text=True, cwd=tmp)
+            r = run()
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("metcoal_price.json written", r.stdout)
+            self.assertEqual(sorted(os.listdir(base)), sorted(list(others) + ["metcoal_price.json"]))
+            first = open_bytes(os.path.join(base, "metcoal_price.json"))
+            text = first.decode()
+            self.assertTrue(text.endswith("}\n"))
+            self.assertEqual(json.loads(text), X.extract_price(z))
+            self.assertEqual(text, json.dumps(json.loads(text), indent=1, ensure_ascii=False, sort_keys=True) + "\n")
+            r = run()
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("no change", r.stdout)
+            self.assertEqual(open_bytes(os.path.join(base, "metcoal_price.json")), first)
+            for n, (b, t) in before.items():
+                self.assertEqual(open_bytes(os.path.join(base, n)), b, n)
+                self.assertEqual(os.stat(os.path.join(base, n)).st_mtime_ns, t, f"{n} was rewritten")
+
+    def test_the_price_path_without_a_zip_stops_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "pipeline", "trade", "extract_metcoal.py"), "--price", "--zip", os.path.join(tmp, "none.zip")],
+                               capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("is not here", r.stdout + r.stderr)
+            self.assertEqual(open_bytes(PRICE_CACHE), json.dumps(self.cache, indent=1, ensure_ascii=False, sort_keys=True).encode() + b"\n")
+
+    def test_a_series_that_is_missing_stops_the_extraction(self):
+        self.stop(None, f"the series {PRICE_SERIES} is not in")
+
+    def test_units_other_than_dollars_per_short_ton_stop_the_extraction(self):
+        for units in ("$/tonne", "short tons", "", None):
+            self.stop(made_price_line(units=units), "the units of")
+
+    def test_years_that_are_not_consecutive_stop_the_extraction(self):
+        self.stop(made_price_line(data=[["2004", 63.63], ["2002", 45.41], ["2001", 41.63], ["2000", 38.99]]), "not consecutive")
+        self.stop(made_price_line(data=[["2004", 63.63], ["2003", 44.55], ["2002", 45.41], ["2001", 41.63]]), "says it runs 2000 to 2004")
+        self.stop(made_price_line(data=[["2004", 63.63], ["2004", 44.55], ["2003", 45.41], ["2002", 41.63], ["2001", 3.0], ["2000", 38.99]]), "year twice")
+
+    def test_a_value_that_is_not_a_positive_number_stops_the_extraction(self):
+        for bad in (0, -5.0, None, "63.63", True, float("nan")):
+            self.stop(made_price_line(data=[["2004", bad], ["2003", 44.55], ["2002", 45.41], ["2001", 41.63], ["2000", 38.99]]), "not a positive number")
+
+    def test_a_series_that_is_not_annual_or_has_no_date_or_lost_its_description_stops_the_extraction(self):
+        self.stop(made_price_line(f="Q"), "is not annual")
+        self.stop(made_price_line(last_updated=""), "no last_updated")
+        self.stop(made_price_line(description=MADE_DESCRIPTION.replace("Normally all data are final", "All data are final")), "no longer says")
+        self.stop(made_price_line(description=MADE_DESCRIPTION.replace("Note that data for the most current time periods", "Data for the most recent periods")), "no longer says")
+        self.stop(made_price_line(description=MADE_DESCRIPTION.replace("Monthly Report 545", "a report")), "no longer says")
+
+    def test_write_price_writes_only_when_the_text_changed(self):
+        path = os.path.join(self.tmp.name, "w.json")
+        c = X.extract_price(made_zip(os.path.join(self.tmp.name, "w.zip"), made_price_line()))
+        self.assertTrue(X.write_price(c, path))
+        stamp = os.stat(path).st_mtime_ns
+        self.assertFalse(X.write_price(c, path))
+        self.assertEqual(os.stat(path).st_mtime_ns, stamp)
+        c2 = dict(c, years=dict(c["years"], **{"2004": 64.0}))
+        self.assertTrue(X.write_price(c2, path))
+
+    def test_the_existing_extraction_does_not_name_the_price_and_the_price_path_does_not_name_the_caches_of_the_flows(self):
+        src = read("pipeline", "trade", "extract_metcoal.py")
+        body = src[src.index("def extract_price"):src.index("def main():")]
+        for name in ("PAIRS_FILE", "PORTS_FILE", "META_FILE", "write_csv", "read_cache"):
+            self.assertNotIn(name, body, f"the export price path must not reach {name}")
+        main_body = src[src.index("def main():"):]
+        self.assertLess(main_body.index("--price"), main_body.index("read_cache()"), "the flag is read before the flows are touched")
+        self.assertNotIn("PRICE_FILE", main_body.split("return price_main")[1], "the whole extraction does not write the price file")
+
+    # ---- the registry and the documents
+
+    def test_the_registry_text_of_the_source_names_the_price_and_the_builder_leaves_it_as_it_is(self):
+        src = {s["id"]: s for s in load("sources.json")}[EIA]
+        self.assertIn("COAL.EXPORT_PRICE.MET-TOT-TOT.A", src["access"])
+        self.assertIn("COAL.EXPORT_QTY", src["access"])
+        self.assertIn("never by a scheduled job", src["access"])
+        self.assertIn("annual export price of metallurgical coal", src["use"])
+        self.assertIn("unit value", src["use"])
+        self.assertIn("Public domain (US Government)", src["licence"], "the licence text is unchanged")
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copy(os.path.join(DATA, "sources.json"), os.path.join(tmp, "sources.json"))
+            saved = B.DATA
+            B.DATA = tmp
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    B.update_sources()
+            finally:
+                B.DATA = saved
+            self.assertEqual(open_bytes(os.path.join(tmp, "sources.json")), open_bytes(os.path.join(DATA, "sources.json")),
+                             "the next run of build_commodities.py rewrites the registry text of the two sources from its own literals: they must be the registry's")
+
+    def test_the_notice_the_methodology_and_the_updating_guide_quote_the_definition_and_name_the_hand_step(self):
+        q = self.quoted["pages"]
+        norm = lambda *p: " ".join(read(*p).split())  # noqa: E731
+        method, notice, guide = norm("METHODOLOGY.md"), norm("NOTICE.md"), norm("docs", "UPDATING.md")
+        for sentence in (q["table12"]["definition"], q["quarterly_coal_report"]["sentences"]["final_and_preliminary"], self.cache["preliminary"].rstrip(".")):
+            self.assertIn(sentence, method)
+        self.assertIn(q["table12"]["address"], method)
+        self.assertIn(q["quarterly_coal_report"]["address"], method)
+        self.assertIn(PRICE_SERIES, method)
+        self.assertIn(PRICE_SERIES, notice)
+        self.assertIn("The sources the atlas reads give no price of steel in dollars and no benchmark price of metallurgical coal.", method)
+        self.assertIn("extract_metcoal.py --price", guide)
+        self.assertIn("build_prices.py --only eia-metcoal-export-a", guide)
+        self.assertIn("PRICE_DEFINITION", guide)
+        d, m, y = (int(x) for x in metcoal.meta(EIA)["file_date"].split("-")[::-1])
+        self.assertIn(f"file dated {d} {B.MONTHS[m - 1]} {y}", notice, "the sentence that carries the file date is untouched")
+        for text in (method, notice, guide):
+            self.assertNotRegex(text, r"(?i)public domain[^.]*export price|export price[^.]*public domain")
+
+    def test_the_about_window_and_the_note_of_the_page_say_what_the_series_is(self):
+        about = " ".join(read("web", "src", "components", "AboutDialog.tsx").split())
+        self.assertIn("<b>Metallurgical coal price.</b>", about)
+        self.assertIn("It is not a market price: the sources the atlas reads give no benchmark price of metallurgical coal.", about)
+        notes = read("web", "src", "lib", "priceNotes.ts")
+        self.assertIn("'met-coal': 'Annual unit value of the metallurgical coal the United States exports (EIA), all destinations and terminals together. "
+                      "The sources the atlas reads give no benchmark price of metallurgical coal.'", notes)
+
 
 
 class WithoutRaw(unittest.TestCase):

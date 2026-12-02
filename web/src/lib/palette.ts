@@ -181,6 +181,12 @@ export const PW_COLORS: Record<'tanker' | 'dry' | 'container' | 'other', string>
  */
 export const PW_DASH: { container: number[] } = { container: [6, 4] };
 
+/**
+ * The stroke pattern, in px, of the average line of a price chart: dashed, in the colour of its series. Kept out of the map's
+ * DASH_VOCABULARY: it is drawn on a chart, never beside a route or a pipeline.
+ */
+export const AVERAGE_DASH: number[] = [4, 3];
+
 /** Colours the price drawer gives its series, in the order it takes them (at most three at a time). */
 export const PRICE_PALETTE: string[] = [HUES.cyan, HUES.amber, HUES.violet, HUES.green, HUES.lavender];
 

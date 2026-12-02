@@ -430,7 +430,8 @@ class PageTests(unittest.TestCase):
         # FNCC (GNC3.5): the USGS annual prices of five of the pages are published (test_fncc.py C3); pig iron has none
         fig = load("prices/figures.json")
         for k in ("ferrous-scrap", "chromium", "ferro-alloys", "molybdenum", "graphite"):
-            self.assertEqual(fig[k]["s"], "usgs-mcs", k)
+            # molybdenum opens on the IMF's monthly series, and the USGS annual price of the oxide follows it
+            self.assertEqual(fig[k]["s"], "imf-pcps" if k == "molybdenum" else "usgs-mcs", k)
             d = load(f"commodities/{k}.json")
             self.assertFalse(any("No free price series" in n for n in d["notes"]), k)
         self.assertNotIn("pig-iron", fig)

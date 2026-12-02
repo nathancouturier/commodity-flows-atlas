@@ -11,15 +11,18 @@ import { useEffect, useState } from 'preact/hooks';
 import type { FreightEvent } from '../types';
 import { commodityMeta } from '../lib/data';
 import { eventCommodities, useAlertEvents } from '../lib/events';
-import { fmtObsDate, fmtPct, loadPriceIndex, loadSeries, observationAt, openPrices, seriesForCommodity, type LoadedSeries, type PriceMeta } from '../lib/prices';
+import { fixedDecimals } from '../lib/priceFormat';
+import { fmtObsDate, fmtPct, fmtSeriesValue, loadPriceIndex, loadSeries, observationAt, openPrices, seriesForCommodity, type LoadedSeries, type PriceMeta } from '../lib/prices';
 import { Section, SourceLine } from './ui';
 
-/** The prices of one row with the same decimals: those the price format (lib/prices fmtPrice) gives the largest of them ("9,670", "9,984", "10,812"). */
-function rowPrice(vals: number[]): (v: number) => string {
+/**
+ * The prices of one row with the same decimals: those the series publishes (`dp`, monthly and daily series); where it has none, those the price
+ * format (lib/prices fmtPrice) gives the largest of them ("9,670", "9,984", "10,812").
+ */
+function rowPrice(m: Pick<PriceMeta, 'freq' | 'dp'>, vals: number[]): (v: number) => string {
+  if (m.freq !== 'A' && m.dp != null) return (v) => fmtSeriesValue(m, v);
   const big = Math.max(...vals.map((v) => Math.abs(v)));
-  const dec = big >= 10000 ? 0 : big < 1 ? 3 : 2;
-  const f = new Intl.NumberFormat('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-  return (v) => f.format(v);
+  return fixedDecimals(big >= 10000 ? 0 : big < 1 ? 3 : 2);
 }
 
 /** Commodities shown before "Show all". */
@@ -126,7 +129,7 @@ export function EventPrices({ ev }: { ev: FreightEvent }) {
           const f = r.s.meta.freq;
           const monthly = f === 'M';
           const lastP = r.after[r.after.length - 1].p;
-          const price = rowPrice([r.start.v, ...r.after.map((a) => a.p.v)]);
+          const price = rowPrice(r.s.meta, [r.start.v, ...r.after.map((a) => a.p.v)]);
           return (
             <div class="evp-row" key={r.k}>
               <div class="evp-head">

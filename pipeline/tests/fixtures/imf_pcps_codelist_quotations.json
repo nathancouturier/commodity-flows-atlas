@@ -1,0 +1,24 @@
+{
+ "about": "The four entries of the IMF's code list CL_PCPS_INDICATOR that the atlas reads (data/prices series of source imf-pcps): the fields name and description, word for word. pipeline/prices/imf_pcps.py holds the descriptions in IMF_SERIES and test_imf_pcps.py compares them with these.",
+ "address": "https://api.imf.org/external/sdmx/3.0/structure/codelist/IMF.RES/CL_PCPS_INDICATOR/+",
+ "read": "2026-12-01",
+ "saved": "/tmp/claude-0/audit/work/W3L/U1/fetched/imf_cl_try.json",
+ "codes": {
+  "PCOBA": {
+   "name": "Cobalt, US dollars per pound, Unit prices",
+   "description": "Cobalt, minimum 99.80% purity, LME spot price, USD/ton Price or cost in US dollars per pound. The unitary price of an item or commodity."
+  },
+  "PLMMODY": {
+   "name": "Molybdenum, US dollars per metric tonne, Unit prices",
+   "description": "Molybdenum, 57 to 63% purity contained in roasted molybdenum concentrate, LME spot price, USD/ton Price or cost in US dollars per metric tonne. The unitary price of an item or commodity."
+  },
+  "PPALLA": {
+   "name": "Palladium, US dollars per troy ounce of gold, Unit prices",
+   "description": "Palladium, LME spot price, USD/ troy ounce Price or cost in US dollars per troy ounce of gold. The unitary price of an item or commodity."
+  },
+  "PURAN": {
+   "name": "Uranium, US dollars per pound, Unit prices",
+   "description": "Uranium, NUEXCO, Restricted Price, Nuexco exchange spot, US$ per pound Price or cost in US dollars per pound. The unitary price of an item or commodity."
+  }
+ }
+}

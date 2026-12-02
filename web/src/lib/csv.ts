@@ -36,7 +36,7 @@ export const licenceTexts = (ids: string[], suffix = ''): [string, string] => [
 export const publisherOf = (id: string): string => (id === 'atlas' ? 'Commodity Flows Atlas' : (sources.value[id]?.publisher ?? id)).split(/[:(]/)[0].trim();
 
 /** What the "No download" line calls a source whose publisher also gives data that may be offered: the publisher's name alone would say the wrong thing. */
-const REFUSED_AS: Record<string, string> = { 'eia-spot': 'the EIA spot prices (source: Refinitiv)' };
+const REFUSED_AS: Record<string, string> = { 'eia-spot': 'the EIA spot prices (source: Refinitiv)', 'imf-pcps': 'the IMF commodity prices (PCPS)' };
 
 /** Publishers whose licence text states no permission to reuse their data: with any of them among `ids`, no CSV is offered. */
 export function termsNotConfirmed(ids: string[]): string[] {

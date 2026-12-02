@@ -1,0 +1,26 @@
+{
+ "about": "The sentences of the European Central Bank that the registry entry ecb-fx, NOTICE.md and METHODOLOGY.md quote. Each page was read on 1 December 2026 and a copy of its text was saved on the machine of the person who read it (the paths below); test_ecb_sources.py compares the quotations with the registry and, when a saved copy is on the machine, with the page.",
+ "pages": {
+  "copyright": {
+   "address": "https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html",
+   "note": "the old address, https://www.ecb.europa.eu/services/disclaimer/html/index.en.html, answers 301 to this one and is never cited",
+   "read": "2026-12-01",
+   "saved": "/tmp/claude-0/audit/work/8A/PTOOL/critic/dl/ecb_disclaimer_new.txt",
+   "section": "Copyright",
+   "sentences": [
+    "Subject to the exception below, users of this website may make free use of the information obtained directly from it subject to the following conditions:",
+    "When such information is distributed or reproduced, it must appear accurately and the ECB must be cited as the source.",
+    "If the information is modified by the user (e.g. by seasonal adjustment of statistical data or calculation of growth rates) this must be stated explicitly."
+   ]
+  },
+  "rates": {
+   "address": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+   "read": "2026-12-01",
+   "saved": "/tmp/claude-0/audit/work/8A/PTOOL/dl/ecb_refrates.txt",
+   "sentences": [
+    "The reference rates are published for information purposes only. Using the rates for transaction purposes is strongly discouraged."
+   ],
+   "rouble": "The ECB has therefore decided to suspend its publication of a euro reference rate for the Russian rouble until further notice."
+  }
+ }
+}

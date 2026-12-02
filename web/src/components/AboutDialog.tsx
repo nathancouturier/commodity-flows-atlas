@@ -257,6 +257,18 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
           offers no download of them; the values are served to draw the charts (see the table above).
         </li>
         <li>
+          <b>Monthly prices (IMF).</b> Source: International Monetary Fund, Primary Commodity Price System (PCPS),{' '}
+          <Ext href={sources.value['imf-pcps']?.url ?? 'https://data.imf.org/en/datasets/IMF.RES:PCPS'}>{sources.value['imf-pcps']?.url ?? 'https://data.imf.org/en/datasets/IMF.RES:PCPS'}</Ext>.
+          Uranium, cobalt, palladium and molybdenum, monthly averages as the IMF publishes them; the atlas packs them into a file and changes no value, and reads
+          the unit of cobalt as US dollars per tonne (the IMF's code says per pound, its description says USD/ton). The series are read by hand from the IMF's
+          data service; the IMF's terms of use apply and the atlas offers no download of these series (terms to be confirmed): see the table above.
+        </li>
+        <li>
+          <b>Metallurgical coal price.</b> The annual export price of metallurgical coal of the United States, a unit value of the U.S. Energy Information
+          Administration's coal data (series COAL.EXPORT_PRICE.MET-TOT-TOT.A, exports declared to the U.S. Census Bureau), all destinations and terminals together.
+          It is not a market price: the sources the atlas reads give no benchmark price of metallurgical coal.
+        </li>
+        <li>
           <b>Chokepoint traffic.</b> IMF PortWatch, <Ext href="https://portwatch.imf.org/">portwatch.imf.org</Ext>
           {lic('portwatch') ? `. ${lic('portwatch')}` : ''}.
         </li>

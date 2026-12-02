@@ -549,7 +549,7 @@ class D5UsgsPricesOfSulphurAmmoniaAndFerrosilicon(unittest.TestCase):
         self.assertIn("ammonia: the annual average, free on board Gulf Coast, in US dollars per short ton", ure)
         fer = " ".join(load(DATA, "commodities", "ferro-alloys.json")["notes"])
         self.assertIn("75% ferrosilicon", fer)
-        prices = read("web", "src", "lib", "prices.ts")
+        prices = read("web", "src", "lib", "priceNotes.ts")
         self.assertIn("No free series for ammonium nitrate, UAN or ammonium sulphate.", prices)
         self.assertNotIn("No free series for ammonia", prices)
         self.assertRegex(prices, r"sulphur: 'Annual average price of elemental sulphur[^']*USGS")
@@ -586,7 +586,7 @@ class D5UsgsPricesOfSulphurAmmoniaAndFerrosilicon(unittest.TestCase):
             self.assertNotIn(product, names)
         # the potash price rows are of K2O in all products (MOP, SOP, SOPM): not the price of potassium sulphate, which the page keeps saying has none
         self.assertTrue(any(c == "Potash" and "All products" in d for c, d in price))
-        self.assertIn("No free series for potassium sulphate", read("web", "src", "lib", "prices.ts"))
+        self.assertIn("No free series for potassium sulphate", read("web", "src", "lib", "priceNotes.ts"))
 
 
 class D4Documentation(unittest.TestCase):
