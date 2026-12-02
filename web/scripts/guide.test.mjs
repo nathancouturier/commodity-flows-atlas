@@ -448,3 +448,46 @@ test('no entry of these sections repeats a hint of the interface', () => {
     for (const h of hints) assert.ok(!e.text.toLowerCase().includes(h), `${e.id} does not repeat "${h}"`);
   }
 });
+
+test('the entry on the status line says what the line says, after which acts, that it is not drawn and that it is silent at load, each held to the source', () => {
+  const status = stripComments(read('../src/components/Status.tsx'));
+  const announce = stripComments(read('../src/lib/announce.ts'));
+  const e = entries.find((x) => x.id === 'key:status');
+  assert.ok(e && e.section === 'keyboard', 'the keyboard section has the entry');
+  // the keys it lists are the keys the status line listens to
+  const acts = [...(/const ACT_KEYS = new Set\(\[([^\]]*)\]\)/.exec(announce)?.[1] ?? '').matchAll(/'([^']*)'/g)].map((m) => (m[1] === ' ' ? 'Space' : m[1]));
+  assert.ok(acts.length >= 5, 'the set of keys was read');
+  assert.deepEqual([...e.keys].sort(), [...acts].sort(), 'the entry lists the keys of ACT_KEYS and no other');
+  // what it says: every kind of sentence of announce.ts has its words in the entry, and a new kind fails here
+  const kinds = /export type Kind = ([^;]+);/.exec(announce)?.[1].match(/'[a-z-]+'/g)?.map((k) => k.slice(1, -1));
+  const words = {
+    vessels: 'vessel classes',
+    freight: 'Freight view',
+    isolated: 'isolated',
+    released: 'released',
+    colour: 'colouring',
+    'colour-off': 'colouring',
+    commodity: 'commodity',
+    family: 'family',
+    opened: 'a page that a click opened',
+  };
+  assert.deepEqual([...kinds].sort(), Object.keys(words).sort(), 'a new kind of sentence needs its words in the entry, then in this table');
+  for (const k of kinds) assert.ok(e.text.includes(words[k]), `the entry names what the "${k}" sentence says: ${words[k]}`);
+  // after which acts: the listeners of Status.tsx are the click, the press, the history and the keys, and the entry names each
+  for (const [type, said] of [['click', 'after a click'], ['pointerdown', 'a press on the screen'], ['keydown', 'after Enter, Space, an arrow key or Escape']]) {
+    assert.ok(status.includes(`window.addEventListener('${type}'`), `Status.tsx listens to ${type}`);
+    assert.ok(e.text.includes(said), `the entry names the act: ${said}`);
+  }
+  // not drawn: a polite status region that is visually hidden
+  assert.match(status, /class="sr-only" role="status" aria-live="polite"/);
+  assert.ok(e.text.includes('not drawn on the screen'));
+  // silent at load: a change speaks only when an act came before it, and no act has come before the first facts
+  assert.match(status, /let lastAct = -Infinity;/);
+  assert.match(announce, /return followsAct\(lastAct, now\) \? plan\(a, b\) : null;/);
+  assert.ok(e.text.includes('nothing when the page loads'));
+  // and no sentence for the year, a hover or a close; a page opened with Enter or Space is left to its heading
+  assert.ok(!kinds.includes('year') && !kinds.includes('hover') && !kinds.includes('closed'));
+  assert.match(status, /p\.kind === 'opened' && pageByKey/);
+  assert.ok(e.text.includes('the year, a hover, a close, a move back or forward through the browser’s history'));
+  assert.ok(e.text.includes('a page opened with Enter or Space'));
+});

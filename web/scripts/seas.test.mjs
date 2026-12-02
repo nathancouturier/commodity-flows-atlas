@@ -252,7 +252,11 @@ if (!fs.existsSync(rawShp)) {
 
 // The site names the water between Arabia and Iran as Natural Earth does ("Persian Gulf", the name of the sea the map draws): no text of the site calls it
 // by the other name, which stood once in the note of an oil field. The atlas takes no position on the naming dispute: it follows the names it draws.
-// The other name is typed here once; this reads the tracked files only, so it runs everywhere.
+// The other name is typed here once; this reads the tracked files only, so it runs everywhere. Every text the site serves is read: all the JSON and
+// GeoJSON files under data/ except data/geo (Natural Earth's own names, which are not the atlas's texts) and data/_status (the state of the
+// scheduled jobs), the source files of the page, and the hand-kept JSON of the pipeline that feeds texts (pipeline/commodities, common, companies,
+// freight and geo). Not read: pipeline/cache (the publishers' own downloads, whose labels are theirs) and pipeline/tests/fixtures (quotations of
+// outside pages kept as test inputs; none of it is served).
 {
   const drawn = 'Persian Gulf';
   const other = 'Arabian Gulf';
@@ -260,22 +264,55 @@ if (!fs.existsSync(rawShp)) {
   const walkFiles = (dir, keep) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
       const f = path.join(dir, e.name);
-      return e.isDirectory() ? walkFiles(f, keep) : keep(e.name) ? [f] : [];
+      if (e.isDirectory()) return keep(e.name, true) ? walkFiles(f, keep) : [];
+      return keep(e.name, false) ? [f] : [];
     });
+  const isJson = (n) => /\.(geo)?json$/.test(n);
   const served = [
-    ...walkFiles(path.join(repo, 'data/infrastructure'), (n) => n.endsWith('.geojson')),
-    path.join(repo, 'data/freight/chokepoints.json'),
-    path.join(repo, 'data/freight/events.json'),
-    ...walkFiles(path.join(repo, 'web/src'), (n) => /\.(ts|tsx|css|json|html)$/.test(n)),
+    ...walkFiles(path.join(repo, 'data'), (n, dir) => (dir ? !['geo', '_status'].includes(n) : isJson(n))),
+    ...walkFiles(path.join(repo, 'pipeline'), (n, dir) => (dir ? !['cache', 'fixtures', '__pycache__'].includes(n) : isJson(n))),
+    ...walkFiles(path.join(repo, 'web/src'), (n, dir) => dir || /\.(ts|tsx|css|json|html)$/.test(n)),
   ];
-  assert.ok(served.length > 20, 'the files of the check were found');
-  const holders = (read) => served.filter((f) => read(f).includes(other)).map((f) => path.relative(repo, f));
+  assert.ok(served.length > 800, 'the files of the check were found');
+  for (const dir of ['data/commodities', 'data/countries', 'data/prices', 'data/freight', 'data/infrastructure', 'pipeline/freight', 'pipeline/companies', 'pipeline/commodities', 'web/src/lib']) {
+    assert.ok(served.some((f) => f.startsWith(path.join(repo, dir) + path.sep)), `${dir} is read`);
+  }
+  assert.ok(!served.some((f) => f.startsWith(path.join(repo, 'data/geo') + path.sep) || f.startsWith(path.join(repo, 'data/_status') + path.sep) || f.startsWith(path.join(repo, 'pipeline/cache') + path.sep)), 'the folders left out are left out');
+  // A text that legitimately holds the other name (the title of a cited page, a publisher's own label) is excepted here, by its file and the field that
+  // holds it, with the reason; the data is not edited for it. None does today.
+  const EXCEPT = [];
+  const fieldsWith = (value, trail, out) => {
+    if (typeof value === 'string') {
+      if (value.includes(other)) out.push(trail);
+    } else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) fieldsWith(v, `${trail}.${Array.isArray(value) ? '[]' : k}`, out);
+    }
+    return out;
+  };
+  const holders = (read) =>
+    served.flatMap((f) => {
+      const rel = path.relative(repo, f);
+      const text = read(f);
+      if (!text.includes(other)) return [];
+      if (!isJson(f)) return [rel];
+      const left = fieldsWith(JSON.parse(text), '', []).filter((trail) => !EXCEPT.some((x) => x.file === rel && trail.endsWith(x.field)));
+      return left.length ? [rel] : [];
+    });
   assert.deepEqual(holders((f) => fs.readFileSync(f, 'utf8')), [], `a text of the site calls the sea "${other}" and not "${drawn}"`);
   // the check sees the name where it stands: the note of the field, with the old word put back, is found
   const field = path.join(repo, 'data/infrastructure/fields.geojson');
   const noted = fs.readFileSync(field, 'utf8').replace(`(${drawn})`, `(${other})`);
   assert.notEqual(noted, fs.readFileSync(field, 'utf8'), 'the note of the field names the sea in brackets');
   assert.deepEqual(holders((f) => (f === field ? noted : fs.readFileSync(f, 'utf8'))), ['data/infrastructure/fields.geojson']);
+  // and in a file the first version of the check did not read: the note of a commodity, a country file and a hand-kept file of the pipeline
+  for (const rel of ['data/commodities/copper.json', 'data/countries/places.json', 'pipeline/freight/chokepoints.json']) {
+    const f = path.join(repo, rel);
+    if (!fs.existsSync(f)) continue;
+    const text = fs.readFileSync(f, 'utf8');
+    const put = text.replace(/"(note|n|name)":\s*"/, (m) => `${m}${other}. `);
+    assert.ok(put !== text, `${rel} has a text field to put the name in`);
+    assert.deepEqual(holders((g) => (g === f ? put : fs.readFileSync(g, 'utf8'))), [rel], `the name in ${rel} is found`);
+  }
 }
 
 assert.equal(sha(tracked), trackedSha, 'the tracked file was never touched');

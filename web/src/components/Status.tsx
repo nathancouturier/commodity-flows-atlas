@@ -6,7 +6,7 @@ import { vesselClassList } from '../lib/freight';
 import { keyboardActivated, peekPageFocus } from '../lib/pageFocus';
 import { choroInfo, commodity, family, layers, lineCounts, lineStamp, metric, selection, vesselClasses, year } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
-import { OPENED_AFTER_MS, SETTLE_CAP_MS, announced, describe, gather, isActKey, moves, render, usable, type Plan, type ViewFacts } from '../lib/announce';
+import { OPENED_AFTER_MS, announced, describe, gather, isActKey, moves, render, settled, usable, type Plan, type ViewFacts } from '../lib/announce';
 
 /** The one clock of this file: every time it reads is read through here, so that a test can replace it. */
 const clock = () => performance.now();
@@ -64,7 +64,7 @@ export function Status() {
   useEffect(() => {
     const el = node.current;
     if (!el) return;
-    // when the visitor last pressed, moved in the history or used a key that makes a choice: a change speaks only soon after it
+    // when the visitor last pressed, clicked, moved in the history or used a key that makes a choice: a change speaks only soon after it
     let lastAct = -Infinity;
     const act = () => {
       lastAct = clock();
@@ -74,6 +74,8 @@ export function Status() {
     };
     window.addEventListener('keydown', actKey, true);
     window.addEventListener('pointerdown', act, true);
+    // a click that no press or key came before is how assistive technology activates a control; the app never clicks by itself
+    window.addEventListener('click', act, true);
     window.addEventListener('popstate', act, true);
 
     let prev: ViewFacts | null = null;
@@ -117,11 +119,12 @@ export function Status() {
         }
       }
       const { counts, complete } = gather(p.plan, prev, lineCounts.peek(), p.required);
-      if (complete || now - p.since >= SETTLE_CAP_MS) {
+      const s = settled(p.plan, p.since, now, complete);
+      if (s.done) {
         pending = null;
         const text = render(p.plan, prev, counts);
         if (text) speak(text);
-      } else arm(p.since + SETTLE_CAP_MS - now);
+      } else arm(s.wait);
     }
 
     const decide = () => {
@@ -177,6 +180,7 @@ export function Status() {
       cancelAnimationFrame(frame);
       window.removeEventListener('keydown', actKey, true);
       window.removeEventListener('pointerdown', act, true);
+      window.removeEventListener('click', act, true);
       window.removeEventListener('popstate', act, true);
     };
   }, []);

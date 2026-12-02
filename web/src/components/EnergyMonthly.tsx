@@ -250,7 +250,7 @@ function Stocks({ m }: { m: CommodityMonthly }) {
               <RowName r={r} />
               <TrendLine vals={r.v.slice(-24)} at={r.v.slice(-24).length - 1} w={44} title={trendTitle(r, st.from, 24, st.u)} />
               <Cell v={r.la.v} m={r.la.m} />
-              <span class={`mo-pct${tone(chg)}`} title={r.ya ? `${monthName(r.ya.m)}: ${fmt(r.ya.v)} Mbbl` : undefined}>
+              <span class={`mo-pct${tone(chg)}`} title={r.end ? `${monthName(r.end.m)}: ${fmt(r.end.v)} Mbbl` : undefined}>
                 {r.end && <span class="sr-only">against {monthName(r.end.m)}: </span>}
                 {signedPct(chg)}
               </span>

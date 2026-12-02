@@ -3137,13 +3137,20 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   pending), so a sentence never carries a count that predates its change; after `SETTLE_CAP_MS`, 2 seconds, the sentence is
   spoken without the count; a page that a key opened is not announced, because its heading takes the focus; "Opened" waits
   `OPENED_AFTER_MS`, 700 milliseconds, to see whether the focus has reached the page, and a page whose heading is still its
-  own identifier (the views print it while they load) has no title yet, so the line says nothing rather than the identifier. A change
-  is spoken only when it follows an act of the visitor, within `ACT_WINDOW_MS`, 1.5 seconds: a pointer press, a move in the
-  history, or one of the keys Enter, Space, the four arrows and Escape (the other keys, Tab among them, are not choices), so
+  own identifier (the views print it while they load) has no title yet: the sentence has nothing to say without it, so it waits
+  for the title up to `OPENED_CAP_MS`, 10 seconds (the title comes when the page's chunk and file have loaded, which on a slow link
+  or a slow processor is later than 2 seconds), and says nothing rather than the identifier if the title has not come by then; the
+  visitor's next act replaces the wait. A change
+  is spoken only when it follows an act of the visitor, within `ACT_WINDOW_MS`, 1.5 seconds: a pointer press, a click that no press
+  or key came before (how assistive technology activates a control), or one of the keys Enter, Space, the four arrows and Escape (the other keys, Tab among them, are not choices), so
   that a key pressed while the page loads does not make the atlas's own choices the visitor's; a year change alone is silent, because the History caption says it;
   hovers and loading skeletons are not announced; the Search, the Route finder, the History caption, the price readout, the
   copy feedback and the map notice keep their own regions and are not repeated. The same sentence twice is written twice: the node
-  is emptied and the text set in the next frame.
+  is emptied and the text set in the next frame. *Known defect, not corrected*: a move back or forward through the browser's history
+  was meant to be an act (the line listens to `popstate`) and is not. The address is applied by a listener that the store registered
+  before the line's, Chromium runs the listeners of the window itself in the order they were registered, and the change is therefore
+  seen before the act: the line is silent after Back and Forward, and speaks if a press comes just before (measured on the
+  production build; no screen reader).
 - **Focus.** A dropdown of the Controls hands the focus to its own button when a choice closes it under the focus, or when its "x"
   disappears, so that the focus does not fall to the page; the colour choice is a group of toggle buttons (`role="group"`, each button
   with `aria-pressed`), not a radio group. Prices and History take the focus, as a region with a ring drawn inside its box, when they

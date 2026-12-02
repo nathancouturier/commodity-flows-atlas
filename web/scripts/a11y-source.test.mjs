@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { MAX_TABLE_ROWS, facts, summary } from '../src/lib/chartText.ts';
 import { ACT_WINDOW_MS, OPENED_AFTER_MS, SETTLE_CAP_MS, isActKey } from '../src/lib/announce.ts';
+import { LEGEND } from '../src/lib/legendText.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '../src');
@@ -165,6 +166,10 @@ test('the words of the summary are the readout\'s own: the same number and date 
   assert.match(t, /props\.readoutFormat \? \(series\.some\(\(s\) => s\.values\[i\] != null\) \? props\.readoutFormat\(total\) : '—'\) : fmt\(total\)/);
   // a stack has a total in the words exactly when it has one in the readout
   assert.ok(text.includes('total: !!stacked && props.showTotal !== false,'), 'the summary has a total when the stack does');
+  // what the callers give the chart reaches the words: the count of estimates, the unit after each value, "week of" before each date
+  assert.ok(text.includes('est: props.estimated,'), 'the summary counts the Atlas estimates the caller flags');
+  assert.ok(text.includes('unit: props.unit,'), 'the summary says the caller\'s unit after every value');
+  assert.ok(text.includes('datePrefix: props.datePrefix,'), 'the summary says "week of" on a weekly chart');
 });
 
 test('the summary follows the window the chart shows: the points of the window, from the scale that uPlot reports once it is loaded', () => {
@@ -434,11 +439,12 @@ test('the status line is one polite region, mounted once, fed by the pure module
   assert.match(status, /let lastAct = -Infinity;/);
   assert.match(status, /const act = \(\) => \{\n\s+lastAct = clock\(\);\n\s+\};/);
   assert.match(status, /const actKey = \(e: KeyboardEvent\) => \{\n\s+if \(isActKey\(e\.key\)\) act\(\);\n\s+\};/);
-  for (const [type, fn] of [['keydown', 'actKey'], ['pointerdown', 'act'], ['popstate', 'act']]) {
+  for (const [type, fn] of [['keydown', 'actKey'], ['pointerdown', 'act'], ['click', 'act'], ['popstate', 'act']]) {
     assert.ok(status.includes(`window.addEventListener('${type}', ${fn}, true);`), `the ${type} listener`);
     assert.ok(status.includes(`window.removeEventListener('${type}', ${fn}, true);`), `the ${type} listener is removed`);
   }
-  assert.doesNotMatch(status, /addEventListener\('(keyup|click|mousedown|pointerup|focus|hashchange)'/, 'only the acts of the list');
+  // a click that no press or key came before is an act (how assistive technology activates a control): it is on the list, and these are not
+  assert.doesNotMatch(status, /addEventListener\('(keyup|mousedown|pointerup|focus|hashchange)'/, 'only the acts of the list');
   // the decision is the pure function's, called with the last act and the clock
   const decide = status.slice(status.indexOf('const decide = () => {'), status.indexOf('const stop = effect('));
   assert.match(decide, /const p = announced\(a, prev, lastAct, clock\(\)\);\n\s+if \(!p\) return;/);
@@ -454,7 +460,10 @@ test('the status line is one polite region, mounted once, fed by the pure module
 test('the status line reads the same clock as the page focus, and the cap of the module', () => {
   const status = src('components/Status.tsx');
   assert.match(status, /import \{[^}]*\bkeyboardActivated\b[^}]*\bpeekPageFocus\b[^}]*\} from '\.\.\/lib\/pageFocus'/);
-  assert.match(status, /SETTLE_CAP_MS/);
+  // the cap is the module's, per plan: a plan that waits for a page's title has its own, longer one
+  assert.match(status, /settled\(p\.plan, p\.since, now, complete\)/);
+  assert.doesNotMatch(status, /SETTLE_CAP_MS/, 'the cap is read through settled(), never as the one number of every plan');
+  assert.match(src('lib/announce.ts'), /export const OPENED_CAP_MS = 10_000;/);
   assert.match(status, /OPENED_AFTER_MS/);
   assert.match(status, /keyboardActivated\(\) \|\| peekPageFocus\(\)/);
   // no second listener for Enter or Space: the clock is the one of lib/pageFocus.ts
@@ -712,6 +721,7 @@ test('the table follows the summary of the chart, before the footer line, and us
   assert.ok(tab.includes('numTotal: (v) => (props.readoutFormat ? props.readoutFormat(v) : fmt(v)),'), 'the table writes a total as the readout does');
   assert.ok(tab.includes('date: (t) => fmtTime(t, xf),'), 'the table writes a date as the readout does');
   assert.ok(tab.includes('total: !!stacked && props.showTotal !== false,'), 'the table has a total when the stack does');
+  assert.ok(tab.includes('notes: props.notes,'), 'the table carries the caller\'s notes in its Note column');
   // the table lists every point: it takes no window
   assert.doesNotMatch(tab, /\bfrom:|\bto:|\bwin\b/);
   // still one image, one paragraph, no second scrolling region and no colour of its own
@@ -806,9 +816,12 @@ test('METHODOLOGY holds a section on what assistive technology gets, and it says
   has('"against <month year>"', 'the hidden words of the stocks table');
   assert.match(src('components/EnergyMonthly.tsx'), /against \{monthName\(r\.end\.m\)\}: /);
   // the words of the lines are the Legend's
-  has('"Seaborne lanes" and "Overland / pipeline"', 'the words of the Legend');
-  assert.match(src('components/Legend.tsx'), /<span class="legend-label">Seaborne lanes<\/span>/);
-  assert.match(src('components/Legend.tsx'), /Overland \/ pipeline/);
+  // (they live in lib/legendText.ts: the legend prints them by key, and the status line's words are those words in lower case and in the singular)
+  has(`"${LEGEND.lanes}" and "${LEGEND.overland}"`, 'the words of the Legend');
+  assert.ok(src('components/Legend.tsx').includes(`<span class="legend-label">{LEGEND.lanes}</span>`), 'the legend prints the lanes by their key');
+  assert.match(src('components/Legend.tsx'), /\{LEGEND\.overland\}/, 'the legend prints the overland entry by its key');
+  assert.equal(announce.match(/const LANE_WORD = '([^']+)';/)?.[1], LEGEND.lanes.toLowerCase().replace(/s$/, ''), 'the status line says the legend\'s word, in lower case and in the singular');
+  assert.equal(announce.match(/const LAND_WORD = '([^']+)';/)?.[1], `${LEGEND.overland.toLowerCase().replace(' / ', ' or ')} flow`, 'and the legend\'s other word, as a count of flows');
   assert.ok(isActKey('Enter') && isActKey(' ') && isActKey('Escape') && !isActKey('Tab'), 'the keys the section names');
   for (const key of ['Enter', 'Space', 'the four arrows', 'Escape']) has(key, 'a key that makes a choice');
   has('"week of <date>"', 'the date of a weekly chart');

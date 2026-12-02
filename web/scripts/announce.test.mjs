@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { ACT_WINDOW_MS, MAY_USE_NOTE, MOVES, OPENED_AFTER_MS, SETTLE_CAP_MS, announced, chokepointDescription, colourLoaded, describe, distinctLines, followsAct, gather, isActKey, landDrawn, lanesDrawn, moves, plan, render, say, titleIsId, usable } from '../src/lib/announce.ts';
+import { ACT_WINDOW_MS, MAY_USE_NOTE, MOVES, OPENED_AFTER_MS, OPENED_CAP_MS, SETTLE_CAP_MS, announced, chokepointDescription, colourLoaded, describe, distinctLines, followsAct, gather, isActKey, landDrawn, lanesDrawn, moves, plan, render, say, settled, titleIsId, usable } from '../src/lib/announce.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CLASSES = JSON.parse(fs.readFileSync(path.resolve(here, '../../data/freight/vessel-classes.json'), 'utf8'));
@@ -310,6 +310,46 @@ test('counts that never arrive: after the cap the sentence is spoken without the
   const half = gather(q, c, { lanes: { n: 6, stamp: 3 } }, { lanes: 3, routes: 3 });
   assert.equal(half.complete, false);
   assert.equal(render(q, c, half.counts), 'China isolated: 6 seaborne lanes shown.');
+});
+
+test('a page that opened waits ten seconds for its title, a sentence of counts two for its counts, on a made clock', () => {
+  assert.equal(OPENED_CAP_MS, 10_000);
+  assert.ok(OPENED_CAP_MS > SETTLE_CAP_MS, 'the title of a page can come later than a count');
+  // what Status.tsx does with one plan: it asks `settled` at every tick and speaks when it says done; `title` is the time the title arrives (null: never)
+  const run = (kind, title, { second = null } = {}) => {
+    const said = [];
+    const lane = (t) => facts({ page: 'lane:a', pageKind: 'lane', title: t });
+    let pending = { plan: plan(facts(), lane(null)), since: 0, id: 1 };
+    assert.equal(pending.plan.kind, kind);
+    for (let now = 0; now <= 20_000; now += 100) {
+      if (second != null && now === second) pending = { plan: plan(facts(), facts({ page: 'route:b', pageKind: 'route', title: null })), since: now, id: 2 };
+      if (!pending) continue;
+      const b = pending.id === 1 ? lane(title != null && now >= title ? 'Lane A' : null) : facts({ page: 'route:b', pageKind: 'route', title: 'Route B' });
+      const { counts, complete } = gather(pending.plan, b, {}, {});
+      const s = settled(pending.plan, pending.since, now, complete);
+      if (!s.done) continue;
+      const text = render(pending.plan, b, counts);
+      if (text) said.push([now, text]);
+      pending = null;
+    }
+    return said;
+  };
+  assert.deepEqual(run('opened', 3000), [[3000, 'Opened: Lane A.']], 'a title at three seconds is said once');
+  assert.deepEqual(run('opened', 9000), [[9000, 'Opened: Lane A.']]);
+  assert.deepEqual(run('opened', 11_000), [], 'a title at eleven seconds is too late: nothing is said');
+  assert.deepEqual(run('opened', null), [], 'no title: nothing is said');
+  // a second act before the title replaces the first: only the second page is said
+  assert.deepEqual(run('opened', 3000, { second: 1000 }), [[1000, 'Opened: Route B.']]);
+  // the caps are per plan: the sentence of counts stops waiting at two seconds, the page at ten
+  const counted = plan(facts(), facts(capesize));
+  assert.equal(settled(counted, 0, SETTLE_CAP_MS - 1, false).done, false);
+  assert.equal(settled(counted, 0, SETTLE_CAP_MS, false).done, true);
+  const opened = plan(facts(), facts({ page: 'lane:a', pageKind: 'lane', title: null }));
+  assert.equal(settled(opened, 0, SETTLE_CAP_MS, false).done, false, 'the two-second cap does not apply to a page that waits for its title');
+  assert.equal(settled(opened, 0, OPENED_CAP_MS - 1, false).done, false);
+  assert.equal(settled(opened, 0, OPENED_CAP_MS, false).done, true);
+  assert.equal(settled(opened, 500, 600, true).done, true, 'complete: said at once');
+  assert.equal(settled(opened, 500, 600, false).wait, 500 + OPENED_CAP_MS - 600);
 });
 
 test('the colouring and the title are things a sentence waits for', () => {

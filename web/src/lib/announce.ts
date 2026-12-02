@@ -15,6 +15,28 @@ export const SETTLE_CAP_MS = 2000;
 export const OPENED_AFTER_MS = 700;
 
 /**
+ * How long "Opened: <title>." waits for the title. A sentence of counts can be spoken without them, but this one has nothing to say
+ * without the title, and the title comes only when the page's chunk and its file have loaded: on a slow link or a slow processor
+ * that is more than SETTLE_CAP_MS after the click, and a cap of two seconds would drop the sentence for good. The visitor's next act
+ * replaces the wait, as it replaces any other.
+ */
+export const OPENED_CAP_MS = 10_000;
+
+/** How long a plan waits for what it needs before it is spoken with what there is (a sentence that waits for a title is not spoken without one). */
+export function capOf(p: Plan): number {
+  return p.kind === 'opened' ? OPENED_CAP_MS : SETTLE_CAP_MS;
+}
+
+/**
+ * Whether a plan that was made at `since` is settled at `now`: everything it waits for is there (`complete`), or its cap is over.
+ * `wait` is how long the caller waits before it asks again (0 when settled). Pure: the caller's clock only.
+ */
+export function settled(p: Plan, since: number, now: number, complete: boolean): { done: boolean; wait: number } {
+  if (complete || now - since >= capOf(p)) return { done: true, wait: 0 };
+  return { done: false, wait: since + capOf(p) - now };
+}
+
+/**
  * A change is a choice only when it follows an act of the visitor this closely (a press, a history move, Enter, Space, an arrow or
  * Escape). The slowest change that followed a real choice, measured on the dev build under load with every choice the line speaks
  * of (see the report of FG14B), came well within it; the app's own changes at load (the default colouring when the catalogue

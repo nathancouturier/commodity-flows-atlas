@@ -44,6 +44,20 @@ export function comparedKeys(src) {
   return names;
 }
 
+/**
+ * The key names a file reacts to: the ones it compares, and, when it asks `isActKey`, the keys of the set that function tests (`ACT_KEYS` of
+ * lib/announce.ts: the status line listens to them only to know that a choice was just made with the keyboard).
+ */
+export function keysOf(sources, f) {
+  const src = sources[f] ?? '';
+  const names = comparedKeys(src);
+  if (/\bisActKey\(/.test(src)) {
+    const set = /const ACT_KEYS = new Set\(\[([^\]]*)\]\)/.exec(sources['lib/announce.ts'] ?? '')?.[1] ?? '';
+    for (const m of set.matchAll(/'([^']*)'/g)) names.add(m[1] === ' ' ? 'Space' : m[1]);
+  }
+  return names;
+}
+
 // ------------------------------------------------------------------ the map from files to entries
 
 /**
@@ -55,7 +69,9 @@ export const KEY_FILES = {
   'components/Search.tsx': ['key:slash', 'key:search', 'key:escape', 'key:tab'],
   'components/AboutDialog.tsx': ['key:about-tabs', 'key:escape', 'key:tab'],
   'components/SidePanel.tsx': ['key:escape', 'key:sheet'],
-  'components/DetailPanel.tsx': ['key:sheet', 'key:page-focus'],
+  'components/DetailPanel.tsx': ['key:sheet'],
+  'components/Status.tsx': ['key:status'],
+  'lib/pageFocus.ts': ['key:page-focus'],
   'components/PriceDrawer.tsx': ['key:escape'],
   'components/Coverage.tsx': ['key:escape'],
   'components/Timeline.tsx': ['key:year'],
@@ -87,7 +103,7 @@ export function undeclared(sources, keyFiles = KEY_FILES, ents = byId, allowedKe
   const out = [];
   for (const [f, ids] of Object.entries(keyFiles)) {
     const listed = new Set(ids.flatMap((id) => ents.get(id)?.keys ?? []));
-    for (const k of comparedKeys(sources[f] ?? '')) {
+    for (const k of keysOf(sources, f)) {
       if (!listed.has(k) && !allowedKeys[`${f} ${k}`]) out.push(`${f} compares ${JSON.stringify(k)}, which none of ${ids.join(', ')} lists in keys`);
     }
   }
@@ -99,7 +115,7 @@ export function unheld(sources, keyFiles = KEY_FILES, ents = byId) {
   const out = [];
   for (const e of ents.values()) {
     const files = Object.entries(keyFiles).filter(([, ids]) => ids.includes(e.id)).map(([f]) => f);
-    const held = new Set(files.flatMap((f) => [...comparedKeys(sources[f] ?? '')]));
+    const held = new Set(files.flatMap((f) => [...keysOf(sources, f)]));
     for (const k of e.keys ?? []) {
       if (e.native && held.has(k)) out.push(`${e.id} is native but ${files.join(', ')} compares ${JSON.stringify(k)}`);
       if (!e.native && !held.has(k)) out.push(`${e.id} lists ${JSON.stringify(k)}, which no file mapped to it compares`);
@@ -160,6 +176,12 @@ test('the checker sees what it is for: a new file with a key handler, a key an e
   assert.ok(unplaced(lonely).some((p) => p.includes('key:chokepoint')), 'an entry no file is mapped to');
   // a spaced comparison and a comment are read as the source reads them
   assert.deepEqual([...comparedKeys(`if (e.key === 'A' || key!=='B' || ev.key==="C") {}`)].sort(), ['A', 'B'], 'single quotes only: the code of this project');
+  // a file that asks isActKey reacts to the keys of the set in announce.ts, and to no other
+  const act = { 'x.tsx': 'if (isActKey(e.key)) go();', 'lib/announce.ts': "const ACT_KEYS = new Set(['Enter', ' ', 'Escape']);" };
+  assert.deepEqual([...keysOf(act, 'x.tsx')].sort(), ['Enter', 'Escape', 'Space']);
+  assert.deepEqual([...keysOf({ 'x.tsx': 'go();', 'lib/announce.ts': act['lib/announce.ts'] }, 'x.tsx')], [], 'a file that does not ask is not given the set');
+  const widened = { ...sources, 'lib/announce.ts': sources['lib/announce.ts'].replace("'Escape']);", "'Escape', 'F9']);") };
+  assert.ok(undeclared(widened).some((p) => p.includes('"F9"')), 'a key added to the set that the status line listens to is found');
   assert.deepEqual([...comparedKeys(stripComments(`// if (e.key === 'Q')\nconst x = 1;`))], []);
 });
 
@@ -168,7 +190,7 @@ test('the Guide has a keyboard section with the entries of the list, each with i
   assert.equal(GUIDE[GUIDE.length - 1].id, 'keyboard', 'it comes last');
   assert.deepEqual(
     entries.map((e) => e.id),
-    ['key:slash', 'key:escape', 'key:search', 'key:about-tabs', 'key:sheet', 'key:chokepoint', 'key:year', 'key:map', 'key:tab', 'key:page-focus'],
+    ['key:slash', 'key:escape', 'key:search', 'key:about-tabs', 'key:sheet', 'key:chokepoint', 'key:year', 'key:map', 'key:tab', 'key:page-focus', 'key:status'],
   );
   for (const e of entries) {
     assert.equal(e.covers, e.id, `${e.id} covers what its id says`);
