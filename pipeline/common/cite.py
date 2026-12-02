@@ -22,7 +22,8 @@ What each format needs, and where the repository records it:
 * the EIA (`eia-chokepoints`, `eia-coal`). The EIA's "Copyrights and Reuse" page: "you should use an acknowledgment, which includes the publication date, such as: "Source: U.S. Energy
   Information Administration (Oct 2008)."" The date is one the EIA itself gives: the one the registry already carries for the page (`pageUpdated`, the date the EIA's page gives for itself) or the
   `Last-Modified` date of the bulk file of coal (`file_date` in the metallurgical coal meta file). Never the day the atlas read a file. `eia-intl` has none: the repository records of that file only
-  the day it was read and the newest `last_updated` of its series (`data_to` of its status entry, the end of the coverage), not a date the EIA gives for the file; every other EIA entry has no date either.
+  the day it was read and the newest `last_updated` of its series (`data_to` of its status entry, the end of the coverage), not a date the EIA gives for the file. No other EIA entry has a citation: `eia-intl` and the three other entries whose text gives no date of the EIA's carry the
+  sentence of `NOT_PRINTED`, and the entries that give such a date in their own text (an article, a brief or a report with its date) say it there.
 """
 import json
 import re
