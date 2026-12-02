@@ -36,7 +36,7 @@ import { flyToWorld } from '../map/controller';
 import { Section, INFRA_META, INFRA_ORDER } from './ui';
 import type { CommodityMeta, Family, Route, Segment, VesselClass } from '../types';
 
-const METRICS: { id: Metric; label: string }[] = [
+export const METRICS: { id: Metric; label: string }[] = [
   { id: 'none', label: 'Off' },
   { id: 'production', label: 'Production' },
   { id: 'reserves', label: 'Reserves' },
@@ -578,7 +578,7 @@ function SheetHead({ summary }: { summary?: string }) {
       >
         <span class="sheet-grip" aria-hidden="true" />
       </button>
-      <div class="sheet-summary">{summary ? `${summary} · map controls` : 'Map layers, commodities, route finder'}</div>
+      <div class="sheet-summary">{summary ? `${summary} · map controls` : 'Commodities, freight, route finder, map layers'}</div>
     </div>
   );
 }

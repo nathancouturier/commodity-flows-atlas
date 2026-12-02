@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { choroInfo, mapNotice, commodity, family, landFlowsShown, layers, selection, year } from '../lib/store';
 import { commodityMeta } from '../lib/data';
 import { SEGMENT_LABEL } from '../lib/freight';
+import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../lib/legendText';
 import { FAMILY_COLOR, FAMILY_LABEL, fmt, pct, shareOpacity } from '../lib/format';
 import { statusRingSvg } from '../lib/palette';
 import { RouteSwatch } from './RouteSwatch';
@@ -115,7 +116,7 @@ export function Legend() {
     <div id="map-legend" class="legend legend-box glass" role="group" aria-label="Map legend">
       {flowsOn && (
         <div class="legend-block legend-lanes">
-          <span class="legend-label">Seaborne lanes</span>
+          <span class="legend-label">{LEGEND.lanes}</span>
           {families.map((f) => (
             <span class="legend-item">
               <span class="legend-swatch" style={{ background: FAMILY_COLOR[f] }} />
@@ -125,20 +126,20 @@ export function Legend() {
           {scale && scale.unit ? (
             <span
               class="legend-item legend-width legend-scale"
-              title={`Lane width follows the square root of the annual volume. The scale is the same for every year: the full width is ${fmt(scale.max)} ${scale.unit}, the largest lane of the whole series.`}
+              title={laneScaleTitle(fmt(scale.max), scale.unit)}
             >
-              Width
+              {LEGEND.width}
               {referenceVolumes(scale.max).map((v) => (
                 <span class="legend-ref" key={v}>
                   <WidthSample px={laneWidthPx(v, scale.max)} />
                   <span class="num">{refLabel(v)}</span>
                 </span>
               ))}
-              {scale.unit} a year
+              {scale.unit} {LEGEND.perYear}
             </span>
           ) : (
-            <span class="legend-item legend-width" title="Lane width follows the square root of the annual volume">
-              Width = volume
+            <span class="legend-item legend-width" title={LEGEND.widthRule}>
+              {LEGEND.widthIsVolume}
             </span>
           )}
         </div>
@@ -146,59 +147,53 @@ export function Legend() {
       {mixedLanes + mixedArcs > 0 && (
         <span
           class="legend-item"
-          title={
-            mixedLanes === 0
-              ? 'Trade that moves both by sea and overland, with no source for the split: the arc joins the two countries and is not a route. The tonnage is the customs total for all modes. It is not in the seaborne totals.'
-              : mixedArcs > 0
-                ? 'Trade that moves both by sea and overland, with no source for the split: the line is the sea route where the atlas has one, otherwise an arc between the two countries that is not a route. The tonnage is the customs total for all modes. It is not in the seaborne totals.'
-                : 'Trade that moves both by sea and overland, with no source for the split: the line is the sea route and the tonnage is the customs total for all modes. It is not in the seaborne totals.'
-          }
+          title={mixedTitle(mixedLanes > 0, mixedArcs > 0)}
         >
           <span class="legend-swatch legend-dash legend-mixed" style={{ color: k ? legendColor : 'var(--ink-1)' }} />
-          Sea and overland
+          {LEGEND.seaAndOverland}
         </span>
       )}
       {land - mixedArcs > 0 && (
-        <span class="legend-item" title="Customs flows by land or pipeline, drawn between country anchor points (no route geometry)">
+        <span class="legend-item" title={LEGEND.overlandTitle}>
           <span class="legend-swatch legend-dash" style={{ color: legendColor }} />
-          Overland / pipeline
+          {LEGEND.overland}
         </span>
       )}
       {gap && (
-        <span class="legend-item legend-gap" title="Hidden as unreliable (the declared value does not fit the tonnage) or no customs record for that year">
-          {gap.n} lane{gap.n === 1 ? ' has' : 's have'} no figure for {gap.year}, not drawn
+        <span class="legend-item legend-gap" title={LEGEND.gapTitle}>
+          {gapText(gap.n, gap.year)}
         </span>
       )}
       {routesOn && (
         <div class="legend-block legend-routes">
-          <span class="legend-label">Freight routes</span>
+          <span class="legend-label">{LEGEND.routes}</span>
           {SEGMENTS.map((s) => (
             <span class="legend-item">
               <RouteSwatch segment={s} />
               {SEGMENT_LABEL[s]}
             </span>
           ))}
-          <span class="legend-item legend-width" title="Freight routes have a fixed width: it does not show a volume. Benchmark routes are drawn thicker than the other routes, and the atlas's generated corridors (built from the customs pairs table, not market benchmarks) thinner still.">
+          <span class="legend-item legend-width" title={LEGEND.routesWidthTitle}>
             <span class="legend-ref">
               <WidthSample px={routePx(ROUTE_W.benchmark)} />
-              Benchmark
+              {LEGEND.benchmark}
             </span>
             <span class="legend-ref">
               <WidthSample px={routePx(ROUTE_W.other)} />
-              Other
+              {LEGEND.other}
             </span>
             <span class="legend-ref">
               <WidthSample px={routePx(ROUTE_W.generated)} />
-              Atlas corridor (generated)
+              {LEGEND.generated}
             </span>
-            <span class="muted" style={{ whiteSpace: 'nowrap' }}>(fixed width)</span>
+            <span class="muted" style={{ whiteSpace: 'nowrap' }}>{LEGEND.fixedWidth}</span>
           </span>
         </div>
       )}
       {chokeOn && (
         <span class="legend-item">
           <span class="legend-cp" />
-          Chokepoint
+          {LEGEND.chokepoint}
         </span>
       )}
       {choro && (
@@ -208,7 +203,7 @@ export function Legend() {
             {choro.min < MIN_TINT_SHARE && choro.max > MIN_TINT_SHARE && (
               <>
                 <span class="ramp-floor" aria-hidden="true" style={{ background: hexA(choro.color, shareOpacity(MIN_TINT_SHARE)) }} />
-                <span class="num">under {FLOOR_TEXT}</span>
+                <span class="num">{LEGEND.under} {FLOOR_TEXT}</span>
               </>
             )}
             <span class="num">{choro.min < MIN_TINT_SHARE && choro.max > MIN_TINT_SHARE ? FLOOR_TEXT : pct(choro.min)}</span>
@@ -227,22 +222,22 @@ export function Legend() {
             <span class="num">{pct(choro.max)}</span>
           </div>
           <div class="muted">
-            Share of world {choro.metric} ({choro.unit}) · {choro.source}, {choro.year}
+            {rampCaption(choro.metric, choro.unit, choro.source, choro.year)}
           </div>
         </div>
       )}
       {infraOn && (
         <div class="legend-block legend-infra">
           <div class="legend-infra-status">
-            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('damaged', { size: STATUS_KEY_PX }) }} />Damaged</span>
-            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('idle', { size: STATUS_KEY_PX }) }} />Idle / suspended</span>
-            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('planned', { size: STATUS_KEY_PX }) }} />Planned</span>
-            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('construction', { size: STATUS_KEY_PX }) }} />Under construction</span>
-            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('closed', { size: STATUS_KEY_PX }) }} />Closed</span>
-            <span class="legend-item muted">Dashed pipeline = not operating</span>
+            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('damaged', { size: STATUS_KEY_PX }) }} />{LEGEND.statusDamaged}</span>
+            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('idle', { size: STATUS_KEY_PX }) }} />{LEGEND.statusIdle}</span>
+            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('planned', { size: STATUS_KEY_PX }) }} />{LEGEND.statusPlanned}</span>
+            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('construction', { size: STATUS_KEY_PX }) }} />{LEGEND.statusConstruction}</span>
+            <span class="legend-item"><span class="infra-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: statusRingSvg('closed', { size: STATUS_KEY_PX }) }} />{LEGEND.statusClosed}</span>
+            <span class="legend-item muted">{LEGEND.dashedPipeline}</span>
             {year.value != null && (
-              <span class="legend-item muted" title="History: an asset whose opening year is known is dimmed before it opens. Many assets have no opening year in the data, and those are drawn at every year.">
-                History: dimmed = not open yet; no opening year = drawn at every year
+              <span class="legend-item muted" title={LEGEND.historyTitle}>
+                {LEGEND.historyNote}
               </span>
             )}
           </div>

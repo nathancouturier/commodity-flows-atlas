@@ -1,0 +1,450 @@
+/**
+ * The Guide of the About window (src/lib/guide.ts, src/components/AboutGuide.tsx). The test builds the list of what exists from the source files and the
+ * data files, and requires the Guide to describe each of them and nothing else: a control, a dropdown, a legend word or a unit with no entry fails
+ * here, and so does an entry for something that is gone. A test shows that a thing has an entry, not that the sentence is still true: the sentences
+ * were each tried in the browser when they were written.
+ * guide.ts, legendText.ts and figureText.ts import nothing at run time, so Node runs them as they are; the components are read as text.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { GUIDE, UNIT_BASE, UNIT_SYMBOL, splitUnit } from '../src/lib/guide.ts';
+import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../src/lib/legendText.ts';
+import { FAMILY_LABEL, SEGMENT_LABEL } from '../src/lib/figureText.ts';
+import { breaks } from './text-rules.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const read = (rel) => fs.readFileSync(path.join(here, rel), 'utf8');
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const guideSource = stripComments(read('../src/lib/guide.ts'));
+const guideRaw = read('../src/lib/guide.ts');
+const aboutGuide = stripComments(read('../src/components/AboutGuide.tsx'));
+const aboutDialog = stripComments(read('../src/components/AboutDialog.tsx'));
+const aboutHost = stripComments(read('../src/components/AboutHost.tsx'));
+const topBar = stripComments(read('../src/components/TopBar.tsx'));
+const searchSource = stripComments(read('../src/components/Search.tsx'));
+const sidePanel = stripComments(read('../src/components/SidePanel.tsx'));
+const legendSource = stripComments(read('../src/components/Legend.tsx'));
+const layerSource = stripComments(read('../src/components/LayerSwitches.tsx'));
+const uiSource = stripComments(read('../src/components/ui.tsx'));
+
+const entries = GUIDE.flatMap((s) => s.entries.map((e) => ({ ...e, section: s.id })));
+const coversOf = (prefix) => entries.filter((e) => e.covers?.startsWith(prefix)).map((e) => e.covers.slice(prefix.length));
+
+// ------------------------------------------------------------------ what exists, read from the files
+
+/** The `aria-label` of every `<button>` of a source. */
+const buttonLabels = (src) => [...src.matchAll(/<button\b[^>]*?\baria-label="([^"{]+)"/g)].map((m) => m[1]);
+
+/** The name of every `<Dropdown>` of a source: the first `name="..."` after each tag opens. */
+export function dropdownNames(src) {
+  const out = [];
+  for (const m of src.matchAll(/<Dropdown\b/g)) {
+    const name = /\bname="([^"]+)"/.exec(src.slice(m.index, m.index + 300));
+    assert.ok(name, 'a Dropdown has a name');
+    out.push(name[1]);
+  }
+  return out;
+}
+
+/** The text of a function of a source, from its name to the next top-level function. */
+function fn(src, name) {
+  const at = src.indexOf(`function ${name}`);
+  assert.ok(at >= 0, `${name} is in the source`);
+  const next = src.slice(at + 10).search(/\n(?:export )?function /);
+  return src.slice(at, next < 0 ? undefined : at + 10 + next);
+}
+
+const quoted = (re, src) => [...src.matchAll(re)].map((m) => m[1] ?? m[2]);
+const literalsOf = (src, key) => quoted(new RegExp(`\\b${key}:\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|"((?:[^"\\\\]|\\\\.)*)")`, 'g'), src);
+
+/** The labels and descriptions of the layer switches, the colour options and the infrastructure types, read from the sources that define them. */
+const layersBlock = layerSource.slice(layerSource.indexOf('export const LAYERS'), layerSource.indexOf('as const;', layerSource.indexOf('export const LAYERS')));
+const metricsBlock = sidePanel.slice(sidePanel.indexOf('export const METRICS'), sidePanel.indexOf('];', sidePanel.indexOf('export const METRICS')));
+const infraBlock = uiSource.slice(uiSource.indexOf('export const INFRA_META'), uiSource.indexOf('export const INFRA_ORDER'));
+const INTERFACE_WORDS = {
+  'a layer switch label': literalsOf(layersBlock, 'label'),
+  'a layer switch description': literalsOf(layersBlock, 'desc'),
+  'a colour option': literalsOf(metricsBlock, 'label'),
+  'an infrastructure type label': literalsOf(infraBlock, 'label'),
+  'an infrastructure type name': literalsOf(infraBlock, 'plural'),
+  'a family name': Object.values(FAMILY_LABEL),
+  'a segment name': Object.values(SEGMENT_LABEL),
+  'a word of the legend': Object.values(LEGEND),
+};
+
+// ------------------------------------------------------------------ the entries
+
+test('every entry has an id, a term and a sentence, and the ids and the things they cover are not repeated', () => {
+  const ids = new Set();
+  const covers = new Set();
+  for (const e of entries) {
+    assert.ok(e.id && e.term && e.text, `entry ${e.id} has a term and a text`);
+    assert.ok(!ids.has(e.id), `${e.id} is not repeated`);
+    ids.add(e.id);
+    assert.ok(e.covers, `${e.id} says what it covers`);
+    assert.ok(!covers.has(e.covers), `${e.covers} is described once`);
+    covers.add(e.covers);
+    for (const s of [e.term, e.text]) {
+      assert.ok(!/\n/.test(s) && !/ {2}/.test(s) && s === s.trim(), `${e.id}: one line, single spaces, no edge space`);
+    }
+  }
+  assert.ok(new Set(GUIDE.map((s) => s.id)).size === GUIDE.length, 'the sections are not repeated');
+});
+
+test('the top-bar buttons each have an entry, and so does the name; no entry is left for a button that is gone', () => {
+  const labels = [...buttonLabels(topBar), ...buttonLabels(fn(searchSource, 'SearchButton'))];
+  assert.ok(labels.length >= 4, 'the buttons were found');
+  assert.ok(/class="brand-link"[^>]*href="\.\/"/.test(topBar), 'the name is a link to the address of the atlas');
+  const covered = coversOf('topbar:');
+  assert.deepEqual([...covered].sort(), ['name', ...labels].sort(), 'the entries are the name and the buttons');
+  for (const l of labels) {
+    const e = entries.find((x) => x.covers === `topbar:${l}`);
+    assert.equal(e.term, l, `the term of the ${l} entry is the button's own name`);
+  }
+});
+
+test('each place the Guide names is a place of the interface', () => {
+  const proof = {
+    controls: [sidePanel, /id="controls"/],
+    legend: [legendSource, /id="map-legend"/],
+    map: [stripComments(read('../src/components/MapView.tsx')), /export function MapView/],
+    page: [stripComments(read('../src/components/DetailPanel.tsx')), /export function DetailPanel/],
+  };
+  assert.deepEqual(coversOf('place:').sort(), Object.keys(proof).sort(), 'the entries are the places of the table');
+  for (const [name, [src, re]] of Object.entries(proof)) assert.ok(re.test(src), `the ${name} exists`);
+});
+
+test('every dropdown of the Controls panel has an entry, and no entry is left for one that is gone', () => {
+  const names = dropdownNames(sidePanel);
+  assert.ok(names.length > 0, 'the dropdowns were found');
+  assert.equal(new Set(names).size, names.length, 'the names are distinct');
+  assert.deepEqual(coversOf('dropdown:').sort(), [...names].sort());
+  for (const n of names) assert.equal(entries.find((e) => e.covers === `dropdown:${n}`).term, n, `the term of ${n} is the dropdown's name`);
+});
+
+test('the test sees a dropdown that is added, whatever the order of its attributes', () => {
+  const made = `${sidePanel}\n<Dropdown stack value={1} name="A new one" open={x}>\n<Dropdown\n  name="And another">`;
+  const names = dropdownNames(made);
+  assert.ok(names.includes('A new one') && names.includes('And another'));
+  assert.equal(names.length, dropdownNames(sidePanel).length + 2);
+});
+
+test('Search names the kinds it finds, all of them and nothing else', () => {
+  const src = read('../src/lib/search.ts');
+  const block = src.slice(src.indexOf('export const KINDS'), src.indexOf('];', src.indexOf('export const KINDS')));
+  const labels = literalsOf(block, 'label');
+  assert.ok(labels.length > 0, 'the kinds were found');
+  const text = entries.find((e) => e.covers === 'topbar:Search').text;
+  const list = /^Search finds (.+?)\. /.exec(text)[1].split(/, | and /).map((s) => s.toLowerCase());
+  assert.deepEqual([...list].sort(), labels.map((l) => l.toLowerCase()).sort(), 'the entry lists the kinds of search.ts');
+  assert.ok(!/from '\.\.\/lib\/search'|from '\.\/Search'/.test(aboutGuide), 'AboutGuide does not import the search chunk');
+});
+
+// ------------------------------------------------------------------ the derived lists
+
+test('the lists the interface holds are printed from the constants themselves and typed nowhere in the Guide', () => {
+  for (const name of ['LAYERS', 'INFRA_ORDER', 'INFRA_META', 'METRICS', 'FAMILY_LABEL', 'SEGMENT_LABEL']) {
+    assert.match(aboutGuide, new RegExp(`\\b${name}\\b`), `AboutGuide.tsx prints ${name}`);
+  }
+  for (const [what, values] of Object.entries(INTERFACE_WORDS)) {
+    assert.ok(values.length > 0, `${what}: the values were found`);
+    for (const v of values) {
+      const literal = new RegExp(`(['"\`])${esc(v)}\\1`);
+      assert.ok(!literal.test(aboutGuide), `AboutGuide.tsx types ${what} again: ${v}`);
+      assert.ok(!literal.test(guideSource), `guide.ts types ${what} again: ${v}`);
+    }
+  }
+});
+
+/** The keys of LEGEND the Guide does not reference, each with its reason. */
+const UNREFERENCED = {
+  widthIsVolume: 'the legend reads this only where a lane has no scale, which no state of the current data draws; the Guide gives the width rule through LEGEND.widthRule and the key through LEGEND.width',
+};
+
+test('every word of the legend is described through its key, bar the few that are listed with their reason', () => {
+  for (const key of Object.keys(UNREFERENCED)) assert.ok(key in LEGEND, `${key} is still a key of LEGEND`);
+  for (const key of Object.keys(LEGEND)) {
+    const used = new RegExp(`\\bLEGEND\\.${key}\\b`).test(aboutGuide);
+    if (key in UNREFERENCED) assert.ok(!used, `${key} is referenced, so it leaves the list of exceptions`);
+    else assert.ok(used, `AboutGuide.tsx describes LEGEND.${key}`);
+  }
+  assert.match(aboutGuide, /mixedTitle\(true, true\)/, 'the Guide shows the full variant of the title of "Sea and overland"');
+  for (const f of ['rampCaption']) assert.match(aboutGuide, new RegExp(`\\b${f}\\(`), `the form of the ramp's caption comes from ${f}`);
+});
+
+test('the Guide draws the legend with the legend\'s own segments, status keys, size and families', () => {
+  const segments = (src) => /const SEGMENTS: Segment\[\] = (\[[^\]]*\])/.exec(src)?.[1].replace(/\s+/g, '');
+  assert.ok(segments(legendSource), 'Legend.tsx has its segments');
+  assert.equal(segments(aboutGuide), segments(legendSource), 'the same segments');
+  const px = (src) => /const STATUS_KEY_PX = (\d+);/.exec(src)?.[1];
+  assert.ok(px(legendSource), 'Legend.tsx has the size of its status keys');
+  assert.equal(px(aboutGuide), px(legendSource), 'drawn at the same size');
+  assert.match(aboutGuide, /statusRingSvg\(k\.st, \{ size: STATUS_KEY_PX \}\)/, 'the rings are made by the function the legend calls');
+  const order = (src, re) => [...src.matchAll(re)].map((m) => m[1]);
+  assert.deepEqual(
+    order(aboutGuide, /st: '(\w+)', label: LEGEND\.status/g),
+    order(legendSource, /statusRingSvg\('(\w+)', \{ size: STATUS_KEY_PX \}\)/g),
+    'the same five statuses in the same order',
+  );
+  const families = /const FAMILIES: Family\[\] = (\[[^\]]*\])/.exec(sidePanel)?.[1];
+  assert.ok(families, 'the panel has its families');
+  const own = Object.keys(FAMILY_LABEL).filter((f) => f !== 'freight');
+  assert.deepEqual(JSON.parse(families.replace(/'/g, '"')), own, 'the three families of the panel are the labels of FAMILY_LABEL but Freight');
+  assert.match(aboutGuide, /Object\.keys\(FAMILY_LABEL\)[^;]*filter\(\(f\) => f !== 'freight'\)/, 'the Guide takes them from FAMILY_LABEL');
+});
+
+test('the legend entries of GUIDE are the ones AboutGuide places, and the rest of the Guide is printed from the list', () => {
+  for (const e of entries.filter((x) => x.section === 'legend')) {
+    assert.match(aboutGuide, new RegExp(`entry\\('${e.id}'\\)`), `AboutGuide.tsx places ${e.id}`);
+  }
+  assert.match(aboutGuide, /GUIDE\.map\(/, 'the other sections are printed from GUIDE');
+  assert.match(aboutGuide, /props\.section\.entries\.map\(/, 'entry by entry');
+  assert.match(aboutGuide, /<UnitList label="Bases" units=\{UNIT_BASE\}/);
+  assert.match(aboutGuide, /<UnitList label="Symbols" units=\{UNIT_SYMBOL\}/);
+});
+
+test('the Guide has no heading above the third level, no table, no button, no link, no tab stop, no storage and no request', () => {
+  assert.ok(!/<h[12]\b|<table\b|<button\b|<a\b|<details\b|<summary\b|tabIndex|onClick|onKeyDown|href=/.test(aboutGuide), 'only sections, lists and words');
+  assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|load[A-Za-z]*\(|import\(/.test(aboutGuide), 'it keeps nothing and asks for nothing');
+  assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(guideSource));
+  assert.match(aboutGuide, /<h3>\{props\.section\.title\}<\/h3>/, 'a heading of the third level for each section');
+});
+
+// ------------------------------------------------------------------ the units
+
+const dataDir = path.join(here, '..', '..', 'data', 'commodities');
+const indexUnits = () => [...new Set(JSON.parse(fs.readFileSync(path.join(dataDir, 'index.json'), 'utf8')).map((c) => c.unit).filter(Boolean))];
+const profileUnits = () => {
+  const out = new Set();
+  for (const f of fs.readdirSync(dataDir)) {
+    if (!f.endsWith('.json') || f === 'index.json') continue;
+    const summary = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8')).summary ?? {};
+    for (const tile of Object.values(summary)) if (tile && typeof tile.u === 'string') out.add(tile.u);
+  }
+  return [...out];
+};
+
+/** What the tables lack to read a unit: an empty list means the Guide explains it. */
+export function unitProblems(unit) {
+  const parts = splitUnit(unit);
+  if (!parts) return [`${unit}: not a base, optionally followed by one symbol`];
+  const out = [];
+  if (!(parts.base in UNIT_BASE)) out.push(`${unit}: the base ${parts.base} is not in UNIT_BASE`);
+  if (parts.symbol !== null && !(parts.symbol in UNIT_SYMBOL)) out.push(`${unit}: the symbol ${parts.symbol} is not in UNIT_SYMBOL`);
+  return out;
+}
+
+test('every unit of the commodity menu and of the tiles of the commodity pages is a base and a symbol of the tables', (t) => {
+  const menu = indexUnits();
+  const tiles = profileUnits();
+  assert.ok(menu.length > 0 && tiles.length > 0, 'the units were read from the files');
+  const problems = [...menu, ...tiles].flatMap(unitProblems);
+  assert.deepEqual(problems, [], 'every unit is explained; add its base or symbol to web/src/lib/guide.ts');
+  const used = new Set([...menu, ...tiles].flatMap((u) => [splitUnit(u).base, splitUnit(u).symbol]));
+  const unused = [...Object.keys(UNIT_BASE), ...Object.keys(UNIT_SYMBOL)].filter((k) => !used.has(k));
+  t.diagnostic(`checked ${menu.length} units of the menu and ${tiles.length} units of the tiles of the pages; ${unused.length} entries of the tables are used by none of them${unused.length ? `: ${unused.join(', ')}` : ''}`);
+  console.log(`units: ${menu.length} of the menu, ${tiles.length} of the tiles; table entries no unit uses: ${unused.join(', ') || 'none'}`);
+});
+
+test('the unit splitter reads the forms of the atlas, and the check sees a unit the tables lack', () => {
+  assert.deepEqual(splitUnit('tU'), { base: 't', symbol: 'U' });
+  assert.deepEqual(splitUnit('Mt'), { base: 'Mt', symbol: null });
+  assert.deepEqual(splitUnit('kb/d'), { base: 'kb/d', symbol: null });
+  assert.deepEqual(splitUnit('kt Cu'), { base: 'kt', symbol: 'Cu' });
+  assert.deepEqual(splitUnit('Mt Cr2O3'), { base: 'Mt', symbol: 'Cr2O3' });
+  for (const odd of ['', 'kt  Cu', 'kt Cu Ni', 'Gt', 'tonnes', ' Mt', 'Mt ', 'tUU', 'kT']) assert.equal(splitUnit(odd), null, `"${odd}" is not a unit of the tables`);
+  assert.deepEqual(unitProblems('kt Cu'), []);
+  assert.equal(unitProblems('kt Zz').length, 1, 'a symbol the table lacks is a problem');
+  assert.equal(unitProblems('Gt').length, 1, 'a base the table lacks is a problem');
+  assert.equal(unitProblems('Mt K2O Cu').length, 1, 'two symbols are not a unit');
+});
+
+test('the tables hold the words of the units, in one line each, and say nothing of which figure a unit belongs to', () => {
+  for (const [k, v] of [...Object.entries(UNIT_BASE), ...Object.entries(UNIT_SYMBOL)]) {
+    assert.ok(k && v && v === v.trim() && !/\n/.test(v), `${k} has its words`);
+    assert.deepEqual(breaks(v), [], `${k}: ${v}`);
+    assert.ok(!/contained/i.test(v), 'the tables do not say what the figure measures');
+  }
+  assert.ok(!/contained|gross weight|production unit/i.test(entries.map((e) => e.text).join(' ')), 'the entries do not say which figure a unit chip belongs to');
+});
+
+// ------------------------------------------------------------------ the words
+
+/** The words the JSX of a function prints: expressions and tags taken out, white space folded. */
+const words = (jsx) => jsx.replace(/\{[^{}]*\}/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('no sentence of the Guide tells the visitor what to do, and none holds a number, a second person or a phrase about terms', () => {
+  for (const e of entries) {
+    assert.deepEqual(breaks(e.term), [], `${e.id}: term`);
+    assert.deepEqual(breaks(e.text), [], `${e.id}: ${e.text}`);
+    assert.ok(!/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(e.text), `${e.id}: a count typed as a word goes stale with the list it counts`);
+  }
+  const printed = words(fn(aboutGuide, 'LegendSection'));
+  assert.ok(printed.length > 200, 'the sentences of the legend section were read');
+  assert.deepEqual(breaks(printed), [], 'the sentences AboutGuide.tsx types');
+  // the helper sees what it is for
+  assert.ok(breaks('Click a type to hide it.').length > 0);
+  assert.ok(breaks('There are 6 dropdowns.').length > 0);
+  assert.deepEqual(breaks('A unit such as K2O or Cr2O3 is a symbol.'), []);
+});
+
+test('the words of the legend follow the same rules', () => {
+  for (const [key, v] of Object.entries(LEGEND)) assert.deepEqual(breaks(v), [], `LEGEND.${key}`);
+  for (const [a, b] of [[false, false], [true, false], [true, true]]) assert.deepEqual(breaks(mixedTitle(a, b)), [], `mixedTitle(${a}, ${b})`);
+  assert.deepEqual(breaks(laneScaleTitle('MAX', 'unit')), []);
+  assert.deepEqual(breaks(rampCaption('measure', 'unit', 'source', 'year')), []);
+  assert.deepEqual(breaks(gapText(3, 'a year'), { digits: true }), []);
+  assert.deepEqual(breaks(gapText(1, 'a year'), { digits: true }), []);
+});
+
+// ------------------------------------------------------------------ the shape
+
+test('guide.ts and legendText.ts import nothing; AboutGuide imports the modules and the constants it prints', () => {
+  for (const src of [guideSource, stripComments(read('../src/lib/legendText.ts'))]) {
+    assert.ok(!/^\s*import\b|\bfrom\s+['"]|\brequire\(|\bimport\(/m.test(src), 'a pure module');
+  }
+  const imp = (name, from) => assert.match(aboutGuide, new RegExp(`import[^;]*\\b${name}\\b[^;]*from '${esc(from)}'`), `${name} comes from ${from}`);
+  imp('GUIDE', '../lib/guide');
+  imp('UNIT_BASE', '../lib/guide');
+  imp('UNIT_SYMBOL', '../lib/guide');
+  imp('LEGEND', '../lib/legendText');
+  imp('LAYERS', './LayerSwitches');
+  imp('METRICS', './SidePanel');
+  imp('INFRA_META', './ui');
+  imp('INFRA_ORDER', './ui');
+  imp('FAMILY_LABEL', '../lib/format');
+  imp('SEGMENT_LABEL', '../lib/freight');
+  imp('statusRingSvg', '../lib/palette');
+  assert.match(layerSource, /export const LAYERS\b/);
+  assert.match(sidePanel, /export const METRICS\b/);
+});
+
+test('the Guide is a tab of the About window, second, reached from the About button, the About tab and the arrow keys', () => {
+  assert.match(aboutHost, /export type AboutTab = 'about' \| 'guide' \| /, "'guide' follows 'about' in the type");
+  const tabs = /const TABS: [^=]*= \[([\s\S]*?)\];/.exec(aboutDialog)[1];
+  const ids = [...tabs.matchAll(/id: '(\w+)'/g)].map((m) => m[1]);
+  assert.deepEqual(ids.slice(0, 3), ['about', 'guide', 'sources'], 'the Guide is the second tab');
+  assert.match(tabs, /\{ id: 'guide', label: 'Guide' \}/);
+  assert.match(aboutDialog, /tab === 'guide' \? \(\s*<AboutGuide \/>/, 'the tab switch shows it');
+  assert.match(aboutDialog, /import \{ AboutGuide \} from '\.\/AboutGuide';/);
+  assert.match(aboutDialog, /e\.key === 'ArrowRight' \? \(i \+ 1\) % TABS\.length/, 'the arrow keys walk the whole list');
+  // the About button says where it leads; its name is unchanged
+  assert.match(topBar, /aria-label="About" title="About, guide, sources and data freshness"/);
+  // the About tab links to the Guide, in the paragraph that says where the freight is
+  const tab = fn(aboutDialog, 'AboutTabView');
+  const paragraph = tab.slice(tab.indexOf('Freight is in'), tab.indexOf('<h3>Who it is for</h3>'));
+  assert.match(paragraph, /Every control and every symbol of the legend is described in the\{' '\}\s*<button class="about-link" onClick=\{\(\) => \(aboutTab\.value = 'guide'\)\}>\s*Guide\s*<\/button>\s*\./);
+});
+
+test('a unit the commodity guide names is the place where a new commodity learns of the tables', () => {
+  const doc = fs.readFileSync(path.join(here, '..', '..', 'docs', 'ADDING_A_COMMODITY.md'), 'utf8');
+  assert.match(doc, /guide\.test\.mjs/, 'the checklist names the test');
+  assert.match(doc, /web\/src\/lib\/guide\.ts/, 'and the file the unit goes in');
+  assert.ok(guideRaw.includes('UNIT_BASE'));
+});
+
+// ------------------------------------------------------------------ the map, the pages, Prices and History, the phone and the tablet
+
+const textOf = (id) => entries.find((e) => e.id === id)?.text ?? assert.fail(`the entry ${id} exists`);
+const detailActions = stripComments(read('../src/components/DetailActions.tsx'));
+const detailPanel = stripComments(read('../src/components/DetailPanel.tsx'));
+const timeline = stripComments(read('../src/components/Timeline.tsx'));
+const timeChart = stripComments(read('../src/components/charts/TimeChart.tsx'));
+const priceDrawer = stripComments(read('../src/components/PriceDrawer.tsx'));
+const resetControl = stripComments(read('../src/map/resetControl.ts'));
+const storeSource = stripComments(read('../src/lib/store.ts'));
+
+/** The `aria-label` of a source that is a plain string (a label built at run time has braces and is left out). */
+const staticLabels = (src) => [...src.matchAll(/\baria-label="([^"{]+)"/g)].map((m) => m[1]);
+const names = (text, labels, what) => {
+  assert.ok(labels.length > 0, `${what}: the labels were read from the source`);
+  for (const l of labels) assert.ok(text.includes(l), `${what} names "${l}"`);
+};
+
+/** What each of the four sections holds: the ids of its entries, each the thing the entry covers. */
+const SECTIONS = {
+  map: ['map:pan', 'map:zoom', 'map:reset', 'map:scale', 'map:rotation', 'map:country', 'map:click', 'map:hover'],
+  pages: ['page:actions', 'page:link', 'page:source'],
+  'prices-history': ['prices:drawer', 'history:controls', 'history:year'],
+  devices: ['phone:sheets', 'phone:charts', 'tablet:columns'],
+};
+
+test('the Guide has sections for the map, the pages, Prices and History, and the phone and tablet, with the entries listed', () => {
+  const ids = GUIDE.map((s) => s.id);
+  let at = ids.indexOf('units');
+  for (const id of Object.keys(SECTIONS)) {
+    assert.ok(ids.indexOf(id) > at, `the section ${id} follows the one before it`);
+    at = ids.indexOf(id);
+  }
+  for (const [id, list] of Object.entries(SECTIONS)) {
+    const section = GUIDE.find((s) => s.id === id);
+    assert.deepEqual(section.entries.map((e) => e.id), list, `the entries of ${id}`);
+    for (const e of section.entries) assert.equal(e.covers, e.id, `${e.id} covers what its id says`);
+  }
+});
+
+test('the labels of the controls an entry names are the labels the controls carry', () => {
+  // the header of a page: the two copy buttons, the report link and the close button
+  const actions = [...staticLabels(detailActions).filter((l) => l !== 'Page actions'), ...[...detailActions.matchAll(/<ReportLink\b[^>]*?\blabel="([^"]+)"/g)].map((m) => m[1])];
+  assert.ok(actions.length >= 3, 'the copy buttons and the report link were found');
+  const close = /class="close-btn"[\s\S]{0,160}?aria-label="([^"]+)"/.exec(detailPanel)?.[1];
+  assert.ok(close, 'the close button of a page was found');
+  names(textOf('page:actions'), [...actions, close], 'the entry on the header of a page');
+  names(textOf('map:country'), [close], 'the entry on a country');
+  // the timeline: the labels of its controls but the bar's own and its close button
+  const own = ['History timeline', 'Close history timeline'];
+  const tl = staticLabels(timeline);
+  for (const l of own) assert.ok(tl.includes(l), `${l} is still a label of the timeline`);
+  const play = /aria-label=\{playing \? '([^']+)' : '([^']+)'\}/.exec(timeline);
+  assert.ok(play, 'the play button has its two labels');
+  names(textOf('history:controls'), [...tl.filter((l) => !own.includes(l) && l !== 'Year'), play[1], play[2]], 'the entry on the timeline');
+  assert.ok(tl.includes('Year'));
+  names(textOf('history:year'), ['Year'], 'the entry on the year');
+  // the map's own button
+  const reset = /setAttribute\('aria-label', '([^']+)'\)/.exec(resetControl)?.[1];
+  assert.ok(reset && new RegExp(`b\\.title = '${esc(reset)}'`).test(resetControl), 'the reset button has one name for its label and its title');
+  names(textOf('map:reset'), [reset], 'the entry on the reset button');
+  names(textOf('map:scale'), [reset], 'the entry on the scale bar');
+  // the price explorer: the button that adds a series and the field of a date
+  assert.ok(/'Add series'/.test(priceDrawer) && /<span>Date<\/span>/.test(priceDrawer), 'the price explorer still has its add button and its date field');
+  names(textOf('prices:drawer'), ['Add series', 'Date'], 'the entry on the price explorer');
+});
+
+test('the three heights of a sheet are the words of the handle, on the Controls sheet and on the page', () => {
+  const words = (src, name) => {
+    const m = new RegExp(`aria-label=\\{\`${name}, now \\$\\{snap === 'peek' \\? '([^']+)' : snap === 'half' \\? '([^']+)' : '([^']+)'\\}\`\\}`).exec(src);
+    assert.ok(m, `the handle "${name}" gives its height in words`);
+    return m.slice(1);
+  };
+  const controls = words(sidePanel, 'Resize panel');
+  assert.deepEqual(words(detailPanel, 'Resize details'), controls, 'the page and the Controls say the same three words');
+  names(textOf('phone:sheets'), controls, 'the entry on the sheets');
+});
+
+test('the address holds what the entry says it holds, and not the layer switches or the About window', () => {
+  const hash = fn(storeSource, 'currentHash');
+  for (const key of ['f', 'c', 'm', 'v', 'y', 'sel', 'rf', 'p']) assert.match(hash, new RegExp(`p\\.set\\('${key}'`), `the address carries ${key}`);
+  assert.ok(!/layer|about/i.test(hash), 'the address names no layer switch and no window');
+  // the width of a lane keeps one scale for every year, and the hover text of the width key says so
+  assert.match(laneScaleTitle('MAX', 'unit'), /same for every year/);
+  assert.match(legendSource, /title=\{laneScaleTitle\(/, 'the width key carries that text');
+});
+
+test('the touch sentences rest on the handlers they describe', () => {
+  assert.match(timeChart, /addEventListener\('touchstart'/, 'a touch on a chart moves its cursor');
+  assert.match(timeChart, /addEventListener\('touchmove'/);
+  assert.match(read('../src/lib/tablet.ts'), /export function startTabletFold/, 'a page folds the Controls on a tablet');
+});
+
+test('no entry of these sections repeats a hint of the interface', () => {
+  const hints = [...timeChart.matchAll(/'((?:Touch the chart|Drag to zoom)[^']*)'/g), ...priceDrawer.matchAll(/>\s*((?:Drag to zoom|Touch the chart)[^<{]*)</g)].map((m) => m[1].trim().toLowerCase());
+  assert.ok(hints.length > 0, 'the hints were found');
+  for (const e of Object.values(SECTIONS).flat().map((id) => entries.find((x) => x.id === id))) {
+    for (const h of hints) assert.ok(!e.text.toLowerCase().includes(h), `${e.id} does not repeat "${h}"`);
+  }
+});

@@ -8,12 +8,7 @@ import { selection } from '../lib/store';
 import { reportUrl } from '../lib/report';
 import { REPO } from '../lib/links';
 import { BUILD, RELEASE } from '../lib/status';
-import { detailTitle } from '../lib/view';
-
-/** The heading of the open page, else the tab's title without the site's name. */
-function pageTitle(): string {
-  return detailTitle.peek() ?? document.title.replace(/ · [^·]*$/, '');
-}
+import { currentPageName } from '../lib/view';
 
 /** The form's address for the page shown now; `about` is the About window, which names no object. */
 export function reportHref(about: boolean): string {
@@ -23,7 +18,7 @@ export function reportHref(about: boolean): string {
     build: BUILD.commit,
     href: location.href,
     selection: about ? null : selection.peek(),
-    title: about ? 'About window' : pageTitle(),
+    title: about ? 'About window' : currentPageName(),
   });
 }
 

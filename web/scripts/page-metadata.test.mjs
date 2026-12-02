@@ -73,4 +73,26 @@ for (const a of new Set(ofTheSite.filter((x) => /\.[a-z0-9]+$/.test(x)))) {
   const file = path.resolve(here, '../public', decodeURIComponent(a.slice(canonical.length)));
   assert.ok(fs.existsSync(file), `${a} names a file that the build does not hold (${path.relative(path.resolve(here, '..'), file)})`);
 }
+
+// the title and the description say what the atlas is before any script runs: freight is named, no number is typed (nothing to keep in step
+// with a count), no claim about the terms of the data ("free" could be read as "free to reuse"), and the three copies are one text
+const brand = /content="([^"]+)"/.exec(siteNameTag[0])[1];
+const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
+assert.ok(title && title.startsWith(brand), 'the title begins with the og:site_name');
+assert.match(title, /freight/i, 'the title names freight');
+const metaTag = html.match(/<meta\b[^>]*name="description"[^>]*>/);
+const metaDescription = /content="([^"]*)"/.exec(metaTag?.[0] ?? '')?.[1];
+assert.ok(metaDescription, 'the page has a meta description');
+assert.ok(metaDescription.length >= 50 && metaDescription.length <= 175, `the description is 50 to 175 characters (${metaDescription.length})`);
+assert.match(metaDescription, /freight/i, 'the description names freight');
+assert.match(metaDescription, /no live ship positions/i, 'the description says there are no live ship positions');
+assert.doesNotMatch(metaDescription, /\d/, 'the description holds no digit');
+assert.doesNotMatch(metaDescription, /\bfree\b/i, 'the description does not say "free"');
+assert.doesNotMatch(title, /\d/, 'the title holds no digit');
+assert.equal(website?.description, metaDescription, 'the WebSite description of the JSON-LD is the meta description');
+const manifest = JSON.parse(fs.readFileSync(path.resolve(here, '../public/manifest.webmanifest'), 'utf8'));
+assert.equal(manifest.description, metaDescription, 'the manifest says what the page says');
+// the share cards are not part of this: the brand and "on one map" stay where they were
+assert.equal(brand, 'Commodity Flows Atlas', 'og:site_name is still the brand');
+assert.match(/<meta property="og:title" content="([^"]*)"/.exec(html)?.[1] ?? '', /on one map/, 'og:title still says "on one map"');
 console.log('page metadata: all checks passed');

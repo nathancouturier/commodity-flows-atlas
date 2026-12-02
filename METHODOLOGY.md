@@ -2789,6 +2789,27 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   length is right, so none is drawn: the bar appears from zoom 4 (`SCALE_MIN_ZOOM` in `web/src/map/camera.ts`), an Atlas
   convention. On a phone the middle of the canvas is behind the sheet, a few degrees of latitude from the middle of
   the part of the map that stays in view, and the bar still reads the middle of the canvas.
+- **What the first view says.** The About window's first tab opens on what the atlas is: the sentence of `web/src/lib/intro.ts`
+  (one source, which is also the sentence the page shows with scripts off), then a line of counts of commodities, freight routes,
+  vessel classes, chokepoints and infrastructure assets, then a sentence on where the freight is in the interface. The counts are
+  read from the files the map has already loaded and are the same counts as Search's "Browse by kind", as of the release
+  (`scopeLine` in `web/src/lib/scope.ts`; discontinued routes are counted as Search counts them, an asset is counted once per type
+  and identifier, and a list that has not arrived leaves its noun out of the line, and the line itself when none has). The line
+  never counts lanes or prices and carries no year: the years and sources of the data are in the Data freshness tab. Nothing on
+  the opening screen tells the visitor what to do, so the answer to "where is the freight" is in the About window, which the
+  visitor opens. The order of the tab (what the atlas is before the news) and the fourth bullet under "What it does not do" (no
+  freight rates are printed; the voyage calculator works on figures the visitor types) are a choice made without the owner, listed
+  in PROGRESS.md.
+- **Title, description, storage.** The page's title and description say "freight", carry no number and make no claim about the terms of
+  the data; the tab's title is "<page> · Commodity Flows Atlas" (the brand is the page's `og:site_name`, a constant of
+  `web/src/lib/title.ts` when a page has none), and the long title of the home view is never used as a page's name (the report link
+  and the citation name the brand there). The title, the description and the label of the phone's sheet ("Commodities, freight,
+  route finder, map layers") are a choice made without the owner, listed in PROGRESS.md. Nothing is stored in the browser, as the owner
+  decided: `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service worker or `window.name` in any file of
+  `web/src`, and its list of exceptions is empty. After a new deploy an open tab may ask for a script chunk that no longer exists; it
+  then reloads once, by asking the page's own navigation entry whether the page is itself the result of a reload
+  (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the window it
+  asked for stays closed until the visitor reloads.
 
 ## 15. The map: boundaries and territories
 

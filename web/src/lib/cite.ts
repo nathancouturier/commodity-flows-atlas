@@ -8,7 +8,7 @@
 import { sourceLabel } from './data';
 import { selection } from './store';
 import { yearsOf } from './years';
-import { detailTitle } from './view';
+import { currentPageName } from './view';
 
 const ACCESS = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -88,7 +88,7 @@ const OWN_WORK: Record<string, string> = { lane: 'Commodity Flows Atlas routing 
 
 /** The citation of the page open in `panel` (the detail panel), at address `url`. */
 export function citationOf(panel: Element, url = location.href, now = new Date()): string {
-  const title = (detailTitle.peek() ?? document.title.replace(/ · [^·]*$/, '')).replace(/\s+/g, ' ').trim();
+  const title = currentPageName().replace(/\s+/g, ' ').trim();
   const kind = selection.peek()?.kind;
   const own = kind && OWN_WORK[kind] ? [{ label: OWN_WORK[kind], years: [] as string[] }] : [];
   const sources = [...pageSources(panel), ...own].map((s) => (s.years.length ? `${s.label} ${s.years.join(', ')}` : s.label));
