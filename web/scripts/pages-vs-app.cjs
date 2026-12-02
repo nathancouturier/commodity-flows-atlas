@@ -14,6 +14,10 @@
  *  - the notes of a route and the sentences of an event: the text, which the app prints in its Notes and What happened sections (the page adds the line "Text adapted
  *    from Wikipedia", which the app does not print: it is checked to be on a Wikipedia event only, and the source link is checked against the app's own);
  *  - the places a route joins: the region and each port, each looked for in the app's text;
+ *  - a line of a country's profile (`country:<ISO3>:exports.<i>` and the like): the name beside the value, the share the app prints under it ("of world") and the
+ *    year; what the line says of its table (the scope) and of what the tonnage measures, each looked for in the app's text. The app prints the profile's lines in
+ *    its own sections, folded after eight: they are opened first. A country page must also print nothing the app puts in a block the page leaves out: the
+ *    first company, operator, basket heading and balance note of the profile (read from the app's own data file) are looked for in the page's text and must not be there;
  *  - the first and the last year of a route's history: the app draws the chart and prints no value, so the year is looked for in the title of the chart's section and the
  *    value is read from the app's own data file of routes (the page's number must be the file's);
  *  - a route page must print no figure that the app prints from a Baltic definition or from the routing network: every key figure of the app's route page whose source is
@@ -49,7 +53,9 @@ const kindOf = (fact) =>
     ? 'places'
     : /^route:[^:]+:history\.\d+$/.test(fact)
       ? 'history'
-      : /^route:[^:]+:(?:shareCommodity|shareClass|shares\.\d+\.f)$/.test(fact)
+      : /^country:[^:]+:(?:exports|imports|production)\.\d+$/.test(fact)
+        ? 'country'
+        : /^route:[^:]+:(?:shareCommodity|shareClass|shares\.\d+\.f)$/.test(fact)
         ? 'line'
         : /^route:[^:]+:(?:notes|cargoNote)$|^event:[^:]+:(?:summary|impact|checked)$/.test(fact)
           ? 'prose'
@@ -85,7 +91,7 @@ async function settled(page, selector) {
   const lists = [];
   for (const loc of locs.slice(1)) {
     const rel = loc.slice(base.length);
-    // `routes/` and `events/` are lists: no page of the app stands for them
+    // `routes/`, `countries/` and `events/` are lists: no page of the app stands for them
     if (/^[a-z-]+\/$/.test(rel)) lists.push(rel);
     else (kinds[rel.split('/')[0]] ??= []).push(rel);
   }
@@ -117,6 +123,7 @@ async function settled(page, selector) {
           label: (e.querySelector('dt, .l')?.textContent ?? '').trim(),
           value: e.querySelector('.v')?.textContent ?? '',
           source: e.querySelector('.s')?.textContent ?? '',
+          note: e.querySelector('.n')?.textContent ?? '',
         })),
       );
       const open = await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Open on the map')?.getAttribute('href'));
@@ -163,6 +170,17 @@ async function settled(page, selector) {
         // a value of the definition on the page: a figure of the Baltic Exchange or of the routing network that the page must not print
         if (v.length >= 3 && /\d/.test(v) && pageText.includes(v)) missing.push(`LEAK: "${d.label}: ${d.value.slice(0, 60)}" is printed on the page`);
       }
+      if (rel.startsWith('country/')) {
+        const iso = /#sel=country:([A-Z]{3})/.exec(open ?? '')?.[1];
+        const profile = iso ? await app.evaluate((c) => fetch(`data/countries/profiles/${c}.json`).then((r) => r.json()), iso) : null;
+        const strings = { company: profile?.companies?.[0]?.name, operator: profile?.operators?.[0]?.name, 'balance note': profile?.balance?.[0]?.net?.n, 'freight note': profile?.freight?.note };
+        // as a whole word or phrase: a short company name is inside "equivalent"
+        const whole = (t) => new RegExp(`(?<![\\p{L}\\p{N}])${norm(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(pageText);
+        for (const [what, t] of Object.entries(strings)) if (t && norm(t).length >= 3 && whole(t)) missing.push(`LEAK: the ${what} "${t.slice(0, 60)}" is printed on the page`);
+        if (!(profile && !profile.none)) missing.push(`no profile of ${iso} in the app's data`);
+        // the page has no heading of a block the app has and the page leaves out
+        if (/\b(?:companies headquartered|operators|main infrastructure|largest|basket)\b/i.test(pageText)) missing.push('LEAK: a heading of a block the page leaves out');
+      }
       if (rel.startsWith('event/')) {
         if (!text.includes(norm(lede))) missing.push(`the dates "${lede}" are not in the app`);
         const appHrefs = await app.evaluate(() => [...document.querySelectorAll('.src-line a')].map((a) => a.getAttribute('href')));
@@ -196,6 +214,13 @@ async function settled(page, selector) {
         } else if (kind === 'row') {
           if (!near(text, norm(f.label), value)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
           if (!text.includes(year)) missing.push(`${f.fact}: the year ${year} is not in the app`);
+        } else if (kind === 'country') {
+          // the name beside the value, the share under it and the year; the table's scope and what the tonnage measures
+          if (!near(text, norm(f.label), value, 200)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
+          const [share, ...rest] = f.note.split(' · ');
+          if (!near(text, norm(f.label), norm(share), 300)) missing.push(`${f.fact}: "${f.label}" with "${share}" is not in the app`);
+          if (!near(text, norm(f.label), year, 400)) missing.push(`${f.fact}: the year ${year} beside "${f.label}" is not in the app`);
+          for (const part of rest) if (!/^Atlas (?:estimate|conversion)$/.test(part) && !near(text, norm(f.label), norm(part), 500)) missing.push(`${f.fact}: "${part}" beside "${f.label}" is not in the app`);
         } else if (kind === 'flow') {
           if (!near(text, norm(f.label), value, 400)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
           if (!text.includes(`${year} · ${publisher}`)) missing.push(`${f.fact}: "${year} · ${publisher}" is not in the app`);
@@ -224,7 +249,7 @@ async function settled(page, selector) {
     const hrefs = [...html.matchAll(/<li><a href="([^"]*)">/g)].map((m) => m[1]);
     const dead = [];
     for (const h of hrefs) if (!(await fetch(new URL(h, `${BASE}${rel}`))).ok) dead.push(h);
-    const n = counts[rel === 'routes/' ? 'route' : rel === 'events/' ? 'event' : ''];
+    const n = counts[{ 'routes/': 'route', 'events/': 'event', 'countries/': 'country' }[rel] ?? ''];
     if (n && hrefs.length !== n) dead.push(`${hrefs.length} links for ${n} pages of the sitemap`);
     console.log(`${dead.length ? 'FAIL' : 'ok  '} ${rel} (${hrefs.length} links)`);
     for (const d of dead) failures.push(`${rel}: ${d}`);

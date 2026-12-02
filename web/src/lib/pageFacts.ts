@@ -3,16 +3,16 @@
  * write a figure with the same functions (`figureText.ts`, `factSource`, `altKpi`, `exportsLabel`); this file adds what
  * only a page needs: the licence rule (`printable`), the description a search engine shows (`metaDescription`), the
  * address of a page (`slug`, `uniqueSlugs`), the link that opens the same page in the app (`hashFor`), the closing line
- * of credits (`dataLine`) and, for a commodity, a passage, a vessel class, a route and an event, the facts of the page, and the two lists of routes and events.
+ * of credits (`dataLine`) and, for a commodity, a passage, a vessel class, a route, an event and a country, the facts of the page, and the three lists of routes, countries and events.
  *
  * Pure: it imports only other pure modules and types, so that a node test loads it as it is
  * (`web/scripts/page-facts.test.mjs`). The app imports three functions of it (`factSource`, `altKpi`, `exportsLabel`):
  * the rest must stay out of its bundle, and the top level of this file holds literals only so that it does.
  */
-import type { Alert, Chokepoint, CommodityData, CommodityMeta, Fig, FreightEvent, PageRef, Ranked, Route, Source, VesselClass } from '../types';
+import type { Alert, Chokepoint, CommodityData, CommodityMeta, CountryMeta, CountryProfile, Fig, FreightEvent, PageRef, ProfileEntry, Ranked, Route, Source, VesselClass } from '../types';
 import { routeChipLabels } from './cargoChips.ts';
 import { checkedText, EVENT_KIND_LABEL, fmtEventDate } from './eventText.ts';
-import { atlasKind, fig as fmtFig, fmt, FAMILY_LABEL, SEGMENT_LABEL, SHARE_LABEL } from './figureText.ts';
+import { atlasKind, fig as fmtFig, fmt, pct, FAMILY_LABEL, SEGMENT_LABEL, SHARE_LABEL } from './figureText.ts';
 import { licenceAllows, licenceShort } from './licence.ts';
 import { GROUP_LABEL, LANE_GROUPS } from './laneGroups.ts';
 import { isLinkOnly } from './linkOnly.ts';
@@ -158,12 +158,12 @@ const META_MAX = 200;
 /** A name longer than this gives no description: the page is not written (the fixed words of the last candidate need room). */
 const META_NAME_MAX = 80;
 
-export type MetaKind = 'commodity' | 'passage' | 'vessel' | 'route' | 'event';
+export type MetaKind = 'commodity' | 'passage' | 'vessel' | 'route' | 'event' | 'country';
 
 export interface MetaParts {
   /** the page's name, as its heading prints it */
   name: string;
-  /** the label the page prints with the name: the family of a commodity, the kind of a passage, the segment of a vessel class, the kind of a route ("Atlas corridor, Dry bulk") or of an event ("Conflict") */
+  /** the label the page prints with the name: the family of a commodity, the kind of a passage, the segment of a vessel class, the kind of a route ("Atlas corridor, Dry bulk") or of an event ("Conflict"), the region of a country */
   label: string;
   /** the page's own words: the blurb of a commodity, the summary of a passage or an event, the sentence a route's fields make (a vessel class's are not used) */
   text?: string | null;
@@ -224,6 +224,9 @@ export function metaDescription(kind: MetaKind, p: MetaParts): string | null {
   } else if (kind === 'event') {
     if (first) cands.push(`${name}: ${first}`);
     cands.push(...labels(`${name}: ${p.label} event; `, ' with its source and the date it was checked.', p.blocks?.length ? p.blocks : ['what happened']));
+  } else if (kind === 'country') {
+    // a country has no sentence of its own: the figures are the page, and the words say which blocks it holds
+    cands.push(...labels(`${name}: ${p.label ? `${p.label}; ` : ''}main `, ' recorded in the atlas, with sources and years.', p.blocks?.length ? p.blocks : ['exports']));
   } else {
     // the words of a class's band are quotations with figures and a missing-page statement: only the labels of the page make its description
     const words = p.blocks?.length ? p.blocks : ['size band', 'constraints and routes'];
@@ -329,8 +332,10 @@ export interface FactRow {
   note?: string;
   /** where the row was read from: `commodity:crude-oil:summary.production` */
   fact: string;
-  /** tile: a key figure; row: a row of a ranked table; fig: a published figure; range, text: a size band, a sentence */
+  /** tile: a key figure; row: a row of a ranked table or of a country's list; fig: a published figure; range, text: a size band, a sentence */
   kind: 'tile' | 'row' | 'fig' | 'range' | 'text';
+  /** the page the label is a link to, when that page exists in the run (a country's line names a commodity) */
+  to?: { kind: PageKind; id: string };
   /** the figure as printed (kinds tile, row, fig) */
   fig?: Fig;
   refs: Ref[];
@@ -356,7 +361,7 @@ export interface Left {
   s?: string;
   n: number;
   /** the kind of page and of block, for the table of what the pages lose */
-  kind: 'commodity' | 'passage' | 'vessel' | 'route' | 'event';
+  kind: 'commodity' | 'passage' | 'vessel' | 'route' | 'event' | 'country';
 }
 
 export interface PageFacts {
@@ -803,7 +808,7 @@ export function eventFacts(e: FreightEvent, ctx: PageCtx): PageFacts | null {
   return { title: e.title, kicker: `Event · ${kindLabel}`, description: dates, meta, blocks: p.blocks, links, hash: hashFor('event', id), sources: p.ids(), left: p.left, sourceLinks };
 }
 
-// ---- the two lists
+// ---- the lists
 
 /** A list page: groups of pages, each item the name of a page that exists and, for an event, its kind and date. */
 export interface ListFacts {
@@ -835,4 +840,105 @@ export function eventsList(pages: { id: string; name: string; kind: string; date
   const items = sorted.map((x) => ({ kind: 'event' as const, id: x.id, name: x.name, note: `${EVENT_KIND_LABEL[x.kind as FreightEvent['kind']] ?? x.kind} · ${fmtEventDate(x.date)}` }));
   const description = 'Dated events that changed seaborne trade, newest first: closures, conflicts, weather, policy changes and accidents, each with the passages, routes and countries it names.';
   return { title: 'Events', kicker: 'Freight', description, meta: description, groups: [{ heading: '', items }] };
+}
+
+// ---- country
+
+/** The lists of a country's profile that its page prints, each under the heading the app's country page gives it. */
+const COUNTRY_LISTS = [
+  ['exports', 'Exports'],
+  ['imports', 'Imports'],
+  ['production', 'Production, share of world'],
+] as const;
+/** Lines a block of a country page holds: the first five of the profile's own list, in the file's order, whose figure passes the rule. */
+const COUNTRY_LINES = 5;
+/** The words of a country page's list, in the order of its blocks, for the description. */
+const COUNTRY_BLOCK_WORDS: Record<(typeof COUNTRY_LISTS)[number][0], string> = { exports: 'exports', imports: 'imports', production: 'production' };
+
+/** What the facts of a country read besides the country and its profile: the registry, the catalogue's names and the commodity files (the notes of the atlas's own tables). */
+export interface CountryCtx extends PageCtx {
+  commodities?: Record<string, CommodityData | null | undefined>;
+}
+
+/** The notes of the atlas's own tables that hold a commodity's line of the same list and basis: what an atlas line of a profile was made from. */
+function atlasTableNotes(d: CommodityData | null | undefined, k: string, list: 'exports' | 'imports' | 'production', basis: string | undefined): string[] {
+  if (!d) return [];
+  return pageTables(d, k)
+    .kinds[list].filter((t) => t.data.s === 'atlas' && t.data.n && (!t.data.basis || !basis || t.data.basis === basis))
+    .map((t) => t.data.n!);
+}
+
+/** The block lines of a country, with what was left out to fill them. */
+function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile: CountryProfile | null | undefined, ctx: CountryCtx): Page | null {
+  if (!profile || profile.none) return null;
+  const { sources, cat = {} } = ctx;
+  const p = new Page('country', sources);
+  for (const [list, heading] of COUNTRY_LISTS) {
+    let printed = 0;
+    (profile[list] ?? []).forEach((e: ProfileEntry, i) => {
+      if (printed >= COUNTRY_LINES) return;
+      const f: Fig = { v: e.v, u: e.u, y: e.y, s: e.s, ...(e.est ? { est: true } : {}) };
+      const mark = e.est ? 'Atlas estimate' : e.conv ? 'Atlas conversion' : null;
+      // the words the app prints under a line: its share of the world, the table it belongs to and what the tonnage measures
+      const note = [
+        e.share != null ? `${pct(e.share, e.v > 0)} of world` : null,
+        e.scope ? `${e.scope} table` : null,
+        e.basis ?? null,
+        mark && !(e.basis && /Atlas (estimate|conversion)/i.test(e.basis)) ? mark : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      const named = nameOf(cat.commodities, e.k);
+      // a line of the atlas that its profile or the notes of its commodity's own table say was made from a source the rule leaves out is left out with it
+      const basis = e.s === 'atlas' ? [e.basis, ...atlasTableNotes(ctx.commodities?.[e.k], e.k, list, e.basis)].filter(Boolean).join(' ') : undefined;
+      const had = p.blocks.find((b) => b.heading === heading)?.rows.length ?? 0;
+      p.fig(heading, { label: e.label ?? named ?? e.k, value: fmtFig(f), source: factSource(f, sources), note: note || undefined, fact: `country:${entry.c}:${list}.${i}`, kind: 'row', ...(named ? { to: { kind: 'commodity' as const, id: e.k } } : {}) }, f, e.s, basis);
+      if ((p.blocks.find((b) => b.heading === heading)?.rows.length ?? 0) > had) printed++;
+    });
+  }
+  return p;
+}
+
+/**
+ * The facts of a country page: for exports, imports and production, the first five lines of the profile's own list that pass the rule, in the file's order
+ * (a line the rule leaves out is dropped and the next printable line takes its place, so the block says nothing of size), each with the commodity's name
+ * (a link when its page exists), the value as the app prints it, its share of the world, and the publisher and year. No company, operator, asset, balance,
+ * basket or price. Null when the country has no profile or an empty one, no line passes the rule, its name is too long for a description, or its region
+ * is missing from the catalogue's words.
+ */
+export function countryFacts(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile: CountryProfile | null | undefined, ctx: CountryCtx): PageFacts | null {
+  const p = countryPage(entry, profile, ctx);
+  if (!p || !p.blocks.length) return null;
+  const blocks = COUNTRY_LISTS.filter(([, heading]) => p.blocks.some((b) => b.heading === heading)).map(([list]) => COUNTRY_BLOCK_WORDS[list]);
+  const meta = metaDescription('country', { name: entry.name, label: entry.region, blocks });
+  if (!meta) return null;
+  return { title: entry.name, kicker: `Country${entry.region ? ` · ${entry.region}` : ''}`, description: '', meta, blocks: p.blocks, links: [], hash: hashFor('country', entry.c), sources: p.ids(), left: p.left };
+}
+
+/**
+ * Why a country has no page, in the build's words: its profile is missing, it says the atlas has no data for the country, it holds no line, every line fails the
+ * rule (`rule`) or lacks a year or a value (`missing-field`), or no description fits its name (`bounds`). Null when it has a page.
+ */
+export function countryWhy(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile: CountryProfile | null | undefined, ctx: CountryCtx): { code: 'unreadable' | 'no-description' | 'rule' | 'missing-field' | 'bounds'; reason: string } | null {
+  if (!profile) return { code: 'unreadable', reason: 'its profile file is missing or cannot be read' };
+  if (profile.none) return { code: 'no-description', reason: 'its profile says the atlas has no data for it' };
+  if (countryFacts(entry, profile, ctx)) return null;
+  const p = countryPage(entry, profile, ctx)!;
+  if (p.blocks.length) return { code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' };
+  if (!p.left.length) return { code: 'no-description', reason: 'its profile has no line of exports, imports or production' };
+  if (p.left.some((l) => l.why === 'no year' || l.why === 'no value')) return { code: 'missing-field', reason: 'no line of its profile has a year and a value' };
+  return { code: 'rule', reason: 'no line of its profile passes the licence rule' };
+}
+
+/** The pages of a list of countries, by region (the regions and the names in the order of their addresses), each item the name of a page that exists. Null when there is none. */
+export function countriesList(pages: { id: string; name: string; region: string }[]): ListFacts | null {
+  if (!pages.length) return null;
+  const by = new Map<string, { id: string; name: string }[]>();
+  for (const x of pages) by.set(x.region, [...(by.get(x.region) ?? []), { id: x.id, name: x.name }]);
+  const order = (a: string, b: string) => (slug(a) < slug(b) ? -1 : slug(a) > slug(b) ? 1 : a < b ? -1 : a > b ? 1 : 0);
+  const groups = [...by.entries()]
+    .sort(([a], [b]) => order(a, b))
+    .map(([heading, items]) => ({ heading, items: items.sort((a, b) => order(a.name, b.name)).map((x) => ({ kind: 'country' as const, id: x.id, name: x.name })) }));
+  const description = 'Countries and territories of the atlas, by region: their main exports, imports and production, each line with its source and year.';
+  return { title: 'Countries', kicker: 'Country profiles', description, meta: description, groups };
 }

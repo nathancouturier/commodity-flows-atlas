@@ -695,13 +695,16 @@ The build makes files that are not in the repository and writes them into the bu
   If a lane file changes shape (a renamed field, a missing file, a group with no lane to draw), the build prints
   `::warning::lanes overview: <reason>`, writes no overview file and goes on: the app then loads the full lane files, as it did
   before. `web/scripts/lane-overview.test.mjs` fails in a pull request in that case and names the field.
-- `commodity/<slug>/`, `passage/<slug>/`, `vessel-class/<slug>/`, `route/<slug>/` and `event/<slug>/` (one `index.html` each), the lists `routes/` and `events/`,
+- `commodity/<slug>/`, `passage/<slug>/`, `vessel-class/<slug>/`, `route/<slug>/`, `event/<slug>/` and `country/<slug>/` (one `index.html` each), the lists `routes/`, `countries/` and `events/`,
   `pages.css` and `sitemap.xml` (it replaces the copy of
   `web/public`, which stays as the fallback): the static pages a search engine can read. `web/scripts/pages.mjs` makes them from the tracked data of
-  the commit it publishes (the registry, the commodity files and the lists of passages, vessel classes, routes and events, with the page's own `index.html` and
-  `tokens.css`), once when the build starts, and writes them after the overview file. An event whose source is on a host the atlas does not quote has no page
+  the commit it publishes (the registry, the commodity files, the lists of passages, vessel classes, routes and events, the index of countries and the profile of
+  each country in it, with the page's own `index.html` and `tokens.css`), once when the build starts, and writes them after the overview file. An event whose source is on a host the atlas does not quote has no page
   (`left out: its source is on <host>`, one line each), and neither has one whose text names a source the licence rule leaves out; a route that rests on the Baltic
-  Exchange, its circulars or a press item is written without its notes (one deliberate line each). A data update needs nothing: the deploy builds the pages from the
+  Exchange, its circulars or a press item is written without its notes (one deliberate line each). A country page prints, in each of its exports, imports and
+  production blocks, the first five lines of the country's profile that pass the licence rule: a line the rule leaves out is dropped and the next printable
+  line takes its place, and the page's one line says how many it dropped (`figures left out: held back (<source id>) <number>`); a country whose profile says the
+  atlas has no data for it, or has no line that passes, has no page. A data update needs nothing: the deploy builds the pages from the
   data of the commit it publishes. A page whose data lost what its kind needs (a description, a file) is not written, and a figure the pages leave out
   (the licence rule) is left off its page; each is one line, `::warning::static pages: <kind> <id> left out: <reason>`, in the build step of the log,
   with `figures left out: <why> (<source id>) <number>` for a page that lost figures. A reason that names the licence rule (`no permission`,

@@ -3183,10 +3183,10 @@ pages are written depends on the data and on this rule at the time of the build.
 
 ### The static pages
 
-The build writes one static document for each commodity, each passage, each vessel class, each route and each event that has a page, two lists (of the routes and of the events) and a sitemap that lists them. Which kinds exist, and
+The build writes one static document for each commodity, each passage, each vessel class, each route, each event and each country that has a page, three lists (of the routes, of the countries and of the events) and a sitemap that lists them. Which kinds exist, and
 which do not: lanes do not (thousands of near-identical pages, whose substance is on the page of their route and of their commodity, and which no
 search names), nor do the infrastructure assets, the status board or the prices (live data, and the terms of some of it are the least settled of the
-site). Pages for routes and events are written in the same way (see "Route and event pages and the two lists"), those for countries by the step that follows. A page is not a second interface: it prints a part
+site). Pages for routes and events are written in the same way (see "Route and event pages and the two lists"), and those for countries too (see "Country pages"). A page is not a second interface: it prints a part
 of what the app prints for the same page, with the functions the app uses, and links into the app.
 
 **What a page holds.** Its name, with a kicker in the words the app's own heading uses; its description; the banner of an active disruption that
@@ -3198,10 +3198,10 @@ prints", by reference: the page never prints a figure that rule leaves out. A pa
 and its place under the site and claims no licence, author or date), no font and no image, and one stylesheet whose colours are read from
 `tokens.css`.
 
-**The addresses.** A page is `<kind>/<slug>/` under the site's address, with the kinds `commodity`, `passage`, `vessel-class`, `route` and `event`; the slug is the
-page's id made of lower-case letters, digits and hyphens, one for each page of a kind. Its canonical address is itself, and is the one the sitemap
+**The addresses.** A page is `<kind>/<slug>/` under the site's address, with the kinds `commodity`, `passage`, `vessel-class`, `route`, `event` and `country`; the slug is the
+page's id made of lower-case letters, digits and hyphens (a country's is its name made the same way, and its ISO code when two names collapse), one for each page of a kind. Its canonical address is itself, and is the one the sitemap
 lists; the site's address is read from the root document's own canonical link and its name from the root document's `og:site_name`, never typed. The
-app's addresses, with the `#`, keep their meaning. The root document lists the commodities, the passages and the vessel classes as runs of links inside its `<noscript>` block, and the two lists in a run of their own. The build makes the
+app's addresses, with the `#`, keep their meaning. The root document lists the commodities, the passages and the vessel classes as runs of links inside its `<noscript>` block, and the three lists in a run of their own. The build makes the
 pages from the tracked data of the commit it publishes and stores nothing between two builds. A page whose data lack what its kind needs, a description
 or a file, is not written, and the build says so in one line for each page; the build does not fail for the pages.
 
@@ -3236,3 +3236,39 @@ check is old, which depends on today's date, and a static page, which must say t
 first, each with its kind and its date. A list holds exactly the pages that exist, has its own title, description and canonical address, is in the sitemap
 and is linked from the root document: the hundreds of pages are reached through the lists and through the pages that link them. A page that is left out
 of a run is in none of the lists and is linked by no other page.
+
+### Country pages
+
+**A country page** says what the atlas records of a country's trade and production, in the words and with the figures of the country's profile in the app. Its
+name, with the kicker "Country" and the country's region; then up to three blocks, under the headings the app's own country page uses: Exports, Imports and
+Production, share of world. Each block holds up to five lines of the profile's own list. A line is the name of the commodity (as the app names the line: the
+label the profile gives it when it gives one, else the catalogue's name, and a link to the commodity's page when that page exists), its value and unit as the
+app prints them (a figure that the atlas estimated is rounded to two significant digits and says so), its share of the world, what the tonnage measures
+and the table it belongs to when the profile says so, and, under it, the publisher and the year exactly as the file gives them (a market year such as
+2026/27 is printed as it is). The page ends with the line that names the publisher and the licence short name of every source of its lines and a link
+into the app at the address the app writes for the country. No page has a script, a font or an image.
+
+**Which lines.** The lines of a block are the first five lines of the profile's own list, in the file's order, that pass the rule of "Which figures a static
+page prints": a line the rule leaves out is dropped and the next line of the file that passes takes its place, so that a block holds up to five lines the
+page may print. The order is the pipeline's, not a ranking the page makes, and once a line has been dropped the five lines are not the first five of the
+list either: the headings therefore say nothing of size, and no word on a country page says "largest" or "top". The words of the description ("main
+exports, imports and production recorded in the atlas") name the blocks the page has and no more. A line of the atlas itself that its own profile or the
+notes of its commodity's table say was made from a source the rule leaves out (a conversion of a held-back source's production figure) is left out with
+that source. Nothing else of a profile is printed: not the value of a line in USD, its world rank, its history, its notes and warnings, the consumption,
+reserves, stocks and capacity tables, the goods outside the catalogue, the balance, the basket of all goods, the freight block, the infrastructure, the
+operators or the companies; their sources are mixed and several are press or company pages.
+
+**Which countries.** An entry of the index has a page when its profile has at least one line that passes the rule. A profile that says the atlas has no
+data for the country, a profile with no line of exports, imports or production, a profile whose every line fails the rule, a profile file that cannot be
+read and a name too long for a description each give no page and one line in the build, `::warning::static pages: country <ISO code> left out: <reason>`.
+The aggregate of the European Union has a profile file and no entry in the index: it has no page. The list `countries/` holds the pages that exist,
+grouped by the region of the index; an event or a passage links a country's name to its page when the page exists and prints the name when it does not.
+
+**What the held-back sources cost the country pages.** The lines of USGS and of USDA, which the rule holds back, are a large part of the production lines of
+the profiles and of the lines of agricultural exports and imports; the country pages are therefore thinner than the app's, and the production block of a
+metals-producing country shows the lines of the sources that pass (the EIA's and FAO's) and leaves out the others. `web/scripts/page-facts.test.mjs` counts from the data, by source,
+the lines the rule drops to fill the blocks and the lines that would come back if the registry quoted the USGS sentence or the USDA's terms; no count is written here.
+When an id leaves `HELD_BACK` its lines come back by the same rule, with no change to this code. This is a choice made without the owner, listed in PROGRESS.md.
+
+*What is not claimed.* That the five lines of a block are the most important for the country, or the country's largest, is not said and not claimed; that a
+search engine indexes these pages is not known.

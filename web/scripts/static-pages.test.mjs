@@ -16,7 +16,7 @@ import { BUDGET } from './check-size.mjs';
 import { buildPages, formatWarning, LEFT_OUT_CODES, PAGE_TOKENS, readSiteData, renderCss, renderList, renderPage, renderSitemap, writePages } from './pages.mjs';
 import { applyIntro, noticeText, readTokens, siteBuild, siteName, TOKEN_NAMES } from './site-build.mjs';
 import { dataLine, hashFor, pageTitle, printable } from '../src/lib/pageFacts.ts';
-import { fig as figText } from '../src/lib/figureText.ts';
+import { fig as figText, pct } from '../src/lib/figureText.ts';
 import { dataCheck } from './pages-checks.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -30,7 +30,7 @@ const built = buildPages(site);
 const registry = Object.fromEntries(site.sources.map((s) => [s.id, s]));
 const NAME = siteName(site.html);
 const CANONICAL = /<link rel="canonical" href="([^"]+)"/.exec(site.html)[1];
-const KIND_DIR = { commodity: 'commodity', chokepoint: 'passage', vessel: 'vessel-class', route: 'route', event: 'event' };
+const KIND_DIR = { commodity: 'commodity', chokepoint: 'passage', vessel: 'vessel-class', route: 'route', event: 'event', country: 'country' };
 
 const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -46,7 +46,7 @@ console.log(`pages written: ${built.pages.length} (${Object.values(KIND_DIR).map
 
 test('the pages written are the entries of the data that have a description the rule lets through: counted from the data, the left-out ones listed', () => {
   const written = (dir) => built.pages.filter((p) => p.dir === dir).map((p) => p.id);
-  const entries = { commodity: site.index, passage: site.chokepoints, 'vessel-class': site.vessels, route: site.routes, event: site.events };
+  const entries = { commodity: site.index, passage: site.chokepoints, 'vessel-class': site.vessels, route: site.routes, event: site.events, country: site.countries.map((c) => ({ ...c, id: c.c })) };
   for (const [dir, list] of Object.entries(entries)) {
     const lost = list.filter((e) => !written(dir).includes(e.id));
     const why = lost.map((e) => `${e.id} (${built.warnings.filter((w) => w.kind === dir && w.id === e.id).map((w) => w.code).join('/') || 'no warning'})`);
@@ -199,6 +199,10 @@ function factExists(fact) {
     if (rest === 'summary' || rest === 'impact') return !!e[rest];
     if (rest === 'checked') return !!e.checked;
     return rest === 'credit' && /^https:\/\/en\.wikipedia\.org\//.test(e.src);
+  }
+  if (kind === 'country') {
+    const m = /^(exports|imports|production)\.(\d+)$/.exec(rest);
+    return !!(m && site.profiles[id]?.[m[1]]?.[Number(m[2])]);
   }
   const v = site.vessels.find((c) => c.id === id);
   if (!v) return false;
@@ -353,9 +357,9 @@ test('the root document after applyIntro with the links: the app and the module 
     const nav = /<nav aria-label="Pages">[\s\S]*?<\/nav>/.exec(out)[0];
     assert.equal((nav.match(/<h2>/g) ?? []).length, built.rootLinks.length, 'one heading for each run of links');
     const links = [...nav.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map((m) => ({ href: decode(m[1]), name: decode(m[2]) }));
-    // the two lists, not the pages of the routes and events: those are reached through them
-    assert.deepEqual(links.filter((l) => /^\.\/(?:routes|events)\/$/.test(l.href)).map((l) => l.name), ['Routes', 'Events']);
-    assert.ok(!links.some((l) => /^\.\/(?:route|event)\//.test(l.href)), 'the root document links the lists, not the hundreds of pages');
+    // the three lists, not the pages of the routes, events and countries: those are reached through them
+    assert.deepEqual(links.filter((l) => /^\.\/(?:routes|countries|events)\/$/.test(l.href)).map((l) => l.name), ['Routes', 'Countries', 'Events']);
+    assert.ok(!links.some((l) => /^\.\/(?:route|event|country)\//.test(l.href)), 'the root document links the lists, not the hundreds of pages');
     for (const [list, dir] of [[site.index, 'commodity'], [site.chokepoints, 'passage'], [site.vessels, 'vessel-class']]) {
       const pages = built.pages.filter((p) => p.dir === dir);
       const mine = links.filter((l) => l.href.startsWith(`./${dir}/`));
@@ -484,7 +488,7 @@ test('writePages writes the sitemap last, through a temporary file, and removes 
     assert.ok(!fs.readdirSync(dist).some((f) => f.endsWith('.tmp')), 'no temporary file is left');
     assert.equal(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'), 'ROOT', 'the root document is not touched');
     for (const p of built.pages) assert.equal(fs.readFileSync(path.join(dist, p.path), 'utf8'), pageHtml(p));
-    assert.deepEqual(fs.readdirSync(dist).sort(), ['commodity', 'event', 'events', 'index.html', 'pages.css', 'passage', 'route', 'routes', 'sitemap.xml', 'vessel-class']);
+    assert.deepEqual(fs.readdirSync(dist).sort(), ['commodity', 'countries', 'country', 'event', 'events', 'index.html', 'pages.css', 'passage', 'route', 'routes', 'sitemap.xml', 'vessel-class']);
     // a write that fails in the middle: a file stands where a folder is needed; nothing of the run is left and the fallback sitemap is kept
     const dist2 = path.join(tmp, 'dist2');
     fs.mkdirSync(path.join(dist2, 'vessel-class'), { recursive: true });
@@ -508,11 +512,11 @@ test('writePages writes the sitemap last, through a temporary file, and removes 
 // ---------------------------------------------------------------- routes, events and the two lists
 
 test('the list pages hold exactly the pages that exist: every link resolves, each has a title, a description of 50 to 200 characters, a canonical address equal to its sitemap entry and a link back to the root', () => {
-  assert.deepEqual(built.lists.map((l) => l.dir), ['routes', 'events']);
+  assert.deepEqual(built.lists.map((l) => l.dir), ['routes', 'countries', 'events']);
   const sitemapLocs = [...built.files.get('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]));
   for (const l of built.lists) {
     const html = built.files.get(l.path);
-    const of = l.dir === 'routes' ? 'route' : 'event';
+    const of = { routes: 'route', countries: 'country', events: 'event' }[l.dir];
     const mine = built.pages.filter((p) => p.dir === of);
     assert.ok(mine.length > 0);
     assert.equal(l.path, `${l.dir}/index.html`);
@@ -600,7 +604,12 @@ test('a route page and an event page link the pages that exist and name the othe
   assert.match(evHtml, /<li class="fact prose" data-fact="event:somali-piracy-2008-2011:checked"><p class="v">Text checked against its source on 23 Nov 2026<\/p><\/li>/);
   assert.match(evHtml, /<p class="srcl">Source: <a href="https:\/\/en\.wikipedia\.org\/wiki\/Piracy_in_Somalia" rel="noopener noreferrer">en\.wikipedia\.org ↗<\/a><\/p>/);
   assert.match(evHtml, /<h2>Passages<\/h2><ul class="links"><li><a href="\.\.\/\.\.\/passage\/bab-el-mandeb\/">Bab el-Mandeb<\/a>/);
-  assert.match(evHtml, /<h2>Countries<\/h2><ul class="links"><li>Kenya<\/li><li>Somalia<\/li>/, 'a country has no page yet: its name only');
+  assert.match(evHtml, /<h2>Countries<\/h2><ul class="links"><li><a href="\.\.\/\.\.\/country\/kenya\/">Kenya<\/a><\/li><li><a href="\.\.\/\.\.\/country\/somalia\/">Somalia<\/a><\/li>/, 'a country that has a page is a link');
+  // a country with no page (no profile of its own) is named, not linked
+  const noPage = site.countries.find((c) => !built.pages.some((p) => p.dir === 'country' && p.id === c.c));
+  assert.ok(noPage, 'a country of the index has no page');
+  const named = buildPages({ ...site, events: site.events.map((e) => (e.id === 'somali-piracy-2008-2011' ? { ...e, countries: [noPage.c] } : e)) });
+  assert.match(named.files.get('event/somali-piracy-2008-2011/index.html'), new RegExp(`<h2>Countries</h2><ul class="links"><li>${noPage.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</li></ul>`));
   assert.doesNotMatch(evHtml, /more than \d+ days/, 'the page says the same at any date');
   // an EIA event has no adaptation line
   const eia = built.pages.find((p) => p.dir === 'event' && p.facts.sources[0] === 'eia-todayinenergy');
@@ -636,21 +645,136 @@ test('the pages of routes and events are made once for every kind of failure: an
   r = buildPages(site, { renderIndex: (ctx, page, lf, address) => { if (page.dir === 'routes') throw new Error('made failure'); return renderList(ctx, page, lf, address); } });
   assert.ok(r.warnings.some((x) => x.kind === 'list' && x.id === 'routes' && x.code === 'template' && /made failure/.test(x.reason)));
   assert.ok(!r.files.has('routes/index.html') && r.files.has('events/index.html'));
-  assert.deepEqual(r.rootLinks.find((g) => g.heading === 'Lists').items.map((i) => i.name), ['Events']);
+  assert.deepEqual(r.rootLinks.find((g) => g.heading === 'Lists').items.map((i) => i.name), ['Countries', 'Events']);
   assert.ok(!r.files.get('sitemap.xml').includes('/routes/<'), 'the sitemap lists the lists that were made');
   assert.ok(![...r.files.get('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].some((m) => m[1] === `${CANONICAL}routes/`));
   assert.equal(r.pages.length, built.pages.length);
   // no data file of routes or events: the other pages stay, there is no list of them
   r = buildPages({ ...site, routes: null, events: null, warnings: [{ kind: 'data', id: 'data/freight/routes.json', code: 'unreadable', reason: 'cannot be read' }] });
   assert.ok(r.pages.every((p) => !['route', 'event'].includes(p.dir)) && r.pages.some((p) => p.dir === 'commodity'));
-  assert.deepEqual(r.lists, []);
-  assert.ok(!r.rootLinks.some((g) => g.heading === 'Lists'));
+  assert.deepEqual(r.lists.map((l) => l.dir), ['countries'], 'only the list of the countries is left');
+  assert.deepEqual(r.rootLinks.find((g) => g.heading === 'Lists').items.map((i) => i.name), ['Countries']);
   // a page with a link to a page that is missing from the run names it instead
   const lost = buildPages(site, { render: (ctx, p, address) => { if (p.id === 'C3' && p.dir === 'route') throw new Error('made failure'); return renderPage(ctx, p, address); } });
   assert.ok(!lost.pages.some((p) => p.id === 'C3' && p.dir === 'route'));
   assert.ok(!lost.files.get('vessel-class/capesize/index.html').includes('route/c3/'), 'the class page does not link a page that is not there');
   assert.ok(lost.files.get('vessel-class/capesize/index.html').includes('C3 · Tubarao – Qingdao'), 'it still names the route');
   assert.ok(!lost.files.get('routes/index.html').includes('route/c3/'));
+});
+
+// ---------------------------------------------------------------- countries
+
+test('a country page prints the lines of its profile as the profile gives them, read back from the document, and nothing of the companies, operators, assets, balance, basket or freight', () => {
+  const pages = built.pages.filter((p) => p.dir === 'country');
+  assert.ok(pages.length > 0);
+  const HEADINGS = ['Exports', 'Imports', 'Production, share of world'];
+  const bytes = pages.map((p) => Buffer.byteLength(pageHtml(p)));
+  console.log(`country pages: ${pages.length}, ${Math.round(bytes.reduce((a, b) => a + b, 0) / 1000)} kB in all, the largest ${(Math.max(...bytes) / 1000).toFixed(1)} kB`);
+  let n = 0;
+  for (const p of pages) {
+    const html = pageHtml(p);
+    const where = `country/${p.slug}`;
+    const profile = site.profiles[p.id];
+    assert.ok(profile && !profile.none, `${where}: the page of a profile that has data`);
+    const entry = site.countries.find((c) => c.c === p.id);
+    assert.equal(p.name, entry.name);
+    assert.match(html, new RegExp(`<p class="kicker">Country · ${entry.region.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</p>`), `${where}: the kicker`);
+    // the blocks: the view's own headings, in its order, none that says anything of size
+    const headings = [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => decode(m[1]));
+    assert.deepEqual(headings, HEADINGS.filter((h) => headings.includes(h)), `${where}: exports, imports, production, nothing else`);
+    assert.ok(headings.length > 0);
+    // the rows, read back from the HTML
+    const rows = [...html.matchAll(/<div class="fact" data-fact="([^"]+)">([\s\S]*?)<\/div>/g)].map((m) => ({
+      fact: decode(m[1]),
+      label: textOf(/<dt>([\s\S]*?)<\/dt>/.exec(m[2])[1]),
+      value: textOf(/<dd class="v">([\s\S]*?)<\/dd>/.exec(m[2])[1]),
+      source: textOf(/<dd class="s">([\s\S]*?)<\/dd>/.exec(m[2])?.[1] ?? ''),
+      note: textOf(/<dd class="n">([\s\S]*?)<\/dd>/.exec(m[2])?.[1] ?? ''),
+      linked: /<dt><a href="([^"]*)">/.exec(m[2])?.[1],
+    }));
+    assert.deepEqual(rows.map((r) => r.fact), p.facts.blocks.flatMap((b) => b.rows.map((r) => r.fact)), `${where}: the rows of the facts, in order`);
+    for (const r of rows) {
+      const m = /^country:([A-Z]{3}):(exports|imports|production)\.(\d+)$/.exec(r.fact);
+      assert.ok(m && m[1] === p.id, r.fact);
+      const e = profile[m[2]][Number(m[3])];
+      assert.equal(r.value, figText({ v: e.v, u: e.u, y: e.y, s: e.s, ...(e.est ? { est: true } : {}) }), `${r.fact}: value and unit`);
+      assert.equal(r.source, `${registry[e.s].publisher} · ${e.y}`, `${r.fact}: publisher and year`);
+      assert.ok(r.note.startsWith(`${pct(e.share, e.v > 0)} of world`), `${r.fact}: share`);
+      assert.equal(printable(registry[e.s]), true);
+      assert.ok(!stillHeld(e.s) && !/^baltic|^portwatch|^wna$/.test(e.s), `${r.fact}: ${e.s}`);
+      // the name of a commodity is a link to its page when the page is in the run
+      const to = site.index.some((c) => c.id === e.k) ? built.pages.find((x) => x.dir === 'commodity' && x.id === e.k) : null;
+      assert.equal(r.linked, to ? `../../commodity/${to.slug}/` : undefined, `${r.fact}: the link to the commodity`);
+      n++;
+    }
+    // what the page leaves to the app: the first line of each of these blocks of the profile is not on it
+    const body = textOf(/<body[\s\S]*<\/body>/.exec(html)[0]);
+    const mentions = (t, text = body) => !!t && new RegExp(`(?<![\\w])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w])`, 'i').test(text);
+    // a heading of the basket can be the name of a commodity, or a word of a line's note: it is looked for outside the lines, which the paths of their facts already bound to the three lists
+    const outside = textOf(/<body[\s\S]*<\/body>/.exec(html.replace(/<div class="fact"[\s\S]*?<\/div>/g, ' '))[0]);
+    const strings = {
+      company: profile.companies?.[0]?.name,
+      operator: profile.operators?.[0]?.name,
+      asset: profile.infra?.[0],
+      'asset of an operator': profile.operators?.[0]?.assets?.[0],
+      balance: profile.balance?.[0]?.net?.n,
+      freight: profile.freight?.note,
+      gap: profile.gaps?.[0]?.text,
+    };
+    assert.ok(!mentions(profile.basket?.exports?.rows?.[0]?.label, outside), `${where}: the page holds the basket outside its lines`);
+    for (const [what, t] of Object.entries(strings)) assert.ok(!mentions(t), `${where}: the page holds the ${what} "${String(t).slice(0, 50)}"`);
+    assert.ok(!/\b(?:largest|biggest|top)\b/i.test(body), `${where}: a word that ranks by size`);
+    assert.ok(!/companies|operators|infrastructure|balance|basket|freight/i.test(headings.join(' ')), where);
+  }
+  assert.ok(n > 100, 'lines were checked');
+});
+
+test('the countries of the index that have no page are those whose profile has no line the rule lets through, each with a warning that says why; the list and the sitemap hold the pages that exist', () => {
+  const written = new Set(built.pages.filter((p) => p.dir === 'country').map((p) => p.id));
+  const left = site.countries.filter((c) => !written.has(c.c));
+  console.log(`country: ${written.size} of ${site.countries.length} written; left out: ${left.map((c) => `${c.c} (${built.warnings.find((w) => w.kind === 'country' && w.id === c.c)?.code})`).join(', ')}`);
+  for (const c of left) {
+    const w = built.warnings.filter((x) => x.kind === 'country' && x.id === c.c && x.code !== 'unreadable');
+    assert.equal(w.length, 1, `${c.c}: one warning`);
+    assert.match(formatWarning(w[0]), new RegExp(`^::warning::static pages: country ${c.c} left out: .+`));
+    const profile = site.profiles[c.c];
+    assert.ok(!profile || profile.none || !['exports', 'imports', 'production'].some((l) => (profile[l] ?? []).some((e) => !stillHeld(e.s) && printable(registry[e.s]) && e.y != null)) || w[0].code !== 'no-description', `${c.c}`);
+  }
+  // none: the profile says so; EU27 is a file of profiles with no entry in the index and has no page
+  for (const c of site.countries) if (site.profiles[c.c]?.none) assert.ok(!written.has(c.c), c.c);
+  assert.ok(![...written].includes('EU27'));
+  assert.ok(!built.files.has('country/eu27/index.html') && !built.files.has('country/european-union/index.html'));
+  // the list holds exactly the pages, grouped by the region of the index
+  const html = built.files.get('countries/index.html');
+  for (const c of site.countries) {
+    const p = built.pages.find((x) => x.dir === 'country' && x.id === c.c);
+    assert.equal(html.includes(`<a href="../country/${p?.slug}/">`), !!p, c.c);
+  }
+  const regions = [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => decode(m[1]));
+  assert.deepEqual(regions, [...new Set(site.countries.filter((c) => written.has(c.c)).map((c) => c.region))].sort((a, b) => (a.toLowerCase().replace(/[^a-z0-9]+/g, '-') < b.toLowerCase().replace(/[^a-z0-9]+/g, '-') ? -1 : 1)));
+});
+
+test('a profile that cannot be read leaves its country out with one warning, the other countries stay, and the page of an event that names it keeps its name without a link', () => {
+  const victim = built.pages.find((p) => p.dir === 'country' && p.id === 'KEN');
+  assert.ok(victim, 'Kenya has a page');
+  const r = buildPages({ ...site, profiles: { ...site.profiles, KEN: null }, warnings: [{ kind: 'data', id: 'data/countries/profiles/KEN.json', code: 'unreadable', reason: 'cannot be read' }] });
+  assert.ok(!r.pages.some((p) => p.dir === 'country' && p.id === 'KEN'));
+  assert.equal(r.pages.filter((p) => p.dir === 'country').length, built.pages.filter((p) => p.dir === 'country').length - 1);
+  assert.equal(r.warnings.find((w) => w.kind === 'country' && w.id === 'KEN').code, 'unreadable');
+  assert.ok(!r.files.get('countries/index.html').includes('/kenya/'));
+  assert.ok(!r.files.get('sitemap.xml').includes('/country/kenya/'));
+  assert.ok(!r.files.get('event/somali-piracy-2008-2011/index.html').includes('country/kenya/'));
+  assert.match(r.files.get('event/somali-piracy-2008-2011/index.html'), /<li>Kenya<\/li>/);
+  // no list of countries at all, no index of them: no list, no link in the root document
+  const none = buildPages({ ...site, countries: null, profiles: {}, warnings: [{ kind: 'data', id: 'data/countries/index.json', code: 'unreadable', reason: 'cannot be read' }] });
+  assert.ok(none.pages.every((p) => p.dir !== 'country') && !none.lists.some((l) => l.dir === 'countries'));
+  assert.ok(!none.rootLinks.some((g) => g.items.some((i) => i.name === 'Countries')));
+  // a template that throws for one country leaves the others and its link is gone
+  const real = renderPage;
+  const bad = buildPages(site, { render: (ctx, p, address) => (p.dir === 'country' && p.id === 'BRA' ? (() => { throw new Error('made failure'); })() : real(ctx, p, address)) });
+  assert.ok(!bad.pages.some((p) => p.dir === 'country' && p.id === 'BRA'));
+  assert.ok(bad.warnings.some((w) => w.kind === 'country' && w.id === 'BRA' && w.code === 'template'));
+  assert.ok(!bad.files.get('countries/index.html').includes('/brazil/'));
 });
 
 // ---------------------------------------------------------------- the plugin

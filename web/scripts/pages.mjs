@@ -1,12 +1,12 @@
 /**
- * The static pages: one document for each commodity, passage, vessel class, route and event, and the two lists of routes and events, written at build time from the data of the commit, with the page's own
+ * The static pages: one document for each commodity, passage, vessel class, route, event and country, and the three lists of routes, countries and events, written at build time from the data of the commit, with the page's own
  * description, its main figures with the publisher and the year beside each, a link into the app at the address the app writes, a canonical address,
  * and the sitemap that lists them. A page holds no script (but the JSON-LD block), no font and no image: one stylesheet, `pages.css`, whose colours are
  * read from `src/styles/tokens.css`.
  *
  * What a page says is `src/lib/pageFacts.ts` (the figures, written by the app's own functions, under the licence rule); this file reads the files, lays the
  * facts out, and writes nothing until `writePages`. `readSiteData` reads tracked files only: the page's own `index.html`, `src/styles/tokens.css`, the
- * registry, the lists of the data and the files of the five kinds. It never opens `raw/`, `pipeline/cache/`, a PortWatch file or the network.
+ * registry, the lists of the data and the files of the six kinds (a country's profile, one file each). It never opens `raw/`, `pipeline/cache/`, a PortWatch file or the network.
  *
  * `buildPages(site)` returns, in memory, `{ files, warnings, rootLinks, pages }`: a page whose data lack what its kind needs is not written and not listed,
  * and a figure the rule left out is one warning for the page, never a failure. Only a defect of the generator itself (the page's own `index.html` or the
@@ -16,7 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DOC } from '../src/lib/links.ts';
-import { commodityFacts, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, firstSentence, namesHeldSource, pageTitle, passageFacts, proseCredit, routeFacts, routesList, routeTitle, sourceReason, uniqueSlugs, vesselFacts } from '../src/lib/pageFacts.ts';
+import { commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, firstSentence, namesHeldSource, pageTitle, passageFacts, proseCredit, routeFacts, routesList, routeTitle, sourceReason, uniqueSlugs, vesselFacts } from '../src/lib/pageFacts.ts';
 import { readTokens, siteName } from './site-build.mjs';
 
 /**
@@ -27,7 +27,7 @@ export const LEFT_OUT_CODES = ['rule', 'host', 'missing-field', 'unreadable', 'n
 
 /**
  * Where each kind of page lives (`<dir>/<slug>/index.html`), the kind the app's hash names, and the heading its links go under in the root document. A kind with
- * `root: false` has too many pages for the root document: it is reached through its list (`routes/`, `events/`).
+ * `root: false` has too many pages for the root document: it is reached through its list (`routes/`, `countries/`, `events/`).
  */
 const KINDS = [
   { dir: 'commodity', hash: 'commodity', heading: 'Commodities' },
@@ -35,10 +35,12 @@ const KINDS = [
   { dir: 'vessel-class', hash: 'vessel', heading: 'Vessel classes' },
   { dir: 'route', hash: 'route', heading: 'Routes', root: false },
   { dir: 'event', hash: 'event', heading: 'Events', root: false },
+  { dir: 'country', hash: 'country', heading: 'Countries', root: false },
 ];
-/** The two list pages (`<dir>/index.html`) and the heading of the group of the root document that holds their links. */
+/** The three list pages (`<dir>/index.html`) and the heading of the group of the root document that holds their links. */
 const LISTS = [
   { dir: 'routes', of: 'route', title: 'Routes' },
+  { dir: 'countries', of: 'country', title: 'Countries' },
   { dir: 'events', of: 'event', title: 'Events' },
 ];
 const LISTS_HEADING = 'Lists';
@@ -85,9 +87,12 @@ export function readSiteData(repoRoot) {
     routes: read('data/freight/routes.json', true),
     events: read('data/freight/events.json', true),
     commodities: {},
+    // a country's profile, one file for each entry of the index; no other file of data/countries/ is read
+    profiles: {},
     warnings,
   };
   for (const c of Array.isArray(site.index) ? site.index : []) site.commodities[c.id] = read(`data/commodities/${c.id}.json`, true, 'commodity');
+  for (const c of Array.isArray(site.countries) ? site.countries : []) site.profiles[c.c] = read(`data/countries/profiles/${c.c}.json`, true);
   return site;
 }
 
@@ -178,8 +183,11 @@ export function renderSitemap(root, urls) {
 const fromRoot = (href, up = '../../') => (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(href) ? href : `${up}${href.replace(/^\.\//, '')}`);
 
 /** One row of facts: `data-fact` holds the path the page read it from. */
-function factRow(r, tag) {
-  const label = r.label ? (tag === 'dl' ? `<dt>${esc(r.label)}</dt>` : `<p class="l">${esc(r.label)}</p>`) : '';
+function factRow(r, tag, address) {
+  // a label is a link to the page it names when that page is in the run
+  const to = r.to && address ? address(r.to.kind, r.to.id) : null;
+  const name = to ? `<a href="${esc(to)}">${esc(r.label)}</a>` : esc(r.label);
+  const label = r.label ? (tag === 'dl' ? `<dt>${name}</dt>` : `<p class="l">${name}</p>`) : '';
   // the places of a route and the sentences of an event carry no source line of their own: the page's closing line and its source links say where they come from
   const body = `${label}<${tag === 'dl' ? 'dd' : 'p'} class="v">${esc(r.value)}</${tag === 'dl' ? 'dd' : 'p'}>${r.source ? `<${tag === 'dl' ? 'dd' : 'p'} class="s">${esc(r.source)}</${tag === 'dl' ? 'dd' : 'p'}>` : ''}`;
   const note = r.note ? `<${tag === 'dl' ? 'dd' : 'p'} class="n">${esc(r.note)}</${tag === 'dl' ? 'dd' : 'p'}>` : '';
@@ -191,9 +199,9 @@ function factRow(r, tag) {
 /** Where an event's words come from: its source and the other pages it points to, as the app prints them. */
 const sourceParagraph = (links) => `<p class="srcl">Source: ${links.map((l) => `<a href="${esc(l.url)}" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join(' · ')}</p>`;
 
-function blockHtml(b, sourceLinks = []) {
+function blockHtml(b, sourceLinks = [], address = null) {
   const withLabels = b.rows.every((r) => r.label);
-  const rows = b.rows.map((r) => factRow(r, withLabels ? 'dl' : 'ul')).join('');
+  const rows = b.rows.map((r) => factRow(r, withLabels ? 'dl' : 'ul', address)).join('');
   // sentences with no label run the width of the page; a tile of them in half of it would be a narrow strip
   const one = b.rows.every((r) => r.kind === 'text' && !r.label) ? ' one' : '';
   const list = withLabels ? `<dl class="facts${one}">${rows}</dl>` : `<ul class="facts${one}">${rows}</ul>`;
@@ -260,7 +268,7 @@ export function renderPage(ctx, page, address) {
   // the banner of a disruption that names the passage comes first
   const sourceLinks = f.sourceLinks ?? [];
   const banner = f.blocks.filter((b) => b.heading === 'Active disruption').map((b) => blockHtml(b)).join('');
-  const blocks = f.blocks.filter((b) => b.heading !== 'Active disruption').map((b) => blockHtml(b, sourceLinks)).join('');
+  const blocks = f.blocks.filter((b) => b.heading !== 'Active disruption').map((b) => blockHtml(b, sourceLinks, address)).join('');
   // links to the words' source when the page has no block that holds them
   const orphan = sourceLinks.length && !f.blocks.some((b) => b.heading === 'Source') ? `<section class="block"><h2>Source</h2>${sourceParagraph(sourceLinks)}</section>` : '';
   const groups = [];
@@ -399,8 +407,8 @@ function eventCode(e, registry) {
 /**
  * Every page, the stylesheet and the sitemap, in memory. `site` is what `readSiteData` returns (a test may replace a part of it).
  * `files` maps a path relative to the build folder to its text; `rootLinks` is the runs of links the root document holds (the page's name and its
- * address relative to the root document: the commodities, the passages, the vessel classes and the two lists); `pages` lists what was written and `lists`
- * the two list pages; `warnings` is `{ kind, id, code, reason }`, `code` one of `LEFT_OUT_CODES`.
+ * address relative to the root document: the commodities, the passages, the vessel classes and the three lists); `pages` lists what was written and `lists`
+ * the list pages; `warnings` is `{ kind, id, code, reason }`, `code` one of `LEFT_OUT_CODES`.
  */
 export function buildPages(site, { render = renderPage, renderIndex = renderList } = {}) {
   const warnings = [...(site.warnings ?? [])];
@@ -427,6 +435,8 @@ export function buildPages(site, { render = renderPage, renderIndex = renderList
     'vessel-class': list(site.vessels),
     route: list(site.routes),
     event: list(site.events),
+    // an entry of the countries' index has its ISO code as `c`: the pages of a kind are found by `id`
+    country: list(site.countries).map((c) => ({ ...c, id: c.c })),
   };
   const facts = {
     commodity: (c) => commodityFacts(c, site.commodities?.[c.id] ?? null, registry, cat),
@@ -434,14 +444,16 @@ export function buildPages(site, { render = renderPage, renderIndex = renderList
     'vessel-class': (c) => vesselFacts(c, registry, cat),
     route: (c) => routeFacts(c, { sources: registry, cat }),
     event: (c) => eventFacts(c, { sources: registry, cat }),
+    country: (c) => countryFacts(c, site.profiles?.[c.id], { sources: registry, cat, commodities: site.commodities }),
   };
-  for (const [what, v] of [['data/commodities/index.json', site.index], ['data/freight/chokepoints.json', site.chokepoints], ['data/freight/vessel-classes.json', site.vessels], ['data/freight/routes.json', site.routes], ['data/freight/events.json', site.events]])
+  for (const [what, v] of [['data/commodities/index.json', site.index], ['data/freight/chokepoints.json', site.chokepoints], ['data/freight/vessel-classes.json', site.vessels], ['data/freight/routes.json', site.routes], ['data/freight/events.json', site.events], ['data/countries/index.json', site.countries]])
     if (!Array.isArray(v) && !warnings.some((w) => w.id === what)) warnings.push({ kind: 'data', id: what, code: 'unreadable', reason: `${what} is not a list` });
 
   // first pass: the facts of every entry, so that a link knows which pages exist
   const pages = [];
   for (const k of KINDS) {
-    const slugs = uniqueSlugs(entries[k.dir].map((e) => ({ id: e.id, name: e.name ?? e.title })));
+    // a country's address is its name, the ISO code when two names collapse; any other kind's is its id
+    const slugs = uniqueSlugs(entries[k.dir].map((e) => ({ id: e.id, name: e.name ?? e.title })), k.dir === 'country' ? { first: 'name' } : {});
     for (const e of entries[k.dir]) {
       try {
         const f = facts[k.dir](e);
@@ -449,6 +461,7 @@ export function buildPages(site, { render = renderPage, renderIndex = renderList
           if (k.dir === 'vessel-class') warnings.push({ kind: k.dir, id: e.id, ...vesselCode(e, registry) });
           else if (k.dir === 'route') warnings.push({ kind: k.dir, id: e.id, ...routeCode(e) });
           else if (k.dir === 'event') warnings.push({ kind: k.dir, id: e.id, ...eventCode(e, registry) });
+          else if (k.dir === 'country') warnings.push({ kind: k.dir, id: e.id, ...countryWhy(e, site.profiles?.[e.id], { sources: registry, cat, commodities: site.commodities }) });
           else if (!(k.dir === 'commodity' ? e.blurb : e.summary)) warnings.push({ kind: k.dir, id: e.id, code: 'no-description', reason: `it has no ${k.dir === 'commodity' ? 'blurb' : 'summary'}` });
           else warnings.push({ kind: k.dir, id: e.id, code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' });
           continue;
@@ -489,12 +502,14 @@ export function buildPages(site, { render = renderPage, renderIndex = renderList
   const written = pages.filter((p) => !p.failed);
   if (pages.length > 0 && !written.length) return none('site', 'template', 'template', 'the template threw on every page: nothing is written');
 
-  // the two lists, over the pages that exist: a page that was left out is not in them
+  // the lists, over the pages that exist: a page that was left out is not in them
   const routeById = new Map(list(site.routes).map((r) => [r.id, r]));
   const eventById = new Map(list(site.events).map((e) => [e.id, e]));
+  const countryById = new Map(list(site.countries).map((c) => [c.c, c]));
   const ofList = {
     route: (mine) => routesList(mine.map((p) => ({ id: p.id, name: p.name, vclass: routeById.get(p.id).vclass })), cat.vessels),
     event: (mine) => eventsList(mine.map((p) => ({ id: p.id, name: p.name, kind: eventById.get(p.id).kind, date: eventById.get(p.id).date }))),
+    country: (mine) => countriesList(mine.map((p) => ({ id: p.id, name: p.name, region: countryById.get(p.id).region ?? '' }))),
   };
   const fromList = (kind, id) => {
     const p = written.find((x) => x.hash === kind && x.id === id);
