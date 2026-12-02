@@ -13,8 +13,9 @@ releases: the About window's "What changed" lists them. The full account of each
   Atlas estimates); the annual chart of a lane or a route page has a table of its years; the map says what it draws,
   and the passage markers say the figure of their hover card; a spoken line says what a choice did (a vessel class, a
   country isolated or released, the colouring, a commodity, a family, a page opened without the keyboard; it speaks
-  after a key, a press, a click that came without either, and a move back or forward in the history, and it waits up
-  to ten seconds for the title of a page on a slow connection). None of these texts is shown on the screen. One sentence in "Known limits" of the About window says that the lanes, routes,
+  after a key, a press, a click that came without either, and a move back or forward in the history, it waits up
+  to ten seconds for the title of a page on a slow connection, and where it counts the lanes and the flows drawn it
+  gives the counts only when it knows them all). None of these texts is shown on the screen. One sentence in "Known limits" of the About window says that the lanes, routes,
   assets and country fills of the map cannot be reached one by one, and that the same lists are on the pages.
 - Pages that a search engine can read: one page for each commodity (51), for 13 of the 30 passages, for 18 of the 20
   vessel classes, for each of the 301 freight routes, for 43 of the 80 events and for 223 of the 239 countries, and a
@@ -25,12 +26,13 @@ releases: the About window's "What changed" lists them. The full account of each
   publisher and is not reprinted here."); a sitemap lists them. Figures of the USDA,
   of IMF PortWatch and of the Baltic Exchange, and the distance and the laden days of a route, are not printed on
   them.
-- The static pages and the Sources tab of the About window give the citation that the terms of a publisher ask for: a
-  page that uses the FAO's FAOSTAT data closes with, for example, "FAO. 2025. FAOSTAT: Crops and livestock products.
-  Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0."; a page that uses CEPII's
-  BACI data closes with "CEPII, BACI, version 202601, last update 30 January 2026 (Etalab Open Licence 2.0)"; the
-  chokepoints and coal data of the EIA with "Source: U.S. Energy Information Administration (Mar 2026)" and "(Oct 2026)";
-  the Sources tab prints the same text as "Citation: ..." under the licence of each of these entries.
+- The static pages and the Sources tab of the About window give the citation that the terms of a publisher ask for: the
+  closing line of a page that uses the FAO's FAOSTAT data ends with a sentence of its own, for example "FAO. 2025.
+  FAOSTAT: Crops and livestock products. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/QCL Licence:
+  CC-BY-4.0."; a page that uses CEPII's BACI data lists "CEPII, BACI, version 202601, last update 30 January 2026
+  (Etalab Open Licence 2.0)" among its sources; a page that uses the EIA's chokepoints data carries the sentence
+  "Source: U.S. Energy Information Administration (Mar 2026)."; the Sources tab prints the same text as "Citation: ..."
+  under the licence of each of these entries, and of the EIA's coal file ("(Oct 2026)").
 - For a visitor who runs no script, the first screen of the document says what the atlas is and links to those pages.
 - The About window opens on "What the atlas is": the atlas as an interactive map of the world's raw-material trade and
   of the freight that moves it, a line of counts (commodities, freight routes, vessel classes, chokepoints and
@@ -76,7 +78,8 @@ releases: the About window's "What changed" lists them. The full account of each
   own words; the Suezmax standard vessel's note reads "(Suezmax, read in November 2026)".
 - The Sources tab quotes, for the USGS, for nine entries of the EIA, for CEPII's BACI and for the two FAO entries, the
   statement of each publisher on the use of its data, with the address of its page and the date the page was read or
-  saved.
+  saved; four entries of the EIA say that the acknowledgment with a publication date that the EIA asks for is not yet
+  printed with their figures.
 
 ### Corrected
 - The note of the field of Safaniya said "Arabian Gulf"; it says "Persian Gulf", the name used everywhere else on the
@@ -84,9 +87,10 @@ releases: the About window's "What changed" lists them. The full account of each
 - The link of the 404 page leads to the atlas, and no longer to the root of the host. The page for an unknown address
   no longer says that the atlas is a single page: it says "This address does not match any page of Commodity Flows
   Atlas."
-- When a part of the atlas cannot be loaded because the site's files changed after the page was opened (and the page
-  did not reload itself), the panel, or the map where the About window did not open, says "This part of the atlas could
-  not be loaded: the site's files have changed since this page was opened." where it stayed empty.
+- When a part of the atlas cannot be loaded (its file did not arrive, or the site's files changed after the page was
+  opened and the page did not reload itself), the panel, or the map where the About window did not open, says "This
+  part of the atlas could not be loaded: its file did not arrive, or the site's files have changed since this page was
+  opened." where it stayed empty.
 - The hover title of the change cell of the stocks table named the stock of a year earlier; it names the month the
   change is measured from.
 - Under a line of a country's lists, a note that ends with a full stop is no longer followed by a second one before the

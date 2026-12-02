@@ -21,7 +21,7 @@ released. This file is updated at each release.
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals) |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,485 and 929 at the thirteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026) |
 
 ## Thirteenth release (2 December 2026): what changed
 
@@ -156,7 +156,66 @@ and the pages print it. A sixth package took the points of the reading of the Gu
   About and Controls (nouns that are the subject of their verb), and the sentence on Page Down and Page Up, which no test
   holds because the step is the browser's.
 
-[VERIFICATION OF THE CORRECTIONS: two independent reviewers, result written by the orchestrator]
+The corrections were then read by two independent reviewers on a frozen copy of the assembled state. Neither found a
+wrong figure. The first, on the static pages, their citations and the overview file, found each of the eleven points
+of the last reading closed at its cause, no important point and five minor ones: a page test that raised an error when
+a later update of the data dropped a note; the test of the registry's citations, which compared the committed registry
+with a status file that the jobs rewrite, and would have failed or raised an error after a download of the FAO's files
+whose rebuild did not run; the registry, which quoted the EIA's request for a dated acknowledgment without saying
+which entries print none; the closing line of the pages, which printed a citation that is a sentence of its own inside
+the list ("Data: Source: ..." on 4 pages, "CC-BY-4.0.;" on 18); and the build's check of the overview file, weaker
+than the page's own rule. The second, on the status line, the keyboard and the Guide, found two important points, six
+minor ones and one older. The important ones: a page opened with Enter on a result of the Search took the keyboard
+focus although the visitor had moved it elsewhere while the page loaded, and section 14 of the methodology still said
+that Escape in a Controls dropdown also closes an open price explorer. The minor ones: the statement of a failed load
+named a cause it does not know; the Guide said that the status line is silent for a close, and the closing of a
+country's page says "All countries shown."; under load the status line could say "Natural gas: 0 seaborne lanes
+shown." while the 16 overland flows were not counted yet; the test of the keys did not read two forms of key handling;
+the test of the Gulf's name read folders that the scheduled jobs write, so that a publisher's label could fail the
+build; and on a tablet the view that "Reset view" gives sits a few pixels from the first view, which is a stated limit
+and was left. The older point: a sentence of the methodology and a comment of the code told how a limit had been found.
+
+Two packages corrected them, one for each reviewer.
+
+- The closing line of a static page prints a credit that is a sentence of its own (the FAO's citation, the EIA's
+  "Source: U.S. Energy Information Administration (Mar 2026)") after the list of publishers, as its own sentence ending
+  with one full stop; a page whose only credits are such sentences prints them without the label "Data:". 76 of the 652
+  pages changed their line (66 country pages, 9 passage pages, 1 commodity page); the other 576 are byte for byte the
+  same.
+- The licence text of four EIA entries of the registry (the international data file, the storage capacity, natural gas
+  and the refinery capacity) ends with a sentence that says that the acknowledgment with a publication date that the
+  EIA asks for is not yet printed with their figures. The six other entries that quote the request give a date of the
+  EIA's in their own text or in the note printed with their figures.
+- The yearly job: when the FAO's files are unchanged but the date the FAO gives for them moved, or can no longer be
+  read, the step that downloads them reports a change, so that the rebuild rewrites the registry's citation. The first
+  run of the job after this release reports that change once.
+- Tests: the test of the committed registry's citations holds in every state a job can leave (it checks the form of
+  each citation, and its words where the builder's text rests on the same facts), and a new test runs the registry's
+  writer on copies of today's files; two page tests warn instead of failing, in the soft mode of a scheduled update,
+  when an update of the data removes what they read; the test of the Gulf's name does the same for the folders that the
+  jobs write and fails as before everywhere else; the test of the keys reads a comparison after a method call and a
+  key between double quotes.
+- The build checks the overview file of the first view with the page's own rule and writes none that the page would
+  refuse; the real build makes the same file, byte for byte.
+- A page opened with Enter on a result of the Search takes the focus only if the visitor has not moved it meanwhile
+  (the focus is still in the Search, or on nothing), also when Enter was pressed before the Search's index had arrived.
+  The focus held when a page is asked for is now recorded before the browser paints: a busy map could delay the record
+  by about a second, so that it recorded where a Tab had already put the focus. Tried at 1440 by 900 and 390 by 844 px,
+  with and without a slowed connection: with no Tab the heading takes the focus, with one or two Tabs the focus stays
+  where they put it; a passage marker, Prices and History behave as before.
+- The status line gives the counts of a sentence only when it knows them all, and the name of the choice alone
+  otherwise ("Natural gas."). On twelve fresh loads with the processor slowed four times (Natural gas, Copper, Wheat
+  and Crude oil, three each) no sentence gave a partial count.
+- The statement of a failed load reads "This part of the atlas could not be loaded: its file did not arrive, or the
+  site's files have changed since this page was opened."
+- The Guide's entry on the status line says that the closing of a country's page is spoken and the closing of another
+  page is not. Section 14 of the methodology no longer lists the Escape behaviour that this release corrected, and
+  states the limit of the zoom and "Reset view" buttons as a fact.
+- Left: the description of the map, read when the map takes the focus, can still give a count of seaborne lanes for a
+  moment before the overland flows are counted; a press of the pointer on an empty part of the page after Enter in the
+  Search does not end the Search's wish for the focus; comments of the pipeline's sources and tests still name
+  packages of this work and its readings (their clean-up touches files that the two other lines of work change, and
+  waits until those lines are merged).
 
 ### What assistive technology gets
 
@@ -286,7 +345,7 @@ are those taken on the public site after publication; the list to read there is 
   change and the document block only; against the twelfth release the lanes of the default start arrive at 3.9 s where they arrived at 6.8 s
   (1440 by 900). The overview file did not delay the country shapes further; the routes catalogue
   (`freight/routes.json`) arrived about 2 s later in the measure of the first change alone, because it queues behind
-  the prefetched files. The scripts of the site stand at 627 of their 700 kB (the budget was raised once, from
+  the prefetched files. The scripts of the site stand at 628 of their 700 kB (the budget was raised once, from
   600 kB, with the reason in `web/scripts/check-size.mjs`).
 - **What the load still leaves.** `pairs/coal`, `caveats`, `alerts` and the whole of `routes.json` and `chokepoints.json`
   are still asked for at the start; a page opened from a link (a chokepoint, an event, a vessel class) still asks for
@@ -462,9 +521,10 @@ their kind, 6.7% against the limit of 10%.
 - **When a part of the atlas cannot be loaded.** After a new version is published, a tab that is open holds the names of
   script files that no longer exist. The guard reloads such a tab once; a tab whose own page was loaded by a reload gets
   no reload, and until the last reading it was left with an empty panel and no word (the About window did not open and
-  said nothing). The atlas now says "This part of the atlas could not be loaded: the site's files have changed since this
-  page was opened." in the page's panel, or, where the About window never opened, on the map in the place of the map
-  notice. It is a statement: no button, no instruction, nothing stored and no new request. A window or a page that loads
+  said nothing). The atlas now says "This part of the atlas could not be loaded: its file did not arrive, or the site's
+  files have changed since this page was opened." in the page's panel, or, where the About window never opened, on the
+  map in the place of the map notice (the same words when the file is lost to the network, since the page cannot tell
+  the two apart). It is a statement: no button, no instruction, nothing stored and no new request. A window or a page that loads
   clears it. A second page of the same kind keeps the statement until the visitor reloads, because the browser keeps a
   failed import for the document; a page of another kind, or the About window, loads and clears it. Tried on a build with
   the file made missing: the page, the About window, 1440 and 390 px, and the reload guard (a tab opened by navigation
@@ -615,8 +675,8 @@ script imports it statically; this is unchanged.
 
 ### Checks
 
-- 2,485 unit tests (2,446 at the twelfth release; 118 skip without the raw downloads) and 929 web
-  tests (504 at the twelfth release; 928 pass and 1 is skipped, as before), all passing without the raw downloads and with the variables a GitHub machine sets. The script of the site stands at 627 of its 700 kB (the map
+- 2,488 unit tests (2,446 at the twelfth release; 118 skip without the raw downloads) and 933 web
+  tests (504 at the twelfth release; 932 pass and 1 is skipped, as before), all passing without the raw downloads and with the variables a GitHub machine sets. The script of the site stands at 628 of its 700 kB (the map
   library apart: 1,054 kB), the styles at 177 kB, the pages at 3,808 of 4,300 kB with the largest file at
   32 of 40 kB, the data at 38,278 of 42,400 kB.
 - Static pages: the validator of the pages, the size step, the data validators and the page tests pass as they are and
@@ -2796,9 +2856,10 @@ These were needed to finish the work; each is reversible.
      (Last-Modified, 1 October 2026) carry it; the international data file prints publisher and licence, because the
      repository records only the day the atlas read it; the other EIA entries print the publisher and the year of the
      data. A "no" prints the month the atlas read each file as the publication date, which it is not.
-   - **The statement when a part of the atlas cannot be loaded.** After a new version is published and the page did not
-     reload itself, the page's panel, or the map where the About window did not open, says "This part of the atlas could
-     not be loaded: the site's files have changed since this page was opened." It is a statement, without button or
+   - **The statement when a part of the atlas cannot be loaded.** When the file of a part of the atlas does not arrive
+     (the network, or a new version published after the page was opened, where the page did not reload itself), the
+     page's panel, or the map where the About window did not open, says "This part of the atlas could not be loaded: its
+     file did not arrive, or the site's files have changed since this page was opened." It is a statement, without button or
      instruction, and nothing is stored. A "no" returns the empty panel and the silent About button. A second page of the
      same kind does not retry (the browser keeps a failed import for the document), which a "yes" to a retry would
      change with a hand-written loader.
@@ -2808,6 +2869,14 @@ These were needed to finish the work; each is reversible.
    - **The Guide has a hand run.** `web/scripts/guide-run.cjs` is run by hand against a dev server before each release,
      not as a job: GitHub's checks hold no browser, and a full run took 52 minutes on a loaded machine. A "no" makes it a
      scheduled step with its own cost, or drops the claim that the Guide's sentences are still true at each release.
+   - **The closing line of a page prints a citation that is a sentence after the list of publishers,** and a page
+     whose only credits are such sentences carries no label "Data:". A "no" returns one list joined by semicolons, which
+     printed "Data: Source: ..." and "CC-BY-4.0.;".
+   - **The status line names the choice alone when it does not know every count yet** ("Natural gas." where it could
+     say "Natural gas: 0 seaborne lanes shown." before the overland flows were counted). A "no" returns the partial
+     count.
+   - **A page asked for by the Search does not take the focus from a visitor who has moved it.** A "no" lets the page
+     of a Search result take the focus whenever it arrives, as until the verification reading.
    - **Question 39 (f) restated.** The icon wins the click (above); lanes that a route lies on are not reachable from the
      map (43 of the 50 of the default view). A "no" to the second is a thinner hit area for the route or a priority for
      the lane where they overlap.
@@ -3143,8 +3212,8 @@ These were needed to finish the work; each is reversible.
   routes (301 links), at 32 of 40 kB.
 - **A part of the atlas that cannot be loaded is said, not retried.** After a new version is published, a tab that is
   still open asks for script files that no longer exist; the atlas reloads such a tab once and, where it cannot, prints
-  "This part of the atlas could not be loaded: the site's files have changed since this page was opened." in the page's
-  panel, or on the map where the About window did not open. A second page of the same kind stays failed until the
+  "This part of the atlas could not be loaded: its file did not arrive, or the site's files have changed since this
+  page was opened." in the page's panel, or on the map where the About window did not open. A second page of the same kind stays failed until the
   visitor reloads, because the browser keeps a failed import for the document (a page of another kind, or the About
   window, loads and clears the statement); the first click on the About button after the automatic reload is lost,
   because the window is not reopened. A map chunk that fails to load still stops the whole page. Tried in Chromium on a
@@ -3173,6 +3242,12 @@ These were needed to finish the work; each is reversible.
   pattern, so a new drawer-like element with another class name and a z-index of 14 or more would not be caught; the page
   tests that name Hormuz or the Capesize class as a fixture fail if that
   entry leaves its file, even in the soft mode (both catalogues are written by hand).
+- **The description of the map can lag its lines.** The paragraph that a screen reader reads when the map takes the
+  focus is recomputed with every change; for a moment after a choice it can give the count of seaborne lanes before the
+  overland and pipeline flows are counted. The status line no longer does: it names the choice alone until it knows
+  every count.
+- **A click on an empty part of the page after Enter in the Search does not cancel the Search's wish for the focus.**
+  The heading of the page then takes the focus when it arrives; a Tab cancels it.
 
 ## Open questions for the owner
 
@@ -3444,8 +3519,11 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     application print the year of the data ("U.S. Energy Information Administration · 2025": 541 lines on the pages at the
     first correction, 394 on the final build) and a closing line "Data: U.S. Energy Information Administration
     (Public domain)" on 168 pages at that time (the closing line of 140 pages names it on the final build); the publication date is not in the data files for most figures. The pages now print the date the EIA gives
-    for its chokepoints page and its coal file (see (x)). Is the year enough for the other entries, or should the date
-    be added where it exists? Default: the year. (o) **The first screen.** A scope line on the opening
+    for its chokepoints page and its coal file (see (x)). Four other entries give a date of the EIA's in their own text
+    or in the note printed with their figures (the brief on Russia, 24 July 2025; the drilling report, 13 May 2024; the
+    exports by destination, 30 October 2026; a Today in Energy article, 5 December 2024) and could carry an
+    acknowledgment built from it. Is the year enough for the other entries, or should the date be added where it
+    exists? Default: the year. (o) **The first screen.** A scope line on the opening
     screen itself ("51 commodities · 301 freight routes · 30 chokepoints"): it adds a line to the compact block at 1440 px
     and has no room at 390 and 820. A "?" button in the top bar and a "?" key (a fifth button, and a second single-character
     shortcut that cannot be switched off). A visit counter (a third-party service and an account only the owner can
