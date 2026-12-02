@@ -27,6 +27,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import unittest
 import zipfile
 from datetime import date, datetime, timedelta, timezone
@@ -766,6 +767,7 @@ class MockedDownloader(Tmp):
         os.makedirs(self.stage)
         self.requests = []
         self.serve = None  # the rows the ECB "serves", or an exception
+        self.served_headers = {}  # the headers of the answer, handed to the caller through headers_out as the downloader does
 
         def download(url, dest, **kw):
             self.requests.append((url, dest, kw))
@@ -774,6 +776,9 @@ class MockedDownloader(Tmp):
             if self.serve is None:
                 raise AssertionError("a request was made that the test did not expect: " + url)
             zip_of(dest, to_text(self.serve))
+            if kw.get("headers_out") is not None:
+                kw["headers_out"].clear()
+                kw["headers_out"].update(self.served_headers)
             return os.path.getsize(dest)
 
         def other(*a, **kw):
@@ -827,17 +832,61 @@ class WeeklyStep(MockedDownloader):
         self.assertEqual(kw["kind"], "zip")
         self.assertGreaterEqual(kw["min_interval"], 5)  # the Crawl-delay of the ECB's robots file
         self.assertGreaterEqual(kw["min_bytes"], 100_000)
-        self.assertLessEqual(kw["max_seconds"], 300)  # a trickling download must not hold the other sources of the run
+        self.assertLessEqual(kw["max_seconds"], 300)  # a trickling download is stopped after a limit of its own
+        # the clock is read when a block has arrived: the block must be small (the downloader's default, one MiB, is larger than the file),
+        # and a timeout is retried once at most
+        self.assertLessEqual(kw["chunk"], 1 << 14)
+        self.assertLessEqual(kw["attempts"], 2)
+        self.assertIsInstance(kw["headers_out"], dict)  # the Last-Modified header comes back through it
         self.assertTrue(dest.startswith(self.stage))
         # nothing that names the client, the project or a person goes with the request: the downloader's own constant is the only identity
-        self.assertEqual(set(kw), {"kind", "min_bytes", "min_interval", "max_seconds"})
-        for text in [url, repr(kw)]:
+        self.assertEqual(set(kw), {"kind", "min_bytes", "min_interval", "max_seconds", "attempts", "chunk", "headers_out"})
+        for text in [url, repr({k: v for k, v in kw.items() if k != "headers_out"})]:
             self.assertIsNone(re.search(r"user-agent|@|atlas|commodity|github|mailto", text, re.I), text)
         self.assertEqual(self.leftovers(), [])
 
+    def test_the_last_modified_header_of_the_file_goes_into_the_cache_as_on_the_route_by_hand(self):
+        self.seed()
+        self.assertIsNone(fx.read_cache()["file"]["lastModified"])
+        self.serve = rows_through("2026-12-02")
+        self.served_headers = {"Content-Type": "application/zip", "Last-Modified": "Wed, 02 Dec 2026 15:41:00 GMT"}
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((err, updated), (None, True))
+        self.assertEqual(fx.read_cache()["file"]["lastModified"], "Wed, 02 Dec 2026 15:41:00 GMT")
+        self.assertEqual(fx.read_cache()["file"]["name"], "eurofxref-hist.zip")
+        # the name of a header is not case sensitive (HTTP/2 servers write it in lower case)
+        self.seed_again()
+        self.served_headers = {"last-modified": "Thu, 03 Dec 2026 09:00:00 GMT"}
+        F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual(fx.read_cache()["file"]["lastModified"], "Thu, 03 Dec 2026 09:00:00 GMT")
+        # no such header: nothing is made up
+        self.seed_again()
+        self.served_headers = {"Content-Type": "application/zip"}
+        F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertIsNone(fx.read_cache()["file"]["lastModified"])
+        self.assertEqual(F.header_value({"X-A": "1"}, "Last-Modified"), None)
+        self.assertEqual(F.header_value(None, "Last-Modified"), None)
+
+    def seed_again(self):
+        """The cache back at October (the data file with it), to read the November file again."""
+        for path in (self.cache, self.data):
+            if os.path.exists(path):
+                os.remove(path)
+        self.seed()
+        fx.build_file()
+
+    def test_a_file_that_holds_no_new_month_leaves_the_header_of_the_cache_as_it_was(self):
+        self.seed()
+        self.serve = rows_through("2026-11-30")
+        self.served_headers = {"Last-Modified": "Mon, 30 Nov 2026 14:56:26 GMT"}
+        before = self.cache_bytes()
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-01")
+        self.assertEqual((err, updated, info["note"]), (None, False, "not yet"))
+        self.assertEqual(self.cache_bytes(), before)
+
     def test_the_request_is_the_downloaders_and_the_step_names_no_identity(self):
         src = read_text(os.path.join(ROOT, "pipeline", "prices", "fetch_prices.py"))
-        body = src[src.index("def fetch_fx("):src.index("def fx_snapshot(")]
+        body = src[src.index("def header_value("):src.index("def fx_snapshot(")]
         self.assertIn("fetch.download(ECB_ZIP,", body)
         self.assertIsNone(re.search(r"user-agent|headers=|requests\.|urllib|mailto|@", body, re.I))
         self.assertIn('ECB_ZIP = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"', src)
@@ -1084,13 +1133,254 @@ class WeeklyStep(MockedDownloader):
         for name in ("rebuild", "late_series", "closed_series", "fetch_pink", "fetch_eia", "fetch_freight"):
             self.assertNotRegex(inspect.getsource(getattr(F, name)), r"fx|ecb", name)
         main = inspect.getsource(F.main)
-        self.assertLess(main.index("fetch_eia(stage)"), main.index("fetch_fx(stage)"))
-        self.assertLess(main.index("fetch_fx(stage)"), main.index("fetch_freight(stage)"))
-        # the build of the data file is outside the stage block and outside rebuild(); the record of the rates is the last one
-        self.assertLess(main.index("build_fx()"), main.index("rebuild()"))
+        # the rates come after every other source: fetched, rebuilt, late-checked and recorded; the record of the rates is the last one
+        for before in ("fetch_pink(stage)", "fetch_eia(stage)", "fetch_freight(stage)", "rebuild()", "late_series()", "record_success(src"):
+            self.assertLess(main.index(before), main.index("fetch_fx(fx_stage)"), before)
         self.assertGreater(main.index('record_success("ecb-fx"'), main.index("record_success(src"))
+        self.assertLess(main.index("fetch_fx(fx_stage)"), main.index('record_success("ecb-fx"'))
+        self.assertEqual(main.count("fetch_fx("), 1)
+        # the data file is built in the block that writes the cache (and not in main()), after the file is read and before the block ends
+        self.assertNotIn("build_fx()", main)
+        block = inspect.getsource(F.read_ecb)
+        self.assertLess(block.index("fx.update_from_zip("), block.index("build_fx()"))
+        self.assertLess(block.index("fx_snapshot()"), block.index("fx.update_from_zip("))
+        self.assertLess(block.index("build_fx()"), block.index("fx_restore(before)"))
         # the rates are in none of the lists of price sources
         self.assertNotIn("ecb-fx", F.FREIGHT_SOURCES)
+
+    def test_the_data_file_is_built_in_the_same_block_as_the_cache_by_fetch_fx_alone(self):
+        self.seed()
+        fx.build_file()
+        self.serve = rows_through("2026-12-02")
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((err, updated, info["data_to"]), (None, True, "2026-11"))
+        self.assertTrue(fx.data_is_current())
+        self.assertEqual(json.loads(read_text(self.data))["to"], "2026-11")
+        self.assertEqual(self.leftovers(), [])
+
+    def test_a_step_cut_while_the_data_file_is_built_puts_the_two_files_back_and_the_cut_goes_on(self):
+        self.seed()
+        fx.build_file()
+        files = (self.cache_bytes(), read_bytes(self.data))
+        self.serve = rows_through("2026-12-02")
+        with mock.patch.object(fx, "build_file", side_effect=KeyboardInterrupt("the time limit of the step")):
+            with self.assertRaises(KeyboardInterrupt):
+                F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((self.cache_bytes(), read_bytes(self.data)), files)
+        self.assertEqual(self.leftovers(), [])
+        # nothing was recorded here, and the next run reads the file again and writes both
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((err, updated, info["data_to"]), (None, True, "2026-11"))
+        self.assertTrue(fx.data_is_current())
+
+    def test_a_data_file_that_cannot_be_built_is_reported_by_fetch_fx_with_the_two_files_as_before(self):
+        self.seed()
+        fx.build_file()
+        files = (self.cache_bytes(), read_bytes(self.data))
+        self.serve = rows_through("2026-12-02")
+        with mock.patch.object(fx, "build_file", side_effect=OSError("disk full")):
+            info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((info, updated), (None, False))
+        self.assertRegex(err, r"^data file not built: OSError: disk full")
+        self.assertEqual((self.cache_bytes(), read_bytes(self.data)), files)
+
+    # ---- the data file follows the cache, whatever the ECB answers
+    def apart(self):
+        """The two files as a step cut between the two writes leaves them: the cache at November, the data file at October (or no data file)."""
+        self.seed()
+        fx.build_file()
+        old = read_bytes(self.data)
+        fx.update_from_zip(self.zip(rows_through("2026-12-02"), name="nov.zip"), read="2026-12-02")
+        self.assertEqual(fx.cache_to(), "2026-11")
+        self.assertFalse(fx.data_is_current())
+        self.assertEqual(read_bytes(self.data), old)
+        return old
+
+    def assert_healed(self):
+        self.assertTrue(fx.data_is_current())
+        self.assertEqual(read_bytes(self.data), fx.dumps_data(fx.build(fx.read_cache())).encode("utf-8"))
+        self.assertEqual(json.loads(read_text(self.data))["to"], "2026-11")
+        self.assertEqual(self.leftovers(), [])
+
+    def test_a_data_file_behind_the_cache_is_built_again_when_the_cache_is_up_to_date(self):
+        self.apart()
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-03")  # needed month: November, which the cache holds: no request
+        self.assertEqual((err, updated, info["note"], info["data_to"]), (None, False, "up to date", "2026-11"))
+        self.assertEqual(self.requests, [])
+        self.assert_healed()
+
+    def test_a_data_file_behind_the_cache_is_built_again_when_the_ecb_cannot_be_read(self):
+        old = self.apart()
+        for error in (fetch.FetchError("HTTP 403 for the ECB's address"), fetch.FetchError("Timeout (timeout) after 2 attempts")):
+            fx_data = old
+            with open(self.data, "wb") as fh:
+                fh.write(fx_data)
+            self.assertFalse(fx.data_is_current())
+            self.serve = error
+            # the cache of the month before the current one is what the job wants: one month later it is behind, the download fails, and the data file is still made to match the cache
+            info, err, updated = F.fetch_fx(self.stage, today="2027-01-06")
+            self.assertEqual((info, updated), (None, False))
+            self.assertRegex(err, r"^download failed: ")  # the failure of the rates is the ECB's, as before
+            self.assert_healed()
+
+    def test_a_data_file_behind_the_cache_is_built_again_when_the_file_has_no_new_month_or_is_refused(self):
+        self.apart()
+        self.serve = rows_through("2026-12-31")  # no rate of January yet: "not yet" in January's first run
+        info, err, updated = F.fetch_fx(self.stage, today="2027-01-01")
+        self.assertEqual((err, updated, info["note"]), (None, False, "not yet"))
+        self.assert_healed()
+        with open(self.data, "wb") as fh:
+            fh.write(b"{}")
+        self.serve = rows_through("2027-01-06")[:200]
+        info, err, updated = F.fetch_fx(self.stage, today="2027-01-06")
+        self.assertRegex(err, r"^file refused: ")
+        self.assert_healed()
+
+    def test_a_data_file_that_is_missing_unreadable_or_not_what_the_cache_gives_is_built_again(self):
+        self.seed()
+        fx.build_file()
+        good = read_bytes(self.data)
+        for damage in (None, b"", b"not json", good[:-10], good + b"\n", good.replace(b'"to":"2026-10"', b'"to":"2026-09"')):
+            if damage is None:
+                os.remove(self.data)
+            else:
+                with open(self.data, "wb") as fh:
+                    fh.write(damage)
+            self.assertFalse(fx.data_is_current(), damage)
+            info, err, updated = F.fetch_fx(self.stage, today="2026-11-18")
+            self.assertEqual((err, updated, info["note"]), (None, False, "up to date"))
+            self.assertEqual(read_bytes(self.data), good)
+        self.assertEqual(self.requests, [])
+
+    def test_a_data_file_that_is_current_is_not_written_again(self):
+        self.seed()
+        fx.build_file()
+        before = os.stat(self.data).st_mtime_ns
+        with mock.patch.object(fx, "build_file", side_effect=AssertionError("built again")):
+            info, err, updated = F.fetch_fx(self.stage, today="2026-11-18")
+        self.assertEqual((err, updated), (None, False))
+        self.assertEqual(os.stat(self.data).st_mtime_ns, before)
+
+    def test_with_no_cache_and_no_data_file_nothing_is_built_and_nothing_is_raised(self):
+        self.serve = fetch.FetchError("HTTP 403 for the ECB's address")
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((info, updated), (None, False))
+        self.assertRegex(err, r"^download failed: ")
+        self.assertFalse(os.path.exists(self.data))
+        self.assertTrue(fx.data_is_current())  # nothing to build it from
+
+    def test_a_data_file_that_cannot_be_built_again_is_a_failure_of_the_rates_and_the_download_is_not_hidden(self):
+        self.apart()
+        with mock.patch.object(fx, "build_file", side_effect=OSError("read-only file system")):
+            info, err, updated = F.fetch_fx(self.stage, today="2026-12-03")
+        self.assertEqual((info, updated), (None, False))
+        self.assertRegex(err, r"^data file not built: OSError: read-only")
+        # a failed download and a data file that cannot be built: the failure named is the first, the download's
+        self.serve = fetch.FetchError("HTTP 403 for the ECB's address")
+        with mock.patch.object(fx, "build_file", side_effect=OSError("read-only file system")):
+            info, err, updated = F.fetch_fx(self.stage, today="2027-01-06")
+        self.assertRegex(err, r"^download failed: ")
+
+    def test_main_heals_the_data_file_and_records_the_month_that_the_cache_holds(self):
+        self.apart()
+        rec, rebuilt = self.run_main(fx_today="2026-12-03")
+        self.assert_prices_as_before(rec, rebuilt)
+        self.assertEqual(self.requests, [])
+        (call,) = [c for c in rec.calls if c[1] == "ecb-fx"]
+        self.assertEqual(call[:4], ("ok", "ecb-fx", "up to date", "2026-11"))
+        self.assert_healed()
+
+    # ---- the order: the rates come last, so a cut or a slow ECB costs `ecb-fx` only
+    def run_main_ordered(self, patches=()):
+        """main() with every stage stubbed, as run_main, and the order of the calls kept; returns (recorder, order)."""
+        order = []
+        rec = Recorder()
+        real_ok, real_fail = rec.record_success, rec.record_failure
+
+        def ok(source, **kw):
+            order.append("record " + source)
+            return real_ok(source, **kw)
+
+        def fail(source, error, **kw):
+            order.append("record " + source)
+            return real_fail(source, error, **kw)
+
+        rec.record_success, rec.record_failure = ok, fail
+        real = F.fetch_fx
+
+        def stage_stub(name, value):
+            def run(*a, **kw):
+                order.append(name)
+                return value
+            return run
+
+        stubs = {
+            "status": rec,
+            "fetch_pink": stage_stub("fetch_pink", ({"records": 800, "data_to": "2026-10", "state": {}}, None)),
+            "fetch_eia": stage_stub("fetch_eia", ({"records": 9, "data_to": "2026-11-17", "state": {"last": {}}}, None, 8)),
+            "fetch_freight": stage_stub("fetch_freight", {s: ({"records": 5, "data_to": "2026-10"}, None, True) for s in F.FREIGHT_SOURCES}),
+            "fetch_fx": lambda stage: (order.append("fetch_fx"), real(stage, today="2026-12-02"))[1],
+            "rebuild": lambda: order.append("rebuild"),
+            "late_series": lambda: {},
+            "closed_series": lambda: {},
+        }
+        with contextlib.ExitStack() as stack:
+            for name, value in stubs.items():
+                stack.enter_context(mock.patch.object(F, name, value))
+            for p in patches:
+                stack.enter_context(p)
+            with open(os.devnull, "w") as dn, contextlib.redirect_stdout(dn), contextlib.redirect_stderr(dn):
+                try:
+                    F.main()
+                except KeyboardInterrupt:
+                    order.append("CUT")
+        return rec, order
+
+    def test_the_rates_are_read_after_everything_else_is_fetched_built_and_recorded(self):
+        self.seed()
+        fx.build_file()
+        self.serve = rows_through("2026-12-02")
+        rec, order = self.run_main_ordered()
+        self.assertEqual(order[:3], ["fetch_pink", "fetch_eia", "fetch_freight"])
+        self.assertEqual(order[3], "rebuild")
+        self.assertEqual(order[4:], ["record wb-pink", "record eia-spot", "record bls", "record dallasfed", "record nyfed", "fetch_fx", "record ecb-fx"])
+
+    def test_a_step_cut_during_the_rates_leaves_the_prices_rebuilt_and_recorded_and_the_two_files_as_they_were(self):
+        self.seed()
+        fx.build_file()
+        files = (self.cache_bytes(), read_bytes(self.data))
+        self.serve = KeyboardInterrupt("the time limit of the step, while the rates are downloaded")
+        rec, order = self.run_main_ordered()
+        self.assertEqual(order[-1], "CUT")
+        self.assertIn("rebuild", order)
+        self.assertEqual(rec.of("wb-pink", "eia-spot", "bls", "dallasfed", "nyfed"), self.PRICES + self.FREIGHT)
+        self.assertEqual(rec.of("ecb-fx"), [])  # not recorded by the job; the finish action records it as failed (status.interrupted)
+        self.assertEqual((self.cache_bytes(), read_bytes(self.data)), files)
+
+    def test_a_step_cut_while_the_data_file_of_the_rates_is_built_leaves_the_prices_recorded_and_the_two_files_as_they_were(self):
+        self.seed()
+        fx.build_file()
+        files = (self.cache_bytes(), read_bytes(self.data))
+        self.serve = rows_through("2026-12-02")
+        rec, order = self.run_main_ordered(patches=[mock.patch.object(fx, "build_file", side_effect=KeyboardInterrupt("the time limit"))])
+        self.assertEqual(order[-1], "CUT")
+        self.assertEqual(rec.of("wb-pink", "eia-spot", "bls", "dallasfed", "nyfed"), self.PRICES + self.FREIGHT)
+        self.assertEqual((self.cache_bytes(), read_bytes(self.data)), files)
+
+    def test_a_step_cut_before_the_rates_never_reaches_them(self):
+        self.seed()
+        fx.build_file()
+        files = (self.cache_bytes(), read_bytes(self.data))
+        self.serve = rows_through("2026-12-02")
+
+        def cut(stage):
+            raise KeyboardInterrupt("the time limit, while the freight sources are fetched")
+
+        rec, order = self.run_main_ordered(patches=[mock.patch.object(F, "fetch_freight", cut)])
+        self.assertNotIn("fetch_fx", order)
+        self.assertEqual(self.requests, [])
+        self.assertEqual((self.cache_bytes(), read_bytes(self.data)), files)
+        self.assertEqual(rec.calls, [])
 
 
 # ---------------------------------------------------------------- the first dates
@@ -1182,6 +1472,103 @@ class FirstDates(MockedDownloader):
             ("2025-01-16", "none", "2024-12"),
         ])
         self.assertEqual(fx.needed_month("2025-01-01"), "2024-12")
+
+
+# ---------------------------------------------------------------- a server that trickles
+
+class Trickling(Tmp):
+    """The real downloader against a server of this test (127.0.0.1, a port from 5670 to 5679) that sends its file a few kB at a time, slower than
+    the limit the job puts on the download: the limit is checked when a block of F.ECB_CHUNK bytes has arrived, so the download is stopped soon after
+    the limit, not when the file ends. (With the downloader's default block of one MiB, a file of this size is never stopped before its end.)"""
+
+    PORTS = range(5670, 5680)
+    SLICE, PAUSE, TOTAL = 2048, 0.05, 204_800  # 40 kB a second: the file takes five seconds; a block of 16 KiB takes 0.4 s
+
+    def setUp(self):
+        super().setUp()
+        import http.server
+        import socketserver
+        import threading
+
+        test = self
+        test.connections = 0
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                test.connections += 1
+                try:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/zip")
+                    self.send_header("Content-Length", str(test.TOTAL))
+                    self.end_headers()
+                    sent = 0
+                    body = b"PK\x03\x04" + b"0" * (test.SLICE - 4)
+                    while sent < test.TOTAL:
+                        self.wfile.write(body[:min(test.SLICE, test.TOTAL - sent)])
+                        self.wfile.flush()
+                        sent += test.SLICE
+                        time.sleep(test.PAUSE)
+                        body = b"1" * test.SLICE
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    pass
+
+            def log_message(self, *a):
+                pass
+
+        socketserver.ThreadingTCPServer.allow_reuse_address = True
+        self.server = None
+        for port in self.PORTS:
+            try:
+                self.server = socketserver.ThreadingTCPServer(("127.0.0.1", port), Handler)
+                break
+            except OSError:
+                continue
+        if self.server is None:
+            self.skipTest("no free port from 5670 to 5679")
+        self.server.daemon_threads = True
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.url = "http://127.0.0.1:%d/eurofxref-hist.zip" % self.server.server_address[1]
+        for name, value in (("ECB_ZIP", self.url), ("ECB_MAX_SECONDS", 1), ("ECB_MIN_INTERVAL", 0)):
+            p = mock.patch.object(F, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        for name, value in (("BACKOFF_BASE", 0.0),):
+            p = mock.patch.object(fetch, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch.dict(os.environ, {"NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"})
+        p.start()
+        self.addCleanup(p.stop)
+        quiet = contextlib.redirect_stdout(io.StringIO())
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
+        self.stage = os.path.join(self.tmp, "stage")
+        os.makedirs(self.stage)
+
+    def test_a_server_that_trickles_is_stopped_soon_after_the_limit_and_the_cache_is_untouched(self):
+        self.seed()
+        fx.build_file()
+        files = (read_bytes(self.cache), read_bytes(self.data))
+        t0 = time.monotonic()
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        took = time.monotonic() - t0
+        self.assertEqual((info, updated), (None, False))
+        self.assertRegex(err, r"^download failed: .*Timeout.* after %d attempts" % F.ECB_ATTEMPTS)
+        # a limit of one second and a block of 0.4 s: each attempt stops after 1.2 s; the whole file would take five seconds an attempt
+        self.assertLess(took, 6.0)
+        self.assertEqual(self.connections, F.ECB_ATTEMPTS)
+        self.assertEqual((read_bytes(self.cache), read_bytes(self.data)), files)
+        self.assertEqual([f for f in os.listdir(self.stage)], [])  # no .part left
+
+    def test_the_block_is_what_makes_the_limit_hold_with_the_default_block_the_download_is_stopped_only_when_the_file_ends(self):
+        # the control: the downloader's own block (one MiB) with the same limit of one second is checked once, when the file has arrived
+        dest = os.path.join(self.stage, "control.zip")
+        t0 = time.monotonic()
+        with self.assertRaises(fetch.FetchError):
+            fetch.download(self.url, dest, kind="zip", min_bytes=1, min_interval=0, max_seconds=1, attempts=1)
+        self.assertGreater(time.monotonic() - t0, 4.0)  # the whole file: 204,800 bytes at 40 kB a second
 
 
 # ---------------------------------------------------------------- the module itself

@@ -153,7 +153,8 @@ test('a currency with a late first month starts the series there, and the earlie
   for (const c of CURRENCIES) {
     const out = convertCurrency(copper, c, fx);
     assert.equal(out.meta.start, ymOf(firstNonNull(c)), `${c} starts at the first month the ECB has a rate for it`);
-    // the rate file may end before the price does (the weekly job reads the ECB first) or after it (the Pink Sheet comes the second business day)
+    // either file may be the later one: the ECB's month comes with the first weekly run after the month ends (when the ECB's file holds a rate of the new month),
+    // the Pink Sheet's on the second business day; the converted series ends at the earlier of the two
     assert.equal(out.meta.end, ymOf(Math.min(monthNo(copper.meta.end), last)), `${c} ends at the earlier of the price and the rate file`);
   }
   const cny = convertCurrency(copper, 'CNY', fx);

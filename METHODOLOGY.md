@@ -2042,7 +2042,7 @@ totals of the series by year are the same for every country: they are in one fil
   months, or 120 days for a daily one, behind the newest series of its own source) is marked
   `closed` by the build: it is recorded once in the status of its source (state `closed`, with its last
   period), listed as closed, hidden from the board and no longer checked; a series that is only late
-  keeps raising its alert. The four series of the IMF are read by hand: the page marks them late by the same rule, and no job records it. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
+  keeps raising its alert. The four series of the IMF are read by hand: the page marks each of them late once the month after its last is overdue (the monthly rule above, without its second part, which only the build applies), and no job records it. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
   than its alert threshold (three for a weekly source) shows the badge "Retrying", with the note that the last check did not complete, and
   its family line says "retrying"; at the threshold the badge reads "Check failing". The annual job rebuilds the prices after a new USGS edition. On a price
   chart an event that names commodities is shown when one of them is charted, or when an alert that covers
