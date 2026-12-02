@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import { GUIDE, UNIT_BASE, UNIT_SYMBOL, splitUnit } from '../src/lib/guide.ts';
 import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../src/lib/legendText.ts';
 import { FAMILY_LABEL, SEGMENT_LABEL } from '../src/lib/figureText.ts';
-import { breaks } from './text-rules.mjs';
+import { breaks, sentencesOf } from './text-rules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, rel), 'utf8');
@@ -177,6 +177,14 @@ test('every word of the legend is described through its key, bar the few that ar
   for (const f of ['rampCaption']) assert.match(aboutGuide, new RegExp(`\\b${f}\\(`), `the form of the ramp's caption comes from ${f}`);
 });
 
+test('the History line of the legend is printed only with the Infrastructure layer on, and the entry says so', () => {
+  const infra = legendSource.slice(legendSource.indexOf('{infraOn && ('));
+  assert.ok(infra.includes('year.value != null') && infra.includes('LEGEND.historyNote'), 'the line is in the block of the Infrastructure layer, for a year of the timeline');
+  assert.ok(!legendSource.slice(0, legendSource.indexOf('{infraOn && (')).includes('LEGEND.historyNote'), 'and nowhere before that block');
+  const text = entries.find((e) => e.id === 'legend-history').text;
+  assert.ok(text.includes('a year of the History timeline is open and the Infrastructure layer is on'), 'the entry names both conditions');
+});
+
 test('the Guide draws the legend with the legend\'s own segments, status keys, size and families', () => {
   const segments = (src) => /const SEGMENTS: Segment\[\] = (\[[^\]]*\])/.exec(src)?.[1].replace(/\s+/g, '');
   assert.ok(segments(legendSource), 'Legend.tsx has its segments');
@@ -264,6 +272,18 @@ test('the unit splitter reads the forms of the atlas, and the check sees a unit 
   assert.equal(unitProblems('Mt K2O Cu').length, 1, 'two symbols are not a unit');
 });
 
+test('a unit written without a space is named, with the words that say so, by the entry that explains how a unit is read', () => {
+  const glued = [...new Set([...indexUnits(), ...profileUnits()].filter((u) => splitUnit(u)?.symbol && !u.includes(' ')))];
+  assert.deepEqual(glued, ['tU'], 'the units of the files that are a base and a symbol with no space between them');
+  const reading = textOf('units-reading');
+  for (const u of glued) {
+    const { base, symbol } = splitUnit(u);
+    assert.ok(reading.includes(`“${u}”`), `the entry quotes ${u}`);
+    assert.ok(reading.includes('with no space'), 'and says that it is written with no space');
+    assert.ok(reading.includes(UNIT_SYMBOL[symbol]) && base in UNIT_BASE, `and says what it counts: ${UNIT_SYMBOL[symbol]}`);
+  }
+});
+
 test('the tables hold the words of the units, in one line each, and say nothing of which figure a unit belongs to', () => {
   for (const [k, v] of [...Object.entries(UNIT_BASE), ...Object.entries(UNIT_SYMBOL)]) {
     assert.ok(k && v && v === v.trim() && !/\n/.test(v), `${k} has its words`);
@@ -291,6 +311,38 @@ test('no sentence of the Guide tells the visitor what to do, and none holds a nu
   assert.ok(breaks('Click a type to hide it.').length > 0);
   assert.ok(breaks('There are 6 dropdowns.').length > 0);
   assert.deepEqual(breaks('A unit such as K2O or Cr2O3 is a symbol.'), []);
+});
+
+/**
+ * The verbs that begin the name of a control ("Close details", "Add series", "Play animation", "Pause animation", "Reset view", "Copy link", "Report an
+ * error", "Skip to controls", the titles "Show the map legend" and "Hide the map legend", "Open this lane"). A sentence that begins with such a name
+ * reads as an instruction to the visitor, whatever the name stands for: the Guide names the control after its kind ("The Close details button").
+ */
+const VERB_NAMES = ['Close', 'Add', 'Play', 'Pause', 'Show', 'Hide', 'Reset', 'Copy', 'Report', 'Open', 'Skip'];
+
+/** The sentences of a text that begin with the bare name of a control whose first word is a verb of the list, and not with "The ". */
+export function bareVerbNames(text) {
+  return sentencesOf(text).filter((s) => !s.startsWith('The ') && VERB_NAMES.includes(/^[A-Za-z]+/.exec(s)?.[0]));
+}
+
+test('no sentence of the Guide begins with the bare name of a control that starts with a verb', () => {
+  const parts = entries.flatMap((e) => [[e.id, e.text], ...(e.steps ?? []).map((s, i) => [`${e.id} step ${i + 1}`, s])]);
+  for (const [id, s] of parts) assert.deepEqual(bareVerbNames(s), [], `${id}: begin the sentence with the control's kind ("The Close details button"), not its name`);
+  // the list holds only verbs that begin the name of a control of the sources
+  const dir = path.join(here, '..', 'src');
+  const all = fs
+    .readdirSync(dir, { recursive: true })
+    .map(String)
+    .filter((f) => /\.tsx?$/.test(f) && f !== path.join('lib', 'guide.ts') && fs.statSync(path.join(dir, f)).isFile())
+    .map((f) => stripComments(fs.readFileSync(path.join(dir, f), 'utf8')))
+    .join('\n');
+  for (const v of VERB_NAMES) assert.match(all, new RegExp(`(?:['"\`>]|\\n)\\s*${v} [A-Za-z]`), `a control of the sources has a name that begins with ${v}`);
+  // the check sees what it is for
+  assert.equal(bareVerbNames('Close details, or a click on empty sea, closes the page.').length, 1);
+  assert.equal(bareVerbNames('Add series opens a picker.').length, 1);
+  assert.equal(bareVerbNames('The Add series button opens a picker. Play animation steps through the years.').length, 1, 'the second sentence of a text');
+  assert.equal(bareVerbNames('The Close details button closes the page.').length, 0);
+  assert.equal(bareVerbNames('A click closes the page, and Pause animation stops it.').length, 0, 'a name inside a sentence is read as a name');
 });
 
 test('the words of the legend follow the same rules', () => {
@@ -338,7 +390,7 @@ test('the Guide is a tab of the About window, second, reached from the About but
   // the About tab links to the Guide, in the paragraph that says where the freight is
   const tab = fn(aboutDialog, 'AboutTabView');
   const paragraph = tab.slice(tab.indexOf('Freight is in'), tab.indexOf('<h3>Who it is for</h3>'));
-  assert.match(paragraph, /Every control and every symbol of the legend is described in the\{' '\}\s*<button class="about-link" onClick=\{\(\) => \(aboutTab\.value = 'guide'\)\}>\s*Guide\s*<\/button>\s*\./);
+  assert.match(paragraph, /Every control and every symbol of the legend is described in the\{' '\}\s*<button class="about-link" onClick=\{\(\) => goToTab\('guide'\)\}>\s*Guide\s*<\/button>\s*\./);
 });
 
 test('a unit the commodity guide names is the place where a new commodity learns of the tables', () => {

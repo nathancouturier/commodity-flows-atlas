@@ -32,6 +32,12 @@ const TABS: { id: AboutTab; label: string }[] = [
   { id: 'notices', label: 'Notices' },
 ];
 
+/** A link inside a panel that selects another tab: the link goes with its panel, so the focus goes to the selected tab, not to the page behind the window. */
+function goToTab(id: AboutTab) {
+  aboutTab.value = id;
+  requestAnimationFrame(() => document.getElementById(`about-tab-${id}`)?.focus());
+}
+
 function Ext(props: { href: string; children: ComponentChildren }) {
   return (
     <a href={props.href} target="_blank" rel="noopener">
@@ -86,10 +92,11 @@ function AboutTabView(props: { changes: Changes | null | undefined }) {
       <p>{INTRO}</p>
       {scope && <p>{scope}</p>}
       <p>
-        Freight is in the Controls panel (the sheet at the bottom of the screen on a phone), under Routes by vessel class: every route, each vessel
-        class with its routes and its page and, on the Freight view, the Freight market now page. The Route finder in the same panel gives the route
-        and vessel class for a commodity and a pair of countries. Every control and every symbol of the legend is described in the{' '}
-        <button class="about-link" onClick={() => (aboutTab.value = 'guide')}>
+        Freight is in the Controls panel (the sheet at the bottom of the screen on a phone), under Routes by vessel class: every route, and each
+        vessel class with its routes and its page. On the Freight view, a row for the Freight market now page sits just below that dropdown. The Route
+        finder in the same panel gives the route and vessel class for a commodity and a pair of countries.
+        Every control and every symbol of the legend is described in the{' '}
+        <button class="about-link" onClick={() => goToTab('guide')}>
           Guide
         </button>
         .
@@ -136,11 +143,11 @@ function AboutTabView(props: { changes: Changes | null | undefined }) {
         (through the atlas's country index), sea names from Natural Earth marine areas 1:50m; map lettering in Inter (SIL OFL 1.1). Sea routes: Eurostat SeaRoute network, through the{' '}
         <Ext href="https://github.com/genthalili/searoute-py">searoute</Ext> package. Data: {n > 0 ? `${n} public sources` : 'public sources'}, listed
         with their licences under{' '}
-        <button class="about-link" onClick={() => (aboutTab.value = 'sources')}>
+        <button class="about-link" onClick={() => goToTab('sources')}>
           Sources
         </button>
         . The licences of the atlas itself are under{' '}
-        <button class="about-link" onClick={() => (aboutTab.value = 'notices')}>
+        <button class="about-link" onClick={() => goToTab('notices')}>
           Notices
         </button>
         .

@@ -488,9 +488,15 @@ export function PriceDrawer() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || (e.target as HTMLElement)?.closest?.('.pd-pop')) return;
-      if (boardOpen.current) setBoard(false);
-      else closePrices();
+      // a press that was already taken (a Controls dropdown folded, a layer App.tsx closed) is not this drawer's
+      if (e.key !== 'Escape' || e.defaultPrevented || (e.target as HTMLElement)?.closest?.('.pd-pop')) return;
+      if (boardOpen.current) {
+        // App.tsx leaves the drawer open while the board is: the board closes first, the drawer with the next press
+        e.preventDefault();
+        setBoard(false);
+        // the board's own buttons go with it: the focus returns to the button that opened it
+        requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>('.pd-board-btn')?.focus());
+      } else closePrices();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

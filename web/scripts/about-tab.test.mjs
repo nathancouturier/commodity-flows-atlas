@@ -69,12 +69,31 @@ test('the names of the freight paragraph are names the Controls panel has', () =
   assert.ok(read('../src/components/TopBar.tsx').includes('Controls') || read('../src/components/SidePanel.tsx').includes('Controls'), 'a Controls button exists');
 });
 
-test('the Freight market now page is said to be on the Freight view, where the panel lists it', () => {
+test('the Freight market now page is said to have a row just below the Routes by vessel class dropdown, on the Freight view, as the panel draws it', () => {
   const paragraph = words(between('Freight is in', '<h3>Who it is for</h3>').replace(/^/, 'Freight is in'));
-  assert.match(paragraph, /on the Freight view, the Freight market now page/);
+  assert.match(paragraph, /On the Freight view, a row for the Freight market now page sits just below that dropdown\./);
+  assert.ok(!/and, on the Freight view, the Freight market now page/.test(paragraph), 'the page is not said to be inside the dropdown');
   const panel = read('../src/components/SidePanel.tsx');
   assert.match(panel, /function FreightNowEntry/, 'the entry is a component of the panel');
-  assert.match(panel, /<FreightNowEntry/, 'and the panel draws it');
+  // the row follows the dropdown in the panel's body, and is a block of its own, not an item of the dropdown
+  assert.match(panel, /<FreightSection \/>\s*<FreightNowEntry \/>/, 'the panel draws the row right after the freight dropdown');
+  assert.match(panel, /name="Routes by vessel class"/, 'the dropdown the sentence names');
+  const entry = panel.slice(panel.indexOf('function FreightNowEntry'), panel.indexOf('function', panel.indexOf('function FreightNowEntry') + 10));
+  assert.ok(!/<Dropdown/.test(entry) && /family\.value !== 'freight'/.test(entry), 'a row outside the dropdown, shown on the Freight view');
+});
+
+test('a link of the About tab that selects another tab hands the focus to the selected tab, since the link goes with its panel', () => {
+  // every link of the tab's panel that selects a tab goes through goToTab, none sets the signal on its own
+  assert.ok(!/aboutTab\.value = '/.test(tab), 'AboutTabView sets no tab by itself');
+  const links = [...tab.matchAll(/<button class="about-link" onClick=\{\(\) => goToTab\('(\w+)'\)\}>/g)].map((m) => m[1]);
+  assert.deepEqual(links, ['guide', 'sources', 'notices'], 'the Guide link, the Sources link and the Notices link');
+  const go = about.slice(about.indexOf('function goToTab'), about.indexOf('function Ext'));
+  assert.match(go, /aboutTab\.value = id;/, 'it selects the tab');
+  assert.match(go, /requestAnimationFrame\(\(\) => document\.getElementById\(`about-tab-\$\{id\}`\)\?\.focus\(\)\);/, 'and then focuses the tab element of that id');
+  // the tab row names its buttons the same way
+  assert.match(about, /id=\{`about-tab-\$\{t\.id\}`\}\s*role="tab"/, 'the tab buttons are about-tab-<id>');
+  // the keyboard on the tab row already did this
+  assert.match(about, /aboutTab\.value = TABS\[to\]\.id;\s*document\.getElementById\(`about-tab-\$\{TABS\[to\]\.id\}`\)\?\.focus\(\);/, 'the arrow keys of the tab row focus the tab they select');
 });
 
 test('the fourth "does not do" bullet says no freight rate is printed, with the calculator clause the Method tab has', () => {

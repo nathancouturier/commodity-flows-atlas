@@ -25,7 +25,7 @@ agriculture — and of **freight**, the shipping that moves them.
 
 Every figure carries its source and year (hover it, or see the detail panel).
 No live vessel positions are used. Credits and licences are in the About window (Sources and
-Notices tabs) and in [`NOTICE.md`](NOTICE.md).
+Notices tabs) and in [`NOTICE.md`](NOTICE.md); a Guide tab describes the controls, the legend and the keys.
 
 ## Repository layout
 

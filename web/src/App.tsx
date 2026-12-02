@@ -73,8 +73,10 @@ function useEscape() {
         e.preventDefault();
         return;
       }
-      // 2. price drawer
+      // 2. price drawer; while its price board is open the board closes first, by the drawer's own handler.
+      // The board's state is the drawer's own: it is read from the class the drawer sets.
       if (priceDrawer.value) {
+        if (document.querySelector('.pd.pd-board-open')) return;
         const close = (prices as { closePrices?: () => void }).closePrices;
         if (close) close();
         else priceDrawer.value = null;
