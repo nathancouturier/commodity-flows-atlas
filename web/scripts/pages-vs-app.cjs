@@ -59,7 +59,7 @@ const kindOf = (fact) =>
         ? 'line'
         : /^route:[^:]+:(?:notes|cargoNote)$|^event:[^:]+:(?:summary|impact|checked)$/.test(fact)
           ? 'prose'
-          : /^event:[^:]+:credit$/.test(fact)
+          : /^(?:event|chokepoint):[^:]+:credit$/.test(fact)
             ? 'credit'
             : /:summary\./.test(fact) ? 'tile' : /\.rows\.\d+$/.test(fact) ? 'row' : /:shares\.\d+\.f$/.test(fact) ? 'flow' : /^alert:/.test(fact) ? 'banner' : 'line';
 
@@ -129,6 +129,8 @@ async function settled(page, selector) {
       const open = await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Open on the map')?.getAttribute('href'));
       const pageText = norm(await page.evaluate(() => document.body.innerText));
       const lede = await page.evaluate(() => document.querySelector('.lede')?.textContent ?? '');
+      // the line under a passage's summary: the pages it rests on, as the app prints them under it
+      const ledeSource = await page.evaluate(() => document.querySelector('.lede + .srcl')?.textContent ?? '');
       const sourceHrefs = await page.evaluate(() => [...document.querySelectorAll('.srcl a')].map((a) => a.getAttribute('href')));
       const h1 = await page.evaluate(() => document.querySelector('h1')?.textContent ?? '');
       const scrollW = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
@@ -181,6 +183,10 @@ async function settled(page, selector) {
         // the page has no heading of a block the app has and the page leaves out
         if (/\b(?:companies headquartered|operators|main infrastructure|largest|basket)\b/i.test(pageText)) missing.push('LEAK: a heading of a block the page leaves out');
       }
+      if (rel.startsWith('passage/') && ledeSource) {
+        if (!text.includes(norm(lede))) missing.push(`the summary "${lede.slice(0, 60)}" is not in the app`);
+        if (!text.includes(norm(noLicence(ledeSource)))) missing.push(`the line under the summary "${noLicence(ledeSource).slice(0, 120)}" is not in the app`);
+      }
       if (rel.startsWith('event/')) {
         if (!text.includes(norm(lede))) missing.push(`the dates "${lede}" are not in the app`);
         const appHrefs = await app.evaluate(() => [...document.querySelectorAll('.src-line a')].map((a) => a.getAttribute('href')));
@@ -210,7 +216,9 @@ async function settled(page, selector) {
         } else if (kind === 'prose') {
           if (!text.includes(value)) missing.push(`${f.fact}: the text "${f.value.slice(0, 80)}" is not in the app`);
         } else if (kind === 'credit') {
-          if (!/^Text adapted from Wikipedia/.test(f.value) || !sourceHrefs.some((h) => /^https:\/\/en\.wikipedia\.org\//.test(h))) missing.push(`${f.fact}: a credit to Wikipedia on a page whose source is not a Wikipedia article`);
+          // an event's source is a link to the article; a passage's summary rests on pages the app names under it ("Wikipedia, Cape Horn")
+          const grounded = f.fact.startsWith('chokepoint:') ? text.includes('wikipedia, ') : sourceHrefs.some((h) => /^https:\/\/en\.wikipedia\.org\//.test(h));
+          if (!/^Text adapted from Wikipedia/.test(f.value) || !grounded) missing.push(`${f.fact}: a credit to Wikipedia on a page whose source is not a Wikipedia article`);
         } else if (kind === 'row') {
           if (!near(text, norm(f.label), value)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
           if (!text.includes(year)) missing.push(`${f.fact}: the year ${year} is not in the app`);
@@ -228,7 +236,10 @@ async function settled(page, selector) {
           if (!near(text, norm(f.label), value, 200)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
           const [head, ...method] = f.note.split(/(?<!\b(?:incl|excl))\. /); // a basis may hold an abbreviation ("incl. lignite")
           // what follows the first words of the note: the method of an estimate, the line's own note, the warning of its table (the app joins them with a full stop after a text that may end with one: the page does not print the second)
-          if (method.length && !text.replace(/[,;]? see the notes of the page(?=[).;,]|$)/g, '').replace(/\.\. /g, '. ').includes(norm(method.join('. ')))) missing.push(`${f.fact}: the words under the line "${method.join('. ').slice(0, 80)}" are not in the app`);
+          // the page drops the app's pointers to places it does not have, and says in one sentence that a clause naming another publisher's figure was taken out
+          const said = method.filter((m) => !/^One clause of this note cites a figure of another publisher and is not reprinted here\.?$/.test(m));
+          const pointers = (t) => t.replace(/\s*\((?:see the notes(?: of the page| on the commodity page)?|method in the About window)\)/gi, '').replace(/[,;]? see the notes (?:of the page|on the commodity page)(?=[).;,]|$)/gi, '');
+          if (said.length && !pointers(text).replace(/\.\. /g, '. ').includes(norm(said.join('. ')))) missing.push(`${f.fact}: the words under the line "${said.join('. ').slice(0, 80)}" are not in the app`);
           const [share, ...rest] = head.split(' · ');
           if (!near(text, norm(f.label), norm(share), 300)) missing.push(`${f.fact}: "${f.label}" with "${share}" is not in the app`);
           if (!near(text, norm(f.label), year, 400)) missing.push(`${f.fact}: the year ${year} beside "${f.label}" is not in the app`);

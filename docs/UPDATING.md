@@ -228,6 +228,20 @@ download from your machine too, download the archive by hand from the BACI page
 (http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), put it in `raw/baci/`, and run the same command:
 a complete archive already on disk is not downloaded again.
 
+After a new version, also record the date of last update that CEPII's page gives for it: in `pipeline/cache/source_editions.json`, the entry `baci` takes
+the new `edition` (the version as the status file writes it, "V202601"), the `updated` date, the day it was `read`, the page's own words in `text` and a
+sentence in `how`. Until it does, the citation of CEPII's entry is not built (the pages print the publisher and the data year, and the licence text says why):
+the date of the previous version is never used for the new one.
+
+### Citations the FAO's and CEPII's terms ask for
+
+`pipeline/common/cite.py` builds each citation from recorded facts, and `update_sources()` of `pipeline/commodities/build_commodities.py` writes it into `data/sources.json`
+(field `cite`). The FAO's year of last update is the year of the `Last-Modified` header of the bulk file: `pipeline/commodities/fetch_external.py` prints the day of that header
+for each file it downloads and the yearly job records it as `state.fao_updated` of the `faostat-wna` entry of `data/_status/updates.json`, replacing the earlier record
+(an answer with no readable header records none, and the download does not fail). The header read by hand on 2 December 2026, with how it was read, is in
+`pipeline/cache/source_editions.json`; it counts only for a download made between the date of the header and the day it was read, so the first download after that day is
+cited from its own header. The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
+
 ### Pages read by hand
 
 `pipeline/common/release_watch.json` lists the yearly pages whose figures are entered by hand and the release each

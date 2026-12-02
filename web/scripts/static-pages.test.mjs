@@ -15,7 +15,7 @@ import { test } from 'node:test';
 import { BUDGET } from './check-size.mjs';
 import { buildPages, formatWarning, LEFT_OUT_CODES, PAGE_TOKENS, readSiteData, renderCss, renderList, renderPage, renderSitemap, writePages } from './pages.mjs';
 import { applyIntro, noticeText, readTokens, siteBuild, siteName, TOKEN_NAMES } from './site-build.mjs';
-import { dataLine, HELD_BACK, hashFor, namesHeldSource, NOT_REPRINTED, pageTitle, printable, routeTitle } from '../src/lib/pageFacts.ts';
+import { CLAUSE_TAKEN, clausesOf, dataLine, HELD_BACK, hashFor, namesHeldSource, NOT_REPRINTED, pageTitle, printable, reprint, routeTitle, withoutPointer } from '../src/lib/pageFacts.ts';
 import { checkedText, fmtEventDate } from '../src/lib/eventText.ts';
 import { licenceShort } from '../src/lib/licence.ts';
 import { fig as figText, pct } from '../src/lib/figureText.ts';
@@ -235,6 +235,8 @@ function factExists(fact) {
     const cp = site.chokepoints.find((c) => c.id === id);
     if (!cp) return false;
     if (rest === 'limits') return !!cp.limits;
+    // the credit of a summary adapted from a Wikipedia article: there is one when a page the summary rests on is one
+    if (rest === 'credit') return !!cp.summarySrc?.some((x) => /^wikipedia/.test(x.s) || hostOf(x.url) === 'en.wikipedia.org');
     const m = /^shares\.(\d+)\.f$/.exec(rest);
     return !!(m && cp.shares?.[Number(m[1])]?.f);
   }
@@ -300,11 +302,45 @@ test('every figure carries a data-fact path that exists in the data, and its clo
       if (['tile', 'row', 'fig'].includes(r.kind)) assert.ok(r.refs.every((x) => x.y != null && x.y !== ''), `${where}: ${r.fact} has no year`);
     }
     if (!p.facts.sources.length) assert.equal(line, '', `${where}: a page with no source has no Data line`);
-    for (const id of p.facts.sources) assert.ok(line.includes(registry[id].publisher), `${where}: the closing line does not name ${id} (${registry[id].publisher})`);
+    for (const id of p.facts.sources) assert.ok(line.includes(registry[id].cite ?? registry[id].publisher), `${where}: the closing line does not name ${id} (${registry[id].cite ?? registry[id].publisher})`);
     assert.equal(line, dataLine(p.facts.sources, registry), where);
     assert.match(html, /<a href="[^"]*NOTICE\.md">Sources and licences: NOTICE\.md<\/a>/, where);
   }
   assert.ok(n > 100, 'figures were checked');
+});
+
+test('every page that prints a figure or a sourced text ends with one line of credits; a passage names every publisher of the pages its summary rests on, with the licence short name', () => {
+  const line = (p) => decode(/<p class="data">([\s\S]*?)<\/p>/.exec(pageHtml(p))?.[1] ?? '');
+  let figures = 0;
+  let summaries = 0;
+  for (const p of built.pages) {
+    const f = p.facts;
+    const rows = f.blocks.flatMap((b) => b.rows);
+    // a figure (a tile, a row, a published figure, a size band), a text that carries a source, or a summary that rests on pages
+    const prints = rows.some((r) => ['tile', 'row', 'fig', 'range'].includes(r.kind) || r.refs.length > 0) || !!f.descriptionSource;
+    if (prints) {
+      figures++;
+      assert.ok(line(p).length > 0, `${p.dir}/${p.slug}: prints a figure or a sourced text and has no closing line`);
+    }
+    if (p.dir !== 'passage' || !f.description) continue;
+    // the summary of a passage: the pages it rests on are the data's own (`summarySrc`), none is the passage's own source
+    const cp = site.chokepoints.find((c) => c.id === p.id);
+    summaries++;
+    assert.ok(cp.summarySrc?.length, `${p.id}: a summary is printed with no page it rests on`);
+    for (const x of cp.summarySrc) {
+      assert.ok(f.sources.includes(x.s), `${p.id}: ${x.s} is a page of the summary and not a source of the page`);
+      // a source that has a citation is named by it (its publisher's own form), any other by its publisher and the licence short name
+      const credit = registry[x.s].cite ?? `${registry[x.s].publisher} (${licenceShort(registry[x.s].licence)})`;
+      assert.ok(line(p).includes(credit), `${p.id}: the closing line does not carry "${credit}"`);
+      assert.ok(f.descriptionSource.includes(x.label), `${p.id}: the line under the summary does not name ${x.label}`);
+    }
+    // a Wikipedia article among the pages: the credit of adapted text, as an event page has it
+    const wiki = cp.summarySrc.some((x) => /^wikipedia/.test(x.s) || hostOf(x.url) === 'en.wikipedia.org');
+    assert.equal(rows.some((r) => r.fact === `chokepoint:${p.id}:credit` && /^Text adapted from Wikipedia/.test(r.value)), wiki, `${p.id}: the credit of text adapted from Wikipedia`);
+    assert.ok(!(cp.s !== 'atlas' && f.sources.includes(cp.s) && !cp.summarySrc.some((x) => x.s === cp.s) && !rows.some((r) => r.refs.some((x) => x.s === cp.s))), `${p.id}: the passage's own source is credited and nothing of it is printed`);
+  }
+  dataCheck(summaries > 0, 'static pages: no passage page prints a summary');
+  assert.ok(figures > 100, 'pages that print a figure were checked');
 });
 
 test('the closing line of a page whose figures come from two sources names both, with the licence short name each carries in the registry', () => {
@@ -312,7 +348,7 @@ test('the closing line of a page whose figures come from two sources names both,
   assert.ok(two.length > 0, 'a real page rests on two sources');
   for (const p of two.slice(0, 20)) {
     const line = decode(/<p class="data">([\s\S]*?)<\/p>/.exec(pageHtml(p))[1]);
-    for (const id of p.facts.sources) assert.ok(line.includes(registry[id].publisher), `${p.dir}/${p.slug}: ${id}`);
+    for (const id of p.facts.sources) assert.ok(line.includes(registry[id].cite ?? registry[id].publisher), `${p.dir}/${p.slug}: ${id}`);
   }
   // a made page, two made sources
   const reg = { a: { id: 'a', publisher: 'Alpha Agency', licence: 'CC BY 4.0' }, b: { id: 'b', publisher: 'Beta Board', licence: 'Etalab Open Licence 2.0' } };
@@ -329,7 +365,7 @@ test('no figure is typed in the template: what a page says outside the words of 
     let text = ` ${textOf(body)} `;
     // the words of a row that link into the app are a link of their own in the document: the words before and after them are known texts
     const valueParts = (r) => (r.inApp && r.value.includes(r.inApp) ? [r.value.slice(0, r.value.indexOf(r.inApp)), r.inApp, r.value.slice(r.value.indexOf(r.inApp) + r.inApp.length)].map((x) => x.trim()) : [r.value]);
-    const known = [f.title, f.kicker, f.description, ...f.blocks.flatMap((b) => [b.heading, ...b.rows.flatMap((r) => [r.label, ...valueParts(r), r.source, r.note ?? ''])]), ...f.links.map((l) => l.name), ...f.links.flatMap((l) => (l.group ? [l.group] : [])), ...(f.sourceLinks ?? []).map((l) => l.label), dataLine(f.sources, registry), NAME];
+    const known = [f.title, f.kicker, f.description, f.descriptionSource ?? '', ...f.blocks.flatMap((b) => [b.heading, ...b.rows.flatMap((r) => [r.label, ...valueParts(r), r.source, r.note ?? ''])]), ...f.links.map((l) => l.name), ...f.links.flatMap((l) => (l.group ? [l.group] : [])), ...(f.sourceLinks ?? []).map((l) => l.label), dataLine(f.sources, registry), NAME];
     // the page's own text has its spaces folded (a figure keeps no break inside it), the facts' have not
     for (const s of known.filter(Boolean).map((k) => k.replace(/\s+/g, ' ')).sort((a, b) => b.length - a.length)) text = text.split(s).join(' ');
     assert.ok(!/\d/.test(text), `${p.dir}/${p.slug}: text that is neither in the facts nor a fixed word holds a digit: "${text.replace(/\s+/g, ' ').trim().slice(0, 120)}"`);
@@ -804,11 +840,18 @@ test('a country page prints the lines of its profile as the profile gives them, 
         assert.equal(r.value, figText({ v: e.v, u: e.u, y: e.y, s: e.s, ...(e.est ? { est: true } : {}) }), `${r.fact}: value and unit`);
         assert.equal(r.source, `${registry[e.s].publisher} · ${e.y}`, `${r.fact}: publisher and year`);
         assert.ok(r.note.startsWith(`${pct(e.share, e.v > 0)} of world`), `${r.fact}: share`);
-        // under the line the application prints the line's own note (an estimate's is the method) and the warning of its table: the page prints the same words, unless one names a source the rule leaves out
-        for (const t of [e.est ? undefined : e.n, e.warn].filter(Boolean)) {
-          const said = t.replace(/[,;]? see the notes of the page(?=[).;,]|$)/i, '').replace(/\.$/, '');
-          assert.equal(r.note.includes(said), !namesHeldSource(t), `${r.fact}: the words "${said.slice(0, 40)}" under the line`);
-        }
+        // under the line the application prints the line's own note (an estimate's is the method) and the warning of its table: the page prints the same words, clause by clause, without
+        // the clauses that name a source the rule leaves out and, when it took one out, with the one sentence that says so
+        const texts = [e.est ? undefined : e.n, e.warn].filter(Boolean).map(withoutPointer);
+        const taken = reprint(texts).taken > 0;
+        assert.equal(r.note.endsWith(CLAUSE_TAKEN), taken, `${r.fact}: the sentence that says a clause was taken out`);
+        assert.equal(r.note.split(CLAUSE_TAKEN).length - 1, taken ? 1 : 0, `${r.fact}: the sentence is there once`);
+        for (const t of texts)
+          for (const c of clausesOf(t)) {
+            const said = c.text.replace(/\.$/, '');
+            if (namesHeldSource(c.text)) assert.ok(!r.note.includes(said), `${r.fact}: the clause "${said.slice(0, 40)}" names a source the rule leaves out and is on the page`);
+            else if (!/^[A-Za-z]+ flag: [A-Z]$/.test(c.text)) assert.ok(r.note.includes(said), `${r.fact}: the words "${said.slice(0, 40)}" under the line`);
+          }
         assert.equal(printable(registry[e.s]), true);
         assert.ok(!stillHeld(e.s) && !/^baltic|^portwatch|^wna$/.test(e.s), `${r.fact}: ${e.s}`);
         n++;

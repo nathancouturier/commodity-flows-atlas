@@ -6,7 +6,7 @@
  *    four-digit year or a quarter, half or fiscal year (`2Q26`, `1H25`, `FY25`, `28 days to 2026-11-22`); `y: null`, `undated`
  *    and `n/a` are refused,
  *  - every figure of the atlas ({v, s: "atlas"}) carries a note `n` or a `basis` that says how it was made or what it counts,
- *  - a registry entry's `released`, `pageUpdated` and `published` are real ISO days (YYYY-MM-DD), and its `version` a text,
+ *  - a registry entry's `released`, `pageUpdated` and `published` are real ISO days (YYYY-MM-DD), and its `version` a text; its `cite` (the citation its publisher's terms ask for), when it has one, a text that says something,
  *  - every chokepoint with a PortWatch counter has a complete weekly series file, and chokepoint-lanes.json only
  *    names chokepoints that exist,
  *  - the weekly port traffic files (freight/port-traffic, rules in scripts/port-traffic-rules.mjs): each file follows its
@@ -76,6 +76,7 @@ function checkRegistry() {
       if (k in e && !isoDay(e[k])) errors.push(`sources.json: ${e.id} has ${k} ${JSON.stringify(e[k])}, which is not an ISO day (YYYY-MM-DD)`);
     }
     if ('version' in e && !filled(e.version)) errors.push(`sources.json: ${e.id} has a version that is not a text: ${JSON.stringify(e.version)}`);
+    if ('cite' in e && !filled(e.cite)) errors.push(`sources.json: ${e.id} has a cite that is not a text: ${JSON.stringify(e.cite)}`);
   }
 }
 

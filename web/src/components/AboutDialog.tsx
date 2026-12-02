@@ -206,6 +206,7 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
                   </th>
                   <td data-label="Licence">
                     <LicenceText text={s.licence} />
+                    {s.cite && <small>Citation: {s.cite}</small>}
                   </td>
                   <td data-label="Vintage and updates">
                     {v && <span class="about-vintage">Data to <span class="num">{v}</span></span>}

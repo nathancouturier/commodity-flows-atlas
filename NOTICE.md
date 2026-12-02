@@ -45,7 +45,8 @@ It does not cover data. Data files kept in the repository follow the terms of th
   Industry, Science and Resources' Resources and Energy Quarterly (CC BY 4.0), all three credited below; `wna_uranium.json` is World Nuclear Association data
   (terms to be confirmed); `adjacency.json` is derived from Natural Earth ("in the public domain", as its terms of use say); `geom_cache.json` and
   `route_cache.json` hold computed routes (see the next section); `trade_checks.json` holds the findings of the atlas's
-  checks, which quote CEPII BACI, USDA PSD, EIA, USGS and IMF PortWatch figures under the terms of each.
+  checks, which quote CEPII BACI, USDA PSD, EIA, USGS and IMF PortWatch figures under the terms of each. `source_editions.json` records the version, the date of last update and the header text that CEPII's page and the FAO's two bulk files give, with where and when each
+  was read: dates the publishers state, noted by the atlas for the citations their terms ask for.
 
 ## The atlas's own figures: CC BY 4.0
 

@@ -90,6 +90,110 @@ export function namesHeldSource(text: string): boolean {
   return NAMES_HELD_SOURCE.test(text);
 }
 
+/** The one sentence a printed note ends with when a clause of it was taken out: a fact about the page, the same on every page. */
+export const CLAUSE_TAKEN = 'One clause of this note cites a figure of another publisher and is not reprinted here.';
+
+/** A word before a full stop that does not end a sentence: "i.e.", "e.g.", "incl.", "Dem. Rep. of the Congo", "No. 2". Single letters and initials ("U.S.") are tested apart. */
+const ABBREVIATION = /(?:^|[\s(])(?:(?:[A-Za-z]\.)*[A-Za-z]|i\.e|e\.g|incl|excl|approx|vs|No|Nos|Rep|Dem|St|Dr|Mr|Mrs|Ms|Inc|Ltd|Co|Corp|Jr|Sr|Fig)$/;
+
+/**
+ * A note in its clauses: each with the separator that follows it in the note ("; ", " · " or, after a full stop, " "; "" for the last). The note is cut at "; ", at " · " (the
+ * app joins a figure's note, its conversion's note and its table's warning with it) and after a full stop that ends a sentence (the next word begins with a capital, a digit or a
+ * bracket and the word before the stop is not an abbreviation), only outside brackets, so that a decimal ("1.5"), an abbreviation ("i.e.", "U.S.") and a list inside a bracket stay whole.
+ */
+export function clausesOf(text: string): { text: string; sep: string }[] {
+  const cut = (inBrackets: boolean): { text: string; sep: string }[] => {
+    const out: { text: string; sep: string }[] = [];
+    let depth = 0;
+    let from = 0;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === '(' || c === '[') depth++;
+      else if (c === ')' || c === ']') depth = Math.max(0, depth - 1);
+      if (inBrackets && depth > 0) continue;
+      let sep = '';
+      if (text.startsWith('; ', i)) sep = '; ';
+      else if (text.startsWith(' · ', i)) sep = ' · ';
+      else if (c === '.' && text[i + 1] === ' ' && /[A-Z0-9("\u201c]/.test(text[i + 2] ?? '') && !ABBREVIATION.test(text.slice(from, i))) {
+        out.push({ text: text.slice(from, i + 1), sep: ' ' });
+        from = i + 2;
+        continue;
+      }
+      if (sep) {
+        out.push({ text: text.slice(from, i), sep });
+        from = i + sep.length;
+        i = from - 1;
+      }
+    }
+    out.push({ text: text.slice(from), sep: '' });
+    return out.filter((x) => x.text.trim());
+  };
+  // a text with an unclosed bracket is cut as if it had none
+  const depthEnd = [...text].reduce((d, c) => (c === '(' || c === '[' ? d + 1 : c === ')' || c === ']' ? Math.max(0, d - 1) : d), 0);
+  return cut(depthEnd === 0);
+}
+
+/** "FAO flag: X": a bare flag, which means nothing without the list of the flags' meanings. Returns the letter. */
+const bareFlag = (clause: string): string | null => /^[A-Za-z]+ flag: ([A-Z])$/.exec(clause.trim())?.[1] ?? null;
+/** True when a clause is the list of the flags' meanings and gives this letter's. */
+const legendOf = (clause: string, letter: string): boolean => /\bflags?:/i.test(clause) && new RegExp(`(?:^|[ (,;])${letter} [a-z]`).test(clause);
+
+/**
+ * What a static page prints of a note or a warning (or of the several texts the application joins under a line): each text without the clauses that name a source the rule
+ * leaves out, and without a bare flag ("FAO flag: X") that no clause printed with it explains (the application explains the flags in the commodity's note; a country line
+ * does not carry it). The texts that remain are joined as the application joins them. When at least one clause that names such a source was taken out the result ends with
+ * `CLAUSE_TAKEN`, once (a flag taken out says nothing of another publisher, and has no sentence of its own); a text that loses nothing is returned as it is, and one that already
+ * ends with the sentence keeps it, once. `taken` counts the clauses taken out for naming a source, `flags` the flags taken out; `text` is '' when nothing is left (a note of which every clause was taken out is the sentence alone).
+ */
+export function reprint(notes: string | string[]): { text: string; taken: number; flags: number } {
+  let taken = 0;
+  let flags = 0;
+  let said = false;
+  const kept: string[] = [];
+  for (const note of Array.isArray(notes) ? notes : [notes]) {
+    if (!note) continue;
+    // a text that already ends with the sentence (one page's note was made of texts reprinted before) is read without it
+    const plain = note.endsWith(CLAUSE_TAKEN) ? note.slice(0, note.length - CLAUSE_TAKEN.length).trim() : note;
+    if (plain !== note) said = true;
+    const clauses = clausesOf(plain);
+    const keep = clauses.map((c) => !namesHeldSource(c.text));
+    taken += keep.filter((k) => !k).length;
+    clauses.forEach((c, i) => {
+      const letter = bareFlag(c.text);
+      if (letter && keep[i] && !clauses.some((o, j) => j !== i && keep[j] && legendOf(o.text, letter))) {
+        keep[i] = false;
+        flags++;
+      }
+    });
+    if (keep.every(Boolean)) {
+      if (plain) kept.push(plain);
+      continue;
+    }
+    let out = '';
+    let gap = '';
+    clauses.forEach((c, i) => {
+      if (!keep[i]) {
+        // the separator that stood before the next clause is the one this clause had after it
+        gap = c.sep;
+        return;
+      }
+      if (out) {
+        const before = gap || ' ';
+        // a sentence that ended before the clause taken out ends here too
+        if (before === ' ' && !/[.!?]$/.test(out)) out += '.';
+        out += before;
+      }
+      out += c.text;
+      gap = c.sep;
+    });
+    out = out.trim().replace(/\s*[;·]$/, '').trim();
+    if (out) kept.push(out);
+  }
+  const join = (all: string, t: string) => (all ? `${all}${/[.!?]$/.test(all) ? ' ' : '. '}${t}` : t);
+  const text = kept.reduce(join, '');
+  return { text: taken || said ? join(text, CLAUSE_TAKEN) : text, taken, flags };
+}
+
 /** The licence short name beside text adapted from a share-alike source (Wikipedia), read from the registry's text; '' for any other. */
 export function shareAlike(id: string, sources: Registry): string {
   const short = licenceShort(sources[id]?.licence);
@@ -312,13 +416,16 @@ export function hashFor(kind: PageKind, id: string): string {
 
 // ---------------------------------------------------------------- the closing line
 
-/** "Data: U.S. Energy Information Administration (Public domain); CEPII (Etalab Open Licence 2.0)": the publisher and the licence short name of every source of the page's figures, in the order of first use; nothing for a page with no source. */
+/**
+ * "Data: U.S. Energy Information Administration (Public domain); CEPII (Etalab Open Licence 2.0)": the publisher and the licence short name of every source of the page's figures, in the order of
+ * first use; nothing for a page with no source. A source whose entry carries a `cite` (the citation its publisher's terms ask for) is credited by it, in place of the publisher and the licence.
+ */
 export function dataLine(sourceIds: string[], sources: Registry): string {
   if (!sourceIds.length) return '';
   const parts: string[] = [];
   for (const id of sourceIds) {
     const s = sources[id];
-    const p = `${s?.publisher ?? id}${s ? ` (${licenceShort(s.licence)})` : ''}`;
+    const p = s?.cite?.trim() ? s.cite.trim() : `${s?.publisher ?? id}${s ? ` (${licenceShort(s.licence)})` : ''}`;
     if (!parts.includes(p)) parts.push(p);
   }
   return `Data: ${parts.join('; ')}`;
@@ -381,6 +488,8 @@ export interface PageFacts {
   kicker: string;
   /** the page's own words, printed under the heading */
   description: string;
+  /** the line under the description when its words rest on pages (a passage's summary): the application's own "Sources: ..." line, from `pagesLine` */
+  descriptionSource?: string;
   /** the meta and Open Graph description */
   meta: string;
   blocks: FactBlock[];
@@ -436,7 +545,7 @@ class Page {
   }
   /**
    * A figure: printed when the rule passes, else left out. A figure of the atlas whose basis (its note, or its table's) names a source
-   * the rule leaves out is left out; the note of any figure that names such a source is not printed.
+   * the rule leaves out is left out; the clauses of its note that name such a source are not printed (`reprint`: the figure stays with the rest of its note).
    */
   fig(heading: string, row: Omit<FactRow, 'refs'>, f: Fig, s = f.s, basis = f.n): void {
     const why = printableReason({ ...f, s }, this.sources) ?? (s === 'atlas' && basis && namesHeldSource(basis) ? 'derived from a source the rule leaves out' : null);
@@ -444,9 +553,14 @@ class Page {
       this.skip(row.fact, why, s);
       return;
     }
-    if (row.note && namesHeldSource(row.note)) {
-      this.skip(`${row.fact}:note`, 'note names a source the rule leaves out', s, 0);
-      row = { ...row, note: undefined };
+    if (row.note) {
+      row = { ...row, note: withoutPointer(row.note) };
+      const r = reprint(row.note!);
+      if (r.taken || r.flags) {
+        if (r.taken) this.skip(`${row.fact}:note`, 'note names a source the rule leaves out', s, 0);
+        if (r.flags) this.skip(`${row.fact}:flag`, 'flag without its meaning on the page', s, 0);
+        row = { ...row, note: r.text || undefined };
+      }
     }
     this.add(heading, { ...row, fig: f, refs: [{ s, y: f.y }] });
   }
@@ -469,6 +583,14 @@ function pagesSource(pages: PageRef[], sources: Registry): string {
     })
     .join(' · ');
 }
+
+/** The line the application prints under a block of sentences: "Sources: " (one page: "Source: ") and the pages as `pagesSource` writes them. */
+function pagesLine(pages: PageRef[], sources: Registry): string {
+  return `${pages.length > 1 ? 'Sources' : 'Source'}: ${pagesSource(pages, sources)}`;
+}
+
+/** True for a page that is an article of English Wikipedia: its registry id says so or its address is on that host. */
+const isWikipedia = (p: PageRef): boolean => /^wikipedia/.test(p.s) || sourceHost(p.url) === 'en.wikipedia.org';
 
 /** Why a block of sentences may not be printed: it needs at least one page and every page must pass; the text must not name a source the rule leaves out. */
 function pagesReason(pages: PageRef[] | undefined, text: string, sources: Registry): { why: string; s?: string } | null {
@@ -505,8 +627,16 @@ function methodNote(row: { n?: string }, table: Ranked, mark: string): string {
   return n && METHOD_NOTE.test(n) ? withoutPointer(n) : mark;
 }
 
-/** The app's Notes section does not exist on a page: a pointer to it is dropped, the rest of the sentence stands. */
-const withoutPointer = (t: string): string => t.replace(/[,;]? see the notes of the page(?=[).;,]|$)/i, '');
+/**
+ * The words of the application that point to a place a static page does not have are dropped and the rest of the sentence stands: its Notes section ("see the notes of the page",
+ * "(see the notes on the commodity page)"), its About window ("(method in the About window)") and the note of a table row, which the application shows as a tooltip and the page does not print
+ * ("which each row's note gives").
+ */
+export const withoutPointer = (t: string): string =>
+  t
+    .replace(/\s*\((?:see the notes(?: of the page| on the commodity page)?|method in the About window)\)/gi, '')
+    .replace(/[,;]? see the notes (?:of the page|on the commodity page)(?=[).;,]|$)/gi, '')
+    .replace(/, which each row's note gives(?=[ ).;,]|$)/g, '');
 
 const TILES = ['production', 'exports', 'reserves', 'consumption', 'seaborne'] as const;
 const TABLES = ['production', 'exports', 'imports'] as const;
@@ -541,10 +671,6 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
         if (namesHeldSource(f.alt.n)) {
           a = altKpi({ ...f, alt: undefined });
           p.skip(`${fact}.alt`, 'derived from a source the rule leaves out', f.alt.s, 0);
-        } else if (f.n && namesHeldSource(f.n)) {
-          // the note of the figure itself is left out by `fig`; the conversion's own note stays beside its value
-          p.skip(`${fact}:note`, 'note names a source the rule leaves out', f.s, 0);
-          a = { ...a, note: f.alt.n };
         }
       }
       p.fig('Key figures', { label: labels[k], value: a.value ?? fmtFig(f), source: a.sub ?? factSource(f, sources), note: a.note, fact, kind: 'tile' }, f);
@@ -606,11 +732,10 @@ const kindLabel = (k: string) => `${k.charAt(0).toUpperCase()}${k.slice(1)} chok
  */
 export function passageFacts(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Catalog = {}): PageFacts | null {
   if (!cp.summary) return null;
-  const { p, summary } = passagePage(cp, alerts, sources, cat);
+  const { p, summary, summarySource } = passagePage(cp, alerts, sources, cat);
   // links alone do not make a page: with no sentence and no figure of its own the page is not written
   if (!summary && !p.blocks.length) return null;
   const id = cp.id;
-  if (summary && !sourceReason(cp.s, sources)) p.refs.push({ s: cp.s });
   const links: FactLink[] = [];
   const evIds = new Set(cp.events ?? []);
   for (const e of cat.events ?? []) if (evIds.has(e.id) || e.chokepoints?.includes(id)) links.push({ kind: 'event', id: e.id, name: e.title });
@@ -625,11 +750,11 @@ export function passageFacts(cp: Chokepoint, alerts: Alert[], sources: Registry,
   const blocks = [...(p.blocks.some((b) => b.heading === 'Active disruption') ? ['active disruption'] : []), ...(p.blocks.some((b) => b.heading === 'Published flows') ? ['published flows'] : []), ...(p.blocks.some((b) => b.heading === 'Physical limits') ? ['physical limits'] : [])];
   const meta = metaDescription('passage', { name: cp.name, label: kindLabel(cp.kind), text: summary || null, blocks, figures: blocks.length > 0, related: links.length > 0 });
   if (!meta) return null;
-  return { title: cp.name, kicker: `Chokepoint · ${cp.kind}`, description: summary, meta, blocks: p.blocks, links, hash: hashFor('chokepoint', id), sources: p.ids(), left: p.left };
+  return { title: cp.name, kicker: `Chokepoint · ${cp.kind}`, description: summary, ...(summarySource ? { descriptionSource: summarySource } : {}), meta, blocks: p.blocks, links, hash: hashFor('chokepoint', id), sources: p.ids(), left: p.left };
 }
 
-/** The blocks of a passage page and its summary as the page prints it ('' when the summary names a source the rule leaves out). */
-function passagePage(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Catalog): { p: Page; summary: string } {
+/** The blocks of a passage page, its summary as the page prints it ('' when it may not be printed) and the line of the pages the summary rests on. */
+function passagePage(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Catalog): { p: Page; summary: string; summarySource: string } {
   const p = new Page('passage', sources);
   const id = cp.id;
   for (const a of alerts.filter((x) => x.chokepoints.includes(id))) {
@@ -649,11 +774,23 @@ function passagePage(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Ca
     if (r) p.skip(fact, r.why, r.s);
     else p.add('Physical limits', { label: 'Limits', value: cp.limits, source: pagesSource(cp.limitsSrc!, sources), fact, kind: 'text', refs: cp.limitsSrc!.map((x) => ({ s: x.s, y: pageDateToken(x) ?? undefined })) });
   }
-  // the summary is the atlas's own sentence about the passage; like every other block of words it is not printed when it names a source the rule leaves out
-  // (several summaries say that the passage is one of those counted by IMF PortWatch, with their count); its source, when it passes, is credited with the figures
-  const held = namesHeldSource(cp.summary);
-  if (held) p.skip(`chokepoint:${id}:summary`, 'names a source the rule leaves out', cp.s, 0);
-  return { p, summary: held ? '' : cp.summary };
+  // the summary is the atlas's own sentence about the passage, and it rests on the pages `summarySrc` names (the application prints them under it): like every other block of
+  // words it is printed only when it names no source the rule leaves out and every page it rests on passes the rule (several summaries say that the passage is one of those
+  // counted by IMF PortWatch, with their count). The passage's own `s` is the source of its figures, not the credit of these words: the pages are.
+  const why = namesHeldSource(cp.summary) ? { why: 'names a source the rule leaves out', s: undefined } : pagesReason(cp.summarySrc, cp.summary, sources);
+  if (why) {
+    p.skip(`chokepoint:${id}:summary`, why.why, why.s, 0);
+    return { p, summary: '', summarySource: '' };
+  }
+  const pages = cp.summarySrc!;
+  p.refs.push(...pages.map((x) => ({ s: x.s, y: pageDateToken(x) ?? undefined })));
+  // text adapted from a Wikipedia article carries its credit and its licence, as an event's does
+  const wiki = pages.find(isWikipedia);
+  if (wiki) {
+    const sa = shareAlike(wiki.s, sources);
+    p.add('Source', { label: '', value: `Text adapted from Wikipedia${sa ? ` (${sa})` : ''}`, source: '', fact: `chokepoint:${id}:credit`, kind: 'text', refs: [{ s: wiki.s }] });
+  }
+  return { p, summary: cp.summary, summarySource: pagesLine(pages, sources) };
 }
 
 /**
@@ -663,7 +800,7 @@ function passagePage(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Ca
 export function passageWhy(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Catalog = {}): { code: 'no-description' | 'rule' | 'bounds'; reason: string } | null {
   if (!cp.summary) return { code: 'no-description', reason: 'it has no summary' };
   const { p, summary } = passagePage(cp, alerts, sources, cat);
-  if (!summary && !p.blocks.length) return { code: 'rule', reason: 'its summary names a source the rule leaves out and no figure or sentence of its own stands in its place: links alone do not make a page' };
+  if (!summary && !p.blocks.length) return { code: 'rule', reason: 'its summary names a source the rule leaves out, or rests on a page that does not pass it, and no figure or sentence of its own stands in its place: links alone do not make a page' };
   return passageFacts(cp, alerts, sources, cat) ? null : { code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' };
 }
 
@@ -710,6 +847,8 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
   const fromBand = usable(bandSource, z.n);
   const description = fromBand ?? usable(v.s, v.notes);
   if (!description) return null;
+  // the sentences the page prints from the data's own words, to see whether they name Wikipedia (a figure quoted from an article is credited to it)
+  const printedWords: string[] = [description];
   const range = z.min > 0 ? `${fmt(z.min)}–${fmt(z.max)} ${u}` : `up to ${fmt(z.max)} ${u}`;
   const rangeSource = `${bandSource === 'atlas' ? 'Atlas convention' : shortSource(bandSource, sources)} · ${figureYear({ y: z.y, read: z.read })}`;
   const sa = (s: string) => (shareAlike(s, sources) ? ` (${shareAlike(s, sources)})` : '');
@@ -721,6 +860,7 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
     // When the lede is the first sentence of this note, the note is printed from its second sentence on.
     const said = sentencesOf(z.n ?? '').slice(fromBand ? 1 : 0);
     const kept = said.filter((t) => !namesHeldSource(t));
+    printedWords.push(...kept);
     if (kept.length < said.length) p.skip(`vessel:${id}:size:note`, 'note names a source the rule leaves out', bandSource, 0);
     p.add('Size', { label: 'Size range', value: range, source: `${rangeSource}${sa(bandSource)}`, note: kept.join(' ') || undefined, fact: `vessel:${id}:size`, kind: 'range', refs: [{ s: bandSource, y: bandYear }] });
   }
@@ -752,10 +892,16 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
   if (noteSentence && noteSentence !== description) {
     const why = sourceReason(v.s, sources) ?? (namesHeldSource(noteSentence) ? 'names a source the rule leaves out' : null);
     if (why) p.skip(`vessel:${id}:notes`, why, v.s);
-    else p.add('Notes', { label: '', value: noteSentence, source: `${shortSource(v.s, sources)}${sa(v.s)}`, fact: `vessel:${id}:notes`, kind: 'text', refs: [{ s: v.s }] });
+    else {
+      p.add('Notes', { label: '', value: noteSentence, source: `${shortSource(v.s, sources)}${sa(v.s)}`, fact: `vessel:${id}:notes`, kind: 'text', refs: [{ s: v.s }] });
+      printedWords.push(noteSentence);
+    }
   }
   // the description is printed whatever the rest of the page keeps: its source is credited with the figures
   p.refs.push(fromBand ? { s: bandSource, y: bandYear } : { s: v.s });
+  // a sentence that quotes an article of Wikipedia ("Wikipedia, Oil tanker") names it: the page then credits it with its licence, as the pages that rest on its articles do. The data
+  // record no month of reading for such a quotation inside a band the atlas set itself, so none is printed.
+  if (printedWords.some((t) => /\bWikipedia\b/.test(t)) && !p.ids().some((x) => shareAlike(x, sources)) && !sourceReason('wikipedia-vessel-classes', sources)) p.refs.push({ s: 'wikipedia-vessel-classes' });
   const links: FactLink[] = [];
   for (const rid of v.routes) {
     const rt = cat.routes?.find((x) => x.id === rid);
@@ -1014,8 +1160,10 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
       // above, then the warning of its table. A tooltip is not printed here: the line's `title` repeats the note, and the marks' titles explain the estimate. A text that
       // names a source the rule leaves out is not printed and is recorded below; the pointer to the notes of the page, a section a page does not have, is dropped.
       const under = [e.est ? undefined : e.n, e.warn].map((t, j) => ({ t: t ? withoutPointer(t) : '', what: j ? 'warning' : 'note' })).filter((x) => x.t);
-      const heldBack = under.filter((x) => namesHeldSource(x.t));
-      const said = under.filter((x) => !heldBack.includes(x)).map((x) => x.t);
+      // by clause: the clauses that name such a source are taken out and the rest is printed, with one sentence that says so (`reprint`)
+      const said = reprint(under.map((x) => x.t));
+      const heldBack = under.filter((x) => reprint(x.t).taken > 0);
+      const flagged = under.filter((x) => reprint(x.t).flags > 0);
       const named = nameOf(cat.commodities, e.k);
       // a line of the atlas that its profile, its own note or the notes of its commodity's own table say was made from a source the rule leaves out is left out with it
       const basis = e.s === 'atlas' ? [e.basis, e.n, ...atlasTableNotes(ctx.commodities?.[e.k], e.k, list, e.basis)].filter(Boolean).join(' ') : undefined;
@@ -1024,10 +1172,13 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
       const fact = `country:${entry.c}:${list}.${i}`;
       const had = p.blocks.find((b) => b.heading === heading)?.rows.length ?? 0;
       // the app joins the words under a line with a full stop: a note that ends with one is not followed by a second
-      const noted = [note, ...said].filter(Boolean).reduce((all, t) => (all ? `${all}${/[.!?]$/.test(all) ? ' ' : '. '}${t}` : t), '');
+      const noted = [note, said.text].filter(Boolean).reduce((all, t) => (all ? `${all}${/[.!?]$/.test(all) ? ' ' : '. '}${t}` : t), '');
       p.fig(heading, { label, value: fmtFig(f), source: factSource(f, sources), note: noted || undefined, fact, kind: 'row', ...to }, f, e.s, basis);
       if ((p.blocks.find((b) => b.heading === heading)?.rows.length ?? 0) === had) p.add(heading, { label, value: NOT_REPRINTED, source: '', fact, kind: 'text', ...to, refs: [] });
-      else for (const x of heldBack) p.skip(`${fact}:${x.what}`, 'names a source the rule leaves out', e.s, 0);
+      else {
+        for (const x of heldBack) p.skip(`${fact}:${x.what}`, 'names a source the rule leaves out', e.s, 0);
+        for (const x of flagged) p.skip(`${fact}:${x.what}:flag`, 'flag without its meaning on the page', e.s, 0);
+      }
     });
     if (lines.length > COUNTRY_LINES) p.add(heading, { label: '', value: goesOn(lines.length), source: '', fact: `country:${entry.c}:${list}.more`, kind: 'text', inApp: IN_APP, refs: [] });
   }

@@ -293,6 +293,8 @@ export function renderPage(ctx, page, address) {
     `<header class="head"><p class="kicker">${esc(f.kicker)}</p><h1>${esc(f.title)}</h1></header>`,
     banner,
     f.description ? `<p class="lede">${esc(f.description)}</p>` : '',
+    // the pages the description rests on, as the app prints them under it
+    f.descriptionSource ? `<p class="srcl">${esc(f.descriptionSource)}</p>` : '',
     blocks,
     orphan,
     links,

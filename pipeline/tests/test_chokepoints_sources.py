@@ -966,7 +966,8 @@ class TheEiaPageDateIsWrittenOnce(unittest.TestCase):
 
     def test_the_registry_copies_of_the_two_entries_say_the_same_in_all_three_files(self):
         for entry_id in ("eia-chokepoints", "sca-rules"):
-            main = self.registry[entry_id]
+            # `cite` is built by the registry's writer from recorded facts (pipeline/common/cite.py), not copied into the fragments
+            main = {k: v for k, v in self.registry[entry_id].items() if k != "cite"}
             for path in (SOURCES_FILE, SOURCES_FREIGHT):
                 copies = [s for s in load(path) if s["id"] == entry_id]
                 if copies:

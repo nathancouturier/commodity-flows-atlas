@@ -47,7 +47,8 @@
   "licence": "Etalab Open Licence 2.0, as the CEPII states on its BACI page at https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37 (page saved on 22 November 2026): \"Licence: Etalab 2.0\", with a link to the licence text (https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf). The same page gives the reference document to cite: \"Gaulier, G. and Zignago, S. (2010) BACI: International Trade Database at the Product-Level. The 1994-2007 Version. CEPII Working Paper, N°2010-23.\"",
   "update": "annual (January)",
   "access": "One zip (about 2.4 GB) from cepii.fr, reduced by pipeline/trade/extract_baci.py to pipeline/cache/baci_flows.csv.gz (years from 2002). The monthly job downloads it only when a newer version exists; CEPII can refuse cloud runners, so the refresh is normally run locally",
-  "use": "Flows, exports and imports, lanes (from 2005), route shares, 20-year history"
+  "use": "Flows, exports and imports, lanes (from 2005), route shares, 20-year history",
+  "cite": "CEPII, BACI, version 202601, last update 30 January 2026 (Etalab Open Licence 2.0)"
  },
  {
   "id": "wb-pink",
@@ -210,7 +211,8 @@
   "update": "irregular (last updated 3 March 2026)",
   "pageUpdated": "2026-03-03",
   "access": "Web page, read by hand",
-  "use": "Oil and LNG flows through chokepoints"
+  "use": "Oil and LNG flows through chokepoints",
+  "cite": "Source: U.S. Energy Information Administration (Mar 2026)"
  },
  {
   "id": "eia-steo-security",
@@ -298,10 +300,11 @@
   "name": "FAOSTAT Crops and livestock products (QCL)",
   "publisher": "Food and Agriculture Organization of the United Nations",
   "url": "https://www.fao.org/faostat/en/data/QCL",
-  "licence": "CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): \"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, ask for a citation in the format they give, and say that a database may hold data of third parties under other terms.",
+  "licence": "CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): \"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, say that the citation must follow a format they give (\"FAO. [YYYY (year of last update)]. [Name of database: Name of dataset]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0.\"), and say that a database may hold data of third parties under other terms.",
   "update": "annual",
   "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download at most every 80 days; the cocoa rows and the EU member-state crop rows are kept in pipeline/cache (pipeline/commodities/fetch_external.py --only crops)",
-  "use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union"
+  "use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
+  "cite": "FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0."
  },
  {
   "id": "wna",
@@ -555,10 +558,11 @@
   "name": "FAOSTAT Fertilizers by Product (RFB)",
   "publisher": "Food and Agriculture Organization of the United Nations",
   "url": "https://www.fao.org/faostat/en/data/RFB",
-  "licence": "CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): \"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, ask for a citation in the format they give, and say that a database may hold data of third parties under other terms.",
+  "licence": "CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): \"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, say that the citation must follow a format they give (\"FAO. [YYYY (year of last update)]. [Name of database: Name of dataset]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0.\"), and say that a database may hold data of third parties under other terms.",
   "update": "annual",
   "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, at most every 80 days (pipeline/commodities/fetch_external.py)",
-  "use": "Urea production in tonnes of product; potassium chloride production as a check on the potash units"
+  "use": "Urea production in tonnes of product; potassium chloride production as a check on the potash units",
+  "cite": "FAO. 2026. FAOSTAT: Fertilizers by Product. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/RFB Licence: CC-BY-4.0."
  },
  {
   "id": "icco",
@@ -658,6 +662,7 @@
   "licence": "Public domain (US Government); acknowledgment: \"Source: U.S. Energy Information Administration\"",
   "update": "quarterly and annual (the file read is dated 1 October 2026)",
   "access": "Bulk file COAL.zip downloaded by hand, series COAL.EXPORT_QTY read by pipeline/trade/extract_metcoal.py into small tracked files in pipeline/cache, never by a scheduled job",
-  "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page"
+  "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page",
+  "cite": "Source: U.S. Energy Information Administration (Oct 2026)"
  }
 ]
