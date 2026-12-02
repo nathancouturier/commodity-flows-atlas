@@ -11,6 +11,7 @@ import { fmt, fmtEst, TOUCH } from '../../lib/format';
 import { summary, tableOf, windowOf } from '../../lib/chartText';
 import { ChartTable } from './ChartTable';
 import { HUES } from '../../lib/palette';
+import { logSplits, tickLabels } from '../../lib/logAxis';
 import '../../styles/timechart.css';
 
 export interface TimeSeries {
@@ -102,6 +103,10 @@ export interface TimeChartProps {
   table?: boolean;
   /** per point of `x`: what the table says of that point (its Note column) */
   notes?: (string | undefined)[];
+  /** the vertical scale (and the second one) is logarithmic, base 10; ignored for bars and stacked areas. The caller has checked that every value is above zero */
+  logY?: boolean;
+  /** the unit written along each vertical axis (y: the left one, y2: the right one) */
+  axisLabels?: { y?: string; y2?: string };
 }
 
 export const DAY = 86400;
@@ -234,6 +239,9 @@ export function TimeChart(props: TimeChartProps) {
   cbRef.current = { onRange: props.onRange, onCursor: props.onCursor, onMarker: props.onMarker, view: props.view };
   const yZero = props.yZero !== false;
   const hasY2 = series.some((s) => s.scale === 'y2');
+  const logY = !!props.logY && !bars && !stacked;
+  const labelY = props.axisLabels?.y;
+  const labelY2 = props.axisLabels?.y2;
 
   const xMin = x[0];
   const xMax = x[x.length - 1];
@@ -279,6 +287,12 @@ export function TimeChart(props: TimeChartProps) {
         }
         return [stacked || bars || mn > 0 ? Math.min(0, mn) : mn, mx + (mx - Math.min(0, mn)) * 0.08 || 1];
       };
+      // uPlot's own log range would round out to whole decades (5,000 to 15,000 would become 1,000 to 100,000)
+      const logRange = (_u: uPlot, mn: number, mx: number): [number, number] => [mn / 1.08, mx * 1.08];
+      // the unit along the axis: uPlot adds the label's own size to the axis, so the tick labels keep the width they have
+      const axisLab = (label?: string) => (label ? { label, labelSize: 14, labelFont: MONO } : {});
+      // on a log axis uPlot hands null ticks to `values`: tickLabels lets them through
+      const logAxis = logY ? { splits: (_u: uPlot, _ai: number, mn: number, mx: number) => logSplits(mn, mx), filter: (_u: uPlot, sp: number[]) => sp, space: 20 } : {};
       const stepGuess = x.length > 1 ? (xMax - xMin) / (x.length - 1) : YEAR;
       const opts: uPlot.Options = {
         width: Math.max(220, el.clientWidth),
@@ -296,8 +310,8 @@ export function TimeChart(props: TimeChartProps) {
             time: true,
             range: bars ? (_u, mn, mx) => [mn - stepGuess / 2, mx + stepGuess / 2] : undefined,
           },
-          y: { range: (_u, mn, mx) => yRange(mn, mx) },
-          ...(hasY2 ? { y2: { range: (_u: uPlot, mn: number, mx: number) => yRange(mn, mx) } } : {}),
+          y: logY ? { distr: 3, log: 10, range: logRange } : { range: (_u, mn, mx) => yRange(mn, mx) },
+          ...(hasY2 ? { y2: logY ? { distr: 3, log: 10, range: logRange } : { range: (_u: uPlot, mn: number, mx: number) => yRange(mn, mx) } } : {}),
         },
         axes: [
           {
@@ -316,7 +330,9 @@ export function TimeChart(props: TimeChartProps) {
             ticks: { show: false },
             size: 40,
             gap: 4,
-            values: (_u: uPlot, sp: number[]) => sp.map(axisNum),
+            ...axisLab(labelY),
+            ...logAxis,
+            values: (_u: uPlot, sp: (number | null)[]) => tickLabels(sp, axisNum),
           },
           ...(hasY2
             ? [
@@ -329,7 +345,9 @@ export function TimeChart(props: TimeChartProps) {
                   ticks: { show: false },
                   size: 44,
                   gap: 4,
-                  values: (_u: uPlot, sp: number[]) => sp.map(axisNum),
+                  ...axisLab(labelY2),
+                  ...logAxis,
+                  values: (_u: uPlot, sp: (number | null)[]) => tickLabels(sp, axisNum),
                 } as uPlot.Axis,
               ]
             : []),
@@ -505,7 +523,7 @@ export function TimeChart(props: TimeChartProps) {
       cleanup?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, height, bars, stacked, zoom, xf, yZero, hasY2]);
+  }, [data, height, bars, stacked, zoom, xf, yZero, hasY2, logY, labelY, labelY2]);
 
   // controlled window
   const vmin = props.view?.min;

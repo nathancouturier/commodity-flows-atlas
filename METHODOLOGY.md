@@ -1739,6 +1739,18 @@ totals of the series by year are the same for every country: they are in one fil
   `raw/DOWNLOAD_REPORT.md`, last saved by the publisher on 3 November 2026) opens on a cover sheet that calls itself a comparison of
   the real annual prices against an earlier copy of the file and speaks of nine values that differ; the atlas reads the workbook as
   published, for the real annual prices and for the annual nominal series of barley and sorghum above, and has checked neither against another copy.
+- **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
+  logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
+  in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a
+  power of ten, so that a close zoom never leaves the axis without a label. The scale is padded by a factor of 1.08 above the highest and below the lowest value in view
+  (the library's own log scale would round out to whole powers of ten). The switch is not available while any value of a charted series is zero or negative, and the
+  rule is on the whole series, never on the window in view, so that the switch does not change when the visitor zooms; a series that is not drawn (the second deviation
+  of an indexed chart, which has no axis left) is not counted. A test reads the published files to say which series that is: today the daily WTI spot price, which went
+  below zero, a Thai rice series that holds months recorded as zero, and the two deviation series (supply chain pressure and real economic activity). The switch works
+  with "Index to 100", whose rebased values are above zero when the series is. The address carries it as the flag `l` in `pf` (the flags come in the order `i`, `r`, `l`);
+  a link that asks for it where it is not available is read as if it did not, and the address is not written back with it. *Unit on the axis.* Each vertical axis is
+  labelled with the unit of the series drawn against it, `index (start = 100)` when the chart is indexed, and a deviation series kept on the right axis of an indexed chart
+  keeps its own unit. The line under an indexed chart names the observation each series is set to 100 at: one date when the series share it, else each series with its date.
 - Price indices: the 16 indices of the sheet "Monthly Indices" (World Bank, nominal US dollars,
   2010 = 100), the natural gas index and the MUV index. The header of that sheet is spread over four
   rows, so a column is found by the text above it, never by its position, and the builder refuses a

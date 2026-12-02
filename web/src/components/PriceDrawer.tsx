@@ -9,6 +9,7 @@ import { commodity, priceDrawer, priceSeries, priceView, select } from '../lib/s
 import { commodityMeta, sourceLabel, sources } from '../lib/data';
 import { withoutCredit } from '../lib/credit';
 import { focusWhenVisible, keyboardActivated } from '../lib/pageFocus';
+import { canLog } from '../lib/logAxis';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
 import { EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
@@ -156,6 +157,7 @@ export function PriceDrawer() {
   const [h, setH] = useState(160);
   const [board, setBoard] = useState(false);
   const [real, setReal] = useState(false);
+  const [log, setLog] = useState(false);
   // with three series the source lines fold under one line, so that the plot keeps its height
   const [srcOpen, setSrcOpen] = useState(false);
   const boardOpen = useRef(false);
@@ -205,6 +207,7 @@ export function PriceDrawer() {
       setRangeTick((t) => t + 1);
       if (req.index != null) setIndexed(req.index);
       if (req.real != null) setReal(req.real);
+      if (req.log != null) setLog(req.log);
     });
     return () => {
       alive = false;
@@ -273,6 +276,9 @@ export function PriceDrawer() {
   const devUnit = idxOn ? data.find((d) => isDeviation(d.meta))?.meta.unit : undefined;
   const roles = data.map((d) => (!idxOn ? 'own' : !isDeviation(d.meta) ? 'index' : d.meta.unit === devUnit ? 'own' : 'off'));
   const roleKey = roles.join();
+  // the log scale needs every value of every series drawn above zero, whatever the window in view (a series not drawn is left out)
+  const logOk = data.length > 0 && data.every((d, i) => roles[i] === 'off' || canLog(d.v));
+  const logOn = log && logOk;
   // "Index to 100": each series rebased at the first observation inside the visible range
   const baseKey = idxOn && win ? data.map((d) => firstAtOrAfter(d, win.min)).join() : '';
   const chartSeries: TimeSeries[] = useMemo(() => {
@@ -290,6 +296,30 @@ export function PriceDrawer() {
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [merged, data, colors, baseKey, roleKey]);
+  // the unit written along each vertical axis: the index when the series are rebased, else the unit of the series drawn against it
+  const axisLabels = useMemo(() => {
+    const seen: { y: string[]; y2: string[] } = { y: [], y2: [] };
+    data.forEach((d, i) => {
+      const s = chartSeries[i];
+      if (!s || (baseKey && roles[i] === 'off')) return;
+      const label = baseKey && roles[i] === 'index' ? 'index (start = 100)' : d.meta.unit;
+      const list = s.scale === 'y2' ? seen.y2 : seen.y;
+      if (!list.includes(label)) list.push(label);
+    });
+    return { y: seen.y.join(' / ') || undefined, y2: seen.y2.join(' / ') || undefined };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chartSeries, data, baseKey, roleKey]);
+  // the dates the index is 100 at: one when every rebased series starts on the same observation, else each with its name
+  const baseNote = useMemo(() => {
+    if (!baseKey) return '';
+    const at = data.flatMap((d, i) => {
+      const k = Number(baseKey.split(',')[i]);
+      return roles[i] === 'index' && k >= 0 ? [{ name: d.meta.name, t: d.x[k], label: fmtObsDate(d.x[k], d.meta.freq) }] : [];
+    });
+    if (!at.length) return '';
+    return ` (${at.every((a) => a.t === at[0].t) ? at[0].label : at.map((a) => `${a.name} ${a.label}`).join(', ')})`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseKey, data, roleKey]);
   const xMin = merged ? merged.x[0] : 0;
   const xMax = merged ? merged.x[merged.x.length - 1] : 0;
   const hasDaily = data.some((d) => d.meta.freq === 'D');
@@ -384,11 +414,12 @@ export function PriceDrawer() {
         date: lookup ? lookupKey(lookup.parsed) : null,
         index: indexed,
         real: realOn,
+        log: logOn,
       };
     }, 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, win, merged, lookup, indexed, realOn, data, rangeTick]);
+  }, [open, win, merged, lookup, indexed, realOn, logOn, data, rangeTick]);
 
   const lookupRows = useMemo(() => {
     if (!lookup || !ready) return null;
@@ -692,6 +723,25 @@ export function PriceDrawer() {
                 <span class="switch" aria-hidden="true" />
                 Real prices
               </button>
+              <button
+                class="pd-toggle"
+                role="switch"
+                aria-checked={logOn}
+                disabled={!logOk}
+                onClick={() => {
+                  // the chart is built again: it opens on the window in view, not on the last one a button or the address set
+                  if (win) setView({ min: win.min, max: win.max });
+                  setLog(!log);
+                }}
+                title={
+                  logOk
+                    ? 'Equal steps on the axis are equal percentage changes'
+                    : 'Equal steps on the axis are equal percentage changes. Not available while a charted value is zero or negative'
+                }
+              >
+                <span class="switch" aria-hidden="true" />
+                Log scale
+              </button>
             </div>
 
             {!noSeries && openedFor && PRICE_COVERAGE_NOTE[openedFor] && data.some((d) => d.meta.k === openedFor) && (
@@ -720,6 +770,8 @@ export function PriceDrawer() {
                     if (idxOn) setView((v) => (v && Math.abs(v.min - min) < 1 && Math.abs(v.max - max) < 1 ? v : { min, max }));
                   }}
                   summary={false}
+                  logY={logOn}
+                  axisLabels={axisLabels}
                   ariaLabel={`Price chart: ${data.map((d) => d.meta.name).join(', ')}${win ? `, ${fmtTime(win.min, 'month')} to ${fmtTime(win.max, 'month')}` : ''}`}
                 />
               ) : (
@@ -745,7 +797,7 @@ export function PriceDrawer() {
               {idxOn && (
                 <div class={forcedIndex || roles.includes('off') ? 'pd-hint pd-warn' : 'pd-hint'}>
                   {forcedIndex ? `${unitCount} different units cannot share two axes, so the chart is indexed: ` : 'Index: '}
-                  each series = 100 at the start of the visible range; readouts and statistics stay in native units.
+                  each series = 100 at the start of the visible range{baseNote}; readouts and statistics stay in native units.
                   {devHint(data.find((_, i) => roles[i] === 'own')?.meta, data.find((_, i) => roles[i] === 'off')?.meta)}
                 </div>
               )}
