@@ -8,6 +8,7 @@ import type { Family, PriceSeries, PriceSeriesMeta } from '../types';
 import { commodityMeta, load } from './data';
 import { FAMILY_LABEL } from './format';
 import { fmtPrice, fmtSeriesValue } from './priceFormat';
+import { priceWords, type PriceKind } from './priceWords';
 import type { ConvInfo } from './priceUnits';
 import { historyOpen, priceDrawer, commodity } from './store';
 
@@ -50,11 +51,11 @@ export const FREQ_WORD = { D: 'daily', M: 'monthly', A: 'annual' } as const;
 export const isAnnualSeries = (m: { freq: string }): boolean => m.freq === 'A';
 
 /**
- * What an annual value of a series is called. Only the iron ore row of the World Bank Description sheet says that its
- * early prices are "annual contract prices"; the others are the annual averages their sources publish.
+ * What an annual value of a series is called ("annual average", "annual unit value"): the word of lib/priceWords.ts, which also
+ * says what the series is, so a series is given whole (its id and its `kind`).
  */
-export function annualWord(m: { id: string }): string {
-  return m.id === 'iron-ore-contract-a' ? 'annual contract price' : 'annual average';
+export function annualWord(m: { id: string; kind?: PriceKind }): string {
+  return priceWords({ id: m.id, kind: m.kind, freq: 'A', unit: '' }).annual;
 }
 
 export const DAY_S = 86400;
@@ -374,24 +375,7 @@ export function defaultSeriesIds(k: string | null | undefined): string[] {
   return next ? [l[0].id, next.id] : [l[0].id];
 }
 
-/** Commodities whose price series cover only part of what the page describes. */
-export const PRICE_COVERAGE_NOTE: Record<string, string> = {
-  pgm: 'Platinum monthly (World Bank). Palladium and rhodium: annual average prices only (USGS).',
-  // the metals pages of the third commodity package (review GNC3.5): USGS annual averages, each one product of a page that holds more
-  chromium: 'Annual average price of chromite ore (USGS, United States salient statistics). No monthly series.',
-  'ferro-alloys': 'Annual average prices (USGS, United States salient statistics): ferro-chromium, per pound of chromium content, and 75% ferrosilicon, in US cents per pound of silicon. No free series for the other alloys.',
-  'ferrous-scrap': 'Annual average price of No. 1 heavy melting scrap only, one grade of the scrap the tables count (USGS, United States). No monthly series.',
-  molybdenum: 'Annual average price of molybdic oxide (57% molybdenum content), in dollars per kilogram: USGS does not say whether the kilogram is of the oxide or of the molybdenum in it (United States). The oxide is a product made from the concentrates the tables count. No price series for the concentrates.',
-  graphite: 'Annual average import unit values of three kinds of natural graphite (USGS, United States): flake, lump and chip, and amorphous. No monthly series.',
-  // the fertiliser pages hold more products than the Pink Sheet prices (M-022): the note says which ones have a free series
-  phosphate: 'Monthly prices (World Bank): phosphate rock, DAP and TSP (triple superphosphate only; the superphosphate tables hold single and triple together, HS 310310). No free series for MAP or phosphoric acid.',
-  urea: 'Monthly price (World Bank): urea. Annual average price of ammonia, free on board Gulf Coast, in US dollars per short ton (USGS, United States). No free series for ammonium nitrate, UAN or ammonium sulphate.',
-  sulphur: 'Annual average price of elemental sulphur, free on board mine or plant (USGS, United States). No monthly series.',
-  potash: 'Monthly price (World Bank): potassium chloride only. No free series for potassium sulphate.',
-  // the oilseed pages hold the seed, the oil and the meal (M-023): the price is the oil's
-  rapeseed: 'Monthly price (World Bank): rapeseed oil only, the price of the oil and not of the seed. No free series for rapeseed seed or meal.',
-  sunflower: 'Monthly price (World Bank): sunflower oil only, the price of the oil and not of the seed. No free series for sunflower seed or meal.',
-};
+export { PRICE_COVERAGE_NOTE } from './priceNotes';
 
 /** "uranium", "rare earths": a catalogue name inside a sentence (acronyms such as LNG keep their capitals). */
 export function lowerName(name: string): string {

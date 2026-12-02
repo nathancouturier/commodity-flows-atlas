@@ -15,6 +15,7 @@ import { AVERAGE_DASH, EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../li
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
 import { altsOf, convLabel, convLine, convertCurrency, convertUnit, convTitle, currencyEligible, firstRateMonth, fxClosingLine, monthLabel, rateNote, type RatesFile, type UnitsFile } from '../lib/priceUnits';
 import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, SEASON_LABEL, SEASON_NOT_ANNUAL, VOL_LABEL, VOL_TITLE, VOL_UNIT, averageOf, fmtVolatility, volatilityOf } from '../lib/priceAnalysis';
+import { priceWords } from '../lib/priceWords';
 import { CsvAction } from './CsvAction';
 import { loadEvents } from '../lib/freight';
 import { eventShownForAny, useAlertEvents } from '../lib/events';
@@ -1304,15 +1305,14 @@ function noRateTitle(m: PriceMeta, code: string, file: RatesFile): string {
   return `The ECB has no rate for ${code} in the months of this series`;
 }
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-/** "14 Mar 2008" for a daily quote; "Mar 2008 monthly average" for a monthly price ("monthly value" for an index). */
+/** "14 Mar 2008" for a daily quote; "Mar 2008 monthly average" for a monthly price ("monthly value" for an index, "annual unit value" for a unit value): the words of lib/priceWords.ts. */
 const obsLabel = (d: LoadedSeries, i: number) => {
   const f = d.meta.freq;
   const year = new Date(d.x[i] * 1000).getUTCFullYear();
   if (f === 'A') return `${year} ${annualWord(d.meta)}`;
   return fmtObsDate(d.x[i], f) + (f !== 'M' ? '' : ` ${monthlyWord(d.meta)}`);
 };
-/** An index or a deviation is a value of the month, not an average of daily prices. */
-const monthlyWord = (m: PriceMeta) => (m.unit.startsWith('index') || isDeviation(m) ? 'monthly value' : 'monthly average');
+const monthlyWord = (m: PriceMeta) => priceWords(m).monthly;
 
 /**
  * What an indexed chart does with the deviation series (two exist, in two units): the first keeps its unit on the right

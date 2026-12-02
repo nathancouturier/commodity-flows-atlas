@@ -2035,6 +2035,18 @@ totals of the series by year are the same for every country: they are in one fil
   its family line says "retrying"; at the threshold the badge reads "Check failing". The annual job rebuilds the prices after a new USGS edition. On a price
   chart an event that names commodities is shown when one of them is charted, or when an alert that covers
   one points to it, and an event that names none is always shown (the rule of the timeline). `web/scripts/validate-data.mjs` checks that the series files agree with the index.
+- **What a price is.** The key figure of a commodity page and the readouts of the price drawer say what a value is, in three cases. A *quote*, or an
+  average of quotes (a daily spot price, a monthly average, a calendar-year average), is a price: the figure reads "Latest price", "monthly average",
+  "daily spot", "calendar-year average". A *unit value* is a customs or survey value divided by a quantity (an import or export value over the tonnes
+  recorded); it is not a quote, and the figure reads "Annual value <year>", "unit value, not a market price", and "annual unit value" in the drawer. A *price
+  index* is an index with a base, not a price in dollars; its figure reads "Latest value" (or "Annual value <year>") and "price index, not a price in dollars". The
+  series entry says which it is: its `kind` is `unit-value` or `index`, and it has none for a quote. The builder sets it by a rule, not by a list of
+  names: every series of the USGS Mineral Commodity Summaries whose statistic is an "average unit value" is a unit value (the USGS import unit values of
+  bauxite, alumina, the three graphites, and sulphur); any other series that is not a quote is named in `KIND_OF_ID` of `pipeline/prices/build_prices.py`,
+  and the data validator refuses a `kind` on a real-price twin or on an index of the atlas. The words come from one function, `web/src/lib/priceWords.ts`, which the
+  key figure and the drawer both read. A series whose own name already says "unit value" or "price index" does not repeat it in the source line of its tile.
+  The classification is the atlas's reading of what each source says its series is; it is not a statement about the quality of the series. No existing
+  index series is tagged: the World Bank indices, the freight indicators and the deviation series keep the word "monthly value" that they had.
 - Baltic Exchange freight indices are proprietary and are not shown.
 
 ## 8. Discrepancies
