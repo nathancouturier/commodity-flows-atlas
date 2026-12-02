@@ -13,6 +13,7 @@ import { test } from 'node:test';
 import { GUIDE, UNIT_BASE, UNIT_SYMBOL, splitUnit } from '../src/lib/guide.ts';
 import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../src/lib/legendText.ts';
 import { FAMILY_LABEL, SEGMENT_LABEL } from '../src/lib/figureText.ts';
+import { AVG_DAYS, AVG_MIN_QUOTES, AVG_MONTHS, movingAverage12 } from '../src/lib/priceAnalysis.ts';
 import { breaks, sentencesOf } from './text-rules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -303,13 +304,79 @@ const words = (jsx) => jsx.replace(/\{[^{}]*\}/g, ' ').replace(/<[^>]+>/g, ' ').
  * the helper reads the text with those labels set aside (the labels are asserted to be the controls' own, below).
  */
 const CONTROL_LABELS = ['Index to 100', '12-month average'];
-const plain = (text) => CONTROL_LABELS.reduce((t, l) => t.split(l).join('X'), text);
+/**
+ * The definition of the 12-month average, which carries its two counts: a monthly series over the twelve months ending at each date, a daily one over the 365 days ending
+ * there. The test below holds the words to the constants and to the function the line is drawn with, so that the counts cannot go stale.
+ */
+const AVERAGE_WORDS = 'the twelve months ending at each date (for a daily series, over the 365 days ending there)';
+const plain = (text) => [...CONTROL_LABELS, AVERAGE_WORDS].reduce((t, l) => t.split(l).join('X'), text);
+
+// ------------------------------------------------------------------ the sentences of the price explorer's own files
+
+/**
+ * The literals a component prints: its quoted strings, template strings and JSX text, with `${...}` set to X. A control's own label is a name, not
+ * a sentence: the labels below are the exact names of buttons and fields, and every other literal is read by the rules of the Guide.
+ */
+function printedLiterals(src) {
+  const out = new Set();
+  for (const m of stripComments(src).matchAll(/'((?:[^'\\\n]|\\.)+)'|"((?:[^"\\\n]|\\.)+)"|`((?:[^`\\]|\\.)+)`/g)) {
+    const t = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, 'X').trim();
+    if (/^[A-Z][A-Za-z]*( |$)/.test(t)) out.add(t);
+  }
+  for (const m of stripComments(src).matchAll(/>\s*([A-Z][a-z]+[^<>{}]*?)\s*</g)) out.add(m[1].replace(/\s+/g, ' '));
+  return [...out];
+}
+const CONTROL_NAMES = new Set(['Go', 'Clear', 'Add series', 'Back to chart', 'Sort by', 'Close price explorer', 'Close the price board', 'Remove X', 'Search price series']);
+/** verbs that start the name of a control, and may start no sentence: the helper's list does not hold them */
+const NAME_VERBS = ['Add', 'Back', 'Clear', 'Close', 'Remove', 'Search', 'Sort', 'Rebase', 'Skip', 'Pick', 'Choose', 'Click', 'Hover', 'Touch', 'Drag', 'Use', 'Try', 'Show', 'Open', 'Look'];
+
+test('no sentence that the price explorer prints, in a label, a title, a message or a line of text, tells the visitor what to do', () => {
+  const files = ['PriceDrawer.tsx', 'PriceBoard.tsx', 'PriceUnits.tsx', 'SeasonalFold.tsx'];
+  let seen = 0;
+  for (const f of files) {
+    for (const t of printedLiterals(read(`../src/components/${f}`))) {
+      seen++;
+      if (CONTROL_NAMES.has(t)) continue;
+      assert.deepEqual(breaks(t, { digits: true }), [], `${f}: ${t}`);
+      const first = /^[A-Za-z]+/.exec(t)?.[0];
+      assert.ok(!NAME_VERBS.includes(first), `${f}: a sentence starting with the verb ${first}: ${t}`);
+    }
+  }
+  assert.ok(seen > 150, `${seen} literals read`);
+  // the names that the allowance holds are printed as the names of controls
+  const drawer = read('../src/components/PriceDrawer.tsx');
+  for (const n of ['Add series', 'Close price explorer', 'Remove ${d.meta.name}', 'Search price series']) assert.ok(drawer.includes(n), `${n} is a name in PriceDrawer.tsx`);
+  assert.ok(read('../src/components/PriceBoard.tsx').includes('Back to chart'));
+  // the sentences the reviewer found, and the rule that finds them
+  for (const old of ['Use "Add series" to chart another commodity.', 'Not a date. Try 2008, Q3 2008, Mar 2008 or 14 Mar 2008', 'Hover the chart, or type a year, a quarter, a month or a day to read the exact value.', 'Pick a price series to begin.', 'Click to remove from the chart', 'Show statistics for this series']) {
+    assert.ok(breaks(old, { digits: true }).length > 0, `the rule sees: ${old}`);
+  }
+  for (const f of files) for (const old of ['Use "Add series"', 'Try 2008', 'Hover the chart, or type', 'series max: remove one', 'Click to remove']) assert.ok(!read(`../src/components/${f}`).includes(old), `${f} no longer prints "${old}"`);
+});
+
+test('the 12-month average is described as the line is drawn: twelve calendar months for a monthly series, 365 days for a daily one', () => {
+  assert.equal(AVG_MONTHS, 12);
+  assert.equal(AVG_DAYS, 365);
+  assert.ok(entries.find((e) => e.id === 'prices:switches').text.includes(`draws, as a dashed line for each series, the mean of its values over ${AVERAGE_WORDS}`));
+  // the first average of a monthly series is the twelfth month; a daily one is the mean of the quotes of the 365 days ending at the date, once there are enough: the line is of the window the words say
+  const month = (i) => Date.UTC(2020, i, 1) / 1000;
+  const m = movingAverage12(Array.from({ length: 13 }, (_, i) => month(i)), Array.from({ length: 13 }, (_, i) => i + 1), 'M');
+  assert.deepEqual(m.slice(0, 11), Array(11).fill(null));
+  assert.equal(m[11], 6.5, 'the twelve months ending at December');
+  assert.equal(m[12], 7.5, 'and at the next month, a window that moves');
+  const day = (i) => Date.UTC(2020, 0, 1) / 1000 + i * 86400;
+  const x = Array.from({ length: 400 }, (_, i) => day(i));
+  const d = movingAverage12(x, x.map((_, i) => i), 'D');
+  assert.equal(d[AVG_MIN_QUOTES - 2], null, 'too few quotes in the year behind it');
+  assert.equal(d[AVG_MIN_QUOTES - 1], Array.from({ length: AVG_MIN_QUOTES }, (_, k) => k).reduce((a, b) => a + b, 0) / AVG_MIN_QUOTES, 'the days of the year so far');
+  assert.equal(d[399], Array.from({ length: 365 }, (_, k) => 399 - k).reduce((a, b) => a + b, 0) / 365, 'the 365 days ending there');
+});
 
 test('no sentence of the Guide tells the visitor what to do, and none holds a number, a second person or a phrase about terms', () => {
   for (const e of entries) {
     assert.deepEqual(breaks(e.term), [], `${e.id}: term`);
     assert.deepEqual(breaks(plain(e.text)), [], `${e.id}: ${e.text}`);
-    assert.ok(!/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(e.text), `${e.id}: a count typed as a word goes stale with the list it counts`);
+    assert.ok(!/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(plain(e.text)), `${e.id}: a count typed as a word goes stale with the list it counts`);
   }
   const printed = words(fn(aboutGuide, 'LegendSection'));
   assert.ok(printed.length > 200, 'the sentences of the legend section were read');

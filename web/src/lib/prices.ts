@@ -8,6 +8,7 @@ import type { Family, PriceSeries, PriceSeriesMeta } from '../types';
 import { commodityMeta, load } from './data';
 import { FAMILY_LABEL } from './format';
 import { fmtPrice, fmtSeriesValue } from './priceFormat';
+import { firstAtOrAfter, fmtObsDate, lowerBound } from './priceBase';
 import { priceWords, type PriceKind } from './priceWords';
 import type { ConvInfo } from './priceUnits';
 import { historyOpen, priceDrawer, commodity } from './store';
@@ -240,24 +241,6 @@ export function periodStats(s: { x: number[]; v: (number | null)[] }, t0: number
   return n ? { n, avg: sum / n, min: { v: s.v[mn]!, i: mn }, max: { v: s.v[mx]!, i: mx } } : null;
 }
 
-/** Index of the first non-null observation with x >= t (-1 when none). */
-export function firstAtOrAfter(s: { x: number[]; v: (number | null)[] }, t: number): number {
-  for (let i = lowerBound(s.x, t); i < s.x.length; i++) if (s.v[i] != null && s.v[i] !== 0) return i;
-  return -1;
-}
-
-/** First index with x >= t. */
-export function lowerBound(x: number[], t: number): number {
-  let lo = 0;
-  let hi = x.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (x[mid] < t) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo;
-}
-
 // ---------------------------------------------------------------- date lookup
 
 export type Precision = 'year' | 'quarter' | 'month' | 'day';
@@ -337,17 +320,10 @@ export function parseLookup(input: string): ParsedDate | null {
 
 // ---------------------------------------------------------------- formatting
 
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-export function fmtObsDate(t: number, freq: 'D' | 'M' | 'A'): string {
-  const d = new Date(t * 1000);
-  const y = d.getUTCFullYear();
-  if (freq === 'A') return String(y);
-  return freq === 'M' ? `${MON[d.getUTCMonth()]} ${y}` : `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${y}`;
-}
-
 // the price format is in priceFormat.ts (pure, so that a test loads it); every importer of this file keeps its import
 export { fmtPrice, fmtSeriesValue };
+// the base of the index and the date format are in priceBase.ts (pure, so that a test loads it); every importer of this file keeps its import
+export { firstAtOrAfter, fmtObsDate, lowerBound };
 
 export function fmtPct(p: number): string {
   return `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p).toFixed(Math.abs(p) >= 100 ? 0 : 1)}%`;

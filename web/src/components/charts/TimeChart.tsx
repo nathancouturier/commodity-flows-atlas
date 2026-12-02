@@ -11,7 +11,7 @@ import { fmt, fmtEst, TOUCH } from '../../lib/format';
 import { summary, tableOf, windowOf } from '../../lib/chartText';
 import { ChartTable } from './ChartTable';
 import { HUES } from '../../lib/palette';
-import { logSplits, tickLabels } from '../../lib/logAxis';
+import { axisNum, logSplits, tickLabels } from '../../lib/logAxis';
 import '../../styles/timechart.css';
 
 export interface TimeSeries {
@@ -209,14 +209,6 @@ export function parseEnd(s: string): number {
   if (d) return parseDate(s);
   if (m) return Date.UTC(Number(y), Number(m), 0) / 1000;
   return Date.UTC(Number(y), 11, 31) / 1000;
-}
-
-function axisNum(v: number): string {
-  const a = Math.abs(v);
-  if (a >= 1e9) return `${+(v / 1e9).toFixed(1)}B`;
-  if (a >= 1e6) return `${+(v / 1e6).toFixed(1)}M`;
-  if (a >= 1e4) return `${+(v / 1e3).toFixed(0)}k`;
-  return String(+v.toFixed(a < 1 ? 2 : a < 10 ? 1 : 0));
 }
 
 export function TimeChart(props: TimeChartProps) {

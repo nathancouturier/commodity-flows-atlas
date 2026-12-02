@@ -5,7 +5,7 @@
  * prop and goes through the CSS variable --c (styles/drawers.css); the rest is currentColor and the page's variables. Nothing is stored.
  */
 import { useMemo, useState } from 'preact/hooks';
-import { SEASON_FEW, SEASON_MEASURE, seasonalPattern } from '../lib/priceAnalysis';
+import { SEASON_MEASURE, SEASON_NONE, seasonalReading } from '../lib/priceAnalysis';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LETTER = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -37,9 +37,10 @@ export interface SeasonalProps {
 const one = (q: number) => q.toFixed(1);
 
 export default function SeasonalFold(p: SeasonalProps) {
-  const pat = useMemo(() => seasonalPattern(p.x, p.v, p.freq, p.annual, p.win), [p.x, p.v, p.freq, p.annual, p.win.min, p.win.max]);
+  const read = useMemo(() => seasonalReading(p.x, p.v, p.freq, p.annual, p.win), [p.x, p.v, p.freq, p.annual, p.win.min, p.win.max]);
   const [at, setAt] = useState<number | null>(null);
-  if (!pat) return <div class="pdf-none">{SEASON_FEW}</div>;
+  const pat = read.pattern;
+  if (!pat) return <div class="pdf-none">{SEASON_NONE[read.none]}</div>;
 
   const lo = Math.min(100, ...pat.index);
   const hi = Math.max(100, ...pat.index);

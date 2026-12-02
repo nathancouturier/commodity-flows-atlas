@@ -127,6 +127,12 @@ const SEASON_SIDE = 6;
 export const SEASON_LABEL = 'Seasonal pattern';
 export const SEASON_FEW = `Fewer than ${SEASON_MIN_YEARS} years in view`;
 export const SEASON_NOT_ANNUAL = AVG_NOT_ANNUAL;
+/** A deviation from a trend or an average (the drawer's `isDeviation`) crosses zero: a ratio to its level has no meaning. */
+export const SEASON_NOT_DEVIATION = 'Not for a deviation from a trend or an average, which crosses zero';
+/** A month in view, or within the six months on each side that the ratio reads, is at or below zero: the index would rest on the months above it only. */
+export const SEASON_ZERO = 'A monthly value in view or within six months of it is at or below zero';
+/** The window is long enough, but a calendar month has fewer usable months than the pattern needs. */
+export const SEASON_GAPS = `A calendar month has fewer than ${SEASON_MIN_YEARS} usable values in view`;
 /** The words of the caption's definition, written once for the fold and the text under it. */
 export const SEASON_MEASURE = "index of each month against the year's level (100 = no seasonal effect)";
 
@@ -140,25 +146,44 @@ export interface SeasonalPattern {
   last: number;
 }
 
+/** Why a series has no pattern over a window: the key of what the fold says. */
+export type SeasonalNone = 'annual' | 'short' | 'zero' | 'gaps';
+/** What the fold prints for each reason (statements; a deviation series is told by the drawer, which knows the unit). */
+export const SEASON_NONE: Record<SeasonalNone, string> = {
+  annual: SEASON_NOT_ANNUAL,
+  short: SEASON_FEW,
+  zero: SEASON_ZERO,
+  gaps: SEASON_GAPS,
+};
+export type SeasonalReading = { pattern: SeasonalPattern; none?: undefined } | { pattern: null; none: SeasonalNone };
+
 /**
- * The seasonal pattern of a monthly or daily series over a window, or null when a calendar month has fewer than three values in it
- * (and for an annual series).
+ * The seasonal pattern of a monthly or daily series over a window, or null (`seasonalReading` says why).
  * A daily series is first reduced to monthly means over the months with at least 10 quotes. For each month t whose first day lies in
  * the window `win` (seconds), the ratio to the centred 2 x 12-month average is r(t) = 100 v(t) / C(t), with
  * C(t) = (v(t-6) / 2 + v(t-5) + ... + v(t+5) + v(t+6) / 2) / 12 read from the series' own months, which may lie outside the window.
- * A month is left out when one of those 13 values is missing or not above zero, or when its calendar year is one of `annualRuns`
- * (years of twelve identical monthly values). The index of a calendar month is the mean of its ratios; the twelve are then
- * multiplied by 100 over their own mean. The method assumes the seasonal effect is stable over the window.
+ * A month is left out when one of those 13 values is missing, or when its calendar year is one of `annualRuns` (years of twelve
+ * identical monthly values). The index of a calendar month is the mean of its ratios; the twelve are then multiplied by 100 over
+ * their own mean. The method assumes the seasonal effect is stable over the window.
+ * There is no pattern for an annual series ('annual'); for a window whose first days of a month number fewer than 36, which is shorter
+ * than three years ('short'); when a monthly value (the mean of a daily series' month) in the window or in the six months on each
+ * side of it is at or below zero ('zero': the ratio has no meaning there, and leaving those months out would leave an index that rests
+ * on the months above zero only); and when a calendar month has fewer than three usable months ('gaps').
  */
-export function seasonalPattern(
+export function seasonalReading(
   x: number[],
   v: (number | null)[],
   freq: 'D' | 'M' | 'A',
   annualRuns: [number, number][] | undefined,
   win: { min: number; max: number },
-): SeasonalPattern | null {
-  if (freq === 'A') return null;
-  // the monthly values, by month number (year * 12 + month); only a value above zero stands
+): SeasonalReading {
+  if (freq === 'A') return { pattern: null, none: 'annual' };
+  // the first day of a month lies in the window when it is not before win.min and not after win.max (a second's margin)
+  const first0 = monthOf(win.min - 1);
+  const first = Date.UTC(Math.floor(first0 / 12), first0 % 12, 1) / 1000 < win.min - 1 ? first0 + 1 : first0;
+  const last = monthOf(win.max + 1);
+  if (last - first + 1 < 12 * SEASON_MIN_YEARS) return { pattern: null, none: 'short' };
+  // the monthly values, by month number (year * 12 + month)
   const sum = new Map<number, number>();
   const count = new Map<number, number>();
   for (let i = 0; i < x.length; i++) {
@@ -172,15 +197,14 @@ export function seasonalPattern(
   for (const [k, s] of sum) {
     const n = count.get(k)!;
     if (freq === 'D' && n < SEASON_MIN_QUOTES) continue;
-    const m = s / n;
-    if (m > 0) mv.set(k, m);
+    mv.set(k, s / n);
   }
+  for (let k = first - SEASON_SIDE; k <= last + SEASON_SIDE; k++) if (!((mv.get(k) ?? 1) > 0)) return { pattern: null, none: 'zero' };
   const ratios: number[][] = Array.from({ length: 12 }, () => []);
   const years = new Set<number>();
   for (const t of mv.keys()) {
+    if (t < first || t > last) continue;
     const year = Math.floor(t / 12);
-    const start = Date.UTC(year, t % 12, 1) / 1000;
-    if (start < win.min - 1 || start > win.max + 1) continue;
     if (annualRuns?.some((r) => year >= r[0] && year <= r[1])) continue;
     let c = 0;
     let whole = true;
@@ -196,11 +220,22 @@ export function seasonalPattern(
     ratios[t % 12].push((100 * mv.get(t)!) / (c / 12));
     years.add(year);
   }
-  if (ratios.some((r) => r.length < SEASON_MIN_YEARS)) return null;
+  if (ratios.some((r) => r.length < SEASON_MIN_YEARS)) return { pattern: null, none: 'gaps' };
   const raw = ratios.map(mean);
   const scale = 100 / mean(raw);
   const ys = [...years];
-  return { index: raw.map((q) => q * scale), years: years.size, first: Math.min(...ys), last: Math.max(...ys) };
+  return { pattern: { index: raw.map((q) => q * scale), years: years.size, first: Math.min(...ys), last: Math.max(...ys) } };
+}
+
+/** The pattern, or null where `seasonalReading` gives none. */
+export function seasonalPattern(
+  x: number[],
+  v: (number | null)[],
+  freq: 'D' | 'M' | 'A',
+  annualRuns: [number, number][] | undefined,
+  win: { min: number; max: number },
+): SeasonalPattern | null {
+  return seasonalReading(x, v, freq, annualRuns, win).pattern;
 }
 
 const mean = (a: number[]): number => a.reduce((s, q) => s + q, 0) / a.length;

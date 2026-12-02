@@ -6,6 +6,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { holdsOwnEscape } from '../lib/focusOpeners';
+import { focusIdle } from '../lib/pageFocus';
 import { CURRENCIES } from '../lib/priceHash';
 import { KIND_WORD, fxSectionText, monthLabel, type Alt, type RatesFile } from '../lib/priceUnits';
 
@@ -27,6 +28,8 @@ export function PriceUnits(props: {
   /** a conversion is applied: the button takes the look of a pressed range button */
   active: boolean;
   disabled: boolean;
+  /** the row of buttons it hangs from is covered (the price board) or the explorer is closed: the window closes with it */
+  covered: boolean;
   /** the button's title: a statement of what it is, or of why it is not available */
   title: string;
   /** the unit table is being loaded */
@@ -35,7 +38,7 @@ export function PriceUnits(props: {
   busy?: boolean;
   /** the unit table could not be loaded */
   failed?: boolean;
-  /** the first time the popover is opened (the unit table is loaded then, not before) */
+  /** the popover is opened (the two tables are asked for when the explorer opens; this asks again if that has not happened) */
   onOpen: () => void;
   /** the sections below the units (the currency) */
   children?: ComponentChildren;
@@ -80,13 +83,16 @@ export function PriceUnits(props: {
 
   // what the popover shows may stop being available while it is open (Real prices turned on, the last series removed)
   useEffect(() => {
-    if (props.disabled) setOpen(false);
-  }, [props.disabled]);
+    if (props.disabled || props.covered) setOpen(false);
+  }, [props.disabled, props.covered]);
 
-  // the focus goes in when what the popover holds is there
+  // the focus goes in when what the popover holds is there, unless the visitor has moved it since (the tables can take seconds): it is
+  // free when it is on the Units button, inside the window, on nothing or on the page body
   const ready = open && !props.loading && !props.busy;
   useEffect(() => {
-    if (ready) pop.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    if (!ready) return;
+    const a = document.activeElement;
+    if (focusIdle() || a === button.current || pop.current?.contains(a)) pop.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
   }, [ready]);
 
   return (

@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { canLog, logSplits, tickLabels } from '../src/lib/logAxis.ts';
+import { axisNum, canLog, logSplits, tickLabels } from '../src/lib/logAxis.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const series = (id) => JSON.parse(fs.readFileSync(path.join(here, `../../data/prices/${id}.json`), 'utf8'));
@@ -123,6 +123,90 @@ test('tickLabels passes null through and never gives null to the formatter', () 
   assert.deepEqual(given, [2, 5, 10], 'the formatter saw numbers only');
   assert.deepEqual(tickLabels([], fmt), []);
   assert.deepEqual(tickLabels([null], fmt), [null]);
+});
+
+// ---- the labels of an axis are its ticks
+
+/** the number a label of the axis stands for, written here again so that the test does not use the module's reader */
+const readLabel = (l) => parseFloat(l) * ({ k: 1e3, M: 1e6, B: 1e9 }[l.slice(-1)] ?? 1);
+const DAY = 86400;
+const labelsOk = (ticks, labels) => new Set(labels).size === labels.length && ticks.every((t, i) => Math.abs(readLabel(labels[i]) - t) <= 0.005 * Math.abs(t));
+
+test('axisNum is what it was with no decimals added, and gains the decimals asked for', () => {
+  assert.equal(axisNum(2.5e9), '2.5B');
+  assert.equal(axisNum(3.4e6), '3.4M');
+  assert.equal(axisNum(15500), '16k');
+  assert.equal(axisNum(15500, 1), '15.5k');
+  assert.equal(axisNum(472), '472');
+  assert.equal(axisNum(7.25), '7.3');
+  assert.equal(axisNum(0.254), '0.25');
+  assert.equal(axisNum(-12500, 1), '-12.5k');
+  assert.equal(axisNum(0), '0');
+});
+
+test('a deep zoom on a log axis labels every tick with its own value: two labels of the same number, or a label that is not its tick, are not printed', () => {
+  // the reviewer's two windows: copper-m over its last two months (14,474 and 14,508), and Japan LNG over a month
+  const lng = series('lng-japan-m');
+  const lngTail = lng.v.filter((q) => q != null).slice(-2);
+  const cases = [
+    [14474 / 1.08, 14508 * 1.08],
+    [Math.min(...lngTail) / 1.08, Math.max(...lngTail) * 1.08],
+  ];
+  for (const [mn, mx] of cases) {
+    const t = logSplits(mn, mx);
+    const old = t.map((v) => axisNum(v));
+    assert.ok(!labelsOk(t, old), `the control: with no decimal added ${t.join(' ')} reads ${old.join(' ')}`);
+    const labels = tickLabels(t, axisNum);
+    assert.ok(labelsOk(t, labels), `${t.join(' ')} reads ${labels.join(' ')}`);
+  }
+  assert.deepEqual(tickLabels(logSplits(14474 / 1.08, 14508 * 1.08), axisNum), ['13.5k', '14k', '14.5k', '15k', '15.5k']);
+  assert.deepEqual(tickLabels([15.5, 16, 16.5, 17, 17.5], axisNum), ['15.5', '16', '16.5', '17', '17.5'], 'the labels are written with one decimal more');
+  assert.equal(axisNum(15.5), '16', 'the formatter alone still rounds');
+});
+
+test('an axis whose labels are already its ticks is written as before: no decimal is added to it', () => {
+  for (const t of [[2, 5, 10, 20, 50, 100], [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5], [0.1, 0.2, 0.5, 1, 2, 5], [1e6, 2e6, 5e6], [0, 5e3, 1e4, 15e3, 2e4]]) {
+    assert.deepEqual(tickLabels(t, axisNum), t.map((v) => axisNum(v)), t.join(' '));
+  }
+  assert.deepEqual(tickLabels([null, 2, null, 5], axisNum), [null, '2', null, '5']);
+});
+
+test('an axis that no number of decimals can write stops after six and gives its labels', () => {
+  const same = tickLabels([7, 7, 7], () => '7');
+  assert.deepEqual(same, ['7', '7', '7']);
+  let calls = 0;
+  tickLabels([1, 1], () => (calls++, 'x'));
+  assert.equal(calls, 2 * 7, 'seven tries of two ticks: no decimal added, then one to six');
+});
+
+test('over every non-annual series and eight windows, each log axis and each linear axis of evenly spaced ticks is labelled with its ticks', () => {
+  const index = JSON.parse(fs.readFileSync(path.join(here, '../../data/prices/index.json'), 'utf8'));
+  let axes = 0;
+  let repaired = 0;
+  for (const m of index) {
+    if (m.freq === 'A') continue;
+    const f = series(m.id);
+    const x = f.d ? f.d.map((d) => d * DAY) : f.v.map((_, i) => Date.UTC(Number(f.start.slice(0, 4)), Number(f.start.slice(5, 7)) - 1 + i, 1) / 1000);
+    const xmax = x.at(-1);
+    for (const days of [30, 100, 200, 365.25, 400, 5 * 365.25, 20 * 365.25, 1e5]) {
+      let lo = Infinity;
+      let hi = -Infinity;
+      x.forEach((t, i) => {
+        if (t >= xmax - days * DAY && f.v[i] != null) {
+          lo = Math.min(lo, f.v[i]);
+          hi = Math.max(hi, f.v[i]);
+        }
+      });
+      if (!(lo > 0)) continue;
+      const t = logSplits(lo / 1.08, hi * 1.08);
+      if (!t.length) continue;
+      axes++;
+      if (!labelsOk(t, t.map((v) => axisNum(v)))) repaired++;
+      assert.ok(labelsOk(t, tickLabels(t, axisNum)), `${m.id}, ${days} days: ${t.join(' ')} reads ${tickLabels(t, axisNum).join(' ')}`);
+    }
+  }
+  assert.ok(axes > 300, `${axes} axes tried`);
+  assert.ok(repaired >= 1, 'the sweep reaches at least one axis the old labels got wrong');
 });
 
 // ---- the chart and the drawer use the module (read from the source: the chart needs a browser)

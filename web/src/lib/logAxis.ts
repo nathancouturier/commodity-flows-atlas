@@ -1,5 +1,5 @@
 /**
- * The logarithmic vertical axis of the price chart: when it can be used, where its ticks fall and how they are written.
+ * The vertical axes of the price chart: when the logarithmic one can be used, where its ticks fall and how the ticks of either are written.
  * Pure, with no import, so that a test loads it as it is (web/scripts/log-axis.test.mjs).
  */
 
@@ -56,7 +56,47 @@ export function logSplits(min: number, max: number): number[] {
   return fine.length >= 2 ? fine : evenTicks(min, max);
 }
 
-/** uPlot hands `null` ticks to `values` on a log axis: they stay `null`, and the formatter is only given numbers. */
-export function tickLabels(splits: (number | null)[], fmt: (v: number) => string): (string | null)[] {
-  return splits.map((v) => (v == null ? null : fmt(v)));
+/**
+ * A tick of a value axis written short: 1.2B, 3.4M, 15k (from ten thousand) or the plain number, with `more` decimals added to the
+ * ones a wide axis needs (none from 10,000, one under 10, two under 1; the millions and billions have one).
+ */
+export function axisNum(v: number, more = 0): string {
+  const a = Math.abs(v);
+  if (a >= 1e9) return `${+(v / 1e9).toFixed(1 + more)}B`;
+  if (a >= 1e6) return `${+(v / 1e6).toFixed(1 + more)}M`;
+  if (a >= 1e4) return `${+(v / 1e3).toFixed(more)}k`;
+  return String(+v.toFixed((a < 1 ? 2 : a < 10 ? 1 : 0) + more));
+}
+
+const SUFFIX: Record<string, number> = { k: 1e3, M: 1e6, B: 1e9 };
+/** The number a label of `axisNum` stands for. */
+function labelValue(s: string): number {
+  return parseFloat(s) * (SUFFIX[s.slice(-1)] ?? 1);
+}
+
+/** How far a label may be from its tick, in parts of the tick: half a percent. */
+const LABEL_TOLERANCE = 0.005;
+const MORE_DIGITS = 6;
+
+/**
+ * The labels of an axis: `fmt` (given the tick and the decimals added so far) written with as few decimals as it takes for every label to be
+ * its tick: no two labels the same and none more than half a percent from its tick. A tight window (5,000 values between 14,474 and
+ * 14,508) is written 13.5k, 14k, 14.5k and not 14k, 14k, 15k. uPlot hands `null` ticks to `values` on a log axis: they stay `null`, and
+ * the formatter is only given numbers.
+ */
+export function tickLabels(splits: (number | null)[], fmt: (v: number, more: number) => string): (string | null)[] {
+  let labels: (string | null)[] = [];
+  for (let more = 0; more <= MORE_DIGITS; more++) {
+    labels = splits.map((v) => (v == null ? null : fmt(v, more)));
+    const seen = new Set<string>();
+    const faithful = splits.every((v, i) => {
+      const l = labels[i];
+      if (v == null || l == null) return true;
+      if (seen.has(l)) return false;
+      seen.add(l);
+      return Math.abs(labelValue(l) - v) <= Math.abs(v) * LABEL_TOLERANCE;
+    });
+    if (faithful) break;
+  }
+  return labels;
 }

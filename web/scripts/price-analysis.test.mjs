@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { AVG_DAYS, AVG_DEFINITION, AVG_LABEL, AVG_MIN_QUOTES, AVG_MONTHS, AVG_SUFFIX, AVG_NOT_ANNUAL, SEASON_FEW, SEASON_LABEL, SEASON_MEASURE, SEASON_MIN_QUOTES, SEASON_MIN_YEARS, SEASON_NOT_ANNUAL, VOL_DAILY_PERIODS, VOL_LABEL, VOL_MAX_GAP_DAYS, VOL_MIN_RETURNS, VOL_MONTHLY_PERIODS, VOL_NOTE_FEW, VOL_NOTE_NONE, VOL_NOTE_ZERO, VOL_TITLE, VOL_UNIT, averageGaps, averageOf, fmtVolatility, movingAverage12, seasonalPattern, volatility, volatilityOf } from '../src/lib/priceAnalysis.ts';
+import { AVG_DAYS, AVG_DEFINITION, AVG_LABEL, AVG_MIN_QUOTES, AVG_MONTHS, AVG_SUFFIX, AVG_NOT_ANNUAL, SEASON_FEW, SEASON_GAPS, SEASON_LABEL, SEASON_MEASURE, SEASON_MIN_QUOTES, SEASON_MIN_YEARS, SEASON_NONE, SEASON_NOT_ANNUAL, SEASON_NOT_DEVIATION, SEASON_ZERO, VOL_DAILY_PERIODS, VOL_LABEL, VOL_MAX_GAP_DAYS, VOL_MIN_RETURNS, VOL_MONTHLY_PERIODS, VOL_NOTE_FEW, VOL_NOTE_NONE, VOL_NOTE_ZERO, VOL_TITLE, VOL_UNIT, averageGaps, averageOf, fmtVolatility, movingAverage12, seasonalPattern, seasonalReading, volatility, volatilityOf } from '../src/lib/priceAnalysis.ts';
 import { AVERAGE_DASH, isDashed } from '../src/lib/palette.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -332,21 +332,25 @@ test('seasonal: the margins are read outside the window: one calendar year of an
   assert.equal(head, null, '2016 has no month with six before it: the first calendar months have two values, not three');
 });
 
-test('seasonal: a month with a missing neighbour is left out, with its 12 neighbours; a value that is not above zero is a hole too', () => {
+test('seasonal: a month with a missing neighbour is left out, with its 12 neighbours; a value that is not above zero gives no pattern', () => {
   const x = monthsFrom(2018, 72);
   const clean = x.map((_, i) => SHAPE[i % 12]);
   const plain = seasonalPattern(x, clean, 'M', undefined, SIX);
-  // a value ten times too large in the middle moves the pattern; the month with no value (or 0, or below) leaves out the 13 months that read it
+  // a value ten times too large in the middle moves the pattern; the month with no value leaves out the 13 months that read it
   const loud = clean.slice();
   loud[30] = 10 * loud[30];
   const moved = seasonalPattern(x, loud, 'M', undefined, SIX);
   assert.ok(SHAPE.some((q, m) => Math.abs(moved.index[m] - q) > 1), 'the control: the outlier is felt');
-  for (const hole of [null, 0, -5]) {
-    const v = clean.slice();
-    v[30] = hole;
-    const p = seasonalPattern(x, v, 'M', undefined, SIX);
-    assert.ok(p, `with ${hole} the calendar months still have three values`);
-    plain.index.forEach((q, m) => near(p.index[m], q, `${hole}: month ${m}`));
+  const v = clean.slice();
+  v[30] = null;
+  const p = seasonalPattern(x, v, 'M', undefined, SIX);
+  assert.ok(p, 'with no value the calendar months still have three values');
+  plain.index.forEach((q, m) => near(p.index[m], q, `null: month ${m}`));
+  // a value at or below zero is not a hole: the index would rest on the months above zero only, so there is none (seasonal reading, below)
+  for (const hole of [0, -5]) {
+    const w = clean.slice();
+    w[30] = hole;
+    assert.equal(seasonalPattern(x, w, 'M', undefined, SIX), null, `with ${hole} there is no pattern`);
   }
   // a month the series does not carry at all is a hole as well
   const x2 = x.filter((_, i) => i !== 30);
@@ -410,6 +414,149 @@ test('seasonal: a daily series is first reduced to the months that hold at least
 test('seasonal: an annual series has no pattern', () => {
   assert.equal(seasonalPattern([month(2000, 0), month(2001, 0)], [1, 2], 'A', undefined, { min: 0, max: 1e10 }), null);
   assert.equal(SEASON_NOT_ANNUAL, AVG_NOT_ANNUAL);
+});
+
+test('seasonal reading: each empty state says its own reason, and the sentence of each is a statement', () => {
+  const x = monthsFrom(2018, 72);
+  const v = x.map((_, i) => SHAPE[i % 12]);
+  // annual
+  assert.equal(seasonalReading([month(2000, 0), month(2001, 0)], [1, 2], 'A', undefined, { min: 0, max: 1e10 }).none, 'annual');
+  // short: the window holds the first day of 35 months (a year short of three, less one month), then 36
+  assert.equal(seasonalReading(x, v, 'M', undefined, { min: month(2020, 0), max: month(2022, 10) }).none, 'short', '35 months');
+  assert.equal(seasonalReading(x, v, 'M', undefined, { min: month(2020, 0), max: month(2022, 11) }).none, undefined, '36 months: a pattern');
+  // a window that starts the day after January 1st loses that first day: 35 firsts of a month, Feb 2020 to Dec 2022
+  assert.equal(seasonalReading(x, v, 'M', undefined, { min: month(2020, 0) + 86400, max: month(2023, 0) - 2 }).none, 'short', '35 firsts of a month');
+  assert.equal(seasonalReading(x, v, 'M', undefined, { min: month(2020, 0), max: month(2022, 11) + 20 * 86400 }).none, undefined);
+  // zero: a value at or below zero inside the window (series index 24 to 59), and in the six months on each side of it (18 to 23, 60 to 65), but not in the seventh (17, 66)
+  const win = { min: month(2020, 0), max: month(2022, 11) };
+  for (const at of [18, 23, 24, 41, 59, 60, 65]) {
+    const w = v.slice();
+    w[at] = 0;
+    assert.equal(seasonalReading(x, w, 'M', undefined, win).none, 'zero', `index ${at}`);
+  }
+  for (const at of [0, 17, 66, 71]) {
+    const w = v.slice();
+    w[at] = -3;
+    assert.ok(seasonalReading(x, w, 'M', undefined, win).pattern, `index ${at} is more than six months outside the window: it is not read`);
+  }
+  // gaps: the window is long enough, a calendar month has fewer than three usable months
+  const holes = v.slice();
+  for (let i = 20; i < 40; i++) holes[i] = null;
+  assert.equal(seasonalReading(x, holes, 'M', undefined, SIX).none, 'gaps');
+  const run = seasonalReading(x, v, 'M', [[2019, 2021]], SIX);
+  assert.equal(run.none, 'gaps', 'three calendar years of identical values leave too few months');
+  // a pattern has no reason; a reason has no pattern
+  const ok = seasonalReading(x, v, 'M', undefined, SIX);
+  assert.ok(ok.pattern && ok.none === undefined);
+  assert.deepEqual(Object.keys(SEASON_NONE).sort(), ['annual', 'gaps', 'short', 'zero']);
+  assert.equal(SEASON_NONE.annual, SEASON_NOT_ANNUAL);
+  assert.equal(SEASON_NONE.short, SEASON_FEW);
+  assert.equal(SEASON_NONE.zero, SEASON_ZERO);
+  assert.equal(SEASON_NONE.gaps, SEASON_GAPS);
+  assert.equal(new Set([...Object.values(SEASON_NONE), SEASON_NOT_DEVIATION]).size, 5, 'five sentences, none the same');
+  for (const t of [...Object.values(SEASON_NONE), SEASON_NOT_DEVIATION]) assert.doesNotMatch(t, /^(use|try|press|click|choose|select|open|add|hover|type)\b/i, `a statement: ${t}`);
+  assert.equal(SEASON_GAPS, 'A calendar month has fewer than 3 usable values in view');
+  assert.equal(SEASON_ZERO, 'A monthly value in view or within six months of it is at or below zero');
+  assert.equal(SEASON_NOT_DEVIATION, 'Not for a deviation from a trend or an average, which crosses zero');
+});
+
+test('seasonal reading: the monthly mean of a daily series decides, not a single day (a day below zero in a month whose mean is above)', () => {
+  // 1,096 quotes over three calendar years plus margins, one a day; one day at -2 in a month whose other days are 50 has a mean above zero
+  const days = [];
+  for (let t = Date.UTC(2017, 0, 1) / 1000; t < Date.UTC(2024, 0, 1) / 1000; t += DAY) days.push(t);
+  const v = days.map((t) => 50 * (1 + 0.05 * Math.sin(((new Date(t * 1000).getUTCMonth() + 1) * Math.PI) / 6)));
+  v[days.findIndex((t) => t >= Date.UTC(2020, 3, 20) / 1000)] = -2;
+  const win = { min: Date.UTC(2019, 0, 1) / 1000, max: Date.UTC(2022, 0, 1) / 1000 };
+  assert.ok(seasonalReading(days, v, 'D', undefined, win).pattern, 'the mean of April 2020 is above zero: a pattern');
+  // a month whose quotes are all below zero has a mean below zero, and the pattern goes with it
+  const below = days.map((t, i) => (new Date(t * 1000).getUTCFullYear() === 2020 && new Date(t * 1000).getUTCMonth() === 3 ? -3 : v[i]));
+  assert.equal(seasonalReading(days, below, 'D', undefined, win).none, 'zero', 'a month whose mean is below zero');
+});
+
+test('seasonal reading: the two deviation series, and every series whose unit says deviation, give no pattern in any window', () => {
+  const index = json('../../data/prices/index.json');
+  const deviations = index.filter((m) => /deviation/i.test(m.unit) && m.freq !== 'A').map((m) => m.id);
+  assert.deepEqual(deviations.sort(), ['gscpi-m', 'igrea-m'], 'the two series the drawer calls deviations');
+  for (const id of deviations) {
+    const { x, v, freq } = loadFile(id);
+    assert.ok(v.some((q) => q != null && q <= 0), `${id} crosses zero`);
+    for (const years of [1, 5, 20, null]) {
+      const win = { min: years == null ? x[0] : Math.max(x[0], x.at(-1) - years * 365.25 * DAY), max: x.at(-1) };
+      assert.equal(seasonalReading(x, v, freq, runsOf(id), win).pattern, null, `${id}, ${years ?? 'all'}`);
+    }
+  }
+});
+
+/**
+ * Every empty state of every monthly and daily series (and of three spreads built as the drawer builds them) at four windows is
+ * true, by plain loops of this test's own: a 'short' window holds fewer than 36 first days of a month; a 'zero' one holds a monthly
+ * value at or below zero in the window or the six months on each side; a 'gaps' one is neither and has a calendar month with fewer than
+ * three usable months; and no series that has a pattern has a monthly value at or below zero in what it read.
+ */
+test('seasonal reading: over every series and four windows each empty state is true, and no pattern rests on a month at or below zero', () => {
+  const index = json('../../data/prices/index.json');
+  const series = index.filter((m) => m.freq !== 'A' && !/deviation/i.test(m.unit)).map((m) => ({ id: m.id, runs: m.annual, freq: m.freq, ...loadFile(m.id) }));
+  const spread = (a, b, id) => {
+    const A = loadFile(a);
+    const B = new Map(loadFile(b).x.map((t, i) => [t, loadFile(b).v[i]]));
+    const x = [];
+    const v = [];
+    A.x.forEach((t, i) => {
+      if (A.v[i] != null && B.get(t) != null) {
+        x.push(t);
+        v.push(A.v[i] - B.get(t));
+      }
+    });
+    return { id, runs: undefined, freq: A.freq, x, v };
+  };
+  series.push(spread('brent-m', 'dubai-m', 'brent-dubai'), spread('ttf-m', 'hh-m', 'ttf-hh'), spread('brent-d', 'wti-d', 'brent-wti-d'));
+  const ym = (t) => yearOf(t) * 12 + calendarMonth(t);
+  const seen = { short: 0, zero: 0, gaps: 0, pattern: 0 };
+  for (const s of series) {
+    for (const years of [1, 5, 20, null]) {
+      const win = { min: years == null ? s.x[0] : Math.max(s.x[0], s.x.at(-1) - years * 365.25 * DAY), max: s.x.at(-1) };
+      const got = seasonalReading(s.x, s.v, s.freq, s.runs, win);
+      // plain loops: the monthly values (a daily series: the means of months with ten quotes), the first days of a month in the window
+      const sum = new Map();
+      const cnt = new Map();
+      s.x.forEach((t, i) => {
+        if (s.v[i] == null) return;
+        sum.set(ym(t), (sum.get(ym(t)) ?? 0) + s.v[i]);
+        cnt.set(ym(t), (cnt.get(ym(t)) ?? 0) + 1);
+      });
+      const mv = new Map([...sum].filter(([k]) => s.freq === 'M' || cnt.get(k) >= SEASON_MIN_QUOTES).map(([k, q]) => [k, q / cnt.get(k)]));
+      const firsts = [];
+      for (let k = ym(win.min) - 1; k <= ym(win.max) + 1; k++) {
+        const t = Date.UTC(Math.floor(k / 12), k % 12, 1) / 1000;
+        if (t >= win.min - 1 && t <= win.max + 1) firsts.push(k);
+      }
+      const nonpositive = [];
+      for (let k = firsts[0] - 6; k <= firsts.at(-1) + 6; k++) if (mv.has(k) && !(mv.get(k) > 0)) nonpositive.push(k);
+      const label = `${s.id} ${years ?? 'all'}`;
+      if (got.pattern) {
+        seen.pattern++;
+        assert.ok(firsts.length >= 36 && !nonpositive.length, `${label}: a pattern needs 36 months and none at or below zero`);
+      } else if (got.none === 'short') {
+        seen.short++;
+        assert.ok(firsts.length < 36, `${label}: short is shorter than three years of first days of a month (${firsts.length})`);
+      } else if (got.none === 'zero') {
+        seen.zero++;
+        assert.ok(firsts.length >= 36 && nonpositive.length, `${label}: zero names a month at or below zero in what is read`);
+      } else {
+        seen.gaps++;
+        assert.equal(got.none, 'gaps', label);
+        assert.ok(firsts.length >= 36 && !nonpositive.length, `${label}: gaps is neither short nor zero`);
+        const kept = new Map();
+        for (const k of firsts) {
+          if ((s.runs ?? []).some(([a, b]) => Math.floor(k / 12) >= a && Math.floor(k / 12) <= b)) continue;
+          if ([...Array(13).keys()].every((j) => mv.has(k - 6 + j))) kept.set(k % 12, (kept.get(k % 12) ?? 0) + 1);
+        }
+        assert.ok([...Array(12).keys()].some((m) => (kept.get(m) ?? 0) < SEASON_MIN_YEARS), `${label}: some calendar month has fewer than three usable months`);
+      }
+    }
+  }
+  // the loop sees every state at least once on the files as they are (a state no file reaches would be tested by the made series above)
+  assert.ok(seen.pattern > 0 && seen.short > 0 && seen.zero > 0, JSON.stringify(seen));
 });
 
 test('seasonal: hh-m, ttf-m, wheat-hrw-m and copper-m over windows of whole calendar years equal the plain loops, and nothing is typed', () => {
@@ -778,6 +925,10 @@ test('the fold is closed on load, its state is the block\'s own, and its body is
   assert.doesNotMatch(drawer, /from '\.\/SeasonalFold'/, 'no static import of the body');
   assert.doesNotMatch(block, /\blazy\(/);
   assert.match(block, /d\.meta\.freq === 'A'\) return <div class="pd-fold pd-fold-none">\{SEASON_NOT_ANNUAL\}/, 'an annual series gets one muted line');
+  assert.match(block, /if \(isDeviation\(d\.meta\)\) return <div class="pd-fold pd-fold-none">\{SEASON_NOT_DEVIATION\}<\/div>;/, 'a deviation series gets one muted line, by the rule the tile and the Index switch apply');
+  assert.ok(block.indexOf('isDeviation(d.meta)') < block.indexOf('<details'), 'before the fold is drawn');
+  assert.doesNotMatch(block, /\/deviation\/i/, 'the drawer\'s rule is written once');
+  assert.match(drawer, /const isDeviation = \(m: PriceMeta\): boolean => \/deviation\/i\.test\(m\.unit\);/);
   assert.match(block, /\{SEASON_LABEL\}/);
   assert.equal(SEASON_LABEL, 'Seasonal pattern');
 });
@@ -807,7 +958,7 @@ test('SeasonalFold.tsx keeps nothing in the browser, types no colour, and descri
   assert.doesNotMatch(foldSrc, /\b(click|tap|press|hover over|use)\b/i, 'no sentence that tells the visitor what to do');
   assert.match(foldSrc, /computed by the Atlas from \{p\.source\}/);
   assert.match(foldSrc, /\{SEASON_MEASURE\}/);
-  assert.match(foldSrc, /return <div class="pdf-none">\{SEASON_FEW\}<\/div>/);
+  assert.match(foldSrc, /return <div class="pdf-none">\{SEASON_NONE\[read\.none\]\}<\/div>/, 'the fold says the reason the module gives');
   assert.equal(SEASON_MEASURE, "index of each month against the year's level (100 = no seasonal effect)");
   assert.doesNotMatch(foldSrc, /^import (?!type)[^\n]*from '\.\.\/lib\/(?!priceAnalysis)/m, 'the body reads the pattern from the module and nothing else');
 });

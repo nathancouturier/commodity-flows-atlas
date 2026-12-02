@@ -34,3 +34,12 @@ export function skipsOpener(el: { closest(selector: string): unknown } | null | 
 export function holdsOwnEscape(el: { closest(selector: string): unknown } | null | undefined): boolean {
   return !!el?.closest?.('.search, dialog.about, details.dd[open]');
 }
+
+/**
+ * Gives the focus back to the opener App.tsx recorded for the panel `key`, in the next frame, if it is still on the page. The opener map is
+ * App's (`window.__focusOpeners`); a panel that was open at load has none and the focus stays where it is.
+ */
+export function restoreFocus(key: string): void {
+  const el = ((globalThis as any).__focusOpeners as Map<string, HTMLElement> | undefined)?.get(key);
+  if (el && el.isConnected) requestAnimationFrame(() => el.focus());
+}

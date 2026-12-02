@@ -64,8 +64,8 @@ test('a closed panel\'s opener is forgotten only if it is still the one that was
 
 test('the hook of App.tsx uses the rule: it records through rememberOpener and drops a closed panel at the end of the task', () => {
   const app = read('../src/App.tsx');
-  const hook = app.slice(app.indexOf('function useFocusReturn()'), app.indexOf('function restoreFocus('));
-  assert.match(app, /import \{ forgetOpener, rememberOpener, skipsOpener \} from '\.\/lib\/focusOpeners';/);
+  const hook = app.slice(app.indexOf('function useFocusReturn()'), app.indexOf('function useEscape('));
+  assert.match(app, /import \{ forgetOpener, rememberOpener, restoreFocus, skipsOpener \} from '\.\/lib\/focusOpeners';/);
   assert.match(hook, /rememberOpener\(openers, key, el, skipsOpener\(el, document\.body\)\);/);
   assert.doesNotMatch(hook, /openers\.set\(/, 'no entry is written except through the rule');
   // Escape closes the panel and reads its opener in the same task: the drop is a microtask

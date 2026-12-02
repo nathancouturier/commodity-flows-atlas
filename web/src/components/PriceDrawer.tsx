@@ -9,14 +9,15 @@ import { commodity, priceDrawer, priceSeries, priceView, select } from '../lib/s
 import { commodityMeta, load, sourceLabel, sources } from '../lib/data';
 import { withoutCredit } from '../lib/credit';
 import { focusIdle, focusWhenVisible, keyboardActivated, takePageFocus } from '../lib/pageFocus';
-import { holdsOwnEscape } from '../lib/focusOpeners';
+import { holdsOwnEscape, restoreFocus } from '../lib/focusOpeners';
 import { canLog } from '../lib/logAxis';
 import { priceChartName } from '../lib/chartText';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
 import { AVERAGE_DASH, EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
 import { altsOf, convLabel, convLine, convertCurrency, convertUnit, convTitle, currencyEligible, firstRateMonth, fxClosingLine, monthLabel, rateNote, type RatesFile, type UnitsFile } from '../lib/priceUnits';
-import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, SEASON_LABEL, SEASON_NOT_ANNUAL, VOL_LABEL, VOL_TITLE, VOL_UNIT, averageOf, fmtVolatility, volatilityOf } from '../lib/priceAnalysis';
+import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, SEASON_LABEL, SEASON_NOT_ANNUAL, SEASON_NOT_DEVIATION, VOL_LABEL, VOL_TITLE, VOL_UNIT, averageOf, fmtVolatility, volatilityOf } from '../lib/priceAnalysis';
+import { baseIndexes, baseNote as baseNoteOf, baseValues } from '../lib/priceBase';
 import { priceWords } from '../lib/priceWords';
 import { CsvAction } from './CsvAction';
 import { loadEvents } from '../lib/freight';
@@ -34,7 +35,6 @@ import {
   findMeta,
   fmtObsDate,
   fmtPct,
-  firstAtOrAfter,
   groupOf,
   inEstimate,
   isAnnualSeries,
@@ -291,6 +291,13 @@ export function PriceDrawer() {
     if (open && !events.length) loadEvents().then(setEvents).catch(() => undefined);
   }, [open]);
 
+  // the two small tables (units, rates) are asked for when the explorer opens, so that the Units button knows before it is pressed whether
+  // it has anything to offer; the first view of the atlas asks for neither
+  useEffect(() => {
+    if (!open) return;
+    setWantUnits(true);
+    setWantFx(true);
+  }, [open]);
   // the table of units, read once when it is first needed; a table that cannot be read leaves every chart in its published units
   useEffect(() => {
     if (!wantUnits || unitsFile) return;
@@ -372,12 +379,12 @@ export function PriceDrawer() {
   const logOk = data.length > 0 && data.every((d, i) => roles[i] === 'off' || canLog(d.v));
   const logOn = log && logOk;
   // "Index to 100": each series rebased at the first observation inside the visible range
-  const baseKey = idxOn && win ? data.map((d) => firstAtOrAfter(d, win.min)).join() : '';
+  const baseKey = idxOn && win ? baseIndexes(data, win.min).join() : '';
   const chartSeries: TimeSeries[] = useMemo(() => {
     if (!merged) return [];
     const u0 = data[0].meta.unit;
     const second = data.find((d) => d.meta.unit !== u0)?.meta.unit;
-    const bases = baseKey ? baseKey.split(',').map((k, i) => (Number(k) >= 0 && roles[i] === 'index' ? data[i].v[Number(k)]! : null)) : null;
+    const bases = baseKey ? baseValues(data, baseKey.split(',').map(Number), roles) : null;
     const lines: TimeSeries[] = data.map((d, i) => ({
       label: bases && roles[i] === 'index' ? `${d.meta.name} (index)` : d.meta.name,
       values: !bases || roles[i] === 'own' ? merged.cols[i] : merged.cols[i].map((v) => (v == null || bases[i] == null ? null : (v / bases[i]!) * 100)),
@@ -418,16 +425,7 @@ export function PriceDrawer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chartSeries, data, baseKey, roleKey]);
   // the dates the index is 100 at: one when every rebased series starts on the same observation, else each with its name
-  const baseNote = useMemo(() => {
-    if (!baseKey) return '';
-    const at = data.flatMap((d, i) => {
-      const k = Number(baseKey.split(',')[i]);
-      return roles[i] === 'index' && k >= 0 ? [{ name: d.meta.name, t: d.x[k], label: fmtObsDate(d.x[k], d.meta.freq) }] : [];
-    });
-    if (!at.length) return '';
-    return ` (${at.every((a) => a.t === at[0].t) ? at[0].label : at.map((a) => `${a.name} ${a.label}`).join(', ')})`;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseKey, data, roleKey]);
+  const baseNote = useMemo(() => (baseKey ? baseNoteOf(data, baseKey.split(',').map(Number), roles) : ''), [baseKey, data, roleKey]);
   const xMin = merged ? merged.x[0] : 0;
   const xMax = merged ? merged.x[merged.x.length - 1] : 0;
   const hasDaily = data.some((d) => d.meta.freq === 'D');
@@ -670,7 +668,13 @@ export function PriceDrawer() {
         setBoard(false);
         // the board's own buttons go with it: the focus returns to the button that opened it
         requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>('.pd-board-btn')?.focus());
-      } else closePrices();
+      } else {
+        // this listener runs before App.tsx's when the explorer was open at load (its effect ran first): the press is taken here, so that App
+        // does not go on to close the page with it, and the focus goes back as it does when App closes the explorer
+        e.preventDefault();
+        closePrices();
+        restoreFocus('prices');
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -814,7 +818,7 @@ export function PriceDrawer() {
                     <button
                       class="pd-chip-main"
                       aria-pressed={i === fi}
-                      title="Show statistics for this series"
+                      title="Shows the statistics of this series"
                       onClick={() => setFocus(i)}
                     >
                       <i />
@@ -870,6 +874,7 @@ export function PriceDrawer() {
                 onChoose={chooseUnit}
                 active={Object.keys(unitsOn).length > 0 || ccyOn}
                 disabled={unitsDisabled}
+                covered={board || !open}
                 title={unitsTitle}
                 loading={wantUnits && !unitsFile && !unitsFail}
                 busy={wantFx && !fxFile && !fxFail}
@@ -917,7 +922,7 @@ export function PriceDrawer() {
                     inputMode="text"
                     value={query}
                     placeholder="e.g. Mar 2008"
-                    aria-label="Look up a date: year, quarter, month or day"
+                    aria-label="Date lookup: year, quarter, month or day"
                     title="A year (2008), a quarter (Q3 2008), a month (Mar 2008 or 2008-03) or a day (14 Mar 2008, 2008-03-14 or 14/03/2008)"
                     aria-invalid={queryErr}
                     autocomplete="off"
@@ -930,7 +935,7 @@ export function PriceDrawer() {
                 <button type="submit" class="tc-btn pd-go" disabled={!merged || !query.trim()}>
                   Go
                 </button>
-                {queryErr && <em role="alert">Not a date. Try 2008, Q3 2008, Mar 2008 or 14 Mar 2008</em>}
+                {queryErr && <em role="alert">Not a date: the lookup reads a year, a quarter, a month or a day, as 2008, Q3 2008, Mar 2008 or 14 Mar 2008</em>}
               </form>
               <button
                 class="pd-toggle"
@@ -943,7 +948,7 @@ export function PriceDrawer() {
                     ? `${data.length > 1 ? 'These series are deviations' : 'This series is a deviation'} from a trend or an average: ${data.length > 1 ? 'they cross' : 'it crosses'} zero and cannot be indexed to 100`
                     : forcedIndex
                       ? `${unitCount} different units cannot share two axes: the series are shown as an index`
-                      : 'Rebase every series to 100 at the start of the visible range, to compare series in different units'
+                      : 'Rebases every series to 100 at the start of the visible range, to compare series in different units'
                 }
               >
                 <span class="switch" aria-hidden="true" />
@@ -1049,13 +1054,9 @@ export function PriceDrawer() {
                   ) : staged.length > 0 && ccyOn ? (
                     `The ECB has no rate for ${ccy} in the months of ${staged.length > 1 ? 'these series' : 'this series'}`
                   ) : noSeries ? (
-                    <span>
-                      <b>No free price series for {noSeries} yet.</b>
-                      <br />
-                      Use "Add series" to chart another commodity.
-                    </span>
+                    <b>No free price series for {noSeries} yet.</b>
                   ) : (
-                    'Pick a price series to begin.'
+                    'No price series is charted.'
                   )}
                 </div>
               )}
@@ -1107,7 +1108,7 @@ export function PriceDrawer() {
                   <span>· click a marker to open the event</span>
                 </div>
               )}
-              <div class="pd-hint">{TOUCH ? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'}</div>
+              <div class="pd-hint">{TOUCH ? 'A touch on the chart reads values · the range buttons zoom' : 'A drag zooms · a double-click resets · Esc closes'}</div>
             </div>
           </div>
 
@@ -1246,7 +1247,7 @@ export function PriceDrawer() {
                               key={m.id}
                               class="pd-offer"
                               disabled={full}
-                              title={full ? `${MAX_SERIES} series max: remove one to add this series` : 'Add this series to the chart'}
+                              title={full ? `The chart holds ${MAX_SERIES} series at most: this one is added once another is removed` : 'Adds this series to the chart'}
                               onClick={() => addSeries(m.id)}
                             >
                               {full ? '' : '+ '}
@@ -1259,7 +1260,7 @@ export function PriceDrawer() {
                   </div>
                 ))
               ) : (
-                <div class="pd-empty">Hover the chart, or type a year, a quarter, a month or a day (for example 2008, Q3 2008 or 14 Mar 2008) to read the exact value.</div>
+                <div class="pd-empty">The readout gives the exact value under the pointer, or for a year, a quarter, a month or a day typed in the Date field (2008, Q3 2008 or 14 Mar 2008).</div>
               )}
             </div>
             {ready && <BasisBlock data={data} colors={colors} avg={avgOn && avgList.length > 0} />}
@@ -1273,6 +1274,8 @@ export function PriceDrawer() {
         <PriceBoard
           onClose={() => setBoard(false)}
           onOpen={(id) => {
+            // a row chosen with Enter: the row goes with the board, and the focus goes to the explorer (the rule of a price result of the Search)
+            const byKey = keyboardActivated();
             priceSeries.value = [id];
             setUnits({});
             resetView.current = true;
@@ -1281,6 +1284,7 @@ export function PriceDrawer() {
             setLookup(null);
             setQuery('');
             setBoard(false);
+            if (byKey && rootRef.current) focusWhenVisible(rootRef.current);
           }}
         />
       )}
@@ -1548,7 +1552,7 @@ type SeasonalModule = typeof import('./SeasonalFold');
 /**
  * The fold "Seasonal pattern" for the focused series over the window in view: closed on load, open or closed as a state of this block
  * alone (never stored, never in the address). The fold's body is a file of its own, read the first time the fold opens; an annual series
- * has no pattern and the fold is a line that says so.
+ * and a deviation series (it crosses zero) have no pattern and the fold is a line that says so.
  */
 function SeasonalBlock({ d, color, win }: { d: LoadedSeries; color: string; win: Win | null }) {
   const [open, setOpen] = useState(false);
@@ -1559,6 +1563,7 @@ function SeasonalBlock({ d, color, win }: { d: LoadedSeries; color: string; win:
     import('./SeasonalFold').then(setBody, () => setFailed(true));
   }, [open]);
   if (d.meta.freq === 'A') return <div class="pd-fold pd-fold-none">{SEASON_NOT_ANNUAL}</div>;
+  if (isDeviation(d.meta)) return <div class="pd-fold pd-fold-none">{SEASON_NOT_DEVIATION}</div>;
   const Fold = body?.default;
   return (
     <details class="pd-fold" open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
@@ -1600,7 +1605,7 @@ function BasisBlock({ data, colors, avg }: { data: LoadedSeries[]; colors: strin
                 {m.at.slice(0, 2).map((a, j) => (
                   <span key={a.id}>
                     {j > 0 && ', '}
-                    <button class="port-link" title={`Open the asset page of ${a.n}`} onClick={() => select({ kind: 'infra', id: a.id, layer: a.t })}>
+                    <button class="port-link" title={`Opens the asset page of ${a.n}`} onClick={() => select({ kind: 'infra', id: a.id, layer: a.t })}>
                       {a.n}
                     </button>
                   </span>
@@ -1712,7 +1717,7 @@ function Picker(props: { meta: PriceMeta[]; ids: string[]; onPick: (id: string) 
         aria-selected={sel}
         class="pd-opt"
         disabled={blocked}
-        title={[m.basis, blocked ? `${MAX_SERIES} series max: remove one first` : sel ? 'Click to remove from the chart' : ''].filter(Boolean).join(' · ') || undefined}
+        title={[m.basis, blocked ? `The chart holds ${MAX_SERIES} series at most: another is removed first` : sel ? 'In the chart: chosen again, it is removed' : ''].filter(Boolean).join(' · ') || undefined}
         onClick={() => {
           if (sel) {
             // removing at the limit keeps the list open, to pick the replacement
@@ -1744,7 +1749,7 @@ function Picker(props: { meta: PriceMeta[]; ids: string[]; onPick: (id: string) 
         class="pd-add"
         aria-haspopup="listbox"
         aria-expanded={open}
-        title={full ? `${MAX_SERIES} series max: remove one to add another` : undefined}
+        title={full ? `The chart holds ${MAX_SERIES} series at most: another is added once one is removed` : undefined}
         onClick={() => {
           // a search left from the last visit would hide the series shown and the note about the limit
           if (!open) setQ('');
@@ -1757,25 +1762,25 @@ function Picker(props: { meta: PriceMeta[]; ids: string[]; onPick: (id: string) 
         {full ? `Series ${MAX_SERIES}/${MAX_SERIES}` : 'Add series'}
       </button>
       {open && (
-        <div class="pd-pop" role="dialog" aria-label="Choose price series">
+        <div class="pd-pop" role="dialog" aria-label="Price series picker">
           <input
             ref={input}
             type="search"
             class="pd-search"
-            placeholder="Search series, e.g. copper, TTF, USD/t"
+            placeholder="Series, e.g. copper, TTF, USD/t"
             aria-label="Search price series"
             value={q}
             onInput={(e) => setQ((e.target as HTMLInputElement).value)}
           />
           {full && (
             <div class="pd-max" role="status">
-              {MAX_SERIES} series max. Remove one of the series shown to add another.
+              The chart holds {MAX_SERIES} series at most; another is added once one of the series shown is removed.
             </div>
           )}
           <div class="pd-list" role="listbox" aria-multiselectable="true" aria-label="Price series">
             {full && !q.trim() && (
               <div>
-                <div class="pd-fam">Shown now · click to remove</div>
+                <div class="pd-fam">Shown now · chosen again, a series is removed</div>
                 {props.ids.map((id) => findMeta(id, props.meta)).map((m) => m && option(m))}
               </div>
             )}

@@ -1934,10 +1934,20 @@ totals of the series by year are the same for every country: they are in one fil
   first reduced to monthly means, over the months that hold at least 10 quotes (the other months are holes). For each month *t* whose first day lies in the window,
   *C(t)* = (*v*(*t*−6) / 2 + *v*(*t*−5) + ... + *v*(*t*+5) + *v*(*t*+6) / 2) / 12, the centred 2 × 12-month moving average, and *r(t)* = 100 × *v(t)* / *C(t)*.
   *C(t)* is made from the series' own months, which may lie outside the window: the window chooses which ratios are averaged, not which values are read, so that the
-  months at its edges are not lost. A month is left out when one of its 13 values is missing or is not above zero, and when its calendar year is one of the runs of
-  twelve identical monthly values that the series lists as `annual` in `data/prices/index.json` (a source that publishes one price a year). The index of a calendar
-  month is the mean of its *r(t)*; the twelve indices are then multiplied by 100 over their own mean, so that they average 100. At least three values for each calendar
-  month are needed, otherwise the fold says "Fewer than 3 years in view"; the caption gives the number of calendar years that contributed, the first and the last. The
+  months at its edges are not lost. A month is left out when one of its 13 values is missing, and when its calendar year is one of the runs of
+  twelve identical monthly values that the series lists as `annual` in `data/prices/index.json` (a source that publishes one price a year); a month that is not left
+  out is a usable month. The index of a calendar
+  month is the mean of its *r(t)*; the twelve indices are then multiplied by 100 over their own mean, so that they average 100. At least three usable months for each
+  calendar month are needed; the caption gives the number of calendar years that contributed, the first and the last. Where there is no pattern the fold says why,
+  in one of four sentences, each of them true of what the window holds: "Fewer than 3 years in view" when the window holds the first day of fewer than 36 months;
+  "A monthly value in view or within six months of it is at or below zero" when a monthly value (for a daily series, the mean of a month) in the window or in the six
+  months on each side of it is at or below zero, because a ratio to a level has no meaning there and leaving those months out would leave an index that rests on the
+  months above zero only (a daily price below zero inside a month whose mean is above zero does not stop the pattern: it is made of monthly means); "A calendar
+  month has fewer than 3 usable values in view" when the window is long enough and no month is at or below zero but some calendar month has fewer than three usable
+  months (the six months at each end of the window that the series does not carry, months with no value, a daily series' months with fewer than 10 quotes, and
+  the runs of identical annual values are what makes a month unusable); and "Not for annual series". A deviation from a trend or an average (the two freight indicators
+  of the price explorer) crosses zero and has none: the fold says "Not for a deviation from a trend or an average, which crosses zero", by the rule that also
+  withholds its volatility and the Index to 100. The
   method assumes the seasonal effect is stable over the window: over a few years one unusual year can dominate a month, and a pattern is not a forecast. An annual
   series has none. Why this and not the simpler ratio of each month to the mean of its calendar year: that ratio mixes the trend of the year into the pattern (in a
   year in which the price rises, January reads low and December high whatever the season), whereas the centred average follows the trend and leaves the season; the
@@ -3548,7 +3558,9 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   with the rule in `web/src/lib/focusOpeners.ts`). A panel opened from such a place has no opener: it does not inherit the one that an
   earlier page left, and a panel that has closed keeps none. One Escape closes one layer: a Controls dropdown that holds the focus, then the series picker
   or the Units window of the price explorer, the price board, the explorer, the page and the History timeline; the picker and the Units window leave the
-  press to a Controls dropdown, the Search or the About window when the focus is in one of them (`holdsOwnEscape` of `web/src/lib/focusOpeners.ts`).
+  press to a Controls dropdown, the Search or the About window when the focus is in one of them (`holdsOwnEscape` of `web/src/lib/focusOpeners.ts`). The explorer takes its own press when it closes
+  (it hears the key before the page's handler when it was open at load), so that an address with a page and an explorer closes one of them for each press; the Units window closes with the
+  explorer and when the Price board opens, and a row of the board chosen with Enter closes the board and gives the focus to the explorer, by the rule of a price chosen in the Search.
 - **Hidden text.** The texts that only assistive technology reads are: the summary of a chart, the table of an annual chart, the
   description of the map and of the chokepoint markers, the status line, and the words "against the <year> average" before a
   percentage of the monthly tables of the energy pages, and "against <month year>" before the change of a petroleum stock (the

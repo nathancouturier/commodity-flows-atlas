@@ -357,7 +357,7 @@ test('an Escape that a Controls dropdown or the price board has taken is not tak
   const board = step.indexOf(`document.querySelector('.pd.pd-board-open')) return;`);
   assert.ok(board >= 0 && board < step.indexOf('close()'), 'App.tsx returns, with the drawer open, while the board is open, before it closes the drawer');
   assert.match(drawer, /\$\{board \? ' pd-board-open' : ''\}/, 'the drawer sets the class that App.tsx reads');
-  assert.match(drawer, /if \(boardOpen\.current\) \{\s*e\.preventDefault\(\);\s*setBoard\(false\);[^}]*\} else closePrices\(\);/, 'the drawer closes the board and takes the press, or else closes itself');
+  assert.match(drawer, /if \(boardOpen\.current\) \{\s*e\.preventDefault\(\);\s*setBoard\(false\);[^}]*\} else \{[^}]*e\.preventDefault\(\);\s*closePrices\(\);\s*restoreFocus\('prices'\);\s*\}/, 'the drawer closes the board and takes the press, or else takes the press and closes itself, giving the focus back');
   assert.match(drawer, /requestAnimationFrame\(\(\) => rootRef\.current\?\.querySelector<HTMLElement>\('\.pd-board-btn'\)\?\.focus\(\)\);/, 'and the focus returns to the button that opened the board');
   assert.match(drawer, /class="pd-add pd-board-btn" onClick=\{\(\) => setBoard\(true\)\}/, 'which is the button that opens it');
   // what the Guide says of the two cases
