@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
@@ -1621,6 +1622,643 @@ class TheDocuments(unittest.TestCase):
         page = flat(slurp(SAVED_METADATA))
         for key, sentence in QUOTES["metadata"]["sentences"].items():
             self.assertIn(sentence, page, key)
+
+
+# ---------------------------------------------------------------------------------------------------------------- the step of the job
+import update_monthly_trade as U  # noqa: E402
+from common import status as STATUS  # noqa: E402
+
+STEP_GROUPS = ["crude-oil", "lng", "coal"]   # seven codes: enough to see a step through, short enough to run it many times
+HAS_NODE = shutil.which("node") is not None
+
+
+def bytes_of(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def add_months(month, k):
+    t = int(month[:4]) * 12 + int(month[5:]) - 1 + k
+    return f"{t // 12}-{t % 12 + 1:02d}"
+
+
+def month_list(first, last, extra=0):
+    out, m = [], first
+    while m <= add_months(last, extra):
+        out.append(m)
+        m = add_months(m, 1)
+    return out
+
+
+def reencode(cache, code, *, extra=0, factor=1.0, keep=None, upto=None, updated=None):
+    """The answer of Comext that would give the rows of a code of the cache again: the same series, the same months, ``extra`` months more
+    (each series repeats its last figure), every figure multiplied by ``factor``, only the series of ``keep`` (a share of them), the months to ``upto``.
+    The date of the answer is the cache's own unless ``updated`` is given."""
+    rows = cache.rows[code]
+    first, last = cache.meta["window_from"], cache.meta["to"][code]
+    months = month_list(first, last, extra)
+    if upto is not None:
+        months = [m for m in months if m <= upto]
+    cells, tail = {}, {}
+    for m, r, p, _, h in rows:
+        if m in months:
+            cells[(r, p, m)] = round(h * factor, 2)
+        if m == last:
+            tail[(r, p)] = round(h * factor, 2)
+    for k in range(1, extra + 1):
+        for (r, p), h in tail.items():
+            cells[(r, p, add_months(last, k))] = h
+    if keep is not None:
+        series = sorted({(r, p) for r, p, _ in cells})
+        gone = {s for i, s in enumerate(series) if i % keep != 0}
+        cells = {k: v for k, v in cells.items() if (k[0], k[1]) not in gone}
+    partners = sorted({p for _, p, _ in cells}) or ["US"]
+    return make_answer(code, cells, reporters=tuple(cache.meta["reporters"][code]), partners=tuple(partners), months=tuple(months), updated=updated or cache.meta["updated"][code])
+
+
+def step_tree(tmp):
+    """A tree for the step: the cache, the monthly files and the comparison file as copies (the step writes them), everything else a link to the
+    tracked file. No raw/, no data/_status."""
+    cache = os.path.join(ROOT, "pipeline", "cache")
+    os.makedirs(os.path.join(tmp, "pipeline", "cache"))
+    for name in os.listdir(cache):
+        src, dst = os.path.join(cache, name), os.path.join(tmp, "pipeline", "cache", name)
+        if name in ("monthly_comext.csv.gz", "monthly_comext_meta.json", "monthly_trade_checks.json"):
+            shutil.copy2(src, dst)
+        else:
+            os.symlink(src, dst)
+    os.makedirs(os.path.join(tmp, "data", "freight"))
+    for name in os.listdir(os.path.join(ROOT, "data")):
+        if name not in ("freight", "_status"):
+            os.symlink(os.path.join(ROOT, "data", name), os.path.join(tmp, "data", name))
+    for name in os.listdir(os.path.join(ROOT, "data", "freight")):
+        src, dst = os.path.join(ROOT, "data", "freight", name), os.path.join(tmp, "data", "freight", name)
+        if name == "lanes-monthly":
+            shutil.copytree(src, dst)
+        else:
+            os.symlink(src, dst)
+    return tmp
+
+
+class Scripted:
+    """A mocked downloader for the step: the robots file, then an answer (or an exception to raise) for each code; every call is kept."""
+
+    def __init__(self, answers, robots=ROBOTS_TEXT, after=None):
+        self.answers, self.robots, self.calls, self.after = answers, robots, [], after
+
+    def get_text(self, url, **kw):
+        self.calls.append(("text", url, kw))
+        if isinstance(self.robots, Exception):
+            raise self.robots
+        return self.robots
+
+    def get_json(self, url, **kw):
+        self.calls.append(("json", url, kw))
+        item = self.answers[re.search(r"product=(\d+)", url).group(1)]
+        if self.after:
+            self.after()
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    def asked(self):
+        return [re.search(r"product=(\d+)", u).group(1) for k, u, _ in self.calls if k == "json"]
+
+
+class StepSandbox(unittest.TestCase):
+    """A temporary tree for the step and a temporary status folder: nothing of the repository is written."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        step_tree(self.tmp)
+        self.paths = U.Paths(self.tmp)
+        self.paths.builder = os.path.join(ROOT, "pipeline", "freight", "build_lanes_monthly.py")
+        self.paths.validator = os.path.join(ROOT, "web", "scripts", "validate-freight.mjs")
+        self.status_dir = os.path.join(self.tmp, "status")
+        self.patch = mock.patch.multiple(STATUS, UPDATES=os.path.join(self.status_dir, "updates.json"), LOG=os.path.join(self.status_dir, "log.jsonl"),
+                                         JOURNAL=os.path.join(self.status_dir, "journal"))
+        self.patch.start()
+        self.cache = F.read_cache(self.paths.csv, self.paths.meta)
+
+    def tearDown(self):
+        self.patch.stop()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def codes(self):
+        return [r["code"] for r in U.make_plan(self.paths, STEP_GROUPS)[0]]
+
+    def answers(self, **kw):
+        return {c: reencode(self.cache, c, **kw) for c in self.codes()}
+
+    def snap(self):
+        """{path: bytes} of what the step may write: the two cache files, the comparison file and every monthly file."""
+        out = {}
+        read = bytes_of
+        for f in (self.paths.csv, self.paths.meta, self.paths.checks):
+            out[os.path.relpath(f, self.tmp)] = read(f) if os.path.exists(f) else None
+        for name in sorted(os.listdir(self.paths.out)):
+            out[os.path.join("lanes-monthly", name)] = read(os.path.join(self.paths.out, name))
+        return out
+
+    def assert_same(self, before, message=None):
+        """The snapshot is the one taken before; says which files differ and does not print the bytes."""
+        now = self.snap()
+        self.assertEqual(sorted(k for k in set(now) | set(before) if now.get(k) != before.get(k)), [], message)
+
+    def same_day(self):
+        """The one day on which the codes of the step were read, which a run on that day with the same answers writes again."""
+        days = {self.cache.meta["read"][c] for c in self.codes()}
+        self.assertEqual(len(days), 1, "the codes of the step were read on one day")
+        return days.pop()
+
+    def step(self, answers, read="2027-01-15", **kw):
+        rec = Scripted(answers)
+        res = U.run(self.paths, groups=STEP_GROUPS, get_text=rec.get_text, get_json=rec.get_json, read=read, **kw)
+        return res, rec
+
+    def entry(self, source):
+        return STATUS.get(source)
+
+
+@unittest.skipUnless(HAS_NODE, "node is not installed: the monthly files are validated with validate-freight.mjs")
+class TheMonthlyStepRefuses(StepSandbox):
+    """Each way the five checks, the host or the answers can fail: the cache and the monthly files are the bytes they were, the failure is
+    recorded with the code and the check, nothing is rebuilt, and the step comes back (it exits 0)."""
+
+    def assert_untouched(self, before):
+        self.assert_same(before)
+
+    def refused(self, answers, check, expect_asked=None):
+        before = self.snap()
+        res, rec = self.step(answers)
+        self.assert_untouched(before)
+        self.assertFalse(res["changed"])
+        self.assertIsNone(res["built"], "nothing changed: the builder does not run")
+        e = self.entry(U.SOURCE)
+        self.assertEqual(e["consecutive_failures"], 1)
+        self.assertIsNone(e["last_success"], "no success was recorded")
+        self.assertRegex(e["last_error"], r"^(?:.*; )?\d{4,6} " + re.escape(check), e["last_error"])
+        self.assertEqual(self.entry(U.BUILD), {}, "the build step is not recorded when it did not run")
+        if expect_asked is not None:
+            self.assertEqual(len(rec.asked()), expect_asked)
+        return res, rec
+
+    def test_a_changed_shape(self):
+        bad = self.answers()
+        for a in bad.values():
+            a["id"] = list(reversed(a["id"]))
+        self.refused(bad, "shape")
+
+    def test_a_code_that_had_values_and_answers_none(self):
+        bad = self.answers()
+        for a in bad.values():
+            a["value"] = {}
+        self.refused(bad, "empty")
+
+    def test_a_short_answer_that_ends_before_the_cache(self):
+        bad = {c: reencode(self.cache, c, upto=add_months(self.cache.meta["to"][c], -2)) for c in self.codes()}
+        self.refused(bad, "behind")
+
+    def test_an_answer_with_fewer_series(self):
+        self.refused({c: reencode(self.cache, c, keep=3) for c in self.codes()}, "fewer series")
+
+    def test_a_factor_ten_answer(self):
+        self.refused({c: reencode(self.cache, c, factor=10) for c in self.codes()}, "unit trap")
+
+    def test_a_refused_host_403_on_a_code_stops_the_run_at_once(self):
+        answers = self.answers()
+        first = self.codes()[0]
+        answers[first] = fetch.FetchError("HTTP 403 for ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409")
+        res, rec = self.refused(answers, "request", expect_asked=1)
+        self.assertIn("HTTP 403", res["stopped"])
+        self.assertEqual(rec.asked(), [first], "the other codes are not asked")
+        self.assertIn("6 codes not asked", self.entry(U.SOURCE)["last_error"])
+
+    def test_a_429_stops_the_run_in_the_same_way(self):
+        answers = self.answers()
+        answers[self.codes()[0]] = fetch.FetchError("HTTP 429 for ec.europa.eu after 2 attempts")
+        self.refused(answers, "request", expect_asked=1)
+
+    def test_three_codes_in_a_row_that_failed_stop_the_host(self):
+        answers = self.answers()
+        order = self.codes()
+        for c in order[:3]:
+            answers[c] = fetch.FetchError("HTTP 500 after 2 attempts (ec.europa.eu)")
+        res, rec = self.refused(answers, "request", expect_asked=3)
+        self.assertIn("3 codes in a row", res["stopped"])
+        self.assertEqual(rec.asked(), order[:3])
+
+    def test_a_robots_file_that_disallows_the_path_means_no_request(self):
+        before = self.snap()
+        rec = Scripted(self.answers(), robots="User-agent: *\nDisallow: /eurostat/api/\n")
+        res = U.run(self.paths, groups=STEP_GROUPS, get_text=rec.get_text, get_json=rec.get_json, read="2027-01-15")
+        self.assertEqual([c[0] for c in rec.calls], ["text"])
+        self.assert_same(before)
+        self.assertIn("disallows", self.entry(U.SOURCE)["last_error"])
+        self.assertEqual(len(res["unasked"]), len(self.codes()))
+
+    def test_an_answer_to_the_robots_file_other_than_200_or_404_means_no_request(self):
+        before = self.snap()
+        rec = Scripted(self.answers(), robots=fetch.FetchError("HTTP 403 for ec.europa.eu/robots.txt"))
+        U.run(self.paths, groups=STEP_GROUPS, get_text=rec.get_text, get_json=rec.get_json, read="2027-01-15")
+        self.assertEqual([c[0] for c in rec.calls], ["text"])
+        self.assert_same(before)
+        self.assertEqual(self.entry(U.SOURCE)["consecutive_failures"], 1)
+
+    def test_a_code_refused_among_good_ones_keeps_its_rows_and_the_others_are_replaced_then_rebuilt(self):
+        answers = self.answers(extra=1)
+        bad = self.codes()[0]
+        answers[bad] = reencode(self.cache, bad, factor=10)
+        before_rows = {c: list(self.cache.rows[c]) for c in self.codes()}
+        res, _ = self.step(answers)
+        now = F.read_cache(self.paths.csv, self.paths.meta)
+        self.assertTrue(now.rows[bad] == before_rows[bad], "the refused code keeps its rows")
+        self.assertEqual(now.meta["to"][bad], self.cache.meta["to"][bad])
+        for c in self.codes()[1:]:
+            self.assertNotEqual(now.rows[c], before_rows[c], c)
+            self.assertEqual(now.meta["to"][c], add_months(self.cache.meta["to"][c], 1))
+        e = self.entry(U.SOURCE)
+        self.assertEqual(e["consecutive_failures"], 1, "one code was refused: the run is recorded as a failure")
+        self.assertRegex(e["last_error"], rf"^{bad} unit trap")
+        self.assertTrue(res["changed"] and res["built"], "what was accepted is written and built")
+        self.assertEqual(self.entry(U.BUILD)["consecutive_failures"], 0)
+
+    def test_the_step_comes_back_when_the_reading_itself_breaks(self):
+        before = self.snap()
+        with mock.patch.object(U.FC, "run_live", side_effect=RuntimeError("boom")):
+            res = U.run(self.paths, groups=STEP_GROUPS, get_text=lambda *a, **k: "", get_json=lambda *a, **k: {}, read="2027-01-15")
+        self.assert_same(before)
+        self.assertIn("boom", self.entry(U.SOURCE)["last_error"])
+        self.assertTrue(res["error"])
+        with mock.patch.object(U, "run", side_effect=RuntimeError("boom")):
+            self.assertEqual(U.main([]), 0)
+
+
+@unittest.skipUnless(HAS_NODE, "node is not installed: the monthly files are validated with validate-freight.mjs")
+class TheMonthlyStepSucceeds(StepSandbox):
+    def test_a_successful_run_changes_only_the_codes_it_read_and_rebuilds_the_files(self):
+        before = self.snap()
+        other = {c: (list(self.cache.rows[c]), self.cache.meta["read"][c], self.cache.meta["to"][c]) for c in self.cache.rows if c not in self.codes()}
+        self.assertTrue(other, "the cache holds codes this run does not read")
+        answers = self.answers(extra=1)
+        res, rec = self.step(answers)
+        self.assertEqual(rec.asked(), self.codes())
+        self.assertTrue(res["changed"] and res["built"] is True, res)
+        now = F.read_cache(self.paths.csv, self.paths.meta)
+        for c, (rows, read, to) in other.items():
+            self.assertTrue((now.rows[c], now.meta["read"][c], now.meta["to"][c]) == (rows, read, to), f"{c} was not read and is as it was")
+        for c in self.codes():
+            self.assertEqual(now.meta["to"][c], add_months(self.cache.meta["to"][c], 1))
+            self.assertEqual(now.meta["read"][c], "2027-01-15")
+        # the files of the groups that were not read are the bytes they were; those of the groups that were read have the new month
+        after = self.snap()
+        for name, data in before.items():
+            if name.startswith("lanes-monthly") and os.path.basename(name)[:-5] not in STEP_GROUPS + ["index"]:
+                self.assertEqual(after[name], data, name)
+        for g in STEP_GROUPS:
+            old, new = json.loads(before[os.path.join("lanes-monthly", f"{g}.json")]), json.loads(after[os.path.join("lanes-monthly", f"{g}.json")])
+            self.assertEqual(new["to"], add_months(old["to"], 1), g)
+            self.assertEqual(new["from"], old["from"], g)
+            self.assertEqual(new["base"], old["base"], g)
+        e = self.entry(U.SOURCE)
+        self.assertEqual((e["consecutive_failures"], e["last_error"]), (0, None))
+        self.assertEqual(e["data_to"], max(now.meta["to"].values()))
+        self.assertEqual(e["records"], sum(len(v) for v in now.rows.values()))
+        self.assertEqual(e["state"]["codes"], len(now.meta["to"]))
+        b = self.entry(U.BUILD)
+        self.assertEqual((b["consecutive_failures"], b["last_error"]), (0, None))
+
+    def test_an_unchanged_reading_writes_nothing_and_does_not_run_the_builder(self):
+        before = self.snap()
+        with mock.patch.object(U, "build", side_effect=AssertionError("the builder ran")):
+            res, _ = self.step(self.answers(), read=self.same_day())
+        self.assertEqual(res["changed"], False)
+        self.assertIsNone(res["built"])
+        e = self.entry(U.SOURCE)
+        self.assertEqual((e["consecutive_failures"], e["last_error"]), (0, None))
+        self.assert_same(before, "the same bytes: the cache is not written again")
+        self.assertEqual(self.entry(U.BUILD), {})
+
+    def test_the_pace_and_the_client_of_every_request(self):
+        res, rec = self.step(self.answers())
+        self.assertEqual(len(rec.calls), len(self.codes()) + 1)
+        self.assertEqual(rec.calls[0][1], F.ROBOTS, "the robots file first")
+        for kind, url, kw in rec.calls:
+            self.assertGreaterEqual(kw.get("min_interval", 0), 3, url)
+            self.assertEqual(kw.get("attempts"), 2, url)
+        src = slurp(os.path.join(ROOT, "pipeline", "trade", "update_monthly_trade.py"))
+        self.assertNotIn("fetch.get", src, "the step asks through fetch_comext only")
+        self.assertNotIn("min_interval", src, "the pace is that of fetch_comext, in one place")
+
+    def test_the_step_stops_asking_after_its_time_and_records_the_codes_not_read(self):
+        t = [1000.0]
+        answers = self.answers(extra=1)
+        rec = Scripted(answers, after=lambda: t.__setitem__(0, t[0] + 11 * 60))   # each answer takes eleven minutes
+        before_rows = {c: list(self.cache.rows[c]) for c in self.codes()}
+        res = U.run(self.paths, groups=STEP_GROUPS, get_text=rec.get_text, get_json=rec.get_json, read="2027-01-15", clock=lambda: t[0], read_seconds=30 * 60)
+        asked = rec.asked()
+        self.assertEqual(asked, self.codes()[:3], "three answers of eleven minutes fit in thirty, and the fourth request is not made")
+        self.assertEqual([r["code"] for r in res["unasked"]], self.codes()[3:])
+        self.assertIn("the time given", res["stopped"])
+        e = self.entry(U.SOURCE)
+        self.assertEqual(e["consecutive_failures"], 1)
+        self.assertIn(f"{len(self.codes()) - 3} codes not asked, from {self.codes()[3]}", e["last_error"])
+        now = F.read_cache(self.paths.csv, self.paths.meta)
+        for c in self.codes()[3:]:
+            self.assertTrue(now.rows[c] == before_rows[c], f"{c} was not asked: its rows are kept")
+        for c in self.codes()[:3]:
+            self.assertNotEqual(now.rows[c], before_rows[c], c)
+
+    def test_the_read_time_is_inside_the_limit_of_the_workflow_step(self):
+        self.assertLess(U.READ_MINUTES, U.STEP_MINUTES)
+        self.assertGreaterEqual(U.STEP_MINUTES - U.READ_MINUTES, 2 * U.COMMAND_SECONDS // 60, "the builder and the validator fit in what the reading leaves")
+
+
+@unittest.skipUnless(HAS_NODE, "node is not installed: the monthly files are validated with validate-freight.mjs")
+class TheMonthlyBuild(StepSandbox):
+    """What the step does when the builder, or the check of the files it wrote, fails: the previous files are put back."""
+
+    def run_with(self, cmds, answers=None):
+        res, _ = self.step(answers if answers is not None else self.answers(extra=1), cmds=cmds)
+        return res
+
+    def commands(self, *extra_before_validator):
+        base = U.commands(self.paths)
+        return [base[0], *extra_before_validator, base[1]]
+
+    def test_a_builder_that_raises_puts_the_previous_files_back(self):
+        out = self.paths.out
+        bad = [("builder", [sys.executable, "-c", f"import os, sys; open(os.path.join({out!r}, 'crude-oil.json'), 'w').write('{{'); "
+                f"os.remove(os.path.join({out!r}, 'lng.json')); open({self.paths.checks!r}, 'w').write('x'); sys.exit(3)"])]
+        before = self.snap()
+        res = self.run_with(bad)
+        self.assertEqual(res["built"], False)
+        after = self.snap()
+        for name in before:
+            if name.startswith("lanes-monthly") or name.endswith("monthly_trade_checks.json"):
+                self.assertEqual(after[name], before[name], name)
+        self.assertEqual(sorted(os.listdir(self.paths.out)), sorted(n[len("lanes-monthly") + 1:] for n in before if n.startswith("lanes-monthly")))
+        b = self.entry(U.BUILD)
+        self.assertEqual(b["consecutive_failures"], 1)
+        self.assertIn("exit 3", b["last_error"])
+        self.assertEqual(b["alert_after"], 1, "a build step alerts at its first failure")
+        # the reading itself was good, and what it read stays in the cache
+        self.assertEqual(self.entry(U.SOURCE)["consecutive_failures"], 0)
+        self.assertEqual(F.read_cache(self.paths.csv, self.paths.meta).meta["to"][self.codes()[0]], add_months(self.cache.meta["to"][self.codes()[0]], 1))
+
+    def test_a_file_that_fails_the_validator_puts_the_previous_files_back(self):
+        out = self.paths.out
+        corrupt = ("corrupt", [sys.executable, "-c", "import json, os; p = os.path.join(%r, 'crude-oil.json'); d = json.load(open(p)); d['u'] = 't'; json.dump(d, open(p, 'w'))" % out])
+        before = self.snap()
+        res = self.run_with(self.commands(corrupt))
+        self.assertEqual(res["built"], False)
+        self.assertIn("validate-freight.mjs exit 1", res["build_message"])
+        after = self.snap()
+        for name in before:
+            if name.startswith("lanes-monthly") or name.endswith("monthly_trade_checks.json"):
+                self.assertEqual(after[name], before[name], name)
+        self.assertEqual(self.entry(U.BUILD)["consecutive_failures"], 1)
+
+    def test_the_build_is_run_again_after_a_failure_even_when_the_cache_did_not_change(self):
+        out = self.paths.out
+        failing = [("builder", [sys.executable, "-c", "import sys; sys.exit(1)"])]
+        self.run_with(failing)
+        self.assertEqual(self.entry(U.BUILD)["consecutive_failures"], 1)
+        before = self.snap()
+        # a second run: the cache has what the first run read, nothing changes in it, and the last build failed: it builds, with the real builder
+        res, _ = self.step(self.answers(extra=1))
+        self.assertFalse(res["changed"], "the cache is as the first run left it")
+        self.assertTrue(res["built"], "the last build failed: the builder runs again")
+        b = self.entry(U.BUILD)
+        self.assertEqual((b["consecutive_failures"], b["last_error"]), (0, None))
+        self.assertNotEqual(self.snap()[os.path.join("lanes-monthly", "crude-oil.json")], before[os.path.join("lanes-monthly", "crude-oil.json")])
+
+    def test_a_build_that_is_not_needed_is_not_run(self):
+        spy = [("builder", [sys.executable, "-c", f"open({os.path.join(self.tmp, 'ran')!r}, 'w').write('x')"])]
+        res, _ = self.step(self.answers(), read=self.same_day(), cmds=spy)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "ran")))
+        self.assertIsNone(res["built"])
+
+    def test_a_build_that_hangs_is_stopped_and_the_previous_files_come_back(self):
+        hang = [("builder", [sys.executable, "-c", "import time; time.sleep(30)"])]
+        before = self.snap()
+        res, _ = self.step(self.answers(extra=1), cmds=hang, timeout=1)
+        self.assertEqual(res["built"], False)
+        self.assertIn("timed out", res["build_message"])
+        after = self.snap()
+        self.assertEqual(sorted(k for k in after if k.startswith("lanes-monthly") and after[k] != before.get(k)), [])
+
+
+class TheDryRun(StepSandbox):
+    def test_it_asks_for_nothing_writes_nothing_and_prints_the_plans_count(self):
+        import contextlib
+        full, _ = U.make_plan(U.Paths())
+        calls = []
+        before = {p: bytes_of(p) for p in (U.Paths().csv, U.Paths().meta, U.Paths().checks)}
+        out = io.StringIO()
+        with mock.patch.object(fetch, "get_json", side_effect=lambda *a, **k: calls.append(a)), mock.patch.object(fetch, "get_text", side_effect=lambda *a, **k: calls.append(a)), \
+                mock.patch.object(fetch, "request", side_effect=lambda *a, **k: calls.append(a)), mock.patch.object(fetch, "download", side_effect=lambda *a, **k: calls.append(a)), \
+                contextlib.redirect_stdout(out):
+            self.assertEqual(U.main(["--dry-run"]), 0)
+        text = out.getvalue()
+        self.assertEqual(calls, [], "no request")
+        self.assertFalse(os.path.exists(self.status_dir), "no status written")
+        self.assertEqual([p for p in before if bytes_of(p) != before[p]], [], "no file touched")
+        self.assertIn(f"{len(full)} requests after the robots file", text)
+        self.assertIn(f"at least {F.MIN_INTERVAL:g} s apart", text)
+        self.assertIn(f"{len(full) * F.MIN_INTERVAL:.0f} s", text, "the earliest end is the count times the pause")
+        self.assertIn(f"{U.READ_MINUTES} min", text)
+        for r in full:
+            self.assertIn(r["code"], text)
+
+    def test_the_plan_counts_one_request_for_each_code_of_the_groups_in_scope(self):
+        full, _ = U.make_plan(U.Paths())
+        self.assertEqual(len(full), sum(len(MC.codes_for("eurostat", g)) for g in MC.GROUPS["eurostat"]))
+        self.assertLessEqual(len(full) + 1 + MC.MAX_RETRIES, 80, "the robots file, the codes and the retries stay far from a load that would be a burden")
+
+    def test_the_script_run_from_the_command_line_exits_zero(self):
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "pipeline", "trade", "update_monthly_trade.py"), "--dry-run"], capture_output=True, text=True, env=ENV, cwd=self.tmp)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("nothing is asked and nothing is written", r.stdout)
+
+    def test_the_step_returns_zero_when_every_code_is_refused_in_process_and_as_a_script(self):
+        d = os.path.join(self.tmp, "bad")
+        os.makedirs(d)
+        for r in U.make_plan(U.Paths())[0]:
+            with open(os.path.join(d, f"{r['code']}.json"), "w") as f:
+                f.write("{}")   # an answer of no shape: every code is refused, so nothing of the tree can be written
+        before = {p: bytes_of(p) for p in (U.Paths().csv, U.Paths().meta, U.Paths().checks)}
+        out = io.StringIO()
+        import contextlib
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(U.main(["--from-file", d]), 0)
+        self.assertIn("shape", out.getvalue())
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "pipeline", "trade", "update_monthly_trade.py"), "--from-file", d], capture_output=True, text=True, env=ENV, cwd=self.tmp)
+        self.assertEqual(r.returncode, 0, r.stderr[-500:])
+        self.assertIn("shape", r.stdout)
+        self.assertEqual([p for p in before if bytes_of(p) != before[p]], [], "nothing of the tree was written")
+
+    def test_a_run_from_files_records_no_status_and_asks_nothing(self):
+        d = os.path.join(self.tmp, "answers")
+        os.makedirs(d)
+        for c, a in self.answers().items():
+            with open(os.path.join(d, f"{c}.json"), "w") as f:
+                json.dump(a, f)
+        calls = []
+        with mock.patch.object(fetch, "get_json", side_effect=lambda *a, **k: calls.append(a)), mock.patch.object(fetch, "get_text", side_effect=lambda *a, **k: calls.append(a)):
+            res = U.run(self.paths, groups=STEP_GROUPS, answers_dir=d, read="2027-01-15", record=False, cmds=[("nothing", [sys.executable, "-c", "pass"])])
+        self.assertEqual(calls, [])
+        self.assertEqual([o["status"] for o in res["outcomes"]], ["read"] * len(self.codes()))
+        self.assertFalse(os.path.exists(self.status_dir), "no status recorded")
+        self.assertTrue(res["changed"])
+
+
+def dump_json(path, doc):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, separators=(",", ":"))
+
+
+def finish_repo(tmp):
+    """A git repository holding the published data and the scripts of the data checks: what the finish action of the job compares with."""
+    repo = os.path.join(tmp, "finish")
+    shutil.copytree(os.path.join(ROOT, "data"), os.path.join(repo, "data"))
+    os.makedirs(os.path.join(repo, "web", "scripts"))
+    for f in os.listdir(os.path.join(ROOT, "web", "scripts")):
+        if f.endswith(".mjs") and not f.endswith(".test.mjs"):
+            shutil.copy(os.path.join(ROOT, "web", "scripts", f), os.path.join(repo, "web", "scripts", f))
+    for ln in (["git", "init", "-q", "-b", "main"], ["git", "config", "user.email", "t@example.invalid"], ["git", "config", "user.name", "t"],
+               ["git", "config", "commit.gpgsign", "false"], ["git", "add", "-A"], ["git", "commit", "-q", "-m", "base"]):
+        subprocess.run(ln, cwd=repo, check=True, capture_output=True)
+    return repo
+
+
+@unittest.skipUnless(HAS_NODE, "node is not installed: the data checks of the finish action are run with node")
+class WhatTheStepWritesPassesTheFinishChecks(StepSandbox):
+    """The finish action discards every path the job owns when validate-data.mjs or guard-data.mjs refuses a file, and records a failure for every
+    source of the job. The step validates its own files first and puts the previous ones back, so that the checks never meet a file of it that
+    they would refuse: what a successful step leaves passes them, with the months it read and with a year of the lane files that moved."""
+
+    def checks(self, repo):
+        v = subprocess.run(["node", "web/scripts/validate-data.mjs"], cwd=repo, capture_output=True, text=True)
+        g = subprocess.run(["node", "web/scripts/guard-data.mjs", "data/freight", "data/_status"], cwd=repo, capture_output=True, text=True)
+        return v, g
+
+    def test_a_month_more_passes_the_validator_and_the_guard_and_a_lost_lane_series_does_not(self):
+        repo = finish_repo(self.tmp)
+        res, _ = self.step(self.answers(extra=1))
+        self.assertTrue(res["built"], res)
+        shutil.rmtree(os.path.join(repo, "data", "freight", "lanes-monthly"))
+        shutil.copytree(self.paths.out, os.path.join(repo, "data", "freight", "lanes-monthly"))
+        v, g = self.checks(repo)
+        self.assertEqual((v.returncode, g.returncode), (0, 0), v.stdout + v.stderr + g.stdout + g.stderr)
+        # the checks do refuse a monthly file that lost a lane series: the step is what keeps one from reaching them
+        path = os.path.join(repo, "data", "freight", "lanes-monthly", "crude-oil.json")
+        doc = load(path)
+        lane = next(s for s in doc["series"] if s["r"] != "EU27")
+        doc["series"] = [s for s in doc["series"] if s is not lane]
+        dump_json(path, doc)
+        v, g = self.checks(repo)
+        self.assertEqual(g.returncode, 1, g.stdout + g.stderr)
+        self.assertIn(f"{lane['r']} from {lane['p']}", g.stderr)
+
+    def test_a_rebuild_for_a_new_base_year_of_the_lane_files_passes_the_guard(self):
+        """The guard holds `from` and the lane series, and lets `base` move: the base year of the files follows the lane files."""
+        repo = finish_repo(self.tmp)
+        out = os.path.join(self.tmp, "rebased")
+        os.makedirs(os.path.join(out, "data", "freight", "lanes"))
+        # a tree whose lane file of crude oil has the next year: the builder gives the same series and the next base
+        for rel in ("pipeline/cache",):
+            shutil.copytree(os.path.join(self.tmp, rel), os.path.join(out, rel), symlinks=True)
+        for name in os.listdir(os.path.join(ROOT, "data")):
+            if name not in ("freight", "_status"):
+                os.symlink(os.path.join(ROOT, "data", name), os.path.join(out, "data", name))
+        for name in os.listdir(os.path.join(ROOT, "data", "freight")):
+            if name not in ("lanes", "lanes-monthly"):
+                os.symlink(os.path.join(ROOT, "data", "freight", name), os.path.join(out, "data", "freight", name))
+        for name in os.listdir(os.path.join(ROOT, "data", "freight", "lanes")):
+            src, dst = os.path.join(ROOT, "data", "freight", "lanes", name), os.path.join(out, "data", "freight", "lanes", name)
+            if name == "crude-oil.json":
+                doc = load(src)
+                doc["y"] += 1
+                dump_json(dst, doc)
+            else:
+                os.symlink(src, dst)
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "pipeline", "freight", "build_lanes_monthly.py"), "--root", out], capture_output=True, text=True, env=ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        new = os.path.join(repo, "data", "freight", "lanes-monthly")
+        shutil.rmtree(new)
+        shutil.copytree(os.path.join(out, "data", "freight", "lanes-monthly"), new)
+        base = load(os.path.join(new, "crude-oil.json"))["base"]
+        self.assertEqual(base, load(os.path.join(ROOT, "data", "freight", "lanes", "crude-oil.json"))["y"] + 1)
+        g = subprocess.run(["node", "web/scripts/guard-data.mjs", "data/freight"], cwd=repo, capture_output=True, text=True)
+        self.assertEqual(g.returncode, 0, g.stdout + g.stderr)
+
+
+class TheScheduleInTheDocuments(unittest.TestCase):
+    """docs/UPDATING.md and METHODOLOGY.md say what the monthly step does; each number they hold is a constant of the code, and none is a count of
+    what a job rewrites."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.updating = flat(slurp(os.path.join(ROOT, "docs", "UPDATING.md")))
+        raw = slurp(os.path.join(ROOT, "docs", "UPDATING.md"))
+        i = raw.index("### Latest months of trade: the monthly customs step")
+        cls.section = flat(raw[i: raw.index("\n## Releasing", i)])
+        meth = slurp(os.path.join(ROOT, "METHODOLOGY.md"))
+        j = meth.index("### Latest months, as declared by the reporter")
+        cls.sub = meth[j: meth.index("\n## 2. Seaborne or overland", j)]
+
+    def test_the_section_says_what_the_brief_lists(self):
+        for words in ("Read the monthly customs statistics", "not a workflow of its own and has no cron line", "the 15th at 22:17 UTC", "on the 16th",
+                      "A month that Eurostat publishes after the run is read at the next one", "--dry-run", "prints the count", "the earliest end",
+                      "`fetch_comext.py --only-missing`", "shape:", "empty:", "behind:", "fewer series:", "unit trap:", "base year:", "returns 0",
+                      "Data update failing: customs-comext", "`build-customs-monthly`", "puts the copies back", "`month-lag4`", "`month-lag3`",
+                      "`pipeline/tests/fixtures/month_lag_cases.json`", "discards every path the job owns", "records a failure for every source of the job",
+                      "validates its own files first", "--from-file <folder>", "Run workflow", "not worked around"):
+            self.assertTrue(words in self.section, words)
+
+    def test_the_numbers_of_the_section_are_the_constants_of_the_step(self):
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+        s = self.section
+        self.assertTrue(f"after {U.READ_MINUTES} minutes" in s, f"after {U.READ_MINUTES} minutes")
+        self.assertTrue(f"the step's own limit in the workflow is {U.STEP_MINUTES}" in s)
+        self.assertTrue(f"at least {int(F.MIN_INTERVAL)} seconds" in s, f"at least {int(F.MIN_INTERVAL)} seconds")
+        words = {2: "two", 3: "three"}
+        self.assertTrue(f"with {words[F.ATTEMPTS]} attempts" in s, f"with {words[F.ATTEMPTS]} attempts")
+        self.assertTrue(f"{words[F.STOP_AFTER]} codes in a row" in s, f"{words[F.STOP_AFTER]} codes in a row")
+        self.assertEqual(F.UNIT_FACTOR, 2.0)
+        self.assertTrue("by more than a factor of two either way" in s, "by more than a factor of two either way")
+        self.assertAlmostEqual(F.KEEP_SHARE, 0.9)
+        self.assertTrue("lost more than a tenth of the series" in s, "lost more than a tenth of the series")
+        wf = slurp(os.path.join(ROOT, ".github", "workflows", "update-annual.yml"))
+        self.assertRegex(wf, rf"id: monthly\n(?:.*\n)*?\s+timeout-minutes: {U.STEP_MINUTES}\n")
+
+    def test_no_count_month_or_year_is_typed_in_the_section_or_the_lead(self):
+        for name, text in (("the section of UPDATING", self.section), ("the lead of METHODOLOGY", self.sub[self.sub.index("- **Schedule and checks.**"): self.sub.index("- **Terms.**")])):
+            self.assertIsNone(re.search(r"\d+ (?:requests|codes|groups|series|reporters|files|partners|lanes)", text), f"{name}: a count")
+            self.assertIsNone(re.search(r"\b20\d\d\b", text), f"{name}: a year")
+            self.assertIsNone(re.search(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December) 20", text), f"{name}: a month")
+
+    def test_the_lead_of_methodology_follows_the_revisions_and_precedes_the_terms(self):
+        leads = re.findall(r"^- \*\*([^*]+)\*\*", self.sub, re.M)
+        self.assertEqual(leads[leads.index("Revisions and lag.") + 1: leads.index("Terms.")], ["Schedule and checks."])
+        lead = self.sub[self.sub.index("- **Schedule and checks.**"): self.sub.index("- **Terms.**")]
+        for words in ("the 15th of each month", "assumptions of the atlas, not Eurostat's", "`SERIES_FLOOR_KT`", "`KEEP_SHARE`", "`UNIT_FACTOR`",
+                      "keeps its earlier rows", "put back when they fail", '"no figure"', "never zero", "a month later than the other monthly series"):
+            self.assertTrue(words in flat(lead), words)
+        for name in ("SERIES_FLOOR_KT", "KEEP_SHARE", "UNIT_FACTOR"):
+            self.assertTrue(hasattr(F, name), name)
+
+    def test_the_table_the_baci_paragraph_and_the_fresh_clone_say_it(self):
+        u = self.updating
+        self.assertIn("then, a step of its own, Eurostat's monthly customs statistics -> `data/freight/lanes-monthly`", u)
+        self.assertIn("a failure of `customs-comext` that names the first code and its check", u)
+        self.assertIn("the previous files are put back; a failure of `build-customs-monthly`", u)
+        self.assertIn("The first command rebuilds the monthly files of the lanes too", u)
+        self.assertIn("as the step `build-customs-monthly`, after `build-freight`", u)
+        self.assertIn("`bootstrap.sh` does not run the step", u)
+        self.assertIn("a monthly customs file (`data/freight/lanes-monthly/<group>.json`), for its lane series only", u)
+        self.assertIn("the first month (`from`) must not move", u)
 
 
 if __name__ == "__main__":

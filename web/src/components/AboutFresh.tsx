@@ -13,6 +13,7 @@ const FAMILIES: { name: string; keys: string[]; byHand?: { what: string; ids: st
   { name: 'Port traffic', keys: ['portwatch-port-traffic'] },
   // the flows of metallurgical coal are the statistics of the exporters (the Metallurgical coal page), read by hand: no job, so no date here
   { name: 'Trade flows between countries (customs data)', keys: ['baci'], byHand: { what: 'Metallurgical coal flows', ids: ['eia-coal', 'qld-coal-sales'] } },
+  { name: 'Latest months of trade, as declared', keys: ['customs-comext'] },
   { name: 'Production, reserves and consumption', keys: ['usgs-mcs', 'usda-psd', 'eia-intl'] },
   { name: 'Cocoa, uranium and fertilisers', keys: ['faostat-wna'] },
 ];

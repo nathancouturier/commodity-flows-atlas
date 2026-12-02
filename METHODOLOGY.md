@@ -354,6 +354,18 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   the cache's, fewer series than the cache holds, and a total that changed by a factor of two or more over the months both readings share (a unit
   read wrong is a factor of ten or more); a refused code keeps its earlier rows. These thresholds are assumptions of the atlas, not Eurostat's.
   Each file names the date its cache was read and the dataset's own update date.
+- **Schedule and checks.** The reading is a step of the monthly job of the annual sources, which runs on the 15th of each month; a month that
+  Eurostat publishes after the run is read at the next one, so the latest month on the site is behind the publisher's by a month or two. The step
+  asks for each code once, slowly, and checks each answer before it replaces the rows of its code: the shape of the answer, that a code that had
+  values does not answer none, that its latest month is not earlier than the cache's, that it keeps the series the cache holds, that its total does
+  not change by a factor that only a unit read wrong would give, and that it has a value in the base year of the lane file. The thresholds are
+  assumptions of the atlas, not Eurostat's, and are named constants at the top of `pipeline/trade/fetch_comext.py` (`SERIES_FLOOR_KT`, `KEEP_SHARE`,
+  `UNIT_FACTOR`); the band of the previous lead is a check of the build, not of the reading. A code that fails a check keeps its earlier rows and
+  the page keeps showing them, with the dataset's update date and the date it was read that the file carries; a reading that fails changes no file
+  and is recorded as a failure. The rebuilt files are validated by the step before the job's own checks see them, and put back when they fail. A
+  month with no figure is "no figure" on the page, never zero, and a month that a reporter's series stops short of is a gap, not a decline. The
+  freshness table of the About window dates this source a month later than the other monthly series (the fifteenth of the fourth month after its
+  latest month, not the second), because the publisher's lag and the monthly reading add up.
 - **Terms.** Eurostat's copyright notice (<https://ec.europa.eu/eurostat/web/main/help/copyright-notice>, read 1 December 2026) says: "Reuse of
   statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is
   authorised provided the source is acknowledged." and "When reuse involves translations of publications or modifications to the data or text, this

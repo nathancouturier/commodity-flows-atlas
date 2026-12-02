@@ -44,9 +44,9 @@ ALERT_AFTER = 3
 # Sources checked once a month alert after two failed months: one refused page is not a problem (the CEPII site refused
 # a cloud runner once), two in a row are. A build step alerts at its first failure: its inputs did not change between
 # two runs, so a second run would fail the same way, a month later.
-MONTHLY_SOURCES = ("usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat-wna")
+MONTHLY_SOURCES = ("usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat-wna", "customs-comext")
 BUILD_STEPS = ("build-freight", "build-alerts", "build-commodities", "build-monthly", "build-coverage", "build-profiles",
-               "build-prices", "build-changes", "build-market-now")
+               "build-prices", "build-changes", "build-market-now", "build-customs-monthly")
 # The freight market digest is a build step that runs every week on files that change every week: a refusal because a PortWatch
 # week was short heals itself with the next week's files, so it alerts after three failed runs, as a weekly source does, not at its
 # first (the argument above is for steps whose inputs do not change from one run to the next).

@@ -245,6 +245,21 @@ class Sources(unittest.TestCase):
         self.assertNotIn("secret", json.dumps(items))
         self.assertEqual(C.published(second, reg, C.published(second, reg, None)[1])[0], [])
 
+    def test_the_monthly_customs_reading_is_named_by_its_registry_entry_and_dated_by_its_latest_month(self):
+        registry = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
+        name = next(s["name"] for s in registry if s["id"] == "eurostat-comext")
+        self.assertEqual(C.SOURCES_OF["customs-comext"], ["eurostat-comext"])
+        self.assertIn("eurostat-comext", C.JOBS["update-annual"])
+        first = {"sources": {"customs-comext": {"last_success": "2026-12-15T22:30:00Z", "data_to": "2026-09", "state": {"codes": 60}}}}
+        _, prints = C.published(first, registry, None)
+        later = {"sources": {"customs-comext": {"last_success": "2027-01-15T22:30:00Z", "data_to": "2026-10", "state": {"codes": 60}}}}
+        items, _ = C.published(later, registry, prints)
+        self.assertEqual([(i["id"], i["name"], i["data_to"]) for i in items], [("customs-comext", name, "2026-10")])
+        # a month later with the same latest month: nothing new to tell
+        same = {"sources": {"customs-comext": {"last_success": "2027-02-15T22:30:00Z", "data_to": "2026-10", "state": {"codes": 60}}}}
+        self.assertEqual(C.published(same, registry, C.published(later, registry, None)[1])[0], [])
+        self.assertEqual(C.lines_sources(items), [f"{name}: data to Oct 2026, checked on 15 Jan 2027"])
+
 
 class Digest(unittest.TestCase):
     def run_build(self, prices, prev, now, updates, series):

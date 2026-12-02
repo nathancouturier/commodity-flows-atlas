@@ -36,7 +36,10 @@ in the report with the code it replaces, and at most MAX_RETRIES retries are mad
 written by hand into monthly_codes.OVERRIDES, so that a later reading asks for the heading at once. --only-missing leaves out the codes that
 the cache already holds.
 
-The host is stopped for the run after three codes in a row that were not accepted (HostStopped): what was accepted before is written.
+The host is stopped for the run after three codes in a row that were not accepted (HostStopped): what was accepted before is written. It is stopped
+at once by an answer of HTTP 403 or 429 to a code (the site refuses this client: nothing is asked again in the run, and nothing is worked around),
+and a reading given a time (`stop_at`, a reading of the scheduled job) stops asking when it is up (TimeLimit, a kind of HostStopped): the codes
+not asked keep their rows.
 
 The cache, pipeline/cache/monthly_comext.csv.gz, has the columns m, r, f, code, p, hkg: m the month (YYYY-MM), r and p Comext's two-letter
 codes as given (the bloc is EU27_2020), f the flow (M: import), code the HS code, hkg the quantity in units of 100 kg. Rows are sorted by
@@ -53,6 +56,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.robotparser
 
@@ -89,12 +93,16 @@ MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
 class HostStopped(Exception):
-    """The host is not asked again in this run (robots, an answer to the robots file, or three codes in a row not accepted). ``outcomes`` are
-    the outcomes of the codes handled so far."""
+    """The host is not asked again in this run (robots, an answer to the robots file, an answer of 403 or 429, or three codes in a row not
+    accepted). ``outcomes`` are the outcomes of the codes handled so far."""
 
     def __init__(self, message, outcomes=()):
         super().__init__(message)
         self.outcomes = list(outcomes)
+
+
+class TimeLimit(HostStopped):
+    """The time given to the reading is up: nothing more is asked in this run (the host did nothing wrong)."""
 
 
 # ------------------------------------------------------------------------------------------------------------------ the plan
@@ -458,6 +466,7 @@ def today_utc():
 
 
 RETRY_STATUS = ("HTTP 400", "HTTP 404")   # the dataset does not know the product: asked for once more as its heading
+REFUSED_STATUS = ("HTTP 403", "HTTP 429")  # the site refuses the client: the host is stopped for the run at once
 
 
 def retry_request(req, outcome, retried):
@@ -477,10 +486,10 @@ def failure(req, why):
             "dropped": {}, "unnamed": {}}
 
 
-def run_live(requests, pairs_by_group, cache, *, get_text=None, get_json=None, read=None, raw_dir=None, bases=None):
+def run_live(requests, pairs_by_group, cache, *, get_text=None, get_json=None, read=None, raw_dir=None, bases=None, stop_at=None, clock=time.monotonic):
     """The robots file, then one request for each planned code (and, for a code that answered with no value in the base year, one for its
     heading). Accepted codes replace their rows in ``cache``; the caller writes it. Raises HostStopped (with the outcomes so far) when the host
-    is stopped; the accepted codes are in ``cache`` by then."""
+    is stopped, or TimeLimit when ``clock()`` reaches ``stop_at`` before a request; the accepted codes are in ``cache`` by then."""
     get_text = get_text or fetch.get_text
     get_json = get_json or fetch.get_json
     read = read or today_utc()
@@ -491,10 +500,17 @@ def run_live(requests, pairs_by_group, cache, *, get_text=None, get_json=None, r
     def ask(req):
         if not allowed(rules, req["url"]):
             raise HostStopped(f"robots.txt disallows {req['url'].split('?')[0]} for this client: nothing is requested", outcomes)
+        if stop_at is not None and clock() >= stop_at:
+            raise TimeLimit("the time given to the reading is up: nothing more is asked in this run", outcomes)
         try:
             answer = get_json(req["url"], min_interval=MIN_INTERVAL, attempts=ATTEMPTS)
         except fetch.FetchError as e:
             out = failure(req, str(e))
+            if str(e).startswith(REFUSED_STATUS):
+                if req.get("retry_of"):
+                    out["retry_of"] = req["retry_of"]
+                outcomes.append(out)
+                raise HostStopped(f"the site answered {' '.join(str(e).split()[:2])} to {req['code']}: the host is not asked again in this run", outcomes)
         else:
             if raw_dir:
                 os.makedirs(raw_dir, exist_ok=True)

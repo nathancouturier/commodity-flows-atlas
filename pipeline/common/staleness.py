@@ -11,6 +11,12 @@ reach with the cadence the atlas expects. It uses the same rules as the "Data fr
   daily data (EIA spot, PortWatch)   the last day is more than 21 days old
   monthly data (Pink Sheet, and the BLS, Dallas Fed and New York Fed freight indicators)
                                      month M is late once month M+1 should have been published: the 15th of M+2
+  monthly data read once a month a month late (kinds month-lag3 and month-lag4)
+                                     late once the 15th of M+3 (month-lag3), or of M+4 (month-lag4: Eurostat's Comext, which
+                                     publishes a month about 46 days after it ends, so that the run of the 15th reads it from the 15th
+                                     of M+2 or of M+3) has passed. The kind `month` stays M+2. One table of cases, in
+                                     pipeline/tests/fixtures/month_lag_cases.json, is read by this module's test and by the test of
+                                     web/src/lib/status.ts, so that the two never disagree.
   USGS MCS edition Y                 late after 31 March of Y+1 (the edition comes out at the end of January)
   CEPII BACI version VYYYYMM         late after 31 March of YYYY+1 with no newer version installed (one version a year,
                                      in January; the refresh is done by hand: docs/UPDATING.md)
@@ -33,6 +39,8 @@ import status  # noqa: E402
 WEEKLY = 16
 MONTHLY = 64
 DAY_LAG = 21
+# the months after the latest one, up to the 15th, that a monthly series may wait before it is late (mirrored by MONTH_LAG in web/src/lib/status.ts)
+MONTH_LAG = {"month": 2, "month-lag3": 3, "month-lag4": 4}
 # source -> (kind of its data_to, days without a successful check before it is stale)
 TRACKED = {
     "eia-spot": ("day", WEEKLY),
@@ -51,6 +59,8 @@ TRACKED = {
     # version in use
     "baci": ("version", None),
     "faostat-wna": ("none", 80 + MONTHLY),
+    # the monthly customs statistics of Eurostat's Comext: read on the 15th, a month is published about 46 days after it ends
+    "customs-comext": ("month-lag4", MONTHLY),
 }
 
 
@@ -85,11 +95,12 @@ def reason(source, entry, now):
     to = entry.get("data_to")
     if kind == "day" and to and (d := _date(to)) and (now - d).days > DAY_LAG:
         return f"the latest data are of {to}, more than {DAY_LAG} days old"
-    if kind == "month" and to and (m := re.fullmatch(r"(\d{4})-(\d{2})", str(to))):
-        y, mo = int(m.group(1)), int(m.group(2)) + 2
+    if kind in MONTH_LAG and to and (m := re.fullmatch(r"(\d{4})-(\d{2})", str(to))):
+        y, mo = int(m.group(1)), int(m.group(2)) + MONTH_LAG[kind]
         y, mo = y + (mo - 1) // 12, (mo - 1) % 12 + 1
         if now > datetime(y, mo, 15, tzinfo=timezone.utc):
-            return f"the latest month is {to}; the month after it should have been published by the 15th of {y}-{mo:02d}"
+            what = "published" if kind == "month" else "read"
+            return f"the latest month is {to}; the month after it should have been {what} by the 15th of {y}-{mo:02d}"
     if kind == "edition" and to and re.fullmatch(r"\d{4}", str(to)) and now > datetime(int(to) + 1, 3, 31, tzinfo=timezone.utc):
         return f"the {to} edition is in use; the {int(to) + 1} edition was due at the end of January {int(to) + 1}"
     if kind == "version":

@@ -118,6 +118,16 @@ class Thresholds(StatusSandbox):
         status.record_failure("baci", "CEPII pages unreachable: HTTP 403")
         self.assertEqual(status.get("baci")["alert_after"], 2)
 
+    def test_the_monthly_customs_reading_alerts_after_two_failed_runs_and_its_build_after_one(self):
+        status.record_failure("customs-comext", "270900 unit trap: the total went from 1 to 100")
+        status.record_failure("build-customs-monthly", "validate-freight.mjs exit 1")
+        self.assertEqual(sorted(status.failing()), ["build-customs-monthly"])
+        status.record_failure("customs-comext", "270900 unit trap: the total went from 1 to 100")
+        self.assertEqual(sorted(status.failing()), ["build-customs-monthly", "customs-comext"])
+        self.assertEqual((status.get("customs-comext")["alert_after"], status.get("build-customs-monthly")["alert_after"]), (2, 1))
+        status.record_success("customs-comext", records=1, data_to="2026-09")
+        self.assertEqual(sorted(status.failing()), ["build-customs-monthly"], "a success closes it")
+
 
 class TwoJobsWriteTheStatus(StatusSandbox):
     """Two workflows that ran at the same time both rewrote updates.json and log.jsonl: the merge keeps everything."""
@@ -895,6 +905,264 @@ class PortStepInTheJob(unittest.TestCase):
         # the same files, a hand reading accepted on purpose: the override lets the guard through (the validators have nothing to say)
         guard = self.sh("node web/scripts/guard-data.mjs data/freight/port-traffic", DATA_GUARD="off")
         self.assertEqual(guard.returncode, 0, guard.stdout + guard.stderr)
+
+
+class MonthlyCustomsStepInTheJob(unittest.TestCase):
+    """The annual job has a step that reads the monthly customs statistics. Its shape is read from the workflow; what it does is tested in
+    test_monthly_trade.py with a mocked downloader."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.wf = _text(".github", "workflows", "update-annual.yml")
+        cls.steps, cls.job_limit = workflow_steps(cls.wf)
+
+    def step(self, step_id):
+        return next(x for x in self.steps if x.get("id") == step_id)
+
+    def test_the_step_comes_after_the_update_and_before_the_digest_and_cannot_turn_the_job_red(self):
+        ids = [x.get("id") or x.get("name") for x in self.steps]
+        self.assertLess(ids.index("update"), ids.index("monthly"))
+        self.assertLess(ids.index("monthly"), ids.index("changes"))
+        self.assertLess(ids.index("changes"), ids.index("finish"))
+        monthly = self.step("monthly")
+        self.assertEqual(monthly["name"], "Read the monthly customs statistics")
+        self.assertEqual(monthly["continue-on-error"], "true")
+        self.assertEqual(monthly["timeout-minutes"], "40")
+        self.assertEqual(monthly["run"], "python pipeline/trade/update_monthly_trade.py")
+        self.assertNotIn("--", monthly["run"], "the scheduled step takes no option")
+        self.assertNotIn("if", monthly, "the step runs whatever the update step did")
+        # no step of the job that runs a script can turn it red
+        for x in self.steps:
+            if x.get("run") and "timeout-minutes" in x:
+                self.assertEqual(x.get("continue-on-error"), "true", x.get("name"))
+
+    def test_the_limit_of_the_job_is_the_limits_of_its_steps_plus_fifteen_minutes(self):
+        limits = [int(x["timeout-minutes"]) for x in self.steps if "timeout-minutes" in x]
+        self.assertEqual(sorted(limits), sorted([10, 10, 205, 40, 5]))
+        self.assertEqual(self.job_limit, sum(limits) + 15)
+        self.assertEqual(self.job_limit, 285)
+        self.assertIn("(10 + 10 + 205 + 40 + 5) plus 15 minutes", self.wf)
+        # the step's own stop, inside its limit, and the limits of the update step unchanged
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+        import update_monthly_trade as U
+        self.assertEqual(int(self.step("monthly")["timeout-minutes"]), U.STEP_MINUTES)
+        self.assertLess(U.READ_MINUTES, U.STEP_MINUTES)
+        self.assertEqual(self.step("update")["timeout-minutes"], "205")
+
+    def test_the_finish_step_records_and_validates_the_sources_and_the_steps_of_the_monthly_reading(self):
+        sources = re.search(r'^\s+sources: "([^"]+)"', self.wf, re.M).group(1).split()
+        for s in ("customs-comext", "build-customs-monthly"):
+            self.assertIn(s, sources)
+        for s in ("usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat-wna", "build-freight", "build-alerts", "build-commodities", "build-monthly",
+                  "build-coverage", "build-profiles", "build-prices", "build-changes"):
+            self.assertIn(s, sources, "the sources the job had are still there")
+        self.assertEqual(len(sources), len(set(sources)))
+        steps_arg = re.search(r"steps: \|\n((?:\s+\$\{\{.*\n)+)", self.wf).group(1).split("\n")
+        lines = [ln.strip() for ln in steps_arg if ln.strip()]
+        self.assertIn("${{ steps.monthly.outcome }} customs-comext ?build-customs-monthly", lines)
+        # every step that has an id and writes data has its outcome line: a step that does not finish is recorded as failed
+        self.assertEqual(sorted(re.search(r"steps\.(\w+)\.outcome", ln).group(1) for ln in lines),
+                         sorted(x["id"] for x in self.steps if x.get("id") in ("update", "monthly", "changes")))
+        # the sources named on the lines are among the sources of the finish step
+        for ln in lines:
+            for s in re.sub(r"^\$\{\{[^}]*\}\}\s*", "", ln).split():
+                self.assertIn(s.lstrip("?"), sources, ln)
+
+    def test_the_paths_of_the_job_need_no_widening(self):
+        paths = re.search(r'^\s+paths: "([^"]+)"', self.wf, re.M).group(1).split()
+        for p in ("data/freight", "pipeline/cache", "data/sources.json", "data/_status"):
+            self.assertIn(p, paths)
+        self.assertEqual(paths, ["data/commodities", "data/coverage.json", "data/countries", "data/freight", "data/prices", "data/sources.json", "data/_status",
+                                 "pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "web/public/changes.atom"])
+
+    def test_the_schedule_is_the_one_it_was_and_no_workflow_and_no_input_was_added(self):
+        self.assertIn('cron: "17 22 15 * *"', self.wf)
+        self.assertEqual(self.wf.count("cron:"), 1)
+        self.assertEqual(sorted(os.listdir(os.path.join(ROOT, ".github", "workflows"))),
+                         ["check-staleness.yml", "ci.yml", "deploy.yml", "update-annual.yml", "update-portwatch.yml", "update-prices.yml", "watch-releases.yml"])
+        inputs = re.search(r"workflow_dispatch:\n\s+inputs:\n((?:\s{6,}.*\n)+)", self.wf).group(1)
+        self.assertEqual(re.findall(r"^\s{6}([\w-]+):", inputs, re.M), ["accept-large-moves"])
+
+    def test_the_workflow_parses(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("no YAML reader on this machine (none is a dependency of the pipeline); the text reader of these tests read the steps above")
+        doc = yaml.safe_load(self.wf)
+        steps = doc["jobs"]["update"]["steps"]
+        ids = [s.get("id") for s in steps]
+        self.assertEqual([i for i in ids if i in ("update", "monthly", "changes", "finish")], ["update", "monthly", "changes", "finish"])
+        m = steps[ids.index("monthly")]
+        self.assertEqual((m["continue-on-error"], m["timeout-minutes"], m["run"]), (True, 40, "python pipeline/trade/update_monthly_trade.py"))
+        self.assertEqual(doc["jobs"]["update"]["timeout-minutes"], 285)
+        finish = steps[ids.index("finish")]["with"]
+        self.assertIn("customs-comext", finish["sources"].split())
+        self.assertIn("?build-customs-monthly", finish["steps"])
+
+    def test_the_header_of_the_workflow_says_what_the_step_does(self):
+        head = self.wf.split("name: Update annual sources")[0]
+        self.assertIn("update_monthly_trade.py", head)
+        self.assertIn("exits 0 whatever happens", head)
+
+    def test_the_step_asks_through_the_shared_downloader_at_the_pace_of_its_reader(self):
+        src = _text("pipeline", "trade", "update_monthly_trade.py")
+        for bad in ("urllib.request", "urlopen(", "requests.get(", "requests.Session(", "fetch.get_", "fetch.download", "fetch.request"):
+            self.assertNotIn(bad, src)
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+        import fetch_comext as F
+        self.assertGreaterEqual(F.MIN_INTERVAL, 3)
+        self.assertEqual(F.ATTEMPTS, 2)
+        reader = _text("pipeline", "trade", "fetch_comext.py")
+        self.assertEqual(reader.count("min_interval=MIN_INTERVAL, attempts=ATTEMPTS"), 2, "the robots file and the answers: the two requests of the reader")
+        self.assertNotIn("min_interval=1.5", reader)
+
+
+class MonthlyBuildInTheChain(unittest.TestCase):
+    """update_annual.py rebuilds the monthly files after the lanes, so that a hand refresh of BACI leaves none behind (the files follow the base year
+    of the lane files)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import update_annual as UA
+        cls.UA = UA
+
+    def process(self, changed, freight_ok=True, pending=()):
+        UA = self.UA
+        ran, failed, paths, cmds = [], [], {}, []
+        saved = (UA.step, UA.pending, UA.take_back_baci, UA.status.record_failure, UA.run)
+
+        def step(name, fn, snapshot):
+            ran.append(name)
+            paths[name] = [os.path.relpath(p, ROOT) for p in snapshot]
+            if name == "build-customs-monthly":
+                fn()
+            return freight_ok if name == "build-freight" else True
+        UA.step = step
+        UA.pending = lambda name: name in pending
+        UA.take_back_baci = lambda: None
+        UA.status.record_failure = lambda source, error, previous=None: failed.append(source)
+        UA.run = lambda cmd, timeout: cmds.append((os.path.relpath(cmd[1], ROOT), timeout))
+        try:
+            UA.process(changed)
+        finally:
+            UA.step, UA.pending, UA.take_back_baci, UA.status.record_failure, UA.run = saved
+        return ran, failed, paths, cmds
+
+    def test_it_follows_the_lanes_and_the_alerts_when_the_lanes_are_rebuilt(self):
+        ran, failed, paths, cmds = self.process({"baci"})
+        self.assertEqual(ran[:3], ["build-freight", "build-alerts", "build-customs-monthly"])
+        self.assertEqual(failed, [])
+        ran, _, _, _ = self.process(set(), pending=("build-freight",))
+        self.assertEqual(ran[:3], ["build-freight", "build-alerts", "build-customs-monthly"])
+
+    def test_it_runs_the_monthly_builder_on_the_files_it_owns_with_its_own_short_limit(self):
+        _, _, paths, cmds = self.process({"baci"})
+        self.assertEqual(paths["build-customs-monthly"], ["data/freight/lanes-monthly", "pipeline/cache/monthly_trade_checks.json"])
+        self.assertEqual(cmds, [("pipeline/freight/build_lanes_monthly.py", self.UA.STEP_MIN["monthly-trade"] * 60)])
+        self.assertLessEqual(sum(self.UA.STEP_MIN.values()), 205 - 20, "the limits of the commands stay inside the update step, with room for the downloads")
+
+    def test_it_does_not_run_when_nothing_it_depends_on_changed(self):
+        self.assertNotIn("build-customs-monthly", self.process({"usgs-mcs"})[0])
+        self.assertNotIn("build-customs-monthly", self.process(set())[0])
+        self.assertNotIn("build-customs-monthly", self.process({"usda-psd", "eia-intl"})[0])
+
+    def test_it_runs_again_alone_when_its_last_run_failed(self):
+        ran = self.process(set(), pending=("build-customs-monthly",))[0]
+        self.assertIn("build-customs-monthly", ran)
+        self.assertNotIn("build-freight", ran)
+
+    def test_a_failed_lanes_step_after_a_new_cache_records_it_as_failed_and_does_not_run_it(self):
+        ran, failed, _, _ = self.process({"baci"}, freight_ok=False)
+        self.assertEqual(ran, ["build-freight"])
+        self.assertIn("build-customs-monthly", failed)
+        self.assertEqual(failed.index("build-alerts"), failed.index("build-customs-monthly") - 1, "recorded in the order of the chain, after the alerts")
+
+    def test_the_docstring_names_the_element(self):
+        self.assertIn("build_lanes_monthly.py", self.UA.__doc__)
+
+
+class MonthlyCustomsAreRegistered(unittest.TestCase):
+    """Where a source of the job is named: the alert thresholds, the staleness rule and its mirror in the About window, the family of the table,
+    the calendar of the jobs."""
+
+    def test_the_alert_thresholds(self):
+        self.assertIn("customs-comext", status.MONTHLY_SOURCES)
+        self.assertIn("build-customs-monthly", status.BUILD_STEPS)
+        self.assertNotIn("build-customs-monthly", status.WEEKLY_BUILD_STEPS)
+        self.assertEqual(status.ALERT_AFTER_SOURCE["customs-comext"], 2)
+        self.assertEqual(status.ALERT_AFTER_SOURCE["build-customs-monthly"], 1)
+
+    def test_python_and_typescript_name_the_same_source_with_the_same_kind_and_the_same_lags(self):
+        ts = _text("web", "src", "lib", "status.ts")
+        row = re.search(r"\{ key: 'customs-comext', sources: \['eurostat-comext'\], kind: '([\w-]+)', maxAge: (\w+) \}", ts)
+        self.assertTrue(row, "web/src/lib/status.ts tracks customs-comext")
+        self.assertEqual((S.TRACKED["customs-comext"][0], "MONTHLY"), (row.group(1), row.group(2)))
+        self.assertEqual(S.TRACKED["customs-comext"], ("month-lag4", S.MONTHLY))
+        lags = dict(re.findall(r"'?([\w-]+)'?: (\d)", re.search(r"MONTH_LAG: Partial<Record<Kind, number>> = \{([^}]*)\}", ts).group(1)))
+        self.assertEqual({k: int(v) for k, v in lags.items()}, S.MONTH_LAG)
+        kinds = re.search(r"type Kind = ([^;]*);", ts).group(1)
+        for k in S.MONTH_LAG:
+            self.assertIn(f"'{k}'", kinds)
+
+    def test_the_table_of_the_about_window_names_the_family_and_the_calendar_lists_the_source(self):
+        self.assertIn("{ name: 'Latest months of trade, as declared', keys: ['customs-comext'] },", _text("web", "src", "components", "AboutFresh.tsx"))
+        import changes
+        self.assertIn("eurostat-comext", changes.JOBS["update-annual"])
+        self.assertEqual(changes.SOURCES_OF["customs-comext"], ["eurostat-comext"])
+        registry = {s["id"]: s for s in json.load(open(os.path.join(ROOT, "data", "sources.json")))}
+        self.assertIn("eurostat-comext", registry)
+        self.assertIn("eurostat-comext", [j for j in changes.jobs() if j["id"] == "update-annual"][0]["sources"])
+
+
+class MonthLagCases(unittest.TestCase):
+    """The rule that dates a monthly source, run over the table of cases that the test of web/src/lib/status.ts reads as well."""
+
+    CASES = json.load(open(os.path.join(ROOT, "pipeline", "tests", "fixtures", "month_lag_cases.json"), encoding="utf-8"))["cases"]
+
+    def judge(self, kind, latest, judged):
+        now = datetime.strptime(judged, "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+        entry = {"last_success": (now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "data_to": latest, "consecutive_failures": 0}
+        with mock.patch.dict(S.TRACKED, {"zz-test": (kind, S.MONTHLY)}):
+            return S.reason("zz-test", entry, now)
+
+    def test_every_case_of_the_table(self):
+        self.assertGreaterEqual(len(self.CASES), 5)
+        for c in self.CASES:
+            why = self.judge(c["kind"], c["latest"], c["judged"])
+            self.assertEqual(why is not None, c["stale"], f"{c['kind']}: latest {c['latest']}, judged {c['judged']}: {why}")
+            if c["stale"]:
+                self.assertIn(f"the latest month is {c['latest']}", why)
+
+    def test_the_cases_that_decide_the_lag_of_eurostat_are_in_the_table(self):
+        has = lambda kind, latest, judged, stale: any(c["kind"] == kind and c["latest"] == latest and c["judged"] == judged and c["stale"] == stale for c in self.CASES)  # noqa: E731
+        self.assertTrue(has("month-lag4", "2026-09", "2026-12-16", False))
+        self.assertTrue(has("month-lag4", "2026-09", "2027-01-16", True))
+        self.assertTrue(has("month-lag4", "2026-10", "2027-01-18", False))
+        self.assertTrue(has("month-lag3", "2026-10", "2026-12-16", False))
+        self.assertTrue(has("month-lag3", "2026-10", "2027-01-16", True))
+
+    def test_eurostat_is_judged_by_the_fourth_month_and_the_other_monthly_sources_by_the_second(self):
+        self.assertEqual(S.TRACKED["customs-comext"][0], "month-lag4")
+        self.assertEqual(S.TRACKED["wb-pink"][0], "month")
+        for c in self.CASES:
+            if c["kind"] == "month-lag4":
+                now = datetime.strptime(c["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+                entry = {"last_success": (now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "data_to": c["latest"]}
+                self.assertEqual(S.reason("customs-comext", entry, now) is not None, c["stale"], c)
+            if c["kind"] == "month":
+                now = datetime.strptime(c["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+                entry = {"last_success": (now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "data_to": c["latest"]}
+                self.assertEqual(S.reason("wb-pink", entry, now) is not None, c["stale"], c)
+
+    def test_the_check_and_the_weekly_issue_follow(self):
+        c = next(x for x in self.CASES if x["kind"] == "month-lag4" and not x["stale"])
+        now = datetime.strptime(c["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+        doc = {"sources": {"customs-comext": {"last_success": (now - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "data_to": c["latest"]}}}
+        self.assertEqual(S.check(doc, now=now), {"stale": {}, "fresh": ["customs-comext"]})
+        late = next(x for x in self.CASES if x["kind"] == "month-lag4" and x["stale"])
+        now = datetime.strptime(late["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+        doc["sources"]["customs-comext"].update(last_success=(now - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), data_to=late["latest"])
+        self.assertEqual(list(S.check(doc, now=now)["stale"]), ["customs-comext"])
 
 
 if __name__ == "__main__":

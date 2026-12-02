@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PORT_DEEP_WEEKS, compareCoverage, compareFile, comparePortTraffic, comparePrice, guardRepo } from './guard-data.mjs';
+import { PORT_DEEP_WEEKS, compareCoverage, compareFile, compareLanesMonthly, comparePortTraffic, comparePrice, guardRepo, laneKeys } from './guard-data.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const table = (n) => ({ id: 'wheat', production: Array.from({ length: n }, (_, i) => ({ c: `C${i}`, v: 100 - i, y: 2024, s: 'usda-psd' })) });
@@ -330,4 +330,151 @@ ok('a port file that was removed is refused by the command, whatever the size of
   assert.equal(portGuard({}, ...JOB).status, 0);
 });
 fs.rmSync(prepo, { recursive: true, force: true });
+
+// the monthly customs files (freight/lanes-monthly/<group>.json): the lane series of the last commit stay, `from` stays, `to` does not go back
+const MF = 'freight/lanes-monthly/crude-oil.json';
+const lanesOf = (...pairs) => laneKeys({ lanes: pairs.map(([o, d, set = 'main']) => ({ o, d, set })) });
+const mfile = (series, extra = {}) => ({ group: 'crude-oil', u: 'kt', unit: 'Mt', dec: 1, from: '2024-01', base: 2024, to: '2026-09', reporters: [], series, ...extra });
+const imp = (r, p, v = [1, 2, 3, 4]) => ({ r, f: 'M', p, v });
+const LANES = lanesOf(['USA', 'NLD'], ['SAU', 'DEU'], ['NOR', 'DEU', 'history']);
+const BEFORE = mfile([imp('NLD', 'USA'), imp('DEU', 'SAU'), imp('DEU', 'NOR'), imp('EU27', 'USA', [5, 6, 7, 8]), imp('EU27', 'GBR', [5, 6, 7, 8])]);
+const check = (after, lanes = LANES) => compareLanesMonthly(MF, BEFORE, after, lanes);
+ok('a monthly file that gains a month and revises a value passes', () => {
+  const after = mfile([imp('NLD', 'USA', [1, 2.5, 3, 4, 5]), imp('DEU', 'SAU', [1, 2, 3, 4, 5]), imp('DEU', 'NOR', [1, 2, 3, 4, 5]), imp('EU27', 'USA', [5, 6, 7, 8, 9]), imp('EU27', 'GBR', [5, 6, 7, 8, 9])], { to: '2026-10' });
+  assert.deepEqual(check(after), []);
+  assert.deepEqual(check(BEFORE), []);
+});
+ok('a lane series of the last commit that is gone, though its lane is still a lane, is refused by name', () => {
+  const p = check(mfile(BEFORE.series.filter((x) => x.r !== 'NLD')));
+  assert.equal(p.length, 1, p.join('\n'));
+  assert.match(p[0], /1 lane series of the last commit are gone, though their lanes are still in the lane file \(NLD from USA\)/);
+  // the same through the file text, as the command reads it
+  assert.ok(compareFile(MF, JSON.stringify(BEFORE), JSON.stringify(mfile(BEFORE.series.slice(1))), new Map(), LANES).some((x) => /lane series of the last commit are gone/.test(x)));
+});
+ok('a lane series with fewer leading months than in the last commit is refused', () => {
+  const p = check(mfile([imp('NLD', 'USA', [1, 2]), ...BEFORE.series.slice(1)]));
+  assert.equal(p.length, 1, p.join('\n'));
+  assert.match(p[0], /1 lane series have fewer leading months than in the last commit \(NLD from USA \(4 months before, 2 now\)\)/);
+});
+ok('a first month that moved, and a last month that went back, are each refused', () => {
+  assert.match(check(mfile(BEFORE.series, { from: '2025-01' }))[0], /the first month moved from 2024-01 to 2025-01/);
+  assert.match(check(mfile(BEFORE.series, { to: '2026-08' }))[0], /the last month went back from 2026-09 to 2026-08/);
+  assert.deepEqual(check(mfile(BEFORE.series, { to: '2026-10' })), []);
+});
+ok('a changed base year, with the first month unchanged, is accepted: the base follows the lane file', () => {
+  assert.deepEqual(check(mfile(BEFORE.series, { base: 2025 })), []);
+  assert.deepEqual(check(mfile(BEFORE.series, { base: 2025, reporters: [{ r: 'EU27', cover: { v: 0.2, y: 2025, tot: 1 } }] })), []);
+});
+ok('a bloc series that is gone is accepted: its origins are the largest of the moment', () => {
+  assert.deepEqual(check(mfile(BEFORE.series.filter((x) => x.r !== 'EU27'))), []);
+  assert.deepEqual(check(mfile([...BEFORE.series.filter((x) => x.r !== 'EU27'), imp('EU27', 'KAZ', [1, 2, 3])])), []);
+});
+ok('a series whose lane left the lane file may go; a series that matches no lane in its direction is not held', () => {
+  assert.deepEqual(check(mfile(BEFORE.series.filter((x) => x.r !== 'DEU' || x.p !== 'SAU')), lanesOf(['USA', 'NLD'], ['NOR', 'DEU'])), []);
+  // the lane NLD>USA is not the lane USA>NLD: an import is held by its origin and destination, in that direction
+  assert.deepEqual(check(mfile(BEFORE.series.filter((x) => x.r !== 'NLD')), lanesOf(['NLD', 'USA'], ['SAU', 'DEU'], ['NOR', 'DEU'])), []);
+  // an export (f X) has the origin as its reporter
+  const x = { r: 'USA', f: 'X', p: 'NLD', v: [1, 2, 3] };
+  const withExport = { ...BEFORE, series: [...BEFORE.series, x] };
+  assert.equal(compareLanesMonthly(MF, withExport, mfile(BEFORE.series), LANES).length, 1);
+  assert.deepEqual(compareLanesMonthly(MF, withExport, mfile(BEFORE.series), lanesOf(['NLD', 'USA'])), [], 'the lane the other way round is not the lane');
+  // a lane of no set the monthly builder writes for is not held
+  assert.deepEqual(check(mfile(BEFORE.series.filter((x2) => x2.r !== 'NLD')), lanesOf(['USA', 'NLD', 'other'], ['SAU', 'DEU'], ['NOR', 'DEU'])), []);
+});
+ok('without the lane file only the first and the last month are held; index.json and other documents give no finding', () => {
+  assert.deepEqual(compareLanesMonthly(MF, BEFORE, mfile([]), null), [], 'no lane file: no series is held');
+  assert.equal(compareLanesMonthly(MF, BEFORE, mfile([], { from: '2025-01' }), null).length, 1);
+  assert.deepEqual(compareLanesMonthly('freight/lanes-monthly/index.json', { groups: ['a'], to: '2026-09' }, { groups: [], to: '2026-08' }, LANES), []);
+  assert.deepEqual(compareFile('freight/lanes-monthly/index.json', JSON.stringify({ groups: ['a'], to: '2026-09' }), JSON.stringify({ groups: ['a'], to: '2026-08' })), []);
+  assert.deepEqual(compareLanesMonthly(MF, BEFORE, 'x', LANES), []);
+});
+ok('a monthly file that was removed is refused when lane series of it are still lanes, and not otherwise', () => {
+  assert.match(compareLanesMonthly(MF, BEFORE, null, LANES)[0], /the file was removed with 3 lane series that are still lanes of the lane file/);
+  assert.deepEqual(compareLanesMonthly(MF, BEFORE, null, lanesOf(['XXX', 'YYY'])), []);
+  assert.deepEqual(compareLanesMonthly(MF, BEFORE, null, null), []);
+});
+
+// the real files: the rule holds a real series only if its lane is found in the right direction, so every lane series of the tracked files must be found
+const realDir = path.resolve(here, '../../data/freight');
+const realGroups = JSON.parse(fs.readFileSync(path.join(realDir, 'lanes-monthly/index.json'), 'utf8')).groups;
+const realOf = (g) => ({
+  text: fs.readFileSync(path.join(realDir, 'lanes-monthly', `${g}.json`), 'utf8'),
+  lanes: laneKeys(JSON.parse(fs.readFileSync(path.join(realDir, 'lanes', `${g}.json`), 'utf8'))),
+});
+ok('every series of the tracked monthly files that is not a bloc series is a lane of its lane file, in its direction', () => {
+  assert.ok(realGroups.length > 0);
+  for (const g of realGroups) {
+    const { text, lanes } = realOf(g);
+    const lane = JSON.parse(text).series.filter((x) => x.r !== 'EU27');
+    assert.ok(lane.length > 0, g);
+    assert.ok(lane.every((x) => lanes.has(`${x.p}>${x.r}`)), `${g}: a series that no lane of the lane file stands behind`);
+    assert.deepEqual(compareFile(`freight/lanes-monthly/${g}.json`, text, text, new Map(), lanes), [], g);
+  }
+});
+ok('on a tracked file: a lost lane series is refused, a changed base year and a lost bloc series are not', () => {
+  const g = realGroups.includes('crude-oil') ? 'crude-oil' : realGroups[0];
+  const { text, lanes } = realOf(g);
+  const doc = JSON.parse(text);
+  const rel = `freight/lanes-monthly/${g}.json`;
+  const lane = doc.series.find((x) => x.r !== 'EU27');
+  const lost = { ...doc, series: doc.series.filter((x) => x !== lane) };
+  assert.ok(compareFile(rel, text, JSON.stringify(lost), new Map(), lanes).some((x) => x.includes(`${lane.r} from ${lane.p}`)));
+  const rebased = { ...doc, base: doc.base + 1 };
+  assert.deepEqual(compareFile(rel, text, JSON.stringify(rebased), new Map(), lanes), []);
+  const bloc = doc.series.filter((x) => x.r === 'EU27');
+  assert.ok(bloc.length > 0);
+  // the bloc series of another month: the same number of them, other origins
+  const churned = { ...doc, series: doc.series.map((x, i) => (x.r === 'EU27' ? { ...x, p: `Q${String(i).padStart(2, '0')}` } : x)) };
+  assert.deepEqual(compareFile(rel, text, JSON.stringify(churned), new Map(), lanes), []);
+  // and the lane rule alone has nothing against a bloc series that is only gone (the generic rule on rows may, past a tenth of them)
+  assert.deepEqual(compareLanesMonthly(rel, doc, { ...doc, series: doc.series.filter((x) => x.r !== 'EU27') }, lanes), []);
+});
+
+// the command, in a small repository: HEAD holds a tracked group file and its lane file, the working tree what a rebuild gave
+const mrepo = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-monthly-'));
+const mg = (...a) => execFileSync('git', a, { cwd: mrepo, stdio: 'ignore' });
+const mwrite = (rel, text) => {
+  fs.mkdirSync(path.dirname(path.join(mrepo, rel)), { recursive: true });
+  fs.writeFileSync(path.join(mrepo, rel), text);
+};
+const G = realGroups.includes('crude-oil') ? 'crude-oil' : realGroups[0];
+const realText = fs.readFileSync(path.join(realDir, 'lanes-monthly', `${G}.json`), 'utf8');
+const realLane = fs.readFileSync(path.join(realDir, 'lanes', `${G}.json`), 'utf8');
+mg('init', '-q');
+mg('config', 'user.email', 'test@example.invalid');
+mg('config', 'user.name', 'test');
+mg('config', 'commit.gpgsign', 'false');
+mwrite(`data/freight/lanes-monthly/${G}.json`, realText);
+mwrite('data/freight/lanes-monthly/index.json', JSON.stringify({ groups: [G], to: '2026-09' }));
+mwrite(`data/freight/lanes/${G}.json`, realLane);
+mg('add', '-A');
+mg('commit', '-q', '-m', 'last build');
+const JOBM = ['data/freight', 'data/_status'];
+ok('a monthly rebuild that gained a month, rebased the year and changed the bloc series passes the command', () => {
+  const doc = JSON.parse(realText);
+  doc.base += 1;
+  doc.series = doc.series.map((x, i) => ({ ...x, p: x.r === 'EU27' ? `Q${String(i).padStart(2, '0')}` : x.p, v: [...x.v, x.v.at(-1)] }));
+  mwrite(`data/freight/lanes-monthly/${G}.json`, JSON.stringify(doc));
+  assert.deepEqual(guardRepo(mrepo, JOBM), []);
+});
+ok('a monthly rebuild that lost a lane series is refused by the command, and so is one whose lane file lost nothing and whose first month moved', () => {
+  const doc = JSON.parse(realText);
+  const lane = doc.series.find((x) => x.r !== 'EU27');
+  mwrite(`data/freight/lanes-monthly/${G}.json`, JSON.stringify({ ...doc, series: doc.series.filter((x) => x !== lane) }));
+  assert.ok(guardRepo(mrepo, JOBM).some((x) => x.includes(`${lane.r} from ${lane.p}`)), 'lost lane series');
+  mwrite(`data/freight/lanes-monthly/${G}.json`, JSON.stringify({ ...doc, from: '2025-01' }));
+  assert.ok(guardRepo(mrepo, JOBM).some((x) => /the first month moved from/.test(x)), 'moved from');
+  // the lane left the lane file: the series may go
+  const lanes = JSON.parse(realLane);
+  lanes.lanes = lanes.lanes.filter((l) => !(l.o === lane.p && l.d === lane.r));
+  mwrite(`data/freight/lanes/${G}.json`, JSON.stringify(lanes));
+  mwrite(`data/freight/lanes-monthly/${G}.json`, JSON.stringify({ ...doc, series: doc.series.filter((x) => x !== lane) }));
+  assert.ok(!guardRepo(mrepo, JOBM).some((x) => x.includes(`${lane.r} from ${lane.p}`)), 'the lane left the lane file');
+});
+ok('a monthly file removed from the folder is refused by the command while its lanes are still in the lane file', () => {
+  mg('checkout', '--', '.');
+  fs.rmSync(path.join(mrepo, `data/freight/lanes-monthly/${G}.json`));
+  assert.ok(guardRepo(mrepo, JOBM).some((x) => /the file was removed with \d+ lane series/.test(x)));
+});
+fs.rmSync(mrepo, { recursive: true, force: true });
 console.log(`guard-data: ${n} checks passed`);

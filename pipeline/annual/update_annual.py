@@ -26,7 +26,9 @@ the others and of the rebuild.
 
 Processing chain, run when the inputs it depends on changed (or when its last run failed), each step in its
 own try block with a backup of its outputs that is restored on failure:
-  geo/adjacency.py -> build_lanes.py -> build_freight.py ; commodities/build_commodities.py (if present) ;
+  geo/adjacency.py -> build_lanes.py -> build_freight.py ; freight/build_lanes_monthly.py (the monthly customs series of the lanes: after
+  build_freight.py, when it ran or when its own last run failed; the scheduled job reads and builds them in a step of its own) ;
+  commodities/build_commodities.py (if present) ;
   commodities/build_coverage.py (after any step above ran, or when its last run failed) ;
   build_profiles.py (if present) ; prices/build_prices.py (after a new USGS edition: its annual prices)
 The coverage matrix (data/coverage.json) follows the pages and rests on two hand-typed tables: a typed reason never stops
@@ -95,12 +97,12 @@ def install(src, dest):
     shutil.move(src, dest)
 
 
-# Time limit of each command, in minutes. Their sum (182) stays under the workflow step's 205 minutes, so that the
+# Time limit of each command, in minutes. Their sum (185) stays under the workflow step's 205 minutes, so that the
 # downloads keep about 30 minutes and a command that runs long is stopped here, its outputs restored by its Snapshot,
 # before the workflow stops the whole step mid-write. Measured on the 2026 rebuild: build_lanes.py 943 s from cold
 # caches, build_freight.py 18 s, build_commodities.py 7 s, build_profiles.py 1 s.
 STEP_MIN = {"extract": 30, "rice-forms": 10, "external": 10, "adjacency": 5, "lanes": 70, "freight": 20, "commodities": 15,
-            "profiles": 10, "alerts": 5, "prices": 5, "coverage": 2}
+            "profiles": 10, "alerts": 5, "prices": 5, "coverage": 2, "monthly-trade": 3}
 
 
 # Time limit of each source (download and checks), in minutes. A BACI download (without --baci-check-only, by hand) has none.
@@ -528,6 +530,12 @@ def process(changed):
         # the alert banners read the chokepoint estimates and lanes that build_freight.py has just written
         chain.append(("build-alerts", lambda: run([PY, os.path.join(ROOT, "pipeline", "freight", "build_alerts.py"), "--strict"],
                                                   STEP_MIN["alerts"] * 60), [os.path.join(data, "freight", "alerts.json")]))
+    if "baci" in changed or pending("build-freight") or pending("build-customs-monthly"):
+        # the monthly customs series follow the lane files they sit beside (their base year is the lane file's): rebuilt from the cache the
+        # reading of the job wrote, in the same sitting as the lanes, so that a hand refresh of BACI leaves no file behind
+        chain.append(("build-customs-monthly", lambda: run([PY, os.path.join(ROOT, "pipeline", "freight", "build_lanes_monthly.py")],
+                                                           STEP_MIN["monthly-trade"] * 60),
+                      [os.path.join(data, "freight", "lanes-monthly"), os.path.join(CACHE, "monthly_trade_checks.json")]))
     commodities = os.path.join(ROOT, "pipeline", "commodities", "build_commodities.py")
     if os.path.exists(commodities) and (changed or pending("build-commodities") or pending("build-monthly")):
         # build_commodities.py also rewrites pipeline/commodities/QA.md, which the workflow commits

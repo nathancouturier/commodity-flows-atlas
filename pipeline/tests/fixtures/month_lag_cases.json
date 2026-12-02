@@ -1,0 +1,20 @@
+{
+  "about": "Cases of the rule that dates a monthly source: a series whose latest month is M is late once the 15th of month M plus the lag of its kind has passed (month: 2, month-lag3: 3, month-lag4: 4). `judged` is the day the check runs (at noon, UTC). The two implementations, pipeline/common/staleness.py and web/src/lib/status.ts, are each run over this table (test_update_jobs.py, status-freshness.test.mjs). These are test cases, not statements of the site.",
+  "cases": [
+    {"kind": "month-lag4", "latest": "2026-09", "judged": "2026-12-16", "stale": false, "note": "the day after the 15th of the third month: the next month may not have been published by the run of the 15th"},
+    {"kind": "month-lag4", "latest": "2026-09", "judged": "2027-01-14", "stale": false},
+    {"kind": "month-lag4", "latest": "2026-09", "judged": "2027-01-16", "stale": true, "note": "the 15th of the fourth month has passed and the next month has not been read"},
+    {"kind": "month-lag4", "latest": "2026-10", "judged": "2027-01-18", "stale": false},
+    {"kind": "month-lag4", "latest": "2026-10", "judged": "2027-02-16", "stale": true},
+    {"kind": "month-lag4", "latest": "2026-11", "judged": "2027-03-14", "stale": false, "note": "the 15th of the fourth month after November is in the next year"},
+    {"kind": "month-lag4", "latest": "2026-11", "judged": "2027-03-16", "stale": true},
+    {"kind": "month-lag3", "latest": "2026-10", "judged": "2026-12-16", "stale": false},
+    {"kind": "month-lag3", "latest": "2026-10", "judged": "2027-01-14", "stale": false},
+    {"kind": "month-lag3", "latest": "2026-10", "judged": "2027-01-16", "stale": true},
+    {"kind": "month-lag3", "latest": "2026-09", "judged": "2026-12-16", "stale": true, "note": "the case that the lag of four months, not three, keeps fresh for Eurostat"},
+    {"kind": "month", "latest": "2026-10", "judged": "2026-12-14", "stale": false},
+    {"kind": "month", "latest": "2026-10", "judged": "2026-12-16", "stale": true},
+    {"kind": "month", "latest": "2026-11", "judged": "2027-01-14", "stale": false},
+    {"kind": "month", "latest": "2026-11", "judged": "2027-01-16", "stale": true}
+  ]
+}
