@@ -3,6 +3,8 @@ Build price history files from the World Bank Pink Sheet (monthly, since 1960, a
 prices) and the EIA daily spot prices; the Freight family (BLS, Dallas Fed, New York Fed) through freight_indicators.py.
 
     python pipeline/prices/build_prices.py <pinksheet_monthly.xlsx> <eia_spot_dir> [<pinksheet_annual.xlsx>]
+    python pipeline/prices/build_prices.py --only [<series id> ...]     (add or refresh the named series; nothing else is read or written)
+    python pipeline/prices/build_prices.py --dp-only                     (refresh `dp` in the two index files from the series files)
 
 Outputs
   data/prices/index.json        list of series (PriceSeriesMeta), written compactly
@@ -21,6 +23,8 @@ What the builder adds to the bare numbers, all of it read from the source files
   stats           last value and its date, changes over 1 week (daily series), 1 month, 3 months, year to date and
                   1 year, and the position in the 52-week range (the last 12 months for monthly series), for the
                   price board; arithmetic on the published figures
+  kind            "unit-value" (a value divided by a quantity) or "index" (an index with a base): what a price is when it is not a
+                  quote or an average of quotes; absent for a quote (kind_of, KIND_OF_ID)
   real            id of the annual real-price counterpart (constant 2010 US dollars, deflated by the World Bank's MUV
                   index, sheet "Annual Prices (Real)" of the annual workbook)
 
@@ -637,11 +641,14 @@ def _contract_series(old, row1, note):
     return doc, meta
 
 
-def eia_series(dirpath):
+def eia_series(dirpath, only=None):
+    """[(doc, meta)] of the EIA files of a folder; `only`, a collection of series ids, limits it to those files (no other file is opened)."""
     import xlrd
 
     out = []
     for fname, (sid, k, name, unit) in EIA.items():
+        if only is not None and sid not in only:
+            continue
         p = os.path.join(dirpath, fname + ".xls")
         if not os.path.exists(p):
             print("  missing file:", p)
@@ -721,8 +728,9 @@ def usgs_file(dirpath):
     return found[-1] if found else None
 
 
-def usgs_series(path):
-    """[(doc, meta)] and the list of series whose rows were not found. Rows: Statistics = "Price"."""
+def usgs_series(path, only=None):
+    """[(doc, meta)] and the list of series whose rows were not found. Rows: Statistics = "Price". `only`, a collection of
+    series ids, limits it to those series."""
     import csv
 
     with open(path, encoding="cp1252", newline="") as f:  # the file is Windows-1252 (em dashes in the section names)
@@ -731,6 +739,8 @@ def usgs_series(path):
     edition = edition.group(1) if edition else ""
     out, missing = [], []
     for sid, k, name, unit, com, detail in USGS_PRICES:
+        if only is not None and sid not in only:
+            continue
         mine = [r for r in rows if r["Commodity"] == com and r["Statistics_detail"].startswith(detail)]
         by = {}
         for r in mine:
@@ -886,6 +896,46 @@ def with_dp(meta, values):
     return meta
 
 
+# What a price is when it is not a quote or an average of quotes (`kind` of an entry, absent for a quote). "unit-value": a value divided by a
+# quantity. "index": an index with a base. Derived by kind_of(): a USGS series whose own text says "average unit value" is a unit value; every
+# other series with a kind is named here. No series with `realOf`, and none of the existing indices (the World Bank's, ng-index-m, muv-a and
+# the freight indicators), has one: the words of those stay as the site has them.
+KINDS = ("unit-value", "index")
+USGS_UNIT_VALUE = "Price, average unit value"  # how the Statistics_detail of the file begins for a unit value (bauxite, alumina, graphite, sulphur)
+KIND_OF_ID = {}  # series id -> kind, for a series whose kind its source's text does not say
+# the keys of an entry that follow the descriptive ones (id, k, name, unit, freq, s, start, end, fam, note, basis): `kind` stands before the first of them
+AFTER_KIND = ("breaks", "annual", "est", "hidden", "realOf", "stats", "real", "monthly", "closed", "dp")
+
+
+def kind_of(meta):
+    """"unit-value", "index" or None for an entry (pure)."""
+    if meta.get("realOf") or meta.get("hidden"):
+        return None
+    if meta["id"] in KIND_OF_ID:
+        return KIND_OF_ID[meta["id"]]
+    if meta.get("s") == "usgs-mcs" and (meta.get("basis") or "").startswith(USGS_UNIT_VALUE):
+        return "unit-value"
+    return None
+
+
+def with_kind(meta):
+    """Set or remove meta["kind"] in place, at its one place in the entry (before the first key of AFTER_KIND, else last), whichever
+    way the entry was written. Every other key keeps its value and its place. Returns meta."""
+    kind = kind_of(meta)
+    items = [(k, v) for k, v in meta.items() if k != "kind"]
+    if kind is not None:
+        at = next((i for i, (k, _) in enumerate(items) if k in AFTER_KIND), len(items))
+        items.insert(at, ("kind", kind))
+    meta.clear()
+    meta.update(items)
+    return meta
+
+
+def apply_kind(metas):
+    """The entries with `kind` set or removed (new dicts, the argument is not touched; nothing else changes in them)."""
+    return [with_kind(dict(m)) for m in metas]
+
+
 def stats_of(doc, meta):
     if doc["freq"] == "D":
         times = [EPOCH + timedelta(days=x) for x in doc["d"]]
@@ -939,7 +989,7 @@ def figures_of(metas):
             if (m.get("hidden") or bool(m.get("closed")) != closed or m["k"] in NO_PAGE or m["k"] == "freight" or m["k"] in out
                     or "stats" not in m):
                 continue
-            out[m["k"]] = {k: v for k, v in m.items() if k in ("id", "k", "name", "unit", "freq", "s", "start", "end", "basis", "est", "stats", "closed", "dp")}
+            out[m["k"]] = {k: v for k, v in m.items() if k in ("id", "k", "name", "unit", "freq", "s", "start", "end", "basis", "est", "kind", "stats", "closed", "dp")}
     return out
 
 
@@ -963,15 +1013,23 @@ def mark_closed(metas):
     return [m["id"] for m in live if m.get("closed")]
 
 
-def write(doc, meta, metas, out_dir=None):
-    out_dir = out_dir or OUT
+def prepare(doc, meta):
+    """Complete the entry of a series (stats, dp, kind) from its document; False when the series fails validation. Writes nothing."""
     if not valid(doc["v"], doc["freq"]):
-        print("  rejected (validation):", doc["id"])
         return False
     st = stats_of(doc, meta)
     if st:
         meta["stats"] = st
     with_dp(meta, doc["v"])
+    with_kind(meta)
+    return True
+
+
+def write(doc, meta, metas, out_dir=None):
+    out_dir = out_dir or OUT
+    if not prepare(doc, meta):
+        print("  rejected (validation):", doc["id"])
+        return False
     with open(os.path.join(out_dir, f"{doc['id']}.json"), "w") as f:
         json.dump(doc, f, separators=(",", ":"))
     metas.append(meta)
@@ -1000,9 +1058,175 @@ def dp_only(out_dir=None):
     return changed
 
 
+def finish_index(metas):
+    """What turns the entries into the index, in place: the pairing of each series with its real-price twin (and a daily series with its
+    monthly one), the order, the `closed` flag, `kind` and `dp` last in each entry. Shared by main() and --only, so that the two write the same bytes."""
+    ids = {m["id"] for m in metas}
+    for m in metas:
+        if m["id"] in REAL_OF_DAILY and REAL_OF_DAILY[m["id"]] in ids:
+            m["monthly"] = REAL_OF_DAILY[m["id"]]
+        if m["id"] in REAL_OF_DAILY and REAL_OF_DAILY[m["id"]][:-2] + "-real-a" in ids:
+            m["real"] = REAL_OF_DAILY[m["id"]][:-2] + "-real-a"
+        elif m["id"][:-2] + "-real-a" in ids and m["freq"] == "M" and not m.get("hidden"):
+            m["real"] = m["id"][:-2] + "-real-a"
+        elif m["id"] in ANNUAL_TWIN and ANNUAL_TWIN[m["id"]] in ids:
+            m["real"] = ANNUAL_TWIN[m["id"]]  # the annual average that goes on after a closed monthly series has the real twin of that series
+    # the first series of a commodity (daily before monthly) is the one its page and the event pages open: a series added
+    # later never takes that place from the original benchmark
+    metas.sort(key=order_key)
+    mark_closed(metas)
+    for m in metas:
+        with_kind(m)
+        if "dp" in m:
+            m["dp"] = m.pop("dp")  # last in the entry, where --dp-only puts it: the two ways of writing the index agree byte for byte
+    return metas
+
+
+# ---------------------------------------------------------------- --only: add or refresh named series without rebuilding the others
+
+# source id -> (ids of the series the source's reader can build, reader). The ids come from the builder's own tables and need no input; the
+# reader takes the ids wanted and returns [(doc, meta)] of those series only, opening no other series' input. A source is added by one line.
+# The Pink Sheet is not a reader of this mode.
+EIA_DIR = os.path.join(ROOT, "raw", "eia-spot")
+USGS_DIR = os.path.join(ROOT, "raw", "usgs")
+BLS_IDS = {"freight-ppi-m"}
+
+
+class OnlyError(Exception):
+    """--only refuses: the message names what is wrong and nothing was written."""
+
+
+def only_eia(want):
+    return eia_series(EIA_DIR, only=want)
+
+
+def only_usgs(want):
+    path = usgs_file(USGS_DIR)
+    if not path:
+        raise OnlyError(f"no MCS<year>_Commodities_Data.csv in {os.path.relpath(USGS_DIR, ROOT)} for {', '.join(sorted(want))}")
+    found, missing = usgs_series(path, only=want)
+    if missing:
+        raise OnlyError(f"the USGS rows of {', '.join(missing)} were not found in {os.path.basename(path)}")
+    return found
+
+
+def only_bls(want):
+    return [(d, m) for d, m in FI.bls_series(meta_of=meta_of) if m["id"] in want]
+
+
+ONLY_READERS = {
+    "eia-spot": (lambda: {v[0] for v in EIA.values()}, only_eia),
+    "usgs-mcs": (lambda: {r[0] for r in USGS_PRICES}, only_usgs),
+    "bls": (lambda: set(BLS_IDS), only_bls),
+}
+
+
+def _dumps(obj):
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def untouched_changes(old, merged, named):
+    """[(id, what)]: the entries that were not named and that the merge changed in anything but `kind` (a value, a key, the order of the keys)."""
+    new = {m["id"]: m for m in merged}
+    bad = []
+    for m in old:
+        if m["id"] in named:
+            continue
+        n = new.get(m["id"])
+        if n is None:
+            bad.append((m["id"], "the entry is gone"))
+            continue
+        a = {k: v for k, v in m.items() if k != "kind"}
+        b = {k: v for k, v in n.items() if k != "kind"}
+        for k in sorted(set(a) | set(b)):
+            if _dumps(a.get(k, "<absent>")) != _dumps(b.get(k, "<absent>")):
+                bad.append((m["id"], k))
+        if not any(i == m["id"] for i, _ in bad) and list(a) != list(b):
+            bad.append((m["id"], "order of keys"))
+    return bad
+
+
+def only_mode(ids, out_dir=None, readers=None):
+    """Build the series named by `ids` from their own inputs, write their files and merge their entries into the existing index.json
+    (sorted, `closed` and the real/monthly pairing recomputed over the merged list, `kind` set, `figures.json` rewritten); nothing else
+    is read or written. With no id: index.json and figures.json are rewritten from the entries they hold, with `kind` set. It writes nothing
+    and raises OnlyError when an id is in no reader, an input is missing, a series fails validation, or the merge would change an entry that was
+    not named in anything but `kind`. Returns the lines to print."""
+    out_dir = out_dir or OUT
+    readers = ONLY_READERS if readers is None else readers
+    ids = list(dict.fromkeys(ids))
+    plan = {}
+    unknown = []
+    for sid in ids:
+        src = next((s for s, (known, _) in readers.items() if sid in known()), None)
+        if src is None:
+            unknown.append(sid)
+        else:
+            plan.setdefault(src, set()).add(sid)
+    if unknown:
+        raise OnlyError(f"no reader builds {', '.join(unknown)} (readers: {', '.join(sorted(readers))})")
+    index_path = os.path.join(out_dir, "index.json")
+    try:
+        with open(index_path) as f:
+            old = json.load(f)
+    except (OSError, ValueError) as e:
+        raise OnlyError(f"index.json cannot be read ({e})")
+    produced = []
+    for src, want in plan.items():
+        got = readers[src][1](want)
+        missing = sorted(want - {m["id"] for _, m in got})
+        if missing:
+            raise OnlyError(f"{', '.join(missing)}: its input ({src}) is missing or has no row for it")
+        produced += [(d, m) for d, m in got if m["id"] in want]
+    for doc, meta in produced:
+        if not prepare(doc, meta):
+            raise OnlyError(f"{doc['id']}: the series fails validation")
+    named = {m["id"] for _, m in produced}
+    merged = [json.loads(_dumps(m)) for m in old if m["id"] not in named] + [m for _, m in produced]
+    finish_index(merged)
+    bad = untouched_changes(old, merged, named)
+    if bad:
+        raise OnlyError("the merge would change an entry that was not named: " + "; ".join(f"{i} ({what})" for i, what in bad[:6]))
+    # everything is built: only now does anything go to disk
+    contents = {"index.json": _dumps(merged), "figures.json": _dumps(figures_of(merged))}
+    for doc, _ in produced:
+        contents[f"{doc['id']}.json"] = _dumps(doc)
+    lines, changed = [], []
+    for name, text in contents.items():
+        path = os.path.join(out_dir, name)
+        try:
+            with open(path) as f:
+                same = f.read() == text
+        except OSError:
+            same = False
+        if not same:
+            with open(path, "w") as f:
+                f.write(text)
+            changed.append(name)
+    for doc, meta in produced:
+        lines.append(f"  {doc['id']}: {len([x for x in doc['v'] if x is not None])} values, {meta['start']} to {meta['end']}"
+                     + (f", kind {meta['kind']}" if "kind" in meta else ""))
+    gained = sorted(m["id"] for m in merged if m["id"] not in named and "kind" in m and "kind" not in next(o for o in old if o["id"] == m["id"]))
+    lost = sorted(m["id"] for m in old if m["id"] not in named and "kind" in m and "kind" not in next(n for n in merged if n["id"] == m["id"]))
+    lines.append(f"{len(merged)} entries ({len(named)} written, kind gained by {len(gained)}, lost by {len(lost)}); files changed: {', '.join(changed) or 'none'}")
+    return lines
+
+
 def main():
     if "--dp-only" in sys.argv[1:]:
+        if "--only" in sys.argv[1:]:
+            sys.exit("one mode at a time: --only or --dp-only")
         print(dp_only(), "entries changed")
+        return
+    if "--only" in sys.argv[1:]:
+        ids = sys.argv[sys.argv.index("--only") + 1:]
+        if any(a.startswith("-") for a in ids) or sys.argv[1] != "--only":
+            sys.exit("usage: build_prices.py --only [<series id> ...]")
+        try:
+            for line in only_mode(ids):
+                print(line)
+        except OnlyError as e:
+            sys.exit(f"--only: {e} (nothing was written)")
         return
     os.makedirs(OUT, exist_ok=True)
     pink_path, eia_dir = sys.argv[1], sys.argv[2]
@@ -1050,23 +1274,7 @@ def main():
                     if "dp" not in m:
                         with_dp(m, old_doc["v"])
                 metas.append(m)
-    ids = {m["id"] for m in metas}
-    for m in metas:
-        if m["id"] in REAL_OF_DAILY and REAL_OF_DAILY[m["id"]] in ids:
-            m["monthly"] = REAL_OF_DAILY[m["id"]]
-        if m["id"] in REAL_OF_DAILY and REAL_OF_DAILY[m["id"]][:-2] + "-real-a" in ids:
-            m["real"] = REAL_OF_DAILY[m["id"]][:-2] + "-real-a"
-        elif m["id"][:-2] + "-real-a" in ids and m["freq"] == "M" and not m.get("hidden"):
-            m["real"] = m["id"][:-2] + "-real-a"
-        elif m["id"] in ANNUAL_TWIN and ANNUAL_TWIN[m["id"]] in ids:
-            m["real"] = ANNUAL_TWIN[m["id"]]  # the annual average that goes on after a closed monthly series has the real twin of that series
-    # the first series of a commodity (daily before monthly) is the one its page and the event pages open: a series added
-    # later never takes that place from the original benchmark
-    metas.sort(key=order_key)
-    mark_closed(metas)
-    for m in metas:
-        if "dp" in m:
-            m["dp"] = m.pop("dp")  # last in the entry, where --dp-only puts it: the two ways of writing the index agree byte for byte
+    finish_index(metas)
     with open(old_path, "w") as f:
         json.dump(metas, f, separators=(",", ":"))
     with open(os.path.join(OUT, "figures.json"), "w") as f:

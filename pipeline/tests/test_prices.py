@@ -4,9 +4,13 @@ check and the shape check of the Pink Sheet workbook; plus checks on the data th
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_*.py"
 """
+import builtins
+import contextlib
+import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -1193,6 +1197,547 @@ class DpOnly(unittest.TestCase):
             self.assertEqual(by["aluminium-m"]["dp"], file_decimals("aluminium-m"))
             self.assertNotIn("dp", by["gscpi-m"])
             self.assertEqual(list(by["aluminium-m"])[-1], "dp")
+
+
+def unit_value_by_the_tests_rule(m):
+    """The rule of `kind`, written again in the simplest way: a USGS row whose own text begins "Price, average unit value", that is not a real-price twin."""
+    return m.get("s") == "usgs-mcs" and m.get("basis", "").startswith("Price, average unit value") and not m.get("realOf") and not m.get("hidden")
+
+
+def made_meta(sid="x-a", **kw):
+    m = {"id": sid, "k": "bauxite", "name": "n", "unit": "USD/t", "freq": "A", "s": "usgs-mcs", "start": "2000", "end": "2010",
+         "note": "n", "basis": "Price, average unit value of imports, free alongside ship (f.a.s.), dollars per metric ton.",
+         "est": [["2010-01", "2010-12"]], "stats": {"last": {"v": 1.0, "t": "2010"}}, "dp": 0}
+    m.update(kw)
+    return m
+
+
+class KindOfASeries(unittest.TestCase):
+    """`kind`: what a price is when it is not a quote or an average of quotes, derived by a rule and not typed per series."""
+
+    def test_a_usgs_row_that_begins_with_average_unit_value_is_a_unit_value(self):
+        self.assertEqual(P.kind_of(made_meta()), "unit-value")
+
+    def test_the_words_unit_value_elsewhere_in_the_text_are_not_enough(self):
+        # the Manufactures Unit Value Index is quoted in the basis of the World Bank's real prices and of muv-a
+        self.assertIsNone(P.kind_of(made_meta(basis="Price, average, dollars per pound; the unit value of imports is not this")))
+        self.assertIsNone(P.kind_of(made_meta(s="wb-pink", basis="MUV is the unit value index in U.S. dollar terms of manufactures exported from fifteen countries")))
+        self.assertIsNone(P.kind_of(made_meta(s="wb-pink", basis="Price, average unit value of imports")))  # the text, but not the source
+
+    def test_a_real_price_twin_has_none_whatever_its_text_says(self):
+        self.assertIsNone(P.kind_of(made_meta(realOf="y-m")))
+        self.assertIsNone(P.kind_of(made_meta(hidden=True)))
+
+    def test_an_id_of_the_table_has_the_kind_the_table_gives(self):
+        saved = P.KIND_OF_ID
+        P.KIND_OF_ID = {"x-a": "index", "z-m": "unit-value"}
+        try:
+            self.assertEqual(P.kind_of(made_meta(basis="Producer price index")), "index")
+            self.assertEqual(P.kind_of(made_meta("z-m", s="eia-coal", basis="whatever")), "unit-value")
+            self.assertIsNone(P.kind_of(made_meta("w-m", s="eia-coal", basis="whatever")))
+            self.assertIsNone(P.kind_of(made_meta(realOf="y-m")))  # a twin never has one
+        finally:
+            P.KIND_OF_ID = saved
+
+    def test_the_table_holds_only_the_two_kinds(self):
+        self.assertEqual(P.KINDS, ("unit-value", "index"))
+        self.assertTrue(set(P.KIND_OF_ID.values()) <= set(P.KINDS))
+
+    def test_apply_kind_sets_it_in_one_place_and_touches_nothing_else(self):
+        m = made_meta()
+        keys = list(m)
+        out = P.apply_kind([m])[0]
+        self.assertEqual(list(m), keys, "the argument was changed")
+        self.assertNotIn("kind", m)
+        self.assertEqual(list(out), ["id", "k", "name", "unit", "freq", "s", "start", "end", "note", "basis", "kind", "est", "stats", "dp"])
+        self.assertEqual({k: v for k, v in out.items() if k != "kind"}, m)
+        self.assertEqual(out["kind"], "unit-value")
+
+    def test_the_place_does_not_depend_on_how_the_entry_arrived(self):
+        want = list(P.apply_kind([made_meta()])[0])
+        late = made_meta()
+        late["kind"] = "unit-value"  # a kind written last, as a path that appends it would
+        self.assertEqual(list(P.apply_kind([late])[0]), want)
+        early = {"kind": "unit-value", **made_meta()}
+        self.assertEqual(list(P.apply_kind([early])[0]), want)
+        bare = {k: v for k, v in made_meta().items() if k not in ("stats", "dp", "est")}
+        self.assertEqual(list(P.apply_kind([bare])[0])[-1], "kind")  # nothing after the descriptive keys: it is last
+
+    def test_a_stale_kind_is_removed_and_a_second_pass_changes_nothing(self):
+        stale = made_meta(basis="Price, average, dollars per pound", kind="unit-value")
+        out = P.apply_kind([stale])[0]
+        self.assertNotIn("kind", out)
+        self.assertEqual({k: v for k, v in stale.items() if k != "kind"}, out)
+        once = P.apply_kind([made_meta()])
+        self.assertEqual(json.dumps(P.apply_kind(once)), json.dumps(once))
+
+    def test_write_sets_it_where_apply_kind_does(self):
+        doc = {"id": "x-a", "freq": "A", "start": "2000", "v": [float(10 + i) for i in range(11)]}
+        meta = {k: v for k, v in made_meta().items() if k not in ("stats", "dp")}
+        with tempfile.TemporaryDirectory() as d:
+            metas = []
+            self.assertTrue(P.write(doc, meta, metas, d))
+        self.assertEqual(list(metas[0]), list(P.apply_kind(metas)[0]))
+        self.assertEqual(metas[0]["kind"], "unit-value")
+        self.assertEqual(list(metas[0])[-1], "dp")
+
+    def test_the_figure_of_a_commodity_carries_kind_and_dp(self):
+        m = made_meta(kind="unit-value")
+        f = P.figures_of([m])["bauxite"]
+        self.assertEqual((f["kind"], f["dp"]), ("unit-value", 0))
+        self.assertEqual(list(f), [k for k in m if k in f])  # the keys of the entry, in the entry's order
+        self.assertNotIn("kind", P.figures_of([made_meta()])["bauxite"])
+
+
+class KindInThePublishedIndex(unittest.TestCase):
+    """The index as the builder left it: kind where the rule says, nowhere else."""
+
+    def test_a_kind_is_the_rule_or_the_table_and_nothing_else(self):
+        for m in jload("index.json"):
+            want = P.KIND_OF_ID.get(m["id"]) if not m.get("realOf") else None
+            if want is None and unit_value_by_the_tests_rule(m):
+                want = "unit-value"
+            self.assertEqual(m.get("kind"), want, m["id"])
+
+    def test_the_unit_values_are_found_by_their_text_and_there_are_some(self):
+        found = [m["id"] for m in jload("index.json") if unit_value_by_the_tests_rule(m)]
+        self.assertTrue(found)
+        self.assertTrue(all(m["s"] == "usgs-mcs" for m in jload("index.json") if m["id"] in found))
+
+    def test_no_real_price_twin_and_no_atlas_index_has_a_kind(self):
+        idx = jload("index.json")
+        twins = [m for m in idx if m.get("realOf")]
+        self.assertTrue(twins)
+        self.assertFalse([m["id"] for m in twins if "kind" in m])
+        # their text is the counterexample of a rule on the words "unit value": it says so and they have none
+        self.assertTrue([m for m in idx if "Unit Value" in m.get("basis", "") and "kind" not in m], "no series quotes the Manufactures Unit Value Index")
+        for m in idx:
+            if m["k"] in ("index", "freight"):
+                self.assertNotIn("kind", m, m["id"])
+
+    def test_kind_stands_between_the_text_keys_and_stats_and_dp_stays_last(self):
+        for m in jload("index.json"):
+            keys = list(m)
+            if "kind" in m:
+                self.assertEqual(keys.index("kind"), keys.index("basis") + 1, m["id"])
+                self.assertLess(keys.index("kind"), keys.index("stats"), m["id"])
+            if "dp" in m:
+                self.assertEqual(keys[-1], "dp", m["id"])
+
+    def test_the_figures_equal_their_entries_key_by_key(self):
+        by = {m["id"]: m for m in jload("index.json")}
+        figures = jload("figures.json")
+        for k, f in figures.items():
+            for key, value in f.items():
+                self.assertEqual(json.dumps(value), json.dumps(by[f["id"]].get(key)), (k, key))
+            self.assertEqual("kind" in f, "kind" in by[f["id"]], k)  # the figure of an entry that has a kind carries it
+            self.assertEqual("dp" in f, "dp" in by[f["id"]], k)
+        self.assertTrue([f for f in figures.values() if "kind" in f], "no figure carries a kind")
+
+
+# a cp1252 file in the shape of the USGS commodities file, with the columns the builder reads (an em dash in a section name makes the encoding matter)
+USGS_HEADER = ["Source", "Section", "Commodity", "Country", "Statistics", "Statistics_detail", "Unit", "Year", "Value", "Notes", "Other notes"]
+
+
+def usgs_csv(path, rows):
+    """rows: (commodity, statistics detail, {year: value}) -> a cp1252 csv at path."""
+    import csv
+
+    with open(path, "w", encoding="cp1252", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(USGS_HEADER)
+        for com, detail, by in rows:
+            for year, value in by.items():
+                w.writerow(["MCS2026", "Salient Statistics — United States", com, "United States", "Price", detail, "$/t", year, value, "", ""])
+
+
+def fixture_row(sid, k, commodity, detail="Price, average unit value of imports"):
+    return (sid, k, f"{commodity} fixture", "USD/t", commodity, detail)
+
+
+class OnlyMode(unittest.TestCase):
+    """--only: the named series are built from their own inputs and merged into the existing index; nothing else is read or written."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.d = os.path.join(self.tmp.name, "prices")
+        shutil.copytree(DATA, self.d)
+        self.usgs = os.path.join(self.tmp.name, "usgs")
+        os.mkdir(self.usgs)
+        self.saved = (P.USGS_PRICES, P.USGS_DIR, P.EIA_DIR, P.OUT)
+        P.USGS_DIR = self.usgs
+        P.EIA_DIR = os.path.join(self.tmp.name, "eia")
+        os.mkdir(P.EIA_DIR)
+        self.addCleanup(self.restore)
+
+    def restore(self):
+        P.USGS_PRICES, P.USGS_DIR, P.EIA_DIR, P.OUT = self.saved
+
+    def fixture(self, rows):
+        """Make the USGS input hold `rows` ((id, k, name, unit, commodity, detail), {year: value}) and the builder know them."""
+        P.USGS_PRICES = [r for r, _ in rows]
+        usgs_csv(os.path.join(self.usgs, "MCS2026_Commodities_Data.csv"), [(r[4], r[5], by) for r, by in rows])
+
+    def snapshot(self, folder=None):
+        folder = folder or self.d
+        out = {}
+        for name in sorted(os.listdir(folder)):
+            with open(os.path.join(folder, name), "rb") as f:
+                out[name] = f.read()
+        return out
+
+    def run_only(self, ids, **kw):
+        return P.only_mode(ids, self.d, **kw)
+
+    def index(self, folder=None):
+        with open(os.path.join(folder or self.d, "index.json")) as f:
+            return json.load(f)
+
+    YEARS = {y: 100.5 + y - 2015 for y in range(2015, 2023)}
+
+    # ---- a new series
+
+    def test_a_new_series_is_written_and_every_other_file_is_byte_for_byte_the_same(self):
+        before = self.snapshot()
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), self.YEARS)])
+        lines = self.run_only(["usgs-fixture-a"])
+        after = self.snapshot()
+        self.assertEqual(sorted(set(after) - set(before)), ["usgs-fixture-a.json"])
+        self.assertEqual([n for n in before if before[n] != after[n]], ["index.json"])  # figures.json: the new series is not the figure of its commodity
+        for name in before:
+            if name != "index.json":
+                self.assertEqual(before[name], after[name], f"{name} was written")
+        doc = json.loads(after["usgs-fixture-a.json"])
+        self.assertEqual((doc["id"], doc["freq"], doc["start"], doc["v"]), ("usgs-fixture-a", "A", "2015", list(self.YEARS.values())))
+        self.assertTrue(any("usgs-fixture-a" in l for l in lines))
+        self.assertTrue(lines[-1].endswith("files changed: index.json, usgs-fixture-a.json"), lines[-1])
+
+    def test_the_index_differs_in_exactly_the_new_entry_and_it_is_in_the_order_of_order_key(self):
+        old = self.index()
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), self.YEARS)])
+        self.run_only(["usgs-fixture-a"])
+        new = self.index()
+        self.assertEqual(len(new), len(old) + 1)
+        added = [m for m in new if m["id"] == "usgs-fixture-a"]
+        self.assertEqual(len(added), 1)
+        self.assertEqual(added[0]["kind"], "unit-value")
+        self.assertEqual(list(added[0])[-1], "dp")
+        self.assertEqual(json.dumps([m for m in new if m["id"] != "usgs-fixture-a"]), json.dumps(old))
+        self.assertEqual(new, sorted(new, key=P.order_key))
+        ids = [m["id"] for m in new]
+        self.assertGreater(ids.index("usgs-fixture-a"), ids.index("usgs-bauxite-import-a"))  # the annual series of its commodity, by id
+
+    def test_with_the_kinds_stripped_the_run_gives_the_published_bytes_and_the_new_entry(self):
+        # the index as it was before `kind` existed: the run puts the field where the rule says and adds the entry, and moves nothing else
+        tracked = self.snapshot()
+        stripped = [{k: v for k, v in m.items() if k != "kind"} for m in self.index()]
+        with open(os.path.join(self.d, "index.json"), "w") as f:
+            json.dump(stripped, f, separators=(",", ":"))
+        with open(os.path.join(self.d, "figures.json"), "w") as f:
+            json.dump(P.figures_of(stripped), f, separators=(",", ":"))
+        self.assertNotEqual(self.snapshot()["index.json"], tracked["index.json"])
+        self.fixture([(fixture_row("usgs-fixture-a", "uranium", "Uranium"), self.YEARS)])
+        self.run_only(["usgs-fixture-a"])
+        new = self.index()
+        self.assertEqual(json.dumps([m for m in new if m["id"] != "usgs-fixture-a"], separators=(",", ":")), tracked["index.json"].decode())
+        with open(os.path.join(self.d, "figures.json")) as f:
+            figures = json.load(f)
+        self.assertEqual(figures["uranium"]["id"], "usgs-fixture-a")
+        self.assertEqual(figures["uranium"]["kind"], "unit-value")
+        self.assertEqual(json.dumps({k: v for k, v in figures.items() if k != "uranium"}, separators=(",", ":")), tracked["figures.json"].decode())
+
+    def test_a_series_that_already_exists_is_replaced_not_repeated(self):
+        old = self.index()
+        before = self.snapshot()
+        self.fixture([(fixture_row("usgs-bauxite-import-a", "bauxite", "Bauxite"), self.YEARS)])
+        self.run_only(["usgs-bauxite-import-a"])
+        new = self.index()
+        self.assertEqual([m["id"] for m in new], [m["id"] for m in old])
+        for a, b in zip(old, new):
+            if a["id"] != "usgs-bauxite-import-a":
+                self.assertEqual(json.dumps(a), json.dumps(b), a["id"])
+        self.assertEqual(json.loads(self.snapshot()["usgs-bauxite-import-a.json"])["v"], list(self.YEARS.values()))
+        after = self.snapshot()
+        self.assertEqual([n for n in before if before[n] != after[n]], sorted(["usgs-bauxite-import-a.json", "index.json", "figures.json"]))
+
+    # ---- what stops it, with nothing written
+
+    def assert_refused(self, ids, pattern, **kw):
+        before = self.snapshot()
+        with self.assertRaisesRegex(P.OnlyError, pattern):
+            self.run_only(ids, **kw)
+        self.assertEqual(self.snapshot(), before, "something was written")
+
+    def test_an_id_that_no_reader_builds_stops_the_run_and_names_it(self):
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), self.YEARS)])
+        self.assert_refused(["usgs-fixture-a", "no-such-series-m"], "no-such-series-m")
+        self.assertFalse(os.path.exists(os.path.join(self.d, "usgs-fixture-a.json")), "the series that could be built was written")
+
+    def test_an_input_that_is_missing_stops_the_run_and_names_the_series(self):
+        P.USGS_PRICES = [fixture_row("usgs-fixture-a", "bauxite", "Bauxite")]
+        self.assert_refused(["usgs-fixture-a"], "usgs-fixture-a")  # no file in the folder
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), self.YEARS)])
+        P.USGS_PRICES = [fixture_row("usgs-fixture-a", "bauxite", "Bauxite", detail="Price, a text no row begins with")]
+        self.assert_refused(["usgs-fixture-a"], "usgs-fixture-a")  # a row not found
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assert_refused(["brent-d"], "brent-d")  # the EIA folder holds no file
+
+    def test_a_series_that_fails_validation_stops_the_run(self):
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), {2015: 1.0, 2016: 2.0, 2017: 3.0})])  # three years: too short to be a series
+        self.assert_refused(["usgs-fixture-a"], "usgs-fixture-a")
+
+    def test_the_run_refuses_when_the_merge_would_change_an_entry_that_was_not_named(self):
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), self.YEARS)])
+        victim = next(m["id"] for m in self.index() if m["freq"] == "M" and not m.get("closed") and not m.get("hidden"))
+        saved = P.mark_closed
+
+        def closes_one(metas):
+            saved(metas)
+            next(m for m in metas if m["id"] == victim)["closed"] = True
+            return []
+
+        P.mark_closed = closes_one
+        try:
+            self.assert_refused(["usgs-fixture-a"], f"{victim} \\(closed\\)")
+            self.assert_refused([], f"{victim} \\(closed\\)")
+        finally:
+            P.mark_closed = saved
+
+    def test_the_run_refuses_when_a_pairing_would_move_and_when_an_entry_changes_its_keys_order(self):
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), self.YEARS)])
+        victim = next(m["id"] for m in self.index() if m.get("real"))
+        saved = P.ANNUAL_TWIN, P.finish_index
+
+        def breaks_a_pairing(metas):
+            saved[1](metas)
+            for m in metas:
+                if m["id"] == victim:
+                    m["real"] = "somewhere-else-a"
+            return metas
+
+        P.finish_index = breaks_a_pairing
+        try:
+            self.assert_refused([], f"{victim} \\(real\\)")
+        finally:
+            P.finish_index = saved[1]
+
+        def reorders(metas):
+            saved[1](metas)
+            for m in metas:
+                if m["id"] == victim:
+                    m["real"] = m.pop("real")
+                    m["name"] = m.pop("name")
+            return metas
+
+        P.finish_index = reorders
+        try:
+            self.assert_refused([], f"{victim} \\(order of keys\\)")
+        finally:
+            P.finish_index = saved[1]
+
+    # ---- no id
+
+    def test_with_no_id_only_the_two_index_files_change_and_a_second_run_changes_nothing(self):
+        stripped = [{k: v for k, v in m.items() if k != "kind"} for m in self.index()]
+        with open(os.path.join(self.d, "index.json"), "w") as f:
+            json.dump(stripped, f, separators=(",", ":"))
+        before = self.snapshot()
+        lines = self.run_only([])
+        mid = self.snapshot()
+        self.assertEqual([n for n in before if before[n] != mid[n]], ["index.json"])  # figures.json was not stripped: it is the same
+        self.assertEqual(mid["index.json"], self.snapshot(DATA)["index.json"], "the result is not the published index")
+        self.assertEqual(sorted(before), sorted(mid))
+        self.assertIn("kind gained by", lines[-1])
+        again = self.run_only([])
+        self.assertEqual(self.snapshot(), mid)
+        self.assertIn("files changed: none", again[-1])
+
+    def test_with_no_id_no_reader_is_called(self):
+        def boom(*a, **k):
+            raise AssertionError("an input was read")
+
+        readers = {"usgs-mcs": (lambda: {"a"}, boom), "eia-spot": (lambda: {"b"}, boom), "bls": (lambda: {"c"}, boom)}
+        self.run_only([], readers=readers)
+
+    # ---- nothing else is read
+
+    def test_a_run_that_names_one_usgs_series_opens_no_other_input(self):
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), self.YEARS), (fixture_row("usgs-fixture-b", "bauxite", "Alumina"), self.YEARS)])
+        opened = []
+        real_open = builtins.open
+
+        def spy(file, *a, **k):
+            opened.append(os.path.abspath(str(file)) if not isinstance(file, int) else file)
+            return real_open(file, *a, **k)
+
+        def boom(*a, **k):
+            raise AssertionError("an input of another series was read")
+
+        saved = P.eia_series, P.freight_series, P.Pink, P.FI.bls_series, P.FI.dallasfed_series, P.FI.nyfed_series, P.usgs_series
+        calls = []
+        inner = P.usgs_series
+
+        def usgs_spy(path, only=None):
+            calls.append(only)
+            return inner(path, only=only)
+
+        P.eia_series = P.freight_series = P.Pink = P.FI.bls_series = P.FI.dallasfed_series = P.FI.nyfed_series = boom
+        P.usgs_series = usgs_spy
+        builtins.open = spy
+        try:
+            self.run_only(["usgs-fixture-a"])
+        finally:
+            builtins.open = real_open
+            P.eia_series, P.freight_series, P.Pink, P.FI.bls_series, P.FI.dallasfed_series, P.FI.nyfed_series, P.usgs_series = saved
+        self.assertEqual(calls, [{"usgs-fixture-a"}], "the reader was not limited to the id named")
+        allowed = {os.path.join(self.usgs, "MCS2026_Commodities_Data.csv"), *(os.path.join(self.d, n) for n in ("index.json", "figures.json", "usgs-fixture-a.json"))}
+        self.assertEqual(sorted(set(p for p in opened if isinstance(p, str))), sorted(allowed))
+        self.assertFalse(os.path.exists(os.path.join(self.d, "usgs-fixture-b.json")))
+        self.assertNotIn("usgs-fixture-b", [m["id"] for m in self.index()])
+
+    def test_the_readers_open_no_file_of_a_series_that_was_not_named(self):
+        # EIA: one file of eight
+        saved = P.EIA_DIR
+        for stem in P.EIA:
+            open(os.path.join(P.EIA_DIR, stem + ".xls"), "wb").close()
+        import xlrd
+
+        last = list(P.EIA.values())[-1][0]  # not the first file of the table: an unlimited reader would open another one first
+        seen = []
+
+        def stop(path):
+            seen.append(os.path.basename(path))
+            raise RuntimeError("stop")
+
+        real = xlrd.open_workbook
+        xlrd.open_workbook = stop
+        try:
+            with self.assertRaises(RuntimeError):
+                P.only_eia({last})
+        finally:
+            xlrd.open_workbook = real
+            P.EIA_DIR = saved
+        self.assertEqual(seen, [next(s for s, v in P.EIA.items() if v[0] == last) + ".xls"])
+        # the freight reader: only the BLS cache, filtered to the ids
+        fake = lambda cache_dir=None, series=None, sid=None, meta_of=None: [({"id": "a"}, {"id": "a"}), ({"id": "b"}, {"id": "b"})]
+        saved_fi = P.FI.bls_series
+        P.FI.bls_series = fake
+        try:
+            self.assertEqual([m["id"] for _, m in P.only_bls({"a"})], ["a"])
+        finally:
+            P.FI.bls_series = saved_fi
+
+    def test_every_reader_names_ids_without_reading_anything_and_none_is_the_pink_sheet(self):
+        self.assertEqual(sorted(P.ONLY_READERS), ["bls", "eia-spot", "usgs-mcs"])
+        for src, (known, reader) in P.ONLY_READERS.items():
+            self.assertTrue(known(), src)
+            self.assertTrue(callable(reader))
+        pink = {v[0] for v in P.PINK.values()}
+        for known, _ in P.ONLY_READERS.values():
+            self.assertFalse(known() & pink)
+        # the ids the table names are the builder's own tables
+        self.assertEqual(P.ONLY_READERS["eia-spot"][0](), {v[0] for v in P.EIA.values()})
+
+    # ---- the command line, and the weekly build
+
+    def run_main(self, argv):
+        saved = sys.argv, P.OUT
+        sys.argv, P.OUT = ["build_prices.py"] + argv, self.d
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                P.main()
+        finally:
+            sys.argv, P.OUT = saved
+        return out.getvalue()
+
+    def test_the_flag_is_read_before_the_paths(self):
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), self.YEARS)])
+        text = self.run_main(["--only", "usgs-fixture-a"])
+        self.assertIn("usgs-fixture-a", text)
+        self.assertIn("usgs-fixture-a", [m["id"] for m in self.index()])
+        before = self.snapshot()
+        with self.assertRaises(SystemExit) as cm:
+            self.run_main(["--only", "no-such-series-m"])
+        self.assertIn("no-such-series-m", str(cm.exception))
+        self.assertIn("nothing was written", str(cm.exception))
+        with self.assertRaises(SystemExit):
+            self.run_main(["--only", "--dp-only"])
+        with self.assertRaises(SystemExit):
+            self.run_main(["somewhere.xlsx", "--only"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_the_weekly_build_and_the_add_only_mode_write_the_same_bytes(self):
+        # main() with every input missing but the USGS file keeps the old entries and rebuilds the one it can read: the same index as --only gives
+        other = os.path.join(self.tmp.name, "other")
+        shutil.copytree(self.d, other)
+        self.fixture([(fixture_row("usgs-fixture-a", "bauxite", "Bauxite"), self.YEARS)])
+        self.run_only(["usgs-fixture-a"])
+        saved = P.OUT, P.usgs_file, P.freight_series, sys.argv
+        P.OUT, P.usgs_file, P.freight_series = other, (lambda _d: os.path.join(self.usgs, "MCS2026_Commodities_Data.csv")), (lambda *a, **k: [])
+        sys.argv = ["build_prices.py", os.path.join(other, "no-pink.xlsx"), os.path.join(other, "no-eia")]
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                P.main()
+        finally:
+            P.OUT, P.usgs_file, P.freight_series, sys.argv = saved
+        for name in ("index.json", "figures.json", "usgs-fixture-a.json"):
+            with open(os.path.join(other, name), "rb") as a, open(os.path.join(self.d, name), "rb") as b:
+                self.assertEqual(a.read(), b.read(), name)
+
+    def test_the_weekly_build_keeps_the_kind_of_a_series_it_does_not_rebuild(self):
+        stripped = [{k: v for k, v in m.items() if k != "kind"} for m in self.index()]
+        with open(os.path.join(self.d, "index.json"), "w") as f:
+            json.dump(stripped, f, separators=(",", ":"))
+        saved = P.OUT, P.usgs_file, P.freight_series, sys.argv
+        P.OUT, P.usgs_file, P.freight_series = self.d, (lambda _d: None), (lambda *a, **k: [])
+        sys.argv = ["build_prices.py", os.path.join(self.d, "no-pink.xlsx"), os.path.join(self.d, "no-eia")]
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                P.main()
+        finally:
+            P.OUT, P.usgs_file, P.freight_series, sys.argv = saved
+        with open(os.path.join(self.d, "index.json"), "rb") as a, open(os.path.join(DATA, "index.json"), "rb") as b:
+            self.assertEqual(a.read(), b.read())
+
+    def test_dp_only_still_changes_nothing_on_the_published_index(self):
+        before = self.snapshot()
+        self.assertEqual(P.dp_only(self.d), 0)
+        self.assertEqual(self.snapshot(), before)
+
+    # ---- the table that the packages after this one add to
+
+    def test_a_source_is_added_with_one_entry_of_the_table(self):
+        doc = {"id": "fixture-m", "freq": "M", "start": "2020-01", "v": [100.0 + i for i in range(30)]}
+        meta = P.meta_of("fixture-m", "steel", "Fixture", "index (1982 = 100)", "M", "bls", "2020-01", "2022-06", basis="Producer price index")
+        readers = {"fixture": (lambda: {"fixture-m"}, lambda want: [(doc, meta)] if "fixture-m" in want else [])}
+        saved = P.KIND_OF_ID
+        P.KIND_OF_ID = {"fixture-m": "index"}
+        try:
+            self.run_only(["fixture-m"], readers=readers)
+        finally:
+            P.KIND_OF_ID = saved
+        new = {m["id"]: m for m in self.index()}
+        self.assertEqual(new["fixture-m"]["kind"], "index")
+        self.assertEqual(list(new["fixture-m"])[list(new["fixture-m"]).index("basis") + 1], "kind")
+        self.assertTrue(os.path.exists(os.path.join(self.d, "fixture-m.json")))
+
+
+class OnlyModeIsDocumented(unittest.TestCase):
+    def test_the_updating_guide_describes_the_mode_where_it_belongs(self):
+        with open(os.path.join(ROOT, "docs", "UPDATING.md"), encoding="utf-8") as f:
+            text = f.read()
+        heading = "### Adding a price series without rebuilding the others (the add-only mode)"
+        self.assertEqual(text.count(heading), 1)
+        self.assertLess(text.index(heading), text.index("### Metallurgical coal by pair of countries"))
+        section = text[text.index(heading):text.index("\n### ", text.index(heading) + 1)]
+        self.assertIn("pipeline/prices/build_prices.py --only <series id>", section)
+        for source in P.ONLY_READERS:  # every source a reader serves is named in the text
+            self.assertIn(f"`{source}`", section)
+        for word in ("ONLY_READERS", "KIND_OF_ID", "never merged by hand", "A second run", "nothing written", "weekly job keeps the full mode"):
+            self.assertIn(word, section)
+        self.assertNotRegex(section, r"(?i)public domain|\bPR[0-9]\b|\bPX[0-9]")
 
 
 if __name__ == "__main__":

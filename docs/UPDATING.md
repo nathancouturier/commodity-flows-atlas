@@ -336,6 +336,35 @@ constant with the modules' statements and with every lane file, and fails on a c
 were read in a month later than the constant, so that the constant cannot be forgotten. It proves what the modules state, not the date of each row: a row whose page was read
 at another date would have to carry its own.
 
+### Adding a price series without rebuilding the others (the add-only mode)
+
+`pipeline/prices/build_prices.py` run in full rebuilds every price series from `raw/`. The copy of `raw/` on a machine can be older than what the weekly job has
+published (the Pink Sheet kept there is the one that was downloaded last on that machine, and the job downloads a newer one every week), so a full local run would write
+older values over published ones. A series that is added by hand, or read again from a file kept by hand, is therefore built with the add-only mode, which builds the
+series that are named from their own inputs and touches nothing else:
+
+    .venv/bin/python -I pipeline/prices/build_prices.py --only <series id> [<series id> ...]
+
+- **What it reads**, per source of the ids named (`ONLY_READERS` in the builder, one line a source): `eia-spot`, the files `raw/eia-spot/<file>.xls` of those ids;
+  `usgs-mcs`, the rows of those ids in the newest `raw/usgs/MCS<year>_Commodities_Data.csv`; `bls`, the cache `pipeline/cache/bls/`. Nothing else is opened: not the Pink
+  Sheet, not the input of any series that was not named. The Pink Sheet is not a source of this mode.
+- **What it writes**: the series files of the ids named, then `data/prices/index.json` (an entry with the id of a series built is replaced, a new one is added; the list is
+  sorted again, the `closed` flags and the pairing of each series with its real-price twin are worked out again over the whole list, and `kind` is set) and
+  `data/prices/figures.json`. It prints one line a series and one line with the files that changed. No other file of `data/prices/` is written, and
+  `data/_status/` is not touched.
+- **What it refuses**, with nothing written and the reason named: an id that no reader builds; an input that is missing or has no row for the id; a series that fails
+  the validation of the builder; a merge that would change, in any way but its `kind`, an entry that was not named (a `closed` flag that moves, a changed pairing: the
+  message names the entry and the field).
+- **With no id** (`--only` alone) it rewrites `index.json` and `figures.json` from the entries they hold, with `kind` worked out again, and nothing else. A second run
+  changes no byte.
+- The weekly job keeps the full mode: it starts from an empty `raw/` and downloads every input first. `--dp-only` is the other mode that reads no download: it refreshes
+  `dp` in the two index files from the series files.
+- `kind` is `unit-value` for a USGS series whose own text begins "Price, average unit value" and for the ids of `KIND_OF_ID` in the builder, `index` for the ids of that table
+  that say so; it is never set on a real-price twin or on an index of the atlas.
+
+`index.json` and `figures.json` are rewritten by the weekly job every Wednesday (their statistics), so they are never merged by hand: whoever adds a series records the exact
+command and where its inputs are kept, and the merge runs the commands again, in order, on the files of the branch it merges into, then `--only` with no id.
+
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 
 The Main flows block of the Metallurgical coal page reads `pipeline/cache/metcoal_pairs.csv`, `metcoal_ports.csv` and

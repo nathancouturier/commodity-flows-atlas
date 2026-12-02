@@ -278,6 +278,13 @@ function checkPrices() {
       if (!Number.isInteger(m.dp) || m.dp < 0 || m.dp > 3) errors.push(`${at}: dp ${JSON.stringify(m.dp)} is not an integer from 0 to 3`);
       else if (m.dp !== found) errors.push(`${at}: dp is ${m.dp}, the file holds ${found === null ? 'more than 3' : found} decimals`);
     }
+    // `kind` (pipeline/prices/build_prices.py kind_of): what a price is when it is not a quote. Two values; never on a real-price twin or on an index
+    // of the atlas's families (the World Bank's, muv-a, the freight indicators), whose words are their units'; a USGS unit value always has it.
+    if ('kind' in m && !['unit-value', 'index'].includes(m.kind)) errors.push(`${at}: kind ${JSON.stringify(m.kind)} is neither "unit-value" nor "index"`);
+    if ('kind' in m && (m.realOf || m.hidden || m.k === 'index' || m.k === 'freight')) errors.push(`${at}: a real-price twin, an atlas index or a freight indicator has no kind`);
+    if (m.s === 'usgs-mcs' && typeof m.basis === 'string' && m.basis.startsWith('Price, average unit value') && !m.realOf && m.kind !== 'unit-value') {
+      errors.push(`${at}: a USGS average unit value has kind "unit-value"`);
+    }
     const last = v.length - 1 - [...v].reverse().findIndex((x) => x !== null);
     if (v.every((x) => x === null)) errors.push(`${at}: no value`);
     let first, end;

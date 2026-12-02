@@ -99,6 +99,66 @@ try {
     assert.equal(r.status, 1);
     assert.match(r.stderr, new RegExp(`prices/${id}: dp is 3, the file holds more than 3 decimals`));
   });
+  // `kind` of a price series: "unit-value" or "index", never on a real-price twin or on an index of the atlas, always on a USGS average unit value.
+  // The samples are found in the copy by the rule the validator holds, with no id typed.
+  const isUnitValue = (m) => m.s === 'usgs-mcs' && (m.basis ?? '').startsWith('Price, average unit value') && !m.realOf;
+  const kindFailsWith = (id, change, pattern, label) => {
+    const undo = edit('prices/index.json', (doc) => change(doc.find((m) => m.id === id)));
+    const r = run();
+    undo();
+    assert.equal(r.status, 1, `expected a refusal: ${label}`);
+    assert.match(r.stderr, pattern, label);
+  };
+  ok('the unit values carry kind in the index and in the figures, and the published data passes', () => {
+    const unitValues = priceIndex.filter(isUnitValue);
+    assert.ok(unitValues.length, 'no USGS average unit value in the index');
+    for (const m of unitValues) assert.equal(m.kind, 'unit-value', m.id);
+    // the figure of a commodity is compared with its entry key by key: both carry kind
+    const figures = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8'));
+    const shown = Object.values(figures).filter((f) => unitValues.some((m) => m.id === f.id));
+    assert.ok(shown.length && shown.every((f) => f.kind === 'unit-value'));
+    for (const m of priceIndex) if (!isUnitValue(m)) assert.equal('kind' in m, false, `${m.id} has a kind`);
+  });
+  ok('a kind that is neither unit-value nor index is refused', () => {
+    const m = priceIndex.find((x) => !x.realOf && !x.hidden && x.k !== 'index' && x.k !== 'freight' && !isUnitValue(x));
+    for (const kind of ['price', 'Index', null, 3]) {
+      kindFailsWith(m.id, (e) => (e.kind = kind), new RegExp(`prices/${m.id}: kind ${JSON.stringify(kind).replace(/[.]/g, '\\.')} is neither`), `kind ${JSON.stringify(kind)}`);
+    }
+  });
+  ok('a kind on a series that has none by rule is refused: a real-price twin, an index of the atlas, a freight indicator', () => {
+    const twin = priceIndex.find((m) => m.realOf);
+    const atlasIndex = priceIndex.find((m) => m.k === 'index' && !m.hidden);
+    const freight = priceIndex.find((m) => m.k === 'freight' && !m.hidden);
+    for (const m of [twin, atlasIndex, freight]) {
+      assert.ok(m, 'no sample of this kind of series');
+      kindFailsWith(m.id, (e) => (e.kind = 'unit-value'), new RegExp(`prices/${m.id}: a real-price twin, an atlas index or a freight indicator has no kind`), m.id);
+    }
+    // the series that quote the Manufactures Unit Value Index in their basis are in those families, so a rule on the words "unit value" would be wrong
+    assert.ok(priceIndex.some((m) => (m.basis ?? '').includes('Unit Value') && !isUnitValue(m)), 'the sample has no series whose text says unit value and that is none');
+  });
+  ok('a USGS average unit value without kind is refused, and so is a figure that says another kind than its entry', () => {
+    const uv = priceIndex.find(isUnitValue);
+    kindFailsWith(uv.id, (e) => delete e.kind, new RegExp(`prices/${uv.id}: a USGS average unit value has kind "unit-value"`), 'kind removed');
+    // the figure of a commodity is copied from its first series: a kind that differs from its entry's is refused
+    const first = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8'));
+    const fig = Object.values(first).find((f) => f.kind === 'unit-value');
+    assert.ok(fig, 'no figure with a kind');
+    const undo = edit('prices/figures.json', (doc) => (Object.values(doc).find((f) => f.id === fig.id).kind = 'index'));
+    const r = run();
+    undo();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /prices\/figures\.json: the figure of .* is not the first series of the index/);
+  });
+  ok('a kind of index on a quote of a commodity passes: the rule only checks the values and the families', () => {
+    const m = priceIndex.find((x) => !x.realOf && !x.hidden && x.k !== 'index' && x.k !== 'freight' && !isUnitValue(x) && x.freq === 'M');
+    const undo = edit('prices/index.json', (doc) => (doc.find((e) => e.id === m.id).kind = 'index'));
+    const figures = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8'));
+    const undoFigures = Object.values(figures).some((f) => f.id === m.id) ? edit('prices/figures.json', (doc) => (Object.values(doc).find((f) => f.id === m.id).kind = 'index')) : () => {};
+    const r = run();
+    undoFigures();
+    undo();
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 2000));
+  });
   // price-tools/units.json (written by hand with pipeline/prices/units.py): the groups against the price index, k, the factors. These sit before the test
   // that removes freight/port-traffic from the copy, after which the copy no longer passes.
   const unitsFile = 'price-tools/units.json';

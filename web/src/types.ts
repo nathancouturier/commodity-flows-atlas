@@ -1455,6 +1455,8 @@ export interface PriceSeriesMeta {
   note?: string;
   /** what the price measures, from the source's own description */
   basis?: string;
+  /** what the price is when it is not a quote or an average of quotes: a value divided by a quantity, or an index with a base */
+  kind?: 'unit-value' | 'index';
   /** dates the basis changed (monthly series) */
   breaks?: PriceBreak[];
   /** runs of calendar years whose twelve monthly values are one and the same number (what is observed, not what the source says it publishes) */
