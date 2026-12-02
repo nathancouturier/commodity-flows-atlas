@@ -299,7 +299,8 @@ class C3UsgsPrices(unittest.TestCase):
         for page in ("chromium", "ferro-alloys", "ferrous-scrap", "molybdenum", "graphite"):
             with self.subTest(page):
                 self.assertIn(page, fig)
-                self.assertEqual(fig[page]["freq"], "A")  # an annual average, never shown as a current price
+                # an annual average, never shown as a current price; molybdenum has the IMF's monthly series as well, which its page opens on
+                self.assertEqual(fig[page]["freq"], "M" if page == "molybdenum" else "A")
                 notes = " ".join(load(DATA, "commodities", page + ".json")["notes"])
                 self.assertIn("USGS", notes)
                 self.assertNotIn("No free price series", notes)

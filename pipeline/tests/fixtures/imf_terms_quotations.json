@@ -1,0 +1,37 @@
+{
+ "about": "The sentences of the IMF that the registry entry imf-pcps, NOTICE.md, METHODOLOGY.md and the About window quote. Each page was read on 1 December 2026 and a copy of its text was saved on the machine of the person who read it (the paths below); test_imf_pcps.py compares the quotations with the registry and, when a saved copy is on the machine, with the page.",
+ "pages": {
+  "terms": {
+   "address": "https://www.imf.org/en/About/Copyright-and-Terms",
+   "read": "2026-12-01",
+   "section": "Special Terms for Statistical Data, Prohibitions and Permissions",
+   "saved": "/tmp/claude-0/audit/work/W3L/U1/fetched/imf_terms.html",
+   "sentences": {
+    "list": "Primary Commodity Prices;",
+    "users_may": "Users may download, extract, copy, create derivative works, publish, distribute, and use Data obtained from IMF Sites subject to these conditions: Distributed or reproduced Data must appear accurately with attribution to the IMF as the source, e.g. “Source: International Monetary Fund, Database Name, <<link to the dataset>>.”",
+    "transformation": "If material transformation occurs, it must be stated explicitly along with the required source citation.",
+    "bulk": "The IMF prohibits bulk download of information by automated technology without explicit permission and reserves the right to terminate access to its Sites or Content.",
+    "systematic": "IMF written permission must be obtained for other uses, including: Copying or downloading IMF Content in any systematic way.",
+    "third_party": "For material not attributed to the IMF, users should obtain permission directly from the respective third-party copyright holder."
+   }
+  },
+  "technical_documentation": {
+   "address": "https://www.imf.org/-/media/files/research/commodityprices/monthly/pcps-technical-documentation.pdf",
+   "read": "2026-12-01",
+   "saved": "/tmp/claude-0/audit/work/W3L/U1/fetched/imf_pcps_techdoc.md",
+   "sentences": {
+    "averaging": "Benchmark prices are obtained from various sources at high frequency and converted to monthly frequency by averaging weekly or daily values.",
+    "sources": "Price series sources include: Argus, Refinitiv, Energy Information Administration, Cotlook Ltd., Australian Wool Exchange Limited, International Coffee Organization, International Cocoa Organization, International Tea Committee, USDA, Chicago Board of Trade, NYB-ICE Futures US Softs, London Metal Exchange, ICE Benchmark Administration, DataStream, World Bank, Steel Home, Nuexco, and others as specified for individual commodities."
+   }
+  },
+  "commodity_prices_page": {
+   "address": "https://www.imf.org/en/research/commodity-prices",
+   "read": "2026-12-01",
+   "saved": "/tmp/claude-0/audit/work/W3L/U1/fetched/imf_commod_page.md",
+   "sentences": {
+    "updated": "Primary Commodity Prices data are updated monthly based on the IMF’s Primary Commodity Prices System."
+   }
+  }
+ },
+ "credit": "Source: International Monetary Fund, Primary Commodity Price System (PCPS), https://data.imf.org/en/datasets/IMF.RES:PCPS"
+}

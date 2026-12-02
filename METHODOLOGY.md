@@ -1678,7 +1678,7 @@ totals of the series by year are the same for every country: they are in one fil
   with its year, and which the price drawer opens beside the closed monthly series (`defaultSeriesIds` in `prices.ts`: a closed series is
   never opened alone). The workbook does not say how its annual values after August 2020 are built, and the series says so. Both series have the
   same real twin, and the "Real prices" switch opens the real series on its own window (to 2025), not on the window of the monthly series. The
-  monthly series of the IMF, which has both, is not loaded (a new source: an open question for the owner). Sunflower oil, which had no page, is on the
+  IMF's monthly series of uranium, cobalt, palladium and molybdenum are loaded ("Monthly prices of the IMF", below); the IMF's codes for barley and sorghum may continue the two closed series and have not been read. Sunflower oil, which had no page, is on the
   sunflower page; the rapeseed page keeps the rapeseed oil series, and both pages say that the price is the oil's.
 - Daily prices: EIA spot series (Brent, WTI, Henry Hub, New York Harbor gasoline, ULSD and heating
   oil, US Gulf jet fuel, Mont Belvieu propane). The EIA's table page of the petroleum spot prices reads "Source: Refinitiv" under
@@ -1758,10 +1758,10 @@ totals of the series by year are the same for every country: they are in one fil
   values "dollars per metric ton at foreign ports", flake, lump and chip (Sri Lanka) and amorphous; sulphur, ammonia and ferrosilicon as above). One row does not say what
   its unit is a unit of: molybdenum's reads "dollars per kilogram", names the product ("U.S. molybdic oxide (MoO3) price, 57% molybdenum content") and sits under a chapter
   header that reads "Data in metric tons, molybdenum content, unless otherwise specified". The series, its basis and the page's note give the file's words and say that the file
-  does not say whether the kilogram is of the oxide or of the contained molybdenum. Monthly series for
-  these commodities exist in the IMF Primary Commodity Prices (in other forms: lithium metal,
-  electrolytic manganese, rare-earth carbonate); they are not used, because the terms of use for
-  scripted downloads are not confirmed.
+  does not say whether the kilogram is of the oxide or of the contained molybdenum. Monthly series of the IMF
+  Primary Commodity Prices exist for uranium, cobalt, palladium and molybdenum, which are loaded ("Monthly prices of the IMF", below), and for lithium metal, electrolytic
+  manganese and rare-earth carbonate, which are not: the IMF's description of lithium metal and of the carbonate names no unit of quantity, and the manganese is the metal
+  and not the ore of the manganese page.
 - Real prices: the annual workbook of the Pink Sheet (sheet "Annual Prices (Real)", constant 2010 US
   dollars, deflated by the Manufactures Unit Value (MUV) index, column "MUV Index"; the "Definitions"
   sheet gives the deflator). They are annual averages from 1960, shown by the "Real prices" switch of
@@ -1997,8 +1997,8 @@ totals of the series by year are the same for every country: they are in one fil
   is the one its page, its price figure and the price drawer open on. A commodity with a daily or a
   monthly series never opens on an annual one, and `OPENS_ON` in `pipeline/prices/build_prices.py`
   names the series for every commodity that has more than one (bauxite opens on bauxite and not on
-  alumina, rare earths on NdPr oxide, cobalt on the US spot price of cathode, the row of the USGS
-  file that names its product and its source); a test fails for a commodity with several series and
+  alumina, rare earths on NdPr oxide, cobalt and molybdenum on the IMF's monthly
+  series, the USGS annual series after them); a test fails for a commodity with several series and
   no entry. The commodity pages load `data/prices/figures.json` (one entry per commodity, the first
   series with its board figures) and not the whole index.
 - **Price board.** For every price series the builder precomputes the last value and its date, the
@@ -2047,6 +2047,48 @@ totals of the series by year are the same for every country: they are in one fil
   key figure and the drawer both read. A series whose own name already says "unit value" or "price index" does not repeat it in the source line of its tile.
   The classification is the atlas's reading of what each source says its series is; it is not a statement about the quality of the series. No existing
   index series is tagged: the World Bank indices, the freight indicators and the deviation series keep the word "monthly value" that they had.
+- **Monthly prices of the IMF.** Four monthly series of the IMF's Primary Commodity Price System (PCPS, https://data.imf.org/en/datasets/IMF.RES:PCPS; source id `imf-pcps`, credited
+  "IMF"): `imf-uranium-m` (code `PURAN`), `imf-cobalt-m` (`PCOBA`), `imf-palladium-m` (`PPALLA`) and `imf-molybdenum-m` (`PLMMODY`), world, US dollars, monthly, from January 1992
+  (molybdenum from May 2010). The IMF describes them, in the words of its code list (read on 1 December 2026, https://api.imf.org/external/sdmx/3.0/structure/codelist/IMF.RES/CL_PCPS_INDICATOR/+),
+  as "Uranium, NUEXCO, Restricted Price, Nuexco exchange spot, US$ per pound", "Cobalt, minimum 99.80% purity, LME spot price, USD/ton", "Palladium, LME spot price, USD/ troy
+  ounce" and "Molybdenum, 57 to 63% purity contained in roasted molybdenum concentrate, LME spot price, USD/ton" (each followed by the IMF's generic sentence on the unit of the
+  code); the basis of each series quotes the description "as the IMF describes it", and the names use its words ("NUEXCO restricted price", "LME spot price"), never "LME cash"
+  (the USGS's word for another series) and never "spot price of uranium". The IMF's technical documentation (https://www.imf.org/-/media/files/research/commodityprices/monthly/pcps-technical-documentation.pdf,
+  read on 1 December 2026) says: "Benchmark prices are obtained from various sources at high frequency and converted to monthly frequency by averaging weekly or daily values."
+  and lists among the sources of its price series Argus, Refinitiv, the London Metal Exchange and Nuexco, so the note of each series says "IMF monthly average of weekly or daily
+  values". The values are the IMF's, as its service gives them, and the atlas changes none: it packs them into a file, one value a month (`data/prices/imf-*.json`), from the cache
+  `pipeline/cache/imf/pcps.json`, which is not served and which `pipeline/prices/imf_pcps.py` fills from saved answers. *The terms.* The IMF's terms of use for statistical data
+  (https://www.imf.org/en/About/Copyright-and-Terms, read on 1 December 2026) list "Primary Commodity Prices;" among the Data and say "Users may download, extract, copy, create
+  derivative works, publish, distribute, and use Data obtained from IMF Sites subject to these conditions: Distributed or reproduced Data must appear accurately with attribution
+  to the IMF as the source, e.g. “Source: International Monetary Fund, Database Name, <<link to the dataset>>.”" and "If material transformation occurs, it must be stated
+  explicitly along with the required source citation."; the same page says "The IMF prohibits bulk download of information by automated technology without explicit permission and
+  reserves the right to terminate access to its Sites or Content.", "IMF written permission must be obtained for other uses, including: Copying or downloading IMF Content in any
+  systematic way." and "For material not attributed to the IMF, users should obtain permission directly from the respective third-party copyright holder." The credit line is the
+  IMF's own form: "Source: International Monetary Fund, Primary Commodity Price System (PCPS), https://data.imf.org/en/datasets/IMF.RES:PCPS" (the About window, the registry, the
+  source line of each chart). *No scheduled request, and no download.* The page does not define "bulk" or "systematic", and the atlas does not read them for the IMF. The owner was
+  asked on 1 December 2026 whether one request a month, credited, is acceptable and has not answered: a choice made without the owner, listed in `PROGRESS.md`, is that no job
+  asks the IMF for anything (no script of the repository makes a request to an IMF host). A person asks the IMF's data service once, saves
+  the answer, and reads it with `imf_pcps.py --from-file` (`docs/UPDATING.md`); the command refuses an answer of another shape, one that returns less than the cache already holds
+  or one that moves a month by more than half. The four series therefore stand at the month of the answers saved on 1 December 2026, and are marked late by the page, like any
+  monthly series, from the 15th of the second month after their last; nothing is recorded in the status file for them. The robots files were tried on 1 December 2026 and none
+  could be read: `api.imf.org/robots.txt` answered 502 four times (three attempts by one reader and one by another), `www.imf.org/robots.txt` answered 404 and, once, 429 ("Rate limit
+  is exceeded"), and `data.imf.org/robots.txt` answered 404 (a page, no rules). The series are drawn with their credit and no file of them is offered, since the sentence on material
+  "not attributed to the IMF" says nothing of whether the owners of the London Metal Exchange and Nuexco figures agreed, and no page read says it (the registry text ends "(terms
+  to be confirmed)", which the CSV rule reads as no permission). *The cobalt unit is a reading.* The code's name says US dollars per pound ("Cobalt, US dollars per pound, Unit
+  prices") and its description says "USD/ton"; the values (tens of thousands) can only be dollars per tonne, so the series says USD/t and its basis names the reading. A test
+  holds it: the yearly mean of the twelve months, divided by the pounds in a tonne (`1000 / KG_PER_LB`), is within 1.5% of the USGS "LME cash" annual price of cobalt in dollars per
+  pound (`usgs-cobalt-lme-a`) in every year both series cover that the USGS does not mark estimated, and a unit of dollars per pound would be more than a thousand times the USGS
+  figure. The same test holds palladium (US dollars per troy ounce) within 3% of the USGS annual price (`usgs-palladium-a`), and molybdenum (dollars per tonne) within 10% of
+  the USGS annual price of the oxide in dollars per kilogram once divided by a thousand (`usgs-molybdenum-a`): an order check, since a roasted concentrate and an oxide are not
+  the same product. *Uranium.* The IMF's series is what its description says, a restricted price ("Uranium, NUEXCO, Restricted Price, Nuexco exchange spot"), and the note under the
+  "Price history" button calls it "the Nuexco restricted price". The atlas compared it with another published series, the "Uranium industry spot price" of the Resources and Energy Quarterly of the Australian
+  Government (December 2025 edition, historical data workbook, sheet 22: third-party content, not in the repository and not shown): the yearly mean of the monthly differences
+  is below zero in 2022, 2023, 2024 and 2025, between 17 and 22 percent (a test that skips where the workbook is not on the machine; the figures were measured by the atlas, and
+  are −18.1, −21.3, −18.1 and −19.8 percent for the four years). The atlas does not know which of the two is the better reference and says only what each one is. *Equal months.*
+  When the last two values of a series are the same number in the IMF's answer, the note of the series says so ("the last two months carry the same value in the IMF's answer"); the
+  sentence is worked out by the builder from the values and goes by itself when it stops being true. *What is not loaded.* The IMF's series for lithium metal and rare-earth
+  carbonate (their descriptions name no unit of quantity), for electrolytic manganese (the metal, not the ore of the manganese page), for barley and sorghum (codes that may
+  continue the two closed series; not read), and its OPEC basket (an empty answer for US dollars, monthly).
 - Baltic Exchange freight indices are proprietary and are not shown.
 
 ## 8. Discrepancies

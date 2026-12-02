@@ -80,7 +80,7 @@ class PriceMoves(unittest.TestCase):
             # every source of the weekly job that prices come from has a word the site uses
             with open(os.path.join(ROOT, "web", "src", "components", "PriceBoard.tsx"), encoding="utf-8") as fh:
                 board = fh.read()
-            for sid, word in (("wb-pink", "World Bank"), ("bls", "BLS"), ("dallasfed", "Dallas Fed"), ("nyfed", "New York Fed")):
+            for sid, word in (("wb-pink", "World Bank"), ("bls", "BLS"), ("dallasfed", "Dallas Fed"), ("nyfed", "New York Fed"), ("imf-pcps", "IMF")):
                 self.assertEqual(C.SOURCE_WORDS[sid], word)
                 self.assertIn(f"{sid}: {{ by: '{word}'" if sid.isidentifier() else f"'{sid}': {{ by: '{word}'", board)
             # the ECB's rates are read by the same job but are no row of the board: the digest has a word for them, the board has none

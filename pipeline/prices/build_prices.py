@@ -55,6 +55,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import basis as B  # noqa: E402
 import freight_indicators as FI  # noqa: E402
+import imf_pcps as IMF  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "data", "prices")
@@ -259,9 +260,8 @@ OPENS_ON = {
     "pgm": "platinum-m",  # monthly (World Bank); palladium and rhodium are annual (USGS) and follow it
     "bauxite": "usgs-bauxite-import-a",  # bauxite itself, not alumina, a product made from it
     "rare-earths": "usgs-ndpr-oxide-a",  # NdPr oxide, the price of the oxide the magnet industry buys; the others are single elements
-    # cobalt: the US spot price of cathode (refined metal, S&P Global Platts Metals Week). Of the two cobalt rows of the
-    # USGS file it is the one that names its product and its source; the LME cash row names neither.
-    "cobalt": "usgs-cobalt-spot-a",
+    "cobalt": "imf-cobalt-m",  # the IMF's monthly LME spot price: monthly series come before annual ones, and the two USGS annual series follow
+    "molybdenum": "imf-molybdenum-m",  # the monthly series of the roasted concentrate; the USGS annual series of the oxide follows
     # barley and sorghum: the closed monthly series, then the annual average that goes on after it (review GNC2.1)
     "barley": "barley-m",
     "sorghum": "sorghum-m",
@@ -1114,10 +1114,15 @@ def only_bls(want):
     return [(d, m) for d, m in FI.bls_series(meta_of=meta_of) if m["id"] in want]
 
 
+def only_imf(want):
+    return [(d, m) for d, m in IMF.series(meta_of) if m["id"] in want]
+
+
 ONLY_READERS = {
     "eia-spot": (lambda: {v[0] for v in EIA.values()}, only_eia),
     "usgs-mcs": (lambda: {r[0] for r in USGS_PRICES}, only_usgs),
     "bls": (lambda: set(BLS_IDS), only_bls),
+    "imf-pcps": (lambda: {r[1] for r in IMF.IMF_SERIES}, only_imf),
 }
 
 
@@ -1246,6 +1251,7 @@ def main():
     if os.path.isdir(eia_dir):
         produced += eia_series(eia_dir)
     produced += freight_series()
+    produced += IMF.series(meta_of)  # from the tracked cache (pipeline/cache/imf/pcps.json), which a person fills by hand: no raw/ and no download
     usgs = usgs_file(os.path.join(ROOT, "raw", "usgs"))
     if usgs:
         found, missing = usgs_series(usgs)

@@ -346,7 +346,8 @@ series that are named from their own inputs and touches nothing else:
     .venv/bin/python -I pipeline/prices/build_prices.py --only <series id> [<series id> ...]
 
 - **What it reads**, per source of the ids named (`ONLY_READERS` in the builder, one line a source): `eia-spot`, the files `raw/eia-spot/<file>.xls` of those ids;
-  `usgs-mcs`, the rows of those ids in the newest `raw/usgs/MCS<year>_Commodities_Data.csv`; `bls`, the cache `pipeline/cache/bls/`. Nothing else is opened: not the Pink
+  `usgs-mcs`, the rows of those ids in the newest `raw/usgs/MCS<year>_Commodities_Data.csv`; `bls`, the cache `pipeline/cache/bls/`; `imf-pcps`, the cache
+  `pipeline/cache/imf/pcps.json`. Nothing else is opened: not the Pink
   Sheet, not the input of any series that was not named. The Pink Sheet is not a source of this mode.
 - **What it writes**: the series files of the ids named, then `data/prices/index.json` (an entry with the id of a series built is replaced, a new one is added; the list is
   sorted again, the `closed` flags and the pairing of each series with its real-price twin are worked out again over the whole list, and `kind` is set) and
@@ -364,6 +365,44 @@ series that are named from their own inputs and touches nothing else:
 
 `index.json` and `figures.json` are rewritten by the weekly job every Wednesday (their statistics), so they are never merged by hand: whoever adds a series records the exact
 command and where its inputs are kept, and the merge runs the commands again, in order, on the files of the branch it merges into, then `--only` with no id.
+
+### IMF Primary Commodity Prices (by hand, when a newer answer is wanted)
+
+Four monthly series of the IMF (uranium `PURAN`, cobalt `PCOBA`, palladium `PPALLA`, molybdenum `PLMMODY`; source `imf-pcps`) are read from an answer of the IMF's SDMX data
+service that **a person** asked for and saved. No script of the repository makes a request to the IMF, and no workflow reads it: the IMF's terms of use "prohibit bulk
+download of information by automated technology without explicit permission" and list "Copying or downloading IMF Content in any systematic way" among the uses that need
+written permission, no page read says what the two words mean, and the owner has not said whether a scheduled monthly request is acceptable. A scheduled job is not built
+until he does (the choice is listed in `PROGRESS.md`).
+
+1. **Ask once.** One request for the four codes, made by a person, from three months before the last month of the cache (`pipeline/cache/imf/pcps.json`: its `obs` hold each
+   code's months), so that the months the IMF revises come with it:
+   `https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/PCPS/+/G001.PURAN+PCOBA+PPALLA+PLMMODY.USD.M?c%5BTIME_PERIOD%5D=ge:YYYY-MM` with the header
+   `Accept: application/json` (the brackets of the time filter are percent-encoded: with plain brackets the service answers HTTP 400). The answer is a few kilobytes. Without
+   the time filter it is the whole history of the four codes, about 85 kilobytes, which is what seeded the cache. Save the answer as it comes, in a file of your own.
+2. **Read it.** From the repository root:
+
+   ```bash
+   .venv/bin/python -I pipeline/prices/imf_pcps.py --from-file <answer.json> [<answer.json> ...] --read YYYY-MM-DD
+   ```
+
+   `--read` is the day the answer was saved (never the clock). The command makes no request. It reads the code of each series and the month of each value from the answer's own
+   dimensions, merges the months into the cache and writes the cache only when a value or a month changed. It **refuses and writes nothing** (naming the cause) for: a dimension
+   that is missing, a country other than `G001`, a transformation other than `USD`, a frequency other than `M`, a code that is not one of the four, a time that is not
+   `YYYY-Mnn`, a value that is not a finite positive number, an answer of another dataflow, a code of the four that the answer lacks, months missing inside the answer, an answer
+   that starts later than the third month before the cache's last (the months in between would be missing) or ends before the cache's last month, fewer than 12 months of a
+   series, and a month already in the cache that moves by more than half. A smaller revision is accepted and printed ("revised: ..."), and a new version of the dataflow is
+   printed and kept in the cache.
+3. **Build the series.** `.venv/bin/python -I pipeline/prices/build_prices.py --only imf-uranium-m imf-cobalt-m imf-palladium-m imf-molybdenum-m` (the add-only mode above:
+   it reads the cache and nothing else), then `node web/scripts/validate-data.mjs` and `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_imf_pcps.py"`.
+   Commit the cache, the four series files, `index.json` and `figures.json` together. The values are the IMF's, kept as it gives them: nothing is rounded.
+4. **What a refresh still makes a person write.** Nothing in the texts names a month; the unit tests compare the unit of cobalt and of palladium with the USGS annual prices
+   of the same years and hold the reading of the cobalt unit (the IMF's code says dollars per pound, its description dollars per ton: the values can only be dollars per
+   tonne). If the IMF changes a description or a unit, the fixtures of `pipeline/tests/fixtures/imf_*` and the table `IMF_SERIES` in `pipeline/prices/imf_pcps.py` are read again
+   against the IMF's code list before anything is rebuilt.
+
+Until a person reads a newer answer the four series stop at the month of the last one, and the site marks each of them late from the 15th of the second month after its last
+month (as it does any monthly series); nothing is recorded in the status file, no issue opens and no e-mail is sent. No download (CSV) of these series is offered: the terms
+of the sources the IMF names for them are not confirmed.
 
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 

@@ -468,6 +468,20 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   https://www.newyorkfed.org/research/policy/gscpi. Content from the New York Fed subject to the Terms of Use at
   newyorkfed.org. The GSCPI is not an official estimate of the Federal Reserve Bank of New York, its President, the
   Federal Reserve System, or the Federal Open Market Committee.
+- **International Monetary Fund** (the Primary Commodity Price System, https://data.imf.org/en/datasets/IMF.RES:PCPS; the uranium, cobalt, palladium and molybdenum prices): four monthly
+  series, packed from answers of the IMF's data service that a person saved by hand (no script asks the IMF for them and no scheduled job reads it). The IMF's terms of use for
+  statistical data (https://www.imf.org/en/About/Copyright-and-Terms, read on 1 December 2026) list "Primary Commodity Prices;" among the Data and say: "Users may download, extract,
+  copy, create derivative works, publish, distribute, and use Data obtained from IMF Sites subject to these conditions: Distributed or reproduced Data must appear accurately with
+  attribution to the IMF as the source, e.g. “Source: International Monetary Fund, Database Name, <<link to the dataset>>.”" and "If material transformation occurs, it must be
+  stated explicitly along with the required source citation." The same page says: "The IMF prohibits bulk download of information by automated technology without explicit
+  permission and reserves the right to terminate access to its Sites or Content.", "IMF written permission must be obtained for other uses, including: Copying or downloading IMF
+  Content in any systematic way." and "For material not attributed to the IMF, users should obtain permission directly from the respective third-party copyright holder." The IMF's
+  technical documentation (https://www.imf.org/-/media/files/research/commodityprices/monthly/pcps-technical-documentation.pdf, read on 1 December 2026) says "Benchmark prices are
+  obtained from various sources at high frequency and converted to monthly frequency by averaging weekly or daily values." and names Argus, Refinitiv, the London Metal Exchange and
+  Nuexco among the sources of its price series. The atlas gives the IMF's own form of credit, "Source: International Monetary Fund, Primary Commodity Price System (PCPS),
+  https://data.imf.org/en/datasets/IMF.RES:PCPS", keeps the values as the IMF gives them and changes none (it packs them into a file), and reads the unit of cobalt as US dollars per
+  tonne: the IMF's code names US dollars per pound and its description says USD/ton, the values can only be dollars per tonne, and a test of the atlas holds that reading against the
+  USGS annual price of cobalt. No decision of the owner names these series, and the site offers no download of them (terms to be confirmed).
 - **European Central Bank**: the euro foreign exchange reference rates (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html,
   the file eurofxref-hist.zip), which the currency switch of the price drawer uses for the euro, the Chinese yuan, the Japanese yen, the Indian rupee, the Australian dollar and the
   Brazilian real. The ECB's copyright page (https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html, read on 1 December 2026) says: "Subject to the
@@ -727,6 +741,9 @@ heading and the release.
 - Terms of the Norwegian Offshore Directorate, Natural Resources Canada, Wilhelmsen and Cochilco.
 - Whether the EIA's daily spot prices, which the EIA credits to Refinitiv, may be redistributed (registry entry `eia-spot`): the
   eight series stay on the site with that credit and are served as JSON for the charts, without a CSV button.
+- Whether a scheduled monthly request to the IMF's data service for the four commodity series is acceptable, given the IMF's sentences on bulk download by automated technology and
+  on copying "in any systematic way" (the owner was asked on 1 December 2026; no job exists until he answers), and whether the IMF's terms cover the third-party content of the four
+  series (the prices of the London Metal Exchange and Nuexco; registry entry `imf-pcps`), which is why no file of them is offered.
 - The terms of use, and the edition, of the World Port Index file used: the statement read is on the 2017 edition of the
   publication and not on the file, the publisher's page held no text in the archived copies, and the file is the Internet Archive's
   copy of 29 September 2026, for which no terms of the archive's own were read.

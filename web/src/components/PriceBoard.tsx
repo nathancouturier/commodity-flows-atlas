@@ -31,6 +31,7 @@ const SOURCE_WORDS: Record<string, { by: string; values: string }> = {
   bls: { by: 'BLS', values: 'BLS monthly producer price index' },
   dallasfed: { by: 'Dallas Fed', values: 'Dallas Fed monthly index' },
   nyfed: { by: 'New York Fed', values: 'New York Fed monthly index' },
+  'imf-pcps': { by: 'IMF', values: 'IMF monthly averages' },
 };
 const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 

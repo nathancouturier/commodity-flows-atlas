@@ -206,7 +206,7 @@
     "trade": "p",
     "lanes": "m",
     "routes": "m",
-    "price": "m",
+    "price": "p",
     "assets": "p",
     "companies": "p",
     "monthly": "m"
@@ -985,7 +985,6 @@
    "consumption",
    "lanes",
    "routes",
-   "price",
    "monthly"
   ],
   "molybdenum": [

@@ -186,4 +186,34 @@ for (const f of files(root)) {
   walk(JSON.parse(fs.readFileSync(f, 'utf8')), path.relative(root, f));
 }
 assert.deepEqual(own, [], `a row of the site has the Census file as its own source: ${own.join(', ')}`);
+// The IMF's Primary Commodity Prices (uranium, cobalt, palladium, molybdenum): the IMF's terms of use for statistical data allow reuse with attribution, but the
+// same page prohibits bulk download by automated technology without permission, asks written permission for copying "in any systematic way" and leaves the rights
+// of third-party content to its owners, and the IMF's own documentation names Argus, Refinitiv, the London Metal Exchange and Nuexco among the sources. So the
+// registry quotes what was read, the owner has not decided anything about these series, and no file of them is offered: the text ends "(terms to be confirmed)",
+// which is what refuses it even though it names the IMF's terms (the pattern that gives IMF PortWatch its permission). The sentences are typed once, in
+// pipeline/tests/fixtures/imf_terms_quotations.json, and compared with the registry by pipeline/tests/test_imf_pcps.py; here the registry is read against them.
+const imf = registry.find((s) => s.id === 'imf-pcps');
+assert.ok(imf && refused.includes('imf-pcps'), 'imf-pcps: no permission, so no file');
+assert.equal(licenceAllows(imf.licence), false);
+assert.ok(!allowed.has('imf-pcps'), 'imf-pcps is not in the list of sources that may be downloaded');
+assert.ok(/^IMF terms of use for statistical data/.test(imf.licence), 'imf-pcps: the text starts with the IMF\'s name and its terms');
+assert.ok(imf.licence.trimEnd().endsWith('(terms to be confirmed)'), 'imf-pcps: the text ends with "(terms to be confirmed)"');
+const imfQuotes = JSON.parse(fs.readFileSync(path.join(root, '..', 'pipeline/tests/fixtures/imf_terms_quotations.json'), 'utf8'));
+for (const page of Object.values(imfQuotes.pages)) {
+  assert.ok(imf.licence.includes(page.address) || page.address.includes('commodity-prices'), `imf-pcps: the text names ${page.address}`);
+}
+for (const key of ['list', 'users_may', 'transformation', 'bulk', 'systematic', 'third_party']) {
+  assert.ok(imf.licence.includes(imfQuotes.pages.terms.sentences[key]), `imf-pcps: the licence text holds the IMF's sentence ${key}`);
+}
+assert.ok(imf.licence.includes(imfQuotes.pages.technical_documentation.sentences.averaging), 'imf-pcps: the licence text holds the IMF\'s sentence on the monthly averaging');
+assert.ok(imf.licence.includes('read on 1 December 2026'), 'imf-pcps: the day the pages were read');
+assert.ok(!/public domain|open licen[cs]e|free to reuse/i.test(imf.licence), 'the IMF licence text must not say public domain, open or free to reuse');
+assert.ok(!/decided|accepted/i.test(imf.licence), 'imf-pcps: nobody decided anything, pages were read');
+assert.ok(/No decision of the owner names these series/.test(imf.licence));
+assert.ok(!/request a month|twice|at most/.test(imf.access), 'imf-pcps: no count of requests is written while no job exists');
+// a text that is no permission is never shortened to the name of the terms it quotes
+assert.notEqual(licenceShort(imf.licence), 'IMF terms of use for statistical data');
+assert.equal(licenceAllows(imf.licence.replace('(terms to be confirmed)', '')), true, 'only the closing words refuse the text; the sentence of the IMF itself would give the permission');
+// PortWatch, which the owner decided on, stays a permission
+for (const id of ['portwatch', 'portwatch-ports', 'portwatch-port-traffic']) assert.ok(allowed.has(id) && licenceAllows(registry.find((x) => x.id === id).licence), `${id} keeps its permission`);
 console.log('licence: all checks passed; no download for', refused.join(', '));

@@ -777,7 +777,9 @@ class OpeningSeries(unittest.TestCase):
         first = self.first()
         self.assertEqual(first["bauxite"]["id"], "usgs-bauxite-import-a")  # bauxite, not alumina (a product)
         self.assertEqual(first["rare-earths"]["id"], "usgs-ndpr-oxide-a")  # NdPr oxide, not dysprosium
-        self.assertEqual(first["cobalt"]["id"], "usgs-cobalt-spot-a")  # the cathode row names its product and its source
+        # cobalt and molybdenum open on the IMF's monthly series: a commodity with a monthly series never opens on an annual one (the choice of the USGS cathode row is replaced)
+        self.assertEqual(first["cobalt"]["id"], "imf-cobalt-m")
+        self.assertEqual(first["molybdenum"]["id"], "imf-molybdenum-m")
 
     def test_every_commodity_with_more_than_one_series_has_its_choice_and_it_is_applied(self):
         count = {}
@@ -991,9 +993,15 @@ class FiguresFile(unittest.TestCase):
             self.assertIn("stats", f)
             for dropped in ("breaks", "annual", "note", "real"):
                 self.assertNotIn(dropped, f)
-        for k in ("bauxite", "rare-earths", "cobalt"):
+        for k in ("bauxite", "rare-earths"):
             self.assertEqual(figures[k]["id"], P.OPENS_ON[k])
             self.assertEqual(figures[k]["freq"], "A")
+        # the IMF's monthly series: cobalt and molybdenum open on them, uranium has no other, and the figure's source is the IMF
+        for k in ("cobalt", "molybdenum"):
+            self.assertEqual(figures[k]["id"], P.OPENS_ON[k])
+        for k in ("cobalt", "molybdenum", "uranium"):
+            self.assertEqual((figures[k]["freq"], figures[k]["s"]), ("M", "imf-pcps"), k)
+            self.assertNotIn("kind", figures[k])
 
 
 def fraction_digits(v):
@@ -1185,13 +1193,14 @@ class DpOnly(unittest.TestCase):
         # main() keeps the entries of series that failed this run (no raw input here: every input is missing) and gives them dp from their file
         with tempfile.TemporaryDirectory() as d:
             idx = self.make(d)
-            saved = (P.OUT, P.usgs_file, P.freight_series, sys.argv)
-            P.OUT, P.usgs_file, P.freight_series, sys.argv = d, (lambda _d: None), (lambda *a, **k: []), ["build_prices.py", os.path.join(d, "no-pink.xlsx"), os.path.join(d, "no-eia")]
+            saved = (P.OUT, P.usgs_file, P.freight_series, P.IMF.series, sys.argv)
+            # the IMF series come from a tracked cache and not from raw/: made empty here too, so that the entries of this folder are the ones that failed
+            P.OUT, P.usgs_file, P.freight_series, P.IMF.series, sys.argv = d, (lambda _d: None), (lambda *a, **k: []), (lambda *a, **k: []), ["build_prices.py", os.path.join(d, "no-pink.xlsx"), os.path.join(d, "no-eia")]
             try:
                 with open(os.devnull, "w") as dn, __import__("contextlib").redirect_stdout(dn):
                     P.main()
             finally:
-                P.OUT, P.usgs_file, P.freight_series, sys.argv = saved
+                P.OUT, P.usgs_file, P.freight_series, P.IMF.series, sys.argv = saved
             by = {m["id"]: m for m in json.loads(self.read(d, "index.json"))}
             self.assertEqual(sorted(by), sorted(self.IDS))
             self.assertEqual(by["aluminium-m"]["dp"], file_decimals("aluminium-m"))
@@ -1437,15 +1446,15 @@ class OnlyMode(unittest.TestCase):
         with open(os.path.join(self.d, "figures.json"), "w") as f:
             json.dump(P.figures_of(stripped), f, separators=(",", ":"))
         self.assertNotEqual(self.snapshot()["index.json"], tracked["index.json"])
-        self.fixture([(fixture_row("usgs-fixture-a", "uranium", "Uranium"), self.YEARS)])
+        self.fixture([(fixture_row("usgs-fixture-a", "fixture-commodity", "Uranium"), self.YEARS)])  # a commodity that has no series
         self.run_only(["usgs-fixture-a"])
         new = self.index()
         self.assertEqual(json.dumps([m for m in new if m["id"] != "usgs-fixture-a"], separators=(",", ":")), tracked["index.json"].decode())
         with open(os.path.join(self.d, "figures.json")) as f:
             figures = json.load(f)
-        self.assertEqual(figures["uranium"]["id"], "usgs-fixture-a")
-        self.assertEqual(figures["uranium"]["kind"], "unit-value")
-        self.assertEqual(json.dumps({k: v for k, v in figures.items() if k != "uranium"}, separators=(",", ":")), tracked["figures.json"].decode())
+        self.assertEqual(figures["fixture-commodity"]["id"], "usgs-fixture-a")
+        self.assertEqual(figures["fixture-commodity"]["kind"], "unit-value")
+        self.assertEqual(json.dumps({k: v for k, v in figures.items() if k != "fixture-commodity"}, separators=(",", ":")), tracked["figures.json"].decode())
 
     def test_a_series_that_already_exists_is_replaced_not_repeated(self):
         old = self.index()
@@ -1629,7 +1638,7 @@ class OnlyMode(unittest.TestCase):
             P.FI.bls_series = saved_fi
 
     def test_every_reader_names_ids_without_reading_anything_and_none_is_the_pink_sheet(self):
-        self.assertEqual(sorted(P.ONLY_READERS), ["bls", "eia-spot", "usgs-mcs"])
+        self.assertEqual(sorted(P.ONLY_READERS), ["bls", "eia-spot", "imf-pcps", "usgs-mcs"])
         for src, (known, reader) in P.ONLY_READERS.items():
             self.assertTrue(known(), src)
             self.assertTrue(callable(reader))
