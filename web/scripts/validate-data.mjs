@@ -18,6 +18,8 @@
  *  - price-tools/units.json (when it exists): every group names series that are in the price index, not hidden and in the unit
  *    the group converts from; `k` positive and finite; alternative ids unique in a group; every factor named is there with its
  *    page and the day it was read,
+ *  - price-tools/fx-monthly.json (when it exists): source `ecb-fx`, base EUR, first month 1999-01; the six arrays have one entry for each
+ *    month from `start` to `to`, positive numbers or `null`, the US dollar without a `null`, `asof` in a later month than `to`,
  *  - the commodity tables list every country once, largest first, within the world total, and the series by year of
  *    data/commodities/history have one entry per year and end on the table of the page (3.9 MB budget for them all),
  *  - every country of the index has a profile file (data/countries/profiles/<ISO3>.json), and no other file is there,
@@ -447,6 +449,63 @@ function checkPriceTools() {
   }
 }
 
+/** price-tools/fx-monthly.json (pipeline/prices/fx.py): the monthly mean rates of the ECB's reference rates, in units of a currency per euro. Checked when the file
+ * exists: its source is the registry's `ecb-fx`, its base the euro, its first month 1999-01; each of the six currencies has one entry for every month from `start` to
+ * `to`, a positive number or `null`; the US dollar, in which every price is, has no `null`; a currency has no `null` after its first rate; `asof` is a day in a later
+ * month than `to` (a month is published only when the file holds a rate of a later one). */
+function checkFxRates() {
+  const file = path.join(root, 'price-tools', 'fx-monthly.json');
+  if (!fs.existsSync(file)) return;
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return; // reported by walk()
+  }
+  const at = 'price-tools/fx-monthly.json';
+  if (doc.s !== 'ecb-fx') errors.push(`${at}: s is ${JSON.stringify(doc.s)}, expected "ecb-fx"`);
+  if (doc.base !== 'EUR') errors.push(`${at}: base is ${JSON.stringify(doc.base)}, expected "EUR"`);
+  if (doc.start !== '1999-01') errors.push(`${at}: start is ${JSON.stringify(doc.start)}, expected "1999-01"`);
+  const monthIndex = (m) => (/^\d{4}-(0[1-9]|1[0-2])$/.test(m ?? '') ? Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1 : null);
+  const first = monthIndex(doc.start);
+  const last = monthIndex(doc.to);
+  if (last === null || first === null || last < first) {
+    errors.push(`${at}: to is ${JSON.stringify(doc.to)}, not a month from start on (YYYY-MM)`);
+    return;
+  }
+  const months = last - first + 1;
+  if (!isoDay(doc.asof) || monthIndex(doc.asof.slice(0, 7)) <= last) {
+    errors.push(`${at}: asof ${JSON.stringify(doc.asof)} is not a day in a month after to (${doc.to})`);
+  }
+  const ccy = doc.ccy && typeof doc.ccy === 'object' && !Array.isArray(doc.ccy) ? doc.ccy : null;
+  if (!ccy) {
+    errors.push(`${at}: no ccy`);
+    return;
+  }
+  const want = ['USD', 'JPY', 'CNY', 'INR', 'AUD', 'BRL'];
+  for (const c of Object.keys(ccy)) if (!want.includes(c)) errors.push(`${at}: the currency ${c} is not one of the six`);
+  for (const c of want) {
+    const a = ccy[c];
+    if (!Array.isArray(a)) {
+      errors.push(`${at}: no array for ${c}`);
+      continue;
+    }
+    if (a.length !== months) errors.push(`${at}: ${c} has ${a.length} entries, ${months} months from ${doc.start} to ${doc.to}`);
+    let seen = false;
+    a.forEach((v, i) => {
+      if (v === null) {
+        if (c === 'USD') errors.push(`${at}: USD has no rate in month ${i} (a null)`);
+        else if (seen) errors.push(`${at}: ${c} has no rate in month ${i}, after its first rate`);
+      } else if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+        seen = true;
+      } else {
+        errors.push(`${at}: ${c} month ${i} is ${JSON.stringify(v)}, not a positive number or null`);
+      }
+    });
+    if (a.length && !seen) errors.push(`${at}: ${c} has no rate at all`);
+  }
+}
+
 /** The commodity tables list every country (largest first, each once, lines within the world total) and the series by
  * year of data/commodities/history agree with them: same shape per year, and the latest year is the table of the page. */
 function checkCommodityTables() {
@@ -805,6 +864,7 @@ checkCommodityTables();
 checkCommodityMonthly();
 checkPrices();
 checkPriceTools();
+checkFxRates();
 validateFreight(root, errors);
 validatePorts(root, errors);
 validateCoverage(root, errors);

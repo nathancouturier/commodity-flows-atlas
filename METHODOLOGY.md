@@ -1845,6 +1845,37 @@ totals of the series by year are the same for every country: they are in one fil
   scaled (the step of the last published decimal, times the factor; none where the series has no `dp`, and then the digits alone decide); the figure is rounded once, at the
   decimals it is printed with. The choice is in the address, `pu=<series>.<unit>` (`pu=copper-m.lb,brent-m.t`, at most three pairs, the unit being the `id` of the
   alternative in the file), and a link that names a unit a series does not have is read as the published unit.
+- **Currencies.** The price drawer can show a monthly price published in US dollars in euros, Chinese yuan, Japanese yen, Indian rupees, Australian dollars or Brazilian reais,
+  with the rates that the European Central Bank publishes: the euro foreign exchange reference rates (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html),
+  one row for each TARGET working day since 4 January 1999, in the file eurofxref-hist.zip. The ECB's copyright page (https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html,
+  read on 1 December 2026) says: "Subject to the exception below, users of this website may make free use of the information obtained directly from it subject to the
+  following conditions:" and, among them, that the ECB must be cited as the source and that a modification must be stated explicitly; the atlas does both, on each converted
+  line. The rates page (read the same day) says "The reference rates are published for information purposes only. Using the rates for transaction purposes is strongly
+  discouraged.": a converted price is an indication, not a quotation. *The monthly average.* The file `data/price-tools/fx-monthly.json` holds, for each of the six currencies
+  that the ECB's file gives (the US dollar, in which every price is published, and the yen, yuan, rupee, Australian dollar and real; the euro is the ECB's base and has no
+  array), one value for each month from January 1999: the arithmetic mean of the daily rates published in that month (a day with no rate, `N/A`, is left out), in units of the
+  currency for one euro, kept to five significant digits. A month is in the file only when it is complete, that is when the ECB's file holds a rate dated in a later month: `to`
+  is the month before the month of the newest rate, `asof`. The repository keeps the same means at full precision, with the number of rates behind each, in
+  `pipeline/cache/fx/ecb-monthly.json`, and no copy of the ECB's file. *Why these six.* The euro is the audit's own ask and the ECB's base. For the others, the atlas's own
+  commodity tables were counted on 1 December 2026: in the 51 tables of `data/commodities`, how many times a country is among the three largest importers or exporters of
+  the table. China is one of the three largest importers 38 times, the United States 17, India 14, Japan 13, the EU 8 and Korea 8; Russia is one of the three largest
+  exporters 14 times, the United States 14, Australia 13, Brazil 11, Canada 9 and China 7. The ECB quotes the yuan, the rupee, the yen, the Australian dollar and the real, and
+  has suspended its rate for the Russian rouble (its rates page, read on 1 December 2026; the last rouble rate in its file is of 1 March 2022). The Canadian dollar (9 times
+  among the exporters), the Korean won (8 among the importers) and the Indonesian rupiah (7 among the importers) come next of the currencies that the ECB quotes, and each is
+  one more array of the file if it is wanted. *The first month of each.* The US dollar, the yen and the Australian dollar from January 1999; the real from January 2008; the yuan from April 2005; the rupee from January 2009 (the tests read
+  them in the file). *A month with no rate* is not converted: a converted series starts at the first month of its currency and stops at `to`, and nothing is interpolated or
+  carried forward. *The cross rate is an assumption.* A price in US dollars becomes a price in euros by division by the month's US dollar entry, and a price in another currency by
+  multiplication by that currency's entry over the US dollar entry: a quotient of two monthly means, which is not the mean of the daily quotients. On the file of 30 November
+  2026 (the daily rates are not kept, so no test holds the figure) the two differ, over every month since 1999, by at most 0.21% (the Australian dollar in October 2008; the
+  yen and the real 0.11%, the rupee 0.04%, the yuan 0.02%), and a converted price is shown to four significant digits at most, so that the difference is at the last digit.
+  *A converted price* is the monthly price times the monthly rate (or over it); it is not the mean of the daily prices converted day by day, and it is the atlas's modification of
+  the ECB's rates, as the conversions of the drawer say. A daily series and an annual series are not converted: a monthly rate applied to the price of one day would be wrong by
+  that day's move, and no rate is kept for a year. *The refusals.* The rate file is read once a month by the weekly prices job (docs/UPDATING.md), which refuses the ECB's file,
+  and keeps the last rates, when it does not look like the file that the reader was written for: it is not a zip with `eurofxref-hist.csv`, the header lacks the date, the dollar
+  or one of the other five currencies, it holds fewer than 6,500 rows (it has about 7,100), its last row (the file is newest first) is not dated 4 January 1999, its newest rate
+  is older than the last one kept, a value is not a positive number, a currency has no rate in a month after its first, or a month already kept has gone or has moved by more
+  than 0.5%. The last rule is an assumption: no page read says that the ECB does not revise a rate it has published, and a change that large is treated as another file. A
+  refusal leaves the cache and the data file as they were, and the converted series end at the last month that has a rate.
 - **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
   logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
   in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a

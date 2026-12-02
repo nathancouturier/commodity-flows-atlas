@@ -45,7 +45,7 @@ assert.equal(licenceShort('Etalab Open Licence 2.0'), 'Etalab Open Licence 2.0')
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data');
 const registry = JSON.parse(fs.readFileSync(path.join(root, 'sources.json'), 'utf8'));
 const allowed = new Set([
-  'naturalearth', 'naturalearth-marine', 'usgs-mcs', 'usgs-myb', 'baci', 'wb-pink', 'bls', 'dallasfed', 'nyfed', 'usda-psd', 'portwatch', 'portwatch-ports', 'portwatch-port-traffic', 'atlas', 'eia-chokepoints',
+  'naturalearth', 'naturalearth-marine', 'usgs-mcs', 'usgs-myb', 'baci', 'wb-pink', 'bls', 'dallasfed', 'nyfed', 'ecb-fx', 'usda-psd', 'portwatch', 'portwatch-ports', 'portwatch-port-traffic', 'atlas', 'eia-chokepoints',
   'eia-intl', 'faostat', 'wikipedia', 'wikipedia-vessel-classes', 'vessel-size-conventions', 'eia-ng', 'eia-cab-russia',
   'eia-refinery-capacity', 'eia-storage-capacity', 'unctadstat-fleet', 'eia-dpr', 'eia-todayinenergy', 'openstreetmap', 'wikidata', 'faostat-rfb', 'eia-cab', 'eia-company-imports',
   'eia-exports-destination', 'disr-req', 'qld-coal-sales', 'eia-coal',
@@ -68,6 +68,15 @@ const wpi = registry.find((s) => s.id === 'nga-wpi');
 assert.ok(wpi && refused.includes('nga-wpi'));
 assert.ok(/terms to be confirmed/.test(wpi.licence) && /not read/.test(wpi.licence));
 assert.ok(!/public domain|open licen[cs]e|free to reuse/i.test(wpi.licence), 'the World Port Index licence text must not say public domain, open or free to reuse');
+
+// The ECB's exchange rates: the registry quotes the ECB's copyright sentence (free use of what is obtained directly from its site, the ECB cited as the source, a
+// modification stated), which is a permission, so the About window's licence column names it. The text never says "public domain", "open licence" or "free to
+// reuse", and nothing of the rates is offered as a file: the pattern only keeps that column right.
+const ecb = registry.find((s) => s.id === 'ecb-fx');
+assert.ok(ecb && licenceAllows(ecb.licence), 'ecb-fx: the sentence of the ECB is a permission');
+assert.equal(licenceShort(ecb.licence), 'ECB free use, source cited');
+assert.ok(!/public domain|open licen[cs]e|free to reuse/i.test(ecb.licence), 'the ECB licence text must not say public domain, open or free to reuse');
+assert.equal(licenceAllows('users of this website may make free use of the information obtained directly from it, but the terms were not read'), false);
 
 // The EIA's daily spot prices: the EIA's pages give Refinitiv as their source and no page read says whether they may be redistributed, so the
 // registry says what was read and "terms to be confirmed", no text calls them public domain and no file of them is offered. The quotations are

@@ -152,7 +152,46 @@ try {
     failsWith((doc) => (Object.values(doc.factors)[0].v = 0), /factor \S+ has no positive value/);
     failsWith((doc) => (doc.format = 2), /format 2, expected 1/);
   });
-  const geo = fs.readdirSync(path.join(data, 'infrastructure')).find((f) => f.endsWith('.geojson'));
+  // price-tools/fx-monthly.json (written by pipeline/prices/fx.py from the ECB's file): the source, the months, the arrays. Same place, for the same reason.
+  const fxFile = 'price-tools/fx-monthly.json';
+  const fxFailsWith = (change, pattern) => {
+    const undo = edit(fxFile, change);
+    const r = run();
+    undo();
+    assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+    assert.match(r.stderr, pattern);
+  };
+  ok('the rate file of the copy passes, and the copy without it passes as well', () => {
+    assert.ok(fs.existsSync(path.join(data, fxFile)), 'the rate file is not in the data folder');
+    const moved = path.join(data, `${fxFile}.moved`);
+    fs.renameSync(path.join(data, fxFile), moved);
+    const r = run();
+    fs.renameSync(moved, path.join(data, fxFile));
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+  });
+  ok('a rate file with another source, base or first month is refused', () => {
+    fxFailsWith((doc) => (doc.s = 'wb-pink'), /fx-monthly.json: s is "wb-pink", expected "ecb-fx"/);
+    fxFailsWith((doc) => (doc.base = 'USD'), /base is "USD", expected "EUR"/);
+    fxFailsWith((doc) => (doc.start = '2000-01'), /start is "2000-01", expected "1999-01"/);
+    fxFailsWith((doc) => (doc.to = '1998-12'), /to is "1998-12", not a month from start on/);
+  });
+  ok('an array that is not one entry for each month, or a missing currency, is refused', () => {
+    fxFailsWith((doc) => doc.ccy.JPY.pop(), /JPY has \d+ entries, \d+ months from 1999-01 to \d{4}-\d{2}/);
+    fxFailsWith((doc) => doc.ccy.AUD.push(1.5), /AUD has \d+ entries/);
+    fxFailsWith((doc) => delete doc.ccy.BRL, /no array for BRL/);
+    fxFailsWith((doc) => (doc.ccy.KRW = doc.ccy.USD.slice()), /the currency KRW is not one of the six/);
+  });
+  ok('a rate that is not a positive number or null, a null in USD, a null after a first rate, are refused', () => {
+    for (const bad of [0, -1.2, '1.1']) fxFailsWith((doc) => (doc.ccy.INR[doc.ccy.INR.length - 1] = bad), /INR month \d+ is .*, not a positive number or null/);
+    fxFailsWith((doc) => (doc.ccy.USD[5] = null), /USD has no rate in month 5 \(a null\)/);
+    fxFailsWith((doc) => (doc.ccy.JPY[7] = null), /JPY has no rate in month 7, after its first rate/);
+    fxFailsWith((doc) => (doc.ccy.CNY = doc.ccy.CNY.map(() => null)), /CNY has no rate at all/);
+  });
+  ok('an asof that is not a day in a month after the last month is refused', () => {
+    fxFailsWith((doc) => (doc.asof = `${doc.to}-15`), /asof "\d{4}-\d{2}-15" is not a day in a month after to/);
+    fxFailsWith((doc) => (doc.asof = '2026-13-01'), /asof "2026-13-01" is not a day in a month after to/);
+  });
+  const geo =fs.readdirSync(path.join(data, 'infrastructure')).find((f) => f.endsWith('.geojson'));
   const findPoint = (doc) => doc.features.find((f) => f.geometry?.type === 'Point');
   ok('a point with longitude and latitude swapped is refused', () => {
     const undo = edit(`infrastructure/${geo}`, (doc) => {

@@ -468,6 +468,16 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   https://www.newyorkfed.org/research/policy/gscpi. Content from the New York Fed subject to the Terms of Use at
   newyorkfed.org. The GSCPI is not an official estimate of the Federal Reserve Bank of New York, its President, the
   Federal Reserve System, or the Federal Open Market Committee.
+- **European Central Bank**: the euro foreign exchange reference rates (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html,
+  the file eurofxref-hist.zip), which the currency switch of the price drawer uses for the euro, the Chinese yuan, the Japanese yen, the Indian rupee, the Australian dollar and the
+  Brazilian real. The ECB's copyright page (https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html, read on 1 December 2026) says: "Subject to the
+  exception below, users of this website may make free use of the information obtained directly from it subject to the following conditions:", among them "When such
+  information is distributed or reproduced, it must appear accurately and the ECB must be cited as the source." and "If the information is modified by the user (e.g. by seasonal
+  adjustment of statistical data or calculation of growth rates) this must be stated explicitly." The atlas cites the ECB as the source, and it modifies the rates: it keeps the
+  monthly average of the daily rates and, for a currency other than the euro, the quotient of two monthly averages, and it says so on each converted line. The rates page (the
+  address that opens this paragraph, read on 1 December 2026) says: "The reference rates are published for information purposes only. Using the rates for transaction purposes is strongly
+  discouraged." A converted price is therefore an indication and not a quotation. The repository keeps the monthly averages (`pipeline/cache/fx/ecb-monthly.json`,
+  `data/price-tools/fx-monthly.json`) and no copy of the ECB's file, and the site offers no file of the rates.
 - **Unit definitions** (the units the price drawer shows a price in: US dollars per pound, US cents per pound, per bushel, per gram, per
   megawatt hour, per tonne): each factor is the definition of a unit, written in `pipeline/common/constants.py` with its page and the day it was
   read, and from there in `data/price-tools/units.json`; no table of any of these pages is copied. NIST, Guide to the SI (SP 811), appendix B.8
