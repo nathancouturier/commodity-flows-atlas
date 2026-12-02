@@ -1,0 +1,1621 @@
+#!/usr/bin/env node
+/**
+ * Hand run: the sentences of the Guide against the behaviour of the interface.
+ *
+ *   cd web && npx vite --port 5515 --strictPort        (a dev server: the map's own handlers are read from /src/map/controller.ts)
+ *   BASE=http://localhost:5515/ node web/scripts/guide-run.cjs
+ *
+ * It is not a test and not part of `npm test`: GitHub's checks hold no browser. A person runs it before a release and reads what it prints
+ * against the Guide (the About window, second tab), entry by entry. One line is printed for each behaviour, and the line starts with the id of the
+ * entry of web/src/lib/guide.ts that it reads against: the id, what was done, what was seen. A line that starts with "!!" is a case where the
+ * script's own expectation, written from the sentence of the Guide, did not hold: either the interface or the sentence has changed, and one of the
+ * two is corrected. At the end it lists the ids of the Guide that no line above names (a new entry has no probe yet), the origins that were
+ * asked for, and the storage of the browser. The exit code is 1 when a line starts with "!!", when an id has no line, or when a page error
+ * was raised; it is 2 when Playwright or the server cannot be reached.
+ *
+ * What it does not do: it sends no request outside BASE (every other host is aborted, github.com included, and the hosts are listed at the end),
+ * it writes no file (an optional LEGEND_REF=<folder> is only read: a folder of `<n>.html` files, the outerHTML of the legend in each state, to compare
+ * with; without it each state prints a short fingerprint of its legend), and it needs no dependency but Playwright (NODE_PATH if it is not found).
+ *   ONLY=<word>   run only the groups whose name contains the word (about, screen, controls, map, pages, prices, phone, keys, legend, escape)
+ */
+'use strict';
+const crypto = require('crypto');
+const fs = require('fs');
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch (e) {
+  console.error('Playwright is not installed here (set NODE_PATH to the folder that holds it).');
+  process.exit(2);
+}
+
+let BASE = process.env.BASE || 'http://localhost:5173/';
+if (!BASE.endsWith('/')) BASE += '/';
+const ORIGIN = new URL(BASE).origin;
+const ONLY = (process.env.ONLY || '').toLowerCase();
+const LEGEND_REF = process.env.LEGEND_REF || '';
+
+const lines = [];
+const named = new Set();
+const aborted = new Set();
+const errors = [];
+let flagged = 0;
+
+/** One line: the Guide entry id, what was done, what was seen. ok === false marks the line "!!"; ok === null says that no expectation is coded. */
+function say(id, did, saw, ok = true) {
+  named.add(id);
+  const flag = ok === false ? '!!' : ok === null ? '--' : 'ok';
+  if (ok === false) flagged++;
+  const line = `${flag} ${id} | ${did} | ${typeof saw === 'string' ? saw : JSON.stringify(saw)}`;
+  lines.push(line);
+  console.log(line);
+}
+const head = (t) => console.log(`\n== ${t}`);
+const want = (name) => !ONLY || name.toLowerCase().includes(ONLY);
+
+async function launch() {
+  return chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+}
+
+/** A page in its own context at a size; every request outside BASE is aborted. */
+async function scene(browser, w, h, hash = '', opts = {}) {
+  const touch = w < 500;
+  const ctx = await browser.newContext({
+    viewport: { width: w, height: h },
+    isMobile: touch,
+    hasTouch: touch,
+    deviceScaleFactor: touch ? 2 : 1,
+    permissions: opts.clipboard ? ['clipboard-read', 'clipboard-write'] : [],
+  });
+  await ctx.route('**/*', (route) => {
+    let u;
+    try {
+      u = new URL(route.request().url());
+    } catch {
+      return route.abort();
+    }
+    if (u.origin === ORIGIN) return route.continue();
+    aborted.add(u.host);
+    return route.abort();
+  });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(`${w}x${h} ${String(e).split('\n')[0]}`));
+  const s = { ctx, p, w, h, touch };
+  await go(s, hash, opts.wait);
+  return s;
+}
+
+async function go(s, hash = '', wait = 5000) {
+  // from a blank page, so that every state starts from a fresh load (a change of the hash alone would keep the camera and the open panels)
+  await s.p.goto('about:blank');
+  await s.p.goto(BASE + hash, { waitUntil: 'load' });
+  await s.p.waitForSelector('canvas.maplibregl-canvas', { timeout: 30000 });
+  await s.p.waitForTimeout(wait);
+}
+
+const T = (ms) => new Promise((r) => setTimeout(r, ms));
+const hashOf = (p) => p.evaluate(() => decodeURIComponent(location.hash));
+const storageOf = (p) =>
+  p.evaluate(async () => {
+    const dbs = indexedDB.databases ? (await indexedDB.databases()).length : 0;
+    const keys = await caches.keys();
+    const sw = (await navigator.serviceWorker.getRegistrations()).length;
+    return { local: localStorage.length, session: sessionStorage.length, cookie: document.cookie.length, indexedDB: dbs, caches: keys.length, serviceWorkers: sw, windowName: window.name.length };
+  });
+const storageOk = (st) => Object.values(st).every((v) => v === 0);
+
+function mapInfo(p) {
+  return p
+    .evaluate(async () => {
+      const { getMap } = await import('/src/map/controller.ts');
+      const m = getMap();
+      const c = m.getCenter();
+      return { lng: +c.lng.toFixed(2), lat: +c.lat.toFixed(2), zoom: +m.getZoom().toFixed(2), bearing: +m.getBearing().toFixed(2), pitch: +m.getPitch().toFixed(2) };
+    })
+    .catch(() => null);
+}
+/** The map's state once it has stopped moving (the map reports no movement and two readings, 400 ms apart, are equal). */
+async function settledInfo(p, max = 40) {
+  const read = () =>
+    p
+      .evaluate(async () => {
+        const { getMap } = await import('/src/map/controller.ts');
+        return getMap().isMoving();
+      })
+      .catch(() => false);
+  let prev = '';
+  for (let i = 0; i < max; i++) {
+    await T(400);
+    const cur = JSON.stringify(await mapInfo(p));
+    if (cur === prev && !(await read())) return JSON.parse(cur);
+    prev = cur;
+  }
+  return JSON.parse(prev);
+}
+const jump = (p, o) =>
+  p.evaluate(async (o) => {
+    const { getMap } = await import('/src/map/controller.ts');
+    getMap().jumpTo(o);
+  }, o);
+
+/** What is open, in one object, and where the focus is. */
+function snapshot(p) {
+  return p.evaluate(() => {
+    const q = (s) => document.querySelector(s);
+    const ae = document.activeElement;
+    const name = (el) => {
+      if (!el || el === document.body) return 'body';
+      let t = el.tagName.toLowerCase();
+      const al = el.getAttribute('aria-label');
+      if (al) t += '[' + al + ']';
+      else if (el.tagName === 'SUMMARY' || el.tagName === 'BUTTON' || el.tagName === 'A') t += '"' + (el.textContent || '').trim().slice(0, 24) + '"';
+      const c = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : '';
+      return c ? t + '.' + c : t;
+    };
+    const input = q('.search input[role=combobox]');
+    const open = [];
+    const dd = [...document.querySelectorAll('details.dd[open]')];
+    if (dd.length) open.push('dropdown');
+    if (input && (input.value || q('.sr-chip') || input.getAttribute('aria-expanded') === 'true' || q('.search.over'))) open.push('search');
+    if (q('.pd-pop')) open.push('picker');
+    if (q('.pb')) open.push('board');
+    if (q('.pd.open')) open.push('explorer');
+    if (q('aside.detail-panel.open')) open.push('page');
+    if (q('.app.tl-open')) open.push('timeline');
+    if (q('dialog.about[open]')) open.push('about');
+    if (q('.cov-reason')) open.push('reason');
+    return { open, focus: name(ae) };
+  });
+}
+
+/** Press Escape n times; return the open layers after each press and where the focus is. */
+async function escapes(p, n) {
+  const seq = [await snapshot(p)];
+  for (let i = 0; i < n; i++) {
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(450);
+    seq.push(await snapshot(p));
+  }
+  return seq;
+}
+const showSeq = (seq) => seq.map((s, i) => `${i === 0 ? 'before' : 'Esc' + i}: ${s.open.join('+') || 'nothing'} (focus ${s.focus})`).join(' ; ');
+const sameSet = (a, b) => [...a].sort().join('+') === [...b].sort().join('+');
+
+/** The Guide as the app holds it (the dev server serves the module): every entry id. */
+async function guideIds(p) {
+  try {
+    return await p.evaluate(async () => {
+      const g = await import('/src/lib/guide.ts');
+      return g.GUIDE.flatMap((s) => s.entries.map((e) => e.id));
+    });
+  } catch {
+    return null;
+  }
+}
+
+const GROUPS = [];
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// The first screen of the About window, the title, the phone's label, the Guide tab and what the page stores (three sizes)
+GROUPS.push([
+  'about',
+  async (browser) => {
+    for (const [w, h] of [
+      [1440, 900],
+      [820, 1180],
+      [390, 844],
+    ]) {
+      const size = `${w}x${h}`;
+      const s = await scene(browser, w, h);
+      const p = s.p;
+      const hash0 = await hashOf(p);
+      const title = await p.title();
+      const brand = await p.evaluate(() => document.querySelector('meta[property="og:site_name"]')?.content || '');
+      say('about:title', `${size}: read the home tab's title`, title, title.startsWith(brand) && /freight/i.test(title) && title !== brand);
+      if (s.touch) {
+        const lab = await p.evaluate(() => {
+          const e = document.querySelector('.sheet-summary');
+          return e ? { text: e.textContent.trim(), fits: e.scrollWidth <= e.clientWidth, oneLine: e.getClientRects().length <= 1 && e.getBoundingClientRect().height < 30 } : null;
+        });
+        say('about:phone-label', `${size}: read the label of the Controls sheet`, lab, !!lab && /freight/i.test(lab.text) && lab.fits && lab.oneLine);
+      }
+      // the five counts in Search's list of kinds
+      if (s.touch) await p.click('button[aria-label=Search]');
+      else await p.click('.search input');
+      await p.waitForSelector('.sr-kind', { timeout: 20000 });
+      await p.waitForTimeout(600);
+      const kinds = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.sr-kind')].map((e) => [e.querySelector('.sr-label').textContent.trim(), +e.querySelector('.sr-badge').textContent.replace(/\D/g, '')])));
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(500);
+      // the same counts in the files, by the rule of the page that loads the assets
+      const files = await p.evaluate(async () => {
+        const j = (f) => fetch('data/' + f).then((r) => r.json());
+        const src = await (await fetch('src/map/modules/infrastructure.ts')).text();
+        const names = [...(/const FILES = \[([^\]]*)\]/.exec(src)?.[1] ?? '').matchAll(/['"]([a-z]+)['"]/g)].map((m) => m[1]);
+        const seen = new Set();
+        let infra = 0;
+        const lc = (g) => (g.type === 'LineString' ? g.coordinates : g.type === 'MultiLineString' ? g.coordinates.flat() : []);
+        for (const n of names) {
+          const r = await fetch(`data/infrastructure/${n}.geojson`);
+          if (!r.ok) continue;
+          for (const f of (await r.json()).features || []) {
+            const pr = f.properties;
+            if (!pr || !pr.id || !f.geometry) continue;
+            const k = `${pr.type}:${pr.id}`;
+            if (seen.has(k)) continue;
+            seen.add(k);
+            if (f.geometry.type !== 'Point' && !lc(f.geometry).length) continue;
+            infra++;
+          }
+        }
+        return { Commodities: (await j('commodities/index.json')).length, 'Freight routes': (await j('freight/routes.json')).length, 'Vessel classes': (await j('freight/vessel-classes.json')).length, Chokepoints: (await j('freight/chokepoints.json')).length, Infrastructure: infra };
+      });
+      // the About window
+      await p.click('button[aria-label=About]');
+      await p.waitForSelector('dialog.about[open]', { timeout: 30000 });
+      await p.waitForTimeout(1500);
+      const a = await p.evaluate(() => {
+        const body = document.querySelector('#about-panel');
+        const br = body.getBoundingClientRect();
+        const hs = [...body.querySelectorAll('h3')].map((x) => [x.innerText.trim(), Math.round(x.getBoundingClientRect().top - br.top + body.scrollTop)]);
+        const m = /holds ([\d,]+) commodities, ([\d,]+) freight routes, ([\d,]+) vessel classes, ([\d,]+) chokepoints and ([\d,]+) infrastructure assets/.exec(body.innerText);
+        const n = (i) => (m ? +m[i].replace(/,/g, '') : null);
+        return { first: hs[0], second: hs[1], third: hs[2], news: hs.find((x) => x[0] === 'What changed'), bodyH: body.clientHeight, counts: { Commodities: n(1), 'Freight routes': n(2), 'Vessel classes': n(3), Chokepoints: n(4), Infrastructure: n(5) }, tabs: [...document.querySelectorAll('[role=tab]')].map((t) => t.textContent.trim()) };
+      });
+      say('about:first-screen', `${size}: opened About, measured the headings in the body (px from its top)`, { 'What the atlas is': a.first, 'What it does not do': a.third, 'What changed': a.news, bodyHeight: a.bodyH }, /^what the atlas is$/i.test(a.first[0]) && a.first[1] <= 60 && (w !== 1440 || (a.third && a.third[1] < 600)));
+      const same = Object.keys(files).every((k) => files[k] === kinds[k] && files[k] === a.counts[k]);
+      say('about:counts', `${size}: the five counts of the About tab, of Search's "Browse by kind", of the files`, { about: a.counts, search: kinds, files }, same);
+      say('topbar-about', `${size}: pressed About`, `the window is open on "${a.tabs.length ? a.tabs[0] : ''}"; tabs: ${a.tabs.join(', ')}`, a.tabs[0] === 'About' && a.tabs[1] === 'Guide');
+      // the Guide: from its button, from the arrow key
+      const sel = () => p.evaluate(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent.trim() ?? null);
+      await p.click('.about-body button.about-link:has-text("Guide")');
+      await p.waitForTimeout(500);
+      const viaButton = await sel();
+      await p.click('#about-tab-about');
+      await p.focus('#about-tab-about');
+      await p.keyboard.press('ArrowRight');
+      const viaKey = await sel();
+      const gl = await p.evaluate(() => {
+        const body = document.querySelector('#about-panel');
+        const row = document.querySelector('.guide-row');
+        const dt = row.querySelector('dt').getBoundingClientRect();
+        const dd = row.querySelector('dd').getBoundingClientRect();
+        const tabs = document.querySelector('.about-tabs');
+        const g = document.querySelector('#about-tab-guide').getBoundingClientRect();
+        const heads = [...body.querySelectorAll('h3')].map((x) => x.innerText.trim());
+        return { stacked: dd.top > dt.top + 4 && Math.abs(dd.left - dt.left) < 4, beside: Math.abs(dd.top - dt.top) < 12 && dd.left > dt.right, bodyScroll: [body.scrollWidth, body.clientWidth], docScroll: [document.documentElement.scrollWidth, document.documentElement.clientWidth], guideTabRight: Math.round(g.right), rowWidth: tabs.clientWidth, rowScrollLeft: tabs.scrollLeft, sections: heads };
+      });
+      const lay = w < 640 ? gl.stacked : gl.beside;
+      say('about:guide-layout', `${size}: opened the Guide by the arrow key (and from the Guide button of the About tab), measured the layout`, { viaButton, viaKey, ...gl }, viaButton === 'Guide' && viaKey === 'Guide' && lay && gl.bodyScroll[0] <= gl.bodyScroll[1] && gl.docScroll[0] <= gl.docScroll[1] && gl.guideTabRight <= gl.rowWidth && gl.rowScrollLeft === 0);
+      const hashDuring = await hashOf(p);
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(600);
+      const after = await p.evaluate(() => ({ open: !!document.querySelector('dialog.about[open]'), focus: document.activeElement?.getAttribute('aria-label') || document.activeElement?.tagName }));
+      say('about:escape', `${size}: pressed Escape in the About window`, { ...after, hashBefore: hash0, hashDuring, hashAfter: await hashOf(p) }, !after.open && after.focus === 'About' && hash0 === hashDuring && hash0 === (await hashOf(p)));
+      const st = await storageOf(p);
+      say('about:storage', `${size}: read the browser's stores after opening, switching and closing`, st, storageOk(st));
+      await s.ctx.close();
+    }
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// The screen: the name, Search, Prices, History, the places of the Controls, the legend, the map's buttons and a page (desktop and phone)
+GROUPS.push([
+  'screen',
+  async (browser) => {
+    const rect = (p, sel) =>
+      p.evaluate((sel) => {
+        const e = document.querySelector(sel);
+        if (!e) return null;
+        const r = e.getBoundingClientRect();
+        const cs = getComputedStyle(e);
+        return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height), shown: cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 };
+      }, sel);
+    for (const [w, h] of [
+      [1440, 900],
+      [390, 844],
+    ]) {
+      const size = `${w}x${h}`;
+      const phone = w < 500;
+      const s = await scene(browser, w, h, '#c=copper&m=production');
+      const p = s.p;
+      // the name
+      await p.click('.brand-link');
+      await p.waitForTimeout(1200);
+      say('topbar-name', `${size}: opened copper, clicked the name`, { hash: await hashOf(p), url: p.url() }, (await hashOf(p)) === '' && p.url() === BASE);
+      // Search: a field on a desktop, a button on a phone, and the list of kinds with their counts
+      const field = await rect(p, '.search input');
+      const button = await rect(p, 'button.search-tool');
+      if (phone) await p.click('button[aria-label=Search]');
+      else await p.focus('.search input');
+      await p.waitForSelector('.sr-kind', { timeout: 20000 });
+      const kinds = await p.evaluate(() => [...document.querySelectorAll('.sr-kind .sr-label')].map((e) => e.textContent.trim()));
+      say('topbar-search', `${size}: looked for the field and the button, focused the empty field (opened the button on a phone)`, { fieldShown: field && field.shown, buttonShown: button && button.shown, kinds }, phone ? !(field && field.shown) && !!(button && button.shown) && kinds.length > 5 : !!(field && field.shown) && !(button && button.shown) && kinds.length > 5);
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(500);
+      // Prices and History: the same button opens and closes
+      for (const [label, probe, id] of [
+        ['Prices', '.pd.open', 'topbar-prices'],
+        ['History', '.app.tl-open', 'topbar-history'],
+      ]) {
+        await p.click(`button[aria-label=${label}]`);
+        await p.waitForTimeout(label === 'Prices' ? 2500 : 1500);
+        const on = await p.evaluate(([b, pr]) => ({ pressed: document.querySelector(`button[aria-label=${b}]`).getAttribute('aria-pressed'), open: !!document.querySelector(pr) }), [label, probe]);
+        await p.click(`button[aria-label=${label}]`);
+        await p.waitForTimeout(800);
+        const off = await p.evaluate(([b, pr]) => ({ pressed: document.querySelector(`button[aria-label=${b}]`).getAttribute('aria-pressed'), open: !!document.querySelector(pr) }), [label, probe]);
+        say(id, `${size}: pressed ${label}, then pressed it again`, { first: on, second: off }, on.pressed === 'true' && on.open && off.pressed === 'false' && !off.open);
+      }
+      // Controls and Legend: where they are
+      const ctl = await rect(p, '.side-panel');
+      const dock = await rect(p, '.legend-dock');
+      const pill = await rect(p, '.legend-pill');
+      if (phone) {
+        say('place-controls', `${size}: read the box of the Controls`, ctl, !!ctl && ctl.width >= w - 4 && ctl.bottom >= h - 4 && ctl.top > h / 3);
+        const folded = await p.evaluate(() => document.querySelector('.legend-dock')?.innerText.replace(/\s+/g, ' ').trim().length);
+        say('place-legend', `${size}: read the legend's button and what shows before it is pressed`, { pill, textLengthWhenFolded: folded, dock }, !!pill && pill.left < 40 && pill.top < 120 && folded < 20);
+      } else {
+        say('place-controls', `${size}: read the box of the Controls`, ctl, !!ctl && ctl.left < 40 && ctl.top < 140);
+        say('place-legend', `${size}: read the box of the legend`, dock, !!dock && dock.left < 40 && dock.bottom > h - 60);
+      }
+      // the map's buttons: at the top right, Reset view under the zoom buttons
+      const zin = await rect(p, 'button.maplibregl-ctrl-zoom-in');
+      const zout = await rect(p, 'button.maplibregl-ctrl-zoom-out');
+      const reset = await rect(p, 'button.reset-view');
+      say('place-map', `${size}: read the boxes of the zoom buttons and of Reset view`, { zin, zout, reset }, !!(zin && zout && reset) && zin.right > w - 40 && zin.top < 140 && reset.top >= zout.bottom - 2);
+      // a page: right on a desktop, a bottom sheet on a phone
+      await go(s, '#c=copper&m=production&sel=commodity:copper', 6000);
+      await p.waitForSelector('aside.detail-panel.open', { timeout: 30000 });
+      await p.waitForTimeout(1500);
+      const pg = await rect(p, 'aside.detail-panel.open');
+      say('place-page', `${size}: opened the page of copper by its address, read its box`, pg, phone ? !!pg && pg.width >= w - 4 && pg.top > h / 4 : !!pg && pg.right >= w - 24 && pg.left > w / 2);
+      await s.ctx.close();
+    }
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// The six dropdowns of the Controls (a desktop screen)
+GROUPS.push([
+  'controls',
+  async (browser) => {
+    const openDd = async (p, name) => {
+      const d = p.locator('details.dd', { has: p.locator('.dd-name', { hasText: new RegExp('^' + name + '$') }) });
+      if (!(await d.evaluate((e) => e.open))) await d.locator(':scope > summary').click();
+      await p.waitForTimeout(400);
+      return d;
+    };
+    const s = await scene(browser, 1440, 900);
+    const p = s.p;
+    const names = await p.evaluate(() => [...document.querySelectorAll('details.dd .dd-name')].map((e) => e.textContent.trim()));
+    say('dropdown-names', 'listed the dropdowns of the Controls', names, names.length === 6);
+    // All commodities
+    let d = await openDd(p, 'All commodities');
+    const fams = await d.locator('.fam-head').evaluateAll((es) => es.map((e) => e.firstChild.textContent.trim()));
+    await d.locator('.list-btn', { hasText: /^Copper/ }).first().click();
+    await p.waitForSelector('aside.detail-panel.open .detail-title', { timeout: 30000 }).catch(() => null);
+    await p.waitForTimeout(1000);
+    const hCu = await hashOf(p);
+    const pageCu = await p.evaluate(() => document.querySelector('aside.detail-panel.open .detail-title')?.textContent.trim() ?? null);
+    d = await openDd(p, 'All commodities');
+    await d.locator('.list-btn', { hasText: /^LNG/ }).first().click();
+    await p.waitForTimeout(3500);
+    const hLng = await hashOf(p);
+    d = await openDd(p, 'All commodities');
+    await d.locator('.fam-head', { hasText: 'Energy' }).click();
+    await p.waitForTimeout(1500);
+    const hFam = await hashOf(p);
+    say('dropdown-commodities', 'opened All commodities: the Energy header, then Copper, then LNG', { families: fams, afterEnergy: hFam, afterCopper: hCu, pageOfCopper: pageCu, afterLng: hLng }, /f=energy/.test(hFam) && /c=copper/.test(hCu) && /m=production/.test(hCu) && pageCu === 'Copper' && /c=lng/.test(hLng));
+    // Routes by vessel class
+    await go(s, '', 4000);
+    d = await openDd(p, 'Routes by vessel class');
+    const nowRow = () => p.evaluate(() => { const e = document.querySelector('.fn-entry'); const dd = [...document.querySelectorAll('details.dd')].find((x) => x.querySelector('.dd-name')?.textContent.trim() === 'Routes by vessel class'); if (!e || !dd) return null; return { insideTheDropdown: dd.contains(e), pixelsBelowTheDropdown: Math.round(e.getBoundingClientRect().top - dd.getBoundingClientRect().bottom) }; });
+    const homeHasNow = await nowRow();
+    d = await openDd(p, 'Routes by vessel class');
+    await d.locator('.fam-head', { hasText: 'Freight' }).click();
+    await p.waitForTimeout(1500);
+    const hFreight = await hashOf(p);
+    const freightHasNow = await nowRow();
+    d = await openDd(p, 'Routes by vessel class');
+    await d.locator('.list-btn', { hasText: /^Capesize/ }).first().click();
+    await p.waitForTimeout(3500);
+    const hCape = await hashOf(p);
+    say('dropdown-freight', 'opened Routes by vessel class: the Freight header, then Capesize', { freightMarketNowRowOnTheHomeView: homeHasNow, afterFreight: hFreight, freightMarketNowRowOnTheFreightView: freightHasNow, afterCapesize: hCape }, /f=freight/.test(hFreight) && !!freightHasNow && !homeHasNow && /v=capesize/.test(hCape) && /sel=vessel:capesize/.test(hCape));
+    // Route finder
+    await go(s, '', 4000);
+    d = await openDd(p, 'Route finder');
+    const sels = d.locator('select.rf-select');
+    await sels.nth(0).selectOption({ label: 'Iron ore' });
+    await p.waitForTimeout(800);
+    await sels.nth(1).selectOption({ index: 1 });
+    await p.waitForTimeout(800);
+    await sels.nth(2).selectOption({ index: 1 });
+    await p.waitForTimeout(2500);
+    const rf = await d.evaluate((e) => e.innerText);
+    say('dropdown-finder', 'opened the Route finder: iron ore, the first origin, the first destination', { hash: await hashOf(p), sections: ['TYPICAL VESSEL CLASS', 'CHOKEPOINTS CROSSED', 'ROUTES ON THIS CORRIDOR'].map((t) => [t, rf.toUpperCase().includes(t)]) }, ['TYPICAL VESSEL CLASS', 'CHOKEPOINTS CROSSED', 'ROUTES ON THIS CORRIDOR'].every((t) => rf.toUpperCase().includes(t)));
+    // Map layers
+    await go(s, '', 4000);
+    d = await openDd(p, 'Map layers');
+    const sw = await d.locator('button[role=switch]').evaluateAll((es) => es.map((e) => [e.textContent.trim(), e.getAttribute('aria-checked'), !!e.title]));
+    // the hover text of each switch is the description the Guide prints under the entry
+    const sameText = await p
+      .evaluate(async () => {
+        const { LAYERS } = await import('/src/components/LayerSwitches.tsx');
+        const titles = [...document.querySelectorAll('details.dd[open] button[role=switch]')].map((e) => [e.textContent.trim(), e.title]);
+        return LAYERS.every((l) => titles.some((t) => t[0] === l.label && t[1] === l.desc));
+      })
+      .catch(() => null);
+    const hBefore = await hashOf(p);
+    await d.locator('button[role=switch]', { hasText: 'Chokepoints' }).click();
+    await p.waitForTimeout(700);
+    const cpOff = await p.evaluate(() => [...document.querySelectorAll('.cp')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0').length);
+    const hAfter = await hashOf(p);
+    await d.locator('button[role=switch]', { hasText: 'Chokepoints' }).click();
+    await p.waitForTimeout(500);
+    say('dropdown-layers', 'opened Map layers: read the switches, turned Chokepoints off and on', { switches: sw, hoverTextIsTheDescriptionOfTheGuide: sameText, visibleMarkersWithTheLayerOff: cpOff, hashBefore: hBefore, hashAfter: hAfter }, sw.length >= 4 && sw.every((x) => x[1] === 'true' && x[2]) && sameText !== false && cpOff === 0 && hBefore === hAfter);
+    // Infrastructure types
+    await go(s, '#c=copper&m=production', 5000);
+    d = await openDd(p, 'Infrastructure types');
+    const chipsCu = await d.locator('.chip-infra').evaluateAll((es) => es.map((e) => e.textContent.trim()));
+    const chipTitle = await d.locator('.chip-infra').first().getAttribute('title');
+    await d.locator('.chip-infra').first().click();
+    await p.waitForTimeout(500);
+    const pressed = await d.locator('.chip-infra').first().getAttribute('aria-pressed');
+    await d.locator('.chip-infra').first().click();
+    await go(s, '#f=energy', 5000);
+    d = await openDd(p, 'Infrastructure types');
+    const chipsEn = await d.locator('.chip-infra').evaluateAll((es) => es.map((e) => e.textContent.trim()));
+    const dMap = await openDd(p, 'Map layers');
+    await dMap.locator('button[role=switch]', { hasText: 'Infrastructure' }).click();
+    await p.waitForTimeout(700);
+    const ddGone = await p.evaluate(() => ![...document.querySelectorAll('.dd-name')].some((e) => e.textContent.trim() === 'Infrastructure types'));
+    say('dropdown-infrastructure', 'opened Infrastructure types on copper and on the energy family, pressed a chip twice, turned the Infrastructure layer off', { copper: chipsCu, energy: chipsEn, firstChipTitle: chipTitle, pressedAfterOneClick: pressed, listGoneWithTheLayerOff: ddGone }, chipsCu.length >= 2 && JSON.stringify(chipsCu) !== JSON.stringify(chipsEn) && pressed === 'false' && ddGone);
+    // Colour countries by
+    const colour = async (hash) => {
+      await go(s, hash, 5000);
+      const dd = await openDd(p, 'Colour countries by');
+      return dd.locator('button[role=radio]').evaluateAll((es) => es.map((e) => [e.textContent.trim(), e.disabled, e.title]));
+    };
+    const none = await colour('');
+    const cu = await colour('#c=copper&m=production');
+    const lng = await colour('#c=lng&m=exports');
+    const noneOk = none[0][0] === 'Off' && !none[0][1] && none.slice(1).every((o) => o[1] && o[2] === 'Choose a commodity first');
+    const cuOk = cu.every((o) => !o[1]);
+    const lngOff = lng.filter((o) => o[1]);
+    say('dropdown-colour', 'opened Colour countries by with no commodity, with copper and with LNG', { noCommodity: none.map((o) => `${o[0]}${o[1] ? ' (greyed: ' + o[2] + ')' : ''}`), copper: cu.map((o) => `${o[0]}${o[1] ? ' (greyed)' : ''}`), lng: lng.map((o) => `${o[0]}${o[1] ? ' (greyed: ' + o[2] + ')' : ''}`) }, noneOk && cuOk && lngOff.length > 0 && lngOff.every((o) => /no free country-level data/i.test(o[2])));
+    await s.ctx.close();
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// The legend: the same twenty-two states every time (a fingerprint of the legend's markup in each; compared with a folder of earlier markup when
+// LEGEND_REF is set), and the four entries of the Guide that rest on what the legend draws
+const D = [1440, 900];
+const M = [390, 844];
+const LEGEND_STATES = [
+  ['1', D, '', 'the opening view'],
+  ['2', D, '#c=copper&m=production', 'copper, production'],
+  ['3', D, '#c=copper&m=production&y=2018', 'copper, production, 2018'],
+  ['4', D, '#f=freight', 'freight'],
+  ['5', D, '#c=crude-oil&sel=route:C3', 'crude oil, route C3'],
+  ['6a', M, '', 'phone, folded'],
+  ['6b', M, '', 'phone, opened', true],
+  ['7a', D, '#c=aluminium', 'aluminium'],
+  ['7b', D, '#c=thermal-coal', 'thermal coal'],
+  ['7c', D, '#c=aluminium&sel=country:CHN', 'aluminium, China'],
+  ['8a', D, '#c=coal', 'an id that is not a commodity'],
+  ['8b', D, '#c=copper&m=production&sel=country:CHL', 'copper, Chile'],
+  ['8c', D, '#c=iron-ore&m=exports', 'iron ore, exports'],
+  ['8d', D, '#f=energy&m=production', 'the energy family, production'],
+  ['8e', D, '#c=wheat&y=2010', 'wheat, 2010'],
+  ['8f', D, '#c=lng&m=production&y=2018', 'LNG, production, 2018'],
+  ['8g', D, '#sel=chokepoint:hormuz', 'Hormuz'],
+  ['8h', D, '#c=bauxite&sel=country:GIN', 'bauxite, Guinea'],
+  ['9a', D, '#c=lead&m=production', 'lead'],
+  ['9b', D, '#c=cobalt&m=production', 'cobalt'],
+  ['9c', D, '#c=lithium&m=production&y=2005', 'lithium, 2005'],
+  ['9d', D, '#c=phosphate&m=production&y=2005', 'phosphate, 2005'],
+];
+GROUPS.push([
+  'legend',
+  async (browser) => {
+    const out = {};
+    for (const [w, h] of [D, M]) {
+      const s = await scene(browser, w, h, '', { wait: 500 });
+      for (const [n, vp, hash, label, click] of LEGEND_STATES) {
+        if (vp[0] !== w) continue;
+        await go(s, hash, 3000);
+        if (click) {
+          await s.p.click('.legend-pill');
+          await T(500);
+        }
+        let prev = '';
+        let stable = 0;
+        let html = '';
+        for (let i = 0; i < 40 && stable < 4; i++) {
+          html = await s.p.evaluate(() => document.querySelector('.legend-dock')?.outerHTML ?? 'NO LEGEND');
+          if (html === prev) stable++;
+          else {
+            stable = 0;
+            prev = html;
+          }
+          await T(500);
+        }
+        const lh = (await s.p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--legend-h'))).trim();
+        const text = await s.p.evaluate(() => document.querySelector('.legend-dock')?.innerText.replace(/\s+/g, ' ').trim() ?? '');
+        const full = html + '\n<!-- --legend-h: ' + lh + ' -->\n';
+        out[n] = { text, html, hash };
+        let cmp = 'no reference folder';
+        let ok = null;
+        if (LEGEND_REF) {
+          const f = [`${LEGEND_REF}/before-${n}.html`, `${LEGEND_REF}/${n}.html`].find((x) => fs.existsSync(x));
+          if (f) {
+            ok = fs.readFileSync(f, 'utf8') === full;
+            cmp = ok ? 'identical to ' + f : 'DIFFERENT from ' + f;
+          } else cmp = 'no file for this state in the reference folder';
+        }
+        say(`legend:${n}`, `${w}x${h}: opened ${label}${click ? ' and pressed the legend button' : ''}, read the legend's markup`, `sha1 ${crypto.createHash('sha1').update(full).digest('hex').slice(0, 12)}, ${full.length} characters, --legend-h ${lh}; ${cmp}`, ok);
+      }
+      await s.ctx.close();
+    }
+    // the four entries of the Guide, read from the markup of the states above
+    const s = await scene(browser, 1440, 900, '', { wait: 500 });
+    const words = await s.p
+      .evaluate(async () => {
+        const m = await import('/src/lib/legendText.ts');
+        return { note: m.LEGEND.historyNote, under: m.LEGEND.under, statuses: [m.LEGEND.statusDamaged, m.LEGEND.statusIdle, m.LEGEND.statusPlanned, m.LEGEND.statusConstruction, m.LEGEND.statusClosed], dashed: m.LEGEND.dashedPipeline };
+      })
+      .catch(() => null);
+    await s.ctx.close();
+    if (!words) {
+      console.log('-- the legend module could not be read from the server (a dev server serves /src/lib/legendText.ts): the four entries below are not read');
+      return;
+    }
+    const re = /\d+ lanes? (?:have|has) no figure for \d{4}, not drawn/;
+    const gap = re.exec(out['9c'].text);
+    const gap1 = re.exec(out['9d'].text);
+    say('legend-gap', 'read the legend of lithium and of phosphate in 2005', { lithium: gap && gap[0], phosphate: gap1 && gap1[0], shownWithoutAYear: /no figure for/.test(out['2'].text) }, !!gap && !!gap1 && !/no figure for/.test(out['2'].text));
+    const cap = /Share of world [^·]+ · [^·]*\d{4}/.exec(out['2'].text);
+    say('legend-ramp', 'read the legend of copper, production', { caption: cap && cap[0], under: out['2'].text.includes(words.under) }, !!cap);
+    say('legend-rings', 'read the status keys of the opening view', { statuses: words.statuses.map((x) => [x, out['1'].text.includes(x)]), dashed: out['1'].text.includes(words.dashed), svgs: (out['1'].html.match(/<svg/g) || []).length }, words.statuses.every((x) => out['1'].text.includes(x)) && out['1'].text.includes(words.dashed));
+    say('legend-history', 'read the legend of copper with and without a year', { withYear: out['3'].text.includes(words.note), withoutYear: out['2'].text.includes(words.note), note: words.note }, out['3'].text.includes(words.note) && !out['2'].text.includes(words.note));
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// The units of the menu, and the map (a desktop screen with a mouse and the keyboard; the touch gestures are in the group "phone")
+GROUPS.push([
+  'map',
+  async (browser) => {
+    const s = await scene(browser, 1440, 900, '', { wait: 6000 });
+    const p = s.p;
+    // units: every unit of the menu splits into a base and a symbol of the tables
+    await p.locator('details.dd', { has: p.locator('.dd-name', { hasText: /^All commodities$/ }) }).locator(':scope > summary').click();
+    await p.waitForTimeout(500);
+    const units = await p.evaluate(() => [...new Set([...document.querySelectorAll('details.dd[open] .list-btn .meta')].map((e) => e.textContent.trim()))]);
+    const split = await p.evaluate(async (units) => {
+      const g = await import('/src/lib/guide.ts');
+      return units.map((u) => {
+        const r = g.splitUnit(u);
+        return [u, r ? (g.UNIT_BASE[r.base] ? r.base : 'base?') + (r.symbol ? ' + ' + (g.UNIT_SYMBOL[r.symbol] ? r.symbol : 'symbol?') : '') : 'no split'];
+      });
+    }, units);
+    say('units-reading', 'listed the distinct units of the commodity menu and split each by the rule of the Guide', split.map((x) => x.join(' = ')), split.length > 5 && split.every((x) => !/\?|no split/.test(x[1])));
+    await p.keyboard.press('Escape');
+    await go(s, '', 5000);
+
+    const A = await mapInfo(p);
+    if (!A) {
+      console.log('-- the map is read through /src/map/controller.ts, which only a dev server serves: the map entries are not read');
+      await s.ctx.close();
+      return;
+    }
+    const box = await p.locator('canvas.maplibregl-canvas').boundingBox();
+    // zoom
+    const z0 = (await mapInfo(p)).zoom;
+    await p.mouse.move(700, 450);
+    await p.mouse.wheel(0, -500);
+    await p.waitForTimeout(1200);
+    const zWheel = (await mapInfo(p)).zoom;
+    await p.mouse.dblclick(700, 450);
+    await p.waitForTimeout(1200);
+    const zDbl = (await mapInfo(p)).zoom;
+    await p.click('button.maplibregl-ctrl-zoom-in');
+    await p.waitForTimeout(900);
+    const zIn = (await mapInfo(p)).zoom;
+    await p.click('button.maplibregl-ctrl-zoom-out');
+    await p.waitForTimeout(900);
+    const zOut = (await mapInfo(p)).zoom;
+    say('map:zoom', 'turned the wheel, double-clicked, pressed the zoom buttons', { start: z0, wheel: zWheel, doubleClick: zDbl, zoomIn: zIn, zoomOut: zOut }, zWheel > z0 && zDbl > zWheel && zIn > zDbl && zOut < zIn);
+    // a double-click over a country also opens its page, as two clicks do
+    await go(s, '#c=crude-oil', 7000);
+    const saudiPt = await p.evaluate(async () => {
+      const { getMap } = await import('/src/map/controller.ts');
+      const q = getMap().project([45, 24]);
+      return [q.x, q.y];
+    });
+    const dz0 = await mapInfo(p);
+    await p.mouse.dblclick(saudiPt[0], saudiPt[1]);
+    await p.waitForTimeout(3500);
+    const dz1 = await settledInfo(p);
+    say('map:zoom', 'double-clicked on Saudi Arabia, read the zoom and the address', { zoomBefore: dz0.zoom, zoomAfter: dz1.zoom, hash: await hashOf(p) }, dz1.zoom > dz0.zoom && /sel=country:SAU/.test(await hashOf(p)));
+    await go(s, '', 5000);
+    // pan
+    await p.mouse.move(700, 450);
+    await p.mouse.down();
+    await p.mouse.move(500, 400, { steps: 12 });
+    await p.mouse.up();
+    await p.waitForTimeout(800);
+    const panned = await mapInfo(p);
+    say('map:pan', 'dragged the map with the mouse by 200 px', { before: A, after: panned }, panned.lng !== A.lng || panned.lat !== A.lat);
+    // the scale bar
+    const scale = async (z) => {
+      await jump(p, { zoom: z });
+      await p.waitForTimeout(600);
+      return p.evaluate(() => {
+        const e = document.querySelector('.maplibregl-ctrl-scale');
+        const r = e && e.getBoundingClientRect();
+        const rr = document.querySelector('button.reset-view').getBoundingClientRect();
+        return e ? { shown: getComputedStyle(e).display !== 'none' && r.width > 0, text: e.textContent, underReset: r.top >= rr.bottom - 1 } : null;
+      });
+    };
+    const s2 = await scale(2);
+    const s39 = await scale(3.9);
+    const s5 = await scale(5);
+    say('map:scale', 'set the zoom to 2, 3.9 and 5, read the scale bar', { zoom2: s2, zoom3_9: s39, zoom5: s5 }, !(s2 && s2.shown) && !(s39 && s39.shown) && !!s5 && s5.shown && /nm/.test(s5.text) && s5.underReset);
+    // reset view
+    await p.click('button.reset-view');
+    const reset = await settledInfo(p);
+    say('map:reset', 'panned, zoomed and set the zoom, then pressed Reset view', { start: A, afterReset: reset }, JSON.stringify(reset) === JSON.stringify(A));
+    // rotation and tilt: the mouse does neither; the Shift keys do; Reset view removes the rotation and leaves the tilt
+    const cx = box.x + box.width / 2 - 100;
+    const cy = box.y + box.height / 2;
+    await p.mouse.move(cx, cy);
+    await p.mouse.down();
+    await p.mouse.move(cx + 120, cy - 60, { steps: 10 });
+    await p.mouse.up();
+    await p.mouse.move(cx, cy);
+    await p.mouse.down({ button: 'right' });
+    await p.mouse.move(cx + 120, cy - 60, { steps: 10 });
+    await p.mouse.up({ button: 'right' });
+    await p.keyboard.down('Control');
+    await p.mouse.move(cx, cy);
+    await p.mouse.down();
+    await p.mouse.move(cx + 120, cy - 60, { steps: 10 });
+    await p.mouse.up();
+    await p.keyboard.up('Control');
+    await p.waitForTimeout(500);
+    const afterMouse = await mapInfo(p);
+    await p.click('button.reset-view');
+    await p.waitForTimeout(2300);
+    await p.evaluate(() => document.querySelector('canvas.maplibregl-canvas').focus());
+    await p.keyboard.press('Shift+ArrowRight');
+    await p.waitForTimeout(700);
+    const rot = await mapInfo(p);
+    await p.keyboard.press('Shift+ArrowUp');
+    await p.waitForTimeout(700);
+    const tilt = await mapInfo(p);
+    await p.click('button.reset-view');
+    const afterReset = await settledInfo(p);
+    say('map:rotation', 'dragged with the left button, the right button and Control held; then Shift+Right, Shift+Up, Reset view', { afterMouseDrags: { bearing: afterMouse.bearing, pitch: afterMouse.pitch }, afterShiftRight: { bearing: rot.bearing, pitch: rot.pitch }, afterShiftUp: { bearing: tilt.bearing, pitch: tilt.pitch }, afterReset: { bearing: afterReset.bearing, pitch: afterReset.pitch } }, afterMouse.bearing === 0 && afterMouse.pitch === 0 && rot.bearing !== 0 && tilt.pitch > 0 && afterReset.bearing === 0 && afterReset.pitch > 0);
+    await p.click('button.reset-view');
+    await p.waitForTimeout(500);
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForTimeout(6000);
+
+    // clicks and tooltips on each kind of object
+    await go(s, '#c=crude-oil', 8000);
+    const HITS = ['ls-lanes-hit', 'ls-routes-hit', 'ls-land-hit', 'infra-lines-hit', 'infra-pts-all', 'land'];
+    const state = () =>
+      p.evaluate(() => ({
+        hash: decodeURIComponent(location.hash),
+        pages: document.querySelectorAll('aside.detail-panel.open').length,
+        title: document.querySelector('aside.detail-panel.open .detail-title')?.textContent.trim() ?? null,
+        tip: (() => {
+          const t = document.querySelector('.tooltip');
+          return t && getComputedStyle(t).display !== 'none' && t.textContent.trim() ? t.textContent.replace(/\s+/g, ' ').trim().slice(0, 400) : null;
+        })(),
+      }));
+    const only = (target) =>
+      p.evaluate(
+        async ([target, HITS]) => {
+          const { getMap } = await import('/src/map/controller.ts');
+          const m = getMap();
+          const free = (x, y) => !document.elementsFromPoint(x, y).some((e) => e.closest('.side-panel, .legend-dock, .detail-panel, header, .topbar, .maplibregl-ctrl-top-right, .cp, .share-label, .tl, .pd'));
+          for (let y = 100; y < 800; y += 6)
+            for (let x = 320; x < 1050; x += 6) {
+              if (!free(x, y)) continue;
+              const layers = [...new Set(m.queryRenderedFeatures([x, y], { layers: HITS }).map((f) => f.layer.id))];
+              const alone = target === 'none' ? layers.length === 0 : (layers.length === 1 || (layers.length === 2 && layers.includes('land') && target !== 'land')) && layers.includes(target);
+              if (alone) {
+                const f = target === 'none' ? [] : m.queryRenderedFeatures([x, y], { layers: [target] });
+                if (target === 'none' || f.length) return { x, y };
+              }
+            }
+          return null;
+        },
+        [target, HITS],
+      );
+    const kinds = [
+      ['a lane', 'ls-lanes-hit'],
+      ['a route', 'ls-routes-hit'],
+      ['an asset', 'infra-pts-all'],
+      ['a country', 'land'],
+    ];
+    const hovered = {};
+    const clicked = {};
+    // a page is open first, so that the click shows that a new page replaces it
+    await go(s, '#c=crude-oil&sel=commodity:crude-oil', 8000);
+    for (const [name, layer] of kinds) {
+      const pt = await only(layer);
+      if (!pt) {
+        hovered[name] = clicked[name] = 'no free point of this kind in the view';
+        continue;
+      }
+      await p.mouse.move(pt.x - 30, pt.y - 30);
+      await p.waitForTimeout(300);
+      await p.mouse.move(pt.x, pt.y, { steps: 3 });
+      await p.waitForTimeout(600);
+      hovered[name] = (await state()).tip;
+      await p.mouse.click(pt.x, pt.y);
+      await p.waitForTimeout(2800);
+      const st = await state();
+      clicked[name] = { hash: st.hash, pagesOpen: st.pages, title: st.title };
+      if (name !== 'a country') {
+        await p.click('button[aria-label="Close details"]');
+        await p.waitForTimeout(1500);
+      }
+    }
+    // the chokepoint marker is an element of the page
+    await p.goto(BASE + '#c=crude-oil', { waitUntil: 'load' });
+    await p.waitForTimeout(6000);
+    await p.hover('.cp[aria-label="Strait of Hormuz"]');
+    await p.waitForTimeout(600);
+    hovered['a chokepoint'] = (await state()).tip;
+    await p.click('.cp[aria-label="Strait of Hormuz"]');
+    await p.waitForTimeout(2800);
+    const stCp = await state();
+    clicked['a chokepoint'] = { hash: stCp.hash, pagesOpen: stCp.pages, title: stCp.title };
+    const pageOpenedEach = Object.entries(clicked).every(([k, v]) => typeof v === 'object' && v.pagesOpen === 1 && /sel=/.test(v.hash));
+    say('map:click', 'with the crude oil page open, clicked a lane, a route, an asset, a country and the Hormuz marker', clicked, pageOpenedEach);
+    const yr = /(19|20)\d\d/;
+    say('map:hover', 'moved the pointer over a lane, a route, an asset, a country and the Hormuz marker', hovered, Object.entries(hovered).every(([k, v]) => typeof v === 'string' && yr.test(v)));
+    // a country isolates itself: the lanes in view drop; Close details brings them back; a click on empty sea closes a page
+    await go(s, '#c=crude-oil', 8000);
+    const lanesIn = () =>
+      p.evaluate(async () => {
+        const { getMap } = await import('/src/map/controller.ts');
+        const m = getMap();
+        return [new Set(m.queryRenderedFeatures({ layers: ['ls-lanes-hit'] }).map((f) => f.properties.id)).size, new Set(m.queryRenderedFeatures({ layers: ['ls-routes-hit'] }).map((f) => f.properties.id)).size];
+      });
+    const before = await lanesIn();
+    const saudi = await p.evaluate(async () => {
+      const { getMap } = await import('/src/map/controller.ts');
+      const q = getMap().project([45, 24]);
+      return [q.x, q.y];
+    });
+    await p.mouse.click(saudi[0], saudi[1]);
+    await p.waitForTimeout(3500);
+    const during = await lanesIn();
+    const hCountry = await hashOf(p);
+    await p.click('button[aria-label="Close details"]');
+    let after = await lanesIn();
+    for (let i = 0; i < 30 && JSON.stringify(after) !== JSON.stringify(before); i++) {
+      await p.waitForTimeout(700);
+      after = await lanesIn();
+    }
+    await p.mouse.click(saudi[0], saudi[1]);
+    await p.waitForTimeout(3000);
+    await settledInfo(p);
+    const sea = await only('none');
+    let seaResult = 'no free sea point';
+    if (sea) {
+      await p.mouse.click(sea.x, sea.y);
+      await p.waitForTimeout(2500);
+      seaResult = (await state()).pages === 0 ? 'the page closed' : 'the page stayed open';
+    }
+    say('map:country', 'with crude oil chosen, clicked Saudi Arabia, pressed Close details, clicked it again and clicked empty sea', { lanesAndRoutesInView: { before, withTheCountry: during, afterClose: after }, hash: hCountry, clickOnEmptySea: seaResult }, /sel=country:/.test(hCountry) && during[0] < before[0] && during[1] < before[1] && JSON.stringify(after) === JSON.stringify(before) && seaResult === 'the page closed');
+    await s.ctx.close();
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Pages: the actions of a page, the address, the sources under a figure
+GROUPS.push([
+  'pages',
+  async (browser) => {
+    const s = await scene(browser, 1440, 900, '#c=copper&m=production&sel=commodity:copper', { wait: 8000, clipboard: true });
+    const p = s.p;
+    await p.waitForSelector('aside.detail-panel.open .detail-title', { timeout: 30000 });
+    const tabTitle = await p.title();
+    say('about:title', '1440x900: opened the page of copper by its address, read the tab title', tabTitle, tabTitle === 'Copper · ' + (await p.evaluate(() => document.querySelector('meta[property="og:site_name"]')?.content || '')));
+    const labels = await p.evaluate(() => [...document.querySelectorAll('aside.detail-panel.open .detail-actions > *, aside.detail-panel.open button[aria-label="Close details"]')].map((e) => e.getAttribute('aria-label') || e.textContent.trim()));
+    await p.click('button[aria-label="Copy link"]');
+    await p.waitForTimeout(600);
+    const link = await p.evaluate(() => navigator.clipboard.readText());
+    const tip1 = await p.textContent('.da-tip').catch(() => null);
+    await p.click('button[aria-label="Copy citation"]');
+    await p.waitForTimeout(600);
+    const cite = await p.evaluate(() => navigator.clipboard.readText());
+    const tip2 = await p.textContent('.da-tip').catch(() => null);
+    // the link of the report is made when the pointer or the focus reaches it
+    await p.locator('aside.detail-panel.open .detail-actions a').hover();
+    await p.waitForTimeout(300);
+    const rep = await p.evaluate(() => {
+      const a = document.querySelector('aside.detail-panel.open .detail-actions a');
+      const href = a ? decodeURIComponent(a.href) : '';
+      return a ? { target: a.target, host: new URL(a.href).host, carriesTheAddress: /sel=commodity(:|%3A)copper/i.test(href) } : null;
+    });
+    await p.click('button[aria-label="Close details"]');
+    await p.waitForTimeout(1500);
+    const closed = await hashOf(p);
+    say(
+      'page:actions',
+      'opened the page of copper, pressed Copy link, Copy citation, read the report link, pressed Close details',
+      { controls: labels, copyLink: { clipboard: link, status: tip1 }, copyCitation: { clipboard: cite, status: tip2 }, reportLink: rep, hashAfterClose: closed },
+      /sel=commodity:copper/.test(decodeURIComponent(link)) && /^Copper\. Commodity Flows Atlas\. Sources: /.test(cite) && cite.includes(link.trim()) && /Accessed /.test(cite) && !!rep && rep.target === '_blank' && rep.carriesTheAddress && !/sel=/.test(closed),
+    );
+    // the address restores the view in a new window
+    const wanted = '#f=metals&c=copper&m=exports&y=2007&sel=country:CHL';
+    const a = await scene(browser, 1440, 900, wanted, { wait: 8000 });
+    const first = await a.p.evaluate(() => ({ hash: decodeURIComponent(location.hash), page: document.querySelector('aside.detail-panel.open .detail-title')?.textContent.trim() ?? null, year: document.querySelector('.tl input[aria-label=Year]')?.value ?? null, colour: [...document.querySelectorAll('button[role=radio][aria-checked=true]')].map((e) => e.textContent.trim()).join(',') }));
+    await a.ctx.close();
+    const b = await scene(browser, 1440, 900, first.hash, { wait: 8000 });
+    const second = await b.p.evaluate(() => ({ hash: decodeURIComponent(location.hash), page: document.querySelector('aside.detail-panel.open .detail-title')?.textContent.trim() ?? null, year: document.querySelector('.tl input[aria-label=Year]')?.value ?? null, colour: [...document.querySelectorAll('button[role=radio][aria-checked=true]')].map((e) => e.textContent.trim()).join(',') }));
+    await b.ctx.close();
+    say('page:link', 'opened an address with a family, a commodity, a colouring, a year and a country page; opened the address the app then showed in a new window', { requested: wanted, first, second }, JSON.stringify(first) === JSON.stringify(second) && /f=metals/.test(first.hash) && /c=copper/.test(first.hash) && /m=exports/.test(first.hash) && /y=2007/.test(first.hash) && /sel=country:CHL/.test(first.hash) && first.page === 'Chile');
+    // sources under figures: a commodity, a country, a lane, a route, a chokepoint, a vessel class
+    const kinds = [
+      ['a commodity', '#c=copper&m=production&sel=commodity:copper'],
+      ['a country', '#c=copper&m=production&sel=country:CHL'],
+      ['a route', '#c=crude-oil&sel=route:C3'],
+      ['a chokepoint', '#sel=chokepoint:hormuz'],
+      ['a vessel class', '#f=freight&sel=vessel:capesize'],
+    ];
+    const res = {};
+    for (const [name, hash] of kinds) {
+      await go(s, hash, 7000);
+      await s.p.waitForSelector('aside.detail-panel.open .detail-title', { timeout: 30000 }).catch(() => null);
+      await s.p.waitForTimeout(1500);
+      res[name] = await s.p.evaluate(() => {
+        const lines = [...document.querySelectorAll('aside.detail-panel.open [class*="src"]')].map((e) => e.textContent.trim()).filter(Boolean);
+        return { sourceLines: lines.length, withAYear: lines.filter((t) => /(19|20)\d\d/.test(t)).length, example: (lines.find((t) => /(19|20)\d\d/.test(t)) || '').slice(0, 90) };
+      });
+    }
+    say('page:source', 'opened the page of a commodity, a country, a route, a chokepoint and a vessel class; counted the source lines and those that name a year (the full check of every page is web/scripts/check-provenance.mjs)', res, Object.values(res).every((r) => r.sourceLines > 0 && r.withAYear > 0));
+    await s.ctx.close();
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Prices and History (a desktop screen)
+GROUPS.push([
+  'prices',
+  async (browser) => {
+    const s = await scene(browser, 1440, 900, '#c=copper&m=production', { wait: 7000 });
+    const p = s.p;
+    await p.click('button[aria-label=Prices]');
+    await p.waitForSelector('.pd.open', { timeout: 30000 });
+    await p.waitForTimeout(3500);
+    const stats = () => p.evaluate(() => document.querySelector('.pd-stats')?.innerText.replace(/\s+/g, ' '));
+    const chips = () => p.evaluate(() => [...document.querySelectorAll('.pd-chip-name')].map((e) => e.textContent.trim()));
+    const addInfo = () => p.evaluate(() => { const b = document.querySelector('.pd-add'); return b ? { text: b.textContent.trim(), title: b.title, disabled: b.disabled } : null; });
+    const hashPr = async () => (/pr=([^&]*)/.exec(await hashOf(p)) || [])[1] || null;
+    const start = { series: await chips(), range: await hashPr(), stats: await stats() };
+    // the picker
+    await p.click('.pd-add[aria-haspopup]');
+    await p.waitForTimeout(600);
+    const picker = await p.evaluate(() => { const d = document.querySelector('.pd-pop'); return d && { input: d.querySelector('input')?.placeholder ?? null, options: d.querySelectorAll('[role=option]').length }; });
+    await p.fill('.pd-pop input', 'brent');
+    await p.waitForTimeout(500);
+    const filtered = await p.evaluate(() => [...document.querySelectorAll('.pd-pop [role=option]')].slice(0, 3).map((e) => e.textContent.trim().replace(/\s+/g, ' ').slice(0, 50)));
+    await p.click('.pd-pop [role=option] >> nth=0');
+    await p.waitForTimeout(1500);
+    const afterPick = { series: await chips(), pickerStillOpen: await p.evaluate(() => !!document.querySelector('.pd-pop')) };
+    // up to a limit that the button shows
+    for (const q of ['gold', 'silver', 'iron']) {
+      if (!(await p.evaluate(() => !!document.querySelector('.pd-add:not([disabled])')))) break;
+      await p.click('.pd-add');
+      await p.waitForTimeout(500);
+      await p.fill('.pd-pop input', q);
+      await p.waitForTimeout(400);
+      await p.click('.pd-pop [role=option] >> nth=0').catch(() => null);
+      await p.waitForTimeout(1200);
+      if (await p.evaluate(() => !!document.querySelector('.pd-pop'))) await p.keyboard.press('Escape');
+    }
+    const limit = { series: await chips(), button: await addInfo() };
+    // the range buttons, a drag and a double-click
+    const r0 = await hashPr();
+    await p.click('.tc-ranges button:has-text("5Y")');
+    await p.waitForTimeout(1200);
+    const r5 = await hashPr();
+    const box = await p.locator('.pd-chart .u-over').boundingBox();
+    await p.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    await p.mouse.down();
+    await p.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5, { steps: 8 });
+    await p.mouse.up();
+    await p.waitForTimeout(1200);
+    const rDrag = await hashPr();
+    await p.mouse.dblclick(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    await p.waitForTimeout(1200);
+    const rWhole = await hashPr();
+    // the readout under the chart, from the pointer and from the Date field
+    await p.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
+    await p.waitForTimeout(500);
+    const hover = await p.evaluate(() => document.querySelector('.pd-read')?.innerText.replace(/\s+/g, ' '));
+    await p.fill('.pd-lookup input', 'Mar 2008');
+    await p.click('.pd-lookup button[type=submit]');
+    await p.waitForTimeout(1200);
+    const date = await p.evaluate(() => document.querySelector('.pd-read')?.innerText.replace(/\s+/g, ' '));
+    const under = await p.evaluate(() => { const t = document.querySelector('.pd')?.innerText ?? ''; return ['Last', 'Change', 'Low', 'High', 'What the price measures'].map((w) => [w, new RegExp(w, 'i').test(t)]); });
+    say(
+      'prices:drawer',
+      'opened Prices on copper; used the picker, filled it to its limit, pressed 5Y, dragged across the chart, double-clicked, hovered, typed a date',
+      { start, picker, filteredByBrent: filtered, afterPick, atTheLimit: limit, range: { opening: r0, after5Y: r5, afterDrag: rDrag, afterDoubleClick: rWhole }, readoutFromThePointer: hover, readoutFromTheDateField: date, underTheChart: under },
+      !!picker && picker.input && afterPick.series.length === start.series.length + 1 && !afterPick.pickerStillOpen && !!limit.button && /\d\/\d/.test(limit.button.text + limit.button.title) && r5 !== r0 && rDrag !== r5 && rWhole !== rDrag && /Mar 2008/.test(date) && under.every((u) => u[1]),
+    );
+    await go(s, '#c=copper&m=production', 7000);
+
+    // History
+    const S = () =>
+      p.evaluate(async () => {
+        const wk = document.querySelector('.legend-dock [title*="same for every year"]')?.title ?? null;
+        const { getMap } = await import('/src/map/controller.ts');
+        const lanes = new Set(getMap().queryRenderedFeatures({ layers: ['ls-lanes-hit'] }).map((f) => f.properties.id)).size;
+        return { hash: decodeURIComponent(location.hash), year: document.querySelector('.tl input[aria-label=Year]')?.value ?? null, lanes, widthTitle: wk ? wk.slice(0, 60) : null };
+      });
+    const closedState = await S();
+    await p.click('button[aria-label=History]');
+    await p.waitForSelector('.app.tl-open', { timeout: 20000 });
+    await p.waitForTimeout(2500);
+    const labels = await p.evaluate(() => [...document.querySelectorAll('.tl button:not(.tl-tick), .tl input')].map((e) => e.getAttribute('aria-label') || e.textContent.trim()).filter(Boolean));
+    const ticks = await p.evaluate(() => document.querySelectorAll('.tl-tick').length);
+    const openState = await S();
+    await p.click('button[aria-label="Play animation"]');
+    await p.waitForTimeout(3400);
+    const playing = await S();
+    const whilePlaying = await p.evaluate(() => document.querySelector('.tl-play')?.getAttribute('aria-label') ?? null);
+    await p.evaluate(() => document.querySelector('.tl-play')?.click());
+    const y1 = (await S()).year;
+    await p.waitForTimeout(2600);
+    const y2 = (await S()).year;
+    await p.click('button[aria-label="Next event"]');
+    await p.waitForTimeout(3000);
+    const next = { ...(await S()), pageOpen: await p.evaluate(() => !!document.querySelector('aside.detail-panel.open')) };
+    say('history:controls', 'opened History, pressed Play, then Pause animation (the button that Play became), then Next event', { controls: labels, ticks, yearWhenOpened: openState.year, afterPlay: playing.year, theButtonWhilePlaying: whilePlaying, pausedAt: y1, stillPausedAfter2_6s: y2, afterNextEvent: { year: next.year, hash: next.hash, pageOpen: next.pageOpen } }, ['Play animation', 'Previous event', 'Next event', 'Year'].every((l) => labels.includes(l)) && whilePlaying === 'Pause animation' && ticks > 0 && +playing.year !== +openState.year && y1 === y2 && next.pageOpen);
+    // sharing the bottom edge with Prices
+    await p.click('button[aria-label=Prices]');
+    await p.waitForTimeout(3000);
+    const pricesWhileHistory = await p.evaluate(() => ({ timeline: !!document.querySelector('.app.tl-open'), explorer: !!document.querySelector('.pd.open') }));
+    await p.click('button[aria-label=History]');
+    await p.waitForTimeout(2500);
+    const historyWhilePrices = await p.evaluate(() => ({ timeline: !!document.querySelector('.app.tl-open'), explorer: !!document.querySelector('.pd.open') }));
+    say('history:controls', 'with History open pressed Prices; with Prices open pressed History', { afterPrices: pricesWhileHistory, afterHistory: historyWhilePrices }, !pricesWhileHistory.timeline && pricesWhileHistory.explorer && historyWhilePrices.timeline && !historyWhilePrices.explorer);
+    // the Year slider
+    await p.focus('.tl input[aria-label=Year]');
+    await p.keyboard.press('ArrowLeft');
+    await p.waitForTimeout(1500);
+    const left = await S();
+    await p.keyboard.press('Home');
+    await p.waitForTimeout(1500);
+    const home = await S();
+    await p.click('button[aria-label="Close history timeline"]');
+    await p.waitForTimeout(1800);
+    const closed = await S();
+    say(
+      'history:year',
+      'set the year with the arrow key and Home, read the address and the width key, closed the timeline',
+      { whenClosed: closedState, afterLeft: left, afterHome: home, afterClose: closed },
+      /y=\d{4}/.test(left.hash) && /y=\d{4}/.test(home.hash) && +home.year < +left.year && !!left.widthTitle && !/y=/.test(closed.hash) && closed.lanes === closedState.lanes,
+    );
+    await s.ctx.close();
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// A phone (390x844, touch) and a tablet (820x1180): the sheets, the touch gestures on the map and on the price chart, the columns
+GROUPS.push([
+  'phone',
+  async (browser) => {
+    const s = await scene(browser, 390, 844, '', { wait: 7000 });
+    const p = s.p;
+    const cdp = await s.ctx.newCDPSession(p);
+    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
+    const heightWord = (sel) => p.evaluate((sel) => document.querySelector(sel)?.getAttribute('aria-label') ?? null, sel);
+    // the Controls sheet: a tap on the handle cycles, a drag steps, the up and down arrow keys step
+    const handle = '.side-panel .sheet-handle';
+    const tapped = [await heightWord(handle)];
+    for (let i = 0; i < 4; i++) {
+      await p.locator(handle).tap();
+      await p.waitForTimeout(700);
+      tapped.push(await heightWord(handle));
+    }
+    const hb = await p.locator(handle).boundingBox();
+    const before = await heightWord(handle);
+    await cdp.send('Input.synthesizeScrollGesture', { x: hb.x + hb.width / 2, y: hb.y + 10, xDistance: 0, yDistance: 200, gestureSourceType: 'touch', speed: 800 });
+    await p.waitForTimeout(800);
+    const draggedDown = await heightWord(handle);
+    const hb2 = await p.locator(handle).boundingBox();
+    await cdp.send('Input.synthesizeScrollGesture', { x: hb2.x + hb2.width / 2, y: hb2.y + 10, xDistance: 0, yDistance: -200, gestureSourceType: 'touch', speed: 800 });
+    await p.waitForTimeout(800);
+    const draggedUp = await heightWord(handle);
+    const words = new Set(tapped.map((t) => (/(minimi[sz]ed|half height|full height)/.exec(t || '') || [])[1]).filter(Boolean));
+    // a page opens at half height; the Controls sheet comes back when it closes; History folds the Controls sheet
+    await go(s, '#c=copper&m=production&sel=commodity:copper', 8000);
+    await p.waitForSelector('aside.detail-panel.open', { timeout: 30000 });
+    const pageHandle = await heightWord('.detail-sheet-head .sheet-handle');
+    const controlsWithPage = await p.evaluate(() => { const e = document.querySelector('.side-panel'); return e ? getComputedStyle(e).visibility + '/' + getComputedStyle(e).display : null; });
+    await p.click('button[aria-label="Close details"]');
+    await p.waitForTimeout(2500);
+    const controlsAfterClose = await p.evaluate(() => { const e = document.querySelector('.side-panel'); return e ? getComputedStyle(e).visibility + '/' + getComputedStyle(e).display : null; });
+    await go(s, '', 6000);
+    await p.click('button[aria-label=History]');
+    await p.waitForTimeout(2000);
+    const controlsWithHistory = await heightWord(handle);
+    say(
+      'phone:sheets',
+      'tapped the Controls handle four times, dragged it down and up, opened a page, closed it, opened History',
+      { taps: tapped, draggedDownFrom: before, draggedDown, draggedUp, heightsSeen: [...words], pageOpensAt: pageHandle, controlsWhileThePageIsOpen: controlsWithPage, controlsAfterClose, controlsWhileHistoryIsOpen: controlsWithHistory },
+      words.size === 3 && draggedDown !== before && draggedUp !== draggedDown && /half height/.test(pageHandle || '') && /hidden|none/.test(controlsWithPage || '') && !/hidden|none/.test(controlsAfterClose || '') && /minimi[sz]ed/.test(controlsWithHistory || ''),
+    );
+    // the arrow keys on a handle
+    await go(s, '', 6000);
+    await p.focus(handle);
+    const keys = [await heightWord(handle)];
+    for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowDown']) {
+      await p.keyboard.press(k);
+      await p.waitForTimeout(400);
+      keys.push(`${k}: ${await heightWord(handle)}`);
+    }
+    await go(s, '#c=copper&m=production&sel=commodity:copper', 8000);
+    await p.waitForSelector('aside.detail-panel.open', { timeout: 30000 });
+    await p.focus('.detail-sheet-head .sheet-handle');
+    const keysPage = [await heightWord('.detail-sheet-head .sheet-handle')];
+    for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown']) {
+      await p.keyboard.press(k);
+      await p.waitForTimeout(400);
+      keysPage.push(`${k}: ${await heightWord('.detail-sheet-head .sheet-handle')}`);
+    }
+    const w3 = (a) => a.map((x) => (/(minimi[sz]ed|half height|full height)/.exec(x) || [])[1]);
+    const c = w3(keys);
+    say('key:sheet', 'focused the handle of the Controls sheet and of a page, pressed the up and down arrow keys', { controls: keys, page: keysPage }, c[1] === 'full height' && c[2] === 'full height' && c[3] === 'half height' && c[5] === 'minimised' && w3(keysPage)[2] === 'full height');
+    // "/" on a phone opens the search over the screen; Escape closes it from the field
+    await go(s, '', 6000);
+    await p.evaluate(() => document.activeElement?.blur());
+    await p.keyboard.press('/');
+    await p.waitForTimeout(800);
+    const slashOpen = await snapshot(p);
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(600);
+    const slashClosed = await snapshot(p);
+    say('key:slash', '390x844: pressed the slash key with the focus on the page, then Escape', { afterSlash: slashOpen, afterEscape: slashClosed }, slashOpen.open.includes('search') && !slashClosed.open.includes('search') && /Search/.test(slashClosed.focus));
+    // the price chart: a tap reads the value at that point
+    await go(s, '#c=copper&m=production', 7000);
+    await p.tap('button[aria-label=Prices]');
+    await p.waitForSelector('.pd.open', { timeout: 30000 });
+    await p.waitForSelector('.pd-chart .u-over', { timeout: 30000 });
+    await p.waitForTimeout(5000);
+    const cb = await p.locator('.pd-chart .u-over').boundingBox();
+    const read = () => p.evaluate(() => document.querySelector('.pd-read')?.innerText.replace(/\s+/g, ' ').slice(0, 110));
+    const pt = [cb.x + cb.width * 0.4, cb.y + cb.height * 0.5];
+    await touch('touchStart', [pt]);
+    await p.waitForTimeout(500);
+    const whileTouching = await read();
+    await touch('touchEnd', []);
+    await p.waitForTimeout(900);
+    const afterTheTap = await read();
+    say('phone:charts', 'opened Prices, put a finger on the chart (the readout is read with the finger down, and again after it is lifted)', { fingerDown: whileTouching, fingerLifted: afterTheTap }, /AT CURSOR/i.test(whileTouching || ''));
+
+    // the map by touch, zoomed in far enough for a finger to move it
+    await go(s, '', 7000);
+    await jump(p, { zoom: 4.5 });
+    await p.waitForTimeout(800);
+    const t0 = await mapInfo(p);
+    const swipe = async (from, to, steps = 12) => {
+      await touch('touchStart', [from]);
+      for (let i = 1; i <= steps; i++) {
+        await touch('touchMove', [[from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps]]);
+        await T(30);
+      }
+      await touch('touchEnd', []);
+      await p.waitForTimeout(700);
+    };
+    await swipe([250, 250], [100, 200]);
+    const t1 = await mapInfo(p);
+    say('map:pan', '390x844 touch: dragged one finger across the map at zoom 4.5', { before: t0, after: t1 }, t1.lng !== t0.lng || t1.lat !== t0.lat);
+    await cdp.send('Input.synthesizePinchGesture', { x: 195, y: 250, scaleFactor: 2.2, relativeSpeed: 300, gestureSourceType: 'touch' });
+    await p.waitForTimeout(900);
+    const t2 = await mapInfo(p);
+    await cdp.send('Input.synthesizePinchGesture', { x: 195, y: 250, scaleFactor: 0.5, relativeSpeed: 300, gestureSourceType: 'touch' });
+    await p.waitForTimeout(900);
+    const t3 = await mapInfo(p);
+    say('map:zoom', '390x844 touch: pinched out and in', { before: t1.zoom, afterPinchOut: t2.zoom, afterPinchIn: t3.zoom }, t2.zoom > t1.zoom && t3.zoom < t2.zoom);
+    await p.click('button.reset-view');
+    await settledInfo(p);
+    // a twist of two fingers does not rotate; two fingers dragged up or down tilt
+    const cx = 195;
+    const cy = 260;
+    const r = 60;
+    const at = (deg) => [[cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)], [cx - r * Math.cos((deg * Math.PI) / 180), cy - r * Math.sin((deg * Math.PI) / 180)]];
+    await touch('touchStart', at(0));
+    for (let d = 5; d <= 60; d += 5) {
+      await touch('touchMove', at(d));
+      await T(30);
+    }
+    await touch('touchEnd', []);
+    await p.waitForTimeout(800);
+    const twist = await mapInfo(p);
+    const pair = (dy) => [[cx - 50, 300 + dy], [cx + 50, 300 + dy]];
+    await touch('touchStart', pair(0));
+    for (let d = -5; d >= -100; d -= 5) {
+      await touch('touchMove', pair(d));
+      await T(30);
+    }
+    await touch('touchEnd', []);
+    await p.waitForTimeout(800);
+    const tilt = await mapInfo(p);
+    say('map:rotation', '390x844 touch: twisted two fingers by 60 degrees; dragged two fingers up', { afterTwist: { bearing: twist.bearing, pitch: twist.pitch }, afterTwoFingersUp: { bearing: tilt.bearing, pitch: tilt.pitch } }, twist.bearing === 0 && Math.abs(tilt.pitch) > 0);
+    // a tap on a country opens its page and shows no tooltip
+    await go(s, '#c=crude-oil', 8000);
+    const sa = await p.evaluate(async () => {
+      const { getMap } = await import('/src/map/controller.ts');
+      const q = getMap().project([45, 24]);
+      return [q.x, q.y];
+    });
+    await p.touchscreen.tap(sa[0], sa[1]);
+    await p.waitForTimeout(3000);
+    const tap = await p.evaluate(() => ({ hash: decodeURIComponent(location.hash), tooltip: (() => { const t = document.querySelector('.tooltip'); return !!t && getComputedStyle(t).display !== 'none' && !!t.textContent.trim(); })() }));
+    say('map:hover', '390x844 touch: tapped Saudi Arabia', tap, /sel=country:/.test(tap.hash) && !tap.tooltip);
+    const stp = await storageOf(p);
+    say('about:storage', '390x844 touch: read the browser stores at the end of the phone group', stp, storageOk(stp));
+    await s.ctx.close();
+
+    // a tablet: the columns
+    const t = await scene(browser, 820, 1180, '', { wait: 7000 });
+    const tp = t.p;
+    const box = (sel) => tp.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) }; }, sel);
+    const start = { controls: await box('.side-panel'), legendOpen: await tp.evaluate(() => (document.querySelector('.legend-dock')?.innerText.trim().length ?? 0) > 40) };
+    await go(t, '#c=copper&m=production&sel=commodity:copper', 8000);
+    await tp.waitForSelector('aside.detail-panel.open', { timeout: 30000 });
+    await tp.waitForTimeout(1500);
+    const withPage = { controls: await box('.side-panel'), page: await box('aside.detail-panel.open'), controlsClass: await tp.evaluate(() => document.querySelector('.side-panel')?.className ?? '') };
+    await tp.click('.side-panel .panel-head');
+    await tp.waitForTimeout(900);
+    const unfolded = await box('.side-panel');
+    const sa2 = await tp.evaluate(async () => {
+      const { getMap } = await import('/src/map/controller.ts');
+      const q = getMap().project([100, 60]);
+      return [q.x, q.y];
+    });
+    await tp.mouse.click(sa2[0], sa2[1]);
+    await tp.waitForTimeout(3000);
+    const pages = await tp.evaluate(() => document.querySelectorAll('aside.detail-panel.open').length);
+    say(
+      'tablet:columns',
+      '820x1180: read the Controls and the legend, opened a page, pressed the folded Controls, clicked a country with a page open',
+      { start, withAPage: withPage, afterPressingTheFoldedControls: unfolded, pagesOpenAfterASecondClick: pages },
+      !!start.controls && start.controls.left < 40 && start.legendOpen && !!withPage.page && withPage.page.left > 820 / 2 && withPage.controls.width < start.controls.width && !!unfolded && unfolded.width >= start.controls.width - 2 && pages === 1,
+    );
+    const stt = await storageOf(tp);
+    say('about:storage', '820x1180: read the browser stores at the end of the tablet group', stt, storageOk(stt));
+    await t.ctx.close();
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// The keyboard (a desktop screen; the sheet handles and the slash key on a phone are in the group "phone")
+const focusOf = (p) =>
+  p.evaluate(() => {
+    const a = document.activeElement;
+    if (!a || a === document.body) return 'body';
+    const c = typeof a.className === 'string' ? a.className.trim().split(/\s+/)[0] : '';
+    return `${a.tagName.toLowerCase()}[${a.getAttribute('aria-label') || (a.textContent || '').trim().slice(0, 28)}]${c ? '.' + c : ''}`;
+  });
+const searchState = (p) =>
+  p.evaluate(() => {
+    const i = document.querySelector('.search input');
+    const id = i && i.getAttribute('aria-activedescendant');
+    const o = id && document.getElementById(id);
+    return { list: i && i.getAttribute('aria-expanded'), active: o ? o.textContent.trim().slice(0, 40) : null, chip: document.querySelector('.sr-chip')?.textContent.trim() ?? null, value: i ? i.value : null };
+  });
+
+GROUPS.push([
+  'keys',
+  async (browser) => {
+    const s = await scene(browser, 1440, 900, '', { wait: 6000 });
+    const p = s.p;
+    // the slash key
+    await p.evaluate(() => document.activeElement?.blur());
+    await p.keyboard.press('/');
+    await p.waitForTimeout(500);
+    const fromBody = { focus: await focusOf(p), list: await p.getAttribute('.search input', 'aria-expanded') };
+    await p.keyboard.type('x/y');
+    const typed = await p.inputValue('.search input');
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(300);
+    await p.focus('button[aria-label=History]');
+    await p.keyboard.press('/');
+    await p.waitForTimeout(400);
+    const fromButton = await focusOf(p);
+    await p.keyboard.press('Escape');
+    await p.click('button[aria-label=Prices]');
+    await p.waitForSelector('.pd.open', { timeout: 30000 });
+    await p.waitForTimeout(2500);
+    await p.click('.pd-add[aria-haspopup]');
+    await p.waitForTimeout(500);
+    await p.keyboard.press('/');
+    await p.waitForTimeout(300);
+    const inOtherField = { focus: await focusOf(p), value: await p.inputValue('.pd-search') };
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(400);
+    const withModifier = {};
+    for (const k of ['Control+/', 'Alt+/', 'Meta+/']) {
+      await p.evaluate(() => document.activeElement?.blur());
+      await p.keyboard.press(k);
+      await p.waitForTimeout(300);
+      withModifier[k] = await focusOf(p);
+    }
+    await p.click('button[aria-label=About]');
+    await p.waitForSelector('dialog.about[open]', { timeout: 30000 });
+    await p.waitForTimeout(500);
+    await p.keyboard.press('/');
+    await p.waitForTimeout(300);
+    const withAbout = await p.evaluate(() => ({ searchFocused: document.activeElement === document.querySelector('.search input'), value: document.querySelector('.search input').value }));
+    say(
+      'key:slash',
+      '1440x900: pressed the slash key with the focus on the page, on the History button, in the series picker field, with Control, Alt, Meta, and with the About window open',
+      { fromThePage: fromBody, typedXSlashY: typed, fromTheHistoryButton: fromButton, inTheSeriesPickerField: inOtherField, withModifier, withTheAboutWindow: withAbout },
+      /Search the atlas/.test(fromBody.focus) && fromBody.list === 'true' && typed === 'x/y' && /Search the atlas/.test(fromButton) && inOtherField.value.includes('/') && Object.values(withModifier).every((f) => !/Search the atlas/.test(f)) && !withAbout.searchFocused && withAbout.value === '',
+    );
+    await p.keyboard.press('Escape');
+
+    // the keys of the About window
+    await go(s, '', 5000);
+    await p.click('button[aria-label=About]');
+    await p.waitForSelector('dialog.about[open]', { timeout: 30000 });
+    await p.waitForTimeout(500);
+    const tab = () => p.evaluate(() => document.querySelector('[role=tab][aria-selected=true]').textContent.trim());
+    await p.focus('#about-tab-about');
+    const seq = {};
+    for (const k of ['ArrowRight', 'ArrowLeft', 'ArrowLeft', 'End', 'ArrowRight', 'Home']) {
+      await p.keyboard.press(k);
+      await p.waitForTimeout(150);
+      seq[k + (seq[k] ? '#2' : '')] = await tab();
+    }
+    const inside = async (key) => {
+      await p.focus('#about-tab-about');
+      const out = [];
+      for (let i = 0; i < 16; i++) {
+        await p.keyboard.press(key);
+        out.push(await p.evaluate(() => !!document.activeElement.closest('dialog.about')));
+      }
+      return out.every(Boolean);
+    };
+    const tabIn = await inside('Tab');
+    const shiftIn = await inside('Shift+Tab');
+    await p.focus('#about-tab-about');
+    await p.keyboard.press('Shift+Tab');
+    const fromFirst = await focusOf(p);
+    say('key:about-tabs', 'in the About window: pressed the arrow keys, End, Home on a tab; pressed Tab and Shift+Tab sixteen times', { keys: seq, tabStaysInside: tabIn, shiftTabStaysInside: shiftIn, shiftTabFromTheFirstTab: fromFirst }, seq.ArrowRight === 'Guide' && seq.ArrowLeft === 'About' && seq['ArrowLeft#2'] === 'Notices' && seq.End === 'Notices' && seq['ArrowRight#2'] === 'About' && seq.Home === 'About' && tabIn && shiftIn);
+    await p.keyboard.press('Escape');
+
+    // the keys of Search
+    await go(s, '', 5000);
+    await p.click('.search input');
+    await p.waitForSelector('.sr-kind', { timeout: 20000 });
+    await p.waitForTimeout(500);
+    const k0 = await searchState(p);
+    await p.keyboard.press('ArrowDown');
+    const k1 = await searchState(p);
+    await p.keyboard.press('ArrowUp');
+    const k2 = await searchState(p);
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(900);
+    const k3 = await searchState(p);
+    await p.keyboard.press('Backspace');
+    await p.waitForTimeout(500);
+    const k4 = await searchState(p);
+    await p.keyboard.press('Escape');
+    await p.click('.search input');
+    await p.keyboard.type('hormuz');
+    await p.waitForTimeout(900);
+    const k5 = await searchState(p);
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(2500);
+    const k6 = await hashOf(p);
+    say('key:search', 'in the Search field: ArrowDown, ArrowUp, Enter on a kind, Backspace in the empty field, then typed hormuz and pressed Enter', { focusedEmpty: k0.active, afterArrowDown: k1.active, afterArrowUp: k2.active, afterEnterOnAKind: { chip: k3.chip }, afterBackspace: { chip: k4.chip, active: k4.active }, typedHormuz: k5.active, afterEnterOnAResult: k6 }, !!k0.active && k1.active !== k0.active && k2.active === k0.active && !!k3.chip && !k4.chip && /sel=chokepoint:hormuz/.test(k6));
+
+    // a chokepoint marker
+    await go(s, '', 6000);
+    await p.focus('.cp[aria-label="Strait of Hormuz"]');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(2500);
+    const enter = await hashOf(p);
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(1500);
+    await p.focus('.cp[aria-label="Strait of Hormuz"]');
+    const sy0 = await p.evaluate(() => scrollY);
+    await p.keyboard.press('Space');
+    await p.waitForTimeout(2500);
+    const space = { hash: await hashOf(p), scrollY: await p.evaluate(() => scrollY) };
+    say('key:chokepoint', 'focused the Hormuz marker; pressed Enter; Escape; focused it again; pressed Space', { enter, space, scrollYBefore: sy0 }, /sel=chokepoint:hormuz/.test(enter) && /sel=chokepoint:hormuz/.test(space.hash) && space.scrollY === sy0);
+
+    // the page focus: Enter on a result and Space on a marker take the focus to the heading; a click does not
+    const headingFocused = () => p.evaluate(() => document.activeElement?.matches('h2.detail-title, .detail-title') ?? false);
+    await go(s, '', 5000);
+    await p.keyboard.press('Escape');
+    await p.click('.search input');
+    await p.keyboard.type('copper');
+    await p.waitForTimeout(900);
+    await p.keyboard.press('Enter');
+    let viaEnter = false;
+    for (let i = 0; i < 40 && !viaEnter; i++) {
+      await p.waitForTimeout(700);
+      viaEnter = await headingFocused();
+    }
+    await go(s, '', 5000);
+    await p.focus('.cp[aria-label="Strait of Malacca"]');
+    await p.keyboard.press('Space');
+    let viaSpace = false;
+    for (let i = 0; i < 40 && !viaSpace; i++) {
+      await p.waitForTimeout(700);
+      viaSpace = await headingFocused();
+    }
+    await go(s, '', 5000);
+    await p.click('.search input');
+    await p.keyboard.type('hormuz');
+    await p.waitForTimeout(900);
+    await p.click('.sr-opt >> nth=0');
+    await p.waitForTimeout(5000);
+    const viaClick = { headingFocused: await headingFocused(), focus: await focusOf(p), hash: await hashOf(p) };
+    say('key:page-focus', 'opened a page with Enter on a Search result, with Space on a marker, and with a click on a Search result; asked whether the heading holds the focus', { enterOnAResult: viaEnter, spaceOnAMarker: viaSpace, clickOnAResult: viaClick }, viaEnter && viaSpace && !viaClick.headingFocused && /sel=/.test(viaClick.hash));
+
+    // the Year slider (the browser's keys) and Escape from it
+    await go(s, '#c=copper&m=production', 7000);
+    await p.click('button[aria-label=History]');
+    await p.waitForSelector('.tl input[aria-label=Year]', { timeout: 20000 });
+    await p.waitForTimeout(2000);
+    await p.focus('.tl input[aria-label=Year]');
+    const yr = () => p.evaluate(() => +document.querySelector('.tl input[aria-label=Year]').value);
+    const bounds = await p.evaluate(() => { const r = document.querySelector('.tl input[aria-label=Year]'); return [+r.min, +r.max]; });
+    const deltas = {};
+    for (const k of ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp']) {
+      const a = await yr();
+      await p.keyboard.press(k);
+      await p.waitForTimeout(500);
+      deltas[k + (deltas[k] !== undefined ? '#2' : '')] = (await yr()) - a;
+    }
+    await p.keyboard.press('Home');
+    await p.waitForTimeout(500);
+    const home = await yr();
+    const hHome = await hashOf(p);
+    await p.keyboard.press('End');
+    await p.waitForTimeout(500);
+    const end = await yr();
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(800);
+    const tlClosed = await p.evaluate(() => !document.querySelector('.app.tl-open'));
+    say('key:year', 'in History: focused the Year slider; pressed the arrow keys, Page Down, Page Up, Home, End, then Escape', { yearChangeByKey: deltas, home, end, range: bounds, addressAtHome: hHome, timelineClosedByEscape: tlClosed, addressAfter: await hashOf(p) }, deltas.ArrowLeft === -1 && deltas.ArrowRight === 1 && deltas.ArrowDown === -1 && deltas.ArrowUp === 1 && deltas.PageDown < -1 && deltas.PageUp > 1 && home === bounds[0] && end === bounds[1] && new RegExp('y=' + bounds[0]).test(hHome) && tlClosed);
+
+    // the map's own keys
+    await go(s, '', 7000);
+    const A = await mapInfo(p);
+    if (!A) {
+      console.log('-- the map is read through /src/map/controller.ts, which only a dev server serves: key:map is not read');
+    } else {
+      await p.focus('canvas.maplibregl-canvas');
+      const step = async (k) => {
+        const a = await settledInfo(p);
+        await p.keyboard.press(k);
+        await p.waitForTimeout(300);
+        return [a, await settledInfo(p)];
+      };
+      const r = {};
+      for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-', 'Shift+ArrowRight', 'Shift+ArrowUp']) r[k] = await step(k);
+      const d = (k, f) => +(r[k][1][f] - r[k][0][f]).toFixed(2);
+      say(
+        'key:map',
+        'with the map focused: pressed the arrow keys, plus, minus, Shift+Right, Shift+Up',
+        { ArrowLeft: { lng: d('ArrowLeft', 'lng') }, ArrowRight: { lng: d('ArrowRight', 'lng') }, ArrowUp: { lat: d('ArrowUp', 'lat') }, ArrowDown: { lat: d('ArrowDown', 'lat') }, plus: { zoom: d('+', 'zoom') }, minus: { zoom: d('-', 'zoom') }, ShiftRight: { bearing: d('Shift+ArrowRight', 'bearing') }, ShiftUp: { pitch: d('Shift+ArrowUp', 'pitch') } },
+        d('ArrowLeft', 'lng') < 0 && d('ArrowRight', 'lng') > 0 && d('ArrowUp', 'lat') > 0 && d('ArrowDown', 'lat') < 0 && d('+', 'zoom') > 0 && d('-', 'zoom') < 0 && d('Shift+ArrowRight', 'bearing') !== 0 && d('Shift+ArrowUp', 'pitch') > 0,
+      );
+    }
+    await s.ctx.close();
+  },
+]);
+
+// The Tab order at the three sizes, and what the two skip links do
+GROUPS.push([
+  'keys: tab order',
+  async (browser) => {
+    for (const [w, h] of [
+      [1440, 900],
+      [820, 1180],
+      [390, 844],
+    ]) {
+      const s = await scene(browser, w, h, '', { wait: 5500 });
+      const p = s.p;
+      const stops = [];
+      for (let i = 0; i < 12; i++) {
+        await p.keyboard.press('Tab');
+        stops.push(await focusOf(p));
+      }
+      const sha = crypto.createHash('sha1').update(stops.join('|')).digest('hex').slice(0, 10);
+      const skip = stops[0];
+      let extra = {};
+      if (w === 1440) {
+        await p.focus('.skip-link[href="#map"]');
+        await p.keyboard.press('Enter');
+        await p.waitForTimeout(300);
+        extra.enterOnSkipMapMarkers = await focusOf(p);
+        await p.focus('.skip-link[href="#controls"]');
+        await p.keyboard.press('Enter');
+        await p.waitForTimeout(300);
+        extra.enterOnSkipToControls = await p.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.className || a.tagName) + ' in ' + (a.closest('#controls, .side-panel') ? 'the Controls' : 'elsewhere') : null; });
+      }
+      say('key:tab', `${w}x${h}: pressed Tab twelve times from the load (fingerprint ${sha}; the same stops as an earlier run give the same fingerprint)`, { stops, ...extra }, /Skip to controls/i.test(skip) && (w !== 1440 || (/zoom/i.test(extra.enterOnSkipMapMarkers) && /Controls/.test(extra.enterOnSkipToControls))));
+      await s.ctx.close();
+    }
+    // the groups in order, with a page and the price explorer open (opened by the address, so that the first Tab starts from the load)
+    const s = await scene(browser, 1440, 900, '#c=copper&m=production&sel=commodity:copper', { wait: 6000 });
+    const p = s.p;
+    await p.click('button[aria-label=Prices]');
+    await p.waitForSelector('.pd.open', { timeout: 30000 });
+    await p.waitForTimeout(2500);
+    const openHash = await hashOf(p);
+    await go(s, openHash, 8000);
+    await p.waitForSelector('.pd.open', { timeout: 30000 });
+    await p.waitForTimeout(3000);
+    const groups = [];
+    let prev = null;
+    for (let i = 0; i < 260; i++) {
+      await p.keyboard.press('Tab');
+      const g = await p.evaluate(() => {
+        const a = document.activeElement;
+        if (!a || a === document.body) return 'end of the page';
+        const w = (sel, name) => (a.closest(sel) ? name : null);
+        return w('.cp', 'chokepoint markers') || (a.matches('.share-label') ? 'share labels' : null) || (a.classList.contains('skip-link') ? 'link "' + a.textContent.trim() + '"' : null) || w('header.topbar', 'top bar') || w('#controls', 'Controls') || w('aside.detail-panel', 'page') || w('section.pd', 'price explorer') || w('.tl', 'timeline') || (a.classList.contains('maplibregl-canvas') ? 'map' : null) || (a.matches('.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out') ? 'zoom buttons' : null) || (a.matches('.reset-view') ? 'Reset view' : null) || w('.legend-dock', 'legend') || 'other: ' + a.tagName + '.' + a.className;
+      });
+      if (g !== prev) groups.push(g);
+      prev = g;
+      if (g === 'end of the page') break;
+    }
+    const want = ['link "Skip to controls"', 'top bar', 'Controls', 'page', 'price explorer', 'link "Skip map markers"', 'map', 'chokepoint markers', 'share labels', 'zoom buttons', 'Reset view', 'legend'];
+    const idx = want.map((x) => groups.indexOf(x));
+    say('key:tab', '1440x900: with a page and the price explorer open, pressed Tab until the end of the page, noted each change of group', groups, idx.every((i) => i >= 0) && idx.every((v, i) => i === 0 || v > idx[i - 1]));
+    await s.ctx.close();
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// What Escape closes, case by case: the fourteen cases (and the ones marked "x") of the Guide's Escape entry. Each case: what was open before,
+// what is open after each press, and where the focus goes. The expected lists are written from the sentences of the Guide's entry "Escape".
+GROUPS.push([
+  'escape',
+  async (browser) => {
+    const PAGE = '#c=copper&m=production&sel=commodity:copper';
+    const fresh = async (ctx, errs, hash = '', wait = 5500) => {
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => errors.push(String(e).split('\n')[0]));
+      await p.goto(BASE + hash, { waitUntil: 'load' });
+      await p.waitForSelector('canvas.maplibregl-canvas', { timeout: 30000 });
+      await p.waitForTimeout(wait);
+      return p;
+    };
+    const prices = async (p) => {
+      await p.click('button[aria-label=Prices]');
+      await p.waitForSelector('.pd.open', { timeout: 30000 });
+      await p.waitForTimeout(2500);
+    };
+    const picker = async (p) => {
+      await p.click('.pd-add[aria-haspopup]');
+      await p.waitForTimeout(500);
+    };
+    const dd = async (p, i) => {
+      await p.click(`details.dd >> nth=${i} >> summary`);
+      await p.waitForTimeout(500);
+    };
+    const typeIn = async (p, q) => {
+      await p.click('.search input');
+      await p.keyboard.type(q);
+      await p.waitForTimeout(900);
+    };
+    const aboutOpen = async (p) => {
+      await p.click('button[aria-label=About]');
+      await p.waitForSelector('dialog.about[open]', { timeout: 30000 });
+      await p.waitForTimeout(800);
+    };
+    // [id, what is set up, hash, setup, expected open layers after Escape 1, 2, 3 (a list of the tokens), phone]
+    const CASES = [
+      ['1', 'a Controls dropdown open, the focus on its summary', '', async (p) => dd(p, 0), [[]]],
+      ['1b', 'x: a dropdown open, the focus on a control in it', '', async (p) => { await dd(p, 0); await p.evaluate(() => document.querySelector('details.dd[open] .dd-body button, details.dd[open] .dd-body input')?.focus()); await p.waitForTimeout(200); }, [[]]],
+      ['1c', 'x: a page open and a dropdown open with the focus in it', PAGE, async (p) => dd(p, 1), [['page'], []]],
+      ['2', 'a dropdown open, then Prices and the series picker (the focus is in the picker field)', '', async (p) => { await dd(p, 0); await prices(p); await picker(p); }, [['dropdown', 'explorer'], ['dropdown']]],
+      ['2b', 'x: Prices and the picker open, then the focus on a dropdown summary', '', async (p) => { await prices(p); await picker(p); await dd(p, 0); }, [[]]],
+      ['3', 'Search with a query and its list open', '', async (p) => typeIn(p, 'cop'), [[]]],
+      ['3b', 'x: a page open, Search with a query', PAGE, async (p) => typeIn(p, 'cop'), [['page'], []]],
+      ['3d', 'x: the price explorer open, Search with a query', '#c=copper&m=production', async (p) => { await prices(p); await typeIn(p, 'cop'); }, [['explorer'], []]],
+      ['3c', 'x: Search empty with its list of kinds open', '', async (p) => { await p.click('.search input'); await p.waitForTimeout(700); }, [[]]],
+      ['4', 'Search with a kind chosen (a chip)', '', async (p) => { await p.click('.search input'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(700); }, [[]]],
+      ['4b', 'x: a kind chosen and a query typed', '', async (p) => { await p.click('.search input'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(500); await p.keyboard.type('cop'); await p.waitForTimeout(700); }, [[]]],
+      ['5', 'the price explorer with its series picker open', '#c=copper&m=production', async (p) => { await prices(p); await picker(p); }, [['explorer'], []]],
+      ['6', 'the price explorer with the price board open', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); }, [[]]],
+      ['6b', 'x: the price board open, the focus on a button of the board', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); await p.evaluate(() => document.querySelector('.pb button')?.focus()); await p.waitForTimeout(200); }, [[]]],
+      ['7', 'the price explorer alone', '#c=copper&m=production', async (p) => prices(p), [[]]],
+      ['8', 'a page alone, opened by the address', PAGE, async () => {}, [[]]],
+      ['8b', 'x: a page alone, opened with Enter on a Search result', '', async (p) => { await typeIn(p, 'copper'); await p.keyboard.press('Enter'); await p.waitForTimeout(3000); }, [['search'], []]],
+      ['9', 'a page and the price explorer (the page first)', PAGE, async (p) => prices(p), [['page'], []]],
+      ['9b', 'x: the price explorer, then a page opened by Search', '#c=copper&m=production', async (p) => { await prices(p); await typeIn(p, 'Hormuz'); await p.keyboard.press('Enter'); await p.waitForTimeout(3000); }, [['page'], ['search'], []]],
+      ['10', 'the History timeline alone', '', async (p) => { await p.click('button[aria-label=History]'); await p.waitForTimeout(1500); }, [[]]],
+      ['11', 'a page and the History timeline', PAGE, async (p) => { await p.click('button[aria-label=History]'); await p.waitForTimeout(1500); }, [['timeline'], []]],
+      ['12', 'the About window over a page', PAGE, async (p) => aboutOpen(p), [['page'], []]],
+      ['12b', 'x: the About window over a page and the History timeline', PAGE, async (p) => { await p.click('button[aria-label=History]'); await p.waitForTimeout(1200); await aboutOpen(p); }, [['page', 'timeline'], ['timeline'], []]],
+      ['13', 'the About window on the Quality tab with a reason open', '', async (p) => { await aboutOpen(p); await p.click('#about-tab-quality'); await p.waitForTimeout(1500); await p.keyboard.press('Tab'); await p.evaluate(() => document.querySelector('dialog.about .cov-btn[aria-expanded]')?.focus()); await p.waitForTimeout(500); }, [['about'], []]],
+      ['14', 'phone: the search overlay, the focus in its field', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(800); }, [[]], true],
+      ['14b', 'phone: the overlay with a query', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(600); await p.keyboard.type('cop'); await p.waitForTimeout(700); }, [[]], true],
+      ['14c', 'phone: the overlay, the focus on Cancel', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('.sr-cancel')?.focus()); await p.waitForTimeout(200); }, [[]], true],
+      ['14d', 'phone: the overlay with a kind chosen, the focus on the chip', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('.sr-chip')?.focus()); await p.waitForTimeout(200); }, [[]], true],
+    ];
+    for (const phone of [false, true]) {
+      const s = await scene(browser, phone ? 390 : 1440, phone ? 844 : 900, '', { wait: 500 });
+      for (const [id, label, hash, setup, expected] of CASES.filter((c) => !!c[5] === phone)) {
+        let p;
+        try {
+          p = await fresh(s.ctx, null, hash);
+          await setup(p);
+          const seq = await escapes(p, expected.length + 1);
+          const ok = expected.every((want, i) => sameSet(seq[i + 1].open, want));
+          say('key:escape', `${phone ? '390x844' : '1440x900'} case ${id}: ${label}; pressed Escape ${expected.length + 1} times`, `${showSeq(seq)}  [expected after each press: ${expected.map((e) => e.join('+') || 'nothing').join(' ; ')}]`, ok);
+        } catch (e) {
+          say('key:escape', `case ${id}: ${label}`, 'ERROR ' + String(e).split('\n')[0], false);
+        }
+        if (p) await p.close();
+      }
+      await s.ctx.close();
+    }
+  },
+]);
+// @@MORE
+
+(async () => {
+  let browser;
+  try {
+    browser = await launch();
+    const probe = await browser.newPage();
+    await probe.goto(BASE, { waitUntil: 'load', timeout: 20000 });
+    await probe.close();
+  } catch (e) {
+    console.error('Cannot reach ' + BASE + ' or start the browser: ' + String(e).split('\n')[0]);
+    process.exit(2);
+  }
+  const groups = GROUPS;
+  for (const [name, fn] of groups) {
+    if (!want(name)) continue;
+    head(name);
+    try {
+      await fn(browser);
+    } catch (e) {
+      flagged++;
+      console.log(`!! group ${name} | stopped | ${String(e).split('\n')[0]} (${(String(e.stack).match(/guide-run\.cjs:\d+/) || ['?'])[0]})`);
+    }
+  }
+
+  // every id of the Guide has a line
+  head('coverage of the Guide');
+  const s = await scene(browser, 1440, 900, '', { wait: 1500 });
+  const ids = await guideIds(s.p);
+  await s.ctx.close();
+  let missing = [];
+  if (ids) {
+    missing = ids.filter((id) => !named.has(id));
+    console.log(`${ids.length} entries in the Guide, ${ids.length - missing.length} named by a line above` + (missing.length ? `; no line for: ${missing.join(', ')}` : ''));
+  } else console.log('The Guide module could not be read from the server (a dev server serves /src/lib/guide.ts); the coverage was not checked.');
+  if (ONLY) console.log(`(ONLY=${ONLY}: the coverage line counts only the groups that ran)`);
+  console.log(`requests refused because they were outside ${ORIGIN}: hosts ${[...aborted].sort().join(', ') || 'none'}`);
+  console.log(`page errors: ${errors.length}` + (errors.length ? ' ' + JSON.stringify(errors.slice(0, 5)) : ''));
+  console.log(`lines: ${lines.length}, marked "!!": ${flagged}`);
+  await browser.close();
+  process.exitCode = flagged || errors.length || (!ONLY && missing.length) ? 1 : 0;
+})();

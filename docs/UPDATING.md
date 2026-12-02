@@ -699,6 +699,26 @@ What a release does today, in this order:
    - Exit code 0: nothing failed. Exit code 1: a rule failed, or an entry of `provenance-allow.json` of kind `page` excuses nothing
      any more (a full run only): fix the page, or remove the entry; add one only with a reason. Exit code 2: Playwright or the site
      could not be reached.
+
+   **Before a release**, also run `web/scripts/guide-run.cjs`, the hand run of the Guide (the second tab of the About window). GitHub's
+   checks hold no browser, so nothing in them can tell that a sentence of the Guide is still true: `web/scripts/guide.test.mjs`,
+   `web/scripts/guide-keys.test.mjs`, `web/scripts/legend-text.test.mjs`, `web/scripts/scope.test.mjs`, `web/scripts/about-tab.test.mjs`
+   and `web/scripts/no-storage.test.mjs` run in `npm test` and show that a control, a legend entry, a unit or a key handler has an
+   entry, not that the entry still describes what it does. Like `check-provenance.mjs`, it is not part of `npm test` or of any workflow,
+   and Playwright must be installed where it runs (`NODE_PATH` if it is not found, exit code 2 if it is not).
+   - `BASE=<address of a dev server, with the slash> node web/scripts/guide-run.cjs` (default `http://localhost:5173/`; start the server
+     with `cd web && npx vite --port <port> --strictPort`: the script reads the map's own handlers and the Guide's module from it, which a
+     built folder does not serve). Every host but `BASE` is refused, and nothing is written. A full run took 52 minutes on a machine that other jobs kept busy
+     (a load average above twenty on four cores): allow an hour. `ONLY=<word>`
+     runs the groups whose name holds the word (`about`, `screen`, `controls`, `map`, `pages`, `prices`, `phone`, `keys`, `legend`,
+     `escape`); `LEGEND_REF=<folder>` compares the legend's markup in its twenty-two states with files of an earlier run.
+   - It prints one line for each behaviour the Guide describes: the id of the entry of `web/src/lib/guide.ts` it reads against, what was
+     done and what was seen. Read the output against the Guide, entry by entry, as a visitor would: the Escape cases against the entry
+     "Escape", the Tab stops against "Tab", the map's numbers against "Rotation and tilt". A line that starts with `!!` is a case where
+     the sentence of the Guide, or what the script expects from it, no longer holds: correct the sentence in `web/src/lib/guide.ts`
+     (or the interface, if the interface is wrong) and run again. A new entry of the Guide that no line names is listed at the end.
+   - Exit code 0: no line starts with `!!`, every entry has a line and no page error was raised. Exit code 1: one of them did not hold.
+     Exit code 2: Playwright or the server could not be reached.
 6. **The push.** A push to `main` runs `deploy.yml`, which builds the site and publishes it on GitHub Pages.
 
 ### What the build also writes
