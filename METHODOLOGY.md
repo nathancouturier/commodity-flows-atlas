@@ -1935,6 +1935,22 @@ totals of the series by year are the same for every country: they are in one fil
   ratio does not change with the unit; a series converted to a currency has its own months and so its own pattern); it is a figure of the atlas, with the words
   "computed by the Atlas from" and the series' source, it is not in the CSV, which holds the values as published, and the fold's state is not in the address. Like the
   12-month average it is also drawn for the eight daily EIA series, on screen only and never exported, under the credit those series carry.
+  *Volatility.* One more tile, "Volatility", after "High" in the statistics of a single series, gives the realised volatility of the series of the chip over the window
+  in view: the sample standard deviation of the log returns *r* = ln(*v(t)* / *v(t−1)*) between consecutive observations that both lie in the window, times the square
+  root of 12 for a monthly series or of 252 for a daily one, times 100: a percent a year. The standard deviation is the sample one (divided by *n* − 1, with *n* the
+  number of returns). The 252 trading days of a year are a convention of the atlas, not a count of days that a source records. A return is made only between two
+  neighbours of the series: a missing value, a month the series does not carry, or on a daily series a stretch of more than seven days without a quote (the stretch the
+  chart does not join either) is a break, and nothing is filled in. The tile prints the nearest percent, and one decimal below 10 percent ("23%", "8.4%"), under the
+  words "monthly returns" or "daily returns" with the dates of the first and of the last observation used. It prints "—", and says why, for an annual series and for a
+  deviation from a trend or an average (which crosses zero): "not for this series"; for a window that holds a price at or below zero, since the log return of such a
+  price does not exist (the WTI spot price of 20 April 2020 is negative: every window that holds that day has no figure, and the window that starts after it has one;
+  the Thai rice file records some months as zero, and the windows that hold them have none either); and for a window with fewer than 12 returns. The series is the one shown: a price converted to a unit moves by a constant, so its log returns do not
+  change, but a price converted to a currency has the returns of the converted months, and its own figure. Why one figure of the window and not a rolling line: a line
+  of the volatility would need a third unit, a percentage axis, on a chart that already holds two price axes; the one figure is defined in the same way for a monthly and
+  for a daily series and changes with the window (a year, or the whole series). A monthly series is made of monthly averages,
+  which are smoother than the daily prices they average: the figure of a monthly series and that of a daily series of the same benchmark are not the same measure. It
+  describes the movement of the window, it is not a forecast. It is a figure of the atlas, computed in the browser, and it is not in the CSV, which holds the values as
+  published; like the other analysis options it is also given for the eight daily EIA series, on screen only and never exported, under the credit those series carry.
 - Price indices: the 16 indices of the sheet "Monthly Indices" (World Bank, nominal US dollars,
   2010 = 100), the natural gas index and the MUV index. The header of that sheet is spread over four
   rows, so a column is found by the text above it, never by its position, and the builder refuses a

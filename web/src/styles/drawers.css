@@ -593,6 +593,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* the fifth tile (Volatility) takes a row of its own at every width, so that the grid has no hole */
+.pd-tile-wide {
+  grid-column: 1 / -1;
+}
 
 .pd-read {
   display: flex;

@@ -204,3 +204,87 @@ export function seasonalPattern(
 }
 
 const mean = (a: number[]): number => a.reduce((s, q) => s + q, 0) / a.length;
+
+// ---------------------------------------------------------------- the volatility of the window
+
+/** The fewest log returns a window may hold for its volatility to be given. */
+export const VOL_MIN_RETURNS = 12;
+/** The periods of a year the returns are annualised with: 12 months, and 252 trading days (an Atlas convention). */
+export const VOL_MONTHLY_PERIODS = 12;
+export const VOL_DAILY_PERIODS = 252;
+/** A daily return is not made across more days than the chart joins (GAP_DAYS in lib/prices.ts): the stretch is a break, not a long return. */
+export const VOL_MAX_GAP_DAYS = 7;
+/** What the tile is called, what it counts in, and what it says when it has no figure (statements, never an instruction). */
+export const VOL_LABEL = 'Volatility';
+export const VOL_UNIT = 'a year';
+export const VOL_NOTE_FEW = `fewer than ${VOL_MIN_RETURNS} returns`;
+export const VOL_NOTE_NONE = 'not for this series';
+export const VOL_NOTE_ZERO = 'a price in view is at or below zero';
+/** The tile's title: the definition in one sentence. */
+export const VOL_TITLE = `Standard deviation of the log returns between consecutive observations in the visible window, annualised (${VOL_MONTHLY_PERIODS} monthly or ${VOL_DAILY_PERIODS} daily periods a year)`;
+
+export interface Volatility {
+  /** percent a year */
+  value: number;
+  /** the number of log returns used */
+  n: number;
+  /** seconds of the first and of the last observation used */
+  first: number;
+  last: number;
+}
+
+/**
+ * The volatility of a series over the window `win` (seconds), or null.
+ * The log returns ln(v(t) / v(t-1)) are taken between consecutive observations that both lie in the window: a null value breaks the
+ * chain, so does a month the series does not carry (monthly) or a stretch of more than 7 days without a quote (daily); nothing is
+ * filled in. The volatility is the sample standard deviation (n - 1) of those returns times the square root of 12 (monthly) or
+ * of 252 (daily), times 100. Null for an annual series, for a window that holds a value at or below zero (a log return of it does not
+ * exist) and for fewer than 12 returns.
+ */
+export function volatility(x: number[], v: (number | null)[], freq: 'D' | 'M' | 'A', win: { min: number; max: number }): Volatility | null {
+  if (freq === 'A') return null;
+  const lo = win.min - 1;
+  const hi = win.max + 1;
+  const r: number[] = [];
+  let first: number | null = null;
+  let last = 0;
+  for (let i = 0; i < x.length; i++) {
+    if (x[i] < lo) continue;
+    if (x[i] > hi) break;
+    const q = v[i];
+    if (q == null) continue;
+    if (!(q > 0)) return null;
+    if (i === 0 || x[i - 1] < lo) continue;
+    const p = v[i - 1];
+    if (p == null) continue;
+    const joined = freq === 'M' ? monthOf(x[i]) === monthOf(x[i - 1]) + 1 : x[i] - x[i - 1] <= VOL_MAX_GAP_DAYS * DAY_S;
+    if (!joined || !(p > 0)) continue;
+    first ??= x[i - 1];
+    last = x[i];
+    r.push(Math.log(q / p));
+  }
+  if (r.length < VOL_MIN_RETURNS) return null;
+  const m = mean(r);
+  const sd = Math.sqrt(r.reduce((s, q) => s + (q - m) * (q - m), 0) / (r.length - 1));
+  return { value: 100 * sd * Math.sqrt(freq === 'M' ? VOL_MONTHLY_PERIODS : VOL_DAILY_PERIODS), n: r.length, first: first!, last };
+}
+
+/**
+ * What the tile shows for a series over the window: the volatility, and where it has none, the statement that says why. A deviation
+ * (it crosses zero) is told by the caller, which knows the series' unit.
+ */
+export function volatilityOf(d: LoadedSeries, win: { min: number; max: number }, deviation: boolean): { vol: Volatility | null; note: string } {
+  if (deviation || d.meta.freq === 'A') return { vol: null, note: VOL_NOTE_NONE };
+  const vol = volatility(d.x, d.v, d.meta.freq, win);
+  if (vol) return { vol, note: '' };
+  const lo = win.min - 1;
+  const hi = win.max + 1;
+  const zero = d.x.some((t, i) => t >= lo && t <= hi && d.v[i] != null && !(d.v[i]! > 0));
+  return { vol: null, note: zero ? VOL_NOTE_ZERO : VOL_NOTE_FEW };
+}
+
+/** The figure of the tile: the nearest percent, and one decimal below 10 percent ("23%", "8.4%"). */
+export function fmtVolatility(value: number): string {
+  const r = Math.round(value * 10) / 10;
+  return r < 10 ? `${r.toFixed(1)}%` : `${Math.round(value).toLocaleString('en-US')}%`;
+}

@@ -6,13 +6,15 @@
  * browser storage.
  * The seasonal pattern (the same module, the fold in components/SeasonalFold.tsx) is worked on made series whose pattern is built in
  * the comments, and on the published files against a plain loop of this test's own that shares no code with the module.
+ * The volatility of the window (the same module, one tile of the statistics) is worked on two returns by hand and on the published files
+ * against a loop of this test's own; no figure of a file is typed.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { AVG_DAYS, AVG_DEFINITION, AVG_LABEL, AVG_MIN_QUOTES, AVG_MONTHS, AVG_SUFFIX, AVG_NOT_ANNUAL, SEASON_FEW, SEASON_LABEL, SEASON_MEASURE, SEASON_MIN_QUOTES, SEASON_MIN_YEARS, SEASON_NOT_ANNUAL, averageGaps, averageOf, movingAverage12, seasonalPattern } from '../src/lib/priceAnalysis.ts';
+import { AVG_DAYS, AVG_DEFINITION, AVG_LABEL, AVG_MIN_QUOTES, AVG_MONTHS, AVG_SUFFIX, AVG_NOT_ANNUAL, SEASON_FEW, SEASON_LABEL, SEASON_MEASURE, SEASON_MIN_QUOTES, SEASON_MIN_YEARS, SEASON_NOT_ANNUAL, VOL_DAILY_PERIODS, VOL_LABEL, VOL_MAX_GAP_DAYS, VOL_MIN_RETURNS, VOL_MONTHLY_PERIODS, VOL_NOTE_FEW, VOL_NOTE_NONE, VOL_NOTE_ZERO, VOL_TITLE, VOL_UNIT, averageGaps, averageOf, fmtVolatility, movingAverage12, seasonalPattern, volatility, volatilityOf } from '../src/lib/priceAnalysis.ts';
 import { AVERAGE_DASH, isDashed } from '../src/lib/palette.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -457,6 +459,238 @@ test('seasonal: the window decides the months, the file decides the margins', ()
   assert.ok(wide && wide.years === 5, 'five years in the window, five contribute');
 });
 
+// ---------------------------------------------------------------- the volatility of the window
+
+/**
+ * A made price series whose log returns are the given ones: the price after each return is the one before times e^r, from 100.
+ * Two worked returns: +0.1 then -0.1, six times over, so that 12 returns stand in 13 months (January 2020 to January 2021).
+ * Their mean is 0, the sum of their squares is 12 x 0.01 = 0.12, the sample variance is 0.12 / 11 = 0.0109090..., the standard
+ * deviation 0.104447..., and times the square root of 12 (3.464101...) it is 0.361814..., that is 36.18 percent a year.
+ * With n instead of n - 1 it would be 0.1 x 3.4641 = 34.64.
+ */
+const made = (returns) => returns.reduce((a, r) => [...a, a.at(-1) * Math.exp(r)], [100]);
+const SWING = Array.from({ length: 12 }, (_, i) => (i % 2 === 0 ? 0.1 : -0.1));
+const EVERYWHERE = { min: -1e12, max: 1e12 };
+
+test('volatility: two returns of +0.1 and -0.1, six times over, give the sample standard deviation times the root of 12', () => {
+  const v = made(SWING);
+  assert.equal(v.length, 13);
+  const got = volatility(months(13), v, 'M', EVERYWHERE);
+  assert.equal(got.n, 12);
+  near(got.value, 100 * Math.sqrt(0.12 / 11) * Math.sqrt(12), 'the hand-worked figure');
+  assert.ok(Math.abs(got.value - 36.1814) < 1e-3, 'about 36.18 percent, worked above');
+  assert.ok(Math.abs(got.value - 34.641) > 1, 'not the population standard deviation (n, not n - 1)');
+  assert.equal(got.first, months(13)[0]);
+  assert.equal(got.last, months(13)[12]);
+});
+
+test('volatility: a constant series gives 0, and a series that grows by one rate every month too (the returns are all alike)', () => {
+  assert.equal(volatility(months(13), Array(13).fill(7), 'M', EVERYWHERE).value, 0);
+  const g = volatility(months(13), made(Array(12).fill(0.02)), 'M', EVERYWHERE);
+  assert.ok(g.value < 1e-9, 'the sample standard deviation of equal returns is 0');
+});
+
+test('volatility: fewer than 12 returns give null, 12 give a figure', () => {
+  assert.equal(VOL_MIN_RETURNS, 12);
+  assert.equal(volatility(months(12), made(SWING.slice(0, 11)), 'M', EVERYWHERE), null, '11 returns');
+  assert.notEqual(volatility(months(13), made(SWING), 'M', EVERYWHERE), null, '12 returns');
+});
+
+test('volatility: a daily series uses the root of 252, not of 12', () => {
+  const x = Array.from({ length: 13 }, (_, i) => i * DAY);
+  const got = volatility(x, made(SWING), 'D', EVERYWHERE);
+  near(got.value, 100 * Math.sqrt(0.12 / 11) * Math.sqrt(252), 'the same returns, annualised with 252');
+  assert.equal(VOL_DAILY_PERIODS, 252);
+  assert.equal(VOL_MONTHLY_PERIODS, 12);
+  const m = volatility(months(13), made(SWING), 'M', EVERYWHERE);
+  near(got.value / m.value, Math.sqrt(252 / 12), 'the ratio of the two annualisations');
+});
+
+test('volatility: an annual series gives null', () => {
+  const x = Array.from({ length: 20 }, (_, i) => Date.UTC(2000 + i, 0, 1) / 1000);
+  assert.equal(volatility(x, made(Array.from({ length: 19 }, (_, i) => (i % 2 ? 0.1 : -0.1))), 'A', EVERYWHERE), null);
+  assert.deepEqual(volatilityOf({ meta: { id: 'a', name: 'A', freq: 'A' }, x, v: Array(20).fill(1) }, EVERYWHERE, false), { vol: null, note: VOL_NOTE_NONE });
+});
+
+test('volatility: a window that holds a value at or below zero gives null, whether the value is the first, a middle one or the last', () => {
+  for (const bad of [0, -3]) {
+    for (const at of [0, 6, 12]) {
+      const v = made(SWING);
+      v[at] = bad;
+      assert.equal(volatility(months(13), v, 'M', EVERYWHERE), null, `a value of ${bad} at ${at}`);
+    }
+  }
+  // the value at or below zero is outside the window: the window's own returns stand (the 12 months after it are positive)
+  const v = [-5, ...made(SWING)];
+  const win = { min: month(2020, 1), max: month(2021, 1) };
+  assert.equal(volatility(months(14), v, 'M', win).n, 12);
+  assert.equal(volatility(months(14), v, 'M', { min: month(2020, 0), max: month(2021, 1) }), null, 'the same series with the zero in view');
+  // the statement says which of the two it is
+  const d = { meta: { id: 'a', name: 'A', freq: 'M' }, x: months(14), v };
+  assert.equal(volatilityOf(d, { min: month(2020, 0), max: month(2021, 1) }, false).note, VOL_NOTE_ZERO);
+  assert.equal(volatilityOf({ ...d, v: made(SWING.slice(0, 5)) , x: months(6) }, EVERYWHERE, false).note, VOL_NOTE_FEW);
+});
+
+test('volatility: a missing value breaks the chain; no return is made across it, and nothing is filled in', () => {
+  // 15 points, 14 returns when whole; the value at index 7 is missing: the returns of index 7 and 8 are gone, 12 remain
+  const v = made([...SWING, 0.1, -0.1]);
+  v[7] = null;
+  const got = volatility(months(15), v, 'M', EVERYWHERE);
+  assert.equal(got.n, 12);
+  // the same value of a series with one more point missing leaves 10 returns: null
+  v[3] = null;
+  assert.equal(volatility(months(15), v, 'M', EVERYWHERE), null);
+  // the returns used are those between neighbours: the standard deviation is that of the returns made by a plain loop
+  const w = made([...SWING, 0.1, -0.1]);
+  w[7] = null;
+  const r = [];
+  for (let i = 1; i < w.length; i++) if (w[i] != null && w[i - 1] != null) r.push(Math.log(w[i] / w[i - 1]));
+  const m = mean(r);
+  const sd = Math.sqrt(r.reduce((a, q) => a + (q - m) ** 2, 0) / (r.length - 1));
+  near(volatility(months(15), w, 'M', EVERYWHERE).value, 100 * sd * Math.sqrt(12), 'the loop of the test');
+});
+
+test('volatility: a month the series does not carry breaks a monthly chain, a stretch of more than 7 days without a quote breaks a daily one', () => {
+  const v = made([...SWING, 0.1, -0.1]);
+  const x = months(15);
+  x.splice(7);
+  const x2 = [...x, ...months(16).slice(8)];
+  assert.equal(x2.length, 15);
+  assert.equal(volatility(x2, v, 'M', EVERYWHERE).n, 13, 'January to July, then September: of 14 returns the one across August is not made');
+  // daily: 20 quotes a day apart, then a gap of 8 days, then 3 more: the return across the gap is not made, the rest are
+  assert.equal(VOL_MAX_GAP_DAYS, 7);
+  const dx = [...Array.from({ length: 20 }, (_, i) => i * DAY), ...[0, 1, 2].map((i) => (27 + i) * DAY)];
+  const dv = made([...SWING, 0.1, -0.1, 0.1, -0.1, 0.1, -0.1, 0.1, -0.1, 0.1, -0.1, 0.1, -0.1]).slice(0, 23);
+  assert.equal(volatility(dx, dv, 'D', EVERYWHERE).n, 19 + 2, 'across a gap of 8 days nothing is bridged');
+  const dx7 = [...dx.slice(0, 20), ...[0, 1, 2].map((i) => (26 + i) * DAY)];
+  assert.equal(volatility(dx7, dv, 'D', EVERYWHERE).n, 19 + 3, 'a stretch of 7 days is a return (a weekend and a holiday)');
+});
+
+test('volatility: the window bounds are respected, on the first and last observation both', () => {
+  const x = months(25);
+  const v = made(Array.from({ length: 24 }, (_, i) => (i % 2 ? -0.1 : 0.1)));
+  // observations 5 to 17 (13 points, 12 returns) in view
+  const got = volatility(x, v, 'M', { min: x[5], max: x[17] });
+  assert.equal(got.n, 12);
+  assert.equal(got.first, x[5]);
+  assert.equal(got.last, x[17]);
+  // one month fewer on either side leaves 11 returns
+  assert.equal(volatility(x, v, 'M', { min: x[6], max: x[17] }), null);
+  assert.equal(volatility(x, v, 'M', { min: x[5], max: x[16] }), null);
+  // a wider window uses more returns, and its figure is of the returns in it
+  assert.equal(volatility(x, v, 'M', EVERYWHERE).n, 24);
+  // a series whose swings grow: the volatility of the early window is lower than that of the late one
+  const grow = made(Array.from({ length: 24 }, (_, i) => (i % 2 ? -1 : 1) * (i < 12 ? 0.02 : 0.2)));
+  assert.ok(volatility(x, grow, 'M', { min: x[0], max: x[12] }).value < volatility(x, grow, 'M', { min: x[12], max: x[24] }).value);
+});
+
+test('fmtVolatility: the nearest percent, and one decimal below 10 percent', () => {
+  assert.equal(fmtVolatility(23.4), '23%');
+  assert.equal(fmtVolatility(23.6), '24%');
+  assert.equal(fmtVolatility(8.44), '8.4%');
+  assert.equal(fmtVolatility(0), '0.0%');
+  assert.equal(fmtVolatility(9.96), '10%', 'a figure that rounds up to 10 is written as a whole percent');
+  assert.equal(fmtVolatility(10.2), '10%');
+  assert.equal(fmtVolatility(1234.4), '1,234%');
+});
+
+/**
+ * The volatility again, by plain loops: the observations in the window, in the order of the file, with their neighbours in the file;
+ * a return between two neighbours that are both in view and both have a value (a month later for a monthly file, at most 7 days
+ * later for a daily one). The variance is the textbook (sum of squares - n mean^2) / (n - 1), a form the module does not use.
+ */
+function volReference(x, v, freq, win) {
+  const inView = (i) => x[i] >= win.min - 1 && x[i] <= win.max + 1;
+  const r = [];
+  let first = null;
+  let last = null;
+  for (let i = 0; i < x.length; i++) {
+    if (!inView(i) || v[i] == null) continue;
+    if (v[i] <= 0) return null;
+    if (i === 0 || !inView(i - 1) || v[i - 1] == null) continue;
+    const apart = freq === 'M' ? (yearOf(x[i]) * 12 + calendarMonth(x[i])) - (yearOf(x[i - 1]) * 12 + calendarMonth(x[i - 1])) === 1 : (x[i] - x[i - 1]) / DAY <= 7;
+    if (!apart) continue;
+    r.push(Math.log(v[i] / v[i - 1]));
+    first ??= x[i - 1];
+    last = x[i];
+  }
+  const n = r.length;
+  if (n < 12) return null;
+  const s1 = r.reduce((a, q) => a + q, 0);
+  const s2 = r.reduce((a, q) => a + q * q, 0);
+  const variance = (s2 - (s1 * s1) / n) / (n - 1);
+  return { value: 100 * Math.sqrt(Math.max(variance, 0)) * Math.sqrt(freq === 'M' ? 12 : 252), n, first, last };
+}
+const sameVol = (got, want, msg) => {
+  assert.ok(got && want, `${msg}: both give a figure`);
+  near(got.value, want.value, `${msg}: the value`);
+  assert.deepEqual([got.n, got.first, got.last], [want.n, want.first, want.last], `${msg}: the returns`);
+};
+
+test('copper-m over windows of the file: the module equals the loop of this test, and nothing is typed', () => {
+  const { x, v } = loadFile('copper-m');
+  const last = yearOf(x.at(-1)) - 1;
+  for (const [y0, y1] of [[last - 19, last], [last - 9, last], [last - 2, last - 1], [yearOf(x[0]), yearOf(x[0]) + 4]]) {
+    const win = { min: month(y0, 0), max: month(y1, 11) };
+    sameVol(volatility(x, v, 'M', win), volReference(x, v, 'M', win), `copper-m ${y0} to ${y1}`);
+  }
+  // a window of the last 12 months of the file holds at most 11 returns: no figure
+  const win = { min: x.at(-12), max: x.at(-1) };
+  assert.equal(volReference(x, v, 'M', win), null);
+  assert.equal(volatility(x, v, 'M', win), null);
+  // and a longer window is not the same figure as a shorter one
+  const a = volatility(x, v, 'M', { min: month(last - 19, 0), max: month(last, 11) });
+  const b = volatility(x, v, 'M', { min: month(last - 4, 0), max: month(last, 11) });
+  assert.notEqual(a.value, b.value);
+});
+
+test('brent-d over windows of the file: the module equals the loop of this test, with the root of 252', () => {
+  const { x, v } = loadFile('brent-d');
+  const end = x.at(-1);
+  for (const days of [365, 5 * 365, 15 * 365]) {
+    const win = { min: end - days * DAY, max: end };
+    const want = volReference(x, v, 'D', win);
+    assert.ok(want, `${days} days hold a figure`);
+    sameVol(volatility(x, v, 'D', win), want, `brent-d ${days} days`);
+  }
+  const win = { min: end - 365 * DAY, max: end };
+  const m = volatility(x, v, 'D', win);
+  assert.ok(m.n > 200 && m.n < 300, 'about the trading days of a year');
+});
+
+test('wti-d: a window that holds the day of the negative price gives null, a window after it gives a figure', () => {
+  const { x, v } = loadFile('wti-d');
+  // the day(s) at or below zero are read from the file by a loop, not typed
+  const bad = v.map((q, i) => (q != null && q <= 0 ? i : -1)).filter((i) => i >= 0);
+  assert.ok(bad.length >= 1, 'the file holds a price at or below zero');
+  const t = x[bad[0]];
+  const around = { min: t - 400 * DAY, max: t + 400 * DAY };
+  assert.equal(volReference(x, v, 'D', around), null);
+  assert.equal(volatility(x, v, 'D', around), null);
+  const d = { meta: { id: 'wti-d', name: 'WTI', freq: 'D' }, x, v };
+  assert.equal(volatilityOf(d, around, false).note, VOL_NOTE_ZERO);
+  const after = { min: x[bad.at(-1)] + DAY, max: x.at(-1) };
+  const got = volatility(x, v, 'D', after);
+  assert.ok(got, 'after the day, a figure');
+  sameVol(got, volReference(x, v, 'D', after), 'wti-d after the negative price');
+  const before = { min: x[0], max: t - DAY };
+  sameVol(volatility(x, v, 'D', before), volReference(x, v, 'D', before), 'wti-d before it');
+  // the window that ends on the day, and the one that starts on it, both hold it
+  assert.equal(volatility(x, v, 'D', { min: x[0], max: t }), null);
+  assert.equal(volatility(x, v, 'D', { min: t, max: x.at(-1) }), null);
+});
+
+test('volatilityOf: a deviation, an annual series and a window with too few returns each get a statement, never an instruction', () => {
+  const d = { meta: { id: 'a', name: 'A', freq: 'M' }, x: months(13), v: made(SWING) };
+  assert.deepEqual(volatilityOf(d, EVERYWHERE, true), { vol: null, note: VOL_NOTE_NONE }, 'a deviation crosses zero');
+  const ok = volatilityOf(d, EVERYWHERE, false);
+  assert.equal(ok.note, '');
+  assert.equal(ok.vol.n, 12);
+  for (const note of [VOL_NOTE_FEW, VOL_NOTE_NONE, VOL_NOTE_ZERO]) assert.doesNotMatch(note, /\b(click|tap|press|use|choose|select|try|zoom|widen)\b/i, note);
+  assert.equal(VOL_NOTE_FEW, 'fewer than 12 returns');
+  assert.equal(VOL_NOTE_NONE, 'not for this series');
+});
+
 // ---------------------------------------------------------------- source tests
 
 const drawer = read('../src/components/PriceDrawer.tsx');
@@ -583,4 +817,53 @@ test('the seasonal pattern keeps the module free of storage and colour, and its 
   assert.doesNotMatch(analysis, /#[0-9a-fA-F]{3,8}\b/);
   assert.doesNotMatch(block, /Fewer than|\(100 = no seasonal effect\)/, 'the words are the module\'s');
   assert.doesNotMatch(foldSrc, /Fewer than|\(100 = no seasonal effect\)/);
+});
+
+// ---------------------------------------------------------------- the volatility tile: source tests
+
+const single = drawer.slice(drawer.indexOf('{data.length <= 1 ? ('), drawer.indexOf('<div class="pd-st-g pd-st-cols">'));
+const multi = drawer.slice(drawer.indexOf('<div class="pd-st-g pd-st-cols">'), drawer.indexOf('<SeasonalBlock d={fs}'));
+
+test('the volatility tile is in the single-series statistics only, after High, and reads the displayed series over the window in view', () => {
+  assert.ok(single.length > 200 && multi.length > 200, 'both blocks are found');
+  assert.equal(drawer.match(/label=\{VOL_LABEL\}/g)?.length, 1, 'one tile');
+  assert.ok(single.includes('label={VOL_LABEL}'), 'in the block of one series');
+  assert.ok(single.indexOf('label="High"') < single.indexOf('label={VOL_LABEL}'), 'after High');
+  assert.doesNotMatch(multi, /volat|VOL_|Volatility/i, 'the grid of several series is not changed');
+  assert.match(drawer, /const volat = useMemo\(\(\) => \(fs && win && data\.length <= 1 \? volatilityOf\(fs, win, isDeviation\(fs\.meta\)\) : null\), \[fs, win, data\]\);/, 'the focused series of `data`, over `win`, one series only');
+  assert.doesNotMatch(drawer, /volatilityOf\(loaded|volatility\(loaded/, 'never the published series: the volatility of the price in euros is not that of the price in dollars');
+  assert.match(single, /title=\{VOL_TITLE\}/);
+  assert.match(single, /value=\{volat\.vol \? fmtVolatility\(volat\.vol\.value\) : '—'\}/);
+  assert.match(single, /unit=\{volat\.vol \? VOL_UNIT : undefined\}/);
+  assert.match(single, /\$\{FREQ_WORD\[fs\.meta\.freq\]\} returns, \$\{fmtObsDate\(volat\.vol\.first, fs\.meta\.freq\)\} to \$\{fmtObsDate\(volat\.vol\.last, fs\.meta\.freq\)\}/, 'monthly or daily returns, from the first to the last observation used');
+  assert.match(single, /: volat\.note/, 'the statement of the module when there is no figure');
+});
+
+test('the tile\'s words come from the module and are written once; the drawer draws no line and adds no axis for it', () => {
+  assert.equal(VOL_LABEL, 'Volatility');
+  assert.equal(VOL_UNIT, 'a year');
+  assert.equal(VOL_TITLE, 'Standard deviation of the log returns between consecutive observations in the visible window, annualised (12 monthly or 252 daily periods a year)');
+  assert.doesNotMatch(drawer, /Standard deviation|fewer than 12|not for this series|at or below zero/, 'the drawer holds none of the words');
+  assert.doesNotMatch(drawer.slice(drawer.indexOf('const merged'), drawer.indexOf('const hoverRows')), /volat/i, 'no rolling line on the chart');
+  assert.doesNotMatch(read('../src/lib/priceHash.ts') + read('../src/lib/store.ts'), /volat/i, 'nothing of it in the address');
+});
+
+test('the module: the sample standard deviation (n - 1), the gap is the chart\'s own, and nothing is stored or coloured', () => {
+  const body = analysis.slice(analysis.indexOf('export function volatility('), analysis.indexOf('export function volatilityOf'));
+  assert.match(body, /\/ \(r\.length - 1\)\)/, 'n - 1');
+  assert.doesNotMatch(body, /\/ r\.length\)/, 'not the population form');
+  assert.match(body, /freq === 'M' \? VOL_MONTHLY_PERIODS : VOL_DAILY_PERIODS/);
+  assert.match(body, /if \(!\(q > 0\)\) return null;/, 'a value at or below zero in the window gives none');
+  assert.match(body, /x\[i\] < lo/);
+  assert.match(body, /x\[i\] > hi/);
+  const prices = read('../src/lib/prices.ts');
+  assert.equal(Number(prices.match(/export const GAP_DAYS = (\d+);/)[1]), VOL_MAX_GAP_DAYS, 'the stretch the chart does not join is the stretch no return is made across');
+  assert.doesNotMatch(analysis, /localStorage|sessionStorage|indexedDB/);
+  assert.doesNotMatch(analysis, /#[0-9a-fA-F]{3,8}\b/);
+});
+
+test('the tile takes a row of its own through one rule of the stylesheet, with no colour literal', () => {
+  const css = read('../src/styles/drawers.css');
+  assert.match(css, /\.pd-tile-wide \{\s*grid-column: 1 \/ -1;\s*\}/);
+  assert.match(drawer, /props\.wide \? 'pd-tile pd-tile-wide' : 'pd-tile'/);
 });

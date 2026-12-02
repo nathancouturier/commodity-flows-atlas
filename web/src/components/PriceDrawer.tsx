@@ -14,7 +14,7 @@ import { FAMILY_COLOR, TOUCH } from '../lib/format';
 import { AVERAGE_DASH, EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
 import { altsOf, convLabel, convLine, convertCurrency, convertUnit, convTitle, currencyEligible, firstRateMonth, fxClosingLine, monthLabel, rateNote, type RatesFile, type UnitsFile } from '../lib/priceUnits';
-import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, SEASON_LABEL, SEASON_NOT_ANNUAL, averageOf } from '../lib/priceAnalysis';
+import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, SEASON_LABEL, SEASON_NOT_ANNUAL, VOL_LABEL, VOL_TITLE, VOL_UNIT, averageOf, fmtVolatility, volatilityOf } from '../lib/priceAnalysis';
 import { CsvAction } from './CsvAction';
 import { loadEvents } from '../lib/freight';
 import { eventShownForAny, useAlertEvents } from '../lib/events';
@@ -591,6 +591,8 @@ export function PriceDrawer() {
   const fs = ready ? data[fi] : null;
   const allStats = useMemo(() => (win ? data.map((d) => windowStats(d, win)) : []), [data, win]);
   const stats = allStats[fi] ?? null;
+  // the volatility of the focused series over the window in view, in the units shown (the single-series tiles only)
+  const volat = useMemo(() => (fs && win && data.length <= 1 ? volatilityOf(fs, win, isDeviation(fs.meta)) : null), [fs, win, data]);
   // a figure of nine characters or more (yen or rupees a tonne) takes more of a row than the four columns give it
   const statsWide = data.length > 1 && allStats.some((st, i) => st && [st.last.v, st.min.v, st.max.v].some((v) => fmtSeriesValue(data[i].meta, v).length > 8));
 
@@ -1107,6 +1109,20 @@ export function PriceDrawer() {
                       />
                       <Tile label="Low" value={fmtSeriesValue(fs.meta, stats.min.v)} unit={fs.meta.unit} sub={stats.min.d} />
                       <Tile label="High" value={fmtSeriesValue(fs.meta, stats.max.v)} unit={fs.meta.unit} sub={stats.max.d} />
+                      {volat && (
+                        <Tile
+                          wide
+                          label={VOL_LABEL}
+                          title={VOL_TITLE}
+                          value={volat.vol ? fmtVolatility(volat.vol.value) : '—'}
+                          unit={volat.vol ? VOL_UNIT : undefined}
+                          sub={
+                            volat.vol
+                              ? `${FREQ_WORD[fs.meta.freq]} returns, ${fmtObsDate(volat.vol.first, fs.meta.freq)} to ${fmtObsDate(volat.vol.last, fs.meta.freq)}`
+                              : volat.note
+                          }
+                        />
+                      )}
                     </div>
                   )}
                 </>
@@ -1585,9 +1601,9 @@ function BasisBlock({ data, colors, avg }: { data: LoadedSeries[]; colors: strin
   );
 }
 
-function Tile(props: { label: string; value: string; unit?: string; sub: string; tone?: 'up' | 'down' }) {
+function Tile(props: { label: string; value: string; unit?: string; sub: string; tone?: 'up' | 'down'; title?: string; wide?: boolean }) {
   return (
-    <div class="pd-tile">
+    <div class={props.wide ? 'pd-tile pd-tile-wide' : 'pd-tile'} title={props.title}>
       <div class="pd-tile-l">{props.label}</div>
       <div class={`pd-tile-v num${props.tone ? ' ' + props.tone : ''}`}>
         {props.value}
