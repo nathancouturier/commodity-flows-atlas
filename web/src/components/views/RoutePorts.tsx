@@ -27,7 +27,7 @@ export function RoutePorts({ ports, assets, c, groups }: { ports: string[]; asse
           <Fragment key={`${name}${i}`}>
             {i > 0 && ', '}
             {a && at > 0 ? (
-              <button class="port-link" title={`Open the asset page of ${name}`} onClick={() => select({ kind: 'infra', id: a.slice(at + 1), layer: a.slice(0, at) as InfraType })}>
+              <button class="port-link" title={`Opens the asset page of ${name}`} onClick={() => select({ kind: 'infra', id: a.slice(at + 1), layer: a.slice(0, at) as InfraType })}>
                 {name}
               </button>
             ) : lane ? (

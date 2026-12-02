@@ -357,13 +357,13 @@ class TheDrawerLine(unittest.TestCase):
 
     def test_a_place_is_a_button_of_the_kind_the_route_pages_use_and_selects_the_asset_not_the_series(self):
         self.assertIn('class="port-link"', self.line)
-        self.assertIn("title={`Open the asset page of ${a.n}`}", self.line)
+        self.assertIn("title={`Opens the asset page of ${a.n}`}", self.line)
         self.assertIn("select({ kind: 'infra', id: a.id, layer: a.t })", self.line)
         self.assertNotIn("m.id", self.line)  # the asset's id, never the series'
         self.assertNotRegex(self.line, r"<a\b")
         # the same button as RoutePorts.tsx
         routes = read(ROOT, "web", "src", "components", "views", "RoutePorts.tsx")
-        self.assertIn('class="port-link" title={`Open the asset page of ${name}`}', routes)
+        self.assertIn('class="port-link" title={`Opens the asset page of ${name}`}', routes)
         self.assertIn("select({ kind: 'infra', id:", routes)
 
     def test_the_basis_block_is_drawn_for_a_series_that_has_only_a_place(self):
