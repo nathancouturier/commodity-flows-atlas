@@ -491,11 +491,12 @@ class WeeklyJobRecordsFrozenSeries(unittest.TestCase):
         import fetch_prices as F
 
         fake = self.FakeStatus()
-        saved = {k: getattr(F, k) for k in ("status", "fetch_pink", "fetch_eia", "fetch_freight", "rebuild", "late_series")}
+        saved = {k: getattr(F, k) for k in ("status", "fetch_pink", "fetch_eia", "fetch_fx", "fetch_freight", "rebuild", "late_series")}
         try:
             F.status = fake
             F.fetch_pink = lambda stage: ({"records": 800, "data_to": "2026-10", "state": {}}, None)
             F.fetch_eia = lambda stage: ({"records": 9, "data_to": "2026-11-17", "state": {"last": {}}}, None, 8)
+            F.fetch_fx = lambda stage: (None, "not tested here", False)  # the rates would be downloaded: test_fx_ecb.py
             F.fetch_freight = lambda stage: {s: (None, None, False) for s in F.FREIGHT_SOURCES}
             F.late_series = lambda: late
 
@@ -867,11 +868,12 @@ class ClosedSeries(unittest.TestCase):
                 self.calls.append(("fail", source, str(error)))
 
         fake = Status()
-        saved = {k: getattr(F, k) for k in ("status", "fetch_pink", "fetch_eia", "fetch_freight", "rebuild", "late_series", "closed_series")}
+        saved = {k: getattr(F, k) for k in ("status", "fetch_pink", "fetch_eia", "fetch_fx", "fetch_freight", "rebuild", "late_series", "closed_series")}
         try:
             F.status = fake
             F.fetch_pink = lambda stage: ({"records": 800, "data_to": "2026-10", "state": {}}, None)
             F.fetch_eia = lambda stage: ({"records": 9, "data_to": "2026-11-17", "state": {"last": {}}}, None, 8)
+            F.fetch_fx = lambda stage: (None, "not tested here", False)  # the rates would be downloaded: test_fx_ecb.py
             F.fetch_freight = lambda stage: {s: (None, None, False) for s in F.FREIGHT_SOURCES}
             F.rebuild = lambda: None
             F.late_series = lambda: {}  # a closed series is not late

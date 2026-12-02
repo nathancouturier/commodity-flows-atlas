@@ -57,7 +57,7 @@ EPOCH = date(1970, 1, 1)
 SOURCES_OF = {"faostat-wna": ["faostat", "wna"]}
 # the workflow (.github/workflows/<id>.yml) that reads each registry source; every other source is entered by hand
 JOBS = {
-    "update-prices": ["eia-spot", "wb-pink", "bls", "dallasfed", "nyfed"],
+    "update-prices": ["eia-spot", "wb-pink", "bls", "dallasfed", "nyfed", "ecb-fx"],
     "update-portwatch": ["portwatch", "portwatch-port-traffic"],
     "update-annual": ["usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat", "wna"],
 }
@@ -246,7 +246,7 @@ def jobs(workflows=os.path.join(ROOT, ".github", "workflows")):
 # ----------------------------------------------------------------------------- entries and feed
 # how the feed words the source of a price move: the EIA's spot prices carry the source the EIA gives for them, the others the short
 # names of the price board (web/src/components/PriceBoard.tsx); the id is the default for a source with no word
-SOURCE_WORDS = {"eia-spot": "EIA, source: Refinitiv", "wb-pink": "World Bank", "bls": "BLS", "dallasfed": "Dallas Fed", "nyfed": "New York Fed"}
+SOURCE_WORDS = {"eia-spot": "EIA, source: Refinitiv", "wb-pink": "World Bank", "bls": "BLS", "dallasfed": "Dallas Fed", "nyfed": "New York Fed", "ecb-fx": "ECB"}
 
 
 def reword(line):

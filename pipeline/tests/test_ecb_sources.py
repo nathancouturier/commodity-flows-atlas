@@ -9,6 +9,10 @@ How the licence rule is read: web/src/lib/licence.ts is a TypeScript file with n
 below runs it with node and asks licenceAllows() and licenceShort() about the registry's text. Without node the test is skipped, and a second test reads the
 pattern from the source.
 
+The places a source of the weekly prices job is named (the staleness check, the About window's freshness table and its "Prices" group, the digest's job
+and words, the workflow's `sources`, `steps` and `paths`, the short name of the footnotes) are read here, as test_portwatch_sources.py reads them for the
+port traffic. Before the job has recorded the source once, nothing says it is late or failing.
+
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_ecb_sources.py"
 """
 import json
@@ -18,13 +22,16 @@ import shutil
 import subprocess
 import sys
 import unittest
+from datetime import datetime, timezone
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "common"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "prices"))
 
+import changes as C  # noqa: E402
 import fx  # noqa: E402
 import sources_table  # noqa: E402
+import staleness as S  # noqa: E402
 
 SOURCE = "ecb-fx"
 OLD_COPYRIGHT_ADDRESS = "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html"
@@ -260,6 +267,154 @@ class Methodology(unittest.TestCase):
         self.assertIn("the EU %d" % imp["EU27"], b)
         self.assertIn("The Canadian dollar (%d times among the exporters), the Korean won (%d among the importers) and the Indonesian rupiah (%d among the importers)"
                       % (exp["CAN"], imp["KOR"], imp["IDN"]), b)
+
+
+def stamp(day):
+    return day + "T21:50:00Z"
+
+
+def at(day):
+    return datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+
+
+class WeeklyJobRegistration(unittest.TestCase):
+    def web_rows(self):
+        text = read("web", "src", "lib", "status.ts")
+        block = text[text.index("const TRACKED: Tracked[] = ["):]
+        block = block[:block.index("];")]
+        rows = re.findall(r"\{ key: '([^']+)', sources: \[([^\]]*)\], kind: '([\w-]+)', maxAge: ([\w +]+?)(?:,|\s*\})", block)
+        return {k: ([x.strip(" '") for x in srcs.split(",")], kind, age) for k, srcs, kind, age in rows}
+
+    def workflow(self):
+        return read(".github", "workflows", "update-prices.yml")
+
+    def test_the_staleness_check_tracks_the_rates_like_the_other_monthly_sources_of_the_job(self):
+        self.assertEqual(S.TRACKED[SOURCE], ("month", S.WEEKLY))
+        self.assertEqual(S.TRACKED[SOURCE], S.TRACKED["nyfed"])
+
+    def test_the_freshness_table_holds_the_same_row(self):
+        rows = self.web_rows()
+        self.assertEqual(rows[SOURCE], ([SOURCE], "month", "WEEKLY"))
+        self.assertIn("{ key: 'ecb-fx', sources: ['ecb-fx'], kind: 'month', maxAge: WEEKLY }", read("web", "src", "lib", "status.ts"))
+        # the two tables are the same list of sources; for the sources of the weekly prices job they have the same kind and the same limit
+        self.assertEqual(set(rows), set(S.TRACKED))
+        for key in ("eia-spot", "wb-pink", "bls", "dallasfed", "nyfed", SOURCE):
+            kind, age = S.TRACKED[key]
+            self.assertEqual((rows[key][1], rows[key][2]), (kind, "WEEKLY" if age == S.WEEKLY else None), key)
+
+    def test_the_prices_group_of_the_about_window_names_the_rates(self):
+        text = read("web", "src", "components", "AboutFresh.tsx")
+        m = re.search(r"\{ name: 'Prices', keys: \[([^\]]*)\] \}", text)
+        self.assertIsNotNone(m)
+        self.assertEqual([k.strip(" '") for k in m.group(1).split(",")], ["eia-spot", "wb-pink", "bls", "dallasfed", "nyfed", SOURCE])
+        # every tracked key of the job is in exactly one group
+        self.assertEqual(text.count("'%s'" % SOURCE), 1)
+
+    def test_the_short_name_of_the_footnotes_is_the_ecb(self):
+        self.assertIn("'ecb-fx': 'ECB',", read("web", "src", "components", "ui.tsx"))
+
+    def test_the_digest_knows_the_job_and_has_a_word_for_the_source(self):
+        self.assertIn(SOURCE, C.JOBS["update-prices"])
+        self.assertEqual(C.SOURCE_WORDS[SOURCE], "ECB")
+        self.assertEqual(C.reword("EUR (a price; ecb-fx)"), "EUR (a price; ECB)")
+
+    def test_the_workflow_lists_the_source_in_sources_in_steps_and_both_paths(self):
+        wf = self.workflow()
+        sources = re.search(r'^\s*sources:\s*"([^"]+)"', wf, re.M).group(1).split()
+        self.assertEqual(sources, ["wb-pink", "eia-spot", "bls", "dallasfed", "nyfed", SOURCE, "build-changes"])
+        paths = re.search(r'^\s*paths:\s*"([^"]+)"', wf, re.M).group(1).split()
+        self.assertIn("data/price-tools", paths)
+        self.assertIn("pipeline/cache/fx", paths)
+        for old in ("data/prices", "data/_status", "pipeline/cache/bls", "web/public/changes.atom"):
+            self.assertIn(old, paths)
+        step = re.search(r"^\s*\$\{\{ steps\.update\.outcome \}\} (.+)$", wf, re.M).group(1).split()
+        self.assertEqual(step, ["wb-pink", "eia-spot", "bls", "dallasfed", "nyfed", SOURCE])
+        # the rates are read inside the existing step: no new step, and the same script
+        self.assertEqual(wf.count("run: python pipeline/prices/fetch_prices.py"), 1)
+        self.assertNotIn("run: python pipeline/prices/fx.py", wf)
+        # the comment at the top says what the step reads and how often
+        self.assertIn("one\n# request a month", wf)
+
+    def test_the_registry_says_the_rates_are_read_once_a_month(self):
+        self.assertIn("once a month", ENTRY["access"])
+        self.assertIn("read monthly by the weekly prices job", ENTRY["update"])
+
+    def test_the_downloader_is_the_one_the_other_sources_use(self):
+        src = read("pipeline", "prices", "fetch_prices.py")
+        self.assertIn("from common import fetch, status", src)
+        self.assertIn("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip", src)
+        self.assertIn(os.path.basename(fx.__file__), "fx.py")
+
+    def test_before_its_first_run_the_rates_are_neither_late_nor_failing(self):
+        """A status file that holds no entry for the source says nothing about it (as for the port traffic before its first load): the staleness check
+        skips it, and the freshness table skips a tracked key the file does not hold."""
+        doc = {"sources": {"wb-pink": {"last_success": stamp("2026-12-02"), "data_to": "2026-11", "consecutive_failures": 0}}}
+        r = S.check(doc, now=at("2026-12-05"))
+        self.assertNotIn(SOURCE, r["stale"])
+        self.assertNotIn(SOURCE, r["fresh"])
+        self.assertEqual(r["fresh"], ["wb-pink"])
+        # the status file of the repository, as it stands: whether it holds the source or not, the rates are not reported late by the check at once
+        real = json.loads(read("data", "_status", "updates.json"))
+        out = S.check(real, now=at("2026-12-05"))
+        if SOURCE not in real["sources"]:
+            self.assertNotIn(SOURCE, out["stale"])
+            self.assertNotIn(SOURCE, out["fresh"])
+        # the table of the About window: a tracked key with no entry gets no row, so no "failing" and no "stale" word
+        self.assertIn("if (!src[t.key] || typeof src[t.key] !== 'object') continue;", read("web", "src", "lib", "status.ts"))
+
+    def test_a_first_run_that_fails_is_retrying_not_stale_until_the_alert_threshold(self):
+        """The first runs of the source may fail (the ECB's front may turn the runners away): one or two failures are 'retrying' in the table and
+        not stale for the check; at three the issue opens (the weekly threshold of status.py, unchanged for this source)."""
+        import status
+        self.assertEqual(status.ALERT_AFTER_SOURCE.get(SOURCE, status.ALERT_AFTER), 3)
+        self.assertNotIn(SOURCE, status.MONTHLY_SOURCES)
+        self.assertNotIn(SOURCE, status.BUILD_STEPS)
+        for fails, stale in ((1, False), (2, False), (3, True)):
+            entry = {"last_success": None, "consecutive_failures": fails, "alert_after": 3, "last_error": "download failed: HTTP 403"}
+            r = S.check({"sources": {SOURCE: entry}}, now=at("2026-12-09"))
+            self.assertEqual(SOURCE in r["stale"], stale, fails)
+        # a source that is asked every week and answers "up to date" or "not yet" keeps recording a success, so it does not go stale for want of a request
+        ok = {"last_success": stamp("2026-12-23"), "data_to": "2026-11", "consecutive_failures": 0}
+        self.assertIn(SOURCE, S.check({"sources": {SOURCE: ok}}, now=at("2026-12-30"))["fresh"])
+        self.assertIn(SOURCE, S.check({"sources": {SOURCE: dict(ok, last_success=stamp("2027-01-06"), data_to="2026-12")}}, now=at("2027-01-13"))["fresh"])
+        # a source that stopped being read is stale after 16 days, and one whose month did not come by the 15th of the month after the next is stale
+        self.assertIn("no successful check for 23 days", S.check({"sources": {SOURCE: ok}}, now=at("2027-01-16"))["stale"][SOURCE])
+        late = dict(ok, last_success=stamp("2027-01-13"))
+        self.assertIn(SOURCE, S.check({"sources": {SOURCE: late}}, now=at("2027-01-14"))["fresh"])
+        self.assertIn("the latest month is 2026-11", S.check({"sources": {SOURCE: late}}, now=at("2027-01-16"))["stale"][SOURCE])
+
+
+class WeeklyJobDocuments(unittest.TestCase):
+    def test_the_workflow_table_names_the_rates_and_the_section_exists(self):
+        doc = read("docs", "UPDATING.md")
+        row = [line for line in doc.splitlines() if line.startswith("| `update-prices.yml`")][0]
+        self.assertIn("euro reference rates (ECB, monthly)", row)
+        self.assertIn("### Exchange rates: the weekly prices job reads the ECB once a month", doc)
+        self.assertEqual(doc.count("### Exchange rates"), 1)
+
+    def test_the_section_says_when_it_asks_what_it_refuses_how_to_reseed_and_the_first_dates(self):
+        doc = flat(read("docs", "UPDATING.md"))
+        sec = doc[doc.index("### Exchange rates"):doc.index("## Releasing")]
+        for text in ("the month before the current UTC month", "a success, \"up to date\", with no request", "a success too, \"not yet\"",
+                     "(`fx.check`)", "fewer than 6,500 rows", "more than 0.5%", "recording one failure of `ecb-fx` only",
+                     "the other sources of the job are recorded as they would have been", "not in `rebuild()`",
+                     "The ECB may refuse GitHub's runners", "A site that refuses the downloader", "not worked around",
+                     "pipeline/prices/fx.py --from-zip", "fx.py --build",
+                     "ends at October 2026", "(the 6th: the 1st is a closed day)", "Only confirmed by a real run on GitHub",
+                     "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip", "a pause of 5 seconds"):
+            self.assertIn(text, sec)
+        self.assertIsNone(NO_CLAIM.search(sec))
+        # the by-hand route names the two files that travel together
+        self.assertIn("git add pipeline/cache/fx data/price-tools", read("docs", "UPDATING.md"))
+        # the real-run paragraph lists the first request
+        tail = doc[doc.index("## Only confirmed by a real run on GitHub"):]
+        self.assertIn("the first request to the ECB for the exchange rates", tail)
+
+    def test_the_bullet_of_the_methodology_says_what_a_failure_leaves(self):
+        b = flat(currencies_bullet())
+        self.assertIn("The job asks for the file only when the cache does not hold the month before the current one", b)
+        self.assertIn("A failure of the rates is recorded for the rates alone", b)
+        self.assertIn("the converted series end at the last month that has a rate", b)
 
 
 class DataSources(unittest.TestCase):

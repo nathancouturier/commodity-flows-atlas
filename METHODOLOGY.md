@@ -1875,7 +1875,10 @@ totals of the series by year are the same for every country: they are in one fil
   or one of the other five currencies, it holds fewer than 6,500 rows (it has about 7,100), its last row (the file is newest first) is not dated 4 January 1999, its newest rate
   is older than the last one kept, a value is not a positive number, a currency has no rate in a month after its first, or a month already kept has gone or has moved by more
   than 0.5%. The last rule is an assumption: no page read says that the ECB does not revise a rate it has published, and a change that large is treated as another file. A
-  refusal leaves the cache and the data file as they were, and the converted series end at the last month that has a rate.
+  refusal leaves the cache and the data file as they were, and the converted series end at the last month that has a rate. The job asks for the file only when the cache does not
+  hold the month before the current one: once a month when the file already holds a rate of the new month, and again at the next weekly run when it does not (a file with no rate
+  of the new month yet is not a failure: the cache stays as it is). A failure of the rates is recorded for the rates alone: the price series and the sources they come from are
+  neither held back nor marked late by it.
 - **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
   logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
   in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a

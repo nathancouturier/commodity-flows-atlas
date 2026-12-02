@@ -12,6 +12,10 @@ Sources (each recorded separately in data/_status/updates.json)
             pipeline/cache/bls (freight_indicators.fetch_bls: the current window every week, the history once).
   dallasfed Dallas Fed index of global real economic activity, igrea.xlsx -> raw/dallasfed.
   nyfed     New York Fed Global Supply Chain Pressure Index, gscpi_data -> raw/nyfed.
+  ecb-fx    European Central Bank euro reference rates, eurofxref-hist.zip, read once a month (when the cache of
+            pipeline/cache/fx does not hold the month before the current one) -> that cache and the data file of the rates
+            built from it (both written by pipeline/prices/fx.py). Not a price series and not part of rebuild():
+            a fault in the rates records `ecb-fx` only and never touches wb-pink, eia-spot or the freight sources.
 
 Validation before a downloaded file replaces the previous one in raw/:
   Pink Sheet: opens, has the "Monthly Prices", "Monthly Indices" and "Description" sheets, EVERY column the
@@ -44,6 +48,12 @@ sys.path.insert(0, os.path.join(ROOT, "pipeline", "prices"))
 from common import fetch, status  # noqa: E402
 import freight_indicators as FI  # noqa: E402
 
+FX_IMPORT_ERROR = None
+try:
+    import fx  # noqa: E402
+except Exception as e:  # noqa: BLE001  a fault in the rates module is a failure of `ecb-fx`, never of the price sources
+    fx, FX_IMPORT_ERROR = None, f"{e.__class__.__name__}: {e}"
+
 PINK_PAGE = "https://www.worldbank.org/en/research/commodity-markets"
 PINK_NAME = "CMO-Historical-Data-Monthly.xlsx"
 PINK_LAST_KNOWN = ("https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/"
@@ -52,6 +62,9 @@ EIA_BASE = {"pet": "https://www.eia.gov/dnav/pet/hist_xls/", "ng": "https://www.
 RAW_WB = os.path.join(ROOT, "raw", "worldbank")
 RAW_EIA = os.path.join(ROOT, "raw", "eia-spot")
 DATA_PRICES = os.path.join(ROOT, "data", "prices")
+ECB_ZIP = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
+ECB_MIN_INTERVAL = 5  # the Crawl-delay of the ECB's robots file (one request a month: it only stops a second request being made faster)
+ECB_MAX_SECONDS = 120  # the zip is about 0.6 MB: a download that trickles for longer is stopped, the other sources must still be recorded
 
 
 def pink_candidates():
@@ -168,6 +181,71 @@ def fetch_eia(stage):
     return info, ("; ".join(errors)[:200] if errors else None), updated
 
 
+def fetch_fx(stage, today=None):
+    """The ECB's euro reference rates: (info, error, updated) like the other sources. info is {"records": months in the cache,
+    "data_to": its last month, "asof": the newest rate, "note": "updated", "up to date" or "not yet"}; updated is True when the
+    cache was written. The file is asked for only when the cache does not end at the month before the current UTC month
+    (fx.needed_month): otherwise no request is made. A file that holds no complete month after the cache's own (the ECB had not
+    published a rate of the new month yet) is a success, "not yet", with the cache as it was; it is asked for again at the next run.
+    A refusal of the file (fx.check), a failed download or any other exception is a failure of `ecb-fx` only, with the cache
+    untouched. The data file is built from the cache by build_fx(), after this."""
+    try:
+        if fx is None:
+            raise RuntimeError(f"pipeline/prices/fx.py cannot be imported ({FX_IMPORT_ERROR})")
+        needed, have = fx.needed_month(today), fx.cache_to()
+        if have is not None and have >= needed:
+            cache = fx.read_cache()
+            return {"records": len(fx.months_between(cache["start"], cache["to"])), "data_to": cache["to"], "asof": cache["asof"],
+                    "note": "up to date"}, None, False
+        tmp = os.path.join(stage, fx.ZIP_NAME)
+        size = fetch.download(ECB_ZIP, tmp, kind="zip", min_bytes=100_000, min_interval=ECB_MIN_INTERVAL, max_seconds=ECB_MAX_SECONDS)
+        got = fx.update_from_zip(tmp)
+        print(f"  ECB rates: {got['state']}, {got['records']} months to {got['data_to']}, newest rate {got['asof']} ({size} bytes)")
+        note = "updated" if got["state"] == "updated" else "not yet"
+        return {"records": got["records"], "data_to": got["data_to"], "asof": got["asof"], "note": note}, None, note == "updated"
+    except Exception as e:  # noqa: BLE001
+        if isinstance(e, fetch.FetchError):
+            why = f"download failed: {e}"
+        elif isinstance(e, getattr(fx, "FxRefused", ())):
+            why = f"file refused: {e}"
+        else:
+            why = f"unexpected {e.__class__.__name__}: {e}"
+            traceback.print_exc()
+        print("  ECB rates failed:", why)
+        return None, why[:300], False
+
+
+def fx_snapshot():
+    """The bytes of the two files the rates step writes (None for a file that is not there), to put them back together."""
+    out = {}
+    for path in (fx.CACHE, fx.DATA):
+        try:
+            with open(path, "rb") as fh:
+                out[path] = fh.read()
+        except OSError:
+            out[path] = None
+    return out
+
+
+def fx_restore(snap):
+    for path, data in snap.items():
+        if data is None:
+            if os.path.exists(path):
+                os.remove(path)
+            continue
+        tmp = path + ".tmp"
+        with open(tmp, "wb") as fh:
+            fh.write(data)
+        os.replace(tmp, path)
+
+
+def build_fx():
+    """Write the data file of the rates from the cache, in a step of its own: not part of rebuild(), which restores
+    data/prices. Raises when there is no usable cache."""
+    if fx.build_file() is None:
+        raise RuntimeError("no usable cache of the rates to build the data file from")
+
+
 FREIGHT_SOURCES = ("bls", "dallasfed", "nyfed")
 
 
@@ -264,8 +342,30 @@ def main():
         except Exception as e:  # noqa: BLE001
             eia, eia_err, eia_updated = None, f"unexpected {e.__class__.__name__}: {e}", 0
             traceback.print_exc()
+        # the rates are read in a step of their own: whatever happens here, wb-pink, eia-spot and the freight sources go on as before
+        try:
+            fx_before = fx_snapshot()
+        except Exception:  # noqa: BLE001
+            fx_before = None
+        try:
+            fxinfo, fx_err, fx_updated = fetch_fx(stage)
+        except Exception as e:  # noqa: BLE001
+            fxinfo, fx_err, fx_updated = None, f"unexpected {e.__class__.__name__}: {e}", False
+            traceback.print_exc()
 
         freight = fetch_freight(stage)
+
+    if fxinfo and fx_updated:
+        try:
+            build_fx()
+        except Exception as e:  # noqa: BLE001  the cache and the data file go back together; data/prices is not touched
+            fxinfo, fx_err = None, f"data file not built: {e.__class__.__name__}: {e}"
+            print("  ", fx_err)
+            try:
+                if fx_before is not None:
+                    fx_restore(fx_before)
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()
 
     build_err = None
     stale, closed = {}, {}
@@ -297,6 +397,11 @@ def main():
             status.record_success(src, records=info["records"], data_to=info["data_to"], note="updated" + info.get("note", ""))
         else:
             status.record_failure(src, build_err or err or stale.get(src) or "no data")
+    # last, and alone: the rates have no part in rebuild() nor in the late-series check of the prices
+    if fxinfo and not fx_err:
+        status.record_success("ecb-fx", records=fxinfo["records"], data_to=fxinfo["data_to"], state={"asof": fxinfo["asof"]}, note=fxinfo["note"])
+    else:
+        status.record_failure("ecb-fx", fx_err or "no rates")
     print("done")
 
 

@@ -8,7 +8,7 @@ one GitHub issue.
 
 | Workflow | When (UTC) | What |
 |---|---|---|
-| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices, freight indicators -> `data/prices` |
+| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices, freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
 | `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL, FAOSTAT and WNA (every 80 days), a check of the CEPII BACI version, then the rebuilds that depend on them |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
@@ -647,6 +647,54 @@ refused (the failure above, with the same sentence in its error). What to look a
 in `data/freight/portwatch`: its last `y`, and whether the weekly PortWatch download of that passage was short. The digest has no source of its own in the staleness check: it follows `portwatch`, whose last day
 it carries as `to`.
 
+### Exchange rates: the weekly prices job reads the ECB once a month
+
+`pipeline/prices/fx.py` keeps the monthly means of the European Central Bank's euro reference rates for six currencies (USD, JPY, CNY, INR, AUD, BRL) in
+`pipeline/cache/fx/ecb-monthly.json` (full precision, with the number of rates behind each month) and writes `data/price-tools/fx-monthly.json` from it (five
+significant digits; the price drawer reads that file when a currency is chosen). The module downloads nothing. The weekly job (`fetch_fx` in
+`pipeline/prices/fetch_prices.py`) downloads `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip` through `common/fetch.py` (the same plain
+identification as every other source, a pause of 5 seconds between requests to the ECB, which is the Crawl-delay of its robots file, and a limit of two minutes for
+the download) and hands the file to `fx.update_from_zip`. The source is `ecb-fx` in `data/sources.json` and in the freshness table of the About window ("Prices").
+
+**When it asks.** The job computes the month the cache should hold: the month before the current UTC month. When the cache already ends at that month it records a
+success, "up to date", with no request. Otherwise it downloads the file once. The ECB publishes the rates of a working day in the afternoon, and a month is complete in
+the file only once a rate dated in the next month is there: the first Wednesday run of a month usually has one (and completes the month before). A run that comes before
+the first rate of the new month (the 1st is a Thursday, or the ECB was closed on the 1st, as on 1 January) finds none: that is a success too, "not yet", with the cache as it
+was, and the next run asks again (the Thursday run, then each Wednesday). So a month that comes on time costs one request and a slow one costs a request at each run until
+it comes. A run that records "up to date" or "not yet" writes no rate file: the weekly commit does not change them.
+
+**What it refuses** (`fx.check`), keeping the cache and the data file and recording one failure of `ecb-fx` only: a file that is not a zip with `eurofxref-hist.csv`, a
+header that lacks `Date`, `USD` or one of the five other currencies, fewer than 6,500 rows, a last row (the file is newest first) that is not dated 4 January 1999, a date
+twice, a value that is not a positive number, a newest rate older than the one the cache was made from, a currency with no rate in a month after its first, a month already
+in the cache that has gone or has moved by more than 0.5% (an assumption: no page read says that the ECB never revises a rate). A download that is refused or times out is a
+failure of `ecb-fx` as well, with the downloader's words. Whatever the rates do, the other sources of the job are recorded as they would have been: the rates are read in a
+step of their own (not in `rebuild()`, which restores `data/prices`), the data file is built from the cache afterwards in its own `try` (when that fails, the cache and the data
+file are put back as they were), and the record of `ecb-fx` is written last. The converted series of the drawer end at the last month that has a rate. After three failed
+weekly runs in a row "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
+check says nothing about it and the About window has no row for it until it has a record.
+
+**The ECB may refuse GitHub's runners.** Its front is a distribution-protection service. As for the CEPII refusal (see "A site that refuses the downloader"), this is not
+worked around: the source fails and, after three runs, the issue opens. The update then becomes a step done by hand: download `eurofxref-hist.zip` in a browser, then, from
+the repository root,
+
+```bash
+.venv/bin/python -I pipeline/prices/fx.py --from-zip <the downloaded file> --last-modified "<the Last-Modified header, if the browser shows it>"
+node web/scripts/validate-data.mjs
+git add pipeline/cache/fx data/price-tools
+git commit -m "data: ECB exchange rates"
+git push
+```
+
+(`--read YYYY-MM-DD` gives the day the file was downloaded, the UTC day by default.) The command checks the file as the job does, writes the cache and then the data file, and
+says "not yet" when the file holds no complete month after the cache's own. `fx.py --build` rebuilds the data file from the cache alone, with no file and no request. Until a
+person does it, the status row of `ecb-fx` stays failing and the site keeps its last rates. The two files are committed together: the validator and a test compare the data file
+with what the cache gives.
+
+**First dates.** The cache was seeded from the file of 30 November 2026 and ends at October 2026. The first request is the first weekly run after the job that reads the ECB
+is published: it finds the cache a month short, downloads the file and, when the file holds a rate of December (from 1 December on), adds November; the first Wednesday run of
+January 2027 (the 6th: the 1st is a closed day) adds December. After a run, `data/_status/updates.json` holds `ecb-fx` with `data_to` the last complete month, or a failure
+with the downloader's words. That first request is the one thing only a real run answers (see "Only confirmed by a real run on GitHub").
+
 ## Releasing
 
 A release is a state of the code and of the hand-made layers that the owner decides to number. The weekly and monthly
@@ -760,4 +808,5 @@ results under `!cancelled()`, the concurrency group across three workflows), the
 `raw-annual` artifact (its size, about 350 MB before compression), the nested call deploy -> ci with `soft` and the
 `issues: write` permission it is granted, the issue calls with the real API and permissions, the runner's Python with
 `setup-python` in the watchers, whether commits made with the workflow token keep the schedules alive, and the
-downloads from GitHub's runners with the new identification (checked from a development machine only).
+downloads from GitHub's runners with the new identification (checked from a development machine only), and the first request to the ECB for the exchange rates (the first
+weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates").

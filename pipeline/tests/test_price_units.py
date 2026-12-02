@@ -258,14 +258,15 @@ class TheFile(unittest.TestCase):
         self.keeps_the_file(self.made_index(change), f"{first} is hidden")
 
     def test_the_script_is_run_by_hand_and_nothing_calls_it(self):
-        # a static fault must never turn the weekly prices job red: no builder, no fetcher and no workflow runs it or reads its folder
+        # a static fault must never turn the weekly prices job red: no builder, no fetcher and no workflow runs it or reads its file (the folder
+        # data/price-tools is shared with the exchange rates, which the weekly prices job commits: only the units file and the script are named)
         wired = ["pipeline/prices/build_prices.py", "pipeline/prices/fetch_prices.py"]
         wf = os.path.join(ROOT, ".github", "workflows")
         wired += [os.path.join(".github", "workflows", f) for f in os.listdir(wf)]
         for rel in wired:
             with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
                 text = f.read()
-            self.assertNotRegex(text, r"price-tools|prices/units|import units|from units", rel)
+            self.assertNotRegex(text, r"price-tools/units|units\.json|prices/units|import units|from units", rel)
 
     def test_the_script_types_no_factor(self):
         # a factor is read from the constants; the only numbers the script holds are the digits of its own formatting and the hundred cents of a dollar

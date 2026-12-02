@@ -13,6 +13,9 @@ Its companion eurofxref_hist_excerpt_about.json says what it is. What the number
   March 2005: 21 days, CNY quoted on none of them (N/A): null. April 2005: 21 days, CNY quoted on all of them: sum 224.869, mean 224.869 / 21 = 10.70805.
   May 2005: three days only, so May is not a complete month and is not published.
 
+The weekly step (fetch_prices.fetch_fx and the way main() records it) is tested with a mocked downloader: no request is made here, and a test that finds
+one fails. The cache and the data file are moved into a temporary folder and the status module is a recorder, so nothing under data/_status is written.
+
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_fx_ecb.py"
 """
 import contextlib
@@ -34,6 +37,8 @@ sys.path.insert(0, os.path.join(ROOT, "pipeline", "prices"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 
 import fx  # noqa: E402
+import fetch_prices as F  # noqa: E402
+from common import fetch  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "pipeline", "tests", "fixtures", "eurofxref_hist_excerpt.csv")
 ABOUT = os.path.join(ROOT, "pipeline", "tests", "fixtures", "eurofxref_hist_excerpt_about.json")
@@ -722,6 +727,466 @@ def _month_of_last(series):
     y, m = int(series["start"][:4]), int(series["start"][5:])
     i = y * 12 + m - 1 + len(series["v"]) - 1
     return "%04d-%02d" % (i // 12, i % 12 + 1)
+
+
+# ---------------------------------------------------------------- the weekly step
+
+ECB_ZIP = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
+
+
+def rows_through(end, closed=()):
+    """Made rows up to `end` (a day, included), without the days the ECB was closed: what the file holds on that day."""
+    return [r for r in made_rows(end=end) if r["Date"] not in closed]
+
+
+class Recorder:
+    """Stands for the status module: what main() records, in order."""
+
+    def __init__(self):
+        self.calls = []
+
+    def get(self, source):
+        return {}
+
+    def record_success(self, source, records=None, data_to=None, note="updated", state=None):
+        self.calls.append(("ok", source, note, data_to, records, state))
+
+    def record_failure(self, source, error, **kw):
+        self.calls.append(("fail", source, str(error)))
+
+    def of(self, *sources):
+        return [c[:3] for c in self.calls if c[1] in sources]
+
+
+class MockedDownloader(Tmp):
+    """The downloader mocked: it writes the zip of the rows the test puts in `serve`, or raises what it puts there, and a request that does not go
+    through download(), or that the test did not expect, fails the test."""
+
+    def setUp(self):
+        super().setUp()
+        quiet = contextlib.redirect_stdout(io.StringIO())  # the step prints what it did, as in the log of the job
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
+        self.stage = os.path.join(self.tmp, "stage")
+        os.makedirs(self.stage)
+        self.requests = []
+        self.serve = None  # the rows the ECB "serves", or an exception
+
+        def download(url, dest, **kw):
+            self.requests.append((url, dest, kw))
+            if isinstance(self.serve, BaseException):
+                raise self.serve
+            if self.serve is None:
+                raise AssertionError("a request was made that the test did not expect: " + url)
+            zip_of(dest, to_text(self.serve))
+            return os.path.getsize(dest)
+
+        def other(*a, **kw):
+            raise AssertionError("a request that does not go through download()")
+
+        for name, repl in (("download", download), ("request", other), ("get_text", other), ("get_json", other), ("head", other)):
+            p = mock.patch.object(fetch, name, repl)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def cache_bytes(self):
+        return read_bytes(self.cache) if os.path.exists(self.cache) else None
+
+    def leftovers(self):
+        found = []
+        for d in (os.path.dirname(self.cache), os.path.dirname(self.data), self.stage):
+            if os.path.isdir(d):
+                found += [f for f in os.listdir(d) if f.endswith((".tmp", ".part"))]
+        return found
+
+
+class WeeklyStep(MockedDownloader):
+    """fetch_prices.fetch_fx and main(), with the downloader mocked."""
+
+    # (a) the cache is current: no request
+    def test_no_request_is_made_when_the_cache_ends_at_the_month_before_the_current_one(self):
+        self.seed()  # ends at 2026-10, the newest rate is of 30 November
+        before = self.cache_bytes()
+        info, err, updated = F.fetch_fx(self.stage, today="2026-11-18")  # needed month: October; the download raises if it is called
+        self.assertEqual((err, updated), (None, False))
+        self.assertEqual((info["note"], info["data_to"], info["asof"]), ("up to date", "2026-10", "2026-11-30"))
+        self.assertEqual(info["records"], len(fx.months_between(fx.START, "2026-10")))
+        self.assertEqual(self.requests, [])
+        self.assertEqual(self.cache_bytes(), before)
+        # the first day of the next month: the month before is November, the cache lacks it
+        self.assertEqual(fx.needed_month("2026-12-01"), "2026-11")
+        self.assertEqual(fx.needed_month("2026-11-30"), "2026-10")
+
+    # (b) the cache is behind: one request, to the ECB's address, through the shared downloader, no identity
+    def test_one_request_is_made_when_it_is_not_and_it_carries_no_identity(self):
+        self.seed()
+        self.serve = rows_through("2026-12-02")
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((err, updated), (None, True))
+        self.assertEqual((info["note"], info["data_to"], info["asof"]), ("updated", "2026-11", "2026-12-02"))
+        self.assertEqual(fx.cache_to(), "2026-11")
+        self.assertEqual(len(self.requests), 1)
+        url, dest, kw = self.requests[0]
+        self.assertEqual(url, ECB_ZIP)
+        self.assertEqual(url, F.ECB_ZIP)
+        self.assertEqual(kw["kind"], "zip")
+        self.assertGreaterEqual(kw["min_interval"], 5)  # the Crawl-delay of the ECB's robots file
+        self.assertGreaterEqual(kw["min_bytes"], 100_000)
+        self.assertLessEqual(kw["max_seconds"], 300)  # a trickling download must not hold the other sources of the run
+        self.assertTrue(dest.startswith(self.stage))
+        # nothing that names the client, the project or a person goes with the request: the downloader's own constant is the only identity
+        self.assertEqual(set(kw), {"kind", "min_bytes", "min_interval", "max_seconds"})
+        for text in [url, repr(kw)]:
+            self.assertIsNone(re.search(r"user-agent|@|atlas|commodity|github|mailto", text, re.I), text)
+        self.assertEqual(self.leftovers(), [])
+
+    def test_the_request_is_the_downloaders_and_the_step_names_no_identity(self):
+        src = read_text(os.path.join(ROOT, "pipeline", "prices", "fetch_prices.py"))
+        body = src[src.index("def fetch_fx("):src.index("def fx_snapshot(")]
+        self.assertIn("fetch.download(ECB_ZIP,", body)
+        self.assertIsNone(re.search(r"user-agent|headers=|requests\.|urllib|mailto|@", body, re.I))
+        self.assertIn('ECB_ZIP = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"', src)
+        self.assertGreaterEqual(F.ECB_MIN_INTERVAL, 5)
+
+    # (c) the download is refused
+    def test_a_refused_download_is_a_failure_of_the_rates_and_the_cache_is_untouched(self):
+        self.seed()
+        before = self.cache_bytes()
+        for error in (fetch.FetchError("HTTP 403 for the ECB's address"), fetch.FetchError("Timeout (timeout) after 4 attempts")):
+            self.serve = error
+            info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+            self.assertEqual((info, updated), (None, False))
+            self.assertRegex(err, r"^download failed: ")
+            self.assertEqual(self.cache_bytes(), before)
+        self.assertEqual(len(self.requests), 2)
+        self.assertEqual(self.leftovers(), [])
+
+    # (d) the file is not the file
+    def test_a_zip_that_check_refuses_is_a_failure_and_the_cache_is_untouched(self):
+        self.seed()
+        before = self.cache_bytes()
+        good = rows_through("2026-12-02")
+        # shorter: the newest 300 days, so the oldest row is no longer the 4 January 1999
+        self.serve = good[:300]
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((info, updated), (None, False))
+        self.assertRegex(err, r"^file refused: ")
+        self.assertEqual(self.cache_bytes(), before)
+
+        # another header: no USD column
+        def other_header(url, dest, **kw):
+            self.requests.append((url, dest, kw))
+            zip_of(dest, to_text(good, header=[c for c in HEADER if c != "USD"]))
+            return 1
+
+        with mock.patch.object(fetch, "download", other_header):
+            info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((info, updated), (None, False))
+        self.assertRegex(err, r"USD")
+        self.assertEqual(self.cache_bytes(), before)
+
+        # a page that is no zip at all
+        def html(url, dest, **kw):
+            with open(dest, "wb") as fh:
+                fh.write(b"<html>blocked</html>")
+            return 20
+
+        with mock.patch.object(fetch, "download", html):
+            info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((info, updated), (None, False))
+        self.assertRegex(err, r"^file refused: ")
+        self.assertEqual(self.cache_bytes(), before)
+        self.assertEqual(self.leftovers(), [])
+
+    # (e) the file holds no rate of a later month: a success
+    def test_a_file_with_no_rate_of_the_new_month_is_a_success_not_yet_and_the_cache_is_untouched(self):
+        self.seed()
+        before = self.cache_bytes()
+        self.serve = rows_through("2026-11-30")  # the ECB has published nothing of December
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-01")
+        self.assertEqual((err, updated), (None, False))
+        self.assertEqual((info["note"], info["data_to"], info["asof"]), ("not yet", "2026-10", "2026-11-30"))
+        self.assertEqual(len(self.requests), 1)
+        self.assertEqual(self.cache_bytes(), before)
+        self.assertEqual(self.leftovers(), [])
+
+    # no cache at all (the file was deleted): the next run reads the whole file
+    def test_with_no_cache_the_step_reads_the_file_once_and_makes_the_cache(self):
+        self.serve = rows_through("2026-12-02")
+        info, err, updated = F.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((err, updated, info["note"], info["data_to"]), (None, True, "updated", "2026-11"))
+        self.assertEqual(len(self.requests), 1)
+
+    # ---- main(): the four situations leave the price sources as they were
+    def run_main(self, fx_today="2026-12-02", rebuild=None, patches=()):
+        rec = Recorder()
+        real = F.fetch_fx
+        rebuilt = []
+        stubs = {
+            "status": rec,
+            "fetch_pink": lambda stage: ({"records": 800, "data_to": "2026-10", "state": {}}, None),
+            "fetch_eia": lambda stage: ({"records": 9, "data_to": "2026-11-17", "state": {"last": {}}}, None, 8),
+            "fetch_freight": lambda stage: {s: ({"records": 5, "data_to": "2026-10"}, None, True) for s in F.FREIGHT_SOURCES},
+            "fetch_fx": lambda stage: real(stage, today=fx_today),
+            "rebuild": (lambda: rebuilt.append(1)) if rebuild is None else rebuild,
+            "late_series": lambda: {},
+            "closed_series": lambda: {},
+        }
+        with contextlib.ExitStack() as stack:
+            for name, value in stubs.items():
+                stack.enter_context(mock.patch.object(F, name, value))
+            for p in patches:
+                stack.enter_context(p)
+            with open(os.devnull, "w") as dn, contextlib.redirect_stdout(dn), contextlib.redirect_stderr(dn):
+                F.main()
+        return rec, rebuilt
+
+    PRICES = [("ok", "wb-pink", "updated"), ("ok", "eia-spot", "updated")]
+    FREIGHT = [("ok", s, "updated") for s in ("bls", "dallasfed", "nyfed")]
+
+    def assert_prices_as_before(self, rec, rebuilt):
+        self.assertEqual(rec.of("wb-pink", "eia-spot"), self.PRICES)
+        self.assertEqual(rec.of("bls", "dallasfed", "nyfed"), self.FREIGHT)
+        self.assertEqual(rebuilt, [1])  # data/prices is rebuilt as it always was
+
+    def test_main_cache_current_records_up_to_date_with_no_request(self):
+        self.seed()
+        rec, rebuilt = self.run_main(fx_today="2026-11-18")
+        self.assert_prices_as_before(rec, rebuilt)
+        self.assertEqual(self.requests, [])
+        (call,) = [c for c in rec.calls if c[1] == "ecb-fx"]
+        self.assertEqual(call[:4], ("ok", "ecb-fx", "up to date", "2026-10"))
+        self.assertEqual(call[4], len(fx.months_between(fx.START, "2026-10")))
+        self.assertEqual(rec.calls[-1][1], "ecb-fx")  # recorded last
+
+    def test_main_stale_cache_reads_the_file_once_builds_the_data_file_and_records_the_month(self):
+        self.seed()
+        fx.build_file()
+        old_data = read_bytes(self.data)
+        self.serve = rows_through("2026-12-02")
+        rec, rebuilt = self.run_main()
+        self.assert_prices_as_before(rec, rebuilt)
+        self.assertEqual(len(self.requests), 1)
+        (call,) = [c for c in rec.calls if c[1] == "ecb-fx"]
+        self.assertEqual(call[:4], ("ok", "ecb-fx", "updated", "2026-11"))
+        self.assertEqual(call[5], {"asof": "2026-12-02"})
+        # the data file was built from the new cache, byte for byte what build() gives
+        self.assertEqual(fx.cache_to(), "2026-11")
+        self.assertEqual(read_bytes(self.data), fx.dumps_data(fx.build(fx.read_cache())).encode("utf-8"))
+        self.assertNotEqual(read_bytes(self.data), old_data)
+
+    def test_main_refused_download_records_one_failure_of_the_rates_and_nothing_else_changes(self):
+        self.seed()
+        fx.build_file()
+        files = (self.cache_bytes(), read_bytes(self.data))
+        self.serve = fetch.FetchError("HTTP 403 for the ECB's address")
+        rec, rebuilt = self.run_main()
+        self.assert_prices_as_before(rec, rebuilt)
+        fails = [c for c in rec.calls if c[0] == "fail"]
+        self.assertEqual([c[1] for c in fails], ["ecb-fx"])
+        self.assertIn("HTTP 403", fails[0][2])
+        self.assertEqual((self.cache_bytes(), read_bytes(self.data)), files)
+
+    def test_main_changed_shape_is_refused_and_nothing_else_changes(self):
+        self.seed()
+        fx.build_file()
+        files = (self.cache_bytes(), read_bytes(self.data))
+        self.serve = rows_through("2026-12-02")[:200]
+        rec, rebuilt = self.run_main()
+        self.assert_prices_as_before(rec, rebuilt)
+        fails = [c for c in rec.calls if c[0] == "fail"]
+        self.assertEqual([c[1] for c in fails], ["ecb-fx"])
+        self.assertIn("file refused", fails[0][2])
+        self.assertEqual((self.cache_bytes(), read_bytes(self.data)), files)
+
+    def test_main_a_file_with_no_new_month_is_a_success_not_yet(self):
+        self.seed()
+        self.serve = rows_through("2026-11-30")
+        rec, rebuilt = self.run_main(fx_today="2026-12-01")
+        self.assert_prices_as_before(rec, rebuilt)
+        (call,) = [c for c in rec.calls if c[1] == "ecb-fx"]
+        self.assertEqual(call[:4], ("ok", "ecb-fx", "not yet", "2026-10"))
+
+    # ---- whatever the rates do, the price sources are recorded as before
+    def test_a_rates_module_that_raises_marks_the_rates_only(self):
+        class Broken:
+            FxRefused = fx.FxRefused
+            CACHE, DATA, ZIP_NAME = fx.CACHE, fx.DATA, fx.ZIP_NAME
+
+            def needed_month(self, today=None):
+                raise RuntimeError("the rates module is broken")
+
+        rec, rebuilt = self.run_main(patches=[mock.patch.object(F, "fx", Broken())])
+        self.assert_prices_as_before(rec, rebuilt)
+        fails = [c for c in rec.calls if c[0] == "fail"]
+        self.assertEqual([c[1] for c in fails], ["ecb-fx"])
+        self.assertIn("RuntimeError", fails[0][2])
+        self.assertIn("broken", fails[0][2])
+
+    def test_a_rates_module_that_cannot_be_imported_marks_the_rates_only(self):
+        rec, rebuilt = self.run_main(patches=[mock.patch.object(F, "fx", None), mock.patch.object(F, "FX_IMPORT_ERROR", "SyntaxError: a made fault")])
+        self.assert_prices_as_before(rec, rebuilt)
+        fails = [c for c in rec.calls if c[0] == "fail"]
+        self.assertEqual([c[1] for c in fails], ["ecb-fx"])
+        self.assertIn("cannot be imported", fails[0][2])
+        self.assertIn("made fault", fails[0][2])
+
+    def test_a_rates_module_that_fails_when_it_is_imported_does_not_stop_the_price_job_from_loading(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("fetch_prices_without_rates", os.path.join(ROOT, "pipeline", "prices", "fetch_prices.py"))
+        mod = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {"fx": None}):  # `import fx` then raises ImportError
+            spec.loader.exec_module(mod)
+        self.assertIsNone(mod.fx)
+        self.assertRegex(mod.FX_IMPORT_ERROR, r"^(ImportError|ModuleNotFoundError): ")
+        info, err, updated = mod.fetch_fx(self.stage, today="2026-12-02")
+        self.assertEqual((info, updated), (None, False))
+        self.assertIn("cannot be imported", err)
+        self.assertEqual(self.requests, [])
+        # and the module that loaded is the one the other tests use
+        self.assertIsNone(F.FX_IMPORT_ERROR)
+
+    def test_a_step_that_raises_outside_fetch_fx_marks_the_rates_only(self):
+        def boom(stage):
+            raise ValueError("outside the step's own try")
+
+        rec, rebuilt = self.run_main(patches=[mock.patch.object(F, "fetch_fx", boom)])
+        self.assert_prices_as_before(rec, rebuilt)
+        fails = [c for c in rec.calls if c[0] == "fail"]
+        self.assertEqual([c[1] for c in fails], ["ecb-fx"])
+
+    def test_a_data_file_that_cannot_be_built_puts_the_cache_back_and_marks_the_rates_only(self):
+        self.seed()
+        fx.build_file()
+        files = (self.cache_bytes(), read_bytes(self.data))
+        self.serve = rows_through("2026-12-02")
+        rec, rebuilt = self.run_main(patches=[mock.patch.object(fx, "build_file", side_effect=OSError("disk full"))])
+        self.assert_prices_as_before(rec, rebuilt)
+        fails = [c for c in rec.calls if c[0] == "fail"]
+        self.assertEqual([c[1] for c in fails], ["ecb-fx"])
+        self.assertIn("disk full", fails[0][2])
+        # the cache and the data file are what they were: the next run asks again
+        self.assertEqual((self.cache_bytes(), read_bytes(self.data)), files)
+        self.assertEqual(fx.cache_to(), "2026-10")
+
+    def test_a_failed_rebuild_of_the_prices_does_not_mark_the_rates(self):
+        self.seed()
+        self.serve = rows_through("2026-12-02")
+
+        def rebuild():
+            raise RuntimeError("build_prices failed: the Pink Sheet changed shape")
+
+        rec, rebuilt = self.run_main(rebuild=rebuild)
+        self.assertEqual([c[:2] for c in rec.calls if c[1] in ("wb-pink", "eia-spot")], [("fail", "wb-pink"), ("fail", "eia-spot")])
+        (call,) = [c for c in rec.calls if c[1] == "ecb-fx"]
+        self.assertEqual(call[:3], ("ok", "ecb-fx", "updated"))
+        self.assertEqual(fx.cache_to(), "2026-11")
+
+    def test_the_rates_are_not_part_of_rebuild_and_are_read_in_a_step_of_their_own(self):
+        import inspect
+
+        for name in ("rebuild", "late_series", "closed_series", "fetch_pink", "fetch_eia", "fetch_freight"):
+            self.assertNotRegex(inspect.getsource(getattr(F, name)), r"fx|ecb", name)
+        main = inspect.getsource(F.main)
+        self.assertLess(main.index("fetch_eia(stage)"), main.index("fetch_fx(stage)"))
+        self.assertLess(main.index("fetch_fx(stage)"), main.index("fetch_freight(stage)"))
+        # the build of the data file is outside the stage block and outside rebuild(); the record of the rates is the last one
+        self.assertLess(main.index("build_fx()"), main.index("rebuild()"))
+        self.assertGreater(main.index('record_success("ecb-fx"'), main.index("record_success(src"))
+        # the rates are in none of the lists of price sources
+        self.assertNotIn("ecb-fx", F.FREIGHT_SOURCES)
+
+
+# ---------------------------------------------------------------- the first dates
+
+class FirstDates(MockedDownloader):
+    """A dry reading of the calendar: the runs of the weekly job (Wednesday 21:43 UTC and Thursday 09:43 UTC) on a made calendar, the cache carried
+    from one run to the next. The ECB publishes the rates of a working day in the afternoon (Central European Time): at 21:43 on a Wednesday the
+    file holds that Wednesday, at 09:43 on a Thursday it holds up to Wednesday. The calendar is made for the test: every weekday is a working day
+    except the days listed; it is not the ECB's."""
+
+    def runs(self, first, last):
+        d = date.fromisoformat(first)
+        while d <= last:
+            if d.weekday() == 2:
+                yield d, d  # Wednesday evening: the file holds this day
+            if d.weekday() == 3:
+                yield d, d - timedelta(days=1)  # Thursday morning: it holds up to the day before
+            d += timedelta(days=1)
+
+    def play(self, first, last, closed=()):
+        """[(run day, file's newest day, 'none' | 'not yet' | 'updated', the cache's month after the run)] for each run."""
+        out = []
+        for day, newest in self.runs(first, date.fromisoformat(last)):
+            before = len(self.requests)
+            self.serve = rows_through(newest.isoformat(), closed)
+            info, err, updated = F.fetch_fx(self.stage, today=day)
+            self.assertIsNone(err, (day, err))
+            asked = len(self.requests) - before
+            out.append((day.isoformat(), newest.isoformat(), "none" if asked == 0 else info["note"], fx.cache_to()))
+        return out
+
+    def test_the_first_request_is_the_first_run_whose_file_holds_a_rate_of_the_new_month(self):
+        # from the cache the seed gives (to October, the newest rate of 30 November) through the Wednesdays and Thursdays of December and January
+        self.seed()
+        self.assertEqual(fx.cache_to(), "2026-10")
+        closed = {"2026-12-25", "2027-01-01"}
+        runs = self.play("2026-12-02", "2027-02-11", closed)
+        by_day = {r[0]: r for r in runs}
+        # Wednesday 2 December: the file holds 1 and 2 December, so November is complete: the one request of the month
+        self.assertEqual(by_day["2026-12-02"][2:], ("updated", "2026-11"))
+        # Thursday 3 December and every run until the new year: the cache holds November, the month before the current one: no request
+        for day, _, did, to in runs:
+            if "2026-12-03" <= day <= "2026-12-31":
+                self.assertEqual((did, to), ("none", "2026-11"), day)
+        # the first Wednesday of January is the 6th (the 1st is closed and no run falls before it): the file holds 4 to 6 January, December is complete
+        first_jan = [r for r in runs if r[0] >= "2027-01-01"][0]
+        self.assertEqual(first_jan[0], "2027-01-06")
+        self.assertEqual(first_jan[2:], ("updated", "2026-12"))
+        self.assertEqual(by_day["2027-01-07"][2], "none")
+        # never ahead of the file: after every run the cache ends at the month before the newest rate's month, or earlier
+        for day, newest, did, to in runs:
+            self.assertLessEqual(to, fx.previous_month(newest[:7]), day)
+        # one request in each month of the window
+        per_month = {}
+        for day, _, did, _ in runs:
+            per_month[day[:7]] = per_month.get(day[:7], 0) + (did != "none")
+        self.assertEqual(per_month, {"2026-12": 1, "2027-01": 1, "2027-02": 1})
+
+    def test_a_run_before_the_first_rate_of_the_month_asks_and_hears_not_yet_then_the_next_run_asks_again(self):
+        """The 1st of a month on a Thursday: the run of the morning finds the file without a rate of the month (the day's rate comes in the
+        afternoon): a success, 'not yet', and the cache as it was; the next Wednesday completes the month."""
+        # 2026-10-01 is a Thursday. The cache ends at July: August is the month the first run of September completes.
+        self.serve = rows_through("2026-08-31")
+        fx.update_from_zip(self.zip(self.serve, name="aug.zip"), read="2026-09-01")
+        self.assertEqual(fx.cache_to(), "2026-07")
+        runs = self.play("2026-09-02", "2026-10-08")
+        by_day = {r[0]: r for r in runs}
+        self.assertEqual(by_day["2026-09-02"][2:], ("updated", "2026-08"))
+        self.assertEqual(by_day["2026-09-03"][2], "none")
+        self.assertEqual(by_day["2026-09-30"][2], "none")
+        self.assertEqual(by_day["2026-10-01"][2:], ("not yet", "2026-08"))  # the file ends on 30 September
+        self.assertEqual(by_day["2026-10-07"][2:], ("updated", "2026-09"))
+        self.assertEqual(by_day["2026-10-08"][2], "none")
+
+    def test_the_ecb_closed_on_the_first_day_of_the_year_gives_not_yet_until_a_rate_of_the_new_year_exists(self):
+        """1 January 2025 was a Wednesday and a closed day: the evening run finds no rate of January, the morning run the next day neither (the
+        rate of the 2nd comes in the afternoon), the next Wednesday completes December."""
+        closed = {"2025-01-01"}
+        self.serve = rows_through("2024-12-31", closed)
+        fx.update_from_zip(self.zip(self.serve, name="dec.zip"), read="2025-01-01")
+        self.assertEqual(fx.cache_to(), "2024-11")
+        runs = self.play("2025-01-01", "2025-01-16", closed)
+        self.assertEqual([(r[0], r[2], r[3]) for r in runs], [
+            ("2025-01-01", "not yet", "2024-11"),
+            ("2025-01-02", "not yet", "2024-11"),
+            ("2025-01-08", "updated", "2024-12"),
+            ("2025-01-09", "none", "2024-12"),
+            ("2025-01-15", "none", "2024-12"),
+            ("2025-01-16", "none", "2024-12"),
+        ])
+        self.assertEqual(fx.needed_month("2025-01-01"), "2024-12")
 
 
 # ---------------------------------------------------------------- the module itself
