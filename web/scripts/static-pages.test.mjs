@@ -32,6 +32,8 @@ const NAME = siteName(site.html);
 const CANONICAL = /<link rel="canonical" href="([^"]+)"/.exec(site.html)[1];
 const KIND_DIR = { commodity: 'commodity', chokepoint: 'passage', vessel: 'vessel-class', route: 'route', event: 'event', country: 'country' };
 
+/** The reason the generator gave for leaving an entry out, for the message of a check that needed its page. */
+const whyNot = (kind, id) => built.warnings.find((w) => w.kind === kind && w.id === id)?.reason ?? 'no warning says why';
 const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const attrs = (html, tag, name) => [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi'))].map((m) => new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(m[0])?.[1]).filter((v) => v !== undefined).map(decode);
@@ -596,6 +598,8 @@ test('a route page and an event page link the pages that exist and name the othe
   assert.match(capesize, /<a href="\.\.\/\.\.\/route\/c3\/">C3 · Tubarao – Qingdao<\/a>/);
   // an event: the date line, the three blocks, the source line with the links, the countries as names, the passages as links
   const ev = built.pages.find((p) => p.dir === 'event' && p.id === 'somali-piracy-2008-2011');
+  // an event that lost its summary or its source is a finding about the data, not about the template
+  if (!dataCheck(Boolean(ev), `static pages: the page of the event somali-piracy-2008-2011 is not written: ${whyNot('event', 'somali-piracy-2008-2011')}`)) return;
   const evHtml = pageHtml(ev);
   assert.match(evHtml, /<p class="lede">Jan 2008 → Dec 2012<\/p>/);
   assert.match(evHtml, /<h2>What happened<\/h2>/);
@@ -763,8 +767,11 @@ test('a profile that cannot be read leaves its country out with one warning, the
   assert.equal(r.warnings.find((w) => w.kind === 'country' && w.id === 'KEN').code, 'unreadable');
   assert.ok(!r.files.get('countries/index.html').includes('/kenya/'));
   assert.ok(!r.files.get('sitemap.xml').includes('/country/kenya/'));
-  assert.ok(!r.files.get('event/somali-piracy-2008-2011/index.html').includes('country/kenya/'));
-  assert.match(r.files.get('event/somali-piracy-2008-2011/index.html'), /<li>Kenya<\/li>/);
+  const evPage = r.files.get('event/somali-piracy-2008-2011/index.html');
+  if (dataCheck(Boolean(evPage), `static pages: the page of the event somali-piracy-2008-2011 is not written: ${whyNot('event', 'somali-piracy-2008-2011')}`)) {
+    assert.ok(!evPage.includes('country/kenya/'));
+    assert.match(evPage, /<li>Kenya<\/li>/);
+  }
   // no list of countries at all, no index of them: no list, no link in the root document
   const none = buildPages({ ...site, countries: null, profiles: {}, warnings: [{ kind: 'data', id: 'data/countries/index.json', code: 'unreadable', reason: 'cannot be read' }] });
   assert.ok(none.pages.every((p) => p.dir !== 'country') && !none.lists.some((l) => l.dir === 'countries'));
@@ -800,7 +807,9 @@ test('the plugin makes the pages once when the build starts, hands the links to 
     const html = plugin.transformIndexHtml.handler(site.html);
     assert.ok(html.includes('<nav aria-label="Pages">') && html.includes('./commodity/copper/'), 'the root document holds the links');
     await plugin.closeBundle();
-    assert.deepEqual(seen, [true], 'the overview file is written before the pages');
+    // a lane file that changed shape leaves no overview file: a finding about the data, whose cause the plugin printed
+    const overviewWarning = lines.find((l) => l.startsWith('::warning::lanes overview: '));
+    if (dataCheck(!overviewWarning, overviewWarning?.replace(/^::warning::/, '') ?? '')) assert.deepEqual(seen, [true], 'the overview file is written before the pages');
     assert.ok(fs.existsSync(path.join(dist, 'commodity/copper/index.html')) && fs.existsSync(path.join(dist, 'pages.css')));
     assert.equal(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'), built.files.get('sitemap.xml'));
 

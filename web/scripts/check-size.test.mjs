@@ -54,6 +54,9 @@ assert.ok(BUDGET.glyphs > 0, 'the glyphs budget exists');
 
 // the static pages: the sum of every .html file other than the root index.html and 404.html, plus pages.css; the largest of those files on its own line
 assert.ok(BUDGET.pages > 0 && BUDGET.pageFile > 0 && BUDGET.pageFile < BUDGET.pages, 'the two page budgets exist');
+// set from a build plus a fifth, rounded up to 100 kB for the total and to 10 kB for one page (the reason is written beside them)
+assert.equal(BUDGET.pages % (100 * 1000), 0, 'the total of the pages is a multiple of 100 kB');
+assert.equal(BUDGET.pageFile % (10 * 1000), 0, 'the largest page is a multiple of 10 kB');
 {
   const root = dist('pages', {
     'assets/x.js': 10,

@@ -3050,9 +3050,7 @@ Three rules decide the order:
 - **A page opened from a link is not delayed by files it does not draw yet.** Whatever the address describes beyond the default view is
   a view that draws other files first; the lane and asset files of the default view are not asked for there.
 
-What the load leaves, because it is not part of this change: the files for a control that starts folded and a page that is not opened
-are still asked for at the start. The Route finder is mounted while folded, so `pairs/coal` and `caveats` are asked for; the History
-bar asks for `alerts`; the whole of `routes.json` and `chokepoints.json` are asked for, because twelve readers need the full objects.
+What the first view still asks for, and what the load does not change, is listed under "What the load leaves" at the end of this section.
 
 On the audit's profile the lane files and the last asset file were received about 1.2 to 1.7 s sooner than without the prefetch, and
 the country shapes 0.4 to 0.7 s later, since they now share the connection with the other files; the map draws its lanes when both are
@@ -3117,7 +3115,7 @@ not the overview (the dev server, a build that could not write it). The rule tha
 which the build and the layer both call.
 
 On the audit's profile, with the first view asking for the one file, the lanes were received about 1.4 to 1.9 s sooner than when it asked
-for the ten lane files, the last asset file about 0.9 to 1.4 s sooner, and the country shapes no later; nine requests fewer. The
+for the ten lane files, the last asset file about 0.9 to 1.4 s sooner, and the country shapes no later. The
 panels and the map canvas were within the noise of the machine. A page opened from a link (a commodity, for instance) asks for the same
 files as before. Measured on 1 December 2026, three runs of each build, one after the other, with the local server and the conditions
 described under "The first view": the figures compare two builds and are not a promise about the public site.
@@ -3272,3 +3270,49 @@ When an id leaves `HELD_BACK` its lines come back by the same rule, with no chan
 
 *What is not claimed.* That the five lines of a block are the most important for the country, or the country's largest, is not said and not claimed; that a
 search engine indexes these pages is not known.
+
+### What the load leaves
+
+The first view asks for fewer files than before and asks for them sooner, but it is not the smallest load the page could have. What is left, on purpose, is
+this, so that a reader of the checks does not take the list of the first view for a list of what is needed:
+
+- **Files asked for at the start that nothing removes.** The Route finder is mounted while it is folded, so `pairs/coal` and `caveats` are asked for; the
+  History bar asks for `alerts`; the whole of `routes.json` and `chokepoints.json` are asked for, because several readers (the layers, the panels, the search)
+  need the full objects, and a lighter file would be a second reading of the same data. Taking them off the first view would gain less than the overview
+  file did and would change when the panels learn what a route is.
+- **A page opened from a link.** A starting address other than the default view asks for nothing early (`OTHER_STARTS_ASK` in `firstViewPlan.ts`): its lane
+  files, its assets and the files of its own page are asked for by the layers and the page when the state needs them, as before. The overview file is used
+  only by the default view.
+- **The overview and the full files can disagree for a few minutes.** The host serves the data files with a short cache lifetime, so a visitor can hold an
+  overview file from one publication and a full lane file from the next. The overview draws itself from its own content and never mixes lanes of two
+  publications; a tooltip opened after a click reads the full file, which may be the newer one.
+- **The stylesheet and the map engine.** The stylesheet is one file and the map engine is loaded with the page, not after the panels: neither was changed. A
+  lighter stylesheet, a font preload (which was measured and moved the first text later) and a map engine loaded after the panels were looked at and are not
+  built; nothing in this section depends on them.
+- **No cache in the browser.** Nothing is kept between two visits: no service worker, no stored copy of a data file, no version in the data addresses.
+- **Pages the build does not write.** A page for each lane, for each asset (port, terminal, mine), for the prices and for the status board is not made. A
+  lane is reached through its route and its commodity; the asset pages are the owner's to decide, and they would carry the terms of the World Port Index,
+  which are not settled.
+
+### What is not claimed
+
+- That a search engine reads the links of a `<noscript>` block in the first document, that it indexes the static pages, or in what time. The pages are listed in
+  a sitemap and linked from the root document and from each other; the sitemap is found only if somebody submits it in a search engine's webmaster tools, and a
+  project site cannot publish the `robots.txt` that crawlers read. Whether, and when, a page is read and indexed is the search engine's own decision.
+- That the figures of the first view hold on any other connection, any other server or any other browser than those they were measured with. They compare two
+  builds run one after the other on a local server (HTTP/1.1) under one throttle, on a machine shared with other work; they are not a promise about the public
+  site. The measure on the public site is made after publication, by a person, in a browser.
+- That the host compresses the geographic data files. It was read, on 1 December 2026, on the public site as it stood at the eleventh release, by a request that
+  accepts gzip: `data/infrastructure/mines.geojson` and `data/infrastructure/ports.geojson` were answered with `content-type: application/geo+json` and
+  `content-encoding: gzip`, over HTTP/2, with a cache lifetime of ten minutes, as the `.json` files of `data/` were. It was not read again on this release, and
+  it is the host's to change.
+- That a page of the static kind carries every figure the app carries. It carries those whose source the licence rule lets through, and says nothing of the
+  others (see "Which figures a static page prints"); the app remains the complete reading.
+- That a page and the app agree at every moment. The shared functions and the tests of the facts of every kind make them agree on what is printed, and a
+  script run by hand compares a sample of each kind with the app in a browser; but both are made from the data of one publication, and a visitor's browser may
+  hold a data file of an earlier one for as long as the host's cache lifetime.
+
+*Assumptions, named as such.* The pages are made from the data of the commit that is published, so that a page and the app of the same publication read the same files.
+The list of the first view is the list the layers ask for, read from their source by a test; a layer that asks for a new file at the start fails that test until the
+list is changed on purpose. The slow profile of the measures is the audit's, an assumption about a typical weak phone and not a measure of the site's visitors: the atlas
+stores nothing and counts nothing.

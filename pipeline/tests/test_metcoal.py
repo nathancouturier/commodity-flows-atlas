@@ -316,7 +316,7 @@ class Page(unittest.TestCase):
         self.assertTrue({x["o"] for x in lanes} >= {"RUS", "CAN", "MOZ"})
         self.assertIn("Canada and Mozambique have no Main flows row", sentence)
         # the two pages whose lane table the note names: the Seaborne lanes of both read the coal file
-        freight = read("web", "src", "lib", "freight.ts")
+        freight = read("web", "src", "lib", "laneGroups.ts")
         self.assertRegex(freight, r"'thermal-coal': \['coal'\]")
         self.assertRegex(freight, r"'met-coal': \['coal', 'coke'\]")
 

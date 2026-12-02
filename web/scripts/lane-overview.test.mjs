@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { buildOverview, laneMt, OVERVIEW, overviewItems, scaleMaxMt } from '../src/lib/laneOverview.ts';
 import { checkLaneFile, OVERVIEW_FILE, overviewFileText, siteBuild, writeOverview } from './site-build.mjs';
+import { dataStep } from './pages-checks.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const lanesDir = path.join(here, '../../data/freight/lanes');
@@ -195,8 +196,11 @@ test('freight.ts re-exports laneMt from laneOverview.ts and loads the overview f
   assert.doesNotMatch(src('lib/laneOverview.ts'), /^import (?!type\b)/m, 'laneOverview.ts has no import but types');
 });
 
+// The tests below run the build step on the real lane files. A lane file that changed shape is a finding about the data: `dataStep` makes it a failure that
+// names the group and the field, or, with PAGES_CHECKS=warn (a scheduled update), a warning line, and the test goes no further on data it cannot use.
 test('the build step makes a file of ten entries from the real lane files, compact, and nothing else', () => {
-  const text = overviewFileText(lanesDir);
+  const text = dataStep('lanes overview', () => overviewFileText(lanesDir));
+  if (text === undefined) return;
   const entries = JSON.parse(text);
   assert.equal(entries.length, OVERVIEW.length);
   assert.deepEqual(entries.map((e) => e.group), OVERVIEW.map((o) => o.group));
@@ -213,7 +217,8 @@ test('the build step writes into the build folder only, makes the folder it need
     // a build folder with data/ (Vite has copied public/ by then)
     const out = path.join(tmp, 'dist');
     fs.mkdirSync(path.join(out, 'data'), { recursive: true });
-    const written = writeOverview({ outDir: out, lanesDir });
+    const written = dataStep('lanes overview', () => writeOverview({ outDir: out, lanesDir }));
+    if (written === undefined) return;
     assert.equal(written, path.join(out, OVERVIEW_FILE));
     assert.equal(JSON.parse(fs.readFileSync(written, 'utf8')).length, OVERVIEW.length);
     // no data folder: nothing is made
@@ -240,7 +245,7 @@ test('the build step stops, naming the reason, when a lane file is missing, empt
   try {
     fs.mkdirSync(copy);
     for (const { group } of OVERVIEW) fs.copyFileSync(path.join(lanesDir, `${group}.json`), path.join(copy, `${group}.json`));
-    assert.doesNotThrow(() => overviewFileText(copy));
+    if (dataStep('lanes overview', () => overviewFileText(copy)) === undefined) return;
     const edit = (group, fn) => {
       const f = path.join(copy, `${group}.json`);
       const keep = fs.readFileSync(f, 'utf8');
@@ -281,17 +286,18 @@ test('the plugin warns and writes nothing when the step fails, and never throws'
     assert.equal(lines.length, 1);
     assert.match(lines[0], /^::warning::lanes overview: the lane file of crude-oil is missing$/);
     assert.deepEqual(fs.readdirSync(path.join(out, 'data')), []);
-    // and with the lane files in place it writes the file
-    const ok = siteBuild({ lanesDir, log: (l) => lines.push(l) });
-    ok.configResolved({ root: tmp, build: { outDir: out } });
-    ok.closeBundle();
-    assert.equal(lines.length, 1);
-    assert.ok(fs.existsSync(path.join(out, OVERVIEW_FILE)));
     // a build folder with no data/ (a failed build): a warning, no exception
     const bare = siteBuild({ lanesDir, log: (l) => lines.push(l) });
     bare.configResolved({ root: tmp, build: { outDir: path.join(tmp, 'never-built') } });
     assert.doesNotThrow(() => bare.closeBundle());
     assert.match(lines.at(-1), /^::warning::lanes overview: /);
+    // and with the lane files in place it writes the file
+    if (dataStep('lanes overview', () => overviewFileText(lanesDir)) === undefined) return;
+    const ok = siteBuild({ lanesDir, log: (l) => lines.push(l) });
+    ok.configResolved({ root: tmp, build: { outDir: out } });
+    ok.closeBundle();
+    assert.equal(lines.length, 2);
+    assert.ok(fs.existsSync(path.join(out, OVERVIEW_FILE)));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

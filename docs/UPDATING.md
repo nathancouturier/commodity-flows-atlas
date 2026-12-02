@@ -657,7 +657,8 @@ What a release does today, in this order:
 4. **The routes and lanes that stay.** Once the site is published, `pipeline/freight/release_ids.py` writes
    `pipeline/freight/released_ids.json` (the section "At each release" above gives the command).
 5. **The checks.** `.github/workflows/ci.yml` runs the type check, the node tests, `node web/scripts/validate-data.mjs`,
-   the Python unit suite, the production build and `npm run check-size`; `deploy.yml` calls it and publishes nothing
+   the Python unit suite, the production build, `npm run check-size` and `node scripts/validate-pages.mjs dist` (the static pages the
+   build wrote: "What the build also writes" below says what it requires); `deploy.yml` calls it and publishes nothing
    unless all pass. Two of the checks guard "every figure with its source and its year". `validate-data.mjs` refuses a figure
    `{v, s}` whose year is `null` or a text that names no year (`undated`, `n/a`; a quarter such as `2Q26`, a half, a fiscal year or
    `28 days to <date>` pass), a figure of the atlas (`s: "atlas"`) with neither a note `n` nor a `basis`, and a registry entry whose
@@ -712,7 +713,42 @@ The build makes files that are not in the repository and writes them into the bu
   the pages (`web/scripts/static-pages.test.mjs`, `page-facts.test.mjs`) fail on a lost page; in a scheduled update, which `ci.yml` calls with `soft`,
   `PAGES_CHECKS=warn` makes the same findings warnings. If the pages cannot be made the build prints `::warning::static pages: ...`, leaves the build
   as Vite made it and goes on: the root document then has no list of links and the sitemap is the root address alone. The size of the pages is the
-  `pages` and `pageFile` lines of `web/scripts/check-size.mjs`.
+  `pages` and `pageFile` lines of `web/scripts/check-size.mjs`, set from the build that holds every kind of page plus a fifth of room, rounded up: a
+  new route, event or country page, or a longer list, raises the total, and a jump past the budget is a page to look at (the budget is changed
+  there, with the reason, when the growth is wanted).
+
+The build itself never fails for any of this: its plugin catches everything and prints a warning. What catches a page that was lost is
+`web/scripts/validate-pages.mjs <build folder>`, which `ci.yml` runs in the step "Production build and size budget", after `npm run check-size`. It
+reads files only. It requires that every address of `sitemap.xml` is a file of the build folder and every page of the folder is in the sitemap; that
+each page has one canonical address, equal to its sitemap entry and to no other page's, a title, a description of 50 to 200 characters and one `<h1>`; that no page
+holds a script but its JSON-LD block; that every relative link and source of a page and of the root document resolves to a file of the folder; that the root document
+still holds `<div id="app"></div>`, the app's module script and the links to the pages; and that `data/freight/lanes-overview.json`, when it is there, is a
+non-empty array and, when the lane files of the commit can give one, is there and is what they give. It then runs the page generator in memory on the data of the commit and requires that every file the generator writes is in the folder with
+the same bytes (a stale or half-written folder fails) and that no other page is there. Last, for each kind of page, it counts the entries that have no
+page for a reason other than the licence rule and an event's host (a missing field, a renamed field, a file that cannot be read, a description out of bounds)
+and fails when they are more than a tenth of the kind's entries; the entries left out by the rule or the host are listed and not counted.
+
+`PAGES_CHECKS` decides what a finding is, in the node tests (the step "Node tests") and in the validator (the step "Production build and size budget"):
+`ci.yml` sets it to `warn` when it is called with `soft`, as a scheduled data update does, and to `fail` otherwise. In a scheduled update a page lost to a
+change of the data is a line `::warning::static pages: <what>: <the first things found>` in the run and the update is published: one odd record
+must not keep a weekly or monthly update from being published. In a pull request or a push, where somebody is looking, the same finding fails the step. A rule
+of the code itself (a test on a made input) fails in both. The size budget is not softened: the `pages` and `pageFile` lines fail the step in either case, as
+the `data` line does.
+
+Reading the warning lines of a run. A build prints one `::warning::static pages: <kind> <id> left out: <reason>` for each page it did not write and for each
+page that lost figures. A reason that names the licence rule or an event's host (`no permission`, `held back`, `link only`, `names a source the rule leaves out`,
+`derived from a source the rule leaves out`, `its source is on <host>`) is deliberate and lasts until the registry or the list of hosts changes. Any other reason (a field
+that is not there, a file that cannot be read, a profile or an event with nothing to describe it, a description that does not fit its bounds, a template that threw) is a
+loss: look at the file the reason names; the validator's summary lists each kind's lost entries with their code (`missing-field`, `unreadable`, `no-description`,
+`bounds`, `template`). A country whose profile says the atlas has no data for it is left out on purpose, but it carries the code `no-description` and the validator counts
+it with the losses of its kind: the countries stay under a tenth only while few profiles say so. The validator's lines say what the folder lacks: a sitemap entry with no file, a page that is not what the
+generator writes now (the folder is stale, or the build did not write the pages: look for `::warning::static pages: nothing written` above it), an overview
+file that cannot be made from the lane files (it names the group and the field), or a kind that lost more than a tenth of its entries, with the first ids and
+their reasons. The usual cause of a loss is a lane file or an events file that changed
+shape: a renamed field in a lane file leaves out the overview file (`::warning::lanes overview: <reason>`, which names the group and the field; the app then loads the full lane files)
+and fails `web/scripts/lane-overview.test.mjs` in a pull request; an events file whose records lost their `summary` or `src` leaves the event pages out one
+by one, and the validator fails when more than a tenth of them are gone. Run `node web/scripts/validate-pages.mjs <build folder>` on a build to see the
+whole list.
 
 ## A site that refuses the downloader
 
