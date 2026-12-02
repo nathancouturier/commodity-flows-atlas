@@ -55,6 +55,12 @@ button.mt-name:hover {
   color: var(--ink-3);
   white-space: nowrap;
 }
+.mt-x {
+  margin-top: 8px;
+}
+.mt-x + .mt-note {
+  margin-top: 4px;
+}
 .mt-note {
   margin-top: 8px;
 }

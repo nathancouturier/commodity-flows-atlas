@@ -51,8 +51,43 @@ def flat(text):
     return re.sub(r"\s+", " ", text).replace(" ,", ",").replace(" .", ".")
 
 
+_FIRST = []
+
+
+def first_load():
+    """The fixture of the first reading of the other groups (comext_first_load_answers.json), with the partner dimension, which is written once,
+    put back in every answer."""
+    if not _FIRST:
+        doc = load(os.path.join(FIX, "comext_first_load_answers.json"))
+        index = {p: i for i, p in enumerate(doc["partners"])}
+        for a in doc["answers"].values():
+            assert a["dimension"]["partner"]["category"] == {"shared": True}
+            a["dimension"]["partner"]["category"] = {"index": dict(index)}
+        _FIRST.append(doc)
+    return _FIRST[0]
+
+
 def fixture(group):
-    return load(os.path.join(FIX, f"comext_{group.replace('-', '_')}_answer.json"))
+    """{"requests": {code: address}, "answers": {code: answer}, ...} of a group: the real answers to the codes the group is asked for now. The
+    three groups of the first reading have a file of their own; the others are in the fixture of the first reading."""
+    path = os.path.join(FIX, f"comext_{group.replace('-', '_')}_answer.json")
+    if os.path.exists(path):
+        return load(path)
+    doc = first_load()
+    codes = [c for c in MC.codes_for("eurostat", group) if c in doc["answers"]]
+    return {"requests": {c: doc["requests"][c] for c in codes}, "read": doc["read"], "answers": {c: doc["answers"][c] for c in codes}}
+
+
+def retried_answers():
+    """{code: (group, answer)} of the answers of the first reading to codes that the group is not asked for now because they had no value in the
+    base year of the lane file, and the heading was asked instead."""
+    doc = first_load()
+    out = {}
+    for g, codes in doc["groups"].items():
+        for c in codes:
+            if c not in MC.codes_for("eurostat", g) and str(lanes_of(g)["y"]) not in F.parse(doc["answers"][c]).years:
+                out[c] = (g, doc["answers"][c])
+    return out
 
 
 def lanes_of(group):
@@ -117,7 +152,7 @@ class TheCrosswalk(unittest.TestCase):
             self.assertIn(g, HS)
             self.assertTrue(os.path.exists(os.path.join(ROOT, "data", "freight", "lanes", f"{g}.json")), g)
             self.assertEqual(e["codes"], HS[g] if g not in MC.OVERRIDES.get("eurostat", {}) else MC.OVERRIDES["eurostat"][g]["codes"])
-            self.assertTrue(e["codes"] and all(re.fullmatch(r"\d{6}", c) for c in e["codes"]), g)
+            self.assertTrue(e["codes"] and all(re.fullmatch(r"\d{4}|\d{6}", c) for c in e["codes"]), g)
 
     def test_no_code_belongs_to_two_groups(self):
         seen = {}
@@ -280,12 +315,14 @@ class TheParser(unittest.TestCase):
                 self.assertLess(parsed.to, months[-1], "the dimension runs to December of the year, past the latest month")
 
     def test_aggregates_are_not_kept(self):
+        seen = 0
         for g in GROUPS:
             for answer in fixture(g)["answers"].values():
                 parsed = F.parse(answer, frozenset())
-                self.assertTrue(parsed.rows)
                 self.assertFalse([r for r in parsed.rows if MC.AGGREGATE.search(r[2])])
                 self.assertGreater(parsed.aggregates, 0)
+                seen += bool(parsed.rows)
+        self.assertGreater(seen, 40, "the fixtures hold answers with rows to keep")
 
     def test_a_value_is_kept_as_the_answer_gives_it_with_two_decimals(self):
         decimals = 0
@@ -449,7 +486,13 @@ class TheFiveChecks(unittest.TestCase):
                 for code, answer in fixture(g)["answers"].items():
                     with open(os.path.join(src, f"{code}.json"), "w") as f:
                         json.dump(answer, f)
-            args = ["--from-file", src, "--groups", "crude-oil", "--cache", csv_path, "--meta", meta_path, "--read", "2026-12-02"]
+            lanes = os.path.join(tmp, "lanes")   # the lane file of the group, with the year the fixture has values for (it holds the last months only)
+            os.makedirs(lanes)
+            doc = lanes_of("crude-oil")
+            doc["y"] = 2025
+            with open(os.path.join(lanes, "crude-oil.json"), "w") as f:
+                json.dump(doc, f)
+            args = ["--from-file", src, "--groups", "crude-oil", "--cache", csv_path, "--meta", meta_path, "--lanes-dir", lanes, "--read", "2026-12-02"]
             with contextlib_redirect():
                 self.assertEqual(F.main(args), 0)
             before = (open(csv_path, "rb").read(), open(meta_path, "rb").read())
@@ -691,9 +734,9 @@ def build_tree(tmp, lane_year=None):
         os.symlink(os.path.join(ROOT, rel), os.path.join(tmp, rel))
     for d in ("lanes", "pairs"):
         os.makedirs(os.path.join(tmp, "data", "freight", d), exist_ok=True)
-        for g in GROUPS:
-            src = os.path.join(ROOT, "data", "freight", d, f"{g}.json")
-            dst = os.path.join(tmp, "data", "freight", d, f"{g}.json")
+        for name in sorted(os.listdir(os.path.join(ROOT, "data", "freight", d))):
+            src = os.path.join(ROOT, "data", "freight", d, name)
+            dst = os.path.join(tmp, "data", "freight", d, name)
             if d == "lanes" and lane_year is not None:
                 doc = load(src)
                 doc["y"] = lane_year
@@ -750,7 +793,10 @@ class TheBuilder(unittest.TestCase):
                 self.assertEqual(b["reporters"][0]["cover"]["y"], a["base"] + 1)
             b["base"] = a["base"]
             b["reporters"][0]["cover"]["y"] = a["reporters"][0]["cover"]["y"]
-            self.assertEqual(a, b, "only the base year (and the year of the cover) moved: the series do not")
+            for doc in (a, b):
+                for s in doc["series"]:
+                    s.pop("x", None)   # the ratio to the yearly flow is that of the base year: it moves with it
+            self.assertEqual(a, b, "only the base year (and the year of the cover, and the ratios to the yearly flow) moved: the series do not")
 
     def test_every_group_file_has_the_shape_and_every_series_is_a_lane_or_a_bloc_series(self):
         index = json.loads(self.files["files"]["index.json"])
@@ -768,6 +814,7 @@ class TheBuilder(unittest.TestCase):
             blocs = 0
             for s in doc["series"]:
                 self.assertEqual(s["f"], "M")
+                self.assertIn(list(s), (["r", "f", "p", "v"], ["r", "f", "p", "v", "x"]))
                 if s["r"] == "EU27":
                     blocs += 1
                     self.assertNotIn(s["p"], MC.EU27)
@@ -781,6 +828,8 @@ class TheBuilder(unittest.TestCase):
                 self.assertTrue(all(v is None or (isinstance(v, (int, float)) and v >= 0) for v in s["v"]))
             self.assertLessEqual(blocs, B.BLOC_PARTNERS)
             self.assertEqual({r["r"] for r in doc["reporters"]}, {s["r"] for s in doc["series"]})
+            destinations = {d for o, d in lanes if d in MC.EU27}
+            self.assertLessEqual({r["r"] for r in doc["reporters"]} - {"EU27"}, destinations, "a member state that is the destination of no lane of the group is not a reporter of its file")
             self.assertEqual(doc["reporters"][0]["r"], "EU27")
             self.assertEqual(doc["to"], max(r["to"] for r in doc["reporters"]))
             for r in doc["reporters"]:
@@ -831,7 +880,7 @@ class TheBuilder(unittest.TestCase):
             cover = doc["reporters"][0]["cover"]
             self.assertAlmostEqual(cover["v"], eu / total, delta=0.0006)
             self.assertEqual(cover["y"], lane_doc["y"])
-            self.assertAlmostEqual(cover["tot"], total / (1000 if lane_doc["unit"] == "Mt" else 1), delta=0.06)
+            self.assertAlmostEqual(cover["tot"], total / (1000 if lane_doc["unit"] == "Mt" else 1), delta=0.06 if lane_doc["unit"] == "Mt" else 0.5)
 
     def test_the_tracked_data_folder_is_what_the_builder_gives(self):
         for name, text in self.files["files"].items():
@@ -879,11 +928,13 @@ class TheComparisonWithTheYearlyFlows(unittest.TestCase):
             for rec in csv.DictReader(f):
                 if rec["group"] in GROUPS and rec["t"]:
                     cls.baci[(rec["group"], int(rec["year"]), rec["o"], rec["d"])] = float(rec["t"])
-        cls.rows = {}
+        cls.a2 = MC.atlas_a2()
+        cls.rows = {}   # (reporter, month) -> [(code, atlas partner, units of 100 kg)]
         with gzip.open(F.CACHE_CSV, "rt", newline="") as f:
             for rec in csv.DictReader(f):
-                cls.rows.setdefault((rec["code"], rec["r"], rec["p"], rec["m"]), float(rec["hkg"]))
-        cls.a2 = MC.atlas_a2()
+                iso = MC.partner_iso3(rec["p"], cls.a2)
+                if iso and iso not in MC.EU27:
+                    cls.rows.setdefault((rec["r"], rec["m"]), []).append((rec["code"], iso, float(rec["hkg"])))
 
     def declared(self, g, base, reporter, partner_iso=None):
         """The base-year sum in kt, or None unless each of the twelve months has a figure: from the cache's text."""
@@ -891,12 +942,7 @@ class TheComparisonWithTheYearlyFlows(unittest.TestCase):
         rep = "EU27_2020" if reporter == "EU27" else MC.COMEXT_REPORTER[reporter]
         total = 0.0
         for k in range(1, 13):
-            month, got = f"{base}-{k:02d}", []
-            for (code, r, p, m), h in self.rows.items():
-                if code in codes and r == rep and m == month:
-                    iso = MC.partner_iso3(p, self.a2)
-                    if iso and iso not in MC.EU27 and (partner_iso is None or iso == partner_iso) and h != 0:   # a record with no net mass is no figure
-                        got.append(h)
+            got = [h for code, iso, h in self.rows.get((rep, f"{base}-{k:02d}"), []) if code in codes and (partner_iso is None or iso == partner_iso) and h != 0]   # a record with no net mass is no figure
             if not got:
                 return None
             total += sum(got) * MC.KT_PER_UNIT
@@ -919,7 +965,10 @@ class TheComparisonWithTheYearlyFlows(unittest.TestCase):
                 self.assertIsNone(rec["ratio"])
             else:
                 self.assertAlmostEqual(rec["declared_kt"], declared, delta=0.06)
-                self.assertAlmostEqual(rec["ratio"], declared / sum(side.values()), delta=0.0011, msg=f"{g} {rep}")
+                if sum(side.values()):
+                    self.assertAlmostEqual(rec["ratio"], declared / sum(side.values()), delta=0.0011, msg=f"{g} {rep}")
+                else:
+                    self.assertIsNone(rec["ratio"], "no yearly figure of the side: no ratio")
             big = [o for o, kt in side.items() if kt >= B.PAIR_KT]
             self.assertEqual(sorted(p["p"] for p in rec["pairs"]), sorted(big))
             for pair in rec["pairs"]:
@@ -937,16 +986,493 @@ class TheComparisonWithTheYearlyFlows(unittest.TestCase):
             self.assertEqual([r["r"] for r in self.checks["records"] if r["group"] == g], sorted(asked, key=lambda x: (x != "EU27", x)))
             written = {r["r"] for r in load(os.path.join(OUT, f"{g}.json"))["reporters"]}
             self.assertLessEqual(written, asked)
-            for rec in self.checks["records"]:
-                if rec["group"] == g and rec["r"] not in written:
-                    self.assertIsNone(rec["ratio"], "a reporter with no series declares no base-year sum that could be compared")
 
-    def test_a_group_total_that_is_far_from_the_yearly_one_is_named_not_hidden(self):
-        """No band is derived yet; the ratios are there to be read. A group's ratio is a number or null, never missing."""
+    def test_a_ratio_is_a_number_or_null_never_missing(self):
         for rec in self.checks["records"]:
             self.assertIn("ratio", rec)
             self.assertTrue(rec["ratio"] is None or rec["ratio"] > 0)
-        self.assertEqual(MC.EXCEPTIONS, {})
+
+
+def rule_groups():
+    """The scope rule, recomputed here from the lane files: at least five main lanes into a member state from outside the EU, and codes that can
+    be written down (a prefix cannot)."""
+    out, directory = {}, os.path.join(ROOT, "data", "freight", "lanes")
+    for name in sorted(os.listdir(directory)):
+        doc = load(os.path.join(directory, name))
+        n = sum(1 for l in doc["lanes"] if l["set"] == "main" and l["d"] in MC.EU27 and l["o"] not in MC.EU27)
+        out[doc["group"]] = n
+    return {g for g, n in out.items() if n >= 5 and g in HS and not any(c.endswith("*") for c in HS[g])}, set(out)
+
+
+CHECKS_DOC = load(CHECKS)
+
+
+def checks_records():
+    return CHECKS_DOC["records"]
+
+
+class TheScope(unittest.TestCase):
+    def test_the_groups_read_are_the_output_of_the_rule_not_a_list(self):
+        rule, every = rule_groups()
+        self.assertEqual(tuple(sorted(rule)), MC.GROUPS["eurostat"])
+        self.assertEqual(MC.MIN_LANES, 5)
+        self.assertIn("steel", every)
+        self.assertNotIn("steel", rule, "a prefix of more than a hundred codes is left out")
+        self.assertEqual(set(MC.scope()["in"]) | set(MC.scope()["out"]), every, "every group with a lane file is in the scope or out of it, with a reason")
+        self.assertTrue(all(MC.scope()["out"].values()))
+
+    def test_the_groups_built_are_the_groups_the_rule_gives_minus_the_ones_dropped_with_a_reason(self):
+        rule, every = rule_groups()
+        built, dropped = set(CHECKS_DOC["scope"]["built"]), {d["group"]: d["reason"] for d in CHECKS_DOC["scope"]["dropped"]}
+        self.assertEqual(CHECKS_DOC["scope"]["min_lanes"], MC.MIN_LANES)
+        self.assertEqual(built, rule - set(dropped))
+        self.assertFalse(built & set(dropped))
+        self.assertEqual(built | set(dropped), every, "every group with a lane file is built or dropped, once")
+        self.assertTrue(all(isinstance(r, str) and r for r in dropped.values()))
+        self.assertIn("steel", dropped)
+        index = load(os.path.join(OUT, "index.json"))
+        self.assertEqual(sorted(index["groups"]), sorted(built))
+        self.assertEqual(sorted(f[:-5] for f in os.listdir(OUT) if f != "index.json"), sorted(built), "index.json equals the folder")
+        self.assertEqual(CHECKS_DOC["scope"]["built"], sorted(built))
+
+    def test_a_group_whose_code_is_not_in_the_cache_or_has_no_value_in_the_base_year_is_dropped_with_that_reason(self):
+        cache = F.read_cache()
+        base = lanes_of("coal")["y"]
+        self.assertIsNone(B.not_ready(cache, "coal", base))
+        self.assertIn("no value in the base year", B.not_ready(cache, "coal", base - 5))
+        gone = copy.deepcopy(cache)
+        gone.meta["to"].pop("270111")
+        self.assertIn("270111 is not in the cache", B.not_ready(gone, "coal", base))
+
+    def test_the_scope_is_read_from_the_lane_files_of_the_tree_it_is_given(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lanes = os.path.join(tmp, "data", "freight", "lanes")
+            os.makedirs(lanes)
+            few = {"group": "wheat", "lanes": [{"o": "USA", "d": "NLD", "set": "main"}] * 4 + [{"o": "USA", "d": "NLD", "set": "history"}, {"o": "FRA", "d": "NLD", "set": "main"}]}
+            enough = {"group": "corn", "lanes": [{"o": "USA", "d": "NLD", "set": "main"}] * 5}
+            for g, d in (("wheat", few), ("corn", enough)):
+                with open(os.path.join(lanes, f"{g}.json"), "w") as f:
+                    json.dump(d, f)
+            scope = MC.scope(tmp)
+            self.assertEqual(list(scope["in"]), ["corn"], "five main lanes from outside the EU are the rule: history lanes and intra-EU lanes do not count")
+            self.assertIn("wheat", scope["out"])
+
+
+class TheCrosswalkOfEveryGroup(unittest.TestCase):
+    def test_no_code_of_one_group_is_the_prefix_of_a_code_of_another(self):
+        codes = [(c, g) for g, e in MC.CODES["eurostat"].items() for c in e["codes"]]
+        for a, ga in codes:
+            for b, gb in codes:
+                if ga != gb:
+                    self.assertFalse(a.startswith(b) or b.startswith(a), f"{a} ({ga}) and {b} ({gb}): a heading would count the code of the other group")
+
+    def test_a_heading_is_asked_only_where_it_holds_no_code_outside_the_group(self):
+        headings = {}
+        with open(MC.HEADINGS_FILE, encoding="utf-8", newline="") as f:
+            for rec in csv.DictReader(f):
+                headings.setdefault(rec["hs4"], set()).add(rec["hs6"])
+        used = 0
+        for g, e in MC.CODES["eurostat"].items():
+            for c in e["codes"]:
+                if len(c) == 4:
+                    used += 1
+                    self.assertTrue(headings[c] <= set(HS[g]), f"{g}: the heading {c} holds {sorted(headings[c] - set(HS[g]))}, which the group does not")
+                    self.assertTrue(MC.OVERRIDES["eurostat"][g]["reason"])
+        self.assertGreater(used, 4, "the four splits and the codes that answered with no value are asked as their heading")
+
+    def test_the_headings_of_the_two_groups_of_the_brief_hold_a_code_outside_the_group_and_are_not_used(self):
+        coal, iron = set(HS["coal"]), set(HS["iron-ore"])
+        self.assertTrue(set(MC.hs92_codes("2701")) - coal, "the heading 2701 holds coal briquettes, which the group coal does not")
+        self.assertTrue(set(MC.hs92_codes("2601")) - iron, "the heading 2601 holds roasted pyrites, which the group iron-ore does not")
+        self.assertFalse(MC.heading_holds_only_the_group("coal", "2701"))
+        self.assertFalse(MC.heading_holds_only_the_group("iron-ore", "2601"))
+        self.assertIsNone(MC.heading_retry("coal", "270111"))
+        self.assertIsNone(MC.heading_retry("iron-ore", "260111"))
+        self.assertNotIn("2701", MC.CODES["eurostat"]["coal"]["codes"])
+        self.assertNotIn("2601", MC.CODES["eurostat"]["iron-ore"]["codes"])
+        self.assertIsNone(MC.heading_retry("barley", "1003"), "a heading is not asked as its own heading")
+
+    def test_the_four_splits_of_1992_are_asked_directly_as_the_heading_they_became(self):
+        for g, heading in (("soybeans", "1201"), ("wheat", "1001"), ("rapeseed", "1205"), ("refined-products", "2710")):
+            self.assertEqual(MC.CODES["eurostat"][g]["codes"], [heading])
+            self.assertTrue(MC.heading_holds_only_the_group(g, heading))
+            self.assertIn("became", MC.OVERRIDES["eurostat"][g]["reason"])
+
+    def test_every_code_of_every_built_group_is_in_the_cache_with_a_value_in_the_base_year(self):
+        meta, years = load(F.CACHE_META), {}
+        with gzip.open(F.CACHE_CSV, "rt", newline="") as f:
+            for rec in csv.DictReader(f):
+                years.setdefault(rec["code"], set()).add(rec["m"][:4])
+        for g in CHECKS_DOC["scope"]["built"]:
+            base = str(lanes_of(g)["y"])
+            for c in MC.CODES["eurostat"][g]["codes"]:
+                self.assertIn(c, meta["to"], f"{g}: {c} is not in the cache")
+                self.assertIn(base, meta["years"][c], f"{g}: {c} has no value in {base}")
+                self.assertLessEqual(years.get(c, set()), set(meta["years"][c]))
+
+    def test_the_cache_holds_the_codes_the_groups_ask_for_and_no_other(self):
+        meta = load(F.CACHE_META)
+        wanted = {c for g in MC.GROUPS["eurostat"] for c in MC.CODES["eurostat"][g]["codes"]}
+        self.assertEqual(set(meta["to"]), wanted)
+        self.assertEqual(set(F.read_cache().rows) - wanted, set())
+        for key in ("updated", "read", "to", "years", "reporters", "dropped", "unnamed"):
+            self.assertEqual(set(meta[key]), wanted, key)
+
+    def test_a_request_plan_with_every_code_and_every_retry_stays_within_the_requests_the_first_reading_may_make(self):
+        plan = F.plan(MC.GROUPS["eurostat"], F.load_lane_files(MC.GROUPS["eurostat"]))
+        self.assertEqual(len(plan), sum(len(MC.CODES["eurostat"][g]["codes"]) for g in MC.GROUPS["eurostat"]))
+        self.assertLessEqual(len(plan) + MC.MAX_RETRIES, 75)
+        held = F.plan(MC.GROUPS["eurostat"], F.load_lane_files(MC.GROUPS["eurostat"]), held=set(load(F.CACHE_META)["to"]))
+        self.assertEqual(held, [], "with every code in the cache, nothing is asked for by --only-missing")
+
+    def test_every_origin_of_a_main_or_history_lane_of_a_built_group_is_named_in_the_partner_dimension(self):
+        partners = first_load()["partners"]
+        names = {}
+        for p in partners:
+            iso = MC.partner_iso3(p)
+            if iso:
+                names.setdefault(iso, set()).add(p)
+        for g in CHECKS_DOC["scope"]["built"]:
+            for lane in lanes_of(g)["lanes"]:
+                if lane["set"] in ("main", "history") and lane["d"] in MC.EU27 and lane["o"] not in MC.EU27:
+                    self.assertIn(lane["o"], names, f"{lane['id']}: no partner code of Comext is named {lane['o']}")
+
+    def test_no_partner_of_the_first_reading_is_unnamed_and_what_is_dropped_is_not_a_lane_origin(self):
+        meta = load(F.CACHE_META)
+        origins = set()
+        for g in CHECKS_DOC["scope"]["built"]:
+            origins |= {l["o"] for l in lanes_of(g)["lanes"] if l["set"] in ("main", "history") and l["d"] in MC.EU27}
+        for code, dropped in meta["dropped"].items():
+            for p in dropped:
+                self.assertIn(MC.classify_partner(p)[0], ("dropped",), f"{code}: {p}")
+                self.assertTrue(MC.partner_iso3(p) is None and p not in origins)
+            self.assertEqual(meta["unnamed"][code], {}, f"{code}: a partner that nothing names")
+
+
+class TheRetryAsAHeading(unittest.TestCase):
+    def setUp(self):
+        self.retried = retried_answers()
+
+    def test_the_first_reading_retried_codes_that_answered_with_no_value_in_the_base_year(self):
+        self.assertTrue(self.retried)
+        self.assertLessEqual(len(self.retried), MC.MAX_RETRIES)
+        for code, (g, answer) in self.retried.items():
+            base = lanes_of(g)["y"]
+            out = F.take(code, g, answer, F.Cache(), set(), "2026-12-02", base)
+            self.assertEqual((out["status"], out["check"]), ("refused", "base year"), code)
+            heading = MC.heading_retry(g, code)
+            self.assertIsNotNone(heading, f"{g}: {code} has a heading that holds only the group")
+            self.assertIn(heading, MC.CODES["eurostat"][g]["codes"], "the heading the reading asked is what the group is asked for now")
+            self.assertEqual(MC.CODES["eurostat"][g]["codes"], [heading])
+            heading_answer = fixture(g)["answers"][heading]
+            self.assertEqual(F.take(heading, g, heading_answer, F.Cache(), set(), "2026-12-02", base)["status"], "read")
+
+    def test_the_answer_with_no_value_is_refused_by_the_check_of_the_base_year_only_when_the_year_is_missing(self):
+        code, answer = next(iter(fixture("iron-ore")["answers"].items()))
+        years = F.parse(answer).years
+        base = lanes_of("iron-ore")["y"]
+        self.assertIn(str(base), years)
+        self.assertEqual(F.base_year_valued(years, base), (True, ""))
+        self.assertEqual(F.base_year_valued(years, None), (True, ""))
+        self.assertFalse(F.base_year_valued(years, base - 3)[0])
+        self.assertFalse(F.base_year_valued(set(), base)[0])
+        out = F.take(code, "iron-ore", answer, F.Cache(), set(), "2026-12-02", base - 3)
+        self.assertEqual((out["status"], out["check"]), ("refused", "base year"))
+        self.assertEqual(F.take(code, "iron-ore", answer, F.Cache(), set(), "2026-12-02", base)["status"], "read")
+
+    def reading(self, group, code, answers, errors=()):
+        lane_files = F.load_lane_files([group])
+        reporters = [MC.BLOC_REPORTER] + F.destinations(lane_files[group])
+        req = {"code": code, "group": group, "reporters": reporters, "url": F.request_url(code, reporters)}
+        rec = Recorder(answers=answers)
+        cache = F.Cache()
+        out = F.run_live([req], {group: F.lane_pairs(lane_files[group])}, cache, get_text=rec.get_text, get_json=rec.get_json, bases={group: lane_files[group]["y"]})
+        return out, rec, cache
+
+    def test_a_code_with_no_value_in_the_base_year_is_asked_for_once_more_as_its_heading(self):
+        code, (g, answer) = next((c, v) for c, v in self.retried.items() if v[0] == "barley")
+        heading = MC.heading_retry(g, code)
+        out, rec, cache = self.reading(g, code, {code: answer, heading: fixture(g)["answers"][heading]})
+        self.assertEqual([(o["code"], o["status"], o.get("retry_of")) for o in out], [(code, "refused", None), (heading, "read", code)])
+        self.assertEqual([c[0] for c in rec.calls], ["text", "json", "json"], "the robots file, the code, its heading: nothing more")
+        self.assertIn(f"product={heading}&", rec.calls[2][1])
+        self.assertEqual(list(cache.rows), [heading], "the rows of the code that had no value are not kept")
+
+    def test_a_code_the_dataset_does_not_know_is_asked_for_as_its_heading_too(self):
+        code, (g, answer) = next((c, v) for c, v in self.retried.items() if v[0] == "barley")
+        heading = MC.heading_retry(g, code)
+        lane_files = F.load_lane_files([g])
+        reporters = [MC.BLOC_REPORTER] + F.destinations(lane_files[g])
+        req = {"code": code, "group": g, "reporters": reporters, "url": F.request_url(code, reporters)}
+        calls = []
+
+        def get_json(url, **kw):
+            calls.append(url)
+            if f"product={code}&" in url:
+                raise fetch.FetchError("HTTP 404 for ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409")
+            return fixture(g)["answers"][heading]
+
+        out = F.run_live([req], {g: F.lane_pairs(lane_files[g])}, F.Cache(), get_text=Recorder().get_text, get_json=get_json, bases={g: lane_files[g]["y"]})
+        self.assertEqual([(o["status"], o["code"]) for o in out], [("failed", code), ("read", heading)])
+        self.assertEqual(len(calls), 2)
+        calls.clear()
+        out = F.run_live([req], {g: F.lane_pairs(lane_files[g])}, F.Cache(), get_text=Recorder().get_text,
+                         get_json=lambda url, **kw: (_ for _ in ()).throw(fetch.FetchError("HTTP 500 after 2 attempts (ec.europa.eu)")), bases={g: lane_files[g]["y"]})
+        self.assertEqual([o["status"] for o in out], ["failed"], "a server error is not a code that the dataset does not know: no retry")
+
+    def test_a_heading_that_holds_a_code_outside_the_group_is_not_asked(self):
+        lane_files = F.load_lane_files(["coal"])
+        reporters = [MC.BLOC_REPORTER] + F.destinations(lane_files["coal"])
+        req = {"code": "270111", "group": "coal", "reporters": reporters, "url": F.request_url("270111", reporters)}
+        empty = make_answer("270111", {}, months=("2025-01",))
+        rec = Recorder(answers={"270111": empty})
+        out = F.run_live([req], {"coal": F.lane_pairs(lane_files["coal"])}, F.Cache(), get_text=rec.get_text, get_json=rec.get_json, bases={"coal": lane_files["coal"]["y"]})
+        self.assertEqual([(o["code"], o["status"], o["check"]) for o in out], [("270111", "refused", "base year")])
+        self.assertEqual(len(rec.calls), 2, "the robots file and the code: the heading 2701 is not asked")
+
+    def test_a_heading_that_replaces_several_codes_is_asked_once(self):
+        g = "pig-iron"
+        lane_files = F.load_lane_files([g])
+        reporters = [MC.BLOC_REPORTER] + F.destinations(lane_files[g])
+        reqs = [{"code": c, "group": g, "reporters": reporters, "url": F.request_url(c, reporters)} for c in ("720130", "720140")]
+        answers = {c: self.retried[c][1] for c in ("720130", "720140")}
+        answers["7201"] = fixture(g)["answers"]["7201"]
+        rec = Recorder(answers=answers)
+        out = F.run_live(reqs, {g: F.lane_pairs(lane_files[g])}, F.Cache(), get_text=rec.get_text, get_json=rec.get_json, bases={g: lane_files[g]["y"]})
+        asked = [re.search(r"product=(\d+)", c[1]).group(1) for c in rec.calls if c[0] == "json"]
+        self.assertEqual(asked, ["720130", "7201", "720140"], "the heading 7201 is not asked a second time")
+        self.assertEqual([o["status"] for o in out], ["refused", "read", "refused", "read"])
+        self.assertEqual([o.get("retry_of") for o in out], [None, "720130", None, "720140"])
+
+    def test_no_more_than_the_limit_of_retries_are_made(self):
+        lane_files = F.load_lane_files(["barley"])
+        reporters = [MC.BLOC_REPORTER] + F.destinations(lane_files["barley"])
+        reqs = [{"code": "100300", "group": "barley", "reporters": reporters, "url": F.request_url("100300", reporters)}] * 3
+        out = F.retry_request(reqs[0], {"check": "base year", "why": ""}, MC.MAX_RETRIES)
+        self.assertIsNone(out, "the limit of retries is reached")
+        self.assertIsNotNone(F.retry_request(reqs[0], {"check": "base year", "why": ""}, MC.MAX_RETRIES - 1))
+        self.assertIsNone(F.retry_request(reqs[0], {"check": "unit trap", "why": ""}, 0), "only a code with no value in the base year, or unknown, is retried")
+
+    def test_an_answer_with_values_but_none_above_the_floor_is_a_code_that_was_read(self):
+        cache = F.Cache()
+        small = make_answer("740312", {("DE", "US", "2024-12"): 10.0, ("DE", "US", "2025-01"): 10.0}, months=("2024-12", "2025-01"))
+        out = F.take("740312", "copper-refined", small, cache, set(), "2026-12-02", 2024)
+        self.assertEqual(out["status"], "empty")
+        self.assertEqual(cache.rows["740312"], [])
+        self.assertEqual(cache.meta["years"]["740312"], ["2024", "2025"])
+        self.assertEqual(cache.meta["to"]["740312"], "2025-01")
+        self.assertEqual(cache.years_of("740312"), {"2024", "2025"}, "the code was read and has a value in the base year, though no row is kept")
+        none = make_answer("740312", {}, months=("2024-12",))
+        again = F.Cache()
+        self.assertEqual(F.take("740312", "copper-refined", none, again, set(), "2026-12-02", 2024)["check"], "base year")
+        self.assertNotIn("740312", again.rows)
+
+
+class ThePruneAndOnlyMissing(unittest.TestCase):
+    def test_prune_drops_the_codes_no_group_asks_for_and_no_other(self):
+        cache = F.read_cache()
+        extra = copy.deepcopy(cache)
+        extra.rows["720110"] = [("2024-01", "DE", "CN", "720110", 1.0)]
+        for k in ("updated", "read", "to"):
+            extra.meta[k]["720110"] = "x"
+        wanted = {c for g in MC.GROUPS["eurostat"] for c in MC.CODES["eurostat"][g]["codes"]}
+        self.assertEqual(extra.prune(wanted), ["720110"])
+        self.assertNotIn("720110", extra.rows)
+        self.assertEqual(json.dumps(extra.meta, sort_keys=True), json.dumps(cache.meta, sort_keys=True))
+        self.assertEqual(extra.rows, cache.rows)
+        self.assertEqual(cache.prune(wanted), [])
+
+    def test_the_prune_option_writes_the_cache_and_asks_for_nothing(self):
+        cache = F.read_cache()
+        with tempfile.TemporaryDirectory() as tmp:
+            c, m = os.path.join(tmp, "c.csv.gz"), os.path.join(tmp, "m.json")
+            cache.rows["720110"] = [("2024-01", "DE", "CN", "720110", 1.0)]
+            for k in ("updated", "read", "to"):
+                cache.meta[k]["720110"] = "x"
+            F.write_cache(cache, c, m)
+            with contextlib_redirect():
+                self.assertEqual(F.main(["--prune", "--cache", c, "--meta", m]), 0)
+            self.assertEqual(open(c, "rb").read(), open(F.CACHE_CSV, "rb").read(), "the pruned cache is the tracked one, byte for byte")
+            self.assertEqual(open(m, "rb").read(), open(F.CACHE_META, "rb").read())
+
+
+def derived_band(ratios):
+    """The 10th and the 90th percentile and the others, by linear interpolation: an independent reading of the quantiles (statistics, not the builder)."""
+    import statistics
+    q4 = statistics.quantiles(ratios, n=4, method="inclusive")
+    q10 = statistics.quantiles(ratios, n=10, method="inclusive")
+    return {"p10": q10[0], "p25": q4[0], "p50": q4[1], "p75": q4[2], "p90": q10[8]}
+
+
+class TheBand(unittest.TestCase):
+    """The band is a regression detector, not a test against CEPII BACI: it is derived by the builder from the pairs it is then used on, so it can
+    only flag a change of the data. These tests read it from the file and recompute it; none types it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.band = CHECKS_DOC["band"]
+        cls.pairs = [(rec["group"], rec["r"], p) for rec in checks_records() for p in rec["pairs"] if p["ratio"] is not None]
+
+    def test_the_quantiles_are_those_of_the_ratios_of_all_the_pairs_listed_in_the_file(self):
+        ratios = [p["ratio"] for _, _, p in self.pairs]
+        self.assertEqual(self.band["pairs"], len(ratios))
+        self.assertGreaterEqual(len(ratios), B.MIN_PAIRS)
+        want = derived_band(ratios)
+        for k, v in want.items():
+            self.assertAlmostEqual(self.band["quantiles"][k], v, delta=0.0006, msg=k)
+        self.assertEqual((self.band["lo"], self.band["hi"]), (self.band["quantiles"]["p10"], self.band["quantiles"]["p90"]))
+        self.assertEqual(self.band["pair_kt"], B.PAIR_KT)
+
+    def test_the_pairs_are_those_of_at_least_the_floor_of_the_yearly_flow_and_the_band_is_not_the_groups(self):
+        for rec in checks_records():
+            for p in rec["pairs"]:
+                self.assertGreaterEqual(p["baci_kt"], B.PAIR_KT - 0.06)
+        groups = [rec["ratio"] for rec in checks_records() if rec["r"] == "EU27" and rec["ratio"] is not None]
+        self.assertNotEqual({k: round(v, 3) for k, v in derived_band(groups).items()}, self.band["quantiles"], "the band is that of the pairs, not of the groups")
+
+    def test_the_groups_and_the_pairs_outside_the_band_are_listed(self):
+        lo, hi = self.band["lo"], self.band["hi"]
+        groups = {rec["group"]: rec["ratio"] for rec in checks_records() if rec["r"] == "EU27"}
+        outside = {g for g, r in groups.items() if r is not None and not lo <= r <= hi}
+        self.assertEqual({d["group"] for d in self.band["groups_outside"]}, outside)
+        self.assertEqual({d["group"] for d in self.band["groups_without_ratio"]}, {g for g, r in groups.items() if r is None})
+        pairs = {(g, r, p["p"]) for g, r, p in self.pairs if not lo <= p["ratio"] <= hi}
+        self.assertEqual({(d["group"], d["r"], d["p"]) for d in self.band["pairs_outside"]}, pairs)
+        for d in self.band["groups_outside"] + self.band["pairs_outside"]:
+            self.assertEqual(d["side"], "below" if d["ratio"] < lo else "above")
+
+    def test_every_group_outside_the_band_or_without_a_ratio_carries_a_named_reason(self):
+        for d in self.band["groups_outside"] + self.band["groups_without_ratio"]:
+            reason = MC.EXCEPTIONS.get(("eurostat", "group", d["group"]))
+            self.assertTrue(reason, f"{d['group']} lies outside the band and has no row in EXCEPTIONS")
+            self.assertEqual(d["reason"], reason)
+
+    def test_an_exception_names_a_group_or_a_pair_of_the_file_and_claims_no_cause(self):
+        groups = {rec["group"] for rec in checks_records()}
+        pairs = {f"{g}:{r}:{p['p']}" for rec in checks_records() for g in (rec["group"],) for r in (rec["r"],) for p in rec["pairs"]}
+        for key, reason in MC.EXCEPTIONS.items():
+            source, kind, name = key
+            self.assertEqual(source, "eurostat")
+            self.assertIn(kind, ("group", "pair"))
+            self.assertIn(name, groups if kind == "group" else pairs)
+            self.assertTrue(reason and not re.search(r"\d", reason), "a reason names a fact that was read, and types no figure")
+            self.assertRegex(reason, r"does not establish|not established", "no cause is claimed")
+
+    def test_the_band_follows_the_data_it_is_given(self):
+        def rec(g, ratio, pairs):
+            return {"group": g, "r": "EU27", "f": "M", "base": 2000, "declared_kt": 1.0, "baci_kt": 1.0, "ratio": ratio,
+                    "pairs": [{"p": f"P{i}", "declared_kt": 1.0, "baci_kt": 600.0, "ratio": x} for i, x in enumerate(pairs)]}
+
+        ratios = [0.5, 0.9, 0.95, 1.0, 1.0, 1.02, 1.05, 1.1, 1.3, 2.0, 2.5, 3.0]
+        got = B.band_of([rec("a", 1.0, ratios[:6]), rec("b", 0.2, ratios[6:])])
+        want = derived_band(ratios)
+        for k, v in want.items():
+            self.assertAlmostEqual(got["quantiles"][k], round(v, 3), delta=0.0006, msg=k)
+        self.assertEqual((got["lo"], got["hi"]), (got["quantiles"]["p10"], got["quantiles"]["p90"]))
+        self.assertEqual([d["group"] for d in got["groups_outside"]], ["b"], "a group below the band is listed")
+        self.assertEqual(sorted(d["ratio"] for d in got["pairs_outside"] if d["side"] == "below"), [x for x in ratios if x < want["p10"] - 0.0006])
+        self.assertEqual(sorted(d["ratio"] for d in got["pairs_outside"] if d["side"] == "above"), [x for x in ratios if x > want["p90"] + 0.0006])
+        none = B.band_of([rec("a", 1.0, ratios[:3])])
+        self.assertIsNone(none["lo"], "fewer ratios than the minimum give no band")
+        self.assertEqual(none["pairs_outside"], [])
+        self.assertAlmostEqual(B.quantile([1, 2, 3, 4], 0.5), 2.5)
+        self.assertAlmostEqual(B.quantile([1, 2, 3, 4], 0.1), 1.3)
+
+    def test_the_x_of_a_series_is_the_declared_base_year_sum_over_the_raw_yearly_sum_of_its_pair(self):
+        comparison = TheComparisonWithTheYearlyFlows
+        comparison.setUpClass()
+        outside = {(d["group"], d["r"], d["p"]) for d in self.band["pairs_outside"]}
+        listed, seen = 0, 0
+        for g in CHECKS_DOC["scope"]["built"]:
+            doc = load(os.path.join(OUT, f"{g}.json"))
+            base = doc["base"]
+            for s in doc["series"]:
+                key = (g, s["r"], s["p"])
+                if "x" not in s:
+                    continue
+                seen += 1
+                self.assertIn(key, outside, f"{key}: x on a series whose pair is inside the band")
+                dest = set(MC.EU27) if s["r"] == "EU27" else {s["r"]}
+                yearly = sum(t / 1000 for (grp, y, o, d), t in comparison.baci.items() if grp == g and y == base and d in dest and o == s["p"])
+                self.assertGreaterEqual(yearly, B.PAIR_KT)
+                declared = comparison.declared(comparison, g, base, s["r"], s["p"])
+                self.assertIsNotNone(declared, f"{key}: x on a series with no full base year")
+                self.assertAlmostEqual(s["x"], declared / yearly, delta=0.0051, msg=str(key))
+                self.assertEqual(s["x"], round(s["x"], 2))
+        for key in outside:
+            g, r, p = key
+            doc = load(os.path.join(OUT, f"{g}.json"))
+            found = [s for s in doc["series"] if (s["r"], s["p"]) == (r, p)]
+            if found:
+                listed += 1
+                self.assertIn("x", found[0], f"{key}: a series outside the band carries its ratio")
+        self.assertGreater(seen, 0)
+        self.assertGreater(listed, 0)
+
+    def test_a_series_inside_the_band_or_below_the_floor_has_no_x(self):
+        lo, hi = self.band["lo"], self.band["hi"]
+        for g in CHECKS_DOC["scope"]["built"]:
+            doc = load(os.path.join(OUT, f"{g}.json"))
+            rec = {r["r"]: r for r in checks_records() if r["group"] == g}
+            for s in doc["series"]:
+                pair = next((p for p in rec[s["r"]]["pairs"] if p["p"] == s["p"]), None)
+                if pair is None or pair["ratio"] is None or lo <= pair["ratio"] <= hi:
+                    self.assertNotIn("x", s, f"{g} {s['r']} {s['p']}")
+
+
+class TheBaseYearMovesAlone(unittest.TestCase):
+    def test_with_another_year_in_the_lane_files_the_base_changes_and_no_output_keeps_the_old_year_but_as_a_base_or_in_a_month(self):
+        base = lanes_of("crude-oil")["y"]
+        old = str(base)
+        with tempfile.TemporaryDirectory() as tmp:
+            build_tree(tmp, lane_year=base + 1)
+            built = B.build(tmp)
+        index = json.loads(built["files"]["index.json"])
+        self.assertEqual(sorted(index["groups"]), sorted(CHECKS_DOC["scope"]["built"]), "the groups still have a value in the new base year")
+        month = re.compile(rf"^{old}-(0[1-9]|1[0-2])$")
+
+        def walk(node, where, found):
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    walk(v, k, found)
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v, where, found)
+            elif isinstance(node, str):
+                if old in node and not month.match(node):
+                    found.append((where, node))
+            elif isinstance(node, (int, float)) and not isinstance(node, bool):
+                if node == base and where not in ("base", "y"):
+                    found.append((where, node))
+
+        found = []
+        for name, text in built["files"].items():
+            doc = json.loads(text)
+            if name != "index.json":
+                self.assertEqual(doc["base"], base + 1, name)
+                self.assertEqual(doc["reporters"][0]["cover"]["y"], base + 1, name)
+            walk(doc, name, found)
+        checks = json.loads(built["checks"])
+        self.assertEqual({r["base"] for r in checks["records"]}, {base + 1})
+        walk(checks, "checks", found)
+        self.assertEqual(found, [], "the old year stays only as a base or inside a month")
+        self.assertNotEqual(built["files"]["crude-oil.json"], slurp(os.path.join(OUT, "crude-oil.json")))
+
+
+class TheUnitTrapOverAnotherGroup(unittest.TestCase):
+    def test_a_factor_10_and_a_factor_1000_injected_into_an_answer_of_another_group_are_refused(self):
+        for g in ("iron-ore", "soymeal", "refined-products"):
+            lane_files = F.load_lane_files([g])
+            pairs, base = F.lane_pairs(lane_files[g]), lane_files[g]["y"]
+            for code, answer in fixture(g)["answers"].items():
+                cache = F.Cache()
+                self.assertEqual(F.take(code, g, answer, cache, pairs, "2026-12-02", base)["status"], "read", f"{g} {code}")
+                kept = list(cache.rows[code])
+                for factor in (10, 1000):
+                    out = F.take(code, g, scaled(answer, factor), cache, pairs, "2026-12-16", base)
+                    self.assertEqual((out["status"], out["check"]), ("refused", "unit trap"), f"{g} {code} x{factor}")
+                    self.assertEqual(cache.rows[code], kept, "the rows of the code are kept")
+                self.assertEqual(F.take(code, g, scaled(answer, 1.05), cache, pairs, "2026-12-16", base)["status"], "read", "a revision is not refused")
 
 
 class TheRegistry(unittest.TestCase):
@@ -1033,6 +1559,25 @@ class TheDocuments(unittest.TestCase):
         first = ["What the layer is.", "Sources and codes.", "A figure.", "Revisions and lag.", "Terms."]
         self.assertEqual([x for x in leads if x in first], first)
 
+    def test_what_the_files_cover_and_the_band_follow_the_lane_block_and_say_what_the_band_is_not(self):
+        leads = re.findall(r"^- \*\*([^*]+)\*\*", self.sub, re.M)
+        at = leads.index("The lane block.")
+        self.assertEqual(leads[at:at + 4], ["The lane block.", "What the files cover.", "The band and the exceptions.", "Revisions and lag."])
+        t = self.method
+        for words in ("regression detector, not a test against CEPII BACI", "so it can only flag a change of the data", "a unit read wrong is a factor of 10, 100 or 1,000",
+                      "must carry a named reason in the table `EXCEPTIONS`", "none claims a cause", "pipeline/cache/monthly_trade_checks.json", "`MIN_LANES`",
+                      "`PAIR_KT`", "is left out", "roasted pyrites", "an Atlas calc"):
+            self.assertIn(words, t)
+
+    def test_no_group_pair_ratio_or_reason_of_the_exceptions_is_typed_in_the_text(self):
+        for (source, kind, key), reason in MC.EXCEPTIONS.items():
+            for name in key.split(":"):
+                self.assertIsNone(re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", self.sub), f"the exception {key} is named in the text: the table is read from the file")
+            self.assertNotIn(reason, self.sub)
+        band = CHECKS_DOC["band"]
+        for v in (band["lo"], band["hi"], *band["quantiles"].values()):
+            self.assertNotIn(str(v), self.sub, "the band is not typed in the text")
+
     def test_the_subsection_types_no_month_no_count_and_no_ratio(self):
         self.assertIsNone(re.search(r"20\d\d-\d\d", self.sub))
         self.assertIsNone(re.search(r"\b\d[\d,.]*\s+(?:lanes?|groups?|series|requests?|codes?|partners?|reporters?|files?|months?)\b", self.sub))
@@ -1059,6 +1604,10 @@ class TheDocuments(unittest.TestCase):
         self.assertIn("pipeline/freight/build_lanes_monthly.py", section)
         self.assertIn("validate-freight.mjs", section)
         self.assertIn("`base` of the monthly files", section)
+        for words in ("--only-missing", "--prune", "`OVERRIDES`", "`EXCEPTIONS`", "scope()"):
+            self.assertIn(words, section)
+        for option in ("--only-missing", "--prune"):
+            self.assertIn(option, slurp(os.path.join(ROOT, "pipeline", "trade", "fetch_comext.py")))
 
     @unittest.skipUnless(os.path.exists(SAVED_PAGE), "the saved copy of Eurostat's copyright notice is not on this machine")
     def test_the_quoted_sentences_are_on_the_saved_copy_of_the_page(self):

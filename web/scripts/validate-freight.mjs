@@ -351,6 +351,18 @@ const BLOC = 'EU27';
 const BLOC_SERIES_MAX = 12;
 const MIN_FIGURES = 3;
 
+/** Whether a series has a figure for each of the twelve months of the file's base year (`from` is the first month of v). */
+function fullBaseYear(v, doc) {
+  if (!Array.isArray(v) || !Number.isInteger(doc.base) || !MONTH.test(String(doc.from))) return false;
+  const first = monthNumber(`${doc.base}-01`) - monthNumber(doc.from);
+  if (first < 0) return false;
+  for (let k = 0; k < 12; k += 1) {
+    const x = v[first + k];
+    if (x === undefined || x === null) return false;
+  }
+  return true;
+}
+
 /**
  * The monthly series of the lanes (freight/lanes-monthly): what build_lanes_monthly.py writes, checked against the lane files it sits beside and the
  * registry. Nothing is checked when the folder does not exist (a tree from before the monthly layer).
@@ -429,6 +441,12 @@ export function validateLanesMonthly(root, errors) {
         else if (Math.abs(v * factor - Math.round(v * factor)) > 1e-6) bad(file, `${at}: v[${j}] ${v} has more than the ${doc.dec} decimals of the file`);
       });
       if (s.v.filter((v) => v !== null).length < MIN_FIGURES) bad(file, `${at}: fewer than ${MIN_FIGURES} figures: such a series is not written`);
+      // x: the declared base-year sum over the yearly CEPII BACI sum of the pair; a ratio is only worth printing against a full base year
+      if (s.x !== undefined) {
+        if (typeof s.x !== 'number' || !Number.isFinite(s.x) || s.x <= 0) bad(file, `${at}: x ${JSON.stringify(s.x)} is not a finite number above zero`);
+        else if (Math.abs(s.x * 100 - Math.round(s.x * 100)) > 1e-6) bad(file, `${at}: x ${s.x} has more than two decimals`);
+        if (!fullBaseYear(s.v, doc)) bad(file, `${at}: x is on a series that has no figure for each month of the base year ${doc.base}`);
+      }
     }
     if ((blocs[BLOC] ?? 0) > BLOC_SERIES_MAX) bad(file, `${blocs[BLOC]} series of the bloc: at most ${BLOC_SERIES_MAX}`);
     if (reporters.length && reporters.every((r) => r?.to !== doc.to)) bad(file, `no reporter reaches the file's to ${doc.to}`);
@@ -436,6 +454,7 @@ export function validateLanesMonthly(root, errors) {
   const index = read('freight/lanes-monthly/index.json');
   if (index === null) bad('index.json', fs.existsSync(path.join(dir, 'index.json')) ? 'unreadable' : 'missing');
   else {
+    groups.sort(); // the names, not the file names: "rapeseed" comes before "rapeseed-oil", whose file name "rapeseed-oil.json" comes before "rapeseed.json"
     if (JSON.stringify(index.groups) !== JSON.stringify(groups)) bad('index.json', `groups ${JSON.stringify(index.groups)} are not the files of the folder ${JSON.stringify(groups)}`);
     if (index.to !== latest) bad('index.json', `to ${index.to} is not the latest to of the files (${latest})`);
   }

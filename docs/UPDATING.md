@@ -230,7 +230,17 @@ a complete archive already on disk is not downloaded again.
 
 In the same sitting, run `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` (and add `data/freight/lanes-monthly` and
 `pipeline/cache/monthly_trade_checks.json` to the commit): the `base` of the monthly files is the year of the lane files, which the new
-version moves, and `node web/scripts/validate-freight.mjs` fails a commit that forgets it.
+version moves, and `node web/scripts/validate-freight.mjs` fails a commit that forgets it. A new year moves the band of the comparison with the
+yearly flows with it (it is derived again from the pairs of the new year), and a group that then falls outside it needs a named reason in
+`EXCEPTIONS` of `pipeline/trade/monthly_codes.py` before the tests pass.
+
+The cache of the monthly reading (`pipeline/cache/monthly_comext.csv.gz`) holds the codes of every group that the scope rule gives
+(`pipeline/trade/monthly_codes.py`, `scope()`: a minimum number of main lanes into a member state of the Union from outside it, and codes that can
+be written down). When a group enters the scope (a lane file gained lanes), run
+`.venv/bin/python -I pipeline/trade/fetch_comext.py --dry-run --only-missing` to see the plan, then the same command with `--live` in place of
+`--dry-run`: it asks for the robots file and the codes the cache lacks, one at a time. A code that answers with no value in the base year is asked for
+once more as its heading where the heading holds no code outside the group; write what its report says into `OVERRIDES` of `monthly_codes.py`, run
+`--prune` to drop the codes that no group asks for any more, and run `build_lanes_monthly.py`.
 
 ### Pages read by hand
 

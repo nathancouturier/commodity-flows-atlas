@@ -8,7 +8,7 @@ import { useMemo } from 'preact/hooks';
 import type { Lane, LaneFile, LanesMonthlyFile, LanesMonthlyIndex, MonthlyReporter, MonthlySeries } from '../types';
 import { commodityMeta, countryName, isCountry, loadOptional } from '../lib/data';
 import { FAMILY_COLOR, fmtFlow } from '../lib/format';
-import { MONTHLY_DISCLAIMER, baseSum, changePct, enough, inUnit, last12, laneSeries, monthLabel, monthNumber, monthsWithout, readText, signedPct } from '../lib/monthlyTrade';
+import { MONTHLY_DISCLAIMER, baseSum, changePct, enough, inUnit, last12, laneSeries, monthLabel, monthNumber, monthsWithout, readText, signedPct, xLine } from '../lib/monthlyTrade';
 import { select } from '../lib/store';
 import { Section, SourceLine } from './ui';
 import { useLoaded } from './views/shared';
@@ -98,6 +98,7 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
           </>
         )}
       </div>
+      {same && s.x != null && <div class="mt-x muted small">{xLine(m.base, name, s.x)}</div>}
       <div class="mt-note muted small">
         Customs statistics of one country, in net mass and all modes of transport. Not reconciled with the other side's declaration and not added to the CEPII BACI figure of {lane.flow.y}.
       </div>

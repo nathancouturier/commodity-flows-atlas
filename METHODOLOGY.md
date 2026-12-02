@@ -312,6 +312,28 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   file built for another year prints the last twelve months alone, with no base year and no change. These figures are never added to, subtracted
   from or shown as a share of the yearly CEPII BACI figure of the lane, which the page prints as before; the block's source line names the dataset,
   the latest month, the unit conversion and the date the dataset was accessed, and is followed by the disclaimer below.
+- **What the files cover.** Which groups are read is the output of a rule, not a list: a group is read when a minimum number of its main lanes (`MIN_LANES` in
+  `pipeline/trade/monthly_codes.py`) end in a member state of the Union with an origin outside it, and each of its codes can be written down for
+  Comext; a group whose codes are a prefix of the nomenclature (steel) is left out. The groups built and the groups left out, with the reason for
+  each, are listed in `pipeline/cache/monthly_trade_checks.json`. A code of the older nomenclature is asked for as it stands; where the dataset
+  answers for it with no value in the base year of the lane file, or the code was split, the group is asked for as the four-digit heading, and only
+  where the heading holds no code outside the group (the heading of the codes of coal holds briquettes of coal, and that of iron ore roasted
+  pyrites, so neither is used as a prefix); a group with a code that does not answer is not built. The `cover` of the bloc in each file is an Atlas
+  calc on the pairs file of the lane files: the share of the group's yearly tonnes whose importer is a member state of the Union and whose exporter
+  is outside it, with the group's total in the unit of its page. It says how much of the yearly flow the monthly layer can speak for, not how much
+  Comext declares.
+- **The band and the exceptions.** The monthly files are compared with the yearly flow they sit beside only to catch a reading gone wrong, never
+  to correct either. `pipeline/cache/monthly_trade_checks.json` holds, for each group and each reporter asked for, the sum the reporter declared for
+  the base year (when each of its twelve months has a figure), the raw CEPII BACI sum of the same side (the extract before the cleaning rules, all
+  modes of transport), their ratio, and the ratio of each pair above the floor `PAIR_KT` of `pipeline/freight/build_lanes_monthly.py`. From the
+  ratios of all the pairs the builder derives the quantiles and the band, the 10th and the 90th percentile, and lists the groups and the pairs
+  outside it. The band is a regression detector, not a test against CEPII BACI: it is derived from the very data it is then used on, so it can only
+  flag a change of the data (a code that Comext no longer answers, a month read wrong, a unit read wrong: a unit read wrong is a factor of 10, 100
+  or 1,000, which the reader also refuses on its own), and it does not say which of the two readings is right. A group outside the band must carry
+  a named reason in the table `EXCEPTIONS` of `pipeline/trade/monthly_codes.py`, and the tests fail for one that does not; the reasons name a fact
+  that was read and say that the atlas does not establish why, and none claims a cause. For a series whose pair lies outside the band, the file
+  carries `x`, the declared base-year sum divided by the raw yearly sum of the pair, to two decimals, and the page of the lane prints one line saying
+  so, beside the yearly flow and the sum of the same reporter that it already shows.
 - **Revisions and lag.** Eurostat's metadata say that the monthly release is published "around 46 days after the reference month", that "monthly
   data are generally considered final in October following the reference year" and that "previously published data and estimations are revised
   accordingly". The reader therefore asks for the whole window each time, and a code read again replaces all its rows: a revised figure replaces

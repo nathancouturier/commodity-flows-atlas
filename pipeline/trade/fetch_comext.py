@@ -24,10 +24,17 @@ are the origin of a lane at that reporter. A partner that the table cannot name 
 aggregate (EXT_*, INT_*, WORLD, Q*) is dropped. The value is kept as the answer gives it, with two decimals (`hkg`: units of 100 kg): the
 conversion to thousand tonnes is made when the files of the site are built. A month with no value is absent and stays absent.
 
-What is refused (the five checks, each a pure function): an answer of another shape; an empty answer for a code that had rows; an answer
+What is refused (the checks, each a pure function): an answer of another shape; an empty answer for a code that had rows; an answer
 whose latest month is earlier than the cache's; an answer that has lost series that the cache holds; a total that changed by more than a
-factor 2 over the months both reads share (a unit read wrong is a factor 10, 100 or 1,000). A refused code keeps its rows. Each threshold
-is an assumption of the atlas, named below.
+factor 2 over the months both reads share (a unit read wrong is a factor 10, 100 or 1,000); and, for a group of lanes, an answer that holds
+no value in the base year of the lane file (a code of 1992 that the nomenclature in force no longer has answers with no value). A refused
+code keeps its rows. Each threshold is an assumption of the atlas, named below.
+
+A code that answers with no value in the base year, or that the dataset does not know (HTTP 400 or 404), is asked for once more as its
+four-digit heading, when the heading holds no code outside the group (monthly_codes.heading_retry); the retry is a request of its own, listed
+in the report with the code it replaces, and at most MAX_RETRIES retries are made in a reading (more is a stop). What the report says is then
+written by hand into monthly_codes.OVERRIDES, so that a later reading asks for the heading at once. --only-missing leaves out the codes that
+the cache already holds.
 
 The host is stopped for the run after three codes in a row that were not accepted (HostStopped): what was accepted before is written.
 
@@ -117,14 +124,21 @@ def load_lane_files(groups, lanes_dir=LANES_DIR):
     return out
 
 
-def plan(groups, lane_files):
-    """One request for each code of each group: [{"code", "group", "reporters", "url"}]. The reporters are read from the lane files."""
+def plan(groups, lane_files, held=()):
+    """One request for each code of each group: [{"code", "group", "reporters", "url"}]. The reporters are read from the lane files. A code in
+    ``held`` (the codes the cache already holds) is left out."""
     out = []
     for g in groups:
         reporters = [MC.BLOC_REPORTER] + destinations(lane_files[g])
-        for code in MC.CODES[SOURCE][g]["codes"]:
-            out.append({"code": code, "group": g, "reporters": reporters, "url": request_url(code, reporters)})
+        for code in MC.codes_for(SOURCE, g):
+            if code not in held:
+                out.append({"code": code, "group": g, "reporters": reporters, "url": request_url(code, reporters)})
     return out
+
+
+def base_years(lane_files):
+    """{group: the base year of its lane file}"""
+    return {g: d["y"] for g, d in lane_files.items()}
 
 
 # ------------------------------------------------------------------------------------------------------------------ the answer
@@ -206,6 +220,13 @@ def not_behind(new_to, cached_to):
     return True, ""
 
 
+def base_year_valued(years, base):
+    """(True, "") when the answer holds a value in the base year of the lane file (``years``: the years that hold one), or no base year is given."""
+    if base is None or str(base) in years:
+        return True, ""
+    return False, f"the answer holds no value in {base}, the base year of the lane file (latest year with a value: {max(years) if years else 'none'})"
+
+
 def not_fewer(new_series, cached_series):
     """(True, "") when at least KEEP_SHARE of the cached series that total SERIES_FLOOR_KT or more are still in the answer. Both are
     {(reporter, partner): total in kt over the window}."""
@@ -230,11 +251,12 @@ def unit_trap(new_total, cached_total):
 
 class Parsed:
     """What parse() read: ``rows`` [(month, reporter, partner, code, hkg)], ``to`` the latest month with a value in any partner of any
-    reporter (never the last position of the answer), ``updated``, ``reporters`` (the answer's), ``dropped`` and ``unnamed``
+    reporter (never the last position of the answer), ``years`` (the years that hold a value), ``updated``, ``reporters`` (the answer's),
+    ``dropped`` and ``unnamed``
     ({partner code: hkg}), ``below_floor`` ({"series", "hkg"}), ``aggregates`` (hkg of the aggregate partners, not kept)."""
 
     def __init__(self):
-        self.rows, self.to, self.updated, self.reporters = [], None, None, []
+        self.rows, self.to, self.updated, self.reporters, self.years = [], None, None, [], set()
         self.dropped, self.unnamed, self.below_floor, self.aggregates = {}, {}, {"series": 0, "hkg": 0.0}, 0.0
 
 
@@ -261,6 +283,7 @@ def parse(answer, pairs=frozenset(), a2=None):
         month = cats["time"][digits[at["time"]]]
         if out.to is None or month > out.to:
             out.to = month
+        out.years.add(month[:4])
         r, p, code = cats["reporter"][digits[at["reporter"]]], cats["partner"][digits[at["partner"]]], cats["product"][digits[at["product"]]]
         kind, _ = MC.classify_partner(p, a2)
         hkg = round(float(v), 2)
@@ -304,11 +327,28 @@ class Cache:
 
     def __init__(self, rows=None, meta=None):
         self.rows = rows or {}
-        self.meta = meta or {"window_from": WINDOW_FROM, "dataset": DATASET, "updated": {}, "read": {}, "to": {}, "reporters": {}, "dropped": {}, "unnamed": {}}
+        self.meta = meta or {"window_from": WINDOW_FROM, "dataset": DATASET, "updated": {}, "read": {}, "to": {}, "years": {}, "reporters": {}, "dropped": {}, "unnamed": {}}
+
+    def years_of(self, code):
+        """The years in which the answer for a code held a value (from the meta; for a code read before the meta had them, the years of its rows)."""
+        got = self.meta.get("years", {}).get(code)
+        return set(got) if got is not None else {r[0][:4] for r in self.rows.get(code, [])}
+
+    def prune(self, wanted):
+        """Drop the rows and the meta of every code that is not in ``wanted`` (a code that no group asks for any more). Returns the codes dropped."""
+        gone = sorted(c for c in set(self.meta["to"]) | set(self.rows) if c not in wanted)
+        for c in gone:
+            self.rows.pop(c, None)
+            for k, v in self.meta.items():
+                if isinstance(v, dict) and k not in ("window_from", "dataset"):
+                    v.pop(c, None)
+        return gone
 
     def replace(self, code, parsed, read):
-        """Replace all the rows of a code (and its meta) by what ``parsed`` read; no other code is touched."""
+        """Replace all the rows of a code (and its meta) by what ``parsed`` read; no other code is touched. A code whose answer holds values
+        but none that is kept (every series is under the floor) is held with no row: it was read."""
         self.rows[code] = list(parsed.rows)
+        self.meta.setdefault("years", {})[code] = sorted(parsed.years)
         self.meta["updated"][code] = parsed.updated
         self.meta["read"][code] = read
         self.meta["to"][code] = parsed.to
@@ -355,12 +395,13 @@ def write_cache(cache, csv_path=CACHE_CSV, meta_path=CACHE_META):
 
 
 # ------------------------------------------------------------------------------------------------------------------ one answer
-def refusal(code, answer, parsed, cache):
-    """The first of the five checks that refuses the answer for ``code``: (name, why), or None when it passes. The shape is checked by
-    the caller before parse()."""
+def refusal(code, answer, parsed, cache, base=None):
+    """The first of the checks that refuses the answer for ``code``: (name, why), or None when it passes. The shape is checked by the caller
+    before parse(). ``base``: the base year of the group's lane file (None: not checked)."""
     old = cache.rows.get(code, [])
     for name, (ok, why) in (
         ("empty", not_empty(answer, bool(old))),
+        ("base year", base_year_valued(parsed.years, base)),
         ("behind", not_behind(parsed.to, cache.meta["to"].get(code))),
         ("fewer series", not_fewer(series_totals(parsed.rows), series_totals(old))),
         ("unit trap", unit_trap(*common_totals(parsed.rows, old))),
@@ -370,9 +411,9 @@ def refusal(code, answer, parsed, cache):
     return None
 
 
-def take(code, group, answer, cache, pairs, read):
+def take(code, group, answer, cache, pairs, read, base=None):
     """Check one answer and, when it passes, replace the rows of its code. Returns the outcome: {"code", "group", "status" ("read",
-    "refused", "empty"), "check", "why", ...}."""
+    "refused", "empty"), "check", "why", ...}. ``base``: the base year of the group's lane file, or None."""
     out = {"code": code, "group": group, "status": "refused", "check": None, "why": "", "rows": 0, "to": None, "updated": None, "dropped": {}, "unnamed": {}}
     ok, why = shape_ok(answer, code)
     if not ok:
@@ -380,12 +421,14 @@ def take(code, group, answer, cache, pairs, read):
         return out
     parsed = parse(answer, pairs)
     out.update(to=parsed.to, updated=parsed.updated, dropped=parsed.dropped, unnamed=parsed.unnamed)
-    refused = refusal(code, answer, parsed, cache)
+    refused = refusal(code, answer, parsed, cache, base)
     if refused:
         out.update(check=refused[0], why=refused[1])
         return out
     if not parsed.rows:
         out.update(status="empty", why="the answer holds no row to keep")
+        if parsed.years:
+            cache.replace(code, parsed, read)
         return out
     cache.replace(code, parsed, read)
     out.update(status="read", rows=len(parsed.rows))
@@ -414,42 +457,80 @@ def today_utc():
     return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 
 
-def run_live(requests, pairs_by_group, cache, *, get_text=None, get_json=None, read=None, raw_dir=None):
-    """The robots file, then one request for each planned code. Accepted codes replace their rows in ``cache``; the caller writes it.
-    Raises HostStopped (with the outcomes so far) when the host is stopped; the accepted codes are in ``cache`` by then."""
+RETRY_STATUS = ("HTTP 400", "HTTP 404")   # the dataset does not know the product: asked for once more as its heading
+
+
+def retry_request(req, outcome, retried):
+    """The request for the heading of a code that answered with no value in the base year (or that the dataset does not know), or None when it
+    must not be made: the code is not a six-digit code, its heading holds a code outside the group, or MAX_RETRIES retries were made already."""
+    why = outcome.get("why", "")
+    if not (outcome["check"] == "base year" or (outcome["check"] == "request" and any(why.startswith(x) for x in RETRY_STATUS))):
+        return None
+    heading = MC.heading_retry(req["group"], req["code"])
+    if heading is None or retried >= MC.MAX_RETRIES:
+        return None
+    return {"code": heading, "group": req["group"], "reporters": req["reporters"], "url": request_url(heading, req["reporters"]), "retry_of": req["code"]}
+
+
+def failure(req, why):
+    return {"code": req["code"], "group": req["group"], "status": "failed", "check": "request", "why": why, "rows": 0, "to": None, "updated": None,
+            "dropped": {}, "unnamed": {}}
+
+
+def run_live(requests, pairs_by_group, cache, *, get_text=None, get_json=None, read=None, raw_dir=None, bases=None):
+    """The robots file, then one request for each planned code (and, for a code that answered with no value in the base year, one for its
+    heading). Accepted codes replace their rows in ``cache``; the caller writes it. Raises HostStopped (with the outcomes so far) when the host
+    is stopped; the accepted codes are in ``cache`` by then."""
     get_text = get_text or fetch.get_text
     get_json = get_json or fetch.get_json
     read = read or today_utc()
+    bases = bases or {}
     rules = robots_rules(get_text)
-    outcomes, streak = [], 0
-    for req in requests:
+    outcomes, streak, retried, headings = [], 0, 0, {}
+
+    def ask(req):
         if not allowed(rules, req["url"]):
             raise HostStopped(f"robots.txt disallows {req['url'].split('?')[0]} for this client: nothing is requested", outcomes)
         try:
             answer = get_json(req["url"], min_interval=MIN_INTERVAL, attempts=ATTEMPTS)
         except fetch.FetchError as e:
-            outcomes.append({"code": req["code"], "group": req["group"], "status": "failed", "check": "request", "why": str(e), "rows": 0, "to": None,
-                             "updated": None, "dropped": {}, "unnamed": {}})
+            out = failure(req, str(e))
         else:
             if raw_dir:
                 os.makedirs(raw_dir, exist_ok=True)
                 with open(os.path.join(raw_dir, f"{req['code']}.json"), "w", encoding="utf-8") as f:
                     json.dump(answer, f)
-            outcomes.append(take(req["code"], req["group"], answer, cache, pairs_by_group[req["group"]], read))
-        streak = 0 if outcomes[-1]["status"] in ("read", "empty") else streak + 1
+            out = take(req["code"], req["group"], answer, cache, pairs_by_group[req["group"]], read, bases.get(req["group"]))
+        if req.get("retry_of"):
+            out["retry_of"] = req["retry_of"]
+        outcomes.append(out)
+        return out
+
+    for req in requests:
+        out = ask(req)
+        again = retry_request(req, out, retried) if out["status"] not in ("read", "empty") else None
+        if again and again["code"] in headings:
+            out = dict(headings[again["code"]], retry_of=req["code"])   # the heading was asked for already (it holds other codes of the group): not asked twice
+            outcomes.append(out)
+        elif again:
+            retried += 1
+            out = ask(again)
+            headings[again["code"]] = out
+        streak = 0 if out["status"] in ("read", "empty") else streak + 1
         if streak >= STOP_AFTER:
             raise HostStopped(f"{STOP_AFTER} codes in a row were not accepted: the host is not asked again in this run", outcomes)
     return outcomes
 
 
-def run_files(requests, pairs_by_group, cache, directory, read=None):
+def run_files(requests, pairs_by_group, cache, directory, read=None, bases=None):
     """The same checks and replacements on answers saved as DIR/<code>.json: no request."""
     read = read or today_utc()
+    bases = bases or {}
     outcomes = []
     for req in requests:
         with open(os.path.join(directory, f"{req['code']}.json"), encoding="utf-8") as f:
             answer = json.load(f)
-        outcomes.append(take(req["code"], req["group"], answer, cache, pairs_by_group[req["group"]], read))
+        outcomes.append(take(req["code"], req["group"], answer, cache, pairs_by_group[req["group"]], read, bases.get(req["group"])))
     return outcomes
 
 
@@ -457,7 +538,8 @@ def report(outcomes, out=sys.stdout):
     for o in outcomes:
         extra = f"; {o['check']}: {o['why']}" if o["status"] not in ("read",) and o.get("why") else ""
         dropped = sum(o["dropped"].values()) * MC.KT_PER_UNIT
-        print(f"{o['code']} ({o['group']}): {o['status']}{extra}; {o['rows']} rows; latest month {o['to']}; updated {o['updated']}; "
+        retry = f" (the heading asked for after {o['retry_of']})" if o.get("retry_of") else ""
+        print(f"{o['code']} ({o['group']}){retry}: {o['status']}{extra}; {o['rows']} rows; latest month {o['to']}; updated {o['updated']}; "
               f"dropped partners {len(o['dropped'])} ({dropped:.1f} kt), unnamed {len(o['unnamed'])}", file=out)
         for p, h in sorted(o["unnamed"].items()):
             print(f"  UNNAMED partner {p}: {h * MC.KT_PER_UNIT:.3f} kt, kept nothing of it", file=out)
@@ -469,7 +551,9 @@ def main(argv=None):
     mode.add_argument("--dry-run", action="store_true", help="print the plan and ask for nothing")
     mode.add_argument("--live", action="store_true", help="the robots file, then one request for each code")
     mode.add_argument("--from-file", metavar="DIR", help="answers on disk, DIR/<code>.json")
+    mode.add_argument("--prune", action="store_true", help="drop from the cache the codes that no group asks for (no request), then stop")
     ap.add_argument("--groups", nargs="*", default=list(MC.GROUPS[SOURCE]))
+    ap.add_argument("--only-missing", action="store_true", help="leave out the codes that the cache already holds")
     ap.add_argument("--keep-raw", action="store_true", help="save each answer under --raw-dir")
     ap.add_argument("--raw-dir", default=RAW_DIR)
     ap.add_argument("--read", default=None, help="the date the cache records as the read date (default: today, UTC)")
@@ -478,30 +562,41 @@ def main(argv=None):
     ap.add_argument("--lanes-dir", default=LANES_DIR)
     args = ap.parse_args(argv)
     lane_files = load_lane_files(args.groups, args.lanes_dir)
-    requests = plan(args.groups, lane_files)
+    cache = read_cache(args.cache, args.meta)
+    if args.prune:
+        gone = cache.prune({c for g in args.groups for c in MC.codes_for(SOURCE, g)})
+        write_cache(cache, args.cache, args.meta)
+        print(f"dropped from the cache: {', '.join(gone) if gone else 'nothing'}")
+        return 0
+    requests = plan(args.groups, lane_files, held=set(cache.meta["to"]) if args.only_missing else ())
     if args.dry_run:
-        print(f"{len(requests)} requests after the robots file, at least {MIN_INTERVAL:g} s apart, {ATTEMPTS} attempts each, one at a time; nothing is asked")
+        print(f"{len(requests)} requests after the robots file, at least {MIN_INTERVAL:g} s apart, {ATTEMPTS} attempts each, one at a time; "
+              f"at most {MC.MAX_RETRIES} more for the retries as a heading; nothing is asked")
         for r in requests:
             print(f"{r['code']} ({r['group']}, {len(r['reporters'])} reporters): {r['url']}")
         return 0
     pairs = {g: lane_pairs(d) for g, d in lane_files.items()}
-    cache = read_cache(args.cache, args.meta)
+    bases = base_years(lane_files)
     stopped, outcomes = None, []
     try:
         if args.live:
-            outcomes = run_live(requests, pairs, cache, read=args.read, raw_dir=args.raw_dir if args.keep_raw else None)
+            outcomes = run_live(requests, pairs, cache, read=args.read, raw_dir=args.raw_dir if args.keep_raw else None, bases=bases)
         else:
-            outcomes = run_files(requests, pairs, cache, args.from_file, read=args.read)
+            outcomes = run_files(requests, pairs, cache, args.from_file, read=args.read, bases=bases)
     except HostStopped as e:
         stopped, outcomes = str(e), e.outcomes
     report(outcomes)
+    retries = [o for o in outcomes if o.get("retry_of")]
+    if retries:
+        print(f"{len(retries)} retries as a heading: " + ", ".join(f"{o['retry_of']} -> {o['code']} ({o['group']}, {o['status']})" for o in retries))
     if any(o["status"] == "read" for o in outcomes):
         write_cache(cache, args.cache, args.meta)
         print(f"cache written: {sum(len(v) for v in cache.rows.values())} rows in {len(cache.rows)} codes")
     if stopped:
         print(f"STOPPED: {stopped}", file=sys.stderr)
         return 2
-    return 0 if all(o["status"] in ("read", "empty") for o in outcomes) else 1
+    return 0 if all(o["status"] in ("read", "empty") or any(p.get("retry_of") == o["code"] and p["status"] in ("read", "empty") for p in outcomes)
+                    for o in outcomes) else 1
 
 
 if __name__ == "__main__":

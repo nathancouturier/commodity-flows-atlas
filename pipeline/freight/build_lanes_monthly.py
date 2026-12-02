@@ -27,11 +27,20 @@ origin and month, in thousand tonnes (net mass, all modes of transport), beside 
     (the oldest of its codes: a page never says it was read later than every code was); both come from the cache's meta, never from today.
   * `cover` (on the bloc): the share of the group's tonnes of the base year in the pairs file whose importer is a member state and whose
     exporter is outside the EU, and the group's total in `unit`. An Atlas calculation on tracked files.
+  * `x` (on a series, optional): the base-year sum the reporter declared for the pair, divided by the raw CEPII BACI sum of the same pair (two
+    decimals), written only where that ratio lies outside the band below and the pair is one of at least PAIR_KT. An Atlas calculation.
 
-pipeline/cache/monthly_trade_checks.json is written beside them: for each (reporter asked for, flow, group), the base-year sum as the reporter
+The groups built are the output of a rule (monthly_codes.scope: at least MIN_LANES main lanes into a member state from outside the EU, codes that
+can be written down) restricted to the groups whose every code is in the cache with a value in the base year; the others are listed, with the
+reason, in the comparison file.
+
+pipeline/cache/monthly_trade_checks.json is written beside them: for each (group, reporter asked for, flow), the base-year sum as the reporter
 declared it (only when each of the twelve months has a figure), the raw CEPII BACI sum of the same side (extract before the cleaning
 rules; exporter outside the EU, importer the reporter or, for the bloc, any member state), their ratio, and the ratio of each pair of at least
-PAIR_KT. No band is derived from it yet.
+PAIR_KT. From the ratios of all the pairs it derives the quantiles and the band [lo, hi] (the 10th and the 90th percentile), and lists the
+groups and the pairs outside it. The band is a regression detector, not a test against CEPII BACI: it is derived from the very data it is
+then used on, so that it can only flag a change of the data (a code, a unit, a month read wrong); a group outside it must carry a named
+reason in monthly_codes.EXCEPTIONS, and the tests fail for one that does not.
 
 The base year of the files is the lane file's: this builder runs in the same sitting as build_lanes.py when CEPII BACI moves
 (docs/UPDATING.md), and web/scripts/validate-freight.mjs fails a commit that forgets it.
@@ -40,6 +49,7 @@ import argparse
 import csv
 import gzip
 import json
+import math
 import os
 import sys
 import tempfile
@@ -57,6 +67,9 @@ MIN_FIGURES = 3        # a series with fewer months with a figure is not written
 BLOC_PARTNERS = 12     # origins kept for the bloc, by their last-twelve-months total
 PAIR_KT = 500          # the pairs of the comparison with CEPII BACI: those of at least this many kt a year
 MONTHS = 12
+QUANTILES = (("p10", 0.10), ("p25", 0.25), ("p50", 0.50), ("p75", 0.75), ("p90", 0.90))
+BAND = ("p10", "p90")  # the band is the 10th and the 90th percentile of the ratios of the pairs
+MIN_PAIRS = 10         # fewer ratios than this give no band (and no `x`)
 
 
 def rel(root, *parts):
@@ -112,21 +125,32 @@ def baci_sums(path, groups, base):
     return out
 
 
-def group_cache_ready(cache, g):
-    codes = MC.CODES[SOURCE][g]["codes"]
-    return all(c in cache.rows and cache.meta["to"].get(c) for c in codes)
+def not_ready(cache, g, base):
+    """Why a group cannot be built from the cache, or None: a code of the group that the cache does not hold, or that has no value in the base
+    year of the lane file (a group whose table cannot be written is not built)."""
+    for c in MC.codes_for(SOURCE, g):
+        if not cache.meta["to"].get(c):
+            return f"the code {c} is not in the cache"
+        if str(base) not in cache.years_of(c):
+            return f"the code {c} has no value in the base year of the lane file"
+    return None
 
 
-def build_group(g, lane_doc, pairs_doc, cache, a2):
-    """The file of one group (a dict), and the declared matrix {reporter: {partner: {month index: hundredths}}} for the checks."""
+def quantile(values, q):
+    """The q-quantile of a list of numbers by linear interpolation between the order statistics (the method numpy calls "linear")."""
+    v = sorted(values)
+    pos = q * (len(v) - 1)
+    i = int(math.floor(pos))
+    return v[i] if i + 1 >= len(v) else v[i] + (v[i + 1] - v[i]) * (pos - i)
+
+
+def declared_matrix(g, cache, a2):
+    """{atlas reporter: {atlas partner: {month index: hundredths of units of 100 kg}}} of a group, and the index of its latest month."""
     first = cache.meta["window_from"]
-    codes = MC.CODES[SOURCE][g]["codes"]
-    unit = lane_doc["unit"]
-    dec = 1 if unit == "Mt" else 2
-    vals = {}   # atlas reporter -> atlas partner -> {month index: hundredths of units of 100 kg}
+    vals = {}
     last = -1
-    for c in codes:
-        for m, r, p, _, hkg in cache.rows[c]:
+    for c in MC.codes_for(SOURCE, g):
+        for m, r, p, _, hkg in cache.rows.get(c, []):
             ra, pa = MC.reporter_atlas(r), MC.partner_iso3(p, a2)
             if ra is None or pa is None or pa in MC.EU27:
                 continue
@@ -136,6 +160,18 @@ def build_group(g, lane_doc, pairs_doc, cache, a2):
             d = vals.setdefault(ra, {}).setdefault(pa, {})
             d[i] = d.get(i, 0) + h
             last = max(last, i)
+    return vals, last
+
+
+def build_group(g, lane_doc, pairs_doc, cache, a2, xs=None):
+    """The file of one group (a dict), and the declared matrix {reporter: {partner: {month index: hundredths}}} for the checks. ``xs`` is
+    {(reporter, partner): x} for the series that carry one."""
+    first = cache.meta["window_from"]
+    codes = MC.codes_for(SOURCE, g)
+    unit = lane_doc["unit"]
+    dec = 1 if unit == "Mt" else 2
+    xs = xs or {}
+    vals, last = declared_matrix(g, cache, a2)
     series, reporter_to = [], {}
 
     def written(r, p, by_month):
@@ -146,7 +182,10 @@ def build_group(g, lane_doc, pairs_doc, cache, a2):
         for i, h in by_month.items():
             v[i] = kt_value(h, dec)
         reporter_to[r] = max(reporter_to.get(r, -1), got[-1])
-        return {"r": r, "f": "M", "p": p, "v": v}
+        s = {"r": r, "f": "M", "p": p, "v": v}
+        if (r, p) in xs:
+            s["x"] = xs[(r, p)]
+        return s
 
     lanes = sorted({(l["d"], l["o"]) for l in lane_doc["lanes"]
                     if l.get("set") in ("main", "history") and l["d"] in MC.EU27 and l["o"] not in MC.EU27})
@@ -211,8 +250,9 @@ def base_sum(by_partner, partners, first, base):
 
 def checks_for(g, vals, baci, first, base, reporters):
     """The records of monthly_trade_checks.json for one group: one for each reporter asked for (the bloc first, then the member states), also
-    for a reporter with no figure, so that a reporter that declares nothing is named with the yearly sum it does not match."""
-    records = []
+    for a reporter with no figure, so that a reporter that declares nothing is named with the yearly sum it does not match. Returns the
+    records and {(reporter, partner): the ratio of that pair, unrounded}."""
+    records, exact = [], {}
     for rep in reporters:
         by_partner = vals.get(rep, {})
         partners = sorted(by_partner)
@@ -234,31 +274,85 @@ def checks_for(g, vals, baci, first, base, reporters):
             dk = None if dp is None else dp * MC.KT_PER_UNIT / 100.0
             rec["pairs"].append({"p": o, "declared_kt": None if dk is None else round(dk, 1), "baci_kt": round(side[o], 1),
                                  "ratio": None if dk is None else round(dk / side[o], 3)})
+            if dk is not None:
+                exact[(rep, o)] = dk / side[o]
         records.append(rec)
-    return records
+    return records, exact
+
+
+def band_of(records):
+    """The quantiles of the ratios of all the pairs of the records, the band, and what lies outside it, as a dict for the comparison file.
+    {"pairs": n, "quantiles", "lo", "hi", "groups_outside", "pairs_outside"}; the band is None when there are fewer than MIN_PAIRS ratios."""
+    ratios = [p["ratio"] for rec in records for p in rec["pairs"] if p["ratio"] is not None]
+    out = {"source": SOURCE, "pair_kt": PAIR_KT, "pairs": len(ratios), "quantiles": None, "lo": None, "hi": None,
+           "groups_outside": [], "groups_without_ratio": [], "pairs_outside": []}
+    if len(ratios) < MIN_PAIRS:
+        return out
+    out["quantiles"] = {name: round(quantile(ratios, q), 3) for name, q in QUANTILES}
+    lo, hi = out["quantiles"][BAND[0]], out["quantiles"][BAND[1]]
+    out["lo"], out["hi"] = lo, hi
+    for rec in records:
+        if rec["r"] == MC.BLOC:
+            if rec["ratio"] is None:
+                out["groups_without_ratio"].append({"group": rec["group"], "baci_kt": rec["baci_kt"],
+                                                    "reason": MC.EXCEPTIONS.get((SOURCE, "group", rec["group"]))})
+            elif not lo <= rec["ratio"] <= hi:
+                out["groups_outside"].append({"group": rec["group"], "ratio": rec["ratio"], "side": "below" if rec["ratio"] < lo else "above",
+                                              "reason": MC.EXCEPTIONS.get((SOURCE, "group", rec["group"]))})
+        for p in rec["pairs"]:
+            if p["ratio"] is not None and not lo <= p["ratio"] <= hi:
+                out["pairs_outside"].append({"group": rec["group"], "r": rec["r"], "p": p["p"], "ratio": p["ratio"], "declared_kt": p["declared_kt"],
+                                             "baci_kt": p["baci_kt"], "side": "below" if p["ratio"] < lo else "above"})
+    return out
 
 
 def build(root=ROOT):
     """{"files": {name: text}, "checks": text} for the tree under ``root``."""
     cache = FC.read_cache(rel(root, "pipeline", "cache", "monthly_comext.csv.gz"), rel(root, "pipeline", "cache", "monthly_comext_meta.json"))
     a2 = MC.atlas_a2(root)
-    groups = [g for g in sorted(MC.GROUPS[SOURCE]) if group_cache_ready(cache, g)]
-    files, built, base = {}, {}, {}
-    for g in groups:
-        lane_doc = load_json(rel(root, "data", "freight", "lanes", f"{g}.json"))
-        pairs_doc = load_json(rel(root, "data", "freight", "pairs", f"{g}.json"))
-        doc, vals = build_group(g, lane_doc, pairs_doc, cache, a2)
-        files[f"{g}.json"] = dump(doc)
-        built[g] = (doc, vals, lane_doc)
-        base[g] = lane_doc["y"]
+    scope = MC.scope(root)
+    lane_docs = {g: load_json(rel(root, "data", "freight", "lanes", f"{g}.json")) for g in scope["in"]}
+    dropped = dict(scope["out"])
+    groups = []
+    for g in sorted(scope["in"]):
+        why = not_ready(cache, g, lane_docs[g]["y"])
+        if why:
+            dropped[g] = why
+        else:
+            groups.append(g)
+    base = {g: lane_docs[g]["y"] for g in groups}
     baci = baci_sums(rel(root, "pipeline", "cache", "baci_flows.csv.gz"), set(groups), base) if groups else {}
-    records = []
+    records, exact = [], {}
     for g in groups:
-        doc, vals, lane_doc = built[g]
-        asked = {MC.reporter_atlas(r) for c in MC.CODES[SOURCE][g]["codes"] for r in cache.meta["reporters"].get(c, [])} - {None}
-        records += checks_for(g, vals, baci, cache.meta["window_from"], base[g], sorted(asked, key=lambda x: (x != MC.BLOC, x)))
-    files["index.json"] = dump({"groups": groups, "to": max((built[g][0]["to"] for g in groups), default=None)})
-    return {"files": files, "checks": dump({"from": cache.meta["window_from"], "records": records}, indent=1)}
+        vals, _ = declared_matrix(g, cache, a2)
+        asked = {MC.reporter_atlas(r) for c in MC.codes_for(SOURCE, g) for r in cache.meta["reporters"].get(c, [])} - {None}
+        recs, ex = checks_for(g, vals, baci, cache.meta["window_from"], base[g], sorted(asked, key=lambda x: (x != MC.BLOC, x)))
+        records += recs
+        exact.update({(g, r, p): v for (r, p), v in ex.items()})
+    band = band_of(records)
+    outside = {(p["group"], p["r"], p["p"]) for p in band["pairs_outside"]}
+    files = {}
+    for g in groups:
+        xs = {(r, p): round(v, 2) for (grp, r, p), v in exact.items() if grp == g and (grp, r, p) in outside and v > 0}
+        pairs_doc = load_json(rel(root, "data", "freight", "pairs", f"{g}.json"))
+        doc, _ = build_group(g, lane_docs[g], pairs_doc, cache, a2, xs)
+        files[f"{g}.json"] = dump(doc)
+    files["index.json"] = dump({"groups": groups, "to": max((json.loads(files[f"{g}.json"])["to"] for g in groups), default=None)})
+    checks = {"from": cache.meta["window_from"], "scope": {"min_lanes": MC.MIN_LANES, "built": groups, "dropped": [{"group": g, "reason": dropped[g]} for g in sorted(dropped)]},
+              "band": band}
+    return {"files": files, "checks": dump_checks(checks, records)}
+
+
+def dump_checks(head, records):
+    """The comparison file: the head as compact JSON, one line for each record (the file is read by people and by git)."""
+    lines = ["{"]
+    for k, v in head.items():
+        lines.append(f'{json.dumps(k)}: {dump(v)},')
+    lines.append('"records": [')
+    lines.append(",\n".join(dump(r) for r in records))
+    lines.append("]")
+    lines.append("}")
+    return "\n".join(lines)
 
 
 def write(result, out_dir, checks_path):

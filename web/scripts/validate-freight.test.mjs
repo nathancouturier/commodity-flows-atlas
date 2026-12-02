@@ -722,6 +722,35 @@ rejects('thirteen series of the bloc', withMonthly((m) => { for (let i = 0; i < 
 rejects('a series with a flow that is not an import', withMonthly((m) => (m.series[0].f = 'X')), 'f is "X", not "M"');
 rejects('an index that lists a group the folder does not hold', withMonthly(null, (d) => (d.monthlyIndex = { groups: ['coal', 'rice'], to: '2024-05' })), 'are not the files of the folder');
 rejects('an index whose last month is not the latest of the files', withMonthly(null, (d) => (d.monthlyIndex = { groups: ['coal'], to: '2024-04' })), 'is not the latest to of the files');
+// x: the declared base-year sum over the raw yearly sum of the pair, only on a series with each month of the base year
+const fullYear = (m) => {
+  m.from = '2023-10';
+  m.to = '2024-12';
+  m.reporters.forEach((r) => (r.to = '2024-12'));
+  const year = (a) => Array.from({ length: 15 }, (_, i) => a + i / 10);
+  m.series = [{ r: 'NLD', f: 'M', p: 'AUS', v: year(10) }, { r: 'EU27', f: 'M', p: 'AUS', v: year(20) }];
+};
+test('a series with a ratio to the yearly flow passes when it has each month of the base year', () => {
+  assert.deepEqual(run(withMonthly((m) => { fullYear(m); m.series[0].x = 0.64; })).errors, []);
+});
+rejects('an x that is not a number', withMonthly((m) => { fullYear(m); m.series[0].x = '0.64'; }), 'is not a finite number above zero');
+rejects('an x of zero', withMonthly((m) => { fullYear(m); m.series[0].x = 0; }), 'is not a finite number above zero');
+rejects('a negative x', withMonthly((m) => { fullYear(m); m.series[0].x = -1.2; }), 'is not a finite number above zero');
+rejects('an x with three decimals', withMonthly((m) => { fullYear(m); m.series[0].x = 0.643; }), 'has more than two decimals');
+rejects('an x on a series that lacks a month of the base year', withMonthly((m) => { fullYear(m); m.series[0].v[8] = null; m.series[0].x = 0.64; }), 'x is on a series that has no figure for each month of the base year 2024');
+rejects('an x on a series that starts after the base year began', withMonthly((m) => { fullYear(m); m.series[0].v = [null, null, null, null, null].concat(m.series[0].v.slice(5)); m.series[0].x = 1.1; }), 'x is on a series that has no figure for each month of the base year');
+rejects('an x on a series that ends before the base year does', withMonthly((m) => { fullYear(m); m.series[0].v = m.series[0].v.slice(0, 14); m.series[0].x = 1.1; }), 'x is on a series that has no figure for each month of the base year');
+
+test('the index lists the groups in the order of their names, not of their file names: "coal" comes before "coal-x", whose file name sorts first', () => {
+  const both = (index) => withMonthly(null, (d) => {
+    d.monthlyDocs['coal-x'] = { ...monthly(), group: 'coal-x' };
+    d.monthlyIndex = index;
+  });
+  const order = (r) => r.errors.filter((e) => e.includes('are not the files of the folder'));
+  assert.deepEqual(order(run(both({ groups: ['coal', 'coal-x'], to: '2024-05' }))), []);
+  assert.equal(order(run(both({ groups: ['coal-x', 'coal'], to: '2024-05' }))).length, 1, 'the other order is not the one the builder writes');
+});
+
 test('a tree whose monthly files have no index is refused', () => {
   const { errors } = run(withMonthly(null, (d) => (d.monthlyIndex = false)));
   assert.ok(errors.some((e) => e.includes('lanes-monthly/index.json: unreadable') || e.includes('lanes-monthly/index.json: missing')), JSON.stringify(errors));

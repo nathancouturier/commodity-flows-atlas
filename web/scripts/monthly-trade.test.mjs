@@ -9,8 +9,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { MONTHLY_DISCLAIMER, baseSum, changePct, enough, inUnit, last12, laneSeries, monthAt, monthLabel, monthsWithout, readText, signedPct } from '../src/lib/monthlyTrade.ts';
+import { MONTHLY_DISCLAIMER, baseSum, changePct, enough, inUnit, last12, laneSeries, monthAt, monthLabel, monthsWithout, readText, signedPct, xLine } from '../src/lib/monthlyTrade.ts';
 import { breaks } from './text-rules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -163,8 +164,12 @@ test('the change printed is the last twelve months against the base year of the 
       continue;
     }
     n++;
-    const want = (sum(a) / sum(b) - 1) * 100;
     const got = changePct(l12.sum, base);
+    if (!(sum(b) > 0)) {
+      assert.equal(got, null, `${s.r} ${s.p}: a base year of zero has no change`);
+      continue;
+    }
+    const want = (sum(a) / sum(b) - 1) * 100;
     near(got, want);
     const r = Math.round(Math.abs(want) * 10) / 10;
     assert.equal(signedPct(got), `${r === 0 ? '' : want > 0 ? '+' : '−'}${r.toFixed(1)}%`);
@@ -375,4 +380,62 @@ test('the stylesheet uses the site\'s tokens: no font size or colour of its own 
   const vars = [...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]);
   const tokens = read(web, 'src', 'styles', 'tokens.css');
   for (const v of new Set(vars)) assert.ok(tokens.includes(`${v}:`) || tokens.includes(`${v} :`), `${v} is a token`);
+});
+
+// ---- the line under the strip of a series whose base-year sum lies outside the band of the comparison with the yearly flows
+const EU27 = ['AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE'];
+
+test('the line of a ratio to the yearly flow says what it is, prints x as the file gives it and claims no cause', () => {
+  const line = xLine(2031, 'Netherlands', 1.5);
+  assert.equal(line, 'The 2031 figure declared by Netherlands is 1.5 times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.');
+  assert.equal(xLine(2031, 'Spain', 0.62), 'The 2031 figure declared by Spain is 0.62 times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.');
+  assert.deepEqual(breaks(xLine('base', 'Spain', 'ratio')), [], 'the words, with the figures of the file put aside');
+  assert.ok(!/because|due to|caused|reflects|re-export|transship|mirror/i.test(line), 'no cause is claimed');
+  assert.ok(!/\b(see|click|choose|note)\b/i.test(line), 'nothing to do');
+  assert.ok(!/toFixed|toLocaleString|Math\.round/.test(lib.slice(lib.indexOf('export function xLine'))), 'x is not reformatted');
+});
+
+test('the block prints the line for a series that carries x, after the strip and before the note, and for no other', () => {
+  assert.match(component, /\{same && s\.x != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x\)\}<\/div>\}/);
+  assert.ok(component.indexOf('mt-strip') < component.indexOf('mt-x') && component.indexOf('mt-x') < component.indexOf('mt-note'), 'the order');
+  assert.match(stylesheet, /\.mt-x\b/);
+  // no other place of the block mentions the ratio, and it is read from the series only
+  assert.equal([...component.matchAll(/\bs\.x\b/g)].length, 2);
+  assert.ok(!/lane\.flow\.v|lane\.hist/.test(component), 'the BACI figure of the lane is not read to make the ratio');
+});
+
+test('every x of the real files is a number above zero with two decimals, on a series with each month of the base year', () => {
+  const withX = rows.filter(({ s }) => s.x !== undefined);
+  assert.ok(withX.length > 0, 'the real files hold series outside the band');
+  assert.ok(withX.length < rows.length / 3, 'a ratio is the exception, not the rule');
+  for (const { g, f, s } of withX) {
+    assert.ok(isNum(s.x) && s.x > 0, `${g} ${s.r} ${s.p}`);
+    assert.equal(Math.round(s.x * 100) / 100, s.x, `${g} ${s.r} ${s.p}: two decimals`);
+    assert.notEqual(baseSum(s.v, f.from, f.base), null, `${g} ${s.r} ${s.p}: each month of the base year`);
+  }
+});
+
+test('the x of a series is the declared base-year sum over the raw CEPII BACI sum of its pair, read here from the extract', () => {
+  const withX = rows.filter(({ s }) => s.x !== undefined);
+  const want = new Set(withX.map(({ g }) => g));
+  const lines = zlib.gunzipSync(fs.readFileSync(path.join(repo, 'pipeline', 'cache', 'baci_flows.csv.gz'))).toString('utf8').split('\n');
+  const col = Object.fromEntries(lines[0].split(',').map((n, i) => [n, i]));
+  const yearly = new Map();
+  for (const line of lines.slice(1)) {
+    const c = line.split(',');
+    if (!want.has(c[col.group]) || !c[col.t]) continue;
+    const k = `${c[col.group]}|${c[col.year]}|${c[col.o]}|${c[col.d]}`;
+    yearly.set(k, (yearly.get(k) ?? 0) + Number(c[col.t]) / 1000);
+  }
+  let checked = 0;
+  for (const { g, f, s } of withX) {
+    const dest = s.r === 'EU27' ? EU27 : [s.r];
+    const raw = sum(dest.map((d) => yearly.get(`${g}|${f.base}|${s.p}|${d}`) ?? 0));
+    assert.ok(raw >= 500, `${g} ${s.r} ${s.p}: the pairs of the comparison are those of 500 kt or more`);
+    const declared = baseSum(s.v, f.from, f.base);
+    // the months of the file are rounded to the decimals of the file: twelve months, half a unit each
+    assert.ok(Math.abs(s.x - declared / raw) <= 0.005 + (12 * 0.5 * 10 ** -f.dec) / raw, `${g} ${s.r} ${s.p}: x ${s.x} against ${declared / raw}`);
+    checked++;
+  }
+  assert.ok(checked > 0);
 });

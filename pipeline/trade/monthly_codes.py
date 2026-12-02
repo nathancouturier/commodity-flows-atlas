@@ -4,9 +4,13 @@ the answer comes, and what each reporter's and each partner's code means. No net
 
 Reporter read: Eurostat's Comext (dataset DS-045409, imports of the European Union and of its member states, by country of origin).
 
-  * CODES["eurostat"][group]: the six-digit codes asked for, taken from hs_map.HS (the codes of the yearly CEPII BACI groups), unless
-    OVERRIDES names others. A code of 1992 that the nomenclature split later is asked for as the heading or as its children: the
-    group's entry in OVERRIDES says which, and why. The dataset answers for the nomenclature in force.
+  * GROUPS["eurostat"] and scope(): the groups read, which are the output of a rule on the lane files (a minimum number of main lanes into a
+    member state of the Union from outside it, and codes that can be written down), not a list.
+  * CODES["eurostat"][group]: the codes asked for, taken from hs_map.HS (the codes of the yearly CEPII BACI groups), unless OVERRIDES names
+    others. A code of 1992 that the nomenclature split later, or that the dataset answers with no value in the base year of the lane file, is
+    asked for as the four-digit heading, where the heading holds no code outside the group: the group's entry in OVERRIDES says so, and why.
+    The dataset answers for the nomenclature in force.
+  * EXCEPTIONS: the groups and the pairs that lie outside the band of the comparison with the yearly flows and carry a named reason.
   * UNIT["eurostat"]: the indicator asked for (net mass in units of 100 kg) and the factor to thousand tonnes.
   * EU27 and COMEXT_REPORTER: the member states, and the code each has as a reporter in Comext (the two letters of ISO 3166, GR for
     Greece: Eurostat's own EL does not occur in the dataset).
@@ -18,6 +22,7 @@ The atlas's country list (data/countries/index.json, field a2) names most codes 
 read as a missing value are a classical trap), TW to TWN, XK to KOS and FO to FRO. PARTNER_EXTRA adds what Comext has and the list does
 not. The pattern of aggregates is EXT_*, INT_*, WORLD and Q followed by P to Z: a plain Q* would drop Qatar (QA).
 """
+import csv
 import json
 import os
 import re
@@ -31,12 +36,86 @@ from hs_map import HS  # noqa: E402
 SOURCE_ID = "eurostat-comext"
 DATASET = "DS-045409"
 
-# the groups read from each reporter (a group is a key of hs_map.HS and has a lane file)
-GROUPS = {"eurostat": ("crude-oil", "lng", "coal")}
+EU27 = (
+    "AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT",
+    "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE",
+)
 
-# Where a code of hs_map.HS cannot be asked for as it stands (a six-digit code of 1992 that was split later): the group's entry
-# {"codes": [heading or children], "reason": "..."}. Empty: the three groups above are asked for by their own codes.
-OVERRIDES = {}
+# ------------------------------------------------------------------------------------------------------------------ the scope
+# The rule, not a list: a group is read when at least MIN_LANES of the main lanes of its lane file end in a member state of the European Union
+# with an origin outside it, and each of its codes can be written down for Comext (hs_map holds a prefix, such as steel's chapter 72, for a
+# group whose codes cannot). The list that comes out is the output of the rule: scope() says it, group by group, with the reason for each
+# group that is left out. Atlas assumption: the number of lanes below which a group is not read.
+MIN_LANES = 5
+
+
+def scope(root=ROOT):
+    """{"in": {group: number of main lanes into a member state from outside the EU}, "out": {group: reason}} for the lane files under ``root``.
+    Every group that has a lane file is in one or the other."""
+    lanes_dir = os.path.join(root, "data", "freight", "lanes")
+    members = set(EU27)
+    n = {}
+    for name in sorted(os.listdir(lanes_dir)):
+        if not name.endswith(".json"):
+            continue
+        with open(os.path.join(lanes_dir, name), encoding="utf-8") as f:
+            doc = json.load(f)
+        n[doc["group"]] = sum(1 for l in doc["lanes"] if l.get("set") == "main" and l["d"] in members and l["o"] not in members)
+    inside, outside = {}, {}
+    for g, k in sorted(n.items()):
+        if g not in HS:
+            outside[g] = "the group has no codes in hs_map"
+        elif any(c.endswith("*") for c in HS[g]):
+            outside[g] = "its codes are a prefix of the nomenclature, not codes that can be written down for Comext"
+        elif k < MIN_LANES:
+            outside[g] = f"fewer than {MIN_LANES} main lanes end in a member state with an origin outside the EU ({k})"
+        else:
+            inside[g] = k
+    return {"in": inside, "out": outside}
+
+
+# the groups read from each reporter (a group is a key of hs_map.HS and has a lane file): the output of the rule above
+GROUPS = {"eurostat": tuple(sorted(scope()["in"]))}
+
+# Where a code of hs_map.HS cannot be asked for as it stands (a six-digit code of 1992 that was split later, or one that Comext answers with
+# no value in the base year of the lane file): the group's entry {"codes": [heading or children], "reason": "..."}. A heading is used only
+# where it holds no code outside the group (heading_holds_only_the_group). The four splits below were read in the file of the US Census Bureau,
+# which is in the nomenclature in force; the others are the retries of a reading, written here by hand from its report.
+OVERRIDES = {
+    "eurostat": {
+        "soybeans": {"codes": ["1201"], "reason": "120100 of 1992 became 120110 and 120190; the heading 1201 holds exactly these two, so the group is asked for as the heading"},
+        "wheat": {"codes": ["1001"], "reason": "100110 and 100190 of 1992 became 100111, 100119, 100191 and 100199; the heading 1001 holds exactly these four, so the group is asked for as the heading"},
+        "rapeseed": {"codes": ["1205"], "reason": "120500 of 1992 became 120510 and 120590; the heading 1205 holds exactly these two, so the group is asked for as the heading"},
+        "barley": {"codes": ["1003"], "reason": "the dataset answers for 100300 of 1992 with no value in the base year of the lane file; the heading 1003 holds no other code than the group's in the nomenclature of CEPII BACI, and the dataset answers for it"},
+        "pig-iron": {"codes": ["7201"], "reason": "the dataset answers for 720130 and 720140 of 1992 with no value in the base year of the lane file; the heading 7201 holds the four codes of the group and no other in the nomenclature of CEPII BACI, so the group is asked for as the heading"},
+        "rapeseed-oil": {"codes": ["1514"], "reason": "the dataset answers for 151410 and 151490 of 1992 with no value in the base year of the lane file; the heading 1514 holds these two codes and no other in the nomenclature of CEPII BACI, so the group is asked for as the heading"},
+        "refined-products": {"codes": ["2710"], "reason": "271000 of 1992 became 271012, 271019, 271020, 271091 and 271099; the heading 2710 holds exactly these five, so the group is asked for as the heading"},
+    },
+}
+
+HEADINGS_FILE = os.path.join(ROOT, "pipeline", "cache", "hs4_exports_desc.csv")
+MAX_RETRIES = 15   # Atlas assumption: codes that may be asked a second time as their heading in one reading; more is a stop and a report
+
+
+def hs92_codes(heading, path=HEADINGS_FILE):
+    """The six-digit codes of a four-digit heading in the nomenclature of the yearly CEPII BACI (pipeline/cache/hs4_exports_desc.csv)."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return sorted({r["hs6"] for r in csv.DictReader(f) if r["hs4"] == heading})
+
+
+def heading_holds_only_the_group(group, heading, path=HEADINGS_FILE):
+    """Whether the four-digit heading holds no code outside the group's own six-digit codes of hs_map (2701 holds 270120, the briquettes of
+    coal, that the group coal does not hold: the group is not asked for as the heading 2701)."""
+    holds = hs92_codes(heading, path)
+    return bool(holds) and set(holds) <= set(HS[group])
+
+
+def heading_retry(group, code, path=HEADINGS_FILE):
+    """The heading to ask for a six-digit code of a group that answered with no value, or None when it must not be asked as its heading: the
+    code is a heading already, or the heading holds a code outside the group."""
+    if len(code) != 6:
+        return None
+    return code[:4] if heading_holds_only_the_group(group, code[:4], path) else None
 
 
 def codes_for(source, group):
@@ -69,17 +148,25 @@ UNIT = {
 }
 KT_PER_UNIT = UNIT["eurostat"]["kt_per_unit"]
 
-# Atlas assumptions (named, so that nobody reads them as Eurostat's): a series of a partner that totals less than this over the whole window
-# is not kept, unless the partner is the origin of a lane of the group at that reporter; and an exception to the comparison with the yearly
-# figures (see build_lanes_monthly.py) is a named entry of EXCEPTIONS with its reason (empty until a group needs one).
+# Atlas assumption (named, so that nobody reads it as Eurostat's): a series of a partner that totals less than this over the whole window
+# is not kept, unless the partner is the origin of a lane of the group at that reporter.
 MIN_KT_KEPT = 1.0
-EXCEPTIONS = {}
+
+# The groups and the pairs that lie outside the band of the comparison with the yearly CEPII BACI figures (build_lanes_monthly.py derives the
+# band from the pairs themselves) and that carry a named reason: {(source, kind, key): reason}, kind "group" (key: the group) or "pair"
+# (key: "group:reporter:partner"). The test fails for a group outside the band that has no row here. A reason names a fact that was read,
+# and claims no cause that no page states.
+_BELOW = ("the importers' declarations of the group sum to less than the lower limit of the band times the yearly CEPII BACI figure of the same pairs; "
+          "the atlas does not establish why")
+EXCEPTIONS = {
+    ("eurostat", "group", "lng"): _BELOW + ". Some of the importers asked for declare no net mass for any month of the base year (their records in monthly_trade_checks.json have no sum)",
+    ("eurostat", "group", "coke"): _BELOW,
+    ("eurostat", "group", "manganese"): _BELOW,
+    ("eurostat", "group", "phosphate-rock"): _BELOW,
+    ("eurostat", "group", "tin-metal"): _BELOW,
+}
 
 # ------------------------------------------------------------------------------------------------------------------ reporters
-EU27 = (
-    "AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT",
-    "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE",
-)
 BLOC = "EU27"                 # the code the atlas gives the European Union as a reporter
 BLOC_REPORTER = "EU27_2020"   # Comext's code of the bloc (the 27 member states since 2020)
 COMEXT_REPORTER = {

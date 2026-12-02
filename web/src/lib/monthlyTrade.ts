@@ -102,3 +102,11 @@ export function readText(read: string | null | undefined): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(read ?? '');
   return m ? `accessed ${Number(m[3])} ${MON[Number(m[2]) - 1]} ${m[1]}` : '';
 }
+
+/**
+ * The line under the strip of a series whose base-year sum lies outside the band of the comparison with the yearly flows (`x`: the declared sum over
+ * the raw CEPII BACI sum of the pair, as the file gives it). It claims no cause.
+ */
+export function xLine(base: number, reporter: string, x: number): string {
+  return `The ${base} figure declared by ${reporter} is ${x} times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.`;
+}
