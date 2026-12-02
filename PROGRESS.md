@@ -3378,8 +3378,8 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     arcs are Atlas estimates? (l) The registry text of the EIA's 2014 article on the Suez Canal quotes the EIA's
     sentence on the public domain although the article's graphic names third parties: keep, or "terms to be
     confirmed"? (m) The texts that rest on a Wikipedia article state its facts in the atlas's words and share no
-    run of more than five words with it (passage pages): keep that rule and extend it to the vessel-class pages,
-    or quote a short sentence with its article named?
+    run of more than five words with it (passage pages). In the thirteenth release the rule was extended to the
+    vessel-class pages, by a choice made without the owner: keep it, or quote a short sentence with its article named?
 47. **The thirteenth release.** (a) **Text that only a screen reader reads**: a paragraph under every chart, a table
     under every annual chart, the descriptions of the map and of its 30 passage markers, one status line, and the words
     "against the 2025 average" before the percentages of the monthly energy tables. Is it acceptable next to the rule
@@ -3443,7 +3443,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     publication date, such as: "Source: U.S. Energy Information Administration (Oct 2008)."" The pages and the
     application print the year of the data ("U.S. Energy Information Administration · 2025": 541 lines on the pages at the
     first correction, 394 on the final build) and a closing line "Data: U.S. Energy Information Administration
-    (Public domain)" on 168 pages at that time (18 on the final build); the publication date is not in the data files for most figures. The pages now print the date the EIA gives
+    (Public domain)" on 168 pages at that time (the closing line of 140 pages names it on the final build); the publication date is not in the data files for most figures. The pages now print the date the EIA gives
     for its chokepoints page and its coal file (see (x)). Is the year enough for the other entries, or should the date
     be added where it exists? Default: the year. (o) **The first screen.** A scope line on the opening
     screen itself ("51 commodities · 301 freight routes · 30 chokepoints"): it adds a line to the compact block at 1440 px
