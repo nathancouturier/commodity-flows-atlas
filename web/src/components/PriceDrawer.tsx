@@ -1084,7 +1084,7 @@ export function PriceDrawer() {
                     {d.meta.name}: {sourceLabel(d.meta.s)}
                     {d.meta.basis ? ` · ${shortBasis(withoutCredit(d.meta.basis, sources.value[d.meta.s]))}` : ''}
                     {d.meta.note ? ` · ${d.meta.note}` : ''} · {d.meta.conv ? convLine(d.meta.unit, d.meta.conv) : d.meta.unit} · {FREQ_WORD[d.meta.freq]} {d.meta.start.slice(0, 7)} to {d.meta.end.slice(0, 7)}
-                    {d.gaps?.length ? ` · ${d.gaps.length} stretch${d.gaps.length === 1 ? '' : 'es'} of more than 7 days without a quote left blank` : ''}
+                    {d.gaps?.length ? ` · ${d.gaps.length} stretch${d.gaps.length === 1 ? '' : 'es'} ${d.meta.freq === 'M' ? 'with a month that has no value' : 'of more than 7 days without a quote'} left blank` : ''}
                     {isLate(publishedMeta(d.meta)) ? ' · late: no new value yet' : ''}
                     {d.meta.closed ? ' · closed: no new values' : ''}
                   </span>

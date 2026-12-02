@@ -118,10 +118,16 @@ test('for every series with a kind, the words are the table', () => {
 test('made metas of each case give the table\'s strings, the nature words once', () => {
   const made = (kind, freq, name) => ({ id: 'made', freq, unit: kind === 'index' ? 'index (1982 = 100)' : 'USD/t', kind, name });
   // an annual unit value whose name does not say it: the source line says it all
-  let m = made('unit-value', 'A', 'Metallurgical coal, US export price');
+  let m = made('unit-value', 'A', 'Annual export figure of a mineral');
   let w = priceWords(m, { name: m.name });
   assert.deepEqual(w, { annual: 'annual unit value', monthly: 'monthly unit value', lead: 'Annual value', source: 'unit value, not a market price', tip: 'annual unit value' });
-  assert.equal(label(w, m, '2025'), 'Annual value 2025 · Metallurgical coal, US export price');
+  assert.equal(label(w, m, '2025'), 'Annual value 2025 · Annual export figure of a mineral');
+  // the metallurgical coal series, whose name says it (the EIA titles it an export price: the title is in its basis)
+  m = made('unit-value', 'A', 'Metallurgical coal, US export unit value');
+  w = priceWords(m, { name: m.name });
+  assert.equal(w.source, 'not a market price');
+  assert.equal(label(w, m, '2025'), 'Annual value 2025 · Metallurgical coal, US export unit value');
+  assert.equal(count(`${label(w, m, '2025')} ${w.source}`, 'unit value'), 1, 'unit value is said once in the tile');
   // an annual unit value whose name already says it: the source line carries the rest
   m = made('unit-value', 'A', 'Bauxite, US import unit value, annual average');
   w = priceWords(m, { name: m.name });
@@ -227,7 +233,9 @@ test('the metallurgical coal entry is an annual unit value whose last year, and 
   const w = priceWords(first, { name: first.name, closed: !!first.closed });
   const year = first.stats.last.t.slice(0, 4);
   const tile = `${label(w, first, year)} ${w.source}`;
-  assert.equal(tile, `Annual value ${year} · ${first.name} unit value, not a market price`);
+  // the name says it is a unit value, so the source line does not say it again (a name that does not say it would be followed by "unit value, not a market price")
+  assert.equal(tile, `Annual value ${year} · ${first.name} not a market price`);
+  assert.equal(count(tile, 'unit value'), 1, 'unit value is said once in the tile');
   assert.equal(count(tile, 'unit value'), 1, tile);
   assert.doesNotMatch(tile, /average|benchmark|quote/i, tile);
 });

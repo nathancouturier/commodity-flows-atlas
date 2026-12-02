@@ -8,6 +8,7 @@ import type { Family, PriceSeries, PriceSeriesMeta } from '../types';
 import { commodityMeta, load } from './data';
 import { FAMILY_LABEL } from './format';
 import { fmtPrice, fmtSeriesValue } from './priceFormat';
+import { monthGapsOf } from './priceAnalysis';
 import { priceWords, type PriceKind } from './priceWords';
 import type { ConvInfo } from './priceUnits';
 import { historyOpen, priceDrawer, commodity } from './store';
@@ -26,7 +27,7 @@ export interface LoadedSeries {
   /** seconds since epoch (UTC), ascending */
   x: number[];
   v: (number | null)[];
-  /** daily series: [last day before, first day after] of every stretch longer than GAP_DAYS without an observation */
+  /** daily series: [last day before, first day after] of every stretch longer than GAP_DAYS without an observation; monthly series: of every month without a value between two observations */
   gaps?: [number, number][];
 }
 
@@ -135,7 +136,7 @@ export function unpack(meta: PriceMeta, raw: PriceSeries): LoadedSeries {
     const [sy, sm] = (raw.start ?? meta.start).split('-').map(Number);
     for (let i = 0; i < n; i++) x[i] = Date.UTC(sy, sm - 1 + i, 1) / 1000;
   }
-  return { meta, x, v: raw.v, gaps: raw.freq === 'D' ? gapsOf(x, raw.v) : undefined };
+  return { meta, x, v: raw.v, gaps: raw.freq === 'D' ? gapsOf(x, raw.v) : raw.freq === 'M' ? monthGapsOf(x, raw.v) : undefined };
 }
 
 /** Stretches of a daily series longer than GAP_DAYS between two observations (nothing is interpolated over them). */
@@ -533,7 +534,7 @@ async function loadSpread(id: string): Promise<LoadedSeries> {
     x.push(a.x[i]);
     v.push(meta.spread.kind === 'diff' ? av - bb : av / bb);
   }
-  return { meta, x, v, gaps: meta.freq === 'D' ? gapsOf(x, v) : undefined };
+  return { meta, x, v, gaps: meta.freq === 'D' ? gapsOf(x, v) : meta.freq === 'M' ? monthGapsOf(x, v) : undefined };
 }
 
 let nonce = 0;

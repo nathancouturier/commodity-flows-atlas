@@ -445,8 +445,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   atlas's sums of its quarters. The workbook is downloaded by hand (the site refuses scripts) and is not refreshed by the scheduled updates.
 - **EIA coal exports** (the Metallurgical coal page): the bulk file COAL.zip (exports by rank, destination and customs district; underlying source: U.S.
   Census Bureau, Monthly Report EM 545), public domain. "Source: U.S. Energy Information Administration", file dated 1 October 2026.
-  The same file gives the annual export price of metallurgical coal (series COAL.EXPORT_PRICE.MET-TOT-TOT.A), shown in the price drawer as a unit value and not as a
-  market price.
+  The same file gives the series COAL.EXPORT_PRICE.MET-TOT-TOT.A, which the EIA titles an export price of metallurgical coal and which the price drawer shows as the
+  annual export unit value, not as a market price.
 - **Department of Industry, Science and Resources, Commonwealth of Australia** (the LNG page): table 41 of the historical data workbook of the Resources and Energy
   Quarterly, December 2025, CC BY 4.0 as the About sheet of the workbook states. Credit as the department asks: "Department of Industry, Science, and
   Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025." The workbook is downloaded by hand (the site refuses scripts) and is not

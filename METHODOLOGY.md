@@ -1798,7 +1798,7 @@ totals of the series by year are the same for every country: they are in one fil
   dollars per tonne. The file lists the series of each group by id; the number of series with an alternative is counted from it. The series of the price item that have a
   unit of a group join it (the IMF's monthly palladium price, in dollars per troy ounce, the precious metals; the IMF's monthly cobalt price, in dollars per tonne, the London
   Metal Exchange metals, to dollars per pound, as the USGS series of cobalt already have; the four EIA daily product prices of the Gulf Coast and Los Angeles, in dollars per
-  gallon, the products, to dollars per barrel; the EIA's export price of metallurgical coal, in dollars per short ton, the group of the USGS price of ammonia, to dollars per
+  gallon, the products, to dollars per barrel; the export unit value of metallurgical coal (the EIA's export price), in dollars per short ton, the group of the USGS price of ammonia, to dollars per
   tonne, a group whose own id names ammonia and whose sentence does not); these do not, each for its reason: the IMF's uranium price (dollars per pound in a description
   that does not say whether the pound is of the oxide or of the uranium in it, so that no definition turns it into a price per tonne of uranium), the IMF's molybdenum price
   (no page read quotes a roasted concentrate per pound), the USGS steel index (an index, not a price) and the USGS import unit values already listed above as not converted;
@@ -1911,7 +1911,7 @@ totals of the series by year are the same for every country: they are in one fil
   (the library's own log scale would round out to whole powers of ten). The switch is not available while any value of a charted series is zero or negative, and the
   rule is on the whole series, never on the window in view, so that the switch does not change when the visitor zooms; a series that is not drawn (the second deviation
   of an indexed chart, which has no axis left) is not counted. A test reads the published files to say which series that is: today the daily WTI spot price, which went
-  below zero, a Thai rice series that holds months recorded as zero, and the two deviation series (supply chain pressure and real economic activity). The switch works
+  below zero, and the two deviation series (supply chain pressure and real economic activity). The switch works
   with "Index to 100", whose rebased values are above zero when the series is. The address carries it as the flag `l` in `pf` (the flags come in the order `i`, `r`, `l`);
   a link that asks for it where it is not available is read as if it did not, and the address is not written back with it. *Unit on the axis.* Each vertical axis is
   labelled with the unit of the series drawn against it, `index (start = 100)` when the chart is indexed, and a deviation series kept on the right axis of an indexed chart
@@ -2005,6 +2005,14 @@ totals of the series by year are the same for every country: they are in one fil
   ("only 2 of about 21 trading days") and offers the monthly average of the same benchmark. Nothing is
   interpolated. The missing days are not recovered: ALFRED vintages need a key and their republication
   terms are not confirmed.
+- **Months the World Bank's workbook gives no price for.** In the sheet "Monthly Prices" of the Pink Sheet a zero is a month without a quotation: Thai 25% rice reads an error
+  value ("#VALUE!") in February 2008 and 0 from March to June 2008, then 700 in July, and the annual sheet gives no value for 2008. The builder reads a zero of a price column
+  of that sheet as a missing value, like an error value or the sheet's own mark for "not available": the chart draws no line over a month without a value (a monthly series
+  has the rule that a daily one has over more than a week), no low, high or 12-month average takes the month in (the average needs twelve consecutive months with a value), the
+  date lookup of a year averages the months that have a value and says how many of the twelve do ("partial period"), the CSV has no row for the month, and the basis of the series names the months, found in the sheet and not typed ("The World Bank's workbook gives no price for ... (... in its sheet): shown as no value."). The
+  rule is for the price columns of that sheet and no other: the index columns, the daily WTI price of April 2020 and the two deviation series hold real values at or below zero.
+  A test reads the published files and fails for a World Bank price series that holds a value at or below zero. The annual real series of this rice is the World
+  Bank's own and has no 2008 value, as the annual workbook has none; the atlas does not compute one from the months.
 - **Which series a commodity opens on.** The first series of a commodity in `data/prices/index.json`
   is the one its page, its price figure and the price drawer open on. A commodity with a daily or a
   monthly series never opens on an annual one, and `OPENS_ON` in `pipeline/prices/build_prices.py`
@@ -2117,8 +2125,9 @@ totals of the series by year are the same for every country: they are in one fil
   licenses its material under CC BY 4.0 "with the exception of" content supplied by third parties, and the footnote of the sheet names the London Metal Exchange, the London Bullion
   Market Association, The Ux Consulting Company, the US Department of Energy, Metal Bulletin and Argus without saying which row comes from which: whether the coking coal row is third-party
   content is not stated, and the atlas does not read it as free.
-  The page shows the EIA's annual export price of metallurgical coal of the United States (series COAL.EXPORT_PRICE.MET-TOT-TOT.A, titled in the file "Export price :
-  metallurgical : total world : all terminals : annual", in dollars per short ton, from 2000 to the last year of the file), read from the bulk file COAL.zip that the owner
+  The page shows the annual export unit value of metallurgical coal of the United States, which the explorer names "Metallurgical coal, US export unit value" (series
+  COAL.EXPORT_PRICE.MET-TOT-TOT.A, titled by the EIA in the file "Export price : metallurgical : total world : all terminals : annual", in dollars per short ton, from 2000
+  to the last year of the file; the basis of the series quotes that title), read from the bulk file COAL.zip that the owner
   downloads by hand for the flows of the page, into the cache `pipeline/cache/metcoal_price.json` (which carries the file's own dates; the file's `copyright` field reads "None"),
   never by a scheduled job. The series' description names the Census Bureau's "Monthly Report 545" as the source of the exports and the Quarterly Coal Report as the report it
   belongs to. The page of that report (https://www.eia.gov/coal/production/quarterly/), read on 2 December 2026, does not say what the average price is; the note under its Table

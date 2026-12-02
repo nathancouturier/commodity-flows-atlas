@@ -74,7 +74,8 @@ repository, and the owner must watch it to be notified.
 - a table (any list of 10 or more entries) that lost more than a tenth of its rows, a file of 1 kB or more that shrank
   to less than half, a folder of 10 or more files that lost more than a tenth of them;
 - a price series whose shape broke: its frequency changed, its days are not one per value in increasing order, or a
-  value of the last commit is gone (a hole, or a series that now ends earlier). This is the only test of the two
+  value of the last commit is gone (a hole, or a series that now ends earlier; a 0 of a price series is not a value: the World Bank's sheet writes 0 where it has no
+  quotation and the builder reads it as a missing value, so a 0 that becomes a hole is not refused, unless the series is a deviation). This is the only test of the two
   series whose unit is a deviation (`igrea-m`, % deviation from trend; `gscpi-m`, standard deviations from average:
   the unit is read in `data/prices/index.json`): they cross zero, so a move is not proportional to their level, and
   their past months can be revised;
@@ -361,15 +362,17 @@ series that are named from their own inputs and touches nothing else:
 
 - **What it reads**, per source of the ids named (`ONLY_READERS` in the builder, one line a source): `eia-spot`, the files `raw/eia-spot/<file>.xls` of those ids;
   `usgs-mcs`, the rows of those ids in the newest `raw/usgs/MCS<year>_Commodities_Data.csv`; `bls`, the cache `pipeline/cache/bls/`; `imf-pcps`, the cache
-  `pipeline/cache/imf/pcps.json`; `eia-coal`, the cache `pipeline/cache/metcoal_price.json`. Nothing else is opened: not the Pink
-  Sheet, not the input of any series that was not named. The Pink Sheet is not a source of this mode.
+  `pipeline/cache/imf/pcps.json`; `eia-coal`, the cache `pipeline/cache/metcoal_price.json`; `wb-pink`, the monthly workbook `raw/worldbank/CMO-Historical-Data-Monthly.xlsx`, for
+  the series of its sheets "Monthly Prices" and "Monthly Indices" (not the real prices, which come from the annual workbook). Nothing else is opened: not the input of any series
+  that was not named.
 - **What it writes**: the series files of the ids named, then `data/prices/index.json` (an entry with the id of a series built is replaced, a new one is added; the list is
   sorted again, the `closed` flags and the pairing of each series with its real-price twin are worked out again over the whole list, and `kind` is set) and
   `data/prices/figures.json`. It prints one line a series and one line with the files that changed. No other file of `data/prices/` is written, and
   `data/_status/` is not touched.
 - **What it refuses**, with nothing written and the reason named: an id that no reader builds; an input that is missing or has no row for the id; a series that fails
-  the validation of the builder; a merge that would change, in any way but its `kind` or its `at`, an entry that was not named (a `closed` flag that moves, a changed pairing: the
-  message names the entry and the field).
+  the validation of the builder; a series whose input ends before the entry that the index holds (the workbook kept on a machine is older than what the weekly job has
+  published: run the weekly job instead, or take a workbook that reaches the same month); a merge that would change, in any way but its `kind` or its `at`, an entry that was not
+  named (a `closed` flag that moves, a changed pairing: the message names the entry and the field).
 - **With no id** (`--only` alone) it rewrites `index.json` and `figures.json` from the entries they hold, with `kind` and `at` worked out again, and nothing else. A second run
   changes no byte.
 - The weekly job keeps the full mode: it starts from an empty `raw/` and downloads every input first. `--dp-only` is the other mode that reads no download: it refreshes
@@ -384,9 +387,11 @@ series that are named from their own inputs and touches nothing else:
 `index.json` and `figures.json` are rewritten by the weekly job every Wednesday (their statistics), so they are never merged by hand: whoever adds a series records the exact
 command and where its inputs are kept, and the merge runs the commands again, in order, on the files of the branch it merges into, then `--only` with no id. When several
 series are added in one change the order is that of the changes: the four IMF series (`--only imf-uranium-m imf-cobalt-m imf-palladium-m imf-molybdenum-m`, from the tracked cache),
-the USGS steel index (`--only usgs-steel-mill-ppi-a`, from the newest `raw/usgs/MCS<year>_Commodities_Data.csv`), the metallurgical coal export price (`--only eia-metcoal-export-a`,
+the USGS steel index (`--only usgs-steel-mill-ppi-a`, from the newest `raw/usgs/MCS<year>_Commodities_Data.csv`), the metallurgical coal export unit value (`--only eia-metcoal-export-a`,
 from the tracked cache), the four EIA daily series (`--only usgc-gasoline-d la-rbob-d usgc-ulsd-d la-carb-d`, from their four files in `raw/eia-spot`, which the weekly job
-downloads: a tree that has not had that run takes the files saved when the series were built), then `--only` with no id, which writes `kind` and `at` again and changes nothing else.
+downloads: a tree that has not had that run takes the files saved when the series were built), the World Bank's Thai 25% rice (`--only rice-thai25-m`, from
+`raw/worldbank/CMO-Historical-Data-Monthly.xlsx`, which must reach the month the index holds, else the call refuses and writes nothing: the weekly job rebuilds the series itself with
+the same reader), then `--only` with no id, which writes `kind` and `at` again and changes nothing else.
 After it, `.venv/bin/python -I pipeline/prices/units.py` (a series that has another unit is listed by id in a group table of that script, which refuses an id that is not in the
 index, is hidden or has another unit than its group; it is run by hand, is never part of a workflow, and `--check` says whether `data/price-tools/units.json` is current), then
 `build_coverage.py` with `--raise-floor`, `sources_table.py` and `notice_lists.py --check`, and `build_commodities.py` where a page note or the text of a registry entry that it
