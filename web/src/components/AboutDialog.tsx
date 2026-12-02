@@ -402,6 +402,10 @@ function MethodTabView() {
         <li>Chokepoint shares computed by the atlas are an Atlas estimate in two figures. {ESTIMATE_DEFINITION}</li>
         <li>Infrastructure is a selection of major mines, fields, refineries, terminals, pipelines and ports, not a complete register.</li>
         <li>
+          The lanes, routes, assets and country fills are drawn on a canvas and cannot be reached one by one with a keyboard or a screen
+          reader. The same lanes, routes, assets, passages and countries are listed on their own pages.
+        </li>
+        <li>
           The map follows Natural Earth's default boundaries; the trade flows between countries follow the customs codes of CEPII BACI, except those
           of metallurgical coal (EIA and the Queensland Government, by destination), and do not change with the map. A territory that the customs
           data have no code for has no customs trade flow under its own name.

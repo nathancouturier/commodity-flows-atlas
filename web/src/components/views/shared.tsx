@@ -258,6 +258,10 @@ const FLAG_TITLE: Partial<Record<HistFlag, string>> = {
   nodata: 'No figure for this year',
   suspect: 'Not shown: the declared value does not fit the tonnage',
 };
+/** What a flagged year is called, in the hover list of a history chart and in the table behind it. */
+function flagTitle(f: HistFlag, y: string, volumeYears?: string[]): string | undefined {
+  return f === 'est' && volumeYears?.includes(y) ? "Atlas estimate (tonnage from a volume in the United States' own export statistics)" : FLAG_TITLE[f];
+}
 const DAY = 86400;
 
 /** Annual history bars (2005-2024 style). `flags` marks the years that are estimated, checked or have no figure. */
@@ -272,7 +276,7 @@ export function HistoryChart(props: { years: number[]; values: (number | null)[]
   const markers = useMemo<TimeMarker[] | undefined>(() => {
     const out: TimeMarker[] = [];
     for (const [y, f] of Object.entries(props.flags ?? {})) {
-      const title = f === 'est' && props.volumeYears?.includes(y) ? "Atlas estimate (tonnage from a volume in the United States' own export statistics)" : FLAG_TITLE[f];
+      const title = flagTitle(f, y, props.volumeYears);
       if (!title) continue;
       const t = Date.UTC(Number(y), 0, 1) / 1000;
       out.push({ t: t - 182 * DAY, end: t + 182 * DAY, title: `${y}: ${title}`, subtle: true, color: f === 'est' ? FAMILY_COLOR.energy : NEUTRAL_LINE });
@@ -282,5 +286,10 @@ export function HistoryChart(props: { years: number[]; values: (number | null)[]
   // the readout prints an estimated year with the two significant digits the lane figure has; in a group that is an
   // Atlas estimate as a whole (allEst) every year is one
   const estimated = useMemo(() => props.years.map((y) => !!props.allEst || props.flags?.[String(y)] === 'est'), [props.years, props.flags, props.allEst]);
-  return <TimeChart x={x} series={series} unit={props.unit} bars xFormat="year" height={130} zoom={false} markers={markers} estimated={estimated} ariaLabel={`Annual volume, ${props.unit}`} />;
+  // the table behind the chart says what the hover list says of a flagged year, and "Atlas estimate" for any other estimated year that has a figure
+  const notes = useMemo(
+    () => props.years.map((y, i) => { const f = props.flags?.[String(y)]; return (f ? flagTitle(f, String(y), props.volumeYears) : undefined) ?? (estimated[i] && props.values[i] != null ? 'Atlas estimate' : undefined); }),
+    [props.years, props.flags, props.volumeYears, props.values, estimated],
+  );
+  return <TimeChart x={x} series={series} unit={props.unit} bars xFormat="year" height={130} zoom={false} markers={markers} estimated={estimated} ariaLabel={`Annual volume, ${props.unit}`} table notes={notes} />;
 }

@@ -698,6 +698,19 @@ What a release does today, in this order:
    - Exit code 0: nothing failed. Exit code 1: a rule failed, or an entry of `provenance-allow.json` of kind `page` excuses nothing
      any more (a full run only): fix the page, or remove the entry; add one only with a reason. Exit code 2: Playwright or the site
      could not be reached.
+
+   **What assistive technology gets** is checked in the same way, by hand, because GitHub's checks hold no browser: the source
+   tests of `web/scripts/a11y-source.test.mjs` and the unit tests of `chart-text.test.mjs` and `announce.test.mjs` run in
+   `npm test`, and `BASE=<address of a dev server or of the built site, with the slash> node web/scripts/a11y-run.cjs` is the
+   run of a release (it is not a job, and it asserts nothing). For a lane page, a route page, a passage page, a port page, the
+   copper page, the passages board and the home page, at 1440x900, 820x1180 and 390x844, it prints the role and name of every
+   chart with the paragraph and the table that follow it, the name and description of the map's canvas, the first 24 stops of the
+   Tab walk, the focus and the status line after a colour measure, a family header and a vessel class, the focus after Prices and
+   History open and after Escape, the live regions that hold text, and the console errors. What to look at: every chart is one
+   image with a name and its paragraph right after it, an annual chart has its table, the canvas is "Map view" with a description,
+   the focus is never on the page body after a choice, and the console is empty. The numbers it prints move with the data. It is
+   Chromium only: it shows what the browser exposes, not what a screen reader says, and no screen reader is part of the
+   release. `WIDTHS`, `PAGES` and `DETAIL=1` narrow or widen it; section 17 of `METHODOLOGY.md` says what it does not claim.
 6. **The push.** A push to `main` runs `deploy.yml`, which builds the site and publishes it on GitHub Pages.
 
 ## A site that refuses the downloader

@@ -9,6 +9,7 @@ import { Legend } from './components/Legend';
 import { PriceDrawer } from './components/PriceDrawer';
 import { Timeline } from './components/Timeline';
 import { AboutHost } from './components/AboutHost';
+import { Status } from './components/Status';
 import * as prices from './lib/prices';
 import { detailOpen, writeHash, family, commodity, metric, year, selection, select, historyOpen, priceDrawer, panelCollapsed, vesselClasses } from './lib/store';
 
@@ -146,6 +147,7 @@ export function App() {
       <Legend />
       <Tooltip />
       <AboutHost />
+      <Status />
     </div>
   );
 }

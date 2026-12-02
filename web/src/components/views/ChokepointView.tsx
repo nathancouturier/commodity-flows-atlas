@@ -467,6 +467,7 @@ export default function ChokepointView({ id }: { id: string }) {
               onRange={(min, max) => { win.current = { min, max }; }}
               markers={markers}
               height={190}
+              datePrefix="week of "
               ariaLabel={`${seriesLabel ?? cp.name} weekly ${chart.vol ? 'estimated trade volume' : 'vessel transits'}`}
             />
             {lastYears.length > 0 && (

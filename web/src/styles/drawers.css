@@ -532,6 +532,11 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+/* a drawer that takes the focus when it opens from the keyboard shows no ring on its box: the next Tab shows the first control's */
+.pd:focus-visible,
+.tl:focus-visible {
+  outline: none;
+}
 
 /* ---------------------------------------------------------------- top bar buttons */
 

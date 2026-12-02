@@ -14,6 +14,7 @@ import { setMarkerHover } from '../controller';
 import { registerLayerModule } from '../layers';
 import { hovered, laneVia, layers, routeVia, select, selection } from '../../lib/store';
 import { sourceLabel, sources } from '../../lib/data';
+import { chokepointDescription } from '../../lib/announce';
 import { MAJOR_CHOKEPOINTS, chokepointList, laneGroup, loadLaneFile, loadRoutes } from '../../lib/freight';
 import { escapeHtml as esc, fmt } from '../../lib/format';
 import '../../styles/lane-engine.css';
@@ -21,6 +22,10 @@ import '../../styles/lane-engine.css';
 interface Entry {
   el: HTMLElement;
   marker: maplibregl.Marker;
+  /** the chokepoint as the catalogue last gave it */
+  c: Chokepoint;
+  /** the visually hidden text the marker's aria-describedby points to */
+  desc: HTMLElement;
 }
 
 /** Passages that the selected lane may cross, but not on every option (set while a lane is selected). */
@@ -35,6 +40,25 @@ function tooltip(c: Chokepoint): string {
     (t && c.portwatchLabel ? `<div class="src-line">${esc(c.portwatchLabel)}</div>` : '') +
     (t ? `<div class="num">${fmt(t.v)} ${esc(t.u)}</div><div class="src-line">${esc(sourceLabel(t.s))} · ${esc(String(t.y))}</div>` : '')
   );
+}
+
+/**
+ * What the hover card says besides the name, as the text a marker is described by. The same pieces as `tooltip`. A figure is
+ * written only once the registry has the name of its source (the raw id is never read), and again when it arrives.
+ */
+function describeMarker({ c, desc }: Entry) {
+  const t = c.traffic;
+  // peek: the effect that calls this must not depend on the registry
+  const source = t ? (t.s === 'atlas' ? sourceLabel(t.s) : sources.peek()[t.s]?.name) : undefined;
+  desc.textContent = chokepointDescription({
+    may: mayCross.has(c.id),
+    // the card names a partial counter only next to its figure
+    label: t ? c.portwatchLabel : undefined,
+    value: t ? fmt(t.v) : undefined,
+    unit: t?.u,
+    source,
+    year: t ? String(t.y) : undefined,
+  });
 }
 
 registerLayerModule((m: MLMap) => {
@@ -71,13 +95,20 @@ registerLayerModule((m: MLMap) => {
   effect(() => {
     void sources.value;
     for (const c of chokepointList.value) {
-      if (entries.has(c.id)) continue;
+      const known = entries.get(c.id);
+      if (known) {
+        // the registry or the catalogue may have changed what the marker is described by
+        known.c = c;
+        describeMarker(known);
+        continue;
+      }
       const el = document.createElement('div');
       el.className = 'cp cp-hidden';
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', c.name);
+      el.setAttribute('aria-describedby', `cp-desc-${c.id}`);
       el.tabIndex = 0;
-      el.innerHTML = `<span class="cp-ring"></span><span class="cp-label">${esc(c.name.replace(/\s*\(.*\)$/, ''))}</span>`;
+      el.innerHTML = `<span class="cp-ring"></span><span class="cp-label">${esc(c.name.replace(/\s*\(.*\)$/, ''))}</span><span class="sr-only" id="cp-desc-${esc(c.id)}"></span>`;
       const open = (ev: Event) => {
         ev.stopPropagation();
         select({ kind: 'chokepoint', id: c.id });
@@ -103,7 +134,11 @@ registerLayerModule((m: MLMap) => {
         hovered.value = null;
       });
       const marker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(c.at).addTo(m);
-      entries.set(c.id, { el, marker });
+      const entry: Entry = { el, marker, c, desc: el.querySelector('.sr-only') as HTMLElement };
+      // the description is read when the marker takes the focus: it is made again then
+      el.addEventListener('focus', () => describeMarker(entry));
+      describeMarker(entry);
+      entries.set(c.id, entry);
     }
   });
 
@@ -118,7 +153,9 @@ registerLayerModule((m: MLMap) => {
 
     const apply = (crossed: Set<string> | null, selectedId: string | null, maybe: Set<string> = new Set()) => {
       mayCross = maybe;
-      for (const [id, { el }] of entries) {
+      for (const [id, entry] of entries) {
+        const { el } = entry;
+        describeMarker(entry);
         const hit = crossed?.has(id) ?? false;
         const may = !hit && maybe.has(id);
         // a selection narrows the set to the chokepoints it crosses (and, dimmed, those it may cross)

@@ -78,7 +78,7 @@ function Spark({ values, base }: { values: number[]; base: number | null }) {
   const y = (v: number) => h - 2 - (v / max) * (h - 4);
   const d = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Weekly transits over the last two years, with the 2023 average as a dashed line">
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
       {base != null && <line x1="0" x2={w} y1={y(base)} y2={y(base)} stroke={`var(--ink-2, ${HUES.grey})`} stroke-dasharray="2 2" stroke-width="1" />}
       <path d={d} fill="none" stroke={`var(--accent, ${HUES.lavender})`} stroke-width="1.4" />
     </svg>
