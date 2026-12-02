@@ -91,21 +91,49 @@ export function overviewUsable(state: { plan: unknown; fam: string; vesselCount:
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const isStr = (x: unknown): boolean => typeof x === 'string';
+const isNum = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x);
+const strList = (x: unknown): boolean => Array.isArray(x) && x.every(isStr);
+/** A point of a line: longitude and latitude. */
+const isPoint = (p: unknown): boolean => Array.isArray(p) && p.length === 2 && p.every(isNum);
+/** `transit` / `transit2` of a lane: absent (only a landlocked end has one), or with the id of its port, which the tooltip looks up in `ports`. */
+const transitComplete = (t: unknown): boolean => t === undefined || (isObj(t) && isStr(t.port));
 
-/** A lane that holds every field the layer reads when it sorts, labels and draws it. */
+/**
+ * A lane that holds every field the layer reads when it draws it from the overview (map/modules/lanes.ts, `laneLabel` and the loop of `draw`): the ids and
+ * ends (`id`, `k`, `o`, `d`), the line (`g`), the passages and vessel classes (`via`, `vclass`), the days, the share and the latest figure with its unit, year
+ * and source (`flow.v`, `flow.u`, `flow.y`, `flow.s`). Absent is accepted where the layer itself treats the field as optional: `set` (no set is the main
+ * set), `mode` (no mode is sea), `transit` and `transit2` (only a landlocked end has one, and then `port`), `flow.est` and `flow.n` (read with a default
+ * by `atlasKind`). `hist` and the fields of a past year are read only for a past year, which takes the full lane files, and the rest of the lane (ports of
+ * the ends, distance, options, notes) is not read by the layer.
+ */
 function laneComplete(l: unknown): boolean {
   if (!isObj(l) || !isStr(l.id) || !isStr(l.k) || !isStr(l.o) || !isStr(l.d)) return false;
-  if (!isObj(l.flow) || typeof l.flow.v !== 'number' || !isStr(l.flow.u)) return false;
-  return Array.isArray(l.via) && Array.isArray(l.vclass) && Array.isArray(l.g);
+  if (!isObj(l.flow) || !isNum(l.flow.v) || !isStr(l.flow.u) || !isStr(l.flow.s)) return false;
+  if (!isNum(l.flow.y) && !isStr(l.flow.y)) return false; // `Fig.y` is a year or a period label, and the tooltip prints it as it is
+  if (l.flow.est !== undefined && typeof l.flow.est !== 'boolean') return false;
+  if (l.flow.n !== undefined && !isStr(l.flow.n)) return false;
+  if (!isNum(l.days) || !(l.share === null || isNum(l.share))) return false;
+  if (!strList(l.via) || !strList(l.vclass)) return false;
+  if (!Array.isArray(l.g) || l.g.length < 2 || !l.g.every(isPoint)) return false;
+  if (l.set !== undefined && !isStr(l.set)) return false;
+  if (l.mode !== undefined && !isStr(l.mode)) return false;
+  return transitComplete(l.transit) && transitComplete(l.transit2);
 }
 
-/** An entry that holds every field the layer reads from a lane file, and complete lanes. */
+/** The ports a lane names as `transit` / `transit2`, whose names the tooltip prints ("Sea via"). */
+const transitPortIds = (l: unknown): string[] => [(l as Lane).transit, (l as Lane).transit2].filter((t) => t !== undefined).map((t) => t!.port);
+
+/**
+ * An entry that holds every field the layer reads from a lane file, and complete lanes, and, for each transit port a lane names, that port with its name
+ * (the tooltip would print the port's id otherwise).
+ */
 function entryComplete(e: unknown): boolean {
   if (!isObj(e) || !isStr(e.group) || !isStr(e.k) || !isStr(e.unit) || !isStr(e.s)) return false;
   if (e.label != null && !isStr(e.label)) return false;
   if (typeof e.y !== 'number' || !Number.isFinite(e.scaleMaxMt)) return false;
   if (!Array.isArray(e.years) || !Array.isArray(e.seaborne) || !isObj(e.ports) || !Array.isArray(e.lanes)) return false;
-  return e.lanes.every(laneComplete);
+  const ports = e.ports;
+  return e.lanes.every((l) => laneComplete(l) && transitPortIds(l).every((id) => Object.hasOwn(ports, id) && isObj(ports[id]) && isStr(ports[id].name)));
 }
 
 /** The answer of the overview file is the overview: a list that holds, once, an entry for every group of `OVERVIEW`, each of them complete. */

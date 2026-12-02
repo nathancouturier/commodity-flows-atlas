@@ -100,7 +100,7 @@
   html .app .detail-panel.open {
     transform: none;
   }
-  /* as on a desktop, below the top bar (10) that holds the search results: the phone's 11 (app.css) would draw the page over them */
+  /* as on a desktop, below the top bar (14) that holds the search results: the phone's 11 (app.css) would draw the page over them */
   html .app .detail-panel {
     z-index: 9;
   }

@@ -18,7 +18,6 @@ export interface Flags {
 export const INITIAL_FLAGS: Flags = { dirty: true, repaint: true };
 
 export interface FrameState extends Flags {
-  visible: boolean;
   reduced: boolean;
 }
 
@@ -30,18 +29,16 @@ export interface FrameStep {
 }
 
 export function frameStep(s: FrameState): FrameStep {
-  // a hidden overlay does nothing, and keeps owing the frame it could not draw
-  if (!s.visible) return { project: false, draw: false, repaint: s.repaint };
   const draw = shouldDraw(s);
   return { project: s.dirty, draw, repaint: draw ? false : s.repaint };
 }
 
 /**
  * The things that happen to the overlay between frames. `move`: the camera moved (the projection is out of date). `resize`: the canvas
- * was resized. `paths`: the paths changed. `shown`: the overlay was made visible again. `tab-shown`: the page came back to the front.
+ * was resized. `paths`: the paths changed. `tab-shown`: the page came back to the front.
  * `motion-setting`: the system's reduced-motion setting changed. A move or a change of paths is drawn by the next frame whatever the setting.
  */
-export type OverlayEvent = 'move' | 'resize' | 'paths' | 'shown' | 'tab-shown' | 'motion-setting';
+export type OverlayEvent = 'move' | 'resize' | 'paths' | 'tab-shown' | 'motion-setting';
 
 export function afterEvent(f: Flags, e: OverlayEvent): Flags {
   switch (e) {
@@ -50,7 +47,6 @@ export function afterEvent(f: Flags, e: OverlayEvent): Flags {
       return { dirty: true, repaint: f.repaint };
     case 'resize':
       return { dirty: true, repaint: true };
-    case 'shown':
     case 'tab-shown':
     case 'motion-setting':
       return { dirty: f.dirty, repaint: true };

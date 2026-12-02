@@ -714,7 +714,7 @@ test('the four overland-flow layers are those that the controller adds for the l
   assert.ok(fn.includes('const hit = `${src}-hit`;') && fn.includes('const src = `ls-${key}`;'));
   assert.deepEqual(LAND_FLOW_LAYERS, ['glow', 'line', 'alt', 'hit'].map((k) => `ls-land-${k}`));
   assert.ok(fn.includes("const before = key === 'land' ? landFlowBefore(m) : undefined;") && fn.includes('m.addLayer(spec, before)'), 'added under the icons when they are there');
-  assert.ok(/import \{ landFlowBefore \} from '\.\/labelRules';/.test(controllerSrc));
+  assert.ok(/import \{ landFlowBefore, raiseSeaLines \} from '\.\/labelRules';/.test(controllerSrc));
 });
 
 /** A style's list of layers with the library's rules for `addLayer(spec, before)` and `moveLayer(id, before)`: under `before` when it is there, else on top. */

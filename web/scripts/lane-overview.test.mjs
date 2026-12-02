@@ -374,6 +374,31 @@ test('an answer is the overview only when every entry the layer reads is complet
   broken('a lane without passages', (x) => void delete x[1].lanes[0].via);
   broken('a lane without vessel classes', (x) => void delete x[1].lanes[0].vclass);
   broken('a lane without an id', (x) => void delete x[1].lanes[0].id);
+  // the fields of the tooltip: each is read by the layer when it draws from the overview (map/modules/lanes.ts, laneLabel)
+  broken('a lane without days', (x) => void delete x[1].lanes[0].days);
+  broken('a lane whose days are text', (x) => void (x[1].lanes[0].days = '9.7'));
+  broken('a lane without the year of its figure', (x) => void delete x[1].lanes[0].flow.y);
+  broken('a lane whose figure has no source', (x) => void delete x[1].lanes[0].flow.s);
+  broken('a lane whose figure has no unit', (x) => void delete x[1].lanes[0].flow.u);
+  broken('a lane without a share', (x) => void delete x[1].lanes[0].share);
+  broken('a lane whose share is text', (x) => void (x[1].lanes[0].share = '0.1'));
+  broken('a lane without an origin', (x) => void delete x[1].lanes[0].o);
+  broken('a lane without a destination', (x) => void delete x[1].lanes[0].d);
+  broken('a lane without a commodity', (x) => void delete x[1].lanes[0].k);
+  broken('a lane whose passages are not names', (x) => void (x[1].lanes[0].via = [1]));
+  broken('a lane whose vessel classes are not names', (x) => void (x[1].lanes[0].vclass = [null]));
+  broken('a lane whose line is empty', (x) => void (x[1].lanes[0].g = []));
+  broken('a lane whose line holds a point that is not a pair', (x) => void (x[1].lanes[0].g[1] = [1]));
+  broken('a lane whose transit has no port', (x) => void (x[1].lanes[0].transit = { c: 'ZMB' }));
+  broken('a lane whose second transit has no port', (x) => void (x[1].lanes[0].transit2 = {}));
+  // a transit port that the entry's ports do not hold would be printed as its id
+  broken('a transit port the entry does not hold', (x) => void (x[1].lanes[0].transit = { port: 'no-such-port', c: 'ZMB', s: 's' }));
+  broken('a second transit port the entry does not hold', (x) => void (x[1].lanes[0].transit2 = { port: 'no-such-port', c: 'ZMB', s: 's' }));
+  broken('a transit port with no name', (x) => {
+    const [id] = Object.keys(x[1].ports);
+    x[1].lanes[0].transit = { port: id, c: 'ZMB', s: 's' };
+    delete x[1].ports[id].name;
+  });
   // optional fields stay optional
   const lean = goodOverview();
   delete lean[0].label;
@@ -381,6 +406,156 @@ test('an answer is the overview only when every entry the layer reads is complet
   assert.equal(overviewAnswer(lean, null), 'overview', 'a label may be absent or null');
   lean[1].label = 5;
   assert.equal(overviewAnswer(lean, null), 'invalid', 'but not a number');
+  // a transit port the entry holds, with its name, is complete
+  const withTransit = goodOverview();
+  const [portId] = Object.keys(withTransit[1].ports);
+  withTransit[1].lanes[0].transit = { port: portId, c: 'ZMB', s: 's' };
+  withTransit[1].lanes[0].transit2 = { port: portId, c: 'ZMB', s: 's' };
+  assert.equal(overviewAnswer(withTransit, null), 'overview', 'a lane that names a port the entry holds');
+});
+
+// A complete lane and entry, made here with every key a lane of the overview file can hold, nested keys included (the real file has no transit lane today).
+// Each key is removed in turn: the answer must then be refused, unless the key is in the list below, which says why the layer can do without it.
+const madeEntry = (group) => ({
+  group,
+  k: 'k',
+  label: 'A label',
+  unit: 'Mt',
+  y: 2024,
+  s: 'src',
+  years: [2023, 2024],
+  seaborne: [1, 2],
+  scaleMaxMt: 9,
+  ports: {
+    pt: { id: 'pt', name: 'Port T', c: 'ZMB', at: [1, 2] },
+    pu: { id: 'pu', name: 'Port U', c: 'ZMB', at: [1, 2] },
+    pl: { id: 'pl', name: 'Port L', c: 'AAA', at: [1, 2] },
+  },
+  lanes: [
+    {
+      id: `${group}:AAA-BBB`,
+      k: 'k',
+      p: 'g',
+      o: 'AAA',
+      d: 'BBB',
+      set: 'main',
+      mode: 'mixed',
+      transit: { port: 'pt', c: 'ZMB', s: 'src', landlocked: true },
+      transit2: { port: 'pu', c: 'ZMB', s: 'src', landlocked: true },
+      load: ['pl'],
+      discharge: ['pu'],
+      portBasis: 'single',
+      portRule: true,
+      opts: [],
+      vclass: ['capesize'],
+      distanceNm: 100,
+      days: 9.7,
+      via: ['suez'],
+      viaAlt: [['suez']],
+      flow: { v: 5, u: 'Mt', y: 2024, s: 'src', n: 'a note', est: true },
+      share: 0.1,
+      shareDest: 0.2,
+      hist: [4, 5],
+      histNote: 'a note',
+      histFlags: { 2023: 'est' },
+      histNotes: { 2023: 'a note' },
+      histVolume: ['2023'],
+      histSrc: { 2023: 'src' },
+      histAll: true,
+      caveat: 'c',
+      g: [[0, 0], [1, 1]],
+      alt: { label: 'x', g: [[0, 0], [1, 1]] },
+      alts: [{ label: 'x', g: [[0, 0], [1, 1]] }],
+      altNote: 'x',
+      status: [],
+    },
+  ],
+});
+const madeOverview = () => OVERVIEW.map(({ group }) => madeEntry(group));
+
+/** Keys of an object, nested objects included (a list is a value, not walked), as paths: 'flow.y', 'transit.port'. */
+function keyPaths(o, prefix = '') {
+  return Object.entries(o).flatMap(([k, v]) => [prefix + k, ...(v && typeof v === 'object' && !Array.isArray(v) ? keyPaths(v, `${prefix}${k}.`) : [])]);
+}
+const cut = (o, p) => {
+  const keys = p.split('.');
+  const last = keys.pop();
+  delete keys.reduce((x, k) => x[k], o)[last];
+};
+
+// The keys of a lane that may be absent, each with the reason: the layer treats the field as optional, or does not read it when it draws the default view.
+const OPTIONAL_LANE_KEYS = {
+  set: 'no set is the main set (`!past && lane.set === \'history\'`; overviewItems keeps `set !== \'history\'`)',
+  mode: "no mode is sea (`lane.mode === 'mixed'`)",
+  transit: 'only a landlocked end has one (`[lane.transit, lane.transit2].filter(...)`)',
+  transit2: 'only a lane with both ends landlocked has one',
+  'transit.c': 'the tooltip prints the name of the port, not its country',
+  'transit.s': 'not read by the layer',
+  'transit.landlocked': 'not read by the layer',
+  'transit2.c': 'the tooltip prints the name of the port, not its country',
+  'transit2.s': 'not read by the layer',
+  'transit2.landlocked': 'not read by the layer',
+  'flow.est': 'read with a default by atlasKind (absent: judged by the source and the note)',
+  'flow.n': 'read with a default by atlasKind (`x.n ?? \'\'`)',
+  p: 'not read by the layer',
+  load: 'not read by the layer (the build reads them to keep the ports)',
+  discharge: 'not read by the layer (the build reads them to keep the ports)',
+  portBasis: 'not read by the layer',
+  portRule: 'not read by the layer',
+  opts: 'not read by the layer',
+  distanceNm: 'not read by the layer',
+  viaAlt: 'not read by the layer',
+  shareDest: 'not read by the layer',
+  hist: 'laneValue reads it only for a past year, and a past year takes the full lane files; the scale is the entry\'s scaleMaxMt',
+  histNote: 'not read by the layer',
+  histFlags: 'read only for a past year',
+  histNotes: 'not read by the layer',
+  histVolume: 'not read by the layer',
+  'histFlags.2023': 'read only for a past year',
+  'histNotes.2023': 'not read by the layer',
+  histSrc: 'read only for an estimate, with a default',
+  'histSrc.2023': 'read only for an estimate, with a default',
+  histAll: 'read only with a past year (`!!lane.histAll && past`)',
+  caveat: 'not read by the layer',
+  alt: 'read only for the selected lane, which takes the full lane files',
+  'alt.label': 'read only for the selected lane, which takes the full lane files',
+  'alt.g': 'read only for the selected lane, which takes the full lane files',
+  alts: 'read only for the selected lane, which takes the full lane files',
+  altNote: 'not read by the layer',
+  status: 'not read by the layer',
+};
+// The keys of an entry that may be absent: the label (the commodity's name is used), and the ports no kept lane names, with the fields of a port the tooltip does not read.
+const OPTIONAL_ENTRY_KEYS = {
+  label: "the layer uses `file.label || commodityMeta(lane.k)?.name`",
+  'ports.pl': 'a load port: the tooltip names only the transit ports',
+  'ports.pl.id': 'not read by the layer',
+  'ports.pl.name': 'not read for a port the tooltip does not name',
+  'ports.pl.c': 'not read by the layer',
+  'ports.pl.at': 'not read by the layer',
+  'ports.pt.id': 'not read by the layer',
+  'ports.pt.c': 'not read by the layer',
+  'ports.pt.at': 'not read by the layer',
+  'ports.pu.id': 'not read by the layer',
+  'ports.pu.c': 'not read by the layer',
+  'ports.pu.at': 'not read by the layer',
+};
+
+test('every key of a made lane and entry is required by the check, except the keys listed with the reason the layer can do without them', () => {
+  assert.equal(overviewComplete(madeOverview()), true, 'the made overview is complete');
+  const probe = (path, where) => {
+    const ov = madeOverview();
+    cut(where === 'lane' ? ov[0].lanes[0] : ov[0], path);
+    return overviewComplete(ov);
+  };
+  const lanePaths = keyPaths(madeEntry('g').lanes[0]);
+  const entryPaths = keyPaths({ ...madeEntry('g'), lanes: undefined }).filter((p) => p !== 'lanes');
+  assert.ok(lanePaths.length > 30 && entryPaths.length > 15, 'the made lane and entry hold the keys');
+  for (const [list, paths, where] of [[OPTIONAL_LANE_KEYS, lanePaths, 'lane'], [OPTIONAL_ENTRY_KEYS, entryPaths, 'entry']]) {
+    for (const key of Object.keys(list)) assert.ok(paths.includes(key), `${where} key ${key} is listed as optional but the made ${where} does not hold it`);
+    for (const path of paths) {
+      assert.equal(probe(path, where), path in list, path in list ? `${where}: ${path} may be absent (${list[path]})` : `${where}: ${path} is read by the layer, so the file without it is refused`);
+    }
+  }
 });
 
 test('the overview path ends in the full lane files when any step of it fails, and is not asked for again', async () => {
