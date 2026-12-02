@@ -3010,3 +3010,104 @@ What is not done, and why:
   number is kept) and is not named in the legend, which lists Dry bulk, Tankers and Gas carriers.
 
 These are choices made without the owner, listed in PROGRESS.md.
+
+## 17. What assistive technology gets
+
+A person who cannot see the canvas and the charts, or who uses only a keyboard, gets what the browser exposes of them: roles,
+names, descriptions and the place where the focus goes. This section says what the atlas adds for that person, what it does
+not, what was measured and what was not. Nothing of it is visible: the added texts are visually hidden, nothing is stored in
+the browser, and no data file, source or scheduled job is involved. `web/scripts/a11y-source.test.mjs` reads this section and
+fails if a name, a role or a figure written here is no longer the one the code holds; `web/scripts/chart-text.test.mjs` and
+`web/scripts/announce.test.mjs` test the two modules that write the sentences against every series file the site publishes.
+
+- **What is described.** The summary of a chart is one paragraph that `web/src/lib/chartText.ts` computes in the browser from the
+  points the chart draws, over the window it shows (the range button in force), in the chart's own number and date formats,
+  which are those of its readout. It gives the number of values, the first and the last date, the latest value, the lowest and
+  the highest, and how many of the values are Atlas estimates. It adds no figure the chart does not draw, and it does not repeat
+  the source and the years: the chart sits in a section whose source line follows it. *Atlas convention*: of equal values the
+  earliest is named; on a stack the summary speaks of the total, the sum of the series, which is left out at a point where no
+  series has a value, and gives the last value of each part; "Latest" is the last point with a value, not the last point;
+  a value that the atlas estimated is counted and said ("Atlas estimate"), and a point flagged as an estimate that has no value is
+  not counted; on a weekly chart a date is written "week of <date>", because a weekly point is dated by the first day of its
+  week. The unit is the chart's own (vessels/day, Mt/day): "weekly average" is not added to it. There is no summary for the price
+  chart, whose series have different units and up to thousands of points: its name carries the first and last month of the
+  window instead, and its statistics block, its date lookup and, where the terms of its source allow one, its CSV file are its
+  equivalent. There is none for a chart with
+  several series that are not stacked.
+- **The paragraph is exposed, the description of the map is hidden, and why.** The image of a chart (`role="img"`) is the plot
+  alone, with a short name; the range buttons, the date lookup and the readout are ordinary content outside it, so that nothing
+  that can be operated lies inside an image. The summary follows the image in the reading order, exposed, with no
+  `aria-hidden` and no `aria-describedby`, so that a reader that goes through the page in browse mode reads it once, in its
+  place. The map is the other way round. *Atlas assumption*: the canvas is a focusable element inside `role="application"`, where
+  a screen reader passes the keys to the page and browse mode does not apply, so its description is read once, when the canvas
+  takes the focus, through `aria-describedby`, and the paragraph that holds it is `aria-hidden` so that it is not read again as
+  text. Both choices follow the definitions of the roles; neither was heard with a screen reader.
+- **The table.** The annual volume chart of every lane page and route page carries a visually hidden `table` after its summary:
+  a caption (the chart's name), a header row, one row for every year, a "Year" column and a "Volume, Mt" column in the chart's
+  own number format, and a "Note" column only when some year has a note. The notes are the strings of the chart's own hover list
+  (a year estimated from the declared value or from a volume in the United States' export statistics, a year checked against a
+  national statistic, a year with no figure, a year not shown because the declared value does not fit the tonnage) and "Atlas
+  estimate" for any other estimated year that has a figure. The table has no control, no download and no copy. The weekly
+  charts of the passages and the ports and the price chart have no table: their equivalents are their CSV files, the calendar-year
+  lines and the sums of the last 52 weeks, the statistics and the date lookup. *Atlas assumption*: a table of more than
+  `MAX_TABLE_ROWS` rows, 160, is not an equivalent anyone navigates, and the guard refuses it; the test reads every lane file and
+  the history of every route and fails if the longest passes it. A visible "Table" control is not built: it would be new visible
+  content on every lane and route page, and the choice is not made.
+- **The map.** What is exposed: the chokepoint markers, each a button (`role="button"`) named for the passage and described by the
+  figure of its hover card (the note, the counter's label, the value with its unit, its source and its year), which is left out
+  while the registry has not yet given the source's name, so that the raw source id is never read; the labelled countries of the
+  colouring (the share labels, each a button whose name holds the value, the share, the source and the year); the zoom and reset
+  buttons; the two skip links ("Skip to controls", "Skip map markers"), which are not altered; and the canvas, named "Map view"
+  inside the region named "World map of commodity flows" inside the main region "Map", with a description that says what the map
+  draws now (the commodity or the family, the country isolated, the colouring with its year and source, the year of the
+  History bar when it has moved, and which layers are drawn, with the number of lanes and routes when the map has counted
+  them for this very view). The description is recomputed with every signal it reads, the year included; it is not a live
+  region. What is not exposed: the lanes, the routes, the icons and the fills of the canvas, which are not objects. Their
+  equivalents are the lists of the pages: the Search, the commodity page, the country pages, "All passages", the vessel-class
+  pages and the route pages; the About window's "Known limits" says so. **The hover cards are for the pointer and announce
+  nothing, by design.** `role="application"` is kept: removing it could take the keyboard's panning and zooming from the people
+  it serves, and whether it is what makes the arrow keys reach the canvas needs a person who uses a screen reader to say.
+- **What is announced.** One polite status line (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`), mounted once, whose
+  sentences are written by `web/src/lib/announce.ts`: "Routes by vessel class: <class>. N routes shown." when a vessel class is
+  chosen; "Freight view: V vessel classes, N routes shown." when the classes are cleared on the Freight view or the Freight tab
+  is picked; "<country> isolated: N lanes and M routes shown." when a country is isolated (with no commodity chosen the lanes are the
+  largest of each commodity group, so the sentence says "the largest lanes of each commodity group" and counts only the routes),
+  and "All countries shown." when it is released; "<commodity>: countries coloured by <measure>, <year>, <source>." or
+  "Country colours off." when the colouring changes on the same commodity; "<commodity>: N lanes shown." when a commodity is
+  chosen or cleared; "<family>: K commodities." for a family; and "Opened: <title>." for a page that a click or a link opened
+  while the focus stays outside its panel. *Atlas convention*: a count is spoken only if it carries the stamp of its own change
+  (the map writes, for each set of lines it draws, the number of distinct lines drawn and the number of the change that was
+  pending), so a sentence never carries a count that predates its change; after `SETTLE_CAP_MS`, 2 seconds, the sentence is
+  spoken without the count; a page that a key opened is not announced, because its heading takes the focus; "Opened" waits
+  `OPENED_AFTER_MS`, 700 milliseconds, to see whether the focus has reached the page. Nothing is spoken before the visitor has
+  pressed a key, pressed a pointer or gone back in the history; a year change alone is silent, because the History caption says it;
+  hovers and loading skeletons are not announced; the Search, the Route finder, the History caption, the price readout, the
+  copy feedback and the map notice keep their own regions and are not repeated. The same sentence twice is written twice: the node
+  is emptied and the text set in the next frame.
+- **Focus.** A dropdown of the Controls hands the focus to its own button when a choice closes it under the focus, or when its "x"
+  disappears, so that the focus does not fall to the page; the colour choice is a group of toggle buttons (`role="group"`, each button
+  with `aria-pressed`), not a radio group. Prices and History take the focus, as a region with no ring, when they are opened with
+  Enter or Space, and not when they are clicked. One clock tells a key from a click: Enter or Space within the last 1.5 seconds
+  (`keyboardActivated` of `web/src/lib/pageFocus.ts`, which holds the only listener, shared with the heading of a page).
+- **Hidden text.** The texts that only assistive technology reads are: the summary of a chart, the table of an annual chart, the
+  description of the map and of the chokepoint markers, the status line, and the words "against the <year> average" before a
+  percentage of the monthly production table; the other hidden words of the pages (a unit after a value, the Search's and the
+  Route finder's counts) were there before. None of them contains an instruction or names a key: they say what is, never what to
+  do. The test that guards this reads the first word of each new sentence against a closed list of imperatives; it is coarse and
+  is not a proof.
+- **What is not claimed.** No conformance to WCAG or to any other standard is claimed. The checks are structural: the tree of
+  roles and names that one browser, Chromium, exposes; the source tests of `web/scripts/a11y-source.test.mjs` and the unit tests of
+  the two modules, which run in the checks on GitHub; and one scripted browser run by hand per release, `web/scripts/a11y-run.cjs`,
+  which prints what the browser exposes and asserts nothing. **No screen reader was used, and Firefox and Safari were not run**:
+  every statement above is about what the browser exposes, not about what a person hears. The rows of the port table are laid out
+  with `display: contents`, a known weak point in Safari, which was not measured. The roles used are `img`, `status`, `group`,
+  `application` and `table`, as WAI-ARIA 1.2 defines them (the W3C Recommendation, https://www.w3.org/TR/wai-aria-1.2/, read on
+  1 December 2026); none of its sentences is quoted here.
+- **What is left on purpose.** Tables for the weekly and price charts (a few hundred to thousands of rows, past the guard; their
+  CSV file is the full table); a chart with a keyboard cursor; the ticks of the History bar, which stay in the tab order beside
+  its Previous and Next event buttons; names on the sections of the pages (naming each would make a landmark of each); a CSV of the
+  annual history of lanes and routes (the table is on the page); an announcement of the hover cards, of the loading skeletons and
+  of a year change; the keys of the map and any instruction; the percentage of the other monthly tables of the energy pages,
+  which has no "against the average" word yet; a person's test with a screen reader, and runs in Firefox and Safari.
+
+These are choices made without the owner, listed in PROGRESS.md.

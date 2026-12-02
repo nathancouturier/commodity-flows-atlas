@@ -11,10 +11,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { MAX_TABLE_ROWS } from '../src/lib/chartText.ts';
+import { OPENED_AFTER_MS, SETTLE_CAP_MS } from '../src/lib/announce.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '../src');
 const src = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
+const ROOT = path.resolve(here, '../..');
+const readRoot = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 /** Every .tsx file of web/src, as [path relative to src, text]. */
 function sources(dir = SRC, out = []) {
@@ -577,4 +581,111 @@ test('the table follows the summary of the chart, before the footer line, and us
   // still one image, one paragraph, no second scrolling region and no colour of its own
   assert.equal(t.match(/role="img"/g)?.length, 1);
   assert.equal([...t.matchAll(/<p class="sr-only">/g)].length, 1);
+});
+
+// ---------------------------------------------------------------- the text: METHODOLOGY section 17 says what the code does
+
+test('METHODOLOGY holds a section on what assistive technology gets, and it says what the code does and does not claim', () => {
+  // found by its title, never by its number (another section may take the number before it)
+  const md = readRoot('METHODOLOGY.md');
+  const heading = md.match(/^## \d+\. What assistive technology gets$/m);
+  assert.ok(heading, 'METHODOLOGY.md has a section titled "What assistive technology gets"');
+  const raw = md.slice(heading.index + heading[0].length).split(/^## /m)[0];
+  const section = raw.replace(/\s+/g, ' ').trim();
+  const has = (text, what) => assert.ok(section.includes(text), `the section says ${what}: ${text}`);
+
+  // every title of a paragraph, the table's and the status line's among them
+  const hasTable = fs.existsSync(path.join(SRC, 'components/charts/ChartTable.tsx'));
+  const titles = ['What is described.', 'The paragraph is exposed, the description of the map is hidden, and why.', 'The map.', 'What is announced.', 'Focus.', 'Hidden text.', 'What is not claimed.', 'What is left on purpose.'];
+  if (hasTable) titles.push('The table.');
+  for (const t of titles) has(`- **${t}**`, 'a paragraph with this title');
+
+  // the figures are the ones the code holds
+  const read = (re, what) => {
+    const m = section.match(re);
+    assert.ok(m, `the section states ${what}`);
+    return Number(m[1]);
+  };
+  assert.equal(read(/`SETTLE_CAP_MS`, (\d+(?:\.\d+)?) seconds/, 'the wait of the status line, in seconds'), SETTLE_CAP_MS / 1000, 'SETTLE_CAP_MS');
+  assert.equal(read(/`OPENED_AFTER_MS`, (\d+) milliseconds/, 'the wait of "Opened", in milliseconds'), OPENED_AFTER_MS, 'OPENED_AFTER_MS');
+  const clock = Number(src('lib/pageFocus.ts').match(/export function keyboardActivated\(ms = (\d+)\)/)?.[1]);
+  assert.ok(clock > 0, 'keyboardActivated has a default window');
+  assert.equal(read(/within the last (\d+(?:\.\d+)?) seconds/, 'the window of the keyboard clock, in seconds'), clock / 1000, 'keyboardActivated');
+  if (hasTable) assert.equal(read(/`MAX_TABLE_ROWS` rows, (\d+),/, 'the guard of the table'), MAX_TABLE_ROWS, 'MAX_TABLE_ROWS');
+  else assert.ok(!section.includes('MAX_TABLE_ROWS'), 'no table is built: the section does not describe one');
+
+  // the status line: its sentences are the ones announce.ts writes, and the list of kinds is the one the section knows
+  const announce = src('lib/announce.ts');
+  const kinds = announce.match(/export type Kind = ([^;]+);/)?.[1].match(/'[a-z-]+'/g)?.map((k) => k.slice(1, -1));
+  assert.deepEqual(kinds, ['vessels', 'freight', 'isolated', 'released', 'colour', 'colour-off', 'commodity', 'family', 'opened'], 'a new kind of sentence needs a line in section 17, then this list');
+  const sentences = [
+    ['Routes by vessel class:', 'Routes by vessel class:'],
+    ['Freight view:', 'Freight view:'],
+    [' isolated: ', ' isolated: '],
+    ['the largest lanes of each commodity group', 'the largest lanes of each commodity group'],
+    ['All countries shown.', 'All countries shown.'],
+    [': countries coloured by ', ': countries coloured by '],
+    ['Country colours off.', 'Country colours off.'],
+    ['lanes shown', "n(lanes, 'lane')} shown"],
+    ['commodities.', "n(b.familyCount, 'commodity', 'commodities')"],
+    ['Opened:', 'Opened: '],
+  ];
+  for (const [said, written] of sentences) {
+    has(said, 'a sentence of the status line');
+    assert.ok(announce.includes(written), `announce.ts writes ${written}`);
+  }
+  has('`role="status"`, `aria-live="polite"`, `aria-atomic="true"`', 'the attributes of the status line');
+  assert.match(src('components/Status.tsx'), /role="status" aria-live="polite" aria-atomic="true"/);
+
+  // the roles it names are the ones the source uses, and the names of the map and of the skip links are the ones the page prints
+  const roles = [
+    ['`role="img"`', 'components/charts/TimeChart.tsx', 'role="img"'],
+    ['`role="status"`', 'components/Status.tsx', 'role="status"'],
+    ['`role="group"`', 'components/SidePanel.tsx', 'role="group"'],
+    ['`role="application"`', 'components/MapView.tsx', 'role="application"'],
+    ['`role="button"`', 'map/modules/chokepoints.ts', "'role', 'button'"],
+  ];
+  for (const [named, file, used] of roles) {
+    has(named, 'a role');
+    assert.ok(src(file).includes(used), `${file} uses ${used}`);
+  }
+  if (hasTable) {
+    has('visually hidden `table`', 'the table');
+    assert.match(src('components/charts/ChartTable.tsx'), /<table>/);
+  }
+  has('named "Map view"', 'the name of the canvas');
+  assert.match(src('map/controller.ts'), /'Map\.Title': 'Map view'/);
+  has('"World map of commodity flows"', 'the name of the application region');
+  assert.match(src('components/MapView.tsx'), /aria-label="World map of commodity flows"/);
+  for (const link of ['Skip to controls', 'Skip map markers']) {
+    has(`"${link}"`, 'a skip link');
+    assert.ok(src('App.tsx').includes(link), `App.tsx prints ${link}`);
+  }
+  has('"against the <year> average"', 'the hidden words of the monthly table');
+  assert.match(src('components/EnergyMonthly.tsx'), /against the \{base\} average: /);
+  has('"week of <date>"', 'the date of a weekly chart');
+
+  // what is said not to be claimed, in words that do not claim it
+  assert.match(section, /No conformance to WCAG or to any other standard is claimed/);
+  assert.match(section, /No screen reader was used, and Firefox and Safari were not run/);
+  assert.match(section, /`display: contents`/);
+  assert.match(section, /https:\/\/www\.w3\.org\/TR\/wai-aria-1\.2\/, read on 1 December 2026/);
+  assert.match(section, /The hover cards are for the pointer and announce nothing, by design/);
+  assert.ok(section.endsWith('These are choices made without the owner, listed in PROGRESS.md.'), 'the section ends with the sentence the other sections end with');
+  for (const word of [/accessible/i, /compliant/i, /conformant/i, /tested with a screen reader/i, /\bcertified\b/i, /\bowner (decided|accepted|chose|approved|agreed)\b/i]) {
+    assert.doesNotMatch(section, word, `the section does not claim: ${word}`);
+  }
+  assert.doesNotMatch(section, /localStorage|sessionStorage|indexedDB/, 'the section stores nothing');
+  assert.doesNotMatch(section, /\b(AC\d|PTOOL|LOAD|FIRST|PRICES)\b/, 'the section names no package');
+  assert.doesNotMatch(section, /\b(package|review|reviewer|agent)\b/i, 'the section names no review and no agent');
+
+  // the hand run exists, is not a test (npm test does not run it), needs no dependency of the repository, and says so; UPDATING names it
+  const run = readRoot('web/scripts/a11y-run.cjs');
+  assert.ok(!fs.readdirSync(path.join(ROOT, 'web/scripts')).some((f) => f === 'a11y-run.test.mjs'), 'the hand run is not a .test.mjs');
+  assert.match(run, /require\('playwright'\)/);
+  assert.match(run, /It asserts nothing/);
+  has('`web/scripts/a11y-run.cjs`', 'the hand run');
+  const updating = readRoot('docs/UPDATING.md').replace(/\s+/g, ' ');
+  assert.match(updating, /web\/scripts\/a11y-run\.cjs` is the run of a release \(it is not a job, and it asserts nothing\)/);
+  assert.match(updating, /Chromium only/);
 });
