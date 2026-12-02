@@ -1,7 +1,7 @@
 /**
  * Labels of the cargo chips of lanes and generated routes (src/lib/cargoChips.ts; package FNCE, review of FNCC): a chip that stands for one
  * product of a commodity page says the product, and still opens the page: `node web/scripts/cargo-chips.test.mjs`.
- * The tables are read from src/lib/freight.ts and the lanes and routes from data/, so that the test follows both.
+ * The tables are read from src/lib/laneGroups.ts (the file freight.ts re-exports them from) and the lanes and routes from data/, so that the test follows both.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,8 +11,8 @@ import { test } from 'node:test';
 import { WHOLE_PAGE, groupChipLabels, routeChipLabels } from '../src/lib/cargoChips.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const freight = fs.readFileSync(path.join(here, '../src/lib/freight.ts'), 'utf8');
-/** The object literal of `export const <name>...= {` ... `};` of freight.ts. */
+const freight = fs.readFileSync(path.join(here, '../src/lib/laneGroups.ts'), 'utf8');
+/** The object literal of `export const <name>...= {` ... `};` of laneGroups.ts. */
 function table(name) {
   const at = freight.indexOf(`export const ${name}`);
   const from = freight.indexOf('= {', at) + 2;

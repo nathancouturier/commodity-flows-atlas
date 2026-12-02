@@ -147,7 +147,8 @@ the deploy, so a stale table never blocks a release.
 
 **Search engines.** The site is served under a project path (`/commodity-flows-atlas/`), where crawlers do not read a
 `robots.txt`, so none is published (everything may be indexed). The build writes one static page for each commodity,
-passage and vessel class, and a sitemap that lists them (`web/public/sitemap.xml`, the root address alone, is the
+passage, vessel class and route, for each event whose source the atlas quotes, two lists (of the routes and of the
+events), and a sitemap that lists them (`web/public/sitemap.xml`, the root address alone, is the
 fallback when the build cannot make the list); the pages are linked from the root document and from each other. The
 sitemap is found only if it is submitted in the search engines' webmaster tools (for example Google Search Console).
 `404.html` finds the site root from the address it is served on, so it also works on a custom domain.

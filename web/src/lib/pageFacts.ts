@@ -3,15 +3,18 @@
  * write a figure with the same functions (`figureText.ts`, `factSource`, `altKpi`, `exportsLabel`); this file adds what
  * only a page needs: the licence rule (`printable`), the description a search engine shows (`metaDescription`), the
  * address of a page (`slug`, `uniqueSlugs`), the link that opens the same page in the app (`hashFor`), the closing line
- * of credits (`dataLine`) and, for a commodity, a passage and a vessel class, the facts of the page.
+ * of credits (`dataLine`) and, for a commodity, a passage, a vessel class, a route and an event, the facts of the page, and the two lists of routes and events.
  *
  * Pure: it imports only other pure modules and types, so that a node test loads it as it is
  * (`web/scripts/page-facts.test.mjs`). The app imports three functions of it (`factSource`, `altKpi`, `exportsLabel`):
  * the rest must stay out of its bundle, and the top level of this file holds literals only so that it does.
  */
-import type { Alert, Chokepoint, CommodityData, CommodityMeta, Fig, FreightEvent, PageRef, Ranked, Source, VesselClass } from '../types';
+import type { Alert, Chokepoint, CommodityData, CommodityMeta, Fig, FreightEvent, PageRef, Ranked, Route, Source, VesselClass } from '../types';
+import { routeChipLabels } from './cargoChips.ts';
+import { checkedText, EVENT_KIND_LABEL, fmtEventDate } from './eventText.ts';
 import { atlasKind, fig as fmtFig, fmt, FAMILY_LABEL, SEGMENT_LABEL, SHARE_LABEL } from './figureText.ts';
 import { licenceAllows, licenceShort } from './licence.ts';
+import { GROUP_LABEL, LANE_GROUPS } from './laneGroups.ts';
 import { isLinkOnly } from './linkOnly.ts';
 import { pageTables } from './commodityTables.ts';
 import { figureYear, pageDateText, pageDateToken } from './provenance.ts';
@@ -82,9 +85,10 @@ export function sourceReason(id: string, sources: Registry): Reason | null {
  * source inside the sentences of another (a class's notes quote the Baltic Exchange's standard vessel under a Wikipedia label, the
  * note of a cocoa figure quotes ICCO's). A figure of the atlas that its own note says is converted or estimated from such a source
  * is left out too. The names are those of the registry's entries that fail the rule or are held back; a test reads the registry
- * and lists an entry the pattern does not name.
+ * and lists an entry the pattern does not name. "Baltic" names the Baltic Exchange; the sea of that name ("Baltic Sea") and the region of a
+ * generated corridor ("Baltic (loading)", "from Baltic already holds") are not it.
  */
-const NAMES_HELD_SOURCE = /\b(Baltic|Wilhelmsen|PortWatch|USGS|USDA|Geological Survey|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|SeaRoute|Shanghai Shipping|World Port Index|Panama Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa)\b/i;
+const NAMES_HELD_SOURCE = /\b(Baltic(?!\s+Sea\b|\s*\((?:loading|discharge)\)|\s+already\s+holds)|Wilhelmsen|PortWatch|USGS|USDA|Geological Survey|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|SeaRoute|Shanghai Shipping|World Port Index|Panama Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa)\b/i;
 
 /** True when the text names a source that the rule leaves out. */
 export function namesHeldSource(text: string): boolean {
@@ -154,14 +158,14 @@ const META_MAX = 200;
 /** A name longer than this gives no description: the page is not written (the fixed words of the last candidate need room). */
 const META_NAME_MAX = 80;
 
-export type MetaKind = 'commodity' | 'passage' | 'vessel';
+export type MetaKind = 'commodity' | 'passage' | 'vessel' | 'route' | 'event';
 
 export interface MetaParts {
   /** the page's name, as its heading prints it */
   name: string;
-  /** the label the page prints with the name: the family of a commodity, the kind of a passage, the segment of a vessel class */
+  /** the label the page prints with the name: the family of a commodity, the kind of a passage, the segment of a vessel class, the kind of a route ("Atlas corridor, Dry bulk") or of an event ("Conflict") */
   label: string;
-  /** the page's own words: the blurb of a commodity, the summary of a passage (a vessel class's are not used) */
+  /** the page's own words: the blurb of a commodity, the summary of a passage or an event, the sentence a route's fields make (a vessel class's are not used) */
   text?: string | null;
   /** the blocks the page has, in the words their headings use ("world production", "published flows") */
   blocks?: string[];
@@ -211,6 +215,15 @@ export function metaDescription(kind: MetaKind, p: MetaParts): string | null {
   } else if (kind === 'passage') {
     if (first) cands.push(`${name}: ${p.label}. ${first}`);
     cands.push(...labels(`${name}: ${p.label}; `, ' with sources and years.', p.blocks?.length ? p.blocks : ['summary']), `${name}: ${p.label}; summary with sources and years.`);
+  } else if (kind === 'route') {
+    // the sentence the route's own fields make, else labels; "corridor figures" in the blocks says the page prints shares or volumes with their sources
+    if (first) cands.push(`${name}: ${first}`);
+    const head = `${name}: ${p.label}; ports, vessel class and cargoes`;
+    if (p.blocks?.includes('corridor figures')) cands.push(`${head}; corridor figures with sources and years.`);
+    cands.push(`${head}.`);
+  } else if (kind === 'event') {
+    if (first) cands.push(`${name}: ${first}`);
+    cands.push(...labels(`${name}: ${p.label} event; `, ' with its source and the date it was checked.', p.blocks?.length ? p.blocks : ['what happened']));
   } else {
     // the words of a class's band are quotations with figures and a missing-page statement: only the labels of the page make its description
     const words = p.blocks?.length ? p.blocks : ['size band', 'constraints and routes'];
@@ -332,6 +345,8 @@ export interface FactLink {
   kind: PageKind;
   id: string;
   name: string;
+  /** the heading of the run of links this one belongs to, when it is not the one of its kind ("Cargoes", not "Commodities") */
+  group?: string;
 }
 
 /** A figure or a block the rule left out: `what` is its path, `why` the reason, `s` the source, `n` how many figures. */
@@ -341,7 +356,7 @@ export interface Left {
   s?: string;
   n: number;
   /** the kind of page and of block, for the table of what the pages lose */
-  kind: 'commodity' | 'passage' | 'vessel';
+  kind: 'commodity' | 'passage' | 'vessel' | 'route' | 'event';
 }
 
 export interface PageFacts {
@@ -358,6 +373,8 @@ export interface PageFacts {
   /** the registry ids of the figures and sentences printed, in the order of first use */
   sources: string[];
   left: Left[];
+  /** where the words of the page come from, as outside addresses (an event's source and its `also` links) */
+  sourceLinks?: { label: string; url: string }[];
 }
 
 /** The lists the facts of a page link to; each is read from the data files the generator already loads. */
@@ -366,9 +383,18 @@ export interface Catalog {
   commodities?: { id: string; name: string }[];
   chokepoints?: Chokepoint[];
   vessels?: VesselClass[];
-  routes?: { id: string; name: string }[];
+  routes?: { id: string; name: string; benchmark?: boolean }[];
   events?: Pick<FreightEvent, 'id' | 'title' | 'chokepoints'>[];
 }
+
+/** What the facts of a route or an event read besides the item itself: the registry and the lists the page links to. */
+export interface PageCtx {
+  sources: Registry;
+  cat?: Catalog;
+}
+
+/** The name of a route page: a benchmark's code and its name ("C3 · Tubarao – Qingdao"), the name of any other route. */
+export const routeTitle = (r: { id: string; name: string; benchmark?: boolean }): string => (r.benchmark ? `${r.id} · ${r.name}` : r.name);
 
 type Kind = Left['kind'];
 
@@ -623,11 +649,190 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
   p.refs.push(fromBand ? { s: bandSource, y: bandYear } : { s: v.s });
   const links: FactLink[] = [];
   for (const rid of v.routes) {
-    const name = nameOf(cat.routes, rid);
-    if (name) links.push({ kind: 'route', id: rid, name });
+    const rt = cat.routes?.find((x) => x.id === rid);
+    if (rt) links.push({ kind: 'route', id: rid, name: routeTitle(rt) });
   }
   const blocks = [...(p.blocks.some((b) => b.heading === 'Size') ? ['size band'] : []), ...(p.blocks.some((b) => b.heading === 'Constraints' || b.heading === 'Canals') ? ['constraints'] : []), ...(links.length ? ['routes'] : [])];
   const meta = metaDescription('vessel', { name: v.name, label: SEGMENT_LABEL[v.segment], blocks });
   if (!meta) return null;
   return { title: v.name, kicker: `Vessel class · ${SEGMENT_LABEL[v.segment]}`, description, meta, blocks: p.blocks, links, hash: hashFor('vessel', id), sources: p.ids(), left: p.left };
+}
+
+// ---- route
+
+/** "uranium", "rare earths": a catalogue name inside a sentence (acronyms such as LNG keep their capitals). The same rule as `lowerName` of lib/prices.ts. */
+const lowerName = (name: string): string => (/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name);
+
+/** The product a corridor share names: all coal for either coal page (customs codes do not separate them), else the customs group's name, else the commodity's. The same rule as the route page of the app. */
+function shareName(k: string, g: string | undefined, cat: Catalog): string {
+  return k === 'thermal-coal' || k === 'met-coal' ? 'coal (all types)' : lowerName((g && GROUP_LABEL[g]) || nameOf(cat.commodities, k) || k);
+}
+
+/**
+ * The facts of a route page: where it goes (the regions and ports it joins), its vessel class, cargoes and the passages it crosses as links, the
+ * corridor shares and the first and last year of its volume history when their source passes, and the route's own notes and cargo note when the
+ * route's own source passes the rule (an atlas route: the notes of a route that rests on the Baltic Exchange, on its circulars or on a press item
+ * are left out). Nothing of the benchmark's definition, parcel, duration, status or stand-in, no distance, no laden days and no rate: the
+ * definitions are the Baltic Exchange's, and the distance and the days rest on a network whose terms are to be confirmed. Null when the route lacks
+ * a name, a vessel class or its two regions, or its name is too long for a description.
+ */
+export function routeFacts(r: Route, ctx: PageCtx): PageFacts | null {
+  const { sources, cat = {} } = ctx;
+  if (!r.name || !r.vclass || !r.from?.region || !r.to?.region) return null;
+  const p = new Page('route', sources);
+  const id = r.id;
+  const vessel = cat.vessels?.find((v) => v.id === r.vclass);
+  const segment = vessel?.segment ?? (r.vclass === 'container' ? 'container' : 'dry');
+  const vesselName = vessel?.name ?? (r.vclass === 'container' ? 'Container ship' : r.vclass);
+  const kicker = r.generated ? `Atlas corridor · ${SEGMENT_LABEL[segment]}` : r.benchmark ? `Baltic benchmark · ${SEGMENT_LABEL[segment]}` : 'Heavy-traffic route';
+  const chips = routeChipLabels(r.corridor, LANE_GROUPS, GROUP_LABEL);
+  const cargoName = (k: string) => chips?.[k] ?? nameOf(cat.commodities, k) ?? k;
+  const end = (e: Route['from']) => (e.ports.length ? `${e.region} · ${e.ports.join(' / ')}` : e.region);
+  // the places are the route's own words: no source line, no figure
+  p.add('Route', { label: 'From', value: end(r.from), source: '', fact: `route:${id}:from`, kind: 'text', refs: [] });
+  p.add('Route', { label: 'To', value: end(r.to), source: '', fact: `route:${id}:to`, kind: 'text', refs: [] });
+
+  // corridor shares: the commodity's, then each of the route's own, one per product and value (the app's rule)
+  const seen = new Set<string>();
+  const share = (fact: string, k: string, f: Fig, g?: string) => {
+    const key = `${k}:${g ?? ''}:${f.v}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    p.fig('Corridor shares', { label: `Corridor share of seaborne ${shareName(k, g, cat)}`, value: fmtFig(f), source: factSource(f, sources), note: f.n, fact, kind: 'fig' }, f);
+  };
+  if (r.shareCommodity) {
+    const match = r.shares?.find((x) => x.f.v === r.shareCommodity!.v);
+    share(`route:${id}:shareCommodity`, match?.k ?? r.cargoes[0], r.shareCommodity, match?.g);
+  }
+  (r.shares ?? []).forEach((x, i) => share(`route:${id}:shares.${i}.f`, x.k, x.f, x.g));
+  if (r.shareClass) p.fig('Corridor shares', { label: 'Share of class tonne-miles', value: fmtFig(r.shareClass), source: `Atlas estimate · ${r.shareClass.y}`, note: r.shareClass.n, fact: `route:${id}:shareClass`, kind: 'fig' }, r.shareClass);
+
+  // the first and the last year of the corridor's history, all cargoes of the corridor
+  if (r.history && r.history.length > 1) {
+    const allModes = /^all modes/i.test(r.historyNote ?? '');
+    const last = r.history.length - 1;
+    [0, last].forEach((i) => {
+      const h = r.history![i];
+      const f: Fig = { v: h.v, u: r.historyUnit ?? '', y: h.y, s: r.historySrc ?? '' };
+      const note = i === last ? `All cargoes of the corridor${allModes ? ', every mode of transport' : ''}${r.historyNote ? `. ${r.historyNote}` : ''}` : undefined;
+      p.fig('Corridor volume', { label: `Corridor volume${allModes ? ', all modes' : ''}, ${h.y}`, value: fmtFig(f), source: factSource(f, sources), note, fact: `route:${id}:history.${i}`, kind: 'fig' }, f);
+    });
+  }
+
+  // the route's own words, only when the route's own source passes the rule
+  const own = sourceReason(r.s, sources);
+  for (const [key, text] of [['notes', r.notes], ['cargoNote', r.cargoNote]] as const) {
+    const fact = `route:${id}:${key}`;
+    if (!text) {
+      if (!own && key === 'notes') p.skip(fact, 'no notes', r.s);
+    } else if (own) p.skip(fact, own, r.s);
+    else if (namesHeldSource(text)) p.skip(fact, 'names a source the rule leaves out', r.s);
+    else p.add('Notes', { label: '', value: text, source: shortSource(r.s, sources), fact, kind: 'text', refs: [{ s: r.s }] });
+  }
+
+  const links: FactLink[] = [{ kind: 'vessel', id: r.vclass, name: vesselName, group: 'Vessel class' }];
+  for (const k of r.cargoes) links.push({ kind: 'commodity', id: k, name: cargoName(k), group: 'Cargoes' });
+  for (const c of r.via) links.push({ kind: 'chokepoint', id: c, name: cat.chokepoints?.find((x) => x.id === c)?.name ?? c, group: 'Passages crossed' });
+
+  const cargoNames = r.cargoes.map((k) => lowerName(cargoName(k)));
+  const lede = `${vesselName} route${cargoNames.length ? ` carrying ${listWords(cargoNames)}` : ''} from ${r.from.region} to ${r.to.region}.`;
+  const title = routeTitle(r);
+  const figures = p.blocks.some((b) => b.heading === 'Corridor shares' || b.heading === 'Corridor volume');
+  const meta = metaDescription('route', { name: title, label: kicker.replace(' · ', ', '), text: lede, blocks: figures ? ['corridor figures'] : [] });
+  if (!meta) return null;
+  return { title, kicker, description: lede, meta, blocks: p.blocks, links, hash: hashFor('route', id), sources: p.ids(), left: p.left };
+}
+
+// ---- event
+
+/** The host of an address without its "www.", as the app prints an event's source. */
+function sourceHost(u: string): string {
+  try {
+    return new URL(u).hostname.replace(/^www\./, '');
+  } catch {
+    return u;
+  }
+}
+
+/** True for an address a page may link to as the source of its words. */
+const webAddress = (u: string): boolean => /^https?:\/\/[^\s"<>]+$/i.test(u);
+
+/**
+ * The facts of an event page: its kind and dates, what happened and its impact (the atlas's own words, printed only when the source is on a
+ * host the atlas quotes, `EVENT_PROSE_HOSTS`), the passages, routes and countries it names, the source it points to and the date the text was last
+ * checked against it. For a Wikipedia source the page says the text is adapted from it, with the licence short name read from the registry. A
+ * sentence that names a source the rule leaves out is not printed (an event whose summary does has no page), nor is the label of a link that does. Null when the host is not quoted, the
+ * event has no summary, or its title is too long for a description.
+ */
+export function eventFacts(e: FreightEvent, ctx: PageCtx): PageFacts | null {
+  const { sources, cat = {} } = ctx;
+  const credit = proseCredit(e.src, sources);
+  if (!credit || !e.summary || namesHeldSource(e.title) || namesHeldSource(e.summary)) return null;
+  const p = new Page('event', sources);
+  const id = e.id;
+  const refs: Ref[] = [{ s: credit.s }];
+  p.add('What happened', { label: '', value: e.summary, source: '', fact: `event:${id}:summary`, kind: 'text', refs });
+  if (e.impact) {
+    if (namesHeldSource(e.impact)) p.skip(`event:${id}:impact`, 'names a source the rule leaves out', credit.s);
+    else p.add('Impact', { label: '', value: e.impact, source: '', fact: `event:${id}:impact`, kind: 'text', refs });
+  }
+  if (credit.s === 'wikipedia') {
+    const sa = shareAlike(credit.s, sources);
+    p.add('Source', { label: '', value: `Text adapted from Wikipedia${sa ? ` (${sa})` : ''}`, source: '', fact: `event:${id}:credit`, kind: 'text', refs });
+  }
+  if (e.checked) p.add('Source', { label: '', value: checkedText(e.checked, fmtEventDate), source: '', fact: `event:${id}:checked`, kind: 'text', refs });
+  const links: FactLink[] = [];
+  for (const c of e.chokepoints ?? []) links.push({ kind: 'chokepoint', id: c, name: cat.chokepoints?.find((x) => x.id === c)?.name ?? c });
+  for (const rid of e.routes ?? []) {
+    const rt = cat.routes?.find((x) => x.id === rid);
+    links.push({ kind: 'route', id: rid, name: rt ? routeTitle(rt) : rid });
+  }
+  for (const c of e.countries ?? []) links.push({ kind: 'country', id: c, name: cat.countries?.find((x) => x.c === c)?.name ?? c });
+  // the other pages the event points to are linked by the label the data give them; a label that names a source the rule leaves out is not printed
+  const also = (e.also ?? []).filter((x) => {
+    const named = namesHeldSource(x.label);
+    if (named) p.skip(`event:${id}:also`, 'names a source the rule leaves out', credit.s, 0);
+    return !named;
+  });
+  const sourceLinks = [{ label: sourceHost(e.src), url: e.src }, ...also.map((x) => ({ label: x.label, url: x.url }))].filter((l) => webAddress(l.url));
+  const blocks = ['what happened', ...(p.blocks.some((b) => b.heading === 'Impact') ? ['impact'] : [])];
+  const kindLabel = EVENT_KIND_LABEL[e.kind] ?? e.kind;
+  const meta = metaDescription('event', { name: e.title, label: kindLabel, text: e.summary, blocks });
+  if (!meta) return null;
+  const dates = `${fmtEventDate(e.date)}${e.end ? ` → ${fmtEventDate(e.end)}` : ''}`;
+  return { title: e.title, kicker: `Event · ${kindLabel}`, description: dates, meta, blocks: p.blocks, links, hash: hashFor('event', id), sources: p.ids(), left: p.left, sourceLinks };
+}
+
+// ---- the two lists
+
+/** A list page: groups of pages, each item the name of a page that exists and, for an event, its kind and date. */
+export interface ListFacts {
+  title: string;
+  kicker: string;
+  description: string;
+  meta: string;
+  groups: { heading: string; items: { kind: PageKind; id: string; name: string; note?: string }[] }[];
+}
+
+/** The pages of a list, grouped by vessel class in the order of the app's class list (the classes the catalogue does not hold, container ships first, come last). Null when there is none. */
+export function routesList(pages: { id: string; name: string; vclass: string }[], vessels: { id: string; name: string }[] = []): ListFacts | null {
+  if (!pages.length) return null;
+  const order = [...vessels.map((v) => v.id), ...pages.map((x) => x.vclass).filter((c) => !vessels.some((v) => v.id === c))];
+  const groups = [...new Set(order)]
+    .map((c) => ({
+      heading: vessels.find((v) => v.id === c)?.name ?? (c === 'container' ? 'Container ship' : c),
+      items: pages.filter((x) => x.vclass === c).map((x) => ({ kind: 'route' as const, id: x.id, name: x.name })),
+    }))
+    .filter((g) => g.items.length);
+  const description = 'Freight routes of the atlas by vessel class: Baltic benchmarks, atlas corridors drawn from customs pairs and heavy-traffic routes, each with its ports, its cargoes and the passages it crosses.';
+  return { title: 'Routes', kicker: 'Freight', description, meta: description, groups };
+}
+
+/** The events that have a page, newest first, each with its kind and date; the date of an event with an end is its start. */
+export function eventsList(pages: { id: string; name: string; kind: string; date: string }[]): ListFacts | null {
+  if (!pages.length) return null;
+  const sorted = [...pages].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? -1 : 1));
+  const items = sorted.map((x) => ({ kind: 'event' as const, id: x.id, name: x.name, note: `${EVENT_KIND_LABEL[x.kind as FreightEvent['kind']] ?? x.kind} · ${fmtEventDate(x.date)}` }));
+  const description = 'Dated events that changed seaborne trade, newest first: closures, conflicts, weather, policy changes and accidents, each with the passages, routes and countries it names.';
+  return { title: 'Events', kicker: 'Freight', description, meta: description, groups: [{ heading: '', items }] };
 }

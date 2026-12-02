@@ -11,26 +11,13 @@ import { EventPrices } from '../EventPrices';
 import { Section, Skeleton, Placeholder } from '../ui';
 import { useFreightCatalogue, useLoaded } from './shared';
 import { EVENT_COLOR } from '../../lib/palette';
+import { EVENT_KIND_LABEL, fmtEventDate } from '../../lib/eventText';
 import '../../styles/changes.css';
 
 export { EVENT_COLOR };
 
-export const EVENT_KIND_LABEL: Record<FreightEvent['kind'], string> = {
-  conflict: 'Conflict',
-  canal: 'Canal',
-  weather: 'Weather',
-  policy: 'Policy',
-  accident: 'Accident',
-  market: 'Market',
-  infrastructure: 'Infrastructure',
-};
-
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export function fmtEventDate(s: string): string {
-  const [y, m, d] = s.split('-');
-  if (!m) return y;
-  return `${d ? `${Number(d)} ` : ''}${MON[Number(m) - 1]} ${y}`;
-}
+// the label of a kind and the date are written once, in the file the static pages load too
+export { EVENT_KIND_LABEL, fmtEventDate } from '../../lib/eventText';
 
 function host(u: string) {
   try {

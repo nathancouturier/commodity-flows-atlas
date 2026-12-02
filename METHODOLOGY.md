@@ -3183,10 +3183,10 @@ pages are written depends on the data and on this rule at the time of the build.
 
 ### The static pages
 
-The build writes one static document for each commodity, each passage and each vessel class, and a sitemap that lists them. Which kinds exist, and
+The build writes one static document for each commodity, each passage, each vessel class, each route and each event that has a page, two lists (of the routes and of the events) and a sitemap that lists them. Which kinds exist, and
 which do not: lanes do not (thousands of near-identical pages, whose substance is on the page of their route and of their commodity, and which no
 search names), nor do the infrastructure assets, the status board or the prices (live data, and the terms of some of it are the least settled of the
-site). Pages for routes, events and countries are written in the same way by the steps that follow. A page is not a second interface: it prints a part
+site). Pages for routes and events are written in the same way (see "Route and event pages and the two lists"), those for countries by the step that follows. A page is not a second interface: it prints a part
 of what the app prints for the same page, with the functions the app uses, and links into the app.
 
 **What a page holds.** Its name, with a kicker in the words the app's own heading uses; its description; the banner of an active disruption that
@@ -3198,12 +3198,41 @@ prints", by reference: the page never prints a figure that rule leaves out. A pa
 and its place under the site and claims no licence, author or date), no font and no image, and one stylesheet whose colours are read from
 `tokens.css`.
 
-**The addresses.** A page is `<kind>/<slug>/` under the site's address, with the kinds `commodity`, `passage` and `vessel-class`; the slug is the
+**The addresses.** A page is `<kind>/<slug>/` under the site's address, with the kinds `commodity`, `passage`, `vessel-class`, `route` and `event`; the slug is the
 page's id made of lower-case letters, digits and hyphens, one for each page of a kind. Its canonical address is itself, and is the one the sitemap
 lists; the site's address is read from the root document's own canonical link and its name from the root document's `og:site_name`, never typed. The
-app's addresses, with the `#`, keep their meaning. The root document lists the pages as runs of links inside its `<noscript>` block. The build makes the
+app's addresses, with the `#`, keep their meaning. The root document lists the commodities, the passages and the vessel classes as runs of links inside its `<noscript>` block, and the two lists in a run of their own. The build makes the
 pages from the tracked data of the commit it publishes and stores nothing between two builds. A page whose data lack what its kind needs, a description
 or a file, is not written, and the build says so in one line for each page; the build does not fail for the pages.
 
 *What is not claimed.* That a search engine reads the links of a `<noscript>` block, indexes the pages, or in what order or when, is not known and is
 not claimed: the sitemap is the second way in, and a search engine finds it only if somebody submits it (a choice of the owner's account, not made).
+
+### Route and event pages and the two lists
+
+**A route page** says where a route goes and what it carries, in the words the atlas gives the route itself. Its name, with the code in front of it for a
+Baltic benchmark ("C3 · Tubarao – Qingdao"); the kicker the app's page prints; a sentence made of its vessel class, its cargoes and its two regions; the
+regions and ports it joins; its vessel class, its cargoes (named as the app's chips name them: a corridor of one customs group takes the group's name) and
+the passages it crosses, as links to the pages that exist; the corridor shares and the first and the last year of the corridor's volume, each with the
+source and the year it carries and the note the app prints under it; and the route's own notes and cargo note. **What it does not print, and why.** The
+notes and the cargo note are printed only when the route's own source passes the rule of "Which figures a static page prints": the notes of a route that
+rests on the Baltic Exchange, on its circulars or on a press item are left out, because the Baltic Exchange's terms restrict the reuse of its content (its
+definitions stay in the app) and the terms of a press item are in no registry entry. A route whose notes name a source that rule leaves out is printed
+without them. Nothing of a benchmark's definition, parcel size or duration, nor of its status, its stand-in trace or its discontinuation: a discontinued
+route and a stand-in trace are written like the others and print nothing of either. No distance and no laden days, because they rest on a routing
+network whose terms the registry says are to be confirmed; they stay in the app, which a visitor reaches through "Open on the map". No rate and no index
+value. These are choices made without the owner, listed in PROGRESS.md.
+
+**An event page** prints the event's title, its kind and its dates, what happened and its impact, the passages, routes and countries it names (links
+where the page exists, names where it does not), the source it points to and each other page the event links, and the line "Text checked against its
+source on" with the date of the check. The text is the atlas's own words adapted from its source, and it is printed only when the source is on a host
+whose terms the registry records: English Wikipedia (the page then says the text is adapted from Wikipedia, with the licence short name read from the
+registry's text, and links the article) and the pages of the EIA. An event whose source is on another host has no page, and the build says so in one line
+that names the host; an event whose title or summary names a source the rule leaves out has none either, and an impact or a link label that names one is
+left off its page. Nothing on an event page depends on the date it is built: the app adds to the same words the clause "(more than 90 days ago)" when the
+check is old, which depends on today's date, and a static page, which must say the same whenever it is read, never carries that clause.
+
+**The lists.** `routes/` lists every route page, grouped by vessel class in the order of the app's class list, and `events/` every event page, newest
+first, each with its kind and its date. A list holds exactly the pages that exist, has its own title, description and canonical address, is in the sitemap
+and is linked from the root document: the hundreds of pages are reached through the lists and through the pages that link them. A page that is left out
+of a run is in none of the lists and is linked by no other page.

@@ -1,12 +1,12 @@
 /**
- * The static pages: one document for each commodity, passage and vessel class, written at build time from the data of the commit, with the page's own
+ * The static pages: one document for each commodity, passage, vessel class, route and event, and the two lists of routes and events, written at build time from the data of the commit, with the page's own
  * description, its main figures with the publisher and the year beside each, a link into the app at the address the app writes, a canonical address,
  * and the sitemap that lists them. A page holds no script (but the JSON-LD block), no font and no image: one stylesheet, `pages.css`, whose colours are
  * read from `src/styles/tokens.css`.
  *
  * What a page says is `src/lib/pageFacts.ts` (the figures, written by the app's own functions, under the licence rule); this file reads the files, lays the
  * facts out, and writes nothing until `writePages`. `readSiteData` reads tracked files only: the page's own `index.html`, `src/styles/tokens.css`, the
- * registry, the lists of the data and the files of the three kinds. It never opens `raw/`, `pipeline/cache/`, a PortWatch file or the network.
+ * registry, the lists of the data and the files of the five kinds. It never opens `raw/`, `pipeline/cache/`, a PortWatch file or the network.
  *
  * `buildPages(site)` returns, in memory, `{ files, warnings, rootLinks, pages }`: a page whose data lack what its kind needs is not written and not listed,
  * and a figure the rule left out is one warning for the page, never a failure. Only a defect of the generator itself (the page's own `index.html` or the
@@ -16,7 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DOC } from '../src/lib/links.ts';
-import { commodityFacts, dataLine, firstSentence, namesHeldSource, pageTitle, passageFacts, sourceReason, uniqueSlugs, vesselFacts } from '../src/lib/pageFacts.ts';
+import { commodityFacts, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, firstSentence, namesHeldSource, pageTitle, passageFacts, proseCredit, routeFacts, routesList, routeTitle, sourceReason, uniqueSlugs, vesselFacts } from '../src/lib/pageFacts.ts';
 import { readTokens, siteName } from './site-build.mjs';
 
 /**
@@ -25,12 +25,23 @@ import { readTokens, siteName } from './site-build.mjs';
  */
 export const LEFT_OUT_CODES = ['rule', 'host', 'missing-field', 'unreadable', 'no-description', 'bounds', 'template'];
 
-/** Where each kind of page lives (`<dir>/<slug>/index.html`), the kind the app's hash names, and the heading its links go under. */
+/**
+ * Where each kind of page lives (`<dir>/<slug>/index.html`), the kind the app's hash names, and the heading its links go under in the root document. A kind with
+ * `root: false` has too many pages for the root document: it is reached through its list (`routes/`, `events/`).
+ */
 const KINDS = [
   { dir: 'commodity', hash: 'commodity', heading: 'Commodities' },
   { dir: 'passage', hash: 'chokepoint', heading: 'Passages' },
   { dir: 'vessel-class', hash: 'vessel', heading: 'Vessel classes' },
+  { dir: 'route', hash: 'route', heading: 'Routes', root: false },
+  { dir: 'event', hash: 'event', heading: 'Events', root: false },
 ];
+/** The two list pages (`<dir>/index.html`) and the heading of the group of the root document that holds their links. */
+const LISTS = [
+  { dir: 'routes', of: 'route', title: 'Routes' },
+  { dir: 'events', of: 'event', title: 'Events' },
+];
+const LISTS_HEADING = 'Lists';
 /** The headings of the lists of links of a page, by the kind of page they point to (the kinds that have no page yet are lists of names). */
 const LINK_HEADING = { commodity: 'Commodities', chokepoint: 'Passages', vessel: 'Vessel classes', event: 'Events', route: 'Routes', country: 'Countries' };
 
@@ -139,6 +150,11 @@ export function renderCss(tokens) {
     '.fact .v{margin:2px 0 0;font-size:18px;font-weight:600;overflow-wrap:anywhere}',
     `.fact .s,.fact .n{margin:2px 0 0;font-size:12px;color:${t['--ink-2']}}`,
     '.prose .v{font-size:14px;font-weight:400}',
+    '.facts.one{grid-template-columns:minmax(0,1fr)}',
+    `.srcl{margin:8px 0 0;font-size:13px;color:${t['--ink-2']}}`,
+    '.index{margin:0;padding:0;list-style:none;font-size:14px}',
+    '.index li{margin:0 0 6px}',
+    `.index .n{margin-left:8px;font-size:12px;color:${t['--ink-2']}}`,
     `.alert{margin-top:24px;padding-left:12px;border-left:3px solid ${t['--alert']}}`,
     '.alert h2{margin-top:0}',
     '.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none;font-size:14px}',
@@ -158,26 +174,79 @@ export function renderSitemap(root, urls) {
 
 // ---------------------------------------------------------------- one page
 
-/** The relative address from a page (two folders deep) to a file of the site's root, from the `href` the root page gives it (`./favicon.svg`). */
-const fromRoot = (href) => (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(href) ? href : `../../${href.replace(/^\.\//, '')}`);
+/** The relative address from a page (`up` is `../../` for a page two folders deep, `../` for a list) to a file of the site's root, from the `href` the root page gives it (`./favicon.svg`). */
+const fromRoot = (href, up = '../../') => (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(href) ? href : `${up}${href.replace(/^\.\//, '')}`);
 
 /** One row of facts: `data-fact` holds the path the page read it from. */
 function factRow(r, tag) {
   const label = r.label ? (tag === 'dl' ? `<dt>${esc(r.label)}</dt>` : `<p class="l">${esc(r.label)}</p>`) : '';
-  const body = `${label}<${tag === 'dl' ? 'dd' : 'p'} class="v">${esc(r.value)}</${tag === 'dl' ? 'dd' : 'p'}><${tag === 'dl' ? 'dd' : 'p'} class="s">${esc(r.source)}</${tag === 'dl' ? 'dd' : 'p'}>`;
+  // the places of a route and the sentences of an event carry no source line of their own: the page's closing line and its source links say where they come from
+  const body = `${label}<${tag === 'dl' ? 'dd' : 'p'} class="v">${esc(r.value)}</${tag === 'dl' ? 'dd' : 'p'}>${r.source ? `<${tag === 'dl' ? 'dd' : 'p'} class="s">${esc(r.source)}</${tag === 'dl' ? 'dd' : 'p'}>` : ''}`;
   const note = r.note ? `<${tag === 'dl' ? 'dd' : 'p'} class="n">${esc(r.note)}</${tag === 'dl' ? 'dd' : 'p'}>` : '';
   // a sentence is set as text, a figure as a figure
   const cls = r.kind === 'text' ? 'fact prose' : 'fact';
   return tag === 'dl' ? `<div class="${cls}" data-fact="${esc(r.fact)}">${body}${note}</div>` : `<li class="${cls}" data-fact="${esc(r.fact)}">${body}${note}</li>`;
 }
 
-function blockHtml(b) {
+/** Where an event's words come from: its source and the other pages it points to, as the app prints them. */
+const sourceParagraph = (links) => `<p class="srcl">Source: ${links.map((l) => `<a href="${esc(l.url)}" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join(' · ')}</p>`;
+
+function blockHtml(b, sourceLinks = []) {
   const withLabels = b.rows.every((r) => r.label);
   const rows = b.rows.map((r) => factRow(r, withLabels ? 'dl' : 'ul')).join('');
-  const list = withLabels ? `<dl class="facts">${rows}</dl>` : `<ul class="facts">${rows}</ul>`;
+  // sentences with no label run the width of the page; a tile of them in half of it would be a narrow strip
+  const one = b.rows.every((r) => r.kind === 'text' && !r.label) ? ' one' : '';
+  const list = withLabels ? `<dl class="facts${one}">${rows}</dl>` : `<ul class="facts${one}">${rows}</ul>`;
   const alert = b.heading === 'Active disruption';
-  return `<section class="${alert ? 'alert' : 'block'}"><h2>${esc(b.heading)}</h2>${list}</section>`;
+  const from = b.heading === 'Source' && sourceLinks.length ? sourceParagraph(sourceLinks) : '';
+  return `<section class="${alert ? 'alert' : 'block'}"><h2>${esc(b.heading)}</h2>${list}${from}</section>`;
 }
+
+/** The JSON-LD block of a page: a web page and its breadcrumb, nothing that claims a licence, an author or a date. */
+function jsonLd(ctx, { url, name }) {
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', '@id': url, url, name: name.title, description: name.meta, inLanguage: 'en', isPartOf: { '@id': `${ctx.canonical}#website` } },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: ctx.name, item: ctx.canonical },
+          { '@type': 'ListItem', position: 2, name: name.title, item: url },
+        ],
+      },
+    ],
+  };
+  return `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+}
+
+/** The head of a page or a list (`up` is the way back to the site's root: `../../` or `../`). */
+function headLines(ctx, { up, url, title, name, meta }) {
+  const icons = ctx.icons.map((i) => `<link rel="${esc(i.rel)}" href="${esc(fromRoot(i.href, up))}"${i.type ? ` type="${esc(i.type)}"` : ''}${i.sizes ? ` sizes="${esc(i.sizes)}"` : ''}>`).join('\n');
+  return [
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    ...(ctx.themeColor ? [`<meta name="theme-color" content="${esc(ctx.themeColor)}">`] : []),
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(meta)}">`,
+    `<link rel="canonical" href="${esc(url)}">`,
+    icons,
+    `<link rel="stylesheet" href="${up}pages.css">`,
+    '<meta property="og:type" content="website">',
+    `<meta property="og:site_name" content="${esc(ctx.name)}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(meta)}">`,
+    `<meta property="og:url" content="${esc(url)}">`,
+    jsonLd(ctx, { url, name: { title: name, meta } }),
+  ];
+}
+
+/** The footer of a page or a list: the closing line of credits, when there is one, and the link to the notice. */
+function footerLines(ctx, data) {
+  return ['<footer>', ...(data ? [`<p class="data">${esc(data)}</p>`] : []), `<p><a href="${esc(`${DOC}NOTICE.md`)}">Sources and licences: NOTICE.md</a> · ${esc(ctx.name)}</p>`, '</footer>'];
+}
+
+const finish = (lines) => lines.filter((l) => l !== '').join('\n').concat('\n');
 
 /**
  * The document of one page. `ctx` is the site's context (name, canonical, icons, theme colour), `page` is `{ dir, hash, slug, facts }` and `address(kind, id)`
@@ -188,71 +257,78 @@ export function renderPage(ctx, page, address) {
   const url = `${ctx.canonical}${page.dir}/${page.slug}/`;
   const title = pageTitle(f.title, ctx.name);
   const open = `../../${f.hash}`;
-  const icons = ctx.icons.map((i) => `<link rel="${esc(i.rel)}" href="${esc(fromRoot(i.href))}"${i.type ? ` type="${esc(i.type)}"` : ''}${i.sizes ? ` sizes="${esc(i.sizes)}"` : ''}>`).join('\n');
-  const ld = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      { '@type': 'WebPage', '@id': url, url, name: f.title, description: f.meta, inLanguage: 'en', isPartOf: { '@id': `${ctx.canonical}#website` } },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: ctx.name, item: ctx.canonical },
-          { '@type': 'ListItem', position: 2, name: f.title, item: url },
-        ],
-      },
-    ],
-  };
   // the banner of a disruption that names the passage comes first
-  const banner = f.blocks.filter((b) => b.heading === 'Active disruption').map(blockHtml).join('');
-  const blocks = f.blocks.filter((b) => b.heading !== 'Active disruption').map(blockHtml).join('');
+  const sourceLinks = f.sourceLinks ?? [];
+  const banner = f.blocks.filter((b) => b.heading === 'Active disruption').map((b) => blockHtml(b)).join('');
+  const blocks = f.blocks.filter((b) => b.heading !== 'Active disruption').map((b) => blockHtml(b, sourceLinks)).join('');
+  // links to the words' source when the page has no block that holds them
+  const orphan = sourceLinks.length && !f.blocks.some((b) => b.heading === 'Source') ? `<section class="block"><h2>Source</h2>${sourceParagraph(sourceLinks)}</section>` : '';
   const groups = [];
   for (const l of f.links) {
-    let g = groups.find((x) => x.kind === l.kind);
-    if (!g) groups.push((g = { kind: l.kind, items: [] }));
+    const key = l.group ?? l.kind;
+    let g = groups.find((x) => x.key === key);
+    if (!g) groups.push((g = { key, heading: l.group ?? LINK_HEADING[l.kind] ?? l.kind, items: [] }));
     const to = address(l.kind, l.id);
     g.items.push(to ? `<li><a href="${esc(to)}">${esc(l.name)}</a></li>` : `<li>${esc(l.name)}</li>`);
   }
-  const links = groups.map((g) => `<section class="block"><h2>${esc(LINK_HEADING[g.kind] ?? g.kind)}</h2><ul class="links">${g.items.join('')}</ul></section>`).join('');
-  const data = dataLine(f.sources, ctx.registry);
-  return [
+  const links = groups.map((g) => `<section class="block"><h2>${esc(g.heading)}</h2><ul class="links">${g.items.join('')}</ul></section>`).join('');
+  return finish([
     '<!doctype html>',
     '<html lang="en">',
     '<head>',
-    '<meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    ...(ctx.themeColor ? [`<meta name="theme-color" content="${esc(ctx.themeColor)}">`] : []),
-    `<title>${esc(title)}</title>`,
-    `<meta name="description" content="${esc(f.meta)}">`,
-    `<link rel="canonical" href="${esc(url)}">`,
-    icons,
-    '<link rel="stylesheet" href="../../pages.css">',
-    '<meta property="og:type" content="website">',
-    `<meta property="og:site_name" content="${esc(ctx.name)}">`,
-    `<meta property="og:title" content="${esc(title)}">`,
-    `<meta property="og:description" content="${esc(f.meta)}">`,
-    `<meta property="og:url" content="${esc(url)}">`,
-    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
+    ...headLines(ctx, { up: '../../', url, title, name: f.title, meta: f.meta }),
     '</head>',
     `<body class="k-${page.dir}">`,
     `<header class="site"><a href="../../">${esc(ctx.name)}</a></header>`,
     '<main>',
     `<header class="head"><p class="kicker">${esc(f.kicker)}</p><h1>${esc(f.title)}</h1></header>`,
     banner,
-    `<p class="lede">${esc(f.description)}</p>`,
+    f.description ? `<p class="lede">${esc(f.description)}</p>` : '',
     blocks,
+    orphan,
     links,
     `<a class="open" href="${esc(open)}">Open on the map</a>`,
     '</main>',
-    '<footer>',
-    ...(data ? [`<p class="data">${esc(data)}</p>`] : []),
-    `<p><a href="${esc(`${DOC}NOTICE.md`)}">Sources and licences: NOTICE.md</a> · ${esc(ctx.name)}</p>`,
-    '</footer>',
+    ...footerLines(ctx, dataLine(f.sources, ctx.registry)),
     '</body>',
     '</html>',
-  ]
-    .filter((l) => l !== '')
-    .join('\n')
-    .concat('\n');
+  ]);
+}
+
+/**
+ * The document of a list page (`routes/index.html`, `events/index.html`): its description, then its groups of links to the pages of the run. `list` is the
+ * list's facts, `page` is `{ dir, url }` and `address(kind, id)` gives the relative address of a page from the list, or null when the page is not in the run.
+ */
+export function renderList(ctx, page, list, address) {
+  const title = pageTitle(list.title, ctx.name);
+  const groups = list.groups
+    .map((g) => {
+      const items = g.items
+        .map((i) => {
+          const to = address(i.kind, i.id);
+          return `<li>${to ? `<a href="${esc(to)}">${esc(i.name)}</a>` : esc(i.name)}${i.note ? `<span class="n">${esc(i.note)}</span>` : ''}</li>`;
+        })
+        .join('');
+      return `<section class="block">${g.heading ? `<h2>${esc(g.heading)}</h2>` : ''}<ul class="index">${items}</ul></section>`;
+    })
+    .join('');
+  return finish([
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    ...headLines(ctx, { up: '../', url: page.url, title, name: list.title, meta: list.meta }),
+    '</head>',
+    `<body class="k-${page.dir}">`,
+    `<header class="site"><a href="../">${esc(ctx.name)}</a></header>`,
+    '<main>',
+    `<header class="head"><p class="kicker">${esc(list.kicker)}</p><h1>${esc(list.title)}</h1></header>`,
+    `<p class="lede">${esc(list.description)}</p>`,
+    groups,
+    '</main>',
+    ...footerLines(ctx, ''),
+    '</body>',
+    '</html>',
+  ]);
 }
 
 // ---------------------------------------------------------------- the warnings
@@ -288,16 +364,47 @@ function vesselCode(v, registry) {
   return { code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' };
 }
 
+/** Why a route has no page when its facts are null: it lacks what a page needs to say where it goes, or no description of 50 to 200 characters fits its name. */
+function routeCode(r) {
+  if (!r.name || !r.vclass || !r.from?.region || !r.to?.region) return { code: 'no-description', reason: 'the route has no name, no vessel class or no region at one of its ends' };
+  return { code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' };
+}
+
+/** The host of an address, or '' when it is not one. */
+function hostOf(u) {
+  try {
+    return new URL(u).hostname;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Why an event has no page when its facts are null: its source is on a host the atlas does not quote (the host is named: the listing of what the rule leaves out
+ * reads it), it has no summary, its title or summary names a source the rule leaves out, or no description fits its title.
+ */
+function eventCode(e, registry) {
+  const host = hostOf(e.src);
+  if (!e.summary) return { code: 'no-description', reason: 'the event has no summary' };
+  if (!proseCredit(e.src, registry)) {
+    if (EVENT_PROSE_HOSTS[host]) return { code: 'rule', reason: `its source on ${host} does not pass the licence rule` };
+    return { code: 'host', reason: `its source is on ${host || 'an address that is not one'}, a host whose terms are in no registry entry` };
+  }
+  if (namesHeldSource(e.title) || namesHeldSource(e.summary)) return { code: 'rule', reason: 'its title or its summary names a source the rule leaves out' };
+  return { code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its title' };
+}
+
 // ---------------------------------------------------------------- the whole site
 
 /**
  * Every page, the stylesheet and the sitemap, in memory. `site` is what `readSiteData` returns (a test may replace a part of it).
- * `files` maps a path relative to the build folder to its text; `rootLinks` is the three runs of links the root document holds (the page's name and its
- * address relative to the root document); `pages` lists what was written; `warnings` is `{ kind, id, code, reason }`, `code` one of `LEFT_OUT_CODES`.
+ * `files` maps a path relative to the build folder to its text; `rootLinks` is the runs of links the root document holds (the page's name and its
+ * address relative to the root document: the commodities, the passages, the vessel classes and the two lists); `pages` lists what was written and `lists`
+ * the two list pages; `warnings` is `{ kind, id, code, reason }`, `code` one of `LEFT_OUT_CODES`.
  */
-export function buildPages(site, { render = renderPage } = {}) {
+export function buildPages(site, { render = renderPage, renderIndex = renderList } = {}) {
   const warnings = [...(site.warnings ?? [])];
-  const none = (kind, id, code, reason) => ({ files: new Map(), warnings: [...warnings, { kind, id, code, reason }], rootLinks: [], pages: [] });
+  const none = (kind, id, code, reason) => ({ files: new Map(), warnings: [...warnings, { kind, id, code, reason }], rootLinks: [], pages: [], lists: [] });
   let ctx;
   try {
     ctx = siteContext(site);
@@ -311,31 +418,37 @@ export function buildPages(site, { render = renderPage } = {}) {
     commodities: list(site.index).map((c) => ({ id: c.id, name: c.name })),
     chokepoints: list(site.chokepoints),
     vessels: list(site.vessels),
-    routes: list(site.routes).map((r) => ({ id: r.id, name: r.name })),
+    routes: list(site.routes).map((r) => ({ id: r.id, name: r.name, benchmark: !!r.benchmark })),
     events: list(site.events).map((e) => ({ id: e.id, title: e.title, chokepoints: e.chokepoints })),
   };
   const entries = {
     commodity: [...list(site.index)].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)),
     passage: list(site.chokepoints),
     'vessel-class': list(site.vessels),
+    route: list(site.routes),
+    event: list(site.events),
   };
   const facts = {
     commodity: (c) => commodityFacts(c, site.commodities?.[c.id] ?? null, registry, cat),
     passage: (c) => passageFacts(c, list(site.alerts), registry, cat),
     'vessel-class': (c) => vesselFacts(c, registry, cat),
+    route: (c) => routeFacts(c, { sources: registry, cat }),
+    event: (c) => eventFacts(c, { sources: registry, cat }),
   };
-  for (const [what, v] of [['data/commodities/index.json', site.index], ['data/freight/chokepoints.json', site.chokepoints], ['data/freight/vessel-classes.json', site.vessels]])
+  for (const [what, v] of [['data/commodities/index.json', site.index], ['data/freight/chokepoints.json', site.chokepoints], ['data/freight/vessel-classes.json', site.vessels], ['data/freight/routes.json', site.routes], ['data/freight/events.json', site.events]])
     if (!Array.isArray(v) && !warnings.some((w) => w.id === what)) warnings.push({ kind: 'data', id: what, code: 'unreadable', reason: `${what} is not a list` });
 
   // first pass: the facts of every entry, so that a link knows which pages exist
   const pages = [];
   for (const k of KINDS) {
-    const slugs = uniqueSlugs(entries[k.dir].map((e) => ({ id: e.id, name: e.name })));
+    const slugs = uniqueSlugs(entries[k.dir].map((e) => ({ id: e.id, name: e.name ?? e.title })));
     for (const e of entries[k.dir]) {
       try {
         const f = facts[k.dir](e);
         if (!f) {
           if (k.dir === 'vessel-class') warnings.push({ kind: k.dir, id: e.id, ...vesselCode(e, registry) });
+          else if (k.dir === 'route') warnings.push({ kind: k.dir, id: e.id, ...routeCode(e) });
+          else if (k.dir === 'event') warnings.push({ kind: k.dir, id: e.id, ...eventCode(e, registry) });
           else if (!(k.dir === 'commodity' ? e.blurb : e.summary)) warnings.push({ kind: k.dir, id: e.id, code: 'no-description', reason: `it has no ${k.dir === 'commodity' ? 'blurb' : 'summary'}` });
           else warnings.push({ kind: k.dir, id: e.id, code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' });
           continue;
@@ -352,7 +465,7 @@ export function buildPages(site, { render = renderPage } = {}) {
   }
   const address = (kind, id) => {
     const k = KINDS.find((x) => x.hash === kind);
-    const p = k && pages.find((x) => x.dir === k.dir && x.id === id && x.html);
+    const p = k && pages.find((x) => x.dir === k.dir && x.id === id && x.html && !x.failed);
     return p ? `../../${p.dir}/${p.slug}/` : null;
   };
   // second pass: the documents; a template that throws leaves its own page out and the others stay
@@ -376,21 +489,48 @@ export function buildPages(site, { render = renderPage } = {}) {
   const written = pages.filter((p) => !p.failed);
   if (pages.length > 0 && !written.length) return none('site', 'template', 'template', 'the template threw on every page: nothing is written');
 
+  // the two lists, over the pages that exist: a page that was left out is not in them
+  const routeById = new Map(list(site.routes).map((r) => [r.id, r]));
+  const eventById = new Map(list(site.events).map((e) => [e.id, e]));
+  const ofList = {
+    route: (mine) => routesList(mine.map((p) => ({ id: p.id, name: p.name, vclass: routeById.get(p.id).vclass })), cat.vessels),
+    event: (mine) => eventsList(mine.map((p) => ({ id: p.id, name: p.name, kind: eventById.get(p.id).kind, date: eventById.get(p.id).date }))),
+  };
+  const fromList = (kind, id) => {
+    const p = written.find((x) => x.hash === kind && x.id === id);
+    return p ? `../${p.dir}/${p.slug}/` : null;
+  };
+  const lists = [];
+  for (const L of LISTS) {
+    try {
+      const lf = written.length ? ofList[L.of](written.filter((p) => p.dir === L.of)) : null;
+      if (!lf) continue;
+      const page = { dir: L.dir, name: L.title, path: `${L.dir}/index.html`, url: `${ctx.canonical}${L.dir}/` };
+      lists.push({ ...page, facts: lf, html: renderIndex(ctx, page, lf, fromList) });
+    } catch (err) {
+      warnings.push({ kind: 'list', id: L.dir, code: 'template', reason: `the list could not be made: ${message(err)}` });
+    }
+  }
+
   const files = new Map();
-  for (const p of written) files.set(p.path, p.html);
+  for (const p of [...written, ...lists]) files.set(p.path, p.html);
   if (written.length) {
     files.set('pages.css', renderCss(ctx.tokens));
-    files.set('sitemap.xml', renderSitemap(ctx.canonical, written.map((p) => p.url)));
+    files.set('sitemap.xml', renderSitemap(ctx.canonical, [...lists, ...written].map((p) => p.url)));
   }
-  const rootLinks = KINDS.map((k) => ({
-    heading: k.heading,
-    items: written.filter((p) => p.dir === k.dir).map((p) => ({ name: p.name, href: `./${p.dir}/${p.slug}/` })),
-  })).filter((g) => g.items.length);
+  const rootLinks = [
+    ...KINDS.filter((k) => k.root !== false).map((k) => ({
+      heading: k.heading,
+      items: written.filter((p) => p.dir === k.dir).map((p) => ({ name: p.name, href: `./${p.dir}/${p.slug}/` })),
+    })),
+    { heading: LISTS_HEADING, items: lists.map((l) => ({ name: l.name, href: `./${l.dir}/` })) },
+  ].filter((g) => g.items.length);
   return {
     files,
     warnings,
     rootLinks,
     pages: written.map(({ dir, hash, id, slug, name, path: rel, url, facts: f }) => ({ dir, kind: hash, id, slug, name, path: rel, url, facts: f })),
+    lists: lists.map(({ dir, name, path: rel, url, facts: f }) => ({ dir, name, path: rel, url, facts: f })),
   };
 }
 

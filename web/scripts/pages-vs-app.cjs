@@ -10,7 +10,15 @@
  *  - a row of a ranked table: the country and the value side by side, and the year. The app prints the source of a table once, in the table's heading and in the
  *    registry's short name, not on each row, so the page's line is not looked for;
  *  - a published flow of a passage: its value beside its label, and the app's own order of its source line (period first, then publisher);
- *  - the banner of a disruption: its text. The app credits it with a link, not with a line.
+ *  - the banner of a disruption: its text. The app credits it with a link, not with a line;
+ *  - the notes of a route and the sentences of an event: the text, which the app prints in its Notes and What happened sections (the page adds the line "Text adapted
+ *    from Wikipedia", which the app does not print: it is checked to be on a Wikipedia event only, and the source link is checked against the app's own);
+ *  - the places a route joins: the region and each port, each looked for in the app's text;
+ *  - the first and the last year of a route's history: the app draws the chart and prints no value, so the year is looked for in the title of the chart's section and the
+ *    value is read from the app's own data file of routes (the page's number must be the file's);
+ *  - a route page must print no figure that the app prints from a Baltic definition or from the routing network: every key figure of the app's route page whose source is
+ *    `baltic`, `baltic-circulars`, `simandou-news` or `eurostat-searoute`, and its laden days, is looked for in the page's text and must not be there; and so is the
+ *    wording of the definition's duration, status and index lines. The pages of the lists are not compared with the app: each of their links is opened and must answer.
  *
  * Run by hand, not by CI (it needs a browser: Playwright is not a dependency of the project, `require('playwright')` has to resolve), after a build:
  *
@@ -18,7 +26,8 @@
  *     BASE=http://127.0.0.1:5525/ node web/scripts/pages-vs-app.cjs [shots folder]
  *
  * The sample comes from `sitemap.xml` of the served folder and the values from the pages themselves: nothing is typed here. With a folder argument it saves
- * a screenshot of each page and of the app at 1440x900. Exit code 1 when a figure of a page is not in the app.
+ * a screenshot of each page and of the app at 1440x900. `EXTRA` is a comma-separated list of other pages to compare (`route/c10-14/,event/libya-civil-war-2011/`): the
+ * sample by position does not reach a stand-in trace or a discontinued route by itself; `ONLY` replaces the whole sample by the pages it lists. Exit code 1 when a figure of a page is not in the app.
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -35,7 +44,18 @@ const near = (text, a, b, gap = 90) => {
   return false;
 };
 /** How the app prints the figure a path names. */
-const kindOf = (fact) => (/:summary\./.test(fact) ? 'tile' : /\.rows\.\d+$/.test(fact) ? 'row' : /:shares\.\d+\.f$/.test(fact) ? 'flow' : /^alert:/.test(fact) ? 'banner' : 'line');
+const kindOf = (fact) =>
+  /^route:[^:]+:(?:from|to)$/.test(fact)
+    ? 'places'
+    : /^route:[^:]+:history\.\d+$/.test(fact)
+      ? 'history'
+      : /^route:[^:]+:(?:shareCommodity|shareClass|shares\.\d+\.f)$/.test(fact)
+        ? 'line'
+        : /^route:[^:]+:(?:notes|cargoNote)$|^event:[^:]+:(?:summary|impact|checked)$/.test(fact)
+          ? 'prose'
+          : /^event:[^:]+:credit$/.test(fact)
+            ? 'credit'
+            : /:summary\./.test(fact) ? 'tile' : /\.rows\.\d+$/.test(fact) ? 'row' : /:shares\.\d+\.f$/.test(fact) ? 'flow' : /^alert:/.test(fact) ? 'banner' : 'line';
 
 /** The sample of a kind: the first, the last and the pages a third and two thirds of the way through the list ordered by address (read from the sitemap). */
 function sample(urls) {
@@ -62,13 +82,29 @@ async function settled(page, selector) {
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const base = locs[0];
   const kinds = {};
-  for (const loc of locs.slice(1)) (kinds[loc.slice(base.length).split('/')[0]] ??= []).push(loc.slice(base.length));
+  const lists = [];
+  for (const loc of locs.slice(1)) {
+    const rel = loc.slice(base.length);
+    // `routes/` and `events/` are lists: no page of the app stands for them
+    if (/^[a-z-]+\/$/.test(rel)) lists.push(rel);
+    else (kinds[rel.split('/')[0]] ??= []).push(rel);
+  }
+  const counts = Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, v.length]));
+  const extra = (process.env.EXTRA ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  for (const rel of extra) if (!(kinds[rel.split('/')[0]] ?? []).includes(rel)) (kinds[rel.split('/')[0]] ??= []).push(rel);
+  // ONLY restricts the run to the listed pages (to check the comparison on a page made wrong on purpose)
+  const only = (process.env.ONLY ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (only.length) {
+    for (const k of Object.keys(kinds)) delete kinds[k];
+    lists.length = 0;
+    for (const rel of only) (kinds[rel.split('/')[0]] ??= []).push(rel);
+  }
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const failures = [];
   let figures = 0;
   let pages = 0;
   for (const [kind, list] of Object.entries(kinds)) {
-    for (const rel of sample(list)) {
+    for (const rel of [...new Set([...sample(list), ...extra.filter((x) => x.split('/')[0] === kind)])]) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       await ctx.route(/github\.com/, (r) => r.abort());
       const page = await ctx.newPage();
@@ -84,6 +120,9 @@ async function settled(page, selector) {
         })),
       );
       const open = await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Open on the map')?.getAttribute('href'));
+      const pageText = norm(await page.evaluate(() => document.body.innerText));
+      const lede = await page.evaluate(() => document.querySelector('.lede')?.textContent ?? '');
+      const sourceHrefs = await page.evaluate(() => [...document.querySelectorAll('.srcl a')].map((a) => a.getAttribute('href')));
       const h1 = await page.evaluate(() => document.querySelector('h1')?.textContent ?? '');
       const scrollW = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
       if (SHOTS) {
@@ -94,21 +133,67 @@ async function settled(page, selector) {
       app.on('pageerror', (e) => errors.push(`app: ${e.message}`));
       await app.goto(new URL(open, `${BASE}${rel}`).href, { waitUntil: 'load' });
       await app.waitForSelector('.detail-title', { timeout: 45000 });
+      const routesData = rel.startsWith('route/') ? await app.evaluate(() => fetch('data/freight/routes.json').then((r) => r.json())) : null;
       await settled(app, '#app');
       // open what the app folds
       await app.evaluate(() => document.querySelectorAll('.panel-scroll [aria-expanded="false"], .panel-scroll details:not([open]) > summary').forEach((b) => b.click()));
       await settled(app, '#app');
       const text = norm(await app.evaluate(() => document.querySelector('#app').innerText));
       const title = norm(await app.evaluate(() => document.querySelector('.detail-title')?.innerText ?? ''));
+      // what the app prints from a Baltic definition or from the routing network, to look for on the page
+      const fromDefinition = rel.startsWith('route/')
+        ? await app.evaluate(() => {
+            const out = [];
+            for (const k of document.querySelectorAll('.kpi')) {
+              const label = k.querySelector('.kpi-label')?.textContent ?? '';
+              const src = k.getAttribute('data-src') ?? '';
+              if (/^(?:baltic|simandou-news|eurostat-searoute)/.test(src) || /^(?:Laden days|Distance|Duration as defined|Standard parcel|Vessel size)/.test(label)) out.push({ label, value: k.querySelector('.kpi-value')?.textContent ?? '' });
+            }
+            for (const r of document.querySelectorAll('.ft-row.ft-wide')) {
+              const k = r.querySelector('.ft-k')?.textContent ?? '';
+              if (/^(?:Duration|Status|Index)$/.test(k)) out.push({ label: `Baltic definition, ${k}`, value: r.lastElementChild?.textContent ?? '' });
+            }
+            return out;
+          })
+        : [];
       if (SHOTS) await app.screenshot({ path: path.join(SHOTS, `${kind}-${rel.split('/')[1]}-app-1440.png`) });
       const missing = [];
+      for (const d of fromDefinition) {
+        const v = norm(d.value);
+        // a value of the definition on the page: a figure of the Baltic Exchange or of the routing network that the page must not print
+        if (v.length >= 3 && /\d/.test(v) && pageText.includes(v)) missing.push(`LEAK: "${d.label}: ${d.value.slice(0, 60)}" is printed on the page`);
+      }
+      if (rel.startsWith('event/')) {
+        if (!text.includes(norm(lede))) missing.push(`the dates "${lede}" are not in the app`);
+        const appHrefs = await app.evaluate(() => [...document.querySelectorAll('.src-line a')].map((a) => a.getAttribute('href')));
+        for (const h of sourceHrefs) if (!appHrefs.includes(h)) missing.push(`the source link ${h} is not one of the app's`);
+        if (!sourceHrefs.length) missing.push('no source link');
+      }
       for (const f of facts) {
         figures++;
         const value = norm(f.value);
         const source = norm(noLicence(f.source));
         const kind = kindOf(f.fact);
         const [publisher, year] = source.split(' · ');
-        if (kind === 'row') {
+        if (kind === 'places') {
+          // "Brazil (Tubarao) · Tubarao / Santos": the region, then each port
+          const [region, ...ports] = f.value.split(' · ');
+          if (!text.includes(norm(region))) missing.push(`${f.fact}: the region "${region}" is not in the app`);
+          for (const port of ports.join(' · ').split(' / ').filter(Boolean)) if (!text.includes(norm(port))) missing.push(`${f.fact}: the port "${port}" is not in the app`);
+        } else if (kind === 'history') {
+          const r = routesData.find((x) => x.id === f.fact.split(':')[1]);
+          const i = Number(/history\.(\d+)$/.exec(f.fact)[1]);
+          const h = r?.history?.[i];
+          if (!h) missing.push(`${f.fact}: no such year in the app's data`);
+          else {
+            if (!f.label.includes(String(h.y))) missing.push(`${f.fact}: the label "${f.label}" is not the year ${h.y} of the data`);
+            if (!text.includes(`${r.history[0].y}–${r.history[r.history.length - 1].y}`)) missing.push(`${f.fact}: the app's chart does not span ${r.history[0].y}–${r.history[r.history.length - 1].y}`);
+          }
+        } else if (kind === 'prose') {
+          if (!text.includes(value)) missing.push(`${f.fact}: the text "${f.value.slice(0, 80)}" is not in the app`);
+        } else if (kind === 'credit') {
+          if (!/^Text adapted from Wikipedia/.test(f.value) || !sourceHrefs.some((h) => /^https:\/\/en\.wikipedia\.org\//.test(h))) missing.push(`${f.fact}: a credit to Wikipedia on a page whose source is not a Wikipedia article`);
+        } else if (kind === 'row') {
           if (!near(text, norm(f.label), value)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
           if (!text.includes(year)) missing.push(`${f.fact}: the year ${year} is not in the app`);
         } else if (kind === 'flow') {
@@ -121,7 +206,8 @@ async function settled(page, selector) {
           if (!text.includes(source)) missing.push(`${f.fact}: source line "${noLicence(f.source).slice(0, 100)}" is not in the app`);
         }
       }
-      if (title !== norm(h1)) missing.push(`heading "${h1}" is "${title}" in the app`);
+      // a benchmark's page puts its code in front of its name; the app prints the code in a badge beside the heading
+      if (title !== norm(h1) && !(rel.startsWith('route/') && norm(h1).endsWith(` · ${title}`) && text.includes(norm(h1).split(' · ')[0]))) missing.push(`heading "${h1}" is "${title}" in the app`);
       if (scrollW[0] > scrollW[1]) missing.push(`the page scrolls sideways at 1440 (${scrollW.join(' > ')})`);
       pages++;
       console.log(`${missing.length ? 'FAIL' : 'ok  '} ${rel} (${facts.length} figures) -> ${open}${errors.length ? ` [errors: ${errors.join('; ')}]` : ''}`);
@@ -131,6 +217,17 @@ async function settled(page, selector) {
       }
       await ctx.close();
     }
+  }
+  // the lists: each link is opened and must answer
+  for (const rel of lists) {
+    const html = await (await fetch(`${BASE}${rel}`)).text();
+    const hrefs = [...html.matchAll(/<li><a href="([^"]*)">/g)].map((m) => m[1]);
+    const dead = [];
+    for (const h of hrefs) if (!(await fetch(new URL(h, `${BASE}${rel}`))).ok) dead.push(h);
+    const n = counts[rel === 'routes/' ? 'route' : rel === 'events/' ? 'event' : ''];
+    if (n && hrefs.length !== n) dead.push(`${hrefs.length} links for ${n} pages of the sitemap`);
+    console.log(`${dead.length ? 'FAIL' : 'ok  '} ${rel} (${hrefs.length} links)`);
+    for (const d of dead) failures.push(`${rel}: ${d}`);
   }
   await browser.close();
   console.log(`${pages} pages, ${figures} figures compared, ${failures.length} not found in the app`);
