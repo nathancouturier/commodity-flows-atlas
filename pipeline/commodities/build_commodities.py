@@ -3236,8 +3236,8 @@ def update_sources():
          "update": f"quarterly and annual (the file read is dated {_iso_date(metcoal.meta('eia-coal')['file_date'])})",
          "access": "Bulk file COAL.zip downloaded by hand, series COAL.EXPORT_QTY and COAL.EXPORT_PRICE.MET-TOT-TOT.A read by pipeline/trade/extract_metcoal.py "
                    "into small tracked files in pipeline/cache, never by a scheduled job",
-         "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page, and the annual export price "
-                "of metallurgical coal, a unit value, in the price drawer"},
+         "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page, and the annual export unit value "
+                "of metallurgical coal (the EIA's series \"Export price : metallurgical : total world : all terminals : annual\") in the price drawer"},
         {"id": "wilhelmsen-lpg-sizes", "name": "Wilhelmsen: LPG vessel management (size categories of LPG carriers)", "publisher": "Wilh. Wilhelmsen",
          "url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management", "licence": "Public web page; a size band is cited with attribution (terms to be confirmed)",
          "update": "irregular", "access": "Web page, read by hand", "use": "Size band of the mid-size gas carrier class"},

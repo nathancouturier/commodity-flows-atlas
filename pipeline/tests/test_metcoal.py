@@ -862,8 +862,9 @@ class ExportPrice(unittest.TestCase):
         self.assertIn("COAL.EXPORT_PRICE.MET-TOT-TOT.A", src["access"])
         self.assertIn("COAL.EXPORT_QTY", src["access"])
         self.assertIn("never by a scheduled job", src["access"])
-        self.assertIn("annual export price of metallurgical coal", src["use"])
-        self.assertIn("unit value", src["use"])
+        self.assertIn("annual export unit value of metallurgical coal", src["use"])
+        self.assertIn('"Export price : metallurgical : total world : all terminals : annual"', src["use"], "the EIA's own title is quoted, in quotation marks")
+        self.assertNotIn("export price of", src["use"], "the atlas's own words do not call the unit value a price")
         self.assertIn("Public domain (US Government)", src["licence"], "the licence text is unchanged")
         # the writer also builds the citation of each entry from the facts the repository records (the status file, the file of editions, the files of the coal meta):
         # a temporary folder that lacks them would make it drop every citation, so they are copied in, as test_cite.WriterOnCommittedState does
