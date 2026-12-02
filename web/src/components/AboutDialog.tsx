@@ -271,9 +271,9 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
           monthly averages). The atlas modified the rates, and each converted line says so.
         </li>
         <li>
-          <b>Metallurgical coal price.</b> The annual export price of metallurgical coal of the United States, a unit value of the U.S. Energy Information
-          Administration's coal data (series COAL.EXPORT_PRICE.MET-TOT-TOT.A, exports declared to the U.S. Census Bureau), all destinations and terminals together.
-          It is not a market price: the sources the atlas reads give no benchmark price of metallurgical coal.
+          <b>Metallurgical coal unit value.</b> The annual export unit value of metallurgical coal of the United States, from the U.S. Energy Information
+          Administration's coal data (series COAL.EXPORT_PRICE.MET-TOT-TOT.A, which the EIA titles an export price; exports declared to the U.S. Census Bureau), all
+          destinations and terminals together. It is not a market price: the sources the atlas reads give no benchmark quotation of metallurgical coal.
         </li>
         <li>
           <b>Chokepoint traffic.</b> IMF PortWatch, <Ext href="https://portwatch.imf.org/">portwatch.imf.org</Ext>

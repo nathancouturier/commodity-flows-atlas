@@ -38,8 +38,10 @@ DIR = os.path.join(ROOT, "data", "_status")
 UPDATES = os.path.join(DIR, "updates.json")
 LOG = os.path.join(DIR, "log.jsonl")
 LOG_KEEP = 500
+ERROR_CHARS = 300  # the length of an error as it is kept: long enough for the twelve file codes of a refusal of every EIA file
 JOURNAL = os.environ.get("STATUS_JOURNAL") or os.path.join(tempfile.gettempdir(), "data-update-begun.jsonl")
-# weekly sources: three runs in a row (three weeks)
+# weekly sources: three runs in a row. Every run counts: the prices job runs twice a week (the Wednesday evening run and its Thursday morning second try),
+# so its sources alert at the third run, about eight days after the first failure; the PortWatch job runs once a week (three weeks).
 ALERT_AFTER = 3
 # Sources checked once a month alert after two failed months: one refused page is not a problem (the CEPII site refused
 # a cloud runner once), two in a row are. A build step alerts at its first failure: its inputs did not change between
@@ -123,7 +125,7 @@ def record_failure(source, error, previous=None):
     of ``get()`` taken before a run whose new data had to be taken back: its state and counts are the ones kept."""
     cur = get(source)
     old = cur if previous is None else previous
-    msg = " ".join(str(error).split())[:200]
+    msg = " ".join(str(error).split())[:ERROR_CHARS]
     entry = dict(old)
     entry.update({
         "last_attempt": _now(), "consecutive_failures": int(cur.get("consecutive_failures") or 0) + 1,

@@ -1576,14 +1576,18 @@ function SeasonalBlock({ d, color, win }: { d: LoadedSeries; color: string; win:
   );
 }
 
-/** What each charted price measures and when that changed, read from the source's own description. */
+/**
+ * What each charted price measures and when that changed, read from the source's own description. A series that is a unit value or an index
+ * is not a price (lib/priceWords.ts): when one is charted, the heading says "series".
+ */
 function BasisBlock({ data, colors, avg }: { data: LoadedSeries[]; colors: string[]; avg: boolean }) {
   const noted = data.some((d) => d.meta.basis || d.meta.breaks?.length || d.meta.annual?.length || d.meta.est?.length || d.meta.at?.length);
   if (!noted && !avg) return null;
+  const word = data.some((d) => d.meta.kind) ? 'series' : 'price';
   return (
-    <div class="pd-basis" aria-label="What each price measures">
+    <div class="pd-basis" aria-label={`What each ${word} measures`}>
       <div class="pd-read-head">
-        <span>What the price measures</span>
+        <span>{`What the ${word} measures`}</span>
       </div>
       {noted && <div class="pd-bs-key">Thin lines on the chart mark a change of basis, grey bands years whose twelve monthly values are identical, amber bands months the source estimates: hover them.</div>}
       {avg && <div class="pd-bs-key">The dashed line is the {AVG_DEFINITION}.</div>}

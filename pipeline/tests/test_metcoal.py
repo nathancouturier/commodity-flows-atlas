@@ -912,11 +912,12 @@ class ExportPrice(unittest.TestCase):
 
     def test_the_about_window_and_the_note_of_the_page_say_what_the_series_is(self):
         about = " ".join(read("web", "src", "components", "AboutDialog.tsx").split())
-        self.assertIn("<b>Metallurgical coal price.</b>", about)
-        self.assertIn("It is not a market price: the sources the atlas reads give no benchmark price of metallurgical coal.", about)
+        self.assertIn("<b>Metallurgical coal unit value.</b>", about)
+        self.assertIn("It is not a market price: the sources the atlas reads give no benchmark quotation of metallurgical coal.", about)
+        self.assertIn("which the EIA titles an export price", about)  # the EIA's own title, said as the EIA's: the sentence of the atlas calls the series a unit value
         notes = read("web", "src", "lib", "priceNotes.ts")
         self.assertIn("'met-coal': 'Annual unit value of the metallurgical coal the United States exports (EIA), all destinations and terminals together. "
-                      "The sources the atlas reads give no benchmark price of metallurgical coal.'", notes)
+                      "The sources the atlas reads give no benchmark quotation of metallurgical coal.'", notes)
 
 
 

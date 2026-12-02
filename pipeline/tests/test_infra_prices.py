@@ -31,10 +31,11 @@ PLACE_WORDS = {
     "richards-bay": "Richards Bay",
     "rotterdam": "Rotterdam",
     "new-york-new-jersey": "New York Harbor",
-    "los-angeles-long-beach": "Los Angeles",
 }
-# the words of a place that has no asset: a series whose definition says them is quoted at a place the atlas does not hold, and has no `at`
-NO_ASSET_WORDS = ("Henry Hub", "Bangkok", "Hanoi", "Title Transfer Facility", "U.S. Gulf Coast", "Gulf")
+# the words of a place that has no asset: a series whose definition says them is quoted at a place the atlas does not hold, and has no `at`.
+# "Los Angeles" is one: the EIA defines it as the delivery location "in any port city in southern California", which is wider than the port of Los Angeles
+# and Long Beach that the atlas holds, so the port is not named as the place of the two series.
+NO_ASSET_WORDS = ("Henry Hub", "Bangkok", "Hanoi", "Title Transfer Facility", "U.S. Gulf Coast", "Gulf", "Los Angeles")
 
 
 def read(*parts):
@@ -135,11 +136,13 @@ class AtInThePublishedIndex(unittest.TestCase):
         asset_ids = {f["properties"]["id"] for _, f in features() if f["properties"].get("prices")}
         self.assertEqual(sorted(set(PLACE_WORDS) - asset_ids), [], "a place in PLACE_WORDS whose asset lists no price")
 
-    def test_the_los_angeles_port_lists_exactly_the_series_whose_basis_names_los_angeles(self):
+    def test_the_los_angeles_port_lists_no_series_and_the_series_quoted_at_los_angeles_have_no_place(self):
         port = next(f["properties"] for _, f in features() if f["properties"]["id"] == "los-angeles-long-beach")
-        named = [m["id"] for m in self.idx if "Los Angeles" in m.get("basis", "")]
-        self.assertTrue(named)
-        self.assertEqual(sorted(port["prices"]), sorted(named))
+        named = [m for m in self.idx if "Los Angeles" in m.get("basis", "")]
+        self.assertTrue(named, "the index holds series quoted at Los Angeles")
+        self.assertNotIn("prices", port)
+        for m in named:
+            self.assertNotIn("at", m, f"{m['id']}: the EIA's Los Angeles is any port city of southern California, not one port")
 
     def test_a_series_quoted_at_a_place_the_atlas_does_not_hold_has_no_place(self):
         for m in self.idx:

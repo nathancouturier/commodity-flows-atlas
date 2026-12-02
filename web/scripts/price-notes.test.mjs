@@ -3,6 +3,8 @@
  * A note says what the page holds of a commodity's price. Each is checked against the index by a rule that reads the index, not a count:
  * a note names a commodity that has a listed series, "monthly" needs a monthly series of that commodity, "annual" an annual one, "No monthly
  * series" none, "No annual series" none. The note moved out of prices.ts, which re-exports it: one definition.
+ * A commodity whose series is a unit value or an index (its `kind`, lib/priceWords.ts) never has its value called a price in a note, on the page
+ * or in its file: the same rule reads the notes of data/commodities.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -27,6 +29,21 @@ function claims(note) {
   };
   const rest = note.replace(/\bNo (monthly|annual) series\b/gi, '');
   return { denied, monthly: /\bmonthly\b/i.test(rest), annual: /\bannual\b/i.test(rest) };
+}
+
+const kinded = new Set(listed.filter((m) => m.kind).map((m) => m.k));
+/**
+ * The words "price" and "prices" of a text, outside what may hold them: a denial ("not a market price", "not a price"), the name of an index
+ * ("price index": priceWords.ts says "price index, not a price in dollars") and a passage in quotation marks, which keeps the words of its source.
+ */
+function priceWordsOf(text) {
+  return (
+    text
+      .replace(/(["\u201c])[^"\u201d]*["\u201d]/g, ' ')
+      .replace(/\bnot a (market )?price\b/gi, ' ')
+      .replace(/\bprice index\b/gi, ' ')
+      .match(/\bprices?\b/gi) ?? []
+  );
 }
 
 test('there are notes, and each is a sentence', () => {
@@ -84,4 +101,32 @@ test('priceNotes.ts imports nothing, stores nothing and holds no colour', () => 
   const notes = read('../src/lib/priceNotes.ts');
   assert.doesNotMatch(notes, /^\s*import\s/m, 'a pure module: node loads it as it is');
   assert.doesNotMatch(notes, /localStorage|sessionStorage|indexedDB|location\.|#[0-9a-fA-F]{3,8}\b/);
+});
+
+test('the commodities whose series is a unit value or an index are commodities of the atlas', () => {
+  assert.ok(kinded.size > 0, 'the index tags a series that is not a quote');
+  for (const k of kinded) assert.ok(commodities.some((c) => c.id === k), `${k} is a commodity of the atlas`);
+});
+
+test('a note of a commodity whose series is a unit value or an index does not call the value a price', () => {
+  for (const [k, note] of Object.entries(PRICE_COVERAGE_NOTE)) {
+    if (kinded.has(k)) assert.deepEqual(priceWordsOf(note), [], `${k}: the note calls a value a price: ${note}`);
+  }
+  // the rule sees the word and lets the denials, the index name and a quotation through
+  assert.deepEqual(priceWordsOf('Annual average price of elemental sulphur.'), ['price']);
+  assert.deepEqual(priceWordsOf('The only prices on the page are two.'), ['prices']);
+  assert.deepEqual(priceWordsOf('A unit value, not a market price. An index, not a price in dollars. A producer price index.'), []);
+  assert.deepEqual(priceWordsOf('The file says "Price, average unit value" and the page says price.'), ['price']);
+});
+
+// A data check: it starts from the committed files, which the yearly job rebuilds from the literals of pipeline/commodities/build_commodities.py.
+// The job cannot change these sentences without the code, except in a passage a note quotes from a source: a quotation is left out above.
+test('the notes of the pages of those commodities (data/commodities) do not call the value a price', () => {
+  for (const k of kinded) {
+    const file = path.join(here, `../../data/commodities/${k}.json`);
+    if (!fs.existsSync(file)) continue;
+    const notes = JSON.parse(fs.readFileSync(file, 'utf8')).notes ?? [];
+    assert.ok(Array.isArray(notes), `${k}: notes is a list`);
+    for (const n of notes) assert.deepEqual(priceWordsOf(n), [], `${k}: a note of the page calls a value a price: ${n.slice(0, 120)}`);
+  }
 });

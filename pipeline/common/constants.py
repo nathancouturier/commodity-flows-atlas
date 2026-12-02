@@ -86,8 +86,7 @@ CONSTANTS = {
         'NIST SP 811 appendix B.8: "ton, metric (t)" to "kilogram (kg)", multiply by "1.0" "E+03", printed in boldface (exact)',
         read=READ_UNITS_SAVED),
     "BTU_IT_J": _c(
-        1055.056, "joules per Btu", "the British thermal unit of the international table (Btu IT), as NIST prints it: seven digits, and the cell is not in boldface, "
-        "so the page does not mark it exact", _NIST_B8,
+        1055.056, "joules per Btu", "the British thermal unit of the international table (Btu IT), to the seven digits that NIST prints", _NIST_B8,
         'NIST SP 811 appendix B.8: "British thermal unit IT (Btu IT)" to "joule (J)", multiply by "1.055 056" "E+03"; EIA, Units and calculators explained, Electricity: '
         '"1 kilowatthour=3,412 Btu"', also=[_EIA_UNITS], read=READ_UNITS_SAVED),
     "J_PER_KWH": _c(

@@ -2021,14 +2021,13 @@ class EiaDailyProductPrices(unittest.TestCase):
         for words_of_use in ("US Gulf Coast gasoline", "ultra-low sulphur diesel", "Los Angeles reformulated gasoline and CARB diesel"):
             self.assertIn(words_of_use, entry["use"])
 
-    def test_the_los_angeles_port_lists_the_series_whose_basis_names_los_angeles_and_no_gulf_coast_series_has_a_place(self):
+    def test_the_los_angeles_port_lists_no_series_and_no_gulf_coast_series_has_a_place(self):
+        # the EIA's "Los Angeles" is delivery in any port city in southern California: no port is named as the place of the two series
         with open(os.path.join(ROOT, "data", "infrastructure", "ports.geojson"), encoding="utf-8") as f:
             ports = {x["properties"]["id"]: x["properties"] for x in json.load(f)["features"]}
         named = sorted(m["id"] for m in self.idx if "Los Angeles" in m.get("basis", ""))
         self.assertTrue(named, "the index holds series quoted at Los Angeles")
-        listed = ports["los-angeles-long-beach"].get("prices", [])
-        self.assertEqual(sorted(listed), named)
-        self.assertEqual(len(set(listed)), len(listed))
+        self.assertEqual(ports["los-angeles-long-beach"].get("prices", []), [])
         for place in ports.values():
             for sid in place.get("prices", []):
                 self.assertIn(sid, self.by, f"{place['id']} names a series the index does not hold")

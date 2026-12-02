@@ -314,9 +314,10 @@ class StaleDenials(unittest.TestCase):
         for k, doc in self.pages():
             for n in doc["notes"]:
                 series = [s for s in idx if s["k"] == k and not s.get("hidden")]
-                if "The only price on the page" in n and len(series) > 1:
+                # a unit value is not a price (web/src/lib/priceWords.ts): those pages say "value", the others "price"
+                if re.search(r"The only (price|value) on the page", n) and len(series) > 1:
                     bad.append((k, len(series)))
-                if "The only prices on the page" in n and len(series) < 2:
+                if re.search(r"The only (prices|values) on the page", n) and len(series) < 2:
                     bad.append((k, len(series)))
         self.assertEqual(bad, [])
 

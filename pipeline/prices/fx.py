@@ -351,6 +351,20 @@ def build_file(cache_path=None, data_path=None):
     return doc
 
 
+def data_is_current(cache_path=None, data_path=None):
+    """False when the data file is missing, cannot be read or is not, byte for byte, what build() gives from the cache (the rule the
+    validator and the tests hold the two files to); True when it is, and also when there is no usable cache (there is nothing to
+    build it from). The weekly job builds the data file again from the cache when this is False (a step cut between the two writes)."""
+    cache = read_cache(cache_path)
+    if cache is None:
+        return True
+    try:
+        with open(data_path or DATA, "rb") as fh:
+            return fh.read() == dumps_data(build(cache)).encode("utf-8")
+    except OSError:
+        return False
+
+
 # ---------------------------------------------------------------- the zip
 
 def _csv_text(path):

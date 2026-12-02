@@ -121,6 +121,12 @@ export const convLabel = (c: Pick<ConvInfo, 'estimate'>): string => (c.estimate 
 /** The words for the kind of a factor under its sentence (an assumption's own sentence already says so). */
 export const KIND_WORD: Record<FactorKind, string> = { definition: 'definition', convention: 'convention', assumption: '' };
 
+/** The word for the kind under a sentence, unless the sentence already says it ("a weight by convention (...)": the word is printed once). */
+export const kindWord = (a: Pick<Alt, 'kind' | 'text'>): string => {
+  const w = KIND_WORD[a.kind];
+  return w && !a.text.includes(w) ? w : '';
+};
+
 /** The rates a currency conversion is made at, in the words of a sentence. */
 export const FX_RATES_WORDS = "the ECB's monthly average rates";
 

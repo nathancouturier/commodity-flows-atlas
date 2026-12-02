@@ -755,7 +755,10 @@ it carries as `to`.
 significant digits; the price drawer reads that file when a currency is chosen). The module downloads nothing. The weekly job (`fetch_fx` in
 `pipeline/prices/fetch_prices.py`) downloads `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip` through `common/fetch.py` (the same plain
 identification as every other source, a pause of 5 seconds between requests to the ECB, which is the Crawl-delay of its robots file, and a limit of two minutes for
-the download) and hands the file to `fx.update_from_zip`. The source is `ecb-fx` in `data/sources.json` and in the freshness table of the About window ("Prices").
+each of two attempts) and hands the file to `fx.update_from_zip`, which writes the cache; the data file is built from it in the same block, and the job records the Last-Modified
+header of the file in the cache, as the by-hand route does. The limit is read when a block of 16 KiB has arrived (`ECB_CHUNK`): a server that sends a few kB a second is stopped
+a few seconds after the two minutes; one that sends a byte every few seconds is stopped only by the time limit of the step, 25 minutes, and costs `ecb-fx` alone because the rates are
+read last (see "The rates come last" below). The source is `ecb-fx` in `data/sources.json` and in the freshness table of the About window ("Prices").
 
 **When it asks.** The job computes the month the cache should hold: the month before the current UTC month. When the cache already ends at that month it records a
 success, "up to date", with no request. Otherwise it downloads the file once. The ECB publishes the rates of a working day in the afternoon, and a month is complete in
@@ -769,10 +772,19 @@ header that lacks `Date`, `USD` or one of the five other currencies, fewer than 
 twice, a value that is not a positive number, a newest rate older than the one the cache was made from, a currency with no rate in a month after its first, a month already
 in the cache that has gone or has moved by more than 0.5% (an assumption: no page read says that the ECB never revises a rate). A download that is refused or times out is a
 failure of `ecb-fx` as well, with the downloader's words. Whatever the rates do, the other sources of the job are recorded as they would have been: the rates are read in a
-step of their own (not in `rebuild()`, which restores `data/prices`), the data file is built from the cache afterwards in its own `try` (when that fails, the cache and the data
-file are put back as they were), and the record of `ecb-fx` is written last. The converted series of the drawer end at the last month that has a rate. After three failed
-weekly runs in a row "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
+step of their own (not in `rebuild()`, which restores `data/prices`), the data file is built from the cache in the same `try` that wrote the cache (when that fails, the cache and
+the data file are put back as they were), and the record of `ecb-fx` is written last. The converted series of the drawer end at the last month that has a rate. After three failed
+runs in a row (the Wednesday run, the Thursday run and the next Wednesday's: each run counts, so about eight days) "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
 check says nothing about it and the About window has no row for it until it has a record.
+
+**The rates come last, and the data file heals.** `main()` fetches the Pink Sheet, the EIA files and the three freight sources, rebuilds `data/prices`, checks the late series and
+records those sources first; only then does it read the rates, and `ecb-fx` is the last record before the job ends. A step stopped by its time limit (or a runner lost) while the rates
+are read therefore leaves every other source recorded as it was; the finish action records `ecb-fx` alone as failed (`status.py interrupted` leaves a source recorded since the start
+as it is). A step stopped earlier, in the freight fetch, leaves the cache and the data file of the rates as they were, and the finish action records every source not yet recorded,
+`ecb-fx` included (a failure of the step, not of the ECB). The two files of the rates are written one right after the other, and put back together when the second write fails or the step
+is cut there; a runner lost between the two writes (a few milliseconds) would leave the cache ahead of the data file, and the Python tests then fail (the file is no longer what the
+cache gives), so the site is not republished for that run. The next run heals it, whatever the ECB answers ("up to date", "not yet", a refusal and a failed download included): when the data
+file is missing, cannot be read or is not, byte for byte, what the cache gives (`fx.data_is_current()`), the job builds it again from the cache, with no request.
 
 **The ECB may refuse GitHub's runners.** Its front is a distribution-protection service. As for the CEPII refusal (see "A site that refuses the downloader"), this is not
 worked around: the source fails and, after three runs, the issue opens. The update then becomes a step done by hand: download `eurofxref-hist.zip` in a browser, then, from
@@ -998,6 +1010,7 @@ downloads from GitHub's runners with the new identification (checked from a deve
 weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates"). Also only confirmed by a real run: the first weekly
 prices run after the release that adds them downloads the four additional EIA spot files (Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB diesel)
 from GitHub's runners for the first time, so that the weekly job reads twelve files; they were downloaded once, from a development machine, on 2 December 2026. A file of the twelve
-that is refused is a failure of the source `eia-spot` like any other file of it. No run reads the IMF: the four IMF series stand at the month of the answer that a person last read and
+that is refused is a failure of the source `eia-spot` like any other file of it, and its error names every file refused ("4 of 12 files refused: <the file codes, comma separated> (<the first reason>)";
+the status file keeps 300 characters of an error, enough for the twelve codes). No run reads the IMF: the four IMF series stand at the month of the answer that a person last read and
 are marked late by the page from the 15th of the second month after it (see "IMF Primary Commodity Prices"). The BLS series of steel mill products (WPU1017) was asked for once, on
 2 December 2026, and the service refused the request for the quota of its address; it is not read by any job, and the weekly job reads the one BLS series of the freight indicators.

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { holdsOwnEscape } from '../lib/focusOpeners';
 import { focusIdle } from '../lib/pageFocus';
 import { CURRENCIES } from '../lib/priceHash';
-import { KIND_WORD, fxSectionText, monthLabel, type Alt, type RatesFile } from '../lib/priceUnits';
+import { fxSectionText, kindWord, monthLabel, type Alt, type RatesFile } from '../lib/priceUnits';
 
 /** One charted series that has other units. `chosen` is the id of its alternative, or null for the published unit. */
 export interface UnitRow {
@@ -119,7 +119,7 @@ export function PriceUnits(props: {
           {props.failed && <div class="pdu-note">The unit table could not be loaded</div>}
           {props.rows.map((r) => {
             const sel = r.alts.find((a) => a.id === r.chosen);
-            const word = sel ? KIND_WORD[sel.kind] : '';
+            const word = sel ? kindWord(sel) : '';
             return (
               <div class="pdu-row" key={r.id} style={{ '--c': r.color }}>
                 <div class="pdu-name">
