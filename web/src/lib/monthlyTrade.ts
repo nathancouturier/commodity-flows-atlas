@@ -110,3 +110,106 @@ export function readText(read: string | null | undefined): string {
 export function xLine(base: number, reporter: string, x: number): string {
   return `The ${base} figure declared by ${reporter} is ${x} times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.`;
 }
+
+// ---------------------------------------------------------------- the commodity page's table
+
+/** What the table says of the declarations it holds: said once under the table. */
+export const MONTHLY_DEFINITION = "Each reporter declares its own trade: the figures are not reconciled with the other side's and are not added to the BACI flows.";
+
+/** The rows a table shows before "Show all". */
+export const ROWS_SHOWN = 10;
+
+/** The groups of a commodity page that have a monthly file, in the page's order; none when the index is missing. */
+export function shownGroups(index: { groups: string[] } | null | undefined, groups: string[] | undefined): string[] {
+  return index ? (groups ?? []).filter((g) => index.groups.includes(g)) : [];
+}
+
+/** The reporters of a file that are blocs of countries (a name and a coverage) and have series: the chips of the table. */
+export function blocReporters<R extends { r: string; f: string; name?: string; cover?: unknown }>(file: { reporters: R[]; series: { r: string; f: string }[] }): R[] {
+  return file.reporters.filter((r) => r.name != null && r.cover != null && file.series.some((s) => s.r === r.r && s.f === r.f));
+}
+
+/** "European Union (27), imports": the label of a chip. */
+export function reporterLabel(rep: { name?: string; r: string; f: string }): string {
+  return `${rep.name ?? rep.r}, ${rep.f === 'M' ? 'imports' : 'exports'}`;
+}
+
+/** One partner of a bloc: its last twelve months, its base year and its 24-month line, as the reporter declared them. */
+export interface PartnerRow {
+  p: string;
+  v: (number | null)[];
+  x?: number;
+  /** the sum of the twelve months that end with the reporter's last month, null unless every one has a figure */
+  l12: ReturnType<typeof last12>;
+  /** how many of those twelve months have a figure, and the sum of the ones that have (the order of the rows) */
+  n12: number;
+  part: number;
+  /** the base year's sum, null unless every month of it has a figure */
+  base: number | null;
+  nBase: number;
+  change: number | null;
+  /** the last 24 months up to the reporter's last month (null where there is no figure) */
+  trend: (number | null)[];
+  /** the month of the first value of `trend` */
+  trendFrom: string;
+}
+
+const figures12 = (v: (number | null)[], at: number): number => {
+  let n = 0;
+  for (let i = at; i < at + 12; i++) if (has(v[i])) n++;
+  return n;
+};
+
+/**
+ * The partner rows of one bloc reporter of a file: its series, each with the sums the table prints. Ordered by the last twelve months, the
+ * largest first: the rows whose twelve months all have a figure by their sum, then the ones with a month missing by the sum of the months
+ * they have (they print "no figure"), ties by partner code. The sum of partners is never made.
+ */
+export function partnerRows(file: Pick<LanesMonthlyFile, 'from' | 'base' | 'series'>, rep: { r: string; f: string; to: string }): PartnerRow[] {
+  const end = monthNumber(rep.to) - monthNumber(file.from);
+  const atBase = monthNumber(`${file.base}-01`) - monthNumber(file.from);
+  const rows = file.series
+    .filter((s) => s.r === rep.r && s.f === rep.f)
+    .map((s): PartnerRow => {
+      const l12 = last12(s.v, file.from, rep.to);
+      const base = baseSum(s.v, file.from, file.base);
+      const lo = Math.max(0, end - 23);
+      const trend = Array.from({ length: end - lo + 1 }, (_, i) => (has(s.v[lo + i]) ? (s.v[lo + i] as number) : null));
+      let part = 0;
+      for (let i = Math.max(0, end - 11); i <= end; i++) if (has(s.v[i])) part += s.v[i] as number;
+      return {
+        p: s.p,
+        v: s.v,
+        x: s.x,
+        l12,
+        n12: end >= 11 ? figures12(s.v, end - 11) : 0,
+        part,
+        base,
+        nBase: atBase >= 0 ? figures12(s.v, atBase) : 0,
+        change: l12 && base != null ? changePct(l12.sum, base) : null,
+        trend,
+        trendFrom: monthAt(file.from, lo),
+      };
+    });
+  return rows.sort((a, b) => Number(!!b.l12) - Number(!!a.l12) || (b.l12 ? b.l12.sum - (a.l12?.sum ?? 0) : b.part - a.part) || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0));
+}
+
+/** "2,263.5": a total as the file gives it, with a thousands separator and no figure that the file does not have. */
+export function totalText(tot: number): string {
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(tot);
+}
+
+/** "20.6": a share of the file (0 to 1) as a percentage with one decimal. */
+export function sharePct(v: number): string {
+  return (Math.round(v * 1000) / 10).toFixed(1);
+}
+
+/**
+ * The line under a table (an Atlas calc from the reporter's `cover`): what share of the group's tonnes in CEPII BACI the pairs of the table are, and
+ * that the table covers no other pair. Said even when the share is small: silence would suggest that the table covers the commodity.
+ */
+export function coverText(rep: { name?: string; r: string; f: string; cover: { v: number; y: number; tot: number } }, label: string, unit: string): string {
+  const who = rep.r === 'EU27' && rep.f === 'M' ? 'importer is a member state of the European Union and whose exporter is outside it' : null;
+  const lead = who ? `Pairs whose ${who}` : `Pairs with ${rep.name ?? rep.r} as ${rep.f === 'M' ? 'importer' : 'exporter'}`;
+  return `${lead} are ${sharePct(rep.cover.v)} % of the ${totalText(rep.cover.tot)} ${unit} that CEPII BACI records for ${label} in ${rep.cover.y}. The table gives the declarations of the ${rep.f === 'M' ? 'importers' : 'exporters'}; it covers no other pair.`;
+}

@@ -67,3 +67,108 @@ button.mt-name:hover {
 .mt-disclaimer {
   margin-top: 4px;
 }
+
+/* the commodity page's folded table: the bloc's largest partners, as the reporter declared them */
+.mt-define {
+  margin-bottom: 8px;
+}
+.mt-group + .mt-group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+.mt-sub {
+  margin-bottom: 6px;
+  font-size: var(--fs-sm);
+  color: var(--ink-0);
+}
+.mt-chips {
+  margin-bottom: 8px;
+}
+.mt-chips .chip {
+  padding: 3px 9px;
+  font-size: var(--fs-xs);
+}
+.mt-table {
+  margin: 0 -2px;
+}
+.mt-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 56px 58px 62px;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 4px 2px;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--fs-sm);
+  color: var(--ink-1);
+}
+.mt-head {
+  border-top: 0;
+  padding-top: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+.mt-head > span:not(:first-child) {
+  text-align: right;
+}
+.mt-pn {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+button.mt-pb {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+button.mt-pb:hover {
+  color: var(--ink-0);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mt-row .trend {
+  width: auto;
+  justify-self: end;
+}
+.mt-fig {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-num);
+  color: var(--ink-0);
+  line-height: 1.15;
+}
+.mt-fig small {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.mt-pct {
+  text-align: right;
+  font-family: var(--font-num);
+  color: var(--ink-1);
+}
+.mt-row .mt-none {
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+/* below a phone's width the base-year column is left to the row's tooltip, as the other monthly tables do for their long columns */
+@media (max-width: 480px) {
+  .mt-row {
+    grid-template-columns: minmax(0, 1fr) 56px 56px 62px;
+  }
+  .mt-c-base {
+    display: none;
+  }
+}

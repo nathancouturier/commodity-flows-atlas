@@ -1562,7 +1562,8 @@ class TheDocuments(unittest.TestCase):
     def test_what_the_files_cover_and_the_band_follow_the_lane_block_and_say_what_the_band_is_not(self):
         leads = re.findall(r"^- \*\*([^*]+)\*\*", self.sub, re.M)
         at = leads.index("The lane block.")
-        self.assertEqual(leads[at:at + 4], ["The lane block.", "What the files cover.", "The band and the exceptions.", "Revisions and lag."])
+        # the commodity page's block is a lead of its own, between the lane block and the files' coverage
+        self.assertEqual(leads[at:at + 5], ["The lane block.", "The commodity block.", "What the files cover.", "The band and the exceptions.", "Revisions and lag."])
         t = self.method
         for words in ("regression detector, not a test against CEPII BACI", "so it can only flag a change of the data", "a unit read wrong is a factor of 10, 100 or 1,000",
                       "must carry a named reason in the table `EXCEPTIONS`", "none claims a cause", "pipeline/cache/monthly_trade_checks.json", "`MIN_LANES`",

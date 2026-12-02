@@ -1,5 +1,5 @@
 /**
- * The "Latest months" block of a lane page: the arithmetic of src/lib/monthlyTrade.ts against the real monthly files and the lane files (every
+ * The "Latest months" block of a lane page and the folded table of a commodity page: the arithmetic of src/lib/monthlyTrade.ts against the real monthly files and the lane files (every
  * expected value is recomputed here from the series, with Date, and nothing is typed: the months, the base year and the counts come from the
  * files), and what the block's source text may and may not do.
  *
@@ -11,7 +11,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { MONTHLY_DISCLAIMER, baseSum, changePct, enough, inUnit, last12, laneSeries, monthAt, monthLabel, monthsWithout, readText, signedPct, xLine } from '../src/lib/monthlyTrade.ts';
+import { MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, ROWS_SHOWN, baseSum, blocReporters, changePct, coverText, enough, inUnit, last12, laneSeries, monthAt, monthLabel, monthsWithout, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
+import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
 import { breaks } from './text-rules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -353,7 +354,9 @@ test('the words of the block tell the visitor nothing to do and hold no figure o
   assert.deepEqual(breaks(text, { digits: false }), []);
   for (const w of ['Last 12 months', 'same source', 'Change', 'last 12 months against', 'No figure', 'no figure', 'of 12 months', 'Latest months']) assert.ok(component.includes(w), w);
   // what the block prints: its string literals and its JSX text (not its identifiers)
-  const typed = [...[...component.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]), ...[...component.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g)].map((m) => m[1])].join(' | ');
+  // an apostrophe inside a word of the page's text is not a quote
+  const apos = component.replace(/([A-Za-z])'([a-z])/g, '$1\u2019$2');
+  const typed = [...[...apos.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]), ...[...apos.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g)].map((m) => m[1])].join(' | ');
   assert.ok(typed.includes('Last 12 months'));
   for (const w of [/\bsee\b/i, /\bclick\b/i, /\bchoose\b/i, /\bselect\b/i, /\bestimate/i, /\btoday\b/i]) assert.ok(!w.test(typed), String(w));
   // each typed sentence of the cells and tooltips passes the rules
@@ -392,7 +395,8 @@ test('the line of a ratio to the yearly flow says what it is, prints x as the fi
   assert.deepEqual(breaks(xLine('base', 'Spain', 'ratio')), [], 'the words, with the figures of the file put aside');
   assert.ok(!/because|due to|caused|reflects|re-export|transship|mirror/i.test(line), 'no cause is claimed');
   assert.ok(!/\b(see|click|choose|note)\b/i.test(line), 'nothing to do');
-  assert.ok(!/toFixed|toLocaleString|Math\.round/.test(lib.slice(lib.indexOf('export function xLine'))), 'x is not reformatted');
+  const xFn = lib.slice(lib.indexOf('export function xLine'));
+  assert.ok(!/toFixed|toLocaleString|Math\.round/.test(xFn.slice(0, xFn.indexOf('\n}\n'))), 'x is not reformatted');
 });
 
 test('the block prints the line for a series that carries x, after the strip and before the note, and for no other', () => {
@@ -438,4 +442,234 @@ test('the x of a series is the declared base-year sum over the raw CEPII BACI su
     checked++;
   }
   assert.ok(checked > 0);
+});
+
+// ---- the commodity page's folded table "Latest months, as declared"
+
+const commodities = Object.keys(LANE_GROUPS).filter((id) => shownGroups(index, LANE_GROUPS[id]).length > 0);
+/** The bloc reporters of every group with a file: what the chips are made of. */
+const blocs = index.groups.flatMap((g) => blocReporters(files[g]).map((rep) => ({ g, f: files[g], rep })));
+/** The sum of the twelve months that end with the reporter's last month, recomputed here with Date and nothing of the module; null unless every month has a figure. */
+const last12Of = (f, rep, v) => {
+  const end = indexOf(f.from, rep.to);
+  const months = v.slice(end - 11, end + 1);
+  return end >= 11 && months.length === 12 && months.every(isNum) ? sum(months) : null;
+};
+const partialOf = (f, rep, v) => {
+  const end = indexOf(f.from, rep.to);
+  return sum(v.slice(Math.max(0, end - 11), end + 1).filter(isNum));
+};
+
+test('the groups of a commodity page that have a file are the page\'s groups that the index lists, in the page\'s order, and none when the index or the groups are missing', () => {
+  assert.ok(commodities.length > 0, 'some commodity page has a file');
+  for (const id of Object.keys(LANE_GROUPS)) {
+    const want = LANE_GROUPS[id].filter((g) => index.groups.includes(g));
+    assert.deepEqual(shownGroups(index, LANE_GROUPS[id]), want, id);
+  }
+  // a made index: a page whose groups have no file shows nothing, and the groups come in the page's order, not the index's
+  assert.deepEqual(shownGroups({ groups: ['b', 'a'] }, ['x', 'y']), []);
+  assert.deepEqual(shownGroups({ groups: ['b', 'a'] }, ['a', 'b', 'c']), ['a', 'b']);
+  assert.deepEqual(shownGroups({ groups: [] }, ['a']), []);
+  assert.deepEqual(shownGroups(null, ['a']), []);
+  assert.deepEqual(shownGroups(undefined, ['a']), []);
+  assert.deepEqual(shownGroups({ groups: ['a'] }, undefined), []);
+  // the pages that exist in the real data: a page with one group has one table, one with two groups has two
+  const one = commodities.find((id) => shownGroups(index, LANE_GROUPS[id]).length === 1);
+  const two = commodities.find((id) => shownGroups(index, LANE_GROUPS[id]).length === 2);
+  assert.ok(one && two, 'pages with one group and with two groups');
+  assert.equal(commodities.filter((id) => shownGroups(index, LANE_GROUPS[id]).length > 1).every((id) => shownGroups(index, LANE_GROUPS[id]).length === LANE_GROUPS[id].filter((g) => index.groups.includes(g)).length), true);
+});
+
+test('every table lists the bloc series of its reporter, with the sums recomputed here, ordered by the last twelve months and never summed over', () => {
+  assert.ok(blocs.length > 0);
+  let rowsChecked = 0;
+  for (const { g, f, rep } of blocs) {
+    const want = f.series.filter((s) => s.r === rep.r && s.f === rep.f);
+    const rows = partnerRows(f, rep);
+    assert.deepEqual([...rows.map((r) => r.p)].sort(), want.map((s) => s.p).sort(), `${g}: the rows are the series of the reporter`);
+    assert.equal(new Set(rows.map((r) => r.p)).size, rows.length, `${g}: one row for each partner`);
+    for (const r of rows) {
+      const s = want.find((x) => x.p === r.p);
+      const l = last12Of(f, rep, s.v);
+      const b = (() => { const at = indexOf(f.from, `${f.base}-01`); const m = s.v.slice(at, at + 12); return m.length === 12 && m.every(isNum) ? sum(m) : null; })();
+      if (l == null) assert.equal(r.l12, null, `${g} ${r.p}: a month missing gives no sum`);
+      else near(r.l12.sum, l);
+      if (b == null) assert.equal(r.base, null, `${g} ${r.p}: no sum for the base year`);
+      else near(r.base, b);
+      if (l != null && b != null && b > 0) near(r.change, (l / b - 1) * 100);
+      else assert.equal(r.change, null, `${g} ${r.p}: no change without both sums`);
+      const end = indexOf(f.from, rep.to);
+      assert.equal(r.n12, s.v.slice(end - 11, end + 1).filter(isNum).length, `${g} ${r.p}: months with a figure`);
+      // the 24-month line: the last two years to the reporter's last month, a month with no figure kept as null
+      const lo = Math.max(0, end - 23);
+      assert.deepEqual(r.trend, monthsFrom(f.from, end + 1).slice(lo).map((_, i) => (isNum(s.v[lo + i]) ? s.v[lo + i] : null)), `${g} ${r.p}: trend`);
+      assert.equal(r.trendFrom, monthsFrom(f.from, end + 1)[lo]);
+      rowsChecked++;
+    }
+    // order: the sums of twelve complete months first, largest first; then the partners with a month missing, by the months they have; ties by code
+    const key = rows.map((r) => [r.l12 ? 1 : 0, r.l12 ? r.l12.sum : partialOf(f, rep, r.v), r.p]);
+    for (let i = 1; i < key.length; i++) {
+      const [a, b] = [key[i - 1], key[i]];
+      assert.ok(a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] < b[2]))), `${g}: ${rows[i - 1].p} then ${rows[i].p} is not the order of the last twelve months`);
+    }
+    // the sum of the rows is not made: no row carries a total of partners
+    assert.ok(!rows.some((r) => 'total' in r || 'sum' in r), `${g}: partners are not summed`);
+  }
+  assert.ok(rowsChecked > 0);
+});
+
+test('the rows are ordered by the last twelve months and not by the base year; a partner with a month missing has no sum and comes last', () => {
+  const file = {
+    from: '2024-01',
+    base: 2024,
+    series: [
+      { r: 'EU27', f: 'M', p: 'AAA', v: [...Array(12).fill(100), ...Array(12).fill(1)] },
+      { r: 'EU27', f: 'M', p: 'BBB', v: [...Array(12).fill(1), ...Array(12).fill(100)] },
+      { r: 'EU27', f: 'M', p: 'CCC', v: [...Array(12).fill(50), ...Array(12).fill(50)] },
+      { r: 'EU27', f: 'M', p: 'DDD', v: [...Array(12).fill(1), ...Array(12).fill(500).map((x, i) => (i === 4 ? null : x))] },
+      { r: 'XXX', f: 'M', p: 'EEE', v: Array(24).fill(9999) },
+    ],
+  };
+  const rows = partnerRows(file, { r: 'EU27', f: 'M', to: '2025-12' });
+  assert.deepEqual(rows.map((r) => r.p), ['BBB', 'CCC', 'AAA', 'DDD']);
+  const d = rows.find((r) => r.p === 'DDD');
+  assert.equal(d.l12, null);
+  assert.equal(d.n12, 11);
+  assert.equal(d.change, null);
+  assert.equal(rows.find((r) => r.p === 'BBB').change, (1200 / 12 - 1) * 100);
+  assert.equal(rows.find((r) => r.p === 'AAA').base, 1200);
+  // the same reporter with another last month reads other months
+  assert.deepEqual(partnerRows(file, { r: 'EU27', f: 'M', to: '2024-12' }).map((r) => r.p), ['AAA', 'CCC', 'BBB', 'DDD']);
+  // a reporter's series only
+  assert.deepEqual(partnerRows(file, { r: 'XXX', f: 'M', to: '2025-12' }).map((r) => r.p), ['EEE']);
+});
+
+test('the bloc reporters of a file are those with a name and a coverage that have series, and the chip names the flow', () => {
+  for (const { g, f, rep } of blocs) {
+    assert.ok(rep.name && rep.cover, g);
+    assert.ok(f.series.some((s) => s.r === rep.r && s.f === rep.f), g);
+    assert.equal(reporterLabel(rep), `${rep.name}, ${rep.f === 'M' ? 'imports' : 'exports'}`);
+  }
+  // a member state is not a bloc, and a bloc with no series is not listed
+  const made = { reporters: [{ r: 'EU27', f: 'M', name: 'Union', cover: {} }, { r: 'NLD', f: 'M' }, { r: 'USA', f: 'X', name: 'US', cover: {} }], series: [{ r: 'EU27', f: 'M' }, { r: 'NLD', f: 'M' }] };
+  assert.deepEqual(blocReporters(made).map((r) => r.r), ['EU27']);
+  assert.deepEqual(blocReporters({ reporters: made.reporters, series: [...made.series, { r: 'USA', f: 'X' }] }).map((r) => r.r), ['EU27', 'USA']);
+  assert.equal(reporterLabel({ name: 'European Union (27)', r: 'EU27', f: 'M' }), 'European Union (27), imports');
+});
+
+test('the coverage line prints the file\'s cover as a percentage with one decimal and its total, and the pairs file gives the same cover', () => {
+  assert.ok(blocs.length > 0);
+  const EU = new Set(EU27);
+  for (const { g, f, rep } of blocs) {
+    const c = rep.cover;
+    const label = `the ${g} label`;
+    const text = coverText(rep, label, f.unit);
+    assert.equal(
+      text,
+      `Pairs whose importer is a member state of the European Union and whose exporter is outside it are ${(c.v * 100).toFixed(1)} % of the ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(c.tot)} ${f.unit} that CEPII BACI records for ${label} in ${c.y}. The table gives the declarations of the importers; it covers no other pair.`,
+      g,
+    );
+    assert.equal(sharePct(c.v), (c.v * 100).toFixed(1));
+    assert.equal(totalText(c.tot), new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(c.tot));
+    assert.match(text, /CEPII BACI/);
+    assert.deepEqual(breaks(text.replace(/[\d,.]+/g, 'N').replace(`the ${g} label`, 'the product'), { digits: false }), [], g);
+    // the cover is the share of the group's recorded tonnes whose importer is a member state and whose exporter is not, from the pairs file
+    const pairs = json(repo, 'data', 'freight', 'pairs', `${g}.json`);
+    const at = Object.fromEntries(pairs.cols.map((n, i) => [n, i]));
+    let total = 0;
+    let eu = 0;
+    for (const row of pairs.rows) {
+      total += row[at.kt];
+      if (EU.has(row[at.d]) && !EU.has(row[at.o])) eu += row[at.kt];
+    }
+    assert.equal(c.y, pairs.y, `${g}: the year of the cover is the pairs file's`);
+    assert.ok(Math.abs(c.v - eu / total) <= 0.0005 + 1e-9, `${g}: cover ${c.v} against ${eu / total}`);
+    // the pairs file's tonnes are thousand tonnes; the total is in the unit of the lane file's page
+    const tot = f.unit === 'Mt' ? total / 1000 : total;
+    assert.equal(f.unit, laneFiles[g].unit);
+    assert.ok(Math.abs(c.tot - tot) <= (f.unit === 'Mt' ? 0.05 : 0.5) + 1e-9, `${g}: total ${c.tot} against ${tot}`);
+  }
+  // a small share is printed as it is; nothing is left out because it is small
+  assert.match(coverText({ r: 'EU27', f: 'M', cover: { v: 0.004, y: 2031, tot: 12 } }, 'x', 'Mt'), /are 0\.4 % of the 12 Mt/);
+  assert.match(coverText({ r: 'EU27', f: 'M', cover: { v: 0.206, y: 2031, tot: 2263.5 } }, 'x', 'Mt'), /are 20\.6 % of the 2,263\.5 Mt that CEPII BACI records for x in 2031\./);
+});
+
+test('the table prints ten rows at first and "Show all (n)" for the rest, as the other monthly tables do', () => {
+  assert.equal(ROWS_SHOWN, 10);
+  assert.match(component, /rows\.slice\(0, ROWS_SHOWN\)/);
+  assert.match(component, /rows\.length > ROWS_SHOWN/);
+  assert.match(component, /`Show all \(\$\{rows\.length\}\)`/);
+  assert.match(component, /aria-expanded=\{all\}/);
+  assert.ok(blocs.some(({ f, rep }) => f.series.filter((s) => s.r === rep.r && s.f === rep.f).length > ROWS_SHOWN), 'a real table has more rows than are shown at first');
+});
+
+test('the commodity block is a folded section with `latest`, no aside, nothing stored, no download, and it asks only for the groups of the page that the index lists', () => {
+  const part = component.slice(component.indexOf('export function CommodityMonthly'));
+  assert.match(part, /<Section fold latest title="Latest months, as declared">/);
+  assert.ok(!/<Section[^>]*\baside=/.test(part), 'no aside year tag');
+  assert.ok(!/<Section[^>]*\bopen\b/.test(part), 'closed at first');
+  assert.match(part, /groups\?\.length/);
+  assert.match(part, /shownGroups\(ix, groups\)\.map\(\(g\) => loadOptional<LanesMonthlyFile>\(`\$\{FOLDER\}\/\$\{g\}\.json`\)\)/);
+  assert.match(part, /loadOptional<LanesMonthlyIndex>\(`\$\{FOLDER\}\/index\.json`\)/);
+  assert.match(part, /if \(!files\?\.length\) return null/);
+  assert.match(part, /if \(!groupsShown\.length\) return null/);
+  // the chips are component state and nothing else
+  assert.match(component, /const \[at, setAt\] = useState\(0\)/);
+  assert.match(component, /onClick=\{\(\) => setAt\(k\)\}/);
+  assert.ok(!/hash|history\.|location|URLSearchParams|store|signal/.test(component.replace(/import [^;]*;/g, '').replace(/select\(\{ kind: 'country'/g, '')), 'no address and no store: the chips are state of the component');
+  assert.ok(!/Placeholder|Skeleton|CsvAction|download/i.test(component));
+});
+
+test('the commodity block prints the definition, the coverage line, the source line with the date read and the disclaimer after the last source line', () => {
+  assert.equal(MONTHLY_DEFINITION, "Each reporter declares its own trade: the figures are not reconciled with the other side's and are not added to the BACI flows.");
+  assert.deepEqual(breaks(MONTHLY_DEFINITION), []);
+  const part = component.slice(component.indexOf('export function CommodityMonthly'));
+  assert.match(component, /\{MONTHLY_DEFINITION\}/);
+  assert.match(component, /coverText\(\{ \.\.\.rep, cover \}, lowerName\(name\), m\.unit\)/);
+  const group = component.slice(component.indexOf('function GroupMonthly'), component.indexOf('export function CommodityMonthly'));
+  assert.match(group, /<SourcesLine\s+items=\{\[\{ s: rep\.s, y: `monthly, to \$\{monthLabel\(rep\.to\)\}` \}\]\}/);
+  assert.match(group, /readText\(rep\.read\)/);
+  assert.ok(group.indexOf('coverText') < group.indexOf('<SourcesLine'), 'the coverage line comes before the source line');
+  assert.ok(part.lastIndexOf('MONTHLY_DISCLAIMER') > part.indexOf('groupsShown.map'), 'the disclaimer follows the groups and their source lines');
+  assert.match(component, /title="Atlas calc: the share of the tonnes of the group in CEPII BACI/);
+  for (const w of ['Last 12 months', 'as declared', 'Change', '24 months', 'no figure', 'of 12 months', 'Show fewer']) assert.ok(component.includes(w), w);
+});
+
+test('a group is headed by its name when the page has several, or when the group is not the page\'s own commodity (coal on the page of thermal coal)', () => {
+  assert.match(component, /files\.length > 1 \|\| groupName\(m\)\.toLowerCase\(\) !== page\?\.toLowerCase\(\)/);
+  assert.match(component, /title=\{titled\(m\) \? groupName\(m\) : undefined\}/);
+  // the groups of the two coal pages are shared: the same file serves both
+  assert.ok(LANE_GROUPS['thermal-coal'].every((g) => LANE_GROUPS['met-coal'].includes(g)));
+  assert.equal(files.coal.label, 'Coal (all types)');
+});
+
+test('the commodity page holds the block once, right after the seaborne lanes and before the secondary blocks', () => {
+  const view = read(web, 'src', 'components', 'views', 'CommodityView.tsx');
+  assert.equal((view.match(/<CommodityMonthly /g) ?? []).length, 1);
+  assert.match(view, /import \{ CommodityMonthly \} from '\.\.\/MonthlyTrade';/);
+  assert.match(view, /<LaneSummary id=\{id\} color=\{color\} \/>\n\s*<CommodityMonthly id=\{id\} color=\{color\} \/>\n\s*\{\/\* the secondary blocks/);
+});
+
+test('the table is in its own classes, its base-year column goes to the row\'s title on a phone, and nothing in the stylesheet is a colour of its own', () => {
+  assert.match(stylesheet, /\.mt-table\b/);
+  assert.match(stylesheet, /\.mt-row\b/);
+  assert.match(stylesheet, /@media \(max-width: 480px\) \{[\s\S]*\.mt-c-base \{\s*display: none;/);
+  assert.match(component, /title=\{`\$\{name\}: \$\{baseText\}`\}/);
+  assert.match(component, /<TrendLine vals=\{r\.trend\} at=\{r\.trend\.length - 1\} w=\{56\} title=\{trendTitle\(r, unit\)\} \/>/);
+  assert.ok(!/EnergyMonthly|LaneTable/.test(component), 'the energy blocks and the lane table are not used');
+});
+
+test('the words of the commodity block type no month, no year and no count, and tell the visitor nothing to do', () => {
+  const part = component.replace(/([A-Za-z])'([a-z])/g, '$1\u2019$2').slice(component.indexOf('function groupName'));
+  const strings = [...part.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]).join(' | ');
+  const libPart = lib.slice(lib.indexOf('export const MONTHLY_DEFINITION'));
+  for (const text of [strings, libPart.replace(/\$\{[^}]*\}/g, '')]) {
+    assert.ok(!/\b(19|20)\d\d\b/.test(text), 'a year is typed');
+    assert.ok(!/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.test(text.replace(/Atlas calc/g, '')), 'a month is typed');
+    // the two windows of the method (the last twelve months, the line of two years) are the labels of the columns, not counts of the data
+    assert.ok(!/\b\d+ (lanes?|groups?|series|partners?|rows?|months?|countries)\b/.test(text.replace(/\b(12|24) months\b/g, '')), 'a count is typed');
+    for (const w of [/\bsee\b/i, /\bclick\b/i, /\bchoose\b/i, /\bselect\b/i, /\bestimate/i, /\btoday\b/i]) assert.ok(!w.test(text), String(w));
+  }
+  for (const t of ['Atlas calc: sum of the monthly figures of', 'so no sum is shown', 'Atlas calc: the last 12 months against']) assert.ok(part.includes(t), t);
+  assert.deepEqual(breaks('Atlas calc: sum of the monthly figures of the reporter', { digits: true }), []);
 });

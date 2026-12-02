@@ -312,6 +312,19 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   file built for another year prints the last twelve months alone, with no base year and no change. These figures are never added to, subtracted
   from or shown as a share of the yearly CEPII BACI figure of the lane, which the page prints as before; the block's source line names the dataset,
   the latest month, the unit conversion and the date the dataset was accessed, and is followed by the disclaimer below.
+- **The commodity block.** On the page of a commodity whose customs groups have a monthly file, a table folded to its title, "Latest months, as
+  declared", gives for each such group the largest partners of the bloc as its member states declared them: the origins that the file keeps for
+  the bloc, ordered by the sum of their last twelve months, the largest first. A partner with a month missing in those twelve has no sum and comes
+  after the others, ordered by the months it has. Each row prints a line of the last two years of the series, the sum of the last twelve months, the
+  sum of the base year as the same reporter declared it and the change of the first against the second, an Atlas calc on the reporter's own figures;
+  a sum is printed only when all of its months have a figure, otherwise the cell says "no figure" and how many of the twelve months have one. The
+  page never adds the partners together: the series of a partner can lack a flow that the reporter keeps confidential, so the rows can add up to less
+  than the reporter declares in all, and no total is printed. Under the table, the coverage line is an Atlas calc on the `cover` of the reporter:
+  the share of the group's yearly tonnes in CEPII BACI whose importer is a member state and whose exporter is outside the Union, with the group's
+  total in the unit of its page. It is printed even where that share is small, because the table speaks for no other pair, and the sentence says so.
+  A page with several groups has one table for each, headed by the name of the group; the group of coal has the same table on the page of thermal
+  coal and on that of metallurgical coal, under its own name. A bloc with more than one reporter has one chip for each. The block is closed when the
+  page opens; nothing of it is remembered or put in the address, and it offers no download.
 - **What the files cover.** Which groups are read is the output of a rule, not a list: a group is read when a minimum number of its main lanes (`MIN_LANES` in
   `pipeline/trade/monthly_codes.py`) end in a member state of the Union with an origin outside it, and each of its codes can be written down for
   Comext; a group whose codes are a prefix of the nomenclature (steel) is left out. The groups built and the groups left out, with the reason for

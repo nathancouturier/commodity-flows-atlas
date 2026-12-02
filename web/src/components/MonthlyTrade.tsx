@@ -2,15 +2,41 @@
  * "Latest months" of a lane page: what the reporting country of one end of the lane declared, month by month, to its latest month
  * (data/freight/lanes-monthly/<group>.json, one file per group, loaded when the group has one). A reading by reporter: it is shown
  * beside the yearly CEPII BACI flow of the lane and never added to it, compared with it or printed as a share of it. Nothing is drawn
- * for a lane with no series or with fewer than three months of figures.
+ * for a lane with no series or with fewer than three months of figures. The commodity page has the same reading for the bloc as a whole: a folded
+ * table of the bloc's largest partners (CommodityMonthly).
  */
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import type { Lane, LaneFile, LanesMonthlyFile, LanesMonthlyIndex, MonthlyReporter, MonthlySeries } from '../types';
 import { commodityMeta, countryName, isCountry, loadOptional } from '../lib/data';
 import { FAMILY_COLOR, fmtFlow } from '../lib/format';
-import { MONTHLY_DISCLAIMER, baseSum, changePct, enough, inUnit, last12, laneSeries, monthLabel, monthNumber, monthsWithout, readText, signedPct, xLine } from '../lib/monthlyTrade';
+import { GROUP_LABEL, LANE_GROUPS } from '../lib/laneGroups';
+import { lowerName } from '../lib/prices';
+import {
+  MONTHLY_DEFINITION,
+  MONTHLY_DISCLAIMER,
+  ROWS_SHOWN,
+  baseSum,
+  blocReporters,
+  changePct,
+  coverText,
+  enough,
+  inUnit,
+  last12,
+  laneSeries,
+  monthAt,
+  monthLabel,
+  monthNumber,
+  monthsWithout,
+  partnerRows,
+  readText,
+  reporterLabel,
+  shownGroups,
+  signedPct,
+  xLine,
+  type PartnerRow,
+} from '../lib/monthlyTrade';
 import { select } from '../lib/store';
-import { Section, SourceLine } from './ui';
+import { Section, SourceLine, SourcesLine, TrendLine } from './ui';
 import { useLoaded } from './views/shared';
 import { TimeChart } from './charts/TimeChart';
 import '../styles/monthly-trade.css';
@@ -129,6 +155,146 @@ export function LaneMonthly({ file, lane, color }: { file: LaneFile; lane: Lane;
       {rows.map(({ s, rep }) => (
         <MonthlyOne key={`${s.r}${s.f}${s.p}`} m={m} s={s} rep={rep} lane={lane} file={file} color={color} />
       ))}
+    </Section>
+  );
+}
+
+// ---------------------------------------------------------------- the commodity page
+
+/** How a group is named on the page: its lane file's label, else the product's name. */
+function groupName(m: LanesMonthlyFile): string {
+  return m.label && m.label !== m.group ? m.label : (GROUP_LABEL[m.group] ?? commodityMeta(m.group)?.name ?? m.group);
+}
+
+/** "Oct 2024 3.3 → Sep 2026 3.6 Mt": the first and the last month of the 24-month line that have a figure. */
+function trendTitle(r: PartnerRow, unit: string): string {
+  const at = r.trend.map((x, i) => (x == null ? -1 : i)).filter((i) => i >= 0);
+  if (!at.length) return '';
+  const one = (i: number) => `${monthLabel(monthAt(r.trendFrom, i))} ${fmtFlow(inUnit(r.trend[i] as number, unit), unit)}`;
+  return `${one(at[0])} → ${one(at[at.length - 1])} ${unit}`;
+}
+
+/** The largest partners of one bloc reporter: name, 24-month line, last twelve months, the base year as the reporter declared it, and the change. */
+function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: MonthlyReporter; label: string; color?: string }) {
+  const [all, setAll] = useState(false);
+  const unit = m.unit;
+  const rows = useMemo(() => partnerRows(m, rep), [m, rep]);
+  const shown = all ? rows : rows.slice(0, ROWS_SHOWN);
+  const who = rep.name ?? countryName(rep.r);
+  const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit)} ${unit}`;
+  const calc = `Atlas calc: sum of the monthly figures of ${who}`;
+  const toLabel = monthLabel(rep.to);
+  return (
+    <div class="mt-table" role="table" aria-label={`${label}, ${reporterLabel(rep)}`} style={{ '--bar-color': color }}>
+      <div class="mt-row mt-head" role="row">
+        <span role="columnheader">{rep.f === 'M' ? 'Origin' : 'Destination'}, {unit}</span>
+        <span role="columnheader">24 months</span>
+        <span role="columnheader" title={`The 12 months to ${toLabel}`}>Last 12 months</span>
+        <span role="columnheader" class="mt-c-base">{m.base} as declared</span>
+        <span role="columnheader">Change</span>
+      </div>
+      {shown.map((r) => {
+        const name = countryName(r.p);
+        const baseText = r.base != null ? `${m.base} as declared ${fig(r.base)}` : `${m.base} as declared: ${who} gives a figure for ${r.nBase} of the 12 months, so no sum is shown`;
+        return (
+          <div class="mt-row" role="row" key={`${r.p}`} title={`${name}: ${baseText}`}>
+            <span role="cell" class="mt-pn">
+              {isCountry(r.p) ? (
+                <button class="mt-pb" title={name} onClick={() => select({ kind: 'country', id: r.p })}>
+                  {name}
+                </button>
+              ) : (
+                <span title={name}>{name}</span>
+              )}
+            </span>
+            <span role="cell">
+              <TrendLine vals={r.trend} at={r.trend.length - 1} w={56} title={trendTitle(r, unit)} />
+            </span>
+            <span role="cell" class="mt-fig" title={r.l12 ? `${fig(r.l12.sum)}, ${monthLabel(r.l12.first)} to ${monthLabel(r.l12.last)}. ${calc}` : `${who} gives a figure for ${r.n12} of the 12 months to ${toLabel}, so no sum is shown`}>
+              {r.l12 ? fmtFlow(inUnit(r.l12.sum, unit), unit) : <span class="mt-none">no figure</span>}
+              {!r.l12 && <small>{r.n12} of 12 months</small>}
+            </span>
+            <span role="cell" class="mt-fig mt-c-base" title={`${baseText}${r.x != null ? `. ${xLine(m.base, who, r.x)}` : ''}`}>
+              {r.base != null ? fmtFlow(inUnit(r.base, unit), unit) : <span class="mt-none">no figure</span>}
+              {r.base == null && <small>{r.nBase} of 12 months</small>}
+            </span>
+            <span role="cell" class="mt-pct" title={r.base != null ? `${baseText}. Atlas calc: the last 12 months against ${m.base}, both sums of the monthly figures of ${who}` : baseText}>
+              {r.change != null ? signedPct(r.change) : <span class="mt-none">no figure</span>}
+            </span>
+          </div>
+        );
+      })}
+      {rows.length > ROWS_SHOWN && (
+        <div class="lt-foot" style={{ marginTop: '10px' }}>
+          <button class="act-btn" onClick={() => setAll(!all)} aria-expanded={all}>
+            {all ? 'Show fewer' : `Show all (${rows.length})`}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** One group of the page: its name, the chips of its reporters, the table of the chosen one, the share of the group that it covers and its source line. */
+function GroupMonthly({ m, title, color }: { m: LanesMonthlyFile; title?: string; color?: string }) {
+  const reps = useMemo(() => blocReporters(m), [m]);
+  const [at, setAt] = useState(0);
+  if (!reps.length) return null;
+  const rep = reps[Math.min(at, reps.length - 1)];
+  const name = groupName(m);
+  const cover = rep.cover as NonNullable<MonthlyReporter['cover']>;
+  return (
+    <div class="mt-group">
+      {title && <div class="mt-sub">{title}</div>}
+      {reps.length > 1 && (
+        <div class="chips mt-chips" role="group" aria-label="Reporter">
+          {reps.map((x, k) => (
+            <button class="chip" key={`${x.r}${x.f}`} aria-pressed={k === at} onClick={() => setAt(k)}>
+              {reporterLabel(x)}
+            </button>
+          ))}
+        </div>
+      )}
+      <PartnerTable key={`${rep.r}${rep.f}`} m={m} rep={rep} label={name} color={color} />
+      <div class="mt-note muted small" title="Atlas calc: the share of the tonnes of the group in CEPII BACI whose importer is a member state of the bloc and whose exporter is outside it">
+        {coverText({ ...rep, cover }, lowerName(name), m.unit)}
+      </div>
+      <SourcesLine
+        items={[{ s: rep.s, y: `monthly, to ${monthLabel(rep.to)}` }]}
+        n={[`${name}, ${rep.f === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${m.unit} and summed by the atlas`, readText(rep.read)].filter(Boolean).join('; ')}
+      />
+    </div>
+  );
+}
+
+/**
+ * The folded table of a commodity page: the largest partners of the bloc as the bloc's members declared them, for each customs group of the page that has
+ * a monthly file. Nothing at all (no placeholder, no request for a group file) for a page whose groups have none. The chips are component state.
+ */
+export function CommodityMonthly({ id, color }: { id: string; color?: string }) {
+  const groups = LANE_GROUPS[id];
+  const files = useLoaded<LanesMonthlyFile[]>(
+    () =>
+      groups?.length
+        ? loadOptional<LanesMonthlyIndex>(`${FOLDER}/index.json`).then((ix) =>
+            Promise.all(shownGroups(ix, groups).map((g) => loadOptional<LanesMonthlyFile>(`${FOLDER}/${g}.json`))).then((r) => r.filter((x): x is LanesMonthlyFile => !!x)),
+          )
+        : Promise.resolve([]),
+    [id],
+  );
+  if (!files?.length) return null;
+  const page = commodityMeta(id)?.name;
+  // the group's name is a sub-title when the page has several groups, or when the group is not the page's own commodity (coal on the thermal coal page)
+  const titled = (m: LanesMonthlyFile) => files.length > 1 || groupName(m).toLowerCase() !== page?.toLowerCase();
+  const groupsShown = files.filter((m) => blocReporters(m).length > 0);
+  if (!groupsShown.length) return null;
+  return (
+    <Section fold latest title="Latest months, as declared">
+      <div class="mt-define muted small">{MONTHLY_DEFINITION}</div>
+      {groupsShown.map((m) => (
+        <GroupMonthly key={m.group} m={m} title={titled(m) ? groupName(m) : undefined} color={color} />
+      ))}
+      <div class="mt-disclaimer muted small">{MONTHLY_DISCLAIMER}</div>
     </Section>
   );
 }

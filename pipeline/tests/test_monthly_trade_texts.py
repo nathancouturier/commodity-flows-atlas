@@ -128,6 +128,45 @@ class Methodology(unittest.TestCase):
         self.assertNotRegex(text, r"\d")
 
 
+class MethodologyCommodityBlock(unittest.TestCase):
+    """The lead of METHODOLOGY.md on the commodity page's table: what it lists, what it never does, and no figure typed."""
+
+    def setUp(self):
+        text = read("METHODOLOGY.md")
+        start = text.index("### Latest months, as declared by the reporter")
+        sub = flat(text[start:text.index("\n## 2. ", start)])
+        at = sub.index("**The commodity block.**")
+        rest = sub[at:]
+        self.lead = rest[:rest.index("- **", 4)] if "- **" in rest[4:] else rest
+        self.sub = sub
+
+    def test_it_follows_the_lane_block(self):
+        leads = re.findall(r"- \*\*([^*]+)\*\*", self.sub)
+        self.assertEqual(leads[leads.index("The lane block.") + 1], "The commodity block.")
+
+    def test_it_says_what_the_table_lists_and_that_the_partners_are_never_added(self):
+        for phrase in (
+            "ordered by the sum of their last twelve months, the largest first",
+            "the sum of the base year as the same reporter declared it",
+            "an Atlas calc on the reporter's own figures",
+            "no figure",
+            "never adds the partners together",
+            "no total is printed",
+            "the coverage line is an Atlas calc on the `cover` of the reporter",
+            "CEPII BACI",
+            "It is printed even where that share is small",
+            "closed when the page opens",
+            "offers no download",
+        ):
+            self.assertIn(phrase, self.lead)
+
+    def test_it_types_no_month_year_count_or_share(self):
+        self.assertNotRegex(self.lead, r"\d")
+
+    def test_it_tells_the_visitor_nothing_to_do(self):
+        self.assertNotRegex(self.lead, r"\b(see|click|choose|select|please|you|your)\b")
+
+
 class PinnedBullets(unittest.TestCase):
     """The two bullets that test_borders.py pins verbatim are not touched by the new items."""
 
