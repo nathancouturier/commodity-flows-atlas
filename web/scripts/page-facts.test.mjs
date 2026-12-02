@@ -1772,7 +1772,40 @@ test('a country page on made profiles: a line the rule leaves out keeps its plac
   const [m0, m1, m2] = blockRows(f, 'Imports');
   assert.equal(m0.note, `${pct(0.05, true)} of world · fine-metal equivalent · Atlas estimate. customs gross weight 5.35 t`);
   assert.equal(m1.note, `${pct(0.05, true)} of world. Atlas estimate: 92% of this tonnage is estimated from the volume in the exporter's own statistics.`);
-  assert.equal(m2.note, `${pct(0.05, true)} of world`, 'only the estimates print their note');
+  assert.equal(m2.note, `${pct(0.05, true)} of world. A note of a line that is no estimate.`, 'the note of a line that is no estimate is printed too, as the app prints it under the line');
+  // the warning of a line's table is printed after its note, as the app's `rowNote` joins them; a note that ends with a full stop is not followed by a second one
+  const WARN = 'This ranks customs trade, not mine supply: countries that refine, trade or vault gold may rank high through re-exports, which the atlas does not measure.';
+  f = facts({ exports: [L('a', 'ok', { warn: WARN }), L('b', 'ok', { n: 'A note of the line.', warn: WARN }), L('a', 'ok', { n: 'A note without a stop', warn: WARN }), L('b', 'atlas', { est: true, n: 'customs gross weight 5.35 t', warn: WARN }), L('a', 'ok', { n: 'Only a note' })] });
+  const [w0, w1, w2, w3, w4] = blockRows(f, 'Exports').map((r) => r.note);
+  assert.equal(w0, `${pct(0.05, true)} of world. ${WARN}`, 'a warning');
+  assert.equal(w1, `${pct(0.05, true)} of world. A note of the line. ${WARN}`, 'a note, then the warning, with no doubled stop');
+  assert.equal(w2, `${pct(0.05, true)} of world. A note without a stop. ${WARN}`);
+  assert.equal(w3, `${pct(0.05, true)} of world · Atlas estimate. customs gross weight 5.35 t. ${WARN}`, 'the method of an estimate, then the warning');
+  assert.equal(w4, `${pct(0.05, true)} of world. Only a note`);
+  assert.deepEqual(f.left, [], 'nothing is left out');
+  // the pointer to a section the page does not have is dropped from a note and from a warning, the rest of the sentence stands
+  f = facts({ exports: [L('a', 'ok', { n: 'A cause (a plausible one, not established here; see the notes of the page)', warn: 'A warning, see the notes of the page.' })] });
+  assert.equal(blockRows(f, 'Exports')[0].note, `${pct(0.05, true)} of world. A cause (a plausible one, not established here). A warning.`);
+  // a text that names a source the rule leaves out is not printed and is recorded; the other text of the line stays
+  f = facts({ exports: [L('a', 'ok', { n: 'As the USDA counts it.', warn: WARN }), L('b', 'ok', { n: 'A note.', warn: 'Compiled from the USDA balance.' }), L('a', 'ok', { n: 'Via PortWatch.', warn: 'Via Comtrade.' })] });
+  const held3 = blockRows(f, 'Exports');
+  assert.equal(held3[0].note, `${pct(0.05, true)} of world. ${WARN}`, 'the note is left out, the warning stays');
+  assert.equal(held3[1].note, `${pct(0.05, true)} of world. A note.`, 'the warning is left out, the note stays');
+  assert.equal(held3[2].note, `${pct(0.05, true)} of world`, 'both are left out, the share stays');
+  assert.deepEqual(f.left.map((l) => [l.what, l.why, l.n]), [
+    ['country:ZZZ:exports.0:note', 'names a source the rule leaves out', 0],
+    ['country:ZZZ:exports.1:warning', 'names a source the rule leaves out', 0],
+    ['country:ZZZ:exports.2:note', 'names a source the rule leaves out', 0],
+    ['country:ZZZ:exports.2:warning', 'names a source the rule leaves out', 0],
+  ]);
+  // a line kept by its name prints no note and no warning, and records nothing but the line
+  f = facts({ exports: [L('a', held, { n: 'A note.', warn: WARN }), L('b', 'ok')] });
+  assert.deepEqual(blockRows(f, 'Exports').map((r) => [r.value, r.note]), [[NOT_REPRINTED, undefined], ['1.5 Mt', `${pct(0.05, true)} of world`]]);
+  assert.deepEqual(f.left.map((l) => l.what), ['country:ZZZ:exports.0']);
+  assert.doesNotMatch(JSON.stringify(f.blocks), /ranks customs|A note\./);
+  // a line the rule leaves out records no note it would have had (a held-back line whose warning names a held source)
+  f = facts({ exports: [L('a', held, { warn: 'As the USDA counts it.' }), L('b', 'ok')] });
+  assert.deepEqual(f.left.map((l) => l.what), ['country:ZZZ:exports.0']);
   // a pointer to the app's Notes section is dropped from the method, the rest of the sentence stands
   f = facts({ imports: [L('a', 'atlas', { est: true, n: 'Atlas estimate: 92% of this tonnage is estimated (customs declared 9.33 Mt; a plausible cause, not established here; see the notes of the page)' })] });
   assert.equal(blockRows(f, 'Imports')[0].note, `${pct(0.05, true)} of world. Atlas estimate: 92% of this tonnage is estimated (customs declared 9.33 Mt; a plausible cause, not established here)`);
@@ -1800,6 +1833,27 @@ test('a country page on made profiles: a line the rule leaves out keeps its plac
   f = facts({ exports: [L('a', 'ok')], production: [L('a', 'atlas', { est: true })] });
   assert.deepEqual(f.sources, ['ok', 'atlas']);
   assert.equal(dataLine(f.sources, reg), 'Data: Ok Agency (CC BY 4.0); The Atlas (CC BY 4.0)');
+});
+
+test('the note and the warning the application prints under a line of a country are printed under it on the page, in its words, through the guard on held-back sources', () => {
+  const held = HELD_BACK[0];
+  const reg = { ok: { id: 'ok', publisher: 'Ok Agency', licence: 'CC BY 4.0' }, atlas: { id: 'atlas', publisher: 'The Atlas', licence: 'CC BY 4.0' }, [held]: { id: held, publisher: 'Held Agency', licence: 'Public domain (US Government)' } };
+  const ctx = { sources: reg, cat: { commodities: [{ id: 'a', name: 'Alpha' }] } };
+  const L = (s, o = {}) => ({ k: 'a', v: 1.5, u: 'Mt', share: 0.05, rank: 1, y: 2024, s, ...o });
+  const facts = (exports) => countryFacts({ c: 'ZZZ', name: 'Zedland', region: 'Nowhere' }, { c: 'ZZZ', exports, imports: [], production: [] }, ctx);
+  const WARN = 'This ranks customs trade, not mine supply: countries that refine or trade gold may rank high through re-exports, which the atlas does not measure.';
+  const share = `${pct(0.05, true)} of world`;
+  // a warning, a note, both in the app's order, a note that is the method of an estimate: all under the line
+  let f = facts([L('ok', { warn: WARN }), L('ok', { n: 'A note.', warn: WARN }), L('atlas', { est: true, n: 'customs gross weight 5.35 t', warn: WARN })]);
+  assert.deepEqual(blockRows(f, 'Exports').map((r) => r.note), [`${share}. ${WARN}`, `${share}. A note. ${WARN}`, `${share} · Atlas estimate. customs gross weight 5.35 t. ${WARN}`]);
+  // a text that names a source the rule leaves out is not printed and is recorded as left; the other text stays
+  f = facts([L('ok', { n: 'As the USDA counts it.', warn: WARN }), L('ok', { n: 'A note.', warn: 'From the USDA balance.' })]);
+  assert.deepEqual(blockRows(f, 'Exports').map((r) => r.note), [`${share}. ${WARN}`, `${share}. A note.`]);
+  assert.deepEqual(f.left.map((l) => [l.what, l.why, l.n]), [['country:ZZZ:exports.0:note', 'names a source the rule leaves out', 0], ['country:ZZZ:exports.1:warning', 'names a source the rule leaves out', 0]]);
+  // a line kept by its name prints no note and no warning
+  f = facts([L(held, { n: 'A note.', warn: WARN }), L('ok')]);
+  assert.deepEqual(blockRows(f, 'Exports').map((r) => [r.value, r.note]), [[NOT_REPRINTED, undefined], ['1.5 Mt', share]]);
+  assert.deepEqual(f.left.map((l) => l.what), ['country:ZZZ:exports.0']);
 });
 
 test('the description of a country page: its name, its region, the lines of the blocks it has and the order of the atlas\'s country page; 50 to 200 characters for every real page and for every name up to 80 characters; none for 81', () => {

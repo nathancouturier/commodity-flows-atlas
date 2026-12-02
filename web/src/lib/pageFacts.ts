@@ -1010,6 +1010,12 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
       ]
         .filter(Boolean)
         .join('. ');
+      // What the application prints under the line after those words (its `rowNote`, in the view of a country): the line's own note, which for an estimate is the method
+      // above, then the warning of its table. A tooltip is not printed here: the line's `title` repeats the note, and the marks' titles explain the estimate. A text that
+      // names a source the rule leaves out is not printed and is recorded below; the pointer to the notes of the page, a section a page does not have, is dropped.
+      const under = [e.est ? undefined : e.n, e.warn].map((t, j) => ({ t: t ? withoutPointer(t) : '', what: j ? 'warning' : 'note' })).filter((x) => x.t);
+      const heldBack = under.filter((x) => namesHeldSource(x.t));
+      const said = under.filter((x) => !heldBack.includes(x)).map((x) => x.t);
       const named = nameOf(cat.commodities, e.k);
       // a line of the atlas that its profile, its own note or the notes of its commodity's own table say was made from a source the rule leaves out is left out with it
       const basis = e.s === 'atlas' ? [e.basis, e.n, ...atlasTableNotes(ctx.commodities?.[e.k], e.k, list, e.basis)].filter(Boolean).join(' ') : undefined;
@@ -1017,8 +1023,11 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
       const to = named ? { to: { kind: 'commodity' as const, id: e.k } } : {};
       const fact = `country:${entry.c}:${list}.${i}`;
       const had = p.blocks.find((b) => b.heading === heading)?.rows.length ?? 0;
-      p.fig(heading, { label, value: fmtFig(f), source: factSource(f, sources), note: note || undefined, fact, kind: 'row', ...to }, f, e.s, basis);
+      // the app joins the words under a line with a full stop: a note that ends with one is not followed by a second
+      const noted = [note, ...said].filter(Boolean).reduce((all, t) => (all ? `${all}${/[.!?]$/.test(all) ? ' ' : '. '}${t}` : t), '');
+      p.fig(heading, { label, value: fmtFig(f), source: factSource(f, sources), note: noted || undefined, fact, kind: 'row', ...to }, f, e.s, basis);
       if ((p.blocks.find((b) => b.heading === heading)?.rows.length ?? 0) === had) p.add(heading, { label, value: NOT_REPRINTED, source: '', fact, kind: 'text', ...to, refs: [] });
+      else for (const x of heldBack) p.skip(`${fact}:${x.what}`, 'names a source the rule leaves out', e.s, 0);
     });
     if (lines.length > COUNTRY_LINES) p.add(heading, { label: '', value: goesOn(lines.length), source: '', fact: `country:${entry.c}:${list}.more`, kind: 'text', inApp: IN_APP, refs: [] });
   }

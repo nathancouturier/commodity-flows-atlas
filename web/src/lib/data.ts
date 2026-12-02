@@ -7,6 +7,10 @@ import type { CommodityHistory, CommodityMeta, CountryMeta, CountryProfile, Sour
 
 const BASE = './data/';
 const cache = new Map<string, Promise<unknown>>();
+const failed = new Set<string>();
+
+/** A file whose request failed during this visit: a layer that has a fallback for the file (the lane overview) does not ask for it again. */
+export const loadFailed = (path: string): boolean => failed.has(path);
 
 export function load<T>(path: string): Promise<T> {
   let p = cache.get(path) as Promise<T> | undefined;
@@ -16,7 +20,10 @@ export function load<T>(path: string): Promise<T> {
       return r.json() as Promise<T>;
     });
     // forget failures so a later retry can succeed
-    p.catch(() => cache.delete(path));
+    p.catch(() => {
+      cache.delete(path);
+      failed.add(path);
+    });
     cache.set(path, p);
   }
   return p;

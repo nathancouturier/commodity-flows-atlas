@@ -11,7 +11,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { buildOverview, laneMt, OVERVIEW, overviewItems, scaleMaxMt } from '../src/lib/laneOverview.ts';
+import { buildOverview, drawFromOverview, isPastYear, laneMt, OVERVIEW, overviewAnswer, overviewComplete, overviewItems, overviewUsable, scaleMaxMt } from '../src/lib/laneOverview.ts';
+import { LANE_OVERVIEW_FILE } from '../src/lib/firstViewPlan.ts';
+import { load, loadFailed } from '../src/lib/data.ts';
 import { checkLaneFile, OVERVIEW_FILE, overviewFileText, siteBuild, writeOverview } from './site-build.mjs';
 import { dataStep } from './pages-checks.mjs';
 
@@ -306,4 +308,140 @@ test('the plugin warns and writes nothing when the step fails, and never throws'
 test('the real build folder is not the repository: the step never writes under data/', () => {
   const dataDir = path.join(here, '../../data');
   assert.ok(!fs.existsSync(path.join(dataDir, 'freight', 'lanes-overview.json')), 'data/freight/lanes-overview.json must not be a tracked file');
+});
+
+// The rules by which the layer uses the overview file (src/lib/laneOverview.ts; the layer calls them and holds none of its own).
+const goodOverview = () => clone(buildOverview(real()));
+const usable = (change = {}) => overviewUsable({ plan: OVERVIEW, fam: 'all', vesselCount: 0, selLane: null, down: false, ...change });
+
+test('the overview is used in the default state and in no other', () => {
+  assert.equal(usable(), true);
+  assert.equal(usable({ vesselCount: 1 }), false, 'a vessel filter');
+  assert.equal(usable({ vesselCount: 3 }), false, 'several vessel classes');
+  assert.equal(usable({ selLane: 'crude-oil:SAU-CHN' }), false, 'a selected lane');
+  assert.equal(usable({ down: true }), false, 'the file is known to be down');
+  assert.equal(usable({ fam: 'energy' }), false, 'a family tab');
+  assert.equal(usable({ fam: 'freight' }), false, 'the freight tab');
+  assert.equal(usable({ plan: [] }), false, 'no plan');
+  assert.equal(usable({ plan: OVERVIEW.map((o) => ({ ...o })) }), false, 'a commodity or a country plan is never the overview');
+  assert.equal(usable({ plan: [{ group: 'copper-ore' }] }), false, 'a commodity plan');
+});
+
+test('an answer is the overview only when every entry the layer reads is complete, and it is used for the year shown', () => {
+  const ov = goodOverview();
+  assert.equal(overviewComplete(ov), true);
+  assert.equal(overviewAnswer(ov, null), 'overview', 'no year');
+  assert.equal(overviewAnswer(ov, ov[0].y), 'overview', 'the latest year');
+  assert.equal(overviewAnswer(ov, 1900), 'overview', 'a year no group has');
+  const past = ov[2].years.find((y) => y !== ov[2].y);
+  assert.ok(past, 'the real file has a past year');
+  assert.equal(overviewAnswer(ov, past), 'full', 'a past year of one group');
+  const one = goodOverview();
+  one.forEach((e, i) => (e.years = i === 4 ? [e.y - 1, e.y] : [e.y]));
+  assert.equal(overviewAnswer(one, one[4].y - 1), 'full', 'a past year in one group only');
+  assert.equal(isPastYear({ y: 2024, years: [2023, 2024] }, 2023), true);
+  assert.equal(isPastYear({ y: 2024, years: [2023, 2024] }, 2024), false);
+  assert.equal(isPastYear({ y: 2024, years: [2023, 2024] }, null), false);
+  assert.equal(isPastYear({ y: 2024, years: [2023, 2024] }, 2010), false);
+  const broken = (name, make, want = 'invalid') => {
+    const x = goodOverview();
+    const made = make(x);
+    const out = made === undefined ? x : made;
+    assert.equal(overviewAnswer(out, null), want, name);
+    assert.equal(overviewComplete(out), false, name);
+  };
+  broken('an entry without lanes', (x) => void (x[3] = { group: x[3].group }));
+  broken('an entry whose lanes are not a list', (x) => void (x[3].lanes = {}));
+  broken('a missing group', (x) => x.filter((e) => e.group !== 'crude-oil'));
+  broken('the last group missing', (x) => x.slice(0, -1));
+  broken('a group twice', (x) => x.concat([x[0]]));
+  broken('not an array: an object', () => ({}));
+  broken('not an array: null', () => null);
+  broken('not an array: text', () => 'not json {{');
+  broken('an empty list', () => []);
+  broken('a null entry', (x) => void (x[1] = null));
+  broken('an entry with no years', (x) => void delete x[1].years);
+  broken('an entry with no seaborne series', (x) => void delete x[1].seaborne);
+  broken('an entry with no ports', (x) => void delete x[1].ports);
+  broken('an entry with no scale', (x) => void delete x[1].scaleMaxMt);
+  broken('an entry whose scale is not a number', (x) => void (x[1].scaleMaxMt = '5'));
+  broken('an entry with no unit', (x) => void delete x[1].unit);
+  broken('an entry with no source', (x) => void delete x[1].s);
+  broken('an entry with no latest year', (x) => void delete x[1].y);
+  broken('a lane without a figure', (x) => void delete x[1].lanes[0].flow);
+  broken('a lane whose figure is not a number', (x) => void (x[1].lanes[0].flow.v = null));
+  broken('a lane without a line', (x) => void delete x[1].lanes[0].g);
+  broken('a lane without passages', (x) => void delete x[1].lanes[0].via);
+  broken('a lane without vessel classes', (x) => void delete x[1].lanes[0].vclass);
+  broken('a lane without an id', (x) => void delete x[1].lanes[0].id);
+  // optional fields stay optional
+  const lean = goodOverview();
+  delete lean[0].label;
+  lean[1].label = null;
+  assert.equal(overviewAnswer(lean, null), 'overview', 'a label may be absent or null');
+  lean[1].label = 5;
+  assert.equal(overviewAnswer(lean, null), 'invalid', 'but not a number');
+});
+
+test('the overview path ends in the full lane files when any step of it fails, and is not asked for again', async () => {
+  const run = async (ask, yr = null, draw = () => {}) => {
+    const calls = { drawn: 0, down: 0 };
+    const full = await drawFromOverview(ask, yr, (e) => { calls.drawn++; draw(e); }, () => calls.down++);
+    return { full, ...calls };
+  };
+  const good = goodOverview();
+  assert.deepEqual(await run(async () => good), { full: false, drawn: 1, down: 0 }, 'a complete answer is drawn');
+  let seen;
+  await run(async () => good, null, (e) => (seen = e));
+  assert.equal(seen, good, 'the entries drawn are the answer');
+  assert.deepEqual(await run(async () => good, good[0].years.find((y) => y !== good[0].y)), { full: true, drawn: 0, down: 0 }, 'a past year: the full files, the file is fine');
+  const fails = {
+    'a request that fails': async () => { throw new TypeError('Failed to fetch'); },
+    'an answer that is not JSON': async () => { throw new SyntaxError('Unexpected token'); },
+    'an empty object': async () => ({}),
+    'an empty list': async () => [],
+    'a page of HTML read as text': async () => '<!doctype html>',
+    'a list with one entry missing': async () => good.filter((e) => e.group !== 'coal'),
+    'an entry without lanes': async () => good.map((e, i) => (i === 3 ? { group: e.group } : e)),
+  };
+  for (const [name, ask] of Object.entries(fails)) assert.deepEqual(await run(ask), { full: true, drawn: 0, down: 1 }, name);
+  // a failure while drawing from a complete answer is the same: the full files, and the file is down
+  const out = await run(async () => good, null, () => { throw new Error('a field the layer reads is not there'); });
+  assert.deepEqual(out, { full: true, drawn: 1, down: 1 }, 'a failure while drawing');
+});
+
+test('a file whose request failed is known to have failed, and is asked for again by a layer that has no fallback', async () => {
+  const realFetch = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (url) => {
+    asked.push(String(url));
+    if (String(url).includes('down.json')) throw new TypeError('Failed to fetch');
+    if (String(url).includes('html.json')) return { ok: true, json: async () => { throw new SyntaxError('Unexpected token <'); } };
+    return { ok: true, json: async () => ({ ok: 1 }) };
+  };
+  try {
+    assert.equal(loadFailed('t/down.json'), false);
+    await assert.rejects(load('t/down.json'));
+    assert.equal(loadFailed('t/down.json'), true, 'a request that fails');
+    await assert.rejects(load('t/html.json'));
+    assert.equal(loadFailed('t/html.json'), true, 'an answer that is not JSON');
+    await assert.rejects(load('t/down.json'));
+    assert.equal(asked.filter((u) => u.includes('down.json')).length, 2, 'the loader still forgets a failure, so another layer can retry');
+    assert.deepEqual(await load('t/ok.json'), { ok: 1 });
+    assert.equal(loadFailed('t/ok.json'), false);
+    assert.equal(loadFailed(LANE_OVERVIEW_FILE), false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('the layer calls the rules and the early request names the file it forgets', () => {
+  const layer = src('map/modules/lanes.ts');
+  assert.match(layer, /overviewUsable\(\{ plan, fam, vesselCount: vc\.size, selLane, down: overviewDown \|\| loadFailed\(LANE_OVERVIEW_FILE\) \}\)/);
+  assert.match(layer, /drawFromOverview\(\s*\(\) => loadLaneOverview\(\),\s*yr,/);
+  assert.match(layer, /overviewDown = true;/);
+  assert.match(layer, /\.then\(\(needFull\) => \(needFull \? loadFull\(\)/);
+  assert.doesNotMatch(layer, /ov\.some|OVERVIEW\.every|Array\.isArray\(ov\)/, 'the layer holds no rule of its own about the answer');
+  assert.equal(LANE_OVERVIEW_FILE, 'freight/lanes-overview.json');
+  assert.ok(src('lib/freight.ts').includes(`load<LaneFile[]>('${LANE_OVERVIEW_FILE}')`), 'freight.ts asks for the file the plan names');
 });

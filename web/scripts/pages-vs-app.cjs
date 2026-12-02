@@ -226,8 +226,9 @@ async function settled(page, selector) {
         } else if (kind === 'country') {
           // the name beside the value, the share under it and the year; the table's scope and what the tonnage measures; the method of an estimate (the app's text, with the pointer to its Notes section taken off)
           if (!near(text, norm(f.label), value, 200)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
-          const [head, ...method] = f.note.split('. ');
-          if (method.length && !text.replace(/[,;]? see the notes of the page(?=[).;,]|$)/g, '').includes(norm(method.join('. ')))) missing.push(`${f.fact}: the method "${method.join('. ').slice(0, 80)}" is not in the app`);
+          const [head, ...method] = f.note.split(/(?<!\b(?:incl|excl))\. /); // a basis may hold an abbreviation ("incl. lignite")
+          // what follows the first words of the note: the method of an estimate, the line's own note, the warning of its table (the app joins them with a full stop after a text that may end with one: the page does not print the second)
+          if (method.length && !text.replace(/[,;]? see the notes of the page(?=[).;,]|$)/g, '').replace(/\.\. /g, '. ').includes(norm(method.join('. ')))) missing.push(`${f.fact}: the words under the line "${method.join('. ').slice(0, 80)}" are not in the app`);
           const [share, ...rest] = head.split(' · ');
           if (!near(text, norm(f.label), norm(share), 300)) missing.push(`${f.fact}: "${f.label}" with "${share}" is not in the app`);
           if (!near(text, norm(f.label), year, 400)) missing.push(`${f.fact}: the year ${year} beside "${f.label}" is not in the app`);

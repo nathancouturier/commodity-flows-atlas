@@ -253,3 +253,24 @@ test('the plugin writes the page for a missing address into the build folder fro
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('the variant that shows the block while the app starts is behind the one constant: no environment variable switches it', () => {
+  const config = read('../vite.config.ts');
+  assert.match(config, /siteBuild\(\{ whileLoading: INTRO_WHILE_LOADING \}\)/, 'the build passes the constant and nothing else');
+  assert.doesNotMatch(config, /process\.env/, 'the build configuration reads no environment variable');
+  // no file of the repository (sources, scripts, workflows, documents) names a variable that would switch it: the words are joined here so that this file does not
+  const variable = ['SITE', 'INTRO', 'SHOWN'].join('_');
+  const root = path.resolve(here, '../..');
+  const skip = new Set(['node_modules', '.git', 'dist', 'raw', '.venv', 'cache']);
+  const hits = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (skip.has(e.name) || e.isSymbolicLink()) continue;
+      const file = path.join(dir, e.name);
+      if (e.isDirectory()) walk(file);
+      else if (/\.(ts|tsx|mjs|cjs|js|md|yml|yaml|json|html|py|sh)$/.test(e.name) && fs.readFileSync(file, 'utf8').includes(variable)) hits.push(path.relative(root, file));
+    }
+  };
+  walk(root);
+  assert.deepEqual(hits, [], 'a file names the variable');
+});

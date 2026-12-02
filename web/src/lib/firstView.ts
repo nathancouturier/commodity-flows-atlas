@@ -27,7 +27,7 @@ function startState(): StartState {
 export function prefetchFirstView(): void {
   try {
     // every request is made now, none waits for another; a failure is left to the layer that asks for the file later (a failed load
-    // is forgotten, so the layer asks again)
+    // is forgotten, so a layer asks again, except for the lane overview, which `loadFailed` tells the layer is down)
     for (const path of firstViewFiles(startState(), INFRA_FILES)) load<unknown>(path).catch(() => undefined);
   } catch {
     /* a prefetch never stops the page */

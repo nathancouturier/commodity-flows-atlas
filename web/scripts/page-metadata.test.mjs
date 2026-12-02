@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { canonicalOf } from './site-build.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.resolve(here, '../index.html'), 'utf8');
@@ -47,10 +48,29 @@ for (const u of downloads) assert.ok(/\/data\/(commodities\/index|sources)\.json
 // they are one name and one address wherever the page gives them
 const siteNameTag = html.match(/<meta\b[^>]*property="og:site_name"[^>]*>/);
 assert.ok(siteNameTag && /content="[^"]+"/.test(siteNameTag[0]), 'the page has an og:site_name');
-const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
+const canonical = canonicalOf(html); // the build's own reader of the public address
 const ogUrl = /<meta property="og:url" content="([^"]+)"/.exec(html)?.[1];
 const website = nodes.find((n) => n['@type'] === 'WebSite');
 assert.ok(canonical && /^https:\/\/.+\/$/.test(canonical), 'the canonical address is an https address that ends with a slash');
 assert.equal(ogUrl, canonical, 'og:url is the canonical address');
 assert.equal(website?.url, canonical, 'the url of the JSON-LD WebSite node is the canonical address');
+
+// every address of the public site written in the page (the social-card image, the structured data, the links) starts with that address, which is read
+// above from the canonical link and typed nowhere in this test: an address of the same host, or of any other github.io site, that does not is a typo
+const siteHost = new URL(canonical).host;
+const written = [...html.matchAll(/https?:\/\/[^\s"'<>)\\]+/g)].map((m) => m[0]);
+const ofTheSite = written.filter((a) => {
+  const host = new URL(a).host;
+  return host === siteHost || host.endsWith('.github.io');
+});
+assert.ok(ofTheSite.length >= 8, `the page writes the public address in at least eight places (found ${ofTheSite.length})`);
+for (const a of ofTheSite) assert.ok(a.startsWith(canonical), `an address of the public site does not start with the canonical address: ${a}`);
+for (const field of [/<meta property="og:image" content="([^"]+)"/, /<meta name="twitter:image" content="([^"]+)"/]) {
+  assert.ok(ofTheSite.includes(field.exec(html)?.[1]), `${field} holds an address of the public site`);
+}
+// and the files they name are in the build: a social card or a download that is not under public/ is an address that leads nowhere
+for (const a of new Set(ofTheSite.filter((x) => /\.[a-z0-9]+$/.test(x)))) {
+  const file = path.resolve(here, '../public', decodeURIComponent(a.slice(canonical.length)));
+  assert.ok(fs.existsSync(file), `${a} names a file that the build does not hold (${path.relative(path.resolve(here, '..'), file)})`);
+}
 console.log('page metadata: all checks passed');

@@ -16,9 +16,10 @@ import type { Lane, LaneFile } from '../../types';
 import { registerLayerModule } from '../layers';
 import { setLineSet, flyToLine, type LineFeatureProps } from '../controller';
 import { commodity, family, laneVia, layers, selection, vesselClasses, year } from '../../lib/store';
-import { commodities, commodityMeta, countries, countryName, sourceLabel, sources } from '../../lib/data';
+import { commodities, commodityMeta, countries, countryName, loadFailed, sourceLabel, sources } from '../../lib/data';
 import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, loadLaneFile, loadLaneOverview, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
-import { overviewItems, type OverviewEntry } from '../../lib/laneOverview';
+import { LANE_OVERVIEW_FILE } from '../../lib/firstViewPlan';
+import { drawFromOverview, isPastYear, overviewItems, overviewUsable, type OverviewEntry } from '../../lib/laneOverview';
 import { FAMILY_COLOR, escapeHtml as esc, fmt, fmtEst, pct } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
 import { editionText, editionYear } from '../../lib/provenance';
@@ -40,11 +41,6 @@ export const mixedLanesShown = signal(0);
 export const LANE_PX = { min: 0.8, max: 4.5 };
 export function laneWidthPx(v: number, max: number): number {
   return LANE_PX.min + (LANE_PX.max - LANE_PX.min) * Math.sqrt(Math.min(1, Math.max(0, v / max)));
-}
-
-/** A past year of the timeline: not the latest year, which is the default view. */
-export function isPastYear(file: LaneFile, yr: number | null): yr is number {
-  return yr != null && yr !== file.y && file.years.includes(yr);
 }
 
 /** Annual value of a lane for the chosen year; null when the lane has no figure that year (not 0). */
@@ -129,23 +125,12 @@ registerLayerModule(() => {
     const groups = new Set(plan.map((p) => p.group));
     if (selLane) groups.add(laneGroup(selLane));
 
-    const loadFull = () => Promise.all([...groups].map((g) => loadLaneFile(g).catch(() => null))).then((files) => ({ files, overview: false }));
+    const loadFull = () => Promise.all([...groups].map((g) => loadLaneFile(g).catch(() => null)));
     // The default view (no commodity, country, family tab, vessel filter or selected lane) draws the largest lanes of ten groups: the build writes
-    // them in one small file (lib/laneOverview.ts). A year that is past in any group, a file that is absent or missing a group, and every other
-    // state take the full lane files, as they always did.
-    const fromOverview = plan === OVERVIEW && fam === 'all' && vc.size === 0 && !selLane && !overviewDown;
-    (fromOverview
-      ? loadLaneOverview()
-          .then((ov) => {
-            if (!Array.isArray(ov) || !OVERVIEW.every((o) => ov.some((f) => f?.group === o.group))) throw new Error('lanes-overview.json is not the overview');
-            return ov.some((f) => isPastYear(f as unknown as LaneFile, yr)) ? loadFull() : { files: ov as unknown as LaneFile[], overview: true };
-          })
-          .catch(() => {
-            overviewDown = true; // no file (the dev server, a build that could not write it): not asked for again
-            return loadFull();
-          })
-      : loadFull()
-    ).then(({ files, overview }) => {
+    // them in one small file (lib/laneOverview.ts, which holds the rules that say when it is used). A year that is past in any group, a file that is
+    // absent or incomplete, and every other state take the full lane files, as they always did.
+    const fromOverview = overviewUsable({ plan, fam, vesselCount: vc.size, selLane, down: overviewDown || loadFailed(LANE_OVERVIEW_FILE) });
+    const draw = ({ files, overview }: { files: (LaneFile | null)[]; overview: boolean }): void => {
       if (my !== seq) return; // stale
       const byGroup = new Map(files.filter((f): f is LaneFile => !!f).map((f) => [f.group, f]));
       type Item = { lane: Lane; file: LaneFile; v: number };
@@ -269,6 +254,19 @@ registerLayerModule(() => {
 
       if (selLane && picked && flown !== selLane) flyToLine(picked.lane.g);
       flown = selLane;
-    });
+    };
+    if (!fromOverview) {
+      loadFull().then((files) => draw({ files, overview: false }));
+      return;
+    }
+    drawFromOverview(
+      () => loadLaneOverview(),
+      yr,
+      (ov) => draw({ files: ov as unknown as LaneFile[], overview: true }),
+      () => {
+        overviewDown = true; // no file (the dev server, a build that could not write it), not the overview, or a failure while drawing from it: not asked for again
+      },
+    )
+      .then((needFull) => (needFull ? loadFull().then((files) => draw({ files, overview: false })) : undefined));
   });
 });

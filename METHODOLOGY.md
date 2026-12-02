@@ -3202,8 +3202,9 @@ render, queues behind the prefetched files and arrived about 2 s later. The pane
 were. Measured on 1 December 2026, three runs of each build, one after the other.
 
 *Assumptions, named as such.* The times in the measure are those of the audit's slow profile (1.6 Mbit/s down, 750 kbit/s up, 150 ms of
-latency, processor four times slower, cache off, the page served by a local static server of the built folder that compresses text and
-`.geojson` and sends `Cache-Control: max-age=600`), three runs, on a machine shared with other work: they compare two builds run one
+latency, processor four times slower, cache off, the page served by a local static server of the built folder that compresses text and sends `Cache-Control: max-age=600`,
+and, started as `GZ_GEOJSON=1 node web/scripts/serve-dist.cjs <folder> <port>`, compresses `.geojson` too; without that setting the server sends `.geojson` as it is
+and the asset files arrive later; every figure of this section was measured with `GZ_GEOJSON=1`, as the public site was read to do, see below), three runs, on a machine shared with other work: they compare two builds run one
 after the other in the same conditions and are not a promise about any other connection or any other server. That local server
 speaks HTTP/1.1; the headers and the protocol of GitHub Pages were not read by this measure. The measure is a script run by hand
 (`web/scripts/first-view.cjs`, with `web/scripts/serve-dist.cjs`), not by the checks: a throttled browser run is too unsteady for them. What
@@ -3397,7 +3398,10 @@ Production, share of world. Each block holds up to five lines of the profile's o
 label the profile gives it when it gives one, else the catalogue's name, and a link to the commodity's page when that page exists), its value and unit as the
 app prints them (a figure that the atlas estimated is rounded to two significant digits and says so), its share of the world, what the tonnage measures
 and the table it belongs to when the profile says so, and, under it, the publisher and the year exactly as the file gives them (a market year such as
-2026/27 is printed as it is). The page ends with the line that names the publisher and the licence short name of every source of its lines and a link
+2026/27 is printed as it is). Under a line the page also prints, in the app's words, what the app prints visibly under the same line: the line's own note (for an
+estimate, its method) and the warning of its table (for gold, silver and the platinum-group metals, and for refined products, that the ranking is of customs trade and
+not of mine supply or refinery output); what the app gives only in a tooltip is not printed. A text of that kind that names a source the rule leaves out is not printed
+and is recorded as left out; the pointer "see the notes of the page" is dropped, since the page has no notes section. The page ends with the line that names the publisher and the licence short name of every source of its lines and a link
 into the app at the address the app writes for the country. No page has a script, a font or an image.
 
 **Which lines.** The lines of a block are the first five lines of the profile's own list, in the order the app gives them (the file's order: the app's country page

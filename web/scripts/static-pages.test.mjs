@@ -804,6 +804,11 @@ test('a country page prints the lines of its profile as the profile gives them, 
         assert.equal(r.value, figText({ v: e.v, u: e.u, y: e.y, s: e.s, ...(e.est ? { est: true } : {}) }), `${r.fact}: value and unit`);
         assert.equal(r.source, `${registry[e.s].publisher} · ${e.y}`, `${r.fact}: publisher and year`);
         assert.ok(r.note.startsWith(`${pct(e.share, e.v > 0)} of world`), `${r.fact}: share`);
+        // under the line the application prints the line's own note (an estimate's is the method) and the warning of its table: the page prints the same words, unless one names a source the rule leaves out
+        for (const t of [e.est ? undefined : e.n, e.warn].filter(Boolean)) {
+          const said = t.replace(/[,;]? see the notes of the page(?=[).;,]|$)/i, '').replace(/\.$/, '');
+          assert.equal(r.note.includes(said), !namesHeldSource(t), `${r.fact}: the words "${said.slice(0, 40)}" under the line`);
+        }
         assert.equal(printable(registry[e.s]), true);
         assert.ok(!stillHeld(e.s) && !/^baltic|^portwatch|^wna$/.test(e.s), `${r.fact}: ${e.s}`);
         n++;
@@ -829,7 +834,9 @@ test('a country page prints the lines of its profile as the profile gives them, 
       gap: profile.gaps?.[0]?.text,
     };
     assert.ok(!mentions(profile.basket?.exports?.rows?.[0]?.label, outside), `${where}: the page holds the basket outside its lines`);
-    for (const [what, t] of Object.entries(strings)) assert.ok(!mentions(t), `${where}: the page holds the ${what} "${String(t).slice(0, 50)}"`);
+    // the application prints a line's own note and the warning of its table under the line, and the page does the same: a gap text that is one of them is printed there, and nowhere else
+    const underLines = ['exports', 'imports', 'production'].flatMap((list) => (profile[list] ?? []).slice(0, 5)).flatMap((e) => [e.n, e.warn]).filter(Boolean);
+    for (const [what, t] of Object.entries(strings)) assert.ok(!mentions(t) || (what === 'gap' && underLines.some((x) => x.includes(t))), `${where}: the page holds the ${what} "${String(t).slice(0, 50)}"`);
     assert.ok(!/\b(?:largest|biggest|top|main)\b/i.test(body), `${where}: a word that ranks by size`);
     assert.ok(!/companies|operators|infrastructure|balance|basket|freight/i.test(headings.join(' ')), where);
   }
