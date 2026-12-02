@@ -1,6 +1,6 @@
 /**
- * The Guide of the About window: what the screen, the Controls panel, the legend, the units, the map, the pages, Prices and History, and the phone and
- * tablet layouts say, in plain indicative sentences. Each sentence about a gesture, a button or a layout was tried in the browser when it was written.
+ * The Guide of the About window: what the screen, the Controls panel, the legend, the units, the map, the pages, Prices and History, the phone and
+ * tablet layouts and the keyboard say, in plain indicative sentences. Each sentence about a gesture, a button or a layout was tried in the browser when it was written.
  * The module
  * imports nothing, so Node runs the TypeScript file as it is (the test reads it by its path). Each hand-written entry names what it describes in
  * `covers`; guide.test.mjs builds the list of what exists from the source files and requires an entry for each. The lists that the interface
@@ -12,11 +12,26 @@ export interface GuideEntry {
   id: string;
   term: string;
   text: string;
-  /** what the entry describes: `topbar:<label>`, `place:<name>`, `dropdown:<name>`, `legend:<name>`, `units:<name>`, `map:<name>`, `page:<name>`, `prices:<name>`, `history:<name>`, `phone:<name>` or `tablet:<name>` */
+  /** what the entry describes: `topbar:<label>`, `place:<name>`, `dropdown:<name>`, `legend:<name>`, `units:<name>`, `map:<name>`, `page:<name>`, `prices:<name>`, `history:<name>`, `phone:<name>`, `tablet:<name>` or `key:<name>` */
   covers?: string;
-  /** the keys the entry describes (the keyboard section) */
+  /** the keys the entry describes (the keyboard section), by the name a keydown event gives them: 'Escape', 'ArrowUp', 'Enter', '/'; the space bar is 'Space' */
   keys?: string[];
+  /** true when no handler of the atlas holds these keys: the browser or the map library gives them (guide-keys.test.mjs checks every other key against the source) */
+  native?: boolean;
+  /** sentences printed as an ordered list under the text: what a key does first, second, and so on */
+  steps?: string[];
 }
+
+/** How a key is written on its cap, when that differs from its name. */
+export const KEY_CAP: Record<string, string> = {
+  Escape: 'Esc',
+  ArrowUp: '↑',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  PageUp: 'Page Up',
+  PageDown: 'Page Down',
+};
 
 export interface GuideSection {
   id: string;
@@ -292,6 +307,90 @@ export const GUIDE: GuideSection[] = [
         term: 'Tablet',
         text: 'On a tablet the Controls are a column at the left and the page a column at the right, as on a desktop, and the legend starts open along the bottom edge. One page is open at a time, and while it is open the Controls fold into their button at the top left, which unfolds them again.',
         covers: 'tablet:columns',
+      },
+    ],
+  },
+  {
+    id: 'keyboard',
+    title: 'Keyboard',
+    entries: [
+      {
+        id: 'key:slash',
+        term: 'Slash',
+        text: 'The slash key moves the focus to the Search field from anywhere that is not a field itself, and on a phone it opens the search over the top of the screen. In a field it types a slash. It does nothing while the About window is open or with Control, Alt or Meta held.',
+        covers: 'key:slash',
+        keys: ['/'],
+      },
+      {
+        id: 'key:escape',
+        term: 'Escape',
+        text: 'Escape closes one layer for each press and gives the focus back to the control that opened it, where there is one. Which layer closes depends on where the focus is.',
+        covers: 'key:escape',
+        keys: ['Escape'],
+        steps: [
+          'In the Search field it clears the field and the kind chosen, closes the list and leaves the field. A page or a price explorer behind it stays open. On a phone it closes the search from the field, from Cancel and from the kind chip alike.',
+          'In the About window it closes the window and nothing behind it. On the Quality tab an open reason closes first and the window with the next press.',
+          'In a Controls dropdown it folds that dropdown. A page behind it stays open, and a price explorer behind it closes too.',
+          'Anywhere else it closes the layers one for each press, in this order: the series picker of the price explorer, the price explorer, the page, the History timeline. With the price board open, the board closes together with the price explorer.',
+        ],
+      },
+      {
+        id: 'key:search',
+        term: 'In the Search field',
+        text: 'The down and up arrow keys move through the list. With a result active, Enter opens it: a kind lists its entries and any other result opens its page. Backspace in an empty field leaves the kind chosen and returns to the list of kinds.',
+        covers: 'key:search',
+        keys: ['ArrowDown', 'ArrowUp', 'Enter', 'Backspace', 'Escape'],
+      },
+      {
+        id: 'key:about-tabs',
+        term: 'In the About window',
+        text: 'With the focus on a tab, the left and right arrow keys move to the previous and the next tab and wrap around at the ends, Home goes to the first tab and End to the last. Tab and Shift+Tab stay inside the window: from its last control the focus goes to its first, and the other way round.',
+        covers: 'key:about-tabs',
+        keys: ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Tab'],
+      },
+      {
+        id: 'key:sheet',
+        term: 'On a sheet handle',
+        text: 'On a phone, with the focus on the handle of the Controls sheet or of a page, the up arrow key raises the sheet by one height and the down arrow key lowers it, between minimised, half height and full height, and it stops at each end.',
+        covers: 'key:sheet',
+        keys: ['ArrowUp', 'ArrowDown'],
+      },
+      {
+        id: 'key:chokepoint',
+        term: 'On a chokepoint marker',
+        text: 'On a chokepoint marker of the map, Enter and Space both open its page. Space does not scroll the screen or move the map.',
+        covers: 'key:chokepoint',
+        keys: ['Enter', 'Space'],
+      },
+      {
+        id: 'key:year',
+        term: 'On the Year slider',
+        text: 'The slider takes the keys a browser gives a range input: the left and down arrow keys set an earlier year and the right and up arrow keys a later one, Page Down and Page Up move by several years, Home sets the first year and End the last. The address holds the year set. Escape closes the timeline from the slider.',
+        covers: 'key:year',
+        keys: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'],
+        native: true,
+      },
+      {
+        id: 'key:map',
+        term: 'On the map',
+        text: 'With the map focused, the arrow keys pan it and the plus and minus keys zoom in and out. With Shift held, the left and right arrow keys rotate the map and the up and down arrow keys tilt it.',
+        covers: 'key:map',
+        keys: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-', 'Shift'],
+        native: true,
+      },
+      {
+        id: 'key:tab',
+        term: 'Tab',
+        text: 'Tab and Shift+Tab move the focus through the screen in this order: the link “Skip to controls”, the top bar, the Controls, the page and the price explorer or the timeline when they are open, the link “Skip map markers”, the map with its markers, the zoom buttons, the Reset view button and the legend. “Skip to controls” moves the focus to the Controls panel and “Skip map markers” moves it past the markers to the zoom buttons.',
+        covers: 'key:tab',
+        keys: ['Tab'],
+      },
+      {
+        id: 'key:page-focus',
+        term: 'Focus on a new page',
+        text: 'A page opened with Enter or Space, from a chokepoint marker or from a Search result, takes the focus to its heading once it has loaded, so that the next Tab reads the page. A page opened by a click does not move the focus.',
+        covers: 'key:page-focus',
+        keys: ['Enter', 'Space'],
       },
     ],
   },

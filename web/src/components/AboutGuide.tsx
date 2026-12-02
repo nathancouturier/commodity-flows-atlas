@@ -1,13 +1,13 @@
 /**
  * The Guide tab of the About window: a reference for the screen, the Controls panel, the legend, the units, the map, the pages, Prices and History,
- * and the phone and tablet layouts. The hand-written sentences are in
+ * the phone and tablet layouts and the keyboard. The hand-written sentences are in
  * lib/guide.ts; everything the interface already holds (the layers, the infrastructure types, the colour options, the families, the legend's own
  * words and swatches) is printed here from the constants themselves, so that no list is typed twice.
  */
 import type { ComponentChildren } from 'preact';
 import { FAMILY_COLOR, FAMILY_LABEL } from '../lib/format';
 import { SEGMENT_LABEL } from '../lib/freight';
-import { GUIDE, UNIT_BASE, UNIT_SYMBOL, type GuideEntry, type GuideSection } from '../lib/guide';
+import { GUIDE, KEY_CAP, UNIT_BASE, UNIT_SYMBOL, type GuideEntry, type GuideSection } from '../lib/guide';
 import type { StatusClass } from '../lib/infra';
 import { LEGEND, mixedTitle, rampCaption } from '../lib/legendText';
 import { statusRingSvg } from '../lib/palette';
@@ -91,7 +91,21 @@ function PlainSection(props: { section: GuideSection }) {
       <dl class="guide-dl">
         {props.section.entries.map((e) => (
           <Row key={e.id} term={e.term}>
+            {e.keys && (
+              <span class="guide-kbds">
+                {e.keys.map((k) => (
+                  <kbd key={k}>{KEY_CAP[k] ?? k}</kbd>
+                ))}
+              </span>
+            )}
             {e.text}
+            {e.steps && (
+              <ol class="guide-steps">
+                {e.steps.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ol>
+            )}
             {e.covers && EXTRA[e.covers]?.()}
           </Row>
         ))}

@@ -288,6 +288,36 @@
   color: var(--ink-0);
 }
 
+/* the keys of an entry of the keyboard section, as caps in a row above its sentences, and the order of what Escape closes */
+.guide-kbds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 5px;
+}
+
+.about-body kbd {
+  min-width: 18px;
+  padding: 1px 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 5px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink-1);
+}
+
+.about-body ol.guide-steps {
+  margin: 6px 0 0;
+  padding-left: 1.3em;
+  max-width: none;
+}
+
+.about-body .guide-steps li {
+  margin: 4px 0 0;
+}
+
 .about-body h4.guide-sub {
   margin: 12px 0 4px;
   font-size: var(--fs-sm);
