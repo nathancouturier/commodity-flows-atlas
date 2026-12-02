@@ -132,10 +132,11 @@ test('over the published files, the base of each series from several window star
     else if (dated.every((q) => q.t === dated[0].t)) assert.equal(note, ` (${dated[0].label})`);
     else for (const q of dated) assert.ok(note.includes(`${q.name} ${q.label}`), `${q.name} is named with its date`);
   }
-  const rice = files[4];
-  assert.ok(rice.v.some((q) => q === 0), 'the control: a published series that holds a zero');
-  const at = baseIndexes([rice], 0)[0];
-  assert.ok(rice.v[at] > 0, 'its base is never a zero');
+  // whatever the published values are (a month without a quotation is a missing value, and a made series with a zero is tried above): a base is a number and not zero
+  for (const s of files) {
+    const at = baseIndexes([s], 0)[0];
+    if (at >= 0) assert.ok(typeof s.v[at] === 'number' && s.v[at] !== 0, `${s.meta.name}: its base is never a zero or a missing value`);
+  }
 });
 
 test('the drawer reads the base and its sentence from the module, and holds no second copy of the rule', () => {
