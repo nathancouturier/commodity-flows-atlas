@@ -54,6 +54,23 @@ FACTORS = {
 }
 
 
+# The words that name the source of a factor in the sentence under a chosen unit: factor name -> (the words, the host that the page of the factor, or one
+# of the pages it also lists, must have). Typed once; build() refuses a label whose host is not one of the factor's own pages, so that a sentence never
+# names a source that the file does not hold. The bushels carry the handbook's name in their own sentence (bushel() below).
+SOURCE_WORDS = {
+    "kg_per_lb": ("NIST SP 811", "nist.gov"),
+    "kg_per_tonne": ("NIST SP 811", "nist.gov"),
+    "lb_per_short_ton": ("NIST SP 811", "nist.gov"),
+    "g_per_troy_oz": ("Wikipedia", "wikipedia.org"),
+    "gal_per_bbl": ("EIA", "eia.gov"),
+    "btu_it_j": ("NIST SP 811", "nist.gov"),
+    "j_per_kwh": ("NIST SP 811", "nist.gov"),
+}
+# what the window says of the megawatt hour besides its factor: the factor turns an energy into an energy, and the atlas does not turn a gross heating
+# value into a net one (METHODOLOGY section 7, "Assumptions, named as such")
+MWH_BASIS = "no conversion between gross and net heating value"
+
+
 class UnitsError(Exception):
     pass
 
@@ -90,7 +107,7 @@ def assumption(ratio, what):
 def groups():
     lb_kg = f("kg_per_lb")
     t_kg = f("kg_per_tonne")
-    lb_text = f"1 lb = {num(lb_kg)} kg"
+    lb_text = f"1 lb = {num(lb_kg)} kg ({SOURCE_WORDS['kg_per_lb'][0]})"
     cents_text = f"{lb_text}; 1 USD = {CENTS_PER_USD} US cents"
 
     def bushel(name):
@@ -106,27 +123,27 @@ def groups():
         {"id": "grain-56", "from": "USD/t", "ids": ["maize-m", "sorghum-m", "sorghum-a"], "alts": [bushel("bushel_lb_56")]},
         {"id": "grain-48", "from": "USD/t", "ids": ["barley-m", "barley-a"], "alts": [bushel("bushel_lb_48")]},
         {"id": "softs-kg", "from": "USD/kg", "ids": ["cocoa-m", "arabica-m", "robusta-m", "cotton-m", "sugar-m", "sugar-eu-m", "sugar-us-m"],
-         "alts": [alt("t", "USD/t", t_kg, "definition", ["kg_per_tonne"], f"1 t = {num(t_kg)} kg"),
+         "alts": [alt("t", "USD/t", t_kg, "definition", ["kg_per_tonne"], f"1 t = {num(t_kg)} kg ({SOURCE_WORDS['kg_per_tonne'][0]})"),
                   alt("clb", "US cents/lb", CENTS_PER_USD * lb_kg, "definition", ["kg_per_lb"], cents_text)]},
         {"id": "soyoil", "from": "USD/t", "ids": ["soyoil-m"],
          "alts": [alt("clb", "US cents/lb", CENTS_PER_USD * lb_kg / t_kg, "definition", ["kg_per_lb", "kg_per_tonne"], cents_text)]},
         {"id": "precious", "from": "USD/troy oz", "ids": ["gold-m", "silver-m", "platinum-m", "imf-palladium-m", "usgs-palladium-a", "usgs-rhodium-a"],
-         "alts": [alt("g", "USD/g", 1 / f("g_per_troy_oz"), "definition", ["g_per_troy_oz"], f"1 troy oz = {num(f('g_per_troy_oz'))} g")]},
+         "alts": [alt("g", "USD/g", 1 / f("g_per_troy_oz"), "definition", ["g_per_troy_oz"], f"1 troy oz = {num(f('g_per_troy_oz'))} g ({SOURCE_WORDS['g_per_troy_oz'][0]})")]},
         {"id": "crude", "from": "USD/bbl", "ids": ["brent-d", "wti-d", "brent-m", "wti-m", "dubai-m", "crude-avg-m"],
          "alts": [alt("t", "USD/t", f("bbl_per_t_crude"), "assumption", ["bbl_per_t_crude"],
                       assumption(f("bbl_per_t_crude"), "EIA data for United States crude, 1980 to 1999; other crudes differ"))]},
         {"id": "products", "from": "USD/gal", "ids": ["nyh-gasoline-d", "nyh-heatingoil-d", "nyh-ulsd-d", "usgc-jet-d", "usgc-gasoline-d", "la-rbob-d", "usgc-ulsd-d", "la-carb-d"],
-         "alts": [alt("bbl", "USD/bbl", f("gal_per_bbl"), "definition", ["gal_per_bbl"], f"1 bbl = {num(f('gal_per_bbl'))} US gal")]},
+         "alts": [alt("bbl", "USD/bbl", f("gal_per_bbl"), "definition", ["gal_per_bbl"], f"1 bbl = {num(f('gal_per_bbl'))} US gal ({SOURCE_WORDS['gal_per_bbl'][0]})")]},
         {"id": "propane", "from": "USD/gal", "ids": ["propane-mb-d"],
-         "alts": [alt("bbl", "USD/bbl", f("gal_per_bbl"), "definition", ["gal_per_bbl"], f"1 bbl = {num(f('gal_per_bbl'))} US gal"),
+         "alts": [alt("bbl", "USD/bbl", f("gal_per_bbl"), "definition", ["gal_per_bbl"], f"1 bbl = {num(f('gal_per_bbl'))} US gal ({SOURCE_WORDS['gal_per_bbl'][0]})"),
                   alt("t", "USD/t", f("gal_per_bbl") * f("bbl_per_t_lpg"), "assumption", ["gal_per_bbl", "bbl_per_t_lpg"],
                       assumption(f("bbl_per_t_lpg"), "EIA data for United States LPG, 1980 to 2019; propane is one part of that mix"))]},
         {"id": "gas", "from": "USD/MMBtu", "ids": ["hh-d", "hh-m", "ttf-m", "lng-japan-m"],
          "alts": [alt("mwh", "USD/MWh", CN.MMBTU_PER_MWH, "definition", ["btu_it_j", "j_per_kwh"],
-                      f"1 MWh = {num(CN.MMBTU_PER_MWH, 5)} million Btu")]},
+                      f"1 MWh = {num(CN.MMBTU_PER_MWH, 5)} million Btu ({SOURCE_WORDS['btu_it_j'][0]}); {MWH_BASIS}")]},
         {"id": "ammonia", "from": "USD/short ton", "ids": ["usgs-ammonia-a", "eia-metcoal-export-a"],
          "alts": [alt("t", "USD/t", t_kg / (f("lb_per_short_ton") * lb_kg), "definition", ["lb_per_short_ton", "kg_per_lb", "kg_per_tonne"],
-                      f"1 short ton = {num(f('lb_per_short_ton'))} lb = {num(f('lb_per_short_ton') * lb_kg / t_kg)} t")]},
+                      f"1 short ton = {num(f('lb_per_short_ton'))} lb = {num(f('lb_per_short_ton') * lb_kg / t_kg)} t ({SOURCE_WORDS['lb_per_short_ton'][0]})")]},
         {"id": "lb-metals", "from": "USD/lb", "ids": ["usgs-cobalt-spot-a", "usgs-cobalt-lme-a", "usgs-ferrochromium-a"],
          "alts": [alt("t", "USD/t", t_kg / lb_kg, "definition", ["kg_per_lb", "kg_per_tonne"], lb_text)]},
         {"id": "cents-lb", "from": "US cents/lb", "ids": ["usgs-ferrosilicon-75-a"],
@@ -175,6 +192,12 @@ def build(index_path=INDEX):
                     raise UnitsError(f"group {g['id']}: {a['id']} names the factor {n}, which does not exist")
                 if n not in used:
                     used.append(n)
+    for n in used:
+        if n in SOURCE_WORDS:
+            words, host = SOURCE_WORDS[n]
+            doc = factor_doc(n)
+            if not any(host in u for u in [doc["page"]] + doc.get("also", [])):
+                raise UnitsError(f"the factor {n} is cited as '{words}', and neither its page nor the pages it also lists are on {host}")
     return {"format": FORMAT, "factors": {n: factor_doc(n) for n in sorted(used)}, "groups": gs}
 
 

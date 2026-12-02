@@ -1751,7 +1751,7 @@ totals of the series by year are the same for every country: they are in one fil
   molybdic oxide, 57% molybdenum content) and the three kinds of natural graphite (flake, lump and chip, amorphous: average unit values of imports), all in the file's section
   of United States salient statistics, which the series names say ("US"). Each is attached to its page, and a note under the price button says which
   product of the page it is the price of (the ferro-alloys page: ferro-chromium and 75% ferrosilicon, no series for the other alloys). Three
-  more rows of the same file, added in the sixth release, are each the price of one product of its page and in the file's own unit: elemental sulphur (US dollars per metric ton, "free on board,
+  more rows of the same file, added in the sixth release, are each one product of its page and in the file's own unit: the annual unit value of elemental sulphur (US dollars per metric ton, "free on board,
   mine and (or) plant", the sulphur page), ammonia (US dollars per short ton, "free on board Gulf Coast", source Green Markets: no conversion to the metric ton; the
   urea page, whose own price is the Pink Sheet's urea) and ferrosilicon with 75% silicon (US cents per pound of silicon, source S&P Global Platts Metals Week, mean import
   prices based on monthly averages; the ferro-alloys page, after ferro-chromium). A year is marked estimated only where its own row's Notes carry the segment
@@ -1821,11 +1821,13 @@ totals of the series by year are the same for every country: they are in one fil
   same line, as the commodity pages call the same ratio (section 10): 7.33 barrels per tonne of crude oil, which is EIA's ratio of its own series for United States crude, 1980
   to 1999, applied to Brent, WTI, Dubai and the average of the three, and 11.60 barrels per tonne of liquefied petroleum gases, EIA's ratio for United States LPG consumption,
   applied to Mont Belvieu propane alone, which is one part of that mix; with 42 gallons to the barrel, a tonne of propane is 487.2 gallons.
-  *Assumptions, named as such.* The two barrels-per-tonne ratios above; the weight of the bushel of the grain each series prices (no claim that every market, or every moisture, uses
-  these weights: Wikipedia gives wheat at 13.5%, maize at 15.5% and soybeans at 13% moisture); and one heating-value basis on both sides of a million Btu and a megawatt hour: the
-  international table Btu and the exact kilowatt hour give 3.412141 million Btu to the megawatt hour, which EIA's 3,412 Btu to the kilowatthour matches within 0.01%
-  (3.412141 / 3.412 = 1.0000414), and EIA says that "the Btu content of fuels varies slightly from country to country because the fuels come from different places", so the
-  atlas does not say that the Btu of a series and the megawatt hour of a hub are on one basis.
+  *Assumptions, named as such.* The assumptions of the atlas are the two barrels-per-tonne ratios above. The weights of the bushels are conventions of the trade, from the handbook that
+  the file names (no claim that every market, or every moisture, uses these weights: Wikipedia gives wheat at 13.5%, maize at 15.5% and soybeans at 13% moisture). The factor from a
+  million Btu to a megawatt hour is a definition: the international table Btu (to the seven digits NIST prints) and the exact kilowatt hour give 3.412141 million Btu to the megawatt
+  hour, which EIA's 3,412 Btu to the kilowatthour matches within 0.01% (3.412141 / 3.412 = 1.0000414). What the factor does not settle is the heating value: the atlas converts on the
+  heating-value basis of the series and does not convert between gross and net, and EIA says that "the Btu content of fuels varies slightly from country to country because the fuels
+  come from different places", so the atlas does not say that the Btu of a series and the megawatt hour of a hub are on one basis; the sentence of the Units window for the megawatt hour
+  says that no conversion is made between gross and net heating value. Each sentence of the window names the source of its factor (NIST SP 811, EIA, Wikipedia or the handbook).
   *The recorded search for a ratio of barrels to tonnes of a named crude or of propane* (2 December 2026; the EIA page is the copy saved on 1 December): EIA's "Units and
   calculators explained" gives the 42 gallons of a barrel and the 3,412 Btu of a kilowatthour and no number of barrels per tonne. Wikipedia, "Barrel (unit)"
   (https://en.wikipedia.org/wiki/Barrel_(unit)): "Since different varieties of petroleum have different densities, however, there is not a single conversion between mass and
@@ -2032,7 +2034,7 @@ totals of the series by year are the same for every country: they are in one fil
 - **Freshness.** The weekly job (Wednesday evening, with a second try on Thursday morning: EIA
   publishes the daily files on Wednesday with data to Tuesday) rejects a Pink Sheet workbook in which
   a mapped column, a description row or an index column is missing (headers are matched without their
-  asterisks and spaces), and after each build records in `data/_status/updates.json` every series
+  asterisks and spaces), and after each build records in `data/_status/updates.json` every series of the Pink Sheet, the EIA and the freight indicators
   whose last observation did not advance as fast as its cadence allows: a daily series more than 21
   days old or 120 days behind the newest of its source, a monthly series once the next month is overdue
   or 6 months behind the newest of its source. A late series is also marked "late" in the drawer and on
@@ -2040,7 +2042,7 @@ totals of the series by year are the same for every country: they are in one fil
   months, or 120 days for a daily one, behind the newest series of its own source) is marked
   `closed` by the build: it is recorded once in the status of its source (state `closed`, with its last
   period), listed as closed, hidden from the board and no longer checked; a series that is only late
-  keeps raising its alert. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
+  keeps raising its alert. The four series of the IMF are read by hand: the page marks them late by the same rule, and no job records it. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
   than its alert threshold (three for a weekly source) shows the badge "Retrying", with the note that the last check did not complete, and
   its family line says "retrying"; at the threshold the badge reads "Check failing". The annual job rebuilds the prices after a new USGS edition. On a price
   chart an event that names commodities is shown when one of them is charted, or when an alert that covers
@@ -2074,8 +2076,8 @@ totals of the series by year are the same for every country: they are in one fil
   explicitly along with the required source citation."; the same page says "The IMF prohibits bulk download of information by automated technology without explicit permission and
   reserves the right to terminate access to its Sites or Content.", "IMF written permission must be obtained for other uses, including: Copying or downloading IMF Content in any
   systematic way." and "For material not attributed to the IMF, users should obtain permission directly from the respective third-party copyright holder." The credit line is the
-  IMF's own form: "Source: International Monetary Fund, Primary Commodity Price System (PCPS), https://data.imf.org/en/datasets/IMF.RES:PCPS" (the About window, the registry, the
-  source line of each chart). *No scheduled request, and no download.* The page does not define "bulk" or "systematic", and the atlas does not read them for the IMF. The owner was
+  IMF's own form: "Source: International Monetary Fund, Primary Commodity Price System (PCPS), https://data.imf.org/en/datasets/IMF.RES:PCPS" (the full line is in the About window; the registry names the publisher and the
+  dataset, and the source line of a chart names "IMF Primary Commodity Price System (PCPS)"). *No scheduled request, and no download.* The page does not define "bulk" or "systematic", and the atlas does not read them for the IMF. The owner was
   asked on 1 December 2026 whether one request a month, credited, is acceptable and has not answered: a choice made without the owner, listed in `PROGRESS.md`, is that no job
   asks the IMF for anything (no script of the repository makes a request to an IMF host). A person asks the IMF's data service once, saves
   the answer, and reads it with `imf_pcps.py --from-file` (`docs/UPDATING.md`); the command refuses an answer of another shape, one that returns less than the cache already holds
@@ -2135,11 +2137,11 @@ totals of the series by year are the same for every country: they are in one fil
   the single source: the builder copies the type, id and name of each asset that lists a series into the `at` field of the series' entry in `data/prices/index.json` at every
   build, and the drawer prints at most two places. Nothing is typed twice, and a check reads the index and the lists against each other both ways. The asset pages already list the
   series quoted at them ("Price series quoted at this place"); the line is the way back. Series with a place: WTI (Cushing), propane (Mont Belvieu), gasoline, heating oil and
-  ultra-low sulphur diesel of New York Harbor (the port of New York / New Jersey), Los Angeles RBOB gasoline and CARB diesel (Los Angeles / Long Beach), Australian and South African
+  ultra-low sulphur diesel of New York Harbor (the port of New York / New Jersey), Australian and South African
   thermal coal (Newcastle, Richards Bay) and four Rotterdam prices (rapeseed oil, soybean meal, sunflower oil, palm kernel oil); a test holds, for each asset, the words of the series'
   definition that name the place. Series left without a place, read from their definitions: Henry Hub gas ("Henry Hub", a pricing point on a pipeline system that no asset of the
   atlas stands for), the Thai and Vietnamese rice prices ("f.o.b. Bangkok", "f.o.b. Hanoi": no asset of those names exists), TTF ("Netherlands Title Transfer Facility", a trading
-  point with no place), the US Gulf Coast series (a coast, not a point), Brent ("Europe Brent Spot Price FOB") and Dubai (no place), iron ore ("c.f.r. China"), silver ("London
+  point with no place), the US Gulf Coast series (a coast, not a point), Los Angeles RBOB gasoline and CARB diesel (the EIA defines "Los Angeles" as the location "specified in either spot or futures contracts for delivery of a product in any port city in southern California", wider than the port of Los Angeles / Long Beach, so the atlas names no port as their place), Brent ("Europe Brent Spot Price FOB") and Dubai (no place), iron ore ("c.f.r. China"), silver ("London
   afternoon fixing") and gold (an average of daily rates), potash ("Brazil CFR granular spot price"; the source's description gives it from January 2020 and names f.o.b. Vancouver
   before) and palm oil ("Malaysia"), and the IMF, USGS, EIA coal and LME series, whose definitions name no point or a country. The audit asked for about forty places. The ports of
   Fujairah, Qingdao and Vancouver exist as assets but no series' definition names them, so no list links them; no asset of Zurich or of the warehouses of the LME exists, and the
@@ -2356,7 +2358,7 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   (elemental sulphur and the sulphur in sulphuric acid): it is not the tonnage of the traded product. NPK has no production
   table: no free file loaded by the atlas gives it (FAOSTAT's fertiliser tables by nutrient are not loaded yet). The
   World Bank Pink Sheet has prices for phosphate rock, DAP, TSP, urea and potassium chloride only; the pages say that
-  there is no free series for the other products, NPK included (the sulphur page has the USGS annual price of elemental sulphur and the urea page
+  there is no free series for the other products, NPK included (the sulphur page has the USGS annual unit value of elemental sulphur and the urea page
   the USGS annual price of ammonia, section 7). A product that matters to a second page has
   one line on that page that names the first and links to it (`see` in the page file).
   Ports of the liquids and of sulphur: only a gateway row that names the group counts as "page names the cargo", so a

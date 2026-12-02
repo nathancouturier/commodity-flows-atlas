@@ -36,23 +36,42 @@ function metaOf(id) {
   return { doc, dp, m: { freq: doc.freq, ...(dp == null ? {} : { dp }) } };
 }
 
-test('a daily series is printed with the decimals its file holds: propane has more than a price format gives', () => {
-  const { doc, dp, m } = metaOf('propane-mb-d');
+// An example is chosen by a property, from the index in its order, and what is asserted is that the page prints what its file gives: the weekly and
+// monthly jobs rewrite the values and the decimals of the series, never the rule. With no series of the property the test is skipped, not failed.
+const index = JSON.parse(read('../../data/prices/index.json'));
+const cache = new Map();
+const info = (id) => {
+  if (!cache.has(id)) cache.set(id, metaOf(id));
+  return cache.get(id);
+};
+function pick(want) {
+  for (const e of index) {
+    if (e.hidden) continue;
+    const i = info(e.id);
+    if (want(e, i)) return { id: e.id, ...i };
+  }
+  return null;
+}
+const numbers = (doc) => doc.v.filter((x) => x != null);
+
+test('a daily series with more decimals than the price format gives is printed with all those its file holds', (t) => {
+  const pickedS = pick((e, i) => e.freq === 'D' && i.dp > 2 && numbers(i.doc).some((x) => x >= 1 && decimals(x) === i.dp));
+  if (!pickedS) return t.skip('no daily series publishes more than two decimals');
+  const { doc, dp, m } = pickedS;
   const v = lastOf(doc.v);
   const out = fmtSeriesValue(m, v);
   assert.equal(out, written(v, dp));
-  assert.ok(dp > 2, 'the file publishes more decimals than the price format prints');
   assert.equal(out.split('.')[1].length, dp);
-  // from 1 up the price format gives two decimals: a quote of the file with three loses its last digit there and keeps it here
+  // from 1 up the price format gives two decimals: a quote of the file with more loses its last digit there and keeps it here
   const above = doc.v.find((x) => x != null && x >= 1 && decimals(x) === dp);
-  assert.ok(above != null, 'the file holds a quote of 1 or more with all its decimals');
   assert.equal(fmtSeriesValue(m, above), written(above, dp));
   assert.notEqual(fmtSeriesValue(m, above), fmtPrice(above));
 });
 
-test('a monthly series of whole numbers is printed with none: aluminium has no ".00"', () => {
-  const { doc, dp, m } = metaOf('aluminium-m');
-  assert.equal(dp, 0, 'the Pink Sheet publishes aluminium in whole dollars');
+test('a monthly series of whole numbers is printed with none: no ".00"', (t) => {
+  const picked = pick((e, i) => e.freq === 'M' && i.dp === 0 && Math.abs(lastOf(i.doc.v)) >= 1 && Math.abs(lastOf(i.doc.v)) < 10000);
+  if (!picked) return t.skip('no monthly series of whole numbers below 10,000');
+  const { doc, m } = picked;
   const v = lastOf(doc.v);
   const out = fmtSeriesValue(m, v);
   assert.equal(out, written(v, 0));
@@ -60,21 +79,23 @@ test('a monthly series of whole numbers is printed with none: aluminium has no "
   assert.ok(fmtPrice(v).endsWith('.00'), 'the price format would have added two decimals');
 });
 
-test('a monthly series of two decimals keeps two, not the three the price format gives below 1: sugar', () => {
-  const { doc, dp, m } = metaOf('sugar-m');
+test('a monthly series of two decimals keeps two, not the three the price format gives below 1', (t) => {
+  const picked = pick((e, i) => e.freq === 'M' && i.dp === 2 && numbers(i.doc).some((x) => Math.abs(x) < 1));
+  if (!picked) return t.skip('no monthly series of two decimals holds a value below 1');
+  const { doc, dp, m } = picked;
   const v = lastOf(doc.v);
   assert.equal(fmtSeriesValue(m, v), written(v, dp));
   assert.equal(fmtSeriesValue(m, v).split('.')[1].length, dp);
   const below = doc.v.find((x) => x != null && Math.abs(x) < 1);
-  assert.ok(below != null, 'the file holds a value below 1');
   assert.equal(fmtSeriesValue(m, below).split('.')[1].length, dp, 'below 1 as well');
   assert.equal(fmtPrice(below).split('.')[1].length, 3, 'the price format, which the series without dp keep, gives three there');
 });
 
-test('a negative price is written with the true minus sign, in a series and in a price', () => {
-  const { doc, dp, m } = metaOf('wti-d');
-  const lo = Math.min(...doc.v.filter((x) => x != null));
-  assert.ok(lo < 0, 'WTI closed below zero once');
+test('a negative price is written with the true minus sign, in a series and in a price', (t) => {
+  const picked = pick((e, i) => i.dp != null && numbers(i.doc).some((x) => x < 0));
+  if (!picked) return t.skip('no series of the index has gone below zero');
+  const { doc, dp, m } = picked;
+  const lo = Math.min(...numbers(doc));
   const out = fmtSeriesValue(m, lo);
   assert.equal(out, written(lo, dp));
   assert.ok(out.startsWith(MINUS) && !out.includes('-'));
@@ -84,11 +105,12 @@ test('a negative price is written with the true minus sign, in a series and in a
   assert.equal(fmtPrice(5), '5.00');
 });
 
-test('an annual series keeps the rule of the value itself: a stored x.0 has no decimals and a value with two keeps two (palladium)', () => {
-  const { doc } = metaOf('usgs-palladium-a');
+test('an annual series keeps the rule of the value itself: a stored x.0 has no decimals and a value with two keeps two', (t) => {
+  const picked = pick((e, i) => e.freq === 'A' && numbers(i.doc).some((x) => decimals(x) === 0) && numbers(i.doc).some((x) => decimals(x) === 2));
+  if (!picked) return t.skip('no annual series holds both a whole value and a value of two decimals');
+  const { doc } = picked;
   const whole = doc.v.find((x) => x != null && decimals(x) === 0);
   const two = doc.v.find((x) => x != null && decimals(x) === 2);
-  assert.ok(whole != null && two != null, 'the file holds both kinds of value');
   // with no dp, and with a dp that would invent decimals (what the builder writes for the file is its largest count)
   for (const m of [{ freq: 'A' }, { freq: 'A', dp: published(doc.v) }, { freq: 'A', dp: 3 }]) {
     assert.equal(fmtSeriesValue(m, whole), written(whole, 0), JSON.stringify(m));
@@ -103,8 +125,10 @@ test('an annual series keeps the rule of the value itself: a stored x.0 has no d
   }
 });
 
-test('a series with no dp is printed as a price is: gscpi has six decimals in its file and none is published', () => {
-  const { doc, dp, m } = metaOf('gscpi-m');
+test('a series with no dp is printed as a price is: its file holds more than three decimals and none is published', (t) => {
+  const picked = pick((e, i) => i.dp == null && numbers(i.doc).length > 0);
+  if (!picked) return t.skip('no series holds more than three decimals');
+  const { doc, dp, m } = picked;
   assert.equal(dp, null, 'the file holds more than three decimals');
   assert.ok(!('dp' in m));
   for (const v of doc.v) if (v != null) assert.equal(fmtSeriesValue(m, v), fmtPrice(v));

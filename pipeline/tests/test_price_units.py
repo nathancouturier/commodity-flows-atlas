@@ -191,6 +191,38 @@ class Factors(unittest.TestCase):
         self.assertIn("1980 to 2019", ALTS[("propane", "t")]["text"])
         self.assertIn("1980 to 2019", CN.EIA_RATIOS["BARRELS_PER_TONNE_LPG"]["what"])
 
+    def test_the_sentence_of_a_definition_or_a_convention_names_the_source_of_its_factor(self):
+        hosts = {"NIST SP 811": "nist.gov", "EIA": "eia.gov", "Wikipedia": "wikipedia.org", "USDA ERS Handbook 697": "ers.usda.gov"}
+        for (g, a), alt in ALTS.items():
+            if alt["kind"] == "assumption":
+                continue
+            named = [w for w in hosts if f"({w})" in alt["text"] or f"({w};" in alt["text"]]
+            self.assertEqual(len(named), 1, f"{g}/{a}: the sentence names no source, or two: {alt['text']}")
+            # the source named is a page the file holds for one of the factors of the alternative
+            pages = [u for n in alt["by"] for u in [DOC["factors"][n]["page"], *DOC["factors"][n].get("also", [])]]
+            self.assertTrue(any(hosts[named[0]] in u for u in pages), f"{g}/{a}: {named[0]} is not a page of its factors")
+            # the word of the kind is printed once: a convention's own sentence says so, and the window adds the word only to the others
+            self.assertLessEqual(alt["text"].count(alt["kind"]), 1, f"{g}/{a}")
+
+    def test_the_megawatt_hour_says_its_heating_value_basis_and_stays_a_definition(self):
+        alt = ALTS[("gas", "mwh")]
+        self.assertEqual(alt["kind"], "definition")
+        self.assertIn("no conversion between gross and net heating value", alt["text"])
+        self.assertEqual([DOC["factors"][n]["kind"] for n in alt["by"]], ["definition", "definition"])
+        # what the factor says of itself is what NIST prints: seven digits, and no claim that the figure is exact
+        what = DOC["factors"]["btu_it_j"]["what"]
+        self.assertIn("seven digits", what)
+        self.assertNotIn("exact", what)
+
+    def test_a_source_label_whose_host_is_not_a_page_of_the_factor_is_refused(self):
+        saved = U.SOURCE_WORDS["kg_per_lb"]
+        try:
+            U.SOURCE_WORDS["kg_per_lb"] = ("EIA", "eia.gov")
+            with self.assertRaises(U.UnitsError):
+                U.build()
+        finally:
+            U.SOURCE_WORDS["kg_per_lb"] = saved
+
 
 def run_quietly(*args, **kw):
     """units.run prints what it did; a test keeps that out of its own output."""

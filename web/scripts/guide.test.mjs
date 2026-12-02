@@ -620,7 +620,8 @@ test('every button, field and block of the price explorer that has a name is nam
   for (const w of ['last value', 'change', 'low', 'high']) assert.ok(priceText['prices:stats'].includes(w), `the entry on the statistics names the tile "${w}"`);
   assert.match(priceDrawer, /aria-label="Close price explorer"/);
   assert.match(priceDrawer, /Quoted at\{' '\}/);
-  assert.match(priceDrawer, /<span>What the price measures<\/span>/);
+  assert.match(priceDrawer, /<span>\{`What the \$\{word\} measures`\}<\/span>/);
+  assert.match(priceDrawer, /const word = data\.some\(\(d\) => d\.meta\.kind\) \? 'series' : 'price';/);
   assert.match(priceAnalysisSource, /export const VOL_LABEL = 'Volatility';/);
   assert.match(priceAnalysisSource, /export const SEASON_LABEL = 'Seasonal pattern';/);
   assert.match(priceDrawer, /<Tile label="Last"/);

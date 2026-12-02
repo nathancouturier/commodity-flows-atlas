@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { altsOf, convLabel, convertUnit, SIG_ASSUMED, SIG_FIXED } from '../src/lib/priceUnits.ts';
+import { altsOf, convLabel, convertUnit, kindWord, SIG_ASSUMED, SIG_FIXED } from '../src/lib/priceUnits.ts';
 import { fmtSeriesValue } from '../src/lib/priceFormat.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -133,32 +133,50 @@ test('the figure printed has at most four significant digits (two for an assumpt
   }
 });
 
-test('the copper example: the last published value times the factor, to four significant digits, is what is printed', () => {
-  const alt = altsOf(units, 'copper-m').find((a) => /lb/.test(a.u));
-  assert.ok(alt, 'copper has a unit in pounds');
-  const s = loaded('copper-m');
-  const c = convertUnit(s, alt);
+// The two examples below are chosen by property from the table and the index (the first monthly series, in the table's order, whose decimals and
+// factor have the property): the weekly and monthly jobs rewrite the values and the decimals of the series, so no series is named and no decimal count
+// is typed. What is asserted is that the page prints what the file and the factor give.
+/** the decimals that the source's step allows once scaled, and those that four significant digits allow, for the last value of a converted series */
+function allowed(s, alt) {
   const v = lastOf(s.v) * alt.k;
-  // worked from the file: whole dollars a tonne are four decimals a pound, and four digits are fewer
-  const fourDigits = Number(v.toPrecision(4));
-  const decs = Math.max(0, 3 - Math.floor(Math.log10(fourDigits)));
-  assert.equal(s.meta.dp, 0, 'the Pink Sheet publishes copper in whole dollars');
-  assert.ok(decs <= Math.ceil(-Math.log10(alt.k)), 'the digits, not the source step, decide here');
-  assert.equal(fmtSeriesValue(c.meta, lastOf(c.v)), fourDigits.toFixed(decs).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+  const byStep = Math.max(0, Math.ceil(-Math.log10(10 ** -s.meta.dp * alt.k) - 1e-9));
+  const bySig = Math.max(0, 3 - Math.floor(Math.log10(Number(v.toPrecision(4)))));
+  return { v, byStep, bySig };
+}
+function example(want) {
+  for (const g of groups) {
+    for (const id of g.ids) {
+      const m = byId.get(id);
+      if (m.freq !== 'M') continue;
+      const s = loaded(id);
+      if (s.meta.dp == null || lastOf(s.v) == null || !(lastOf(s.v) > 0)) continue;
+      for (const alt of g.alts) {
+        if (alt.kind === 'assumption') continue;
+        const a = allowed(s, alt);
+        if (want(s, alt, a)) return { id, s, alt, a };
+      }
+    }
+  }
+  return null;
+}
+
+test('a converted monthly series whose digits decide: the last published value times the factor, to four significant digits, is what is printed', (t) => {
+  const e = example((s, alt, a) => s.meta.dp === 0 && alt.k < 1 && a.bySig <= a.byStep);
+  if (!e) return t.skip('no monthly series of whole numbers has a unit that four digits settle');
+  const { s, alt, a } = e;
+  const c = convertUnit(s, alt);
+  const fourDigits = Number(a.v.toPrecision(4));
+  assert.equal(fmtSeriesValue(c.meta, lastOf(c.v)), fourDigits.toFixed(a.bySig).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
 });
 
-test('sugar: two decimals a kilogram are one decimal a pound-cent, not the four digits the figure could show', () => {
-  const alt = altsOf(units, 'sugar-m').find((a) => /cents/.test(a.u));
-  assert.ok(alt, 'sugar has a unit in US cents a pound');
-  const s = loaded('sugar-m');
-  assert.equal(s.meta.dp, 2, 'the Pink Sheet publishes sugar with two decimals');
+test('a converted monthly series whose source step decides: fewer decimals than the published series has, not the four digits the figure could show', (t) => {
+  const e = example((s, alt, a) => s.meta.dp >= 1 && alt.k > 1 && Math.min(a.byStep, a.bySig) < s.meta.dp);
+  if (!e) return t.skip('no monthly series of decimals has a unit whose scaled step is coarser than its own');
+  const { s, alt, a } = e;
   const c = convertUnit(s, alt);
-  const v = lastOf(c.v);
-  const byStep = Math.ceil(-Math.log10(0.01 * alt.k));
-  const bySig = Math.max(0, 3 - Math.floor(Math.log10(Number(v.toPrecision(4)))));
-  const want = Math.min(byStep, bySig);
+  const want = Math.min(a.byStep, a.bySig);
   assert.ok(want < s.meta.dp, 'fewer decimals than the published series has, for the scaled figure is coarser');
-  assert.equal((fmtSeriesValue(c.meta, v).split('.')[1] ?? '').length, want);
+  assert.equal((fmtSeriesValue(c.meta, lastOf(c.v)).split('.')[1] ?? '').length, want);
 });
 
 test('a figure that sits on a half is rounded once, at the decimals printed', () => {
@@ -184,6 +202,27 @@ test('an annual series that is converted follows the digits of its conversion; o
   assert.ok(significant(out) <= (g.alts[0].kind === 'assumption' ? 2 : 4), out);
   const own = fmtSeriesValue(s.meta, lastOf(s.v));
   assert.equal((own.split('.')[1] ?? '').length, decimals(lastOf(s.v)), 'as published, the decimals of the value itself');
+});
+
+test('the sentence under a chosen unit names the source of its factor, and the word of its kind is printed once', () => {
+  for (const { g, alt } of everyAlt) {
+    if (alt.kind === 'assumption') continue;
+    assert.match(alt.text, /\((NIST SP 811|EIA|Wikipedia|USDA ERS Handbook 697)[;)]/, `${g.id}/${alt.id}: the sentence names its source: ${alt.text}`);
+    const printed = `${alt.text}${kindWord(alt) ? ` · ${kindWord(alt)}` : ''}`;
+    assert.ok(printed.split(alt.kind).length - 1 <= 1, `${g.id}/${alt.id}: "${alt.kind}" is printed twice: ${printed}`);
+  }
+  // the one convention of the table says so in its own sentence, and the window adds nothing to it
+  const bushel = everyAlt.find(({ alt }) => alt.kind === 'convention');
+  assert.ok(bushel, 'the table has a convention');
+  assert.equal(kindWord(bushel.alt), '');
+  assert.equal(kindWord({ kind: 'definition', text: '1 lb = 0.5 kg (NIST SP 811)' }), 'definition');
+  assert.equal(kindWord({ kind: 'assumption', text: '7.33 barrels per tonne' }), '');
+  assert.match(read('../src/components/PriceUnits.tsx'), /const word = sel \? kindWord\(sel\) : '';/);
+  // the megawatt hour says what it does not settle
+  const mwh = everyAlt.find(({ alt }) => alt.id === 'mwh');
+  assert.ok(mwh, 'the table has the megawatt hour');
+  assert.match(mwh.alt.text, /no conversion between gross and net heating value/);
+  assert.equal(mwh.alt.kind, 'definition');
 });
 
 test('the assumptions say so: an alternative of the kind assumption carries "Atlas conversion, assumption" in its sentence and in its label', () => {

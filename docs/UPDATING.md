@@ -771,7 +771,7 @@ in the cache that has gone or has moved by more than 0.5% (an assumption: no pag
 failure of `ecb-fx` as well, with the downloader's words. Whatever the rates do, the other sources of the job are recorded as they would have been: the rates are read in a
 step of their own (not in `rebuild()`, which restores `data/prices`), the data file is built from the cache afterwards in its own `try` (when that fails, the cache and the data
 file are put back as they were), and the record of `ecb-fx` is written last. The converted series of the drawer end at the last month that has a rate. After three failed
-weekly runs in a row "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
+runs in a row (the Wednesday run, the Thursday run and the next Wednesday's: each run counts, so about eight days) "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
 check says nothing about it and the About window has no row for it until it has a record.
 
 **The ECB may refuse GitHub's runners.** Its front is a distribution-protection service. As for the CEPII refusal (see "A site that refuses the downloader"), this is not

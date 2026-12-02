@@ -88,7 +88,7 @@ Run in order: `build_lanes.py`, `build_freight.py`, `infrastructure/port_limits.
   `raw/usgs/MCS*_Commodities_Data.csv` (`USGS_PRICES` of `build_prices.py`: one entry for each annual series, with the file's own wording of the statistic, a name that says
   what the file says it is, `OPENS_ON` when a page has several) before you write "no free price series" on a page (a review found five pages whose notes said none while the file
   had a price). `PRICE_COVERAGE_NOTE` in `web/src/lib/prices.ts` says which
-  products of a page have a series (the ferro-alloys page has ferro-chromium and 75% ferrosilicon and no series for the other alloys; the sulphur page has the USGS price of elemental
+  products of a page have a series (the ferro-alloys page has ferro-chromium and 75% ferrosilicon and no series for the other alloys; the sulphur page has the USGS annual unit value of elemental
   sulphur; the urea page has the Pink Sheet's urea and the USGS price of ammonia, in the file's unit, US dollars per short ton). A USGS row names its unit and its basis in its own words: copy them, and where the
   row does not say what its unit is a unit of (molybdenum: "dollars per kilogram", of oxide or of contained molybdenum), say so in `UNIT_UNSAID` of `build_prices.py` and in the page's note
   (`test_fncg.py` G7 checks every label against its row). A year is marked estimated only where its own Notes carry the segment "Estimated.". A series that stopped (barley and sorghum, August 2020) is published as it is: `mark_closed()` marks it

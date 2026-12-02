@@ -147,13 +147,14 @@ test('a monthly series in dollars is trimmed to the months that have a rate, and
   }
 });
 
-test('a currency with a late first month starts the series there, and the file\'s own end ends it: the first month of the rate, not of the price', () => {
+test('a currency with a late first month starts the series there, and the earlier of the price and the rate file ends it: the first month of the rate, not of the price', () => {
   const copper = loaded('copper-m');
   assert.ok(monthNo(copper.meta.start) < first, 'copper starts before the file does');
   for (const c of CURRENCIES) {
     const out = convertCurrency(copper, c, fx);
     assert.equal(out.meta.start, ymOf(firstNonNull(c)), `${c} starts at the first month the ECB has a rate for it`);
-    assert.equal(out.meta.end, fx.to, `${c} ends at \`to\` while the price goes on`);
+    // the rate file may end before the price does (the weekly job reads the ECB first) or after it (the Pink Sheet comes the second business day)
+    assert.equal(out.meta.end, ymOf(Math.min(monthNo(copper.meta.end), last)), `${c} ends at the earlier of the price and the rate file`);
   }
   const cny = convertCurrency(copper, 'CNY', fx);
   assert.ok(monthNo(cny.meta.start) > first, 'the CNY chart starts after the file does');

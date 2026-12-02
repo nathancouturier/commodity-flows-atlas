@@ -552,7 +552,7 @@ class D5UsgsPricesOfSulphurAmmoniaAndFerrosilicon(unittest.TestCase):
         prices = read("web", "src", "lib", "priceNotes.ts")
         self.assertIn("No free series for ammonium nitrate, UAN or ammonium sulphate.", prices)
         self.assertNotIn("No free series for ammonia", prices)
-        self.assertRegex(prices, r"sulphur: 'Annual average price of elemental sulphur[^']*USGS")
+        self.assertRegex(prices, r"sulphur: 'Annual unit value of elemental sulphur[^']*USGS")
         fig = load(DATA, "prices", "figures.json")
         self.assertEqual(fig["sulphur"]["id"], "usgs-sulphur-a")
         self.assertEqual(fig["urea"]["id"], "urea-m")  # the monthly urea stays the key figure of its page

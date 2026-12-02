@@ -643,7 +643,12 @@ class BuiltData(unittest.TestCase):
 
     def test_estimates_of_the_source_are_kept(self):
         self.assertEqual(self.by["coal-zaf-m"]["est"][0], ["2022-06", "2022-11"])
-        self.assertEqual(self.by["lng-japan-m"]["est"], [["2026-09", "2026-10"]])
+        # the months the source marks as estimates lie within the series, whatever its last month is
+        lng = self.by["lng-japan-m"]
+        self.assertTrue(lng["est"])
+        for a, b in lng["est"]:
+            self.assertTrue(a <= b <= lng["end"], (a, b, lng["end"]))
+
 
     def test_real_prices_name_their_deflator(self):
         reals = [m for m in self.idx if m.get("hidden")]
@@ -679,7 +684,8 @@ class BuiltData(unittest.TestCase):
     def test_the_series_that_existed_keep_their_numbers(self):
         # the other 44 files of the first build are unchanged; only iron ore was cut at the start of the spot series
         doc = jload("copper-m.json")
-        self.assertEqual((doc["start"], len(doc["v"])), ("1960-01", 802))
+        end = self.by["copper-m"]["end"]  # one value for each month from January 1960 to the last month: the length moves with the Pink Sheet
+        self.assertEqual((doc["start"], len(doc["v"])), ("1960-01", (int(end[:4]) - 1960) * 12 + int(end[5:7])))
 
 
 class IndexColumnsAreRead(unittest.TestCase):
@@ -2016,14 +2022,13 @@ class EiaDailyProductPrices(unittest.TestCase):
         for words_of_use in ("US Gulf Coast gasoline", "ultra-low sulphur diesel", "Los Angeles reformulated gasoline and CARB diesel"):
             self.assertIn(words_of_use, entry["use"])
 
-    def test_the_los_angeles_port_lists_the_series_whose_basis_names_los_angeles_and_no_gulf_coast_series_has_a_place(self):
+    def test_the_los_angeles_port_lists_no_series_and_no_gulf_coast_series_has_a_place(self):
+        # the EIA's "Los Angeles" is delivery in any port city in southern California: no port is named as the place of the two series
         with open(os.path.join(ROOT, "data", "infrastructure", "ports.geojson"), encoding="utf-8") as f:
             ports = {x["properties"]["id"]: x["properties"] for x in json.load(f)["features"]}
         named = sorted(m["id"] for m in self.idx if "Los Angeles" in m.get("basis", ""))
         self.assertTrue(named, "the index holds series quoted at Los Angeles")
-        listed = ports["los-angeles-long-beach"].get("prices", [])
-        self.assertEqual(sorted(listed), named)
-        self.assertEqual(len(set(listed)), len(listed))
+        self.assertEqual(ports["los-angeles-long-beach"].get("prices", []), [])
         for place in ports.values():
             for sid in place.get("prices", []):
                 self.assertIn(sid, self.by, f"{place['id']} names a series the index does not hold")

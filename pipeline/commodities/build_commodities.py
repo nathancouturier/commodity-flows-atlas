@@ -2540,7 +2540,7 @@ def main():
                          "sulphur) is in the group but holds no flow in the customs file. Sulphuric acid and sulphur compounds are not covered.")
             notes.append("USGS production is sulphur content in all forms (elemental sulphur and the sulphur in sulphuric acid, by country), in tonnes of sulphur: "
                          "the trade tables are tonnes of the product shipped, so the two are not on one basis.")
-            notes.append("Price: the World Bank Pink Sheet has no sulphur series. The only price on the page is the USGS annual average unit value of elemental sulphur, "
+            notes.append("The World Bank Pink Sheet has no sulphur series. The only value on the page is the USGS annual average unit value of elemental sulphur, "
                          "free on board mine or plant, in US dollars per metric ton (United States salient statistics); no monthly series was loaded.")
             see.append({"k": "phosphate", "text": "phosphate rock, the phosphate fertilisers and phosphoric acid"})
         elif cid == "wheat":
@@ -2655,7 +2655,7 @@ def main():
                              "57% molybdenum content), in dollars per kilogram: the file does not say whether the kilogram is of the oxide or of the molybdenum in it. "
                              "The oxide is a product made from the concentrates of the tables, not their own price.")
             else:
-                notes.append("Price: the World Bank Pink Sheet has none for graphite. The only prices on the page are the USGS annual average import unit values of three kinds of "
+                notes.append("The World Bank Pink Sheet has none for graphite. The only values on the page are the USGS annual average import unit values of three kinds of "
                              "natural graphite (flake, lump and chip, amorphous), United States imports. No monthly series was loaded.")
 
         for g2, what2 in ([(TRADE[cid][0], TRADE[cid][2])] if cid in TRADE else []) + [(x[0], x[3]) for x in EXTRA_GROUPS.get(cid, [])] + HAND_GROUPS.get(cid, []):
@@ -3046,8 +3046,8 @@ def _fine_metal(d, baci, cid, disc):
          f"never above the customs gross weight, which each row's note gives (world: {_fmt(world_gross)} {u} gross weight); "
          "values rounded")
     if cid == "pgm":
-        n += ("; valued at the platinum price, as palladium, rhodium and the other platinum-group metals have prices of their own that "
-              "are not in the loaded sources: a flow rich in them is overstated or understated")
+        n += ("; valued at the platinum price, whereas palladium, rhodium and the other platinum-group metals have prices of their own "
+              "that this valuation does not use: a flow rich in them is overstated or understated")
     for side, col in (("exports", "o"), ("imports", "d")):
         agg = x.groupby(col).agg(t=("t", "sum"), t0=("t0", "sum")).sort_values("t", ascending=False)
         rows = [(None if c in EXTRA_CODES else baci.iso(c), r["t"] / div, f"customs gross weight {_fmt(r['t0'] / div)} {u}")
@@ -3105,7 +3105,7 @@ def _pgm(d, us, baci, notes, summ, seaborne, add_baci_trade, disc, cid):
     summ(d, "exports", d["exports"])
     seaborne(d, g)
     if _fine_metal(d, baci, cid, disc):
-        notes.append(FINE_NOTE + " Platinum-group metals are valued at the platinum price, the only one of them in the loaded sources.")
+        notes.append(FINE_NOTE + " Platinum-group metals are valued at the platinum price, the only one that the atlas applies to every flow.")
     else:
         notes.append("Trade tonnage is customs gross weight (CEPII BACI): dore and alloys count with the base metal they contain; treat flows as indicative.")
     disc.append(_prec_disc(d, cid))

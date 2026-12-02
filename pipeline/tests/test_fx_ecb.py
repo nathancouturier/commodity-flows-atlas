@@ -1,7 +1,7 @@
 """The ECB's exchange rates for the price drawer: pipeline/prices/fx.py, pipeline/cache/fx/ecb-monthly.json, data/price-tools/fx-monthly.json.
 
-Everything here reads tracked files (the committed cache and data file, one fixture, the price series) or builds its own input; no raw/ and no network.
-The two tests that read the zip saved on the machine of the person who made the first cache (the file is not on GitHub) skip when it is absent.
+Everything here reads tracked files (the committed cache and data file, one fixture, the price series) or builds its own input; no raw/, no network and no
+file outside the repository.
 
 The fixture, pipeline/tests/fixtures/eurofxref_hist_excerpt.csv, is a copy of rows of the real file eurofxref-hist.csv (newest first, all 41 columns, the
 header as the ECB writes it, with its trailing comma): all the days of January 1999, of March 2005 and of April 2005, and the first three days of May 2005.
@@ -44,8 +44,6 @@ FIXTURE = os.path.join(ROOT, "pipeline", "tests", "fixtures", "eurofxref_hist_ex
 ABOUT = os.path.join(ROOT, "pipeline", "tests", "fixtures", "eurofxref_hist_excerpt_about.json")
 COMMITTED_CACHE = os.path.join(ROOT, "pipeline", "cache", "fx", "ecb-monthly.json")
 COMMITTED_DATA = os.path.join(ROOT, "data", "price-tools", "fx-monthly.json")
-# the zip the first cache was made from: on the machine of the person who downloaded it, never on GitHub (the tests that use it skip without it)
-SAVED_ZIP = "/tmp/claude-0/audit/work/8A/PTOOL/dl/eurofxref-hist.zip"
 
 
 def read_text(path):
@@ -174,16 +172,14 @@ class Reading(unittest.TestCase):
         self.assertEqual(sorted({r["Date"][:7] for r in FIXTURE_ROWS}), about["months"])
         self.assertEqual([r["Date"] for r in FIXTURE_ROWS], sorted((r["Date"] for r in FIXTURE_ROWS), reverse=True))
 
-    def test_the_fixture_rows_are_the_rows_of_the_saved_file(self):
-        if not os.path.exists(SAVED_ZIP):
-            self.skipTest("the saved zip is not on this machine")
-        with zipfile.ZipFile(SAVED_ZIP) as z:
-            real = z.read(fx.CSV_NAME).decode("utf-8").splitlines()
-        by_date = {line[:10]: line for line in real[1:]}
+    def test_the_fixture_has_the_header_the_ecb_writes_and_one_line_for_each_row(self):
+        # the rows were copied from the real file and are checked against the committed cache below (the means of its complete months); the file they
+        # were copied from is not in the repository, so no test reads it
         lines = FIXTURE_TEXT.splitlines()
-        self.assertEqual(lines[0], real[0])
+        header = next(csv.reader([lines[0]]))
+        self.assertEqual((header[0], header[-1], len(header)), ("Date", "", 43))  # the date, 41 currencies and the empty cell after the last comma
         for line in lines[1:]:
-            self.assertEqual(line, by_date[line[:10]])
+            self.assertEqual(len(line.split(",")), len(header), line[:10])
 
     def test_the_rows_are_in_the_order_of_the_file_and_the_columns_that_are_read_are_the_six_and_the_date(self):
         self.assertEqual(FIXTURE_ROWS[0]["Date"], "2005-05-04")
@@ -650,32 +646,31 @@ class Committed(unittest.TestCase):
         i = fx.months_between(COMMITTED["start"], COMMITTED["to"]).index("2005-04")
         self.assertAlmostEqual(COMMITTED["ccy"]["CNY"][i], sum(april) / len(april), places=10)
 
-    def test_the_cache_equals_what_the_saved_zip_gives(self):
-        if not os.path.exists(SAVED_ZIP):
-            self.skipTest("the saved zip is not on this machine")
-        rows = fx.parse(fx._csv_text(SAVED_ZIP))
-        self.assertEqual(fx.check(rows), [])
-        mine = fx.monthly(rows)
-        if COMMITTED["file"]["bytes"] == os.path.getsize(SAVED_ZIP):
-            # the cache was made from this very file
-            for k in ("start", "to", "asof", "ccy", "n"):
-                self.assertEqual(mine[k], COMMITTED[k], k)
-            return
-        # another file has replaced it: the months both hold agree within the bound that check() applies
-        months = fx.months_between(COMMITTED["start"], min(COMMITTED["to"], mine["to"]))
-        for c in fx.CURRENCIES:
-            for i in range(len(months)):
-                a, b = COMMITTED["ccy"][c][i], mine["ccy"][c][i]
-                self.assertEqual(a is None, b is None)
-                if a is not None:
-                    self.assertLessEqual(abs(a / b - 1), fx.MAX_MOVE)
-
+    def test_every_complete_month_of_the_fixture_has_in_the_cache_the_mean_and_the_count_that_the_fixture_gives(self):
+        # the fixture is a copy of rows of the file the cache was made from: for the months it holds whole (January 1999, March and April 2005) every
+        # currency of the cache has the mean of the quoted days and the number of them. May 2005 holds three days only and is not a month of the cache's
+        # test: it is not complete in the fixture.
+        months = fx.months_between(COMMITTED["start"], COMMITTED["to"])
+        complete = [m for m in ("1999-01", "2005-03", "2005-04") if m in months]
+        self.assertEqual(complete, ["1999-01", "2005-03", "2005-04"])
+        for m in complete:
+            i = months.index(m)
+            for c in fx.CURRENCIES:
+                values = own_values(m, c)
+                cached = COMMITTED["ccy"][c][i]
+                self.assertEqual(COMMITTED["n"][c][i], len(values), (m, c))
+                if values:
+                    self.assertAlmostEqual(cached, sum(values) / len(values), places=10, msg=(m, c))
+                else:
+                    self.assertIsNone(cached, (m, c))
+        # the whole check that the downloader applies to a file is tested with made files in this module; the means of the other months are not checked
+        # here, for no file that holds them is in the repository
 
 # ---------------------------------------------------------------- how a rate is used
 
 class CrossRate(unittest.TestCase):
     """A price in US dollars becomes a price in euros by division by the month's USD entry, and a price in another currency by multiplication by
-    that currency's entry over the USD entry. METHODOLOGY section 7 ("Currencies") says so; PX8's code does it."""
+    that currency's entry over the USD entry. METHODOLOGY section 7 ("Currencies") says so; convertCurrency of web/src/lib/priceUnits.ts does it."""
 
     def test_JPY_per_US_dollar_is_the_quotient_of_two_monthly_means(self):
         doc = fx.monthly(FIXTURE_ROWS)

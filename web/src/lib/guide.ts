@@ -293,7 +293,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'prices:units',
         term: 'Units',
-        text: 'The Units button opens a window with a Unit section and a Currency section. The Unit section shows, for each charted series that has other units of its market, the unit as published and the alternatives; a choice converts the series and prints under the row the factor and its kind, a definition or a convention, or for an assumption the sentence that says so. As published means the unit and the currency of the source, with no conversion by the atlas. The button is greyed while Real prices is on. On a phone the window spans the drawer under the row of buttons. The address carries the unit chosen for a series.',
+        text: 'The Units button opens a window with a Unit section and a Currency section. The Unit section shows, for each charted series that has other units of its market, the unit as published and the alternatives; a choice converts the series and prints under the row the factor, with the source that gives it, and its kind, a definition or a convention, or for an assumption the sentence that says so. As published means the unit and the currency of the source, with no conversion by the atlas. The button is greyed while Real prices is on. On a phone the window spans the drawer under the row of buttons. The address carries the unit chosen for a series.',
         covers: 'prices:units',
       },
       {
@@ -317,7 +317,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'prices:basis',
         term: 'What the price measures',
-        text: 'Under the readout, the block What the price measures describes each charted series: what it is, the changes of basis that thin lines on the chart mark, the years whose monthly values are all identical that grey bands mark, and the months that the source estimates, amber bands. Where a price is quoted at a place that has a page of its own, a line Quoted at names the place, and its name opens the page of the asset. A line under the chart gives each series its source, unit, frequency and first and last month.',
+        text: 'Under the readout, the block What the price measures (What the series measures when a charted series is a unit value or an index, which is not a price) describes each charted series: what it is, the changes of basis that thin lines on the chart mark, the years whose monthly values are all identical that grey bands mark, and the months that the source estimates, amber bands. Where a price is quoted at a place that has a page of its own, a line Quoted at names the place, and its name opens the page of the asset. A line under the chart gives each series its source, unit, frequency and first and last month.',
         covers: 'prices:basis',
       },
       {

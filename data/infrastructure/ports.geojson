@@ -1960,11 +1960,7 @@
     "coord": "approx",
     "s": "portwatch-ports",
     "url": "https://portwatch.imf.org/pages/d817810889a241f98e33720b2e77ec2c",
-    "read": "2026-11",
-    "prices": [
-     "la-rbob-d",
-     "la-carb-d"
-    ]
+    "read": "2026-11"
    },
    "geometry": {
     "type": "Point",

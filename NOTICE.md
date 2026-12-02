@@ -485,7 +485,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   technical documentation (https://www.imf.org/-/media/files/research/commodityprices/monthly/pcps-technical-documentation.pdf, read on 1 December 2026) says "Benchmark prices are
   obtained from various sources at high frequency and converted to monthly frequency by averaging weekly or daily values." and names Argus, Refinitiv, the London Metal Exchange and
   Nuexco among the sources of its price series. The atlas gives the IMF's own form of credit, "Source: International Monetary Fund, Primary Commodity Price System (PCPS),
-  https://data.imf.org/en/datasets/IMF.RES:PCPS", keeps the values as the IMF gives them and changes none (it packs them into a file), and reads the unit of cobalt as US dollars per
+  https://data.imf.org/en/datasets/IMF.RES:PCPS", in full in the About window (the registry names the publisher and the dataset, and the source line of a chart names "IMF Primary Commodity Price System (PCPS)"), keeps the values as the IMF gives them and changes none (it packs them into a file), and reads the unit of cobalt as US dollars per
   tonne: the IMF's code names US dollars per pound and its description says USD/ton, the values can only be dollars per tonne, and a test of the atlas holds that reading against the
   USGS annual price of cobalt. No decision of the owner names these series, and the site offers no download of them (terms to be confirmed).
 - **European Central Bank**: the euro foreign exchange reference rates (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html,
