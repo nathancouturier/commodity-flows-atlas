@@ -1,4 +1,4 @@
-/** The line "Plus X by sea and overland" of the lane panel is printed from the size the year note uses, 0.005 Mt (GV6B.5). */
+/** The line "Plus X by sea and overland" of the lane panel is printed from the size the year note uses, 0.005 Mt. */
 import assert from 'node:assert/strict';
 import { MIXED_MIN_MT, mixedShown } from '../src/lib/mixedShown.ts';
 

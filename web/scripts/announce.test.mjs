@@ -65,13 +65,13 @@ test('the scripted sequence: what each choice says, with the counts the map drew
     assert.equal(say(a, b, counts), expected, label);
     a = b;
   };
-  step('a commodity chosen (the colouring follows silently, the commodity speaks first)', { ...copper, measure: 'production' }, { lanes: 142 }, 'Copper: 142 seaborne lanes shown.');
+  step('a commodity chosen (the colouring follows silently, the commodity speaks first)', { ...copper, measure: 'production' }, { lanes: 142, land: 0 }, 'Copper: 142 seaborne lanes shown.');
   step('the colouring loads: nothing new', { ...copper, measure: 'production', colour: copperColour }, {}, '');
   step('another measure for the same commodity', { ...copper, measure: 'exports', colour: { ...copperColour, metric: 'exports', year: 2024, source: 'CEPII BACI bilateral trade database' } }, {}, 'Copper: countries coloured by exports, 2024, CEPII BACI bilateral trade database.');
   step('the colouring turned off by the visitor', { ...copper, measure: 'none', colour: null }, {}, 'Country colours off.');
   step('the colouring back on', { ...copper, measure: 'production', colour: copperColour }, {}, 'Copper: countries coloured by production, 2025, U.S. Geological Survey Mineral Commodity Summaries.');
   step('the year alone', { ...copper, measure: 'production', colour: copperColour, year: 2019 }, { lanes: 99 }, '');
-  step('a country isolated, with a commodity', { ...copper, measure: 'production', colour: copperColour, year: 2019, ...china }, { lanes: 5, routes: 12 }, 'China isolated: 5 seaborne lanes and 12 routes shown.');
+  step('a country isolated, with a commodity', { ...copper, measure: 'production', colour: copperColour, year: 2019, ...china }, { lanes: 5, land: 0, routes: 12 }, 'China isolated: 5 seaborne lanes and 12 routes shown.');
   step('the country released', { ...copper, measure: 'production', colour: copperColour, year: 2019 }, {}, 'All countries shown.');
   step('the commodity cleared (the family stays)', { ...base, year: 2019, family: 'metals', familyLabel: 'Metals & minerals', familyCount: 23 }, { lanes: 31 }, 'All commodities: 31 seaborne lanes shown.');
   step('a family chosen', { ...base, year: 2019, family: 'energy', familyLabel: 'Energy', familyCount: 7 }, {}, 'Energy: 7 commodities.');
@@ -97,11 +97,11 @@ test('a country isolated with no commodity does not print the number of lanes: t
   assert.equal(say2({ routes: 82, lanes: 999 }), 'China isolated: the largest lanes of each commodity group and 82 routes are shown.');
   assert.equal(say2({ routes: 1, lanes: 5 }), 'China isolated: the largest lanes of each commodity group and 1 route are shown.');
   assert.equal(say2({ routes: 0, lanes: 5 }), 'China isolated: the largest lanes of each commodity group and 0 routes are shown.');
-  assert.equal(say2({ lanes: 5 }), 'China isolated: the largest lanes of each commodity group are shown.');
+  // one of the two counts it needs is missing: none is printed
+  assert.equal(say2({ lanes: 5 }), 'China isolated.');
   // a country with no lane drawn does not get a sentence that says lanes are shown
   assert.equal(say2({ routes: 0, lanes: 0 }), 'China isolated: 0 seaborne lanes and 0 routes shown.');
-  // the lanes did not arrive: only what is known is said
-  assert.equal(say2({ routes: 3 }), 'China isolated: 3 routes shown.');
+  assert.equal(say2({ routes: 3 }), 'China isolated.');
   assert.equal(say2({}), 'China isolated.');
   // with a commodity the lanes are counted, and the plan waits for both
   const c = facts({ ...copper, ...china });
@@ -167,9 +167,9 @@ test('the colouring sentence names the year and the source of the table it rests
 
 test('a commodity says its lanes; with no count it says its name; "All commodities" when it is cleared', () => {
   const b = facts(copper);
-  assert.equal(say(facts(), b, { lanes: 1 }), 'Copper: 1 seaborne lane shown.');
-  assert.equal(say(facts(), b, { lanes: 0 }), 'Copper: 0 seaborne lanes shown.');
-  assert.equal(say(facts(), b, { lanes: 2 }), 'Copper: 2 seaborne lanes shown.');
+  assert.equal(say(facts(), b, { lanes: 1, land: 0 }), 'Copper: 1 seaborne lane shown.');
+  assert.equal(say(facts(), b, { lanes: 0, land: 0 }), 'Copper: no seaborne lanes and no overland or pipeline flows shown.');
+  assert.equal(say(facts(), b, { lanes: 2, land: 0 }), 'Copper: 2 seaborne lanes shown.');
   assert.equal(say(facts(), b, {}), 'Copper.');
   assert.equal(say(facts(), b, { lanes: null }), 'Copper.');
   assert.equal(say(b, facts({ family: 'metals', familyLabel: 'Metals & minerals' }), { lanes: 5 }), 'All commodities: 5 seaborne lanes shown.');
@@ -181,7 +181,7 @@ test('a commodity says its lanes; with no count it says its name; "All commoditi
 });
 
 test('singular and plural of every count', () => {
-  const lanesOnly = (k) => say(facts(), facts(copper), { lanes: k });
+  const lanesOnly = (k) => say(facts(), facts(copper), { lanes: k, land: 0 });
   assert.equal(lanesOnly(1), 'Copper: 1 seaborne lane shown.');
   assert.equal(lanesOnly(3), 'Copper: 3 seaborne lanes shown.');
   const v = (k) => say(facts(), facts(capesize), { routes: k });
@@ -196,12 +196,12 @@ test('singular and plural of every count', () => {
   assert.equal(f(2, 2), 'Freight view: 2 vessel classes, 2 routes shown.');
   assert.equal(f(0, null), 'Freight view.');
   assert.equal(f(CLASS_COUNT, null), `Freight view: ${CLASS_COUNT} vessel classes.`);
-  const iso = (k, r) => say(facts(copper), facts({ ...copper, ...china }), { lanes: k, routes: r });
+  const iso = (k, r) => say(facts(copper), facts({ ...copper, ...china }), { lanes: k, land: 0, routes: r });
   assert.equal(iso(1, 1), 'China isolated: 1 seaborne lane and 1 route shown.');
   assert.equal(iso(2, 3), 'China isolated: 2 seaborne lanes and 3 routes shown.');
   assert.equal(iso(null, null), 'China isolated.');
-  assert.equal(iso(4, null), 'China isolated: 4 seaborne lanes shown.');
-  assert.equal(iso(null, 4), 'China isolated: 4 routes shown.');
+  assert.equal(iso(4, null), 'China isolated.', 'a count that is missing takes the others with it');
+  assert.equal(iso(null, 4), 'China isolated.');
 });
 
 test('several vessel classes are named, joined; a class list that is not loaded does not print a count of its length', () => {
@@ -309,7 +309,7 @@ test('counts that never arrive: after the cap the sentence is spoken without the
   const q = plan(facts(copper), c);
   const half = gather(q, c, { lanes: { n: 6, stamp: 3 } }, { lanes: 3, routes: 3 });
   assert.equal(half.complete, false);
-  assert.equal(render(q, c, half.counts), 'China isolated: 6 seaborne lanes shown.');
+  assert.equal(render(q, c, half.counts), 'China isolated.', 'a count that arrived is not printed beside one that did not');
 });
 
 test('a page that opened waits ten seconds for its title, a sentence of counts two for its counts, on a made clock', () => {
@@ -605,11 +605,12 @@ test('a commodity says its seaborne lanes and, when there are any, its overland 
   assert.equal(sentence({ lanes: 1, land: 1 }), 'Natural gas: 1 seaborne lane and 1 overland or pipeline flow shown.');
   assert.equal(sentence({ lanes: 2, land: 3 }), 'Natural gas: 2 seaborne lanes and 3 overland or pipeline flows shown.');
   assert.equal(sentence({ lanes: 1, land: 0 }), 'Natural gas: 1 seaborne lane shown.');
-  // the overland count that did not arrive is not guessed: what is known is said, and nothing is said of the rest
-  assert.equal(sentence({ lanes: 52 }), 'Natural gas: 52 seaborne lanes shown.');
-  assert.equal(sentence({ lanes: 0 }), 'Natural gas: 0 seaborne lanes shown.');
+  // a count that did not arrive is not guessed, and the one that did is not printed alone: the name only
+  assert.equal(sentence({ lanes: 52 }), 'Natural gas.', 'seaborne known, overland not: the name only');
+  assert.equal(sentence({ lanes: 0 }), 'Natural gas.', 'zero seaborne lanes beside an overland count that is not known is not a sentence');
   assert.equal(sentence({ land: 16 }), 'Natural gas.', 'no lane count: the name only');
-  assert.equal(sentence({}), 'Natural gas.');
+  assert.equal(sentence({}), 'Natural gas.', 'neither known: the name only');
+  assert.equal(sentence({ lanes: 52, land: null }), 'Natural gas.', 'null is not known; zero is a count');
   // the sentence waits for both, and a view that cannot draw overland flows waits for the lanes only
   assert.deepEqual(plan(facts(), facts(gas)).needs, ['lanes', 'land']);
   assert.deepEqual(plan(facts(), facts({ ...gas, flows: false })).needs, ['lanes']);
@@ -631,7 +632,8 @@ test('a country isolated says its overland or pipeline flows with its lanes and 
   assert.equal(say2({ lanes: 5, land: 3, routes: 12 }), 'China isolated: 5 seaborne lanes, 3 overland or pipeline flows and 12 routes shown.');
   assert.equal(say2({ lanes: 5, land: 0, routes: 12 }), 'China isolated: 5 seaborne lanes and 12 routes shown.');
   assert.equal(say2({ lanes: 0, land: 1, routes: 0 }), 'China isolated: 0 seaborne lanes, 1 overland or pipeline flow and 0 routes shown.');
-  assert.equal(say2({ lanes: 5, land: 3 }), 'China isolated: 5 seaborne lanes and 3 overland or pipeline flows shown.');
+  assert.equal(say2({ lanes: 5, land: 3 }), 'China isolated.', 'the routes are not known: none of the three counts is printed');
+  assert.equal(say2({ lanes: 5, routes: 12 }), 'China isolated.', 'the overland count is not known');
   // with no commodity there are no overland flows: the sentence is the one it was
   const none = facts({ ...china });
   assert.deepEqual(plan(facts(), none).needs, ['lanes', 'routes']);
@@ -732,4 +734,37 @@ test('a page whose heading is still its id has no title yet: the id is compared 
     assert.ok(list.length > 10, file);
     for (const row of list) assert.equal(titleIsId(row.name, row.id), false, `${file}: ${row.id} is named by its id`);
   }
+});
+
+test('at the cap a sentence prints its counts only when it knows every count it needs: zero is a count, not known yet is not', () => {
+  const b = facts(gas);
+  const p = plan(facts(), b);
+  assert.deepEqual(p.needs, ['lanes', 'land']);
+  const required = { lanes: 2, land: 2 };
+  const at = (entries) => {
+    const g = gather(p, b, entries, required);
+    return { complete: g.complete, text: render(p, b, g.counts) };
+  };
+  // both known: the sentence, with both
+  assert.deepEqual(at({ lanes: { n: 52, stamp: 2 }, land: { n: 3, stamp: 2 } }), { complete: true, text: 'Natural gas: 52 seaborne lanes and 3 overland or pipeline flows shown.' });
+  // the overland count known to be zero: today's sentence
+  assert.deepEqual(at({ lanes: { n: 52, stamp: 2 }, land: { n: 0, stamp: 2 } }), { complete: true, text: 'Natural gas: 52 seaborne lanes shown.' });
+  assert.deepEqual(at({ lanes: { n: 0, stamp: 2 }, land: { n: 16, stamp: 2 } }), { complete: true, text: 'Natural gas: 0 seaborne lanes and 16 overland or pipeline flows shown.' });
+  // seaborne known (here zero), overland not yet: at the cap the name alone, never "0 seaborne lanes shown"
+  assert.deepEqual(at({ lanes: { n: 0, stamp: 2 } }), { complete: false, text: 'Natural gas.' });
+  assert.deepEqual(at({ lanes: { n: 52, stamp: 2 }, land: { n: 9, stamp: 1 } }), { complete: false, text: 'Natural gas.' }, 'an overland count that predates the change is not known');
+  // overland known, seaborne not
+  assert.deepEqual(at({ land: { n: 16, stamp: 2 } }), { complete: false, text: 'Natural gas.' });
+  // neither known
+  assert.deepEqual(at({}), { complete: false, text: 'Natural gas.' });
+  // a view that cannot draw overland flows needs only the lanes: its sentence is the one it was
+  const sea = facts({ family: 'energy', familyLabel: 'Energy' });
+  const q = plan(facts(gas), sea);
+  assert.deepEqual(q.needs, ['lanes']);
+  assert.equal(render(q, sea, gather(q, sea, { lanes: { n: 31, stamp: 1 } }, { lanes: 1 }).counts), 'All commodities: 31 seaborne lanes shown.');
+  // the same rule for the Freight view and a country: none of the counts of a sentence is printed when one of them is not known
+  const iso = facts({ ...gas, ...china });
+  const r = plan(facts(gas), iso);
+  assert.equal(render(r, iso, { lanes: 4, land: 1 }), 'China isolated.');
+  assert.equal(render(r, iso, { lanes: 4, land: 1, routes: 2 }), 'China isolated: 4 seaborne lanes, 1 overland or pipeline flow and 2 routes shown.');
 });

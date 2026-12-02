@@ -551,10 +551,10 @@ test('the entry on the status line says what the line says, after which acts, th
   assert.match(announce, /let lastActAt = -Infinity;/);
   assert.match(announce, /return followsAct\(lastAct, now\) \? plan\(a, b\) : null;/);
   assert.ok(e.text.includes('nothing when the page loads'));
-  // and no sentence for the year, a hover or a close; a page opened with Enter or Space is left to its heading
+  // and no sentence for the year, a hover or the closing of a page (a country's release of its isolation is the one close that speaks); a page opened with Enter or Space is left to its heading
   assert.ok(!kinds.includes('year') && !kinds.includes('hover') && !kinds.includes('closed'));
   assert.match(status, /p\.kind === 'opened' && pageByKey/);
-  assert.ok(e.text.includes('nothing for the year, a hover, a close, or a page opened with Enter or Space'));
+  assert.ok(e.text.includes('nothing for the year, a hover, the closing of a page other than a country’s, or a page opened with Enter or Space'));
   assert.ok(!/nothing for[^.]*browser’s history/.test(e.text), 'a move through the history is not among the silences');
   assert.ok(e.text.includes('a page opened with Enter or Space'));
 });

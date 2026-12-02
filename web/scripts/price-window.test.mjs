@@ -1,4 +1,4 @@
-/** The window of the price drawer across the switch to real prices (GV6C.6): kept when the loaded series covers it, opened afresh when not. */
+/** The window of the price drawer across the switch to real prices: kept when the loaded series covers it, opened afresh when not. */
 import assert from 'node:assert/strict';
 import { seriesCovers } from '../src/lib/priceWindow.ts';
 

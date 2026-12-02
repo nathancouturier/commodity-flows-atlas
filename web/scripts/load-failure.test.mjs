@@ -23,8 +23,8 @@ function made() {
   return { calls, e: { preventDefault: () => calls.prevented++ }, reload: () => calls.reloads++ };
 }
 
-test('the sentence is the one the owner approved, a statement of fact that passes the text rules', () => {
-  assert.equal(LOAD_FAILED, "This part of the atlas could not be loaded: the site's files have changed since this page was opened.");
+test('the sentence is a statement of fact that passes the text rules, and names the two causes it cannot tell apart', () => {
+  assert.equal(LOAD_FAILED, "This part of the atlas could not be loaded: its file did not arrive, or the site's files have changed since this page was opened.");
   assert.deepEqual(breaks(LOAD_FAILED), []);
   assert.doesNotMatch(LOAD_FAILED, /reload|refresh|try again|click|press/i, 'no instruction, and no button to press');
 });

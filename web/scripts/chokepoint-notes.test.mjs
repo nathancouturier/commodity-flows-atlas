@@ -1,7 +1,7 @@
 /**
  * The passage records (data/freight/chokepoints.json): the figure a note of an estimate says is the one the page prints (the page rounds
- * the stored tonnage with Intl.NumberFormat, three significant digits, or one decimal of a kt; GV6D.9), and the comparison of a ship type
- * with IMF PortWatch is written once on the passage (`typeNotes`), not in each estimate (GV6D.1): `node --test web/scripts/chokepoint-notes.test.mjs`.
+ * the stored tonnage with Intl.NumberFormat, three significant digits, or one decimal of a kt), and the comparison of a ship type
+ * with IMF PortWatch is written once on the passage (`typeNotes`), not in each estimate: `node --test web/scripts/chokepoint-notes.test.mjs`.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

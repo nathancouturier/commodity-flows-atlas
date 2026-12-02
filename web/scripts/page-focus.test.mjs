@@ -172,6 +172,29 @@ test('the callers ask the one clock: pages and drawers by keyboardActivated, the
   const read = (rel) => fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), rel), 'utf8');
   for (const f of ['../src/components/PriceDrawer.tsx', '../src/components/Timeline.tsx']) assert.match(read(f), /opened && el && keyboardActivated\(\)/, f);
   const panel = read('../src/components/DetailPanel.tsx');
-  assert.match(panel, /focusHeading\.current = !!selKey && !stepping && \(asked \|\| keyboardActivated\(\)\);\n\s+keyHeld\.current = asked \? null : document\.activeElement;/);
-  assert.match(panel, /if \(!keyHeld\.current \|\| document\.activeElement === keyHeld\.current\) \{\n\s+h\.tabIndex = -1;/);
+  assert.match(panel, /focusHeading\.current = !!selKey && !stepping && \(asked \|\| keyboardActivated\(\)\);\n\s+keyHeld\.current = document\.activeElement;\n\s+fromSearch\.current = asked;/);
+  assert.match(panel, /if \(!keyHeld\.current \|\| document\.activeElement === keyHeld\.current \|\| \(fromSearch\.current && idle\(\)\)\) \{\n\s+h\.tabIndex = -1;/);
+});
+
+test('the Search\'s page is held back like the others: the focus is recorded for it too, and only the Search and the body count as "not moved"', () => {
+  const panel = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/components/DetailPanel.tsx'), 'utf8');
+  // the focus is recorded in the task that renders the page (a layout effect), not after the next paint, which a busy map puts off by more than a second:
+  // a Tab pressed meanwhile would be taken for where the focus was when the page was asked
+  assert.match(panel, /useLayoutEffect\(\(\) => \{\n\s+\/\/ the previous \/ next event buttons/);
+  // the focus is recorded whoever asked: no "asked ? null :" that would let the Search's page ignore a Tab pressed meanwhile
+  assert.doesNotMatch(panel, /keyHeld\.current = asked/);
+  assert.match(panel, /keyHeld\.current = document\.activeElement;/);
+  // what counts as "the visitor has not moved the focus": nothing focused, the body, and for the Search's page the Search itself (not the phone's Search button:
+  // a result closes the overlay and leaves the focus on the body, so a focus on that button is a Tab of the visitor)
+  assert.match(panel, /const idle = \(\) => \{\n\s+const a = document\.activeElement;\n\s+return !a \|\| a === document\.body \|\| \(fromSearch\.current && !!a\.closest\('\.search'\)\);\n\s+\};/);
+  // the loading heading replaced by the page's own: the same rule
+  assert.match(panel, /if \(next && idle\(\)\) \{\n\s+next\.tabIndex = -1;/);
+  // the classes it names are the Search's own
+  const search = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/components/Search.tsx'), 'utf8');
+  assert.match(search, /<div class=\{`search\$\{over \? ' over' : ''\}`\}/);
+  assert.doesNotMatch(panel, /search-tool/, 'the phone\'s Search button is not "still in the Search": a Tab from the body lands on it');
+  // an Enter that waited for the index: the wish is made only if the focus is still in the Search or on nothing when the result comes
+  assert.match(search, /const a = document\.activeElement;\n\s+if \(opts\[0\]\.page && \(!a \|\| a === document\.body \|\| root\.current\?\.contains\(a\)\)\) wantPageFocus\(\);\n\s+opts\[0\]\.run\(\);/);
+  // an Enter on a result of the list makes the wish at once, with the focus in the field
+  assert.match(search, /if \(opts\[active\]\.page\) wantPageFocus\(\);\n\s+opts\[active\]\.run\(\);/);
 });

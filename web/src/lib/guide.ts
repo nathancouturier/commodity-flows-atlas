@@ -388,14 +388,14 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'key:page-focus',
         term: 'Focus on a new page',
-        text: 'A page opened with Enter on a Search result takes the focus to its heading once it has loaded, even when it loads late, so that the next Tab reads the page. A page opened with Enter or Space on a chokepoint marker, and the price explorer and the History timeline opened with Enter or Space on their buttons, take the focus when they arrive, even when they arrive late, as long as the focus has not moved elsewhere in the meantime. A page, the price explorer or the timeline opened by a click does not move the focus.',
+        text: 'A page opened with Enter on a Search result takes the focus to its heading once it has loaded, even when it loads late, so that the next Tab reads the page. A page opened with Enter or Space on a chokepoint marker, and the price explorer and the History timeline opened with Enter or Space on their buttons, take the focus when they arrive, even when they arrive late. None of them takes it if the focus has moved elsewhere in the meantime. A page, the price explorer or the timeline opened by a click does not move the focus.',
         covers: 'key:page-focus',
         keys: ['Enter', 'Space'],
       },
       {
         id: 'key:status',
         term: 'Status line',
-        text: 'A line that is not drawn on the screen tells a screen reader what a choice did: the commodity or the family chosen, the Freight view, the vessel classes chosen, a country isolated or released, a change of the colouring of the countries, and a page that a click opened. It speaks after a click, after a press on the screen, after a move back or forward through the browser’s history and after Enter, Space, an arrow key or Escape, and only for a change that follows within a moment. It says nothing when the page loads, and nothing for the year, a hover, a close, or a page opened with Enter or Space, whose heading takes the focus and is read.',
+        text: 'A line that is not drawn on the screen tells a screen reader what a choice did: the commodity or the family chosen, the Freight view, the vessel classes chosen, a country isolated or released, a change of the colouring of the countries, and a page that a click opened. It speaks after a click, after a press on the screen, after a move back or forward through the browser’s history and after Enter, Space, an arrow key or Escape, and only for a change that follows within a moment. It says nothing when the page loads, and nothing for the year, a hover, the closing of a page other than a country’s, or a page opened with Enter or Space, whose heading takes the focus and is read.',
         covers: 'key:status',
         keys: ['Enter', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Escape'],
       },

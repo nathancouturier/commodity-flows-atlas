@@ -249,7 +249,9 @@ export function Search() {
     if (!enterWhenReady.current || !items) return;
     enterWhenReady.current = false;
     if (opts.length) {
-      if (opts[0].page) wantPageFocus();
+      // the Enter came before the index: if the focus has left the Search since (a Tab), the page it opens does not take it back
+      const a = document.activeElement;
+      if (opts[0].page && (!a || a === document.body || root.current?.contains(a))) wantPageFocus();
       opts[0].run();
     }
   }, [opts, items]);

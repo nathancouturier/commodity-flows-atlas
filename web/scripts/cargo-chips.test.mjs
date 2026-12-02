@@ -1,5 +1,5 @@
 /**
- * Labels of the cargo chips of lanes and generated routes (src/lib/cargoChips.ts; package FNCE, review of FNCC): a chip that stands for one
+ * Labels of the cargo chips of lanes and generated routes (src/lib/cargoChips.ts): a chip that stands for one
  * product of a commodity page says the product, and still opens the page: `node web/scripts/cargo-chips.test.mjs`.
  * The tables are read from src/lib/laneGroups.ts (the file freight.ts re-exports them from) and the lanes and routes from data/, so that the test follows both.
  */
@@ -30,7 +30,7 @@ test('a product of a page that is not its main group is named on the chip', () =
   assert.deepEqual(groupChipLabels('met-coal', 'coke', LANE_GROUPS, GROUP_LABEL), { 'met-coal': 'Coke and semi-coke' });
 });
 
-test('the first group of a page with several is named like its siblings: ferro-chromium on Ferro-alloys, urea on Urea & nitrogen (GV7B.4)', () => {
+test('the first group of a page with several is named like its siblings: ferro-chromium on Ferro-alloys, urea on Urea & nitrogen', () => {
   assert.deepEqual(groupChipLabels('ferro-alloys', 'ferro-chromium', LANE_GROUPS, GROUP_LABEL), { 'ferro-alloys': 'Ferro-chromium' });
   assert.deepEqual(groupChipLabels('ferro-alloys', 'ferro-silicon', LANE_GROUPS, GROUP_LABEL), { 'ferro-alloys': 'Ferro-silicon' });
   assert.deepEqual(groupChipLabels('urea', 'urea', LANE_GROUPS, GROUP_LABEL), { urea: 'Urea' });

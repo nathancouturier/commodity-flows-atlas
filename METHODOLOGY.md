@@ -2772,10 +2772,9 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   Controls panel. What it does not cover: the names of a smaller rank may be cut by the edge of the screen and by the panels, as
   on any map that is panned, a name can be seen cut for the time of a move, since the rule runs when the camera stops, and the
   zoom and Reset view buttons are not looked at: on a phone a name of the largest class can cross them by a few pixels (a
-  reviewer's pixel comparison found a box 8 px wide crossing the group of the two buttons by 2 px at 320 by 568, and found it
-  again in most of the states driven there (the first view, the Legend open or closed, a page closed, the History bar open or
-  closed; not with a page or the price drawer open); at 390 by 844 it found it once, with a page open, a box of 80 by 32 px,
-  which may hold smaller names, overlapping the group over 28 by 22 px; it found no such case at 768, 1,024, 1,280 and 1,440
+  box 8 px wide crossed the group of the two buttons by 2 px at 320 by 568, in most states of the screen: the first view, the Legend open or closed,
+  a page closed, the History bar open or closed, and not with a page or the price drawer open; at 390 by 844 it happened once, with a page open, a box of 80 by 32 px,
+  which may hold smaller names, overlapping the group over 28 by 22 px; it did not happen at 768, 1,024, 1,280 and 1,440
   px wide). The buttons are left out of `OVERLAYS` on purpose: adding them would take a
   country name off the first view of a phone, which has not been looked at.
 - **Scale bar.** From zoom 4 the map shows a scale bar in nautical miles under its buttons (the map library's own
@@ -2810,7 +2809,7 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   worker or `window.name` in any file of `web/src`, and its list of exceptions is empty. After a new deploy an open tab may ask for a script chunk that no longer exists; it
   then reloads once, by asking the page's own navigation entry whether the page is itself the result of a reload
   (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the part
-  it asked for is not shown, and the atlas says so in its place ("This part of the atlas could not be loaded: the site's files have
+  it asked for is not shown, and the atlas says so in its place ("This part of the atlas could not be loaded: its file did not arrive, or the site's files have
   changed since this page was opened.", `web/src/lib/loadFailure.ts`): in the panel for a page, and where the map's notices show for
   the About window. A page of the same kind stays so until the visitor reloads; a page of another kind loads.
 - **The Guide.** A tab of the About window, second in the row, opened by the visitor and never on load. It describes the screen, the
@@ -2821,7 +2820,7 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   `web/scripts/legend-text.test.mjs`): a new file that handles keys, a new dropdown, a new top-bar button, a new legend word or a new
   unit in the commodity menu fails until the Guide has an entry for it. Every sentence is indicative and was tried in the browser when
   it was written; where the interface does something that was not meant (the map can be tilted and rotated by the keys and tilted by
-  two fingers, and Reset view leaves a tilt; Escape in a Controls dropdown also closes an open price explorer), the Guide says what
+  two fingers, and Reset view leaves a tilt), the Guide says what
   happens and not what was meant. The Guide stores nothing and adds nothing to the address. It describes the interface of its release
   and does not follow a later change by itself: a test shows that a control has an entry, not that the entry is still true, so a
   package that changes a control, a legend entry or a key updates its entry, and `web/scripts/guide-run.cjs`, run by hand against a dev
@@ -3152,8 +3151,11 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   words "Seaborne lanes" and "Overland / pipeline", and "no seaborne lanes and no overland or pipeline flows" when it has none; "<family>: K commodities." for a family; and "Opened: <title>." for a page that a click or a link opened
   while the focus stays outside its panel. *Atlas convention*: a count is spoken only if it carries the stamp of its own change
   (the map writes, for each set of lines it draws, the number of distinct lines drawn and the number of the change that was
-  pending), so a sentence never carries a count that predates its change; after `SETTLE_CAP_MS`, 2 seconds, the sentence is
-  spoken without the count; a page that a key opened is not announced, because its heading takes the focus; "Opened" waits
+  pending), so a sentence never carries a count that predates its change; a sentence carries its counts only when every count it
+  needs is known (a commodity with overland or pipeline flows needs the count of the seaborne lanes and that of those flows, a
+  country the lanes, the flows and the routes: zero is a count, not known yet is not), so that it never says "0 seaborne lanes" of
+  a commodity whose overland flows are drawn and not counted yet; after `SETTLE_CAP_MS`, 2 seconds, the sentence is spoken
+  without any of its counts, the name of the choice alone ("Natural gas."); a page that a key opened is not announced, because its heading takes the focus; "Opened" waits
   `OPENED_AFTER_MS`, 700 milliseconds, to see whether the focus has reached the page, and a page whose heading is still its
   own identifier (the views print it while they load) has no title yet: the sentence has nothing to say without it, so it waits
   for the title up to `OPENED_CAP_MS`, 10 seconds (the title comes when the page's chunk and file have loaded, which on a slow link

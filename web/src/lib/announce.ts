@@ -5,7 +5,9 @@
  * The line says only what is true of the view it speaks about. A count of lines is the number the map has drawn for that
  * very change: each change that can move a line set raises the stamp of that set (`moves`), the map copies the stamp into
  * the count it writes (`lineCounts`), and a sentence waits for a count that carries the stamp of its own change. If the
- * count does not arrive within SETTLE_CAP_MS, the sentence is spoken without it.
+ * count does not arrive within SETTLE_CAP_MS, the sentence is spoken without it. A sentence prints its counts only when every count
+ * it needs is known: a count that has arrived beside one that has not would read as the whole ("Natural gas: 0 seaborne lanes shown"
+ * while its overland flows are not counted yet), so it prints none. Zero is a count; not known yet is not.
  */
 
 /** How long a sentence waits for the counts, the colouring or the title it needs, before it is spoken without them. */
@@ -39,7 +41,7 @@ export function settled(p: Plan, since: number, now: number, complete: boolean):
 /**
  * A change is a choice only when it follows an act of the visitor this closely (a press, a history move, Enter, Space, an arrow or
  * Escape). The slowest change that followed a real choice, measured on the dev build under load with every choice the line speaks
- * of (see the report of FG14B), came well within it; the app's own changes at load (the default colouring when the catalogue
+ * of, came well within it; the app's own changes at load (the default colouring when the catalogue
  * arrives) are told apart by their facts, not by this window.
  */
 export const ACT_WINDOW_MS = 1500;
@@ -253,12 +255,18 @@ function flowWords(lanes: number | null, land: number | null): string[] {
   return out;
 }
 
+/** The counts a plan's sentence may print: all that it needs, or none (a count with one missing beside it would read as the whole). */
+function wholeCounts(p: Plan, counts: Counts): Counts {
+  return p.needs.every((k) => (k === 'colour' || k === 'title') || counts[k] != null) ? counts : {};
+}
+
 /** The sentence of a plan, for the facts `b` and the counts that are usable; '' when it would say something untrue or empty. */
 export function render(p: Plan | null, b: ViewFacts, counts: Counts = {}): string {
   if (!p) return '';
-  const lanes = counts.lanes ?? null;
-  const routes = counts.routes ?? null;
-  const land = counts.land ?? null;
+  const whole = wholeCounts(p, counts);
+  const lanes = whole.lanes ?? null;
+  const routes = whole.routes ?? null;
+  const land = whole.land ?? null;
   switch (p.kind) {
     case 'vessels':
       return `Routes by vessel class: ${b.vesselNames.join(', ')}.${routes != null ? ` ${n(routes, 'route')} shown.` : ''}`;

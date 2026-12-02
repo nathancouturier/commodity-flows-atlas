@@ -2,7 +2,7 @@ import { signal } from '@preact/signals';
 import { shouldReload } from './reloadGuard.ts';
 
 /** What the panel and the About button say when a part of the atlas cannot be loaded and the page has not reloaded itself. One sentence of fact. */
-export const LOAD_FAILED = "This part of the atlas could not be loaded: the site's files have changed since this page was opened.";
+export const LOAD_FAILED = "This part of the atlas could not be loaded: its file did not arrive, or the site's files have changed since this page was opened.";
 
 /**
  * True once a part of the atlas (a page view, the About window) could not be fetched and the page did not reload itself, which is the

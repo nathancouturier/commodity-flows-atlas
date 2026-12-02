@@ -48,22 +48,31 @@ function braceBody(src, open) {
   return src.slice(open + 1);
 }
 
+/** A string literal in either quotes, its text in the group `k` (the one of the two quotes that was used). */
+const STR = String.raw`(?:'(?<k1>[^']*)'|"(?<k2>[^"]*)")`;
+const lit = (m) => m.groups.k1 ?? m.groups.k2;
+
 /**
- * The key names a source compares an event's key with (a space is the Space key): `e.key === 'X'`, a bare `key !== 'X'`, `'X' === e.key`, a
- * `case 'X':` of a `switch (e.key)` and a list that is asked for the key, `['X', 'Y'].includes(e.key)`. The event may be called anything (`e`, `ev`,
- * `event`): the pattern is the property `.key`. A switch on a bare `key` is not read, since the name is also that of a sort key and a map key.
+ * The key names a source compares an event's key with (a space is the Space key): `e.key === 'X'` (single or double quotes, and a method call on the
+ * key such as `e.key.toLowerCase() === 'q'`), a bare `key !== 'X'`, `'X' === e.key`, a `case 'X':` of a `switch (e.key)` and a list that is asked for
+ * the key, `['X', 'Y'].includes(e.key)`. The event may be called anything (`e`, `ev`, `event`): the pattern is the property `.key`. A switch on a
+ * bare `key` is not read, since the name is also that of a sort key and a map key.
  */
 export function comparedKeys(src) {
   const names = new Set();
   const add = (k) => names.add(k === ' ' ? 'Space' : k);
-  for (const re of [/\.key\s*[!=]==\s*'([^']*)'/g, /\bkey\s*[!=]==\s*'([^']*)'/g, /'([^']*)'\s*[!=]==\s*(?:\w+\.)?key\b/g]) {
-    for (const m of src.matchAll(re)) add(m[1]);
+  for (const re of [
+    new RegExp(String.raw`\.key(?:\.\w+\(\))?\s*[!=]==\s*${STR}`, 'g'),
+    new RegExp(String.raw`\bkey(?:\.\w+\(\))?\s*[!=]==\s*${STR}`, 'g'),
+    new RegExp(String.raw`${STR}\s*[!=]==\s*(?:\w+\.)?key(?:\.\w+\(\))?\b`, 'g'),
+  ]) {
+    for (const m of src.matchAll(re)) add(lit(m));
   }
-  for (const m of src.matchAll(/switch\s*\(\s*\w+\.key\s*\)\s*\{/g)) {
-    for (const c of braceBody(src, m.index + m[0].length - 1).matchAll(/\bcase\s+'([^']*)'\s*:/g)) add(c[1]);
+  for (const m of src.matchAll(/switch\s*\(\s*\w+\.key(?:\.\w+\(\))?\s*\)\s*\{/g)) {
+    for (const c of braceBody(src, m.index + m[0].length - 1).matchAll(new RegExp(String.raw`\bcase\s+${STR}\s*:`, 'g'))) add(lit(c));
   }
-  for (const m of src.matchAll(/\[((?:\s*'[^']*'\s*,?)+)\s*\]\s*\.includes\(\s*\w+\.key\s*\)/g)) {
-    for (const k of m[1].matchAll(/'([^']*)'/g)) add(k[1]);
+  for (const m of src.matchAll(new RegExp(String.raw`\[((?:\s*${STR.replace(/\?<k[12]>/g, '')}\s*,?)+)\s*\]\s*\.includes\(\s*\w+\.key(?:\.\w+\(\))?\s*\)`, 'g'))) {
+    for (const k of m[1].matchAll(new RegExp(STR.replace(/\?<k[12]>/g, ''), 'g'))) add(k[1] ?? k[2]);
   }
   return names;
 }
@@ -220,7 +229,11 @@ test('the checker sees what it is for: a new file with a key handler, a key an e
   delete lonely['map/modules/chokepoints.ts'];
   assert.ok(unplaced(lonely).some((p) => p.includes('key:chokepoint')), 'an entry no file is mapped to');
   // a spaced comparison and a comment are read as the source reads them
-  assert.deepEqual([...comparedKeys(`if (e.key === 'A' || key!=='B' || ev.key==="C") {}`)].sort(), ['A', 'B'], 'single quotes only: the code of this project');
+  assert.deepEqual([...comparedKeys(`if (e.key === 'A' || key!=='B' || ev.key==="C") {}`)].sort(), ['A', 'B', 'C'], 'either quotes');
+  // a method call on the key, and a key between double quotes, in every form the reader knows
+  assert.deepEqual([...comparedKeys(`if (e.key.toLowerCase() === 'q') go(); if (e.key === "F3") go(); if ('Z' === e.key.toLowerCase()) go();`)].sort(), ['F3', 'Z', 'q']);
+  assert.deepEqual([...comparedKeys(`switch (e.key.toLowerCase()) { case "h": break; case 'j': break; } if (["k", 'l'].includes(e.key)) go();`)].sort(), ['h', 'j', 'k', 'l']);
+  assert.deepEqual([...comparedKeys(`if (e.key.slice(0, 1) === 'x') go(); if (e.keyCode === 'y') go();`)], [], 'a call with arguments, and another property, are not read (the header says so)');
   // a file that asks isActKey reacts to the keys of the set in announce.ts, and to no other
   const act = { 'x.tsx': 'if (isActKey(e.key)) go();', 'lib/announce.ts': "const ACT_KEYS = new Set(['Enter', ' ', 'Escape']);" };
   assert.deepEqual([...keysOf(act, 'x.tsx')].sort(), ['Enter', 'Escape', 'Space']);

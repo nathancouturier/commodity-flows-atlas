@@ -4,7 +4,7 @@
  */
 import { lazy, Suspense } from 'preact/compat';
 import type { ComponentType } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import '../styles/views.css';
 import { selection, select, type SheetSnap } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
@@ -117,30 +117,40 @@ export function DetailPanel() {
   useEffect(() => setSnap('half'), [selKey]);
   // the heading of a page opened from the keyboard, once the view has written it
   const focusHeading = useRef(false);
-  /** where the focus was when the key asked for the page: a page that arrives late takes the focus only if it is still there (null: the Search's wish) */
+  /** where the focus was when the key asked for the page: a page that arrives late takes the focus only if it is still there */
   const keyHeld = useRef<Element | null>(null);
+  /** the page was asked by the Search's Enter: the field closes then, so "still there" also means the page body or the Search itself */
+  const fromSearch = useRef(false);
   /** the heading given the focus: a view that shows a loading heading first replaces it, and the focus goes with it */
   const given = useRef<HTMLElement | null>(null);
-  useEffect(() => {
+  // a layout effect: it records the focus in the task that renders the page, not after the next paint, which a busy map can put off by
+  // more than a second (a Tab pressed meanwhile would then be taken for where the focus was when the page was asked)
+  useLayoutEffect(() => {
     // the previous / next event buttons of the timeline keep the focus: they are stepping through pages
     const stepping = !!document.activeElement?.closest('.tl-step');
     // a result of the search field chosen with Enter says so itself: its page can open well after the key
     const asked = takePageFocus();
     focusHeading.current = !!selKey && !stepping && (asked || keyboardActivated());
-    keyHeld.current = asked ? null : document.activeElement;
+    keyHeld.current = document.activeElement;
+    fromSearch.current = asked;
     given.current = null;
   }, [selKey]);
   // the views load their own data and write their own heading: follow it as it appears
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    /** nothing holds the focus, or (for a page the Search asked) the Search still does: a result closes the field and the phone's overlay, and puts the focus nowhere */
+    const idle = () => {
+      const a = document.activeElement;
+      return !a || a === document.body || (fromSearch.current && !!a.closest('.search'));
+    };
     const read = () => {
       detailTitle.value = readTitle(el);
       const h = focusHeading.current && el.querySelector<HTMLElement>('.detail-title');
       if (h && detailTitle.value) {
         focusHeading.current = false;
         // the visitor has moved the focus elsewhere while the page loaded: it is not taken back
-        if (!keyHeld.current || document.activeElement === keyHeld.current) {
+        if (!keyHeld.current || document.activeElement === keyHeld.current || (fromSearch.current && idle())) {
           h.tabIndex = -1;
           h.focus({ preventScroll: true });
           given.current = h;
@@ -149,7 +159,7 @@ export function DetailPanel() {
         // the loading heading was replaced by the page's own: the focus follows, if nothing else took it
         given.current = null;
         const next = el.querySelector<HTMLElement>('.detail-title');
-        if (next && (!document.activeElement || document.activeElement === document.body)) {
+        if (next && idle()) {
           next.tabIndex = -1;
           next.focus({ preventScroll: true });
           given.current = next;
