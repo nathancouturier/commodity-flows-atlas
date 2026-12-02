@@ -1108,7 +1108,7 @@ export function PriceDrawer() {
                   <span>· click a marker to open the event</span>
                 </div>
               )}
-              <div class="pd-hint">{TOUCH ? 'A touch on the chart reads values · the range buttons zoom' : 'A drag zooms · a double-click resets · Esc closes'}</div>
+              <div class="pd-hint">{TOUCH ? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'}</div>
             </div>
           </div>
 

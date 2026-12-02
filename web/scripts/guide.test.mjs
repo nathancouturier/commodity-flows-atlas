@@ -327,6 +327,12 @@ function printedLiterals(src) {
   return [...out];
 }
 const CONTROL_NAMES = new Set(['Go', 'Clear', 'Add series', 'Back to chart', 'Sort by', 'Close price explorer', 'Close the price board', 'Remove X', 'Search price series']);
+/**
+ * The line under the explorer's chart, in its two forms (a touch screen, a mouse). The owner decided that the lines under the charts stay
+ * as they are, under the charts of the passage pages and of the price drawer (PROGRESS.md, "Decisions of the owner", "Lines under the
+ * charts"): the rule against a sentence that tells the visitor what to do does not cover these two, and only these two.
+ */
+const CHART_LINES = new Set(['Touch the chart to read values · the range buttons zoom', 'Drag to zoom · double-click resets · Esc closes']);
 /** verbs that start the name of a control, and may start no sentence: the helper's list does not hold them */
 const NAME_VERBS = ['Add', 'Back', 'Clear', 'Close', 'Remove', 'Search', 'Sort', 'Rebase', 'Skip', 'Pick', 'Choose', 'Click', 'Hover', 'Touch', 'Drag', 'Use', 'Try', 'Show', 'Open', 'Look'];
 
@@ -337,6 +343,7 @@ test('no sentence that the price explorer prints, in a label, a title, a message
     for (const t of printedLiterals(read(`../src/components/${f}`))) {
       seen++;
       if (CONTROL_NAMES.has(t)) continue;
+      if (f === 'PriceDrawer.tsx' && CHART_LINES.has(t)) continue;
       assert.deepEqual(breaks(t, { digits: true }), [], `${f}: ${t}`);
       const first = /^[A-Za-z]+/.exec(t)?.[0];
       assert.ok(!NAME_VERBS.includes(first), `${f}: a sentence starting with the verb ${first}: ${t}`);
@@ -347,6 +354,12 @@ test('no sentence that the price explorer prints, in a label, a title, a message
   const drawer = read('../src/components/PriceDrawer.tsx');
   for (const n of ['Add series', 'Close price explorer', 'Remove ${d.meta.name}', 'Search price series']) assert.ok(drawer.includes(n), `${n} is a name in PriceDrawer.tsx`);
   assert.ok(read('../src/components/PriceBoard.tsx').includes('Back to chart'));
+  // the two lines under the chart are printed once, in the one element under the chart, and nowhere else in the four files
+  for (const line of CHART_LINES) {
+    assert.equal(drawer.split(`'${line}'`).length - 1, 1, `"${line}" is printed once in PriceDrawer.tsx`);
+    for (const f of files.slice(1)) assert.ok(!read(`../src/components/${f}`).includes(line), `${f} does not print "${line}"`);
+  }
+  assert.match(drawer, /<div class="pd-hint">\{TOUCH \? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'\}<\/div>/, 'the line under the chart, as the thirteenth release shows it');
   // the sentences the reviewer found, and the rule that finds them
   for (const old of ['Use "Add series" to chart another commodity.', 'Not a date. Try 2008, Q3 2008, Mar 2008 or 14 Mar 2008', 'Hover the chart, or type a year, a quarter, a month or a day to read the exact value.', 'Pick a price series to begin.', 'Click to remove from the chart', 'Show statistics for this series']) {
     assert.ok(breaks(old, { digits: true }).length > 0, `the rule sees: ${old}`);
