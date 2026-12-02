@@ -703,13 +703,17 @@ script imports it statically; this is unchanged.
   statement was removed and the behaviour is listed as a limit. Its three minor points: the wording on the yearly job's
   first reported change (corrected above), a test that no longer noticed an EIA entry that had lost its citation
   (tightened), and the EIA named twice in the closing line of one page (kept, and listed with the choices).
-
-On the public site, after publication, to read: the root document with scripts off (the name, the sentences, the notice
-and its runs of links, 85 of them in the frozen copy, no sideways scroll at 390 px) and with scripts on (one request for `data/freight/lanes-overview.json`
-and none for the ten lane files); one page of each kind and each of the three lists, answering 200 with the trailing
-slash, `pages.css` loading; the sitemap; the "Open on the map" links of the pages; the response headers
-`content-encoding` and `cache-control` of the overview file, of one page and of `pages.css`; and the 404 page for an
-unknown address under the site, which must find its way back to the site's root.
+- **Published on 2 December 2026 at 15:08 UTC** (commit `439640f`; GitHub's checks and deployment green in ten
+  minutes). On the public site the same four scripts pass (123 checks), and what only the public site can show was
+  read (44 checks): the root document with scripts off carries the name, the sentences, the notice and its 85 links,
+  with no sideways scroll at 390 px; with scripts on the first view makes one request for
+  `data/freight/lanes-overview.json` and none for the ten lane files (30 requests in all); the sitemap lists 653
+  addresses; the three lists and one page of each kind answer 200 under their own canonical address and load
+  `pages.css`, and so do 33 other addresses of the sitemap taken evenly; the "Open on the map" link of a commodity, a
+  passage, a route and a country page opens the same page in the atlas; the overview file, a page and `pages.css` are
+  served compressed (gzip) with `cache-control: max-age=600`; an unknown address under the site answers 404 with the
+  sentence of the page and a link to the site's root. The list of released route and lane ids was renewed from that
+  commit (the same 168 generated routes and 3,792 main lanes of 71 groups).
 
 ## Twelfth release (2 December 2026): what changed
 
