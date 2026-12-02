@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { INTRO_WHILE_LOADING, siteBuild } from './scripts/site-build.mjs';
 
 // Commit and date of the build, shown in the About window (data freshness). Empty when git is not available.
 function buildCommit(): string {
@@ -29,7 +30,8 @@ const RELEASE = release();
 // and are exposed through web/public/data (a symlink), copied as-is into dist.
 export default defineConfig({
   base: './',
-  plugins: [preact()],
+  // SITE_INTRO_SHOWN=1 builds the variant that shows the block while the app starts (for its measurement)
+  plugins: [preact(), siteBuild({ whileLoading: INTRO_WHILE_LOADING || process.env.SITE_INTRO_SHOWN === '1' })],
   define: {
     __BUILD_COMMIT__: JSON.stringify(buildCommit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),

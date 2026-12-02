@@ -61,7 +61,7 @@ test('the pages that lost "dried" are still found by their other names', () => {
 test('the commodity list (index.json rank) has sulphur before NPK, as the finder and LANE_GROUPS now have', () => {
   const rank = Object.fromEntries(items.map((i) => [i.id, i.order]));
   assert.ok(rank.sulphur < rank.npk);
-  const freight = fs.readFileSync(path.join(here, '../src/lib/freight.ts'), 'utf8');
+  const freight = fs.readFileSync(path.join(here, '../src/lib/laneGroups.ts'), 'utf8');
   assert.ok(freight.indexOf("  sulphur: ['sulphur'],") < freight.indexOf("  npk: ['npk', 'npk-two-nutrient'],"));
 });
 

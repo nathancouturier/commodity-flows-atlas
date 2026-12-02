@@ -14,6 +14,7 @@ import { pageDateText, pageDateToken } from '../lib/provenance';
 import { CsvAction } from './CsvAction';
 import { openAbout } from './AboutHost';
 import { checkedLabel } from '../lib/events';
+import { factSource } from '../lib/pageFacts';
 import '../styles/lane-table.css';
 import '../styles/tables-by-year.css';
 import '../styles/section-fold.css';
@@ -582,7 +583,7 @@ export function Kpi(props: {
       <div class="kpi-label">{props.label}</div>
       <div class="kpi-value" ref={valueRef}>{valueText}</div>
       {(f || props.sub) && (
-        <div class="kpi-src">{props.sub ?? `${sources.value[f!.s]?.publisher ?? f!.s} · ${f!.y}`}</div>
+        <div class="kpi-src">{props.sub ?? factSource(f!, sources.value)}</div>
       )}
       {note &&
         (long ? (

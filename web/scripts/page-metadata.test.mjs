@@ -42,4 +42,15 @@ const downloads = (dataset.distribution ?? []).map((d) => d.contentUrl);
 assert.ok(downloads.length >= 1, 'the Dataset still lists its other downloads');
 assert.ok(!downloads.some((u) => /\/data\/prices\//.test(u)), 'no download of the price series catalogue (data/prices/)');
 for (const u of downloads) assert.ok(/\/data\/(commodities\/index|sources)\.json$/.test(u), `unexpected download ${u}`);
+
+// the brand and the address of the site are read from this page by the build (the block before the script runs, the pages and the sitemap):
+// they are one name and one address wherever the page gives them
+const siteNameTag = html.match(/<meta\b[^>]*property="og:site_name"[^>]*>/);
+assert.ok(siteNameTag && /content="[^"]+"/.test(siteNameTag[0]), 'the page has an og:site_name');
+const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
+const ogUrl = /<meta property="og:url" content="([^"]+)"/.exec(html)?.[1];
+const website = nodes.find((n) => n['@type'] === 'WebSite');
+assert.ok(canonical && /^https:\/\/.+\/$/.test(canonical), 'the canonical address is an https address that ends with a slash');
+assert.equal(ogUrl, canonical, 'og:url is the canonical address');
+assert.equal(website?.url, canonical, 'the url of the JSON-LD WebSite node is the canonical address');
 console.log('page metadata: all checks passed');

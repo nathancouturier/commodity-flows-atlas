@@ -7,6 +7,7 @@ import './styles/about.css';
 import { App } from './App';
 import { loadCatalogue } from './lib/data';
 import { loadFreightCatalogue } from './lib/freight';
+import { prefetchFirstView } from './lib/firstView';
 import './map/modules';
 import './styles/tablet.css';
 import { startTabletFold } from './lib/tablet';
@@ -37,4 +38,7 @@ window.addEventListener('load', () => {
 startTabletFold();
 loadCatalogue().catch((e) => console.error('catalogue failed', e));
 loadFreightCatalogue().catch((e) => console.error('freight catalogue failed', e));
+prefetchFirstView();
 render(<App />, document.getElementById('app')!);
+// the block that shows while the app starts (scripts/site-build.mjs) leaves once the app has painted; the default build has none
+requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('intro')?.remove()));

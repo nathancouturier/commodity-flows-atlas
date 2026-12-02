@@ -17,7 +17,8 @@ import { registerLayerModule } from '../layers';
 import { setLineSet, flyToLine, type LineFeatureProps } from '../controller';
 import { commodity, family, laneVia, layers, selection, vesselClasses, year } from '../../lib/store';
 import { commodities, commodityMeta, countries, countryName, sourceLabel, sources } from '../../lib/data';
-import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, loadLaneFile, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
+import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, loadLaneFile, loadLaneOverview, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
+import { overviewItems, type OverviewEntry } from '../../lib/laneOverview';
 import { FAMILY_COLOR, escapeHtml as esc, fmt, fmtEst, pct } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
 import { editionText, editionYear } from '../../lib/provenance';
@@ -90,6 +91,7 @@ const COUNTRY_TOP = 12;
 registerLayerModule(() => {
   let seq = 0;
   let flown: string | null = null;
+  let overviewDown = false;
 
   effect(() => {
     // read every dependency synchronously (signals read after an await are not tracked)
@@ -127,7 +129,23 @@ registerLayerModule(() => {
     const groups = new Set(plan.map((p) => p.group));
     if (selLane) groups.add(laneGroup(selLane));
 
-    Promise.all([...groups].map((g) => loadLaneFile(g).catch(() => null))).then((files) => {
+    const loadFull = () => Promise.all([...groups].map((g) => loadLaneFile(g).catch(() => null))).then((files) => ({ files, overview: false }));
+    // The default view (no commodity, country, family tab, vessel filter or selected lane) draws the largest lanes of ten groups: the build writes
+    // them in one small file (lib/laneOverview.ts). A year that is past in any group, a file that is absent or missing a group, and every other
+    // state take the full lane files, as they always did.
+    const fromOverview = plan === OVERVIEW && fam === 'all' && vc.size === 0 && !selLane && !overviewDown;
+    (fromOverview
+      ? loadLaneOverview()
+          .then((ov) => {
+            if (!Array.isArray(ov) || !OVERVIEW.every((o) => ov.some((f) => f?.group === o.group))) throw new Error('lanes-overview.json is not the overview');
+            return ov.some((f) => isPastYear(f as unknown as LaneFile, yr)) ? loadFull() : { files: ov as unknown as LaneFile[], overview: true };
+          })
+          .catch(() => {
+            overviewDown = true; // no file (the dev server, a build that could not write it): not asked for again
+            return loadFull();
+          })
+      : loadFull()
+    ).then(({ files, overview }) => {
       if (my !== seq) return; // stale
       const byGroup = new Map(files.filter((f): f is LaneFile => !!f).map((f) => [f.group, f]));
       type Item = { lane: Lane; file: LaneFile; v: number };
@@ -140,7 +158,8 @@ registerLayerModule(() => {
         if (!file) continue;
         let part: Item[] = [];
         const past = isPastYear(file, yr);
-        for (const lane of file.lanes) {
+        if (overview) part = overviewItems(file, top ?? file.lanes.length).map((lane) => ({ lane, file, v: lane.flow.v }));
+        for (const lane of overview ? [] : file.lanes) {
           if (iso && lane.o !== iso && lane.d !== iso) continue;
           if (!k && fam !== 'all' && commodityMeta(lane.k)?.family !== fam) continue;
           if (!vesselMatches(lane.vclass, vc)) continue;
@@ -182,6 +201,12 @@ registerLayerModule(() => {
       const scaleFiles = plan.length ? plan.map((p) => byGroup.get(p.group)) : [picked?.file];
       for (const file of scaleFiles) {
         if (!file) continue;
+        if (overview) {
+          // the overview file carries the largest figure of its whole group (in Mt), which the loop below finds in the full file
+          units.add(file.unit);
+          max = Math.max(max, (file as unknown as OverviewEntry).scaleMaxMt);
+          continue;
+        }
         for (const lane of file.lanes) {
           if (!k && plan.length && fam !== 'all' && commodityMeta(lane.k)?.family !== fam) continue;
           units.add(file.unit);

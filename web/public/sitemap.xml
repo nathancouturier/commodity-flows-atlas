@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The atlas is one page: views are held in the #... part of the address, which search engines do not index. -->
+<!-- The root address, as the fallback: the build replaces this file with the root address and one address for each page it writes (commodities, passages, vessel classes), made from the data of the commit. The views of the app are held in the #... part of the address, which search engines do not index. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://nathancouturier.github.io/commodity-flows-atlas/</loc>
