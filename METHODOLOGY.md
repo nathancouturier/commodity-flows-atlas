@@ -440,6 +440,32 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   the ratio are read from the files (`data/freight/lanes-monthly/corn.json` and `pipeline/cache/monthly_trade_checks.json`), none is typed here, and the atlas does not
   establish why they differ. The same line stands on every pair that lies outside the band; this pair is named because the two sources differ by a large factor for
   it. This reading is a choice made without the owner, listed in PROGRESS.md.
+- **The imports of the United States, and the lane with two reporters.** The Bureau's monthly files of merchandise imports (`IMDB<yy><mm>.ZIP`, no key) are read
+  the way the exports are, one file at a time, in the same job and under the same pace, and make the United States a reporter of the layer as the importer:
+  a series is what the United States declared as its imports from one country of origin, in net mass. The import file is another file, not the exports' with the
+  direction turned: its records are laid out differently (another length, other positions), so the reader takes the layout from the `.STR` of each ZIP, checks it
+  against the positions it reads for imports and refuses a file whose layout differs; it never assumes that the import layout is the export one. A record is a code
+  of the Harmonized Tariff Schedule of the United States, not of Schedule B (the two tables of codes and units are not the same, and the table of the imports is
+  `pipeline/cache/census_hts.csv`, written from the import file's own concordance; the Tariff Schedule gains and loses statistical suffixes from one edition and one revision to the next, so each file is read with its own concordance, the codes gained and lost are counted in the cache's meta, and only a code that both tables have with another unit is refused), a country of origin (the wording of the Bureau's listing page), a pair of
+  districts and a rate provision, and the reader sums the records by group and country. **The quantity.** The file holds two first quantities for each record, that
+  of general imports and that of imports for consumption, and they differ for some groups: the atlas reads the first quantity of general imports, an assumption
+  that the owner can reverse; KG and T are the only units read, every other unit is left out and counted, and the value fields, the charges and the second
+  quantities are not read. The Bureau's country codes of the two files are not the same list, so the table of countries is the union of both, with every code that
+  names no country of the atlas counted. The base year is read from the year-to-date fields of the file of December, as for the exports. **The series.** A lane that
+  ends in the United States has a series {United States, imports, origin} when the cache has the months of figures that every series needs, and so do the twelve
+  largest origins of the group by the last twelve months; the groups read are the output of the same rule as the exports', with the United States as the destination
+  of the main lanes. **The comparison.** The base year as the Bureau declares it is compared with the raw yearly CEPII BACI sum of the same side (the importer
+  is the United States), with a band of its own derived from the ratios of its own pairs, never the exports' band or Eurostat's; a group outside it carries a named
+  reason in `monthly_codes.EXCEPTIONS` under the source `census-imports`, which states what was read and does not establish why. The comparison file
+  `pipeline/cache/monthly_trade_checks.json` holds the figures under `census_imports`; none is typed here. **The lane with two reporters.** A lane from the United
+  States to a member state of the Union has two declarations: what the member state declared as its imports and what the United States declared as its exports.
+  The page draws one chart with two lines, the importer's solid and the exporter's dashed so that they are told apart without colour, each labelled "Declared by"
+  and the country, with one readout, a row of sums for each country, one note and one source line for each. The note says that each country declares its own trade
+  and that the two figures are not reconciled and are not averaged; the page never adds, subtracts, averages or reconciles them, and claims no cause for a
+  difference. The disclaimer of Eurostat stands once, under Eurostat's figures; the Census's lines have none. A lane that ends in the United States has one
+  declaration, the United States' as the importer, and is drawn as one-reporter lanes are. The files of the two flows can stop at different months; each series
+  ends where its own file does, and the job names the older of the two latest months as the latest month of the source. This reading is a choice made without the
+  owner, listed in PROGRESS.md.
 
 ## 2. Seaborne or overland
 

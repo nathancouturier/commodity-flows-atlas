@@ -743,10 +743,12 @@ workflow") once after the step is on `main`, and read `customs-comext` and `buil
 step. A refusal by the site (403, 429) ends the host for the run and is recorded: it is not worked around, and the source then becomes a step done by
 hand.
 
-### Latest months of trade: the US Census Bureau's monthly export files (by hand, a sitting)
+### Latest months of trade: the US Census Bureau's monthly export files and import files (by hand, a sitting)
 
-`pipeline/trade/fetch_census_monthly.py` reads the Bureau's monthly files of merchandise exports (`EXDB<yy><mm>.ZIP`, no key) into a tracked cache of the
-atlas's own sums by group, country and month, in whole kilograms, and the sums of the base year (`pipeline/cache/monthly_census.csv.gz` and `monthly_census_meta.json`).
+`pipeline/trade/fetch_census_monthly.py` reads the Bureau's monthly files of merchandise exports (`EXDB<yy><mm>.ZIP`, no key) and of merchandise imports
+(`IMDB<yy><mm>.ZIP`, no key) into a tracked cache of the atlas's own sums by group, country and month, in whole kilograms, and the sums of the base year
+(`pipeline/cache/monthly_census.csv.gz`, whose column `f` is `X` for an export and `M` for an import, and `monthly_census_meta.json`). `--flow exports|imports|both`
+(default: exports, as before) says which files `--live`, `--load` and `--dry-run` ask for; the step of the job asks for both.
 The first load is a sitting by hand (`--load`); after it the monthly customs step of the annual job (`update_monthly_trade.py`, source `customs-census`) keeps the cache up,
 with no new workflow and no new cron line.
 
@@ -757,12 +759,21 @@ with no new workflow and no new cron line.
   none is ever kept. The groups read are the output of a rule on the lane files (`monthly_codes.census_scope`: the groups with at least `MIN_LANES_US` main lanes that
   start in the United States, with a code in kilograms or tonnes, a code in the file for each prefix and no code in another unit); a group with a code in another unit
   is not read (`census_unbuilt` says which units: barrels and cubic metres are a volume, content kilograms and grams are not net mass). The run prints a table of its requests (status, size, seconds) and the free disk before each file.
+- **The imports.** The import file is another layout, not the exports': `IMP_DETL.txt` has records of a different length, the commodity is a ten-digit code of the
+  Harmonized Tariff Schedule (not Schedule B), the country is the country of origin, and each record has the quantity of general imports and the quantity of imports
+  for consumption. The reader takes the layout from `IMP_DETL.STR` inside each ZIP and refuses the file when it does not give the positions `IMPORT_FIELDS` names
+  (`fetch_census_monthly.py` prints them in its docstring); the positions of the exports are never assumed for it. The quantity read is the first quantity of
+  general imports (`GEN_QY1`), not of imports for consumption (`CON_QY1`): an assumption of the atlas, listed in PROGRESS.md for the owner. The units are the ones of the
+  import file's own `CONCORD.txt`, kept in `pipeline/cache/census_hts.csv` (the Tariff Schedule's codes and units differ from Schedule B's); KG and T only, every other unit
+  is left out and counted. The Bureau's country codes of the two files differ in a few codes, so `census_country_iso.csv` is the union of both. The base year of the imports
+  is read from the year-to-date fields of `IMDB<yy>12.ZIP` of the base year, as for the exports. One run asks the robots file and the listing once, then the HEADs and the
+  downloads of the exports and then those of the imports; the limit of downloads is the limit of each flow, and the time of the step is shared by the two.
 - **Revisions, four files a run, `stale`.** Each run asks a HEAD of every file of the window and of the file of December. A file whose `Last-Modified` is not the recorded
   one is read again, at most four files a run (`MAX_DOWNLOADS`), the newest month first; the files posted again that a run does not read are listed in `stale` in the
   meta, their months keep the figures of the file read before, and the group file says so on the lane page (the source line gives "figures of the file read on" the
   date). The next run reads the next four. After the Bureau's annual revision the window is read again over several runs.
 - **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
-  about as many requests as the window has files, three seconds apart, then at most four downloads. `customs-census` is recorded for the step (a success when no file was
+  about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow. `customs-census` is recorded for the step (a success when no file was
   refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 15th of the third month
   after its latest month. `--dry-run` prints its plan. The finish action's `sources` and `steps` lists name it; `build-customs-monthly` rebuilds the files when either cache changed.
   On a runner the downloads take as long as the runner's link makes them: the first run by hand ("Run workflow") shows it in the log.
@@ -776,17 +787,20 @@ with no new workflow and no new cron line.
   three files in a row that were refused or failed.
 - **A file.** `--live` downloads a ZIP into a temporary folder (never the tree), reads its members by streaming, and deletes it as soon as it was read
   (whatever came of the reading). The disk is checked before each file and a file is not asked for under three gigabytes free. The layout is read from the
-  `.STR` inside the ZIP and checked against the positions the reader uses; the file is refused when it is not a ZIP, has no `EXP_DETL.txt`, has a layout that
-  differs, has rows of another month, has a unit table for the codes of the crosswalk that is not the previous file's, or has under half the previous month's
-  rows. A refused file keeps the rows the cache had and the others are read. The files the cache lacks are read first (oldest first), then the files whose
+  `.STR` inside the ZIP and checked against the positions the reader uses; the file is refused when it is not a ZIP, has no `EXP_DETL.txt` (`IMP_DETL.txt` for imports), has a layout that
+  differs, has rows of another month, has a unit table for the codes of the crosswalk that is not the previous file's (exports), has a code that the tracked
+  table of imports has with another unit (imports: see below), or has under half the previous month's rows. A refused file keeps the rows the cache had and the others are read. The files the cache lacks are read first (oldest first), then the files whose
   `Last-Modified` is not the recorded one (newest first): the Bureau posts a file again after its annual revision.
-- **The reference tables.** `pipeline/cache/census_schedule_b.csv` (the ten-digit codes of the groups with their units, from `CONCORD.txt`),
+- **The reference tables.** `pipeline/cache/census_schedule_b.csv` (the ten-digit codes of the groups with their units, from `CONCORD.txt`) and
+  `pipeline/cache/census_hts.csv` (the same for the imports, from the import file's `CONCORD.txt`; `--write-reference <ZIP> --flow imports` writes it),
   `pipeline/cache/census_country_iso.csv` (the Bureau's country codes with the atlas's ISO3, from `COUNTRY.txt`) and `pipeline/cache/census_reference_meta.json`
   (the file they were read from, with its `Last-Modified` and the date read) were written once by `--write-reference <ZIP> --last-modified "<header>"` and
   `census_countries.py --countries COUNTRY.txt`. A new Schedule B each January changes the unit table: the first file of the year is then refused ("the unit table
   is not the previous file's"), which is the signal to read the table again by hand with `--write-reference` from that file, look at what changed in
   `git diff pipeline/cache/census_schedule_b.csv`, and commit it; the tests that follow (`test_monthly_trade.py`, `test_census_countries.py`) say what else
-  moved. A country code that a later file adds and the table does not list has no atlas code: to extend the table, run
+  moved. The import files are not refused for that: the Tariff Schedule gains and loses statistical suffixes from one edition and one revision to the next, so each file of
+  imports is read with its own `CONCORD.txt` (its codes and its units), and the codes it has that the tracked table lacks and the other way round are counted
+  in the cache's meta (`codes_added`, `codes_retired`). Only a code that both tables have with another unit is refused. A country code that a later file adds and the table does not list has no atlas code: to extend the table, run
   `census_countries.py` on that file's `COUNTRY.txt`, which stops on a name it cannot place (add the name to its tables of exceptions or of codes that name no country by hand).
 - **Reading a ZIP already on disk.** `--from-zip FILE` reads it (the file is not deleted) and writes the cache given by `--cache` and `--meta`: use a temporary copy.
 

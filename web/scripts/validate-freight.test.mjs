@@ -767,6 +767,31 @@ test('a country can be the reporter of its imports and of its exports, each with
   assert.ok(run(both((m) => m.reporters.push({ ...m.reporters[3] }))).errors.some((e) => e.includes('named twice')));
   assert.ok(run(both((m) => m.series.pop())).errors.some((e) => e.includes('USA: no series')));
 });
+// the imports of the United States: the same country as the importer, its series ending where a lane ends
+const withUnitedStatesImports = (mutate) =>
+  withMonthly((m) => {
+    m.reporters.push({ r: 'USA', f: 'M', s: 'census-trade-monthly', name: 'United States', from: '2024-03', to: '2024-05', codes: ['2701120000'], upd: '2024-06-14', read: '2024-06-15', cover: { v: 0.2, y: 2024, tot: 1.2 } });
+    m.series.push({ r: 'USA', f: 'M', p: 'AUS', v: [null, null, 5, 6.5, 7], b: 60.3 });
+    mutate?.(m);
+  }, (d) => {
+    d.sources.push({ id: 'census-trade-monthly' });
+    d.countries.push({ c: 'USA' });
+  });
+test('the United States as the importer, with the sum of its base year and its x, passes, and so do its two flows in one file', () => {
+  assert.deepEqual(run(withUnitedStatesImports()).errors, []);
+  assert.deepEqual(run(withUnitedStatesImports((m) => { m.series[m.series.length - 1].x = 3.2; })).errors, []);
+  const both = withUnitedStatesImports((m) => {
+    m.reporters.splice(2, 0, { ...m.reporters[2], f: 'X', codes: ['1005909901'] });
+    m.series.push({ r: 'USA', f: 'X', p: 'NLD', v: [null, null, 1, 2, 3], b: 4.4 });
+  });
+  assert.deepEqual(run(both).errors, []);
+});
+rejects('an importer whose series says an export', withUnitedStatesImports((m) => (m.series[m.series.length - 1].f = 'X')), 'f "X" is not the flow of its reporter');
+rejects('a figure of the importer before its first month', withUnitedStatesImports((m) => (m.series[m.series.length - 1].v[0] = 4)), 'a figure before its reporter\'s from 2024-03');
+rejects('the United States as its own partner', withUnitedStatesImports((m) => (m.series[m.series.length - 1].p = 'USA')), 'a country is not its own partner');
+rejects('the United States read from Eurostat', withUnitedStatesImports((m) => (m.reporters[2].s = 'eurostat-comext')), 'is not the source of this reporter');
+rejects('a member state read from the Census Bureau', withUnitedStatesImports((m) => (m.reporters[1].s = 'census-trade-monthly')), 'is not the source of this reporter');
+rejects('the importer with no series', withUnitedStatesImports((m) => m.series.pop()), 'USA: no series');
 rejects('a reporter whose first month is not after the file\'s', withUnitedStates((m) => (m.reporters[2].from = '2024-01')), 'is not after the file\'s 2024-01');
 rejects('a reporter whose first month is not a month', withUnitedStates((m) => (m.reporters[2].from = '2024-3')), 'from "2024-3" is not a month');
 rejects('a reporter whose first month is after its last', withUnitedStates((m) => (m.reporters[2].from = '2024-05', m.reporters[2].to = '2024-04')), 'is after its to 2024-04');

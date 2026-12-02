@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, ROWS_SHOWN, baseSum, blocReporters, changePct, coverText, enough, inUnit, last12, laneSeries, monthAt, monthLabel, monthsWithout, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
+import { EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, ROWS_SHOWN, baseSum, blocReporters, changePct, coverText, enough, inUnit, last12, laneSeries, arrangeReadings, chartSpan, declaredBy, nullGaps, twoNote, monthAt, monthLabel, monthsWithout, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
 import { breaks } from './text-rules.mjs';
 
@@ -410,8 +410,8 @@ test('the block prints the line for a series that carries x, after the strip and
   assert.match(component, /\{same && s\.x != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x\)\}<\/div>\}/);
   assert.ok(component.indexOf('mt-strip') < component.indexOf('mt-x') && component.indexOf('mt-x') < component.indexOf('mt-note'), 'the order');
   assert.match(stylesheet, /\.mt-x\b/);
-  // no other place of the block mentions the ratio, and it is read from the series only
-  assert.equal([...component.matchAll(/\bs\.x\b/g)].length, 2);
+  // no other place of the block mentions the ratio, and it is read from the series only: the block of one reporter and the row of each reporter of a lane of two (twice each: the guard and the line)
+  assert.equal([...component.matchAll(/\bs\.x\b/g)].length, 4);
   assert.ok(!/lane\.flow\.v|lane\.hist/.test(component), 'the BACI figure of the lane is not read to make the ratio');
 });
 
@@ -574,10 +574,11 @@ test('the coverage line prints the file\'s cover as a percentage with one decima
     const label = `the ${g} label`;
     const text = coverText(rep, label, f.unit);
     const us = rep.r === 'USA';
+    const who = rep.f === 'M' ? 'importer' : 'exporter';
     assert.equal(
       text,
       us
-        ? `Pairs whose exporter is the United States are ${(c.v * 100).toFixed(1)} % of the ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(c.tot)} ${f.unit} that CEPII BACI records for ${label} in ${c.y}. The table gives the declarations of the exporter; it covers no other pair.`
+        ? `Pairs whose ${who} is the United States are ${(c.v * 100).toFixed(1)} % of the ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(c.tot)} ${f.unit} that CEPII BACI records for ${label} in ${c.y}. The table gives the declarations of the ${who}; it covers no other pair.`
         : `Pairs whose importer is a member state of the European Union and whose exporter is outside it are ${(c.v * 100).toFixed(1)} % of the ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(c.tot)} ${f.unit} that CEPII BACI records for ${label} in ${c.y}. The table gives the declarations of the importers; it covers no other pair.`,
       g,
     );
@@ -592,7 +593,7 @@ test('the coverage line prints the file\'s cover as a percentage with one decima
     let eu = 0;
     for (const row of pairs.rows) {
       total += row[at.kt];
-      if (us ? row[at.o] === 'USA' : EU.has(row[at.d]) && !EU.has(row[at.o])) eu += row[at.kt];
+      if (us ? row[rep.f === 'M' ? at.d : at.o] === 'USA' : EU.has(row[at.d]) && !EU.has(row[at.o])) eu += row[at.kt];
     }
     assert.equal(c.y, pairs.y, `${g}: the year of the cover is the pairs file's`);
     assert.ok(Math.abs(c.v - eu / total) <= 0.0005 + 1e-9, `${g}: cover ${c.v} against ${eu / total}`);
@@ -770,6 +771,93 @@ test('the coverage line of the exporter says whose exports it counts and that it
   assert.deepEqual(breaks(text, { digits: true }), [], 'no instruction');
 });
 
+// ---------------------------------------------------------------- a lane that two countries declare: the importer's line and the exporter's, never averaged
+test('arrangeReadings puts what the importer declared first whatever the order given, keeps one reading, and leaves its input alone', () => {
+  const m = { id: 'm', s: { f: 'M' } };
+  const x = { id: 'x', s: { f: 'X' } };
+  const m2 = { id: 'm2', s: { f: 'M' } };
+  const given = [x, m];
+  assert.deepEqual(arrangeReadings(given).map((r) => r.id), ['m', 'x']);
+  assert.deepEqual(given.map((r) => r.id), ['x', 'm'], 'the input is not reordered');
+  assert.deepEqual(arrangeReadings([m, x]).map((r) => r.id), ['m', 'x']);
+  assert.deepEqual(arrangeReadings([x]).map((r) => r.id), ['x']);
+  assert.deepEqual(arrangeReadings([m]).map((r) => r.id), ['m']);
+  assert.deepEqual(arrangeReadings([]), []);
+  assert.deepEqual(arrangeReadings([m2, m]).map((r) => r.id), ['m2', 'm'], 'two of one kind keep their order');
+});
+
+test('laneSeries gives two series for a lane the United States exports on and a member state imports, and one for a lane that only one of them declares; the arranged order is the importer\'s first', () => {
+  const f = two();
+  const both = laneSeries(f, { o: 'USA', d: 'NLD' });
+  assert.equal(both.length, 2);
+  assert.deepEqual(arrangeReadings(both.map((s) => ({ s }))).map((x) => `${x.s.r}${x.s.f}`), ['NLDM', 'USAX']);
+  assert.equal(laneSeries(f, { o: 'USA', d: 'MEX' }).length, 1);
+  const one = { ...f, series: f.series.filter((s) => s.r === 'USA') };
+  assert.deepEqual(arrangeReadings(laneSeries(one, { o: 'USA', d: 'NLD' }).map((s) => ({ s }))).map((x) => x.s.r), ['USA'], 'a lane with one reading is as it was');
+});
+
+test('declaredBy names the country on its line, and twoNote says each country declares its own trade, that nothing is reconciled or averaged, and claims no cause', () => {
+  assert.equal(declaredBy('Spain'), 'Declared by Spain');
+  const note = twoNote(2024);
+  assert.ok(note.includes('Each country declares its own trade; the two figures are not reconciled and are not averaged.'), note);
+  assert.ok(note.includes('CEPII BACI figure of 2024'));
+  assert.ok(!/because|due to|caused|reflects|re-export|transship|mirror|gap|discrepan/i.test(note), 'no cause is claimed');
+  assert.ok(!/\b(see|click|choose|note)\b/i.test(note), 'nothing to do');
+  assert.deepEqual(breaks(twoNote('base'), { digits: true }), []);
+});
+
+test('nullGaps names the stretches between two figures with none, and nothing before the first or after the last', () => {
+  const x = [10, 20, 30, 40, 50, 60, 70];
+  assert.deepEqual(nullGaps([1, null, null, 2, 3, null, null], x), [[10, 40]]);
+  assert.deepEqual(nullGaps([null, 1, 2, null, 3, null, 4], x), [[30, 50], [50, 70]]);
+  assert.deepEqual(nullGaps([null, null, 1, 2, 3, null, null], x), []);
+  assert.deepEqual(nullGaps([null, null, null], x), []);
+  assert.deepEqual(nullGaps([1, 2, 3], x), []);
+});
+
+test('chartSpan runs from the earliest first month to the latest last month of the readings, so that a reading that lags three months ends where it ends', () => {
+  const file = { from: '2024-01' };
+  assert.deepEqual(chartSpan(file, [{ to: '2025-08' }, { from: '2025-01', to: '2025-08' }]), { lead: 0, span: 20 });
+  assert.deepEqual(chartSpan(file, [{ from: '2025-01', to: '2025-08' }, { from: '2025-01', to: '2025-05' }]), { lead: 12, span: 8 });
+  const lag = chartSpan(file, [{ from: '2025-01', to: '2025-05' }, { from: '2025-01', to: '2025-08' }]);
+  assert.deepEqual(lag, { lead: 12, span: 8 }, 'the span reaches the later of the two ends: the reading that stops three months earlier is a line that stops');
+});
+
+test('a lane of two countries is one chart with two lines (no bars, the second dashed), one note, a row and a source line for each, and the disclaimer once', () => {
+  const two_ = component.slice(component.indexOf('function MonthlyTwo'), component.indexOf('export function LaneMonthly'));
+  assert.ok(two_.length > 500);
+  assert.equal([...two_.matchAll(/<TimeChart\b/g)].length, 1, 'one chart');
+  assert.ok(!/\bbars\b/.test(two_), 'the bars are off');
+  assert.match(two_, /\.\.\.\(k > 0 \? \{ dash: EXPORT_DASH \} : \{\}\)/, 'the second line is dashed, the first is not');
+  assert.match(two_, /label: declaredBy\(countryName\(rep\.r\)\)/);
+  assert.equal([...two_.matchAll(/<ReadingRow\b/g)].length, 1);
+  assert.match(two_, /rows\.map\(\(r\) => \(\s*<ReadingRow/, 'a row of sums for each reading');
+  assert.equal([...two_.matchAll(/twoNote\(/g)].length, 1, 'one note');
+  assert.equal([...two_.matchAll(/<SourceLine\b/g)].length, 1);
+  assert.match(two_, /rows\.map\(\(\{ s, rep \}\) => \(\s*<SourceLine/, 'a source line for each reading, mapped from the readings');
+  assert.equal([...two_.matchAll(/mt-disclaimer/g)].length, 1, 'the disclaimer once');
+  assert.match(two_, /rows\.map\(\(r\) => disclaimerFor\(r\.rep\.s\)\)\.find\(Boolean\)/, 'the disclaimer is the one a reporter\'s source asks for: Eurostat\'s, never the Census\'');
+  assert.ok(two_.indexOf('<TimeChart') < two_.indexOf('<ReadingRow') && two_.indexOf('<ReadingRow') < two_.indexOf('twoNote(') && two_.indexOf('twoNote(') < two_.indexOf('<SourceLine') && two_.indexOf('<SourceLine') < two_.indexOf('mt-disclaimer'), 'the order');
+});
+
+test('the two declarations are never averaged, added or subtracted: one line of values for each reading, each from its own series', () => {
+  const two_ = component.slice(component.indexOf('function MonthlyTwo'), component.indexOf('export function LaneMonthly'));
+  assert.ok(!/average|mean\b|reduce\(|Math\.(max|min)\(\s*\.\.\.rows|\/ ?2\b|\bsum\b/i.test(code(two_)), 'no arithmetic over the two readings');
+  assert.match(two_, /rows\.map\(\(\{ s, rep \}, k\) => \{/, 'the lines are mapped one for one from the readings');
+  assert.match(two_, /s\.v\[lead \+ i\]/, 'each line reads its own series');
+  const lane = component.slice(component.indexOf('export function LaneMonthly'));
+  assert.match(lane, /rows\.length === 2 && rows\[0\]\.s\.f !== rows\[1\]\.s\.f \?/, 'the lane of two reporters of two flows is the only one drawn as one chart');
+  assert.match(lane, /rows\.map\(\(\{ s, rep \}\) => <MonthlyOne/, 'a lane of one reporter keeps its block as it was');
+  assert.match(lane, /arrangeReadings\(/);
+});
+
+test('the dash of the second line is a pair of positive numbers and the readout is one: the chart is not given a second readout', () => {
+  assert.ok(Array.isArray(EXPORT_DASH) && EXPORT_DASH.length === 2 && EXPORT_DASH.every((n) => n > 0));
+  const two_ = component.slice(component.indexOf('function MonthlyTwo'), component.indexOf('export function LaneMonthly'));
+  assert.equal([...two_.matchAll(/readoutFormat=/g)].length, 1);
+  assert.match(two_, /foot=\{false\}/);
+});
+
 // ---- the real files of the United States, recomputed here from the cache of the Census files (whole kilograms by month, group and the Bureau's country code)
 const cacheDir = path.join(repo, 'pipeline', 'cache');
 const censusRows = zlib.gunzipSync(fs.readFileSync(path.join(cacheDir, 'monthly_census.csv.gz'))).toString('utf8').trim().split('\n').slice(1).map((l) => l.split(','));
@@ -777,93 +865,130 @@ const censusMeta = json(cacheDir, 'monthly_census_meta.json');
 /** A line of a CSV file with fields in double quotes where they hold a comma. */
 const csvLine = (l) => [...l.matchAll(/("([^"]*)"|[^,]*)(,|$)/g)].slice(0, 4).map((m) => (m[2] !== undefined ? m[2] : m[1]));
 const countryIso = new Map(read(cacheDir, 'census_country_iso.csv').trim().split('\n').slice(1).map(csvLine).filter((c) => c[2]).map((c) => [c[0], c[2]]));
-/** {group: {iso3: {month or year: kg}}} */
-const censusBy = {};
+/** {flow: {group: {iso3: {month or year: kg}}}}: X the exports of the United States, M its imports. */
+const censusBy = { X: {}, M: {} };
 for (const [m, f, group, cty, kg] of censusRows) {
   const iso = countryIso.get(cty);
   if (!iso) continue;
-  const d = ((censusBy[group] ??= {})[iso] ??= {});
+  const d = ((censusBy[f][group] ??= {})[iso] ??= {});
   d[m] = (d[m] ?? 0) + Number(kg);
 }
 const ktRounded = (kg, dec) => Math.round((kg / 1e6) * 10 ** dec + 1e-9) / 10 ** dec;
-const usFiles = index.groups.filter((g) => files[g].reporters.some((r) => r.r === 'USA'));
+/** The groups whose file has the United States as a reporter of a flow. */
+const usFiles = (flow) => index.groups.filter((g) => files[g].reporters.some((r) => r.r === 'USA' && r.f === flow));
+const usRep = (f, flow) => f.reporters.find((r) => r.r === 'USA' && r.f === flow);
+/** The lane's end that the United States is on: the origin of an export, the destination of an import. */
+const usLanes = (g, flow) => laneFiles[g].lanes.filter((l) => (flow === 'X' ? l.o === 'USA' : l.d === 'USA' && l.o !== 'USA') && (l.set === 'main' || l.set === 'history'));
+const partnerOf = (l, flow) => (flow === 'X' ? l.d : l.o);
 
-test('the United States is the exporter of some group files, and its series are all exports', () => {
-  assert.ok(usFiles.length > 0);
-  for (const g of usFiles) {
-    const f = files[g];
-    const rep = f.reporters.find((r) => r.r === 'USA');
-    assert.deepEqual([rep.f, rep.s, rep.name], ['X', 'census-trade-monthly', 'United States']);
-    for (const s of f.series.filter((x) => x.r === 'USA')) assert.equal(s.f, 'X', `${g} ${s.p}`);
-    assert.equal(f.reporters.indexOf(rep), f.reporters.length - 1, `${g}: the exporter comes after the importers`);
-  }
-});
+for (const flow of ['X', 'M']) {
+  const what = flow === 'X' ? 'exporter' : 'importer';
 
-test('every series of the United States is recomputed from the cache and the country table, in thousand tonnes with the decimals of the file, and its base year is the sum of the file of December', () => {
-  let checked = 0;
-  for (const g of usFiles) {
-    const f = files[g];
-    const rep = f.reporters.find((r) => r.r === 'USA');
-    for (const s of f.series.filter((x) => x.r === 'USA')) {
-      const by = censusBy[g]?.[s.p] ?? {};
-      const months = monthsFrom(f.from, s.v.length);
-      s.v.forEach((v, i) => {
-        const kg = by[months[i]];
-        if (v === null) assert.ok(!kg, `${g} ${s.p} ${months[i]}: a month with a figure is not null`);
-        else near(v, ktRounded(kg, f.dec));
-      });
-      for (const [m, kg] of Object.entries(by)) if (/^\d{4}-\d\d$/.test(m) && m <= rep.to) assert.ok(isNum(s.v[indexOf(f.from, m)]) || kg <= 0, `${g} ${s.p} ${m}: a month of the cache is in the series`);
-      const base = by[String(f.base)];
-      if (base && ktRounded(base, f.dec) > 0) near(s.b, ktRounded(base, f.dec));
-      else assert.equal(s.b, undefined, `${g} ${s.p}: no sum of the base year, no b`);
-      checked++;
+  test(`the United States is the ${what} of some group files, and its series are all ${flow === 'X' ? 'exports' : 'imports'}`, () => {
+    assert.ok(usFiles(flow).length > 0);
+    for (const g of usFiles(flow)) {
+      const f = files[g];
+      const rep = usRep(f, flow);
+      assert.deepEqual([rep.f, rep.s, rep.name], [flow, 'census-trade-monthly', 'United States']);
+      for (const s of f.series.filter((x) => x.r === 'USA' && x.f === flow)) assert.equal(s.f, flow, `${g} ${s.p}`);
+      // the builder's order: the importers of Eurostat, then the exports of the United States, then its imports
+      const order = f.reporters.map((r) => (r.r === 'USA' ? `USA${r.f}` : 'EU'));
+      assert.deepEqual(order, [...order].sort((a, b) => ['EU', 'USAX', 'USAM'].indexOf(a) - ['EU', 'USAX', 'USAM'].indexOf(b)), `${g}: the order of the reporters`);
     }
-  }
-  assert.ok(checked > 0);
-});
+  });
 
-test('the exporter starts where the cache starts: its from is the cache\'s first month, and no value is before it', () => {
-  for (const g of usFiles) {
-    const f = files[g];
-    const rep = f.reporters.find((r) => r.r === 'USA');
-    const first = censusMeta.window_from;
-    assert.ok(indexOf(f.from, first) >= 0);
-    if (f.from === first) assert.equal(rep.from, undefined, `${g}: the reporter starts where the file starts, so it says nothing`);
-    else {
-      assert.equal(rep.from, first);
-      for (const s of f.series.filter((x) => x.r === 'USA')) assert.ok(s.v.slice(0, indexOf(f.from, first)).every((v) => v === null), `${g} ${s.p}`);
+  test(`every series of the United States as ${what} is recomputed from the cache and the country table, in thousand tonnes with the decimals of the file, and its base year is the sum of the file of December`, () => {
+    let checked = 0;
+    for (const g of usFiles(flow)) {
+      const f = files[g];
+      const rep = usRep(f, flow);
+      for (const s of f.series.filter((x) => x.r === 'USA' && x.f === flow)) {
+        const by = censusBy[flow][g]?.[s.p] ?? {};
+        const months = monthsFrom(f.from, s.v.length);
+        s.v.forEach((v, i) => {
+          const kg = by[months[i]];
+          if (v === null) assert.ok(!kg, `${g} ${s.p} ${months[i]}: a month with a figure is not null`);
+          else near(v, ktRounded(kg, f.dec));
+        });
+        for (const [m, kg] of Object.entries(by)) if (/^\d{4}-\d\d$/.test(m) && m <= rep.to) assert.ok(isNum(s.v[indexOf(f.from, m)]) || kg <= 0, `${g} ${s.p} ${m}: a month of the cache is in the series`);
+        const base = by[String(f.base)];
+        if (base && ktRounded(base, f.dec) > 0) near(s.b, ktRounded(base, f.dec));
+        else assert.equal(s.b, undefined, `${g} ${s.p}: no sum of the base year, no b`);
+        checked++;
+      }
     }
-    assert.equal(rep.to, monthsFrom(f.from, 1200)[Math.max(...f.series.filter((x) => x.r === 'USA').map((s) => s.v.length)) - 1]);
-  }
-});
+    assert.ok(checked > 0);
+  });
 
-test('a lane that starts in the United States has its series when the cache holds three months of figures for it, and a lane the two reporters speak for finds two', () => {
-  let one = 0;
+  test(`the ${what} starts where the cache starts: its from is the cache's first month, and no value is before it`, () => {
+    for (const g of usFiles(flow)) {
+      const f = files[g];
+      const rep = usRep(f, flow);
+      const first = censusMeta.window_from;
+      assert.ok(indexOf(f.from, first) >= 0);
+      if (f.from === first) assert.equal(rep.from, undefined, `${g}: the reporter starts where the file starts, so it says nothing`);
+      else {
+        assert.equal(rep.from, first);
+        for (const s of f.series.filter((x) => x.r === 'USA' && x.f === flow)) assert.ok(s.v.slice(0, indexOf(f.from, first)).every((v) => v === null), `${g} ${s.p}`);
+      }
+      assert.equal(rep.to, monthsFrom(f.from, 1200)[Math.max(...f.series.filter((x) => x.r === 'USA' && x.f === flow).map((s) => s.v.length)) - 1]);
+    }
+  });
+
+  test(`a lane that ${flow === 'X' ? 'starts' : 'ends'} in the United States has its series when the cache holds three months of figures for it`, () => {
+    let one = 0;
+    for (const g of usFiles(flow)) {
+      const f = files[g];
+      for (const lane of usLanes(g, flow)) {
+        const by = censusBy[flow][g]?.[partnerOf(lane, flow)] ?? {};
+        const n = Object.entries(by).filter(([m, kg]) => /^\d{4}-\d\d$/.test(m) && kg > 0).length;
+        const got = laneSeries(f, lane).filter((s) => s.r === 'USA');
+        assert.equal(got.length, n >= 3 ? 1 : 0, `${lane.id}`);
+        assert.equal(got.every((s) => s.f === flow), true, lane.id);
+        if (got.length) one++;
+      }
+    }
+    assert.ok(one > 0);
+  });
+}
+
+test('a lane that the United States starts and a member state of the Union ends is declared by two reporters, the importer\'s series first once arranged; a lane that ends in the United States has one', () => {
   let two = 0;
-  for (const g of usFiles) {
+  let ending = 0;
+  for (const g of usFiles('X')) {
     const f = files[g];
-    for (const lane of laneFiles[g].lanes.filter((l) => l.o === 'USA' && (l.set === 'main' || l.set === 'history'))) {
-      const by = censusBy[g]?.[lane.d] ?? {};
-      const n = Object.entries(by).filter(([m, kg]) => /^\d{4}-\d\d$/.test(m) && kg > 0).length;
-      const got = laneSeries(f, lane).filter((s) => s.r === 'USA');
-      assert.equal(got.length, n >= 3 ? 1 : 0, `${lane.id}`);
-      if (got.length) one++;
-      if (laneSeries(f, lane).length === 2) {
+    for (const lane of laneFiles[g].lanes.filter((l) => l.o === 'USA')) {
+      const got = laneSeries(f, lane);
+      if (got.length === 2) {
         two++;
-        assert.deepEqual(laneSeries(f, lane).map((s) => s.f).sort(), ['M', 'X'], lane.id);
+        assert.deepEqual(got.map((s) => s.f).sort(), ['M', 'X'], lane.id);
+        const arranged = arrangeReadings(got.map((s) => ({ s })));
+        assert.deepEqual(arranged.map((x) => `${x.s.f}${x.s.r}${x.s.p}`), [`M${lane.d}USA`, `XUSA${lane.d}`], lane.id);
       }
     }
   }
-  assert.ok(one > 0);
-  assert.ok(two > 0, 'a lane of a group read from both reporters has the two series');
+  for (const g of usFiles('M')) {
+    for (const lane of laneFiles[g].lanes.filter((l) => l.d === 'USA' && l.o !== 'USA')) {
+      const got = laneSeries(files[g], lane);
+      assert.ok(got.length <= 1, `${lane.id}: nobody declares the other end of a lane that ends in the United States`);
+      if (got.length) {
+        ending++;
+        assert.deepEqual([got[0].r, got[0].f], ['USA', 'M']);
+      }
+    }
+  }
+  assert.ok(two > 0, 'a lane from the United States to a member state has the two series');
+  assert.ok(ending > 0, 'a lane that ends in the United States has its one series');
 });
 
-test('the stale months of a reporter are the files the meta lists, with the date of the file that was read', () => {
-  const stale = Object.fromEntries((censusMeta.stale ?? []).map((n) => [`20${n.slice(4, 6)}-${n.slice(6, 8)}`, censusMeta.files[n].read]));
-  for (const g of usFiles) {
-    const rep = files[g].reporters.find((r) => r.r === 'USA');
-    const want = Object.fromEntries(Object.entries(stale).filter(([m]) => m >= censusMeta.window_from && m <= rep.to));
-    assert.deepEqual(rep.stale ?? {}, want, g);
+test('the stale months of a reporter are the files the meta lists for its flow, with the date of the file that was read', () => {
+  for (const flow of ['X', 'M']) {
+    const stale = Object.fromEntries((censusMeta.stale ?? []).filter((n) => n.startsWith(flow === 'X' ? 'EX' : 'IM')).map((n) => [`20${n.slice(4, 6)}-${n.slice(6, 8)}`, censusMeta.files[n].read]));
+    for (const g of usFiles(flow)) {
+      const rep = usRep(files[g], flow);
+      const want = Object.fromEntries(Object.entries(stale).filter(([m]) => m >= censusMeta.window_from && m <= rep.to));
+      assert.deepEqual(rep.stale ?? {}, want, `${g} ${flow}`);
+    }
   }
 });
 
@@ -882,7 +1007,15 @@ test('the block of a lane prints the disclaimer of Eurostat only under Eurostat\
 test('the chips of a commodity page are state of the component and the reporters of a group are the importers\' bloc and the exporter', () => {
   const both = index.groups.filter((g) => blocReporters(files[g]).length > 1);
   assert.ok(both.length > 0, 'a group has two reporters with a table');
-  for (const g of both) assert.deepEqual(blocReporters(files[g]).map(reporterLabel), ['European Union (27), imports', 'United States, exports'], g);
+  // the order of the reporters: the bloc's imports, then the exports of the United States, then its imports
+  const order = ['European Union (27), imports', 'United States, exports', 'United States, imports'];
+  for (const g of both) {
+    const labels = blocReporters(files[g]).map(reporterLabel);
+    assert.deepEqual(labels, order.filter((l) => labels.includes(l)), g);
+    assert.equal(new Set(labels).size, labels.length, g);
+  }
+  const labelsOf = (g) => blocReporters(files[g]).map(reporterLabel);
+  assert.ok(both.some((g) => labelsOf(g).includes('United States, exports')) && both.some((g) => labelsOf(g).includes('United States, imports')), 'the United States is the exporter of some groups and the importer of others');
   assert.match(component, /const \[chosen, setChosen\] = useState<Record<string, number>>\(\{\}\)/);
   assert.ok(!/localStorage|sessionStorage/.test(component));
 });

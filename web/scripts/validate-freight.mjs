@@ -420,6 +420,8 @@ export function validateLanesMonthly(root, errors) {
       named.add(`${r?.r}|${r?.f}`);
       if (r?.r !== BLOC && known && !known.has(r?.r)) bad(file, `${at}: "${r?.r}" is not a country of countries/index.json or places.json`);
       if (sourceIds && !sourceIds.has(r?.s)) bad(file, `${at}: source id "${r?.s}" is not in sources.json`);
+      // the statistics of the United States, as the exporter or as the importer, are the Census Bureau's, and no other reporter's are
+      if ((r?.r === 'USA') !== (r?.s === 'census-trade-monthly')) bad(file, `${at}: source "${r?.s}" is not the source of this reporter (the United States' own statistics are the Census Bureau's and no other country's are)`);
       if (typeof r?.to !== 'string' || !MONTH.test(r.to)) bad(file, `${at}: to "${r?.to}" is not a month`);
       else if (monthsOk && monthNumber(r.to) > monthNumber(doc.to)) bad(file, `${at}: to ${r.to} is after the file's ${doc.to}`);
       // from: the first month a reporter has (a reporter whose reading starts after the file's `from` has nulls before it); stale: the months whose
@@ -444,6 +446,7 @@ export function validateLanesMonthly(root, errors) {
       const at = `series[${i}] ${s?.r} ${s?.p}`;
       if (!reporters.some((r) => r?.r === s?.r)) bad(file, `${at}: its reporter is not in reporters`);
       for (const k of ['r', 'p']) if (s?.[k] !== BLOC && known && !known.has(s?.[k])) bad(file, `${at}: ${k} "${s?.[k]}" is not a country of countries/index.json or places.json`);
+      if (s?.r !== BLOC && s?.r === s?.p) bad(file, `${at}: a country is not its own partner`);
       if (s?.f !== 'M' && s?.f !== 'X') bad(file, `${at}: f is "${s?.f}", not "M" (an import) or "X" (an export)`);
       else if (reporters.some((r) => r?.r === s?.r) && !named.has(`${s?.r}|${s?.f}`)) bad(file, `${at}: f "${s.f}" is not the flow of its reporter`);
       if (s?.r === BLOC) blocs[s.r] = (blocs[s.r] ?? 0) + 1;

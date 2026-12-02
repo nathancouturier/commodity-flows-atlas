@@ -237,3 +237,7 @@ code,name,iso3,note
 9000,PUERTO TO US,,area: the Bureau's name reads Puerto to US; no country
 9030,PUERTO RICO,PRI,
 9110,VIRGIN ISLANDS OF THE UNITED STATES,VIR,named differently by the atlas: listed by hand
+9350,GUAM,GUM,
+9510,AMERICAN SAMOA,ASM,
+9610,NORTHERN MARIANA ISLANDS,MNP,named differently by the atlas: listed by hand
+9800,US MINOR OUTLYING ISLANDS,,no atlas country: territories of the United States without an entry of their own in the atlas's list

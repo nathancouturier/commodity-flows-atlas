@@ -61,6 +61,13 @@ button.mt-name:hover {
 .mt-x + .mt-note {
   margin-top: 4px;
 }
+/* a lane that two countries declare: one row of sums for each, the first row under the shared chart */
+.mt-row-reporter + .mt-row-reporter {
+  margin-top: 12px;
+}
+.mt-two .tc + .mt-row-reporter {
+  margin-top: 8px;
+}
 .mt-note {
   margin-top: 8px;
 }

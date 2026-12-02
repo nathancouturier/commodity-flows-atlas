@@ -160,6 +160,8 @@ _BELOW = ("the importers' declarations of the group sum to less than the lower l
           "the atlas does not establish why")
 _ABOVE = ("the exporter's declarations of the group sum to more than the upper limit of the band times the yearly CEPII BACI figure of the same pairs; "
           "the atlas does not establish why")
+_ABOVE_M = ("the United States' declarations as importer of the group sum to more than the upper limit of the band times the yearly CEPII BACI figure of the same "
+            "pairs; the atlas does not establish why")
 EXCEPTIONS = {
     ("eurostat", "group", "lng"): _BELOW + ". Some of the importers asked for declare no net mass for any month of the base year (their records in monthly_trade_checks.json have no sum)",
     ("eurostat", "group", "coke"): _BELOW,
@@ -168,6 +170,10 @@ EXCEPTIONS = {
     ("eurostat", "group", "tin-metal"): _BELOW,
     ("census", "group", "corn"): _ABOVE,
     ("census", "group", "potash"): _ABOVE,
+    ("census-imports", "group", "ammonium-sulphate"): _ABOVE_M,
+    ("census-imports", "group", "silico-manganese"): _ABOVE_M,
+    ("census-imports", "group", "tin-metal"): _ABOVE_M,
+    ("census-imports", "group", "zinc-metal"): _ABOVE_M,
 }
 
 # ------------------------------------------------------------------------------------------------------------------ reporters
@@ -291,6 +297,9 @@ PUBLISHED_REPORTERS = ("eurostat", "census")
 
 CENSUS_TABLE = os.path.join(ROOT, "pipeline", "cache", "census_schedule_b.csv")
 CENSUS_META = os.path.join(ROOT, "pipeline", "cache", "census_reference_meta.json")
+# the imports are classified in the Harmonized Tariff Schedule of the United States, not in Schedule B: the table of its codes and units is the
+# one of the import file's own CONCORD.txt (the two tables differ in codes and in units)
+CENSUS_HTS_TABLE = os.path.join(ROOT, "pipeline", "cache", "census_hts.csv")
 CENSUS_KG = {"KG": 1, "T": 1000}   # kilograms in one unit of the file's units KG (kilogram) and T (tonne): the only two that are net mass
 
 # Where the codes of a group cannot be the codes of OVERRIDES["eurostat"] or of hs_map: {group: {"codes": [prefix], "reason": ...}}. A prefix is
@@ -350,8 +359,8 @@ def census_group_codes(table, group):
     }
 
 
-def _census_codes():
-    table = read_census_table()
+def _census_codes(path=CENSUS_TABLE):
+    table = read_census_table(path)
     out = {}
     for g in census_groups():
         e = census_group_codes(table, g)
@@ -361,11 +370,19 @@ def _census_codes():
 
 CODES["census"] = _census_codes()
 UNIT["census"] = {"kg_per_unit": dict(CENSUS_KG), "meaning": "net mass: KG is kilograms and T is tonnes; every other unit of Schedule B is left out and counted"}
+# the same for the imports: the codes of the Harmonized Tariff Schedule of the groups, with the unit of the import file's own table
+CODES["census_imports"] = _census_codes(CENSUS_HTS_TABLE)
+UNIT["census_imports"] = {"kg_per_unit": dict(CENSUS_KG), "meaning": "net mass: KG is kilograms and T is tonnes; every other unit of the Harmonized Tariff Schedule is left out and counted"}
 
 
-def census_group_of_code(code):
+def census_codes(flow="X"):
+    """CODES of the Census for a flow: X the exports (Schedule B), M the imports (the Harmonized Tariff Schedule)."""
+    return CODES["census"] if flow == "X" else CODES["census_imports"]
+
+
+def census_group_of_code(code, flow="X"):
     """The group a ten-digit code belongs to (None when no group asks for it, or when its unit is left out)."""
-    for g, e in CODES["census"].items():
+    for g, e in census_codes(flow).items():
         if code in e["codes"]:
             return g
     return None
@@ -375,9 +392,9 @@ def census_group_of_code(code):
 # The lanes that start in the United States: the groups the cache of the Census files holds, and those among them that are built. Both are the
 # output of a rule on the lane files, not a list.
 #
-#   * census_scope(root): the groups read into the cache (and built), those with at least MIN_LANES_US main lanes whose origin is the United States,
-#     with at least one code in KG or T, no prefix of the group that no code of the file starts with and no code in another unit. Every group of the
-#     lane files is in "in" or in "out" (with its reason).
+#   * census_scope(root, flow): the groups read into the cache (and built), those with at least MIN_LANES_US main lanes whose origin is the United
+#     States (flow X, the exports) or whose destination is (flow M, the imports), with at least one code in KG or T, no prefix of the group that no
+#     code of the file starts with and no code in another unit. Every group of the lane files is in "in" or in "out" (with its reason).
 #   * census_unbuilt(group): why a group is not read, or "": a code of the group is in another unit (barrels, cubic metres, content kilograms,
 #     grams), so the kilograms and tonnes that were read would be a part of the group that the atlas cannot measure.
 #   * census_base_years(root): the base years of the groups read: the file of December of each one gives the year as declared.
@@ -385,46 +402,49 @@ MIN_LANES_US = 3   # Atlas assumption: the number of main lanes from the United 
 US = "USA"
 
 
-def census_scope(root=ROOT):
-    """{"in": {group: main lanes from the United States}, "out": {group: reason}} for the lane files under ``root``."""
+def census_scope(root=ROOT, flow="X"):
+    """{"in": {group: main lanes from (flow X) or into (flow M) the United States}, "out": {group: reason}} for the lane files under ``root``."""
     lanes_dir = os.path.join(root, "data", "freight", "lanes")
+    codes = census_codes(flow)
+    ends = (lambda l: l["o"] == US) if flow == "X" else (lambda l: l["d"] == US and l["o"] != US)
     n = {}
     for name in sorted(os.listdir(lanes_dir)):
         if name.endswith(".json"):
             with open(os.path.join(lanes_dir, name), encoding="utf-8") as f:
                 doc = json.load(f)
-            n[doc["group"]] = sum(1 for l in doc["lanes"] if l.get("set") == "main" and l["o"] == US)
+            n[doc["group"]] = sum(1 for l in doc["lanes"] if l.get("set") == "main" and ends(l))
     inside, outside = {}, {}
+    where = "start" if flow == "X" else "end"
     for g, k in sorted(n.items()):
         if g not in HS:
             outside[g] = "the group has no codes in hs_map"
-        elif g not in CODES["census"]:
+        elif g not in codes:
             outside[g] = "its codes are a prefix of the nomenclature, not codes that can be written down"
         elif k < MIN_LANES_US:
-            outside[g] = f"fewer than {MIN_LANES_US} main lanes start in the United States ({k})"
-        elif not CODES["census"][g]["codes"]:
+            outside[g] = f"fewer than {MIN_LANES_US} main lanes {where} in the United States ({k})"
+        elif not codes[g]["codes"]:
             outside[g] = "no code of the group is in kilograms or tonnes in the file of the Bureau: its unit is a volume or a number"
-        elif CODES["census"][g]["missing"]:
-            outside[g] = "a prefix of the group has no code in the file of the Bureau: " + ", ".join(CODES["census"][g]["missing"])
-        elif census_unbuilt(g):
-            outside[g] = census_unbuilt(g)
+        elif codes[g]["missing"]:
+            outside[g] = "a prefix of the group has no code in the file of the Bureau: " + ", ".join(codes[g]["missing"])
+        elif census_unbuilt(g, flow):
+            outside[g] = census_unbuilt(g, flow)
         else:
             inside[g] = k
     return {"in": inside, "out": outside}
 
 
-def census_unbuilt(group):
+def census_unbuilt(group, flow="X"):
     """Why a group is not read ("" when it is): a code of the group is in a unit that is not net mass."""
-    left = CODES["census"][group]["left_out"]
+    left = census_codes(flow)[group]["left_out"]
     if left:
         return ("a code of the group is in another unit than kilograms and tonnes (" + ", ".join(f"{u}: {n} code{'' if n == 1 else 's'}" for u, n in left.items())
                 + "), so the kilograms and tonnes read are a part of the group that the atlas cannot measure")
     return ""
 
 
-def census_base_years(root=ROOT, groups=None):
+def census_base_years(root=ROOT, groups=None, flow="X"):
     """The sorted base years (the lane files' ``y``) of the groups of the cache (or of ``groups``)."""
-    names = sorted(groups if groups is not None else census_scope(root)["in"])
+    names = sorted(groups if groups is not None else census_scope(root, flow)["in"])
     years = set()
     for g in names:
         with open(os.path.join(root, "data", "freight", "lanes", f"{g}.json"), encoding="utf-8") as f:

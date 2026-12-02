@@ -12,12 +12,16 @@ import { FAMILY_COLOR, fmtFlow } from '../lib/format';
 import { GROUP_LABEL, LANE_GROUPS } from '../lib/laneGroups';
 import { lowerName } from '../lib/prices';
 import {
+  EXPORT_DASH,
   MONTHLY_DEFINITION,
   ROWS_SHOWN,
+  arrangeReadings,
   baseOf,
   blocReporters,
   changePct,
+  chartSpan,
   coverText,
+  declaredBy,
   disclaimerFor,
   enough,
   inUnit,
@@ -28,12 +32,14 @@ import {
   monthLabel,
   monthNumber,
   monthsWithout,
+  nullGaps,
   partnerRows,
   readText,
   reporterLabel,
   shownGroups,
   signedPct,
   staleText,
+  twoNote,
   xLine,
   type PartnerRow,
 } from '../lib/monthlyTrade';
@@ -145,6 +151,111 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
   );
 }
 
+type Reading = { s: MonthlySeries; rep: MonthlyReporter };
+
+/** One reporter of a lane that two countries declare: what it declared, its strip of sums, the line of its base year if the pair lies outside the band, its gaps. */
+function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile }) {
+  const { m, r, file } = props;
+  const { s, rep } = r;
+  const unit = m.unit;
+  const name = countryName(rep.r);
+  const partner = countryName(s.p);
+  const lead = leadOf(m, rep);
+  const span = monthNumber(rep.to) - monthNumber(m.from) + 1 - lead;
+  const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit)} ${unit}`;
+  const l12 = last12(s.v, m.from, rep.to);
+  const atBase = monthNumber(`${m.base}-01`) - monthNumber(m.from);
+  const same = m.base === file.y;
+  const base = same ? baseOf(s, m.from, m.base) : null;
+  const change = l12 && base != null ? changePct(l12.sum, base) : null;
+  const without = monthsWithout(s.v, m.from, rep.to, span);
+  const staleIn12 = l12 ? staleText(rep.stale, (mo) => monthNumber(mo) >= monthNumber(l12.first) && monthNumber(mo) <= monthNumber(l12.last)) : '';
+  const calc = `Atlas calc: sum of the monthly figures of ${name}`;
+  const open = () => select({ kind: 'country', id: rep.r });
+  const who = isCountry(rep.r) ? (
+    <button class="mt-name" onClick={open}>
+      {name}
+    </button>
+  ) : (
+    <span>{name}</span>
+  );
+  return (
+    <div class="mt-row-reporter">
+      <div class="mt-line muted small">
+        {s.f === 'M' ? 'Imports of ' : 'Exports of '}
+        {who}
+        {` ${s.f === 'M' ? 'from' : 'to'} ${partner}, as ${name} declares them`}
+      </div>
+      <div class="mt-strip">
+        <Cell
+          label="Last 12 months"
+          value={l12 ? fig(l12.sum) : null}
+          sub={l12 ? `${monthLabel(l12.first)} to ${monthLabel(l12.last)}` : `${figures(s.v, lead + span - 12)} of 12 months`}
+          title={l12 ? `${fig(l12.sum)}, ${monthLabel(l12.first)} to ${monthLabel(l12.last)}. ${calc}${staleIn12 ? `. ${staleIn12}` : ''}` : `${name} gives a figure for ${figures(s.v, lead + span - 12)} of the 12 months to ${monthLabel(rep.to)}, so no sum is shown`}
+        />
+        {same && (
+          <>
+            <Cell
+              label={`${m.base}, same source`}
+              value={base != null ? fig(base) : null}
+              sub={base != null ? `Jan to Dec ${m.base}` : `${atBase >= 0 ? figures(s.v, atBase) : 0} of 12 months`}
+              title={base != null ? `${fig(base)}, Jan to Dec ${m.base}. ${calc}` : `${name} gives a figure for ${atBase >= 0 ? figures(s.v, atBase) : 0} of the 12 months of ${m.base}, so no sum is shown`}
+            />
+            <Cell
+              label="Change"
+              value={change != null ? signedPct(change) : null}
+              sub={`last 12 months against ${m.base}`}
+              title={`Atlas calc: the last 12 months against ${m.base}, both sums of the monthly figures of ${name}`}
+            />
+          </>
+        )}
+      </div>
+      {same && s.x != null && <div class="mt-x muted small">{xLine(m.base, name, s.x)}</div>}
+      {without.length > 0 && <div class="mt-gaps muted small">No figure, {name}: {without.join(', ')}</div>}
+    </div>
+  );
+}
+
+/**
+ * A lane that two countries declare (the importer and the exporter): one chart with a line for each, the first solid and the second dashed so that they
+ * are told apart without colour, one readout, a row of sums for each reporter, one note, and a source line for each. Never averaged or added.
+ */
+function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; file: LaneFile; color?: string }) {
+  const { m, rows, lane, file } = props;
+  const unit = m.unit;
+  const { lead, span } = chartSpan(m, rows.map((r) => r.rep));
+  const x = useMemo(() => Array.from({ length: span }, (_, i) => Date.UTC(Number(m.from.slice(0, 4)), Number(m.from.slice(5)) - 1 + lead + i, 1) / 1000), [m.from, span, lead]);
+  const series = useMemo(
+    () =>
+      rows.map(({ s, rep }, k) => {
+        const values = Array.from({ length: span }, (_, i) => (typeof s.v[lead + i] === 'number' ? inUnit(s.v[lead + i] as number, unit) : null));
+        const gaps = nullGaps(values, x);
+        return { label: declaredBy(countryName(rep.r)), values, color: props.color ?? FAMILY_COLOR.freight, ...(k > 0 ? { dash: EXPORT_DASH } : {}), ...(gaps.length ? { gaps } : {}) };
+      }),
+    [rows, span, unit, props.color, lead, x],
+  );
+  const names = rows.map((r) => countryName(r.rep.r));
+  const disclaimer = rows.map((r) => disclaimerFor(r.rep.s)).find(Boolean);
+  return (
+    <div class="mt-one mt-two">
+      <TimeChart x={x} series={series} unit={unit} xFormat="month" height={110} zoom={false} foot={false} readoutFormat={(v) => fmtFlow(v, unit)} ariaLabel={`Monthly net mass declared by ${names.join(' and by ')}, ${unit}`} />
+      {rows.map((r) => (
+        <ReadingRow key={`${r.s.r}${r.s.f}`} m={m} r={r} file={file} />
+      ))}
+      <div class="mt-note muted small">{twoNote(lane.flow.y)}</div>
+      {rows.map(({ s, rep }) => (
+        <SourceLine
+          key={`${s.r}${s.f}`}
+          s={rep.s}
+          y={`monthly, to ${monthLabel(rep.to)}`}
+          n={[`${file.label ?? commodityMeta(lane.k)?.name ?? file.group}, ${s.f === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${unit} and summed by the atlas`, readText(rep.read), staleText(rep.stale)].filter(Boolean).join('; ')}
+        />
+      ))}
+      {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
+    </div>
+  );
+}
+
 /** The block of a lane page; nothing at all (no placeholder) when the group has no monthly file or the lane has no series worth drawing. */
 export function LaneMonthly({ file, lane, color }: { file: LaneFile; lane: Lane; color?: string }) {
   const group = file.group;
@@ -153,15 +264,19 @@ export function LaneMonthly({ file, lane, color }: { file: LaneFile; lane: Lane;
     [group],
   );
   if (!m) return null;
-  const rows = laneSeries(m, lane)
-    .map((s) => ({ s, rep: m.reporters.find((r) => r.r === s.r && r.f === s.f) }))
-    .filter((x): x is { s: MonthlySeries; rep: MonthlyReporter } => !!x.rep && enough(x.s.v));
+  const rows = arrangeReadings(
+    laneSeries(m, lane)
+      .map((s) => ({ s, rep: m.reporters.find((r) => r.r === s.r && r.f === s.f) }))
+      .filter((x): x is { s: MonthlySeries; rep: MonthlyReporter } => !!x.rep && enough(x.s.v)),
+  );
   if (!rows.length) return null;
   return (
     <Section title="Latest months" latest>
-      {rows.map(({ s, rep }) => (
-        <MonthlyOne key={`${s.r}${s.f}${s.p}`} m={m} s={s} rep={rep} lane={lane} file={file} color={color} />
-      ))}
+      {rows.length === 2 && rows[0].s.f !== rows[1].s.f ? (
+        <MonthlyTwo m={m} rows={rows} lane={lane} file={file} color={color} />
+      ) : (
+        rows.map(({ s, rep }) => <MonthlyOne key={`${s.r}${s.f}${s.p}`} m={m} s={s} rep={rep} lane={lane} file={file} color={color} />)
+      )}
     </Section>
   );
 }

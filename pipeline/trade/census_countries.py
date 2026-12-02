@@ -64,6 +64,7 @@ EXCEPTIONS = {
     "VIRGIN ISLANDS OF THE UNITED STATES": "VIR",
     "WALLIS AND FUTUNA": "WLF",
     "WEST BANK ADMINISTERED BY ISRAEL": "PSE",
+    "NORTHERN MARIANA ISLANDS": "MNP",
 }
 
 # the Bureau's name -> the note of a code that names no country or place of the atlas
@@ -76,6 +77,7 @@ NOT_A_COUNTRY = {
     "FRENCH GUIANA": "no atlas country: an overseas department of France without an entry of its own in the atlas's list",
     "REUNION": "no atlas country: an overseas department of France without an entry of its own in the atlas's list",
     "SVALBARD, JAN MAYEN ISLAND": "no atlas country: a territory of Norway without an entry of its own in the atlas's list",
+    "US MINOR OUTLYING ISLANDS": "no atlas country: territories of the United States without an entry of their own in the atlas's list",
 }
 
 
@@ -91,6 +93,18 @@ def parse_countries(text):
         if len(line.strip()) >= 5:
             out.append((line[0:4], line[11:61].strip()))
     return out
+
+
+def union(*lists):
+    """[(code, name)] of several lists of the file COUNTRY.txt (the export file and the import file list a few different codes: the territories of
+    the United States are origins of imports and no destination of exports, and the other way round), sorted by code. A code is in the table once and
+    keeps its name; a code that two lists give under two names is an error."""
+    names = {}
+    for rows in lists:
+        for code, name in rows:
+            if names.setdefault(code, name) != name:
+                raise ValueError(f"the code {code} has two names: {names[code]} and {name}")
+    return sorted(names.items())
 
 
 def atlas_names(root=ROOT):

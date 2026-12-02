@@ -1,7 +1,7 @@
 """
 The monthly customs step of the annual job (.github/workflows/update-annual.yml, "Read the monthly customs statistics"): it reads the
 monthly imports of the European Union and of its member states from Eurostat's Comext again and the monthly exports of the United States from
-the files of the US Census Bureau, checks them, writes the two caches and rebuilds the files of the lanes. It exits 0 whatever happens: a
+the files of the US Census Bureau (its exports and its imports), checks them, writes the two caches and rebuilds the files of the lanes. It exits 0 whatever happens: a
 failure is recorded in data/_status/updates.json and the last good files stay.
 
     python pipeline/trade/update_monthly_trade.py                  # the step of the job
@@ -19,9 +19,10 @@ In this order
   3. ``customs-comext`` is recorded: a success (records, the latest month, the number of codes) when every code was accepted; otherwise a
      failure whose short message names the first code refused and its check, how many more were, and how many codes were not asked. The codes
      that were accepted stay in the cache either way.
-  3b. ``customs-census`` begins and ends in the same way (fetch_census_monthly.run_live): the robots file, the listing page once, a HEAD of
-     each file of the window and of the file of December of each base year, at least 3 seconds apart; then at most MAX_DOWNLOADS files, one at
-     a time, the files the cache lacks first and then those the Bureau posted again (newest month first), the ZIP deleted after it was read.
+  3b. ``customs-census`` begins and ends in the same way (fetch_census_monthly.run_live): the robots file, the listing page once, then for the
+     exports and for the imports a HEAD of each file of the window and of the file of December of each base year, at least 3 seconds apart; then
+     at most MAX_DOWNLOADS files of each flow, one at a time, the files the cache lacks first and then those the Bureau posted again (newest month
+     first), the ZIP deleted after it was read.
      The files not read again are `stale` in the meta and the next run reads them. It shares the time of the step: nothing more is asked
      once READ_MINUTES have passed since the step began. A file that fails a check keeps the rows it had; the host is stopped for the run
      by an answer of 403 or 429, by a robots file that disallows the path, or by three files in a row that were refused.
@@ -106,10 +107,17 @@ def census_plan_text(paths):
     """The lines --dry-run prints for the files of the Census Bureau: the plan of a run in which the listing names no month after the cache's latest
     (a month posted since adds one HEAD). The counts are the plan's, never typed."""
     groups, bases = FM.groups_and_bases(paths.root)
+    igroups, ibases = FM.groups_and_bases(paths.root, "M")
     cache = FM.read_cache(paths.census_csv, paths.census_meta)
     latest = max(cache.months(), default=None)
-    lines = FM.plan_text(latest, None, FM.MAX_DOWNLOADS, bases)
-    return [f"{CENSUS}: {len(groups)} groups, base year {', '.join(map(str, bases))}"] + ["  " + l for l in lines]
+    ilatest = max(cache.months("M"), default=latest)
+    lines = FM.plan_text(latest, None, FM.MAX_DOWNLOADS, bases, ibases, imports_latest=ilatest)
+    head = [f"{CENSUS}: {len(groups)} groups of exports (base year {', '.join(map(str, bases))}) and {len(igroups)} of imports (base year {', '.join(map(str, ibases))})"]
+    if latest:
+        n = FM.plan_request_count(latest, bases, ibases, imports_latest=ilatest)
+        head.append(f"  {n} requests in all at most, the robots file and the listing once; its downloads are at most {2 * FM.MAX_DOWNLOADS} files of the cache's size, "
+                    f"under the shared limit of {READ_MINUTES} min of the step ({STEP_MINUTES} min in the workflow)")
+    return head + ["  " + l for l in lines]
 
 
 # ------------------------------------------------------------------------------------------------------------------ the reading
@@ -204,11 +212,15 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
     st.begin(CENSUS)
     try:
         groups, bases = FM.groups_and_bases(paths.root)
+        igroups, ibases = FM.groups_and_bases(paths.root, "M")
         cache = FM.read_cache(paths.census_csv, paths.census_meta)
         cache.prune(set(groups))
+        cache.prune(set(igroups), "M")
         FM.stamp(cache, groups=groups)
+        FM.stamp(cache, groups=igroups, flow="M")
         try:
-            out = FM.run_live(cache, limit=FM.MAX_DOWNLOADS, read=read, bases=bases, groups=set(groups), clock=clock, stop_at=stop_at, **(census or {}))
+            out = FM.run_live(cache, limit=FM.MAX_DOWNLOADS, read=read, bases=bases, groups=set(groups), clock=clock, stop_at=stop_at,
+                              flows=("X", "M"), imports={"bases": ibases, "groups": set(igroups)}, **(census or {}))
             res["outcomes"], res["requests"] = out["outcomes"], out["requests"]
         except FM.HostStopped as e:
             res["stopped"], res["outcomes"], res["requests"] = str(e), e.outcomes, getattr(e, "requests", [])
@@ -223,12 +235,13 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
             print(f"{CENSUS}: {res['message']}")
             st.record_failure(CENSUS, res["message"])
         else:
-            to = max(cache.months(), default=None)
+            # the latest month of the source is the one both flows have reached: a flow that lags holds the source back
+            to = min((max(cache.months(f)) for f in ("X", "M") if cache.months(f)), default=None)
             n = sum(1 for o in res["outcomes"] if o["status"] == "read")
-            st.record_success(CENSUS, records=len(cache.rows), data_to=to, note="updated" if res["changed"] else "unchanged",
+            st.record_success(CENSUS, records=len(cache.rows) + len(cache.imports), data_to=to, note="updated" if res["changed"] else "unchanged",
                               state={"files": len(cache.meta["files"]), "read": n, "stale": len(res["stale"]), "requests": len(res["requests"]),
                                      "read_on": read or FM.today_utc()})
-            print(f"{CENSUS}: {n} files read, {len(cache.rows)} rows, latest month {to}, " + ("cache written" if res["changed"] else "cache unchanged")
+            print(f"{CENSUS}: {n} files read, {len(cache.rows) + len(cache.imports)} rows, latest month {to}, " + ("cache written" if res["changed"] else "cache unchanged")
                   + (f", {len(res['stale'])} files posted again and not read again yet" if res["stale"] else ""))
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()

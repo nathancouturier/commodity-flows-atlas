@@ -1055,6 +1055,7 @@ class TheScope(unittest.TestCase):
         index = load(os.path.join(OUT, "index.json"))
         # a group that only the United States speaks for is in the folder too (the Census part is read in test_census_first_load.py)
         census = set(CHECKS_DOC["census"]["scope"]["built"]) if "census" in MC.PUBLISHED_REPORTERS else set()
+        census |= set(CHECKS_DOC["census_imports"]["scope"]["built"]) if "census" in MC.PUBLISHED_REPORTERS else set()
         self.assertEqual(sorted(index["groups"]), sorted(built | census))
         self.assertEqual(sorted(f[:-5] for f in os.listdir(OUT) if f != "index.json"), sorted(built | census), "index.json equals the folder")
         self.assertEqual(CHECKS_DOC["scope"]["built"], sorted(built))
@@ -1376,9 +1377,9 @@ class TheBand(unittest.TestCase):
         pairs = {f"{g}:{r}:{p['p']}" for rec in checks_records() for g in (rec["group"],) for r in (rec["r"],) for p in rec["pairs"]}
         for key, reason in MC.EXCEPTIONS.items():
             source, kind, name = key
-            self.assertIn(source, ("eurostat", "census"))
+            self.assertIn(source, ("eurostat", "census", "census-imports"))
             self.assertIn(kind, ("group", "pair"))
-            if source == "census":
+            if source in ("census", "census-imports"):
                 self.assertTrue(reason and not re.search(r"\d", reason) and re.search(r"does not establish|not established", reason), key)
                 continue   # the rows of the Census are read against its own comparison in test_census_first_load.py
             self.assertIn(name, groups if kind == "group" else pairs)
@@ -2359,6 +2360,91 @@ def census_zip(path, doc=None, *, month=None, table=None, layout=None, rows=None
     return path
 
 
+CENSUS_IMPORT_FIX = os.path.join(FIX, "census_import_rows.json")
+
+
+def census_import_doc():
+    return load(CENSUS_IMPORT_FIX)
+
+
+def import_row(r, month, fields=None, field_value=0):
+    """One record of IMP_DETL.txt (688 characters) from a row of the fixture: the positions are taken from the layout lines of the fixture itself
+    (not from the reader); the fields this reader does not read are filled with a number. ``gen_mo`` and ``gen_yr`` are the general imports,
+    ``con_mo`` and ``con_yr`` those for consumption."""
+    pos, length = CM.parse_layout("\n".join(fields))
+    line = ["0"] * length
+    y, m = month.split("-")
+
+    def put(name, text, number=False):
+        a, b = pos[name]
+        text = str(text)
+        text = text.rjust(b - a + 1) if number else text.ljust(b - a + 1)
+        assert len(text) == b - a + 1, (name, text)
+        line[a - 1:b] = list(text)
+
+    for name, (a, b) in pos.items():   # the fields this reader does not read (the values, the charges, the quantities of consumption of the second unit...)
+        line[a - 1:b] = list(str(field_value).rjust(b - a + 1)[-(b - a + 1):])
+    put("COMMODITY", r["commodity"])
+    put("CTY_CODE", r["cty"])
+    put("CTY_SUBCO", r["subco"])
+    put("DIST_ENTRY", r["entry"])
+    put("DIST_UNLAD", r["unlad"])
+    put("RATE_PROV", r["rate"])
+    put("YEAR", y)
+    put("MONTH", m)
+    for name, key in (("GEN_QY1_MO", "gen_mo"), ("GEN_QY1_YR", "gen_yr"), ("CON_QY1_MO", "con_mo"), ("CON_QY1_YR", "con_yr")):
+        put(name, r[key], number=True)
+    out = "".join(line)
+    assert len(out) == length
+    return out
+
+
+def import_zip(path, doc=None, *, month=None, table=None, layout=None, rows=None, drop=(), extra_layout=None, record_length_delta=0, not_zip=False, field_value=0):
+    """Write a ZIP with the members of a monthly file of imports (IMP_DETL.txt, CONCORD.txt, COUNTRY.txt and copies of IMP_DETL.STR), built from the
+    fixture of imports."""
+    doc = doc or census_import_doc()
+    month = month or doc["month"]
+    if not_zip:
+        with open(path, "wb") as f:
+            f.write(b"<html><title>Request Rejected</title></html>")
+        return path
+    lines = [import_row(r, month, doc["layout"], field_value) for r in (doc["rows"] if rows is None else rows)]
+    if record_length_delta:
+        lines[0] = lines[0] + "0" * record_length_delta if record_length_delta > 0 else lines[0][:record_length_delta]
+    layout = layout if layout is not None else doc["layout"]
+    members = {
+        "IMP_DETL.txt": "\r\n".join(lines) + "\r\n",
+        "CONCORD.txt": concord_text(table or doc["table"]),
+        "COUNTRY.txt": "\r\n".join(doc["countries"]) + "\r\n",
+        "DOCUMENTATION/IMP_DETL.STR": "\r\n".join(layout) + "\r\n",
+        "REF/IMP_DETL.STR": "\r\n".join(extra_layout if extra_layout is not None else layout) + "\r\n",
+        "Documentation/IMP_DETL.lay": "FILENAME: IMP_DETL.TXT\r\n",
+    }
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, text in members.items():
+            if name not in drop:
+                z.writestr(name, text.encode("latin-1"))
+    return path
+
+
+def import_hand_sums(doc=None, field="gen_mo"):
+    """{(group, country code): kg} from the rows of the import fixture, worked out here with the fixture's own table and the groups' prefixes."""
+    doc = doc or census_import_doc()
+    out = {}
+    for r in doc["rows"]:
+        unit = doc["table"].get(r["commodity"])
+        if unit not in ("KG", "T"):
+            continue
+        group = [g for g in MC.census_groups() if any(r["commodity"].startswith(p) for p in MC.census_prefixes(g))]
+        if not group:
+            continue
+        assert len(group) == 1
+        q = r[field] * (1000 if unit == "T" else 1)
+        if q > 0:
+            out[(group[0], r["cty"])] = out.get((group[0], r["cty"]), 0) + q
+    return out
+
+
 def hand_sums(doc=None, month_field="qty_mo"):
     """{(group, country code): kg} from the rows of the fixture, worked out here with the fixture's own table and the groups' prefixes, not with the reader."""
     doc = doc or census_doc()
@@ -2575,7 +2661,7 @@ class TheCensusReader(unittest.TestCase):
     def test_no_value_is_read_into_the_result(self):
         census_zip(self.path)
         res = self.read()
-        self.assertEqual(sorted(vars(res)), sorted(["sums", "left_out", "year_sums", "rows", "kept", "zero", "units", "units_sha", "countries", "seconds"]))
+        self.assertEqual(sorted(vars(res)), sorted(["sums", "left_out", "year_sums", "rows", "kept", "zero", "added", "retired", "units", "units_sha", "countries", "seconds"]))
         census_zip(self.path, rows=[dict(r, qty_mo=r["qty_mo"]) for r in self.doc["rows"]])
         a = self.read().sums
         # the same rows with every other field of the record changed give the same sums: only the quantity is read
@@ -2658,8 +2744,9 @@ class TheCensusReader(unittest.TestCase):
 class Hosted:
     """The three calls of a run, recorded: the robots file and the listing (get_text), a HEAD of each file, a download (writes a ZIP built from the fixture)."""
 
-    def __init__(self, tmp, robots=None, listing=None, last_modified="Tue, 30 Jun 2026 18:55:11 GMT", build=None, fail=None):
+    def __init__(self, tmp, robots=None, listing=None, last_modified="Tue, 30 Jun 2026 18:55:11 GMT", build=None, fail=None, build_imports=None):
         self.calls, self.tmp = [], tmp
+        self.build_imports = build_imports or (lambda dest, month: import_zip(dest, month=month))
         self.robots = slurp(CENSUS_ROBOTS) if robots is None else robots
         self.listing = slurp(CENSUS_LISTING) if listing is None else listing
         self.last_modified, self.build, self.fail = last_modified, build, fail or {}
@@ -2695,10 +2782,11 @@ class Hosted:
         self.max_active = max(self.max_active, self.active)
         try:
             month = CM.month_of_name(url)
+            flow = CM.flow_of_name(url)
             if self.build:
-                self.build(dest, month)
+                self.build(dest, month) if flow == "X" else self.build_imports(dest, month)
             else:
-                census_zip(dest, month=month)
+                (census_zip if flow == "X" else import_zip)(dest, month=month)
             self.zips_seen.append(dest)
             return os.path.getsize(dest)
         finally:
@@ -3083,7 +3171,7 @@ class TheCensusModule(unittest.TestCase):
         for dirpath, _, names in os.walk(os.path.join(ROOT, "pipeline")):
             for n in names:
                 # the builder reads the cache with it (no request) and the monthly step of the job runs it; the tests of the first load import it too
-                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py", "test_census_first_load.py", "build_lanes_monthly.py", "update_monthly_trade.py"):
+                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py", "test_census_first_load.py", "test_census_imports.py", "build_lanes_monthly.py", "update_monthly_trade.py"):
                     self.assertNotIn("import fetch_census_monthly", slurp(os.path.join(dirpath, n)), os.path.join(dirpath, n))
 
 
@@ -3170,7 +3258,7 @@ class TheCensusDocuments(unittest.TestCase):
         cls.lead = flat(text[start:end if end > 0 else text.index("\n## 2. Seaborne or overland")])
         cls.quotes = load(CENSUS_QUOTES)
         cls.updating = flat(slurp(os.path.join(ROOT, "docs", "UPDATING.md")))
-        i = cls.updating.index("### Latest months of trade: the US Census Bureau's monthly export files")
+        i = cls.updating.index("### Latest months of trade: the US Census Bureau's monthly export files and import files")
         cls.section = cls.updating[i:cls.updating.index("## Releasing", i)]
 
     def test_notice_has_a_bullet_for_the_files_next_to_the_one_of_the_lpg_page(self):
@@ -3195,7 +3283,8 @@ class TheCensusDocuments(unittest.TestCase):
         leads = re.findall(r"^- \*\*([^*]+)\*\*", text[text.index("### Latest months, as declared by the reporter"):text.index("\n## 2. Seaborne or overland")], re.M)
         i = leads.index("US Census Bureau, monthly files.")
         self.assertEqual(leads[i - 1], "Terms.")
-        self.assertEqual(leads[i + 1:], ["The first load and the window.", "Revisions of the Census files.", "Corn from the United States to Mexico."])
+        self.assertEqual(leads[i + 1:], ["The first load and the window.", "Revisions of the Census files.", "Corn from the United States to Mexico.",
+                                         "The imports of the United States, and the lane with two reporters."])
 
     def test_the_lead_says_the_fields_the_units_the_base_year_the_revision_the_table_and_the_terms(self):
         t = self.lead

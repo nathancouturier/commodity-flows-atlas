@@ -482,7 +482,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   estimates a user makes from the data. The atlas cites the Census Bureau as the source of the original data only, and says that the sums and the conversion of tonnes to
   kilograms are its own. The values are served to draw the charts and no download of them is offered; the repository keeps a cache of the monthly sums the atlas made by group,
   country and month and, for the base year, by group and country from the file of December (never a row of the files, and no value field), and a fixture of twenty synthetic rows of the layout of the file, with made-up codes, countries and quantities,
-  none of them a row of a file of the Bureau. Not endorsed or certified by the Census Bureau.
+  none of them a row of a file of the Bureau. The monthly import files (IMDB, one ZIP for each month) are read the same way and on the same terms: the imports of the United States by country of origin, summed by the atlas into the same cache, with the same citation and the same limits, and a second fixture of synthetic rows, of the layout of the import file, with made-up codes, countries and quantities, none of them a row of a file of the Bureau. Not endorsed or certified by the Census Bureau.
   This reading is a choice made without the owner, listed in PROGRESS.md.
 - **Wikidata** (points of a few assets): CC0 1.0, no credit required.
 - **Australian Bureau of Statistics** (the article on Australian lithium exports cited on the lithium page): CC BY 4.0.

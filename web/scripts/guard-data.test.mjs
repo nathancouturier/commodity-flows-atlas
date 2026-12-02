@@ -381,6 +381,18 @@ ok('a series whose lane left the lane file may go; a series that matches no lane
   // a lane of no set the monthly builder writes for is not held
   assert.deepEqual(check(mfile(BEFORE.series.filter((x2) => x2.r !== 'NLD')), lanesOf(['USA', 'NLD', 'other'], ['SAU', 'DEU'], ['NOR', 'DEU'])), []);
 });
+ok('the imports of the United States are held as a lane that ends in it: a series of the importer that is gone is refused, and one for the lane the other way round is not held', () => {
+  const us = { r: 'USA', f: 'M', p: 'SAU', v: [1, 2, 3, 4] };
+  const before = { ...BEFORE, series: [...BEFORE.series, us] };
+  const lanes = lanesOf(['USA', 'NLD'], ['SAU', 'DEU'], ['NOR', 'DEU', 'history'], ['SAU', 'USA']);
+  assert.deepEqual(compareLanesMonthly(MF, before, mfile(before.series), lanes), []);
+  const gone = compareLanesMonthly(MF, before, mfile(BEFORE.series), lanes);
+  assert.equal(gone.length, 1, gone.join('\n'));
+  assert.match(gone[0], /1 lane series of the last commit are gone, though their lanes are still in the lane file \(USA from SAU\)/);
+  assert.match(compareLanesMonthly(MF, before, mfile([...BEFORE.series, { ...us, v: [1, 2] }]), lanes)[0], /fewer leading months than in the last commit \(USA from SAU \(4 months before, 2 now\)\)/);
+  assert.deepEqual(compareLanesMonthly(MF, before, mfile(BEFORE.series), lanesOf(['USA', 'SAU'], ['USA', 'NLD'], ['SAU', 'DEU'], ['NOR', 'DEU'])), [], 'the lane USA to SAU is not the lane SAU to USA');
+  assert.deepEqual(compareLanesMonthly(MF, before, mfile(BEFORE.series), lanesOf(['USA', 'NLD'], ['SAU', 'DEU'], ['NOR', 'DEU'])), [], 'a lane that left the lane file may go');
+});
 ok('without the lane file only the first and the last month are held; index.json and other documents give no finding', () => {
   assert.deepEqual(compareLanesMonthly(MF, BEFORE, mfile([]), null), [], 'no lane file: no series is held');
   assert.equal(compareLanesMonthly(MF, BEFORE, mfile([], { from: '2025-01' }), null).length, 1);

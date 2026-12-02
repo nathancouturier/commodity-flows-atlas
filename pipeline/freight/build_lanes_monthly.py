@@ -66,6 +66,7 @@ import monthly_codes as MC  # noqa: E402
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SOURCE = FC.SOURCE
 CENSUS = "census"                      # the source of the exports of the United States in monthly_codes (CODES, EXCEPTIONS, PUBLISHED_REPORTERS)
+CENSUS_IMPORTS = "census-imports"      # the source of the imports of the United States in monthly_codes.EXCEPTIONS (its band is its own)
 CENSUS_SOURCE_ID = "census-trade-monthly"
 CENSUS_NAME = "United States"
 MIN_FIGURES = 3        # a series with fewer months with a figure is not written
@@ -338,10 +339,10 @@ def iso_of_codes(table):
     return {r["code"]: (r["iso3"] or None) for r in table}
 
 
-def census_rows_by_group(cache):
-    """{group: [(m, country code, kg)]} of the cache, read once."""
+def census_rows_by_group(cache, flow="X"):
+    """{group: [(m, country code, kg)]} of the cache for a flow (X the exports, M the imports), read once."""
     out = {}
-    for (m, g, cty), kg in cache.rows.items():
+    for (m, g, cty), kg in cache.rows_of(flow).items():
         out.setdefault(g, []).append((m, cty, kg))
     return out
 
@@ -370,9 +371,9 @@ def census_matrix(rows, iso, first, base):
     return vals, bases, unmapped, last
 
 
-def census_not_ready(cache, rows, g, base):
+def census_not_ready(cache, rows, g, base, flow="X"):
     """Why a group of the scope cannot be built from the cache, or None: the unit of one of its codes, or no base year read, or no month."""
-    why = MC.census_unbuilt(g)
+    why = MC.census_unbuilt(g, flow)
     if why:
         return why
     if not any(len(m) == 4 and m == str(base) for m, _, _ in rows):
@@ -382,29 +383,35 @@ def census_not_ready(cache, rows, g, base):
     return None
 
 
-def census_cover(pairs_doc, lane_doc):
-    """The share of the group's recorded tonnes of the base year whose exporter is the United States, and the group's total in the lane file's unit."""
+def census_cover(pairs_doc, lane_doc, flow="X"):
+    """The share of the group's recorded tonnes of the base year whose exporter (flow X) or importer (flow M) is the United States, and the group's
+    total in the lane file's unit."""
     ix = {c: i for i, c in enumerate(pairs_doc["cols"])}
     total = us = 0
+    end = "o" if flow == "X" else "d"
     for row in pairs_doc["rows"]:
         kt = row[ix["kt"]]
         total += kt
-        if row[ix["o"]] == MC.US:
+        if row[ix[end]] == MC.US:
             us += kt
     tot = round(total / 1000, 1) if lane_doc["unit"] == "Mt" else int(round(total))
     return {"v": round(us / total, 3) if total else None, "y": lane_doc["y"], "tot": tot}
 
 
-def census_checks_for(g, bases, unmapped, baci, base):
-    """The record of monthly_trade_checks.json for the United States as the exporter of one group, and {destination: the ratio of that pair,
-    unrounded}: the base year as the Bureau declared it over the raw CEPII BACI sum of the same side."""
+def census_checks_for(g, bases, unmapped, baci, base, flow="X"):
+    """The record of monthly_trade_checks.json for the United States as the exporter (flow X) or the importer (flow M) of one group, and {partner:
+    the ratio of that pair, unrounded}: the base year as the Bureau declared it over the raw CEPII BACI sum of the same side."""
     side = {}
     for (grp, o, d), t in baci.items():
-        if grp == g and o == MC.US and d != MC.US:
+        if grp != g:
+            continue
+        if flow == "X" and o == MC.US and d != MC.US:
             side[d] = side.get(d, 0.0) + t / 1000.0
+        elif flow == "M" and d == MC.US and o != MC.US:
+            side[o] = side.get(o, 0.0) + t / 1000.0
     declared_kt = sum(bases.values()) / 1e6 if bases else None
     baci_kt = sum(side.values())
-    rec = {"group": g, "r": MC.US, "f": "X", "base": base, "declared_kt": None if declared_kt is None else round(declared_kt, 1),
+    rec = {"group": g, "r": MC.US, "f": flow, "base": base, "declared_kt": None if declared_kt is None else round(declared_kt, 1),
            "baci_kt": round(baci_kt, 1), "ratio": None if declared_kt is None or not baci_kt else round(declared_kt / baci_kt, 3),
            "unmapped_kt": round(unmapped / 1e6, 1), "pairs": []}
     exact = {}
@@ -419,15 +426,19 @@ def census_checks_for(g, bases, unmapped, baci, base):
     return rec, exact
 
 
-def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs):
-    """Add the United States as the exporter of a group to its file (``doc``: the file of Eurostat's reporters, or the skeleton of a group that has
-    none): the reporter, and a series for each destination of a lane (main or history) and for each of the twelve largest by the last twelve
-    months. ``xs`` is {destination: x} for the pairs outside the band of the Census."""
+def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs, flow="X"):
+    """Add the United States as the exporter (flow X) or the importer (flow M) of a group to its file (``doc``: the file of Eurostat's reporters, or
+    the skeleton of a group that has none): the reporter, and a series for each partner of a lane (main or history; the destination of an export,
+    the origin of an import) and for each of the twelve largest by the last twelve months. ``xs`` is {partner: x} for the pairs outside the band of
+    the Census."""
     first = doc["from"]
     cfrom = cache.meta["window_from"]
     dec = doc["dec"]
     vals, bases, _, last = census_matrix(rows, iso, first, lane_doc["y"])
-    lanes = sorted({l["d"] for l in lane_doc["lanes"] if l.get("set") in ("main", "history") and l["o"] == MC.US and l["d"] != MC.US})
+    if flow == "X":
+        lanes = sorted({l["d"] for l in lane_doc["lanes"] if l.get("set") in ("main", "history") and l["o"] == MC.US and l["d"] != MC.US})
+    else:
+        lanes = sorted({l["o"] for l in lane_doc["lanes"] if l.get("set") in ("main", "history") and l["d"] == MC.US and l["o"] != MC.US})
     lo = max(0, last - MONTHS + 1)
     ranked = sorted(vals, key=lambda p: (-sum(kg for i, kg in vals[p].items() if lo <= i <= last), p))[:BLOC_PARTNERS]
     series, reporter_to = [], -1
@@ -438,7 +449,7 @@ def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs):
         v = [None] * (max(by_month) + 1)
         for i, kg in by_month.items():
             v[i] = kg_value(kg, dec)
-        s = {"r": MC.US, "f": "X", "p": p, "v": v}
+        s = {"r": MC.US, "f": flow, "p": p, "v": v}
         if p in bases and kg_value(bases[p], dec) > 0:
             s["b"] = kg_value(bases[p], dec)
         if p in xs:
@@ -448,12 +459,12 @@ def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs):
     if not series:
         return doc
     to = month_name(first, reporter_to)
-    newest = cache.meta["files"].get(FM.file_name(to), {})
-    rep = {"r": MC.US, "f": "X", "s": CENSUS_SOURCE_ID, "name": CENSUS_NAME}
+    newest = cache.meta["files"].get(FM.file_name(to, flow), {})
+    rep = {"r": MC.US, "f": flow, "s": CENSUS_SOURCE_ID, "name": CENSUS_NAME}
     if cfrom != first:
         rep["from"] = cfrom
     rep["to"] = to
-    rep["codes"] = list(MC.CODES[CENSUS][g]["codes"])
+    rep["codes"] = list(MC.census_codes(flow)[g]["codes"])
     upd = http_date(newest.get("last_modified"))
     if upd:
         rep["upd"] = upd
@@ -462,11 +473,11 @@ def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs):
     stale = {}
     for name in cache.meta.get("stale", []):
         m = FM.month_of_name(name)
-        if cfrom <= m <= to and cache.meta["files"].get(name, {}).get("read"):
+        if FM.flow_of_name(name) == flow and cfrom <= m <= to and cache.meta["files"].get(name, {}).get("read"):
             stale[m] = cache.meta["files"][name]["read"]
     if stale:
         rep["stale"] = dict(sorted(stale.items()))
-    rep["cover"] = census_cover(pairs_doc, lane_doc)
+    rep["cover"] = census_cover(pairs_doc, lane_doc, flow)
     doc["reporters"].append(rep)
     doc["series"].extend(series)
     doc["to"] = max(doc["to"], to)
@@ -487,7 +498,8 @@ def build(root=ROOT):
     a2 = MC.atlas_a2(root)
     scope = MC.scope(root)
     cscope = MC.census_scope(root) if ccache.rows else {"in": {}, "out": {}}
-    lane_docs = {g: load_json(rel(root, "data", "freight", "lanes", f"{g}.json")) for g in sorted(set(scope["in"]) | set(cscope["in"]))}
+    iscope = MC.census_scope(root, "M") if ccache.imports else {"in": {}, "out": {}}
+    lane_docs = {g: load_json(rel(root, "data", "freight", "lanes", f"{g}.json")) for g in sorted(set(scope["in"]) | set(cscope["in"]) | set(iscope["in"]))}
     dropped = dict(scope["out"])
     groups = []
     for g in sorted(scope["in"]):
@@ -496,16 +508,19 @@ def build(root=ROOT):
             dropped[g] = why
         else:
             groups.append(g)
-    crows = census_rows_by_group(ccache)
-    cdropped = dict(cscope["out"])
-    cgroups = []
-    for g in sorted(cscope["in"]):
-        why = census_not_ready(ccache, crows.get(g, []), g, lane_docs[g]["y"])
-        if why:
-            cdropped[g] = why
-        else:
-            cgroups.append(g)
-    base = {g: lane_docs[g]["y"] for g in set(groups) | set(cgroups)}
+    flows = {}   # the Census's two flows: X the exports of the United States, M its imports
+    for flow, sc in (("X", cscope), ("M", iscope)):
+        rows_by = census_rows_by_group(ccache, flow)
+        dropped_f = dict(sc["out"])
+        built = []
+        for g in sorted(sc["in"]):
+            why = census_not_ready(ccache, rows_by.get(g, []), g, lane_docs[g]["y"], flow)
+            if why:
+                dropped_f[g] = why
+            else:
+                built.append(g)
+        flows[flow] = {"rows": rows_by, "dropped": dropped_f, "groups": built}
+    base = {g: lane_docs[g]["y"] for g in set(groups) | set(flows["X"]["groups"]) | set(flows["M"]["groups"])}
     baci = baci_sums(rel(root, "pipeline", "cache", "baci_flows.csv.gz"), set(base), base) if base else {}
     records, exact = [], {}
     for g in groups:
@@ -516,55 +531,67 @@ def build(root=ROOT):
         exact.update({(g, r, p): v for (r, p), v in ex.items()})
     band = band_of(records)
     outside = {(p["group"], p["r"], p["p"]) for p in band["pairs_outside"]}
-    iso = iso_of_codes(CC.read(rel(root, "pipeline", "cache", "census_country_iso.csv"))) if cgroups else {}
-    crecords, cexact, cbases = [], {}, {}
-    for g in cgroups:
-        _, bases, unmapped, _ = census_matrix(crows[g], iso, ccache.meta["window_from"], base[g])
-        rec, ex = census_checks_for(g, bases, unmapped, baci, base[g])
-        crecords.append(rec)
-        cexact.update({(g, p): v for p, v in ex.items()})
-    cband = band_of(crecords, CENSUS, MC.US)
-    coutside = {(p["group"], p["p"]) for p in cband["pairs_outside"]}
+    iso = iso_of_codes(CC.read(rel(root, "pipeline", "cache", "census_country_iso.csv"))) if flows["X"]["groups"] or flows["M"]["groups"] else {}
+    for flow, source in (("X", CENSUS), ("M", CENSUS_IMPORTS)):
+        f = flows[flow]
+        f["records"], f["exact"] = [], {}
+        for g in f["groups"]:
+            _, bases, unmapped, _ = census_matrix(f["rows"][g], iso, ccache.meta["window_from"], base[g])
+            rec, ex = census_checks_for(g, bases, unmapped, baci, base[g], flow)
+            f["records"].append(rec)
+            f["exact"].update({(g, p): v for p, v in ex.items()})
+        f["band"] = band_of(f["records"], source, MC.US)
+        f["outside"] = {(p["group"], p["p"]) for p in f["band"]["pairs_outside"]}
     published = CENSUS in MC.PUBLISHED_REPORTERS
     files = {}
-    for g in sorted(set(groups) | (set(cgroups) if published else set())):
+    on = (set(flows["X"]["groups"]) | set(flows["M"]["groups"])) if published else set()
+    for g in sorted(set(groups) | on):
         pairs_doc = load_json(rel(root, "data", "freight", "pairs", f"{g}.json"))
         if g in groups:
             xs = {(r, p): round(v, 2) for (grp, r, p), v in exact.items() if grp == g and (grp, r, p) in outside and v > 0}
             doc, _ = build_group(g, lane_docs[g], pairs_doc, cache, a2, xs)
         else:
             doc = census_skeleton(g, lane_docs[g], ccache.meta["window_from"])
-        if published and g in cgroups:
-            cxs = {p: round(v, 2) for (grp, p), v in cexact.items() if grp == g and (grp, p) in coutside and v > 0}
-            doc = add_census(doc, g, lane_docs[g], pairs_doc, ccache, crows[g], iso, cxs)
+        for flow in ("X", "M"):
+            f = flows[flow]
+            if published and g in f["groups"]:
+                cxs = {p: round(v, 2) for (grp, p), v in f["exact"].items() if grp == g and (grp, p) in f["outside"] and v > 0}
+                doc = add_census(doc, g, lane_docs[g], pairs_doc, ccache, f["rows"][g], iso, cxs, flow)
         if doc["series"]:
             files[f"{g}.json"] = dump(doc)
     names = sorted(n[:-5] for n in files)
     files["index.json"] = dump({"groups": names, "to": max((json.loads(files[f"{g}.json"])["to"] for g in names), default=None)})
     checks = {"from": cache.meta["window_from"], "scope": {"min_lanes": MC.MIN_LANES, "built": groups, "dropped": [{"group": g, "reason": dropped[g]} for g in sorted(dropped)]},
               "band": band}
-    census = {"from": ccache.meta["window_from"], "published": published,
-              "scope": {"min_lanes": MC.MIN_LANES_US, "built": cgroups, "dropped": [{"group": g, "reason": cdropped[g]} for g in sorted(cdropped)]},
-              "band": cband} if ccache.rows else None
-    return {"files": files, "checks": dump_checks(checks, records, census, crecords)}
+
+    def census_part(flow, rows):
+        f = flows[flow]
+        return {"from": ccache.meta["window_from"], "published": published,
+                "scope": {"min_lanes": MC.MIN_LANES_US, "built": f["groups"], "dropped": [{"group": g, "reason": f["dropped"][g]} for g in sorted(f["dropped"])]},
+                "band": f["band"]} if rows else None
+
+    return {"files": files, "checks": dump_checks(checks, records, census_part("X", ccache.rows), flows["X"]["records"],
+                                                  census_part("M", ccache.imports), flows["M"]["records"])}
 
 
-def dump_checks(head, records, census=None, census_records=()):
+def dump_checks(head, records, census=None, census_records=(), imports=None, import_records=()):
     """The comparison file: the head as compact JSON, one line for each record (the file is read by people and by git). The Census part, when
-    there is one, follows with its own head and records."""
+    there is one, follows with its own head and records (the exports of the United States under "census", its imports under "census_imports")."""
     lines = ["{"]
     for k, v in head.items():
         lines.append(f'{json.dumps(k)}: {dump(v)},')
     lines.append('"records": [')
     lines.append(",\n".join(dump(r) for r in records))
     lines.append("]")
-    if census is not None:
+    for key, part, recs in (("census", census, census_records), ("census_imports", imports, import_records)):
+        if part is None:
+            continue
         lines[-1] += ","
-        lines.append('"census": {')
-        for k, v in census.items():
+        lines.append(f'"{key}": {{')
+        for k, v in part.items():
             lines.append(f'{json.dumps(k)}: {dump(v)},')
         lines.append('"records": [')
-        lines.append(",\n".join(dump(r) for r in census_records))
+        lines.append(",\n".join(dump(r) for r in recs))
         lines.append("]")
         lines.append("}")
     lines.append("}")

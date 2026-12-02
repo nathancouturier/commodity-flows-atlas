@@ -265,13 +265,16 @@ class TheWordsAgree(unittest.TestCase):
         self.assertEqual(DISCLAIMER, QUOTES["atlas"]["disclaimer"])
         for place, text in (("registry", ENTRY["licence"]), ("NOTICE.md bullet", self.notice), ("METHODOLOGY.md Terms", lead(self.sub, "Terms.")), ("About credit", self.credit)):
             self.assertEqual(flat(text).count(DISCLAIMER), 1, place)
-        # both blocks print what the source asks for (disclaimerFor: Eurostat's sentence under Eurostat's figures only), once each, after their source
-        # line, and neither types the words
-        self.assertEqual(LANE_SOURCE.count("{disclaimer && "), 2)
+        # the three blocks (a lane with one reporter, a lane with two, the commodity page's table) print what the source asks for (disclaimerFor:
+        # Eurostat's sentence under Eurostat's figures only), once each, after their source line, and none types the words
+        self.assertEqual(LANE_SOURCE.count("{disclaimer && "), 3)
         self.assertNotIn("is not responsible", LANE_SOURCE)
         self.assertNotIn("MONTHLY_DISCLAIMER", LANE_SOURCE, "the constant is the library's, asked of the source")
-        one = LANE_SOURCE[LANE_SOURCE.index("function MonthlyOne"):LANE_SOURCE.index("export function LaneMonthly")]
+        one = LANE_SOURCE[LANE_SOURCE.index("function MonthlyOne"):LANE_SOURCE.index("function ReadingRow")]
         self.assertLess(one.index("<SourceLine"), one.index("{disclaimer && "))
+        two = LANE_SOURCE[LANE_SOURCE.index("function MonthlyTwo"):LANE_SOURCE.index("export function LaneMonthly")]
+        self.assertEqual(two.count("{disclaimer && "), 1, "the two declarations of a lane print the disclaimer once, for the reporter whose source asks for it")
+        self.assertLess(two.rindex("<SourceLine"), two.index("{disclaimer && "), "after both source lines")
         table = LANE_SOURCE[LANE_SOURCE.index("export function CommodityMonthly"):]
         self.assertLess(table.rindex("groupsShown.map"), table.index("{disclaimer && "))
         self.assertLess(LANE_SOURCE.index("<SourcesLine"), LANE_SOURCE.rindex("{disclaimer && "))
@@ -282,9 +285,9 @@ class TheWordsAgree(unittest.TestCase):
         statement = QUOTES["atlas"]["statement"]
         self.assertIn(statement, ENTRY["licence"])
         self.assertIn(statement, self.notice)
-        # the methodology says the same thing in its own words, and the two blocks print it in their source line
+        # the methodology says the same thing in its own words, and the three blocks print it in their source line
         self.assertIn("converts the unit and sums months and codes", lead(self.sub, "Terms."))
-        self.assertEqual(len(re.findall(r"converted to \$\{[a-z.]+\} and summed by the atlas", LANE_SOURCE)), 2)
+        self.assertEqual(len(re.findall(r"converted to \$\{[a-z.]+\} and summed by the atlas", LANE_SOURCE)), 3)
         self.assertIn("converted and summed by the atlas", self.credit)
 
     # -- the facts every place that states them states in the same words

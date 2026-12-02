@@ -139,6 +139,55 @@ export function staleText(stale: Record<string, string> | undefined, within?: (m
 }
 
 /**
+ * The readings of a lane in the order the page shows them: what the importer declared first, what the exporter declared second. A lane with one
+ * reading keeps it; the order of two never depends on which end is the United States.
+ */
+export function arrangeReadings<T extends { s: { f: 'M' | 'X' } }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => Number(a.s.f === 'X') - Number(b.s.f === 'X'));
+}
+
+/** The stroke of the second line of a chart that draws the two declarations of a lane (px: dash, gap): the lines are told apart by it, not by colour. */
+export const EXPORT_DASH = [5, 4];
+
+/** The name of one line of the chart of a lane with two declarations, and of its row. */
+export function declaredBy(name: string): string {
+  return `Declared by ${name}`;
+}
+
+/**
+ * The note of a lane with two declarations: each country's figures are its own, not reconciled and not averaged, and not added to the yearly
+ * CEPII BACI figure. It claims no cause for a difference.
+ */
+export function twoNote(base: number | string): string {
+  return `Customs statistics of each country, in net mass and all modes of transport. Each country declares its own trade; the two figures are not reconciled and are not averaged. Neither is added to the CEPII BACI figure of ${base}.`;
+}
+
+/**
+ * The months a chart of several declarations spans: from the earliest first month of any of them (`lead` months after the file's `from`) to the latest
+ * last month; the number of months and the lead.
+ */
+export function chartSpan(file: { from: string }, reps: { from?: string; to: string }[]): { lead: number; span: number } {
+  const lead = Math.min(...reps.map((r) => leadOf(file, r)));
+  const end = Math.max(...reps.map((r) => monthNumber(r.to)));
+  return { lead, span: end - monthNumber(file.from) + 1 - lead };
+}
+
+/**
+ * The stretches of a series where it has no figure between two figures, as [the x of the figure before, the x of the figure after]: the chart does not
+ * join them. Months before the first figure and after the last are not stretches (nothing is drawn there).
+ */
+export function nullGaps(values: (number | null)[], x: number[]): [number, number][] {
+  const out: [number, number][] = [];
+  let before = -1;
+  for (let i = 0; i < values.length; i++) {
+    if (!has(values[i])) continue;
+    if (before >= 0 && i - before > 1) out.push([x[before], x[i]]);
+    before = i;
+  }
+  return out;
+}
+
+/**
  * The line under the strip of a series whose base-year sum lies outside the band of the comparison with the yearly flows (`x`: the declared sum over
  * the raw CEPII BACI sum of the pair, as the file gives it). It claims no cause.
  */
@@ -245,8 +294,9 @@ export function sharePct(v: number): string {
  * that the table covers no other pair. Said even when the share is small: silence would suggest that the table covers the commodity.
  */
 export function coverText(rep: { name?: string; r: string; f: string; cover: { v: number; y: number; tot: number } }, label: string, unit: string): string {
-  const who = rep.r === 'EU27' && rep.f === 'M' ? 'importer is a member state of the European Union and whose exporter is outside it' : rep.r === 'USA' && rep.f === 'X' ? 'exporter is the United States' : null;
+  const us = rep.r === 'USA';
+  const who = rep.r === 'EU27' && rep.f === 'M' ? 'importer is a member state of the European Union and whose exporter is outside it' : us ? `${rep.f === 'M' ? 'importer' : 'exporter'} is the United States` : null;
   const lead = who ? `Pairs whose ${who}` : `Pairs with ${rep.name ?? rep.r} as ${rep.f === 'M' ? 'importer' : 'exporter'}`;
-  const decl = rep.f === 'M' ? 'the declarations of the importers' : who ? 'the declarations of the exporter' : 'the declarations of the exporters';
+  const decl = us ? `the declarations of the ${rep.f === 'M' ? 'importer' : 'exporter'}` : rep.f === 'M' ? 'the declarations of the importers' : 'the declarations of the exporters';
   return `${lead} are ${sharePct(rep.cover.v)} % of the ${totalText(rep.cover.tot)} ${unit} that CEPII BACI records for ${label} in ${rep.cover.y}. The table gives ${decl}; it covers no other pair.`;
 }

@@ -53,8 +53,9 @@ def kt(kg, dec):
     return float((Decimal(kg) / Decimal(1000000)).quantize(Decimal(1).scaleb(-dec), rounding=ROUND_HALF_UP))
 
 
-def us_series_of(doc):
-    return [s for s in doc["series"] if s["r"] == "USA"]
+def us_series_of(doc, flow="X"):
+    """The series of the United States as a reporter of a flow (default: its exports); flow None gives both."""
+    return [s for s in doc["series"] if s["r"] == "USA" and (flow is None or s["f"] == flow)]
 
 
 def baci_pairs(group, base):
@@ -526,7 +527,7 @@ class TheLanesThatStartInTheUnitedStates(unittest.TestCase):
                 continue
             doc, lane = self.files[g], load(os.path.join(ROOT, "data", "freight", "lanes", f"{g}.json"))
             by, _ = census_by_iso(self.cache.rows, g)
-            rep = next(r for r in doc["reporters"] if r["r"] == "USA")
+            rep = next(r for r in doc["reporters"] if r["r"] == "USA" and r["f"] == "X")
             last = max(m for d in by.values() for m in d)
             lo = B.month_name(last, -(B.MONTHS - 1))
             tot = {p: sum(kg for m, kg in d.items() if lo <= m <= last) for p, d in by.items()}
@@ -542,7 +543,7 @@ class TheLanesThatStartInTheUnitedStates(unittest.TestCase):
             if g not in self.files:
                 continue
             doc = self.files[g]
-            rep = next(r for r in doc["reporters"] if r["r"] == "USA")
+            rep = next(r for r in doc["reporters"] if r["r"] == "USA" and r["f"] == "X")
             newest = files[CM.file_name(rep["to"])]
             self.assertEqual((rep["f"], rep["s"], rep["name"]), ("X", "census-trade-monthly", "United States"))
             self.assertEqual(rep["codes"], MC.CODES["census"][g]["codes"])
@@ -563,7 +564,7 @@ class TheLanesThatStartInTheUnitedStates(unittest.TestCase):
         for g in self.built():
             if g not in self.files:
                 continue
-            rep = next(r for r in self.files[g]["reporters"] if r["r"] == "USA")
+            rep = next(r for r in self.files[g]["reporters"] if r["r"] == "USA" and r["f"] == "X")
             want = {m: d for m, d in stale.items() if self.cache.meta["window_from"] <= m <= rep["to"]}
             self.assertEqual(rep.get("stale", {}), want, g)
 
@@ -579,7 +580,7 @@ class TheComparisonWithTheYearlyFlowsForTheUnitedStates(unittest.TestCase):
     def setUpClass(cls):
         cls.cache = tracked_cache()
         cls.checks = load(CHECKS)["census"]
-        text = slurp(CHECKS)
+        text = slurp(CHECKS).split('"census_imports": {')[0]
         cls.records = [json.loads(l.rstrip(",")) for l in text.split('"census": {')[1].split('"records": [')[1].splitlines() if l.startswith("{")]
 
     def test_the_ratio_of_each_group_is_the_base_year_of_the_file_of_december_over_the_raw_baci_sum_recomputed_here(self):
@@ -725,13 +726,14 @@ class TheBuilderForTheUnitedStates(unittest.TestCase):
                 continue
             doc = json.loads(text)
             self.assertEqual([r["r"] for r in doc["reporters"] if r["r"] == "USA"], [])
-            self.assertEqual(us_series_of(doc), [])
+            self.assertEqual(us_series_of(doc, None), [])
         only = [g for g in load(os.path.join(OUT, "index.json"))["groups"] if g not in MC.GROUPS["eurostat"]]
         self.assertTrue(only, "some group of the published files is read from the United States only")
         for g in only:
             self.assertNotIn(f"{g}.json", built["files"])
-        census_part = json.loads("{" + built["checks"].split('"census": {')[1].rsplit("}", 1)[0].rsplit('"records"', 1)[0].rstrip().rstrip(",") + "}") if '"census": {' in built["checks"] else None
-        self.assertEqual(census_part["published"], False)
+        checks = json.loads(built["checks"])
+        self.assertEqual(checks["census"]["published"], False)
+        self.assertEqual(checks["census_imports"]["published"], False)
 
     def test_the_comparison_file_keeps_the_part_of_eurostat_as_it_was_when_the_census_is_taken_out(self):
         with mock.patch.object(MC, "PUBLISHED_REPORTERS", ("eurostat",)):
@@ -768,14 +770,14 @@ class TheBuilderForTheUnitedStates(unittest.TestCase):
             for name, text in built["files"].items():
                 if name == "index.json":
                     continue
-                rep = next((r for r in json.loads(text)["reporters"] if r["r"] == "USA"), None)
+                rep = next((r for r in json.loads(text)["reporters"] if r["r"] == "USA" and r["f"] == "X"), None)
                 if rep is None:
                     continue
                 seen += 1
                 want = {m: meta["files"][CM.file_name(m)]["read"] for m in (early, late) if m <= rep["to"]}
                 self.assertEqual(rep.get("stale", {}), want, name)
             self.assertGreater(seen, 0)
-            self.assertTrue(any("stale" in r for text in built["files"].values() for r in json.loads(text)["reporters"] if r["r"] == "USA"))
+            self.assertTrue(any("stale" in r for text in built["files"].values() for r in json.loads(text)["reporters"] if r["r"] == "USA" and r["f"] == "X"))
 
     def test_the_validator_passes_on_the_files(self):
         if not HAS_NODE:
@@ -787,7 +789,9 @@ class TheBuilderForTheUnitedStates(unittest.TestCase):
         doc = load(CHECKS)
         self.assertIn("census", doc)
         self.assertEqual(sorted(doc["census"]), ["band", "from", "published", "records", "scope"])
+        self.assertEqual(sorted(doc["census_imports"]), ["band", "from", "published", "records", "scope"])
         self.assertEqual(doc["census"]["published"], "census" in MC.PUBLISHED_REPORTERS)
+        self.assertEqual(doc["census_imports"]["published"], "census" in MC.PUBLISHED_REPORTERS)
 
 
 # ====================================================================================================================== the step of the job
@@ -819,12 +823,16 @@ class TheCensusStep(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.cache = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
         self.latest = max(self.cache.months())
+        self.latest_m = max(self.cache.months("M"))
         self.groups, self.bases = CM.groups_and_bases(self.tmp)
+        self.igroups, self.ibases = CM.groups_and_bases(self.tmp, "M")
         self.work = os.path.join(self.tmp, "work")
         os.makedirs(self.work)
 
-    def listing_for(self, last):
+    def listing_for(self, last, last_m=None):
+        """The listing page of the Bureau: the files of exports up to ``last`` and the files of imports up to ``last_m`` (default: the cache's)."""
         names = "".join(f'<a href="/trade/downloads/{m[:4]}/Merch/ex_m/EXDB{m[2:4]}{m[5:7]}.ZIP">x</a>' for m in CM.window(last))
+        names += "".join(f'<a href="/trade/downloads/{m[:4]}/Merch/im_m/IMDB{m[2:4]}{m[5:7]}.ZIP">x</a>' for m in CM.window(last_m or self.latest_m))
         return f"<html>{names}</html>"
 
     def current_heads(self):
@@ -834,7 +842,7 @@ class TheCensusStep(unittest.TestCase):
         class Host(Hosted):
             def head(inner, url, **kw):
                 inner.calls.append(("head", url, kw))
-                name = CM.file_name(CM.month_of_name(url))
+                name = CM.file_name(CM.month_of_name(url), CM.flow_of_name(url))
                 return {"Last-Modified": files[name]["last_modified"] if name in files else "Wed, 02 Dec 2026 00:00:00 GMT", "Content-Length": "1000"}
 
         return Host(self.tmp, listing=self.listing_for(self.latest))
@@ -866,16 +874,16 @@ class TheCensusStep(unittest.TestCase):
     def test_a_new_month_is_downloaded_read_and_written_and_the_success_names_its_latest_month(self):
         nxt = B.month_name(self.latest, 1)
         host = self.current_heads()
-        host.listing = self.listing_for(nxt)
+        host.listing = self.listing_for(nxt, nxt)   # a new month of each flow: the latest month of the source is the one both have reached
         host.build = lambda dest, month: census_zip(dest, month=month, table=MC.read_census_table() and self.fixture_table())
         self.fixture_table = lambda: census_doc()["table"]
-        with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month)):
+        with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month, kw.get("flow", "X"))):
             res = U.run_census(self.paths, U.Status(True), read="2027-01-15",
                                census=dict(get_text=host.get_text, head=host.head, download=host.download, workdir=self.work, free=lambda p: 50 * 1024 ** 3))
         self.assertTrue(res["changed"])
-        self.assertEqual([CM.month_of_name(c[1]) for c in host.calls if c[0] == "download"], [nxt])
+        self.assertEqual(sorted((CM.flow_of_name(c[1]), CM.month_of_name(c[1])) for c in host.calls if c[0] == "download"), [("M", nxt), ("X", nxt)])
         entry = STATUS.get("customs-census")
-        self.assertEqual((entry["data_to"], entry["state"]["read"], entry["state"]["read_on"]), (nxt, 1, "2027-01-15"))
+        self.assertEqual((entry["data_to"], entry["state"]["read"], entry["state"]["read_on"]), (nxt, 2, "2027-01-15"))
         again = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
         self.assertIn(nxt, again.months())
         self.assertEqual(again.meta["files"][CM.file_name(nxt)]["read"], "2027-01-15")
@@ -885,8 +893,8 @@ class TheCensusStep(unittest.TestCase):
     def test_a_run_of_the_step_reads_the_census_after_comext_and_rebuilds_when_only_the_census_cache_changed(self):
         nxt = B.month_name(self.latest, 1)
         host = self.current_heads()
-        host.listing = self.listing_for(nxt)
-        with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month)):
+        host.listing = self.listing_for(nxt, nxt)
+        with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month, kw.get("flow", "X"))):
             res = self.step(host)
         self.assertIsNotNone(res["census"], "the step reads the Census files after Comext")
         self.assertTrue(res["census"]["changed"])
@@ -897,11 +905,13 @@ class TheCensusStep(unittest.TestCase):
         built = json.load(open(os.path.join(self.tmp, "data", "freight", "lanes-monthly", f"{sorted(self.groups)[0]}.json")))
         self.assertEqual(built["to"], nxt, "the new month of the United States is in the group file")
 
-    def fake_read(self, month):
+    def fake_read(self, month, flow="X"):
         res = CM.Read()
-        g = sorted(self.groups)[0]
+        g = sorted(self.groups if flow == "X" else self.igroups)[0]
         res.sums = {(g, "2010"): 123456789}
-        res.rows, res.kept, res.units_sha = 1000000, 1, self.cache.meta["units_sha"] if "units_sha" in self.cache.meta else "x"
+        # as many records as the largest file of the flow in the cache has: a file with under half of the previous month's is refused
+        rows = max(i["rows"] for n, i in self.cache.meta["files"].items() if CM.flow_of_name(n) == flow)
+        res.rows, res.kept, res.units_sha = rows, 1, self.cache.meta["units_sha"] if "units_sha" in self.cache.meta else "x"
         return res
 
     def test_a_file_that_fails_a_check_keeps_its_rows_and_the_failure_names_the_month(self):
@@ -954,11 +964,13 @@ class TheCensusStep(unittest.TestCase):
                 return {"Last-Modified": "Wed, 02 Dec 2026 00:00:00 GMT", "Content-Length": "1000"}
 
         again = Posted(self.tmp, listing=self.listing_for(self.latest))
-        with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month)):
+        with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month, kw.get("flow", "X"))):
             res = U.run_census(self.paths, U.Status(True), read="2027-01-15",
                                census=dict(get_text=again.get_text, head=again.head, download=again.download, workdir=self.work, free=lambda p: 50 * 1024 ** 3))
-        self.assertEqual(len([c for c in again.calls if c[0] == "download"]), CM.MAX_DOWNLOADS)
-        self.assertEqual(len(res["stale"]), len(newest) - CM.MAX_DOWNLOADS)
+        self.assertEqual(len([c for c in again.calls if c[0] == "download"]), 2 * CM.MAX_DOWNLOADS, "the limit is the downloads of each of the two flows")
+        for flow in ("X", "M"):
+            self.assertEqual(len([c for c in again.calls if c[0] == "download" and CM.flow_of_name(c[1]) == flow]), CM.MAX_DOWNLOADS)
+        self.assertEqual(len(res["stale"]), len(newest) - 2 * CM.MAX_DOWNLOADS)
         entry = STATUS.get("customs-census")
         self.assertEqual(entry["consecutive_failures"], 0)
         self.assertEqual(entry["state"]["stale"], len(res["stale"]))
@@ -983,7 +995,8 @@ class TheCensusStep(unittest.TestCase):
         text = out.getvalue()
         lines = [l for l in text.splitlines() if l.startswith("customs-census")]
         self.assertTrue(lines)
-        want = CM.plan_text(self.latest, None, CM.MAX_DOWNLOADS, self.bases)
+        want = CM.plan_text(self.latest, None, CM.MAX_DOWNLOADS, self.bases, self.ibases, imports_latest=self.latest_m)
+        self.assertIn("of imports", text, "the plan names the imports' files")
         for l in want:
             self.assertIn(l, text)
         self.assertNotIn("download", [k for k in ()], "nothing is asked")
