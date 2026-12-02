@@ -14,8 +14,29 @@ export const SETTLE_CAP_MS = 2000;
 /** A page that a click or a link opened says so this long after, if the focus is still outside its panel. */
 export const OPENED_AFTER_MS = 700;
 
-/** The line sets whose size a sentence can print: `lanes` and `routes` are what the map draws as such. */
-export type LineKey = 'lanes' | 'routes';
+/**
+ * A change is a choice only when it follows an act of the visitor this closely (a press, a history move, Enter, Space, an arrow or
+ * Escape). The slowest change that followed a real choice, measured on the dev build under load with every choice the line speaks
+ * of (see the report of FG14B), came well within it; the app's own changes at load (the default colouring when the catalogue
+ * arrives) are told apart by their facts, not by this window. It is the window of the page focus (`keyboardActivated`).
+ */
+export const ACT_WINDOW_MS = 1500;
+
+/** The keys that make a choice: Enter and Space press a control, the arrows move in a list, Escape closes a page or an isolation. */
+const ACT_KEYS = new Set(['Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Escape']);
+
+/** Whether a key press is an act that can make a choice (Tab, Shift, a letter and the others are not). */
+export function isActKey(key: string): boolean {
+  return ACT_KEYS.has(key);
+}
+
+/** Whether `now` is within the window of the visitor's last act (`lastAct` is -Infinity before any). */
+export function followsAct(lastAct: number, now: number): boolean {
+  return now - lastAct < ACT_WINDOW_MS;
+}
+
+/** The line sets whose size a sentence can print: `lanes` (seaborne), `routes` (freight) and `land` (overland and pipeline flows). */
+export type LineKey = 'lanes' | 'routes' | 'land';
 
 /** What a sentence waits for: the count of a line set, the colouring that loaded, the title of the page that opened. */
 export type Need = LineKey | 'colour' | 'title';
@@ -74,17 +95,18 @@ export type Counts = Partial<Record<LineKey, number | null>>;
 
 /**
  * The part of the view that each line set depends on: the signals that the effect of `map/modules/lanes.ts` reads
- * (Physical flows, family, commodity, vessel classes, selection, year) and that of `routes.ts` (vessel classes, the
- * Freight routes switch, selection). A source test keeps this table and those two files in step: when a module reads
- * something else, the table is revised, never the test.
+ * (Physical flows, family, commodity, vessel classes, selection, year), that of `routes.ts` (vessel classes, the
+ * Freight routes switch, selection) and that of `landflows.ts` (Physical flows, commodity, year, selection). A source
+ * test keeps this table and those three files in step: when a module reads something else, the table is revised,
+ * never the test.
  */
 export const MOVES = {
   vessels: ['lanes', 'routes'],
-  page: ['lanes', 'routes'],
-  commodity: ['lanes'],
+  page: ['lanes', 'routes', 'land'],
+  commodity: ['lanes', 'land'],
   family: ['lanes'],
-  year: ['lanes'],
-  flows: ['lanes'],
+  year: ['lanes', 'land'],
+  flows: ['lanes', 'land'],
   routes: ['routes'],
 } as const satisfies Record<string, readonly LineKey[]>;
 
@@ -126,6 +148,17 @@ export function lanesDrawn(b: ViewFacts): boolean {
   return b.flows && (b.commodity != null || b.family !== 'freight');
 }
 
+/** Whether landflows.ts can draw overland and pipeline flows on a view: Physical flows on, and a commodity chosen. */
+export function landDrawn(b: ViewFacts): boolean {
+  return b.flows && b.commodity != null;
+}
+
+/** The lines a view's lane sets need counted: the seaborne lanes, and the overland / pipeline flows where they can be drawn. */
+const flowNeeds = (b: ViewFacts): LineKey[] => (landDrawn(b) ? ['lanes', 'land'] : ['lanes']);
+
+const LANE_WORD = 'seaborne lane';
+const LAND_WORD = 'overland or pipeline flow';
+
 const sameColourOf = (b: ViewFacts) => b.colour != null && b.colour.metric === b.measure && b.colour.commodity === b.commodityName;
 
 /** Whether the colouring that is drawn is the one the measure and the commodity of these facts ask for (not the one before a change). */
@@ -147,16 +180,17 @@ export function plan(a: ViewFacts | null, b: ViewFacts): Plan | null {
   }
   // a country isolated (a country page is one: it is not also "opened"), or released
   if (a.isolated !== b.isolated) {
-    if (b.isolated) return { kind: 'isolated', needs: lanesDrawn(b) ? ['lanes', 'routes'] : ['routes'] };
+    if (b.isolated) return { kind: 'isolated', needs: lanesDrawn(b) ? [...flowNeeds(b), 'routes'] : ['routes'] };
     if (!b.page) return { kind: 'released', needs: [] };
   }
-  // the colouring: another measure for the same commodity (a new commodity says itself first)
+  // the colouring: another measure for the same commodity (a new commodity says itself first). A commodity of a link has no name
+  // until the catalogue arrives, and the app then colours it by its default measure: that is not a choice
   if (a.commodity === b.commodity && a.measure !== b.measure) {
     if (b.measure === 'none') return { kind: 'colour-off', needs: [] };
-    if (b.commodity != null) return { kind: 'colour', needs: ['colour'] };
+    if (b.commodity != null && a.commodityName != null) return { kind: 'colour', needs: ['colour'] };
   }
   // a commodity chosen or cleared; a family header that clears the commodity is a family
-  if (a.commodity !== b.commodity && (b.commodity != null || a.family === b.family)) return { kind: 'commodity', needs: ['lanes'] };
+  if (a.commodity !== b.commodity && (b.commodity != null || a.family === b.family)) return { kind: 'commodity', needs: flowNeeds(b) };
   if (a.family !== b.family) return b.family === 'freight' ? { kind: 'freight', needs: ['routes'] } : { kind: 'family', needs: [] };
   // a page that opened: spoken only if nothing else did, and (by the caller) only when the keyboard did not open it
   if (a.page !== b.page && b.page) return { kind: 'opened', needs: ['title'] };
@@ -165,12 +199,26 @@ export function plan(a: ViewFacts | null, b: ViewFacts): Plan | null {
 
 const n = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
 const end = (s: string) => (s.endsWith('.') ? s : `${s}.`);
+/** "a, b and c" */
+const list = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : (parts[0] ?? ''));
+
+/**
+ * What a sentence and the map's description call the lines the Legend names "Seaborne lanes" and "Overland / pipeline": the
+ * seaborne lanes always (when counted), the overland or pipeline flows when there are any. '' when the lanes were not counted.
+ */
+function flowWords(lanes: number | null, land: number | null): string[] {
+  const out: string[] = [];
+  if (lanes != null) out.push(n(lanes, LANE_WORD));
+  if (land != null && land > 0) out.push(n(land, LAND_WORD));
+  return out;
+}
 
 /** The sentence of a plan, for the facts `b` and the counts that are usable; '' when it would say something untrue or empty. */
 export function render(p: Plan | null, b: ViewFacts, counts: Counts = {}): string {
   if (!p) return '';
   const lanes = counts.lanes ?? null;
   const routes = counts.routes ?? null;
+  const land = counts.land ?? null;
   switch (p.kind) {
     case 'vessels':
       return `Routes by vessel class: ${b.vesselNames.join(', ')}.${routes != null ? ` ${n(routes, 'route')} shown.` : ''}`;
@@ -186,8 +234,11 @@ export function render(p: Plan | null, b: ViewFacts, counts: Counts = {}): strin
       // with no commodity the lanes are the largest of each commodity group: the sentence says so and counts only the routes;
       // with none drawn it says that there are none
       const top = lanesDrawn(b) && b.commodity == null && lanes != null && lanes > 0;
-      const parts = [lanesDrawn(b) && lanes != null ? (top ? 'the largest lanes of each commodity group' : n(lanes, 'lane')) : '', routes != null ? n(routes, 'route') : ''].filter(Boolean);
-      return parts.length ? `${who} isolated: ${parts.join(' and ')} ${top ? 'are ' : ''}shown.` : `${who} isolated.`;
+      const parts = [
+        ...(lanesDrawn(b) && lanes != null ? (top ? ['the largest lanes of each commodity group'] : flowWords(lanes, land)) : []),
+        ...(routes != null ? [n(routes, 'route')] : []),
+      ];
+      return parts.length ? `${who} isolated: ${list(parts)} ${top ? 'are ' : ''}shown.` : `${who} isolated.`;
     }
     case 'released':
       return 'All countries shown.';
@@ -198,7 +249,10 @@ export function render(p: Plan | null, b: ViewFacts, counts: Counts = {}): strin
       return 'Country colours off.';
     case 'commodity': {
       const name = b.commodity == null ? 'All commodities' : (b.commodityName ?? b.commodity);
-      return lanes != null ? `${name}: ${n(lanes, 'lane')} shown.` : `${name}.`;
+      if (lanes == null) return `${name}.`;
+      // with nothing drawn the sentence says so, as the Legend would show an empty map
+      if (lanes === 0 && land === 0) return `${name}: no ${LANE_WORD}s and no ${LAND_WORD}s shown.`;
+      return `${name}: ${list(flowWords(lanes, land))} shown.`;
     }
     case 'family':
       return b.familyCount > 0 ? `${b.familyLabel}: ${n(b.familyCount, 'commodity', 'commodities')}.` : `${b.familyLabel}.`;
@@ -215,7 +269,7 @@ export function gather(p: Plan, b: ViewFacts, entries: Record<string, Entry>, re
   const counts: Counts = {};
   let complete = true;
   for (const need of p.needs) {
-    if (need === 'lanes' || need === 'routes') {
+    if (need === 'lanes' || need === 'routes' || need === 'land') {
       const k = usable(entries[need], required[need] ?? 0);
       counts[need] = k;
       if (k == null) complete = false;
@@ -240,6 +294,7 @@ export function say(a: ViewFacts | null, b: ViewFacts, counts: Counts = {}): str
 export function describe(b: ViewFacts, counts: Counts = {}): string {
   const lanes = counts.lanes ?? null;
   const routes = counts.routes ?? null;
+  const land = counts.land ?? null;
   const out = [end(b.commodity == null ? b.familyLabel : (b.commodityName ?? b.commodity))];
   if (b.isolated) out.push(`${b.isolatedName ?? b.isolated} isolated.`);
   // the colouring that is drawn, in the words of the status line
@@ -248,13 +303,31 @@ export function describe(b: ViewFacts, counts: Counts = {}): string {
   // with a country isolated and no commodity the lanes are the largest of each commodity group, not the country's own
   const top = b.isolated != null && lanesDrawn(b) && b.commodity == null && lanes != null && lanes > 0;
   const drawn = [
-    b.flows ? (lanes == null ? 'lanes' : top ? 'the largest lanes of each commodity group' : n(lanes, 'lane')) : '',
+    b.flows ? (lanes == null ? `${LANE_WORD}s` : top ? 'the largest lanes of each commodity group' : n(lanes, LANE_WORD)) : '',
+    b.flows && land != null && land > 0 ? n(land, LAND_WORD) : '',
     b.routes ? (routes == null ? 'routes' : n(routes, 'route')) : '',
     b.chokepoints ? 'chokepoints' : '',
     b.infrastructure ? 'infrastructure' : '',
   ].filter(Boolean);
   out.push(drawn.length ? `Drawn: ${drawn.join(', ')}.` : 'No layer is drawn.');
   return out.join(' ');
+}
+
+/**
+ * Whether a page's heading is still the id of the page: the views print the id while they load, and a name is not known yet.
+ * The comparison is exact: the id is printed as it is, and a real name differs from its id at least by its capital (most commodities
+ * and many vessel classes have a name that is their id but for the case, so a comparison that ignored the case would hide them).
+ */
+export function titleIsId(title: string, id: string): boolean {
+  return title === id;
+}
+
+/**
+ * What the status line says for a change from `a` to `b` when the visitor last acted at `lastAct` and it is `now` (one clock, the
+ * caller's): nothing unless the change follows an act within ACT_WINDOW_MS, else what `plan` makes of it. Pure: no browser needed.
+ */
+export function announced(a: ViewFacts | null, b: ViewFacts, lastAct: number, now: number): Plan | null {
+  return followsAct(lastAct, now) ? plan(a, b) : null;
 }
 
 /** The note a chokepoint's hover card prints for a passage that the selected lane may use: the description holds the same words. */

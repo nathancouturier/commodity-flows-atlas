@@ -8,6 +8,7 @@ import '../styles/views.css';
 import { selection, select, type SheetSnap } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
 import { keyboardActivated, takePageFocus } from '../lib/pageFocus';
+import { titleIsId } from '../lib/announce';
 import { CloseIcon, Placeholder, Skeleton, WayBack } from './ui';
 import { DetailActions } from './DetailActions';
 
@@ -50,10 +51,13 @@ function readTitle(panel: HTMLElement): string | null {
     return `Unknown ${sel.kind === 'infra' ? 'asset' : sel.kind === 'vessel' ? 'vessel class' : sel.kind}`;
   }
   const title = panel.querySelector('.detail-title')?.textContent?.trim() ?? '';
-  if (!title || /^(Loading)?…$/.test(title)) return null;
+  // a route, a passage, a vessel class (and a page whose catalogue is still loading) print their id until the name is known
+  if (!title || /^(Loading)?…$/.test(title) || (sel && titleIsId(title, sel.id))) return null;
   // a lane's heading is its two countries: its kicker says which commodity
   const kicker = selection.peek()?.kind === 'lane' ? panel.querySelector('.detail-kicker')?.textContent?.trim() : '';
-  return kicker && kicker !== 'Seaborne lane' ? `${kicker}: ${title}` : title;
+  // while its file loads the kicker is the bare kind: the heading is only the two countries, and the commodity is not known yet
+  if (kicker === 'Seaborne lane') return null;
+  return kicker ? `${kicker}: ${title}` : title;
 }
 
 const SNAPS: SheetSnap[] = ['peek', 'half', 'full'];

@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { MAX_TABLE_ROWS, facts, summary } from '../src/lib/chartText.ts';
-import { OPENED_AFTER_MS, SETTLE_CAP_MS } from '../src/lib/announce.ts';
+import { ACT_WINDOW_MS, OPENED_AFTER_MS, SETTLE_CAP_MS, isActKey } from '../src/lib/announce.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '../src');
@@ -273,6 +273,20 @@ test('the colour choice is a group of buttons, and a dropdown hands the focus ba
   assert.match(body, /document\.activeElement/);
   assert.match(body, /requestAnimationFrame/);
   assert.equal(body.match(/querySelector\('summary'\)\?\.focus\(\)/g)?.length, 2, 'the summary takes the focus once for Escape and once after a choice');
+
+  // the behaviour, not only the words: the focus is read before the render (`hadFocus`), the effect leaves at once when the focus was
+  // not inside, and it gives the focus to the summary only if nothing took it by the next frame. Each line is pinned inside the block
+  // it belongs to, so that a hand-back that never runs (`return;`, `hadFocus = false`) fails here.
+  const read = body.indexOf('const hadFocus = !!root.current?.contains(document.activeElement);');
+  assert.ok(read > 0, 'hadFocus is the focus as the render starts');
+  assert.equal(body.match(/\bhadFocus\b/g)?.length, 2, 'hadFocus is written once and read once, in the effect');
+  const effectAt = body.indexOf('useEffect(() => {', read);
+  assert.ok(effectAt > read, 'the effect comes after the read');
+  const effect = body.slice(effectAt, body.indexOf('\n  });', effectAt));
+  assert.match(effect, /^useEffect\(\(\) => \{\n    if \(!hadFocus\) return;\n/, 'the effect leaves when the focus was not inside, and only then');
+  const frame = effect.slice(effect.indexOf('requestAnimationFrame('));
+  assert.ok(frame.startsWith('requestAnimationFrame(() => {'), 'the hand-back waits for the next frame');
+  assert.match(frame, /const a = document\.activeElement;\n\s+if \(!a \|\| a === document\.body\) root\.current\?\.querySelector\('summary'\)\?\.focus\(\);/, 'it gives the focus to the summary only when it fell to the page');
 });
 
 test('one keyboard clock: the pages and the drawers ask lib/pageFocus.ts, which holds the only listener', () => {
@@ -307,7 +321,11 @@ test('Prices and History take the focus when a key opens them: the region is foc
     assert.ok(css);
   }
   const css = src('styles/drawers.css');
-  assert.match(css, /\.pd:focus-visible,\s*\.tl:focus-visible\s*\{\s*outline: none;\s*\}/);
+  // a drawer that took the focus from the keyboard shows a ring inside its box, in the colour and the width of the site's other rings
+  // (:focus-visible is false after a click, so a mouse visitor sees none)
+  assert.match(css, /\.pd:focus-visible,\s*\.tl:focus-visible\s*\{\s*outline: 2px solid var\(--accent\);\s*outline-offset: -2px;\s*\}/);
+  assert.doesNotMatch(css, /\.pd:focus-visible,\s*\.tl:focus-visible\s*\{[^}]*outline:\s*none/);
+  assert.match(css, /\.pd :focus-visible,\s*\.tl :focus-visible\s*\{\s*outline: 2px solid var\(--accent\);/);
   // the Escape handling is the app's own, as before: the opener gets the focus back
   assert.match(src('App.tsx'), /restoreFocus\('prices'\)/);
   assert.match(src('App.tsx'), /restoreFocus\('history'\)/);
@@ -322,7 +340,15 @@ test('the header cells of the port table are in a row', () => {
 });
 
 test('a failure to load a block is said: the message is a status', () => {
-  assert.match(src('components/views/PortTrafficSection.tsx'), /<div class="muted small" role="status">Weekly port traffic is not available\.<\/div>/);
+  // the live region is in the page, empty, before the file answers; the text is put into it when the load fails
+  const port = src('components/views/PortTrafficSection.tsx');
+  const regions = elements(port, 'div').filter((e) => /role="status"/.test(e.tag));
+  assert.equal(regions.length, 1);
+  assert.match(regions[0].tag, /^<div role="status" class=\{failed \? 'section' : undefined\}>$/, 'always rendered, and the look of a section only when it holds the message');
+  assert.match(regions[0].inner, /\{failed && \(/);
+  assert.match(regions[0].inner, /<h3 class="section-title" aria-hidden="true">/, 'the title is drawn as the section draws it and is not read twice');
+  assert.match(regions[0].inner, /Weekly port traffic is not available\./);
+  assert.doesNotMatch(port, /return null;/, 'the component always renders its region');
   assert.match(src('components/PriceDrawer.tsx'), /<div class="pd-msg" role="status">Could not load the price series/);
 });
 
@@ -337,20 +363,55 @@ test('the sparkline of a board row is decoration: the row\'s button already says
 
 test('the glyph of a fold has an empty alternative text: a fold reads without the name of the glyph', () => {
   // a browser that does not know the syntax reads the glyph, as before
-  assert.match(src('styles/section-fold.css'), /\.sec-fold-btn::before\s*\{\s*content: '▸' \/ '';/);
-  assert.match(src('styles/app.css'), /\.route-group > summary::before\s*\{\s*content: '▸' \/ '';/);
+  assert.match(src('styles/section-fold.css'), /\.sec-fold-btn::before\s*\{\s*content: '▸';\s*content: '▸' \/ '';/);
+  assert.match(src('styles/app.css'), /\.route-group > summary::before\s*\{\s*content: '▸';\s*content: '▸' \/ '';/);
 });
 
-test('a percentage of the monthly table says what it is against, for assistive technology only', () => {
+test('a percentage of each monthly table says what it is against, for assistive technology only', () => {
   const text = src('components/EnergyMonthly.tsx');
-  const at = text.indexOf('function LatestTable(');
+  const bodyOf = (name) => {
+    const at = text.indexOf(`function ${name}(`);
+    assert.ok(at > 0, `${name} is there`);
+    return text.slice(at, text.indexOf('\n}\n', at));
+  };
+  const pct = (name) => elements(bodyOf(name), 'span').filter((e) => /class=\{`mo-pct/.test(e.tag));
+  // the three tables, each against what its own header and data say: the average of the base year (the latest-month table and the range
+  // table: the header "<year> avg"), the end of the year before (the stocks: the header "vs <month>", the row's own `end`)
+  const [latest] = pct('LatestTable');
+  assert.equal(pct('LatestTable').length, 1);
+  assert.match(latest.inner, /r\.p != null && <span class="sr-only">against the \{base\} average: <\/span>/);
+  assert.match(latest.inner, /\{signedPct\(r\.p\)\}/);
+  const [range] = pct('RangeTable');
+  assert.equal(pct('RangeTable').length, 1);
+  assert.match(range.inner, /r\.p != null && <span class="sr-only">against the \{props\.baseYear\} average: <\/span>/);
+  assert.match(range.inner, /\{signedPct\(r\.p\)\}/);
+  assert.match(bodyOf('RangeTable'), /<span>\{props\.baseYear\} avg<\/span>/, 'the column the words name is the one the header names');
+  const [stock] = pct('Stocks');
+  assert.equal(pct('Stocks').length, 1);
+  assert.match(stock.inner, /r\.end && <span class="sr-only">against \{monthName\(r\.end\.m\)\}: <\/span>/);
+  assert.match(stock.inner, /\{signedPct\(chg\)\}/);
+  assert.match(bodyOf('Stocks'), /const chg = r\.end \? \(r\.la\.v \/ r\.end\.v - 1\) \* 100 : null;/, 'the figure is measured from the row\'s own `end`, the month the words name');
+  // no other percentage is printed by a span of this file without its words
+  assert.equal(text.match(/class=\{`mo-pct/g)?.length, 3, 'a fourth percentage needs its words and a line here');
+  assert.equal(text.match(/class="sr-only">against /g)?.length, 3);
+});
+
+test('a page whose heading is only its id has no title: the page focus and the status line wait for the name', () => {
+  const panel = src('components/DetailPanel.tsx');
+  const at = panel.indexOf('function readTitle(');
   assert.ok(at > 0);
-  const body = text.slice(at, text.indexOf('\n}\n', at));
-  const pct = elements(body, 'span').filter((e) => /class=\{`mo-pct/.test(e.tag));
-  assert.equal(pct.length, 1);
-  assert.match(pct[0].inner, /r\.p != null && <span class="sr-only">against the \{base\} average: <\/span>/);
-  // the visible figure is the same call as before
-  assert.match(pct[0].inner, /\{signedPct\(r\.p\)\}/);
+  const read = panel.slice(at, panel.indexOf('\n}\n', at));
+  assert.match(read, /\(sel && titleIsId\(title, sel\.id\)\)\) return null;/);
+  assert.match(panel, /import \{ titleIsId \} from '\.\.\/lib\/announce';/);
+  // a lane whose file has not loaded has the bare kind for kicker: its heading (two countries) is not yet the page's title
+  assert.match(read, /if \(kicker === 'Seaborne lane'\) return null;/);
+  assert.match(src('components/views/LaneView.tsx'), /const kicker = `\$\{mixed \? 'Sea and overland lane' : 'Seaborne lane'\} · /, 'a loaded lane never has the bare kind for kicker');
+  // the loading headings are the views' own and stay as they are: the id of the page
+  for (const [file, kicker] of [['RouteView', 'Freight route'], ['ChokepointView', 'Chokepoint'], ['VesselView', 'Vessel class']]) {
+    assert.match(src(`components/views/${file}.tsx`), new RegExp(`<div class="detail-kicker">${kicker}</div><h2 class="detail-title">\\{id\\}</h2>`), `${file} prints its id while it loads`);
+  }
+  // the exact comparison: a name differs from its id by its capital
+  assert.match(src('lib/announce.ts'), /export function titleIsId\(title: string, id: string\): boolean \{\n  return title === id;\n\}/);
 });
 
 test('the status line is one polite region, mounted once, fed by the pure module', () => {
@@ -367,9 +428,25 @@ test('the status line is one polite region, mounted once, fed by the pure module
   // the text is replaced in the next frame, so that the same sentence is spoken twice
   assert.match(status, /el\.textContent = ''/);
   assert.match(status, /requestAnimationFrame\(/);
-  // it says nothing before the visitor has acted: a key, a press or the history of the page
-  assert.match(status, /\['keydown', 'pointerdown', 'popstate'\]/);
-  assert.match(status, /!acted/);
+  // it speaks only for a change that follows an act of the visitor within a short window: no permanent flag (a key pressed while the
+  // page loaded must not turn the app's own colouring into a choice), the time of the last act, and only the keys that make a choice
+  assert.doesNotMatch(status, /\bacted\b/, 'no flag that stays true');
+  assert.match(status, /let lastAct = -Infinity;/);
+  assert.match(status, /const act = \(\) => \{\n\s+lastAct = clock\(\);\n\s+\};/);
+  assert.match(status, /const actKey = \(e: KeyboardEvent\) => \{\n\s+if \(isActKey\(e\.key\)\) act\(\);\n\s+\};/);
+  for (const [type, fn] of [['keydown', 'actKey'], ['pointerdown', 'act'], ['popstate', 'act']]) {
+    assert.ok(status.includes(`window.addEventListener('${type}', ${fn}, true);`), `the ${type} listener`);
+    assert.ok(status.includes(`window.removeEventListener('${type}', ${fn}, true);`), `the ${type} listener is removed`);
+  }
+  assert.doesNotMatch(status, /addEventListener\('(keyup|click|mousedown|pointerup|focus|hashchange)'/, 'only the acts of the list');
+  // the decision is the pure function's, called with the last act and the clock
+  const decide = status.slice(status.indexOf('const decide = () => {'), status.indexOf('const stop = effect('));
+  assert.match(decide, /const p = announced\(a, prev, lastAct, clock\(\)\);\n\s+if \(!p\) return;/);
+  assert.doesNotMatch(decide, /\bplan\(/, 'decide does not skip the window by calling plan itself');
+  assert.match(status, /import \{[^}]*\bannounced\b[^}]*\bisActKey\b[^}]*\} from '\.\.\/lib\/announce'/);
+  // one clock, read through one function that a test can replace
+  assert.equal(status.match(/performance\.now\(\)/g)?.length, 1, 'the clock is read in one place');
+  assert.match(status, /const clock = \(\) => performance\.now\(\);/);
   // a country the catalogue does not have is a page that opened, not an isolation of the map
   assert.match(status, /!unknownKind\(sel\)/);
 });
@@ -383,6 +460,10 @@ test('the status line reads the same clock as the page focus, and the cap of the
   // no second listener for Enter or Space: the clock is the one of lib/pageFocus.ts
   assert.doesNotMatch(status, /e\.key === 'Enter'/);
   assert.match(src('lib/announce.ts'), /export const SETTLE_CAP_MS = \d+;/);
+  // the window of an act is the page focus's own: one second and a half
+  assert.match(src('lib/announce.ts'), /export const ACT_WINDOW_MS = 1500;/);
+  assert.equal(ACT_WINDOW_MS, 1500);
+  assert.match(src('lib/pageFocus.ts'), /export function keyboardActivated\(ms = 1500\)/);
 });
 
 test('the pure module of the status line imports nothing, and no file of it stores or reads the address', () => {
@@ -427,15 +508,18 @@ test('MOVES agrees with the effects of the lane and route modules: what one read
   const routes = effectOf('map/modules/routes.ts');
   for (const read of ['vesselClasses.value', 'layers.value.routes', 'selection.value']) assert.ok(routes.includes(read), `routes.ts no longer reads ${read}`);
   for (const read of ['commodity.value', 'family.value', 'year.value']) assert.ok(!routes.includes(read), `routes.ts now reads ${read}: the table must say that it moves the routes`);
+  const land = effectOf('map/modules/landflows.ts');
+  for (const read of ['layers.value.flows', 'commodity.value', 'year.value', 'selection.value']) assert.ok(land.includes(read), `landflows.ts no longer reads ${read}`);
+  for (const read of ['family.value', 'vesselClasses.value', 'layers.value.routes']) assert.ok(!land.includes(read), `landflows.ts now reads ${read}: the table must say that it moves the overland flows`);
   // and the table says the same, in the module's own words
   const table = src('lib/announce.ts');
   const row = (name) => table.match(new RegExp(`\\b${name}: \\[([^\\]]*)\\]`))?.[1].replace(/['\s]/g, '').split(',');
   assert.deepEqual(row('vessels'), ['lanes', 'routes']);
-  assert.deepEqual(row('page'), ['lanes', 'routes']);
-  assert.deepEqual(row('commodity'), ['lanes']);
+  assert.deepEqual(row('page'), ['lanes', 'routes', 'land']);
+  assert.deepEqual(row('commodity'), ['lanes', 'land']);
   assert.deepEqual(row('family'), ['lanes']);
-  assert.deepEqual(row('year'), ['lanes']);
-  assert.deepEqual(row('flows'), ['lanes']);
+  assert.deepEqual(row('year'), ['lanes', 'land']);
+  assert.deepEqual(row('flows'), ['lanes', 'land']);
   assert.deepEqual(row('routes'), ['routes']);
   // the lanes drawn on a view are decided by these two reads
   assert.match(lanes, /else if \(fam === 'freight'\) plan = \[\]/);
@@ -559,8 +643,9 @@ test('the description of the map reads the counts of the status line by the same
   assert.doesNotMatch(body, /\.n\b/);
   assert.match(body, /viewFacts\(\)/);
   assert.match(body, /describe\(b, /);
-  // only the two sets the status line counts
-  assert.doesNotMatch(body, /counts\.land/);
+  // the overland and pipeline flows by the same rule, and no other set
+  assert.match(body, /usable\(counts\.land, stamps\.land \?\? 0\)/);
+  assert.equal(body.match(/usable\(counts\./g)?.length, 3, 'the three sets the status line counts');
 });
 
 test('the table behind an annual chart is a plain table in a clipped wrapper: no control, no download, nothing stored', () => {
@@ -659,6 +744,7 @@ test('METHODOLOGY holds a section on what assistive technology gets, and it says
   };
   assert.equal(read(/`SETTLE_CAP_MS`, (\d+(?:\.\d+)?) seconds/, 'the wait of the status line, in seconds'), SETTLE_CAP_MS / 1000, 'SETTLE_CAP_MS');
   assert.equal(read(/`OPENED_AFTER_MS`, (\d+) milliseconds/, 'the wait of "Opened", in milliseconds'), OPENED_AFTER_MS, 'OPENED_AFTER_MS');
+  assert.equal(read(/`ACT_WINDOW_MS`, (\d+(?:\.\d+)?) seconds/, 'the window of an act, in seconds'), ACT_WINDOW_MS / 1000, 'ACT_WINDOW_MS');
   const clock = Number(src('lib/pageFocus.ts').match(/export function keyboardActivated\(ms = (\d+)\)/)?.[1]);
   assert.ok(clock > 0, 'keyboardActivated has a default window');
   assert.equal(read(/within the last (\d+(?:\.\d+)?) seconds/, 'the window of the keyboard clock, in seconds'), clock / 1000, 'keyboardActivated');
@@ -677,7 +763,9 @@ test('METHODOLOGY holds a section on what assistive technology gets, and it says
     ['All countries shown.', 'All countries shown.'],
     [': countries coloured by ', ': countries coloured by '],
     ['Country colours off.', 'Country colours off.'],
-    ['lanes shown', "n(lanes, 'lane')} shown"],
+    ['seaborne lanes shown', "const LANE_WORD = 'seaborne lane';"],
+    ['overland or pipeline flows', "const LAND_WORD = 'overland or pipeline flow';"],
+    ['no seaborne lanes and no overland or pipeline flows', 'no ${LANE_WORD}s and no ${LAND_WORD}s shown'],
     ['commodities.', "n(b.familyCount, 'commodity', 'commodities')"],
     ['Opened:', 'Opened: '],
   ];
@@ -712,9 +800,23 @@ test('METHODOLOGY holds a section on what assistive technology gets, and it says
     has(`"${link}"`, 'a skip link');
     assert.ok(src('App.tsx').includes(link), `App.tsx prints ${link}`);
   }
-  has('"against the <year> average"', 'the hidden words of the monthly table');
+  has('"against the <year> average"', 'the hidden words of the monthly tables');
   assert.match(src('components/EnergyMonthly.tsx'), /against the \{base\} average: /);
+  assert.match(src('components/EnergyMonthly.tsx'), /against the \{props\.baseYear\} average: /);
+  has('"against <month year>"', 'the hidden words of the stocks table');
+  assert.match(src('components/EnergyMonthly.tsx'), /against \{monthName\(r\.end\.m\)\}: /);
+  // the words of the lines are the Legend's
+  has('"Seaborne lanes" and "Overland / pipeline"', 'the words of the Legend');
+  assert.match(src('components/Legend.tsx'), /<span class="legend-label">Seaborne lanes<\/span>/);
+  assert.match(src('components/Legend.tsx'), /Overland \/ pipeline/);
+  assert.ok(isActKey('Enter') && isActKey(' ') && isActKey('Escape') && !isActKey('Tab'), 'the keys the section names');
+  for (const key of ['Enter', 'Space', 'the four arrows', 'Escape']) has(key, 'a key that makes a choice');
   has('"week of <date>"', 'the date of a weekly chart');
+  // the small line charts of the rows are decoration, whatever their number (a count that a weekly job changes is not written)
+  has('The small line charts that sit in a row', 'the small line charts of the rows');
+  const trend = src('components/ui.tsx');
+  assert.match(trend.slice(trend.indexOf('export function TrendLine(')), /<svg width=\{w\} height=\{h\} viewBox=\{`0 0 \$\{w\} \$\{h\}`\} aria-hidden="true">/);
+  assert.doesNotMatch(section, /\b\d+ (small )?(line charts|sparklines|trend lines)\b/i, 'no count of them is written');
 
   // the rules of the paragraph that the section states, each tied to the code that makes it true
   // (1) of equal values the earliest is named: the lowest and the highest of 2, 1, 3, 1, 3 are the first 1 and the first 3

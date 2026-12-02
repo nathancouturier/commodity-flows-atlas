@@ -6,7 +6,10 @@ import { vesselClassList } from '../lib/freight';
 import { keyboardActivated, peekPageFocus } from '../lib/pageFocus';
 import { choroInfo, commodity, family, layers, lineCounts, lineStamp, metric, selection, vesselClasses, year } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
-import { OPENED_AFTER_MS, SETTLE_CAP_MS, describe, gather, moves, plan, render, usable, type Plan, type ViewFacts } from '../lib/announce';
+import { OPENED_AFTER_MS, SETTLE_CAP_MS, announced, describe, gather, isActKey, moves, render, usable, type Plan, type ViewFacts } from '../lib/announce';
+
+/** The one clock of this file: every time it reads is read through here, so that a test can replace it. */
+const clock = () => performance.now();
 
 /** "VLOC (Valemax/Guaibamax)" -> "VLOC", as the Controls list the classes. */
 const shortName = (name: string) => name.replace(/\s*\(.*\)$/, '');
@@ -52,20 +55,26 @@ export function viewFacts(): ViewFacts {
 
 /**
  * One polite status line, mounted once: it says what a choice did (a vessel class, a country isolated, the colouring, a commodity,
- * a family, a page that opened without the keyboard). It says nothing before the visitor has acted, never a year, a hover or a
- * loading state, and never what the Search, the Route finder, the History caption, the price readout or the copy buttons say.
+ * a family, a page that opened without the keyboard). It says nothing unless the change follows an act of the visitor within a short
+ * window (`announced`), never a year, a hover or a loading state, and never what the Search, the Route finder, the History caption,
+ * the price readout or the copy buttons say.
  */
 export function Status() {
   const node = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = node.current;
     if (!el) return;
-    let acted = false;
+    // when the visitor last pressed, moved in the history or used a key that makes a choice: a change speaks only soon after it
+    let lastAct = -Infinity;
     const act = () => {
-      acted = true;
+      lastAct = clock();
     };
-    const events = ['keydown', 'pointerdown', 'popstate'];
-    for (const e of events) window.addEventListener(e, act, true);
+    const actKey = (e: KeyboardEvent) => {
+      if (isActKey(e.key)) act();
+    };
+    window.addEventListener('keydown', actKey, true);
+    window.addEventListener('pointerdown', act, true);
+    window.addEventListener('popstate', act, true);
 
     let prev: ViewFacts | null = null;
     /** the facts before the first change of the burst that is being settled (all the changes of one synchronous run count as one) */
@@ -95,7 +104,7 @@ export function Status() {
     function tick() {
       const p = pending;
       if (!p || !prev) return;
-      const now = performance.now();
+      const now = clock();
       if (p.plan.kind === 'opened') {
         if (now - p.since < OPENED_AFTER_MS) return arm(p.since + OPENED_AFTER_MS - now);
         if (!p.checked) {
@@ -119,15 +128,15 @@ export function Status() {
       queued = false;
       const a = base;
       base = null;
-      if (!a || !prev || !acted) return;
-      const p = plan(a, prev);
+      if (!a || !prev) return;
+      const p = announced(a, prev, lastAct, clock());
       if (!p) return;
       // a page that the keyboard opened has its heading read: it is not announced again
       if (p.kind === 'opened' && pageByKey) {
         pending = null;
         return;
       }
-      pending = { plan: p, since: performance.now(), required: { ...lineStamp.peek() }, checked: false };
+      pending = { plan: p, since: clock(), required: { ...lineStamp.peek() }, checked: false };
       tick();
     };
 
@@ -166,7 +175,9 @@ export function Status() {
       stop();
       clearTimeout(timer);
       cancelAnimationFrame(frame);
-      for (const e of events) window.removeEventListener(e, act, true);
+      window.removeEventListener('keydown', actKey, true);
+      window.removeEventListener('pointerdown', act, true);
+      window.removeEventListener('popstate', act, true);
     };
   }, []);
   return <div ref={node} class="sr-only" role="status" aria-live="polite" aria-atomic="true" />;
@@ -180,5 +191,5 @@ export function MapSummary() {
   const b = viewFacts();
   const counts = lineCounts.value;
   const stamps = lineStamp.value;
-  return <>{describe(b, { lanes: usable(counts.lanes, stamps.lanes ?? 0), routes: usable(counts.routes, stamps.routes ?? 0) })}</>;
+  return <>{describe(b, { lanes: usable(counts.lanes, stamps.lanes ?? 0), routes: usable(counts.routes, stamps.routes ?? 0), land: usable(counts.land, stamps.land ?? 0) })}</>;
 }

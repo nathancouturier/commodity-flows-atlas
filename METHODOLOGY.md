@@ -3093,8 +3093,8 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   buttons; the two skip links ("Skip to controls", "Skip map markers"), which are not altered; and the canvas, named "Map view"
   inside the region named "World map of commodity flows" inside the main region "Map", with a description that says what the map
   draws now (the commodity or the family, the country isolated, the colouring with its year and source, the year of the
-  History bar when it has moved, and which layers are drawn, with the number of lanes and routes when the map has counted
-  them for this very view). The description is recomputed with every signal it reads, the year included; it is not a live
+  History bar when it has moved, and which layers are drawn, with the number of seaborne lanes, of overland or pipeline flows
+  (when there are any) and of routes when the map has counted them for this very view). The description is recomputed with every signal it reads, the year included; it is not a live
   region. What is not exposed: the lanes, the routes, the icons and the fills of the canvas, which are not objects. Their
   equivalents are the lists of the pages: the Search, the commodity page, the country pages, "All passages", the vessel-class
   pages and the route pages; the About window's "Known limits" says so. **The hover cards are for the pointer and announce
@@ -3103,30 +3103,40 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
 - **What is announced.** One polite status line (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`), mounted once, whose
   sentences are written by `web/src/lib/announce.ts`: "Routes by vessel class: <class>. N routes shown." when a vessel class is
   chosen; "Freight view: V vessel classes, N routes shown." when the classes are cleared on the Freight view or the Freight tab
-  is picked; "<country> isolated: N lanes and M routes shown." when a country is isolated (with no commodity chosen the lanes are the
+  is picked; "<country> isolated: N seaborne lanes and M routes shown." when a country is isolated (with overland or pipeline flows
+  drawn, "N seaborne lanes, K overland or pipeline flows and M routes") (with no commodity chosen the lanes are the
   largest of each commodity group, so the sentence says "the largest lanes of each commodity group" and counts only the routes),
   and "All countries shown." when it is released; "<commodity>: countries coloured by <measure>, <year>, <source>." or
-  "Country colours off." when the colouring changes on the same commodity; "<commodity>: N lanes shown." when a commodity is
-  chosen or cleared; "<family>: K commodities." for a family; and "Opened: <title>." for a page that a click or a link opened
+  "Country colours off." when the colouring changes on the same commodity (the colouring that the atlas itself gives a commodity of
+  a link, when the catalogue arrives, is not a change); "<commodity>: N seaborne lanes shown." when a commodity is chosen or
+  cleared, "N seaborne lanes and K overland or pipeline flows" when it has overland or pipeline flows, which are the Legend's
+  words "Seaborne lanes" and "Overland / pipeline", and "no seaborne lanes and no overland or pipeline flows" when it has none; "<family>: K commodities." for a family; and "Opened: <title>." for a page that a click or a link opened
   while the focus stays outside its panel. *Atlas convention*: a count is spoken only if it carries the stamp of its own change
   (the map writes, for each set of lines it draws, the number of distinct lines drawn and the number of the change that was
   pending), so a sentence never carries a count that predates its change; after `SETTLE_CAP_MS`, 2 seconds, the sentence is
   spoken without the count; a page that a key opened is not announced, because its heading takes the focus; "Opened" waits
-  `OPENED_AFTER_MS`, 700 milliseconds, to see whether the focus has reached the page. Nothing is spoken before the visitor has
-  pressed a key, pressed a pointer or gone back in the history; a year change alone is silent, because the History caption says it;
+  `OPENED_AFTER_MS`, 700 milliseconds, to see whether the focus has reached the page, and a page whose heading is still its
+  own identifier (the views print it while they load) has no title yet, so the line says nothing rather than the identifier. A change
+  is spoken only when it follows an act of the visitor, within `ACT_WINDOW_MS`, 1.5 seconds: a pointer press, a move in the
+  history, or one of the keys Enter, Space, the four arrows and Escape (the other keys, Tab among them, are not choices), so
+  that a key pressed while the page loads does not make the atlas's own choices the visitor's; a year change alone is silent, because the History caption says it;
   hovers and loading skeletons are not announced; the Search, the Route finder, the History caption, the price readout, the
   copy feedback and the map notice keep their own regions and are not repeated. The same sentence twice is written twice: the node
   is emptied and the text set in the next frame.
 - **Focus.** A dropdown of the Controls hands the focus to its own button when a choice closes it under the focus, or when its "x"
   disappears, so that the focus does not fall to the page; the colour choice is a group of toggle buttons (`role="group"`, each button
-  with `aria-pressed`), not a radio group. Prices and History take the focus, as a region with no ring, when they are opened with
-  Enter or Space, and not when they are clicked. One clock tells a key from a click: Enter or Space within the last 1.5 seconds
+  with `aria-pressed`), not a radio group. Prices and History take the focus, as a region with a ring drawn inside its box, when they
+  are opened with Enter or Space, and not when they are clicked (the ring is that of `:focus-visible`: none after a click). One clock tells a key from a click: Enter or Space within the last 1.5 seconds
   (`keyboardActivated` of `web/src/lib/pageFocus.ts`, which holds the only listener, shared with the heading of a page).
 - **Hidden text.** The texts that only assistive technology reads are: the summary of a chart, the table of an annual chart, the
   description of the map and of the chokepoint markers, the status line, and the words "against the <year> average" before a
-  percentage of the monthly production table; the other hidden words of the pages (a unit after a value, the Search's and the
-  Route finder's counts) were there before. None of them contains an instruction or names a key: they say what is, never what to
-  do. The test that guards this reads the first word of each new sentence against a closed list of imperatives; it is coarse and
+  percentage of the monthly tables of the energy pages, and "against <month year>" before the change of a petroleum stock (the
+  end of the year before); the other hidden words of the pages (a unit after a value, the Search's and the
+  Route finder's counts) were there before. The small line charts that sit in a row (the weekly transits of each passage in "All passages", and the trend line of a row in
+  the ranked tables and the monthly tables) are decoration for assistive technology (`aria-hidden`): the row beside each is text
+  and carries the latest figure and what it is set against (the passage's transits and tonnes against the average of 2023; the
+  value and share of a country; the latest month and its change), but not the shape of the line. None of them contains an
+  instruction or names a key: they say what is, never what to do. The test that guards this reads the first word of each new sentence against a closed list of imperatives; it is coarse and
   is not a proof.
 - **What is not claimed.** No conformance to WCAG or to any other standard is claimed. The checks are structural: the tree of
   roles and names that one browser, Chromium, exposes; the source tests of `web/scripts/a11y-source.test.mjs` and the unit tests of
@@ -3140,7 +3150,6 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   CSV file is the full table); a chart with a keyboard cursor; the ticks of the History bar, which stay in the tab order beside
   its Previous and Next event buttons; names on the sections of the pages (naming each would make a landmark of each); a CSV of the
   annual history of lanes and routes (the table is on the page); an announcement of the hover cards, of the loading skeletons and
-  of a year change; the keys of the map and any instruction; the percentage of the other monthly tables of the energy pages,
-  which has no "against the average" word yet; a person's test with a screen reader, and runs in Firefox and Safari.
+  of a year change; a text for the shape of the small line charts of the rows; the keys of the map and any instruction; a person's test with a screen reader, and runs in Firefox and Safari.
 
 These are choices made without the owner, listed in PROGRESS.md.
