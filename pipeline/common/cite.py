@@ -12,28 +12,36 @@ What each format needs, and where the repository records it:
 
 * the FAO (`faostat`, `faostat-rfb`). Its Statistical Database Terms of Use, section 3, "Attribution": "The citation must follow the following format: FAO. [YYYY (year of last update)].
   [Name of database: Name of dataset OR Name of database]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0." The names and the address are the registry entry's own `name` and `url`;
-  the day accessed is the day the job downloaded the bulk files (`last_success` of "faostat-wna" in data/_status/updates.json, which the weekly, monthly and yearly jobs rewrite); **the year of last
-  update is recorded nowhere** (no cache, status file or header holds the FAO's own date: the data years are the years of the figures, not of the update), so the entry has no `cite`.
-  A job that records it as `state.fao_updated` (a year) in the "faostat-wna" entry of updates.json gives the two entries their `cite` at the next run of the registry's writer: nothing else changes.
-* CEPII (`baci`). The Etalab licence asks for the source and the date of its last update. The version is recorded (`state.version` of "baci" in updates.json: "V202601") and the day the job read
-  or downloaded it; **the date of CEPII's last update is recorded nowhere**, so the entry has no `cite`.
-* the EIA (`eia-chokepoints`, `eia-intl`, `eia-coal`). The EIA's "Copyrights and Reuse" page: "you should use an acknowledgment, which includes the publication date, such as: "Source: U.S. Energy
-  Information Administration (Oct 2008)."" The date is the one the registry already carries for the page (`pageUpdated`, the date the EIA's page gives for itself) or the day the file was read
-  (`last_success` of "eia-intl"; `file_date` of the bulk file in the metallurgical coal meta file). Every other EIA entry has no date recorded and no `cite`.
+  the day accessed is the day the job downloaded the bulk files (`last_success` of "faostat-wna" in data/_status/updates.json, which the weekly, monthly and yearly jobs rewrite); the year of last
+  update is the year of the `Last-Modified` header of the bulk file. Two records of it: the fetcher writes the header of each file it downloads as `state.fao_updated` (`{"faostat": "2025-12-31", ...}`,
+  ISO days) in the "faostat-wna" entry, replacing the earlier ones (a download whose answer has no readable header records none); and pipeline/cache/source_editions.json holds the header of the files the
+  atlas held when it was read, which counts only for a download made on or after the header's date and not later than the day it was read (a newer download may be a newer edition: until the fetcher has
+  recorded its own header there is no citation).
+* CEPII (`baci`). The Etalab licence asks for the source and the date of its last update. The version is recorded (`state.version` of "baci" in updates.json: "V202601") and the date of last update that
+  CEPII's page gives for that version is in pipeline/cache/source_editions.json: the citation is built only while the recorded version is the one that fact describes.
+* the EIA (`eia-chokepoints`, `eia-coal`). The EIA's "Copyrights and Reuse" page: "you should use an acknowledgment, which includes the publication date, such as: "Source: U.S. Energy
+  Information Administration (Oct 2008)."" The date is one the EIA itself gives: the one the registry already carries for the page (`pageUpdated`, the date the EIA's page gives for itself) or the
+  `Last-Modified` date of the bulk file of coal (`file_date` in the metallurgical coal meta file). Never the day the atlas read a file. `eia-intl` has none: the repository records of that file only
+  the day it was read and the newest `last_updated` of its series (`data_to` of its status entry, the end of the coverage), not a date the EIA gives for the file; every other EIA entry has no date either.
 """
+import json
 import re
-from datetime import date, datetime
+from datetime import date, timezone
+from email.utils import parsedate_to_datetime
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 # the status entries each format reads: the job that downloads the files of the source
 FAO_JOB = "faostat-wna"
 BACI_JOB = "baci"
-EIA_JOBS = {"eia-intl": "eia-intl"}
+
+# the line the fetcher of the FAO's files prints for the job that ran it, followed by a JSON object {registry id: ISO day of the file's Last-Modified header}
+RECORD_MARK = "fao-last-modified:"
 
 # the sources whose terms ask for a citation, and the form of it
 FAO_IDS = ("faostat", "faostat-rfb")
-EIA_IDS = ("eia-chokepoints", "eia-intl", "eia-coal")
+EIA_IDS = ("eia-chokepoints", "eia-coal")
+BACI_ID = "baci"
 
 
 def day(stamp):
@@ -47,26 +55,98 @@ def day(stamp):
         return None
 
 
-def recorded(updates, meta_days=None):
-    """The facts the repository records, from the `sources` of data/_status/updates.json (and, for the EIA's bulk file of coal, the day its meta file gives): the day a job last
-    downloaded or read each source. What is not there is not in the result."""
+def http_day(value):
+    """The day (UTC) of an HTTP date header ("Wed, 31 Dec 2025 11:33:28 GMT"), or None when it is absent or unreadable."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        when = parsedate_to_datetime(value.strip())
+    except (TypeError, ValueError, IndexError, OverflowError):
+        return None
+    if when is None:
+        return None
+    return when.astimezone(timezone.utc).date() if when.tzinfo else when.date()
+
+
+def parse_record(stdout):
+    """What the fetcher of the FAO's files printed for the job: `{registry id: ISO day}` from its last `RECORD_MARK` line, keeping only the days that are days. {} for anything else."""
+    line = next((l for l in reversed((stdout or "").splitlines()) if l.startswith(RECORD_MARK)), None)
+    try:
+        doc = json.loads(line[len(RECORD_MARK):]) if line else {}
+    except ValueError:
+        return {}
+    return {k: v for k, v in doc.items() if k in FAO_IDS and day(v) and len(v) == 10} if isinstance(doc, dict) else {}
+
+
+def load_editions(path):
+    """The tracked file of facts read from publishers' pages and headers (pipeline/cache/source_editions.json), or {} when it cannot be read."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
+
+def _edition(e):
+    """One entry of that file as a fact: its edition and the two days (the publisher's date, the day it was read), or None when one is missing."""
+    if not isinstance(e, dict) or not isinstance(e.get("edition"), str) or not e["edition"]:
+        return None
+    updated, read = day(e.get("updated")), day(e.get("read"))
+    return {"edition": e["edition"], "updated": updated, "read": read} if updated and read else None
+
+
+def recorded(updates, meta_days=None, editions=None):
+    """The facts the repository records, from the `sources` of data/_status/updates.json (and, for the EIA's bulk file of coal, the day its meta file gives, and for the editions the
+    tracked file of what the publishers' pages and headers said): the day a job last downloaded or read each source. What is not there is not in the result."""
     facts = {}
-    for job in (FAO_JOB, BACI_JOB, *EIA_JOBS.values()):
+    for job in (FAO_JOB, BACI_JOB):
         entry = (updates or {}).get(job) or {}
         d = day(entry.get("last_success"))
         if d:
             state = entry.get("state") or {}
-            facts[job] = {"day": d, "version": state.get("version"), "updated_year": state.get("fao_updated")}
+            got = state.get("fao_updated")
+            facts[job] = {"day": d, "version": state.get("version"),
+                          "updated": {k: day(v) for k, v in got.items() if k in FAO_IDS and day(v)} if isinstance(got, dict) else {}}
     facts.update({f"file:{k}": {"day": v} for k, v in (meta_days or {}).items() if v})
+    facts["editions"] = {k: e for k, e in ((k, _edition(v)) for k, v in (editions or {}).items()) if e}
     return facts
 
 
-def fao(entry, accessed, updated_year):
-    """The FAO's own format, word for word. None unless both facts it needs are given (the year of last update is recorded nowhere today)."""
+def fao_updated(entry, facts):
+    """The date of last update of the FAO's bulk file of this entry, for the edition the atlas holds, or None. The header the fetcher recorded with the download is the first record. The
+    header read on the files (source_editions.json) counts only for a download made on or after that date (the edition it describes was then the file's) and not later than the day it was
+    read (a later download may be a newer edition), and only for the file the registry entry names."""
+    f = facts.get(FAO_JOB) or {}
+    got = (f.get("updated") or {}).get(entry.get("id"))
+    if got:
+        return got if f.get("day") and got <= f["day"] else None
+    ed = (facts.get("editions") or {}).get(entry.get("id"))
+    if ed and f.get("day") and ed["edition"] in entry.get("access", "") and ed["updated"] <= f["day"] <= ed["read"]:
+        return ed["updated"]
+    return None
+
+
+def fao(entry, accessed, updated):
+    """The FAO's own format, word for word, from the day accessed and the date of last update (dates). None unless both are given and the file was not modified after it was downloaded."""
     m = re.match(r"^(FAOSTAT) (.+?) \([A-Z]+\)$", entry.get("name", ""))
-    if not (m and entry.get("url") and accessed and isinstance(updated_year, int) and not isinstance(updated_year, bool) and 1000 <= updated_year <= 9999):
+    if not (m and entry.get("url") and accessed and updated and updated <= accessed):
         return None
-    return f"FAO. {updated_year}. {m[1]}: {m[2]}. Accessed on {accessed.day:02d} {MONTHS[accessed.month - 1]} {accessed.year}. {entry['url']} Licence: CC-BY-4.0."
+    return f"FAO. {updated.year}. {m[1]}: {m[2]}. Accessed on {accessed.day:02d} {MONTHS[accessed.month - 1]} {accessed.year}. {entry['url']} Licence: CC-BY-4.0."
+
+
+def baci(entry, facts):
+    """CEPII's citation: "CEPII, BACI, version 202601, last update 30 January 2026 (Etalab Open Licence 2.0)": the producer, the dataset, the version, the date of last update that the
+    page of CEPII gives for that version and the licence's short name as the registry gives it. None unless the version the repository records is the version that date describes."""
+    ed = (facts.get("editions") or {}).get(BACI_ID)
+    version = (facts.get(BACI_JOB) or {}).get("version")
+    v = re.fullmatch(r"V?(\d{6})", version) if isinstance(version, str) else None
+    n = re.match(r"^(CEPII) (BACI)\b", entry.get("name", ""))
+    lic = re.match(r"Etalab Open Licen[cs]e \d(?:\.\d)?", entry.get("licence", ""))
+    if not (ed and v and n and lic and version == ed["edition"]):
+        return None
+    d = ed["updated"]
+    return f"{n[1]}, {n[2]}, version {v[1]}, last update {d.day} {MONTHS[d.month - 1]} {d.year} ({lic[0]})"
 
 
 def eia(published):
@@ -80,13 +160,11 @@ def build(entry, facts):
     """The `cite` of a registry entry, or None when a fact its format needs is recorded nowhere. `facts` is `recorded(...)`."""
     sid = entry.get("id")
     if sid in FAO_IDS:
-        # the year of the FAO's last update: no job records it today (see the top of this file), so nothing is built until one does
-        f = facts.get(FAO_JOB) or {}
-        return fao(entry, f.get("day"), f.get("updated_year"))
+        return fao(entry, (facts.get(FAO_JOB) or {}).get("day"), fao_updated(entry, facts))
+    if sid == BACI_ID:
+        return baci(entry, facts)
     if sid == "eia-chokepoints":
         return eia(day(entry.get("pageUpdated")))
-    if sid == "eia-intl":
-        return eia((facts.get(EIA_JOBS["eia-intl"]) or {}).get("day"))
     if sid == "eia-coal":
         return eia((facts.get("file:eia-coal") or {}).get("day"))
     return None
@@ -94,9 +172,9 @@ def build(entry, facts):
 
 # one plain sentence each, written to the licence text of an entry that has no `cite`: what the terms ask for and why the pages do not print it yet
 NOT_PRINTED = {
-    "faostat": "The citation format the terms ask for is not yet printed on the pages, which name the publisher and the data year: the year of the FAO's last update is recorded nowhere in the repository.",
+    "faostat": "The citation format the terms ask for is not yet printed on the pages, which name the publisher and the data year: the year of the FAO's last update is not recorded for the file the atlas holds.",
     "baci": "The citation format the licence asks for (the source and the date of its last update) is not yet printed on the pages, which name the publisher and the data year: "
-            "the date of CEPII's last update is recorded nowhere in the repository.",
+            "the date of CEPII's last update is not recorded for the version the atlas holds.",
 }
 NOT_PRINTED["faostat-rfb"] = NOT_PRINTED["faostat"]
 

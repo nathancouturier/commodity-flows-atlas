@@ -1,0 +1,23 @@
+{
+ "baci": {
+  "edition": "V202601",
+  "updated": "2026-01-30",
+  "read": "2026-11-22",
+  "text": "Last update: January 30, 2026 . See the release notes . This is the 202601 version.",
+  "how": "The Download block of CEPII's BACI page (https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), as the pipeline saved the page on 22 November 2026 (raw/baci/cepii_bdd_modele_item37_snapshot.html, not tracked) and as the text was read from the saved page on 2 December 2026."
+ },
+ "faostat": {
+  "edition": "Production_Crops_Livestock_E_All_Data_(Normalized).zip",
+  "updated": "2025-12-31",
+  "read": "2026-12-02",
+  "header": "Last-Modified: Wed, 31 Dec 2025 11:33:28 GMT",
+  "how": "The Last-Modified header of the answer to one HEAD request for https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip, made on 2 December 2026 with the pipeline's plain client (data-update-script/1.0), after a request for the host's robots.txt that the host did not serve (HTTP 403: no rule); no other request was made (the log is kept outside the repository)."
+ },
+ "faostat-rfb": {
+  "edition": "Inputs_FertilizersProduct_E_All_Data_(Normalized).zip",
+  "updated": "2026-10-05",
+  "read": "2026-12-02",
+  "header": "Last-Modified: Mon, 05 Oct 2026 12:47:14 GMT",
+  "how": "The Last-Modified header of the answer to one HEAD request for https://bulks-faostat.fao.org/production/Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, made on 2 December 2026 with the pipeline's plain client (data-update-script/1.0), after a request for the host's robots.txt that the host did not serve (HTTP 403: no rule); no other request was made (the log is kept outside the repository)."
+ }
+}

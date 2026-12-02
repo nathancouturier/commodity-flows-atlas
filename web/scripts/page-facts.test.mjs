@@ -336,7 +336,9 @@ test('the closing line names the publisher and the licence of every source of th
     if (!f.sources.length) assert.equal(f.blocks.length, 0, `${kind} ${id}: rows without a source`);
     assert.equal(line === '', f.sources.length === 0, `${kind} ${id}: the closing line is "${line}" for ${f.sources.length} sources`);
   }
-  assert.equal(dataLine(['atlas', 'baci', 'atlas'], registry), `Data: ${registry.atlas.publisher} (CC BY 4.0); ${registry.baci.publisher} (Etalab Open Licence 2.0)`);
+  // CEPII's entry carries its citation (the producer, the dataset, the version, the date of last update and the licence); without one the line names the publisher and the licence
+  assert.equal(dataLine(['atlas', 'baci', 'atlas'], registry), `Data: ${registry.atlas.publisher} (CC BY 4.0); ${registry.baci.cite ?? `${registry.baci.publisher} (Etalab Open Licence 2.0)`}`);
+  assert.equal(dataLine(['atlas', 'baci'], { ...registry, baci: { ...registry.baci, cite: undefined } }), `Data: ${registry.atlas.publisher} (CC BY 4.0); ${registry.baci.publisher} (Etalab Open Licence 2.0)`);
   assert.equal(dataLine(['eia-ng', 'eia-todayinenergy'], registry), `Data: ${registry['eia-ng'].publisher} (Public domain)`, 'one publisher with one licence is named once');
   assert.equal(dataLine(['nope'], registry), 'Data: nope');
   assert.equal(dataLine([], registry), '');
@@ -373,9 +375,11 @@ test('a source whose registry entry carries a citation is credited by it in the 
     }
   }
   dataCheck(withCite > 0, 'static pages: no page credits a source that has a citation');
-  // a citation is printed only for an id the registry gives one: no id of a source whose citation format needs a fact nobody records has one (the FAO's year of last update, CEPII's date of last update)
-  for (const id of ['faostat', 'faostat-rfb', 'baci']) assert.ok(!('cite' in registry[id]) || /^FAO\. \d{4}\. FAOSTAT: .+ Licence: CC-BY-4\.0\.$/.test(registry[id].cite), id);
-  assert.ok(!('cite' in registry.baci), 'CEPII\'s date of last update is recorded nowhere: no citation');
+  // a citation is printed only where its format has the facts it needs: the FAO's (the year of last update, the day accessed), CEPII's (the version and the date of last update), the EIA's (a date the EIA gives)
+  for (const id of ['faostat', 'faostat-rfb']) assert.ok(!('cite' in registry[id]) || /^FAO\. \d{4}\. FAOSTAT: .+ Accessed on \d{2} [A-Z][a-z]+ \d{4}\. https:\/\/\S+ Licence: CC-BY-4\.0\.$/.test(registry[id].cite), id);
+  assert.ok(!('cite' in registry.baci) || /^CEPII, BACI, version \d{6}, last update \d{1,2} [A-Z][a-z]+ \d{4} \(Etalab Open Licence 2\.0\)$/.test(registry.baci.cite), 'CEPII');
+  // the day the atlas read the international data file is not a date the EIA gives: no citation
+  assert.ok(!('cite' in registry['eia-intl']), 'the EIA\'s international data file has no date of the EIA\'s recorded');
   // a registry text that asks for a citation it does not print says so, and one that prints it does not
   for (const id of ['faostat', 'faostat-rfb', 'baci']) assert.equal(/is not yet printed on the pages/.test(registry[id].licence), !registry[id].cite, id);
   assert.match(registry.faostat.licence, /must follow a format/);

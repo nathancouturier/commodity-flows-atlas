@@ -3275,14 +3275,14 @@ def update_sources():
                 s[k] = v
                 changed = True
     # the citation the terms of a source ask for, built from the facts the repository records (the status file the jobs write, the registry's own dates, the meta file of the coal
-    # source); an entry whose format needs a fact that is recorded nowhere has no `cite`, and its licence text says that the citation is not yet printed and why (common/cite.py)
+    # source, the file of editions read on publishers' pages and headers); an entry whose format needs a fact that is recorded nowhere has no `cite`, and its licence text says that the citation is not yet printed and why (common/cite.py)
     from common import cite as CITE
     try:
         with open(os.path.join(DATA, "_status", "updates.json"), encoding="utf-8") as f:
             updates = json.load(f).get("sources", {})
     except (OSError, ValueError):
         updates = {}
-    facts = CITE.recorded(updates, {"eia-coal": CITE.day(metcoal.meta("eia-coal")["file_date"])})
+    facts = CITE.recorded(updates, {"eia-coal": CITE.day(metcoal.meta("eia-coal")["file_date"])}, CITE.load_editions(os.path.join(CACHE, "source_editions.json")))
     for s in src:
         c = CITE.build(s, facts)
         if c is None and "cite" in s:

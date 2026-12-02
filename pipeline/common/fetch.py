@@ -242,7 +242,7 @@ def get_json(url, *, params=None, attempts=ATTEMPTS, min_interval=None):
 
 
 def download(url, dest, *, kind=None, min_bytes=1, attempts=ATTEMPTS, resume=False, min_interval=None,
-             chunk=1 << 20, timeout=None, max_seconds=None):
+             chunk=1 << 20, timeout=None, max_seconds=None, headers_out=None):
     """
     Download ``url`` to ``dest`` atomically and return the file size in bytes.
 
@@ -251,6 +251,8 @@ def download(url, dest, *, kind=None, min_bytes=1, attempts=ATTEMPTS, resume=Fal
     resume      keep ``dest + '.part'`` between attempts and continue it with a Range request (large files).
     max_seconds wall-clock limit per attempt (default 600 s; 3 h for resumable large files), so a server
                 that trickles bytes slower than the read timeout cannot stall a scheduled job.
+    headers_out a dict that receives the response headers of the answer the file came from, once the download is complete
+                (a caller that records a header, such as Last-Modified, reads it there); untouched when the download fails.
     """
     max_seconds = max_seconds or (3 * 3600 if resume else 600)
     dest = os.fspath(dest)
@@ -305,6 +307,9 @@ def download(url, dest, *, kind=None, min_bytes=1, attempts=ATTEMPTS, resume=Fal
                     with open(part, "rb") as fh:
                         _check_head(kind, None, fh.read(512))
                 os.replace(part, dest)
+                if headers_out is not None:
+                    headers_out.clear()
+                    headers_out.update(r.headers)
                 return total
             except FetchError:
                 if os.path.exists(part):
