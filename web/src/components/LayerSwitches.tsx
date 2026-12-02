@@ -8,7 +8,7 @@ import { FAMILY_COLOR, FAMILY_LABEL } from '../lib/format';
 import { InfraIcon, INFRA_META, INFRA_ORDER, Switch } from './ui';
 import type { Family } from '../types';
 
-const LAYERS = [
+export const LAYERS = [
   { id: 'flows', label: 'Physical flows', desc: 'What is traded: country-to-country volumes (customs data; metallurgical coal from official statistics); width = tonnage' },
   { id: 'routes', label: 'Freight routes', desc: "How it ships: Baltic benchmark routes, main routes and the atlas's generated corridors, by vessel class" },
   { id: 'chokepoints', label: 'Chokepoints', desc: 'Straits, canals and passages, with IMF PortWatch traffic' },

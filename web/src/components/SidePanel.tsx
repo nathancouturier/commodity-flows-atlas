@@ -36,7 +36,7 @@ import { flyToWorld } from '../map/controller';
 import { Section, INFRA_META, INFRA_ORDER } from './ui';
 import type { CommodityMeta, Family, Route, Segment, VesselClass } from '../types';
 
-const METRICS: { id: Metric; label: string }[] = [
+export const METRICS: { id: Metric; label: string }[] = [
   { id: 'none', label: 'Off' },
   { id: 'production', label: 'Production' },
   { id: 'reserves', label: 'Reserves' },
