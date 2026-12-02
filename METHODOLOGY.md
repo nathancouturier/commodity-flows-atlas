@@ -1784,6 +1784,55 @@ totals of the series by year are the same for every country: they are in one fil
   computes follows its legs: the average, the low and the high of a period take the decimals of their series; the difference of two series (a spread) takes the larger
   `dp` of its two legs when both have one, and a ratio, which has no leg to follow, is printed as a price. A negative number is written with the minus sign U+2212, as
   a change in per cent is.
+- **Units.** The price drawer can show a series in another unit than its source's, for the series of the groups of `data/price-tools/units.json`: the six London
+  Metal Exchange metals of the Pink Sheet (aluminium, copper, lead, nickel, tin, zinc) from US dollars per tonne to dollars per pound; wheat (hard red winter and soft red
+  winter) and soybeans from dollars per tonne to dollars per bushel of 60 pounds; maize and sorghum, monthly and annual, per bushel of 56 pounds; barley, monthly and annual,
+  per bushel of 48 pounds; cocoa, the two coffees, cotton and the three sugars from dollars per kilogram to dollars per tonne and to US cents per pound; soybean oil from
+  dollars per tonne to US cents per pound; gold, silver, platinum, palladium and rhodium from dollars per troy ounce to dollars per gram; Brent, WTI, Dubai and the crude
+  average from dollars per barrel to dollars per tonne; the four products of the New York Harbor and Gulf Coast daily series from dollars per gallon to dollars per barrel;
+  propane from dollars per gallon to dollars per barrel and to dollars per tonne; Henry Hub, TTF and Japan LNG from dollars per million Btu to dollars per megawatt hour;
+  ammonia from dollars per short ton to dollars per tonne; cobalt and ferrochromium from dollars per pound to dollars per tonne; ferrosilicon from US cents per pound to
+  dollars per tonne. The file lists the series of each group by id; the number of series with an alternative is counted from it. A conversion of a unit is linear: the
+  value shown is the published value times a factor `k`, kept with ten significant digits, and the file changes no published figure (`data/prices` stays in the units of
+  the sources). A unit change is not a change of basis: the basis of a series, on its source line, is the source's own. The file is written by `pipeline/prices/units.py`
+  from `pipeline/common/constants.py` and the price index, by hand, when a constant or the unit of a series changes; it is not part of the weekly job, so that a fault in a
+  file that depends on nothing which changes from week to week cannot turn the prices update red. A test holds that the file is what the script writes, the data validator
+  holds its groups against the index, and no digit of a factor is typed in a builder or in the script of the site: the text of each alternative, which the popover and the
+  source line print, is written by the script from the factors.
+  *The three kinds of factor*, each with its page and the day it was read in `pipeline/common/constants.py` (and, from there, in the file). A **definition**: the pound
+  (0.45359237 kilogram, exact by the agreement of 1959; Wikipedia, "International yard and pound", and NIST SP 811 appendix B.8), the metric ton (NIST B.8, printed in boldface,
+  that is exact), the short ton of 2,000 pounds, the troy ounce of 480 grains (NIST B.9, Wikipedia "Troy ounce"), the barrel of 42 US gallons (EIA, "Units and calculators
+  explained", and NIST B.8), the kilowatt hour (3.6 million joules, printed in boldface on NIST B.8) and the British thermal unit of the international table (1,055.056 joules,
+  as NIST B.8 prints it: seven digits, in a cell that is not in boldface, so that the page does not mark it exact). A **convention** of a page: the weight of a bushel, 60
+  pounds of wheat and of soybeans, 56 of maize and of sorghum, 48 of barley, from the table of factors of the USDA Economic Research Service's Agricultural Handbook 697
+  (June 1992, table 5, from the text saved on 23 November 2026) and, for wheat, soybeans, maize and barley, from Wikipedia's article "Bushel" (read on 2 December 2026), which
+  names no sorghum, so that the 56 pounds of sorghum rests on the handbook alone. The atlas uses the exact pound and checks that the bushels per metric ton it derives
+  reproduce the digits the handbook prints: 36.7437, 39.368 (printed with three decimals) and 45.9296. An **assumption**, called an "Atlas conversion" with its assumption in the
+  same line, as the commodity pages call the same ratio (section 10): 7.33 barrels per tonne of crude oil, which is EIA's ratio of its own series for United States crude, 1980
+  to 1999, applied to Brent, WTI, Dubai and the average of the three, and 11.60 barrels per tonne of liquefied petroleum gases, EIA's ratio for United States LPG consumption,
+  applied to Mont Belvieu propane alone, which is one part of that mix; with 42 gallons to the barrel, a tonne of propane is 487.2 gallons.
+  *Assumptions, named as such.* The two barrels-per-tonne ratios above; the weight of the bushel of the grain each series prices (no claim that every market, or every moisture, uses
+  these weights: Wikipedia gives wheat at 13.5%, maize at 15.5% and soybeans at 13% moisture); and one heating-value basis on both sides of a million Btu and a megawatt hour: the
+  international table Btu and the exact kilowatt hour give 3.412141 million Btu to the megawatt hour, which EIA's 3,412 Btu to the kilowatthour matches within 0.01%
+  (3.412141 / 3.412 = 1.0000414), and EIA says that "the Btu content of fuels varies slightly from country to country because the fuels come from different places", so the
+  atlas does not say that the Btu of a series and the megawatt hour of a hub are on one basis.
+  *The recorded search for a ratio of barrels to tonnes of a named crude or of propane* (2 December 2026; the EIA page is the copy saved on 1 December): EIA's "Units and
+  calculators explained" gives the 42 gallons of a barrel and the 3,412 Btu of a kilowatthour and no number of barrels per tonne. Wikipedia, "Barrel (unit)"
+  (https://en.wikipedia.org/wiki/Barrel_(unit)): "Since different varieties of petroleum have different densities, however, there is not a single conversion between mass and
+  volume.", "one tonne of crude oil might occupy 6.5 barrels (1,030 litres; 273 US gallons)" and "Overall, the conversion is usually between 6 and 8 barrels (954 and 1,270 litres;
+  252 and 336 US gallons) per tonne."; Wikipedia, "Barrel of oil equivalent" (https://en.wikipedia.org/wiki/Barrel_of_oil_equivalent): "Typically 1 tonne of oil has a volume of
+  1.08 to 1.19 cubic metres (6.8 to 7.5 bbl)." Neither article names a crude, and none of the three pages gives a ratio for Brent, WTI, Dubai or propane with a source of its own. The 7.33
+  lies in the ranges the two articles give, and above the one figure the first gives for crude oil in general (6.5; 7.33 / 6.5 = 1.13): a price per tonne of one named crude is
+  therefore uncertain by more than the digits it could show, which is why it is printed with two significant digits and labelled.
+  *What is shown.* A converted price is shown with at most four significant digits, and no decimal finer than the source's last decimal allows once scaled (a price in whole
+  dollars per tonne has no decimal in cents per pound beyond what its step gives); a conversion that rests on an assumption is shown with two significant digits and the
+  words of its assumption on the same line. *No conversion where no sound factor exists:* refined products per tonne (the density of gasoline, diesel, heating oil and jet fuel
+  differs by grade and no page read gives one for the EIA series); LNG per tonne (the energy of a tonne depends on the composition, and the atlas's LNG factor turns a tonnage into a
+  volume of gas, not into an energy price); iron ore (a price per dry tonne, and the annual contract price in US cents per dry metric tonne unit, 1% of iron, cannot become a price
+  per tonne without the grade); manganese ore (a price per metric tonne unit); the fertilisers and the coals in dollars per tonne (no trading convention other than the tonne is
+  claimed); fish meal; rice; the vegetable oils other than soybean oil; the rare earths and the USGS molybdenum price (the file does not say what the kilogram is of: contained
+  metal, oxide or alloy); the USGS import unit values of bauxite, alumina, sulphur and graphite (the value of a unit of imports, with no trading convention) and the other USGS
+  annual series; the indices and the two deviation series, which are not prices; and a spread, which the browser builds from two legs.
 - **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
   logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
   in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a
@@ -1935,13 +1984,20 @@ source; where the atlas converts a figure or estimates it, the figure says so.
     barrel (EIA, units and calculators) one tonne is 487 gallons, which the page note gives.
   - every constant behind these factors (the pound, the short ton, the troy ounce, the foot and the
     nautical mile, the atomic weights, the gallons in a barrel, the bcf per Mt of LNG, the PSD bag and bale,
-    the Earth radius) is read from `pipeline/common/constants.py`, which gives for each its value, what it
+    the Earth radius, the metric ton, the British thermal unit and the kilowatt hour, the three bushel weights
+    and the bushels per metric ton the handbook prints for them) is read from `pipeline/common/constants.py`, which gives for each its value, what it
     is, the page it was read on and the date; a test checks that every entry has a page and a date and that
     no builder types one of the values. The two barrels-per-tonne ratios are not constants of nature: they
-    are read in EIA's own data and the module says which series.
+    are read in EIA's own data and the module says which series. The price drawer reads the units it offers in
+    `data/price-tools/units.json`, which `pipeline/prices/units.py` writes from these constants (section 7, "Units"). The 7.33 that the commodity pages
+    print as an "Atlas conversion" of a quantity of crude oil is the same ratio the price drawer applies to the price of one named crude, and it keeps the same words there, with
+    its assumption in the line: for a quantity it is an arithmetic conversion of a published figure, and for the price of Brent, WTI or Dubai a United States ratio is applied to another grade.
 - **Rounding**: the data keep full precision; a figure the atlas estimated or converted is
   published with three significant digits, and an estimated figure is shown with two at display
   (section 1).
+  An Atlas conversion of a quantity keeps three significant digits; a converted price in the price drawer is shown with four where the factor is a definition or a convention of
+  a page, and with two where it rests on an assumption, because the drawer prints the series it converts with the decimals its source publishes (up to six digits), and a figure
+  converted to three digits would be coarser than the line it stands under.
 - **Natural gas** is ranked on EIA's dry natural gas exports and imports in bcm (pipeline and LNG
   together), not on customs tonnes, which are unreliable for pipeline gas.
 - **LNG**: the headline world total is the industry's (GIIGNL annual report, 2026 edition: world LNG

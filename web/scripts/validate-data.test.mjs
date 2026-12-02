@@ -99,6 +99,59 @@ try {
     assert.equal(r.status, 1);
     assert.match(r.stderr, new RegExp(`prices/${id}: dp is 3, the file holds more than 3 decimals`));
   });
+  // price-tools/units.json (written by hand with pipeline/prices/units.py): the groups against the price index, k, the factors. These sit before the test
+  // that removes freight/port-traffic from the copy, after which the copy no longer passes.
+  const unitsFile = 'price-tools/units.json';
+  const failsWith = (change, pattern) => {
+    const undo = edit(unitsFile, change);
+    const r = run();
+    undo();
+    assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+    assert.match(r.stderr, pattern);
+  };
+  ok('the units file of the copy passes, and the copy without it passes as well', () => {
+    assert.ok(fs.existsSync(path.join(data, unitsFile)), 'the units file is not in the data folder');
+    const moved = path.join(data, `${unitsFile}.moved`);
+    fs.renameSync(path.join(data, unitsFile), moved);
+    const r = run();
+    fs.renameSync(moved, path.join(data, unitsFile));
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+  });
+  ok('a group that names a series the price index does not hold is refused', () => {
+    failsWith((doc) => doc.groups[0].ids.push('no-such-series'), /group metals-t: the series no-such-series is not in prices\/index.json/);
+  });
+  ok('a group whose unit is not the unit of its series is refused', () => {
+    failsWith((doc) => (doc.groups[0].from = 'USD/kg'), /group metals-t: the series \S+ is in USD\/t, the group converts from USD\/kg/);
+  });
+  ok('a hidden series, or one that is in two groups, is refused', () => {
+    const hidden = priceIndex.find((m) => m.hidden && m.unit === 'USD/t (2010 dollars)');
+    assert.ok(hidden, 'no hidden series to test with');
+    const undo = edit(unitsFile, (doc) => {
+      doc.groups[0].from = hidden.unit;
+      doc.groups[0].ids = [hidden.id];
+    });
+    const r = run();
+    undo();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`the series ${hidden.id} is hidden`));
+    failsWith((doc) => doc.groups[1].ids.push(doc.groups[0].ids[0]), /is also in the group metals-t/);
+  });
+  ok('a k that is not a positive finite number is refused', () => {
+    for (const k of [0, -1, '2', null]) failsWith((doc) => (doc.groups[0].alts[0].k = k), /alternative lb: k .* is not a positive finite number/);
+  });
+  ok('an alternative that names a factor the file does not hold, or none, is refused', () => {
+    failsWith((doc) => doc.groups[0].alts[0].by.push('no_such_factor'), /alternative lb: the factor no_such_factor is not in factors/);
+    failsWith((doc) => (doc.groups[0].alts[0].by = []), /alternative lb: no factor named/);
+  });
+  ok('an alternative id that repeats in a group is refused', () => {
+    failsWith((doc) => doc.groups.find((g) => g.alts.length > 1).alts.forEach((a) => (a.id = 'x')), /an alternative without an id, or an id used twice/);
+  });
+  ok('a factor without a page or a day read, a format that is not 1, are refused', () => {
+    failsWith((doc) => delete Object.values(doc.factors)[0].page, /factor \S+ has no page/);
+    failsWith((doc) => delete Object.values(doc.factors)[0].read, /factor \S+ has no day read/);
+    failsWith((doc) => (Object.values(doc.factors)[0].v = 0), /factor \S+ has no positive value/);
+    failsWith((doc) => (doc.format = 2), /format 2, expected 1/);
+  });
   const geo = fs.readdirSync(path.join(data, 'infrastructure')).find((f) => f.endsWith('.geojson'));
   const findPoint = (doc) => doc.features.find((f) => f.geometry?.type === 'Point');
   ok('a point with longitude and latitude swapped is refused', () => {

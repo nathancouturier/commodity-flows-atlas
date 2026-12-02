@@ -15,6 +15,9 @@
  *  - the price files agree with prices/index.json: ordered dates, range, frequency, source id, breaks and estimate
  *    ranges inside the series, real-price pairs, board statistics equal to the last observation, `dp` (when present) equal to
  *    the decimals of the file, no orphan file,
+ *  - price-tools/units.json (when it exists): every group names series that are in the price index, not hidden and in the unit
+ *    the group converts from; `k` positive and finite; alternative ids unique in a group; every factor named is there with its
+ *    page and the day it was read,
  *  - the commodity tables list every country once, largest first, within the world total, and the series by year of
  *    data/commodities/history have one entry per year and end on the table of the page (3.9 MB budget for them all),
  *  - every country of the index has a profile file (data/countries/profiles/<ISO3>.json), and no other file is there,
@@ -378,6 +381,72 @@ function checkPriceFigures(dir, idx) {
   for (const k of Object.keys(figures)) if (!live.has(k)) errors.push(`prices/figures.json: ${k} has no series in the index`);
 }
 
+/** price-tools/units.json (pipeline/prices/units.py, run by hand): the units the price drawer offers. Checked when the file exists, against the price index:
+ * every group names series that exist, are not hidden and are in the unit the group converts from; an alternative has an id that is unique in its group, a label,
+ * a positive finite `k` and factors that the file holds, each with its page and the day it was read. A weekly build that changed a unit would fail here. */
+function checkPriceTools() {
+  const file = path.join(root, 'price-tools', 'units.json');
+  if (!fs.existsSync(file)) return;
+  let doc;
+  let idx;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return; // reported by walk()
+  }
+  try {
+    idx = new Map(JSON.parse(fs.readFileSync(path.join(root, 'prices', 'index.json'), 'utf8')).map((m) => [m.id, m]));
+  } catch {
+    return; // reported by checkPrices()
+  }
+  const at = 'price-tools/units.json';
+  if (doc.format !== 1) errors.push(`${at}: format ${JSON.stringify(doc.format)}, expected 1`);
+  const factors = doc.factors && typeof doc.factors === 'object' && !Array.isArray(doc.factors) ? doc.factors : null;
+  if (!factors) errors.push(`${at}: no factors`);
+  for (const [name, f] of Object.entries(factors ?? {})) {
+    if (!(typeof f?.v === 'number' && Number.isFinite(f.v) && f.v > 0)) errors.push(`${at}: factor ${name} has no positive value`);
+    if (!filled(f?.page) || !/^https:\/\//.test(f.page)) errors.push(`${at}: factor ${name} has no page`);
+    if (!isoDay(f?.read)) errors.push(`${at}: factor ${name} has no day read (YYYY-MM-DD)`);
+    if (!['definition', 'convention', 'assumption'].includes(f?.kind)) errors.push(`${at}: factor ${name} has the kind ${JSON.stringify(f?.kind)}`);
+  }
+  if (!Array.isArray(doc.groups) || !doc.groups.length) {
+    errors.push(`${at}: no groups`);
+    return;
+  }
+  const seen = new Map();
+  const groupIds = new Set();
+  for (const g of doc.groups) {
+    const where = `${at}: group ${g?.id}`;
+    if (!filled(g?.id) || groupIds.has(g.id)) errors.push(`${at}: a group without an id, or an id used twice (${JSON.stringify(g?.id)})`);
+    groupIds.add(g?.id);
+    if (!filled(g?.from) || !Array.isArray(g?.ids) || !g.ids.length) {
+      errors.push(`${where}: no unit to convert from, or no series`);
+      continue;
+    }
+    for (const sid of g.ids) {
+      const m = idx.get(sid);
+      if (!m) errors.push(`${where}: the series ${sid} is not in prices/index.json`);
+      else if (m.hidden) errors.push(`${where}: the series ${sid} is hidden`);
+      else if (m.unit !== g.from) errors.push(`${where}: the series ${sid} is in ${m.unit}, the group converts from ${g.from}`);
+      if (seen.has(sid)) errors.push(`${where}: the series ${sid} is also in the group ${seen.get(sid)}`);
+      seen.set(sid, g.id);
+    }
+    if (!Array.isArray(g.alts) || !g.alts.length) errors.push(`${where}: no alternative`);
+    const altIds = new Set();
+    for (const a of g.alts ?? []) {
+      const w = `${where}, alternative ${a?.id}`;
+      if (!filled(a?.id) || altIds.has(a.id)) errors.push(`${where}: an alternative without an id, or an id used twice (${JSON.stringify(a?.id)})`);
+      altIds.add(a?.id);
+      if (!filled(a?.u) || a.u === g.from) errors.push(`${w}: no label, or the label of the unit it converts from`);
+      if (!(typeof a?.k === 'number' && Number.isFinite(a.k) && a.k > 0)) errors.push(`${w}: k ${JSON.stringify(a?.k)} is not a positive finite number`);
+      if (!['definition', 'convention', 'assumption'].includes(a?.kind)) errors.push(`${w}: kind ${JSON.stringify(a?.kind)}`);
+      if (!filled(a?.text)) errors.push(`${w}: no text`);
+      if (!Array.isArray(a?.by) || !a.by.length) errors.push(`${w}: no factor named`);
+      for (const n of a?.by ?? []) if (!factors || !(n in factors)) errors.push(`${w}: the factor ${n} is not in factors`);
+    }
+  }
+}
+
 /** The commodity tables list every country (largest first, each once, lines within the world total) and the series by
  * year of data/commodities/history agree with them: same shape per year, and the latest year is the table of the page. */
 function checkCommodityTables() {
@@ -735,6 +804,7 @@ checkPortTraffic();
 checkCommodityTables();
 checkCommodityMonthly();
 checkPrices();
+checkPriceTools();
 validateFreight(root, errors);
 validatePorts(root, errors);
 validateCoverage(root, errors);

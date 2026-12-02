@@ -468,6 +468,23 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   https://www.newyorkfed.org/research/policy/gscpi. Content from the New York Fed subject to the Terms of Use at
   newyorkfed.org. The GSCPI is not an official estimate of the Federal Reserve Bank of New York, its President, the
   Federal Reserve System, or the Federal Open Market Committee.
+- **Unit definitions** (the units the price drawer shows a price in: US dollars per pound, US cents per pound, per bushel, per gram, per
+  megawatt hour, per tonne): each factor is the definition of a unit, written in `pipeline/common/constants.py` with its page and the day it was
+  read, and from there in `data/price-tools/units.json`; no table of any of these pages is copied. NIST, Guide to the SI (SP 811), appendix B.8
+  (the metric ton, the pound, the British thermal unit IT, the kilowatt hour, the barrel and the US gallon; the page reads "Created February 1,
+  2016, Updated August 18, 2025"), read on 1 December 2026; NIST's terms page, https://www.nist.gov/copyrights-disclaimers, read on 1 December
+  2026, says: "With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may
+  be distributed or copied. Use of appropriate byline/photo/image credits is requested." (NIST's own words: the atlas does not write that the
+  pages are in the public domain). EIA, "Units and calculators explained" (42 U.S. gallons to the barrel; 3,412 Btu to the kilowatthour, which the
+  atlas compares with the NIST values), read on 1 December 2026, under the terms the registry gives for the EIA's pages (entry `eia-spot`).
+  USDA Economic Research Service, Agricultural Handbook 697 (June 1992), table 5, for the weight of a bushel of wheat and soybeans (60 lb), of
+  maize and sorghum (56 lb) and of barley (48 lb), from the text of the handbook saved on 23 November 2026; the terms are not read: the ERS page
+  "Website" (https://www.ers.usda.gov/about-ers/policies-and-standards/website, read on 1 December 2026) says "ERS follows the website policies of
+  USDA. Visit USDA Policies and Links for more information.", and https://www.usda.gov/policies-and-links was not read, because
+  https://www.usda.gov/robots.txt answered 403 to the research client on 1 December 2026. Wikipedia, "Bushel" (https://en.wikipedia.org/wiki/Bushel,
+  read on 2 December 2026, CC BY-SA 4.0 like the other material of that site, see above) gives the same weights for wheat, soybeans, maize and barley
+  and names no sorghum; the few sentences of these pages that the tests compare with the constants are in
+  `pipeline/tests/fixtures/unit_factors_quotations.json`.
 - **World Port Index (Pub. 150), US National Geospatial-Intelligence Agency (NGA)** (the "World Port Index" block of the port
   pages): depths, maximum vessel size, harbour size and type, tidal range and pilotage of the entry that matches a port, shown
   with the publication's name, the entry's name and number and a link. A person took the CSV (UpdatedPub150.csv) on 24 November 2026 from the Internet Archive's copy, captured on 29 September 2026,
