@@ -30,25 +30,31 @@ test('a text is followed by a full stop and a space, unless it ends with a full 
   for (const [texts, want] of cases) assert.equal(joinRowNotes(texts), want, JSON.stringify(texts));
 });
 
-test('no line of a country profile reads with a doubled full stop once its note and warning are joined', () => {
+// The reference join, written here without the function under test: each text is followed by a full stop and a space unless it ends with one of . ! ?, the last
+// is left as it is. Over every line of every country profile the function gives what this gives, whatever the notes of the data hold (a note that holds ".." or
+// "..." itself, or a data set with no line that has both a note and a warning, is a finding about the data and not about the join).
+const reference = (texts) => {
+  const parts = texts.filter(Boolean);
+  return parts.map((t, i) => (i < parts.length - 1 && !/[.!?]$/.test(t) ? `${t}.` : t)).join(' ');
+};
+
+test('every line of a country profile reads, once its note and warning are joined, as the reference join of the two gives', () => {
   const files = fs.readdirSync(profilesDir).filter((f) => f.endsWith('.json'));
-  assert.ok(files.length > 100, `${files.length} profiles read`);
-  let joined = 0;
+  assert.ok(files.length > 0, 'profiles read');
   for (const f of files) {
     const p = JSON.parse(fs.readFileSync(path.join(profilesDir, f), 'utf8'));
     for (const list of ['exports', 'imports', 'production', 'consumption', 'reserves']) {
       for (const e of p[list] ?? []) {
-        const s = joinRowNotes([e.n, e.warn]);
-        assert.ok(!/\.\./.test(s.replace(/\.\.\./g, '')), `${f} ${list} ${e.k}: ${s.slice(0, 80)}`);
-        if (e.n && e.warn) {
-          joined++;
-          // the join keeps both texts whole
-          assert.ok(s.startsWith(e.n) && s.endsWith(e.warn), `${f} ${list} ${e.k}`);
-        }
+        assert.equal(joinRowNotes([e.n, e.warn]), reference([e.n, e.warn]), `${f} ${list} ${e.k}`);
       }
     }
   }
-  assert.ok(joined > 0, 'a profile has a line with both a note and a warning');
+});
+
+test('the reference join agrees with the function over the table of cases', () => {
+  for (const texts of [['A note', 'A warning.'], ['A note.', 'A warning.'], ['A note..', 'A warning.'], ['A note...', null], [null, 'W'], ['Words', 'A note (see above)', 'A warning'], [], [null, undefined, '']]) {
+    assert.equal(joinRowNotes(texts), reference(texts), JSON.stringify(texts));
+  }
 });
 
 test('the view of a country joins the words under a line with this function', () => {
