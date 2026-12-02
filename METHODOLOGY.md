@@ -1739,6 +1739,19 @@ totals of the series by year are the same for every country: they are in one fil
   `raw/DOWNLOAD_REPORT.md`, last saved by the publisher on 3 November 2026) opens on a cover sheet that calls itself a comparison of
   the real annual prices against an earlier copy of the file and speaks of nine values that differ; the atlas reads the workbook as
   published, for the real annual prices and for the annual nominal series of barley and sorghum above, and has checked neither against another copy.
+- **Decimals.** A monthly or daily price is printed with the decimals its series publishes: `dp` in `data/prices/index.json` (and in `figures.json`, which copies the
+  entry) is the largest number of decimals found among the values of the series' own file, counted after rounding each value to nine places so that the noise of a
+  floating-point sum (0.30000000000000004) is not a decimal, a whole number and a stored `x.0` counting none. The builder writes it each time it writes a series
+  file (`decimals_of` in `pipeline/prices/build_prices.py`; `--dp-only` refreshes it in the two index files alone, from the series files, with no download and no
+  series rewritten). A value is then printed with exactly `dp` decimals and grouped thousands, the price of aluminium as the source gives it, whole dollars, and not with
+  the two the price format adds. `dp` is absent when the file holds more than three decimals (today the two deviation series, supply chain pressure and real economic
+  activity): the series is printed as a price is, two decimals, three below 1, none from 10,000. It is absent as well from an entry the weekly job has not yet
+  written it for, and the data validator checks it only when it is there: an integer from 0 to 3 equal to the count of the series' file. An annual series does not use it:
+  its values mix decimals (USGS gives 9,000 and 4.5 in one file), so each is printed with the decimals of the number itself, at most six. The same rule prints the
+  board, the statistics tiles, the readout and the lookup, the 52-week range, the event pages and the "Freight market now" lines. The rounding of a figure the atlas
+  computes follows its legs: the average, the low and the high of a period take the decimals of their series; the difference of two series (a spread) takes the larger
+  `dp` of its two legs when both have one, and a ratio, which has no leg to follow, is printed as a price. A negative number is written with the minus sign U+2212, as
+  a change in per cent is.
 - **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
   logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
   in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a

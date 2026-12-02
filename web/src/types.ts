@@ -1471,6 +1471,8 @@ export interface PriceSeriesMeta {
   hidden?: boolean;
   /** the source stopped publishing it (kept as history) */
   closed?: boolean;
+  /** decimals the source publishes (the largest number found in the series' file), monthly and daily series; absent: print as the price format does */
+  dp?: number;
 }
 
 /** Packed price series. Monthly: start "YYYY-MM" + consecutive values. Annual: start "YYYY". Daily: d = days since 1970-01-01. */

@@ -13,7 +13,8 @@
  *    shape, every PortWatch id of the port assets has a file, an entry of `none` (no rows at the last check) or, while the
  *    first load is made in sittings, an entry of `pending` in index.json, and nothing else is in the folder,
  *  - the price files agree with prices/index.json: ordered dates, range, frequency, source id, breaks and estimate
- *    ranges inside the series, real-price pairs, board statistics equal to the last observation, no orphan file,
+ *    ranges inside the series, real-price pairs, board statistics equal to the last observation, `dp` (when present) equal to
+ *    the decimals of the file, no orphan file,
  *  - the commodity tables list every country once, largest first, within the world total, and the series by year of
  *    data/commodities/history have one entry per year and end on the table of the page (3.9 MB budget for them all),
  *  - every country of the index has a profile file (data/countries/profiles/<ISO3>.json), and no other file is there,
@@ -212,6 +213,17 @@ function checkPortTraffic() {
   if (Array.isArray(index?.pending) && index.pending.length) console.warn(`port traffic: ${index.pending.length} of ${ids.length} ports not read yet (index.json, pending)`);
 }
 
+/** The largest number of decimals among the numbers (after rounding to 9, so that 0.30000000000000004 counts 1); null when it is above 3 or there is no number. */
+function decimalsOf(values) {
+  let top = null;
+  for (const x of values) {
+    if (x === null) continue;
+    const [, frac = '', exp = '0'] = /^-?\d+(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(Number(x.toFixed(9)))) ?? [];
+    top = Math.max(top ?? 0, frac.length - Number(exp), 0);
+  }
+  return top !== null && top <= 3 ? top : null;
+}
+
 /** Price series: index.json and the series files must agree (the site trusts both without looking). */
 function checkPrices() {
   const dir = path.join(root, 'prices');
@@ -253,6 +265,13 @@ function checkPrices() {
     if (!Array.isArray(v) || v.some((x) => x !== null && (typeof x !== 'number' || !Number.isFinite(x)))) {
       errors.push(`${at}: values are not numbers`);
       continue;
+    }
+    // `dp`, when present, is what the builder counts in the file (pipeline/prices/build_prices.py decimals_of): the largest number of decimals,
+    // 0 to 3; a series with more has none. A series without one is allowed: the site then prints it as it prints a price.
+    if ('dp' in m) {
+      const found = decimalsOf(v);
+      if (!Number.isInteger(m.dp) || m.dp < 0 || m.dp > 3) errors.push(`${at}: dp ${JSON.stringify(m.dp)} is not an integer from 0 to 3`);
+      else if (m.dp !== found) errors.push(`${at}: dp is ${m.dp}, the file holds ${found === null ? 'more than 3' : found} decimals`);
     }
     const last = v.length - 1 - [...v].reverse().findIndex((x) => x !== null);
     if (v.every((x) => x === null)) errors.push(`${at}: no value`);

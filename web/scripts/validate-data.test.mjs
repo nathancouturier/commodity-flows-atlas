@@ -42,6 +42,63 @@ try {
   ok('the copy of the data folder gives the same verdict as the real one', () => assert.equal(base.status, real.status, base.stderr.slice(0, 2000)));
   // the cases below need a folder that passes: the real one, as published
   assert.equal(base.status, 0, `the data folder does not pass the validator:\n${base.stderr.slice(0, 2000)}`);
+  // decimals published by a price series: the test's own count, on the series files of the copy (a series with more than three has no `dp`)
+  const decimalsIn = (id) => {
+    const doc = JSON.parse(fs.readFileSync(path.join(data, 'prices', `${id}.json`), 'utf8'));
+    const top = Math.max(...doc.v.filter((x) => x !== null).map((x) => (x.toFixed(9).replace(/0+$/, '').split('.')[1] ?? '').length));
+    return top <= 3 ? top : null;
+  };
+  const priceIndex = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'index.json'), 'utf8'));
+  const monthly = priceIndex.filter((m) => m.freq === 'M');
+  // set the dp of every series, in the index and in the figures that copy it (the validator holds the two to each other)
+  const setDp = (dpOf) => {
+    const put = (m) => (dpOf(m.id) === undefined ? delete m.dp : (m.dp = dpOf(m.id)));
+    const undoIndex = edit('prices/index.json', (doc) => doc.forEach(put));
+    const undoFigures = edit('prices/figures.json', (doc) => Object.values(doc).forEach(put));
+    return () => {
+      undoFigures();
+      undoIndex();
+    };
+  };
+  ok('a dp is the decimals of the series file: the right one, or none, passes', () => {
+    let undo = setDp((id) => decimalsIn(id) ?? undefined);
+    let r = run();
+    undo();
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+    undo = setDp(() => undefined);
+    r = run();
+    undo();
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+  });
+  ok('a dp of 2 on a series whose file holds whole numbers is refused', () => {
+    const whole = monthly.find((m) => decimalsIn(m.id) === 0);
+    assert.ok(whole, 'no monthly series with whole numbers to test with');
+    const undo = edit('prices/index.json', (doc) => (doc.find((m) => m.id === whole.id).dp = 2));
+    const r = run();
+    undo();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`prices/${whole.id}: dp is 2, the file holds 0 decimals`));
+  });
+  ok('a dp of 4, or one that is not an integer, is refused', () => {
+    for (const dp of [4, 1.5, -1, '2']) {
+      const undo = edit('prices/index.json', (doc) => (doc[0].dp = dp));
+      const r = run();
+      undo();
+      assert.equal(r.status, 1, `dp ${JSON.stringify(dp)}`);
+      assert.match(r.stderr, new RegExp(`prices/${priceIndex[0].id}: dp ${JSON.stringify(dp).replace(/[.]/g, '\\.')} is not an integer from 0 to 3`));
+    }
+  });
+  ok('a series that holds more than three decimals has no dp, so that a dp on it is refused', () => {
+    const id = monthly[0].id;
+    const file = `prices/${id}.json`;
+    const undoFile = edit(file, (doc) => (doc.v[0] = 1.23456));
+    const undoIndex = edit('prices/index.json', (doc) => (doc.find((m) => m.id === id).dp = 3));
+    const r = run();
+    undoIndex();
+    undoFile();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`prices/${id}: dp is 3, the file holds more than 3 decimals`));
+  });
   const geo = fs.readdirSync(path.join(data, 'infrastructure')).find((f) => f.endsWith('.geojson'));
   const findPoint = (doc) => doc.features.find((f) => f.geometry?.type === 'Point');
   ok('a point with longitude and latitude swapped is refused', () => {

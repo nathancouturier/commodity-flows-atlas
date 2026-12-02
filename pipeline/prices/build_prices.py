@@ -43,6 +43,7 @@ import os
 import re
 import sys
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 
 import openpyxl
 
@@ -860,6 +861,31 @@ def real_series(path, nominal_metas):
 
 # ---------------------------------------------------------------- assembling
 
+MAX_DP = 3  # a series whose file holds more decimals than this (the six of gscpi-m and igrea-m) has no `dp`: the web prints it as it does a price
+
+
+def decimals_of(values):
+    """The largest number of decimals found among the numbers of a series, counted on the value after round(v, 9) (so that
+    0.30000000000000004 counts 1); an integer and an `x.0` count 0, None is not a number. None when that largest is above
+    MAX_DP: the series has no `dp`; nor has a list with no number in it."""
+    top = None
+    for v in values:
+        if v is None or not math.isfinite(v):
+            continue
+        top = max(top or 0, -Decimal(repr(round(v, 9))).normalize().as_tuple().exponent)
+    return top if top is not None and top <= MAX_DP else None
+
+
+def with_dp(meta, values):
+    """Set or refresh meta["dp"] from the values of the series file; remove it when the series has none. Returns meta."""
+    dp = decimals_of(values)
+    if dp is None:
+        meta.pop("dp", None)
+    else:
+        meta["dp"] = dp
+    return meta
+
+
 def stats_of(doc, meta):
     if doc["freq"] == "D":
         times = [EPOCH + timedelta(days=x) for x in doc["d"]]
@@ -913,7 +939,7 @@ def figures_of(metas):
             if (m.get("hidden") or bool(m.get("closed")) != closed or m["k"] in NO_PAGE or m["k"] == "freight" or m["k"] in out
                     or "stats" not in m):
                 continue
-            out[m["k"]] = {k: v for k, v in m.items() if k in ("id", "k", "name", "unit", "freq", "s", "start", "end", "basis", "est", "stats", "closed")}
+            out[m["k"]] = {k: v for k, v in m.items() if k in ("id", "k", "name", "unit", "freq", "s", "start", "end", "basis", "est", "stats", "closed", "dp")}
     return out
 
 
@@ -945,13 +971,39 @@ def write(doc, meta, metas, out_dir=None):
     st = stats_of(doc, meta)
     if st:
         meta["stats"] = st
+    with_dp(meta, doc["v"])
     with open(os.path.join(out_dir, f"{doc['id']}.json"), "w") as f:
         json.dump(doc, f, separators=(",", ":"))
     metas.append(meta)
     return True
 
 
+def dp_only(out_dir=None):
+    """Set or refresh `dp` on every entry of index.json from its own series file, and rewrite index.json and figures.json:
+    the same order, the same keys, `dp` last in an entry. It reads no raw file and writes no series file; a second run
+    changes nothing. Returns the number of entries whose `dp` changed."""
+    out_dir = out_dir or OUT
+    index_path = os.path.join(out_dir, "index.json")
+    with open(index_path) as f:
+        metas = json.load(f)
+    changed = 0
+    for m in metas:
+        before = m.get("dp")
+        m.pop("dp", None)
+        with open(os.path.join(out_dir, f"{m['id']}.json")) as f:
+            with_dp(m, json.load(f)["v"])
+        changed += m.get("dp") != before
+    with open(index_path, "w") as f:
+        json.dump(metas, f, separators=(",", ":"))
+    with open(os.path.join(out_dir, "figures.json"), "w") as f:
+        json.dump(figures_of(metas), f, separators=(",", ":"))
+    return changed
+
+
 def main():
+    if "--dp-only" in sys.argv[1:]:
+        print(dp_only(), "entries changed")
+        return
     os.makedirs(OUT, exist_ok=True)
     pink_path, eia_dir = sys.argv[1], sys.argv[2]
     annual_path = sys.argv[3] if len(sys.argv) > 3 else ANNUAL_XLSX
@@ -987,11 +1039,16 @@ def main():
             old = json.load(f)
         for m in old:
             if m["id"] not in have and os.path.exists(os.path.join(OUT, f"{m['id']}.json")):
-                if "stats" not in m and m["freq"] in ("D", "M"):
+                need_stats = "stats" not in m and m["freq"] in ("D", "M")
+                if need_stats or "dp" not in m:
                     with open(os.path.join(OUT, f"{m['id']}.json")) as f:
-                        st = stats_of(json.load(f), m)
-                    if st:
-                        m["stats"] = st
+                        old_doc = json.load(f)
+                    if need_stats:
+                        st = stats_of(old_doc, m)
+                        if st:
+                            m["stats"] = st
+                    if "dp" not in m:
+                        with_dp(m, old_doc["v"])
                 metas.append(m)
     ids = {m["id"] for m in metas}
     for m in metas:
@@ -1007,6 +1064,9 @@ def main():
     # later never takes that place from the original benchmark
     metas.sort(key=order_key)
     mark_closed(metas)
+    for m in metas:
+        if "dp" in m:
+            m["dp"] = m.pop("dp")  # last in the entry, where --dp-only puts it: the two ways of writing the index agree byte for byte
     with open(old_path, "w") as f:
         json.dump(metas, f, separators=(",", ":"))
     with open(os.path.join(OUT, "figures.json"), "w") as f:

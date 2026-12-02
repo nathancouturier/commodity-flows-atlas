@@ -7,6 +7,7 @@ import { signal } from '@preact/signals';
 import type { Family, PriceSeries, PriceSeriesMeta } from '../types';
 import { commodityMeta, load } from './data';
 import { FAMILY_LABEL } from './format';
+import { fmtPrice, fmtSeriesValue } from './priceFormat';
 import { historyOpen, priceDrawer, commodity } from './store';
 
 /** A spread or ratio is built in the browser from two series of the same frequency: `spread` names the legs. */
@@ -342,28 +343,8 @@ export function fmtObsDate(t: number, freq: 'D' | 'M' | 'A'): string {
   return freq === 'M' ? `${MON[d.getUTCMonth()]} ${y}` : `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${y}`;
 }
 
-const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-const nf3 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-
-/** Price formatting: 2 decimals (3 below 1), no decimals from 10,000. */
-export function fmtPrice(v: number | null | undefined): string {
-  if (v == null || Number.isNaN(v)) return '—';
-  const a = Math.abs(v);
-  if (a >= 10000) return nf0.format(v);
-  if (a < 1) return nf3.format(v);
-  return nf2.format(v);
-}
-
-/**
- * A value as its series gives it. An annual series is shown with the decimals of the published number (USGS gives 9,000,
- * not 9,000.00, and 4.5, not 4.50); the other series use the usual price format.
- */
-export function fmtSeriesValue(m: { freq: string }, v: number | null | undefined): string {
-  if (v == null || Number.isNaN(v) || !isAnnualSeries(m)) return fmtPrice(v);
-  const dec = Math.min(6, (String(v).split('.')[1] ?? '').length);
-  return new Intl.NumberFormat('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v);
-}
+// the price format is in priceFormat.ts (pure, so that a test loads it); every importer of this file keeps its import
+export { fmtPrice, fmtSeriesValue };
 
 export function fmtPct(p: number): string {
   return `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p).toFixed(Math.abs(p) >= 100 ? 0 : 1)}%`;
@@ -536,6 +517,8 @@ export function spreadMetas(idx = priceIndex.value): PriceMeta[] {
       basis: `Arithmetic on two published series, computed here wherever both have a value: ${a.name} ${d.kind === 'diff' ? 'minus' : 'divided by'} ${b.name}. ${a.name}: ${a.basis ?? 'see the series'} ${b.name}: ${b.basis ?? 'see the series'}`,
       breaks: brk.length ? brk : undefined,
       annual: mergeRuns(a.annual, b.annual),
+      // a difference has the decimals of the finer leg; a ratio has none, so it prints as a price does
+      dp: d.kind === 'diff' && a.dp != null && b.dp != null ? Math.max(a.dp, b.dp) : undefined,
       spread: { a: a.id, b: b.id, kind: d.kind },
     });
   }

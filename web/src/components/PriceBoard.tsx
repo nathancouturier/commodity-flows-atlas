@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { basisSuffix } from '../lib/credit';
 import { sourceLabel, sources } from '../lib/data';
-import { GROUP_LABEL, GROUP_ORDER, FREQ_WORD, fmtPct, fmtPrice, groupOf, isLate, priceIndex, type PriceGroup, type PriceMeta } from '../lib/prices';
+import { GROUP_LABEL, GROUP_ORDER, FREQ_WORD, fmtPct, fmtSeriesValue, groupOf, isLate, priceIndex, type PriceGroup, type PriceMeta } from '../lib/prices';
 import { fmtDate, loadStatus, type Freshness } from '../lib/status';
 import { FAMILY_COLOR } from '../lib/format';
 import { CloseIcon } from './ui';
@@ -199,7 +199,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
                         </small>
                       </th>
                       <td class="pb-last num" title={late ? `No value since ${fmtDate(st.last.t)}: this series is late` : undefined}>
-                        {fmtPrice(st.last.v)}
+                        {fmtSeriesValue(m, st.last.v)}
                         <small>
                           {fmtDate(st.last.t)}
                           {late ? ' · late' : ''}
@@ -210,7 +210,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
                           <Change v={st.chg?.[c.key as 'w' | 'm' | 'q' | 'ytd' | 'y']} />
                         </td>
                       ))}
-                      <td class="pb-num pb-c-rng" title={st.rng ? `52-week range ${fmtPrice(st.rng.lo)} to ${fmtPrice(st.rng.hi)}` : undefined}>
+                      <td class="pb-num pb-c-rng" title={st.rng ? `52-week range ${fmtSeriesValue(m, st.rng.lo)} to ${fmtSeriesValue(m, st.rng.hi)}` : undefined}>
                         {st.rng?.pos == null ? (
                           <span class="pb-none">—</span>
                         ) : (

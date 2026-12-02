@@ -36,7 +36,6 @@ import {
   isLate,
   monthlyFrom,
   periodStats,
-  fmtPrice,
   fmtSeriesValue,
   loadPriceIndex,
   loadSeries,
@@ -1153,7 +1152,7 @@ function periodRow(d: LoadedSeries, color: string, p: ParsedDate): Row {
   ]
     .filter(Boolean)
     .join(' · ') || null;
-  if (f === 'M' && p.precision === 'month') return { ...row, label: obsLabel(d, st.min.i), value: fmtPrice(st.avg), num: st.avg, post };
+  if (f === 'M' && p.precision === 'month') return { ...row, label: obsLabel(d, st.min.i), value: fmtSeriesValue(d.meta, st.avg), num: st.avg, post };
   const on = (i: number) => fmtObsDate(d.x[i], f);
   return {
     ...row,
@@ -1164,9 +1163,9 @@ function periodRow(d: LoadedSeries, color: string, p: ParsedDate): Row {
       : f === 'M'
         ? `${name} average of ${plural(st.n, monthlyWord(d.meta))}`
         : `${name} average`,
-    value: fmtPrice(st.avg),
+    value: fmtSeriesValue(d.meta, st.avg),
     num: st.avg,
-    detail: allAnnual ? null : `low ${fmtPrice(st.min.v)} (${on(st.min.i)}) · high ${fmtPrice(st.max.v)} (${on(st.max.i)})${f === 'M' ? '' : ` · ${plural(st.n, 'daily price')}`}`,
+    detail: allAnnual ? null : `low ${fmtSeriesValue(d.meta, st.min.v)} (${on(st.min.i)}) · high ${fmtSeriesValue(d.meta, st.max.v)} (${on(st.max.i)})${f === 'M' ? '' : ` · ${plural(st.n, 'daily price')}`}`,
     post,
     sparse,
   };

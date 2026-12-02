@@ -6,6 +6,7 @@ Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_*.py"
 """
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -987,6 +988,209 @@ class FiguresFile(unittest.TestCase):
         for k in ("bauxite", "rare-earths", "cobalt"):
             self.assertEqual(figures[k]["id"], P.OPENS_ON[k])
             self.assertEqual(figures[k]["freq"], "A")
+
+
+def fraction_digits(v):
+    """The decimals of a number as the test counts them: the digits after the point of its text, once rounded to nine."""
+    return len(f"{v:.9f}".rstrip("0").partition(".")[2])
+
+
+def observations(name):
+    """{period: value} of a series file, the values that exist (a month by its index, a day by its number)."""
+    doc = jload(name + ".json")
+    if doc["freq"] == "D":
+        return {d: v for d, v in zip(doc["d"], doc["v"]) if v is not None}
+    y, mo = int(doc["start"][:4]), int(doc["start"][5:7])
+    return {y * 12 + mo - 1 + i: v for i, v in enumerate(doc["v"]) if v is not None}
+
+
+def file_decimals(name):
+    """The largest number of decimals in a series file, or None above three (the test's own count)."""
+    top = max(fraction_digits(v) for v in jload(name + ".json")["v"] if v is not None)
+    return top if top <= 3 else None
+
+
+class PublishedDecimals(unittest.TestCase):
+    """`dp`: the decimals a series publishes, written by the builder and read by the site to print a price."""
+
+    def test_the_largest_count_of_the_series_wins(self):
+        self.assertEqual(P.decimals_of([3061, 3055.5, 3050.25]), 2)
+        self.assertEqual(P.decimals_of([1.019, 2.5, 3]), 3)
+
+    def test_none_and_integers_and_x_dot_zero_count_nothing(self):
+        self.assertEqual(P.decimals_of([None, 511, None, 496]), 0)
+        self.assertEqual(P.decimals_of([None, 3061.0, 1100.0]), 0)
+        self.assertEqual(P.decimals_of([None, 3061.0, 1100.5]), 1)
+
+    def test_the_float_noise_of_a_sum_is_not_a_decimal(self):
+        self.assertEqual(P.decimals_of([0.1 + 0.2]), 1)  # 0.30000000000000004
+        self.assertEqual(P.decimals_of([0.30000000000000004, 2.0]), 1)
+        # without round(v, 9) it would count seventeen
+        self.assertGreater(len(repr(0.1 + 0.2).partition(".")[2]), 9)
+
+    def test_more_than_three_decimals_gives_none(self):
+        six = [0.123456, 1.5, None, 2.0]
+        self.assertIsNone(P.decimals_of(six))
+        self.assertEqual(P.decimals_of([0.001, 1.5]), 3)
+        self.assertIsNone(P.decimals_of([0.0001]))
+        self.assertIsNone(P.decimals_of([1e-05, 2]))
+
+    def test_a_list_with_no_number_gives_none(self):
+        self.assertIsNone(P.decimals_of([]))
+        self.assertIsNone(P.decimals_of([None, None]))
+
+    def test_negative_values_count_like_the_others(self):
+        self.assertEqual(P.decimals_of([-36.98, 20.0]), 2)
+
+    def test_write_sets_dp_from_the_document_it_writes(self):
+        doc = {"id": "t-m", "freq": "M", "start": "2020-01", "v": [round(100 + i * 0.25, 2) for i in range(30)]}
+        with tempfile.TemporaryDirectory() as d:
+            metas = []
+            meta = {"id": "t-m", "k": "copper", "name": "t", "unit": "USD/t", "freq": "M", "s": "wb-pink", "start": "2020-01", "end": "2022-06"}
+            self.assertTrue(P.write(doc, meta, metas, d))
+            self.assertEqual(metas[0]["dp"], 2)
+            doc6 = {"id": "t6-m", "freq": "M", "start": "2020-01", "v": [round(1 + i * 0.000001, 6) for i in range(30)]}
+            meta6 = {"id": "t6-m", "k": "copper", "name": "t", "unit": "index", "freq": "M", "s": "wb-pink", "start": "2020-01", "end": "2022-06", "dp": 2}
+            self.assertTrue(P.write(doc6, meta6, metas, d))
+            self.assertNotIn("dp", metas[1])  # a stale dp does not survive a series that now has more than three decimals
+
+    def test_the_figure_of_a_commodity_carries_dp(self):
+        m = {"id": "t-m", "k": "copper", "name": "t", "unit": "USD/t", "freq": "M", "s": "wb-pink", "start": "2020-01", "end": "2022-06",
+             "stats": {"last": {"v": 1.5, "t": "2022-06"}}, "dp": 1}
+        self.assertEqual(P.figures_of([m])["copper"]["dp"], 1)
+
+    def test_every_dp_of_the_index_is_what_its_file_holds_when_it_has_one(self):
+        # a series without `dp` is allowed (the web prints it as a price): presence is not asserted
+        for m in jload("index.json"):
+            if "dp" in m:
+                self.assertEqual(m["dp"], file_decimals(m["id"]), m["id"])
+                self.assertEqual(m["dp"], P.decimals_of(jload(m["id"] + ".json")["v"]), m["id"])
+            self.assertIn(m.get("dp"), (None, 0, 1, 2, 3), m["id"])
+
+    def test_a_series_that_holds_more_than_three_decimals_has_no_dp(self):
+        for m in jload("index.json"):
+            if file_decimals(m["id"]) is None:
+                self.assertNotIn("dp", m, m["id"])
+
+    def test_the_figures_carry_the_dp_of_their_entry(self):
+        by = {m["id"]: m for m in jload("index.json")}
+        for k, f in jload("figures.json").items():
+            self.assertEqual(f.get("dp"), by[f["id"]].get("dp"), k)
+
+    def test_dp_is_the_last_key_of_an_entry(self):
+        for m in jload("index.json"):
+            if "dp" in m:
+                self.assertEqual(list(m)[-1], "dp", m["id"])
+
+    def test_a_difference_of_two_series_fits_the_larger_dp_of_its_legs(self):
+        # the rule of lib/prices.ts spreadMetas: a difference takes the larger dp of its two legs, a ratio none; read from the source of the site and the files
+        with open(os.path.join(ROOT, "web", "src", "lib", "prices.ts"), encoding="utf-8") as f:
+            src = f.read()
+        legs = re.findall(r"kind: 'diff', a: '([a-z0-9-]+)', b: '([a-z0-9-]+)'", src)
+        self.assertTrue(legs)
+        self.assertIn("d.kind === 'diff' && a.dp != null && b.dp != null ? Math.max(a.dp, b.dp) : undefined", src)
+        by = {m["id"]: m for m in jload("index.json")}
+        checked = 0
+        for a, b in legs:
+            if "dp" not in by.get(a, {}) or "dp" not in by.get(b, {}) or by[a]["freq"] != by[b]["freq"] or by[a]["unit"] != by[b]["unit"]:
+                continue
+            va, vb = observations(a), observations(b)
+            for key, x in va.items():
+                if key in vb:
+                    self.assertLessEqual(fraction_digits(x - vb[key]), max(by[a]["dp"], by[b]["dp"]), (a, b, key))
+            checked += 1
+        self.assertTrue(checked, "no difference with a dp on both legs to check")
+
+
+class DpOnly(unittest.TestCase):
+    """--dp-only: the index and the figures get `dp` from the series files, nothing else changes, and a second run changes nothing."""
+
+    IDS = ("aluminium-m", "gscpi-m", "usgs-palladium-a")
+
+    def make(self, d):
+        """A folder with the index cut to three entries stripped of dp, their series files, and the figures as they were."""
+        idx = [{k: v for k, v in m.items() if k != "dp"} for m in jload("index.json") if m["id"] in self.IDS]
+        self.assertEqual(sorted(m["id"] for m in idx), sorted(self.IDS))
+        for m in idx:
+            with open(os.path.join(DATA, m["id"] + ".json"), "rb") as f, open(os.path.join(d, m["id"] + ".json"), "wb") as g:
+                g.write(f.read())
+        with open(os.path.join(d, "index.json"), "w") as f:
+            json.dump(idx, f, separators=(",", ":"))
+        with open(os.path.join(d, "figures.json"), "w") as f:
+            json.dump(P.figures_of(idx), f, separators=(",", ":"))
+        return idx
+
+    def read(self, d, name):
+        with open(os.path.join(d, name), "rb") as f:
+            return f.read()
+
+    def test_it_adds_dp_and_only_dp_and_a_second_run_changes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            before = self.make(d)
+            series = {m["id"]: self.read(d, m["id"] + ".json") for m in before}
+            self.assertEqual(P.dp_only(d), 2)  # gscpi-m holds six decimals and gets none
+            index = json.loads(self.read(d, "index.json"))
+            self.assertEqual([m["id"] for m in index], [m["id"] for m in before])
+            for old, new in zip(before, index):
+                self.assertEqual({k: v for k, v in new.items() if k != "dp"}, old)
+                if "dp" in new:
+                    self.assertEqual(list(new)[-1], "dp")
+            by = {m["id"]: m for m in index}
+            self.assertEqual(by["aluminium-m"]["dp"], file_decimals("aluminium-m"))
+            self.assertEqual(by["usgs-palladium-a"]["dp"], file_decimals("usgs-palladium-a"))
+            self.assertNotIn("dp", by["gscpi-m"])
+            figures = json.loads(self.read(d, "figures.json"))
+            for k, f in figures.items():
+                self.assertEqual(f.get("dp"), by[f["id"]].get("dp"), k)
+            for m in before:
+                self.assertEqual(self.read(d, m["id"] + ".json"), series[m["id"]], "a series file was written")
+            first = (self.read(d, "index.json"), self.read(d, "figures.json"))
+            self.assertEqual(P.dp_only(d), 0)
+            self.assertEqual((self.read(d, "index.json"), self.read(d, "figures.json")), first)
+            self.assertEqual(sorted(os.listdir(d)), sorted(["index.json", "figures.json"] + [m["id"] + ".json" for m in before]))
+
+    def test_a_stale_dp_is_refreshed_and_a_dp_that_no_longer_applies_is_removed(self):
+        with tempfile.TemporaryDirectory() as d:
+            idx = self.make(d)
+            idx[0] = {"dp": 3, **idx[0]}  # aluminium holds none; a dp in the middle of the entry goes back to the end of it
+            idx[1]["dp"] = 2  # gscpi-m holds six
+            with open(os.path.join(d, "index.json"), "w") as f:
+                json.dump(idx, f, separators=(",", ":"))
+            P.dp_only(d)
+            by = {m["id"]: m for m in json.loads(self.read(d, "index.json"))}
+            self.assertEqual(by["aluminium-m"]["dp"], file_decimals("aluminium-m"))
+            self.assertEqual(list(by["aluminium-m"])[-1], "dp")
+            self.assertNotIn("dp", by["gscpi-m"])
+
+    def test_the_command_line_flag_is_read_before_the_paths(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.make(d)
+            saved = (P.OUT, sys.argv)
+            P.OUT, sys.argv = d, ["build_prices.py", "--dp-only"]
+            try:
+                with open(os.devnull, "w") as dn, __import__("contextlib").redirect_stdout(dn):
+                    P.main()
+            finally:
+                P.OUT, sys.argv = saved
+            self.assertIn("dp", json.loads(self.read(d, "index.json"))[0])
+            self.assertEqual(sorted(os.listdir(d)), sorted(["index.json", "figures.json"] + [i + ".json" for i in self.IDS]))
+
+    def test_the_series_the_run_did_not_rebuild_get_dp_from_their_file(self):
+        # main() keeps the entries of series that failed this run (no raw input here: every input is missing) and gives them dp from their file
+        with tempfile.TemporaryDirectory() as d:
+            idx = self.make(d)
+            saved = (P.OUT, P.usgs_file, P.freight_series, sys.argv)
+            P.OUT, P.usgs_file, P.freight_series, sys.argv = d, (lambda _d: None), (lambda *a, **k: []), ["build_prices.py", os.path.join(d, "no-pink.xlsx"), os.path.join(d, "no-eia")]
+            try:
+                with open(os.devnull, "w") as dn, __import__("contextlib").redirect_stdout(dn):
+                    P.main()
+            finally:
+                P.OUT, P.usgs_file, P.freight_series, sys.argv = saved
+            by = {m["id"]: m for m in json.loads(self.read(d, "index.json"))}
+            self.assertEqual(sorted(by), sorted(self.IDS))
+            self.assertEqual(by["aluminium-m"]["dp"], file_decimals("aluminium-m"))
+            self.assertNotIn("dp", by["gscpi-m"])
+            self.assertEqual(list(by["aluminium-m"])[-1], "dp")
 
 
 if __name__ == "__main__":
