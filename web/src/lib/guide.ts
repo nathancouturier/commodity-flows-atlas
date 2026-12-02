@@ -167,7 +167,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'legend-history',
         term: 'History line',
-        text: 'While a year of the History timeline is open, the legend adds a line about the assets that are not open yet.',
+        text: 'While a year of the History timeline is open and the Infrastructure layer is on, the legend adds a line about the assets that are not open yet.',
         covers: 'legend:history',
       },
     ],
@@ -179,7 +179,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'units-reading',
         term: 'Reading a unit',
-        text: 'A unit is a base, optionally followed by a symbol that names what is counted: “kt Cu” counts copper in thousand tonnes.',
+        text: 'A unit is a base, optionally followed by a symbol that names what is counted: “kt Cu” counts copper in thousand tonnes. Uranium is written “tU”, tonnes of uranium, with no space.',
         covers: 'units:reading',
       },
     ],
@@ -221,7 +221,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'map:country',
         term: 'Country',
-        text: 'Clicking a country opens its page and isolates it: only its lanes, routes and assets stay drawn. Close details, or a click on empty sea, closes the page and returns the whole map.',
+        text: 'Clicking a country opens its page and isolates it: only its lanes, routes and assets stay drawn. The Close details button, or a click on empty sea, closes the page and returns the whole map.',
         covers: 'map:country',
       },
       {
@@ -245,7 +245,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'page:actions',
         term: 'Page actions',
-        text: 'The header of a page holds Copy link, which copies the address of the page, Copy citation, which copies the name of the page, the sources of the blocks open on it, its address and the date of access, and Report an error on this page, which opens a GitHub issue form with the address of the page. Close details closes the page.',
+        text: 'The header of a page holds Copy link, which copies the address of the page, Copy citation, which copies the name of the page, the sources of the blocks open on it, its address and the date of access, and Report an error on this page, which opens a GitHub issue form with the address of the page. The Close details button closes the page.',
         covers: 'page:actions',
       },
       {
@@ -269,13 +269,13 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'prices:drawer',
         term: 'Price explorer',
-        text: 'The price explorer is a drawer along the bottom edge with a chart of the series chosen: Add series opens a picker with a search field, up to a limit that the button shows when it is reached. The range buttons and a drag across the chart zoom it, and a double-click shows the whole series. Under the chart are the last value, the change, the low and the high of the range shown, a readout that follows the pointer or the date typed in the Date field, and a note on what each price measures.',
+        text: 'The price explorer is a drawer along the bottom edge with a chart of the series chosen: the Add series button opens a picker with a search field, up to a limit that the button shows when it is reached. The range buttons and a drag across the chart zoom it, and a double-click shows the whole series. Under the chart are the last value, the change, the low and the high of the range shown, a readout that follows the pointer or the date typed in the Date field, and a note on what each price measures.',
         covers: 'prices:drawer',
       },
       {
         id: 'history:controls',
         term: 'History timeline',
-        text: 'The History timeline is a bar along the bottom edge with a year slider and ticks for the events. Play animation steps through the years up to the last year of the flow data, and Pause animation stops it; Previous event and Next event step through the ticks and open the page of each event. It shares the bottom edge with the price explorer, and opening one closes the other.',
+        text: 'The History timeline is a bar along the bottom edge with a year slider and ticks for the events. The Play animation button steps through the years up to the last year of the flow data, and the Pause animation button stops it; the Previous event and Next event buttons step through the ticks and open the page of each event. It shares the bottom edge with the price explorer, and opening one closes the other.',
         covers: 'history:controls',
       },
       {
@@ -330,8 +330,8 @@ export const GUIDE: GuideSection[] = [
         steps: [
           'In the Search field it clears the field and the kind chosen, closes the list and leaves the field. A page or a price explorer behind it stays open. On a phone it closes the search from the field, from Cancel and from the kind chip alike.',
           'In the About window it closes the window and nothing behind it. On the Quality tab an open reason closes first and the window with the next press.',
-          'In a Controls dropdown it folds that dropdown. A page behind it stays open, and a price explorer behind it closes too.',
-          'Anywhere else it closes the layers one for each press, in this order: the series picker of the price explorer, the price explorer, the page, the History timeline. With the price board open, the board closes together with the price explorer.',
+          'In a Controls dropdown it folds that dropdown. A page or a price explorer behind it stays open.',
+          'Anywhere else it closes the layers one for each press, in this order: the series picker of the price explorer, the price explorer, the page, the History timeline. With the price board open, the board closes first.',
         ],
       },
       {
@@ -365,7 +365,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'key:year',
         term: 'On the Year slider',
-        text: 'The slider takes the keys a browser gives a range input: the left and down arrow keys set an earlier year and the right and up arrow keys a later one, Page Down and Page Up move by several years, Home sets the first year and End the last. The address holds the year set. Escape closes the timeline from the slider.',
+        text: 'The slider takes the keys a browser gives a range input: the left and down arrow keys set an earlier year and the right and up arrow keys a later one, Page Down and Page Up move by a larger step, Home sets the first year and End the last. The address holds the year set. Escape closes the timeline from the slider.',
         covers: 'key:year',
         keys: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'],
         native: true,

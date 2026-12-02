@@ -475,7 +475,7 @@ GROUPS.push([
     const colour = async (hash) => {
       await go(s, hash, 5000);
       const dd = await openDd(p, 'Colour countries by');
-      return dd.locator('button[role=radio]').evaluateAll((es) => es.map((e) => [e.textContent.trim(), e.disabled, e.title]));
+      return dd.locator('[role=group] button').evaluateAll((es) => es.map((e) => [e.textContent.trim(), e.disabled, e.title]));
     };
     const none = await colour('');
     const cu = await colour('#c=copper&m=production');
@@ -859,10 +859,10 @@ GROUPS.push([
     // the address restores the view in a new window
     const wanted = '#f=metals&c=copper&m=exports&y=2007&sel=country:CHL';
     const a = await scene(browser, 1440, 900, wanted, { wait: 8000 });
-    const first = await a.p.evaluate(() => ({ hash: decodeURIComponent(location.hash), page: document.querySelector('aside.detail-panel.open .detail-title')?.textContent.trim() ?? null, year: document.querySelector('.tl input[aria-label=Year]')?.value ?? null, colour: [...document.querySelectorAll('button[role=radio][aria-checked=true]')].map((e) => e.textContent.trim()).join(',') }));
+    const first = await a.p.evaluate(() => ({ hash: decodeURIComponent(location.hash), page: document.querySelector('aside.detail-panel.open .detail-title')?.textContent.trim() ?? null, year: document.querySelector('.tl input[aria-label=Year]')?.value ?? null, colour: [...document.querySelectorAll('[role=group][aria-label="Colour countries by"] button[aria-pressed=true]')].map((e) => e.textContent.trim()).join(',') }));
     await a.ctx.close();
     const b = await scene(browser, 1440, 900, first.hash, { wait: 8000 });
-    const second = await b.p.evaluate(() => ({ hash: decodeURIComponent(location.hash), page: document.querySelector('aside.detail-panel.open .detail-title')?.textContent.trim() ?? null, year: document.querySelector('.tl input[aria-label=Year]')?.value ?? null, colour: [...document.querySelectorAll('button[role=radio][aria-checked=true]')].map((e) => e.textContent.trim()).join(',') }));
+    const second = await b.p.evaluate(() => ({ hash: decodeURIComponent(location.hash), page: document.querySelector('aside.detail-panel.open .detail-title')?.textContent.trim() ?? null, year: document.querySelector('.tl input[aria-label=Year]')?.value ?? null, colour: [...document.querySelectorAll('[role=group][aria-label="Colour countries by"] button[aria-pressed=true]')].map((e) => e.textContent.trim()).join(',') }));
     await b.ctx.close();
     say('page:link', 'opened an address with a family, a commodity, a colouring, a year and a country page; opened the address the app then showed in a new window', { requested: wanted, first, second }, JSON.stringify(first) === JSON.stringify(second) && /f=metals/.test(first.hash) && /c=copper/.test(first.hash) && /m=exports/.test(first.hash) && /y=2007/.test(first.hash) && /sel=country:CHL/.test(first.hash) && first.page === 'Chile');
     // sources under figures: a commodity, a country, a lane, a route, a chokepoint, a vessel class
@@ -1533,7 +1533,9 @@ GROUPS.push([
       ['1b', 'x: a dropdown open, the focus on a control in it', '', async (p) => { await dd(p, 0); await p.evaluate(() => document.querySelector('details.dd[open] .dd-body button, details.dd[open] .dd-body input')?.focus()); await p.waitForTimeout(200); }, [[]]],
       ['1c', 'x: a page open and a dropdown open with the focus in it', PAGE, async (p) => dd(p, 1), [['page'], []]],
       ['2', 'a dropdown open, then Prices and the series picker (the focus is in the picker field)', '', async (p) => { await dd(p, 0); await prices(p); await picker(p); }, [['dropdown', 'explorer'], ['dropdown']]],
-      ['2b', 'x: Prices and the picker open, then the focus on a dropdown summary', '', async (p) => { await prices(p); await picker(p); await dd(p, 0); }, [[]]],
+      ['2b', 'x: Prices and the picker open, then the focus on a dropdown summary', '', async (p) => { await prices(p); await picker(p); await dd(p, 0); }, [['explorer'], []]],
+      ['2c', 'x: the price explorer, then a dropdown open with the focus on its summary', '#c=copper&m=production', async (p) => { await prices(p); await dd(p, 1); }, [['explorer'], []]],
+      ['2d', 'x: a page and the price explorer, then a dropdown open with the focus on its summary', PAGE, async (p) => { await prices(p); await dd(p, 1); }, [['page', 'explorer'], ['page'], []]],
       ['3', 'Search with a query and its list open', '', async (p) => typeIn(p, 'cop'), [[]]],
       ['3b', 'x: a page open, Search with a query', PAGE, async (p) => typeIn(p, 'cop'), [['page'], []]],
       ['3d', 'x: the price explorer open, Search with a query', '#c=copper&m=production', async (p) => { await prices(p); await typeIn(p, 'cop'); }, [['explorer'], []]],
@@ -1541,8 +1543,9 @@ GROUPS.push([
       ['4', 'Search with a kind chosen (a chip)', '', async (p) => { await p.click('.search input'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(700); }, [[]]],
       ['4b', 'x: a kind chosen and a query typed', '', async (p) => { await p.click('.search input'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(500); await p.keyboard.type('cop'); await p.waitForTimeout(700); }, [[]]],
       ['5', 'the price explorer with its series picker open', '#c=copper&m=production', async (p) => { await prices(p); await picker(p); }, [['explorer'], []]],
-      ['6', 'the price explorer with the price board open', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); }, [[]]],
-      ['6b', 'x: the price board open, the focus on a button of the board', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); await p.evaluate(() => document.querySelector('.pb button')?.focus()); await p.waitForTimeout(200); }, [[]]],
+      ['6', 'the price explorer with the price board open', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); }, [['explorer'], []]],
+      ['6c', 'x: a page and the price explorer with the price board open', PAGE, async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); }, [['page', 'explorer'], ['page'], []]],
+      ['6b', 'x: the price board open, the focus on a button of the board', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); await p.evaluate(() => document.querySelector('.pb button')?.focus()); await p.waitForTimeout(200); }, [['explorer'], []]],
       ['7', 'the price explorer alone', '#c=copper&m=production', async (p) => prices(p), [[]]],
       ['8', 'a page alone, opened by the address', PAGE, async () => {}, [[]]],
       ['8b', 'x: a page alone, opened with Enter on a Search result', '', async (p) => { await typeIn(p, 'copper'); await p.keyboard.press('Enter'); await p.waitForTimeout(3000); }, [['search'], []]],
