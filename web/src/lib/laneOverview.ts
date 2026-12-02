@@ -99,50 +99,71 @@ const isPoint = (p: unknown): boolean => Array.isArray(p) && p.length === 2 && p
 const transitComplete = (t: unknown): boolean => t === undefined || (isObj(t) && isStr(t.port));
 
 /**
- * A lane that holds every field the layer reads when it draws it from the overview (map/modules/lanes.ts, `laneLabel` and the loop of `draw`): the ids and
+ * The first field of a lane that the layer cannot draw from, or null for a lane that holds every field the layer reads when it draws it from the overview (map/modules/lanes.ts, `laneLabel` and the loop of `draw`): the ids and
  * ends (`id`, `k`, `o`, `d`), the line (`g`), the passages and vessel classes (`via`, `vclass`), the days, the share and the latest figure with its unit, year
  * and source (`flow.v`, `flow.u`, `flow.y`, `flow.s`). Absent is accepted where the layer itself treats the field as optional: `set` (no set is the main
  * set), `mode` (no mode is sea), `transit` and `transit2` (only a landlocked end has one, and then `port`), `flow.est` and `flow.n` (read with a default
  * by `atlasKind`). `hist` and the fields of a past year are read only for a past year, which takes the full lane files, and the rest of the lane (ports of
  * the ends, distance, options, notes) is not read by the layer.
  */
-function laneComplete(l: unknown): boolean {
-  if (!isObj(l) || !isStr(l.id) || !isStr(l.k) || !isStr(l.o) || !isStr(l.d)) return false;
-  if (!isObj(l.flow) || !isNum(l.flow.v) || !isStr(l.flow.u) || !isStr(l.flow.s)) return false;
-  if (!isNum(l.flow.y) && !isStr(l.flow.y)) return false; // `Fig.y` is a year or a period label, and the tooltip prints it as it is
-  if (l.flow.est !== undefined && typeof l.flow.est !== 'boolean') return false;
-  if (l.flow.n !== undefined && !isStr(l.flow.n)) return false;
-  if (!isNum(l.days) || !(l.share === null || isNum(l.share))) return false;
-  if (!strList(l.via) || !strList(l.vclass)) return false;
-  if (!Array.isArray(l.g) || l.g.length < 2 || !l.g.every(isPoint)) return false;
-  if (l.set !== undefined && !isStr(l.set)) return false;
-  if (l.mode !== undefined && !isStr(l.mode)) return false;
-  return transitComplete(l.transit) && transitComplete(l.transit2);
+function laneIssue(l: unknown): string | null {
+  if (!isObj(l)) return 'not an object';
+  for (const k of ['id', 'k', 'o', 'd']) if (!isStr(l[k])) return k;
+  if (!isObj(l.flow)) return 'flow';
+  for (const k of ['u', 's']) if (!isStr(l.flow[k])) return `flow.${k}`;
+  if (!isNum(l.flow.v)) return 'flow.v';
+  if (!isNum(l.flow.y) && !isStr(l.flow.y)) return 'flow.y'; // `Fig.y` is a year or a period label, and the tooltip prints it as it is
+  if (l.flow.est !== undefined && typeof l.flow.est !== 'boolean') return 'flow.est';
+  if (l.flow.n !== undefined && !isStr(l.flow.n)) return 'flow.n';
+  if (!isNum(l.days)) return 'days';
+  if (!(l.share === null || isNum(l.share))) return 'share';
+  for (const k of ['via', 'vclass']) if (!strList(l[k])) return k;
+  if (!Array.isArray(l.g) || l.g.length < 2 || !l.g.every(isPoint)) return 'g';
+  for (const k of ['set', 'mode']) if (l[k] !== undefined && !isStr(l[k])) return k;
+  for (const k of ['transit', 'transit2']) if (!transitComplete(l[k])) return `${k}.port`;
+  return null;
 }
 
 /** The ports a lane names as `transit` / `transit2`, whose names the tooltip prints ("Sea via"). */
 const transitPortIds = (l: unknown): string[] => [(l as Lane).transit, (l as Lane).transit2].filter((t) => t !== undefined).map((t) => t!.port);
 
 /**
- * An entry that holds every field the layer reads from a lane file, and complete lanes, and, for each transit port a lane names, that port with its name
- * (the tooltip would print the port's id otherwise).
+ * The first thing an entry lacks of what the layer reads from a lane file (a field, or a lane with its field), or null for an entry that holds every field, complete lanes,
+ * and, for each transit port a lane names, that port with its name (the tooltip would print the port's id otherwise).
  */
-function entryComplete(e: unknown): boolean {
-  if (!isObj(e) || !isStr(e.group) || !isStr(e.k) || !isStr(e.unit) || !isStr(e.s)) return false;
-  if (e.label != null && !isStr(e.label)) return false;
-  if (typeof e.y !== 'number' || !Number.isFinite(e.scaleMaxMt)) return false;
-  if (!Array.isArray(e.years) || !Array.isArray(e.seaborne) || !isObj(e.ports) || !Array.isArray(e.lanes)) return false;
+function entryIssue(e: unknown): string | null {
+  if (!isObj(e)) return 'not an object';
+  for (const k of ['group', 'k', 'unit', 's']) if (!isStr(e[k])) return k;
+  if (e.label != null && !isStr(e.label)) return 'label';
+  if (typeof e.y !== 'number') return 'y';
+  if (!Number.isFinite(e.scaleMaxMt)) return 'scaleMaxMt';
+  for (const k of ['years', 'seaborne', 'lanes']) if (!Array.isArray(e[k])) return k;
+  if (!isObj(e.ports)) return 'ports';
   const ports = e.ports;
-  return e.lanes.every((l) => laneComplete(l) && transitPortIds(l).every((id) => Object.hasOwn(ports, id) && isObj(ports[id]) && isStr(ports[id].name)));
+  for (const [i, l] of (e.lanes as unknown[]).entries()) {
+    const of = (what: string): string => `${isObj(l) && isStr(l.id) ? l.id : `lane ${i}`}: ${what}`;
+    const why = laneIssue(l);
+    if (why) return of(why);
+    for (const id of transitPortIds(l)) if (!Object.hasOwn(ports, id) || !isObj(ports[id]) || !isStr(ports[id].name)) return of(`transit port ${id} is not in ports with a name`);
+  }
+  return null;
+}
+
+/** What is wrong with the answer of the overview file, naming the group, the lane and the field, or null when it is the overview: a list that holds, once, a complete entry for every group of `OVERVIEW`. */
+export function overviewIssue(ov: unknown): string | null {
+  if (!Array.isArray(ov)) return 'not a list';
+  for (const { group } of OVERVIEW) {
+    const hits = ov.filter((f) => isObj(f) && f.group === group);
+    if (hits.length !== 1) return `${group}: ${hits.length} entries`;
+    const why = entryIssue(hits[0]);
+    if (why) return `${group}: ${why}`;
+  }
+  return null;
 }
 
 /** The answer of the overview file is the overview: a list that holds, once, an entry for every group of `OVERVIEW`, each of them complete. */
 export function overviewComplete(ov: unknown): ov is OverviewEntry[] {
-  if (!Array.isArray(ov)) return false;
-  return OVERVIEW.every(({ group }) => {
-    const hits = ov.filter((f) => isObj(f) && f.group === group);
-    return hits.length === 1 && entryComplete(hits[0]);
-  });
+  return overviewIssue(ov) === null;
 }
 
 /**

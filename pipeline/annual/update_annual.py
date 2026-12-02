@@ -422,7 +422,12 @@ def src_external(opts):
     after = [sha256(f) for f in files]
     # the header of each FAO file the script downloaded, recorded with the download (common/cite.py reads it); it replaces the ones of the earlier download, so that no
     # citation is built from the date of a file that is no longer the one held
-    return {"changed": before != after, "note": "updated" if before != after else "unchanged", "state": {"fao_updated": cite.parse_record(out)}}
+    got = cite.parse_record(out)
+    was = (prev.get("state") or {}).get("fao_updated")
+    # files that did not change but whose recorded date did: the registry holds the citation of the date before, and only build-commodities rewrites it
+    moved = got != (was if isinstance(was, dict) else {})
+    note = "updated" if before != after else "files unchanged, the date of the FAO's files moved" if moved else "unchanged"
+    return {"changed": before != after or moved, "note": note, "state": {"fao_updated": got}}
 
 
 SOURCES = {"usda-psd": src_usda, "usgs-mcs": src_usgs, "eia-intl": src_eia, "baci": src_baci, "faostat-wna": src_external}

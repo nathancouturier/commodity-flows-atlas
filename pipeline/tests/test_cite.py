@@ -5,9 +5,10 @@ C2  no date is typed: the day accessed and the year of last update are the ones 
 C3  a fact the format needs that is recorded for the edition held gives no citation (the FAO's date of last update after a newer download, CEPII's date for another version, an EIA date that no file holds)
 C4  the EIA's acknowledgment: "Source: U.S. Energy Information Administration (Oct 2008)", with the month of a date the EIA itself gives (its page's, its file's) and never the day the atlas read a file
 C5  the registry's writer: `update_sources()` reads the status file and the file of editions, writes `cite`, takes it back when the fact goes, says in the licence text that the citation is not yet printed when its terms ask for one and it has none, and a second call changes nothing
-C6  the real registry: every `cite` is one the builder makes from what the repository records, its date is not later than the status file's, and an entry that carries one is one the builder knows
+C6  the real registry, in every state the jobs can leave it (the status file may be ahead of it): every `cite` is a text of the form of its kind for an entry the builder knows, the FAO's day accessed is not later than the status file's, and the whole text is the builder's wherever its facts are those the citation was written from
 C7  CEPII's citation: the producer, the dataset, the version, the date of last update and the licence, only for the version the date describes
 C8  the file of editions (pipeline/cache/source_editions.json): every fact has its edition, its date, the day it was read and how, and the dates agree with the header text kept beside them
+C9  the writer on today's state: from copies of the committed status file, file of editions, coal meta file and registry, `update_sources()` gives every `cite` the builder's text, and an entry that asks for one and has none says so
 
 Every file read is tracked, so the tests run on GitHub without the raw downloads.
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_cite.py"
@@ -391,6 +392,56 @@ class Writer(unittest.TestCase):
             self.assertNotIn("cite", self.read()["faostat"])
 
 
+class WriterOnCommittedState(unittest.TestCase):
+    """C9: the registry's writer on today's state: copies of the committed status file, file of editions, files of the coal meta and registry, in a temporary folder."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "commodities"))
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+        import build_commodities as B
+        import metcoal
+
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.cache = os.path.join(self.tmp, "cache")
+        os.makedirs(os.path.join(self.tmp, "_status"))
+        os.makedirs(self.cache)
+        shutil.copy(UPDATES, os.path.join(self.tmp, "_status", "updates.json"))
+        shutil.copy(REGISTRY, os.path.join(self.tmp, "sources.json"))
+        for name in ("source_editions.json", "metcoal_meta.json", "metcoal_pairs.csv", "metcoal_ports.csv"):
+            shutil.copy(os.path.join(ROOT, "pipeline", "cache", name), os.path.join(self.cache, name))
+        for mod, name, value in ((B, "DATA", self.tmp), (B, "CACHE", self.cache), (metcoal, "CACHE", self.cache), (metcoal, "_DOC", {})):
+            self.addCleanup(setattr, mod, name, getattr(mod, name))
+            setattr(mod, name, value)
+        self.B = B
+
+    def written(self):
+        return load(os.path.join(self.tmp, "sources.json"))
+
+    def check(self, reg):
+        facts = cite.recorded(load(os.path.join(self.tmp, "_status", "updates.json"))["sources"],
+                              {"eia-coal": cite.day(load(os.path.join(self.cache, "metcoal_meta.json"))["eia-coal"]["file_date"])}, cite.load_editions(os.path.join(self.cache, "source_editions.json")))
+        for s in reg:
+            self.assertEqual(s.get("cite"), cite.build(s, facts), s["id"])
+            if s["id"] in cite.NOT_PRINTED and "cite" not in s:
+                self.assertTrue(s["licence"].endswith(cite.NOT_PRINTED[s["id"]]), s["id"])
+        return facts
+
+    def test_c9_the_writer_gives_every_entry_the_citation_the_builder_makes_and_says_so_where_it_has_none(self):
+        # from the registry as committed, and from a registry that holds no citation (the state before the writer ran)
+        self.B.update_sources()
+        facts = self.check(self.written())
+        self.assertIn("cite", {s["id"]: s for s in self.written()}["eia-chokepoints"])
+        reg = self.written()
+        for s in reg:
+            s.pop("cite", None)
+        with open(os.path.join(self.tmp, "sources.json"), "w", encoding="utf-8") as f:
+            json.dump(reg, f, indent=1, ensure_ascii=False)
+        self.B.update_sources()
+        self.check(self.written())
+        self.assertTrue(facts, "the facts were read from the copies")
+
+
 class RealRegistry(unittest.TestCase):
     """C6, C8"""
 
@@ -402,26 +453,52 @@ class RealRegistry(unittest.TestCase):
         self.facts = cite.recorded(self.updates, {"eia-coal": self.metcoal_day}, self.editions)
 
     def test_c6_every_cite_is_one_the_builder_makes_from_what_the_repository_records(self):
+        # The status file moves with the jobs and the registry only when the writer runs and its job succeeds, so the registry may be behind it (a new FAO download or a new BACI version whose
+        # builders failed and were restored; a header that could not be read after a later download). This test asserts what holds in every such state: the form of each citation and the
+        # entries the builder knows; the whole text, word for word, only where the builder's text rests on the facts the registry's citation was written from.
+        known = set(cite.FAO_IDS) | set(cite.EIA_IDS) | {cite.BACI_ID}
+        fao_job = self.facts.get(cite.FAO_JOB) or {}
         seen = 0
         for s in self.reg:
+            built = cite.build(s, self.facts)
             if "cite" not in s:
-                self.assertIsNone(cite.build(s, self.facts), f"{s['id']}: the facts give a citation the registry does not hold")
+                # the registry may be behind the status for the entries the builder knows (the facts give a citation the writer has not yet written); no other entry has a citation
+                if s["id"] not in known:
+                    self.assertIsNone(built, f"{s['id']}: the facts give a citation to an entry the builder does not know")
                 continue
             seen += 1
             self.assertIsInstance(s["cite"], str)
             self.assertTrue(s["cite"].strip(), s["id"])
-            self.assertTrue(s["id"] in cite.EIA_IDS or s["id"] in cite.FAO_IDS or s["id"] == cite.BACI_ID, f"{s['id']}: a citation the builder does not know")
-            self.assertNotEqual(s["id"], "eia-intl", "no date of the EIA's is recorded for the international data file")
+            self.assertIn(s["id"], known, f"{s['id']}: a citation of an entry the builder does not know")
             if s["id"] in cite.FAO_IDS:
                 f = fao_pattern().match(s["cite"])
                 self.assertIsNotNone(f, s["cite"])
                 self.assertEqual(f["url"], s["url"])
+                m = re.match(r"^(FAOSTAT) (.+?) \([A-Z]+\)$", s["name"])
+                self.assertIsNotNone(m, s["name"])
+                self.assertEqual(f["names"], f"{m[1]}: {m[2]}", "the entry's own name")
+                day = datetime.datetime.strptime(f["day"], "%d %B %Y").date()
                 # the day accessed moves with the status file (the registry is written when the job's files are rebuilt): never later than it
-                self.assertLessEqual(datetime.datetime.strptime(f["day"], "%d %B %Y").date(), self.facts["faostat-wna"]["day"], "the day accessed is later than the status file")
-                self.assertEqual(int(f["year"]), cite.fao_updated(s, self.facts).year)
+                if fao_job.get("day"):
+                    self.assertLessEqual(day, fao_job["day"], "the day accessed is later than the status file")
+                # the builder's text from the same day accessed and the same year of last update is the same text, word for word
+                b = fao_pattern().match(built) if built else None
+                if b and b["day"] == f["day"] and b["year"] == f["year"]:
+                    self.assertEqual(s["cite"], built, s["id"])
+            elif s["id"] == cite.BACI_ID:
+                lic = re.match(r"Etalab Open Licen[cs]e \d(?:\.\d)?", s.get("licence", ""))
+                self.assertIsNotNone(lic, "the licence's short name")
+                form = r"^CEPII, BACI, version (\d{6}), last update \d{1,2} (?:%s) \d{4} \(%s\)$" % ("|".join(cite.MONTHS), re.escape(lic[0]))
+                c = re.match(form, s["cite"])
+                self.assertIsNotNone(c, s["cite"])
+                # the builder gives a text only while the version the status records is the edition of the file of editions: for the version the registry's citation names, it is that text
+                b = re.match(form, built) if built else None
+                if b and b[1] == c[1]:
+                    self.assertEqual(s["cite"], built, "the date of last update is not the one the file of editions gives for this version")
             else:
-                # the EIA's page date, the EIA's file date, CEPII's date and version: what the builder makes from them, word for word
-                self.assertEqual(s["cite"], cite.build(s, self.facts), s["id"])
+                # the EIA's page date and file date are records no job rewrites: what the builder makes from them, word for word
+                self.assertRegex(s["cite"], r"^Source: U\.S\. Energy Information Administration \((?:%s) \d{4}\)$" % "|".join(m[:3] for m in cite.MONTHS))
+                self.assertEqual(s["cite"], built, s["id"])
         self.assertGreater(seen, 0, "the registry holds a citation")
 
     def test_c6_an_entry_that_asks_for_a_citation_and_has_none_says_so_in_its_licence_text(self):
@@ -434,6 +511,21 @@ class RealRegistry(unittest.TestCase):
         faostat = next(s for s in self.reg if s["id"] == "faostat")
         self.assertIn("must follow a format", faostat["licence"], "the FAO's terms say must, and the registry says it")
         self.assertIn("FAO. [YYYY (year of last update)]. [Name of database: Name of dataset]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0.", faostat["licence"])
+
+    def test_c6_an_entry_that_quotes_the_eias_request_and_has_no_citation_says_so_unless_its_own_text_gives_a_date_of_the_eia(self):
+        # the entries whose own name or text (or the note printed with their figures) gives a date of the EIA's: the sentence "no date that the EIA gives for it is recorded" would be false
+        dated = {"eia-cab-russia": "last updated 24 July 2025", "eia-dpr": "report released on 13 May 2024", "eia-exports-destination": "release of 30 October 2026", "sca-rules": "17 September 2014",
+                 "eia-steo-security": "released 16 November 2026", "eia-todayinenergy": "the printed note of its asset: Today in Energy, 5 December 2024"}
+        asked = [s for s in self.reg if "acknowledgment, which includes the publication date" in s["licence"] and "cite" not in s]
+        self.assertGreater(len(asked), 5)
+        for s in asked:
+            if s["id"] in dated:
+                self.assertNotIn(s["id"], cite.NOT_PRINTED, f"{s['id']} gives {dated[s['id']]}")
+                self.assertNotIn(cite.EIA_REQUEST, s["licence"], s["id"])
+            else:
+                self.assertIn(s["id"], cite.NOT_PRINTED, f"{s['id']}: quotes the EIA's request, has no citation and no date of the EIA's: its licence text must say that the acknowledgment is not printed")
+                self.assertTrue(s["licence"].endswith(cite.EIA_REQUEST), s["id"])
+        self.assertIn("eia-intl", [s["id"] for s in asked], "the international data file, printed on the static pages as publisher and licence")
 
     def test_c8_the_file_of_editions_says_where_each_fact_comes_from_and_agrees_with_itself(self):
         self.assertEqual(sorted(self.editions), ["baci", "faostat", "faostat-rfb"])

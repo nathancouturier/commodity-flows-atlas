@@ -160,10 +160,13 @@ const eiaStatement = registry.find((s) => s.id === 'sca-rules').licence.split(';
 assert.ok(eiaStatement.startsWith('Public domain, as the EIA states on its "Copyrights and Reuse" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): "U.S. government publications'));
 assert.ok(eiaStatement.endsWith('may be protected.'));
 const eiaNine = ['eia-storage-capacity', 'eia-chokepoints', 'eia-intl', 'eia-ng', 'eia-cab-russia', 'eia-refinery-capacity', 'eia-dpr', 'eia-todayinenergy', 'eia-exports-destination'];
+// the entries that print figures with no acknowledgment dated by the EIA, and whose own text gives no date of the EIA's, say so in one sentence after the statement (pipeline/common/cite.py)
+const eiaNotPrinted = 'The acknowledgment with a publication date that the EIA asks for is not yet printed with the figures of this entry, which name the publisher and the data year: no date that the EIA gives for it is recorded.';
+const saysSo = ['eia-intl', 'eia-storage-capacity', 'eia-ng', 'eia-refinery-capacity'];
 for (const id of eiaNine) {
   const e = registry.find((s) => s.id === id);
   assert.ok(e && e.publisher === 'U.S. Energy Information Administration', `${id} is an entry of the EIA`);
-  assert.equal(e.licence, eiaStatement, `${id}: the licence text is the EIA's statement as sca-rules quotes it`);
+  assert.equal(e.licence, saysSo.includes(id) ? `${eiaStatement} ${eiaNotPrinted}` : eiaStatement, `${id}: the licence text is the EIA's statement as sca-rules quotes it${saysSo.includes(id) ? ', and the sentence that the acknowledgment is not yet printed' : ''}`);
   assert.ok(licenceAllows(e.licence) && licenceShort(e.licence) === 'Public domain', `${id}: the text states a permission`);
 }
 assert.deepEqual(registry.filter((s) => s.licence === 'Public domain (US Government)').map((s) => s.id), ['usda-psd'], 'only the USDA entry still says "Public domain (US Government)" with no page quoted');

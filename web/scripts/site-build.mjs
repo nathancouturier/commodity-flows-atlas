@@ -27,7 +27,7 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { INTRO } from '../src/lib/intro.ts';
-import { buildOverview, OVERVIEW } from '../src/lib/laneOverview.ts';
+import { buildOverview, OVERVIEW, overviewIssue } from '../src/lib/laneOverview.ts';
 
 /** The variant that shows the block while the app starts. Off: the owner has not accepted a sentence on the first screen. */
 export const INTRO_WHILE_LOADING = false;
@@ -201,7 +201,8 @@ export function checkLaneFile(group, f) {
 
 /**
  * The text of the overview file, made from the lane files under `lanesDir`. Throws, naming the reason, when a file of a group of the overview is missing
- * or unreadable, has changed shape, or when a group has no lane to draw (the layer would then draw less than it does from the full file).
+ * or unreadable, has changed shape, or when a group has no lane to draw (the layer would then draw less than it does from the full file), or when what was made fails the
+ * completeness rule the page applies to the file (`overviewComplete`), naming the group, the lane and the field.
  */
 export function overviewFileText(lanesDir) {
   const files = {};
@@ -215,6 +216,9 @@ export function overviewFileText(lanesDir) {
   const entries = buildOverview(files, (g) => missing.push(g));
   if (missing.length) throw new Error(`no lane file for ${missing.join(', ')}`);
   for (const e of entries) if (!e.lanes.length) throw new Error(`${e.group}: no lane to draw`);
+  // the page's own rule, run on what has just been made: a file the page would refuse on every load (and then ask for the ten lane files, without a word) is not written
+  const issue = overviewIssue(entries);
+  if (issue) throw new Error(`the overview made from the lane files would be refused by the page: ${issue}`);
   return JSON.stringify(entries);
 }
 

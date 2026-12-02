@@ -22,7 +22,8 @@ What each format needs, and where the repository records it:
 * the EIA (`eia-chokepoints`, `eia-coal`). The EIA's "Copyrights and Reuse" page: "you should use an acknowledgment, which includes the publication date, such as: "Source: U.S. Energy
   Information Administration (Oct 2008)."" The date is one the EIA itself gives: the one the registry already carries for the page (`pageUpdated`, the date the EIA's page gives for itself) or the
   `Last-Modified` date of the bulk file of coal (`file_date` in the metallurgical coal meta file). Never the day the atlas read a file. `eia-intl` has none: the repository records of that file only
-  the day it was read and the newest `last_updated` of its series (`data_to` of its status entry, the end of the coverage), not a date the EIA gives for the file; every other EIA entry has no date either.
+  the day it was read and the newest `last_updated` of its series (`data_to` of its status entry, the end of the coverage), not a date the EIA gives for the file. No other EIA entry has a citation: `eia-intl` and the three other entries whose text gives no date of the EIA's carry the
+  sentence of `NOT_PRINTED`, and the entries that give such a date in their own text (an article, a brief or a report with its date) say it there.
 """
 import json
 import re
@@ -177,9 +178,22 @@ NOT_PRINTED = {
             "the date of CEPII's last update is not recorded for the version the atlas holds.",
 }
 NOT_PRINTED["faostat-rfb"] = NOT_PRINTED["faostat"]
+# the EIA's request for an acknowledgment with the publication date, for the entries whose licence text quotes it, that have no `cite` and whose figures the atlas prints; not for an entry
+# whose own text gives a date of the EIA's (an article or a brief with its date: the registry entries `eia-cab-russia`, `eia-dpr`, `eia-exports-destination`, `sca-rules`, `eia-steo-security`, and `eia-todayinenergy`,
+# whose printed note gives the article's date)
+EIA_REQUEST = ("The acknowledgment with a publication date that the EIA asks for is not yet printed with the figures of this entry, which name the publisher and the data year: "
+               "no date that the EIA gives for it is recorded.")
+for _id in ("eia-intl", "eia-storage-capacity", "eia-ng", "eia-refinery-capacity"):
+    NOT_PRINTED[_id] = EIA_REQUEST
 
 
 def with_note(entry, licence, cite):
     """The licence text of an entry with, when it has no `cite` although its terms ask for one, the sentence that says so."""
     note = NOT_PRINTED.get(entry.get("id"))
     return licence if cite or not note else f"{licence} {note}"
+
+
+def without_note(entry, licence):
+    """The licence text of an entry without the sentence `with_note` may have added to it."""
+    note = NOT_PRINTED.get(entry.get("id"))
+    return licence[:-len(note) - 1] if note and licence.endswith(f" {note}") else licence

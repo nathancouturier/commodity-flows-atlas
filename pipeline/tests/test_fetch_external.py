@@ -237,6 +237,41 @@ class JobRecord(Sandbox):
         self.status.record_failure("faostat-wna", "boom")
         self.assertEqual(self.status.get("faostat-wna")["state"]["fao_updated"], {"faostat": "2025-12-31"})
 
+    def test_f5_the_job_reports_a_change_when_the_date_of_the_files_moved_so_that_the_registry_follows(self):
+        both = cite.RECORD_MARK + ' {"faostat": "2025-12-31", "faostat-rfb": "2026-10-05"}\n'
+        # the first record (nothing was recorded before) is a change: build-commodities runs and writes the citation
+        res = self.job(both)
+        self.assertTrue(res["changed"])
+        self.assertIn("date of the FAO's files moved", res["note"])
+        # unchanged files, the same header: nothing changed
+        res = self.job(both)
+        self.assertEqual((res["changed"], res["note"]), (False, "unchanged"))
+        # unchanged files, another header (or one file's header gone): changed
+        for out in (cite.RECORD_MARK + ' {"faostat": "2026-12-30", "faostat-rfb": "2026-10-05"}\n', cite.RECORD_MARK + ' {"faostat": "2026-12-30"}\n'):
+            res = self.job(out)
+            self.assertTrue(res["changed"], out)
+            self.assertIn("files unchanged", res["note"])
+        # unchanged files, a header that can no longer be read (the answer had none): changed, and the record is empty
+        res = self.job(cite.RECORD_MARK + ' {"faostat": "2026-12-30"}\n')
+        self.assertFalse(res["changed"])
+        res = self.job("no mark in the output\n")
+        self.assertTrue(res["changed"])
+        self.assertEqual(res["state"], {"fao_updated": {}})
+        # and nothing was readable before and nothing is now: not a change
+        self.assertFalse(self.job("again no mark\n")["changed"])
+        # changed files: changed, whatever the header
+        self.job(both)
+
+        def download(cmd, timeout, annotate=False):
+            with open(os.path.join(self.tmp, "wna_uranium.json"), "w", encoding="utf-8") as f:
+                f.write("y" * 300)
+            return both
+
+        get = self.status.get
+        with mock.patch.object(self.UA, "run", download), mock.patch.object(self.status, "get", lambda s: {k: v for k, v in get(s).items() if k != "last_success"}):
+            res = self.UA.src_external(None)
+        self.assertEqual((res["changed"], res["note"]), (True, "updated"))
+
     def test_f4_what_the_job_recorded_gives_the_registry_entries_their_citation(self):
         self.job(cite.RECORD_MARK + ' {"faostat": "2025-12-31", "faostat-rfb": "2026-10-05"}\n')
         facts = cite.recorded(self.status.load()["sources"], None, {})  # no edition read on a page: the headers the fetcher recorded are enough
