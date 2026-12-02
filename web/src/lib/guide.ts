@@ -113,7 +113,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'dropdown-freight',
         term: 'Routes by vessel class',
-        text: 'Freight is listed here: the Freight header shows every route, each vessel class shows its routes, with those of the other classes of its family, and opens its page, and on the Freight view the Freight market now page is listed too.',
+        text: 'Freight is listed here: the Freight header shows every route, and each vessel class shows its routes, with those of the other classes of its family, and opens its page. On the Freight view a row for the Freight market now page appears just below this dropdown.',
         covers: 'dropdown:Routes by vessel class',
       },
       {
@@ -197,7 +197,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'map:zoom',
         term: 'Zooming',
-        text: 'The wheel zooms the map, and so does a double-click or, on a touch screen, a pinch. The zoom buttons zoom in and out.',
+        text: 'The wheel zooms the map, and so does a double-click or, on a touch screen, a pinch. A double-click over a country also opens the page of the country, as a click does. The zoom buttons zoom in and out.',
         covers: 'map:zoom',
       },
       {
@@ -245,7 +245,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'page:actions',
         term: 'Page actions',
-        text: 'The header of a page holds Copy link, which copies the address of the page, Copy citation, which copies the name of the page with the sources of the blocks open on it and its address, and Report an error on this page, which opens a GitHub issue form with the address of the page. Close details closes the page.',
+        text: 'The header of a page holds Copy link, which copies the address of the page, Copy citation, which copies the name of the page, the sources of the blocks open on it, its address and the date of access, and Report an error on this page, which opens a GitHub issue form with the address of the page. Close details closes the page.',
         covers: 'page:actions',
       },
       {

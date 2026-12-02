@@ -2810,6 +2810,21 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   then reloads once, by asking the page's own navigation entry whether the page is itself the result of a reload
   (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the window it
   asked for stays closed until the visitor reloads.
+- **The Guide.** A tab of the About window, second in the row, opened by the visitor and never on load. It describes the screen, the
+  controls, the legend, the units, the map, the pages, Prices and History, the phone and tablet layouts and the keys, in the interface's
+  own words: the legend's words (`web/src/lib/legendText.ts`) and the labels of the controls, the layers, the colour options and the
+  vessel segments come from the code that draws them, and the Guide prints them from the same constants. A test makes a control, a
+  legend entry, a unit or a key handler without an entry fail the build (`web/scripts/guide.test.mjs`, `web/scripts/guide-keys.test.mjs`,
+  `web/scripts/legend-text.test.mjs`): a new file that handles keys, a new dropdown, a new top-bar button, a new legend word or a new
+  unit in the commodity menu fails until the Guide has an entry for it. Every sentence is indicative and was tried in the browser when
+  it was written; where the interface does something that was not meant (the map can be tilted and rotated by the keys and tilted by
+  two fingers, and Reset view leaves a tilt; Escape in a Controls dropdown also closes an open price explorer), the Guide says what
+  happens and not what was meant. The Guide stores nothing and adds nothing to the address. It describes the interface of its release
+  and does not follow a later change by itself: a test shows that a control has an entry, not that the entry is still true, so a
+  package that changes a control, a legend entry or a key updates its entry, and `web/scripts/guide-run.cjs`, run by hand against a dev
+  server before a release (`docs/UPDATING.md`, "Releasing"), prints what each behaviour is so that a person can read it against the
+  Guide. The tab itself and the absence of a "?" key (the About button opens the window, and the Guide is its second tab) are a choice
+  made without the owner, listed in PROGRESS.md.
 
 ## 15. The map: boundaries and territories
 
