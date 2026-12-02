@@ -128,6 +128,25 @@ for (const id of ['usgs-mcs', 'usgs-myb']) {
 assert.deepEqual(registry.filter((s) => s.licence.includes(usgsSentence)).map((s) => s.id), ['usgs-mcs', 'usgs-myb'], 'the USGS sentence is claimed for no other source');
 assert.deepEqual(registry.filter((s) => /as the USGS states/.test(s.licence)).map((s) => s.id), ['usgs-mcs', 'usgs-myb']);
 
+// CEPII's entry quotes the words of the BACI page that state the licence (as the pipeline saved the page on 22 November 2026) and the FAO's the sentence of its
+// Statistical Database Terms of Use that licenses the datasets (as saved on 1 December 2026), each with its address and its day, each typed here once; the
+// short name of each stays the one the closing line of a page prints.
+const baci = registry.find((s) => s.id === 'baci');
+assert.ok(licenceAllows(baci.licence) && licenceShort(baci.licence) === 'Etalab Open Licence 2.0');
+assert.ok(baci.licence.startsWith('Etalab Open Licence 2.0, as the CEPII states on its BACI page at https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37'), 'baci: the page');
+assert.ok(baci.licence.includes('(page saved on 22 November 2026)'), 'baci: the day');
+assert.ok(baci.licence.includes('"Licence: Etalab 2.0"'), 'baci: the words of the page');
+assert.ok(baci.licence.includes('https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf'), 'baci: the licence text the page links to');
+assert.ok(!/decided|accepted/i.test(baci.licence), 'baci: nobody decided anything, a page was read');
+const faoSentence = 'Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.';
+const fao = registry.find((s) => s.id === 'faostat');
+assert.ok(licenceAllows(fao.licence) && licenceShort(fao.licence) === 'CC BY 4.0');
+assert.ok(fao.licence.startsWith('CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/'), 'faostat: the page');
+assert.ok(fao.licence.includes('(page saved on 1 December 2026)'), 'faostat: the day');
+assert.ok(fao.licence.includes(`"${faoSentence}"`), 'faostat: the FAO\'s sentence, word for word');
+assert.ok(!/decided|accepted/i.test(fao.licence), 'faostat: nobody decided anything, a page was read');
+assert.deepEqual(registry.filter((s) => s.licence.includes(faoSentence)).map((s) => s.id), ['faostat'], 'the FAO sentence is claimed for one source');
+
 // The nine EIA entries that were left with "Public domain (US Government)" carry the EIA's own statement as the entry of the Panama Canal expansion article
 // (`sca-rules`) quotes it, word for word: the text of that entry up to what the page says of protected material, copied and not retyped (a text edited in
 // one place and not the other fails here). The entry of the article adds what is its own: the graphic and the facts cited.

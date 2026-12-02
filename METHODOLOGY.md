@@ -3282,17 +3282,20 @@ test runs it over every entry of the registry. A figure that fails is left out, 
 description and its link into the app when it loses every figure. A page with no description of its own is not written. Where the
 registry changes (a licence is settled, a source is added) the pages follow at the next build.
 
-**What the rule rests on.** The terms pages of the EIA, of CEPII (the BACI database) and of FAO were read on 1 December 2026, and what
-they say is what the registry says: the EIA's publications are in the public domain and may be reproduced with an acknowledgment that
-carries the publication date, BACI is under the Etalab licence 2.0, and FAO's databases are under CC BY 4.0 with a citation format. No
-page that states the terms of the USGS publications or of the USDA's production data was read, and the IMF's special terms for
-statistical data list datasets that do not include PortWatch. The rule does not go beyond this; the held-back list holds the entries
-that a licence text names a permission for and that no page read supports.
+**What the rule rests on.** The registry quotes the page it rests on, with its address and the date, for the EIA, the USGS, CEPII and the FAO: the EIA's "Copyrights and Reuse" page and the USGS's copyright and permissions page, each read on 25 November 2026 (the
+EIA's publications are in the public domain and may be reproduced with an acknowledgment that carries the publication date; the USGS-authored data and
+information are in the U.S. public domain, with a request for proper credit); CEPII's page for BACI, as the pipeline saved it on 22 November 2026
+(the licence is the Etalab licence 2.0); and the FAO's Statistical Database Terms of Use, as saved on 1 December 2026 (the datasets are
+under CC BY 4.0, with additional terms and a citation format). No page that states the terms of the USDA's production data was read, and the IMF's
+special terms for statistical data list datasets that do not include PortWatch. The rule does not go beyond this; the held-back list holds the
+entries that a licence text names a permission for and that no page read supports.
 
-**The held-back list.** `HELD_BACK` holds six registry ids, each with the reason and what lifts it. `usgs-mcs` and `usgs-myb` (USGS) and
-`usda-psd` (USDA): the registry text is "Public domain (US Government)" with no sentence, address or date read; the id leaves the list when
-the registry quotes the sentence of the publisher's own terms page with its address and the date it was read, and a test fails when
-the registry does so, so that the list is not kept by habit. `portwatch`, `portwatch-ports` and `portwatch-port-traffic` (IMF
+**The held-back list.** `HELD_BACK` holds four registry ids, each with the reason and what lifts it. `usda-psd` (USDA): the registry text is
+"Public domain (US Government)" with no sentence, address or date read; the id leaves the list when the registry quotes the sentence of the
+publisher's own terms page with its address and the date it was read. A test applies that rule to each of the three US ids against the registry
+(`usgs-mcs` and `usgs-myb` are not held because their text quotes the USGS's sentence with its address and the date it was read, in either
+wording, "read 25 November 2026" or "read on 25 November 2026"), and fails when the registry and the list disagree, so that the list is not
+kept by habit. `portwatch`, `portwatch-ports` and `portwatch-port-traffic` (IMF
 PortWatch): the owner decided how the atlas reads PortWatch, not that its figures may be printed on pages that a search engine copies;
 they stay in the app and leave the list only by his answer. This is a choice made without the owner, listed in PROGRESS.md. What it costs
 is counted from the data by `web/scripts/page-facts.test.mjs`, which prints, by source, the figures the pages leave out; no count is
@@ -3306,18 +3309,25 @@ rule. A sentence that names a source the rule leaves out stays off the page what
 inside the sentences of another), and so does a figure of the atlas that its own note says is converted or estimated from such a source.
 
 **What a page prints.** A commodity: its name, family and description, the key figures of its summary with their publisher and year, and
-the five largest rows of its production, exports and imports tables. A passage: its name and kind, the description, the banner of an
+the five largest rows of its production, exports and imports tables. A second value in brackets after a key figure (a conversion to another
+unit) is printed with the note that explains it, as the app does; when that note names a source the rule leaves out the figure is printed alone and
+the bracket is recorded among the omissions. A row that the atlas estimated or converted says how: the row's own note when it begins "Atlas
+estimate" or "Atlas conversion", else the table's note under the table, with the line of the table's source as the app prints it. A passage: its name and kind, the description (its summary, unless the summary names a source the rule leaves out), the banner of an
 active disruption that names it, the published flows whose source passes with their period, its physical limits, and links to its
-events and commodities; the traffic that PortWatch counts and the atlas's own estimates are not printed. A vessel class: its name and
-segment, the size band and, when its own source passes, the typical size, the assumed laden speed, the constraints and canal limits whose
+events and commodities; the traffic that PortWatch counts and the atlas's own estimates are not printed. A passage whose summary only says
+that it is one of those a held-back source counts prints no summary, and when it then has no banner, flow or limits of its own the page is not
+written (links alone do not make a page): it is listed with the code `rule` among the deliberate omissions, and no page, list, sitemap entry or
+run of links of the root document points to it. A vessel class: its name and
+segment, the size band with the whole note of the band under it (a sentence of it that names a source the rule leaves out is not printed) and, when its own source passes, the typical size, the assumed laden speed, the constraints and canal limits whose
 pages pass, the first sentence of its notes, and links to the routes it serves; the Baltic Exchange's standard vessel and typical size are
-left out because that source fails the rule. Every page ends with one line that names the publisher and the licence short name of each
-source of its figures, in the order of first use, and a link into the app at the address the app itself writes for that page.
+left out because that source fails the rule. Every page that prints a figure ends with one line that names the publisher and the licence short name of each
+source of its figures, in the order of first use; every page has a link into the app at the address the app itself writes for it.
 
 **The description** that a search engine shows is built from fields by one function, `metaDescription()`: an ordered list of candidates,
 of which the first that is 50 to 200 characters is used. No candidate is cut inside a sentence, a sentence that holds a number is not used
 (a number is not printed without its source on the same page), and the last candidate of each kind is made of the labels the page prints.
-A name too long for any candidate gives no description, and the page is not written.
+The words "with sources and years" are written only when the page prints at least one figure with its source and year; a page of a summary
+and links says so ("summary and related events and commodities"). A name too long for any candidate gives no description, and the page is not written.
 
 *What is not claimed.* That a search engine will index these pages, or in what order or when, is not known and is not claimed. Which
 pages are written depends on the data and on this rule at the time of the build.
@@ -3405,10 +3415,9 @@ read and a name too long for a description each give no page and one line in the
 The aggregate of the European Union has a profile file and no entry in the index: it has no page. The list `countries/` holds the pages that exist,
 grouped by the region of the index; an event or a passage links a country's name to its page when the page exists and prints the name when it does not.
 
-**What the held-back sources cost the country pages.** The lines of USGS and of USDA, which the rule holds back, are a large part of the production lines of
-the profiles and of the lines of agricultural exports and imports; the country pages are therefore thinner than the app's, and the production block of a
-metals-producing country shows the lines of the sources that pass (the EIA's and FAO's) and leaves out the others. `web/scripts/page-facts.test.mjs` counts from the data, by source,
-the lines the rule drops to fill the blocks and the lines that would come back if the registry quoted the USGS sentence or the USDA's terms; no count is written here.
+**What the held-back sources cost the country pages.** The lines of USDA, which the rule holds back, are a large part of the lines of agricultural
+exports and imports and of crop production; the country pages are therefore thinner than the app's, and the block of a crop-producing country shows the lines of the sources that pass and leaves out the others. `web/scripts/page-facts.test.mjs` counts from the data, by source,
+the lines the rule drops to fill the blocks and the lines that would come back if the registry quoted the USDA's terms; no count is written here.
 When an id leaves `HELD_BACK` its lines come back by the same rule, with no change to this code. This is a choice made without the owner, listed in PROGRESS.md.
 
 *What is not claimed.* That the five lines of a block are the most important for the country, or the country's largest, is not said and not claimed; that a

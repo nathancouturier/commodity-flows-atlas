@@ -28,11 +28,6 @@ import { figureYear, pageDateText, pageDateToken } from './provenance.ts';
  */
 export const HELD_BACK: readonly string[] = [
   // The registry text is "Public domain (US Government)" with no sentence, address or date read. Leaves when the registry quotes
-  // the sentence of the USGS copyright and permissions page with its address and the date it was read.
-  'usgs-mcs',
-  // The same text and the same reason as usgs-mcs (the Minerals Yearbook is a publication of the same bureau).
-  'usgs-myb',
-  // The registry text is "Public domain (US Government)" with no sentence, address or date read. Leaves when the registry quotes
   // the sentence of the USDA's terms of use with its address and the date it was read.
   'usda-psd',
   // The IMF's special terms for statistical data name a list of datasets that does not include PortWatch; the registry says that
@@ -88,7 +83,7 @@ export function sourceReason(id: string, sources: Registry): Reason | null {
  * and lists an entry the pattern does not name. "Baltic" names the Baltic Exchange; the sea of that name ("Baltic Sea") and the region of a
  * generated corridor ("Baltic (loading)", "from Baltic already holds") are not it.
  */
-const NAMES_HELD_SOURCE = /\b(Baltic(?!\s+Sea\b|\s*\((?:loading|discharge)\)|\s+already\s+holds)|Wilhelmsen|PortWatch|USGS|USDA|Geological Survey|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|SeaRoute|Shanghai Shipping|World Port Index|Panama Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa)\b/i;
+const NAMES_HELD_SOURCE = /\b(Baltic(?!\s+Sea\b|\s*\((?:loading|discharge)\)|\s+already\s+holds)|Wilhelmsen|PortWatch|USDA|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|SeaRoute|Shanghai Shipping|World Port Index|Panama Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa)\b/i;
 
 /** True when the text names a source that the rule leaves out. */
 export function namesHeldSource(text: string): boolean {
@@ -169,6 +164,10 @@ export interface MetaParts {
   text?: string | null;
   /** the blocks the page has, in the words their headings use ("world production", "published flows") */
   blocks?: string[];
+  /** true when the page prints at least one figure with its source and year: only then do the words say "with sources and years" (a commodity, a passage and a vessel class say it; the other kinds decide by their blocks) */
+  figures?: boolean;
+  /** true when the page links to related pages: a page with no figure says so */
+  related?: boolean;
 }
 
 /** "a, b and c". */
@@ -209,12 +208,16 @@ export function metaDescription(kind: MetaKind, p: MetaParts): string | null {
     return out;
   };
   const cands: string[] = [];
+  // a page that prints no figure does not say it holds sources and years: it says what it holds (its summary and its links)
+  const figures = p.figures ?? true;
   if (kind === 'commodity') {
     if (first) cands.push(`${name}: ${first}`, `${name}, ${p.label}: ${first}`);
-    cands.push(...labels(`${name}: ${p.label} commodity; `, ' with sources and years.', p.blocks?.length ? p.blocks : ['key figures']), `${name}: ${p.label} commodity; key figures with sources and years.`);
+    if (figures) cands.push(...labels(`${name}: ${p.label} commodity; `, ' with sources and years.', p.blocks?.length ? p.blocks : ['key figures']), `${name}: ${p.label} commodity; key figures with sources and years.`);
+    else cands.push(`${name}: ${p.label} commodity; summary${p.related ? ' and related passages and vessel classes' : ''}.`);
   } else if (kind === 'passage') {
     if (first) cands.push(`${name}: ${p.label}. ${first}`);
-    cands.push(...labels(`${name}: ${p.label}; `, ' with sources and years.', p.blocks?.length ? p.blocks : ['summary']), `${name}: ${p.label}; summary with sources and years.`);
+    if (figures) cands.push(...labels(`${name}: ${p.label}; `, ' with sources and years.', p.blocks?.length ? p.blocks : ['published flows']));
+    else cands.push(`${name}: ${p.label}; summary${p.related ? ' and related events and commodities' : ''}.`);
   } else if (kind === 'route') {
     // the sentence the route's own fields make, else labels; "corridor figures" in the blocks says the page prints shares or volumes with their sources
     if (first) cands.push(`${name}: ${first}`);
@@ -230,7 +233,8 @@ export function metaDescription(kind: MetaKind, p: MetaParts): string | null {
   } else {
     // the words of a class's band are quotations with figures and a missing-page statement: only the labels of the page make its description
     const words = p.blocks?.length ? p.blocks : ['size band', 'constraints and routes'];
-    cands.push(...labels(`${name}: Vessel class, ${p.label}; `, '.', words), ...labels(`${name}: Vessel class, ${p.label}; `, ' with sources and years.', words));
+    if (figures) cands.push(...labels(`${name}: Vessel class, ${p.label}; `, '.', words), ...labels(`${name}: Vessel class, ${p.label}; `, ' with sources and years.', words));
+    else cands.push(`${name}: Vessel class, ${p.label}; summary${p.related ? ' and routes' : ''}.`);
   }
   return cands.find((c) => c.length >= META_MIN && c.length <= META_MAX) ?? null;
 }
@@ -474,6 +478,28 @@ const nameOf = (list: { id: string; name: string }[] | undefined, id: string) =>
 
 // ---- commodity
 
+/** The note a table of the atlas's own begins with: it says what the atlas did and how. */
+const METHOD_NOTE = /^Atlas (?:estimate|conversion)\b/i;
+
+/** The note of a table as the app prints it under the table: its warning (`caveat`) is a line of its own there. */
+function tableNote(t: Ranked): string | undefined {
+  const cv = t.caveat;
+  const n = cv && t.n ? t.n.replace(` · ${cv}`, '').replace(cv, '').replace(/ · $/, '') : t.n;
+  return n?.trim() || undefined;
+}
+
+/**
+ * What a page says of a row the atlas estimated or converted: the method, in the row's own note when it begins "Atlas estimate" or "Atlas conversion",
+ * else in the table's note when that does (the app prints it under the table); the mark alone when neither does.
+ */
+function methodNote(row: { n?: string }, table: Ranked, mark: string): string {
+  // the app's Notes section does not exist on a page: a pointer to it is dropped, the rest of the sentence stands
+  const alone = (t: string) => t.replace(/,? see the notes of the page(?=[).;,]|$)/i, '');
+  if (row.n && METHOD_NOTE.test(row.n)) return alone(row.n);
+  const n = tableNote(table);
+  return n && METHOD_NOTE.test(n) ? alone(n) : mark;
+}
+
 const TILES = ['production', 'exports', 'reserves', 'consumption', 'seaborne'] as const;
 const TABLES = ['production', 'exports', 'imports'] as const;
 /** Rows of a table a page prints: the largest five. */
@@ -500,8 +526,20 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
     for (const k of TILES) {
       const f = d.summary[k];
       if (!f) continue;
-      const a = altKpi(f);
-      p.fig('Key figures', { label: labels[k], value: a.value ?? fmtFig(f), source: a.sub ?? factSource(f, sources), note: a.note, fact: `commodity:${id}:summary.${k}`, kind: 'tile' }, f);
+      let a = altKpi(f);
+      const fact = `commodity:${id}:summary.${k}`;
+      // the bracketed value is the atlas's conversion and goes with the note that says so, as in the app; when that note names a source the rule leaves out the value stays out of the page with it
+      if (f.alt && String(f.alt.y) === String(f.y)) {
+        if (namesHeldSource(f.alt.n)) {
+          a = altKpi({ ...f, alt: undefined });
+          p.skip(`${fact}.alt`, 'derived from a source the rule leaves out', f.alt.s, 0);
+        } else if (f.n && namesHeldSource(f.n)) {
+          // the note of the figure itself is left out by `fig`; the conversion's own note stays beside its value
+          p.skip(`${fact}:note`, 'note names a source the rule leaves out', f.s, 0);
+          a = { ...a, note: f.alt.n };
+        }
+      }
+      p.fig('Key figures', { label: labels[k], value: a.value ?? fmtFig(f), source: a.sub ?? factSource(f, sources), note: a.note, fact, kind: 'tile' }, f);
     }
   }
   if (d) {
@@ -512,10 +550,20 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
       const kind = atlasKind(t.data);
       t.data.rows.slice(0, TOP_ROWS).forEach((r, i) => {
         const s = r.s ?? t.data.s;
+        const fact = `commodity:${id}:${t.key}.rows.${i}`;
         const f: Fig = { v: r.v, u: t.data.u, y: t.data.y, s, ...(kind === 'est' || r.est ? { est: true } : {}) };
         const name = r.name ?? cat.countries?.find((c) => c.c === r.c)?.name ?? r.c;
-        const note = r.est || kind === 'est' ? 'Atlas estimate' : r.conv || kind === 'conv' ? 'Atlas conversion' : undefined;
-        p.fig(t.title, { label: name, value: fmtFig(f), source: factSource(f, sources), note, fact: `commodity:${id}:${t.key}.rows.${i}`, kind: 'row' }, f, s, t.data.n);
+        const mark = r.est || kind === 'est' ? 'Atlas estimate' : r.conv || kind === 'conv' ? 'Atlas conversion' : undefined;
+        // the app's line under a row is its table's: a row the atlas estimated from the table's source says that source, and the method stands beside it
+        const lineS = t.data.s;
+        const why = lineS !== s ? sourceReason(lineS, sources) : null;
+        if (why) {
+          p.skip(fact, why, lineS);
+          return;
+        }
+        const before = p.refs.length;
+        p.fig(t.title, { label: name, value: fmtFig(f), source: factSource({ ...f, s: lineS }, sources), note: mark && methodNote(r, t.data, mark), fact, kind: 'row' }, f, s, t.data.n);
+        if (lineS !== s && p.refs.length > before) p.refs.push({ s: lineS, y: t.data.y });
       });
     }
   }
@@ -532,7 +580,7 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
     ...(tileHas('reserves') ? ['reserves'] : []),
     ...(tileHas('consumption') ? ['consumption'] : []),
   ];
-  const meta = metaDescription('commodity', { name: index.name, label: FAMILY_LABEL[index.family], text: index.blurb, blocks });
+  const meta = metaDescription('commodity', { name: index.name, label: FAMILY_LABEL[index.family], text: index.blurb, blocks, figures: p.blocks.length > 0, related: links.length > 0 });
   if (!meta) return null;
   return { title: index.name, kicker: `Commodity · ${FAMILY_LABEL[index.family]}`, description: index.blurb, meta, blocks: p.blocks, links, hash: hashFor('commodity', id), sources: p.ids(), left: p.left };
 }
@@ -544,11 +592,36 @@ const kindLabel = (k: string) => `${k.charAt(0).toUpperCase()}${k.slice(1)} chok
 
 /**
  * The facts of a passage page: the banner of an alert that names it, the published flows whose source passes, with their period,
- * and its physical limits when every page they rest on passes; the events and commodities it links. PortWatch's traffic and the
- * atlas's estimates are not printed. Null when the passage has no summary or its name is too long for a description.
+ * and its physical limits when every page they rest on passes; the summary, unless it names a source the rule leaves out; the events and
+ * commodities it links. PortWatch's traffic and the atlas's estimates are not printed. Null when the passage has no summary, or its name is
+ * too long for a description, or the page would hold no sentence and no figure of its own (links alone do not make a page): `passageWhy` says which.
  */
 export function passageFacts(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Catalog = {}): PageFacts | null {
   if (!cp.summary) return null;
+  const { p, summary } = passagePage(cp, alerts, sources, cat);
+  // links alone do not make a page: with no sentence and no figure of its own the page is not written
+  if (!summary && !p.blocks.length) return null;
+  const id = cp.id;
+  if (summary && !sourceReason(cp.s, sources)) p.refs.push({ s: cp.s });
+  const links: FactLink[] = [];
+  const evIds = new Set(cp.events ?? []);
+  for (const e of cat.events ?? []) if (evIds.has(e.id) || e.chokepoints?.includes(id)) links.push({ kind: 'event', id: e.id, name: e.title });
+  const ks = new Set<string>();
+  for (const k of [...(cp.estimates ?? []).map((e) => e.k), ...(cp.shares ?? []).map((s) => s.k)]) {
+    const name = nameOf(cat.commodities, k);
+    if (name && !ks.has(k)) {
+      ks.add(k);
+      links.push({ kind: 'commodity', id: k, name });
+    }
+  }
+  const blocks = [...(p.blocks.some((b) => b.heading === 'Active disruption') ? ['active disruption'] : []), ...(p.blocks.some((b) => b.heading === 'Published flows') ? ['published flows'] : []), ...(p.blocks.some((b) => b.heading === 'Physical limits') ? ['physical limits'] : [])];
+  const meta = metaDescription('passage', { name: cp.name, label: kindLabel(cp.kind), text: summary || null, blocks, figures: blocks.length > 0, related: links.length > 0 });
+  if (!meta) return null;
+  return { title: cp.name, kicker: `Chokepoint · ${cp.kind}`, description: summary, meta, blocks: p.blocks, links, hash: hashFor('chokepoint', id), sources: p.ids(), left: p.left };
+}
+
+/** The blocks of a passage page and its summary as the page prints it ('' when the summary names a source the rule leaves out). */
+function passagePage(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Catalog): { p: Page; summary: string } {
   const p = new Page('passage', sources);
   const id = cp.id;
   for (const a of alerts.filter((x) => x.chokepoints.includes(id))) {
@@ -568,26 +641,41 @@ export function passageFacts(cp: Chokepoint, alerts: Alert[], sources: Registry,
     if (r) p.skip(fact, r.why, r.s);
     else p.add('Physical limits', { label: 'Limits', value: cp.limits, source: pagesSource(cp.limitsSrc!, sources), fact, kind: 'text', refs: cp.limitsSrc!.map((x) => ({ s: x.s, y: pageDateToken(x) ?? undefined })) });
   }
-  // the summary is the atlas's own sentence about the passage; its source, when it passes, is credited with the figures
-  if (!sourceReason(cp.s, sources)) p.refs.push({ s: cp.s });
-  const links: FactLink[] = [];
-  const evIds = new Set(cp.events ?? []);
-  for (const e of cat.events ?? []) if (evIds.has(e.id) || e.chokepoints?.includes(id)) links.push({ kind: 'event', id: e.id, name: e.title });
-  const ks = new Set<string>();
-  for (const k of [...(cp.estimates ?? []).map((e) => e.k), ...(cp.shares ?? []).map((s) => s.k)]) {
-    const name = nameOf(cat.commodities, k);
-    if (name && !ks.has(k)) {
-      ks.add(k);
-      links.push({ kind: 'commodity', id: k, name });
-    }
-  }
-  const blocks = [...(p.blocks.some((b) => b.heading === 'Published flows') ? ['published flows'] : []), ...(p.blocks.some((b) => b.heading === 'Physical limits') ? ['physical limits'] : []), ...(links.length ? ['related events and commodities'] : [])];
-  const meta = metaDescription('passage', { name: cp.name, label: kindLabel(cp.kind), text: cp.summary, blocks });
-  if (!meta) return null;
-  return { title: cp.name, kicker: `Chokepoint · ${cp.kind}`, description: cp.summary, meta, blocks: p.blocks, links, hash: hashFor('chokepoint', id), sources: p.ids(), left: p.left };
+  // the summary is the atlas's own sentence about the passage; like every other block of words it is not printed when it names a source the rule leaves out
+  // (several summaries say that the passage is one of those counted by IMF PortWatch, with their count); its source, when it passes, is credited with the figures
+  const held = namesHeldSource(cp.summary);
+  if (held) p.skip(`chokepoint:${id}:summary`, 'names a source the rule leaves out', cp.s, 0);
+  return { p, summary: held ? '' : cp.summary };
+}
+
+/**
+ * Why a passage has no page when its facts are null, in the build's words: it has no summary, its summary names a source the rule leaves out and
+ * no figure or sentence of its own takes its place (`rule`: a page of links alone is not written), or no description fits its name (`bounds`).
+ */
+export function passageWhy(cp: Chokepoint, alerts: Alert[], sources: Registry, cat: Catalog = {}): { code: 'no-description' | 'rule' | 'bounds'; reason: string } | null {
+  if (!cp.summary) return { code: 'no-description', reason: 'it has no summary' };
+  const { p, summary } = passagePage(cp, alerts, sources, cat);
+  if (!summary && !p.blocks.length) return { code: 'rule', reason: 'its summary names a source the rule leaves out and no figure or sentence of its own stands in its place: links alone do not make a page' };
+  return passageFacts(cp, alerts, sources, cat) ? null : { code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' };
 }
 
 // ---- vessel class
+
+/** The sentences of a text in order, each with its closing mark (the rest of a text with no sentence end is the last). */
+function sentencesOf(text: string): string[] {
+  const out: string[] = [];
+  let rest = text.trim();
+  while (rest) {
+    const t = firstSentence(rest);
+    if (!t) {
+      out.push(rest);
+      break;
+    }
+    out.push(t);
+    rest = rest.slice(t.length).trim();
+  }
+  return out;
+}
 
 /** "Wikipedia" for the article source, the publisher for any other (as the app's vessel page names them). */
 const shortSource = (s: string, sources: Registry) => (s === 'wikipedia' ? 'Wikipedia' : (sources[s]?.publisher ?? s));
@@ -619,7 +707,14 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
   const sa = (s: string) => (shareAlike(s, sources) ? ` (${shareAlike(s, sources)})` : '');
   const bandWhy = printableReason({ s: bandSource, y: bandYear, v: z.max }, sources);
   if (bandWhy) p.skip(`vessel:${id}:size`, bandWhy, bandSource);
-  else p.add('Size', { label: 'Size range', value: range, source: `${rangeSource}${sa(bandSource)}`, fact: `vessel:${id}:size`, kind: 'range', refs: [{ s: bandSource, y: bandYear }] });
+  else {
+    // the whole note of the band stands under the range, as in the app's "Size band" fold: it says where the limits come from, so a range that is the atlas's convention is never read as the source's.
+    // A sentence of it that names a source the rule leaves out (the typical size of the Baltic Exchange's reference ship) is not printed.
+    const said = sentencesOf(z.n ?? '');
+    const kept = said.filter((t) => !namesHeldSource(t));
+    if (kept.length < said.length) p.skip(`vessel:${id}:size:note`, 'note names a source the rule leaves out', bandSource, 0);
+    p.add('Size', { label: 'Size range', value: range, source: `${rangeSource}${sa(bandSource)}`, note: kept.join(' ') || undefined, fact: `vessel:${id}:size`, kind: 'range', refs: [{ s: bandSource, y: bandYear }] });
+  }
   const typicalS = z.typicalS ?? v.s;
   const typicalWhy = printableReason({ s: typicalS, y: z.typicalY ?? z.typicalRead, v: z.typical }, sources);
   if (typicalWhy) p.skip(`vessel:${id}:size.typical`, typicalWhy, typicalS);
@@ -658,7 +753,7 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
     if (rt) links.push({ kind: 'route', id: rid, name: routeTitle(rt) });
   }
   const blocks = [...(p.blocks.some((b) => b.heading === 'Size') ? ['size band'] : []), ...(p.blocks.some((b) => b.heading === 'Constraints' || b.heading === 'Canals') ? ['constraints'] : []), ...(links.length ? ['routes'] : [])];
-  const meta = metaDescription('vessel', { name: v.name, label: SEGMENT_LABEL[v.segment], blocks });
+  const meta = metaDescription('vessel', { name: v.name, label: SEGMENT_LABEL[v.segment], blocks, figures: p.blocks.some((b) => b.rows.some((r) => r.refs.some((x) => x.y != null && x.y !== ''))), related: links.length > 0 });
   if (!meta) return null;
   return { title: v.name, kicker: `Vessel class · ${SEGMENT_LABEL[v.segment]}`, description, meta, blocks: p.blocks, links, hash: hashFor('vessel', id), sources: p.ids(), left: p.left };
 }

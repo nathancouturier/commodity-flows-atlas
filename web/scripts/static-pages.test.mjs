@@ -15,7 +15,7 @@ import { test } from 'node:test';
 import { BUDGET } from './check-size.mjs';
 import { buildPages, formatWarning, LEFT_OUT_CODES, PAGE_TOKENS, readSiteData, renderCss, renderList, renderPage, renderSitemap, writePages } from './pages.mjs';
 import { applyIntro, noticeText, readTokens, siteBuild, siteName, TOKEN_NAMES } from './site-build.mjs';
-import { dataLine, hashFor, pageTitle, printable } from '../src/lib/pageFacts.ts';
+import { dataLine, HELD_BACK, hashFor, namesHeldSource, pageTitle, printable } from '../src/lib/pageFacts.ts';
 import { fig as figText, pct } from '../src/lib/figureText.ts';
 import { dataCheck } from './pages-checks.mjs';
 
@@ -38,8 +38,8 @@ const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const attrs = (html, tag, name) => [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi'))].map((m) => new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(m[0])?.[1]).filter((v) => v !== undefined).map(decode);
 const pageHtml = (p) => built.files.get(p.path);
-const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
-const stillHeld = (id) => id.startsWith('portwatch') || (['usgs-mcs', 'usgs-myb', 'usda-psd'].includes(id) && !new RegExp(`\\bread \\d{1,2} (${MONTHS}) \\d{4}\\b`).test(registry[id].licence));
+// the held-back ids as the rule's own constant says them (page-facts.test.mjs checks the constant against the registry, id by id)
+const stillHeld = (id) => HELD_BACK.includes(id);
 const FORBIDDEN_LD = ['license', 'isBasedOn', 'creator', 'publisher', 'dateModified', 'datePublished'];
 
 console.log(`pages written: ${built.pages.length} (${Object.values(KIND_DIR).map((d) => `${d} ${built.pages.filter((p) => p.dir === d).length}`).join(', ')}) and ${built.lists.length} lists; warnings printed by a build: ${built.warnings.length}`);
@@ -60,6 +60,42 @@ test('the pages written are the entries of the data that have a description the 
     assert.equal(new Set(written(dir)).size, written(dir).length, `${dir}: an id twice`);
   }
   assert.ok(built.pages.length > 0);
+});
+
+test('a passage whose summary names a held-back source and that has nothing else of its own is not written: no file, no sitemap entry, no link anywhere, one warning of the rule', () => {
+  const sitemap = built.files.get('sitemap.xml');
+  // the real data: the passages left out are those whose summary names a source the rule leaves out and that hold no banner, flow or limits; counted from the data
+  const held = site.chokepoints.filter((c) => namesHeldSource(c.summary ?? ''));
+  const noFigure = (c) => !(site.alerts ?? []).some((a) => a.chokepoints.includes(c.id)) && !(c.shares ?? []).length && !c.limits;
+  for (const c of site.chokepoints) {
+    const out = held.includes(c) && noFigure(c);
+    const written = built.pages.some((p) => p.dir === 'passage' && p.id === c.id);
+    if (out) {
+      assert.ok(!written, `${c.id} is written`);
+      assert.ok(built.warnings.some((w) => w.kind === 'passage' && w.id === c.id && w.code === 'rule'), `${c.id}: no warning of the rule`);
+      assert.ok(![...built.files.keys()].some((f) => f.startsWith(`passage/${c.id}/`)));
+      assert.ok(!sitemap.includes(`/passage/${c.id}/`));
+      assert.ok(!built.rootLinks.flatMap((g) => g.items).some((i) => i.href === `./passage/${c.id}/`));
+      assert.ok(![...built.files.entries()].some(([f, h]) => f.endsWith('.html') && h.includes(`/passage/${c.id}/`)), `${c.id}: a page links to it`);
+    }
+  }
+  console.log(`passages written: ${built.pages.filter((p) => p.dir === 'passage').length} of ${site.chokepoints.length}; left out by the rule: ${held.filter(noFigure).map((c) => c.id).join(', ')}`);
+  // made: the Bosporus with the sentence of the others and nothing of its own is left out; the routes and events that name it keep its name without a link
+  const portwatch = 'One of the 28 passages counted by IMF PortWatch.';
+  const chokepoints = site.chokepoints.map((c) => (c.id === 'bosphorus' ? { ...c, summary: portwatch, shares: [], limits: undefined, limitsSrc: undefined, estimates: [] } : c));
+  const r = buildPages({ ...site, chokepoints, alerts: (site.alerts ?? []).filter((a) => !a.chokepoints.includes('bosphorus')) });
+  assert.ok(!r.pages.some((p) => p.dir === 'passage' && p.id === 'bosphorus'));
+  assert.equal(r.pages.filter((p) => p.dir === 'passage').length, built.pages.filter((p) => p.dir === 'passage').length - 1);
+  assert.ok(r.warnings.some((w) => w.kind === 'passage' && w.id === 'bosphorus' && w.code === 'rule' && /links alone do not make a page/.test(w.reason)));
+  assert.ok(!r.files.get('sitemap.xml').includes('/passage/bosphorus/'));
+  assert.ok(!r.rootLinks.flatMap((g) => g.items).some((i) => i.href === './passage/bosphorus/'));
+  assert.ok(![...r.files.entries()].some(([f, h]) => f.endsWith('.html') && h.includes('/passage/bosphorus/')), 'no page links to the passage left out');
+  assert.ok(!/IMF PortWatch|PortWatch/.test([...r.files.entries()].filter(([f]) => f.startsWith('passage/')).map(([, h]) => h).join('')), 'no passage page names PortWatch');
+  // the same passage with a banner of its own has a page again, without the sentence
+  const bannered = buildPages({ ...site, chokepoints, alerts: [...(site.alerts ?? []), { id: 'tst-bosphorus', title: 'Closed', since: '2026-03-01', severity: 'high', text: 'The strait is closed.', src: 'https://en.wikipedia.org/wiki/Bosphorus', chokepoints: ['bosphorus'] }] });
+  const page = bannered.pages.find((p) => p.dir === 'passage' && p.id === 'bosphorus');
+  if (page) assert.ok(!/PortWatch/.test(bannered.files.get(page.path)) && page.facts.description === '');
+  else assert.ok(!(site.sources ?? []).some((x) => x.id === 'wikipedia'), 'the page is written when its banner can be quoted');
 });
 
 test('every warning has a kind, an id, a code of the fixed list and a reason, and prints as a ::warning:: line; a build of the real data has no template or unreadable-file warning', () => {

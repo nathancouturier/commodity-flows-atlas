@@ -3140,6 +3140,20 @@ WORLDSTEEL_LICENCE = ("Copyright World Steel Association; one world total is cit
                       "World Steel in Figures 2026 states no licence and no attribution wording")
 
 
+# CEPII's page for BACI, as the pipeline saved it on 22 November 2026 (raw/baci/cepii_bdd_modele_item37_snapshot.html): the words that state the licence and the one that asks for a citation
+BACI_LICENCE = ("Etalab Open Licence 2.0, as the CEPII states on its BACI page at https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37 (page saved on 22 November 2026): "
+                "\"Licence: Etalab 2.0\", with a link to the licence text (https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf). "
+                "The same page gives the reference document to cite: \"Gaulier, G. and Zignago, S. (2010) BACI: International Trade Database at the Product-Level. "
+                "The 1994-2007 Version. CEPII Working Paper, N\u00b02010-23.\"")
+
+# the FAO's Statistical Database Terms of Use, as the page was saved on 1 December 2026: the sentence that licenses the datasets, and what the additional terms add
+FAOSTAT_LICENCE = ("CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): "
+                   "\"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) "
+                   "are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" "
+                   "The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, ask for a citation in the format they give, "
+                   "and say that a database may hold data of third parties under other terms.")
+
+
 def update_sources():
     p = os.path.join(DATA, "sources.json")
     src = json.load(open(p, encoding="utf-8"))
@@ -3148,7 +3162,7 @@ def update_sources():
         {"id": "eia-intl", "name": "EIA International Energy Data", "publisher": "U.S. Energy Information Administration",
          "url": "https://www.eia.gov/international/data/world", "licence": "Public domain (US Government)", "update": "annual, partial monthly"},
         {"id": "faostat", "name": "FAOSTAT Crops and livestock products (QCL)", "publisher": "Food and Agriculture Organization of the United Nations",
-         "url": "https://www.fao.org/faostat/en/data/QCL", "licence": "CC BY 4.0", "update": "annual"},
+         "url": "https://www.fao.org/faostat/en/data/QCL", "licence": FAOSTAT_LICENCE, "update": "annual"},
         {"id": "faostat-rfb", "name": "FAOSTAT Fertilizers by Product (RFB)", "publisher": "Food and Agriculture Organization of the United Nations",
          "url": "https://www.fao.org/faostat/en/data/RFB", "licence": "CC BY 4.0 (FAO statistical database terms of use also apply)", "update": "annual",
          "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, at most every 80 days (pipeline/commodities/fetch_external.py)",
@@ -3223,7 +3237,9 @@ def update_sources():
          "update": "irregular", "access": "Web page, read by hand", "use": "Size band of the mid-size gas carrier class"},
     ]
     # fields of an existing entry that the builder corrects (the registry is otherwise only added to)
-    fixes = {"faostat": {"use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
+    fixes = {"baci": {"licence": BACI_LICENCE},
+             "faostat": {"licence": FAOSTAT_LICENCE,
+                         "use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
                          "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download at most every 80 days; the cocoa rows and the "
                                    "EU member-state crop rows are kept in pipeline/cache (pipeline/commodities/fetch_external.py --only crops)"},
              "icco": {"use": "World cocoa production per crop year, beside the FAOSTAT table, and the world grindings of the latest crop year",

@@ -81,6 +81,31 @@ test('a folder written by the generator on the real data passes, and the validat
   assert.match(fs.readFileSync(path.join(good, copper), 'utf8'), /<script type="application\/ld\+json">/);
 });
 
+test('a passage left out by the rule is on purpose for the validator: the summary line counts it, nothing is lost, and the folder holds no file, no sitemap entry and no link for it', () => {
+  const lines = leftOut(site, made);
+  const out = made.warnings.filter((w) => w.kind === 'passage' && w.code === 'rule' && /links alone do not make a page/.test(w.reason)).map((w) => w.id);
+  const r = run(good);
+  const line = r.summary.find((l) => l.startsWith('passage: '));
+  assert.equal(lines.passage.written + lines.passage.onPurpose.length + lines.passage.lost.length, lines.passage.entries);
+  for (const id of out) {
+    assert.ok(lines.passage.onPurpose.some((x) => x.id === id), `${id} is on purpose`);
+    assert.ok(!lines.passage.lost.some((x) => x.id === id), `${id} is not a loss`);
+    assert.ok(!fs.existsSync(path.join(good, 'passage', id)), `${id} has no folder`);
+    assert.ok(!fs.readFileSync(path.join(good, 'sitemap.xml'), 'utf8').includes(`/passage/${id}/`));
+    assert.ok(!fs.readFileSync(path.join(good, 'index.html'), 'utf8').includes(`./passage/${id}/`));
+  }
+  assert.match(line, new RegExp(`left out on purpose \\(licence rule or event host\\) ${lines.passage.onPurpose.length}; lost ${lines.passage.lost.length}`));
+  assert.equal(r.problems.filter((p) => p.check === 'loss').length, 0, 'a page left on purpose is not a loss');
+  // a folder that still holds the page of a passage left out is a stale folder
+  if (out.length) {
+    const d = broken((dir) => {
+      fs.mkdirSync(path.join(dir, 'passage', out[0]), { recursive: true });
+      fs.copyFileSync(path.join(dir, firstOf('passage')), path.join(dir, 'passage', out[0], 'index.html'));
+    });
+    assert.ok(has(run(d), 'generated-extra', `passage/${out[0]}/index.html`));
+  }
+});
+
 test('the address of a page and the file of an address are each other\'s inverse', () => {
   assert.equal(addressOf(SITE, copper), `${SITE}commodity/copper/`);
   assert.equal(fileOf(SITE, `${SITE}commodity/copper/`), copper);

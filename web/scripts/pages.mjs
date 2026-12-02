@@ -16,7 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DOC } from '../src/lib/links.ts';
-import { commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, firstSentence, namesHeldSource, pageTitle, passageFacts, proseCredit, routeFacts, routesList, routeTitle, sourceReason, uniqueSlugs, vesselFacts } from '../src/lib/pageFacts.ts';
+import { commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, firstSentence, namesHeldSource, pageTitle, passageFacts, passageWhy, proseCredit, routeFacts, routesList, routeTitle, sourceReason, uniqueSlugs, vesselFacts } from '../src/lib/pageFacts.ts';
 import { readTokens, siteName } from './site-build.mjs';
 
 /**
@@ -462,6 +462,7 @@ export function buildPages(site, { render = renderPage, renderIndex = renderList
           else if (k.dir === 'route') warnings.push({ kind: k.dir, id: e.id, ...routeCode(e) });
           else if (k.dir === 'event') warnings.push({ kind: k.dir, id: e.id, ...eventCode(e, registry) });
           else if (k.dir === 'country') warnings.push({ kind: k.dir, id: e.id, ...countryWhy(e, site.profiles?.[e.id], { sources: registry, cat, commodities: site.commodities }) });
+          else if (k.dir === 'passage') warnings.push({ kind: k.dir, id: e.id, ...passageWhy(e, list(site.alerts), registry, cat) });
           else if (!(k.dir === 'commodity' ? e.blurb : e.summary)) warnings.push({ kind: k.dir, id: e.id, code: 'no-description', reason: `it has no ${k.dir === 'commodity' ? 'blurb' : 'summary'}` });
           else warnings.push({ kind: k.dir, id: e.id, code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' });
           continue;
