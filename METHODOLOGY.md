@@ -2804,12 +2804,15 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   the data; the tab's title is "<page> · Commodity Flows Atlas" (the brand is the page's `og:site_name`, a constant of
   `web/src/lib/title.ts` when a page has none), and the long title of the home view is never used as a page's name (the report link
   and the citation name the brand there). The title, the description and the label of the phone's sheet ("Commodities, freight,
-  route finder, map layers") are a choice made without the owner, listed in PROGRESS.md. Nothing is stored in the browser, as the owner
-  decided: `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service worker or `window.name` in any file of
-  `web/src`, and its list of exceptions is empty. After a new deploy an open tab may ask for a script chunk that no longer exists; it
+  route finder, map layers") are a choice made without the owner, listed in PROGRESS.md. Nothing is stored in the browser: the owner
+  decided that nothing about the Controls and the Legend is kept between visits, and the atlas holds to that for everything else (a
+  choice made without him, listed in PROGRESS.md). `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service
+  worker or `window.name` in any file of `web/src`, and its list of exceptions is empty. After a new deploy an open tab may ask for a script chunk that no longer exists; it
   then reloads once, by asking the page's own navigation entry whether the page is itself the result of a reload
-  (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the window it
-  asked for stays closed until the visitor reloads.
+  (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the part
+  it asked for is not shown, and the atlas says so in its place ("This part of the atlas could not be loaded: the site's files have
+  changed since this page was opened.", `web/src/lib/loadFailure.ts`): in the panel for a page, and where the map's notices show for
+  the About window. A page of the same kind stays so until the visitor reloads; a page of another kind loads.
 - **The Guide.** A tab of the About window, second in the row, opened by the visitor and never on load. It describes the screen, the
   controls, the legend, the units, the map, the pages, Prices and History, the phone and tablet layouts and the keys, in the interface's
   own words: the legend's words (`web/src/lib/legendText.ts`) and the labels of the controls, the layers, the colour options and the
