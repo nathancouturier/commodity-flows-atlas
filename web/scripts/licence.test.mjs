@@ -21,6 +21,15 @@ assert.equal(licenceAllows('Package searoute-py: Apache 2.0. Eurostat SeaRoute n
 assert.equal(licenceAllows('Copyright World Nuclear Association; figures cited with attribution (terms to be confirmed)'), false);
 assert.equal(licenceAllows('Copyright World Steel Association; only the world total is cited'), false);
 assert.equal(licenceAllows('No licence stated; facts cited with attribution (terms to be confirmed)'), false);
+// the Panama Canal Authority's terms, quoted in the registry: commercial copying needs its authorization, so the text is no permission and no file is offered
+const pca = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/sources.json'), 'utf8')).find((s) => s.id === 'pca-vessel-requirements');
+assert.equal(licenceAllows(pca.licence), false);
+assert.ok(pca.licence.includes('requires prior express authorization from the Panama Canal Authority') && pca.licence.trimEnd().endsWith('(terms to be confirmed)'));
+// the Authority's fiscal-year statistics are on the same site, under the same terms: the same quoted sentence, and the same answer
+const pcaStats = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/sources.json'), 'utf8')).find((s) => s.id === 'pca-stats');
+assert.equal(licenceAllows(pcaStats.licence), false);
+assert.ok(pcaStats.licence.includes('requires prior express authorization from the Panama Canal Authority') && pcaStats.licence.trimEnd().endsWith('(terms to be confirmed)'));
+assert.ok(!pcaStats.licence.includes('No licence stated'));
 assert.equal(licenceAllows('Terms not read: the open-data page could not be opened, so no licence is stated here'), false);
 assert.equal(licenceAllows('Index values are proprietary and not shown'), false);
 assert.equal(licenceAllows('CC BY 4.0, but the terms were not read'), false);
@@ -40,6 +49,8 @@ const allowed = new Set([
   'eia-intl', 'faostat', 'wikipedia', 'wikipedia-vessel-classes', 'vessel-size-conventions', 'eia-ng', 'eia-cab-russia',
   'eia-refinery-capacity', 'eia-storage-capacity', 'unctadstat-fleet', 'eia-dpr', 'eia-todayinenergy', 'openstreetmap', 'wikidata', 'faostat-rfb', 'eia-cab', 'eia-company-imports',
   'eia-exports-destination', 'disr-req', 'qld-coal-sales', 'eia-coal',
+  // an article of the EIA's Today in Energy (2014): the registry quotes the EIA's own sentence on its publications, with its page and the day it was read
+  'sca-rules',
   // the Census Bureau's Public-Use Statement allows an estimate of one's own made from the data, citing the Census Bureau as the source of the original data
   // (the registry quotes it with its page and date): the LPG page's estimate of the United States to Mexico is exactly that
   'census-exports',

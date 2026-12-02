@@ -1,5 +1,5 @@
 {
- "about": "Quotations of the statements of the constraints and canals blocks of the vessel pages (pipeline/freight/vessel_classes.json), word for word from the pages they rest on, each with the page's address and the date it carries or the month it was read, and the class and the field it supports. The Wikipedia articles were saved on 22 and 23 November 2026, the Wilhelmsen and Baltic Exchange web pages on 23 November 2026, the EIA Today in Energy article of 17 September 2014 on 25 November 2026, the Panama Canal Authority release of 14 June 2021 on 1 December 2026. The Baltic Exchange Guide to Market Benchmarks (December 2025) is not saved: its quotations are the route definitions that the atlas holds in data/freight/routes.json. A statement that says how the Atlas rules treat a class (source `atlas`) has no quotation: the rule is in pipeline/freight/routing.py and vessel_rules.py.",
+ "about": "Quotations of the statements of the constraints and canals blocks of the vessel pages (pipeline/freight/vessel_classes.json), word for word from the pages they rest on, each with the page's address and the date it carries or the month it was read, and the class and the field it supports. The Wikipedia articles were saved on 22 and 23 November 2026, the Wilhelmsen and Baltic Exchange web pages on 23 November 2026 (the Wilhelmsen page says \"Updated 22. Feb 2024\"; the Baltic Exchange's pages carry no date), the EIA Today in Energy article of 17 September 2014 on 25 November 2026, the Panama Canal Authority release of 14 June 2021 on 1 December 2026. The Baltic Exchange Guide to Market Benchmarks (December 2025) is not saved: its quotations are the route definitions that the atlas holds in data/freight/routes.json. A statement that says how the Atlas rules treat a class (source `atlas`) has no quotation: the rule is in pipeline/freight/routing.py and vessel_rules.py.",
  "quotations": [
   {
    "class": "capesize",
@@ -29,7 +29,8 @@
    ],
    "quotations": [
     "The current Suezmax limitation on vessels passing through the Suez is a draft of 66 feet and a width of 164 feet."
-   ]
+   ],
+   "dateQuotation": "September 17, 2014"
   },
   {
    "class": "capesize",
@@ -51,7 +52,7 @@
    "class": "capesize",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. A typical capesize is 45 m wide and draws 18 m, wider than the original locks (32.3 m beam) and deeper than the draft of the Neopanamax locks (15.24 m)",
+   "sentence": "Does not transit laden. A typical capesize is 45 m wide and draws 18 m: wider than the 32.3 m greatest width of a ship in the original locks, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Capesize",
    "read": "2026-11",
@@ -66,7 +67,7 @@
    "class": "capesize",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. A typical capesize is 45 m wide and draws 18 m, wider than the original locks (32.3 m beam) and deeper than the draft of the Neopanamax locks (15.24 m)",
+   "sentence": "Does not transit laden. A typical capesize is 45 m wide and draws 18 m: wider than the 32.3 m greatest width of a ship in the original locks, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
@@ -74,6 +75,7 @@
     "Panamax.html"
    ],
    "quotations": [
+    "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
     "Width over outer surface of the shell plating: 32.3 m (106 ft)."
    ]
   },
@@ -81,7 +83,7 @@
    "class": "capesize",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. A typical capesize is 45 m wide and draws 18 m, wider than the original locks (32.3 m beam) and deeper than the draft of the Neopanamax locks (15.24 m)",
+   "sentence": "Does not transit laden. A typical capesize is 45 m wide and draws 18 m: wider than the 32.3 m greatest width of a ship in the original locks, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks",
    "source": "pca-vessel-requirements",
    "address": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/",
    "published": "2021-06-14",
@@ -90,7 +92,8 @@
    ],
    "quotations": [
     "it is now offering 15.24 meters (50 feet) draft, the highest level allowed at the waterway."
-   ]
+   ],
+   "dateQuotation": "14 June 2021"
   },
   {
    "class": "newcastlemax",
@@ -141,7 +144,7 @@
    "class": "newcastlemax",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. The largest ships of the class have a beam of 50 m, wider than the original locks (32.3 m) and within the beam of the Neopanamax locks (51.25 m)",
+   "sentence": "Does not transit laden (Atlas rule). The largest ships of the class have a beam of 50 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Bulk_carrier",
    "read": "2026-11",
@@ -156,7 +159,7 @@
    "class": "newcastlemax",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. The largest ships of the class have a beam of 50 m, wider than the original locks (32.3 m) and within the beam of the Neopanamax locks (51.25 m)",
+   "sentence": "Does not transit laden (Atlas rule). The largest ships of the class have a beam of 50 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
@@ -164,7 +167,9 @@
     "Panamax.html"
    ],
    "quotations": [
+    "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
     "Width over outer surface of the shell plating: 32.3 m (106 ft).",
+    "New Panamax originally allowed a width of 49 m (161 ft).",
     "This was expanded to 51.25 m (168.1 ft) during June 2018."
    ]
   },
@@ -233,7 +238,7 @@
    "class": "vloc",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. A Valemax is 65 m wide and draws 22 to 23 m loaded, more than the beam of the Neopanamax locks (51.25 m) and their draft (15.24 m)",
+   "sentence": "Does not transit laden. A Valemax is 65 m wide and draws 22 to 23 m loaded: wider than the 51.25 m greatest beam of a New Panamax ship, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Valemax",
    "read": "2026-11",
@@ -248,7 +253,7 @@
    "class": "vloc",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. A Valemax is 65 m wide and draws 22 to 23 m loaded, more than the beam of the Neopanamax locks (51.25 m) and their draft (15.24 m)",
+   "sentence": "Does not transit laden. A Valemax is 65 m wide and draws 22 to 23 m loaded: wider than the 51.25 m greatest beam of a New Panamax ship, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
@@ -256,6 +261,8 @@
     "Panamax.html"
    ],
    "quotations": [
+    "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
+    "New Panamax originally allowed a width of 49 m (161 ft).",
     "This was expanded to 51.25 m (168.1 ft) during June 2018."
    ]
   },
@@ -263,7 +270,7 @@
    "class": "vloc",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. A Valemax is 65 m wide and draws 22 to 23 m loaded, more than the beam of the Neopanamax locks (51.25 m) and their draft (15.24 m)",
+   "sentence": "Does not transit laden. A Valemax is 65 m wide and draws 22 to 23 m loaded: wider than the 51.25 m greatest beam of a New Panamax ship, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks",
    "source": "pca-vessel-requirements",
    "address": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/",
    "published": "2021-06-14",
@@ -272,7 +279,8 @@
    ],
    "quotations": [
     "it is now offering 15.24 meters (50 feet) draft, the highest level allowed at the waterway."
-   ]
+   ],
+   "dateQuotation": "14 June 2021"
   },
   {
    "class": "panamax",
@@ -309,7 +317,7 @@
    "class": "kamsarmax",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Transits laden. The original locks allow a beam of 32.3 m and a draft of 12.04 m in tropical fresh water",
+   "sentence": "Transits laden. The Atlas rules apply no draught limit to this class. In the original locks the greatest width of a ship is 32.3 m and its greatest draft 12.04 m in tropical fresh water",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
@@ -317,6 +325,7 @@
     "Panamax.html"
    ],
    "quotations": [
+    "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
     "Width over outer surface of the shell plating: 32.3 m (106 ft).",
     "The maximum allowable draft is 12.04 m (39.5 ft) in tropical freshwater (TFW)."
    ]
@@ -340,7 +349,7 @@
    "class": "supramax",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Transits laden. The original locks allow a beam of 32.3 m and a draft of 12.04 m in tropical fresh water",
+   "sentence": "Transits laden. The Atlas rules apply no draught limit to this class. In the original locks the greatest width of a ship is 32.3 m and its greatest draft 12.04 m in tropical fresh water",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
@@ -348,6 +357,7 @@
     "Panamax.html"
    ],
    "quotations": [
+    "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
     "Width over outer surface of the shell plating: 32.3 m (106 ft).",
     "The maximum allowable draft is 12.04 m (39.5 ft) in tropical freshwater (TFW)."
    ]
@@ -359,20 +369,20 @@
    "sentence": "Geared: the Baltic's standard Supramax has four cranes of 30 t with four grabs of 12 cbm",
    "source": "baltic",
    "address": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
-   "y": 2026,
    "saved": [
     "baltic_dry.html",
     "dry.html"
    ],
    "quotations": [
     "Cranes 4 x 30 MT with 4 x 12 CBM Grabs"
-   ]
+   ],
+   "read": "2026-11"
   },
   {
    "class": "ultramax",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Transits laden. The original locks allow a beam of 32.3 m and a draft of 12.04 m in tropical fresh water",
+   "sentence": "Transits laden. The Atlas rules apply no draught limit to this class. In the original locks the greatest width of a ship is 32.3 m and its greatest draft 12.04 m in tropical fresh water",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
@@ -380,6 +390,7 @@
     "Panamax.html"
    ],
    "quotations": [
+    "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
     "Width over outer surface of the shell plating: 32.3 m (106 ft).",
     "The maximum allowable draft is 12.04 m (39.5 ft) in tropical freshwater (TFW)."
    ]
@@ -459,7 +470,8 @@
    ],
    "quotations": [
     "However, most vessels do not transit the canal fully laden; vessels instead unload into the Suez-Mediterranean (Sumed) Pipeline, which runs parallel to the canal, prior to transit and reload once having passed through the canal."
-   ]
+   ],
+   "dateQuotation": "September 17, 2014"
   },
   {
    "class": "vlcc",
@@ -472,9 +484,7 @@
    "saved": [
     "Panamax.html"
    ],
-   "quotations": [
-    "Post-Panamax or over-Panamax denote ships larger than Panamax that do not fit in the original canal locks, such as supertankers and the largest modern container and passenger ships."
-   ]
+   "quotations": []
   },
   {
    "class": "suezmax",
@@ -489,7 +499,8 @@
    ],
    "quotations": [
     "The current Suezmax limitation on vessels passing through the Suez is a draft of 66 feet and a width of 164 feet."
-   ]
+   ],
+   "dateQuotation": "September 17, 2014"
   },
   {
    "class": "suezmax",
@@ -525,7 +536,7 @@
    "class": "suezmax",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. The typical beam is about 48 m, wider than the original locks (32.3 m) and within the beam of the Neopanamax locks (51.25 m), whose draft is 15.24 m",
+   "sentence": "Does not transit laden (Atlas rule). The typical beam is about 48 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship. The Panama Canal Authority offers a draft of 15.24 m in the Neopanamax locks",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Suezmax",
    "read": "2026-11",
@@ -540,7 +551,7 @@
    "class": "suezmax",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. The typical beam is about 48 m, wider than the original locks (32.3 m) and within the beam of the Neopanamax locks (51.25 m), whose draft is 15.24 m",
+   "sentence": "Does not transit laden (Atlas rule). The typical beam is about 48 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship. The Panama Canal Authority offers a draft of 15.24 m in the Neopanamax locks",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
@@ -548,7 +559,9 @@
     "Panamax.html"
    ],
    "quotations": [
+    "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
     "Width over outer surface of the shell plating: 32.3 m (106 ft).",
+    "New Panamax originally allowed a width of 49 m (161 ft).",
     "This was expanded to 51.25 m (168.1 ft) during June 2018."
    ]
   },
@@ -556,7 +569,7 @@
    "class": "suezmax",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "Does not transit laden. The typical beam is about 48 m, wider than the original locks (32.3 m) and within the beam of the Neopanamax locks (51.25 m), whose draft is 15.24 m",
+   "sentence": "Does not transit laden (Atlas rule). The typical beam is about 48 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship. The Panama Canal Authority offers a draft of 15.24 m in the Neopanamax locks",
    "source": "pca-vessel-requirements",
    "address": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/",
    "published": "2021-06-14",
@@ -565,7 +578,8 @@
    ],
    "quotations": [
     "it is now offering 15.24 meters (50 feet) draft, the highest level allowed at the waterway."
-   ]
+   ],
+   "dateQuotation": "14 June 2021"
   },
   {
    "class": "aframax",
@@ -648,14 +662,16 @@
    "class": "handy-tanker",
    "field": "constraints",
    "index": 0,
-   "sentence": "The Baltic's TC6, TC9, TC23 and TD18 routes carry 30,000 t of clean petroleum products or fuel oil",
+   "sentence": "The Baltic's TC6, TC23 and TD18 routes carry 30,000 t of clean petroleum products or fuel oil; TC9, which carried the same, ceased from 24 December 2025",
    "source": "baltic",
    "address": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
    "y": 2025,
    "checkedAgainst": "data/freight/routes.json",
    "quotations": [
     "30,000 t of clean petroleum products, including unleaded gasoline",
-    "30,000 t fuel oil"
+    "30,000 t fuel oil",
+    "30,000 t of clean petroleum products: unleaded gasoline or diesel (middle distillate)",
+    "ceased from 24 December 2025 (Baltic Exchange Circular 35/25)"
    ]
   },
   {
@@ -679,7 +695,7 @@
    "class": "chemical-tanker",
    "field": "constraints",
    "index": 1,
-   "sentence": "The Baltic's chemical and agricultural oil assessments are basis 5,000 mt or 10,000 mt shipments, and 40,000 mt for vegetable oils, a parcel larger than the largest chemical tanker (35,000 dwt)",
+   "sentence": "The Baltic's chemical and agricultural oil assessments are basis 5,000 mt or 10,000 mt shipments, and 40,000 mt for vegetable oils, more than the 35,000 dwt at the upper end of the range given for oceangoing chemical tankers",
    "source": "baltic",
    "address": "https://www.balticexchange.com/en/data-services/market-information0/chemical-and-agricultural-oil-assessments-.html",
    "read": "2026-11",
@@ -695,7 +711,7 @@
    "class": "chemical-tanker",
    "field": "constraints",
    "index": 1,
-   "sentence": "The Baltic's chemical and agricultural oil assessments are basis 5,000 mt or 10,000 mt shipments, and 40,000 mt for vegetable oils, a parcel larger than the largest chemical tanker (35,000 dwt)",
+   "sentence": "The Baltic's chemical and agricultural oil assessments are basis 5,000 mt or 10,000 mt shipments, and 40,000 mt for vegetable oils, more than the 35,000 dwt at the upper end of the range given for oceangoing chemical tankers",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Chemical_tanker",
    "read": "2026-11",
@@ -713,14 +729,14 @@
    "sentence": "Conventional carrier of 174,000 cbm (the Baltic's BLNG routes); Q-Flex and Q-Max of 210,000 to 266,000 cbm, the Q-Max owned by Nakilat and chartered to Qatar's LNG producers",
    "source": "baltic",
    "address": "https://www.balticexchange.com/en/data-services/market-information0/gas-services.html",
-   "y": 2026,
    "saved": [
     "baltic_gas-services.html",
     "gas.html"
    ],
    "quotations": [
     "BLNG1-174 Australia to Japan Round Voyage 174000 cbm"
-   ]
+   ],
+   "read": "2026-11"
   },
   {
    "class": "lng",
@@ -756,7 +772,7 @@
    "class": "lng",
    "field": "canals.suez",
    "index": 0,
-   "sentence": "Q-Max: the first Q-Max, Mozah, transited the canal for the first time days before it delivered its first cargo, 266,000 cbm, at Bilbao in January 2009; the page implies a laden transit. The Atlas compares the Q-Max's 53.8 m beam at a draft of about 12 m with the canal's wetted-section limit of 1,006 m2. Conventional carriers and Q-Flex: no restriction applied by the Atlas rules",
+   "sentence": "Q-Max: the first Q-Max, Mozah, transited the canal for the first time days before it delivered its first cargo, 266,000 cbm, at Bilbao in January 2009; the page implies a laden transit. A Q-Max measures 53.8 m wide with a draft of approximately 12 m, and the wetted surface cross-sectional area of a ship in the canal is limited to 1,006 m2. For the class, Q-Max included: no restriction applied by the Atlas rules",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Q-Max",
    "read": "2026-11",
@@ -772,7 +788,7 @@
    "class": "lng",
    "field": "canals.suez",
    "index": 0,
-   "sentence": "Q-Max: the first Q-Max, Mozah, transited the canal for the first time days before it delivered its first cargo, 266,000 cbm, at Bilbao in January 2009; the page implies a laden transit. The Atlas compares the Q-Max's 53.8 m beam at a draft of about 12 m with the canal's wetted-section limit of 1,006 m2. Conventional carriers and Q-Flex: no restriction applied by the Atlas rules",
+   "sentence": "Q-Max: the first Q-Max, Mozah, transited the canal for the first time days before it delivered its first cargo, 266,000 cbm, at Bilbao in January 2009; the page implies a laden transit. A Q-Max measures 53.8 m wide with a draft of approximately 12 m, and the wetted surface cross-sectional area of a ship in the canal is limited to 1,006 m2. For the class, Q-Max included: no restriction applied by the Atlas rules",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Suezmax",
    "read": "2026-11",
@@ -787,7 +803,7 @@
    "class": "lng",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "The Baltic's BLNG3 route (round voyage from Sabine via Tokyo) goes through the Panama Canal. The Q-Max's 53.8 m beam is wider than the 51.25 m of the Neopanamax locks",
+   "sentence": "The Baltic's BLNG3 route (round voyage from Sabine via Tokyo) goes through the Panama Canal. The Q-Max is 53.8 m wide, more than the 51.25 m greatest beam of a New Panamax ship",
    "source": "baltic",
    "address": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
    "y": 2025,
@@ -800,7 +816,7 @@
    "class": "lng",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "The Baltic's BLNG3 route (round voyage from Sabine via Tokyo) goes through the Panama Canal. The Q-Max's 53.8 m beam is wider than the 51.25 m of the Neopanamax locks",
+   "sentence": "The Baltic's BLNG3 route (round voyage from Sabine via Tokyo) goes through the Panama Canal. The Q-Max is 53.8 m wide, more than the 51.25 m greatest beam of a New Panamax ship",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Q-Max",
    "read": "2026-11",
@@ -815,7 +831,7 @@
    "class": "lng",
    "field": "canals.panama",
    "index": 0,
-   "sentence": "The Baltic's BLNG3 route (round voyage from Sabine via Tokyo) goes through the Panama Canal. The Q-Max's 53.8 m beam is wider than the 51.25 m of the Neopanamax locks",
+   "sentence": "The Baltic's BLNG3 route (round voyage from Sabine via Tokyo) goes through the Panama Canal. The Q-Max is 53.8 m wide, more than the 51.25 m greatest beam of a New Panamax ship",
    "source": "wikipedia-vessel-classes",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
@@ -823,6 +839,8 @@
     "Panamax.html"
    ],
    "quotations": [
+    "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
+    "New Panamax originally allowed a width of 49 m (161 ft).",
     "This was expanded to 51.25 m (168.1 ft) during June 2018."
    ]
   },
@@ -833,13 +851,14 @@
    "sentence": "Very Large Gas Carriers are LPG vessels of 70,000 cbm and above, usually fully refrigerated and employed on long-haul trade routes, particularly from the US and Middle East Gulf to Asia",
    "source": "wilhelmsen-lpg-sizes",
    "address": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management",
-   "read": "2026-11",
    "saved": [
     "wilhelmsen.html"
    ],
    "quotations": [
     "Very Large Gas Carriers (VLGC) : This category comprises LPG vessels with a capacity of 70,000 cbm and above. VLGCs are usually fully refrigerated and are employed on long-haul trade routes, particularly from the US and Middle East Gulf to Asia."
-   ]
+   ],
+   "updated": "2024-02-22",
+   "dateQuotation": "Updated 22. Feb 2024"
   },
   {
    "class": "mgc",
@@ -848,13 +867,14 @@
    "sentence": "Mid-size gas carriers are fully refrigerated LPG ships of 25,000 to 50,000 cbm, commonly used for intra-regional routes within the Americas or Asia and medium-haul cross-trades in the North Sea and Europe",
    "source": "wilhelmsen-lpg-sizes",
    "address": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management",
-   "read": "2026-11",
    "saved": [
     "wilhelmsen.html"
    ],
    "quotations": [
     "Mid-sizes : This category refers to fully refrigerated LPG ships with a capacity of 25,000 to 50,000 cbm. They are commonly used for intra-regional routes within the Americas or Asia, as well as medium-haul cross-trades in the North Sea and Europe."
-   ]
+   ],
+   "updated": "2024-02-22",
+   "dateQuotation": "Updated 22. Feb 2024"
   },
   {
    "class": "container",

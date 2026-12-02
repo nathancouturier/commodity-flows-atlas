@@ -17,13 +17,14 @@
  *    that name a customs group with a pairs file) has no pair in common with another generated route, and its distance,
  *    vessel class, ports and passages (`via`, `viaAlt`) are those of the largest pair of its corridor in the pairs table;
  *    every corridor entry names its customs group (`g`) or the groups of its commodity (`gs`); a route with no Baltic definition, no
- *    `shareCommodity` and no `history` has a source id and, when that is not `atlas`, the ISO date of its own notes (`date`), so that the
- *    closing line of its page carries a date; a `date` is always an ISO day;
+ *    `shareCommodity` and no `history` has a source id and, when that is not `atlas`, the ISO date its page gives as its own (`pageDate`), so that the
+ *    closing line of its page carries a date; a `pageDate` is always an ISO day, and no route has a field `date`;
  *  - vessel classes (freight/vessel-classes.json): a `std` that gives speed or fuel gives both, a laden and a ballast figure each, finite
- *    and above 0, with a source id of sources.json and a year; a `bench` names a class that exists and has a standard vessel with speed
- *    and fuel (the voyage calculator of the route pages reads both); the size band, the typical size and a `std` without speed or fuel
- *    each carry exactly one of a year (`y`, `typicalY`; an integer) and the month the page was read (`read`, `typicalRead`; YYYY-MM): a
- *    page that carries no date has the month, so that no reading year is printed as the year of a figure; the statements of the constraints
+ *    and above 0, with a source id of sources.json; a `bench` names a class that exists and has a standard vessel with speed
+ *    and fuel (the voyage calculator of the route pages reads both); the size band, the typical size and every `std` (the one with speed
+ *    and fuel too: the calculator prints "read 2026" for it) each carry exactly one of a year (`y`, `typicalY`; an integer) and the month the
+ *    page was read (`read`, `typicalRead`; YYYY-MM): a page that carries no date has the month, so that no reading year is printed as the year
+ *    of a figure; the statements of the constraints
  *    and canals blocks have the pages they rest on (`constraintsSrc`, `canalsSrc.suez`, `canalsSrc.panama`: a source id of sources.json, the page's
  *    own address, exactly one date), a canal text that is not "No restriction applied by the Atlas rules ..." has its pages, and a page of the
  *    atlas's own (`atlas`, label "Atlas rules") alone holds no figure;
@@ -32,8 +33,9 @@
  *  - the share rows of a chokepoint (chokepoints.json, `shares`): no note that names a third party the figure was read through ("via" and a capitalised name,
  *    "as reported by ..."), and a row whose source is the EIA's Global Energy Security Data (`eia-steo-security`) has a quarter ("2Q26") for its year;
  *  - the pages a sentence of a chokepoint page rests on (chokepoints.json): a passage with `limits` has a non-empty `limitsSrc`, and every page of
- *    `limitsSrc` and of `alternatives[].src` has a source id of sources.json, its own address (starting https://) and exactly one date: `y` (an integer
- *    year), `published` or `updated` (an ISO day) or `read` ("YYYY-MM"); the old `limitsS` is gone;
+ *    `limitsSrc` and of `alternatives[].src` has a source id of sources.json, its own address (starting https://), a label (the name of its article) and
+ *    exactly one date: `y` (an integer year), `published` or `updated` (an ISO day) or `read` ("YYYY-MM"); the old `limitsS` is gone; the pages of a
+ *    `summary` (`summarySrc`) are held to the same rules and are never empty;
  *  - events (freight/events.json): unique ids, a date, every chokepoint, commodity, country and asset an event names
  *    exists in the atlas (the commodity catalogue, the country index, the infrastructure files); an optional date of
  *    check, other source pages (`also`) and price series (`series`: a commodity of the atlas and a series of prices/index.json
@@ -137,6 +139,8 @@ export function validateFreight(root, errors) {
     if (c.limitsSrc !== undefined && !c.limits) errors.push(`freight/chokepoints.json: ${c.id} has limitsSrc and no limits`);
     if (c.limitsS !== undefined) errors.push(`freight/chokepoints.json: ${c.id} still has limitsS, which limitsSrc replaces`);
     pages(c.limitsSrc, 'limitsSrc');
+    pages(c.summarySrc, 'summarySrc');
+    if (c.summarySrc !== undefined && !(Array.isArray(c.summarySrc) && c.summarySrc.length)) errors.push(`freight/chokepoints.json: ${c.id} has an empty summarySrc`);
     (c.alternatives ?? []).forEach((a, j) => pages(a?.src, `alternatives[${j}].src`));
     for (const e of c.estimates ?? []) {
       if (/PortWatch's (?:volume|estimate for all)/.test(e.f?.n ?? '')) errors.push(`freight/chokepoints.json: ${c.id} ${e.p ?? e.k}: the note of the ship type is repeated in the estimate (it belongs to typeNotes)`);
@@ -339,19 +343,23 @@ function validateRoutingEdition(sources, bad) {
   const e = Array.isArray(sources) ? sources.find((x) => x?.id === 'eurostat-searoute') : null;
   if (!e) return;
   if (typeof e.version !== 'string' || !e.version.trim()) bad('sources.json', 'eurostat-searoute: version is missing (the builder writes it from the installed package)');
-  if (typeof e.released !== 'string' || !ISO_DATE.test(e.released) || new Date(`${e.released}T00:00:00Z`).toISOString().slice(0, 10) !== e.released)
+  if (!isCalendarDay(e.released))
     bad('sources.json', `eurostat-searoute: released "${e.released}" is not an ISO date (YYYY-MM-DD)`);
 }
 
 /**
  * What is wrong with a page named by a block of sentences (`limitsSrc` and `alternatives[].src` of chokepoints.json; the vessel classes use the
- * same shape), or null: a source id of the registry (`sourceIds`, when the registry is there), the page's own address, and exactly one date.
+ * same shape), or null: a source id of the registry (`sourceIds`, when the registry is there), the page's own address, its label (the name of its
+ * article) and exactly one date.
  */
 export function pageRefProblem(p, sourceIds) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return 'is not an object';
   if (typeof p.s !== 'string' || !p.s || (sourceIds && !sourceIds.has(p.s))) return `source id "${p.s}" is not in sources.json`;
   if (typeof p.url !== 'string' || !/^https:\/\/\S+$/.test(p.url)) return `address "${p.url}" is not an address starting https://`;
-  if (p.label !== undefined && (typeof p.label !== 'string' || !p.label)) return 'label is empty';
+  // the label names the article ("Wikipedia, Suezmax"): with none the line prints the publisher's short name, and two articles of one publisher
+  // read as the same page
+  if (p.label === undefined || p.label === null) return 'has no label (the name of its article, such as "Wikipedia, Suezmax")';
+  if (typeof p.label !== 'string' || !p.label.trim()) return 'label is empty';
   const given = ['y', 'published', 'updated', 'read'].filter((k) => p[k] !== undefined && p[k] !== null);
   if (given.length !== 1) return `has ${given.length ? given.join(' and ') : 'none'} of y, published, updated and read: it needs exactly one`;
   const [k] = given;
@@ -395,12 +403,15 @@ function validateVesselClasses(classes, sources, bad) {
         else if (!legs(std[k])) bad('vessel-classes.json', `${at}: std.${k} needs a laden and a ballast figure, finite and above 0`);
       }
       if (typeof std.s !== 'string' || !std.s || (sourceIds && !sourceIds.has(std.s))) bad('vessel-classes.json', `${at}: std.s "${std.s}" is not a source id of sources.json`);
-      if (!Number.isInteger(std.y)) bad('vessel-classes.json', `${at}: std has no year (y)`);
-      else if (std.read !== undefined) bad('vessel-classes.json', `${at}: std has speed and fuel, so it keeps its year (y), and has a month read (read) as well`);
-    } else if (std) {
+    }
+    if (std) {
       const p = yearOrRead(std, 'y', 'read');
       if (p) bad('vessel-classes.json', `${at}: std ${p}`);
     }
+    // the class page prints the speed tile with no fallback: the builder writes the record for every class (a class with no speed of its own gets the default)
+    const sp = c?.speed;
+    if (!sp || typeof sp !== 'object') bad('vessel-classes.json', `${at}: has no speed record (the page prints the assumed laden service speed of every class)`);
+    else if (!(typeof sp.v === 'number' && Number.isFinite(sp.v) && sp.v > 0) || !(Number.isInteger(sp.y) && sp.y >= 1000 && sp.y <= 9999)) bad('vessel-classes.json', `${at}: speed needs a value above 0 and a year`);
     if (!c?.size || typeof c.size !== 'object') bad('vessel-classes.json', `${at}: has no size`);
     else
       for (const [what, y, r] of [['size', 'y', 'read'], ['typical size', 'typicalY', 'typicalRead']]) {
@@ -502,10 +513,11 @@ function validateRoutes(routes, pairDocs, chokepoints, bad) {
     for (const c of r.corridor ?? []) if (!c.g && !(Array.isArray(c.gs) && c.gs.length)) bad('routes.json', `${at}: a corridor entry has neither a customs group (g) nor a list of them (gs)`);
     if (r.definition) checkDefinition(at, r, routes, bad);
     else if (r.benchmark) bad('routes.json', `${at}: a benchmark has no definition`);
-    if (r.date !== undefined && !(typeof r.date === 'string' && ISO_DATE.test(r.date) && new Date(`${r.date}T00:00:00Z`).toISOString().slice(0, 10) === r.date)) bad('routes.json', `${at}: date "${r.date}" is not an ISO date (YYYY-MM-DD)`);
+    if (r.date !== undefined) bad('routes.json', `${at}: has a field "date"; the date of the page its source names is "pageDate"`);
+    if (r.pageDate !== undefined && !isCalendarDay(r.pageDate)) bad('routes.json', `${at}: pageDate "${r.pageDate}" is not an ISO date (YYYY-MM-DD)`);
     if (!r.definition && !r.shareCommodity && !r.history) {
       if (!r.s) bad('routes.json', `${at}: a route with no definition, no corridor share and no history has no source id`);
-      else if (r.s !== 'atlas' && r.date === undefined) bad('routes.json', `${at}: a route sourced "${r.s}" with no corridor share and no history has no date (the closing line of its page needs one)`);
+      else if (r.s !== 'atlas' && r.pageDate === undefined) bad('routes.json', `${at}: a route sourced "${r.s}" with no corridor share and no history has no pageDate (the closing line of its page needs the date of the page)`);
     }
     if (r.shareOn !== undefined && (!r.shareNa || !routes.some((x) => x.id === r.shareOn && x.generated))) bad('routes.json', `${at}: shareOn "${r.shareOn}" is not a generated route, or the route has no shareNa that says why`);
     if (!r.generated) {
@@ -555,6 +567,12 @@ function validateRoutes(routes, pairDocs, chokepoints, bad) {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** A day of the calendar: 2026-02-30 and 2026-13-01 have the shape of a date and are not days (`new Date` of the second is invalid and its `toISOString` throws). */
+const isCalendarDay = (v) => {
+  if (typeof v !== 'string' || !ISO_DATE.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+};
 const EVENT_DATE = /^\d{4}-\d{2}(-\d{2})?$/;
 const SEVERITIES = ['low', 'medium', 'high'];
 
@@ -647,7 +665,7 @@ const MARKET_KEYS = ['s', 'to', 'yearAgoTo', 'weeks', 'days', 'rankWeeks', 'unit
 const MARKET_ROW_KEYS = ['id', 'now', 'ago', 'pct', 'mt', 'rankMt'];
 const MARKET_TYPES = ['tanker', 'dry'];
 const MARKET_ROWS = 5;
-const isoDay = (v) => (typeof v === 'string' && ISO_DATE.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v ? Date.parse(`${v}T00:00:00Z`) : NaN);
+const isoDay = (v) => (isCalendarDay(v) ? Date.parse(`${v}T00:00:00Z`) : NaN);
 const figure = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const sameKeys = (o, keys) => o !== null && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).length === keys.length && keys.every((k) => k in o);
 

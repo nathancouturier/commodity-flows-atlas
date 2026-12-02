@@ -51,4 +51,9 @@ test('the family of the Data freshness tab that holds the BACI job: customs data
   }
   for (const id of byHand) assert.ok(exporterSources.includes(id) && registry.has(id), `${id} is named as read by hand but the page does not cite it`);
   if (byHand.length) assert.ok(what && /not customs data/.test(src) && /read by hand/.test(src), 'the sentence of the family says so');
+  // the sentence states the fact and ends: it does not send the reader to another tab (the dates of the files are in the table of the Sources tab)
+  const sentence = /\$\{f\.byHand\.what\} are not customs data[^`]*`/.exec(src);
+  assert.ok(sentence, 'the sentence of the family is built from `what` and the sources it names');
+  assert.match(sentence[0], /, read by hand\.`$/, 'the sentence ends after "read by hand"');
+  assert.ok(!/\btab\b/i.test(sentence[0]), 'the sentence names no tab');
 });

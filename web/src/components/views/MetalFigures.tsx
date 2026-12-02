@@ -239,7 +239,7 @@ function TradeValue({ d, color }: { d: CommodityData; color?: string }) {
       />
       {anyHidden && (
         <FoldNote
-          class="src-line"
+          class="mf-note"
           style={{ marginTop: '2px' }}
           text="Unit values of estimated rows are not shown: for these flows the tonnage was computed from the declared value, so the quotient would only return the reference price of the estimate (a row with 10% or more of estimated tonnage counts as estimated)."
         />
@@ -282,7 +282,7 @@ function ConcentrationBlock({ d }: { d: CommodityData }) {
         );
       })}
       <FoldNote
-        class="src-line"
+        class="mf-note"
         style={{ marginTop: '2px' }}
         text={
           'First: the largest country and its share; Top 3: the share of the three largest. Index: the Herfindahl index, the sum of the squares of the countries\' shares in percent. ' +

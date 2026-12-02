@@ -242,11 +242,16 @@ The quarterly oil flows through the chokepoints (Strait of Hormuz, Suez Canal an
 Good Hope) are the EIA's own table, Table 2 of its Global Energy Security Data, and nothing is scheduled for them. After a
 release run `.venv/bin/python -I pipeline/freight/read_eia_security.py` by hand: it asks for the robots file of
 `www.eia.gov` first, requests the page only if its path is allowed (through the shared downloader, so with its pause and its plain
-identification), parses Tables 2 and 4 and writes `pipeline/cache/eia_steo_security.json` only if every check passes; otherwise it
-prints the reason and the old file stays (`--from-file PAGE.html --read YYYY-MM` reads a saved copy and requests nothing). Then
+identification), parses Tables 2 and 4, checks the whole of both and keeps in `pipeline/cache/eia_steo_security.json` only the cells
+the build uses (the rows of `pipeline/freight/chokepoints.json` written as a table, a row and a quarter, and the cells the sentences of the two
+events below quote: `EVENT_CELLS` in the script), and writes it only if every check passes; otherwise it prints the reason and the old file
+stays (`--from-file PAGE.html --read YYYY-MM` reads a saved copy and requests nothing). The registry says that no page read settles whether these
+totals may be redistributed, so the tracked cache holds no more of the tables than the site shows. Then
 rebuild the chokepoint data with `.venv/bin/python -I pipeline/freight/build_freight.py`: each row of
 `pipeline/freight/chokepoints.json` written as a table, a row and a quarter takes its value from the cache, and the build stops if
-a cell is missing. A newer quarter is one more line of that file. Set the `released` field of `eia-steo-security` in
+a cell is missing (a cell added to that file is kept by reading the page again). A newer quarter is one more line of that file for each
+passage that shows a row of the table: a passage whose rows stop before the last quarter of the table would be tagged "latest" on a
+quarter the table has passed, and a test fails (`web/scripts/chokepoint-flows.test.mjs`). Set the `released` field of `eia-steo-security` in
 `data/sources.json` and in `pipeline/freight/sources_chokepoints.json` to the cache's date, and `known` in
 `pipeline/common/release_watch.json` to the page's date. A test fails if they differ. The impact sentences of the events
 `iran-war-hormuz-2026` and `houthi-saudi-2026` (`pipeline/freight/events.json`) quote figures of this table; a test compares them
@@ -256,10 +261,11 @@ The standard-vessel figures (speed and fuel a day, laden and in ballast, in the 
 `pipeline/freight/vessel_classes.json`, copied into `data/freight/vessel-classes.json` by `build_freight.py`) are read by hand,
 from the Baltic Exchange's dry services page for the dry classes and from its Guide to Market Benchmarks for tankers and gas
 carriers. Nothing watches them. Re-read them each January, with the circulars, and whenever a circular changes a standard vessel
-(the Capesize vessel moved to 182,000 dwt on 2 January 2026): the figure, its year (`std.y`) or its month read (`read`, for a page that
-carries no date of its own) and the sentence of `std.n`. A size band or a typical size read from such a page (Wikipedia, the ship manager) keeps
-`read` or `typicalRead` in place of a year: when the page is read again the month moves with the sentence of its note that says "read in
-<Month YYYY>", and `test_vessel_classes.py` fails when the two differ. The class
+(the Capesize vessel moved to 182,000 dwt on 2 January 2026): the figure, its year (`std.y`, for the guide) or its month read (`read`, for a page that
+carries no date of its own, the dry and gas service pages) and the sentence of `std.n`. A size band or a typical size read from such a page (Wikipedia, the Baltic's
+service pages) keeps `read` or `typicalRead` in place of a year: when the page is read again the month moves with the sentence of its note that says "read in
+<Month YYYY>", and `test_vessel_classes.py` fails when the two differ. The ship manager's page (Wilhelmsen) says when it was updated: when the date it shows
+changes, `updated` of its pages in `constraintsSrc` and the year `y` of the size bands (the note says "version of <year> read in <Month YYYY>") move with it. The class
 page states them, and the voyage calculator of the route pages (`web/src/lib/voyage.ts`) starts its speed and fuel fields from
 them, so a changed figure moves the defaults of the calculator at the next build. `node web/scripts/validate-freight.mjs` fails
 a standard vessel that gives the speed or the fuel for one leg only, or whose `bench` names a class that has none.
@@ -274,11 +280,13 @@ a Wikipedia article would open an issue every week.
 
 The constraints and the canal limits of the vessel pages (`constraints` and `canals` in `pipeline/freight/vessel_classes.json`) are read again
 in the same January reading, with the Baltic figures: the pages named by `constraintsSrc` and `canalsSrc` (the month of a Wikipedia article or of
-the ship manager's page is its `read`; the Baltic pages and guide carry the year of their record; the EIA article of 17 September 2014 and the
-Panama Canal Authority's release of 14 June 2021 their own dates), and the passage of each page that holds a statement with a figure
+the Baltic's service pages are their `read`; the ship manager's page its `updated` date, the Baltic guide the year of the guide, the EIA article of
+17 September 2014 and the Panama Canal Authority's release of 14 June 2021 their own dates), and the passage of each page that holds a statement with a figure
 (`pipeline/tests/fixtures/vessel_statements_quotations.json`). A statement that says how the Atlas rules treat a class stands for `NO_PANAMA`
 and `NO_SUEZ` in `pipeline/freight/routing.py`: when a list changes, the texts of the classes change with it (`test_vessel_classes.py` compares
-them). A statement that a page no longer holds is removed, never kept for the look of it.
+them). A statement that a page no longer holds is removed, never kept for the look of it. The comparison of each quotation with its saved page is made by
+the test only on a machine that holds the saved pages (GitHub's machines do not: the test skips it there), so the January reading is also the check that the
+quotations are on the pages.
 
 ### Company filings on sec.gov (by hand, after the annual reports)
 
@@ -315,7 +323,7 @@ since the last release leaves the atlas: `pipeline/freight/QA_routes.md` lists t
 
 ### The routing package (`searoute`)
 
-`build-freight` records the version of the installed `searoute` package and the date of its changelog in the registry entry `eurostat-searoute` (`version`, `released`; `pipeline/freight/routing_edition.py`): they are read from the package, never typed, and the About window and the distances' year read them there. A newer `searoute` is a deliberate change of `pipeline/requirements-lock.txt`: it discards the route caches (`routing.VERSION` includes the release), and the next cold build of the lanes takes about 15 minutes (the annual step's limit is 205 minutes). `pipeline/tests/test_routing_edition.py` fails when the registry and the installed package disagree, so a scheduled update that moves the package opens "Site not republished: a check failed" and does not publish a stale year.
+`build-freight` records the version of the installed `searoute` package and the date of its changelog in the registry entry `eurostat-searoute` (`version`, `released`; `pipeline/freight/routing_edition.py`): they are read from the package, never typed, and the About window and the distances' year read them there. No scheduled update moves the package: the version is pinned in `pipeline/requirements-lock.txt`, every workflow that runs a builder installs from that file, and the version updates of Dependabot are off (`.github/dependabot.yml`, `open-pull-requests-limit: 0`). The upgrade is made by hand, and in this order: change the pin and install it; run `pipeline/freight/build_freight.py`, which rewrites `version` and `released` of the registry entry from the installed package; then edit the two sentences that quote them, in METHODOLOGY.md (section 3, "Geometry": the changelog line of the version) and in NOTICE.md (the SeaRoute row: the version and the date). Until all three are done `pipeline/tests/test_routing_edition.py` fails: `TheRegistry` (the entry and the installed package agree; the builder's step writes the same bytes twice; the pin is the installed version) and `TheTexts` (`test_methodology_quotes_the_date_of_the_registry`, `test_notice_quotes_the_version_and_the_date_of_the_registry`). A newer release also discards the route caches, because `routing.VERSION` hashes the release of the package with `routing.py` and its tables: the next cold build of the lanes takes about 15 minutes (the annual step's limit is 205 minutes), and `test_the_key_of_the_committed_route_cache_is_the_key_of_the_code` fails until the rebuilt caches are committed. The registry step and `routing_edition.py` are not part of that key: recording an edition discards nothing.
 
 ### The month the port pages were read (by hand, when the gateway pages are read again)
 
@@ -324,8 +332,9 @@ The lane pages and the Route finder say once "Port pages read in <month>". The m
 (`pipeline/freight/gateways/food.py`, `coasts.py`, `energy.py`) state for the pages named in their rows ("read on 22 November 2026", "read in November 2026"):
 when pages are read again, write the month in the modules' own statements first, then change the constant, then run `.venv/bin/python -I pipeline/freight/build_lanes.py`
 (a warm run, about two to three minutes; the header does not touch the route cache key, which `routing.py` alone decides). `pipeline/tests/test_ports_read.py` compares the
-constant with the modules' statements and with every lane file, and fails on a change that is not made in all three places. It proves what the modules state, not the date of
-each row: a row whose page was read at another date would have to carry its own.
+constant with the modules' statements and with every lane file, and fails on a change that is not made in all three places; it also fails as soon as a module says that pages
+were read in a month later than the constant, so that the constant cannot be forgotten. It proves what the modules state, not the date of each row: a row whose page was read
+at another date would have to carry its own.
 
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 
@@ -663,9 +672,14 @@ What a release does today, in this order:
    `28 days to <date>` pass), a figure of the atlas (`s: "atlas"`) with neither a note `n` nor a `basis`, and a registry entry whose
    `released`, `pageUpdated` or `published` is not a real ISO day or whose `version` is empty. `web/scripts/source-lines.test.mjs`
    (part of `npm test`) reads the text of the views and refuses a tile (`<Kpi>`) with neither `f=` nor both `s=` and `y=`, a
-   `<SourceLine>` with no `y=`, a `<PagesLine>` with no `pages=`, the sentences found on the pages of the ninth release, and a
-   reading year typed in a string or a template. A tile that is a calculation or one attribute of a record, and not a figure of a
-   source, is listed in `web/scripts/provenance-allow.json` with its reason. The list is strict: a tile that is not in it fails, and an
+   `<SourceLine>` with no `y=`, a `<PageLine>` (the line of a figure's own page, in the vessel-class view) with neither `y=` nor `read=`, a
+   `<PagesLine>` with no `pages=`, a `<SourcesLine>` whose `items=` names a source with no year, a line written inline with the class
+   `src-line` whose code names no year or date, an attribute written as nothing (`y={undefined}`, `y={null}`, `s=""`, `{...{}}`: it is
+   read as missing), the sentences found on the pages of the ninth release, and a
+   reading year typed in a string or a template, and a distance in nautical miles (`<number> nm`) printed in a block that does not name the
+   routing edition (its `<Section>` or `<Kpi>`, else its function, must call `editionText`, `routingSub`, `routingTitle` or `distancesNote`, hold a
+   `<DistancesNote />` or carry `s="eurostat-searoute"`). A tile that is a calculation or one attribute of a record, and not a figure of a
+   source, and a distance left without the edition on purpose (kind `distance`), is listed in `web/scripts/provenance-allow.json` with its reason. The list is strict: a tile that is not in it fails, and an
    entry that matches no tile fails too, so a tile that was fixed must leave the list. The scan reads the source, not the page: a `y=`
    that comes out undefined when the page runs is not seen by it, so the rendered pages are looked at before a release:
 
@@ -673,8 +687,10 @@ What a release does today, in this order:
    no browser dependency); Playwright must be installed where it runs (`NODE_PATH` if it is not found, exit code 2 if it is not).
    - `BASE=<address of the built site, with the slash> node web/scripts/check-provenance.mjs` (default `http://localhost:4173/`, the
      preview of the build). It opens a page of each kind (lanes, vessel classes, chokepoints, routes, commodity, country, event,
-     assets, the Route finder; every id is read from `data/`) at 1440x900 and 390x844 and checks that every tile and every source
-     line holds a year, a date or `read`, that tiles carry `data-src` and `data-y`, that nothing scrolls sideways, that nothing is
+     assets, the Route finder; every id is read from `data/`, and the commodity pages are the richest of each family: a metal, an
+     energy commodity, a crop) at 1440x900 and 390x844 and checks that every tile and every source
+     line holds a year, a date, a quarter, a half or a fiscal year (a number such as `1850 nm` or `2026 TEU` is not a year, and the
+     word `read` alone is not a date), that tiles carry `data-src` and `data-y`, that nothing scrolls sideways, that nothing is
      stored in the browser and that the address keeps the page. A full run takes under ten minutes.
    - `PAGES=quick` runs a tenth of the pages of each kind, for a look after a change. `DATA=<folder>` is the data folder of the site
      at `BASE` when it is not this repository's; `DETAIL=1` lists every failing element; `SHOTS=<folder>` photographs the first page

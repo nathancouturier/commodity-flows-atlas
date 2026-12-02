@@ -8,7 +8,7 @@ import { BASIS_QUALIFIER, SOURCED_BASES, altLabel, altOptions, chokepointName, l
 import { commodity, select } from '../../lib/store';
 import { Section, WayBack, shortSource } from '../ui';
 import { monthYear } from '../../lib/infra';
-import { portsReadLine, routingSub } from '../../lib/provenance';
+import { distancesNote, portsReadLine, routingSub } from '../../lib/provenance';
 import { TimeChart, type TimeMarker } from '../charts/TimeChart';
 import '../../styles/lane-engine.css';
 
@@ -200,6 +200,11 @@ export function ViaSection(props: { from: string; to: string; via: string[]; via
       ))}
     </Section>
   );
+}
+
+/** The one line under a list of distances that has no tile of its own: it names the network the distances were routed on. */
+export function DistancesNote() {
+  return <div class="muted small dist-note" style={{ marginTop: '6px' }}>{distancesNote(sources.value['eurostat-searoute'])}</div>;
 }
 
 function AltOne(props: { a: AltRouting; last: boolean }) {

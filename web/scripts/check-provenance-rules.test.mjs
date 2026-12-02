@@ -30,7 +30,7 @@ const dom = (over = {}) => ({
 const page = { kind: 'lane', id: 'x', h: '#sel=lane:x' };
 const rules = (f) => f.map((x) => x.rule);
 
-test('a year, a date, a quarter, the word read, or year not stated passes; a bare source name does not', () => {
+test('a year, a date, a quarter, a half, a fiscal year or year not stated passes; a bare source name does not', () => {
   for (const t of ['Atlas estimate · SeaRoute 1.6.0 · 2026', 'at 17 kn · Atlas assumption · 2026', '1H25', '2Q26', 'FY25', 'read November 2026', '17 Jan 2026', 'year not stated']) {
     assert.ok(YEAR.test(t), t);
   }
@@ -39,17 +39,75 @@ test('a year, a date, a quarter, the word read, or year not stated passes; a bar
   }
 });
 
+test('the forms the pages print are dated: a year alone, a range, a marketing year, a month and a year, a day, read in a month, a quarter, a half, a fiscal year', () => {
+  for (const t of [
+    'CEPII · 2024',
+    'Source: CEPII BACI bilateral trade database · 2005–2024 · Mt',
+    'USDA · 2026/27',
+    'FY2025-26',
+    '2016 · Wikipedia',
+    'CEPII BACI 2024 · USGS 2024, 2025',
+    'to Oct 2026 · World Bank',
+    'to 24 Nov 2026 · EIA',
+    'EIA, World Oil Transit Chokepoints · updated 3 March 2026',
+    'published 14 June 2021',
+    'Wikipedia · read 2026',
+    'Source: Wikipedia, Suezmax (CC BY-SA 4.0) · read November 2026',
+    'Port pages read in November 2026',
+    '3Q26 · latest',
+    '4Q25',
+    '2H24',
+    'data to 2026-11-15',
+    'weeks to 15 Nov 2026',
+    '2005 to 2024',
+  ]) assert.ok(YEAR.test(t), t);
+});
+
+test('a number that looks like a year is not one when it has a unit or is part of a longer number, and the word read is not a date', () => {
+  for (const t of [
+    '1850 nm main ports',
+    'distance 2000 nm',
+    '2026 TEU vessel',
+    '2000 kn',
+    '1850 dwt',
+    '1999 ships',
+    '2025 t',
+    '2024 Mt',
+    '1990 km',
+    '2020 d',
+    '2026 days',
+    '2026nm',
+    '1,850',
+    '12,026 t',
+    '3.2026',
+    '$2026',
+    '12026',
+    '20265',
+    'read the notes',
+    'x read',
+    'read',
+    'Source: Wikipedia · read',
+  ]) assert.ok(!YEAR.test(t), t);
+  // a year followed by a word that only starts like a unit is still a year
+  for (const t of ['2024 data', '2024 to 2026', '2024 and 2025', '2024 months', '2024 tonnage by year']) assert.ok(YEAR.test(t), t);
+});
+
 test('a tile with no source line, no year, or no data-src and data-y fails, each by its own rule', () => {
   const tile = (o) => ({ label: 'Distance', value: '3,557 nm', src: 'Atlas estimate · 2026', dsrc: 'eurostat-searoute', dy: '2026', ...o });
   assert.deepEqual(judge(page, dom({ kpis: [tile()] }), []), []);
   assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ src: null })] }), [])), ['kpi-src']);
   assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ src: 'Atlas routing' })] }), [])), ['kpi-year']);
+  // a quantity that looks like a year is no year
+  assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ src: '1850 nm main ports' })] }), [])), ['kpi-year']);
+  assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ src: 'Atlas estimate · read the notes' })] }), [])), ['kpi-year']);
   assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ dy: null })] }), [])), ['kpi-data']);
   assert.deepEqual(rules(judge(page, dom({ kpis: [tile({ dsrc: '' })] }), [])), ['kpi-data']);
 });
 
 test('a source line with no year fails; "year not stated", undefined, a console error, stored data and a lost page fail too', () => {
   assert.deepEqual(rules(judge(page, dom({ lines: [{ text: 'Source: Wikipedia ship-size and strait articles' }] }), [])), ['line-year']);
+  assert.deepEqual(rules(judge(page, dom({ lines: [{ text: 'Source: Wikipedia, Suezmax · read' }] }), [])), ['line-year'], 'the word read is not a date');
+  assert.deepEqual(rules(judge(page, dom({ lines: [{ text: 'Source: UNCTADstat · 2026 TEU' }] }), [])), ['line-year'], 'a quantity is not a year');
   assert.deepEqual(judge(page, dom({ lines: [{ text: 'Source: Wikipedia, Suezmax · read November 2026' }] }), []), []);
   assert.deepEqual(rules(judge(page, dom({ notStated: ['x · year not stated'] }), [])), ['not-stated']);
   assert.deepEqual(rules(judge(page, dom({ bad: ['Distance undefined'] }), [])), ['bad-text']);
@@ -104,6 +162,21 @@ test('the pages are read from the data and chosen by a rule: the same twice, eve
   assert.deepEqual(buildPages(data), full);
   const kinds = new Set(full.map((p) => p.kind));
   for (const k of ['lane', 'vessel', 'chokepoint', 'route', 'route-generated', 'route-other', 'lane-table', 'commodity', 'country', 'event', 'infra', 'finder']) assert.ok(kinds.has(k), k);
+  // the commodity pages: one of each family of the index (a metal, an energy commodity, a crop), the richest of the family, and never the lane table's
+  const index = JSON.parse(fs.readFileSync(path.join(data, 'commodities/index.json'), 'utf8'));
+  const families = [...new Set(index.map((c) => c.family))];
+  assert.ok(families.length >= 3, `${families.join(', ')}: a metal, an energy commodity and a crop at least`);
+  const laneTable = full.find((p) => p.kind === 'lane-table').id;
+  const commodities = full.filter((p) => p.kind === 'commodity');
+  assert.deepEqual(commodities.map((p) => p.family), families, 'one page per family, in the order of the index');
+  for (const p of commodities) {
+    const c = index.find((x) => x.id === p.id);
+    assert.equal(c.family, p.family);
+    assert.notEqual(p.id, laneTable, 'the lane table has its own page');
+    const richest = Math.max(...index.filter((x) => x.family === p.family && x.id !== laneTable).map((x) => x.has.length));
+    assert.equal(c.has.length, richest, `${p.id} is the richest of ${p.family}`);
+    assert.equal(p.h, `#c=${p.id}&sel=commodity:${p.id}`);
+  }
   const lanes = fs.readdirSync(path.join(data, 'freight/lanes')).filter((f) => f.endsWith('.json')).length;
   assert.equal(full.filter((p) => p.kind === 'lane').length, Math.ceil(lanes / LANE_EVERY), 'the first lane of every third customs group');
   assert.equal(full.filter((p) => p.kind === 'vessel').length, JSON.parse(fs.readFileSync(path.join(data, 'freight/vessel-classes.json'), 'utf8')).length);

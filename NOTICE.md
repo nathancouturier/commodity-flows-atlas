@@ -104,10 +104,13 @@ articles and their infoboxes):
   Handysize, Oil tanker, Suezmax, Aframax, Chemical tanker, LNG carrier, Q-Max, Q-Flex, Malaccamax, Container ship), and the
   statements of the constraints and canals blocks (`constraints`, `canals`) whose pages (`constraintsSrc`, `canalsSrc`) include one of
   those articles, each with its address and the month it was read;
-- `data/freight/chokepoints.json`: the `limits` texts and the notes of the alternatives whose pages (`limitsSrc`, `src`) include a
-  Wikipedia article of the registry entry `wikipedia-vessel-classes` (articles Strait of Hormuz, Strait of Malacca, Malaccamax,
-  Sunda Strait, Lombok Strait, Suezmax, Bab-el-Mandeb, Panamax, Bosporus, Drogden, Strait of Dover, Strait of Magellan), each with its
-  address and the month it was read;
+- `data/freight/chokepoints.json`: the `summary` texts, the `limits` texts and the notes of the alternatives whose pages
+  (`summarySrc`, `limitsSrc`, `src`) include a Wikipedia article (articles Bab-el-Mandeb, Bosporus, Cape Horn, Drogden,
+  East–West Crude Oil Pipeline, Habshan–Fujairah oil pipeline, Lombok Strait, Malaccamax, Panamax, Singapore Strait, Strait of
+  Dover, Strait of Hormuz, Strait of Magellan, Strait of Malacca, Suezmax, Sunda Strait), each with its address and the month it
+  was read. The atlas restates the facts of these articles in its own words, each with its article named and linked under the
+  text, and reproduces no sentence of an article word for word (a test holds that no sentence shares a run of more than five
+  words with the passage it rests on);
 - the notes of `data/freight/routes.json` that say they take a fact from a Wikipedia article (Handysize);
 - the port tables of `data/freight/lanes/*.json` (the typical ports, transit ports and their notes whose source id is
   `wikipedia`, each with the `url` of its article) and the same ports in `data/freight/pairs/*.json`;
@@ -117,15 +120,17 @@ articles and their infoboxes):
 The text was written by Wikipedia contributors and is licensed under the Creative Commons Attribution-ShareAlike 4.0
 International licence (<https://creativecommons.org/licenses/by-sa/4.0/>).
 
-**Changes were made.** Passages were shortened and rewritten, figures were taken from the article text and infoboxes
-and converted to the atlas's units, coordinates were located or approximated, and the entries were combined with
-figures from other sources.
+**Changes were made.** Passages were shortened and rewritten (in the `summary`, `limits` and alternatives' texts of the
+chokepoint pages, every sentence that rests on an article restates its fact in the atlas's words), figures were taken from the
+article text and infoboxes and converted to the atlas's units, coordinates were located or approximated, and the entries were
+combined with figures from other sources.
 
 **Credit.** Every Wikipedia-sourced asset and company keeps the `url` of the article it comes from (the data
 validators check it); the infrastructure panel links it from the source line of the asset. Every Wikipedia-sourced
 port of a lane file keeps the `url` of its article, which the lane page links beside the port. The history tab of each
-article lists its authors. Event entries keep the article link in `src`; vessel-class, chokepoint and route notes name
-the article in their text. The other infrastructure features listed above keep the `url` of their own source: for them the credit
+article lists its authors. Event entries keep the article link in `src`; vessel-class and route notes name
+the article in their text, and the `summary`, `limits` and alternatives' texts of the chokepoint pages name and link each article in the
+source line under the text. The other infrastructure features listed above keep the `url` of their own source: for them the credit
 is this list, the mention of Wikipedia in the feature and the article of the asset (named in the text for five
 refineries, otherwise the article under the asset's name), whose history tab lists its authors.
 
@@ -416,7 +421,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   schedule, as "Data to" and "Last successful update" in the About window. The EIA material used includes the International
   Energy Data, the country analysis briefs (refinery towns and ports of entry of the gateway tables, the Saudi coast
   rule), the company-level crude and products imports, the refinery capacity report and the natural gas data, and the
-  quarterly oil flows through four chokepoints of Table 2 of the "Global Energy Security Data" (the supplement of 16 November 2026 to the
+  quarterly oil flows through four chokepoints (the quarters 2Q26 and 3Q26, and 4Q25 for Hormuz) of Table 2 of the "Global Energy Security Data" (the supplement of 16 November 2026 to the
   Short-Term Energy Outlook, https://www.eia.gov/outlooks/steo/report/energysecurity/article.php, read 25 November 2026). That table's
   source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the EIA's own analysis: the atlas
   publishes the EIA's quarterly totals through a passage, not vessel positions, and the totals are not covered by this line either:
@@ -516,7 +521,7 @@ verdict (redistribute, cite a few facts, link only).
 | Norwegian Offshore Directorate (FactMaps) | The outline and status of two fields, cited with attribution. Its licence page could not be read: terms not read. |
 | Cochilco (Chilean copper export tables) | Used only to check the atlas's estimate of Chilean copper concentrate (METHODOLOGY.md, section 1); none of its figures is published. Licence not confirmed. |
 | Press reports (Bloomberg via gCaptain, Cyprus Mail, GMK Center and others) | Short facts with a link to the article. No article text is copied. |
-| Panama Canal Authority, Suez Canal Authority, port authorities | Published statistics and transit limits are cited as facts with attribution. No licence is stated on the pages; terms to be confirmed. The vessel pages cite the Panama Canal Authority's news release of 14 June 2021 (the 15.24 m draft of the Neopanamax locks) as a fact, with its address and date; the Suez limits rest on the EIA's Today in Energy article of 17 September 2014 and on Wikipedia's Suezmax article, not on a page of the Suez Canal Authority. Their toll tariffs are linked from the voyage calculator of the route pages and not copied (see below). |
+| Panama Canal Authority, Suez Canal Authority, port authorities | Published statistics and transit limits are cited as facts with attribution; terms to be confirmed. The Panama Canal Authority's Terms of Use (https://pancanal.com/en/terms-of-use/, read on 25 November 2026) say that "their copying, distribution, transmission, reproduction or publication for commercial or lucrative purposes is prohibited" and that their use for such purposes "requires prior express authorization from the Panama Canal Authority"; the vessel pages and the Panama Canal page cite one figure of its news release of 14 June 2021 (the 15.24 m draft in the Neopanamax locks) as a fact, with its address and date, and the Panama Canal page cites the transits of fiscal year 2025 from its statistics page (https://pancanal.com/en/panama-canal-maintains-operational-and-financial-strength/) as facts, with its address and the fiscal year; the atlas copies no text of either page and offers no download of them. No licence is stated on the pages of the Suez Canal Authority and of the port authorities. The Suez limits rest on the EIA's Today in Energy article of 17 September 2014 (the EIA's "Copyrights and Reuse" page, read on 25 November 2026, says that "U.S. government publications are in the public domain and are not subject to copyright protection") and on Wikipedia's Suezmax article, not on a page of the Suez Canal Authority. Their toll tariffs are linked from the voyage calculator of the route pages and not copied (see below). |
 | Company reports | Facts cited with a link to the report. |
 | SEC EDGAR filings (annual reports on Form 10-K and 20-F) | Facts (production, capacity and fleet figures) cited with a link to the filing; no text is copied beyond short quotations of the figures' own sentences, with their link. The SEC's privacy page (https://www.sec.gov/about/privacy-information, read 26 November 2026) says: "Information presented on sec.gov is considered public information and may be copied or further distributed by users of the web site without the SEC’s permission. Please consider appropriate citation to the SEC as the source." Not affiliated with the SEC. |
 | World Nuclear Association | Annual uranium production figures cited with attribution. Terms to be confirmed. |

@@ -137,19 +137,37 @@ class TheRegistry(unittest.TestCase):
         # and the published file is what the step writes: nothing in the registry is left for a hand
         self.assertEqual(dump(once), dump(reg))
 
-    def test_a_missing_date_keeps_the_previous_one_and_warns(self):
+    def test_a_missing_date_keeps_both_previous_fields_and_warns(self):
+        # a new version is never written beside the date of the previous one: the pages would print "SeaRoute 1.0 · 2020"
         reg = [{"id": RE.SOURCE_ID, "version": "0.9", "released": "2020-01-02"}]
         notes = RE.stamp_registry(reg, {"version": "1.0", "released": None})
-        self.assertEqual(reg[0]["version"], "1.0")
+        self.assertEqual(reg[0]["version"], "0.9")
         self.assertEqual(reg[0]["released"], "2020-01-02")
         self.assertEqual(len(notes), 1)
         self.assertIn("WARNING", notes[0])
+        self.assertIn("1.0", notes[0], "the warning names the version whose date is missing")
+        self.assertIn("0.9", notes[0], "and the version the registry keeps")
         self.assertNotIn(None, reg[0].values())
 
-    def test_a_missing_date_on_a_new_entry_writes_no_null(self):
+    def test_a_missing_date_leaves_the_registry_to_the_test_that_ties_it_to_the_package(self):
+        # the build goes on; the entry no longer names the installed version, which test_the_entry_carries_the_installed_version... refuses
+        installed = RE.network_edition()
+        with open(REGISTRY, encoding="utf-8") as f:
+            reg = json.load(f)
+        entry = next(s for s in reg if s["id"] == RE.SOURCE_ID)
+        entry["version"], entry["released"] = "0.0.1", "2000-01-02"
+        RE.stamp_registry(reg, {"version": installed["version"], "released": None})
+        self.assertEqual((entry["version"], entry["released"]), ("0.0.1", "2000-01-02"))
+        self.assertNotEqual(entry["version"], installed["version"])
+        # and with the date the same call writes the pair, version and date together
+        self.assertEqual(RE.stamp_registry(reg, installed), [])
+        self.assertEqual((entry["version"], entry["released"]), (installed["version"], installed["released"]))
+
+    def test_a_missing_date_on_a_new_entry_writes_no_null_and_no_version(self):
         reg = [{"id": RE.SOURCE_ID}]
-        RE.stamp_registry(reg, {"version": "1.0", "released": None})
-        self.assertNotIn("released", reg[0])
+        notes = RE.stamp_registry(reg, {"version": "1.0", "released": None})
+        self.assertEqual(reg, [{"id": RE.SOURCE_ID}])
+        self.assertEqual(len(notes), 1)
 
     def test_a_registry_without_the_entry_does_not_raise(self):
         reg = [{"id": "atlas"}]

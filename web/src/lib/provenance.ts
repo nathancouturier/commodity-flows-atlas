@@ -36,6 +36,11 @@ export function editionText(src: Edition | null | undefined): string {
   return `SeaRoute${src.version ? ` ${src.version}` : ''} · ${y ?? 'year not stated'}`;
 }
 
+/** The line under a list of distances that have no tile of their own: `Distances: Atlas estimate · SeaRoute 1.6.0 · 2026` (the lane table's note). */
+export function distancesNote(src: Edition | null | undefined): string {
+  return `Distances: Atlas estimate · ${editionText(src)}`;
+}
+
 /** The sub-line of a distance tile: `Atlas estimate · SeaRoute 1.6.0 · 2026`, with ` · main ports` where the lane has port options. */
 export function routingSub(src: Edition | null | undefined, opts: { mainPorts?: boolean } = {}): string {
   return `Atlas estimate · ${editionText(src)}${opts.mainPorts ? ' · main ports' : ''}`;
@@ -72,22 +77,23 @@ export function distanceSourceCell(src: Edition | null | undefined): string {
 
 /**
  * What the closing line of a route page without a Baltic definition prints after its source. The year, in this order: the customs
- * year the corridor's ports, class and distance were chosen from (`shareCommodity`), the last year of its history, the date of the
- * route's own notes (a route whose source is a news item), and, for a route of the atlas with none of them, the routing edition the
- * distance rests on. A route never loses its line: with none of these it has the source alone. With no registry entry (not loaded
- * yet) the edition prints no year; an entry without a release date says `year not stated`.
+ * year the corridor's ports, class and distance were chosen from (`shareCommodity`), the last year of its history, the date the page
+ * named by the line gives as its own (`pageDate`: a route whose source is one news item; never the date of an event its notes tell),
+ * and, for a route of the atlas with none of them, the routing edition the distance rests on. A route never loses its line: with none
+ * of these it has the source alone. With no registry entry (not loaded yet) the edition prints no year; an entry without a release
+ * date says `year not stated`.
  *
- * `fmtDate` writes the ISO day of `date` as the page writes dates (`17 Jan 2026`); the default leaves it as it is.
+ * `fmtDate` writes the ISO day of `pageDate` as the page writes dates (`3 Dec 2025`); the default leaves it as it is.
  */
 export function routeLineYear(
-  r: Pick<Route, 's' | 'date' | 'shareCommodity' | 'history'>,
+  r: Pick<Route, 's' | 'pageDate' | 'shareCommodity' | 'history'>,
   edition: Edition | null | undefined,
   fmtDate: (iso: string) => string = (iso) => iso,
 ): { y?: number | string; n?: string } {
   if (r.shareCommodity?.y != null) return { y: r.shareCommodity.y };
   const last = r.history?.[r.history.length - 1];
   if (last) return { y: last.y };
-  if (r.date) return { y: fmtDate(r.date) };
+  if (r.pageDate) return { y: fmtDate(r.pageDate) };
   if (r.s === 'atlas' && edition) {
     return { y: editionYear(edition) ?? 'year not stated', n: `distance on SeaRoute${edition.version ? ` ${edition.version}` : ''}` };
   }
@@ -107,6 +113,18 @@ export function portsReadLine(
 ): string | null {
   if (!month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return null;
   return refs.some((p) => !!p?.s) ? `Port pages read in ${fmtMonth(month)}` : null;
+}
+
+/**
+ * Where the "Port pages read" line goes: `transit` (directly under the "Sea via" sentence) when the only page named is a transit port's,
+ * `ports` (under the load and discharge rows) otherwise, so that the line is never printed under rows that both say "no source page yet"
+ * while the page it dates is in the sentence above.
+ */
+export function portsReadPlace(
+  ports: ReadonlyArray<{ s?: string | null } | null | undefined>,
+  transits: ReadonlyArray<{ s?: string | null } | null | undefined>,
+): 'transit' | 'ports' {
+  return !ports.some((p) => !!p?.s) && transits.some((p) => !!p?.s) ? 'transit' : 'ports';
 }
 
 /** "2026-11" -> "November 2026"; anything that is not a month is returned as it is. */
@@ -130,11 +148,13 @@ export function pageDateText(p: Pick<PageRef, 'y' | 'published' | 'updated' | 'r
 }
 
 /**
- * The same date as one token for the citation (`data-srcs`): `2014`, `2014-09-17`, `2026-03-03`, `2026-11`. The citation keeps such a
- * token whole (lib/years.ts), where the words above would be cut to their year.
+ * The same date as one token for the citation (`data-srcs`): `2014`, `2014-09-17`, `2026-03-03`, `read 2026-11`. The citation keeps such a
+ * token whole (lib/years.ts), where the words above would be cut to their year. A page that carries no date is cited with the word `read`
+ * in front of the month, as the page's line says it ("read November 2026"): a bare `2026-11` would read as a version or an issue.
  */
 export function pageDateToken(p: Pick<PageRef, 'y' | 'published' | 'updated' | 'read'>): string | null {
-  const t = p.y != null ? p.y : p.published ?? p.updated ?? p.read;
+  if (p.y == null && !p.published && !p.updated && p.read) return `read ${p.read}`;
+  const t = p.y != null ? p.y : p.published ?? p.updated;
   return t != null && t !== '' ? String(t) : null;
 }
 

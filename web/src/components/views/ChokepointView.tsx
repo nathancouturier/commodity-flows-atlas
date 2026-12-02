@@ -432,6 +432,7 @@ export default function ChokepointView({ id }: { id: string }) {
         </div>
         <AlertBanners chokepoints={[cp.id]} />
         <p class="prose" style={{ margin: '8px 0 0' }}>{cp.summary}</p>
+        <PagesLine pages={cp.summarySrc} />
         {(traffic || trafficVol || cp.trafficRef) && (
           <div class="kpis">
             {traffic && <Kpi label={trafficLabel(traffic, 'Traffic', counter)} f={traffic} note={traffic.n} span />}

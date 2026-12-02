@@ -20,16 +20,16 @@
  * Pages, all read from the data files (no id is typed here): the first main lane of every customs group, a
  * lane that is an estimate and one of the history, every vessel class, every chokepoint, every third route that
  * has a Baltic definition (in file order), 20 generated routes (evenly spaced in file order), the routes with
- * neither a share nor a history nor a definition and the first stand-in route, one commodity page, the commodity page that
- * carries the lane table, one country, one event, the first asset of each infrastructure layer and the Route finder on two
+ * neither a share nor a history nor a definition and the first stand-in route, the richest commodity page of each family (a metal, an energy
+ * commodity, a crop), the commodity page that carries the lane table, one country, one event, the first asset of each infrastructure layer and the Route finder on two
  * pairs. At 1440x900 and 390x844 each.
  *
  * What is checked on each page (the detail panel, and the finder's card for the finder):
  *   scroll       no horizontal scroll (scrollWidth <= clientWidth of the detail panel, and of the document)
  *   kpi-src      every `.kpi` has a `.kpi-src` line
- *   kpi-year     the text of that line holds a year, a date, `read` or `year not stated`
+ *   kpi-year     the text of that line holds a year, a date, a quarter, a half, a fiscal year or `year not stated` (see YEAR)
  *   kpi-data     the tile carries `data-src` and `data-y` (what "Copy citation" reads)
- *   line-year    every `.src-line` holds a year, a date, `read` or `year not stated`
+ *   line-year    every `.src-line` holds a year, a date, a quarter, a half, a fiscal year or `year not stated`
  *   not-stated   the words `year not stated` are printed nowhere: the published data never produce them
  *   bad-text     no `undefined`, `NaN`, `[object` or `Infinity` in the text
  *   expect       the lines a kind of page must have (the lane table's note)
@@ -50,8 +50,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-/** A year, a date, a quarter, a half or a fiscal year, the word `read`, or the label of a figure whose year is not known. */
-export const YEAR = /\b(?:1[89]|20)\d{2}\b|\b[1-4]Q\d{2}\b|\b[12]H\d{2}\b|\bFY\d{2,4}\b|\bread\b|year not stated/i;
+/**
+ * What a figure counts as measured in, when a number that looks like a year is followed by it: `1850 nm`, `2026 TEU`, `2000 kn` are quantities,
+ * not years. The units the pages print after a number.
+ */
+const AFTER_A_NUMBER = '(?:nm|nautical miles?|t|kt|Mt|Mtpa|TEU|dwt|kdwt|cbm|kn|d|days?|km|m|b\\/d|kb\\/d|mb\\/d|USD|tonnes?|ships?|vessels?)';
+/**
+ * A year, or a date that holds one (`3 March 2026`, `to Nov 2026`, `read November 2026`, `2005–2024`, `2024/25`), a quarter (`2Q26`), a half (`1H25`)
+ * or a fiscal year (`FY2025`), or the label of a figure whose year is not known. A year is four digits from 1800 to 2099 that are not part of a
+ * longer number (`1,850`, `3.2026`, `$2026`) and are not followed by a unit (`1850 nm`, `2026 TEU`). The word `read` alone is not a date: a
+ * line that says it was read says when.
+ */
+export const YEAR = new RegExp(
+  String.raw`(?<![\d,.$])\b(?:1[89]|20)\d{2}\b(?![.,]?\d)(?!\s?${AFTER_A_NUMBER}\b)|\b[1-4]Q\d{2}\b|\b[12]H\d{2}\b|\bFY\d{2,4}\b|year not stated`,
+  'i'
+);
 const NOT_STATED = /year not stated/i;
 const BAD = /\bundefined\b|\bNaN\b|\[object |\bInfinity\b/;
 
@@ -113,8 +126,14 @@ export function buildPages(dataDir, quick = false) {
   const biggest = groups.reduce((a, g) => (g.lanes.length > a.lanes.length ? g : a), groups[0]);
   const commodityId = biggest.lanes[0].p || biggest.k;
   add('lane-table', commodityId, `#c=${commodityId}&sel=commodity:${commodityId}`, { expectNote: true });
-  const other = readJson(dataDir, 'commodities/index.json').find((c) => c.id !== commodityId);
-  if (other) add('commodity', other.id, `#c=${other.id}&sel=commodity:${other.id}`);
+  // one commodity page of each family (a metal, an energy commodity, a crop: the families of the index, in file order): the page with the most blocks,
+  // the longest `has`, the first in file order on a tie, apart from the commodity of the lane table. The blocks differ by family (the metals' value and
+  // unit value, the concentration tables), so a line that one family prints is seen on its own page
+  const index = readJson(dataDir, 'commodities/index.json');
+  for (const family of [...new Set(index.map((c) => c.family))]) {
+    const rich = index.filter((c) => c.family === family && c.id !== commodityId).reduce((a, c) => ((c.has?.length ?? 0) > (a?.has?.length ?? -1) ? c : a), null);
+    if (rich) add('commodity', rich.id, `#c=${rich.id}&sel=commodity:${rich.id}`, { family });
+  }
   const country = readJson(dataDir, 'countries/index.json')[0];
   if (country) add('country', country.c, `#sel=country:${country.c}`);
   const event = readJson(dataDir, 'freight/events.json')[0];
