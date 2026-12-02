@@ -134,13 +134,8 @@ test('the plan asks for nothing that is not a path of a layer, whatever the list
 test('the first view stores nothing in the browser', () => {
   const stores = /localStorage|sessionStorage|indexedDB|document\.cookie/;
   for (const f of ['lib/firstView.ts', 'lib/firstViewPlan.ts', 'lib/laneOverview.ts']) assert.doesNotMatch(src(f), stores, f);
-  // main.tsx keeps the chunk-reload guard it had (a later change replaces it: this count then fails and is set from the new file)
-  const main = src('main.tsx');
-  for (const call of ["sessionStorage.getItem('cfa-chunk-reload')", "sessionStorage.setItem('cfa-chunk-reload', '1')", "sessionStorage.removeItem('cfa-chunk-reload')"]) {
-    assert.ok(main.includes(call), `the guard line ${call} changed`);
-  }
-  assert.equal((main.match(/sessionStorage/g) ?? []).length, 3, 'main.tsx uses sessionStorage beyond the guard');
-  assert.doesNotMatch(main, /localStorage|indexedDB|document\.cookie/);
+  // main.tsx stores nothing either: the guard against a reload loop asks the page's navigation entry (no-storage.test.mjs holds the rule for every file)
+  assert.doesNotMatch(src('main.tsx'), stores);
 });
 
 test('the page asks for the first view once, from its own script, after the catalogues and before it renders', () => {

@@ -2800,6 +2800,16 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   visitor opens. The order of the tab (what the atlas is before the news) and the fourth bullet under "What it does not do" (no
   freight rates are printed; the voyage calculator works on figures the visitor types) are a choice made without the owner, listed
   in PROGRESS.md.
+- **Title, description, storage.** The page's title and description say "freight", carry no number and make no claim about the terms of
+  the data; the tab's title is "<page> · Commodity Flows Atlas" (the brand is the page's `og:site_name`, a constant of
+  `web/src/lib/title.ts` when a page has none), and the long title of the home view is never used as a page's name (the report link
+  and the citation name the brand there). The title, the description and the label of the phone's sheet ("Commodities, freight,
+  route finder, map layers") are a choice made without the owner, listed in PROGRESS.md. Nothing is stored in the browser, as the owner
+  decided: `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service worker or `window.name` in any file of
+  `web/src`, and its list of exceptions is empty. After a new deploy an open tab may ask for a script chunk that no longer exists; it
+  then reloads once, by asking the page's own navigation entry whether the page is itself the result of a reload
+  (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the window it
+  asked for stays closed until the visitor reloads.
 
 ## 15. The map: boundaries and territories
 

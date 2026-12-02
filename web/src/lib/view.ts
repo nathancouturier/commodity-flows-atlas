@@ -6,12 +6,19 @@ import { commodities, commodityMeta, countries } from './data';
 import { FAMILY_LABEL } from './format';
 import { openVesselClass } from './freight';
 import { commodity, family, linkApplied, metric, selection, vesselClasses, type Selection } from './store';
+import { brandOf, pageName, tabTitle } from './title';
 
 /** Title of the open page as its view shows it; null while no page is open or it is still loading. */
 export const detailTitle = signal<string | null>(null);
 
-// the site name as index.html gives it
-const SITE = document.title;
+// the brand is the page's og:site_name; the title index.html gives the home view (read once) is the longer one
+const BRAND = brandOf(document.querySelector('meta[property="og:site_name"]')?.getAttribute('content'));
+const HOME = document.title;
+
+/** What the page shown is called: the title its view gave, else the tab's title without the brand, else the brand (home view, page still loading). */
+export function currentPageName(): string {
+  return pageName(detailTitle.peek(), document.title, BRAND);
+}
 
 // "Copper · Commodity Flows Atlas": tabs, bookmarks and the history list tell the views apart
 effect(() => {
@@ -22,7 +29,7 @@ effect(() => {
   else if (k) name = commodityMeta(k)?.name;
   else if (f === 'freight') name = 'Freight';
   else if (f !== 'all') name = FAMILY_LABEL[f];
-  document.title = name ? `${name} · ${SITE}` : SITE;
+  document.title = tabTitle(name, BRAND, HOME);
 });
 
 /**

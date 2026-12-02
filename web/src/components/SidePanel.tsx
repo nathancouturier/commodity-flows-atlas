@@ -566,7 +566,7 @@ function SheetHead({ summary }: { summary?: string }) {
       >
         <span class="sheet-grip" aria-hidden="true" />
       </button>
-      <div class="sheet-summary">{summary ? `${summary} · map controls` : 'Map layers, commodities, route finder'}</div>
+      <div class="sheet-summary">{summary ? `${summary} · map controls` : 'Commodities, freight, route finder, map layers'}</div>
     </div>
   );
 }
