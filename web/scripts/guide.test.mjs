@@ -449,6 +449,16 @@ test('no entry of these sections repeats a hint of the interface', () => {
   }
 });
 
+test('the entry on rotation says one thing of the Reset view button at every size, and the camera of every layout turns the bearing to north', () => {
+  const t = textOf('map:rotation');
+  assert.ok(t.includes('The Reset view button removes a rotation but leaves a tilt.'));
+  assert.ok(!/tablet|desktop|phone/.test(t.slice(t.indexOf('Reset view'))), 'no layout is named after the button: it is true at every size');
+  // the plain fit of the other layouts resets the bearing by itself; the tablet's own flight must say so
+  const c = stripComments(read('../src/map/controller.ts'));
+  const tablet = c.slice(c.indexOf('function fitTabletWorld('), c.indexOf('function fitWorld('));
+  assert.match(tablet, /\bbearing: 0\b/);
+});
+
 test('the entry on the status line says what the line says, after which acts, that it is not drawn and that it is silent at load, each held to the source', () => {
   const status = stripComments(read('../src/components/Status.tsx'));
   const announce = stripComments(read('../src/lib/announce.ts'));
@@ -473,21 +483,26 @@ test('the entry on the status line says what the line says, after which acts, th
   };
   assert.deepEqual([...kinds].sort(), Object.keys(words).sort(), 'a new kind of sentence needs its words in the entry, then in this table');
   for (const k of kinds) assert.ok(e.text.includes(words[k]), `the entry names what the "${k}" sentence says: ${words[k]}`);
-  // after which acts: the listeners of Status.tsx are the click, the press, the history and the keys, and the entry names each
+  // after which acts: the listeners of Status.tsx are the click, the press and the keys, the store notes the history, and the entry names each
   for (const [type, said] of [['click', 'after a click'], ['pointerdown', 'a press on the screen'], ['keydown', 'after Enter, Space, an arrow key or Escape']]) {
     assert.ok(status.includes(`window.addEventListener('${type}'`), `Status.tsx listens to ${type}`);
     assert.ok(e.text.includes(said), `the entry names the act: ${said}`);
   }
+  // a move in the history is noted by the store before it applies the address, and the entry says the line speaks after it
+  const store = read('../src/lib/store.ts');
+  assert.match(store, /noteAct\(performance\.now\(\)\);\n\s+const st = parseHash\(location\.hash\);/);
+  assert.ok(e.text.includes('after a move back or forward through the browser’s history'), 'the entry names the act: a move in the history');
   // not drawn: a polite status region that is visually hidden
   assert.match(status, /class="sr-only" role="status" aria-live="polite"/);
   assert.ok(e.text.includes('not drawn on the screen'));
   // silent at load: a change speaks only when an act came before it, and no act has come before the first facts
-  assert.match(status, /let lastAct = -Infinity;/);
+  assert.match(announce, /let lastActAt = -Infinity;/);
   assert.match(announce, /return followsAct\(lastAct, now\) \? plan\(a, b\) : null;/);
   assert.ok(e.text.includes('nothing when the page loads'));
   // and no sentence for the year, a hover or a close; a page opened with Enter or Space is left to its heading
   assert.ok(!kinds.includes('year') && !kinds.includes('hover') && !kinds.includes('closed'));
   assert.match(status, /p\.kind === 'opened' && pageByKey/);
-  assert.ok(e.text.includes('the year, a hover, a close, a move back or forward through the browser’s history'));
+  assert.ok(e.text.includes('nothing for the year, a hover, a close, or a page opened with Enter or Space'));
+  assert.ok(!/nothing for[^.]*browser’s history/.test(e.text), 'a move through the history is not among the silences');
   assert.ok(e.text.includes('a page opened with Enter or Space'));
 });

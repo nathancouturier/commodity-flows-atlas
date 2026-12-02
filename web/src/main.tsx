@@ -8,18 +8,16 @@ import { App } from './App';
 import { loadCatalogue } from './lib/data';
 import { loadFreightCatalogue } from './lib/freight';
 import { prefetchFirstView } from './lib/firstView';
-import { shouldReload } from './lib/reloadGuard';
+import { onPreloadError } from './lib/loadFailure';
 import './map/modules';
 import './styles/tablet.css';
 import { startTabletFold } from './lib/tablet';
 
 // after a new deploy, an open tab may ask for a code chunk that no longer exists: reload once. A page that is itself the result of a reload
-// does not reload again, so a chunk that stays missing cannot loop. Nothing is stored.
-window.addEventListener('vite:preloadError', (e) => {
-  if (!shouldReload(performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)) return;
-  e.preventDefault();
-  location.reload();
-});
+// does not reload again, so a chunk that stays missing cannot loop; it says that the part could not be loaded instead. Nothing is stored.
+window.addEventListener('vite:preloadError', (e) =>
+  onPreloadError(e, performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined, () => location.reload()),
+);
 
 // a link that opens a page loads with the controls folded on a tablet, as the page would fold them
 startTabletFold();

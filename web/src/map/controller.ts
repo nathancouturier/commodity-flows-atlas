@@ -470,7 +470,8 @@ function fitTabletWorld(m: MLMap, padding: ReturnType<typeof viewPadding>, durat
   const zoom = m.getMinZoom();
   const asked = m.cameraForBounds(WORLD_BOUNDS, { padding, maxZoom: 2.4 })?.zoom;
   if (asked === undefined || asked >= zoom) return false;
-  m.flyTo({ center: centerForPadding(TABLET_FIRST_CENTRE, zoom, padding), zoom, duration });
+  // the bearing goes back to north, as `fitBounds` does on the other layouts; the pitch is left as it is, as there
+  m.flyTo({ center: centerForPadding(TABLET_FIRST_CENTRE, zoom, padding), zoom, bearing: 0, duration });
   return true;
 }
 

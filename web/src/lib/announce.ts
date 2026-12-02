@@ -40,7 +40,7 @@ export function settled(p: Plan, since: number, now: number, complete: boolean):
  * A change is a choice only when it follows an act of the visitor this closely (a press, a history move, Enter, Space, an arrow or
  * Escape). The slowest change that followed a real choice, measured on the dev build under load with every choice the line speaks
  * of (see the report of FG14B), came well within it; the app's own changes at load (the default colouring when the catalogue
- * arrives) are told apart by their facts, not by this window. It is the window of the page focus (`keyboardActivated`).
+ * arrives) are told apart by their facts, not by this window.
  */
 export const ACT_WINDOW_MS = 1500;
 
@@ -55,6 +55,24 @@ export function isActKey(key: string): boolean {
 /** Whether `now` is within the window of the visitor's last act (`lastAct` is -Infinity before any). */
 export function followsAct(lastAct: number, now: number): boolean {
   return now - lastAct < ACT_WINDOW_MS;
+}
+
+/**
+ * When the visitor last acted, for the whole page: the status line notes the presses, clicks and keys it hears, and the store notes a
+ * move in the history (Back, Forward, an edited address) before it applies the address, so that the line knows of the act when it judges
+ * the change that the move causes. -Infinity before any act, which is why nothing is said when the first address is applied at load
+ * (that one is not applied through a move).
+ */
+let lastActAt = -Infinity;
+
+/** Notes an act of the visitor at `now`. */
+export function noteAct(now: number): void {
+  lastActAt = now;
+}
+
+/** The time of the last act noted, -Infinity if none. */
+export function lastAct(): number {
+  return lastActAt;
 }
 
 /** The line sets whose size a sentence can print: `lanes` (seaborne), `routes` (freight) and `land` (overland and pipeline flows). */

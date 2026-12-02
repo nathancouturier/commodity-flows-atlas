@@ -3142,20 +3142,26 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   or a slow processor is later than 2 seconds), and says nothing rather than the identifier if the title has not come by then; the
   visitor's next act replaces the wait. A change
   is spoken only when it follows an act of the visitor, within `ACT_WINDOW_MS`, 1.5 seconds: a pointer press, a click that no press
-  or key came before (how assistive technology activates a control), or one of the keys Enter, Space, the four arrows and Escape (the other keys, Tab among them, are not choices), so
+  or key came before (how assistive technology activates a control), a move in the history (Back, Forward or an edited address: the store
+  notes it just before it applies the address, so that the line knows of the act when it judges the change that the move causes; the first
+  address, applied at load, is not a move and notes nothing), or one of the keys Enter, Space, the four arrows and Escape (the other keys, Tab among them, are not choices), so
   that a key pressed while the page loads does not make the atlas's own choices the visitor's; a year change alone is silent, because the History caption says it;
   hovers and loading skeletons are not announced; the Search, the Route finder, the History caption, the price readout, the
   copy feedback and the map notice keep their own regions and are not repeated. The same sentence twice is written twice: the node
-  is emptied and the text set in the next frame. *Known defect, not corrected*: a move back or forward through the browser's history
-  was meant to be an act (the line listens to `popstate`) and is not. The address is applied by a listener that the store registered
-  before the line's, Chromium runs the listeners of the window itself in the order they were registered, and the change is therefore
-  seen before the act: the line is silent after Back and Forward, and speaks if a press comes just before (measured on the
-  production build; no screen reader).
+  is emptied and the text set in the next frame.
 - **Focus.** A dropdown of the Controls hands the focus to its own button when a choice closes it under the focus, or when its "x"
   disappears, so that the focus does not fall to the page; the colour choice is a group of toggle buttons (`role="group"`, each button
   with `aria-pressed`), not a radio group. Prices and History take the focus, as a region with a ring drawn inside its box, when they
-  are opened with Enter or Space, and not when they are clicked (the ring is that of `:focus-visible`: none after a click). One clock tells a key from a click: Enter or Space within the last 1.5 seconds
-  (`keyboardActivated` of `web/src/lib/pageFocus.ts`, which holds the only listener, shared with the heading of a page).
+  are opened with Enter or Space, and not when they are clicked (the ring is that of `:focus-visible`: none after a click). One clock tells a key from a click: Enter or Space within the last 20 seconds
+  (`keyboardActivated` of `web/src/lib/pageFocus.ts`, which holds the only listener, shared with the heading of a page). The bound is the
+  one of the Search's wish for the page of a result, because a view can arrive long after the key (its code loads on the first opening,
+  and a slow processor is busy first). The key stands for the view only while nothing has ended it: a press of the pointer, a move in the
+  history, an edited address, and a focus that has moved elsewhere since the key each end it, so that a view that a click, a link or a
+  restored address opens never takes the focus, and neither does one that arrives after the visitor has gone elsewhere. Escape hands the
+  focus back to the control that opened the page, the price explorer or the timeline: the element that held the focus when the panel
+  opened, unless nothing held it, the body did, or it was part of the map and not a chokepoint marker (`useFocusReturn` of `web/src/App.tsx`,
+  with the rule in `web/src/lib/focusOpeners.ts`). A panel opened from such a place has no opener: it does not inherit the one that an
+  earlier page left, and a panel that has closed keeps none.
 - **Hidden text.** The texts that only assistive technology reads are: the summary of a chart, the table of an annual chart, the
   description of the map and of the chokepoint markers, the status line, and the words "against the <year> average" before a
   percentage of the monthly tables of the energy pages, and "against <month year>" before the change of a petroleum stock (the

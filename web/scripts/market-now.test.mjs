@@ -648,7 +648,9 @@ test('nothing is stored in the browser, no hint is shown, and the page opens onl
 
 test('the page is a lazy view of the detail panel; the other board ids still go to the status board', () => {
   const detail = src('components/DetailPanel.tsx');
-  assert.match(detail, /const FreightNowView = lazy\(\(\) => import\('\.\/views\/FreightNowView'\)\);/);
+  // every view goes through `view`, which is `lazy` with the statement for a part that could not be loaded (lib/loadFailure.ts)
+  assert.match(detail, /const FreightNowView = view\(\(\) => import\('\.\/views\/FreightNowView'\)\);/);
+  assert.match(detail, /const view = \(load: [^\n]*\) => lazy\(\(\) => loaded\(load, \{ default: LoadFailed \}\)\);/);
   assert.match(detail, /s\.kind === 'board' && s\.id === 'freight-now' \? \(\s*<FreightNowView \/>\s*\) : s\.kind === 'board' \? \(\s*<BoardView id=\{s\.id\} \/>/);
   assert.doesNotMatch(src('components/SidePanel.tsx'), /import .*FreightNowView/);
   // the status board is untouched: it still answers for `chokepoints` and for no other id

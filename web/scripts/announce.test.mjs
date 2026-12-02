@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { ACT_WINDOW_MS, MAY_USE_NOTE, MOVES, OPENED_AFTER_MS, OPENED_CAP_MS, SETTLE_CAP_MS, announced, chokepointDescription, colourLoaded, describe, distinctLines, followsAct, gather, isActKey, landDrawn, lanesDrawn, moves, plan, render, say, settled, titleIsId, usable } from '../src/lib/announce.ts';
+import { ACT_WINDOW_MS, MAY_USE_NOTE, MOVES, OPENED_AFTER_MS, OPENED_CAP_MS, SETTLE_CAP_MS, announced, chokepointDescription, colourLoaded, describe, distinctLines, followsAct, gather, isActKey, landDrawn, lanesDrawn, lastAct, moves, noteAct, plan, render, say, settled, titleIsId, usable } from '../src/lib/announce.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CLASSES = JSON.parse(fs.readFileSync(path.resolve(here, '../../data/freight/vessel-classes.json'), 'utf8'));
@@ -673,6 +673,22 @@ test('a change is announced only when it follows an act within the window, by a 
   assert.ok(ACT_WINDOW_MS >= 1000 && ACT_WINDOW_MS <= 3000, 'a window that is a second or two');
   // nothing in the module reads the machine's clock
   assert.doesNotMatch(fs.readFileSync(path.resolve(here, '../src/lib/announce.ts'), 'utf8'), /performance\.now|Date\.now|new Date/);
+});
+
+test('an act noted before a change is applied makes the change speak, and with none noted it does not (a move in the history)', () => {
+  const a = facts({ commodity: null });
+  const b = facts({ commodity: 'copper', commodityName: 'Copper' });
+  assert.equal(lastAct(), -Infinity, 'no act before the visitor does anything: the first address applied at load says nothing');
+  assert.equal(announced(a, b, lastAct(), 5000), null, 'a change with no act noted is silent');
+  // Back: the store notes the move, then applies the address; the line judges the change a moment later
+  noteAct(5000);
+  assert.equal(lastAct(), 5000);
+  assert.equal(announced(a, b, lastAct(), 5000 + 3)?.kind, 'commodity', 'the move noted just before it is judged');
+  assert.equal(announced(a, b, lastAct(), 5000 + ACT_WINDOW_MS), null, 'and no longer than the window');
+  // a later act replaces the earlier one
+  noteAct(9000);
+  assert.equal(lastAct(), 9000);
+  noteAct(-Infinity);
 });
 
 test('the keys that make a choice are Enter, Space, the arrows and Escape; Tab, Shift and letters do not', () => {

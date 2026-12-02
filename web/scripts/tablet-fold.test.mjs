@@ -446,6 +446,9 @@ test('the first view of a tablet is centred again when the fit asks for a zoom t
   assert.match(tablet, /asked >= zoom\) return false/, 'only when the asked zoom is under the one the map holds');
   assert.match(tablet, /m\.getMinZoom\(\)/);
   assert.match(tablet, /centerForPadding\(TABLET_FIRST_CENTRE, zoom, padding\)/);
+  // Reset view must turn a rotation back to north on a tablet as `fitBounds` does elsewhere, with the same centre and zoom as before
+  assert.match(tablet, /m\.flyTo\(\{ center: centerForPadding\(TABLET_FIRST_CENTRE, zoom, padding\), zoom, bearing: 0, duration \}\);/);
+  assert.doesNotMatch(tablet, /\bpitch\b\s*:/, 'the tilt is left as on the other layouts');
   assert.doesNotMatch(tablet, /\b(flyTo|jumpTo|easeTo)\(\{[^}]*\bpadding\s*[:,]/, 'no padding on a camera call');
   assert.match(fit, /if \(!fitTabletWorld\(m, padding, duration\)\) m\.fitBounds\(WORLD_BOUNDS, \{ padding, maxZoom: 2\.4, duration \}\);/, 'every other view keeps the plain fit');
   // "Reset view" and the closing of a page reach it through fitWorld, as the first load does

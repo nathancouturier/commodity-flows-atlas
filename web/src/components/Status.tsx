@@ -6,7 +6,7 @@ import { vesselClassList } from '../lib/freight';
 import { keyboardActivated, peekPageFocus } from '../lib/pageFocus';
 import { choroInfo, commodity, family, layers, lineCounts, lineStamp, metric, selection, vesselClasses, year } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
-import { OPENED_AFTER_MS, announced, describe, gather, isActKey, moves, render, settled, usable, type Plan, type ViewFacts } from '../lib/announce';
+import { OPENED_AFTER_MS, announced, describe, gather, isActKey, lastAct, moves, noteAct, render, settled, usable, type Plan, type ViewFacts } from '../lib/announce';
 
 /** The one clock of this file: every time it reads is read through here, so that a test can replace it. */
 const clock = () => performance.now();
@@ -64,10 +64,10 @@ export function Status() {
   useEffect(() => {
     const el = node.current;
     if (!el) return;
-    // when the visitor last pressed, clicked, moved in the history or used a key that makes a choice: a change speaks only soon after it
-    let lastAct = -Infinity;
+    // when the visitor last pressed, clicked or used a key that makes a choice (a move in the history is noted by the store, before it
+    // applies the address): a change speaks only soon after it
     const act = () => {
-      lastAct = clock();
+      noteAct(clock());
     };
     const actKey = (e: KeyboardEvent) => {
       if (isActKey(e.key)) act();
@@ -76,7 +76,6 @@ export function Status() {
     window.addEventListener('pointerdown', act, true);
     // a click that no press or key came before is how assistive technology activates a control; the app never clicks by itself
     window.addEventListener('click', act, true);
-    window.addEventListener('popstate', act, true);
 
     let prev: ViewFacts | null = null;
     /** the facts before the first change of the burst that is being settled (all the changes of one synchronous run count as one) */
@@ -132,7 +131,7 @@ export function Status() {
       const a = base;
       base = null;
       if (!a || !prev) return;
-      const p = announced(a, prev, lastAct, clock());
+      const p = announced(a, prev, lastAct(), clock());
       if (!p) return;
       // a page that the keyboard opened has its heading read: it is not announced again
       if (p.kind === 'opened' && pageByKey) {
@@ -181,7 +180,6 @@ export function Status() {
       window.removeEventListener('keydown', actKey, true);
       window.removeEventListener('pointerdown', act, true);
       window.removeEventListener('click', act, true);
-      window.removeEventListener('popstate', act, true);
     };
   }, []);
   return <div ref={node} class="sr-only" role="status" aria-live="polite" aria-atomic="true" />;

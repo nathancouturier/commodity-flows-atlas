@@ -298,9 +298,13 @@ test('one keyboard clock: the pages and the drawers ask lib/pageFocus.ts, which 
   const focus = src('lib/pageFocus.ts');
   assert.doesNotMatch(src('components/DetailPanel.tsx'), /lastActivation/);
   assert.equal(focus.match(/let lastActivation\b/g)?.length, 1);
-  assert.equal(focus.match(/addEventListener\(/g)?.length, 1, 'one listener');
+  assert.equal(focus.match(/addEventListener\(/g)?.length, 2, 'the key listener, and the one call that adds the three that end it');
+  assert.match(focus, /for \(const type of \['pointerdown', 'popstate', 'hashchange'\]\) addEventListener\(type, \(\) => \(lastActivation = -Infinity\), true\);/, 'a press, a move in the history and an edited address end the key');
   assert.match(focus, /typeof addEventListener === 'function'/, 'the module can be imported where there is no window');
-  assert.match(focus, /export function keyboardActivated\(ms = 1500\): boolean/);
+  assert.match(focus, /export function keyboardActivated\(ms = WISH_MS\): boolean/);
+  assert.match(focus, /const WISH_MS = 20000;/);
+  assert.match(focus, /export function wantPageFocus\(ms = WISH_MS\): void/, 'the key holds as long as the Search\'s wish');
+  assert.match(focus, /document\.activeElement === heldBy/, 'a focus that has moved ends it');
   assert.match(focus, /export function peekPageFocus\(\): boolean/);
   // peek reads the wish of the search field and does not use it up
   const peek = focus.slice(focus.indexOf('export function peekPageFocus'));
@@ -436,25 +440,41 @@ test('the status line is one polite region, mounted once, fed by the pure module
   // it speaks only for a change that follows an act of the visitor within a short window: no permanent flag (a key pressed while the
   // page loaded must not turn the app's own colouring into a choice), the time of the last act, and only the keys that make a choice
   assert.doesNotMatch(status, /\bacted\b/, 'no flag that stays true');
-  assert.match(status, /let lastAct = -Infinity;/);
-  assert.match(status, /const act = \(\) => \{\n\s+lastAct = clock\(\);\n\s+\};/);
+  assert.doesNotMatch(status, /let lastAct\b/, 'the time of the last act is the module\'s, shared with the store');
+  assert.match(status, /const act = \(\) => \{\n\s+noteAct\(clock\(\)\);\n\s+\};/);
   assert.match(status, /const actKey = \(e: KeyboardEvent\) => \{\n\s+if \(isActKey\(e\.key\)\) act\(\);\n\s+\};/);
-  for (const [type, fn] of [['keydown', 'actKey'], ['pointerdown', 'act'], ['click', 'act'], ['popstate', 'act']]) {
+  for (const [type, fn] of [['keydown', 'actKey'], ['pointerdown', 'act'], ['click', 'act']]) {
     assert.ok(status.includes(`window.addEventListener('${type}', ${fn}, true);`), `the ${type} listener`);
     assert.ok(status.includes(`window.removeEventListener('${type}', ${fn}, true);`), `the ${type} listener is removed`);
   }
   // a click that no press or key came before is an act (how assistive technology activates a control): it is on the list, and these are not
-  assert.doesNotMatch(status, /addEventListener\('(keyup|mousedown|pointerup|focus|hashchange)'/, 'only the acts of the list');
+  assert.doesNotMatch(status, /addEventListener\('(keyup|mousedown|pointerup|focus|hashchange|popstate)'/, 'only the acts of the list: a move in the history is noted by the store (see the next test)');
   // the decision is the pure function's, called with the last act and the clock
   const decide = status.slice(status.indexOf('const decide = () => {'), status.indexOf('const stop = effect('));
-  assert.match(decide, /const p = announced\(a, prev, lastAct, clock\(\)\);\n\s+if \(!p\) return;/);
+  assert.match(decide, /const p = announced\(a, prev, lastAct\(\), clock\(\)\);\n\s+if \(!p\) return;/);
   assert.doesNotMatch(decide, /\bplan\(/, 'decide does not skip the window by calling plan itself');
-  assert.match(status, /import \{[^}]*\bannounced\b[^}]*\bisActKey\b[^}]*\} from '\.\.\/lib\/announce'/);
+  assert.match(status, /import \{[^}]*\bannounced\b[^}]*\bisActKey\b[^}]*\blastAct\b[^}]*\bnoteAct\b[^}]*\} from '\.\.\/lib\/announce'/);
   // one clock, read through one function that a test can replace
   assert.equal(status.match(/performance\.now\(\)/g)?.length, 1, 'the clock is read in one place');
   assert.match(status, /const clock = \(\) => performance\.now\(\);/);
   // a country the catalogue does not have is a page that opened, not an isolation of the map
   assert.match(status, /!unknownKind\(sel\)/);
+});
+
+test('a move through the history is an act that the line knows of before the change it causes is judged', () => {
+  const store = src('lib/store.ts');
+  const navigate = store.slice(store.indexOf('function onNavigate() {'), store.indexOf('// ---------------------------------------------------------------- route finder'));
+  assert.ok(navigate.length > 100, 'onNavigate found');
+  // the act is noted after the guard that ignores an address already shown, and before the address is applied
+  const at = ['if (location.hash === currentHash()) return;', 'noteAct(performance.now());', 'applyHash(st);'].map((x) => navigate.indexOf(x));
+  assert.ok(at.every((i) => i >= 0), 'the guard, the act and the application are all in onNavigate');
+  assert.ok(at[0] < at[1] && at[1] < at[2], 'the act is noted before the address is applied');
+  assert.match(store, /import \{ noteAct \} from '\.\/announce';/);
+  // Back, Forward and an edited address come through this function; the one apply at load does not, so nothing is noted at load
+  assert.match(store, /window\.addEventListener\('popstate', onNavigate\);/);
+  assert.equal(store.match(/noteAct\(/g)?.length, 1, 'one place notes the move, and the first address applied at load is not it');
+  const start = store.slice(store.indexOf('// ---------------------------------------------------------------- start'));
+  assert.doesNotMatch(start.slice(0, start.indexOf("window.addEventListener('popstate'")), /noteAct|onNavigate\(/, 'the first address is applied without an act');
 });
 
 test('the status line reads the same clock as the page focus, and the cap of the module', () => {
@@ -469,10 +489,9 @@ test('the status line reads the same clock as the page focus, and the cap of the
   // no second listener for Enter or Space: the clock is the one of lib/pageFocus.ts
   assert.doesNotMatch(status, /e\.key === 'Enter'/);
   assert.match(src('lib/announce.ts'), /export const SETTLE_CAP_MS = \d+;/);
-  // the window of an act is the page focus's own: one second and a half
+  // the window of an act, for the status line: one second and a half (the page focus has its own, longer one)
   assert.match(src('lib/announce.ts'), /export const ACT_WINDOW_MS = 1500;/);
   assert.equal(ACT_WINDOW_MS, 1500);
-  assert.match(src('lib/pageFocus.ts'), /export function keyboardActivated\(ms = 1500\)/);
 });
 
 test('the pure module of the status line imports nothing, and no file of it stores or reads the address', () => {
@@ -755,8 +774,8 @@ test('METHODOLOGY holds a section on what assistive technology gets, and it says
   assert.equal(read(/`SETTLE_CAP_MS`, (\d+(?:\.\d+)?) seconds/, 'the wait of the status line, in seconds'), SETTLE_CAP_MS / 1000, 'SETTLE_CAP_MS');
   assert.equal(read(/`OPENED_AFTER_MS`, (\d+) milliseconds/, 'the wait of "Opened", in milliseconds'), OPENED_AFTER_MS, 'OPENED_AFTER_MS');
   assert.equal(read(/`ACT_WINDOW_MS`, (\d+(?:\.\d+)?) seconds/, 'the window of an act, in seconds'), ACT_WINDOW_MS / 1000, 'ACT_WINDOW_MS');
-  const clock = Number(src('lib/pageFocus.ts').match(/export function keyboardActivated\(ms = (\d+)\)/)?.[1]);
-  assert.ok(clock > 0, 'keyboardActivated has a default window');
+  const clock = Number(src('lib/pageFocus.ts').match(/const WISH_MS = (\d+);/)?.[1]);
+  assert.ok(clock > 0, 'the keyboard clock has a window');
   assert.equal(read(/within the last (\d+(?:\.\d+)?) seconds/, 'the window of the keyboard clock, in seconds'), clock / 1000, 'keyboardActivated');
   if (hasTable) assert.equal(read(/`MAX_TABLE_ROWS` rows, (\d+),/, 'the guard of the table'), MAX_TABLE_ROWS, 'MAX_TABLE_ROWS');
   else assert.ok(!section.includes('MAX_TABLE_ROWS'), 'no table is built: the section does not describe one');

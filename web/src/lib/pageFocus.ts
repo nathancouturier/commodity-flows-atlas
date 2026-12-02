@@ -4,26 +4,37 @@
  * it from a click. The wish lapses after a while, so that a page opened later by a click does not take the focus.
  *
  * The other way to tell a key from a click: a page or a drawer opened from the keyboard (Enter or Space on a marker, a
- * button or a row) takes the focus, so that the next Tab reads it; a click leaves the focus where it is. Enter or Space
- * within the last 1.5 s is what tells the two apart, since a selection can come from anywhere (Back, a pasted link, the
- * timeline). There is one clock, here, for the pages and the drawers.
+ * button or a row) takes the focus, so that the next Tab reads it; a click leaves the focus where it is. A page or a drawer
+ * can arrive long after the key (the first opening of a view loads its code, and a slow machine is busy first), so Enter or
+ * Space holds good for as long as the Search's wish does (WISH_MS), and for that long only while nothing has ended it: a press
+ * of the pointer, a move in the history and an edited address end it, and so does a focus that has moved elsewhere since the
+ * key (the view that arrives is then not the one the key asked for). There is one clock, here, for the pages and the drawers.
  */
+const WISH_MS = 20000;
+
 let until = 0;
 
 let lastActivation = -Infinity;
+/** Where the focus was when Enter or Space was pressed: the key stands for a view only while the focus is still there. */
+let heldBy: Element | null = null;
 if (typeof addEventListener === 'function') {
   addEventListener(
     'keydown',
     (e) => {
-      if (e.key === 'Enter' || e.key === ' ') lastActivation = performance.now();
+      if (e.key === 'Enter' || e.key === ' ') {
+        lastActivation = performance.now();
+        heldBy = typeof document === 'undefined' ? null : document.activeElement;
+      }
     },
     true,
   );
+  for (const type of ['pointerdown', 'popstate', 'hashchange']) addEventListener(type, () => (lastActivation = -Infinity), true);
 }
 
-/** True when Enter or Space was pressed within the last `ms`. */
-export function keyboardActivated(ms = 1500): boolean {
-  return performance.now() - lastActivation < ms;
+/** True when Enter or Space was pressed within the last `ms`, nothing has ended it since, and the focus is where it was. */
+export function keyboardActivated(ms = WISH_MS): boolean {
+  if (performance.now() - lastActivation >= ms) return false;
+  return typeof document === 'undefined' || !heldBy || document.activeElement === heldBy;
 }
 
 /**
@@ -47,7 +58,7 @@ export function peekPageFocus(): boolean {
   return performance.now() < until;
 }
 
-export function wantPageFocus(ms = 20000): void {
+export function wantPageFocus(ms = WISH_MS): void {
   until = performance.now() + ms;
 }
 

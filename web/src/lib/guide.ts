@@ -215,7 +215,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'map:rotation',
         term: 'Rotation and tilt',
-        text: 'Dragging with the mouse does not rotate or tilt the map, and twisting a pair of fingers does not rotate it. Dragging up or down with a pair of fingers tilts it, and so do the arrow keys held with Shift when the map is focused, which also rotate it. On a desktop screen and on a phone the Reset view button removes a rotation but leaves a tilt; on a tablet it leaves both.',
+        text: 'Dragging with the mouse does not rotate or tilt the map, and twisting a pair of fingers does not rotate it. Dragging up or down with a pair of fingers tilts it, and so do the arrow keys held with Shift when the map is focused, which also rotate it. The Reset view button removes a rotation but leaves a tilt.',
         covers: 'map:rotation',
       },
       {
@@ -388,14 +388,14 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'key:page-focus',
         term: 'Focus on a new page',
-        text: 'A page opened with Enter on a Search result takes the focus to its heading once it has loaded, even when it loads late, so that the next Tab reads the page. A page opened with Enter or Space on a chokepoint marker, and the price explorer and the History timeline opened with Enter or Space on their buttons, take the focus only when they open within a moment of the key. A page, the price explorer or the timeline opened by a click does not move the focus.',
+        text: 'A page opened with Enter on a Search result takes the focus to its heading once it has loaded, even when it loads late, so that the next Tab reads the page. A page opened with Enter or Space on a chokepoint marker, and the price explorer and the History timeline opened with Enter or Space on their buttons, take the focus when they arrive, even when they arrive late, as long as the focus has not moved elsewhere in the meantime. A page, the price explorer or the timeline opened by a click does not move the focus.',
         covers: 'key:page-focus',
         keys: ['Enter', 'Space'],
       },
       {
         id: 'key:status',
         term: 'Status line',
-        text: 'A line that is not drawn on the screen tells a screen reader what a choice did: the commodity or the family chosen, the Freight view, the vessel classes chosen, a country isolated or released, a change of the colouring of the countries, and a page that a click opened. It speaks after a click, after a press on the screen and after Enter, Space, an arrow key or Escape, and only for a change that follows within a moment. It says nothing when the page loads, and nothing for the year, a hover, a close, a move back or forward through the browser’s history, or a page opened with Enter or Space, whose heading takes the focus and is read.',
+        text: 'A line that is not drawn on the screen tells a screen reader what a choice did: the commodity or the family chosen, the Freight view, the vessel classes chosen, a country isolated or released, a change of the colouring of the countries, and a page that a click opened. It speaks after a click, after a press on the screen, after a move back or forward through the browser’s history and after Enter, Space, an arrow key or Escape, and only for a change that follows within a moment. It says nothing when the page loads, and nothing for the year, a hover, a close, or a page opened with Enter or Space, whose heading takes the focus and is read.',
         covers: 'key:status',
         keys: ['Enter', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Escape'],
       },

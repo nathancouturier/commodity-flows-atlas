@@ -5,6 +5,7 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
+import { LOAD_FAILED, loadFailed } from '../lib/loadFailure';
 
 export type AboutTab = 'about' | 'guide' | 'sources' | 'freshness' | 'quality' | 'method' | 'notices';
 
@@ -30,14 +31,29 @@ export function closeAbout() {
 
 export function AboutHost() {
   const [Dialog, setDialog] = useState<ComponentType | null>(null);
+  // the window's code could not be loaded and the page did not reload itself: the button says why it did nothing
+  const [failed, setFailed] = useState(false);
   const open = aboutTab.value !== null;
   useEffect(() => {
     if (!open || Dialog) return;
+    setFailed(false);
     import('./AboutDialog').then(
-      (m) => setDialog(() => m.default),
+      (m) => {
+        loadFailed.value = false;
+        setDialog(() => m.default);
+      },
       // the chunk could not be fetched (offline): leave the window closed so the button can try again
-      () => (aboutTab.value = null),
+      () => {
+        aboutTab.value = null;
+        setFailed(loadFailed.peek());
+      },
     );
   }, [open, Dialog]);
-  return open && Dialog ? <Dialog /> : null;
+  if (open && Dialog) return <Dialog />;
+  // in the notice's place and style on the map: the window never opened, so it has no surface of its own
+  return failed ? (
+    <div class="map-notice glass" role="status">
+      {LOAD_FAILED}
+    </div>
+  ) : null;
 }

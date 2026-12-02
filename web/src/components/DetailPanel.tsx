@@ -3,6 +3,7 @@
  * Views are lazy so their code only loads when first opened.
  */
 import { lazy, Suspense } from 'preact/compat';
+import type { ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import '../styles/views.css';
 import { selection, select, type SheetSnap } from '../lib/store';
@@ -11,18 +12,31 @@ import { keyboardActivated, takePageFocus } from '../lib/pageFocus';
 import { titleIsId } from '../lib/announce';
 import { CloseIcon, Placeholder, Skeleton, WayBack } from './ui';
 import { DetailActions } from './DetailActions';
+import { LOAD_FAILED, loaded } from '../lib/loadFailure';
 
-const CountryView = lazy(() => import('./views/CountryView'));
-const CommodityView = lazy(() => import('./views/CommodityView'));
-const RouteView = lazy(() => import('./views/RouteView'));
-const LaneView = lazy(() => import('./views/LaneView'));
-const ChokepointView = lazy(() => import('./views/ChokepointView'));
-const VesselView = lazy(() => import('./views/VesselView'));
-const InfraView = lazy(() => import('./views/InfraView'));
-const EventView = lazy(() => import('./views/EventView'));
-const BoardView = lazy(() => import('./views/BoardView'));
-const FreightNowView = lazy(() => import('./views/FreightNowView'));
-const GenericView = lazy(() => import('./views/GenericView'));
+/** What a page shows in place of its view when the view's code could not be loaded and the page did not reload itself (lib/loadFailure.ts). */
+function LoadFailed() {
+  return (
+    <div role="status" style={{ padding: '52px 18px 18px' }}>
+      <Placeholder>{LOAD_FAILED}</Placeholder>
+    </div>
+  );
+}
+
+/** A view that loads when its page first opens; if its code cannot be loaded, the page says so. */
+const view = (load: () => Promise<{ default: ComponentType<any> }>) => lazy(() => loaded(load, { default: LoadFailed }));
+
+const CountryView = view(() => import('./views/CountryView'));
+const CommodityView = view(() => import('./views/CommodityView'));
+const RouteView = view(() => import('./views/RouteView'));
+const LaneView = view(() => import('./views/LaneView'));
+const ChokepointView = view(() => import('./views/ChokepointView'));
+const VesselView = view(() => import('./views/VesselView'));
+const InfraView = view(() => import('./views/InfraView'));
+const EventView = view(() => import('./views/EventView'));
+const BoardView = view(() => import('./views/BoardView'));
+const FreightNowView = view(() => import('./views/FreightNowView'));
+const GenericView = view(() => import('./views/GenericView'));
 
 /** A link to a commodity or a country the atlas does not have: say so, instead of an empty page. */
 function UnknownView({ kind, id }: { kind: string; id: string }) {
@@ -103,6 +117,8 @@ export function DetailPanel() {
   useEffect(() => setSnap('half'), [selKey]);
   // the heading of a page opened from the keyboard, once the view has written it
   const focusHeading = useRef(false);
+  /** where the focus was when the key asked for the page: a page that arrives late takes the focus only if it is still there (null: the Search's wish) */
+  const keyHeld = useRef<Element | null>(null);
   /** the heading given the focus: a view that shows a loading heading first replaces it, and the focus goes with it */
   const given = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -111,6 +127,7 @@ export function DetailPanel() {
     // a result of the search field chosen with Enter says so itself: its page can open well after the key
     const asked = takePageFocus();
     focusHeading.current = !!selKey && !stepping && (asked || keyboardActivated());
+    keyHeld.current = asked ? null : document.activeElement;
     given.current = null;
   }, [selKey]);
   // the views load their own data and write their own heading: follow it as it appears
@@ -122,9 +139,12 @@ export function DetailPanel() {
       const h = focusHeading.current && el.querySelector<HTMLElement>('.detail-title');
       if (h && detailTitle.value) {
         focusHeading.current = false;
-        h.tabIndex = -1;
-        h.focus({ preventScroll: true });
-        given.current = h;
+        // the visitor has moved the focus elsewhere while the page loaded: it is not taken back
+        if (!keyHeld.current || document.activeElement === keyHeld.current) {
+          h.tabIndex = -1;
+          h.focus({ preventScroll: true });
+          given.current = h;
+        }
       } else if (given.current && !given.current.isConnected) {
         // the loading heading was replaced by the page's own: the focus follows, if nothing else took it
         given.current = null;

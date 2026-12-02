@@ -6,6 +6,7 @@
  */
 import { signal, computed, batch, effect } from '@preact/signals';
 import type { Family, InfraType } from '../types';
+import { noteAct } from './announce';
 
 export type FamilyFilter = Family | 'all';
 
@@ -339,6 +340,8 @@ export function writeHash() {
  */
 function onNavigate() {
   if (location.hash === currentHash()) return;
+  // a move in the history is an act of the visitor: the status line must know of it before it judges the change that this causes
+  noteAct(performance.now());
   const st = parseHash(location.hash);
   entrySel = selKey(st.selection);
   applyHash(st);

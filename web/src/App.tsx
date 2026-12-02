@@ -11,16 +11,27 @@ import { Timeline } from './components/Timeline';
 import { AboutHost } from './components/AboutHost';
 import { Status } from './components/Status';
 import * as prices from './lib/prices';
+import { forgetOpener, rememberOpener, skipsOpener } from './lib/focusOpeners';
 import { detailOpen, writeHash, family, commodity, metric, year, selection, select, historyOpen, priceDrawer, panelCollapsed, vesselClasses } from './lib/store';
 
-/** Remembers which control opened a panel so Escape can hand focus back to it. */
+/**
+ * Remembers which control opened a panel so Escape can hand focus back to it. The rule: when a panel opens, the element that holds the
+ * focus is its opener, unless nothing does, the body does or the element is part of the map and not a marker (`skipsOpener`); then the
+ * panel has no opener, and the one an earlier opening left is dropped. A closed panel's opener is dropped too, once the keypress that
+ * closed it is done with it.
+ */
 function useFocusReturn() {
   useEffect(() => {
     const openers = new Map<string, HTMLElement>();
     const grab = (key: string) => {
       const el = document.activeElement as HTMLElement | null;
       // a click on a button focuses it in all current browsers; the map canvas is not a useful return target
-      if (el && el !== document.body && !el.closest('.map-root')) openers.set(key, el);
+      rememberOpener(openers, key, el, skipsOpener(el, document.body));
+    };
+    // Escape closes the panel and then reads its opener in the same task: the entry goes at the end of it
+    const drop = (key: string) => {
+      const el = openers.get(key);
+      queueMicrotask(() => forgetOpener(openers, key, el));
     };
     let sel = selection.value !== null;
     let pd = priceDrawer.value !== null;
@@ -30,8 +41,11 @@ function useFocusReturn() {
       const p = priceDrawer.value !== null;
       const t = historyOpen.value;
       if (s && !sel) grab('detail');
+      else if (!s && sel) drop('detail');
       if (p && !pd) grab('prices');
+      else if (!p && pd) drop('prices');
       if (t && !tl) grab('history');
+      else if (!t && tl) drop('history');
       sel = s;
       pd = p;
       tl = t;

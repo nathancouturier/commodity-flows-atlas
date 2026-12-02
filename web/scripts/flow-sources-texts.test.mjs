@@ -1,9 +1,10 @@
 /**
- * The two interface texts that say where the flows between countries come from: the description of the "Physical flows" switch
- * (src/components/LayerSwitches.tsx) and the family "Trade flows between countries" of the Data freshness tab (src/components/AboutFresh.tsx).
+ * The three texts that say where the flows between countries come from: the description of the "Physical flows" switch
+ * (src/components/LayerSwitches.tsx), the family "Trade flows between countries" of the Data freshness tab (src/components/AboutFresh.tsx)
+ * and the description of the Dataset in the structured data of the root document (web/index.html).
  * Customs data (CEPII BACI) is not the source of every flow: the Metallurgical coal page lists flows from other sources. The condition is read
- * from the page file, so the tests hold for whatever the yearly jobs leave: if a source other than BACI or the atlas appears in its flows, both
- * texts must name the exception, and the freshness family must either follow the source's status key or say it is read by hand.
+ * from the page file, so the tests hold for whatever the yearly jobs leave: if a source other than BACI or the atlas appears in its flows, each
+ * text must name the exception, and the freshness family must either follow the source's status key or say it is read by hand.
  * `node --test web/scripts/flow-sources-texts.test.mjs`
  */
 import assert from 'node:assert/strict';
@@ -56,4 +57,62 @@ test('the family of the Data freshness tab that holds the BACI job: customs data
   assert.ok(sentence, 'the sentence of the family is built from `what` and the sources it names');
   assert.match(sentence[0], /, read by hand\.`$/, 'the sentence ends after "read by hand"');
   assert.ok(!/\btab\b/i.test(sentence[0]), 'the sentence names no tab');
+});
+
+/** The description of the Dataset of the structured data of a document (any `application/ld+json` block, a graph or a single node), or null. */
+function datasetDescription(html) {
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    const doc = JSON.parse(m[1]);
+    const node = [doc, ...(Array.isArray(doc['@graph']) ? doc['@graph'] : [])].find((n) => n && (n['@type'] === 'Dataset' || (Array.isArray(n['@type']) && n['@type'].includes('Dataset'))));
+    if (node) return String(node.description ?? '');
+  }
+  return null;
+}
+
+/**
+ * The places where a description names customs data (BACI) without the exception: each mention of BACI must stand in a parenthesis that names
+ * metallurgical coal. With no source other than BACI and the atlas in the flows of the page there is nothing to name, and nothing to check.
+ */
+function flowsWithoutException(description, others) {
+  if (!others.length) return [];
+  const bad = [];
+  for (const m of description.matchAll(/BACI/g)) {
+    const open = description.lastIndexOf('(', m.index);
+    const close = description.indexOf(')', m.index);
+    const group = open >= 0 && close > m.index && !description.slice(open, m.index).includes(')') ? description.slice(open, close + 1) : '';
+    if (!/metallurgical coal/i.test(group)) bad.push(`BACI at ${m.index} is not in a parenthesis that names metallurgical coal: "${description.slice(Math.max(0, m.index - 30), m.index + 40)}"`);
+  }
+  return bad;
+}
+
+test('the description of the Dataset of the root document: customs data, with the exception where the flows cite another source', () => {
+  const description = datasetDescription(read('index.html'));
+  assert.ok(description, 'the root document has a Dataset in its structured data');
+  assert.deepEqual(flowsWithoutException(description, exporterSources), [], `the Dataset names customs data without the exception for ${exporterSources.join(', ')}`);
+});
+
+test('the check of the Dataset sees the exception removed and a page with none to name, on copies of the text in memory', () => {
+  const html = read('index.html');
+  const description = datasetDescription(html);
+  assert.ok(description && /BACI/.test(description), 'the description names BACI');
+  const others = ['eia-coal'];
+  // as the document is, when it names the exception: nothing is wrong
+  const named = description.replace(/\(CEPII BACI[^)]*\)/, '(CEPII BACI; metallurgical coal: EIA and the Queensland Government)');
+  assert.deepEqual(flowsWithoutException(named, others), []);
+  // the exception removed: it fails
+  const removed = named.replace(/CEPII BACI; metallurgical coal: [^)]*/, 'CEPII BACI');
+  assert.ok(!/metallurgical coal/i.test(removed.slice(removed.indexOf('BACI') - 20, removed.indexOf('BACI') + 20)));
+  assert.equal(flowsWithoutException(removed, others).length, 1, 'the exception removed');
+  // the name stands somewhere else in the text, not by BACI: it fails
+  assert.equal(flowsWithoutException('Flows (CEPII BACI), and metallurgical coal from EIA.', others).length, 1, 'the name is not in the parenthesis of BACI');
+  // a second mention of BACI without the exception: it fails
+  assert.equal(flowsWithoutException(`${named} Trade is customs data (BACI).`, others).length, 1, 'a second mention');
+  // no other source in the flows of the page: it passes
+  assert.deepEqual(flowsWithoutException(removed, []), [], 'exporterSources empty');
+  // a document with the node in a graph, as a single node, in a second block, or none
+  const block = (o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
+  assert.equal(datasetDescription(block({ '@type': 'Dataset', description: 'a' })), 'a');
+  assert.equal(datasetDescription(block({ '@graph': [{ '@type': 'WebSite' }, { '@type': 'Dataset', description: 'b' }] })), 'b');
+  assert.equal(datasetDescription(block({ '@type': 'WebSite' }) + block({ '@graph': [{ '@type': 'Dataset', description: 'c' }] })), 'c');
+  assert.equal(datasetDescription(block({ '@type': 'WebSite' })), null);
 });

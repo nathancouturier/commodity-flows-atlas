@@ -87,14 +87,19 @@ test('the guard against a reload loop asks the navigation entry and fails closed
   assert.equal(shouldReload({ type: 'prerender' }), true);
 });
 
-test('main.tsx reloads through shouldReload, with no timer and no load listener', () => {
+test('main.tsx reloads through the handler that asks shouldReload, with no timer and no load listener', () => {
   const main = code(src('main.tsx'));
-  assert.match(main, /import \{ shouldReload \} from '\.\/lib\/reloadGuard';/);
-  assert.match(main, /if \(!shouldReload\(performance\.getEntriesByType\?\.\('navigation'\)\[0\][^)]*\)\) return;/);
-  assert.equal((main.match(/shouldReload\(/g) ?? []).length, 1);
+  const handler = code(src('lib/loadFailure.ts'));
+  assert.match(main, /import \{ onPreloadError \} from '\.\/lib\/loadFailure';/);
+  assert.match(main, /onPreloadError\(e, performance\.getEntriesByType\?\.\('navigation'\)\[0\] as PerformanceNavigationTiming \| undefined, \(\) => location\.reload\(\)\)/);
+  assert.match(handler, /import \{ shouldReload \} from '\.\/reloadGuard\.ts';/);
+  assert.match(handler, /if \(!shouldReload\(nav\)\) \{\n\s+loadFailed\.value = true;\n\s+return;\n\s+\}\n\s+e\.preventDefault\(\);\n\s+reload\(\);/);
+  assert.equal((handler.match(/shouldReload\(/g) ?? []).length, 1);
+  assert.doesNotMatch(main, /shouldReload/, 'main.tsx does not decide');
   assert.equal((main.match(/'vite:preloadError'/g) ?? []).length, 1);
   assert.equal((main.match(/location\.reload\(\)/g) ?? []).length, 1);
   assert.doesNotMatch(main, /setTimeout|setInterval/);
+  assert.doesNotMatch(handler, /setTimeout|setInterval/);
   assert.doesNotMatch(main, /addEventListener\(\s*'load'/);
 });
 
