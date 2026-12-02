@@ -1,5 +1,7 @@
 /**
- * The Guide of the About window: what the screen, the Controls panel, the legend and the units say, in plain indicative sentences. The module
+ * The Guide of the About window: what the screen, the Controls panel, the legend, the units, the map, the pages, Prices and History, and the phone and
+ * tablet layouts say, in plain indicative sentences. Each sentence about a gesture, a button or a layout was tried in the browser when it was written.
+ * The module
  * imports nothing, so Node runs the TypeScript file as it is (the test reads it by its path). Each hand-written entry names what it describes in
  * `covers`; guide.test.mjs builds the list of what exists from the source files and requires an entry for each. The lists that the interface
  * already holds (the layers, the infrastructure types, the colour options, the families, the legend's own words) are not typed here: AboutGuide
@@ -10,7 +12,7 @@ export interface GuideEntry {
   id: string;
   term: string;
   text: string;
-  /** what the entry describes: `topbar:<label>`, `place:<name>`, `dropdown:<name>`, `legend:<name>` or `units:<name>` */
+  /** what the entry describes: `topbar:<label>`, `place:<name>`, `dropdown:<name>`, `legend:<name>`, `units:<name>`, `map:<name>`, `page:<name>`, `prices:<name>`, `history:<name>`, `phone:<name>` or `tablet:<name>` */
   covers?: string;
   /** the keys the entry describes (the keyboard section) */
   keys?: string[];
@@ -164,6 +166,132 @@ export const GUIDE: GuideSection[] = [
         term: 'Reading a unit',
         text: 'A unit is a base, optionally followed by a symbol that names what is counted: “kt Cu” counts copper in thousand tonnes.',
         covers: 'units:reading',
+      },
+    ],
+  },
+  {
+    id: 'map',
+    title: 'On the map',
+    entries: [
+      {
+        id: 'map:pan',
+        term: 'Panning',
+        text: 'Dragging the map with the mouse pans it, and so does dragging with one finger.',
+        covers: 'map:pan',
+      },
+      {
+        id: 'map:zoom',
+        term: 'Zooming',
+        text: 'The wheel zooms the map, and so does a double-click or, on a touch screen, a pinch. The zoom buttons zoom in and out.',
+        covers: 'map:zoom',
+      },
+      {
+        id: 'map:reset',
+        term: 'Reset view',
+        text: 'The Reset view button, under the zoom buttons, returns the map to the whole trading world.',
+        covers: 'map:reset',
+      },
+      {
+        id: 'map:scale',
+        term: 'Scale bar',
+        text: 'A scale bar in nautical miles appears under the Reset view button when the map is zoomed in far enough.',
+        covers: 'map:scale',
+      },
+      {
+        id: 'map:rotation',
+        term: 'Rotation and tilt',
+        text: 'Dragging with the mouse does not rotate or tilt the map, and twisting a pair of fingers does not rotate it. Dragging up or down with a pair of fingers tilts it, and so do the arrow keys held with Shift when the map is focused, which also rotate it. The Reset view button removes a rotation but leaves a tilt.',
+        covers: 'map:rotation',
+      },
+      {
+        id: 'map:country',
+        term: 'Country',
+        text: 'Clicking a country opens its page and isolates it: only its lanes, routes and assets stay drawn. Close details, or a click on empty sea, closes the page and returns the whole map.',
+        covers: 'map:country',
+      },
+      {
+        id: 'map:click',
+        term: 'Clicking',
+        text: 'Clicking a lane, a route, an asset or a chokepoint opens its page, which replaces the page open before it.',
+        covers: 'map:click',
+      },
+      {
+        id: 'map:hover',
+        term: 'Tooltips',
+        text: 'Hovering over a country, a lane, a route, an asset or a chokepoint shows a tooltip that names it and carries the source and the year of any figure it states. On a touch screen a tap does what a click does and shows no tooltip.',
+        covers: 'map:hover',
+      },
+    ],
+  },
+  {
+    id: 'pages',
+    title: 'Pages',
+    entries: [
+      {
+        id: 'page:actions',
+        term: 'Page actions',
+        text: 'The header of a page holds Copy link, which copies the address of the page, Copy citation, which copies the name of the page with the sources of the blocks open on it and its address, and Report an error on this page, which opens a GitHub issue form with the address of the page. Close details closes the page.',
+        covers: 'page:actions',
+      },
+      {
+        id: 'page:link',
+        term: 'Address',
+        text: 'The address of the browser holds the view: the page open, the commodity or family, the colouring of the countries, the year, the vessel classes, the route finder’s question and the price series charted. A link opens the same page and map; the layer switches and the About window are not part of it.',
+        covers: 'page:link',
+      },
+      {
+        id: 'page:source',
+        term: 'Sources',
+        text: 'A figure on a page has its source and its year in the line under it or under its block.',
+        covers: 'page:source',
+      },
+    ],
+  },
+  {
+    id: 'prices-history',
+    title: 'Prices and History',
+    entries: [
+      {
+        id: 'prices:drawer',
+        term: 'Price explorer',
+        text: 'The price explorer is a drawer along the bottom edge with a chart of the series chosen: Add series opens a picker with a search field, up to a limit that the button shows when it is reached. The range buttons and a drag across the chart zoom it, and a double-click shows the whole series. Under the chart are the last value, the change, the low and the high of the range shown, a readout that follows the pointer or the date typed in the Date field, and a note on what each price measures.',
+        covers: 'prices:drawer',
+      },
+      {
+        id: 'history:controls',
+        term: 'History timeline',
+        text: 'The History timeline is a bar along the bottom edge with a year slider and ticks for the events. Play animation steps through the years up to the last year of the flow data, and Pause animation stops it; Previous event and Next event step through the ticks and open the page of each event. It shares the bottom edge with the price explorer, and opening one closes the other.',
+        covers: 'history:controls',
+      },
+      {
+        id: 'history:year',
+        term: 'Year',
+        text: 'The Year slider sets the year the lanes show, and the address then holds it. The width of a lane is on the same scale for every year, as the hover text of the legend’s width key says. Closing the timeline removes the year, and the lanes return to the latest.',
+        covers: 'history:year',
+      },
+    ],
+  },
+  {
+    id: 'devices',
+    title: 'Phone and tablet',
+    entries: [
+      {
+        id: 'phone:sheets',
+        term: 'Sheets',
+        text: 'On a phone the Controls and the page are bottom sheets. A tap on the handle of a sheet cycles it through minimised, half height and full height, and a drag on the handle steps it. A page opens at half height over the Controls sheet, which comes back when the page closes and folds to its handle while the History timeline is open.',
+        covers: 'phone:sheets',
+      },
+      {
+        id: 'phone:charts',
+        term: 'Charts on a phone',
+        text: 'On a touch screen a tap on the price chart reads the value at that point in the readout.',
+        covers: 'phone:charts',
+      },
+      {
+        id: 'tablet:columns',
+        term: 'Tablet',
+        text: 'On a tablet the Controls are a column at the left and the page a column at the right, as on a desktop, and the legend starts open along the bottom edge. One page is open at a time, and while it is open the Controls fold into their button at the top left, which unfolds them again.',
+        covers: 'tablet:columns',
       },
     ],
   },

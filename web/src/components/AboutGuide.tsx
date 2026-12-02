@@ -1,5 +1,6 @@
 /**
- * The Guide tab of the About window: a reference for the screen, the Controls panel, the legend and the units. The hand-written sentences are in
+ * The Guide tab of the About window: a reference for the screen, the Controls panel, the legend, the units, the map, the pages, Prices and History,
+ * and the phone and tablet layouts. The hand-written sentences are in
  * lib/guide.ts; everything the interface already holds (the layers, the infrastructure types, the colour options, the families, the legend's own
  * words and swatches) is printed here from the constants themselves, so that no list is typed twice.
  */

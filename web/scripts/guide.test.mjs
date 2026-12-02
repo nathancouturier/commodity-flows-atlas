@@ -347,3 +347,104 @@ test('a unit the commodity guide names is the place where a new commodity learns
   assert.match(doc, /web\/src\/lib\/guide\.ts/, 'and the file the unit goes in');
   assert.ok(guideRaw.includes('UNIT_BASE'));
 });
+
+// ------------------------------------------------------------------ the map, the pages, Prices and History, the phone and the tablet
+
+const textOf = (id) => entries.find((e) => e.id === id)?.text ?? assert.fail(`the entry ${id} exists`);
+const detailActions = stripComments(read('../src/components/DetailActions.tsx'));
+const detailPanel = stripComments(read('../src/components/DetailPanel.tsx'));
+const timeline = stripComments(read('../src/components/Timeline.tsx'));
+const timeChart = stripComments(read('../src/components/charts/TimeChart.tsx'));
+const priceDrawer = stripComments(read('../src/components/PriceDrawer.tsx'));
+const resetControl = stripComments(read('../src/map/resetControl.ts'));
+const storeSource = stripComments(read('../src/lib/store.ts'));
+
+/** The `aria-label` of a source that is a plain string (a label built at run time has braces and is left out). */
+const staticLabels = (src) => [...src.matchAll(/\baria-label="([^"{]+)"/g)].map((m) => m[1]);
+const names = (text, labels, what) => {
+  assert.ok(labels.length > 0, `${what}: the labels were read from the source`);
+  for (const l of labels) assert.ok(text.includes(l), `${what} names "${l}"`);
+};
+
+/** What each of the four sections holds: the ids of its entries, each the thing the entry covers. */
+const SECTIONS = {
+  map: ['map:pan', 'map:zoom', 'map:reset', 'map:scale', 'map:rotation', 'map:country', 'map:click', 'map:hover'],
+  pages: ['page:actions', 'page:link', 'page:source'],
+  'prices-history': ['prices:drawer', 'history:controls', 'history:year'],
+  devices: ['phone:sheets', 'phone:charts', 'tablet:columns'],
+};
+
+test('the Guide has sections for the map, the pages, Prices and History, and the phone and tablet, with the entries listed', () => {
+  const ids = GUIDE.map((s) => s.id);
+  let at = ids.indexOf('units');
+  for (const id of Object.keys(SECTIONS)) {
+    assert.ok(ids.indexOf(id) > at, `the section ${id} follows the one before it`);
+    at = ids.indexOf(id);
+  }
+  for (const [id, list] of Object.entries(SECTIONS)) {
+    const section = GUIDE.find((s) => s.id === id);
+    assert.deepEqual(section.entries.map((e) => e.id), list, `the entries of ${id}`);
+    for (const e of section.entries) assert.equal(e.covers, e.id, `${e.id} covers what its id says`);
+  }
+});
+
+test('the labels of the controls an entry names are the labels the controls carry', () => {
+  // the header of a page: the two copy buttons, the report link and the close button
+  const actions = [...staticLabels(detailActions).filter((l) => l !== 'Page actions'), ...[...detailActions.matchAll(/<ReportLink\b[^>]*?\blabel="([^"]+)"/g)].map((m) => m[1])];
+  assert.ok(actions.length >= 3, 'the copy buttons and the report link were found');
+  const close = /class="close-btn"[\s\S]{0,160}?aria-label="([^"]+)"/.exec(detailPanel)?.[1];
+  assert.ok(close, 'the close button of a page was found');
+  names(textOf('page:actions'), [...actions, close], 'the entry on the header of a page');
+  names(textOf('map:country'), [close], 'the entry on a country');
+  // the timeline: the labels of its controls but the bar's own and its close button
+  const own = ['History timeline', 'Close history timeline'];
+  const tl = staticLabels(timeline);
+  for (const l of own) assert.ok(tl.includes(l), `${l} is still a label of the timeline`);
+  const play = /aria-label=\{playing \? '([^']+)' : '([^']+)'\}/.exec(timeline);
+  assert.ok(play, 'the play button has its two labels');
+  names(textOf('history:controls'), [...tl.filter((l) => !own.includes(l) && l !== 'Year'), play[1], play[2]], 'the entry on the timeline');
+  assert.ok(tl.includes('Year'));
+  names(textOf('history:year'), ['Year'], 'the entry on the year');
+  // the map's own button
+  const reset = /setAttribute\('aria-label', '([^']+)'\)/.exec(resetControl)?.[1];
+  assert.ok(reset && new RegExp(`b\\.title = '${esc(reset)}'`).test(resetControl), 'the reset button has one name for its label and its title');
+  names(textOf('map:reset'), [reset], 'the entry on the reset button');
+  names(textOf('map:scale'), [reset], 'the entry on the scale bar');
+  // the price explorer: the button that adds a series and the field of a date
+  assert.ok(/'Add series'/.test(priceDrawer) && /<span>Date<\/span>/.test(priceDrawer), 'the price explorer still has its add button and its date field');
+  names(textOf('prices:drawer'), ['Add series', 'Date'], 'the entry on the price explorer');
+});
+
+test('the three heights of a sheet are the words of the handle, on the Controls sheet and on the page', () => {
+  const words = (src, name) => {
+    const m = new RegExp(`aria-label=\\{\`${name}, now \\$\\{snap === 'peek' \\? '([^']+)' : snap === 'half' \\? '([^']+)' : '([^']+)'\\}\`\\}`).exec(src);
+    assert.ok(m, `the handle "${name}" gives its height in words`);
+    return m.slice(1);
+  };
+  const controls = words(sidePanel, 'Resize panel');
+  assert.deepEqual(words(detailPanel, 'Resize details'), controls, 'the page and the Controls say the same three words');
+  names(textOf('phone:sheets'), controls, 'the entry on the sheets');
+});
+
+test('the address holds what the entry says it holds, and not the layer switches or the About window', () => {
+  const hash = fn(storeSource, 'currentHash');
+  for (const key of ['f', 'c', 'm', 'v', 'y', 'sel', 'rf', 'p']) assert.match(hash, new RegExp(`p\\.set\\('${key}'`), `the address carries ${key}`);
+  assert.ok(!/layer|about/i.test(hash), 'the address names no layer switch and no window');
+  // the width of a lane keeps one scale for every year, and the hover text of the width key says so
+  assert.match(laneScaleTitle('MAX', 'unit'), /same for every year/);
+  assert.match(legendSource, /title=\{laneScaleTitle\(/, 'the width key carries that text');
+});
+
+test('the touch sentences rest on the handlers they describe', () => {
+  assert.match(timeChart, /addEventListener\('touchstart'/, 'a touch on a chart moves its cursor');
+  assert.match(timeChart, /addEventListener\('touchmove'/);
+  assert.match(read('../src/lib/tablet.ts'), /export function startTabletFold/, 'a page folds the Controls on a tablet');
+});
+
+test('no entry of these sections repeats a hint of the interface', () => {
+  const hints = [...timeChart.matchAll(/'((?:Touch the chart|Drag to zoom)[^']*)'/g), ...priceDrawer.matchAll(/>\s*((?:Drag to zoom|Touch the chart)[^<{]*)</g)].map((m) => m[1].trim().toLowerCase());
+  assert.ok(hints.length > 0, 'the hints were found');
+  for (const e of Object.values(SECTIONS).flat().map((id) => entries.find((x) => x.id === id))) {
+    for (const h of hints) assert.ok(!e.text.toLowerCase().includes(h), `${e.id} does not repeat "${h}"`);
+  }
+});
