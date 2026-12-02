@@ -218,6 +218,11 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
           data service; the IMF's terms of use apply and the atlas offers no download of these series (terms to be confirmed): see the table above.
         </li>
         <li>
+          <b>Metallurgical coal price.</b> The annual export price of metallurgical coal of the United States, a unit value of the U.S. Energy Information
+          Administration's coal data (series COAL.EXPORT_PRICE.MET-TOT-TOT.A, exports declared to the U.S. Census Bureau), all destinations and terminals together.
+          It is not a market price: the sources the atlas reads give no benchmark price of metallurgical coal.
+        </li>
+        <li>
           <b>Chokepoint traffic.</b> IMF PortWatch, <Ext href="https://portwatch.imf.org/">portwatch.imf.org</Ext>
           {lic('portwatch') ? `. ${lic('portwatch')}` : ''}.
         </li>

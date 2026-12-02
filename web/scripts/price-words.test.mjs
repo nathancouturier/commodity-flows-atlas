@@ -205,6 +205,33 @@ test('the steel entries of the index are indices: their words are the table, whi
   assert.equal(count(tile, 'price index'), 1, tile);
 });
 
+test('the metallurgical coal entry is an annual unit value whose last year, and only that, is estimated', () => {
+  const coal = index.filter((m) => m.k === 'met-coal');
+  assert.ok(coal.length > 0, 'the metallurgical coal page has a series');
+  for (const m of coal) {
+    assert.equal(m.kind, 'unit-value', `${m.id} is a unit value, not a quote`);
+    assert.equal(m.freq, 'A');
+    const w = priceWords(m, { name: m.name });
+    const t = table['unit-value'].A;
+    assert.equal(w.lead, t.lead, `${m.id} lead`);
+    assert.equal(w.tip, t.tip, `${m.id} tip`);
+    assert.equal(w.annual, t.annual, `${m.id} drawer word`);
+    assert.equal(w.source, natureLine('unit-value', 'A', m.name), `${m.id} source`);
+    assert.deepEqual(m.est, [[`${m.end}-01`, `${m.end}-12`]], `${m.id}: the last year of the series is estimated and no other`);
+  }
+  const first = figures['met-coal'];
+  assert.ok(first, 'the page has a key figure');
+  assert.equal(first.id, coal[0].id, 'the key figure is the first series of the commodity');
+  assert.deepEqual(first.est, coal[0].est, 'the figures entry carries the estimate: the tile reads "estimated"');
+  assert.equal(first.stats.last.t.slice(0, 4), first.end, 'the figure is the last year, the estimated one');
+  const w = priceWords(first, { name: first.name, closed: !!first.closed });
+  const year = first.stats.last.t.slice(0, 4);
+  const tile = `${label(w, first, year)} ${w.source}`;
+  assert.equal(tile, `Annual value ${year} · ${first.name} unit value, not a market price`);
+  assert.equal(count(tile, 'unit value'), 1, tile);
+  assert.doesNotMatch(tile, /average|benchmark|quote/i, tile);
+});
+
 test('every figure that has a kind reads its table words, and the tile says the nature once', () => {
   const list = Object.values(figures).filter((m) => m.kind);
   assert.ok(list.length > 0);

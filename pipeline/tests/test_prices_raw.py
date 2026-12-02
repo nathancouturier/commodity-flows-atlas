@@ -101,7 +101,8 @@ USGS_ROWS = {
 }
 # the Freight family (BLS cache, Dallas Fed, New York Fed) is proved by test_freight_indicators.py
 # the IMF's four monthly series (imf-pcps) are built from the cache a person fills by hand, pipeline/cache/imf/pcps.json, which test_imf_pcps.py proves from the tracked cache
-NOT_ON_DISK = {"freight-ppi-m", "igrea-m", "gscpi-m", "imf-uranium-m", "imf-cobalt-m", "imf-palladium-m", "imf-molybdenum-m"}
+# the EIA's annual export price of metallurgical coal is built from the cache pipeline/cache/metcoal_price.json, which test_metcoal.py proves against the bulk file when it is on the machine
+NOT_ON_DISK = {"freight-ppi-m", "igrea-m", "gscpi-m", "imf-uranium-m", "imf-cobalt-m", "imf-palladium-m", "imf-molybdenum-m", "eia-metcoal-export-a"}
 
 MONTH_ID = re.compile(r"\d{4}M\d{2}")
 

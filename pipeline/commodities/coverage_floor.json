@@ -9,7 +9,7 @@
   "thermal-coal": ["production", "reserves", "consumption", "trade", "lanes", "routes", "price", "assets", "companies"],
   "uranium": ["production", "trade", "price", "assets", "companies"],
   "iron-ore": ["production", "reserves", "trade", "lanes", "routes", "price", "assets", "companies"],
-  "met-coal": ["production", "consumption", "trade", "lanes", "routes", "assets", "companies"],
+  "met-coal": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies"],
   "steel": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies"],
   "ferrous-scrap": ["trade", "lanes", "routes", "price"],
   "pig-iron": ["production", "trade", "lanes", "routes"],

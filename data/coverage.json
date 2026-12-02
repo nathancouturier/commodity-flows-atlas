@@ -235,7 +235,7 @@
     "trade": "p",
     "lanes": "p",
     "routes": "p",
-    "price": "m",
+    "price": "p",
     "assets": "p",
     "companies": "p"
    }
@@ -900,8 +900,7 @@
    "companies"
   ],
   "met-coal": [
-   "reserves",
-   "price"
+   "reserves"
   ],
   "aluminium": [
    "routes"

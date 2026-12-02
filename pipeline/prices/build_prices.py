@@ -1,6 +1,7 @@
 """
 Build price history files from the World Bank Pink Sheet (monthly, since 1960, and the annual workbook for the real
-prices) and the EIA daily spot prices; the Freight family (BLS, Dallas Fed, New York Fed) through freight_indicators.py.
+prices) and the EIA daily spot prices; the Freight family (BLS, Dallas Fed, New York Fed) through freight_indicators.py; the EIA's annual export
+price of metallurgical coal from its tracked cache (extract_metcoal.py --price).
 
     python pipeline/prices/build_prices.py <pinksheet_monthly.xlsx> <eia_spot_dir> [<pinksheet_annual.xlsx>]
     python pipeline/prices/build_prices.py --only [<series id> ...]     (add or refresh the named series; nothing else is read or written)
@@ -767,6 +768,39 @@ def usgs_series(path, only=None):
     return out, missing
 
 
+# ---------------------------------------------------------------- the EIA's annual export price of metallurgical coal (a tracked cache)
+
+METCOAL_PRICE_FILE = os.path.join(ROOT, "pipeline", "cache", "metcoal_price.json")
+METCOAL_PRICE_ID = "eia-metcoal-export-a"
+METCOAL_PRICE_NAME = "Metallurgical coal, US export price"
+METCOAL_PRICE_UNIT = "USD/short ton"  # the file's "$/short ton": the extractor stops on any other units
+
+
+def metcoal_price_series(cache=None):
+    """[(doc, meta)] of the export price of metallurgical coal, from pipeline/cache/metcoal_price.json (written by `extract_metcoal.py --price` from the EIA's
+    bulk file, never by a job). `cache` is that dict or its path; absent, the tracked file; no file gives no series. The values are the cache's, in order; the
+    last year of the cache is estimated, as the EIA's own description says of the most current periods. The words of the entry are the EIA's own."""
+    if cache is None or isinstance(cache, str):
+        path = cache or METCOAL_PRICE_FILE
+        if not os.path.exists(path):
+            return []
+        with open(path, encoding="utf-8") as f:
+            cache = json.load(f)
+    years = [int(y) for y in cache["years"]]
+    if not years or years != list(range(years[0], years[-1] + 1)) or (str(years[0]), str(years[-1])) != (cache["start"], cache["end"]):
+        raise BuildError("metcoal_price.json: the years are not consecutive from start to end")
+    if cache["units"] != "$/short ton":
+        raise BuildError(f"metcoal_price.json: the units are {cache['units']!r}")
+    d = cache["definition"]
+    doc = {"id": METCOAL_PRICE_ID, "freq": "A", "start": cache["start"], "v": [cache["years"][str(y)] for y in years]}
+    meta = meta_of(METCOAL_PRICE_ID, "met-coal", METCOAL_PRICE_NAME, METCOAL_PRICE_UNIT, "A", cache["source"], cache["start"], cache["end"],
+                   note=f"EIA: \"{cache['preliminary']}\" \"{cache['final_by']}\"",
+                   basis=f"EIA series {cache['series']}: {cache['name']} ({cache['units']}). The EIA's definition: \"{d['text']}\" ({d['in']}, {d['page']}, read {d['read']}). "
+                         f"Exports as declared to the U.S. Census Bureau ({cache['report']}). It covers all destinations and terminals together: no grade and no contract.",
+                   est=[[f"{cache['end']}-01", f"{cache['end']}-12"]])
+    return [(doc, meta)]
+
+
 # ---------------------------------------------------------------- annual nominal prices after a monthly series closed (annual workbook)
 
 # Pink Sheet column -> (id of the annual series, id of the monthly series it continues). The Pink Sheet stopped both
@@ -906,6 +940,7 @@ KINDS = ("unit-value", "index")
 USGS_UNIT_VALUE = "Price, average unit value"  # how the Statistics_detail of the file begins for a unit value (bauxite, alumina, graphite, sulphur)
 KIND_OF_ID = {  # series id -> kind, for a series whose kind its source's text does not say
     "usgs-steel-mill-ppi-a": "index",  # a producer price index of steel mill products (the row says "(1982=100)"), not a price in dollars
+    "eia-metcoal-export-a": "unit-value",  # the EIA's average price of everything the United States shipped as metallurgical coal, not a quote of a grade or a contract
 }
 # the keys of an entry that follow the descriptive ones (id, k, name, unit, freq, s, start, end, fam, note, basis): `kind` stands before the first of them
 AFTER_KIND = ("breaks", "annual", "est", "hidden", "realOf", "stats", "real", "monthly", "closed", "dp")
@@ -1122,11 +1157,19 @@ def only_imf(want):
     return [(d, m) for d, m in IMF.series(meta_of) if m["id"] in want]
 
 
+def only_metcoal(want):
+    found = [(d, m) for d, m in metcoal_price_series() if m["id"] in want]
+    if not found:
+        raise OnlyError(f"no pipeline/cache/metcoal_price.json for {', '.join(sorted(want))} (run extract_metcoal.py --price)")
+    return found
+
+
 ONLY_READERS = {
     "eia-spot": (lambda: {v[0] for v in EIA.values()}, only_eia),
     "usgs-mcs": (lambda: {r[0] for r in USGS_PRICES}, only_usgs),
     "bls": (lambda: set(BLS_IDS), only_bls),
     "imf-pcps": (lambda: {r[1] for r in IMF.IMF_SERIES}, only_imf),
+    "eia-coal": (lambda: {METCOAL_PRICE_ID}, only_metcoal),
 }
 
 
@@ -1256,6 +1299,7 @@ def main():
         produced += eia_series(eia_dir)
     produced += freight_series()
     produced += IMF.series(meta_of)  # from the tracked cache (pipeline/cache/imf/pcps.json), which a person fills by hand: no raw/ and no download
+    produced += metcoal_price_series()  # from the tracked cache pipeline/cache/metcoal_price.json (extract_metcoal.py --price, by hand)
     usgs = usgs_file(os.path.join(ROOT, "raw", "usgs"))
     if usgs:
         found, missing = usgs_series(usgs)

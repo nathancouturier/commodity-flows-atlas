@@ -2101,10 +2101,25 @@ totals of the series by year are the same for every country: they are in one fil
   the daily quota of requests allocated to the address had been reached (the quota is shared by everyone who uses the address), so no value of the series was read, none is held,
   and the monthly series is not shown. The atlas has therefore not compared the USGS row with WPU1017, and does not say that they are one index or two. Whether a free BLS key, which only the
   owner of the atlas can create, would give more years has not been tested. *Metallurgical coal.* The one benchmark in a free file that the atlas found is the "Premium hard coking
-  coal fob East Coast Australia" series of the REQ's December 2025 historical workbook (sheet 22, monthly, in US dollars a tonne); it is not shown. The workbook's About sheet
+  coal fob East Coast Australia" series of the REQ's December 2025 historical workbook (sheet 22, monthly to November 2023, in US dollars a tonne); it is not shown. The workbook's About sheet
   licenses its material under CC BY 4.0 "with the exception of" content supplied by third parties, and the footnote of the sheet names the London Metal Exchange, the London Bullion
   Market Association, The Ux Consulting Company, the US Department of Energy, Metal Bulletin and Argus without saying which row comes from which: whether the coking coal row is third-party
-  content is not stated, and the atlas does not read it as free. The sources the atlas reads give no price of steel in dollars and no benchmark price of metallurgical coal.
+  content is not stated, and the atlas does not read it as free.
+  The page shows the EIA's annual export price of metallurgical coal of the United States (series COAL.EXPORT_PRICE.MET-TOT-TOT.A, titled in the file "Export price :
+  metallurgical : total world : all terminals : annual", in dollars per short ton, from 2000 to the last year of the file), read from the bulk file COAL.zip that the owner
+  downloads by hand for the flows of the page, into the cache `pipeline/cache/metcoal_price.json` (which carries the file's own dates; the file's `copyright` field reads "None"),
+  never by a scheduled job. The series' description names the Census Bureau's "Monthly Report 545" as the source of the exports and the Quarterly Coal Report as the report it
+  belongs to. The page of that report (https://www.eia.gov/coal/production/quarterly/), read on 2 December 2026, does not say what the average price is; the note under its Table
+  12, "Average price of U.S. metallurgical coal exports" (https://www.eia.gov/coal/production/quarterly/pdf/t12p01p1.pdf, read the same day), says: "Average price is based on the
+  free alongside ship (f.a.s) value, including value for shipments of specialty coal not used as a fuel source (about 0.05 percent of all shipments)." It is the only definition
+  the atlas found, and it does not say "divided by a quantity": the atlas reads the average price as a unit value, a value over a quantity (see "What a price is"), so its `kind`
+  is `unit-value` and the key figure reads "Annual value <year>" and "not a market price". It is an average over everything the United States shipped as metallurgical coal, all
+  destinations and terminals together, with no grade and no contract: not a quote and not a benchmark of any market. The last year is marked estimated, as the series' description
+  says of the most current periods ("Note that data for the most current time periods typically represent preliminary estimates based on samples collected by the surveys." and
+  "Normally all data are final by the fall following the data collection year") and as the report's page says on 2 December 2026 ("All data for 2024 and previous years are final.
+  All data for 2025 and 2026 are preliminary."); the rule is the last year of the cache, so it moves with the file. The file also holds a quarterly series of the same price,
+  which the atlas does not show because it has no quarterly frequency.
+  The sources the atlas reads give no price of steel in dollars and no benchmark price of metallurgical coal.
 - Baltic Exchange freight indices are proprietary and are not shown.
 
 ## 8. Discrepancies

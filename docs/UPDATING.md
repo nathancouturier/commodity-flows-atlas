@@ -347,7 +347,7 @@ series that are named from their own inputs and touches nothing else:
 
 - **What it reads**, per source of the ids named (`ONLY_READERS` in the builder, one line a source): `eia-spot`, the files `raw/eia-spot/<file>.xls` of those ids;
   `usgs-mcs`, the rows of those ids in the newest `raw/usgs/MCS<year>_Commodities_Data.csv`; `bls`, the cache `pipeline/cache/bls/`; `imf-pcps`, the cache
-  `pipeline/cache/imf/pcps.json`. Nothing else is opened: not the Pink
+  `pipeline/cache/imf/pcps.json`; `eia-coal`, the cache `pipeline/cache/metcoal_price.json`. Nothing else is opened: not the Pink
   Sheet, not the input of any series that was not named. The Pink Sheet is not a source of this mode.
 - **What it writes**: the series files of the ids named, then `data/prices/index.json` (an entry with the id of a series built is replaced, a new one is added; the list is
   sorted again, the `closed` flags and the pairing of each series with its real-price twin are worked out again over the whole list, and `kind` is set) and
@@ -437,12 +437,19 @@ files do not have. From the repository root, with `raw/` on disk:
      the page. Australia's own figure for thermal coal to India (3.78 Mt, table 41 of the Resources and Energy Quarterly) is read from the workbook in `raw/`
      when it is there; the test skips itself without it;
    - `EIA_FILE_DATE` and, when the workbook is renamed, `RAW_QLD` in `pipeline/trade/extract_metcoal.py` (steps 1 and 2), and `GUARD_2024` when the extractor stops beyond 2%.
-   The registry's `update`, `access` and `use` text of the two sources (`DATA_SOURCES.md`, the file name, the dates) is built from the meta file by
+   The cache of the export price carries its own dates (`file`, `last_updated`, the year range) and no text types them. The registry's `update`, `access` and `use` text of the two sources (`DATA_SOURCES.md`, the file name, the dates) is built from the meta file by
    `build_commodities.py` and replaces the text already in `data/sources.json`.
 5. **Rebuild and check.** `.venv/bin/python -I pipeline/commodities/build_commodities.py`, then `pipeline/common/sources_table.py` and
    `pipeline/common/notice_lists.py` (they rewrite `DATA_SOURCES.md` and the lists of `NOTICE.md`), `node web/scripts/validate-data.mjs`, and the unit suite.
    The words that describe each source under the block ("by destination as the file gives it", "by destination country") come from the definition in
    the meta file, and the test of the definitions reads it there.
+6. **Export price.** After step 2, `.venv/bin/python -I pipeline/trade/extract_metcoal.py --price` (with `--zip <path>` for a zip kept elsewhere), then
+   `.venv/bin/python -I pipeline/prices/build_prices.py --only eia-metcoal-export-a`. The first writes only `pipeline/cache/metcoal_price.json`, the annual
+   export price of metallurgical coal (series `COAL.EXPORT_PRICE.MET-TOT-TOT.A`), and never the three files of step 3; the second writes the series file and the two
+   index files. The EIA's definition of the average price, a note under Table 12 of the Quarterly Coal Report (the page that report links, and the address that
+   `PRICE_DEFINITION` holds), is read again at each download (the report's page first, robots file read before, one request each) and `PRICE_DEFINITION` is rewritten if the
+   EIA changed it. The last year is shown as estimated, because the EIA says that the most current periods are preliminary. The extractor stops when the series is
+   missing, its units are not "$/short ton", its years are not consecutive or a value is not a positive number.
 
 ### World Port Index (by hand, when a newer file is downloaded)
 

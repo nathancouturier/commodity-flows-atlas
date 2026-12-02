@@ -677,7 +677,7 @@
   "url": "https://www.eia.gov/opendata/bulk/COAL.zip",
   "licence": "Public domain (US Government); acknowledgment: \"Source: U.S. Energy Information Administration\"",
   "update": "quarterly and annual (the file read is dated 1 October 2026)",
-  "access": "Bulk file COAL.zip downloaded by hand, series COAL.EXPORT_QTY read by pipeline/trade/extract_metcoal.py into small tracked files in pipeline/cache, never by a scheduled job",
-  "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page"
+  "access": "Bulk file COAL.zip downloaded by hand, series COAL.EXPORT_QTY and COAL.EXPORT_PRICE.MET-TOT-TOT.A read by pipeline/trade/extract_metcoal.py into small tracked files in pipeline/cache, never by a scheduled job",
+  "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page, and the annual export price of metallurgical coal, a unit value, in the price drawer"
  }
 ]

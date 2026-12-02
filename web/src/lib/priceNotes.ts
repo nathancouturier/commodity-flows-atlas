@@ -12,6 +12,7 @@ export const PRICE_COVERAGE_NOTE: Record<string, string> = {
   uranium: 'Monthly price of uranium (IMF): the Nuexco restricted price.',
   cobalt: 'Monthly LME spot price (IMF, dollars per tonne). Annual averages in dollars per pound: US spot of cathode and LME cash (USGS).',
   steel: 'Producer price index of steel mill products, annual (USGS, United States). The sources the atlas reads give no price of steel in dollars. No monthly series.',
+  'met-coal': 'Annual unit value of the metallurgical coal the United States exports (EIA), all destinations and terminals together. The sources the atlas reads give no benchmark price of metallurgical coal.',
   // the metals pages: USGS annual averages, each one product of a page that holds more
   chromium: 'Annual average price of chromite ore (USGS, United States salient statistics). No monthly series.',
   'ferro-alloys': 'Annual average prices (USGS, United States salient statistics): ferro-chromium, per pound of chromium content, and 75% ferrosilicon, in US cents per pound of silicon. No free series for the other alloys.',

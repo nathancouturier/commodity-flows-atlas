@@ -117,11 +117,12 @@ try {
     const figures = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8'));
     const shown = Object.values(figures).filter((f) => unitValues.some((m) => m.id === f.id));
     assert.ok(shown.length && shown.every((f) => f.kind === 'unit-value'));
-    // a kind other than unit-value is `index`, on a series whose unit says it is an index with a base (the steel producer price indices), never on a twin or an index of the atlas
+    // a series that has a kind and is not a USGS average unit value is named by the builder: `index` on a series whose unit says it is an index with a base (the steel
+    // producer price index), `unit-value` on one whose unit is a price (the EIA export price of metallurgical coal); never on a twin or an index of the atlas
     for (const m of priceIndex) {
       if (isUnitValue(m) || !('kind' in m)) continue;
-      assert.equal(m.kind, 'index', `${m.id} has a kind that is not index`);
-      assert.match(m.unit, /^index/, `${m.id}: an index kind needs an index unit`);
+      assert.ok(['index', 'unit-value'].includes(m.kind), `${m.id} has a kind that is not index or unit-value`);
+      assert.equal(/^index/.test(m.unit), m.kind === 'index', `${m.id}: an index kind needs an index unit, and only an index kind has one`);
       assert.ok(!m.realOf && !m.hidden && m.k !== 'index' && m.k !== 'freight', `${m.id} has a kind it may not have`);
     }
   });
