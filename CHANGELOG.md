@@ -4,6 +4,95 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 13 (2026-12-02)
+
+### Added
+- For a visitor who uses a screen reader or only the keyboard: every chart that draws a series (the annual volume of a
+  lane or a route, the weekly traffic of a passage or a port) has a short text that says what it shows over the window
+  displayed (the number of values, the first and last date, the latest, the lowest and the highest value, how many are
+  Atlas estimates); the annual chart of a lane or a route page has a table of its years; the map says what it draws,
+  and the passage markers say the figure of their hover card; a spoken line says what a choice did (a vessel class, a
+  country isolated or released, the colouring, a commodity, a family, a page opened without the keyboard; it speaks
+  after a key, a press, a click that came without either, and a move back or forward in the history, and it waits up
+  to ten seconds for the title of a page on a slow connection). None of these texts is shown on the screen. One sentence in "Known limits" of the About window says that the lanes, routes,
+  assets and country fills of the map cannot be reached one by one, and that the same lists are on the pages.
+- Pages that a search engine can read: one page for each commodity (51), for 13 of the 30 passages, for 18 of the 20
+  vessel classes, for each of the 301 freight routes, for 43 of the 80 events and for 223 of the 239 countries, and a
+  list of the routes, of the events and of the countries. Each shows its figures with their publisher and year, the
+  licence of its sources and a link that opens the same page in the atlas; a passage page prints the sources of its
+  summary under it; a note or a warning under a figure is printed clause by clause, and where a clause cites a figure
+  of another publisher that the pages do not print, the note says so ("One clause of this note cites a figure of another
+  publisher and is not reprinted here."); a sitemap lists them. Figures of the USDA,
+  of IMF PortWatch and of the Baltic Exchange, and the distance and the laden days of a route, are not printed on
+  them.
+- The static pages and the Sources tab of the About window give the citation that the terms of a publisher ask for: a
+  page that uses the FAO's FAOSTAT data closes with, for example, "FAO. 2025. FAOSTAT: Crops and livestock products.
+  Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0."; a page that uses CEPII's
+  BACI data closes with "CEPII, BACI, version 202601, last update 30 January 2026 (Etalab Open Licence 2.0)"; the
+  chokepoints and coal data of the EIA with "Source: U.S. Energy Information Administration (Mar 2026)" and "(Oct 2026)";
+  the Sources tab prints the same text as "Citation: ..." under the licence of each of these entries.
+- For a visitor who runs no script, the first screen of the document says what the atlas is and links to those pages.
+- The About window opens on "What the atlas is": the atlas as an interactive map of the world's raw-material trade and
+  of the freight that moves it, a line of counts (commodities, freight routes, vessel classes, chokepoints and
+  infrastructure assets, as of the release), and where the freight is (under "Routes by vessel class" in the Controls,
+  and in the Route finder). "What it does not do" gains a fourth line: the atlas prints no freight rate per tonne or per
+  day. The release line and "What changed" come after it.
+- A Guide, the second tab of the About window, reached from the About button and from a button in the About tab: nine
+  sections that describe the screen, the Controls, the legend, the units (what t, kt, Mt, kb/d, bcm, tU and the symbols
+  Cu, Ni, K2O and the others stand for), the map, the pages, Prices and History, the phone and the tablet, and the
+  keyboard (what Escape closes and in which order, the keys of the Search, of the About window, of the Year slider and
+  of the map, the Tab order, where the focus goes when a page opens). It says that the map can be rotated and tilted
+  with Shift and the arrow keys, and that "Reset view" does not undo a tilt.
+
+### Changed
+- For the keyboard and for screen readers: after a choice in the Controls the focus stays on the dropdown; Prices,
+  History and a page opened with Enter or Space take the focus when they arrive, within twenty seconds, unless the
+  focus has moved meanwhile; Prices and History show a ring inside their box, and Escape gives the focus back to the
+  control that opened what it closes, a passage marker included; a price result chosen with Enter in the Search opens the price drawer with the focus in it; the
+  colour choice of the Controls is a group of buttons; the table of a port has a header row; the small trend lines of
+  the passages board and the arrow glyphs of the folds are no longer read out; the monthly energy tables say what
+  their percentage is against; the message "Weekly port traffic is not available." is announced when it appears. On a tablet, "Reset view" removes a
+  rotation of the map, as it does on a desktop screen and on a phone.
+- Escape closes one layer for each press: in a Controls dropdown it folds the dropdown and leaves an open price explorer
+  or page open (it closed the explorer too); with the price board open it closes the board, gives the focus back to the
+  "Price board" button, and the next press closes the explorer (it closed both).
+- The "Guide" and "Sources" links of the About tab and the "Notices" link of its Credits give the focus to the tab they
+  open (it fell to the page behind the window).
+- The first view's data arrive sooner: at the start the page asks for one small file of lanes instead of ten and asks
+  for it as soon as its script runs, so that on a slow connection the flows appear about three seconds sooner; the
+  country shapes arrive about half a second later. The panels and the map appear as before.
+- The page title reads "Commodity Flows Atlas: raw materials, trade and freight", its description says freight, and
+  the label of the phone's bottom sheet reads "Commodities, freight, route finder, map layers".
+- The note of a corridor share on route pages and in the application reads "Routes that share a country pair show the
+  same tonnes; the figures of such routes are not additive" where it asked the reader not to add them up.
+- On the map, a click on a port or another icon that lies under a sea lane or a freight route opens the icon, as the
+  hover already showed it; where a sea lane and a freight route overlap, the route takes both the hover and the click
+  whichever of their files arrived first.
+- The price drawer and the History bar no longer cover the last rows of the search results.
+- On a tablet, the Tsugaru and Torres passage markers stay where they were at load after a country, lane or route page
+  is closed.
+- The Route finder scrolls to its answer at once when the system asks for reduced motion.
+- Seventeen statements of the vessel-class pages that followed a Wikipedia article now state its facts in the atlas's
+  own words; the Suezmax standard vessel's note reads "(Suezmax, read in November 2026)".
+- The Sources tab quotes, for the USGS, for nine entries of the EIA, for CEPII's BACI and for the two FAO entries, the
+  statement of each publisher on the use of its data, with the address of its page and the date the page was read or
+  saved.
+
+### Corrected
+- The note of the field of Safaniya said "Arabian Gulf"; it says "Persian Gulf", the name used everywhere else on the
+  map.
+- The link of the 404 page leads to the atlas, and no longer to the root of the host. The page for an unknown address
+  no longer says that the atlas is a single page: it says "This address does not match any page of Commodity Flows
+  Atlas."
+- When a part of the atlas cannot be loaded because the site's files changed after the page was opened (and the page
+  did not reload itself), the panel, or the map where the About window did not open, says "This part of the atlas could
+  not be loaded: the site's files have changed since this page was opened." where it stayed empty.
+- The hover title of the change cell of the stocks table named the stock of a year earlier; it names the month the
+  change is measured from.
+- Under a line of a country's lists, a note that ends with a full stop is no longer followed by a second one before the
+  table's warning (Mexico, crude oil exports).
+- The hover texts of the infrastructure chips read "Hide LNG export" and "Show LNG import" where they read "lng".
+
 ## Release 12 (2026-12-02)
 
 ### Added

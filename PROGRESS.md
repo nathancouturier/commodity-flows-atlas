@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-02, after the twelfth release of audit fixes_
+_Last updated: 2026-12-02, after the thirteenth release of audit fixes_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -19,9 +19,625 @@ released. This file is updated at each release.
 | 3 | Wrong figures per commodity (gas, LNG, copper, precious metals, lithium, nickel, steel, fertilisers, cocoa) | corrections done, released on 23 November; the points that needed a new source (LPG from the United States to Mexico, tin ores from Myanmar, the steel and LNG cross-checks, metallurgical coal by pair of countries) in the seventh release, on 25 November. Left: the lanes and route shares of metallurgical coal, thermal coal by destination |
 | 4 | Data already downloaded and unused | done, released on 23 November in the third and fourth releases. Left: cocoa and coffee product tables (the customs groups exist now), proved oil and gas reserves and refining capacity (not in the EIA file on disk), metals history before 2024 |
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
-| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals) |
-| 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, what the owner decides on the questions the release raises |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December) |
+| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals) |
+| 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,485 and 929 at the thirteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026) |
+
+## Thirteenth release (2 December 2026): what changed
+
+Three groups of points of the audit. What a visitor who uses a screen reader or only the keyboard gets (M-103 and
+M-110: charts and the map without a text equivalent, choices that change the map and its lists without a word; the
+work also took in the keyboard focus, which fell back to the page body after a choice). What is loaded at the start and whether a search engine can find anything (M-109 and
+A-073: a document that held an empty block and one line, every data file asked for at once, no page that a search
+engine can index). What the first screen says the atlas is, and help for a dense interface (A-071 and A-076). A
+design was written for each and read by a critic before anything was built; the critics asked for three, six and six
+points to be changed. Packages then built each part one after the other in a separate working tree, the first group in one tree
+and the other two in a second tree beside it, and the two were merged: seven packages for assistive technology,
+eight for the loading and the static pages (a ninth, which loads the map engine after the panels, was built,
+measured and not kept), seven for the first screen and the Guide. One more package corrected small points of the
+twelfth release's texts and of the registry, and a last one six small defects of the map and the interface.
+
+The assistive-technology work was read by two independent reviewers on a frozen copy, each on a part of it. They found
+five important points and fourteen minor ones. The first reviewer found nothing that would publish a wrong figure,
+one important point and eight minor ones: the tests would have passed a summary that ignored its window or the number
+format of its chart, and three sentences of the methodology were not accurate. The second found four
+important points and six minor ones, all in the status line and in the small corrections: the line announced a raw
+identifier ("Opened: hormuz."), it announced the application's own default colouring when a key had been pressed
+while the page loaded, its counts left out the overland and pipeline flows (Natural gas read "0 lanes shown" while 16
+arcs were drawn), and two of the three kinds of monthly table still printed a bare percentage.
+
+The loading and the static pages were read by three independent reviewers on a frozen copy. They found seven
+important points, thirteen minor ones and two older ones. The first, on the path that loads the data and on the
+document before the script runs, found no important point: an incomplete entry in the overview file would have left
+the map without lanes, no test held the rules for using that file, a second switch could show the introduction on the
+first screen, a sentence of the methodology described the measuring server wrongly, and a missing file was asked for
+twice; the older point is that two vessel classes have no page. The second compared 618 figures printed on the
+commodity, passage and vessel-class pages with the data and the application and found none that differs; its five
+important points are that two converted figures were printed under the source's publisher without the note that says
+the atlas converted them, that 17 passage pages had a false description and a first sentence naming IMF PortWatch, that
+a test failed when no alert named Hormuz, that 31 estimated rows had no method, and that five vessel-class pages printed
+a size range that contradicted the sentence above it. The third read the route, event and country pages (every printed
+figure matched the data) and found two important points: country pages silently left out the lines of held-back
+sources (272 lists of 145 countries, for example Argentina's exports without soymeal and China's production without
+steel or aluminium) and seven event pages lacked the Wikipedia credit; its older point is a link in the 404 page that
+leaves the site.
+
+Five packages corrected them. Two corrected the accessibility work (tests and three sentences; the status line, the
+monthly tables, the fold arrow, the focus ring, the weekly traffic message). Three corrected the static pages (the
+commodity, passage and vessel-class pages; the route, event and country pages; the overview file, the document before
+the script and the country lines). Two minor points were left for the next release because the price drawer is rebuilt
+there: the price chart's name does not say that a series is indexed or real, and the drawer's failure message is a
+node created with its text in and prints a file path. One point was recorded and left: 137 pixels at the corners of
+the Controls rows differ at 1440 px (at most 12 of 255 levels), a difference that is real and not visible.
+
+The assembled release was then read a last time by five independent reviewers on frozen copies, each on a part of it:
+the corrections of the assistive-technology work and the small corrections of texts; the static pages after their
+corrections; the first view's loading and the map; the first tab of the About window, the title, what the browser
+stores and the legend's words; the Guide. None reported a wrong figure, and the Guide was found true as far as it
+could be tried: of the 53 entries tried, each at the screen size it concerns (1440 by 900, 820 by 1180 and 390 by 844
+px), 50 held as written and none was found false (the reviewer names two that say more than is so: the History line of
+the legend, and the keys Page Up and Page Down).
+They found nine important points, fourteen minor ones and two older ones.
+
+- On the assistive-technology work (two important points, two minor, one older): the status line lost the sentence
+  "Opened: <title>." for good when the title of a page arrived more than two seconds after the click, which a slowed
+  connection showed (the line stayed empty for 12 seconds); and a click that no press of the pointer and no key came
+  before, which is how a screen reader is expected to activate a control, was not counted as an act of the visitor, so
+  the line stayed silent for it (the reviewer made such a click by script and could not try a screen reader). The
+  minor points were four lines of the wiring of the chart summaries that no test caught when dropped, and a test of the
+  Gulf's name that read few files; the older point is the hover title of the change cell of the stocks table, which
+  named the stock of a year earlier while the cell is measured from December.
+- On the static pages (four important points, four minor): two passage pages printed a summary without the pages it
+  rests on (Cape Horn printed "8,000 miles" with no source, no date and no closing line; the text of the Singapore
+  Strait was credited to the atlas); a note or a warning was dropped whole when one clause of it named a source the
+  rule leaves out, so that 34 cocoa lines and the steel and cocoa production tiles lost their caveat; the FAO's terms,
+  which the registry now quotes, say that the citation must follow a set form that the pages did not print (67 pages);
+  and the page for a missing address still said that the atlas is a single page and told the visitor what to do. The
+  minor points were the EIA's request for an acknowledgment that carries the publication date, pointers to the
+  application's About window and notes kept in text copied onto pages that have no such place, vessel pages that quote
+  Wikipedia (the reviewer named three; two of them closed with the atlas's credit alone) without its credit or a month
+  of reading, and a page test that failed in the soft mode.
+- On the first view and the map (one important point, two minor, one older): the check of the overview file still
+  accepted a lane without its laden days (in a copy of the file made for the test), whose hover text then differed from
+  the one the full lane files give. The minor points were that it also accepted an entry that lacked the port a lane
+  passes through (read in the code, not run), and a test of the country notes that depended on the data. The older
+  point is that 43 of the 50 lanes of the default view cannot be hovered or opened from the map because a freight route
+  lies on them, as in the twelfth release in the usual order of arrival; the reviewer read that they are reached from
+  the tables of the countries and the commodities and from the Search, and did not click them.
+- On the first tab, the title, the stored state and the legend: no important point. One minor point: after a visitor
+  had reloaded the page by hand and a new version was then published, a part of the atlas whose script could no longer
+  be loaded left an empty panel without a word.
+- On the Guide (two important points, five minor): two behaviours that the Guide described as they were are defects of
+  the application: one Escape in a Controls dropdown also closed an open price explorer, and with the price board open
+  one Escape closed the board and the explorer together. The minor points were a test of the keys that does not see
+  several ways of handling them, the focus lost behind the About window after the keyboard follows its link to the
+  Guide, the two sentences that say more than is so, four sentences that begin with the verb of a button, and the unit
+  "tU" of uranium, which the units section does not explain.
+
+The Guide had been written in a working tree that did not hold the assistive-technology work. When the two were
+assembled four tests failed (three because two files that handle keys had no entry in the Guide, one because a test
+looked for a word of the legend where it no longer lives), and every sentence of the Guide about the keyboard and the
+focus was tried again in the assembled application: four sentences were corrected, an entry on the status line was
+added, and four defects of the application came out (a move back or forward in the browser's history did not make the
+status line speak; "Reset view" left a rotation on a tablet; Escape from a page opened from a map marker could give the
+focus back to the control that had opened an earlier page; a view opened from the keyboard took the focus only if it
+opened within a second and a half). All four were then corrected.
+
+Five packages corrected the points of the first four reviewers and these defects: the static pages and the pages a
+passage summary rests on, the citations that the terms of the FAO, CEPII and the EIA ask for, the check of the overview
+file, the status line and the Guide fitted to the assistive-technology work, and the keyboard and the status line with a
+statement when a part of the atlas cannot be loaded. The registry's entries of the FAO and of CEPII now carry the
+citation their terms ask for, built from facts the repository records (CEPII's own page, saved on 22 November, gives the
+date of the edition; the dates of the FAO's two files were read from the Last-Modified header of each on 2 December),
+and the pages print it. A sixth package took the points of the reading of the Guide.
+
+- One Escape pressed in a Controls dropdown now folds the dropdown and nothing else: an open price explorer and a page
+  behind it stay open. With the price board open, one Escape closes the board and the focus returns to the "Price board"
+  button (the board's own buttons go with it), and the next Escape closes the explorer. With a page open too, the order
+  is the dropdown or the board, then the explorer, then the page. The drawer reads the state of its board from a class it
+  sets itself, because it exports no signal for it.
+- The "Guide" and "Sources" links of the About tab and the "Notices" link of the Credits paragraph (the reviewer named the
+  Guide link and the older Sources link; the Notices link had the same defect) now give the focus to the tab they select,
+  where it fell to the page behind the window and the next Tab went to the footer.
+- The test of the keys sees more ways of handling a key: keyup and keypress handlers, an event name in a template literal,
+  a switch on the key and lists tested with `includes`. Its header now says what it cannot see: keys that the browser
+  gives to its own controls and keys that the map library handles are stated by the Guide and not checked against the
+  library, and handlers written in a form its patterns do not read. On the tree it finds the same 11 files that handle
+  keys.
+- Sentences of the Guide: the History line of the legend is said to appear only while the Infrastructure layer is on;
+  Page Down and Page Up on the Year slider "move by a larger step" (two years on the slider of 2005 to 2024); sentences
+  that began with the name of a button (Close details, Add series, Play animation, Pause animation and others) now name
+  it as their subject ("The Close details button closes the page"), and a test refuses a sentence that begins with a bare
+  button verb; the units section says that uranium is written "tU", tonnes of uranium, with no space.
+- The About tab's paragraph on freight says that the row for the Freight market now page sits just below the "Routes by
+  vessel class" dropdown, not inside it, and the hover texts of the chips of the infrastructure types read "Hide LNG
+  export" and "Show LNG import" where they read "lng".
+- Left as they were: the sentences of the Guide that begin with the single-word control names Search, Prices, History,
+  About and Controls (nouns that are the subject of their verb), and the sentence on Page Down and Page Up, which no test
+  holds because the step is the browser's.
+
+[VERIFICATION OF THE CORRECTIONS: two independent reviewers, result written by the orchestrator]
+
+### What assistive technology gets
+
+The site did not change for a sighted visitor with a mouse, apart from the points named below. What changed is what a
+screen reader and the keyboard get. Everything below was checked in Chromium's accessibility tree, in the DOM, in the
+focus and in a live-region observer. No screen reader, no Firefox and no Safari was used: METHODOLOGY section 17, "What
+assistive technology gets", says so and states what is claimed.
+
+- **A paragraph under every chart.** Every chart that draws a series (the annual volume of a lane or a route, the
+  weekly traffic of a passage or a port) is followed by a paragraph that only assistive technology reads, computed
+  from the series the chart draws over the window it shows: the number of values, the first and last date, the latest
+  value, the lowest and the highest, the total of a stacked chart with its parts, and how many values are Atlas
+  estimates. The image is now the plot alone; the range buttons and the readout are ordinary content outside it. The
+  weekly charts say "week of" and the Monday's date and keep the chart's own unit. The price chart has no paragraph
+  (its series differ in unit and one holds up to 9,552 daily points): its name carries the window it shows, and the
+  statistics block and the date lookup are its summary.
+- **A table under every annual chart.** On the annual volume chart of lane and route pages, after the paragraph, a
+  table that only assistive technology reads: the chart's name as caption, a Year column and a Volume, Mt column, one row per year, a
+  dash for a year with no figure, and a Note column only when a year has a note (the hover list's own strings, and
+  "Atlas estimate" for any other estimated year). No table is made above 160 rows; the longest history in the
+  published files has 20. The weekly charts and the price chart have none. A visible "Table" button was not built.
+- **The keyboard focus.** After a choice in the Controls (a colour, a family, a freight header, the "x" of a
+  dropdown) the focus goes to the dropdown's summary and no longer falls to the page, after a click as after a key. The
+  colour choice is a group of buttons, the current one pressed, not a radio group. A view opened with Enter or Space (a
+  page opened from a passage marker or from a Search result, Prices, History) takes the focus when it arrives, within
+  twenty seconds of the key, so that a slow first load does not lose it, unless the focus has moved elsewhere in the
+  meantime, a pointer has been pressed, or the address has changed (a move back or forward in the history, an edited
+  address); a click and a restored address never move it. One listener for the keyboard serves the pages and
+  the drawers. A price result chosen with Enter in the Search takes the focus into the price drawer. Escape gives the
+  focus back to the control that opened what it closes (the Prices or History button, the About button, the Search
+  field for a page opened from a result, a passage marker for a page opened from it; the "Price board" button for the price board); a
+  page opened by the address or by a click on the map has no opener, and the focus stays on the page body. One Escape
+  closes one layer: with the focus in a Controls dropdown it folds that dropdown and leaves a price explorer or a page
+  behind it open; elsewhere the price board closes before the explorer, and the explorer before the page. A drawer or
+  bar opened from the keyboard shows a 2 px ring inside its box (none after a click). A page opened from the keyboard
+  still takes the focus to its heading; a lane page and a page whose heading would be its raw identifier wait for
+  their title first.
+- **One polite status line.** A line only a screen reader hears says what a choice did: a vessel class, the classes
+  cleared on the Freight view, a country isolated or released, the colouring, a commodity, a family, a page opened
+  without the keyboard. A count in a sentence is the number of distinct lines the map drew for that very change, and
+  it counts overland and pipeline flows with the seaborne lanes in the Legend's words ("seaborne lanes"); a count that
+  has not arrived after 2 seconds is left out of the sentence, which is spoken without it. A page opened without the
+  keyboard is announced 700 milliseconds later if the focus is outside the panel, and its sentence "Opened: <title>."
+  waits up to ten seconds for the page's title, which on a slow connection can arrive more than two seconds after the
+  click (the sentence is dropped if the title has not come by then, or if the visitor acts again); a page opened with
+  Enter or Space is left to its heading. The line speaks only for a change made within 1.5 seconds of an act of the
+  visitor: a key (Enter, Space, an arrow or Escape), a press of the pointer, a click that no press or key came before
+  (how a screen reader activates a control), or a move back or forward in the history or an edited address. It never
+  speaks for a hover, a loading state, a year or the application's own default colouring, never at load (24 loads, with
+  a key, a press or a click before the first render, said nothing), and never a raw identifier. After a commodity is
+  chosen the colouring that follows stays silent; the colouring is spoken when the visitor changes the measure. The
+  Guide describes the line in an entry of its Keyboard section.
+- **The map.** The canvas is named "Map view" and described by a paragraph that is read once, when the canvas takes the
+  focus; the paragraph is built from the same facts and counts as the status line and recomputes with the year, the
+  layers, the colouring and the isolated country. Of the three nested names, the main region reads "Map" and the
+  application "World map of commodity flows". The 30 passage markers carry the figure of their hover card as a
+  description (28 have a figure, Singapore Strait and Cape Horn have none, when they were counted); a marker's
+  figure is not described until the registry has the name of its source. One sentence is added to "Known limits" in the About window: the lanes,
+  routes, assets and country fills are drawn on a canvas and cannot be reached one by one, and the same lists are on
+  the pages. The role "application" of the map is kept. A hover card announces nothing.
+- **Small corrections.** The header cells of the port table are in a row; the 28 sparklines of the passages board are no
+  longer announced (the row's button says the figures); the percentage of the monthly energy tables says what it
+  is against (for example "against the 2025 average"), in three tables at first and in two more, the range tables and the stocks
+  table, after the reading; folds and route groups are
+  read without the name of their arrow, which keeps a fallback; the weekly port traffic message is a live region that
+  exists before it fills. The hover title of the change cell of the stocks table named the stock of a year earlier
+  while its figure, its header ("vs Dec 2025") and its hidden words are measured from December; it now names that
+  month's stock ("Dec 2025: 4,068 Mbbl" for the OECD).
+- **What was left.** The visible "Table" control; tables for the weekly and price charts (the CSV is beside them);
+  a keyboard cursor on a chart; an announcement of hover cards, loading, years, the Search or the Route finder; a
+  conformance claim; the message of the price drawer's load failure.
+- **Documentation and checks.** METHODOLOGY section 17 states what each text is, where it is and what is not claimed; a
+  test ties its names, roles and figures to the code. A paragraph of `docs/UPDATING.md` (the steps of a release) says
+  to run `web/scripts/a11y-run.cjs` by hand: it takes about 8 minutes per width on a loaded machine and is not a job.
+  The web tests of the item went from 487 to 579 before the corrections; after the last reading the tests that tie the
+  status line and the focus to the code, the wiring of the chart summaries and the Gulf's name (every JSON file of the
+  data and of the hand-kept files of the pipeline, not a few) were widened. The scripts of the site grew by 12,944
+  bytes (583,242 to 596,186), 5.1 kB more than estimated, 5,886 bytes of it the status line.
+- **Pixels.** Element screenshots of the chart blocks and of the pages before and after differ by at most 3 levels,
+  as two builds of the same code do, except on the first view at 1440 px, where 137 pixels at the corners of the
+  Controls rows differ by at most 12 of 255 levels. That difference comes from the hidden paragraph that describes
+  the map (a build without it, or with it set to display: none, shows none) and is not visible.
+
+### What is loaded at the start
+
+The document and the first view were measured on a throttled connection (1.6 Mbit/s, 150 ms, a processor four times
+slower), medians of three runs taken in turn before and after, from a local server that speaks HTTP/1.1 on a machine
+shared with other work. The public site speaks HTTP/2 and caches data files for ten minutes, so the times that count
+are those taken on the public site after publication; the list to read there is in the checks.
+
+- **The first view asks for its files from the page's own script.** For the default start (no address, or an address
+  that leaves the state at its default) the script asks, through the application's loader, for the country shapes, the
+  sea names, the route lines, the overview file and the eight asset files, in that order, instead of waiting for the
+  map. For every other starting address (a commodity, a family, a selection, a year, a vessel filter, a finder question,
+  the price drawer) it asks for nothing early: the measure showed that a page opened from a link is delayed
+  otherwise. With the first change alone the lanes and the last asset file arrived 1.3 to 1.7 s sooner on a desktop
+  and 1.2 to 1.7 s sooner on a phone, the panels and the canvas within 0.2 s of before, and the country shapes 0.4 to
+  0.7 s later.
+- **One overview file instead of ten.** The build writes `data/freight/lanes-overview.json` into the build folder only
+  (87,110 bytes, 18,735 gzipped, ten entries), from the lane files of the commit it publishes: the largest lanes of
+  the ten groups the first view draws, with their ports and the scale. The first view asks for it in one request in
+  place of ten lane files. It is used only for the default view (no commodity, no country, all families, no vessel
+  filter, no selected lane, no past year in any group); every other state loads the full lane files as before. The
+  file is accepted only when it is complete: every group once and, for every lane, every field that the map's hover
+  text reads (the laden days, the share, the year, the source and the unit of the flow, the geometry as pairs of
+  coordinates, the names the lane passes through, and, for a lane that passes a port, that port held by its group with
+  its name); a missing, unusable, incomplete or failed file, or any failure while drawing from it, ends in the full
+  lane files; a failed file is asked for once. The check was first looser: a copy of the file made for the last
+  reading, with one lane lacking its laden days, was drawn from and its hover text read "— days" where the full files
+  read "9.7 days". A test now removes each key of a made lane and of a made entry in turn and requires the file to be
+  refused unless the key is on a short list of keys the map can do without, each with its reason; the file the build
+  writes (55 lanes, ten entries) passes the stricter check.
+  31 states of the map's lanes were compared with the file served and with its request aborted: no difference in lane
+  identifiers, widths, labels, geometry or scale (before the check was made stricter; after it, the file as built still
+  gave 55 lanes and the file with a lane lacking its laden days gave the same 55 lanes from the ten lane files, with the
+  same labels). Because data files are cached for ten minutes, a visitor can hold an
+  old overview next to new full files for up to ten minutes; the overview draws itself from its own content, so it
+  never mixes lanes of two commits.
+- **What the document says before the script runs.** The build writes the site's name, the sentences that say what the
+  atlas is (one source, which the About window prints too) and the notice sentence into a `noscript` block of the
+  served document, with the runs of links to the static pages. A visitor who runs scripts never sees it; a visitor without
+  scripts and a crawler read a short page. A variant that shows the block while the application starts exists
+  behind one constant and is off (see the questions). Before the runs of links were added, the block of sentences and
+  notice added 1,283 bytes (495 gzipped) to the document and 97 bytes to the entry script.
+- **The result.** At the default start the requests fell from 39 to 30 at 1440 by 900 px (38 to 29 at 390 by 844),
+  the wire from 1,212 to 992 kB and the last lane from 5.9 s to 4.3 s, measured against the build that had the first
+  change and the document block only; against the twelfth release the lanes of the default start arrive at 3.9 s where they arrived at 6.8 s
+  (1440 by 900). The overview file did not delay the country shapes further; the routes catalogue
+  (`freight/routes.json`) arrived about 2 s later in the measure of the first change alone, because it queues behind
+  the prefetched files. The scripts of the site stand at 627 of their 700 kB (the budget was raised once, from
+  600 kB, with the reason in `web/scripts/check-size.mjs`).
+- **What the load still leaves.** `pairs/coal`, `caveats`, `alerts` and the whole of `routes.json` and `chokepoints.json`
+  are still asked for at the start; a page opened from a link (a chokepoint, an event, a vessel class) still asks for
+  the lane files and the assets only after the map's load event; nothing is stored in the browser and there is no
+  service worker. METHODOLOGY section 18, "The first load and the pages a search engine can read", states these
+  points and what is not claimed.
+
+### Static pages for search engines
+
+The build now writes static pages for six kinds of object (commodity, passage, vessel class, route, event and country; the counts are below), a list for three of them, a stylesheet and a
+sitemap, and puts runs of links to them in the `noscript` block of the root document. Each page has a title, a
+description, one first-level heading, its own sentences and figures with their publisher and year, a link to
+`NOTICE.md`, a canonical address and a link "Open on the map" that opens the application on the same object. A page
+that has sources ends with a closing line ("Data: ...") that names the publisher and licence of every source of its
+figures, or the citation that the registry holds for a source whose terms ask for one (263 of the 301 route pages have
+one and the 38 others print no figure; every page of the other five kinds has one, the Cape Horn page since the last
+reading). Pages are made from the same data and the same figure functions as the application, and a comparison of
+sampled pages with the application (32 pages, 293 figures) found none that is not in the application; after the
+corrections of the last reading, 11 pages chosen for what had changed (125 figures) were compared again, and none was
+missing from the application.
+
+- **Pages written** on the data of 2 December 2026: 51 commodity pages (all), 13 passage pages (of 30), 18
+  vessel-class pages (of 20), 301 route pages (all), 43 event pages (of 80) and 223 country pages (of 239), 649 in
+  all, with the three lists `routes/`, `events/` and `countries/`; the sitemap holds 653 addresses, the root, the three lists and the 649 pages (counted in the build of the frozen
+  copy, and again in the build after the citations: 652 pages and 653 addresses). The page tests read these counts from
+  the data.
+- **The rule that decides which figures a page prints.** A figure is printed only when its registry entry is not
+  link-only, its licence text states a permission, the source is not held back, and the figure has a year and a number.
+  A figure that fails is left out, never printed as a dash, and the build prints a warning line for the page. A figure that the
+  atlas converted goes with the note that says so, and when that note names a source the rule leaves out the figure is
+  printed alone. A sentence that names a source the rule leaves out stays off the page, a note or a warning is cut by
+  clause (below), and an Atlas figure made from a source the rule leaves out stays off the page. Prose is quoted only from an English Wikipedia article (with "CC BY-SA 4.0" beside it) or from
+  an EIA page. Rows the atlas estimated or converted carry their method, or "Atlas estimate".
+- **Sources held back, and why.** `usda-psd`: the registry's text "Public domain (US Government)" has no sentence, no
+  address and no date read; it returns when the registry quotes the page. IMF PortWatch (three entries): the IMF's terms
+  name no PortWatch; the owner decided how the atlas reads it, not that its figures may be printed on pages that a
+  search engine copies. The two USGS entries were held back until the registry quoted the USGS's own sentence with its
+  address and the date it was read; it now does, so the pages print USGS figures (157 more figures on 24 commodity pages; on the country pages the USGS
+  lines take their place in the profile's order). The registry's entries for CEPII BACI and the FAO now quote their licence pages, and carry the citation those terms ask
+  for (next point).
+- **The citation a publisher's terms ask for.** The FAO's Statistical Database Terms of Use (the registry quotes them;
+  the page was saved on 1 December 2026) say that the citation must follow a format: "FAO. [YYYY (year of last
+  update)]. [Name of database: Name of dataset]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0." A registry
+  entry may now carry a field `cite`, written by the registry's writer from recorded facts and never typed into the
+  registry. A page credits a source by its `cite` in place of the publisher and the licence; the Sources tab of the
+  About window prints it as "Citation: ..." under the licence; `DATA_SOURCES.md` ends the licence cell with it. What
+  `data/sources.json` holds today, word for word:
+  - `faostat`: "FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 22 November 2026.
+    https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0."
+  - `faostat-rfb`: "FAO. 2026. FAOSTAT: Fertilizers by Product. Accessed on 22 November 2026.
+    https://www.fao.org/faostat/en/data/RFB Licence: CC-BY-4.0."
+  - `baci`: "CEPII, BACI, version 202601, last update 30 January 2026 (Etalab Open Licence 2.0)"
+  - `eia-chokepoints`: "Source: U.S. Energy Information Administration (Mar 2026)", and `eia-coal`: "Source: U.S.
+    Energy Information Administration (Oct 2026)". `eia-intl` has none.
+
+  The facts they are built from are in `pipeline/cache/source_editions.json` (typed by hand from two readings, with
+  how each was read) and in the status file of the update jobs. The year of an FAO citation is the year of the
+  Last-Modified header of the bulk file, read on 2 December 2026: 31 December 2025 for the crops file, 5 October 2026
+  for the fertiliser file; from the first download after that day the fetcher records the header itself. The FAO's terms
+  do not say which date is the "year of last update"; the header is the only date the files carry (question 47 (v)).
+  The day accessed is the day of the last download of the yearly job, 22 November 2026. The job downloads both files in
+  one run and its log says "unchanged" for the whole script, which compares the hash of the fertiliser cache too; no
+  header, meta file or fetcher record of the fertiliser file's own exists, so its day is an inference from that entry.
+  CEPII's date is the one its page gives ("Last update: January 30, 2026 ... This is the 202601 version", page saved on
+  22 November 2026). The EIA's date is printed only when the EIA gives one: the date its chokepoints page gives for
+  itself (3 March 2026) and the Last-Modified date of its coal file as recorded at download (1 October 2026). For the
+  EIA's international data file the repository records only the day the atlas read it, which is not a date the EIA
+  gives, so it prints no citation; the other EIA entries print the publisher and the year of the data, not the
+  publication date that the EIA's text asks an acknowledgment to carry. A recorded fact describes one edition only: for
+  a new BACI version the citation is dropped until its date is entered by hand, and an FAO citation is dropped for a
+  download later than the header read. The date a page prints moves when the registry's writer runs, not with every
+  rewrite of the status file. When the FAO and CEPII citations were built, the closing line of 531 pages changed (counted
+  by source, since a page can use several: CEPII's citation on 527 pages, the FAO's crops citation on 67, the fertiliser
+  citation on 10, and 127 pages went back from an EIA date to the publisher and licence for the EIA's international
+  file); the pages grew from 3,776 to 3,808 kB.
+- **Printed nowhere.** The Baltic Exchange's definitions, parcels, notes and standard vessels, the distance and the
+  laden days of a route (the registry says the network's terms are to be confirmed), the weekly traffic of
+  PortWatch, and any source whose terms are in no registry entry. The pages carry no image for a link preview.
+- **Notes and warnings by clause.** The application prints under a figure its note, the note of a conversion and the
+  warning of its table, joined, and a clause of that text can name a source the rule leaves out (the ICCO's estimate of
+  the cocoa crop, a legend of flags). Until the last reading the page dropped the whole text when one clause named such
+  a source: 34 cocoa lines of country pages and the steel and cocoa production tiles lost their caveat. A note is now cut
+  at "; ", at " · " and after a sentence-ending full stop outside brackets (decimals and "i.e.", "e.g.", "U.S.",
+  "incl." stay whole); the clauses that name a source the rule leaves out are taken out and the rest is printed in the
+  application's words; when a clause was taken out the note ends once with "One clause of this note cites a figure of
+  another publisher and is not reprinted here."; a note of which every clause is taken out is that sentence alone
+  (Cameroon's production of cocoa reads "6.1% of world. One clause of this note cites a figure of another publisher and
+  is not reprinted here."). A bare letter flag ("FAO flag: X") is printed only beside a clause that says what it means;
+  the application explains the flags only in the commodity's note, so on a country line the flag goes out. Read from the
+  data: 903 notes are printed in full (773 country lines and 130 tiles), 4 in part, 34 as the sentence alone, 1,268 lines
+  have no note; 36 rows carry the sentence. Pointers of the application to a place that a page does not have are cut
+  from a note: "(method in the About window)" (43 notes), "(see the notes of the page)", "(see the notes on the
+  commodity page)" (61 lines), "(see the notes)", and "which each row's note gives" on the tables of gold, silver and
+  the platinum-group metals (33 rows; the application shows a row's note only as a hover title). "(see the LNG page)"
+  (43 country lines) and "(see the lithium page)" (one route) stay, since those pages exist on the site.
+- **Passage pages and the pages their summary rests on.** A passage page prints its summary with the line the
+  application prints under it ("Sources: <page> · read <month> (<licence>) · ..."), and credits it to the pages it
+  rests on, only when every one of those pages passes the rule; otherwise the summary is dropped whole. A page that rests
+  on a Wikipedia article gets the row "Text adapted from Wikipedia (CC BY-SA 4.0)", as the event pages have. Cape Horn
+  now reads "Sources: Wikipedia, Cape Horn · read November 2026 (CC BY-SA 4.0) · EIA, World Oil Transit Chokepoints ·
+  updated 3 March 2026" and ends with a closing line; the Singapore Strait's closing line names Wikipedia's
+  contributors and no longer the atlas. 13 passage pages are still written, and 2 of their 13 closing lines changed.
+  The vessel-class pages whose printed words quote Wikipedia credit it in their closing line ("Wikipedia contributors
+  (CC BY-SA 4.0)"): handy-tanker and lr2 now do; mr quotes nothing. No month of reading is printed for those quotations,
+  because the data hold none.
+- **The page for a missing address.** It said that the atlas is a single page and told the visitor what to do. It now
+  says "This address does not match any page of Commodity Flows Atlas." and links to the atlas, with the text "Commodity
+  Flows Atlas: the map", to the atlas's public address.
+- **Pages not written.** 17 passage pages (their only sentence named IMF PortWatch with its count of passages, and
+  links alone do not make a page); the vessel classes vlgc and mgc (no description the rule lets through); 37 event
+  pages (33 whose source host is in no registry entry, 3 whose text names a source the rule leaves out, 1 whose title
+  is over 80 characters); 16 country pages (13 profiles that say the atlas has no data, 3 with no line of exports,
+  imports or production); and no page at all for lanes, assets, prices or the status board.
+- **Route and event pages.** A route page prints its regions and ports, its vessel class, its cargoes and passages as links,
+  its corridor shares, the first and last year of its volume history and the atlas's own notes (none for a route
+  whose own source fails the rule). An event page prints its dates, kind, passages and countries, its text, the source
+  and the line "Text checked against its source", with the Wikipedia credit whenever its main page, one of its other
+  pages or its own words is Wikipedia. The note of a corridor share now reads "Routes that share a country pair show
+  the same tonnes; the figures of such routes are not additive" (519 notes in 255 routes), in the application as on the
+  pages.
+- **Country pages.** A country page keeps the profile's own order and prints the first five lines of each list. A line
+  whose figure the page may not print (597 lines of the USDA and 5 of the World Nuclear Association) keeps its place,
+  printed by its name with "Figure not reprinted on this page"; a list of more than five lines ends with a line that
+  says it goes on in the application and gives its length. The note and the warning that the application prints under a
+  line are printed under it too, by clause (above); where a note ends with a full stop and a warning follows, the page
+  and the application each print one full stop. The pages print 2,075 figures (2,504 before the profile's order was kept: a line held back no longer pushes a later
+  line up); that is the cost of the decision that a list keeps the profile's order. The first five labels of 605 lists equal the application's.
+- **Size.** The pages weigh 3,808 kB (budget 4,300 kB; 3,774 kB at the first reading and 3,776 kB after the corrections of
+  the pages, the citations adding 32 kB) and
+  the largest file, the list of routes, 32 kB (budget 40 kB); both budgets were set from a measured build plus a fifth, with the reason in `web/scripts/check-size.mjs`. A
+  data update that adds routes, events or countries moves the total on its own.
+- **A build printed 341 warning lines** when they were last counted, for omissions that are deliberate (the licence rule, an event host) and that
+  can hide a real loss among them; the code field of each separates them and the validator lists the lost entries apart.
+
+### The validator of the static pages
+
+`web/scripts/validate-pages.mjs` is run by the checks of GitHub after the size step. It requires the sitemap and the
+folder to agree; one canonical address, one title, a description of 50 to 200 characters and one first-level heading
+per page; no script but the structured data; every relative link to resolve; the root document intact; and the folder
+to equal what the generator writes now. More than a tenth of a kind lost to a missing field, a renamed field or an
+unreadable file fails it. With the variable `PAGES_CHECKS=warn`, which the workflow sets when it is called by a
+scheduled update, the validator and the page tests print warnings and exit 0, so that a weekly or yearly update that
+changes the data does not fail on a page; a pull request or a push fails. The data validators and the size budgets are
+not softened. The page tests that compare two data files (an event that a passage lists, a route that a vessel class lists, the
+passages, routes and countries that an event page links to) warn in the soft mode and fail in a pull request or a push;
+a test that names Hormuz or the Capesize class as a fixture still fails if that entry leaves its file, even in the soft
+mode, because those two catalogues are written by hand. The validator caught a build folder that had been half written
+by two builds into the same folder (671 unresolved links). Its loss detector counts the 16 countries without a printable profile as losses of
+their kind, 6.7% against the limit of 10%.
+
+### The first screen and the Guide
+
+- **The About window opens on what the atlas is.** Its first paragraph says that the atlas is an interactive map of the
+  world's raw-material trade and of the freight that moves it, who produces, exports and imports, and the vessel classes,
+  routes and chokepoints that carry it, and that every figure shows its source and its year. A line of counts follows
+  ("As of release N the atlas holds ... commodities, ... freight routes, ... vessel classes, ... chokepoints and ...
+  infrastructure assets"), computed from the files the map loads and typed nowhere; the five discontinued routes are
+  counted in the freight routes, as the Search counts them, and a noun is left out when its list has not loaded. A
+  paragraph says where the freight is: under "Routes by vessel class" in the Controls (the sheet at the bottom of the
+  screen on a phone), and in the Route finder. A fourth bullet in "What it does not do" says that the atlas prints no
+  freight rate per tonne or per day. The release line and "What changed" come after "What it does not do". No line of
+  counts was added to the opening screen itself, and the years of the flows and the dates of the prices stay in the
+  Data freshness tab.
+- **The page title and the description say freight.** The title reads "Commodity Flows Atlas: raw materials, trade and
+  freight" and the description "Raw-material trade and freight on one map: routes, vessel classes, chokepoints and
+  prices for energy, metals, crops and fertilisers. No live ship positions." (the same text in the page's meta tag, its
+  structured data and the manifest). The label of the phone's sheet reads "Commodities, freight, route finder, map
+  layers". The share cards' descriptions were not changed and say something different.
+- **Nothing is stored in the browser.** The one use of the browser's storage that the code held, a flag set when a script
+  chunk fails to load, is replaced by a guard that stores nothing (a reload only when the page's own navigation entry is
+  not a reload, and none when the entry is absent); a test forbids any storage, cookie, cache, service worker or
+  window name in the code and any use of the address outside `lib/store.ts`.
+- **When a part of the atlas cannot be loaded.** After a new version is published, a tab that is open holds the names of
+  script files that no longer exist. The guard reloads such a tab once; a tab whose own page was loaded by a reload gets
+  no reload, and until the last reading it was left with an empty panel and no word (the About window did not open and
+  said nothing). The atlas now says "This part of the atlas could not be loaded: the site's files have changed since this
+  page was opened." in the page's panel, or, where the About window never opened, on the map in the place of the map
+  notice. It is a statement: no button, no instruction, nothing stored and no new request. A window or a page that loads
+  clears it. A second page of the same kind keeps the statement until the visitor reloads, because the browser keeps a
+  failed import for the document; a page of another kind, or the About window, loads and clears it. Tried on a build with
+  the file made missing: the page, the About window, 1440 and 390 px, and the reload guard (a tab opened by navigation
+  reloads once, then says the statement, and sends no further request).
+- **The Guide.** The About window has a Guide tab, second in the row, and the About tab links to it. It describes, in
+  the interface's own words and in nine sections, the screen, the Controls, the legend, the units, the map, the pages,
+  Prices and History, the phone and the tablet, and the keyboard. Every sentence was tried in the browser when it was
+  written; the sentences on the keyboard were tried on a copy that did not yet hold the accessibility work, and again on
+  the assembled application (next point). The legend's
+  words moved to one module that the legend and the Guide both print, and the legend is unchanged in the 22 states
+  recorded. The units section explains the base (t, kt, Mt, kb/d, bcm) and the symbol (Cu, Ni, K2O ...) of every unit
+  that the menu and the pages print, and says that uranium's "tU" is written with no space. The Guide states what was seen where the interface is not as one would expect:
+  the map can be rotated and tilted with Shift and the arrow keys and by two fingers dragged vertically, and "Reset
+  view" undoes a rotation but not a tilt; a double-click over a country opens its page as well as zooming; "Skip map
+  markers" sits just before the map and only "Skip to controls" is the first stop of the Tab order. Two behaviours that
+  the Guide first stated as they were (one Escape in a Controls dropdown also closing the price explorer, and one Escape
+  with the price board open closing the board and the explorer together) were corrected in the application, and the Guide
+  now states the corrected order of Escape. A test checks that every control, dropdown,
+  legend word, unit and key handler of the code has an entry (the key handlers it reads are in more forms since the
+  last reading); it does not check that a sentence is still true. The
+  Guide grew the scripts of the site by about 20 kB (588 to 608 kB), nearly all of it in the About window's script,
+  which is loaded only when that window opens; the first screen and the Guide together grew them by about 23 kB (585 to
+  608 kB), all but 1 kB of it in that script.
+- **The Guide tried again on the assembled application.** Every entry of the keyboard, the map, the pages, Prices and
+  History and the phone and the tablet (and the entries of the screen and of the Controls that speak of a key or the
+  focus) was tried again at 1440 by 900, 820 by 1180 and 390 by 844 px, with touch on the phone, on the tree that holds
+  both the accessibility work and the Guide. Four sentences were corrected, saying only what was seen: "Reset view"
+  removes a rotation on a desktop screen and on a phone and left one on a tablet (corrected since, see below); Enter and
+  Space on a passage marker open its page and move the map to the passage, and Space does not scroll the screen; the
+  Tab order takes in the labels of the shares between the markers and the zoom buttons when the countries are coloured;
+  the page focus (the sentence was rewritten for what holds). An entry on the status line was added to the Keyboard
+  section (the acts that make it speak, what it never speaks for). The tests of the Guide now know the two files that
+  handle keys for the status line and the focus, and the test that ties the status line's words to the legend reads
+  them from the module that holds them. Four defects of the application came out; all four were corrected, so that the
+  Guide's sentences are simpler: the status line speaks after a move back or forward in the history (the store notes the
+  act before it applies the address); "Reset view" on a tablet returns a rotation to north (its centre is not the first
+  view's exact centre: the first load fits the world with 88.8 px of bottom padding, before the legend has its final
+  height, and a later "Reset view" uses 107.2 px; at 820 by 1180 px that is a latitude of 3.66 where the first view's is
+  7.96); Escape returns the
+  focus to the control that opened the page, the passage marker included (before, a page opened from a marker ended on
+  the page body, or on the control that had opened an earlier page); and a view opened with Enter or Space takes the
+  focus when it arrives, within twenty seconds, unless the focus has moved, a pointer has been pressed or the address
+  has changed (before, only when it arrived within a second and a half: with the processor four times slower and 400 ms
+  of latency, Prices opened with Space and History opened with either key never took it; they now do, after 1.6 to
+  2.3 s, and a page opened from a passage marker takes it after 12.5 to 15.3 s).
+- **The hand run of the Guide.** The tests show that every control, dropdown, legend word, unit and key handler has an
+  entry; they do not show that a sentence is still true. `web/scripts/guide-run.cjs` is run by hand against a dev
+  server before a release (GitHub's checks hold no browser; it is not part of `npm test`): it prints one line per Guide
+  entry, what was done and what was seen, a line starting "!!" means that a sentence or the script's expectation no
+  longer holds, and it exits 1 on such a line, on an entry that has no line or on a page error. It refuses every host
+  but the dev server, writes nothing and reads the Guide from the dev server. It was first run on a tree without the
+  accessibility work: 136 lines for 47 entries, 2 "!!" which were faults of the script's probes under load (a lane count
+  read too early, a click that timed out on "Pause animation") and were corrected, and the groups that had failed were
+  run again with none; there was no single run with every line green, and the full run took 52 minutes on a machine
+  with a load average above 20. The same run found on that tree the legend byte for byte as it was recorded in 22
+  states, the first twelve stops of the Tab order identical to those of the document before the item at three sizes,
+  the five counts of the About tab equal to the Search's "Browse by kind" and to the files, nothing stored, the address
+  unchanged by opening, switching and closing the window, and the reload guard reloading once and not twice. In the
+  About window, "What the atlas is" starts 24 px from the top of the body (22 at 390 px) and "What it does not do" at 414
+  px (538 at 390 px), where they started at 901 and 1,099 px (1,145 and 1,406 at 390 px) before the item. Three Guide
+  sentences were corrected from what the run saw: the "Freight market now" row is just below the "Routes by vessel
+  class" dropdown and not inside it; a double-click over a country also opens its page; the citation copied from a page
+  ends with the date of access. It rests on Chromium only; no assistive technology was tried. Its documents: a bullet
+  "The Guide" at the end of METHODOLOGY section 14, a clause in the README, a paragraph in the releasing steps of
+  `docs/UPDATING.md`. The hand run on the assembled application, after the last correction of the Guide: its ten groups (the About
+  window, the screen, the Controls, the legend in its 22 states, the map, the pages, Prices and History, the phone and the
+  tablet, the keys with the Tab order, and the Escape key in 31 lines) were run one after the other, 142 lines in all,
+  none starting with "!!"; the legend of the 22 states was equal to its recording. The Controls group first stopped on a
+  "!!" because the script looked for the colour options as radio buttons, which they no longer are (they are buttons
+  in a group, one pressed); the script was corrected and the group run again, and the Escape group was run again after
+  the last edit of the application. No single run of the ten groups at once was made. The Escape cases changed where
+  the application was corrected (three were rewritten, three added) and the other 25 gave the same Escape sequences as
+  before (one differed only in where the focus stood before the first press).
+  Nothing was stored, no request left the dev server, and the script saw no page error.
+- **What was not built.** The audit's proposals of a first-visit tour, of a sentence such as "pick a commodity, or open
+  Freight" and of a stored preference would need hint text or storage, and the atlas stores nothing in the browser; they
+  were not built, and neither were a "?" button, a "?" key and a visit counter, which are questions.
+
+### Small corrections of the twelfth release's texts and of the registry
+
+- **Vessel-class statements.** The 17 statements of the vessel-class pages that rest on a Wikipedia article now state its
+  facts in the atlas's own words and share no run of more than five words with the article or with the passage kept for
+  them (they shared runs of 6 to 20 words in 17 places). A test holds it and compares with the saved articles where they
+  are on the machine. The statements that rest on the Baltic Exchange's pages keep its facts with attribution (the
+  owner's decision of 24 November).
+- **Licence texts of the registry.** The two USGS entries quote the USGS's sentence with its address and the date it was
+  read, and the nine EIA entries that said only "Public domain (US Government)" carry the EIA's statement, as the entry
+  for the EIA's rules does. The USGS page itself was not read again on 2 December (its site refused the atlas's tool on
+  its robots file, twice, and the atlas stopped): the text is the one this file recorded on 25 November, and it asks
+  the owner to confirm it in a browser (see the questions). The USDA's entry keeps its short text.
+- **Persian Gulf.** The note of the field of Safaniya (it is Safaniya's, not Ghawar's) now says "Persian Gulf", the
+  name the map and the other texts use; a test keeps the other name out of the data and of the site's texts.
+- **Tests and a note.** The tests of the yearly price series read their end years from the published files; a test holds
+  that every tile of the price figure carries its source and its year; the Suezmax standard vessel's note reads
+  "(Suezmax, read in November 2026)" and a test refuses a bare year in brackets in the vessel-class file;
+  `docs/UPDATING.md` says what the freight build does when the cache no longer holds a quarter that a passage row names;
+  a test holds that where the flows of the metallurgical coal page cite a source other than BACI, the description of
+  the root document's Dataset names the exception wherever it names BACI.
+
+### The map and the interface: six small defects
+
+- **What the pointer reaches.** Under the pointer an icon or a passage marker now wins the click as it won the hover:
+  a click on an icon that lies under a sea lane or a freight route used to open the line while the hover showed the
+  icon (at the port icon of Sidi Kerir a click opened a wheat lane or a wheat route; it opens the port). Where a sea
+  lane and a freight route overlap, the route, drawn on top whatever file arrives first, takes the hover and the
+  click; before, which of the two answered depended on which of their files had arrived first. That the icon wins
+  the click is a choice made without the owner (question 39 (f) stays open with that default).
+- **The search above the drawers.** With the price drawer or the History bar open, the last rows of the search
+  results were covered (16 of 97 sampled points of the list at 1440 by 900 px, 30 of 93 at 1,024 by 768 px); the top
+  bar now lies above the drawers and no row is covered.
+- **Passage markers on a wide tablet.** On a screen wider than the world at the lowest zoom (1,024 by 768 px) the
+  markers of the Tsugaru and Torres straits were drawn on the other copy of the world after a page had been closed (the
+  reviewer who read the fix found more of them displaced in the twelfth release after Japan, Australia or the United
+  States had been closed, among them Lombok, Taiwan, Korea and Makassar, and none in this one). When the camera comes to rest, each passage marker is put back where a fresh load shows it: at its own longitude
+  while that point is on screen, else on the copy nearest to the centre.
+- **Two functions that nothing called** (they showed and hid the particle overlay) are removed with their tests.
+- **Reduced motion in the Route finder.** On a phone the Route finder scrolls to its answer at once when the system
+  asks for reduced motion.
+- **One full stop.** Under a line of a country's lists, a note that ended with a full stop was followed by a second
+  one before the table's warning ("confirms the destination.. Customs tonnage"); the two texts are now joined as the
+  static pages join them (16 of the 2,724 lines of the country profiles that carry a note or a warning change, among them the Netherlands,
+  Venezuela and India).
+- **What the pointer cannot reach.** In the default view, 43 of the 50 lanes that are drawn cannot be hovered or opened
+  from the map at any zoom, because a freight route lies on them: the route takes the hover and the click, as in the
+  twelfth release in the usual order of arrival (a click on 16 lanes in that release opened none of them as a lane). The
+  7 lanes that have a point of their own are coal from Indonesia to India, bauxite from Guinea to China, coal from
+  Australia to India, LNG from Qatar to China, refined products from Singapore to Malaysia and LPG from the United
+  States to Korea and from the United Arab Emirates to China. The other lanes are reached from the tables of the
+  countries and the commodities and from the Search. Whether a lane should win where a route lies on it is question
+  39 (f).
+
+### Measured and not kept: the map engine after the panels
+
+A package built the loading of the map engine after the panels, and proved it correct: on 13 deep links at 1440 by 900
+px (and 7 at 390 by 844 and at 820 by 1180), with the engine arriving at once or held for 5 seconds, the camera at rest
+was the same as in the twelfth release to 0.000 px, the lane and route counts and the markers were the same, and the
+console showed no error. It was not kept. Measured on 2 December 2026 on the throttled connection (1.6 Mbit/s, 150
+ms, a processor four times slower), three runs in turn at eight starting addresses, the first panel text came 0.8 to
+1.4 s sooner, but the map canvas came 0.9 to 1.5 s later (the bound was 0.3 s) and, at the three starts other than
+the default, the country shapes and the asset files up to 0.9 s later: the first view is limited by the connection
+(about 1,000 kB in 30 requests at 200 kB/s), and the same bytes arrive in another order. The one variant that
+spares the connection until the engine is in (not asking for the first view's data meanwhile) still delayed the canvas
+by 1.1 s, because the application's own first requests, about 190 kB, share the pipe. Only a measure on the public
+site, over HTTP/2, could say whether stream priorities change this; the local server speaks HTTP/1.1. The code
+was not merged: it is held as a patch outside the repository, which applies cleanly to this tree. The site is therefore as the twelfth release has it: the map
+before the panels. It was noticed on the way that a map chunk that fails to load stops the whole page, because the
+script imports it statically; this is unchanged.
+
+### Checks
+
+- 2,485 unit tests (2,446 at the twelfth release; 118 skip without the raw downloads) and 929 web
+  tests (504 at the twelfth release; 928 pass and 1 is skipped, as before), all passing without the raw downloads and with the variables a GitHub machine sets. The script of the site stands at 627 of its 700 kB (the map
+  library apart: 1,054 kB), the styles at 177 kB, the pages at 3,808 of 4,300 kB with the largest file at
+  32 of 40 kB, the data at 38,278 of 42,400 kB.
+- Static pages: the validator of the pages, the size step, the data validators and the page tests pass as they are and
+  with the variables a GitHub machine sets. The soft mode of a scheduled update was proved on a damaged copy of the data.
+- On a frozen copy of the final state, served as GitHub Pages serves it (a missing file answers 404): [result: the four check
+  scripts of a release pass ([checks per script]), and so do the five browser suites and the browser check of sources
+  and years ([provenance pages] pages at two widths, every excused line matched)].
+- [pages read] pages were read (every commodity, country, passage, route, vessel-class and event page, the lane pages and the
+  asset pages) and the [pages compared] that the reading of the twelfth release also holds were compared with it:
+  [pages unchanged] read the same; the others differ by what this release adds or rewrites.
+- [LAST READING RESULT: written by the orchestrator]
+- **Published on [DATE] at [TIME] UTC** (commit `[COMMIT]`; GitHub's checks and deployment [result] in [minutes]
+  minutes). [On the public site the same four scripts pass ([public checks] checks), and the list of what only the public
+  site can show (below) was read: result].
+
+On the public site, after publication, to read: the root document with scripts off (the name, the sentences, the notice
+and its runs of links, 85 of them in the frozen copy, no sideways scroll at 390 px) and with scripts on (one request for `data/freight/lanes-overview.json`
+and none for the ten lane files); one page of each kind and each of the three lists, answering 200 with the trailing
+slash, `pages.css` loading; the sitemap; the "Open on the map" links of the pages; the response headers
+`content-encoding` and `cache-control` of the overview file, of one page and of `pages.css`; and the 404 page for an
+unknown address under the site, which must find its way back to the site's root.
 
 ## Twelfth release (2 December 2026): what changed
 
@@ -1930,6 +2546,272 @@ These were needed to finish the work; each is reversible.
    - **The Data freshness tab** gained one sentence on the flows of metallurgical coal, and the "Physical flows"
      switch a longer description.
 
+18. Thirteenth release, each reversible:
+   - **Texts that only assistive technology reads.** A paragraph under every chart, a table under every annual chart,
+     a description of the map and of each passage marker, one polite status line, and the words "against the <year>
+     average" before the percentages of the monthly energy tables are built. They are not shown, they tell nobody what
+     to do and none contains a verb of instruction, so the rule against hint text was read as not covering them. A
+     "no" removes the paragraph, the table, the descriptions, the status line and the words; each is one component and
+     one test.
+   - **No visible "Table" button.** The table under the annual chart is hidden text, with a guard of 160 rows (the
+     longest history in the published files has 20); a visible button under the annual chart of every lane and route
+     page is a new control and was left for the owner. A "yes" adds one button and its screenshots at three widths.
+   - **One sentence in "Known limits" of the About window**: the lanes, routes, assets and country fills are drawn on a
+     canvas and cannot be reached one by one, and the same lists are on the pages. It states a limit and tells nobody
+     what to do. A "no" removes one list item.
+   - **The map keeps the role "application".** Removing it could take the arrow keys from the people it serves, and
+     whether it is why the arrows reach the canvas needs a person who uses a screen reader. A "no" removes the role
+     and must be tried by such a person.
+   - **A hover card announces nothing.** Its content is on the page the object opens and, for objects that take the
+     focus, in their name or description; the map's description is read once, when the canvas takes the focus; a
+     marker's figure is not described until the registry has the name of its source, so that a raw identifier is never
+     read. A "no" needs a decision on what each hover card should say.
+   - **Weekly charts and price chart.** A weekly summary says "week of <Monday>" and keeps the chart's own unit
+     ("weekly average" is not added). The price chart has no paragraph and no table (different units, up to 9,552 daily
+     points; its statistics block and date lookup serve) and the weekly charts have no table (about 157 points in a
+     three-year window). A "no" adds a sentence on the unit, or tables of 156 to 9,552 rows each.
+   - **The focus after a click in a dropdown** goes to the dropdown's summary, where it used to go to the page body: it
+     is the hand-back that Escape already did. A "no" gives the page body back after a click.
+   - **Keyboard focus into the drawers and the pages.** Prices and History take the focus when opened with Enter or
+     Space, and a price result chosen with Enter in the Search, or the "Price history" button of a page used with
+     Enter, also takes the focus into the drawer, as a page opened from the Search takes it to its heading. A drawer or
+     bar opened from the keyboard shows a 2 px accent ring inside its box (none after a click). The ring was first left
+     out, as the next Tab shows the first control's ring; a reviewer saw a focused element with nothing to show it, and
+     the ring is a visible change for keyboard visitors. A "no" takes the ring out (one rule covers both boxes) and puts
+     the Search's Enter back on the field.
+   - **A key holds good for twenty seconds.** An Enter or Space on a page, on Prices, on History or on a passage marker
+     now counts as a keyboard opening for twenty seconds (the bound the Search already used), where it counted for 1.5
+     seconds: under a processor four times slower and 400 ms of latency a first lazy opening took longer, and Prices and
+     History never took the focus. The key stops counting when the focus has moved elsewhere, when a pointer has been
+     pressed, or when the address has changed (a move in the history, an edited address). A click made by a screen
+     reader within twenty seconds of an unrelated Enter, with the focus unmoved, would count as a keyboard opening for
+     the focus (the heading is still announced); this was not reproduced. A "no" puts the 1.5 seconds back, at the
+     price of a focus that stays on the button on a slow machine (4 of 8 passes under load).
+   - **A passage marker is the opener that Escape gives the focus back to.** The hook that remembers what opened a page
+     left out everything inside the map; a page opened from a marker then ended on the page body, or on the control
+     that had opened an earlier page. A marker is now remembered, and a page opened by the address or by a click on the
+     map has no opener. A "no" is one condition in `web/src/lib/focusOpeners.ts` and the page opened from a marker
+     returns the focus to the page body (the earlier opener is still dropped).
+   - **The sentences and the timing of the status line.** The vessel classes are named as the Controls summary names
+     them; an unknown country reads "Opened: Unknown country." and is not an isolation; "All countries shown." is said
+     only when no page is left open; the colouring that follows a commodity choice is silent; a page opened with the
+     keyboard is left to its heading and never announced by the line, so a reader can hear nothing for a page whose
+     heading did not take the focus (the focus is taken within twenty seconds, unless it has moved); the sentence "Opened:
+     <title>." of a page opened without the keyboard waits up to ten seconds for the title, and is dropped after that or
+     when the visitor acts again; the line waits 2 seconds for a count and then speaks without it, announces a
+     pointer-opened page 700 milliseconds later, and speaks only for a change within 1.5 seconds of an act of the
+     visitor (Escape counts as an act). A "no" changes the sentences or the delays, which are constants of the code; on
+     the slowest layer (all commodities' lanes) the count arrives in 1.4 to 1.7 s on a quiet machine, so on a slow
+     connection many sentences go without one.
+   - **A click and a move in the history are acts.** The status line speaks after a click that no press or key came
+     before (it is how a screen reader activates a control, which was not tried with a real one: the click was made by
+     script), and after a move back or forward in the browser's history or an edited address, which the store notes
+     before it applies the address. Neither speaks at load (24 loads with a key, a press or a click before the first
+     render said nothing). A "no" returns to the pointer and the keys only, and a screen reader's activation stays
+     silent.
+   - **"Seaborne lanes".** The lane count of every status sentence and of the map's description says "seaborne lanes",
+     and the overland and pipeline flows are counted separately in the Legend's words, so that "Natural gas: 0 lanes
+     shown" while 16 arcs are drawn cannot be said. The word is always there, even for a commodity with no overland
+     flow. A "no" says "seaborne" only for the commodities that have such flows.
+   - **A page waits for its title.** A page whose heading would be a raw identifier (a lane page, a passage, a route, a
+     vessel class) is not announced and does not take the focus before its title arrives; on a copper lane page the
+     focus lands at about 2.07 s instead of 1.89 s. A "no" announces and focuses at once and may read "hormuz".
+   - **The check of the accessibility work is a hand run** of `web/scripts/a11y-run.cjs`, not a job: it needs a browser
+     and about 8 minutes per width on a loaded machine. A "no" makes it a scheduled step with its own cost.
+   - **The script budget is 700 kB** of `web/scripts/check-size.mjs`, raised once from 600 kB, before the work on this release began, with the reason in the file; no
+     package of this release changed it. The budget is the atlas's own guard. The
+     assistive-technology work grew the scripts by 12,944 bytes (583,242 to 596,186), 5.1 kB more than estimated, the
+     status line being 5,886 bytes of it; the Guide grew them by about 20 kB. A "no" lowers the budget and cuts what
+     does not fit.
+   - **The note of the field of Safaniya says "Persian Gulf"**, the name the map and the other texts of the site use; a
+     test keeps the other name out. A "no" puts "Arabian Gulf" back; question 38 (e) stays open.
+   - **The licence texts of the registry.** The two USGS entries quote the USGS's sentence, its address and the date it
+     was read, 25 November 2026, typed from this file's record because the USGS's site refused the atlas's tool on its
+     robots file on 2 December, and add "The atlas uses the USGS's own tables and figures."; the nine EIA entries that
+     said only "Public domain (US Government)" carry the EIA's statement without its article-specific tail, as the
+     entry for the EIA's rules does; the USDA entry keeps its short text. A "no" restores the short texts and puts the
+     two USGS entries back among the held-back sources; until the owner has read the page in a browser the sentence
+     stands on what this file recorded.
+   - **Vessel-class statements in the atlas's own words.** The rule of the passage pages (the facts restated, no run of
+     more than five words shared with the article) is extended to the 17 statements of the vessel-class pages that
+     rest on a Wikipedia article, in place of crediting the article for longer runs; the statements that rest on the
+     Baltic Exchange's pages keep its facts with attribution, under the owner's decision of 24 November. A "no" puts the
+     older wording back, with its article credited in `NOTICE.md`. The Suezmax standard vessel's note reads "(Suezmax,
+     read in November 2026)" and the record keeps its year, 2025.
+   - **The first view asks for its files by starting state.** The default start asks, from the page's own script, for the
+     country shapes, the sea names, the route lines, the overview file and the eight asset files; every other starting
+     address asks for nothing early, because the measure showed a page opened from a link is delayed otherwise. In
+     exchange for lanes 1.2 to 1.7 s sooner, the country shapes arrive 0.4 to 0.7 s later (above 0.5 s in two of six
+     runs). A "no" asks early for the other starts too, at the price of a delayed page for a visitor who follows a
+     link.
+   - **The overview file and its fallbacks.** The build writes one file of the largest lanes of the ten groups and the
+     default view reads it; a past year, a family tab, a commodity, a country, a vessel filter or a selected lane use the
+     full lane files; a file that is absent, incomplete or unusable, or any failure while drawing from it, ends in the
+     full files, and a failed file is not asked for again in the session. The file is stricter than the build's own check.
+     A "no" reads the ten files again (9 requests and 220 kB more).
+   - **The introduction is in the document, behind `noscript`.** The site's name, the sentences that say what the atlas
+     is and the notice are read by a visitor without scripts and by crawlers; a visitor who runs scripts sees nothing
+     of it, because showing text while the application starts is a sentence on the first screen. A "yes" is one word,
+     `INTRO_WHILE_LOADING = true` in `web/scripts/site-build.mjs` (see the questions).
+   - **The licence rule of the static pages.** A figure is printed only when its registry entry is not link-only, its
+     licence text states a permission, the source is not held back and the figure has a year and a number. Held back:
+     `usda-psd` (the registry text has no sentence, address or date read) and the three PortWatch entries (the IMF's terms
+     name no PortWatch; how the atlas reads PortWatch is the owner's decision of 25 November, that its figures may be
+     printed on pages a search engine copies is not). The USGS's two entries left the held-back list when the registry
+     quoted the USGS's sentence: the pages print 157 more figures on 24 commodity pages and USGS lines on country pages.
+     A "no" puts one or both back in one line each.
+   - **Prose on the pages.** Prose is quoted only from an English Wikipedia article (with "CC BY-SA 4.0" beside it) or
+     from an EIA page; a sentence that names a source the rule leaves out stays off the page, a note or a warning is cut by clause (next
+     point), and an Atlas figure made from such a source stays off (potash from the USGS before the USGS was let in); a converted figure goes with the note
+     that says so, and alone when that note names a source the rule leaves out (LNG and natural gas). A "no" prints
+     more words and widens the risk the rule exists for.
+   - **Pages not written.** 17 passage pages (their one sentence named IMF PortWatch with its count of passages, and
+     links alone do not make a page), the vessel classes vlgc and mgc (no description the rule lets through), 37 event
+     pages (a source host that no registry entry names, a title or text that names a source the rule leaves out, a title
+     over 80 characters) and 16 country pages (a profile that says the atlas has no data, or has no line). No page for
+     lanes, assets, prices or the status board. A "no" writes pages that hold a name and links only. The summary of a passage page is dropped as a whole when it names
+     PortWatch or when a page it rests on fails the rule, not sentence by sentence.
+   - **Route pages and event pages.** Route pages print no Baltic Exchange definition, parcel or duration, no distance and
+     no laden days, and no note for a route whose own source fails the rule; the page's sentence is made of the route's
+     class, cargoes and regions; the Baltic Sea and a generated corridor's "Baltic" region are not read as the Baltic
+     Exchange. Event pages are written only for a source on English Wikipedia or the EIA, with the "checked" line
+     without the application's 90-day clause, and carry the Wikipedia credit whenever Wikipedia is the main page, one of
+     the other pages or the text's own words. A "no" brings the definitions, the distances or more events back, each
+     under its own question.
+   - **Country pages.** A page keeps the profile's own order and prints its first five lines of each list; a line whose
+     figure the page may not print keeps its place by its name with "Figure not reprinted on this page", and a list of
+     more than five lines ends with a line that says it goes on in the application. A page needs at least one figure
+     among the first five lines of its lists to be written. The note and the warning that the application prints under
+     a line are printed under it (where a note ends with a full stop and a warning follows, the page and the application each print one full
+     stop; the application printed two until the last package corrected it); a line made by the atlas carries "Atlas
+     estimate" or its method; the pointers of the application to a place a static page does not have ("see the notes
+     of the page", "method in the About window") are trimmed from a note (question 47 (s)).
+     A "no" to the order of the lines returns to "the first five printable lines", which showed 2,504 figures and skipped, without a word on the
+     page, larger lines of many countries (272 lists in 145 countries when the pages were read).
+   - **The note of the corridor shares is reworded** "Routes that share a country pair show the same tonnes; the figures
+     of such routes are not additive" in place of "do not add them up", which was an instruction to the reader; it
+     changes 519 notes in 255 routes in the application too. A "no" puts the old wording back and the instruction with it.
+   - **Budgets and checks of the pages.** The budgets of the pages, 4,300 kB for all and 40 kB for the largest, are
+     the measured size plus a fifth; the validator tolerates a tenth of a kind lost; in a scheduled update the validator
+     and the page tests warn and do not fail, in a pull request or a push they fail. A "no" tightens or loosens the
+     numbers or the mode; each is one line.
+   - **The look of the pages.** The commodity kicker reads "Commodity · Energy" where the application's heading reads
+     "Energy"; every page that has sources prints the licence short name of each source in a closing line, or the citation its registry
+     entry carries; the structured data is a page
+     and its breadcrumb only; no page has an image for a link preview; the root document links to the lists in a
+     fourth run headed "Lists". A "no" is a change of one template.
+   - **The registry quotes the CEPII and FAO pages.** The entry of CEPII BACI quotes its page ("Licence: Etalab 2.0", saved
+     on 22 November 2026) and the two FAO entries quote the FAO's licensing sentence (saved on 1 December 2026; the
+     dataset's own metadata page was not read). A "no" returns the short texts, which a review found without address or
+     date.
+   - **The map engine after the panels is not kept.** The map keeps its place; the panels do not come before it. A "no"
+     applies the kept code: the first panel text 0.8 to 1.4 s sooner, the map 0.9 to 1.5 s later on a slow connection.
+   - **The About window opens on what the atlas is.** The first paragraph names freight; the line of counts is in the
+     About window only, with no years (the Data freshness tab prints them with their sources), and it counts the five
+     discontinued routes among the freight routes because the Search does; a fourth bullet says that the atlas prints no
+     freight rate. A "no" returns the release line to the top, or removes the sentence, the counts or the bullet (each
+     is a paragraph); a count without the ended routes would make the About window and the Search differ.
+   - **Title, description and sheet label.** The page title and description say freight, in the same words in the meta tag,
+     the structured data and the manifest, with no number and no "free"; the phone sheet's label says "Commodities,
+     freight, route finder, map layers". The share cards' descriptions were not changed. A "no" is three lines.
+   - **The one use of the browser's storage is removed.** The flag that the code set when a script chunk fails to load is
+     replaced by a guard that reloads only when the page's own navigation entry is not a reload, and not at all when the
+     entry is absent; a test forbids any storage, cookie, cache, service worker or window name in the code. A tab loaded
+     by a reload gets no automatic reload after a later deploy; it prints a statement (next point). A "no" puts the flag
+     back.
+   - **What the first screen does not get.** No scope line on the opening screen, no "?" button, no "?" key, no visit
+     counter, no tour or banner, no stored preference, and the hint sentences that exist stay (question 24 asks about
+     them); the Guide quotes none of them. A "yes" to any of them is one named change.
+   - **The Guide.** It is the second tab of the About window, the About button's title reads "About, guide, sources and
+     data freshness", and the About tab links to it; the legend's words moved to one module that the legend and the
+     Guide print (unchanged on screen in 22 states); the units section explains the base and the symbol of every unit
+     the menu and the pages print, and "thousand, million, billion" are the standard expansions of k, M and b; the
+     sections follow the order screen, Controls, legend, units, map, pages, Prices and History, phone and tablet,
+     keyboard; the Guide states what was seen where the interface is not as expected (the map can be rotated and
+     tilted, Reset view does not undo a tilt, a double-click over a country opens its page as well as zooming, only "Skip
+     to controls" is the first stop) rather than hide it, except where the behaviour was a defect: two cases of the
+     Escape key were corrected in the application instead (next point); its sentences are indicative and every one was
+     tried in Chromium. A "no" removes a section or an entry (each is one object in `web/src/lib/guide.ts` and one test
+     row).
+   - **Escape closes one layer for each press, the board before the explorer.** With the focus in a Controls dropdown,
+     Escape folds that dropdown and leaves a price explorer or a page behind it open; with the price board open, the
+     first Escape closes the board and sends the focus back to the "Price board" button (the board's own buttons go with
+     it), the next closes the explorer, then the page. Before, one Escape closed the dropdown and the explorer, or the
+     board and the explorer together, and the Guide had stated both as they were. It is a choice made without the
+     owner, since a reviewer read the earlier behaviour as a defect. The drawer reads the board's state from a class it
+     sets itself, because it exports no signal. A "no" puts the earlier behaviour back (a small change in `web/src/App.tsx` and
+     one in the Escape handler of `web/src/components/PriceDrawer.tsx`) and the Guide's two sentences with it.
+   - **The links of the About tab give the focus to the tab they select.** The "Guide" and "Sources" links, and the
+     "Notices" link of the Credits, hand the focus to the tab they select, as the arrow keys of the tab row already do; it
+     fell to the page behind the window, and the next Tab went to the footer. A "no" gives that loss of focus back.
+   - **Small texts a reader found wrong.** The hover texts of the infrastructure chips keep an acronym ("Hide LNG
+     export", "Show LNG import"); the About tab says that the row of the Freight market now page is just below the
+     "Routes by vessel class" dropdown, not inside it; the Guide says that the History line of the legend needs the
+     Infrastructure layer, that Page Down and Page Up move by a larger step, that uranium's "tU" has no space, and names
+     a button as the subject of the sentences that began with its name. Each is one text. A "no" puts the old text back.
+   - **The size of the Guide.** The About window's script grew by about 20 kB, above the estimates (4.5 kB for the first part of
+     the Guide, 1.8 kB for the last) and above the sizes at which a cut was to be considered, because every entry is one
+     that a test requires; the scripts of the site went from 588 to 608 kB of 700. A "no" cuts entries; the cuts that would go first are,
+     in this order, the touch reading of a chart, the tablet columns, the sheets of the phone and the third sentence
+     of the Prices entry.
+   - **The icon wins the click.** On the map, an icon or a passage marker under a sea lane or a freight route takes the
+     click as it took the hover (a click used to open the line), and where a sea lane and a freight route overlap the
+     route, drawn on top in every order of arrival, takes both. It is the default of question 39 (f), followed without
+     the owner. A "no" gives the click back to the line, as in the twelfth release, where the hover showed the icon and the
+     click opened the line; the hover would then have to follow the click, or the two go on naming different objects.
+   - **Passage markers go back where a fresh load shows them.** When the camera comes to rest, a marker stands at its own
+     longitude while that point is on screen and on the copy nearest to the centre otherwise; the rule "the copy nearest
+     to the centre" alone put the two markers at the west edge on a tablet, where a fresh load shows them at the east
+     edge. A "no" is the twelfth release's drift of the markers after a page is closed.
+   - **A note by clause, with one fixed sentence.** The static pages print a note or a warning clause by clause and say
+     once, with "One clause of this note cites a figure of another publisher and is not reprinted here.", that a clause
+     was taken out; a bare letter flag with no legend beside it goes out without a sentence of its own, and the row
+     notes of gold, silver and the platinum-group metals (which the application shows as a hover title) are not printed.
+     A "no" returns to dropping the whole text (34 cocoa lines and two tiles lose their caveat again) or prints the
+     clause that names a source the rule leaves out.
+   - **The summary of a passage page is printed with the pages it rests on, or not at all.** It carries the line the
+     application prints under it and the credit of those pages (Wikipedia's when one of them is an article), and is
+     dropped whole when one of the pages fails the rule. A vessel-class page whose printed words quote Wikipedia credits
+     it, with no month of reading, since the data hold none. A "no" returns to crediting the summary to the passage's
+     own source.
+   - **The registry has an optional field `cite`, and the pages print it.** It is written by the registry's writer from
+     recorded facts and never typed; a page credits a source by it in place of the publisher and the licence, the About
+     window prints it under the licence, `DATA_SOURCES.md` ends the cell with it, and the validator refuses an empty one.
+     It is there for the sources whose terms ask for a citation in a set form (the FAO's Statistical Database Terms of
+     Use say it must follow one; CEPII asks that its reference be cited; the EIA asks for an acknowledgment with the
+     publication date). What it prints today is in "Static pages for search engines". A "no" prints the publisher and the
+     licence as before and leaves the field unused.
+   - **The Last-Modified header of the FAO's bulk file is taken as the FAO's "year of last update".** The terms do not say
+     which date they mean, and the header is the only date the files carry (31 December 2025 for the crops file, 5
+     October 2026 for the fertiliser file, read on 2 December 2026; the fetcher records it from now on). A "no" removes
+     the FAO citations (the pages return to the publisher's name and the data year) until another date is chosen.
+   - **The access day of the fertiliser file is 22 November 2026, inferred.** The yearly job downloads both FAO files in one
+     run, and the one record of that run is the status entry of the crops file; no header, meta file or fetcher record of
+     the fertiliser file exists. A "no" removes the citation of `faostat-rfb`.
+   - **CEPII's date is entered by hand at each new version of BACI.** CEPII refuses cloud runners, so no job reads its
+     page; `pipeline/cache/source_editions.json` holds 30 January 2026 for version 202601, and a new version has no
+     citation until someone enters its date (`docs/UPDATING.md` says so). A "no" makes the monthly check of the version
+     read the "Last update" line of CEPII's page.
+   - **The EIA's date is printed only when the EIA gives one.** The chokepoints page (3 March 2026) and the coal file
+     (Last-Modified, 1 October 2026) carry it; the international data file prints publisher and licence, because the
+     repository records only the day the atlas read it; the other EIA entries print the publisher and the year of the
+     data. A "no" prints the month the atlas read each file as the publication date, which it is not.
+   - **The statement when a part of the atlas cannot be loaded.** After a new version is published and the page did not
+     reload itself, the page's panel, or the map where the About window did not open, says "This part of the atlas could
+     not be loaded: the site's files have changed since this page was opened." It is a statement, without button or
+     instruction, and nothing is stored. A "no" returns the empty panel and the silent About button. A second page of the
+     same kind does not retry (the browser keeps a failed import for the document), which a "yes" to a retry would
+     change with a hand-written loader.
+   - **"Reset view" on a tablet returns a rotation to north,** as on a desktop screen and on a phone. It does not land on
+     the first view's exact centre (see the limits). A "no" is one word in `web/src/map/controller.ts` and a Guide
+     sentence that names the tablet again.
+   - **The Guide has a hand run.** `web/scripts/guide-run.cjs` is run by hand against a dev server before each release,
+     not as a job: GitHub's checks hold no browser, and a full run took 52 minutes on a loaded machine. A "no" makes it a
+     scheduled step with its own cost, or drops the claim that the Guide's sentences are still true at each release.
+   - **Question 39 (f) restated.** The icon wins the click (above); lanes that a route lies on are not reachable from the
+     map (43 of the 50 of the default view). A "no" to the second is a thinner hit area for the route or a priority for
+     the lane where they overlap.
+
 ## Known limits
 
 - Baltic Exchange index values are proprietary and are not shown.
@@ -1967,22 +2849,18 @@ These were needed to finish the work; each is reversible.
   put back to the tenth release's rows by a script; a full rebuild with the raw downloads has not confirmed it.
 - The tests of the published alerts and of the freight market digest fail if the job's own alerts or digest step
   failed while the weekly files were committed: the week is then not republished, and an issue says so.
-- Two tests of yearly price series carry a typed end year (the World Bank's barley and sorghum series in
-  `test_fncc.py`) and will need it moved after the next yearly edition; no weekly run can trip them.
-- With the price drawer open, the drawer covers the last rows of the search results (as at the tenth release on
-  a desktop). On a phone a country name of the largest class can cross the zoom and "Reset view" buttons by a
-  few pixels.
+- On a phone a country name of the largest class can cross the zoom and "Reset view" buttons by a few pixels.
 - A Tankers route and the only products pipeline (Colonial) share an amber and meet at Houston, where
   Tankers routes end beside the pipeline's end; elsewhere the pipeline is on land and the routes at sea, and
-  the hover names each. A click on an icon that lies under a lane or a route opens the line, while the hover
-  shows the icon; and where a sea lane and a freight route overlap, which of the two takes the hover and the
-  click depends on which of their files arrived first (both as at the tenth release).
+  the hover names each. Under the pointer an icon or a passage marker wins the hover and the click; where a sea
+  lane and a freight route overlap, the route, drawn on top in every order of arrival, takes both.
 - **A source and a year on every figure (C-111): what is left.** The ports that say "no source page yet" (and the
   country pages' repeat of them), a reading year per port row, the vintage of the "typical vessels" rules, the
   block-level credit lines of the country, event and infrastructure pages (their rows carry their own dates),
   the page-level credit line of nine passage pages, the distances of the country pages' rows and of the passage
-  pages' detours (no line of their block names the routing edition), and the registry texts "Public domain (US
-  Government)" of the EIA entries that quote no page. The scan of the views reads source text and the browser
+  pages' detours (no line of their block names the routing edition), the registry text "Public domain (US
+  Government)" of the USDA entry, which quotes no page, and the short texts of three EIA entries that paraphrase the EIA's
+  statement without its address or date. The scan of the views reads source text and the browser
   check opens a sample of the pages (one lane per customs group, 54 of the routes, every vessel class and every
   passage, a commodity page of each family): a figure without its year on a page that the sample does not open
   would pass both; the scan cannot see a list of sources passed by name or a line built in a string, and a
@@ -1993,12 +2871,15 @@ These were needed to finish the work; each is reversible.
 - The EIA's table of flows through the passages is read by hand; its reader has not been run against the site
   (first reading after the EIA's outlook of 8 December 2026). The window of quarters then moves: the rows of the
   third quarter and the sentences of the events must be read again, and if a row names a quarter that the cache
-  no longer holds, the freight build stops and names the missing cell.
+  no longer holds, the freight build stops, names the passage, the share and the quarter, and keeps the previous
+  files; `docs/UPDATING.md` ("When something fails") says that the row is then changed or removed by hand.
 - The summaries of the passage pages say only what their source pages say: the cargoes that pass and the state
   of a passage are on the page in the lanes, the flows and the events, not in the summary.
-- The statements of the vessel-class pages that rest on Wikipedia's articles share runs of 6 to 20 words with
-  them in 16 places (each credited with its article, and listed in `NOTICE.md`); the rule of the passage pages
-  (the facts restated, no run of more than five words shared) is not applied to them yet.
+- The statements of the vessel-class pages that rest on a Wikipedia article state its facts in the atlas's own
+  words and share no run of more than five words with the article or with the passage kept for them (17
+  statements restated; a test holds it and compares with the saved articles where they are on the machine, and
+  skips where none is saved). `NOTICE.md` and METHODOLOGY state the rule for the passage pages only. The statements
+  that rest on the Baltic Exchange's pages keep its facts with attribution (decision of 24 November).
 - The closing line of the Simandou route links only its news item; the article that its note names for the
   ship's arrival is linked from the event's page.
 - The description of the "Physical flows" switch and the Method tab name the exception of metallurgical coal but
@@ -2013,13 +2894,16 @@ These were needed to finish the work; each is reversible.
 - **The weekly PortWatch step has 25 minutes**: at its slowest pace that leaves room for a table of about
   107,000 rows, about 140 weekly runs from now (80,724 rows on 26 November 2026); a test warning says when the
   table passes it.
-- `NOTICE.md` and the registry call the publications of the USGS and of the USDA "public domain" as they do
-  the EIA's, and quote a page for the EIA only (its "Copyrights and Reuse" page). The USGS's page was read on 25
-  November 2026 (https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits): "USGS-authored
-  or produced data and information are considered to be in the U.S. Public Domain."; it asks that "proper credit
-  be given" and says that some material on its sites is not in the public domain. The registry and the notice
-  are to quote it. The site of the USDA Foreign Agricultural Service refused automated reading: its terms are
-  still to be read, in a browser.
+- `NOTICE.md` and the registry call the publications of the USDA "public domain" as they do the EIA's, and quote a
+  page for the EIA and for the USGS only. The registry's two USGS entries and the notice quote the USGS's page
+  (https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits, read on 25 November 2026):
+  "USGS-authored or produced data and information are considered to be in the U.S. Public Domain."; the page asks
+  that "proper credit be given" and says that some material on its sites is not in the public domain. The text was
+  typed from this file's record: the page itself was not read again on 2 December, its site having refused the
+  atlas's tool on its robots file twice, and no copy of it is saved, so no test compares the registry with it; the
+  owner is asked to confirm it in a browser (question 47, point k). The nine EIA entries that said only "Public
+  domain (US Government)" now quote the EIA's statement. The site of the USDA Foreign Agricultural Service refused
+  automated reading: its terms are still to be read, in a browser.
 - Events: 37 of the 80 events still cite a Wikipedia article as one of their pages; one (the cobalt export
   suspension of the Democratic Republic of the Congo) rests on a trade-press page that asks for a free account
   after three articles.
@@ -2135,13 +3019,9 @@ These were needed to finish the work; each is reversible.
 - **The Pacific.** A lane across the Pacific is still two stubs at the two edges of the first view; both now
   carry particles, nothing joins them. Particles never travel the last stretch of a lane that is shorter than
   their spacing, so a short stub can show none.
-- The Route finder scrolls smoothly to its result whatever the system's reduced-motion setting.
 - **Boundaries.** The disputed areas are not drawn: Crimea reads and opens Russia, the Moroccan side of Western
   Sahara reads Morocco. A territory that the customs data have no code for has no customs trade flow under its
   own name.
-- On a tablet whose screen is wider than the world at the lowest zoom (1,024 by 768 px), two passage markers
-  (Tsugaru Strait, Torres Strait) are drawn on the other copy of the world after a page has been closed: the map
-  is the same, the markers have moved from its east edge to its west edge.
 - **Tablets.** An on-screen keyboard that shrinks the visible height under 501 px turns the layout into the
   phone's while it is shown (focus, text, the open page and the zoom are kept). At 768 px wide, with a page
   open, a hover card (280 px) is wider than the free strip and runs about 25 px under the page. The vertical
@@ -2159,7 +3039,140 @@ These were needed to finish the work; each is reversible.
   beside a long class name.
 - The Sources tab of the About window shows the name, publisher, licence and update rhythm of a source, never
   what the atlas uses it for (that is in `DATA_SOURCES.md`).
-- The note of the Ghawar field says "Arabian Gulf"; the map and the other texts of the site write "Persian Gulf".
+- **What assistive technology gets: nothing was heard.** No screen reader, no Firefox and no Safari was used, so every
+  statement in METHODOLOGY section 17 is about what Chromium exposes. A person who uses a screen reader is the best
+  next check: whether the canvas description is read when the canvas takes the focus, whether the role "application"
+  should stay, how the paragraph and the hidden table read in browse mode, whether "week of" and the status sentences
+  are understood. The rows of the port table use `display: contents`, a weak point in Safari that was not measured,
+  and the empty alternative text on the arrow of a fold is proved in Chromium only.
+- **A key holds good for twenty seconds, and then the focus is not taken.** A page, Prices or History opened with Enter
+  or Space takes the focus when it arrives if that is within twenty seconds of the key and the focus has not moved, no
+  pointer has been pressed and the address has not changed; past that, or after any of those, the focus stays where it
+  was. A click made by a screen reader within twenty seconds of an unrelated Enter, with the focus unmoved, would count
+  as a keyboard opening for the focus (the heading is still announced); this was not reproduced. The status line is
+  silent for a page opened with the keyboard, which is left to its heading, so a reader can hear nothing for such a
+  page whose heading did not take the focus. The sentence "Opened: <title>." of a page opened without the keyboard is
+  dropped when the title has not arrived after ten seconds. After Escape closes a page that was opened with Enter from
+  the Search field, the focus returns to the Search field and its list opens again; a second Escape closes it; Escape
+  from the Search field returns the focus to where it was before the field, which can be the Prices button.
+- **The status line counts what the map drew within 2 seconds.** On the slowest layer (the lanes of all commodities)
+  the count arrives in 1.4 to 1.7 s on a quiet machine, so on a loaded machine or a slow connection the sentence goes
+  without it. It says nothing of a hover, a loading state, a year, the Search, the Route finder, the History caption,
+  the price readout, the copy feedback or the map notice, and nothing when a measure has no table.
+- **Charts without a text equivalent.** The price chart has a name and a statistics block and no paragraph or table; the
+  weekly charts have a paragraph and no table; the shape of the small line charts has no text. The table of an annual
+  chart is refused above 160 rows without a word (no history has more than 20 years today; a test fails if one ever
+  passes the guard). The price chart's name does not say that a series is indexed or real, and its failure message is a
+  node created with its text in that prints a file path: both are left to the release that rebuilds the drawer.
+- **The first view at 1440 px differs from the twelfth release's by 137 pixels** at the corners of the Controls rows (at
+  most 12 of 255 levels). It comes from the hidden paragraph that describes the map and is not visible; setting that
+  paragraph to display: none removes it, and was not done.
+- **The hover card of a chokepoint prints the source's raw identifier ("portwatch")** until the registry of sources has
+  loaded. The new descriptions never do.
+- **The axis labels of the charts** are drawn once, with the fallback monospace face on some page loads and with IBM
+  Plex Mono on others, depending on whether the face has loaded when the chart draws (seen on lane pages, in the twelfth
+  release too).
+- **A few small defects of the interface, seen and not changed.** An address with a price series and a date lookup
+  restores the same series and date but a range that starts one month earlier than the range shown when the link was
+  made (-10.4% since October 2021 against -9.5% since November 2021 for a five-year range ending April 2023); the
+  Guide lists the price series, and not the range, among what the address holds. A double-click on the price chart near an event marker
+  opens that event's page; away from the markers, or with the Events switch off, it shows the whole series. A
+  double-click over a country opens its page as well as zooming.
+- **The map can be rotated and tilted.** Shift with the arrow keys rotates it by 15 degrees and tilts it by 10, two
+  fingers dragged vertically tilt it (50 degrees seen, 60 at most), and "Reset view" returns the bearing to 0 on every layout (a tablet's, too) and
+  leaves the tilt; two quick presses on the focused map moved it less than expected, which is the map library's
+  keyboard handling and was not investigated. The Guide states all of it as it is.
+- **Escape.** One press closes one layer, in the order the Guide gives. A page opened by the address or by a click on
+  the map has no control to give the focus back to, so after Escape closes it the focus is on the page body. The first
+  step of the application's Escape (an open menu button) is reached by nothing. The price board's state is read from a
+  class the drawer sets (it exports no signal). The keys that the Guide states for the map (the arrows, "+" and "-",
+  Shift with the arrows) and for the controls that the browser handles (the Year slider) are the map library's and the
+  browser's own and are not checked against them: the test of the keys reads the application's own handlers, in the
+  forms its patterns know (keydown, keyup and keypress listeners, `onKey` props, `key` comparisons, `switch` and
+  `includes` on the key), and a handler written another way would pass it. The order of Escape was tried again on the
+  assembled application in 31 cases after the last correction.
+- **The Guide describes the interface as it stands.** A test shows that every control, dropdown, legend word, unit and
+  key handler of the code has an entry, not that a sentence is still true; a later change to a control must update its
+  entry, and `web/scripts/guide-run.cjs`, run by hand against a dev server before a release (a full run took 52
+  minutes on a loaded machine; no single run had every line green, the two lines that failed being faults of the
+  script's probes), is the check that its sentences hold. Its sentences were tried in Chromium only. It says nothing of which figure a unit chip belongs to (the chip
+  differs from the page's production unit for 6 of the 51 commodities and 7 have no production figure). No state of the
+  current data draws the "Sea and overland" title that combines lanes and arcs, nor the legend's "Width = volume": both
+  are held by the unit test alone.
+- **The About window's counts** are read from the files the map loads: a list that fails to load leaves its noun out of
+  the line, and the infrastructure noun appears a moment after the others while its files arrive. The line counts the
+  five discontinued routes among the freight routes, as the Search does, and gives no year; the years of the flows and
+  the dates of the prices are in the Data freshness tab.
+- **Descriptions.** The description of the page, of its structured data and of the manifest says freight; the share cards'
+  descriptions (`og:description`, `twitter:description`) say something else and were not changed, and so does the
+  description of `web/package.json`. On the home view with no page open the report link and the citation name the page
+  "Commodity Flows Atlas". A tab whose own page was loaded by a reload gets no automatic reload after a later deploy: the part
+  of the atlas it asked for does not load until the visitor reloads, and the atlas says so in a statement (see below).
+- **What is still asked for at the start.** `pairs/coal`, `caveats`, `alerts` and the whole of `routes.json` and
+  `chokepoints.json` (twelve readers need the full objects). A page opened from a link asks for nothing early, so a
+  start on a chokepoint, an event or a vessel class loads the lane files and the assets only after the map's load event.
+  The routes catalogue arrived about 2 s later at the default start in the measure of the first change, because it queues
+  behind the prefetched files. A map chunk that fails to load stops the whole page, because the script imports it
+  statically.
+- **The measures of the load are local.** They were taken from a server that speaks HTTP/1.1, on a machine at load 2 to
+  29 shared with other work, with a throttled connection; differences under 0.3 s are noise and the pairs, not the
+  absolute times, are the result. The public site speaks HTTP/2 with ten minutes of cache; GitHub Pages was read
+  compressing `.geojson` on 1 December 2026 (the eleventh release) and the headers of the new files (the overview file,
+  a page, `pages.css`) are to be read after publication. Because of the cache a visitor can hold an old overview file
+  next to new full lane files for up to ten minutes.
+- **Whether a search engine reads the links of the `noscript` block, indexes the pages, or when, is not known.** The
+  sitemap is found only if somebody submits it in a webmaster tool, which needs an account that only the owner can
+  create; a project site cannot publish a `robots.txt` that crawlers read.
+- **What the static pages do not hold.** No figure of the USDA, of IMF PortWatch, of the Baltic Exchange or of a source
+  whose terms are in no registry entry; no distance and no laden days; no page for 17 of the 30 passages, for the
+  vessel classes vlgc and mgc, for 37 of the 80 events (33 sources that no registry entry names, 3 texts that name a source
+  the rule leaves out, 1 title over 80 characters) or for 16 of the 239 countries; none for the lanes, the 657 assets, the
+  prices or the status board; no image for a link preview; no month of reading for the Wikipedia quotations of the handy-tanker and lr2 pages; the
+  kicker of a passage page still reads "Chokepoint · cape" (an earlier point, left). A reader who wants more is sent to the application by the
+  link "Open on the map".
+- **Country pages are thinner than the application.** A line whose figure is held back is printed by its name only (597
+  lines of the USDA and 5 of the World Nuclear Association on the pages); the customs gaps that the application prints
+  after the Exports list, "World top-10 in N commodities" and "Largest raw-material export" are not on the pages; a
+  country whose first five lines of every list were all held back would not be written (none today); the line of
+  Armenia's thermal coal reads "incl. lignite. of which lignite 64 t (64%)" because the profile gives the note in
+  lower case; the pointers "(see the LNG page)" of 43 country lines and "(see the lithium page)" of one route are printed as the application prints them, since those pages exist. The list of countries is one long column (about 7,700 px at 820 px wide).
+- **A build printed 341 warning lines** when they were last counted, nearly all deliberate (the licence rule, an event host), which can hide a real
+  loss among them. The loss detector of the validator counts the 16 countries without a printable profile as losses of
+  their kind: 6.7% against its limit of 10%, which a data update that adds eight such profiles would fail in a pull request and
+  report as a warning in a scheduled run. The pages stand at 3,808 of 4,300 kB after the citations and the largest file, the list of
+  routes (301 links), at 32 of 40 kB.
+- **A part of the atlas that cannot be loaded is said, not retried.** After a new version is published, a tab that is
+  still open asks for script files that no longer exist; the atlas reloads such a tab once and, where it cannot, prints
+  "This part of the atlas could not be loaded: the site's files have changed since this page was opened." in the page's
+  panel, or on the map where the About window did not open. A second page of the same kind stays failed until the
+  visitor reloads, because the browser keeps a failed import for the document (a page of another kind, or the About
+  window, loads and clears the statement); the first click on the About button after the automatic reload is lost,
+  because the window is not reopened. A map chunk that fails to load still stops the whole page. Tried in Chromium on a
+  build with the file made missing.
+- **A tablet's "Reset view" does not land on the first view's exact centre.** It returns a rotation to north, as on the
+  other layouts, but the first load fits the world with 88.8 px of bottom padding (the legend's dock is not yet at its
+  final height) and a later "Reset view" with 107.2 px: at 820 by 1180 px the first view's latitude is 7.96 and the
+  reset one's 3.66, with the same zoom.
+- **43 of the 50 lanes of the default view cannot be hovered or opened from the map.** A freight route lies on them and
+  takes the hover and the click, as in the twelfth release in the usual order of arrival; the 7 that have a point of
+  their own are coal from Indonesia to India and from Australia to India, bauxite from Guinea to China, LNG from Qatar to
+  China, refined products from Singapore to Malaysia and LPG from the United States to Korea and from the United Arab
+  Emirates to China. The others are reached from the tables of the countries and the commodities and from the Search
+  (read in the code, not clicked). Question 39 (f) restated asks whether a lane should win where a route lies on it.
+- **Citations: what rests on a hand-typed or inferred fact.** `pipeline/cache/source_editions.json` is typed by hand
+  from two readings (CEPII's page saved on 22 November, the FAO's headers read on 2 December) and is not rewritten by a
+  job; from the first download after 2 December the fetcher records the FAO's Last-Modified header itself. CEPII's date
+  is entered by hand at each new version of BACI, because CEPII refuses cloud runners: until then a new version has no
+  citation and the registry says so. The FAO's "year of last update" is taken from the Last-Modified header of the bulk
+  file, which the FAO's terms do not define, and the fertiliser file's day of access is inferred from the crops file's
+  status entry. `eia-intl` has no citation: the repository records only the day the atlas read the file, which the EIA's
+  text does not accept as a publication date, and the other EIA entries print the data year, not the date of
+  publication. The date a page prints moves when the registry's writer runs (with the commodity files), not with a
+  rewrite of the status file.
+- **A few tests read the shape of the code.** The test of the top bar's z-index reads the rules of `.pd` and `.tl` by a
+  pattern, so a new drawer-like element with another class name and a z-index of 14 or more would not be caught; the page
+  tests that name Hormuz or the Capesize class as a fixture fail if that
+  entry leaves its file, even in the soft mode (both catalogues are written by hand).
 
 ## Open questions for the owner
 
@@ -2238,7 +3251,8 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
 24. **Sentences that tell the visitor what to do**, other than the lines under the charts, which stay: "Select a
     commodity to list its pairs" on the passage pages, "All types shown. Click a type to hide it." in the layer
     switches, "Hover the chart, or type a year ... to read the exact value" and "click to remove" in the price
-    drawer, "choose All commodities to see them all" in the timeline. Keep them, or remove them as hint text?
+    drawer, "Arrow keys step the year · ticks mark events" (hidden on a touch screen) and "choose All commodities to
+    see them all" in the timeline. Keep them, or remove them as hint text? The Guide quotes none of them.
 25. **Coal from the United States to Canada** is drawn as an overland flow, although part of it leaves by ports
     of the Great Lakes (Cleveland, Detroit, Buffalo); the EIA's file does not say by which mode. Leave the arc
     as it is, or look for a source?
@@ -2291,11 +3305,12 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     Dallas Fed's index by its registry name, which does not hold the Bank's name (the page and the About window
     do): rename the entry? (c) Rows per port (tanker and dry bulk cargo at a few named ports, from the weekly
     port series) on the same page?
-36. **The terms of the USDA's and the USGS's publications.** The site of the USDA Foreign Agricultural Service
+36. **The terms of the USDA's publications.** The site of the USDA Foreign Agricultural Service
     (the source of the grain, oilseed, sugar, cotton and coffee balances) refuses automated reading. Would the
     owner open its page on policies or on the reuse of its data in a browser (from the foot of
     https://www.fas.usda.gov/) and report what it says, as he did for the BLS? Until then the registry keeps
-    "Public domain (US Government)" for it, with no quoted page.
+    "Public domain (US Government)" for it, with no quoted page, and its figures are left off the static pages
+    (47 (k)). The USGS's page is asked in 47 (k).
 37. **GitHub's scheduled runs.** Answered by the facts: GitHub started both weekly jobs by itself, six to seven
     hours late (see the tenth release). The temporary workflow that was proposed to find out is no longer needed
     and was never added. Left to him: if he wants the weekly data earlier in the day, the times of the schedules
@@ -2309,13 +3324,17 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     or should such names be moved clear instead? Should the rule also look at the zoom and "Reset view" buttons,
     which a country name can cross by a few pixels on a phone? (d) Should the same rule cover the
     22 seas of the second rank (SEA OF OKHOTSK is cut at the right edge of a 1,920 by 1,080 first view)? (e) The
-    note of the Ghawar field says "Arabian Gulf": should it follow the map's "Persian Gulf"?
+    note of the field of Safaniya (it was read as Ghawar's) said "Arabian Gulf" and now says "Persian Gulf", as the
+    map does, by a choice made without the owner: keep, or give "Arabian Gulf" back?
 39. **The map's first view and controls.** (a) A phone opens on the whole trading world, small: keep? (b) A
     globe or a view centred on the Pacific was studied and not built: wanted? (c) "Reset view" and the scale
     bar are two new controls: keep both? (d) Should a phone that was dragged, turned and turned back return to
-    its earlier zoom? (e) A monitor turned upright opens on the whole frame with empty bands: acceptable? (f) A
-    click on an icon that lies under a lane or a route opens the line, while the hover shows the icon: should
-    the icon win the click too?
+    its earlier zoom? (e) A monitor turned upright opens on the whole frame with empty bands: acceptable? (f) The
+    icon now wins the click as it wins the hover, and where a sea lane and a freight route overlap the route takes
+    both (a choice made without the owner, the default of the design): keep? In the default view 43 of the 50 lanes
+    cannot be hovered or opened from the map, because a freight route lies on them (as in the twelfth release in the
+    usual order of arrival); they are reached from the tables and the Search. Should a lane win where a route lies
+    on it, or the route's hit area be thinner than the lane's? Default: as built.
 40. **Boundaries.** (a) The map keeps Natural Earth's default view and says so; the disputed areas are not
     drawn: is that the convention he wants? (b) METHODOLOGY names every area of Natural Earth's disputed layer
     in a table (Crimea, Taiwan, Kashmir, Gibraltar, the Falkland Islands among them), with Natural Earth's own
@@ -2361,7 +3380,126 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     confirmed"? (m) The texts that rest on a Wikipedia article state its facts in the atlas's words and share no
     run of more than five words with it (passage pages): keep that rule and extend it to the vessel-class pages,
     or quote a short sentence with its article named?
-47. The choices listed above, each reversible.
+47. **The thirteenth release.** (a) **Text that only a screen reader reads**: a paragraph under every chart, a table
+    under every annual chart, the descriptions of the map and of its 30 passage markers, one status line, and the words
+    "against the 2025 average" before the percentages of the monthly energy tables. Is it acceptable next to the rule
+    against hint text? None is shown and none contains an instruction. Default: built. If not, each is removed (one
+    component and one test each). (b) A visible "Table" button under the annual volume chart of every lane and route page
+    (it would be a new control)? Default: not built; the hidden table stays. (c) The sentence added to "Known limits"
+    of the About window ("The lanes, routes, assets and country fills are drawn on a canvas and cannot be reached one
+    by one ..."): keep? Default: added. (d) A price result chosen with Enter in the Search now takes the focus into the
+    price drawer: should the Search keep the focus in its own field? Should the status line say something for a page
+    opened with the keyboard whose heading did not take the focus (the focus is taken when the page arrives, within
+    twenty seconds, unless it has moved), which today is silent? Is the colouring that follows a commodity choice allowed to stay silent (the
+    alternative is one longer sentence that adds the colouring, its year and its source)? Default: the focus goes into the
+    drawer; silent; silent. (e) Is "seaborne lanes" acceptable in the status sentences and in the map's hidden
+    description for every commodity, or should "seaborne" appear only when a commodity also has overland or pipeline
+    flows? Is the ring inside the Prices drawer and the History bar, shown only when they are opened with the keyboard,
+    acceptable as a visible change, or should the earlier behaviour (no ring) return? Default: always "seaborne"; the
+    ring. (f) Can a person who uses a screen reader try the work? What to ask: whether the canvas description is read
+    when the canvas takes the focus, whether the role "application" of the map should stay, how the chart paragraph and
+    the hidden table read, whether "week of" and the status sentences are understood, and whether a screen reader's activation of a control reaches
+    the page as a click (the status line counts such a click as an act; it was tried by script only). Default: nothing is
+    claimed until then (METHODOLOGY section 17 says so). (g) **Search Console and Bing Webmaster Tools.** A search engine finds
+    the sitemap only if somebody submits it, and a free account that only the owner can create is needed. Default: no
+    account is assumed; the sitemap is published all the same and the root document's links carry the discovery.
+    (h) **Text on the screen while the application starts** (the site's name and its sentences). Measured on a throttled
+    connection (1.6 Mbit/s, 150 ms, a processor four times slower), the screen stays dark until about 2.8 s; with the
+    text it would show from about 1.3 s (not 0.8 s: the half-second delay starts at the first paint) for about 1.5
+    s and then change to the application; on a faster link (9 Mbit/s, 40 ms, a processor twice as slow) the
+    application is up at about 0.8 s and the text would be seen for 16 to 100 ms in 4 of 6 runs (a flash) and never in 2.
+    Default: not shown to a visitor who runs scripts; the same words are read with scripts off and by crawlers. To
+    accept it: `INTRO_WHILE_LOADING = true` in `web/scripts/site-build.mjs`; the delay is one number in the same file.
+    (i) **The map engine after the panels** was built and measured and is not kept: on a slow connection the first
+    panel text comes 0.8 to 1.4 s sooner, but the map 0.9 to 1.5 s later (and, from the three starts other than the
+    default, the country shapes and the asset files up to 0.9 s later). Is a panel about 1 s sooner worth a map 1 to 1.5 s
+    later? Default: no, the map keeps its place; the code is kept and applies cleanly. Only a measure on the public site,
+    over HTTP/2, can say whether the order of requests there changes the result. (j) **IMF PortWatch and the Baltic
+    Exchange on the pages a search engine copies.** PortWatch figures: letting them in would put back the traffic of the
+    passages, the impact and the PortWatch link of 5 events, and the sentence of the 17 passage pages that are not written
+    (the credit "IMF PortWatch (IMF and University of Oxford), data adapted" and the statement that the weekly figures
+    are the atlas's own averages would travel with each figure). Baltic Exchange facts: the owner's decision of 24
+    November covers the site as it stood; on the pages they would be 90 route definitions, 59 parcels, the notes of 78 +
+    11 + 1 routes, the cargo notes of 42 + 6 routes and 37 items on the vessel-class pages (counted when the pages were first
+    built). Default: neither is printed. (k) **USGS and USDA figures on the pages.** The registry now quotes the USGS's
+    sentence as this file recorded it on 25 November, and the pages print USGS figures (157 more figures on 24 commodity
+    pages). The USGS's page could not be read by the atlas's tools on 2 December: would the owner open
+    https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits in a browser and confirm that it
+    says "USGS-authored or produced data and information are considered to be in the U.S. Public Domain.", that it asks
+    that "proper credit be given", and that some material on its sites is not in the public domain? Until then the
+    sentence stands on this file's record. The USDA's terms (see 36) are still unread: `usda-psd` stays held back, which
+    leaves out 42 key figures and 210 rows on 14 commodity pages and prints 597 country lines by their name only. Default:
+    USGS printed, USDA held back. (l) **The distance and the laden days of a route on the pages.** The routing network's
+    licence reads "terms to be confirmed"; they are shown in the application and in the CSV and not printed on the pages.
+    If the answer is yes, the registry text must be edited first. Default: not printed. (m) **Pages not written.** 17
+    of the 30 passages, because the only sentence that remains names PortWatch; the vessel classes vlgc and mgc, which
+    have no description the rule lets through; 37 of the 80 events (33 whose source's terms are in no registry entry,
+    3 whose text names a source the rule leaves out, 1 whose title is over 80 characters); 16 of the 239 countries; and
+    no page for the 657 assets, the lanes, the prices or the status board. Should a passage or a class with only a name and
+    links be written? Should a country whose first five lines of every list were all held back (none today) be left out
+    of the pages although a later line would pass? Default: left out. Should the four canal statements of vessel classes that read "No restriction applied by the
+    Atlas rules" and have no page behind them be printed? Default: no page, nothing printed. (n) **The EIA's acknowledgement.**
+    The EIA's sentence, quoted in the registry, says that a reuser "should use an acknowledgment, which includes the
+    publication date, such as: "Source: U.S. Energy Information Administration (Oct 2008)."" The pages and the
+    application print the year of the data ("U.S. Energy Information Administration · 2025": 541 lines on the pages at the
+    first correction, 394 on the final build) and a closing line "Data: U.S. Energy Information Administration
+    (Public domain)" on 168 pages at that time (18 on the final build); the publication date is not in the data files for most figures. The pages now print the date the EIA gives
+    for its chokepoints page and its coal file (see (x)). Is the year enough for the other entries, or should the date
+    be added where it exists? Default: the year. (o) **The first screen.** A scope line on the opening
+    screen itself ("51 commodities · 301 freight routes · 30 chokepoints"): it adds a line to the compact block at 1440 px
+    and has no room at 390 and 820. A "?" button in the top bar and a "?" key (a fifth button, and a second single-character
+    shortcut that cannot be switched off). A visit counter (a third-party service and an account only the owner can
+    create). The years of the flows and the dates of the prices in the About window's line of counts. Whether that
+    line should say 301 routes, as the Search does, or leave out the five ended ones. Default: none of them; the scope is in
+    the About window, in the Search's "Browse by kind" and in the page title and description; the report link exists.
+    The hint sentences that exist stay (see 24). (p) **The map can be rotated and tilted, and a double-click over a country opens its page.** The atlas turns off
+    dragging to rotate and the twist of two fingers, but two fingers dragged vertically still tilt the map (50 degrees
+    seen) and Shift with the arrow keys rotates it by 15 degrees and tilts it by 10; "Reset view" returns a rotation to
+    north on every layout and leaves a tilt; a double-click over a country opens its page as well as zooming. Keep the
+    tilt, the Shift keys and the double-click as they are? Default: left as they are, and the Guide says so; to turn the
+    tilt and the Shift keys off is three options of the map and a shorter Guide entry, and the double-click is one
+    handler. (q) **Escape and the Tab order.** One Escape in a Controls dropdown used to close the dropdown and an open price
+    explorer, and one Escape with the price board open closed the board and the explorer together; the Guide had stated
+    both as they were, and a reviewer read them as defects. They were changed without the owner: the dropdown folds and
+    the explorer stays, the board closes first and the focus returns to the "Price board" button. Keep? Default: as built;
+    a "no" puts the earlier behaviour back (a small change in `web/src/App.tsx` and in the drawer's Escape handler) and
+    the Guide's two sentences with it. Should the first stop of the Tab order be both skip links or only "Skip to
+    controls" as today? Default: as it is, and the Guide says so. (r) **The share cards.** The descriptions of the share cards say "An interactive map of
+    who produces, ships and buys ..." while the page's description says "Raw-material trade and freight on one map ...":
+    should they agree? Default: left as they are. (s) A row note of a country or commodity page that points to a
+    place the static page does not have ("see the notes of the page", "method in the About window", "which each row's
+    note gives") is trimmed on the page: keep it word for word, or answer the pointer another way? "(see the LNG page)"
+    (43 country lines) and "(see the lithium page)" (one route) name pages that exist and stay. Default: trimmed, those
+    two kept.
+    (t) **A passage marker is the opener that Escape gives the focus back to, and a key holds good for twenty seconds.**
+    The hook that remembers what opened a page had left out everything inside the map, so that a page opened from a
+    marker ended on the page body, or on the control that had opened an earlier page. Is it right that Escape from a
+    page opened on a chokepoint marker returns the focus to the marker? And is twenty seconds, the Search's own bound,
+    the right time for an Enter or Space to count as a keyboard opening (it was 1.5 seconds, which a first lazy opening on
+    a slow machine missed)? Default: yes to the marker and twenty seconds; "no" is one condition in
+    `web/src/lib/focusOpeners.ts` and one constant in `web/src/lib/pageFocus.ts`. (u) **What the status line takes for an
+    act, and "Reset view" on a tablet.** The line now speaks after a click that no press or key came before, after a move
+    back or forward in the history and after an edited address; "Reset view" on a tablet returns a rotation to north.
+    Keep? Default: yes, built; a "no" returns to the pointer and the keys, and the tablet's old behaviour (one word in
+    `web/src/map/controller.ts`). (v) **The FAO's "year of last update".** The FAO's terms ask for a citation with the
+    year of last update and do not say which date they mean. The pages take the Last-Modified header of the bulk file,
+    read on 2 December 2026 (31 December 2025 for the crops file, 5 October 2026 for the fertiliser file) and recorded by
+    the fetcher from the next download. Is that date acceptable, and is the day the fertiliser file was accessed
+    (22 November 2026, inferred from the crops file's status entry, because the job downloads both in one run)
+    acceptable? Default: yes; a "no" removes the FAO citations until another date is chosen. (w) **CEPII's date of last
+    update.** CEPII refuses cloud runners, so the date of each new version of BACI (30 January 2026 for version 202601)
+    is entered by hand in `pipeline/cache/source_editions.json`, and a new version has no citation until then. Acceptable,
+    or should the monthly check of the version also read the "Last update" line of CEPII's page? Default: by hand.
+    (x) **A date for the EIA's international data file.** The registry records only the day the atlas read it, which is
+    not a publication date, so the pages print the publisher and the licence for it (127 pages went back to that).
+    Should the job record the file's own Last-Modified date, so that it carries an acknowledgment again, or keep the
+    publisher and the year of the data? Default: the publisher and the year. (y) **A retry of a view that failed to
+    load.** After a new version is published the atlas says "This part of the atlas could not be loaded: the site's files
+    have changed since this page was opened."; a second page of the same kind stays failed until the visitor reloads,
+    because the browser keeps a failed import for the document. Should such a view retry its load (a hand-written loader
+    with a fresh address)? Default: no, the statement tells the truth.
+
+48. The choices listed above, each reversible.
 
 ## Update jobs
 
