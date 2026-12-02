@@ -11,6 +11,20 @@ import assert from 'node:assert/strict';
 
 export const warnOnly = process.env.PAGES_CHECKS === 'warn';
 
+/**
+ * Runs `step`, a step of the build that works on the data of the repository (the overview file made from the lane files, for instance), and returns what it returns.
+ * When the step throws, the cause is `dataCheck`'s: an AssertionError that says `<label>: <the step's own message>`, or with `PAGES_CHECKS=warn` a `::warning::` line
+ * and `undefined`, so that the test goes no further on data it cannot use.
+ */
+export function dataStep(label, step) {
+  try {
+    return step();
+  } catch (e) {
+    dataCheck(false, `${label}: ${e instanceof Error ? e.message : String(e)}`);
+    return undefined;
+  }
+}
+
 /** True when `ok`; otherwise throws an AssertionError with `message`, or, with `PAGES_CHECKS=warn`, prints `::warning::<message>` and returns false. */
 export function dataCheck(ok, message) {
   if (ok) return true;

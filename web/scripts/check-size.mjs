@@ -34,12 +34,14 @@ export const BUDGET = {
   // rounded up to 10 kB, and leaves 18% over the whole 51 kB. They are served as they are, outside assets/ and data/, so they had no
   // budget before: a second range or a larger character set is a growth to look at.
   glyphs: 60 * KB,
-  // The static pages the build writes (one for each commodity, passage and vessel class: scripts/pages.mjs) are outside assets/, data/ and glyphs/, so a
-  // growth in their number or their size would go unseen. `pages` is the sum of every .html file of the build folder other than the root index.html and
-  // 404.html, plus pages.css; `pageFile` is the largest of those .html files. Set from the first build that wrote them (536 kB in all, the largest page
-  // 9.6 kB) plus a fifth, rounded up to 100 kB for the total and to 10 kB for one page. The kinds of page that follow (routes, events, countries) raise the total.
-  pages: 700 * KB,
-  pageFile: 20 * KB,
+  // The static pages the build writes (commodities, passages, vessel classes, routes, events and countries, and the three lists: scripts/pages.mjs) are outside assets/,
+  // data/ and glyphs/, so a growth in their number or their size would go unseen. `pages` is the sum of every .html file of the build folder other than the root
+  // index.html and 404.html, plus pages.css; `pageFile` is the largest of those .html files. Set from the build that holds all six kinds (3,547 kB in all, 1,019 kB
+  // compressed; the largest page is the list of the routes, 32.0 kB, and the largest page of a kind is 13.95 kB) plus a fifth, rounded up to 100 kB for the total and
+  // to 10 kB for one page: 4,300 kB and 40 kB. A page for each new route, event or country, or a longer list, raises the total on its own: a jump past the budget is
+  // a page to look at.
+  pages: 4300 * KB,
+  pageFile: 40 * KB,
 };
 
 function files(dir) {

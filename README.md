@@ -150,7 +150,8 @@ the deploy, so a stale table never blocks a release.
 passage, vessel class and route, for each event whose source the atlas quotes, for each country whose profile has a
 line the licence rule lets through, three lists (of the routes, the countries and the events), and a sitemap that lists them (`web/public/sitemap.xml`, the root address alone, is the
 fallback when the build cannot make the list); the pages are linked from the root document and from each other. The
-sitemap is found only if it is submitted in the search engines' webmaster tools (for example Google Search Console).
+sitemap is found only if it is submitted in the search engines' webmaster tools (for example Google Search Console), and whether and when a search engine
+reads and indexes the pages is its own decision.
 `404.html` finds the site root from the address it is served on, so it also works on a custom domain.
 
 ## Licence

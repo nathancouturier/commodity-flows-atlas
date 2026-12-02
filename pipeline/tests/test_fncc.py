@@ -449,7 +449,7 @@ class C7SearchAndLists(unittest.TestCase):
             self.assertFalse([a for a in aliases(page) if re.search(r"\bdried\b", a, re.I)], page)
 
     def test_the_finder_and_the_lane_groups_follow_the_commodity_list(self):
-        freight = read("web", "src", "lib", "freight.ts")
+        freight = read("web", "src", "lib", "laneGroups.ts")
         self.assertLess(freight.index("  sulphur: ['sulphur'],"), freight.index("  npk: ['npk', 'npk-two-nutrient'],"))
         index = {c["id"]: c["rank"] for c in load(DATA, "commodities", "index.json")}
         self.assertLess(index["sulphur"], index["npk"])

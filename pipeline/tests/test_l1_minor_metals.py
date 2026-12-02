@@ -84,7 +84,7 @@ class Rules(unittest.TestCase):
             self.assertNotIn(g, BL.GROUPS)
 
     def test_site_lists_the_new_groups(self):
-        with open(os.path.join(ROOT, "web", "src", "lib", "freight.ts"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "web", "src", "lib", "laneGroups.ts"), encoding="utf-8") as f:
             ts = f.read()
         block = ts[ts.index("export const LANE_GROUPS"):ts.index("};", ts.index("export const LANE_GROUPS"))]
         listed = set(re.findall(r"'([a-z-]+)'", block.split("=", 1)[1]))

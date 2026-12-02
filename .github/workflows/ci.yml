@@ -92,9 +92,13 @@ jobs:
       - name: Production build and size budget
         id: build
         continue-on-error: ${{ inputs.soft == true }}
+        env:
+          # the validator of the static pages: a page lost to a change of the data is a warning in a scheduled update, a failure in a pull request or a push
+          PAGES_CHECKS: ${{ inputs.soft == true && 'warn' || 'fail' }}
         run: |
           npm run build
           npm run check-size
+          node scripts/validate-pages.mjs dist
         working-directory: web
       - name: Verdict
         id: verdict
