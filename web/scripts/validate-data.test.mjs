@@ -308,6 +308,15 @@ try {
     assert.equal(r.status, 1);
     assert.match(r.stderr, /has published "17 September 2014", which is not an ISO day/);
   });
+  ok('a registry entry may carry a citation, and refuses an empty one or one that is not a text', () => {
+    let r = registryEdit((reg) => (reg[0].cite = 'Source: U.S. Energy Information Administration (Mar 2026)'));
+    assert.equal(r.status, 0, r.stderr.slice(0, 300));
+    const bad = ['', '   ', 5, null, ['Source: x']];
+    r = registryEdit((reg) => bad.forEach((b, i) => reg.push({ ...reg[0], id: `sample-${i}`, cite: b })));
+    assert.equal(r.status, 1);
+    assert.equal((r.stderr.match(/has a cite that is not a text/g) ?? []).length, bad.length);
+    assert.equal(run().status, 0, 'the real registry passes');
+  });
   ok('a registry version must be a text that says something; a new version and a new day pass', () => {
     const bad = ['', '  ', 1.6, null, ['1.6.0']];
     const r = registryEdit((reg) => {

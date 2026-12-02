@@ -20,8 +20,8 @@ import { licenceAllows, licenceShort } from '../src/lib/licence.ts';
 import { isLinkOnly, LINK_ONLY_MARK } from '../src/lib/linkOnly.ts';
 import { pageTables } from '../src/lib/commodityTables.ts';
 import {
-  altKpi, commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, exportsLabel, factSource, firstSentence, HELD_BACK, hashFor, metaDescription, namesHeldSource, NOT_REPRINTED, pageTitle, passageFacts, passageWhy, printable,
-  printableReason, proseCredit, routeFacts, routesList, routeTitle, shareAlike, slug, uniqueSlugs, vesselFacts,
+  altKpi, CLAUSE_TAKEN, clausesOf, commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, exportsLabel, factSource, firstSentence, HELD_BACK, hashFor, metaDescription, namesHeldSource, NOT_REPRINTED, pageTitle, passageFacts, passageWhy, printable,
+  printableReason, proseCredit, reprint, routeFacts, withoutPointer, routesList, routeTitle, shareAlike, slug, uniqueSlugs, vesselFacts,
 } from '../src/lib/pageFacts.ts';
 import { dataCheck, warnOnly } from './pages-checks.mjs';
 
@@ -165,6 +165,7 @@ function resolve(fact) {
   if (kind === 'chokepoint') {
     const cp = chokepoints.find((c) => c.id === id);
     if (rest === 'limits') return { text: cp.limits };
+    if (rest === 'credit') return { text: '' };
     const m = /^shares\.(\d+)\.f$/.exec(rest);
     return { fig: cp.shares[Number(m[1])].f };
   }
@@ -258,6 +259,11 @@ test('a prose row, a size band and a description are the words of the data, not 
   for (const { kind, id, r } of allRows) {
     if (r.kind !== 'text' && r.kind !== 'range') continue;
     const at = resolve(r.fact);
+    if (r.fact.endsWith(':credit')) {
+      // the credit of a text adapted from Wikipedia: fixed words and the licence short name the registry gives
+      assert.match(r.value, /^Text adapted from Wikipedia(?: \(CC BY-SA [\d.]+\))?$/, r.fact);
+      continue;
+    }
     if (r.kind === 'text') {
       const t = at.text;
       assert.ok(r.value === t || t.startsWith(r.value), `${kind} ${id} ${r.fact}: "${r.value}" is not in "${t}"`);
@@ -321,7 +327,7 @@ test('the closing line names the publisher and the licence of every source of th
     if (f.sources.length) assert.ok(line.startsWith('Data: '), line);
     let at = 0;
     for (const s of f.sources) {
-      const part = `${registry[s].publisher} (${licenceShort(registry[s].licence)})`;
+      const part = registry[s].cite ?? `${registry[s].publisher} (${licenceShort(registry[s].licence)})`;
       const i = line.indexOf(part, at);
       assert.ok(i >= 0, `${kind} ${id}: ${part} is not in "${line}" after position ${at}`);
       at = i;
@@ -331,9 +337,48 @@ test('the closing line names the publisher and the licence of every source of th
     assert.equal(line === '', f.sources.length === 0, `${kind} ${id}: the closing line is "${line}" for ${f.sources.length} sources`);
   }
   assert.equal(dataLine(['atlas', 'baci', 'atlas'], registry), `Data: ${registry.atlas.publisher} (CC BY 4.0); ${registry.baci.publisher} (Etalab Open Licence 2.0)`);
-  assert.equal(dataLine(['eia-intl', 'eia-chokepoints'], registry), `Data: ${registry['eia-intl'].publisher} (Public domain)`, 'one publisher with one licence is named once');
+  assert.equal(dataLine(['eia-ng', 'eia-todayinenergy'], registry), `Data: ${registry['eia-ng'].publisher} (Public domain)`, 'one publisher with one licence is named once');
   assert.equal(dataLine(['nope'], registry), 'Data: nope');
   assert.equal(dataLine([], registry), '');
+});
+
+test('a source whose registry entry carries a citation is credited by it in the closing line, in place of its publisher and its licence; any other is credited as before', () => {
+  const FAO = 'FAO. 2026. FAOSTAT: Crops and livestock products. Accessed on 05 March 2027. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0.';
+  const EIA = 'Source: U.S. Energy Information Administration (Mar 2026)';
+  const reg = {
+    faostat: { id: 'faostat', publisher: 'Food and Agriculture Organization of the United Nations', licence: 'CC BY 4.0, as the FAO states', cite: FAO },
+    eia: { id: 'eia', publisher: 'U.S. Energy Information Administration', licence: 'Public domain, as the EIA states', cite: EIA },
+    baci: { id: 'baci', publisher: 'CEPII', licence: 'Etalab Open Licence 2.0' },
+    blank: { id: 'blank', publisher: 'Blank Agency', licence: 'CC BY 4.0', cite: '   ' },
+  };
+  assert.equal(dataLine(['faostat'], reg), `Data: ${FAO}`);
+  assert.equal(dataLine(['eia', 'baci', 'faostat'], reg), `Data: ${EIA}; CEPII (Etalab Open Licence 2.0); ${FAO}`, 'a page of three sources: the citations and the publisher of the one that has none, in the order of first use');
+  assert.equal(dataLine(['eia', 'eia'], reg), `Data: ${EIA}`, 'the same citation is printed once');
+  assert.equal(dataLine(['blank'], reg), 'Data: Blank Agency (CC BY 4.0)', 'an empty citation is no citation');
+  assert.ok(!dataLine(['faostat'], reg).includes('Food and Agriculture') && !dataLine(['faostat'], reg).includes('CC BY'), 'the publisher and the licence are in place of by the citation');
+  // the registry of the repository: a source without a citation is named as before, one with a citation by it, on every page of the data
+  let withCite = 0;
+  for (const { f } of allPages) {
+    if (!f.sources.length) continue;
+    const line = dataLine(f.sources, registry);
+    for (const id of f.sources) {
+      const c = registry[id].cite;
+      if (c) {
+        withCite++;
+        assert.ok(line.includes(c), `${id}: the citation is not in "${line}"`);
+        // (another source of the same publisher and licence that has no citation names them itself)
+        const named = f.sources.some((o) => o !== id && !registry[o].cite && registry[o].publisher === registry[id].publisher && licenceShort(registry[o].licence) === licenceShort(registry[id].licence));
+        assert.equal(line.includes(`${registry[id].publisher} (${licenceShort(registry[id].licence)})`), named, `${id}: the publisher and the licence stand in place of the citation`);
+      } else assert.ok(line.includes(`${registry[id].publisher} (${licenceShort(registry[id].licence)})`), `${id}: no citation, and the publisher is not named with its licence`);
+    }
+  }
+  dataCheck(withCite > 0, 'static pages: no page credits a source that has a citation');
+  // a citation is printed only for an id the registry gives one: no id of a source whose citation format needs a fact nobody records has one (the FAO's year of last update, CEPII's date of last update)
+  for (const id of ['faostat', 'faostat-rfb', 'baci']) assert.ok(!('cite' in registry[id]) || /^FAO\. \d{4}\. FAOSTAT: .+ Licence: CC-BY-4\.0\.$/.test(registry[id].cite), id);
+  assert.ok(!('cite' in registry.baci), 'CEPII\'s date of last update is recorded nowhere: no citation');
+  // a registry text that asks for a citation it does not print says so, and one that prints it does not
+  for (const id of ['faostat', 'faostat-rfb', 'baci']) assert.equal(/is not yet printed on the pages/.test(registry[id].licence), !registry[id].cite, id);
+  assert.match(registry.faostat.licence, /must follow a format/);
 });
 
 test('the licence short name stands beside text adapted from a share-alike source, read from the registry; a registry whose text changes changes the line', () => {
@@ -344,7 +389,7 @@ test('the licence short name stands beside text adapted from a share-alike sourc
       const sa = shareAlike(ref.s, registry);
       if (!sa) continue;
       seen++;
-      assert.ok(r.source.includes(sa), `${kind} ${id} ${r.fact}: "${r.source}" does not carry ${sa}`);
+      assert.ok(`${r.source} ${r.value}`.includes(sa), `${kind} ${id} ${r.fact}: "${r.source}" does not carry ${sa}`);
     }
   }
   assert.ok(seen > 0, 'a row rests on Wikipedia');
@@ -362,7 +407,7 @@ test('the licence short name stands beside text adapted from a share-alike sourc
   assert.ok(v3.some((r) => r.source.includes('(CC BY-SA 3.0)')), 'the new text is read');
   assert.ok(!v3.some((r) => r.source.includes('CC BY-SA 4.0')), 'the old one is gone');
   // the weekly update rewrites data/freight/alerts.json (a banner goes when traffic recovers): the passage and its banner are made here, not read from the file
-  const madeCp = { id: 'tst', name: 'Test Strait', kind: 'strait', at: [0, 0], s: 'baci', summary: 'A made strait that the tests describe in plain words.' };
+  const madeCp = { id: 'tst', name: 'Test Strait', kind: 'strait', at: [0, 0], s: 'baci', summary: 'A made strait that the tests describe in plain words.', summarySrc: [{ s: 'baci', url: 'https://x', label: 'CEPII, Test Strait', published: '2026-01-02' }] };
   const madeAlert = { id: 'tst-2026', title: 'Test Strait closed', since: '2026-03-01', severity: 'high', text: 'Transits have stopped since the closure of the strait.', src: 'https://en.wikipedia.org/wiki/Strait_of_Hormuz', chokepoints: ['tst'] };
   const alertPage = (reg) => passageFacts(madeCp, [madeAlert], reg, cat);
   assert.match(alertPage(registry).blocks.find((b) => b.heading === 'Active disruption').rows[0].source, /CC BY-SA 4\.0/);
@@ -445,7 +490,7 @@ test('a commodity page on a made file: the tiles and rows that pass are printed,
   assert.equal(est.left.find((l) => l.what.endsWith('summary.exports')).why, 'derived from a source the rule leaves out');
   // the note of a figure that names a source the rule leaves out is not printed; the figure is
   const noted = commodityFacts(madeMeta, { id: 'xite', summary: { production: { v: 1, u: 'Mt', y: 2024, s: 'baci', n: 'Customs data; ICCO gives 2 Mt' } } }, madeReg(), {});
-  assert.equal(noted.blocks[0].rows[0].note, undefined);
+  assert.equal(noted.blocks[0].rows[0].note, `Customs data. ${CLAUSE_TAKEN}`);
   assert.ok(noted.left.some((l) => l.what.endsWith(':note') && l.n === 0));
 });
 
@@ -547,7 +592,7 @@ test('a bracketed second value is printed with the note of its conversion; when 
   // the figure's own note names a held source and the conversion's does not: the conversion keeps its note beside the bracket
   const own = commodityFacts(madeMeta, file('Atlas conversion: 1 Mt of LNG = 1.36 bcm of gas', { n: 'ICCO gives 2 Mt' }), madeReg(), {});
   assert.equal(tile(own).value, '369.2 Mt (502 bcm)');
-  assert.equal(tile(own).note, 'Atlas conversion: 1 Mt of LNG = 1.36 bcm of gas');
+  assert.equal(tile(own).note, `Atlas conversion: 1 Mt of LNG = 1.36 bcm of gas. ${CLAUSE_TAKEN}`);
   assert.ok(own.left.some((l) => l.what.endsWith('summary.seaborne:note')));
   // the same on the real pages: no bracket on any page whose conversion note could not be printed, and every bracket stands beside its note
   for (const { c, f } of commodityPages) {
@@ -587,7 +632,7 @@ test('a row the atlas estimated carries its method: the row\'s own note, else th
   assert.match(rowsOfTable(f5)[0].note, /^Atlas conversion: tonnes of potassium chloride/);
   // a method that names a source the rule leaves out is not printed with the row; the mark and the omission are
   const f6 = commodityFacts(madeMeta, { id: 'xite', exports: { y: 2024, s: 'baci', u: 'Mt', n: 'CEPII BACI', rows: [{ c: 'AAA', v: 12.3, s: 'atlas', est: true, n: 'Atlas estimate: from the Baltic Exchange rates.' }] } }, madeReg(), {});
-  assert.equal(rowsOfTable(f6)[0].note, undefined, 'the row of the atlas is left out when its note says it rests on such a source, as before');
+  assert.equal(rowsOfTable(f6)[0].note, CLAUSE_TAKEN, 'the method names a source the rule leaves out: its only clause goes, the page says so');
   // the table's source fails the rule: the row is not printed
   const reg = { ...madeReg(), wna: { id: 'wna', publisher: 'WNA', licence: 'No licence stated (terms to be confirmed)' } };
   const f7 = commodityFacts(madeMeta, { id: 'xite', exports: { y: 2024, s: 'wna', u: 'Mt', rows: [{ c: 'AAA', v: 12.3, s: 'atlas', est: true, n: own }] } }, reg, {});
@@ -624,10 +669,10 @@ test('a passage page: the summary goes through the guard on held-back sources; a
   assert.equal(passageFacts(cp, [], reg, catalog), null);
   assert.deepEqual(passageWhy(cp, [], reg, catalog)?.code, 'rule');
   // a summary that names no source is printed, and a page of a sentence and links says what it holds, with no "sources and years"
-  const plain = passageFacts({ ...cp, summary: 'A made strait that the tests describe in plain words.' }, [], reg, catalog);
+  const plain = passageFacts({ ...cp, summary: 'A made strait that the tests describe in plain words.', summarySrc: [{ s: 'baci', url: 'https://x', label: 'CEPII, Test Strait', published: '2026-01-02' }] }, [], reg, catalog);
   assert.equal(plain.description, 'A made strait that the tests describe in plain words.');
   assert.ok(!/sources and years/.test(plain.meta), plain.meta);
-  assert.equal(passageWhy({ ...cp, summary: 'A made strait that the tests describe in plain words.' }, [], reg, catalog), null);
+  assert.equal(passageWhy({ ...cp, summary: 'A made strait that the tests describe in plain words.', summarySrc: [{ s: 'baci', url: 'https://x', label: 'CEPII, Test Strait', published: '2026-01-02' }] }, [], reg, catalog), null);
   // the summary of a passage that has figures is not printed when it names PortWatch; the figures are, and the page's description says what it holds
   const withFlows = passageFacts({ ...cp, shares: [{ k: 'xite', f: { v: 5, u: 'mb/d', y: '2Q26', s: 'baci' } }] }, [], reg, catalog);
   assert.equal(withFlows.description, '');
@@ -657,6 +702,57 @@ test('a passage page: the summary goes through the guard on held-back sources; a
   }
 });
 
+test('the summary of a passage is printed with the pages it rests on, credited to them and not to the passage\'s own source, and only when every page passes the rule', () => {
+  const reg = { ...madeReg(), 'wikipedia-vessel-classes': { id: 'wikipedia-vessel-classes', publisher: 'Wikipedia contributors', licence: 'CC BY-SA 4.0 (Wikipedia)' }, 'eia-made': { id: 'eia-made', publisher: 'Made Energy Agency', licence: 'Public domain, as the agency states: "free to reuse"' }, 'no-terms': { id: 'no-terms', publisher: 'No Terms', licence: 'No licence stated (terms to be confirmed)' } };
+  const wiki = { s: 'wikipedia-vessel-classes', url: 'https://en.wikipedia.org/wiki/Cape_Horn', label: 'Wikipedia, Cape Horn', read: '2026-11' };
+  const eia = { s: 'eia-made', url: 'https://www.eia.gov/x', label: 'Made Agency, Chokepoints', updated: '2026-03-03' };
+  // the passage's own source is held back (as the cape's is), its summary rests on two pages
+  const cp = { id: 'tst', name: 'Test Strait', kind: 'strait', at: [0, 0], s: 'portwatch', summary: 'A made cape at the southern end of a made continent, described in plain words.', summarySrc: [wiki, eia], events: [] };
+  const f = passageFacts(cp, [], reg, {});
+  assert.equal(f.description, cp.summary);
+  assert.equal(f.descriptionSource, 'Sources: Wikipedia, Cape Horn · read November 2026 (CC BY-SA 4.0) · Made Agency, Chokepoints · updated 3 March 2026');
+  assert.deepEqual(f.sources, ['wikipedia-vessel-classes', 'eia-made'], 'the pages are the sources, the held-back source of the passage is not');
+  assert.equal(dataLine(f.sources, reg), 'Data: Wikipedia contributors (CC BY-SA 4.0); Made Energy Agency (Public domain)');
+  const credit = f.blocks.find((b) => b.heading === 'Source').rows[0];
+  assert.equal(credit.value, 'Text adapted from Wikipedia (CC BY-SA 4.0)');
+  assert.deepEqual(credit.refs, [{ s: 'wikipedia-vessel-classes' }]);
+  assert.equal(passageWhy(cp, [], reg, {}), null);
+  // one page: "Source:"; no Wikipedia page: no credit row; the passage's own source, when it passes, is not named for words it did not give
+  const one = passageFacts({ ...cp, s: 'baci', summarySrc: [eia] }, [], reg, {});
+  assert.equal(one.descriptionSource, 'Source: Made Agency, Chokepoints · updated 3 March 2026');
+  assert.ok(!one.blocks.some((b) => b.heading === 'Source'));
+  assert.deepEqual(one.sources, ['eia-made'], 'the summary is not credited to the passage\'s own source');
+  // an address on Wikipedia under another registry id is Wikipedia too
+  const other = passageFacts({ ...cp, summarySrc: [{ ...eia, url: 'https://en.wikipedia.org/wiki/X' }] }, [], reg, {});
+  assert.equal(other.blocks.find((b) => b.heading === 'Source').rows[0].value, 'Text adapted from Wikipedia');
+  // one page that fails the rule takes the whole summary off the page, with the reason
+  const bad = passageFacts({ ...cp, summarySrc: [wiki, { ...eia, s: 'no-terms' }], shares: [{ k: 'xite', f: { v: 5, u: 'mb/d', y: '2Q26', s: 'baci' } }] }, [], reg, {});
+  assert.equal(bad.description, '');
+  assert.equal(bad.descriptionSource, undefined);
+  assert.ok(!bad.blocks.some((b) => b.heading === 'Source'));
+  assert.deepEqual(bad.left.find((l) => l.what === 'chokepoint:tst:summary'), { what: 'chokepoint:tst:summary', why: 'no permission', s: 'no-terms', n: 0, kind: 'passage' });
+  assert.equal(passageFacts({ ...cp, summarySrc: [wiki, { ...eia, s: 'portwatch' }] }, [], reg, {}), null, 'a page of a held-back source: the summary goes and nothing else is left');
+  assert.equal(passageWhy({ ...cp, summarySrc: [wiki, { ...eia, s: 'portwatch' }] }, [], reg, {}).code, 'rule');
+  // a summary with no page it rests on is not printed either; a summary that names a source the rule leaves out keeps its own reason
+  assert.equal(passageFacts({ ...cp, summarySrc: undefined }, [], reg, {}), null);
+  assert.equal(passageFacts({ ...cp, summarySrc: [] }, [], reg, {}), null);
+  const named = passageFacts({ ...cp, summary: 'One of the 28 passages counted by IMF PortWatch.', shares: [{ k: 'xite', f: { v: 5, u: 'mb/d', y: '2Q26', s: 'baci' } }] }, [], reg, {});
+  assert.equal(named.left.find((l) => l.what === 'chokepoint:tst:summary').why, 'names a source the rule leaves out');
+  assert.ok(!named.sources.includes('wikipedia-vessel-classes'), 'a summary that is not printed credits none of its pages');
+  // the real data: every written passage page that prints a summary names the publisher of every page it rests on, with the licence short name (static-pages.test.mjs reads the closing line of the built page)
+  let seen = 0;
+  for (const { c, f: page } of passagePages) {
+    if (!page?.description) continue;
+    seen++;
+    for (const x of c.summarySrc) {
+      assert.ok(page.sources.includes(x.s), `${c.id}: ${x.s}`);
+      assert.ok(dataLine(page.sources, registry).includes(registry[x.s].cite ?? `${registry[x.s].publisher} (${licenceShort(registry[x.s].licence)})`), `${c.id}: ${x.s}`);
+    }
+    assert.ok(!/portwatch/.test(page.sources.join()), `${c.id}: a held-back source is credited`);
+  }
+  dataCheck(seen > 0, 'static pages: no passage page prints a summary');
+});
+
 test('the description of a page that prints no figure says what it holds: a summary and its links', () => {
   const m = (kind, p) => metaDescription(kind, p);
   assert.equal(m('passage', { name: 'Test Strait', label: 'Strait chokepoint', text: null, blocks: [], figures: false, related: true }), 'Test Strait: Strait chokepoint; summary and related events and commodities.');
@@ -673,6 +769,39 @@ test('the description of a page that prints no figure says what it holds: a summ
         const t = m(kind, { name: 'N'.repeat(n), label, text: null, blocks: [], figures: false, related: true });
         assert.ok(t && t.length >= 50 && t.length <= 200 && /\.$/.test(t), `${kind} ${label} ${n}: ${t}`);
       }
+});
+
+test('a vessel class page whose printed words name Wikipedia credits it with its licence; the quotation carries no month the data do not give', () => {
+  const reg = { ...madeReg(), 'wikipedia-vessel-classes': { id: 'wikipedia-vessel-classes', publisher: 'Wikipedia contributors', licence: 'CC BY-SA 4.0 (Wikipedia)' } };
+  const base = {
+    id: 'tstmax', name: 'Testmax', segment: 'tanker', s: 'baci', cargoes: [], constraints: [], canals: { suez: 'Transits laden', panama: 'Transits laden' }, canalsSrc: { suez: [{ s: 'atlas', url: 'https://z', label: 'Atlas rules', y: 2026 }], panama: [{ s: 'atlas', url: 'https://z', label: 'Atlas rules', y: 2026 }] },
+    routes: [], speed: { v: 12, u: 'kn', y: 2026, s: 'atlas', n: 'An assumption.' },
+    size: { min: 10000, max: 20000, typical: 15000, typicalS: 'atlas', typicalY: 2026, u: 'dwt', s: 'atlas', y: 2026, n: 'An Atlas convention: the class takes the band of another (10,000 to 20,000 dwt, Wikipedia, Aframax). The scale of the article (Wikipedia, Oil tanker) puts it at 10,000 to 19,999 dwt.' },
+  };
+  const f = vesselFacts(base, reg, {});
+  const all = (x) => [x.description, ...x.blocks.flatMap((b) => b.rows.flatMap((r) => [r.value, r.source, r.note ?? ''])), dataLine(x.sources, reg)].join(' ');
+  assert.match(f.description, /Wikipedia, Aframax/);
+  assert.deepEqual(f.sources, ['atlas', 'wikipedia-vessel-classes']);
+  assert.equal(dataLine(f.sources, reg), 'Data: Commodity Flows Atlas (CC BY 4.0); Wikipedia contributors (CC BY-SA 4.0)');
+  assert.doesNotMatch(all(f).replace(/\(Wikipedia, [A-Za-z ]+\)/g, ''), /read (?:in )?(?:November )?20\d\d.*Wikipedia|Wikipedia.*read/, 'no month of reading is invented');
+  // the sentence that names it is not printed (it names a source the rule leaves out): nothing to credit
+  const none = vesselFacts({ ...base, size: { ...base.size, n: 'An Atlas convention: 10,000 to 20,000 dwt. The scale of the article (Wikipedia, Oil tanker) and the Baltic Exchange put it elsewhere.' } }, { ...reg, baltic: { id: 'baltic', publisher: 'The Baltic Exchange', licence: "The site's terms restrict copying and sharing." } }, {});
+  assert.deepEqual(none.sources, ['atlas']);
+  // a page already credited to a share-alike source of Wikipedia does not take a second
+  const credited = vesselFacts({ ...base, s: 'wikipedia', size: { ...base.size, s: 'wikipedia', y: undefined, read: '2026-11' } }, reg, {});
+  assert.deepEqual(credited.sources.filter((x) => /^wikipedia/.test(x)), ['wikipedia']);
+  // the registry no longer lets the article through: no credit is claimed for it (and no sentence of it is quoted as the page's source)
+  assert.deepEqual(vesselFacts(base, { ...reg, 'wikipedia-vessel-classes': { ...reg['wikipedia-vessel-classes'], licence: 'CC BY-SA 4.0 (terms to be confirmed)' } }, {}).sources, ['atlas']);
+  // the real pages: every one whose printed words name Wikipedia names it in its closing line, with the licence's short name
+  let n = 0;
+  for (const { c, f: page } of vesselPages) {
+    if (!page || !/\bWikipedia\b/.test(all(page).replace(dataLine(page.sources, registry), ''))) continue;
+    n++;
+    assert.ok(page.sources.some((x) => shareAlike(x, registry)), `${c.id}: names Wikipedia and does not credit it`);
+    assert.match(dataLine(page.sources, registry), /Wikipedia|Wikimedia/, c.id);
+    assert.match(dataLine(page.sources, registry), /CC BY-SA 4\.0/, c.id);
+  }
+  dataCheck(n > 0, 'static pages: no vessel page names Wikipedia');
 });
 
 test('a vessel class page prints the note of its size band under the range from its second sentence on when the first is the lede, sentence by sentence through the guard on held-back sources', () => {
@@ -878,9 +1007,12 @@ test('the links of a page name pages of the data', () => {
       assert.ok(known[l.kind]?.has(l.id), `${kind} ${id}: link to ${l.kind} ${l.id}`);
       assert.ok(l.name, `${kind} ${id}: link ${l.id} has no name`);
     }
-  // a passage links the events it names, a vessel class the routes it serves
-  for (const { c, f } of passagePages) for (const e of c.events ?? []) assert.ok(f.links.some((l) => l.kind === 'event' && l.id === e), `${c.id}: ${e}`);
-  for (const { c, f } of vesselPages) if (f) for (const r of c.routes) assert.ok(f.links.some((l) => l.kind === 'route' && l.id === r), `${c.id}: ${r}`);
+  // a passage links the events it names, a vessel class the routes it serves: two files that a job can leave out of step (an event removed from events.json while chokepoints.json
+  // still lists it), so a dangling reference is a warning in the soft mode and a failure otherwise
+  const dangling = [];
+  for (const { c, f } of passagePages) if (f) for (const e of c.events ?? []) if (!f.links.some((l) => l.kind === 'event' && l.id === e)) dangling.push(`${c.id}: ${e}`);
+  for (const { c, f } of vesselPages) if (f) for (const r of c.routes) if (!f.links.some((l) => l.kind === 'route' && l.id === r)) dangling.push(`${c.id}: ${r}`);
+  dataCheck(dangling.length === 0, `static pages: a page names a page of the data that is not there: ${dangling.join('; ')}`);
 });
 
 // ---------------------------------------------------------------- the source line and the figure functions, shared with the app
@@ -1300,7 +1432,8 @@ test('an event page: the prose only from a host the atlas quotes, the licence sh
     assert.doesNotMatch(pageText(f), /PortWatch|Baltic Exchange|Wilhelmsen/i, where);
     // a link whose label names a held source is not printed, and the event page says it left it out
     for (const x of e.also ?? []) assert.equal(f.sourceLinks.some((l) => l.url === x.url), !namesHeldSource(x.label), `${where}: ${x.label}`);
-    for (const l of f.links) assert.ok({ chokepoint: chokepoints, route: routes, country: countries.map((c) => ({ id: c.c })) }[l.kind]?.some((x) => x.id === l.id), `${where}: link to ${l.kind} ${l.id}`);
+    // an event names passages, routes and countries of other files: a reference that a job left dangling is a warning in the soft mode
+    for (const l of f.links) dataCheck(!!{ chokepoint: chokepoints, route: routes, country: countries.map((c) => ({ id: c.c })) }[l.kind]?.some((x) => x.id === l.id), `static pages: ${where}: link to ${l.kind} ${l.id}, which is not in the data`);
   }
   assert.ok(wiki > 0 && eia > 0, 'both quoted hosts have events');
   assert.ok(credited > wiki, 'an event of the EIA is credited to Wikipedia when it cites an article of it');
@@ -1789,9 +1922,9 @@ test('a country page on made profiles: a line the rule leaves out keeps its plac
   // a text that names a source the rule leaves out is not printed and is recorded; the other text of the line stays
   f = facts({ exports: [L('a', 'ok', { n: 'As the USDA counts it.', warn: WARN }), L('b', 'ok', { n: 'A note.', warn: 'Compiled from the USDA balance.' }), L('a', 'ok', { n: 'Via PortWatch.', warn: 'Via Comtrade.' })] });
   const held3 = blockRows(f, 'Exports');
-  assert.equal(held3[0].note, `${pct(0.05, true)} of world. ${WARN}`, 'the note is left out, the warning stays');
-  assert.equal(held3[1].note, `${pct(0.05, true)} of world. A note.`, 'the warning is left out, the note stays');
-  assert.equal(held3[2].note, `${pct(0.05, true)} of world`, 'both are left out, the share stays');
+  assert.equal(held3[0].note, `${pct(0.05, true)} of world. ${WARN} ${CLAUSE_TAKEN}`, 'the note is left out, the warning stays, and the page says a clause was taken out');
+  assert.equal(held3[1].note, `${pct(0.05, true)} of world. A note. ${CLAUSE_TAKEN}`, 'the warning is left out, the note stays');
+  assert.equal(held3[2].note, `${pct(0.05, true)} of world. ${CLAUSE_TAKEN}`, 'both are left out, the share stays and the sentence says it once');
   assert.deepEqual(f.left.map((l) => [l.what, l.why, l.n]), [
     ['country:ZZZ:exports.0:note', 'names a source the rule leaves out', 0],
     ['country:ZZZ:exports.1:warning', 'names a source the rule leaves out', 0],
@@ -1825,9 +1958,9 @@ test('a country page on made profiles: a line the rule leaves out keeps its plac
   assert.deepEqual(blockRows(f, 'Production, share of world').map((r) => [r.label, r.value]), [['Alpha', NOT_REPRINTED], ['Beta', '1.5 Mt']]);
   f = facts({ production: [L('a', 'atlas', { basis: 'kcl' })] }, { ...ctx, commodities: { a: { ...file, production: { ...file.production, n: 'Atlas conversion of the figures of a source that passes' } } } });
   assert.equal(blockRows(f, 'Production, share of world')[0].fig?.v, 1.5, 'a note that names no held source leaves the line');
-  // a note that names a held source is not printed, the line is
+  // the clause of a basis that names a held source is not printed, the line is, with its share and the sentence that says a clause was taken out
   f = facts({ exports: [L('a', 'ok', { basis: 'as the USDA counts it' })] });
-  assert.equal(blockRows(f, 'Exports')[0].note, undefined);
+  assert.equal(blockRows(f, 'Exports')[0].note, `${pct(0.05, true)} of world. ${CLAUSE_TAKEN}`);
   assert.deepEqual(f.left.map((l) => [l.why, l.n]), [['note names a source the rule leaves out', 0]]);
   // the sources of the page are those of the printed lines, in the order of first use
   f = facts({ exports: [L('a', 'ok')], production: [L('a', 'atlas', { est: true })] });
@@ -1848,12 +1981,186 @@ test('the note and the warning the application prints under a line of a country 
   assert.deepEqual(blockRows(f, 'Exports').map((r) => r.note), [`${share}. ${WARN}`, `${share}. A note. ${WARN}`, `${share} · Atlas estimate. customs gross weight 5.35 t. ${WARN}`]);
   // a text that names a source the rule leaves out is not printed and is recorded as left; the other text stays
   f = facts([L('ok', { n: 'As the USDA counts it.', warn: WARN }), L('ok', { n: 'A note.', warn: 'From the USDA balance.' })]);
-  assert.deepEqual(blockRows(f, 'Exports').map((r) => r.note), [`${share}. ${WARN}`, `${share}. A note.`]);
+  assert.deepEqual(blockRows(f, 'Exports').map((r) => r.note), [`${share}. ${WARN} ${CLAUSE_TAKEN}`, `${share}. A note. ${CLAUSE_TAKEN}`]);
   assert.deepEqual(f.left.map((l) => [l.what, l.why, l.n]), [['country:ZZZ:exports.0:note', 'names a source the rule leaves out', 0], ['country:ZZZ:exports.1:warning', 'names a source the rule leaves out', 0]]);
   // a line kept by its name prints no note and no warning
   f = facts([L(held, { n: 'A note.', warn: WARN }), L('ok')]);
   assert.deepEqual(blockRows(f, 'Exports').map((r) => [r.value, r.note]), [[NOT_REPRINTED, undefined], ['1.5 Mt', share]]);
   assert.deepEqual(f.left.map((l) => l.what), ['country:ZZZ:exports.0']);
+});
+
+// ---------------------------------------------------------------- notes by clause
+
+/** Every note and warning of the data a page may print: a figure's note, a table's, a conversion's, a line's, a warning. */
+function everyNote() {
+  const out = new Set();
+  const walk = (o) => {
+    if (Array.isArray(o)) o.forEach(walk);
+    else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) (k === 'n' || k === 'warn' || k === 'caveat') && typeof v === 'string' ? out.add(v) : walk(v);
+  };
+  for (const c of index) walk(commodityFile(c.id));
+  for (const c of countries) {
+    const p = (() => {
+      try {
+        return J(`countries/profiles/${c.c}.json`);
+      } catch {
+        return null;
+      }
+    })();
+    if (p) walk(p);
+  }
+  walk(chokepoints);
+  walk(routes);
+  return [...out];
+}
+
+test('a note is cut into clauses at "; ", " · " and the end of a sentence, outside brackets, with decimals and abbreviations whole; the cut loses nothing', () => {
+  const join = (cs) => cs.map((c) => c.text + c.sep).join('');
+  const t = 'World total as published (rounded); 1.5 Mt counted, e.g. by sea; the U.S. share (i.e. Alaska; Texas) is separate. Second sentence, No. 2 of 3 · a joined text';
+  const cs = clausesOf(t);
+  assert.deepEqual(cs.map((c) => c.text), ['World total as published (rounded)', '1.5 Mt counted, e.g. by sea', 'the U.S. share (i.e. Alaska; Texas) is separate.', 'Second sentence, No. 2 of 3', 'a joined text']);
+  assert.deepEqual(cs.map((c) => c.sep), ['; ', '; ', ' ', ' · ', '']);
+  assert.equal(join(cs), t);
+  assert.deepEqual(clausesOf('A.B is 5.5 and ends.').map((c) => c.text), ['A.B is 5.5 and ends.']);
+  assert.deepEqual(clausesOf('One. Two (three. Four').map((c) => c.text), ['One.', 'Two (three.', 'Four'], 'a text with an unclosed bracket is cut as if it had none');
+  assert.deepEqual(clausesOf('Dem. Rep. of the Congo; incl. lignite. Of which lignite 64 t').map((c) => c.text), ['Dem. Rep. of the Congo', 'incl. lignite.', 'Of which lignite 64 t']);
+  assert.deepEqual(clausesOf(''), []);
+  // every note of the data: nothing is lost, no clause that follows a sentence begins in lower case (an abbreviation was cut), the cut is stable
+  let cut = 0;
+  for (const n of everyNote()) {
+    const cl = clausesOf(n);
+    assert.equal(join(cl), n, n.slice(0, 80));
+    cl.forEach((c, i) => i > 0 && cl[i - 1].sep === ' ' && assert.doesNotMatch(c.text, /^[a-z]/, `${n.slice(0, 80)}: "${c.text.slice(0, 30)}" follows a cut that was an abbreviation`));
+    if (cl.length > 1) cut++;
+  }
+  assert.ok(cut > 100, 'the notes of the data hold several clauses');
+});
+
+test('reprint: the clauses that name a source the rule leaves out are taken out and the rest is printed, with one sentence that says so; a text that loses nothing is untouched', () => {
+  // one clause of three taken out
+  let r = reprint('Customs data; ICCO gives 2 Mt; counted by sea');
+  assert.deepEqual(r, { text: `Customs data; counted by sea. ${CLAUSE_TAKEN}`, taken: 1, flags: 0 });
+  // the clause in the middle of two sentences: the sentence before it ends where the clause stood
+  assert.equal(reprint('First sentence; The USDA counts 3 Mt. Last sentence').text, `First sentence. Last sentence. ${CLAUSE_TAKEN}`);
+  // all taken out: the sentence alone; none: the text as it was, the same object of text
+  r = reprint('As the USDA counts it; ICCO gives 2 Mt');
+  assert.deepEqual(r, { text: CLAUSE_TAKEN, taken: 2, flags: 0 });
+  assert.deepEqual(reprint('A note of no source; another clause'), { text: 'A note of no source; another clause', taken: 0, flags: 0 });
+  assert.deepEqual(reprint(''), { text: '', taken: 0, flags: 0 });
+  // a decimal number and "e.g." inside a clause stay with their clause, and a held source named in a bracket takes its clause
+  assert.equal(reprint('Shares of 12.5% (e.g. by sea); world 5.233 Mt (Comtrade: 5.1 Mt)').text, `Shares of 12.5% (e.g. by sea). ${CLAUSE_TAKEN}`);
+  assert.equal(reprint('5.233 Mt, i.e. 20% above the ICCO\'s estimate (4,362 kt)').text, CLAUSE_TAKEN);
+  // the texts of a line are filtered one by one and joined as the application joins them, the sentence once
+  assert.deepEqual(reprint(['A note.', 'World total 20% above the ICCO\'s estimate: see the discrepancies.']), { text: `A note. ${CLAUSE_TAKEN}`, taken: 1, flags: 0 });
+  assert.deepEqual(reprint(['As the USDA counts it', 'ICCO gives 2 Mt']), { text: CLAUSE_TAKEN, taken: 2, flags: 0 });
+  assert.deepEqual(reprint(['A note without a stop', 'Another one']).text, 'A note without a stop. Another one');
+  // idempotent: a text that carries the sentence already keeps it once, and a second pass takes nothing
+  const once = reprint('Customs data; ICCO gives 2 Mt').text;
+  assert.deepEqual(reprint(once), { text: once, taken: 0, flags: 0 });
+  // a letter flag is printed only when a clause printed with it gives its meaning: "FAO flag: X" alone, or beside a clause that was taken out, goes; the legend of the commodity's note keeps it
+  assert.deepEqual(reprint('FAO flag: X'), { text: '', taken: 0, flags: 1 });
+  assert.deepEqual(reprint(['FAO flag: X', 'World total 20% above the ICCO\'s estimate: see the discrepancies.']), { text: CLAUSE_TAKEN, taken: 1, flags: 1 });
+  const legend = 'tonnes converted to Mt; world total as published by FAO (note flags: E estimated, I imputed, X from international organisations; A official); FAO flag: X';
+  assert.deepEqual(reprint(legend), { text: legend, taken: 0, flags: 0 });
+  assert.equal(reprint(`${legend}; ICCO: 4,362 kt`).text, `${legend}. ${CLAUSE_TAKEN}`);
+  assert.equal(reprint('world total (note flags: E estimated, I imputed; A official); FAO flag: X').flags, 1, 'a legend that does not give X does not explain X');
+  assert.equal(reprint('FAO flag: X; ICCO gives 2 Mt').text, CLAUSE_TAKEN);
+  // the real notes: what is printed names no source the rule leaves out, the sentence stands once at the end, and a second pass changes nothing
+  let partial = 0;
+  for (const n of everyNote()) {
+    const x = reprint(n);
+    assert.equal(namesHeldSource(x.text.replace(CLAUSE_TAKEN, '')), false, `${n.slice(0, 80)}`);
+    assert.ok(x.text.split(CLAUSE_TAKEN).length <= 2, 'the sentence is there once');
+    assert.equal(x.text.includes(CLAUSE_TAKEN), x.taken > 0, n.slice(0, 80));
+    assert.deepEqual(reprint(x.text), { text: x.text, taken: 0, flags: 0 }, `${n.slice(0, 80)}: a second pass`);
+    if (x.taken) partial++;
+  }
+  assert.ok(partial > 0, 'the notes of the data name sources the rule leaves out');
+});
+
+test('the words of the application that point to a place a page does not have are dropped and the rest of the sentence stands: every form the data hold, on made text and on every page', () => {
+  // every form found in the notes of data/commodities/*.json and data/countries/profiles/*.json that names a place the pages lack (the search is in the test below)
+  const forms = [
+    ['seaborne subset of BACI flows (aluminium) under the atlas\'s mode rule (method in the About window): trade by sea', 'seaborne subset of BACI flows (aluminium) under the atlas\'s mode rule: trade by sea'],
+    ['Customs tonnage: some origins are recorded badly (see the notes on the commodity page)', 'Customs tonnage: some origins are recorded badly'],
+    ['Customs tonnage: some origins are recorded badly (see the notes of the page).', 'Customs tonnage: some origins are recorded badly.'],
+    ['the cap by quota since 1 October (see the notes)', 'the cap by quota since 1 October'],
+    ['A cause (a plausible one, not established here; see the notes of the page)', 'A cause (a plausible one, not established here)'],
+    ['A cause (a plausible one, see the notes on the commodity page)', 'A cause (a plausible one)'],
+    ['A warning, see the notes of the page.', 'A warning.'],
+    ['never above the customs gross weight, which each row\'s note gives (world: 9,468 t gross weight)', 'never above the customs gross weight (world: 9,468 t gross weight)'],
+    ['a clause without a pointer (see the discrepancies of 1.5 Mt)', 'a clause without a pointer (see the discrepancies of 1.5 Mt)'],
+  ];
+  for (const [from, to] of forms) assert.equal(withoutPointer(from), to, from);
+  // the notes of the data: no pointer to the Notes section, the About window or a row's note is left in what a page prints
+  const FORMS = /\(method in the About window\)|see the notes(?: of the page| on the commodity page)?[).;,]|see the notes$|which each row's note gives/;
+  let found = 0;
+  for (const n of everyNote()) if (FORMS.test(n)) found++;
+  assert.ok(found > 0, 'the data hold the forms the table lists');
+  for (const { kind, id, f } of allPages) for (const r of f.blocks.flatMap((b) => b.rows)) assert.doesNotMatch(`${r.value} ${r.note ?? ''}`, FORMS, `${kind} ${id} ${r.fact}`);
+  for (const { c, f } of countryPages) if (f) for (const r of f.blocks.flatMap((b) => b.rows)) assert.doesNotMatch(`${r.value} ${r.note ?? ''}`, FORMS, `${c.c} ${r.fact}`);
+});
+
+test('the notes the application prints under a figure: the cocoa and steel production tiles and the cocoa line of a country keep their caveats by clause, and no page prints a clause that names a source the rule leaves out', () => {
+  // the data: the tiles read from the commodity files, the line of a country from its profile; every page that holds a note read back from the facts
+  for (const id of ['cocoa', 'steel']) {
+    const tile = commodityPages.find((p) => p.c.id === id)?.f.blocks.flatMap((b) => b.rows).find((r) => r.fact === `commodity:${id}:summary.production`);
+    if (!dataCheck(!!tile, `static pages: the ${id} production tile is not on its page`)) continue;
+    const own = commodityFile(id).summary.production.n;
+    // everything the tile's note says that names no such source is on the page, in the application's words
+    for (const c of clausesOf(own).filter((x) => !namesHeldSource(x.text))) assert.ok(tile.note.includes(c.text.replace(/\.$/, '')), `${id}: "${c.text.slice(0, 50)}"`);
+    assert.equal(namesHeldSource(tile.note.replace(CLAUSE_TAKEN, '')), false, id);
+    assert.equal(tile.note.includes(CLAUSE_TAKEN), clausesOf(own).some((x) => namesHeldSource(x.text)), id);
+  }
+  let lines = 0;
+  for (const { c, f } of countryPages) {
+    if (!f) continue;
+    const profile = J(`countries/profiles/${c.c}.json`);
+    for (const r of f.blocks.flatMap((b) => b.rows)) {
+      const m = /^country:[A-Z]{3}:(exports|imports|production)\.(\d+)$/.exec(r.fact);
+      if (!m || !r.fig) continue;
+      const e = profile[m[1]][Number(m[2])];
+      const texts = [e.est ? undefined : e.n, e.warn].filter(Boolean);
+      lines++;
+      if (texts.some((t) => clausesOf(t).some((x) => namesHeldSource(x.text)))) {
+        assert.ok(r.note.endsWith(CLAUSE_TAKEN), `${r.fact}: a clause was taken out and the line does not say so`);
+        assert.ok(r.note.startsWith('') && r.fig.s, r.fact);
+      }
+    }
+  }
+  assert.ok(lines > 1000, 'the lines of the country pages were read');
+  // what the clause filter does to the notes the pages print: counted from the data (the lines of the country pages, the key figures of the commodity pages)
+  const count = { full: 0, part: 0, dropped: 0, none: 0 };
+  const sort = (texts) => {
+    const t = texts.filter(Boolean).map(withoutPointer);
+    if (!t.length) return 'none';
+    const r = reprint(t);
+    return !r.taken ? 'full' : r.text === CLAUSE_TAKEN ? 'dropped' : 'part';
+  };
+  for (const { c, f } of countryPages) {
+    if (!f) continue;
+    const profile = J(`countries/profiles/${c.c}.json`);
+    for (const r of f.blocks.flatMap((b) => b.rows)) {
+      const m = /^country:[A-Z]{3}:(exports|imports|production)\.(\d+)$/.exec(r.fact);
+      if (m && r.fig) count[sort([profile[m[1]][Number(m[2])].est ? '' : profile[m[1]][Number(m[2])].n, profile[m[1]][Number(m[2])].warn])]++;
+    }
+  }
+  for (const { c, f } of commodityPages)
+    for (const r of f.blocks.flatMap((b) => b.rows).filter((x) => x.kind === 'tile')) count[sort([altKpi(commodityFile(c.id).summary[r.fact.split('.').pop()]).note])]++;
+  console.log(`notes under the printed figures (country lines and key figures): ${count.full} printed in full, ${count.part} in part, ${count.dropped} reduced to the sentence that says a clause was taken out, ${count.none} with no note`);
+  // a note is reduced to the sentence only when every clause of it names a source the rule leaves out (or is a flag with no meaning beside it)
+  for (const { c, f } of countryPages) {
+    if (!f) continue;
+    const profile = J(`countries/profiles/${c.c}.json`);
+    for (const r of f.blocks.flatMap((b) => b.rows)) {
+      const m = /^country:[A-Z]{3}:(exports|imports|production)\.(\d+)$/.exec(r.fact);
+      if (!m || !r.fig) continue;
+      const e = profile[m[1]][Number(m[2])];
+      const texts = [e.est ? undefined : e.n, e.warn].filter(Boolean).map(withoutPointer);
+      if (sort(texts) !== 'dropped') continue;
+      for (const t of texts) for (const x of clausesOf(t)) assert.ok(namesHeldSource(x.text) || /^[A-Za-z]+ flag: [A-Z]$/.test(x.text), `${r.fact}: "${x.text.slice(0, 50)}" is reduced to the sentence and does not name a source the rule leaves out`);
+    }
+  }
 });
 
 test('the description of a country page: its name, its region, the lines of the blocks it has and the order of the atlas\'s country page; 50 to 200 characters for every real page and for every name up to 80 characters; none for 81', () => {

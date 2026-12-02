@@ -3291,6 +3291,17 @@ under CC BY 4.0, with additional terms and a citation format). No page that stat
 special terms for statistical data list datasets that do not include PortWatch. The rule does not go beyond this; the held-back list holds the
 entries that a licence text names a permission for and that no page read supports.
 
+**The citation the terms ask for.** A registry entry may carry `cite`, the citation in the form its publisher's terms ask for, built by the registry's writer (`update_sources()` of
+`pipeline/commodities/build_commodities.py`, with `pipeline/common/cite.py`) from facts the repository records and never from a typed date: the status file the jobs write
+(`data/_status/updates.json`), the date a registry entry holds for its page, the meta file of a bulk file. Where it exists, the closing line of every page that credits the source prints it in place of the publisher's name
+and the licence short name, the Sources tab of the About window prints it under the entry and `DATA_SOURCES.md` ends the licence cell with it. A page prints the citation the registry holds when it is built; it moves when the writer is run again
+(it is run with the commodity files), not at every rewrite of the status file, and a test asserts its form and its link to the status file, never a date. For the EIA, whose page says that a reuser "should use an acknowledgment, which
+includes the publication date", the citation is "Source: U.S. Energy Information Administration (Mar 2026)", with the date its own page gives for itself (the chokepoints page) or the month the bulk file was read (the international data and the
+coal file); for every other EIA entry no date is recorded, and the pages print the publisher's name, the licence and the year of the data. For the FAO, whose terms say that the citation "must follow the following format" (FAO, the year of last
+update, the names of the database and of the dataset, the day accessed, the address and "Licence: CC-BY-4.0"), the day accessed is recorded and the year of the FAO's last update is recorded nowhere; for CEPII, whose licence asks for the source and the date of its
+last update, the version of the file is recorded and the date of its last update is not. These three entries have no citation, their licence text says in one sentence that the citation format is not yet printed and why, and their pages print the publisher's name and the year of the data.
+A job that records the missing fact (`state.fao_updated` for the FAO) gives the entry its citation at the next run of the writer, with no change to the pages.
+
 **The held-back list.** `HELD_BACK` holds four registry ids, each with the reason and what lifts it. `usda-psd` (USDA): the registry text is
 "Public domain (US Government)" with no sentence, address or date read; the id leaves the list when the registry quotes the sentence of the
 publisher's own terms page with its address and the date it was read. A test applies that rule to each of the three US ids against the registry
@@ -3309,18 +3320,26 @@ prose of a passage's limits and of a vessel class's constraints and canal limits
 rule. A sentence that names a source the rule leaves out stays off the page whatever source stands under it (the data quote one source
 inside the sentences of another), and so does a figure of the atlas that its own note says is converted or estimated from such a source.
 
+**Notes by clause.** A note or a warning that the app prints under a figure is printed clause by clause. It is cut at "; ", at " · " (the app joins a figure's note, its conversion's note and its table's warning with it) and after a full stop that ends
+a sentence, outside brackets, with decimals and abbreviations ("i.e.", "U.S.", "e.g.") kept whole; the clauses that name a source the rule leaves out are taken out, the rest is printed in the app's words and, when a clause was taken out,
+the note ends with one sentence, the same on every page: "One clause of this note cites a figure of another publisher and is not reprinted here." A note of which every clause names such a source is that sentence alone. A letter flag ("FAO flag: X")
+is printed only with a clause that gives its meaning (the commodity's note lists the FAO's flags, a country line does not carry the list), and otherwise goes without a sentence of its own. What is taken out is recorded among the omissions. The sentence
+and the cut are in `reprint()` and `clausesOf()` of `web/src/lib/pageFacts.ts`; `web/scripts/page-facts.test.mjs` counts from the data the notes printed in full, in part and taken out.
+
 **What a page prints.** A commodity: its name, family and description, the key figures of its summary with their publisher and year, and
 the five largest rows of its production, exports and imports tables. A second value in brackets after a key figure (a conversion to another
 unit) is printed with the note that explains it, as the app does; when that note names a source the rule leaves out the figure is printed alone and
 the bracket is recorded among the omissions. A row that the atlas estimated or converted says how: the row's own note when it begins "Atlas
-estimate" or "Atlas conversion", else the table's note under the table, with the line of the table's source as the app prints it. A passage: its name and kind, the description (its summary, unless the summary names a source the rule leaves out), the banner of an
+estimate" or "Atlas conversion", else the table's note under the table, with the line of the table's source as the app prints it. A passage: its name and kind, the description (its summary, printed with the line of the pages it rests on that the app prints under it, "Sources: ..." with the date each page
+carries or the month it was read; the summary is printed only when every one of those pages passes the rule and it names no source the rule leaves out, and a summary that rests on an article of Wikipedia
+carries "Text adapted from Wikipedia" with the licence short name; the passage's own source is the credit of its figures, not of a summary it did not give), the banner of an
 active disruption that names it, the published flows whose source passes with their period, its physical limits, and links to its
 events and commodities; the traffic that PortWatch counts and the atlas's own estimates are not printed. A passage whose summary only says
 that it is one of those a held-back source counts prints no summary, and when it then has no banner, flow or limits of its own the page is not
 written (links alone do not make a page): it is listed with the code `rule` among the deliberate omissions, and no page, list, sitemap entry or
 run of links of the root document points to it. A vessel class: its name and
 segment, the size band with the note of the band under it (from its second sentence on when its first sentence is the lede of the page, so that the page does not say it twice; a sentence of it that names a source the rule leaves out is not printed) and, when its own source passes, the typical size, the assumed laden speed, the constraints and canal limits whose
-pages pass, the first sentence of its notes, and links to the routes it serves; the Baltic Exchange's standard vessel and typical size are
+pages pass, the first sentence of its notes, and links to the routes it serves (a page whose printed words quote an article of Wikipedia, "Wikipedia, Oil tanker", names Wikipedia with its licence short name in its closing line; the data record no month of reading for such a quotation inside a band the atlas set itself, so none is printed); the Baltic Exchange's standard vessel and typical size are
 left out because that source fails the rule. Every page that prints a figure ends with one line that names the publisher and the licence short name of each
 source of its figures, in the order of first use; every page has a link into the app at the address the app itself writes for it.
 
@@ -3401,7 +3420,7 @@ and the table it belongs to when the profile says so, and, under it, the publish
 2026/27 is printed as it is). Under a line the page also prints, in the app's words, what the app prints visibly under the same line: the line's own note (for an
 estimate, its method) and the warning of its table (for gold, silver and the platinum-group metals, and for refined products, that the ranking is of customs trade and
 not of mine supply or refinery output); what the app gives only in a tooltip is not printed. A text of that kind that names a source the rule leaves out is not printed
-and is recorded as left out; the pointer "see the notes of the page" is dropped, since the page has no notes section. The page ends with the line that names the publisher and the licence short name of every source of its lines and a link
+and is recorded as left out (see "Notes by clause" above); the words of the app that point to a place a page does not have are dropped and the rest of the sentence stands: "see the notes of the page", "(see the notes on the commodity page)" and "(method in the About window)", and the clause "which each row's note gives" of the tables of gold, silver and the platinum-group metals, whose row notes the app shows as a tooltip. The page ends with the line that names the publisher and the licence short name of every source of its lines and a link
 into the app at the address the app writes for the country. No page has a script, a font or an image.
 
 **Which lines.** The lines of a block are the first five lines of the profile's own list, in the order the app gives them (the file's order: the app's country page

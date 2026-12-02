@@ -211,7 +211,7 @@ test('the built page for a missing address links to the public address of the at
   // the source file holds a link to the host root: the fault
   assert.match(notFound, /<a id="home" href="\/">/);
   const out = applyNotFound(notFound, source);
-  assert.match(out, new RegExp(`<a id="home" href="${canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">Open the atlas</a>`), 'the link is the public address');
+  assert.match(out, new RegExp(`<a id="home" href="${canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">Commodity Flows Atlas: the map</a>`), 'the link is the public address');
   assert.doesNotMatch(out, /<a id="home" href="\/">/);
   const icon = /<link rel="icon" href="([^"]*favicon\.svg)"/.exec(source)[1];
   assert.ok(out.includes(`<link id="icon" rel="icon" href="${new URL(icon, canonical).href}"`), 'the icon is at the public address too');
@@ -224,6 +224,23 @@ test('the built page for a missing address links to the public address of the at
   assert.equal(applyNotFound('<p>no link</p>', source), '<p>no link</p>');
   // an address with a character that needs escaping is escaped
   assert.ok(applyNotFound(notFound, '<link rel="canonical" href="https://example.invalid/a&b/"><link rel="icon" href="./f.svg">').includes('href="https://example.invalid/a&amp;b/"'));
+});
+
+test('the page for a missing address says what is true of the atlas and tells the visitor nothing to do', async () => {
+  // the sentence of the twelfth release: false (the atlas has pages of its own) and an instruction
+  assert.doesNotMatch(notFound, /single page|start from the map/i, 'the old sentence is gone');
+  const visible = notFound
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->/g, ' ')
+    .replace(/<head>[\s\S]*?<\/head>/, ' ')
+    .replace(/<[^>]+>/g, '\n');
+  const lines = visible.split('\n').map((l) => l.trim()).filter(Boolean);
+  assert.deepEqual(lines, ['This page is not on the map', 'This address does not match any page of Commodity Flows Atlas.', 'Commodity Flows Atlas: the map'], 'the heading, one sentence of fact and the name of the link');
+  // the helper that lists the imperatives comes with another item: when this tree has it, the page is read against it
+  const rules = path.join(here, 'text-rules.mjs');
+  if (fs.existsSync(rules)) {
+    const { breaks } = await import(rules);
+    for (const l of lines) assert.deepEqual(breaks(l), [], l);
+  }
 });
 
 test('the plugin writes the page for a missing address into the build folder from the root document, and only when the build folder has one', async () => {

@@ -3150,7 +3150,8 @@ BACI_LICENCE = ("Etalab Open Licence 2.0, as the CEPII states on its BACI page a
 FAOSTAT_LICENCE = ("CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): "
                    "\"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) "
                    "are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" "
-                   "The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, ask for a citation in the format they give, "
+                   "The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, say that the citation must follow a format they give "
+                   "(\"FAO. [YYYY (year of last update)]. [Name of database: Name of dataset]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0.\"), "
                    "and say that a database may hold data of third parties under other terms.")
 
 
@@ -3272,6 +3273,28 @@ def update_sources():
         for k, v in fixes.get(s["id"], {}).items():
             if s.get(k) != v:
                 s[k] = v
+                changed = True
+    # the citation the terms of a source ask for, built from the facts the repository records (the status file the jobs write, the registry's own dates, the meta file of the coal
+    # source); an entry whose format needs a fact that is recorded nowhere has no `cite`, and its licence text says that the citation is not yet printed and why (common/cite.py)
+    from common import cite as CITE
+    try:
+        with open(os.path.join(DATA, "_status", "updates.json"), encoding="utf-8") as f:
+            updates = json.load(f).get("sources", {})
+    except (OSError, ValueError):
+        updates = {}
+    facts = CITE.recorded(updates, {"eia-coal": CITE.day(metcoal.meta("eia-coal")["file_date"])})
+    for s in src:
+        c = CITE.build(s, facts)
+        if c is None and "cite" in s:
+            del s["cite"]
+            changed = True
+        elif c is not None and s.get("cite") != c:
+            s["cite"] = c
+            changed = True
+        if s["id"] in CITE.NOT_PRINTED:
+            lic = CITE.with_note(s, fixes[s["id"]]["licence"], c)
+            if s["licence"] != lic:
+                s["licence"] = lic
                 changed = True
     if changed:
         with open(p, "w", encoding="utf-8") as f:

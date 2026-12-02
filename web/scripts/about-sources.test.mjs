@@ -34,3 +34,9 @@ test('the clause that follows "lists every source with its licence": the number 
   const n = registry.filter(isLinkOnly).length;
   assert.ok(linkOnlyClause(n).includes(['no', 'one', 'two', 'three', 'four', 'five', 'six'][n] ?? String(n)));
 });
+
+test('the Sources tab prints the citation of an entry that carries one, under its licence, and nothing for an entry that has none', () => {
+  const src = fs.readFileSync(path.join(here, '../src/components/AboutDialog.tsx'), 'utf8');
+  assert.match(src, /<LicenceText text=\{s\.licence\} \/>\s*\{s\.cite && <small>Citation: \{s\.cite\}<\/small>\}/, 'the citation is the next line of the licence cell');
+  assert.equal((src.match(/s\.cite/g) ?? []).length, 2, 'it is read once and printed once, nowhere typed');
+});
