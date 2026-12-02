@@ -268,9 +268,9 @@ function currentHash(): string {
   if (priceDrawer.value) {
     writePriceParams(p, priceSeries.value, priceView.value);
   }
-  // the question reads as written (`rf=coal:o:AUS-CHN`): its ids hold only letters, digits and hyphens; so do the series of `p`,
+  // the question reads as written (`rf=coal:o:AUS-CHN`): its ids hold only letters, digits and hyphens; so do the series of `p` and `pu`,
   // apart from the colon of a spread (`spread:brent-wti-d`)
-  const h = p.toString().replace(/(^|&)(rf|p)=[^&]*/g, (m) => m.replace(/%3A/gi, ':').replace(/%2C/gi, ','));
+  const h = p.toString().replace(/(^|&)(rf|p|pu)=[^&]*/g, (m) => m.replace(/%3A/gi, ':').replace(/%2C/gi, ','));
   return h ? `#${h}` : '';
 }
 

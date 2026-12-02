@@ -6,13 +6,14 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { commodity, priceDrawer, priceSeries, priceView, select } from '../lib/store';
-import { commodityMeta, sourceLabel, sources } from '../lib/data';
+import { commodityMeta, load, sourceLabel, sources } from '../lib/data';
 import { withoutCredit } from '../lib/credit';
 import { focusWhenVisible, keyboardActivated } from '../lib/pageFocus';
 import { canLog } from '../lib/logAxis';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
 import { EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
+import { altsOf, convLabel, convertUnit, convTitle, type UnitsFile } from '../lib/priceUnits';
 import { CsvAction } from './CsvAction';
 import { loadEvents } from '../lib/freight';
 import { eventShownForAny, useAlertEvents } from '../lib/events';
@@ -58,6 +59,7 @@ import {
 } from '../lib/prices';
 import { TimeChart, fmtTime, parseDate, parseEnd, type TimeMarker, type TimeSeries } from './charts/TimeChart';
 import { PriceBoard, PriceStatusLine } from './PriceBoard';
+import { PriceUnits, type UnitRow } from './PriceUnits';
 import { CloseIcon } from './ui';
 import type { FreightEvent } from '../types';
 import '../styles/drawers.css';
@@ -137,7 +139,8 @@ export function PriceDrawer() {
   const open = req !== null;
   const ids = priceSeries.value;
   const [everOpen, setEverOpen] = useState(false);
-  const [data, setData] = useState<LoadedSeries[]>([]);
+  // the series as published; `data` below is the same list in the units the visitor chose, and every reader but the CSV reads that one
+  const [loaded, setLoaded] = useState<LoadedSeries[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [focus, setFocus] = useState(0);
@@ -157,6 +160,11 @@ export function PriceDrawer() {
   const [board, setBoard] = useState(false);
   const [real, setReal] = useState(false);
   const [log, setLog] = useState(false);
+  // the unit chosen for a series ({ 'copper-m': 'lb' }); the table of units is read when the Units button is first used or an address names one
+  const [units, setUnits] = useState<Record<string, string>>({});
+  const [unitsFile, setUnitsFile] = useState<UnitsFile | null>(null);
+  const [unitsFail, setUnitsFail] = useState(false);
+  const [wantUnits, setWantUnits] = useState(false);
   // with three series the source lines fold under one line, so that the plot keeps its height
   const [srcOpen, setSrcOpen] = useState(false);
   const boardOpen = useRef(false);
@@ -207,6 +215,11 @@ export function PriceDrawer() {
       if (req.index != null) setIndexed(req.index);
       if (req.real != null) setReal(req.real);
       if (req.log != null) setLog(req.log);
+      // an address names the units of its series; any other request that changes the series leaves the old choices behind
+      if (req.units) {
+        setUnits(req.units);
+        if (Object.keys(req.units).length) setWantUnits(true);
+      } else if (next.join() !== cur.join()) setUnits({});
     });
     return () => {
       alive = false;
@@ -229,7 +242,7 @@ export function PriceDrawer() {
   // ---- load the selected series lazily
   useEffect(() => {
     if (!loadIds.length) {
-      setData([]);
+      setLoaded([]);
       return;
     }
     let alive = true;
@@ -237,7 +250,7 @@ export function PriceDrawer() {
     Promise.all(loadIds.map(loadSeries))
       .then((r) => {
         if (!alive) return;
-        setData(r);
+        setLoaded(r);
         setError(null);
         setLoading(false);
       })
@@ -259,11 +272,39 @@ export function PriceDrawer() {
     if (open && !events.length) loadEvents().then(setEvents).catch(() => undefined);
   }, [open]);
 
+  // the table of units, read once when it is first needed; a table that cannot be read leaves every chart in its published units
+  useEffect(() => {
+    if (!wantUnits || unitsFile) return;
+    let alive = true;
+    load<UnitsFile>('price-tools/units.json').then(
+      (f) => alive && (f?.format === 1 && Array.isArray(f.groups) ? setUnitsFile(f) : setUnitsFail(true)),
+      () => alive && setUnitsFail(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [wantUnits]);
+  // a conversion applies to a charted series that has that alternative in the table, and not to real prices (constant 2010 dollars)
+  const unitsOn = useMemo(() => {
+    const out: Record<string, string> = {};
+    if (realOn || !unitsFile) return out;
+    for (const id of ids) if (units[id] && altsOf(unitsFile, id).some((a) => a.id === units[id])) out[id] = units[id];
+    return out;
+  }, [units, ids, unitsFile, realOn]);
+  const data = useMemo(() => {
+    const out = loaded.map((d) => {
+      const alt = unitsOn[d.meta.id] ? altsOf(unitsFile, d.meta.id).find((a) => a.id === unitsOn[d.meta.id]) : undefined;
+      return alt ? convertUnit(d, alt) : d;
+    });
+    return out.some((d, i) => d !== loaded[i]) ? out : loaded;
+  }, [loaded, unitsOn, unitsFile]);
+
   // ---- derived chart data
   const ready = data.length > 0;
   const merged = useMemo(() => (ready ? mergeSeries(data) : null), [data, ready]);
   // the file holds the series whose source states a permission to reuse its data: the daily EIA spot prices stay on the chart and are left out of it
-  const fileOf = useMemo(() => offeredPrices(data), [data]);
+  // (a file is of the series as published: never of a converted one)
+  const fileOf = useMemo(() => offeredPrices(loaded), [loaded]);
   const colors = useMemo(() => pickColors(data.map((d) => d.meta)), [data]);
   // two axes carry two units; with a third, the series are indexed rather than sharing an axis with an unrelated unit
   const unitCount = new Set(data.map((d) => d.meta.unit)).size;
@@ -407,6 +448,8 @@ export function PriceDrawer() {
     }
     // not while a requested period is still to be applied, nor while the chart holds the series of the page before
     if (pendingRange.current || data.map((d) => d.meta.id).join() !== loadIds.join()) return;
+    // nor while the table of units is awaited: the address would lose the units it was opened with
+    if (wantUnits && !unitsFile && !unitsFail) return;
     const id = setTimeout(() => {
       priceView.value = {
         range: win && merged ? [Math.floor(win.min), Math.floor(win.max)] : null,
@@ -414,11 +457,12 @@ export function PriceDrawer() {
         index: indexed,
         real: realOn,
         log: logOn,
+        units: unitsOn,
       };
     }, 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, win, merged, lookup, indexed, realOn, logOn, data, rangeTick]);
+  }, [open, win, merged, lookup, indexed, realOn, logOn, unitsOn, unitsFile, unitsFail, data, rangeTick]);
 
   const lookupRows = useMemo(() => {
     if (!lookup || !ready) return null;
@@ -538,6 +582,8 @@ export function PriceDrawer() {
 
   const setIds = (next: string[]) => {
     priceSeries.value = next;
+    // a series that leaves the chart takes its unit with it
+    setUnits((u) => (Object.keys(u).every((id) => next.includes(id)) ? u : Object.fromEntries(Object.entries(u).filter(([id]) => next.includes(id)))));
     setNoSeries(null);
     setFocus((f) => Math.max(0, Math.min(f, next.length - 1)));
   };
@@ -572,6 +618,32 @@ export function PriceDrawer() {
     return Math.abs(win.min - want) < tol;
   };
 
+  // a unit chosen: the chart is built again, and opens on the window in view, not on the last one a button or the address set
+  const chooseUnit = (id: string, alt: string | null) => {
+    if (win) setView({ min: win.min, max: win.max });
+    setUnits((u) => {
+      const next = { ...u };
+      if (alt == null) delete next[id];
+      else next[id] = alt;
+      return next;
+    });
+  };
+  const unitRows: UnitRow[] = unitsFile
+    ? data.flatMap((d, i) => {
+        const alts = altsOf(unitsFile, d.meta.id);
+        return alts.length ? [{ id: d.meta.id, name: d.meta.name, color: colors[i], from: d.meta.conv?.from ?? d.meta.unit, alts, chosen: unitsOn[d.meta.id] ?? null }] : [];
+      })
+    : [];
+  // before the table is read nothing says which series have other units, so the button is offered unless no series could have (a spread has none)
+  const unitsDisabled = realOn || unitsFail || (unitsFile ? !unitRows.length : !ids.some((id) => !id.startsWith('spread:')));
+  const unitsTitle = realOn
+    ? 'Real prices are in constant 2010 dollars; units apply to nominal series'
+    : unitsFail
+      ? 'The unit table could not be loaded'
+      : unitsDisabled
+        ? 'No charted series has another unit'
+        : 'The unit of each charted series: as published, or another unit of its market, with the factor and where it comes from';
+
   const meta = priceIndex.value;
   const shown = RANGES.filter((r) => !r.dailyOnly || hasDaily);
   const lookupBlock: Row[] | null = hoverRows ?? lookupRows;
@@ -605,8 +677,8 @@ export function PriceDrawer() {
                           roles[i] === 'off'
                             ? `Not drawn: in ${d.meta.unit}, it crosses zero and cannot be indexed, and the right axis holds another unit`
                             : roles[i] === 'index'
-                              ? `Indexed to 100; published in ${d.meta.unit}`
-                              : `${d.meta.unit}${chartSeries[i]?.scale === 'y2' ? ', plotted on the right axis' : ''}`
+                              ? `Indexed to 100; published in ${d.meta.conv?.from ?? d.meta.unit}`
+                              : `${d.meta.conv ? convTitle(d.meta.conv) : d.meta.unit}${chartSeries[i]?.scale === 'y2' ? ', plotted on the right axis' : ''}`
                         }
                       >
                         <span class="pd-chip-unit">{roles[i] === 'index' ? 'index' : roles[i] === 'off' ? 'not drawn' : d.meta.unit}</span>
@@ -638,12 +710,21 @@ export function PriceDrawer() {
                 onClick={() => merged && win && downloadPrices(fileOf.offered, win.min, win.max)}
                 title={
                   fileOf.withheld.length
-                    ? `${fileOf.offered.map((d) => d.meta.name).join(', ')}, over the period shown, with source and licence, as a CSV file (values as published, not indexed). Left out: ${fileOf.withheld.map((d) => d.meta.name).join(', ')}, because the licence of their source states no permission to reuse its data (see Sources in About)`
-                    : 'The series shown, over the period shown, with their source and licence, as a CSV file (values as published, not indexed)'
+                    ? `${fileOf.offered.map((d) => d.meta.name).join(', ')}, over the period shown, with source and licence, as a CSV file (values as published, not indexed and not converted). Left out: ${fileOf.withheld.map((d) => d.meta.name).join(', ')}, because the licence of their source states no permission to reuse its data (see Sources in About)`
+                    : 'The series shown, over the period shown, with their source and licence, as a CSV file (values as published, not indexed and not converted)'
                 }
               >
                 {fileOf.withheld.length ? `CSV · ${fileOf.offered.length} of ${data.length}` : undefined}
               </CsvAction>
+              <PriceUnits
+                rows={unitRows}
+                onChoose={chooseUnit}
+                active={Object.keys(unitsOn).length > 0}
+                disabled={unitsDisabled}
+                title={unitsTitle}
+                loading={wantUnits && !unitsFile && !unitsFail}
+                onOpen={() => setWantUnits(true)}
+              />
               <div class="tc-ranges" role="group" aria-label="Time range">
                 {shown.map((r) => (
                   <button
@@ -771,7 +852,7 @@ export function PriceDrawer() {
                   summary={false}
                   logY={logOn}
                   axisLabels={axisLabels}
-                  ariaLabel={`Price chart: ${data.map((d) => d.meta.name).join(', ')}${win ? `, ${fmtTime(win.min, 'month')} to ${fmtTime(win.max, 'month')}` : ''}`}
+                  ariaLabel={`Price chart: ${data.map((d) => (d.meta.conv ? `${d.meta.name} in ${d.meta.unit}` : d.meta.name)).join(', ')}${win ? `, ${fmtTime(win.min, 'month')} to ${fmtTime(win.max, 'month')}` : ''}`}
                 />
               ) : (
                 <div class="pd-msg">
@@ -811,7 +892,7 @@ export function PriceDrawer() {
                   <span>
                     {d.meta.name}: {sourceLabel(d.meta.s)}
                     {d.meta.basis ? ` · ${shortBasis(withoutCredit(d.meta.basis, sources.value[d.meta.s]))}` : ''}
-                    {d.meta.note ? ` · ${d.meta.note}` : ''} · {d.meta.unit} · {FREQ_WORD[d.meta.freq]} {d.meta.start.slice(0, 7)} to {d.meta.end.slice(0, 7)}
+                    {d.meta.note ? ` · ${d.meta.note}` : ''} · {d.meta.conv ? `${d.meta.unit}, converted by the Atlas from ${d.meta.conv.from} (${d.meta.conv.text})` : d.meta.unit} · {FREQ_WORD[d.meta.freq]} {d.meta.start.slice(0, 7)} to {d.meta.end.slice(0, 7)}
                     {d.gaps?.length ? ` · ${d.gaps.length} stretch${d.gaps.length === 1 ? '' : 'es'} of more than 7 days without a quote left blank` : ''}
                     {isLate(d.meta) ? ' · late: no new value yet' : ''}
                     {d.meta.closed ? ' · closed: no new values' : ''}
@@ -848,7 +929,7 @@ export function PriceDrawer() {
                       <>
                         <b>{fs.meta.name}</b>
                         <span>
-                          {stats ? `${stats.first.d} to ${stats.last.d}` : 'no data in view'} · {sourceLabel(fs.meta.s)}
+                          {stats ? `${stats.first.d} to ${stats.last.d}` : 'no data in view'} · {sourceOf(fs.meta)}
                         </span>
                       </>
                     ) : (
@@ -880,7 +961,7 @@ export function PriceDrawer() {
                   {data.map((d, i) => {
                     const st = allStats[i];
                     return (
-                      <div class={`pd-st${i === fi ? ' on' : ''}`} key={d.meta.id} style={{ '--c': colors[i] }} title={sourceLabel(d.meta.s)}>
+                      <div class={`pd-st${i === fi ? ' on' : ''}`} key={d.meta.id} style={{ '--c': colors[i] }} title={sourceOf(d.meta)}>
                         <div class="pd-st-h">
                           <i />
                           <b>{d.meta.name}</b>
@@ -986,6 +1067,7 @@ export function PriceDrawer() {
           onClose={() => setBoard(false)}
           onOpen={(id) => {
             priceSeries.value = [id];
+            setUnits({});
             resetView.current = true;
             setNoSeries(null);
             setFocus(0);
@@ -1026,6 +1108,8 @@ interface Row {
   change?: string;
 }
 
+/** The source of a figure: its registry name, and for a converted series the Atlas conversion that was made. */
+const sourceOf = (m: PriceMeta): string => sourceLabel(m.s) + (m.conv ? ` · ${convLabel(m.conv)}` : '');
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 /** "14 Mar 2008" for a daily quote; "Mar 2008 monthly average" for a monthly price ("monthly value" for an index). */
 const obsLabel = (d: LoadedSeries, i: number) => {
@@ -1072,7 +1156,7 @@ function obsCaveats(d: LoadedSeries, i: number): string[] {
 }
 
 function blankRow(d: LoadedSeries, color: string): Row {
-  return { id: d.meta.id, k: d.meta.k, name: d.meta.name, color, unit: d.meta.unit, source: sourceLabel(d.meta.s), label: null, value: null, detail: null, pre: null, post: null };
+  return { id: d.meta.id, k: d.meta.k, name: d.meta.name, color, unit: d.meta.unit, source: sourceOf(d.meta), label: null, value: null, detail: null, pre: null, post: null };
 }
 
 /** Wording for a date outside the series. `asked` names the date or period ("Nov 2026", "21 Nov 2026"). */
@@ -1289,6 +1373,7 @@ function Tile(props: { label: string; value: string; unit?: string; sub: string;
       <div class="pd-tile-l">{props.label}</div>
       <div class={`pd-tile-v num${props.tone ? ' ' + props.tone : ''}`}>
         {props.value}
+        {props.unit && <wbr />}
         {props.unit && <small title={props.unit}>{props.unit}</small>}
       </div>
       <div class="pd-tile-s num">{props.sub}</div>

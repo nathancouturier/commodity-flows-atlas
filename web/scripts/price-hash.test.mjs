@@ -8,12 +8,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { parsePriceParams, writePriceParams } from '../src/lib/priceHash.ts';
+import { MAX_UNIT_PAIRS, parsePriceParams, unitsFromParam, unitsToParam, writePriceParams } from '../src/lib/priceHash.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, '..', rel), 'utf8');
 const parse = (q) => parsePriceParams(new URLSearchParams(q));
-const view = (o = {}) => ({ range: null, date: null, index: false, real: false, log: false, ...o });
+const view = (o = {}) => ({ range: null, date: null, index: false, real: false, log: false, units: {}, ...o });
 const write = (series, v) => {
   const p = new URLSearchParams();
   writePriceParams(p, series, v);
@@ -111,4 +111,68 @@ test('store.ts calls the module and holds no copy of the address code', () => {
   assert.ok(/export type \{ PriceDrawerState, PriceView \} from '\.\/priceHash'/.test(store));
   assert.ok(/parsePriceParams\(p\)/.test(store) && /writePriceParams\(p, priceSeries\.value, priceView\.value\)/.test(store));
   for (const gone of ['SERIES_ID', 'ISO_DAY', 'toSec', 'isoDay', "p.set('pf'", "p.set('pr'"]) assert.ok(!store.includes(gone), `store.ts still has ${gone}`);
+});
+
+test('pu: the unit of a series, `<series>.<unit>`, read and written back as it was given', () => {
+  assert.deepEqual(parse('p=copper-m&pu=copper-m.lb').units, { 'copper-m': 'lb' });
+  assert.deepEqual(parse('p=copper-m,brent-m&pu=copper-m.lb,brent-m.t').units, { 'copper-m': 'lb', 'brent-m': 't' });
+  assert.deepEqual(parse('p=copper-m').units, {}, 'a link without pu is every series as published');
+  assert.deepEqual(unitsFromParam(null), {});
+  assert.deepEqual(unitsFromParam(''), {});
+  // round trip, in the order of the chart, through the address as the store writes it
+  for (const units of [{}, { 'copper-m': 'lb' }, { 'copper-m': 'lb', 'brent-m': 't' }, { 'brent-m': 't', 'gold-m': 'g', 'copper-m': 'lb' }]) {
+    const series = ['copper-m', 'brent-m', 'gold-m'];
+    const p = write(series, view({ units }));
+    assert.deepEqual(parsePriceParams(p).units, units);
+    assert.equal(p.get('pu'), unitsToParam(units, series) || null);
+  }
+  assert.equal(write(['copper-m', 'brent-m'], view({ units: { 'brent-m': 't', 'copper-m': 'lb' } })).get('pu'), 'copper-m.lb,brent-m.t', 'the order of the chart');
+  assert.equal(write(['copper-m'], view()).get('pu'), null, 'nothing for the published units');
+  assert.equal(write(['copper-m'], null).get('pu'), null);
+  assert.deepEqual([...write(['copper-m'], view({ units: { 'copper-m': 'lb' }, index: true })).keys()], ['p', 'pf', 'pu']);
+});
+
+test('pu: a unit the series does not have is kept by the parser (the drawer checks it); a part that is not a pair is not', () => {
+  assert.deepEqual(parse('p=copper-m&pu=copper-m.zz').units, { 'copper-m': 'zz' });
+  assert.deepEqual(parse('p=copper-m&pu=copper-m').units, {}, 'no unit');
+  assert.deepEqual(parse('p=copper-m&pu=copper-m.').units, {});
+  assert.deepEqual(parse('p=copper-m&pu=.lb').units, {});
+  assert.deepEqual(parse('p=copper-m&pu=copper-m.l-b').units, {}, 'a unit id is letters and digits');
+  assert.deepEqual(parse('p=copper-m&pu=../x.lb,copper-m.lb').units, { 'copper-m': 'lb' });
+  assert.deepEqual(parse('p=copper-m&pu=a.b.c').units, {}, 'a series id holds no dot');
+  assert.deepEqual(parse('p=copper-m&pu=constructor.lb').units, { constructor: 'lb' }, 'an id that is a name of Object is an id');
+});
+
+test('pu: at most three pairs, and the writer writes only for a series that is in p, only once, only with a unit id', () => {
+  assert.equal(MAX_UNIT_PAIRS, 3);
+  assert.deepEqual(Object.keys(parse('p=a,b,c&pu=a.x,b.y,c.z,d.w').units), ['a', 'b', 'c']);
+  assert.deepEqual(parse('p=a&pu=a.x,a.y').units, { a: 'y' }, 'the last word on a series');
+  // a pu of a series not in p is dropped by the writer: the address never carries a unit for a series that is not charted
+  assert.equal(write(['copper-m'], view({ units: { 'copper-m': 'lb', 'brent-m': 't' } })).get('pu'), 'copper-m.lb');
+  assert.equal(write(['copper-m'], view({ units: { 'brent-m': 't' } })).get('pu'), null);
+  assert.equal(unitsToParam({ a: 'x', b: 'y', c: 'z', d: 'w' }, ['a', 'b', 'c', 'd']), 'a.x,b.y,c.z');
+  assert.equal(unitsToParam({ a: 'x' }, ['a', 'a']), 'a.x');
+  assert.equal(unitsToParam({ a: 'not valid' }, ['a']), '');
+  assert.equal(unitsToParam({}, ['a']), '');
+  assert.equal(unitsToParam({ 'spread:a-b-m': 'x' }, ['spread:a-b-m']), 'spread:a-b-m.x', 'a colon in a series id stays');
+});
+
+test('pu is written as it reads: the store restores the colon and the comma in it as it does in p', () => {
+  const store = read('src/lib/store.ts');
+  const m = /\.replace\((\/\(\^\|&\)\(([a-z|]+)\)=\[\^&\]\*\/g), \(m\) => m\.replace\(\/%3A\/gi, ':'\)\.replace\(\/%2C\/gi, ','\)\)/.exec(store);
+  assert.ok(m, 'the line of the store that restores the colon and the comma is there');
+  const keys = m[2].split('|');
+  for (const k of ['rf', 'p', 'pu']) assert.ok(keys.includes(k), `${k} is restored`);
+  // run it on an address the writer wrote: the comma between two pairs reads as a comma
+  const restore = new Function('h', `return h.replace(${m[1]}, (m) => m.replace(/%3A/gi, ':').replace(/%2C/gi, ','));`);
+  const h = write(['copper-m', 'brent-m'], view({ units: { 'copper-m': 'lb', 'brent-m': 't' } })).toString();
+  assert.ok(h.includes('pu=copper-m.lb%2Cbrent-m.t'), 'the URL encoder writes the comma as %2C');
+  assert.ok(restore(h).includes('pu=copper-m.lb,brent-m.t'));
+  assert.ok(restore(h).includes('p=copper-m,brent-m'));
+});
+
+test('the units are read and written by the module, not by the store', () => {
+  const store = read('src/lib/store.ts');
+  assert.ok(!/unitsFromParam|unitsToParam|'pu'/.test(store), 'store.ts calls parsePriceParams and writePriceParams only');
+  assert.ok(/parsePriceParams\(p\)/.test(store));
 });

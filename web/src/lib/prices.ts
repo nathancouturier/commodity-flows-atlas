@@ -8,6 +8,7 @@ import type { Family, PriceSeries, PriceSeriesMeta } from '../types';
 import { commodityMeta, load } from './data';
 import { FAMILY_LABEL } from './format';
 import { fmtPrice, fmtSeriesValue } from './priceFormat';
+import type { ConvInfo } from './priceUnits';
 import { historyOpen, priceDrawer, commodity } from './store';
 
 /** A spread or ratio is built in the browser from two series of the same frequency: `spread` names the legs. */
@@ -16,7 +17,8 @@ export interface SpreadLegs {
   b: string;
   kind: 'diff' | 'ratio';
 }
-export type PriceMeta = PriceSeriesMeta & { note?: string; spread?: SpreadLegs };
+/** `conv`: the series was converted to another unit in the browser (lib/priceUnits.ts); the published files never carry it. */
+export type PriceMeta = PriceSeriesMeta & { note?: string; spread?: SpreadLegs; conv?: ConvInfo };
 
 export interface LoadedSeries {
   meta: PriceMeta;

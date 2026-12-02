@@ -18,6 +18,8 @@ export interface PriceDrawerState {
   index?: boolean;
   real?: boolean;
   log?: boolean;
+  /** the unit chosen for a series: `{ 'copper-m': 'lb' }` (an address carries it; an open request that leaves it out keeps the drawer's own) */
+  units?: Record<string, string>;
   /** changes on every open request so the drawer re-applies identical requests */
   nonce?: number;
 }
@@ -29,9 +31,38 @@ export interface PriceView {
   index: boolean;
   real: boolean;
   log: boolean;
+  /** the units in force (a conversion that is applied: none while Real prices is on) */
+  units: Record<string, string>;
 }
 
 const SERIES_ID = /^[a-z0-9][a-z0-9:_-]*$/i;
+/** `<series id>.<unit id>`: the id of a series holds no dot; the unit ids are the `id` of the alternatives of data/price-tools/units.json */
+const UNIT_PAIR = /^([a-z0-9][a-z0-9:_-]*)\.([a-z0-9]+)$/i;
+export const MAX_UNIT_PAIRS = 3;
+const own = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
+
+/**
+ * `pu=copper-m.lb,brent-m.t` as `{ 'copper-m': 'lb', 'brent-m': 't' }`: at most three pairs, a pair that is not one is left out. Whether a
+ * series has that unit is the drawer's to check (it holds the file); the address keeps what it was given.
+ */
+export function unitsFromParam(raw: string | null): Record<string, string> {
+  const out: Record<string, string> = {};
+  const pairs = (raw ?? '').split(',').flatMap((part) => {
+    const m = UNIT_PAIR.exec(part);
+    return m ? [[m[1], m[2]]] : [];
+  });
+  for (const [id, alt] of pairs.slice(0, MAX_UNIT_PAIRS)) out[id] = alt;
+  return out;
+}
+
+/** The same written back: the series in the order of the chart, only those the address carries (`series`), at most three; an empty text for none. */
+export function unitsToParam(units: Record<string, string>, series: string[]): string {
+  return series
+    .filter((id, i) => own(units, id) && SERIES_ID.test(id) && /^[a-z0-9]+$/i.test(units[id]) && series.indexOf(id) === i)
+    .slice(0, MAX_UNIT_PAIRS)
+    .map((id) => `${id}.${units[id]}`)
+    .join(',');
+}
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const toSec = (d: string): number => {
   const m = ISO_DAY.exec(d);
@@ -41,8 +72,8 @@ const isoDay = (t: number): string => new Date(t * 1000).toISOString().slice(0, 
 
 /**
  * Price explorer part of a link: `p=<series>[,<series>...]` (empty = the commodity's own series) opens it, with `pr=<from>_<to>`
- * (the period shown, two dates), `pd=<date>` (the date looked up: 2008, 2008-Q3, 2008-03, 2008-03-14) and `pf=` (`i` index to 100,
- * `r` real prices, `l` log scale). Null when the link has no `p`. Series ids are checked against the price index by the drawer.
+ * (the period shown, two dates), `pd=<date>` (the date looked up: 2008, 2008-Q3, 2008-03, 2008-03-14), `pf=` (`i` index to 100,
+ * `r` real prices, `l` log scale) and `pu=` (the unit of a series: `copper-m.lb`). Null when the link has no `p`. Series ids are checked against the price index by the drawer.
  */
 export function parsePriceParams(p: URLSearchParams): PriceDrawerState | null {
   const raw = p.get('p');
@@ -59,6 +90,7 @@ export function parsePriceParams(p: URLSearchParams): PriceDrawerState | null {
     index: flags.includes('i'),
     real: flags.includes('r'),
     log: flags.includes('l'),
+    units: unitsFromParam(p.get('pu')),
   };
 }
 
@@ -69,4 +101,6 @@ export function writePriceParams(p: URLSearchParams, series: string[], v: PriceV
   if (v?.date) p.set('pd', v.date);
   const flags = (v?.index ? 'i' : '') + (v?.real ? 'r' : '') + (v?.log ? 'l' : '');
   if (flags) p.set('pf', flags);
+  const pu = v ? unitsToParam(v.units ?? {}, series) : '';
+  if (pu) p.set('pu', pu);
 }
