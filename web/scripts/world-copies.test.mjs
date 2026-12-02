@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { copyShifts, pathCopies, projectPaths } from '../src/map/copies.ts';
+import { copyShifts, nearestCopyLng, pathCopies, projectPaths } from '../src/map/copies.ts';
 import { WORLD_BOUNDS, fitZoomFor } from '../src/map/camera.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -163,4 +163,45 @@ test('the lanes that continue past 180 degrees are counted, and those that get t
   );
   assert.ok(two.length <= cross.length);
   assert.ok(Number.isFinite(west) && east - west > 300 && east - west < 400);
+});
+
+test('nearestCopyLng: the copy of a longitude that is nearest to the centre, and a tie goes to the greater longitude', () => {
+  const cases = [
+    [142, 0, 142],
+    [142, -170, -218],
+    [-175, 170, 185],
+    [180, 0, 180],
+    [-180, 0, 180],
+    [0, 0, 0],
+    [-5.6, 20, -5.6],
+    [142, 170, 142],
+    [142, 400, 502],
+    [-142, 0, -142],
+    [-142, 181, 218],
+    [-142, 37, -142],
+    [-142, 38, 218],
+  ];
+  for (const [lng, centre, want] of cases) assert.equal(nearestCopyLng(lng, centre), want, `${lng} with centre ${centre}`);
+  // whatever the case, the result is a copy of the longitude (a multiple of 360 away) and no other copy is nearer to the centre
+  for (let lng = -180; lng <= 180; lng += 7.5) {
+    for (let centre = -540; centre <= 540; centre += 13) {
+      const got = nearestCopyLng(lng, centre);
+      assert.equal(Math.abs(Math.round((got - lng) / 360) * 360 - (got - lng)) < 1e-9, true, `${lng}/${centre} is a copy`);
+      assert.ok(Math.abs(got - centre) <= 180 + 1e-9, `${lng}/${centre}: within half a world of the centre`);
+    }
+  }
+  assert.ok(!Object.is(nearestCopyLng(0, 0), -0), 'no negative zero');
+});
+
+test('the chokepoint markers are put back where a fresh load puts them when the camera comes to rest (the given longitude while it is on screen, else the copy nearest to the centre)', () => {
+  const src = fs.readFileSync(path.join(here, '../src/map/modules/chokepoints.ts'), 'utf8');
+  assert.match(src, /import \{ nearestCopyLng \} from '\.\.\/copies';/);
+  const at = src.indexOf("m.on('moveend', () => {");
+  assert.ok(at > 0, 'a moveend handler');
+  const handler = src.slice(at, src.indexOf('});', at));
+  assert.match(handler, /syncCopies\(\)/);
+  const fn = src.slice(src.indexOf('const syncCopies = () => {'), at);
+  assert.match(fn, /onScreen \? lng : nearestCopyLng\(lng, centre\)/);
+  assert.match(fn, /new maplibregl\.Marker\(\{ element: entry\.el, anchor: 'center' \}\)\.setLngLat\(\[want, lat\]\)\.addTo\(m\)/);
+  assert.ok(fn.indexOf('entry.marker.remove()') < fn.indexOf('new maplibregl.Marker'), 'the old marker leaves before the new one is added');
 });

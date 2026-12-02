@@ -9,7 +9,7 @@ import { baseStyle } from './basemap';
 import { WORLD_BOUNDS, MAX_ZOOM, SCALE_MIN_ZOOM, cameraLimits, canvasSizeOf, centerForPadding, firstViewState, paddingToClear } from './camera';
 import { ResetViewControl } from './resetControl';
 import { installLabels } from './labels';
-import { landFlowBefore } from './labelRules';
+import { landFlowBefore, raiseSeaLines } from './labelRules';
 import { FlowOverlay, type FlowPath } from './flowOverlay';
 import { load, countryName, countries } from '../lib/data';
 import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, panelCollapsed, select, selection } from '../lib/store';
@@ -271,6 +271,18 @@ function markerOrIconUnder(m: MLMap, e: MapMouseEvent): boolean {
   return ids.length > 0 && m.queryRenderedFeatures(e.point, { layers: ids }).length > 0;
 }
 
+/** The hit layer of every line set, in the order the sets were created (not the order they are drawn in). */
+const lineHitLayers: string[] = [];
+
+/**
+ * The hit layer of the line set that is drawn topmost under the pointer, or null. Every hit layer has its own handlers and MapLibre calls
+ * them all, one after the other, in the order they were registered, which is the order the files arrived in: only the topmost set answers.
+ */
+function topLineHit(m: MLMap, e: MapMouseEvent): string | null {
+  const ids = lineHitLayers.filter((l) => m.getLayer(l));
+  return m.queryRenderedFeatures(e.point, { layers: ids })[0]?.layer.id ?? null;
+}
+
 function ensureLineSet(m: MLMap, key: string) {
   if (lineSets.has(key)) return;
   lineSets.add(key);
@@ -347,6 +359,9 @@ function ensureLineSet(m: MLMap, key: string) {
     paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 },
   });
   registerInteractiveLayer(hit);
+  lineHitLayers.push(hit);
+  // routes lie over lanes whichever file arrived first
+  raiseSeaLines(m);
 
   let hoverFeature: string | number | undefined;
   const unhover = () => {
@@ -356,8 +371,8 @@ function ensureLineSet(m: MLMap, key: string) {
   m.on('mousemove', hit, (e) => {
     const f = e.features?.[0];
     if (!f) return;
-    if (markerOrIconUnder(m, e)) {
-      // the marker or icon on top owns the tooltip
+    if (markerOrIconUnder(m, e) || topLineHit(m, e) !== hit) {
+      // the marker or icon on top owns the tooltip, and of the lines under the pointer the one drawn on top
       unhover();
       hoverLayers.delete(hit);
       return;
@@ -380,6 +395,8 @@ function ensureLineSet(m: MLMap, key: string) {
   m.on('click', hit, (e) => {
     const p = e.features?.[0]?.properties as LineFeatureProps | undefined;
     if (!p) return;
+    // an icon or a marker under the pointer opens its own page (its handler), as it owns the hover; of two lines the top one opens
+    if (markerOrIconUnder(m, e) || topLineHit(m, e) !== hit) return;
     if (p.kind === 'route' || p.kind === 'alt') select({ kind: 'route', id: p.id.replace(/:alt$/, '') });
     else if (p.kind === 'lane') select({ kind: 'lane', id: p.id });
     else if (p.kind === 'land' && p.to) select({ kind: 'country', id: p.to });
@@ -418,10 +435,6 @@ export function setLineSet(key: string, features: Feature<LineString, LineFeatur
       }));
     overlay?.setPaths(key, paths);
   });
-}
-
-export function setParticlesVisible(v: boolean) {
-  overlay?.setVisible(v);
 }
 
 // ---------------------------------------------------------------- camera

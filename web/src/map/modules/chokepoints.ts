@@ -11,6 +11,7 @@ import { effect, signal } from '@preact/signals';
 import maplibregl, { type Map as MLMap } from 'maplibre-gl';
 import type { Chokepoint } from '../../types';
 import { setMarkerHover } from '../controller';
+import { nearestCopyLng } from '../copies';
 import { registerLayerModule } from '../layers';
 import { hovered, laneVia, layers, routeVia, select, selection } from '../../lib/store';
 import { sourceLabel, sources } from '../../lib/data';
@@ -89,7 +90,32 @@ registerLayerModule((m: MLMap) => {
       el.style.setProperty('--cp-tap', `${Math.max(-4, Math.min(8, nn / 2 - 8))}px`);
     });
   };
-  m.on('moveend', syncTap);
+
+  // A marker keeps the screen position it had last and, on a map wider than the world (a tablet at the lowest zoom), moves to the copy of
+  // the world nearest to it: after the camera has been over the Pacific it stays on that copy for good. When the camera comes to rest a
+  // marker that is not where a fresh load puts it is replaced by a new one, which has no past position. A new marker stays on the longitude
+  // it is given while that is on the screen (the first view is centred west of the Pacific, where both copies of a strait are in view and the
+  // given one is the one shown), and otherwise goes to the copy nearest to the centre.
+  const syncCopies = () => {
+    const centre = m.getCenter().lng;
+    const canvas = m.getCanvas();
+    for (const entry of entries.values()) {
+      const [lng, lat] = entry.c.at;
+      const at = m.project([lng, lat]);
+      const onScreen = at.x >= 0 && at.y >= 0 && at.x <= canvas.clientWidth && at.y <= canvas.clientHeight;
+      const want = onScreen ? lng : nearestCopyLng(lng, centre);
+      if (Math.abs(entry.marker.getLngLat().lng - want) < 1e-6) continue;
+      const focused = document.activeElement === entry.el;
+      // the old marker goes first: it takes the element out of the page, which the new one puts back
+      entry.marker.remove();
+      entry.marker = new maplibregl.Marker({ element: entry.el, anchor: 'center' }).setLngLat([want, lat]).addTo(m);
+      if (focused) entry.el.focus({ preventScroll: true });
+    }
+  };
+  m.on('moveend', () => {
+    syncCopies();
+    syncTap();
+  });
 
   /** (Re)create markers when the chokepoint catalogue arrives. */
   effect(() => {

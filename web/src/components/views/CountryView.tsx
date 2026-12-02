@@ -16,6 +16,7 @@ import { passagesText } from '../LaneTable';
 import { EventList } from '../EventList';
 import { publisher, useFreightCatalogue, useLoaded } from './shared';
 import { InfraList } from './InfraList';
+import { joinRowNotes } from './rowNote';
 import { BalanceBlock, BasketBlock, EuLink, FoldSection, FreightBlock, GapNotes, OperatorsBlock, entryAt, entryTrend, entryTrendTitle, unrecorded } from './CountryBlocks';
 import '../../styles/lane-table.css';
 import '../../styles/tables-by-year.css';
@@ -135,7 +136,7 @@ function EntryList(props: { rows: ProfileEntry[]; p: CountryProfile; showUsd?: b
 const byUsd = (a: ProfileEntry, b: ProfileEntry) => (b.usd ?? -1) - (a.usd ?? -1);
 
 /** The note under a line: the words of the History year, the line's own note and the warning of its table. */
-const rowNote = (x: { note: string | null }, e: ProfileEntry) => [x.note, e.n, e.warn].filter(Boolean).join('. ');
+const rowNote = (x: { note: string | null }, e: ProfileEntry) => joinRowNotes([x.note, e.n, e.warn]);
 
 /** Seaborne lanes touching a country, across the lane files of its profile commodities (or of the selected commodity). */
 function CountryLanes({ id, p }: { id: string; p: CountryProfile }) {

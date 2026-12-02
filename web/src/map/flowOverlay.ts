@@ -31,9 +31,8 @@ export class FlowOverlay {
   private t0 = performance.now();
   private motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   private reduced = this.motionQuery.matches;
-  /** a frame must be drawn although nothing moved (first frame, setting changed, shown again, resized) */
+  /** a frame must be drawn although nothing moved (first frame, setting changed, tab shown again, resized) */
   private repaint = true;
-  private visible = true;
 
   constructor(private map: MLMap) {
     this.canvas = document.createElement('canvas');
@@ -81,12 +80,6 @@ export class FlowOverlay {
     this.on('paths');
   }
 
-  setVisible(v: boolean) {
-    this.visible = v;
-    this.canvas.style.display = v ? '' : 'none';
-    if (v) this.on('shown');
-  }
-
   private resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const { clientWidth: w, clientHeight: h } = this.map.getContainer();
@@ -109,7 +102,7 @@ export class FlowOverlay {
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
     // under reduced motion the particles stand still: a still frame is drawn once, not on every animation frame
-    const step = frameStep({ visible: this.visible, reduced: this.reduced, dirty: this.dirty, repaint: this.repaint });
+    const step = frameStep({ reduced: this.reduced, dirty: this.dirty, repaint: this.repaint });
     if (step.project) this.project();
     this.repaint = step.repaint;
     if (step.draw) this.draw((performance.now() - this.t0) / 1000);
