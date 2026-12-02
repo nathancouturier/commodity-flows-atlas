@@ -3047,10 +3047,11 @@ These are choices made without the owner, listed in PROGRESS.md.
 
 A person who cannot see the canvas and the charts, or who uses only a keyboard, gets what the browser exposes of them: roles,
 names, descriptions and the place where the focus goes. This section says what the atlas adds for that person, what it does
-not, what was measured and what was not. Nothing of it is visible: the added texts are visually hidden, nothing is stored in
-the browser, and no data file, source or scheduled job is involved. `web/scripts/a11y-source.test.mjs` reads this section and
-fails if a name, a role or a figure written here is no longer the one the code holds; `web/scripts/chart-text.test.mjs` and
-`web/scripts/announce.test.mjs` test the two modules that write the sentences against every series file the site publishes.
+not, what was measured and what was not. The added texts are visually hidden, except one sentence in the About window's "Known
+limits"; nothing is stored in the browser, and no data file, source or scheduled job is involved.
+`web/scripts/a11y-source.test.mjs` reads this section and fails if a name, a role or a figure written here is no longer the one
+the code holds; `web/scripts/chart-text.test.mjs` tests the paragraph and the table against every lane, route, passage and port
+file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs and on the vessel-class file.
 
 - **What is described.** The summary of a chart is one paragraph that `web/src/lib/chartText.ts` computes in the browser from the
   points the chart draws, over the window it shows (the range button in force), in the chart's own number and date formats,
@@ -3133,7 +3134,7 @@ fails if a name, a role or a figure written here is no longer the one the code h
   which prints what the browser exposes and asserts nothing. **No screen reader was used, and Firefox and Safari were not run**:
   every statement above is about what the browser exposes, not about what a person hears. The rows of the port table are laid out
   with `display: contents`, a known weak point in Safari, which was not measured. The roles used are `img`, `status`, `group`,
-  `application` and `table`, as WAI-ARIA 1.2 defines them (the W3C Recommendation, https://www.w3.org/TR/wai-aria-1.2/, read on
+  `application`, `table` and `button`, as WAI-ARIA 1.2 defines them (the W3C Recommendation, https://www.w3.org/TR/wai-aria-1.2/, read on
   1 December 2026); none of its sentences is quoted here.
 - **What is left on purpose.** Tables for the weekly and price charts (a few hundred to thousands of rows, past the guard; their
   CSV file is the full table); a chart with a keyboard cursor; the ticks of the History bar, which stay in the tab order beside

@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { MAX_TABLE_ROWS } from '../src/lib/chartText.ts';
+import { MAX_TABLE_ROWS, facts, summary } from '../src/lib/chartText.ts';
 import { OPENED_AFTER_MS, SETTLE_CAP_MS } from '../src/lib/announce.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -139,21 +139,65 @@ test('the summary of a chart is a paragraph after the image, exposed, read in or
   assert.match(src('components/PriceDrawer.tsx'), /summary=\{false\}/);
 });
 
-test('the words of the summary are the readout\'s own: the same number and date formats', () => {
+/** The two memos of TimeChart that write words, each cut at its own markers: a line the summary and the table both hold must be read in the block that speaks of it. */
+function wordBlocks() {
   const t = src('components/charts/TimeChart.tsx');
-  assert.match(t, /num: \(v, i\) => \(props\.readoutFormat \? props\.readoutFormat\(v\) : fmtEst\(v, !!props\.estimated\?\.\[i\]\)\)/);
-  assert.match(t, /numTotal: \(v\) => \(props\.readoutFormat \? props\.readoutFormat\(v\) : fmt\(v\)\)/);
-  assert.match(t, /date: \(t\) => fmtTime\(t, xf\)/);
+  const once = (marker) => {
+    const at = t.indexOf(marker);
+    assert.ok(at >= 0 && t.indexOf(marker, at + 1) < 0, `TimeChart.tsx holds ${marker} exactly once`);
+    return at;
+  };
+  const a = once('const text = useMemo(');
+  const b = once('const tab = useMemo(');
+  const c = once('return (\n    <div class="tc">');
+  assert.ok(a < b && b < c, 'the summary memo, the table memo and the markup come in this order');
+  return { t, text: t.slice(a, b), tab: t.slice(b, c) };
+}
+
+test('the words of the summary are the readout\'s own: the same number and date formats, inside the summary\'s own block', () => {
+  const { t, text } = wordBlocks();
+  assert.ok(text.length > 200, 'the summary block is there');
+  assert.ok(text.includes("num: (v, i) => (props.readoutFormat ? props.readoutFormat(v) : fmtEst(v, !!props.estimated?.[i])),"), 'the summary writes a value as the readout does');
+  assert.ok(text.includes('numTotal: (v) => (props.readoutFormat ? props.readoutFormat(v) : fmt(v)),'), 'the summary writes a total as the readout does');
+  assert.ok(text.includes('date: (t) => fmtTime(t, xf),'), 'the summary writes a date as the readout does');
   // the readout writes a value and a total with the same expressions
   assert.match(t, /props\.readoutFormat \? props\.readoutFormat\(s\.values\[i\]\) : fmtEst\(s\.values\[i\], !!props\.estimated\?\.\[i\]\)/);
   assert.match(t, /props\.readoutFormat \? \(series\.some\(\(s\) => s\.values\[i\] != null\) \? props\.readoutFormat\(total\) : '—'\) : fmt\(total\)/);
   // a stack has a total in the words exactly when it has one in the readout
-  assert.match(t, /total: !!stacked && props\.showTotal !== false/);
+  assert.ok(text.includes('total: !!stacked && props.showTotal !== false,'), 'the summary has a total when the stack does');
+});
+
+test('the summary follows the window the chart shows: the points of the window, from the scale that uPlot reports once it is loaded', () => {
+  const { text } = wordBlocks();
+  // the window is the one of the chart (win) when it belongs to the points drawn now, else the one the props ask for
+  assert.ok(text.includes('let w: [number, number] = win && win.x === x ? win.w : [xMin, xMax];'), 'the window of the summary is the chart\'s own, for these points');
+  assert.ok(text.includes('const ix = windowOf(x, w[0], w[1]);'), 'the points of the window');
+  assert.ok(text.includes('from: ix ? ix[0] : 0,'), 'the summary starts at the first point of the window');
+  assert.ok(text.includes('to: ix ? ix[1] : -1,'), 'the summary ends at the last point of the window');
+  // a window with no point says "No values.", it is not widened to the whole series
+  assert.doesNotMatch(text, /from: 0,|to: x\.length - 1,/);
+  // and the memo is made again when the window moves
+  assert.match(text, /\[wantText, win, x, series,/);
 });
 
 test('the weekly charts say "week of" before every date; no other chart does', () => {
   for (const f of ['components/views/ChokepointView.tsx', 'components/views/PortTrafficSection.tsx']) assert.match(src(f), /height=\{190\}\n\s*datePrefix="week of "\n/, f);
   for (const [file, text] of ALL) if (!/ChokepointView|PortTrafficSection/.test(file)) assert.doesNotMatch(text, /datePrefix=/, file);
+});
+
+test('the units of the weekly charts and the estimate flag of the lane history are the callers\' own, written where the chart is made', () => {
+  // the passage chart: a volume is in Mt/day, a count in vessels/day (the summary says the unit after every value)
+  const choke = src('components/views/ChokepointView.tsx');
+  assert.equal(choke.match(/unit=\{chart\.vol \? /g)?.length, 1);
+  assert.ok(choke.includes("unit={chart.vol ? 'Mt/day' : 'vessels/day'}"), 'a volume chart says Mt/day and a count chart says vessels/day');
+  // the port chart: a count of calls, or an estimated tonnage, per week
+  const port = src('components/views/PortTrafficSection.tsx');
+  assert.ok(port.includes("const CHART_UNIT: Record<Measure, string> = { calls: 'calls/week', exports: 'kt/week, estimate', imports: 'kt/week, estimate' };"), 'the units of the port chart');
+  assert.ok(port.includes('unit={CHART_UNIT[measure]}'), 'the port chart takes its unit from CHART_UNIT');
+  // an atlas file is all estimate: the lane history says so (two significant digits in the readout, "Atlas estimate" in the words)
+  const lane = src('components/views/LaneView.tsx');
+  assert.equal(lane.match(/<HistoryChart\b/g)?.length, 1);
+  assert.ok(lane.includes("allEst={file.s === 'atlas'}"), 'the lane history knows that a file of the atlas is an estimate');
 });
 
 test('the module that writes the summary imports nothing and keeps nothing', () => {
@@ -533,6 +577,11 @@ test('the table behind an annual chart is a plain table in a clipped wrapper: no
   // the first column of a row is its header; the cells carry no class: .num would load the mono face before the chart draws its axis labels
   assert.match(t, /<th scope="row"/);
   assert.match(t, /<td key=\{k\}>\{c\}<\/td>/);
+  // the branch itself: the first cell of a row (k === 0) is the th scope="row", every other cell is a td
+  const branch = elements(t, 'tbody')[0]?.inner.replace(/\s+/g, ' ');
+  assert.ok(branch, 'the body of the table is there');
+  assert.ok(branch.includes('{r.map((c, k) => k === 0 ? ( <th scope="row" key={k}> {c} </th> ) : ( <td key={k}>{c}</td> ), )}'), 'the first cell of a row is its header, the others are data cells');
+  assert.equal(t.match(/scope="row"/g)?.length, 1, 'one row header');
   assert.doesNotMatch(t, /class="num"|class=\{/);
 });
 
@@ -572,12 +621,14 @@ test('the table follows the summary of the chart, before the footer line, and us
   assert.match(t, /head: xf === 'year' \? 'Year' : 'Date'/);
   assert.match(t, /label: props\.unit \? `\$\{s\.label\}, \$\{props\.unit\}` : s\.label/);
   // the same number and date expressions as the readout and the summary
-  const tab = t.slice(t.indexOf('const tab = useMemo('), t.indexOf('return (\n    <div class="tc">'));
+  const { tab } = wordBlocks();
   assert.ok(tab.length > 100);
-  assert.match(tab, /num: \(v, i\) => \(props\.readoutFormat \? props\.readoutFormat\(v\) : fmtEst\(v, !!props\.estimated\?\.\[i\]\)\)/);
-  assert.match(tab, /numTotal: \(v\) => \(props\.readoutFormat \? props\.readoutFormat\(v\) : fmt\(v\)\)/);
-  assert.match(tab, /date: \(t\) => fmtTime\(t, xf\)/);
-  assert.match(tab, /total: !!stacked && props\.showTotal !== false/);
+  assert.ok(tab.includes("num: (v, i) => (props.readoutFormat ? props.readoutFormat(v) : fmtEst(v, !!props.estimated?.[i])),"), 'the table writes a value as the readout does');
+  assert.ok(tab.includes('numTotal: (v) => (props.readoutFormat ? props.readoutFormat(v) : fmt(v)),'), 'the table writes a total as the readout does');
+  assert.ok(tab.includes('date: (t) => fmtTime(t, xf),'), 'the table writes a date as the readout does');
+  assert.ok(tab.includes('total: !!stacked && props.showTotal !== false,'), 'the table has a total when the stack does');
+  // the table lists every point: it takes no window
+  assert.doesNotMatch(tab, /\bfrom:|\bto:|\bwin\b/);
   // still one image, one paragraph, no second scrolling region and no colour of its own
   assert.equal(t.match(/role="img"/g)?.length, 1);
   assert.equal([...t.matchAll(/<p class="sr-only">/g)].length, 1);
@@ -664,6 +715,21 @@ test('METHODOLOGY holds a section on what assistive technology gets, and it says
   has('"against the <year> average"', 'the hidden words of the monthly table');
   assert.match(src('components/EnergyMonthly.tsx'), /against the \{base\} average: /);
   has('"week of <date>"', 'the date of a weekly chart');
+
+  // the rules of the paragraph that the section states, each tied to the code that makes it true
+  // (1) of equal values the earliest is named: the lowest and the highest of 2, 1, 3, 1, 3 are the first 1 and the first 3
+  has('of equal values the earliest is named', 'the rule of a tie');
+  const tie = facts([2, 1, 3, 1, 3]);
+  assert.deepEqual([tie.low?.i, tie.high?.i], [1, 2], 'the earliest of equal values is the one named');
+  // (2) "Latest" is the last point with a value, not the last point
+  has('"Latest" is the last point with a value, not the last point', 'the rule of the latest value');
+  const words = summary({ x: [0, 86400, 2 * 86400], series: [{ label: 'v', values: [1, 2, null] }], num: (v) => `<${v}>`, numTotal: String, date: (t) => `d${t / 86400}` });
+  assert.match(words, /Latest <2> \(d1\)\./, 'the latest value is the last one that is there');
+  assert.doesNotMatch(words, /d2/, 'the point with no value is not named');
+  // (3) no summary for the price chart: the chart is asked for none, and the chart honours the request
+  has('There is no summary for the price chart', 'the price chart has no summary');
+  assert.match(src('components/PriceDrawer.tsx'), /summary=\{false\}/);
+  assert.match(src('components/charts/TimeChart.tsx'), /const wantText = props\.summary !== false && /);
 
   // what is said not to be claimed, in words that do not claim it
   assert.match(section, /No conformance to WCAG or to any other standard is claimed/);
