@@ -2789,6 +2789,17 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   length is right, so none is drawn: the bar appears from zoom 4 (`SCALE_MIN_ZOOM` in `web/src/map/camera.ts`), an Atlas
   convention. On a phone the middle of the canvas is behind the sheet, a few degrees of latitude from the middle of
   the part of the map that stays in view, and the bar still reads the middle of the canvas.
+- **What the first view says.** The About window's first tab opens on what the atlas is: the sentence of `web/src/lib/intro.ts`
+  (one source, which is also the sentence the page shows with scripts off), then a line of counts of commodities, freight routes,
+  vessel classes, chokepoints and infrastructure assets, then a sentence on where the freight is in the interface. The counts are
+  read from the files the map has already loaded and are the same counts as Search's "Browse by kind", as of the release
+  (`scopeLine` in `web/src/lib/scope.ts`; discontinued routes are counted as Search counts them, an asset is counted once per type
+  and identifier, and a list that has not arrived leaves its noun out of the line, and the line itself when none has). The line
+  never counts lanes or prices and carries no year: the years and sources of the data are in the Data freshness tab. Nothing on
+  the opening screen tells the visitor what to do, so the answer to "where is the freight" is in the About window, which the
+  visitor opens. The order of the tab (what the atlas is before the news) and the fourth bullet under "What it does not do" (no
+  freight rates are printed; the voyage calculator works on figures the visitor types) are a choice made without the owner, listed
+  in PROGRESS.md.
 
 ## 15. The map: boundaries and territories
 
