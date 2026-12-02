@@ -132,7 +132,7 @@ button {
   top: var(--gap);
   left: var(--gap);
   right: var(--gap);
-  z-index: 10;
+  z-index: 14;
   display: flex;
   align-items: center;
   gap: var(--gap);
@@ -1342,6 +1342,7 @@ button {
 
 .route-group > summary::before {
   content: '▸';
+  content: '▸' / '';
   font-size: 9px;
   color: var(--ink-3);
   transition: transform var(--t-fast);

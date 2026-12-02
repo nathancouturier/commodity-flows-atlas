@@ -45,7 +45,8 @@ It does not cover data. Data files kept in the repository follow the terms of th
   Industry, Science and Resources' Resources and Energy Quarterly (CC BY 4.0), all three credited below; `wna_uranium.json` is World Nuclear Association data
   (terms to be confirmed); `adjacency.json` is derived from Natural Earth ("in the public domain", as its terms of use say); `geom_cache.json` and
   `route_cache.json` hold computed routes (see the next section); `trade_checks.json` holds the findings of the atlas's
-  checks, which quote CEPII BACI, USDA PSD, EIA, USGS and IMF PortWatch figures under the terms of each.
+  checks, which quote CEPII BACI, USDA PSD, EIA, USGS and IMF PortWatch figures under the terms of each. `source_editions.json` records the version, the date of last update and the header text that CEPII's page and the FAO's two bulk files give, with where and when each
+  was read: dates the publishers state, noted by the atlas for the citations their terms ask for.
 
 ## The atlas's own figures: CC BY 4.0
 
@@ -417,7 +418,9 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
 - **U.S. Energy Information Administration, USGS, USDA**: U.S. Government publications, public domain; EIA asks for an
   acknowledgment that carries the publication date: its "Copyrights and Reuse" page (https://www.eia.gov/about/copyrights_reuse.php,
   read 25 November 2026) says "you should use an acknowledgment, which includes the publication date, such as: "Source: U.S. Energy
-  Information Administration (Oct 2008)."" The date is shown on the dated source lines of the pages and, for the sources updated on a
+  Information Administration (Oct 2008)."" The USGS states, on its page https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  (read 25 November 2026): "USGS-authored or produced data and information are considered to be in the U.S. Public Domain."; the same page asks that
+  "proper credit be given" and says that some material on the USGS sites is not in the public domain. The date is shown on the dated source lines of the pages and, for the sources updated on a
   schedule, as "Data to" and "Last successful update" in the About window. The EIA material used includes the International
   Energy Data, the country analysis briefs (refinery towns and ports of entry of the gateway tables, the Saudi coast
   rule), the company-level crude and products imports, the refinery capacity report and the natural gas data, and the
@@ -683,6 +686,10 @@ reuse. Terms to be confirmed.
 Not investment advice. Routes, lanes and distances are schematic and must not be used for navigation. The data are
 provided as is, without warranty of any kind. The full text is in the "Disclaimer" section of
 [README.md](README.md) and in the About window of the site.
+
+The pages that the build writes for the commodities, the passages and the vessel classes, and the sitemap that lists them, repeat figures of the
+app, carry the same publisher and year beside each figure, and are covered by the same notices as the app. They leave out any figure whose terms
+are not settled (the rule is in METHODOLOGY.md, section 18).
 
 A report opened through the site is a public issue of the repository under GitHub's terms: the site sends nothing to
 GitHub until the visitor clicks "Report an error", and then only the address of the page, what is selected on it, its

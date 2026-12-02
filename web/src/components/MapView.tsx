@@ -3,6 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { initMap } from '../map/controller';
 import { installLayers } from '../map/layers';
 import { layers, mapFailed, mapNotice } from '../lib/store';
+import { MapSummary } from './Status';
 
 /** The map is the page's <main> landmark; it comes last in the DOM so the controls are reached first by keyboard. */
 export function MapView() {
@@ -20,6 +21,10 @@ export function MapView() {
   return (
     <main id="map" class="map-main" aria-label="Map">
       <div ref={ref} class="map-root" role="application" aria-label="World map of commodity flows" />
+      {/* hidden on purpose: the canvas points to it (aria-describedby), so it is read once, when the canvas takes the focus */}
+      <p id="map-summary" class="sr-only" aria-hidden="true">
+        <MapSummary />
+      </p>
       {notice && (
         <div class="map-notice glass" role="status">
           {notice}

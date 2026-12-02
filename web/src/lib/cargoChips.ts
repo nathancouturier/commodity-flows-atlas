@@ -1,5 +1,5 @@
 /**
- * The label of a cargo chip that stands for one product of a commodity page (package FNCE, review of FNCC; GV7B.4): a lane or a generated
+ * The label of a cargo chip that stands for one product of a commodity page: a lane or a generated
  * route of ammonia, UAN, phosphoric acid or coke carries the page's id ("urea", "met-coal"), and the chip would read "Urea & nitrogen"
  * for a cargo of ammonia. The chip is labelled with the group's own name when the cargo is one group and the page has more than one
  * group, and it still opens the page: the first group of a page is labelled like its siblings (a ferro-chromium route read "Ferro-alloys"
@@ -12,7 +12,7 @@ export type ChipLabels = Record<string, string>;
  * The group that stands for the whole of its page, which keeps the page's name: the coal of the two coal pages (the page is named by the
  * grade, the group is all coal) and the crop of "Rapeseed & canola" (canola is the same seed). Any other group of a page that has several
  * is named: "Urea" on "Urea & nitrogen", "Pig iron" on "Pig iron & DRI", "Bauxite" on "Bauxite & alumina", "Potassium chloride" on "Potash"
- * (the page holds the sulphate too). Decided by reading the groups of the pages of data/commodities/index.json (FNCG).
+ * (the page holds the sulphate too). Decided by reading the groups of the pages of data/commodities/index.json.
  */
 export const WHOLE_PAGE: Record<string, string> = { 'thermal-coal': 'coal', 'met-coal': 'coal', rapeseed: 'rapeseed' };
 

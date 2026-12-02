@@ -87,13 +87,16 @@ function Block({ doc, name, note }: { doc: PortTraffic; name: string; note?: str
         view={win.current}
         onRange={(min, max) => { win.current = { min, max }; }}
         height={190}
+        datePrefix="week of "
         ariaLabel={`${doc.name} weekly ${measure === 'calls' ? 'port calls' : `estimated ${measure} tonnes`}`}
       />
       <div class="pt-tab" role="table" aria-label="Sums of the last 52 weeks">
-        <span role="columnheader" />
-        <span class="pt-h" role="columnheader">Calls</span>
-        <span class="pt-h" role="columnheader">Exports (est.)</span>
-        <span class="pt-h" role="columnheader">Imports (est.)</span>
+        <div class="pt-row" role="row">
+          <span role="columnheader" />
+          <span class="pt-h" role="columnheader">Calls</span>
+          <span class="pt-h" role="columnheader">Exports (est.)</span>
+          <span class="pt-h" role="columnheader">Imports (est.)</span>
+        </div>
         {rows.map(([s, label]) => (
           <div class="pt-row" role="row" key={label}>
             <span class="pt-k" role="rowheader">{label}</span>
@@ -137,13 +140,23 @@ export default function PortTrafficSection({ id, name, note }: { id: string; nam
     () => loadPortTraffic(id).then((doc) => ({ doc }), () => ({ doc: null, failed: true as const })),
     [id],
   );
-  if (!got) return null;
-  if (got.failed)
-    return (
-      <Section title={TITLE}>
-        <div class="muted small">Weekly port traffic is not available.</div>
-      </Section>
-    );
-  if (!got.doc || weekCount(got.doc) < 1) return null;
-  return <Block key={id} doc={got.doc} name={name} note={note} />;
+  // the status region is in the page, empty, before the file answers: a region that arrives with its text is announced unreliably.
+  // When the load fails it takes the place and the look of the block's section (the title is not read twice: the message names the block)
+  const failed = !!got?.failed;
+  const shown = got && !got.failed && got.doc && weekCount(got.doc) >= 1 ? got.doc : null;
+  return (
+    <>
+      <div role="status" class={failed ? 'section' : undefined}>
+        {failed && (
+          <>
+            <h3 class="section-title" aria-hidden="true">
+              <span>{TITLE}</span>
+            </h3>
+            <div class="muted small">Weekly port traffic is not available.</div>
+          </>
+        )}
+      </div>
+      {shown && <Block key={id} doc={shown} name={name} note={note} />}
+    </>
+  );
 }

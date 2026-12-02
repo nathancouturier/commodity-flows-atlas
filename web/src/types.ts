@@ -46,6 +46,8 @@ export interface Source {
   released?: string;
   /** the date a page says it was last updated, "YYYY-MM-DD" */
   pageUpdated?: string;
+  /** the citation the publisher's terms ask for, built by the registry's writer from facts the repository records; absent when a fact its format needs is recorded nowhere */
+  cite?: string;
 }
 
 /** A ranked country table (production, reserves, exports...). Shares are computed against `world`. */

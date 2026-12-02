@@ -648,3 +648,32 @@ test('the vessel page prints the constraints and each canal through the page lin
   assert.match(view, /<PagesLine pages=\{v\.canalsSrc\?\.panama\} \/>/);
   assert.doesNotMatch(view, /s="sca-rules"|s="pca-vessel-requirements"|<SourceLine s=\{v\.s\} \/>/, 'no source line with a generic name under the blocks');
 });
+
+test('every tile of the price figure carries the source and the year that "Copy citation" reads', () => {
+  const view = text('components/PriceFigure.tsx');
+  // each opening tag of a `kpi` tile, up to its closing bracket (a `>` inside a template string of an attribute is not one: the tag is read attribute by attribute)
+  const tiles = [];
+  for (const m of view.matchAll(/<div\s+class="kpi"/g)) {
+    let i = m.index + m[0].length;
+    let depth = 0;
+    let quote = '';
+    for (; i < view.length; i++) {
+      const c = view[i];
+      if (quote) {
+        if (c === quote && view[i - 1] !== '\\') quote = '';
+      } else if (c === '"' || c === "'" || c === '`') quote = c;
+      else if (c === '{') depth++;
+      else if (c === '}') depth--;
+      else if (c === '>' && depth === 0) break;
+    }
+    tiles.push(view.slice(m.index, i + 1));
+  }
+  assert.ok(tiles.length >= 2, `${tiles.length} tiles`);
+  for (const tag of tiles) {
+    assert.match(tag, /\bdata-src=\{m\.s\}/, `a tile without data-src: ${tag.slice(0, 80)}`);
+    assert.match(tag, /\bdata-y=\{st\.last\.t\.slice\(0, 4\)\}/, `a tile without data-y: ${tag.slice(0, 80)}`);
+  }
+  // the tile of the change on one year is among them, and the allowance for it is gone
+  assert.ok(tiles.some((t) => /Change of /.test(t)), 'the tile of the change is read');
+  assert.ok(!/Change on one year|Change on previous year/.test(fs.readFileSync(path.join(here, 'provenance-allow.json'), 'utf8')), 'no allowance is left for the tile of the change');
+});

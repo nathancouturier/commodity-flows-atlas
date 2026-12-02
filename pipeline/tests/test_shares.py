@@ -430,6 +430,18 @@ class Routes(unittest.TestCase):
         r = self.routes()["TC15"]
         self.assertIn("cape-good-hope", r["alt"]["via"])
 
+    def test_corridor_share_note_says_the_figures_are_not_additive(self):
+        # the note of a corridor share tells a fact, not the reader what to do (the owner's rule on the interface texts)
+        sentence = "Routes that share a country pair show the same tonnes; the figures of such routes are not additive"
+        seen = 0
+        for r in load_json(os.path.join(FREIGHT, "routes.json")):
+            fs = [x["f"] for x in r.get("shares", [])] + ([r["shareCommodity"]] if r.get("shareCommodity") else [])
+            for f in fs:
+                self.assertTrue(f["n"].endswith(sentence), r["id"])
+                self.assertNotRegex(f["n"], r"\bdo not\b|\bmust not\b", r["id"])
+                seen += 1
+        self.assertGreater(seen, 100)
+
     def test_class_share_basis(self):
         rs = self.routes()
         with_class = [r for r in rs.values() if r.get("shareClass")]

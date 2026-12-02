@@ -3140,6 +3140,21 @@ WORLDSTEEL_LICENCE = ("Copyright World Steel Association; one world total is cit
                       "World Steel in Figures 2026 states no licence and no attribution wording")
 
 
+# CEPII's page for BACI, as the pipeline saved it on 22 November 2026 (raw/baci/cepii_bdd_modele_item37_snapshot.html): the words that state the licence and the one that asks for a citation
+BACI_LICENCE = ("Etalab Open Licence 2.0, as the CEPII states on its BACI page at https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37 (page saved on 22 November 2026): "
+                "\"Licence: Etalab 2.0\", with a link to the licence text (https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf). "
+                "The same page gives the reference document to cite: \"Gaulier, G. and Zignago, S. (2010) BACI: International Trade Database at the Product-Level. "
+                "The 1994-2007 Version. CEPII Working Paper, N\u00b02010-23.\"")
+
+# the FAO's Statistical Database Terms of Use, as the page was saved on 1 December 2026: the sentence that licenses the datasets, and what the additional terms add
+FAOSTAT_LICENCE = ("CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): "
+                   "\"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) "
+                   "are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" "
+                   "The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, say that the citation must follow a format they give "
+                   "(\"FAO. [YYYY (year of last update)]. [Name of database: Name of dataset]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0.\"), "
+                   "and say that a database may hold data of third parties under other terms.")
+
+
 def update_sources():
     p = os.path.join(DATA, "sources.json")
     src = json.load(open(p, encoding="utf-8"))
@@ -3148,9 +3163,9 @@ def update_sources():
         {"id": "eia-intl", "name": "EIA International Energy Data", "publisher": "U.S. Energy Information Administration",
          "url": "https://www.eia.gov/international/data/world", "licence": "Public domain (US Government)", "update": "annual, partial monthly"},
         {"id": "faostat", "name": "FAOSTAT Crops and livestock products (QCL)", "publisher": "Food and Agriculture Organization of the United Nations",
-         "url": "https://www.fao.org/faostat/en/data/QCL", "licence": "CC BY 4.0", "update": "annual"},
+         "url": "https://www.fao.org/faostat/en/data/QCL", "licence": FAOSTAT_LICENCE, "update": "annual"},
         {"id": "faostat-rfb", "name": "FAOSTAT Fertilizers by Product (RFB)", "publisher": "Food and Agriculture Organization of the United Nations",
-         "url": "https://www.fao.org/faostat/en/data/RFB", "licence": "CC BY 4.0 (FAO statistical database terms of use also apply)", "update": "annual",
+         "url": "https://www.fao.org/faostat/en/data/RFB", "licence": FAOSTAT_LICENCE, "update": "annual",
          "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, at most every 80 days (pipeline/commodities/fetch_external.py)",
          "use": "Urea production in tonnes of product; potassium chloride production as a check on the potash units"},
         {"id": "icco", "name": "ICCO Quarterly Bulletin of Cocoa Statistics (news pages)", "publisher": "International Cocoa Organization",
@@ -3223,9 +3238,13 @@ def update_sources():
          "update": "irregular", "access": "Web page, read by hand", "use": "Size band of the mid-size gas carrier class"},
     ]
     # fields of an existing entry that the builder corrects (the registry is otherwise only added to)
-    fixes = {"faostat": {"use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
+    fixes = {"baci": {"licence": BACI_LICENCE},
+             "faostat": {"licence": FAOSTAT_LICENCE,
+                         "use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
                          "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download at most every 80 days; the cocoa rows and the "
                                    "EU member-state crop rows are kept in pipeline/cache (pipeline/commodities/fetch_external.py --only crops)"},
+             # the same FAO terms govern the fertiliser dataset: FAOSTAT is one of the databases the page's Annex 1 lists
+             "faostat-rfb": {"licence": FAOSTAT_LICENCE},
              "icco": {"use": "World cocoa production per crop year, beside the FAOSTAT table, and the world grindings of the latest crop year",
                       "licence": "Copyright ICCO; only the world totals of production and of grindings are cited, with attribution, and none of its tables is copied (its country tables are sold by subscription)"},
              "worldsteel": {"name": "worldsteel: World Steel in Figures and crude steel production press releases",
@@ -3254,6 +3273,28 @@ def update_sources():
         for k, v in fixes.get(s["id"], {}).items():
             if s.get(k) != v:
                 s[k] = v
+                changed = True
+    # the citation the terms of a source ask for, built from the facts the repository records (the status file the jobs write, the registry's own dates, the meta file of the coal
+    # source, the file of editions read on publishers' pages and headers); an entry whose format needs a fact that is recorded nowhere has no `cite`, and its licence text says that the citation is not yet printed and why (common/cite.py)
+    from common import cite as CITE
+    try:
+        with open(os.path.join(DATA, "_status", "updates.json"), encoding="utf-8") as f:
+            updates = json.load(f).get("sources", {})
+    except (OSError, ValueError):
+        updates = {}
+    facts = CITE.recorded(updates, {"eia-coal": CITE.day(metcoal.meta("eia-coal")["file_date"])}, CITE.load_editions(os.path.join(CACHE, "source_editions.json")))
+    for s in src:
+        c = CITE.build(s, facts)
+        if c is None and "cite" in s:
+            del s["cite"]
+            changed = True
+        elif c is not None and s.get("cite") != c:
+            s["cite"] = c
+            changed = True
+        if s["id"] in CITE.NOT_PRINTED:
+            lic = CITE.with_note(s, fixes.get(s["id"], {}).get("licence") or CITE.without_note(s, s["licence"]), c)
+            if s["licence"] != lic:
+                s["licence"] = lic
                 changed = True
     if changed:
         with open(p, "w", encoding="utf-8") as f:

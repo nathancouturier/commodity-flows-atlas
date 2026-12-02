@@ -92,7 +92,7 @@ export function tableLabel(t: Table, among: Table[] = []): string {
  * The tables that a shared note covers, in words: the titles of up to three; for more, the kinds of table (exporters, importers...) and
  * what else is among them, each named for what it is. The further tables of a kind (the tables of kinds of pulses, of the other
  * ferro-alloys, of the iron content of iron ore) are tables of that kind and are not said to be "kinds" or a split of the main one: that is
- * what this wording wrongly said before (GV6C.2). The EU member states and the ending stocks are named.
+ * what an earlier wording wrongly said. The EU member states and the ending stocks are named.
  */
 export function coverText(ts: Table[], lead: string, collapsed: string): string {
   if (ts.length <= 3) return `${lead} ${listText(ts.map((t) => tableLabel(t, ts)))}`;

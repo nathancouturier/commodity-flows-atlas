@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { CaveatsFile, Company, CommodityData, CommodityHistory, Fig, Flow, HistTable, LaneFile, Ranked } from '../../types';
 import { loadOptional, loadHistory, commodityMeta, countryName, isCountry, sourceLabel } from '../../lib/data';
 import { SMALL_BASE, largestChanges, rowName, tableAt, yearLabel, type Change } from '../../lib/tableYears';
-import { FAMILY_COLOR, FAMILY_LABEL, atlasKind, fig as fmtFig, fmt, fmtEst, fmtFlow, pct } from '../../lib/format';
+import { FAMILY_COLOR, FAMILY_LABEL, atlasKind, fmt, fmtEst, fmtFlow, pct } from '../../lib/format';
 import { GROUP_LABEL, LANE_GROUPS, loadCaveats, loadLaneFile, loadPairs } from '../../lib/freight';
 import { layers, select, toggleLayer, year } from '../../lib/store';
 import { infraMatches, loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
@@ -27,6 +27,7 @@ import { CsvAction } from '../CsvAction';
 import { downloadFlows, flowSources } from '../../lib/blockCsv';
 import { mixedShown } from '../../lib/mixedShown';
 import { mixedModeText } from '../../lib/flowMode';
+import { altKpi, exportsLabel } from '../../lib/pageFacts';
 import { allCoalTag, flowDefinitions, hasSeveralSources, showsSourceTag } from '../../lib/flowSources';
 import { KINDS, allTables, coverText, listText, pageTables, sectionTitle, shortName, type Table } from '../../lib/commodityTables';
 
@@ -191,16 +192,6 @@ function LargestChanges({ hist, data, color }: { hist: CommodityHistory; data: C
   );
 }
 
-/** "World exports (concentrate, gross wt)" when the figure counts ore or concentrate rather than metal. */
-function exportsLabel(f: Fig, tbl?: Ranked): string {
-  const n = `${f.n ?? ''} ${tbl?.n ?? ''}`;
-  const parts: string[] = [];
-  if (/concentrate/i.test(n)) parts.push('concentrate');
-  else if (/\bores?\b/i.test(n)) parts.push('ore');
-  if (/gross weight/i.test(n)) parts.push('gross wt');
-  return parts.length ? `World exports (${parts.join(', ')})` : 'World exports';
-}
-
 /** Names of the ports that landlocked countries' sea cargo goes through, from the lane and pairs files of the commodity's groups. */
 function useTransitPorts(id: string, flows: Flow[] | undefined): Record<string, string> | null | undefined {
   const need = !!flows?.some((f) => f.transit);
@@ -316,22 +307,6 @@ function YearTag({ y }: { y?: number | string }) {
   const yr = year.value;
   if (yr == null || y == null || String(y) === String(yr)) return null;
   return <span class="year-tag">latest: {y}</span>;
-}
-
-/**
- * Value, source line and note of a KPI. The second unit of an Atlas conversion goes in brackets, its factor after the source's own note.
- * An estimated figure (`est`) is printed to two significant digits and says "Atlas estimate"; a figure the atlas only converted
- * (source `atlas`, no `est`) is printed as the file gives it and says "Atlas conversion".
- */
-function altKpi(f: Fig): { value?: string; sub?: string; note?: string } {
-  const kind = atlasKind(f);
-  const g = kind === 'est' ? { ...f, est: true } : f;
-  const sub = kind ? `${kind === 'est' ? 'Atlas estimate' : 'Atlas conversion'} · ${f.y}` : undefined;
-  // the History year can replace the seaborne figure by another year's: the conversion belongs to the latest year only
-  if (!f.alt || String(f.alt.y) !== String(f.y)) return { value: kind === 'est' ? fmtFig(g) : undefined, sub, note: f.n };
-  // no break inside a figure: a narrow card wraps before the bracket, not inside "3,140 Mt LNG"
-  const nb = (t: string) => t.replace(/ /g, '\u00a0');
-  return { value: `${nb(fmtFig(g))} (${nb(`${fmt(f.alt.v)} ${f.alt.u}`)})`, sub, note: f.n ? `${f.n} · ${f.alt.n}` : f.alt.n };
 }
 
 /** KPI label with the figure's own year when the History timeline is on another year. */

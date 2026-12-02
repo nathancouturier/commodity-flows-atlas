@@ -28,7 +28,7 @@ import warnings
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
-ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"]
+ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth"]
 SUBHEADINGS = ("Added", "Changed", "Corrected", "Removed")
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"])}
@@ -346,8 +346,8 @@ KNOWN_LANE_GROUP_DIFFERENCE = {"met-coal": ({"coal"}, set())}
 
 
 def lane_groups_of_the_web():
-    """LANE_GROUPS of web/src/lib/freight.ts, read as text."""
-    ts = read("web", "src", "lib", "freight.ts")
+    """LANE_GROUPS of web/src/lib/laneGroups.ts (freight.ts re-exports it), read as text."""
+    ts = read("web", "src", "lib", "laneGroups.ts")
     start = ts.index("export const LANE_GROUPS")
     out = {}
     for m in re.finditer(r"(?m)^\s*(?:'([\w-]+)'|([\w-]+)):\s*\[([^\]]*)\],?\s*$", ts[start:ts.index("\n};", start)]):
@@ -628,6 +628,35 @@ class UpdateJobs(unittest.TestCase):
         self.assertRegex(ci, r"COVERAGE_CHECKS: \$\{\{ inputs\.soft == true && 'warn' \|\| 'fail' \}\}")
         step = ci[ci.index("name: Python unit suite"):ci.index("name: Production build")]
         self.assertIn("COVERAGE_CHECKS", step)
+
+    def test_the_checks_of_the_static_pages_only_warn_in_a_scheduled_update(self):
+        """The node tests and the validator of the static pages read PAGES_CHECKS: a page lost to a change of the data is a
+        warning in a scheduled update (ci.yml called with soft) and a failure in a pull request or a push. The validator
+        runs in the build step, after the size budget; the names of the steps and the verdict list do not change."""
+        ci = read(".github", "workflows", "ci.yml")
+        expression = r"PAGES_CHECKS: \$\{\{ inputs\.soft == true && 'warn' \|\| 'fail' \}\}"
+        self.assertEqual(len(re.findall(expression, ci)), 2, "PAGES_CHECKS is set on the node tests and on the build step, with the same expression")
+        for name in ("Node tests", "Data validators", "Production build and size budget", "Verdict"):
+            self.assertIn(f"name: {name}\n", ci, f"the step {name} keeps its name")
+        node = ci[ci.index("name: Node tests"):ci.index("name: Data validators")]
+        build = ci[ci.index("name: Production build and size budget"):ci.index("name: Verdict")]
+        self.assertRegex(node, expression)
+        self.assertRegex(build, expression)
+        self.assertIn("run: npm test", node)
+        self.assertIn("node scripts/validate-pages.mjs dist", build, "the build step runs the validator of the pages")
+        self.assertIn("npm run check-size", build)
+        self.assertLess(build.index("npm run check-size"), build.index("node scripts/validate-pages.mjs dist"),
+                        "the validator of the pages runs after the size budget")
+        self.assertIn("working-directory: web", build)
+        # the verdict still lists the six steps by their names
+        verdict = ci[ci.index("name: Verdict"):]
+        for name in ("Install", "Type check", "Node tests", "Data validators", "Python unit suite",
+                     "Production build and size budget"):
+            self.assertRegex(verdict, rf"\.outcome \}}}} {re.escape(name)}\n")
+        # the script the step runs exists and reads PAGES_CHECKS through the one helper
+        validator = read("web", "scripts", "validate-pages.mjs")
+        self.assertIn("pages-checks.mjs", validator)
+        self.assertTrue(os.path.exists(os.path.join(ROOT, "web", "scripts", "validate-pages.test.mjs")))
 
     def test_the_floor_is_the_guards_and_not_the_validators(self):
         """The validator has no override and a failure of it discards every path of a job; the guard has one."""

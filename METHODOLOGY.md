@@ -1114,7 +1114,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   that commodity, both from BACI for the latest year. The corridor is the set of origin and
   destination countries the route represents, listed per route in `routes_def.json`. It is a
   country-pair volume (all ports and vessel sizes, not the route's own ports), so routes that share
-  a country pair show the same tonnes and must not be added up.
+  a country pair show the same tonnes, and the figures of such routes are not additive.
   - A customs group is counted once per country pair and route (thermal and metallurgical coal
     are one group, "coal").
   - Pairs that move both by sea and overland are not counted; the note gives their tonnage. A
@@ -2772,10 +2772,9 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   Controls panel. What it does not cover: the names of a smaller rank may be cut by the edge of the screen and by the panels, as
   on any map that is panned, a name can be seen cut for the time of a move, since the rule runs when the camera stops, and the
   zoom and Reset view buttons are not looked at: on a phone a name of the largest class can cross them by a few pixels (a
-  reviewer's pixel comparison found a box 8 px wide crossing the group of the two buttons by 2 px at 320 by 568, and found it
-  again in most of the states driven there (the first view, the Legend open or closed, a page closed, the History bar open or
-  closed; not with a page or the price drawer open); at 390 by 844 it found it once, with a page open, a box of 80 by 32 px,
-  which may hold smaller names, overlapping the group over 28 by 22 px; it found no such case at 768, 1,024, 1,280 and 1,440
+  box 8 px wide crossed the group of the two buttons by 2 px at 320 by 568, in most states of the screen: the first view, the Legend open or closed,
+  a page closed, the History bar open or closed, and not with a page or the price drawer open; at 390 by 844 it happened once, with a page open, a box of 80 by 32 px,
+  which may hold smaller names, overlapping the group over 28 by 22 px; it did not happen at 768, 1,024, 1,280 and 1,440
   px wide). The buttons are left out of `OVERLAYS` on purpose: adding them would take a
   country name off the first view of a phone, which has not been looked at.
 - **Scale bar.** From zoom 4 the map shows a scale bar in nautical miles under its buttons (the map library's own
@@ -2789,6 +2788,45 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   length is right, so none is drawn: the bar appears from zoom 4 (`SCALE_MIN_ZOOM` in `web/src/map/camera.ts`), an Atlas
   convention. On a phone the middle of the canvas is behind the sheet, a few degrees of latitude from the middle of
   the part of the map that stays in view, and the bar still reads the middle of the canvas.
+- **What the first view says.** The About window's first tab opens on what the atlas is: the sentence of `web/src/lib/intro.ts`
+  (one source, which is also the sentence the page shows with scripts off), then a line of counts of commodities, freight routes,
+  vessel classes, chokepoints and infrastructure assets, then a sentence on where the freight is in the interface. The counts are
+  read from the files the map has already loaded and are the same counts as Search's "Browse by kind", as of the release
+  (`scopeLine` in `web/src/lib/scope.ts`; discontinued routes are counted as Search counts them, an asset is counted once per type
+  and identifier, and a list that has not arrived leaves its noun out of the line, and the line itself when none has). The line
+  never counts lanes or prices and carries no year: the years and sources of the data are in the Data freshness tab. Nothing on
+  the opening screen tells the visitor what to do, so the answer to "where is the freight" is in the About window, which the
+  visitor opens. The order of the tab (what the atlas is before the news) and the fourth bullet under "What it does not do" (no
+  freight rates are printed; the voyage calculator works on figures the visitor types) are a choice made without the owner, listed
+  in PROGRESS.md.
+- **Title, description, storage.** The page's title and description say "freight", carry no number and make no claim about the terms of
+  the data; the tab's title is "<page> · Commodity Flows Atlas" (the brand is the page's `og:site_name`, a constant of
+  `web/src/lib/title.ts` when a page has none), and the long title of the home view is never used as a page's name (the report link
+  and the citation name the brand there). The title, the description and the label of the phone's sheet ("Commodities, freight,
+  route finder, map layers") are a choice made without the owner, listed in PROGRESS.md. Nothing is stored in the browser: the owner
+  decided that nothing about the Controls and the Legend is kept between visits, and the atlas holds to that for everything else (a
+  choice made without him, listed in PROGRESS.md). `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service
+  worker or `window.name` in any file of `web/src`, and its list of exceptions is empty. After a new deploy an open tab may ask for a script chunk that no longer exists; it
+  then reloads once, by asking the page's own navigation entry whether the page is itself the result of a reload
+  (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the part
+  it asked for is not shown, and the atlas says so in its place ("This part of the atlas could not be loaded: its file did not arrive, or the site's files have
+  changed since this page was opened.", `web/src/lib/loadFailure.ts`): in the panel for a page, and where the map's notices show for
+  the About window. A page of the same kind stays so until the visitor reloads; a page of another kind loads.
+- **The Guide.** A tab of the About window, second in the row, opened by the visitor and never on load. It describes the screen, the
+  controls, the legend, the units, the map, the pages, Prices and History, the phone and tablet layouts and the keys, in the interface's
+  own words: the legend's words (`web/src/lib/legendText.ts`) and the labels of the controls, the layers, the colour options and the
+  vessel segments come from the code that draws them, and the Guide prints them from the same constants. A test makes a control, a
+  legend entry, a unit or a key handler without an entry fail the build (`web/scripts/guide.test.mjs`, `web/scripts/guide-keys.test.mjs`,
+  `web/scripts/legend-text.test.mjs`): a new file that handles keys, a new dropdown, a new top-bar button, a new legend word or a new
+  unit in the commodity menu fails until the Guide has an entry for it. Every sentence is indicative and was tried in the browser when
+  it was written; where the interface does something that was not meant (the map can be tilted and rotated by the keys and tilted by
+  two fingers, and Reset view leaves a tilt), the Guide says what
+  happens and not what was meant. The Guide stores nothing and adds nothing to the address. It describes the interface of its release
+  and does not follow a later change by itself: a test shows that a control has an entry, not that the entry is still true, so a
+  package that changes a control, a legend entry or a key updates its entry, and `web/scripts/guide-run.cjs`, run by hand against a dev
+  server before a release (`docs/UPDATING.md`, "Releasing"), prints what each behaviour is so that a person can read it against the
+  Guide. The tab itself and the absence of a "?" key (the About button opens the window, and the Guide is its second tab) are a choice
+  made without the owner, listed in PROGRESS.md.
 
 ## 15. The map: boundaries and territories
 
@@ -3042,3 +3080,480 @@ What is not done, and why:
   number is kept) and is not named in the legend, which lists Dry bulk, Tankers and Gas carriers.
 
 These are choices made without the owner, listed in PROGRESS.md.
+
+## 17. What assistive technology gets
+
+A person who cannot see the canvas and the charts, or who uses only a keyboard, gets what the browser exposes of them: roles,
+names, descriptions and the place where the focus goes. This section says what the atlas adds for that person, what it does
+not, what was measured and what was not. The added texts are visually hidden, except one sentence in the About window's "Known
+limits"; nothing is stored in the browser, and no data file, source or scheduled job is involved.
+`web/scripts/a11y-source.test.mjs` reads this section and fails if a name, a role or a figure written here is no longer the one
+the code holds; `web/scripts/chart-text.test.mjs` tests the paragraph and the table against every lane, route, passage and port
+file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs and on the vessel-class file.
+
+- **What is described.** The summary of a chart is one paragraph that `web/src/lib/chartText.ts` computes in the browser from the
+  points the chart draws, over the window it shows (the range button in force), in the chart's own number and date formats,
+  which are those of its readout. It gives the number of values, the first and the last date, the latest value, the lowest and
+  the highest, and how many of the values are Atlas estimates. It adds no figure the chart does not draw, and it does not repeat
+  the source and the years: the chart sits in a section whose source line follows it. *Atlas convention*: of equal values the
+  earliest is named; on a stack the summary speaks of the total, the sum of the series, which is left out at a point where no
+  series has a value, and gives the last value of each part; "Latest" is the last point with a value, not the last point;
+  a value that the atlas estimated is counted and said ("Atlas estimate"), and a point flagged as an estimate that has no value is
+  not counted; on a weekly chart a date is written "week of <date>", because a weekly point is dated by the first day of its
+  week. The unit is the chart's own (vessels/day, Mt/day): "weekly average" is not added to it. There is no summary for the price
+  chart, whose series have different units and up to thousands of points: its name carries the first and last month of the
+  window instead, and its statistics block, its date lookup and, where the terms of its source allow one, its CSV file are its
+  equivalent. There is none for a chart with
+  several series that are not stacked.
+- **The paragraph is exposed, the description of the map is hidden, and why.** The image of a chart (`role="img"`) is the plot
+  alone, with a short name; the range buttons, the date lookup and the readout are ordinary content outside it, so that nothing
+  that can be operated lies inside an image. The summary follows the image in the reading order, exposed, with no
+  `aria-hidden` and no `aria-describedby`, so that a reader that goes through the page in browse mode reads it once, in its
+  place. The map is the other way round. *Atlas assumption*: the canvas is a focusable element inside `role="application"`, where
+  a screen reader passes the keys to the page and browse mode does not apply, so its description is read once, when the canvas
+  takes the focus, through `aria-describedby`, and the paragraph that holds it is `aria-hidden` so that it is not read again as
+  text. Both choices follow the definitions of the roles; neither was heard with a screen reader.
+- **The table.** The annual volume chart of every lane page and route page carries a visually hidden `table` after its summary:
+  a caption (the chart's name), a header row, one row for every year, a "Year" column and a "Volume, Mt" column in the chart's
+  own number format, and a "Note" column only when some year has a note. The notes are the strings of the chart's own hover list
+  (a year estimated from the declared value or from a volume in the United States' export statistics, a year checked against a
+  national statistic, a year with no figure, a year not shown because the declared value does not fit the tonnage) and "Atlas
+  estimate" for any other estimated year that has a figure. The table has no control, no download and no copy. The weekly
+  charts of the passages and the ports and the price chart have no table: their equivalents are their CSV files, the calendar-year
+  lines and the sums of the last 52 weeks, the statistics and the date lookup. *Atlas assumption*: a table of more than
+  `MAX_TABLE_ROWS` rows, 160, is not an equivalent anyone navigates, and the guard refuses it; the test reads every lane file and
+  the history of every route and fails if the longest passes it. A visible "Table" control is not built: it would be new visible
+  content on every lane and route page, and the choice is not made.
+- **The map.** What is exposed: the chokepoint markers, each a button (`role="button"`) named for the passage and described by the
+  figure of its hover card (the note, the counter's label, the value with its unit, its source and its year), which is left out
+  while the registry has not yet given the source's name, so that the raw source id is never read; the labelled countries of the
+  colouring (the share labels, each a button whose name holds the value, the share, the source and the year); the zoom and reset
+  buttons; the two skip links ("Skip to controls", "Skip map markers"), which are not altered; and the canvas, named "Map view"
+  inside the region named "World map of commodity flows" inside the main region "Map", with a description that says what the map
+  draws now (the commodity or the family, the country isolated, the colouring with its year and source, the year of the
+  History bar when it has moved, and which layers are drawn, with the number of seaborne lanes, of overland or pipeline flows
+  (when there are any) and of routes when the map has counted them for this very view). The description is recomputed with every signal it reads, the year included; it is not a live
+  region. What is not exposed: the lanes, the routes, the icons and the fills of the canvas, which are not objects. Their
+  equivalents are the lists of the pages: the Search, the commodity page, the country pages, "All passages", the vessel-class
+  pages and the route pages; the About window's "Known limits" says so. **The hover cards are for the pointer and announce
+  nothing, by design.** `role="application"` is kept: removing it could take the keyboard's panning and zooming from the people
+  it serves, and whether it is what makes the arrow keys reach the canvas needs a person who uses a screen reader to say.
+- **What is announced.** One polite status line (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`), mounted once, whose
+  sentences are written by `web/src/lib/announce.ts`: "Routes by vessel class: <class>. N routes shown." when a vessel class is
+  chosen; "Freight view: V vessel classes, N routes shown." when the classes are cleared on the Freight view or the Freight tab
+  is picked; "<country> isolated: N seaborne lanes and M routes shown." when a country is isolated (with overland or pipeline flows
+  drawn, "N seaborne lanes, K overland or pipeline flows and M routes") (with no commodity chosen the lanes are the
+  largest of each commodity group, so the sentence says "the largest lanes of each commodity group" and counts only the routes),
+  and "All countries shown." when it is released; "<commodity>: countries coloured by <measure>, <year>, <source>." or
+  "Country colours off." when the colouring changes on the same commodity (the colouring that the atlas itself gives a commodity of
+  a link, when the catalogue arrives, is not a change); "<commodity>: N seaborne lanes shown." when a commodity is chosen or
+  cleared, "N seaborne lanes and K overland or pipeline flows" when it has overland or pipeline flows, which are the Legend's
+  words "Seaborne lanes" and "Overland / pipeline", and "no seaborne lanes and no overland or pipeline flows" when it has none; "<family>: K commodities." for a family; and "Opened: <title>." for a page that a click or a link opened
+  while the focus stays outside its panel. *Atlas convention*: a count is spoken only if it carries the stamp of its own change
+  (the map writes, for each set of lines it draws, the number of distinct lines drawn and the number of the change that was
+  pending), so a sentence never carries a count that predates its change; a sentence carries its counts only when every count it
+  needs is known (a commodity with overland or pipeline flows needs the count of the seaborne lanes and that of those flows, a
+  country the lanes, the flows and the routes: zero is a count, not known yet is not), so that it never says "0 seaborne lanes" of
+  a commodity whose overland flows are drawn and not counted yet; after `SETTLE_CAP_MS`, 2 seconds, the sentence is spoken
+  without any of its counts, the name of the choice alone ("Natural gas."); a page that a key opened is not announced, because its heading takes the focus; "Opened" waits
+  `OPENED_AFTER_MS`, 700 milliseconds, to see whether the focus has reached the page, and a page whose heading is still its
+  own identifier (the views print it while they load) has no title yet: the sentence has nothing to say without it, so it waits
+  for the title up to `OPENED_CAP_MS`, 10 seconds (the title comes when the page's chunk and file have loaded, which on a slow link
+  or a slow processor is later than 2 seconds), and says nothing rather than the identifier if the title has not come by then; the
+  visitor's next act replaces the wait. A change
+  is spoken only when it follows an act of the visitor, within `ACT_WINDOW_MS`, 1.5 seconds: a pointer press, a click that no press
+  or key came before (how assistive technology activates a control), a move in the history (Back, Forward or an edited address: the store
+  notes it just before it applies the address, so that the line knows of the act when it judges the change that the move causes; the first
+  address, applied at load, is not a move and notes nothing), or one of the keys Enter, Space, the four arrows and Escape (the other keys, Tab among them, are not choices), so
+  that a key pressed while the page loads does not make the atlas's own choices the visitor's; a year change alone is silent, because the History caption says it;
+  hovers and loading skeletons are not announced; the Search, the Route finder, the History caption, the price readout, the
+  copy feedback and the map notice keep their own regions and are not repeated. The same sentence twice is written twice: the node
+  is emptied and the text set in the next frame.
+- **Focus.** A dropdown of the Controls hands the focus to its own button when a choice closes it under the focus, or when its "x"
+  disappears, so that the focus does not fall to the page; the colour choice is a group of toggle buttons (`role="group"`, each button
+  with `aria-pressed`), not a radio group. Prices and History take the focus, as a region with a ring drawn inside its box, when they
+  are opened with Enter or Space, and not when they are clicked (the ring is that of `:focus-visible`: none after a click). One clock tells a key from a click: Enter or Space within the last 20 seconds
+  (`keyboardActivated` of `web/src/lib/pageFocus.ts`, which holds the only listener, shared with the heading of a page). The bound is the
+  one of the Search's wish for the page of a result, because a view can arrive long after the key (its code loads on the first opening,
+  and a slow processor is busy first). The key stands for the view only while nothing has ended it: a press of the pointer, a move in the
+  history, an edited address, and a focus that has moved elsewhere since the key each end it, so that a view that a click, a link or a
+  restored address opens never takes the focus, and neither does one that arrives after the visitor has gone elsewhere. Escape hands the
+  focus back to the control that opened the page, the price explorer or the timeline: the element that held the focus when the panel
+  opened, unless nothing held it, the body did, or it was part of the map and not a chokepoint marker (`useFocusReturn` of `web/src/App.tsx`,
+  with the rule in `web/src/lib/focusOpeners.ts`). A panel opened from such a place has no opener: it does not inherit the one that an
+  earlier page left, and a panel that has closed keeps none.
+- **Hidden text.** The texts that only assistive technology reads are: the summary of a chart, the table of an annual chart, the
+  description of the map and of the chokepoint markers, the status line, and the words "against the <year> average" before a
+  percentage of the monthly tables of the energy pages, and "against <month year>" before the change of a petroleum stock (the
+  end of the year before); the other hidden words of the pages (a unit after a value, the Search's and the
+  Route finder's counts) were there before. The small line charts that sit in a row (the weekly transits of each passage in "All passages", and the trend line of a row in
+  the ranked tables and the monthly tables) are decoration for assistive technology (`aria-hidden`): the row beside each is text
+  and carries the latest figure and what it is set against (the passage's transits and tonnes against the average of 2023; the
+  value and share of a country; the latest month and its change), but not the shape of the line. None of them contains an
+  instruction or names a key: they say what is, never what to do. The test that guards this reads the first word of each new sentence against a closed list of imperatives; it is coarse and
+  is not a proof.
+- **What is not claimed.** No conformance to WCAG or to any other standard is claimed. The checks are structural: the tree of
+  roles and names that one browser, Chromium, exposes; the source tests of `web/scripts/a11y-source.test.mjs` and the unit tests of
+  the two modules, which run in the checks on GitHub; and one scripted browser run by hand per release, `web/scripts/a11y-run.cjs`,
+  which prints what the browser exposes and asserts nothing. **No screen reader was used, and Firefox and Safari were not run**:
+  every statement above is about what the browser exposes, not about what a person hears. The rows of the port table are laid out
+  with `display: contents`, a known weak point in Safari, which was not measured. The roles used are `img`, `status`, `group`,
+  `application`, `table` and `button`, as WAI-ARIA 1.2 defines them (the W3C Recommendation, https://www.w3.org/TR/wai-aria-1.2/, read on
+  1 December 2026); none of its sentences is quoted here.
+- **What is left on purpose.** Tables for the weekly and price charts (a few hundred to thousands of rows, past the guard; their
+  CSV file is the full table); a chart with a keyboard cursor; the ticks of the History bar, which stay in the tab order beside
+  its Previous and Next event buttons; names on the sections of the pages (naming each would make a landmark of each); a CSV of the
+  annual history of lanes and routes (the table is on the page); an announcement of the hover cards, of the loading skeletons and
+  of a year change; a text for the shape of the small line charts of the rows; the keys of the map and any instruction; a person's test with a screen reader, and runs in Firefox and Safari.
+
+These are choices made without the owner, listed in PROGRESS.md.
+
+## 18. The first load and the pages a search engine can read
+
+What the page asks for when it opens, and in which order. The document that is served before the script runs and the pages made at
+build time for search engines are described below it as they are built. No figure of the atlas depends on this section.
+
+### The first view
+
+The page's own script (`web/src/main.tsx`) asks for the catalogues first (the sources, the commodities, the countries, the freight
+catalogue). Then, in the same script, `prefetchFirstView()` (`web/src/lib/firstView.ts`) asks for the files that the first view is about
+to need, instead of leaving them to the map: the map's layers start only after the map's `load` event and the country shapes, which on
+a slow connection is about three seconds after the script could have asked. It asks through the page's own loader (`load()` in
+`web/src/lib/data.ts`), which keeps the answer, so the layer that asks for the same file later gets the same promise: a file is asked for
+once. It changes when a file is asked for, never which layer is drawn, and it keeps nothing in the browser.
+
+What it asks for depends on the state the address starts the page in (the store has applied the address when the script runs; the
+plan is `web/src/lib/firstViewPlan.ts`):
+
+| Starting state | Asked for when the script runs, in this order | Asked for later |
+|---|---|---|
+| The default view: no address, or an address whose keys leave the view at its default (only a colouring of the countries, for instance) | the country shapes, the sea names, the route lines, the lanes of the overview (one file the build writes, see "The overview lanes"), then each asset file, all requested at once | nothing else at the start |
+| Any other state: a commodity, a family tab, a selection of any kind, a year, a vessel filter, a Route finder question, the price drawer | nothing | everything, by the layers, when the state needs it, as before |
+
+For a state other than the default the plan asks for nothing at all: `OTHER_STARTS_ASK` in `firstViewPlan.ts` is false. The constant is
+set from a measure, not by a rule: with the country shapes, the sea names and the route lines asked for at the start of a page opened
+from a link, the files that page asks for itself once its catalogue is in (the route's events file, for a route) arrived later than
+without them, by more than the 0.3 s that was allowed, so those files are left to the layers, as before. The files of the first view
+are asked for all at once and not the shapes first: asked alone, the shapes arrived about as early as they do now but the lanes gained
+almost nothing.
+
+Three rules decide the order:
+
+- **The files that the owner's decisions make necessary are all kept.** Every layer is on at the start and every asset is drawn at
+  every zoom, so no file waits for a click: only the moment it is asked for changes.
+- **A file is asked for as soon as the page's own script runs, through the page's own loader.** A `<link rel="preload">` in the document
+  was measured and was worse (the files then compete with the page's own script for the connection, and the panels came later); a font
+  preload moved the first text later. Neither is used.
+- **A page opened from a link is not delayed by files it does not draw yet.** Whatever the address describes beyond the default view is
+  a view that draws other files first; the lane and asset files of the default view are not asked for there.
+
+What the first view still asks for, and what the load does not change, is listed under "What the load leaves" at the end of this section.
+
+On the audit's profile the lane files and the last asset file were received about 1.2 to 1.7 s sooner than without the prefetch, and
+the country shapes 0.4 to 0.7 s later, since they now share the connection with the other files; the map draws its lanes when both are
+in, so the first view is complete about as much sooner as the lanes. The routes catalogue, which the page asks for after its first
+render, queues behind the prefetched files and arrived about 2 s later. The panels and the map canvas were within 0.2 s of what they
+were. Measured on 1 December 2026, three runs of each build, one after the other.
+
+*Assumptions, named as such.* The times in the measure are those of the audit's slow profile (1.6 Mbit/s down, 750 kbit/s up, 150 ms of
+latency, processor four times slower, cache off, the page served by a local static server of the built folder that compresses text and sends `Cache-Control: max-age=600`,
+and, started as `GZ_GEOJSON=1 node web/scripts/serve-dist.cjs <folder> <port>`, compresses `.geojson` too; without that setting the server sends `.geojson` as it is
+and the asset files arrive later; every figure of this section was measured with `GZ_GEOJSON=1`, as the public site was read to do, see below), three runs, on a machine shared with other work: they compare two builds run one
+after the other in the same conditions and are not a promise about any other connection or any other server. That local server
+speaks HTTP/1.1; the headers and the protocol of GitHub Pages were not read by this measure. The measure is a script run by hand
+(`web/scripts/first-view.cjs`, with `web/scripts/serve-dist.cjs`), not by the checks: a throttled browser run is too unsteady for them. What
+the checks keep is the list of files by starting state (`web/scripts/first-view.test.mjs`): a file added to the first view, or one that
+no layer asks for, fails it.
+
+These are choices made without the owner, listed in PROGRESS.md: the prefetch depends on the starting state, and the page opened from a
+link is left as it was unless the measure shows that it is not delayed.
+
+### What the page shows before the script runs
+
+The document that the site serves is an empty `<div id="app">` until the script runs. For a visitor who runs no script, and for a
+program that reads the document as it is served, the build writes into it, at the marker `<!--static-intro-->` of `web/index.html`
+(`web/scripts/site-build.mjs`, a step of the build that reads the page's own files and writes none):
+
+- the name of the site, which is the `og:site_name` of the page (not its `<title>`, which may say more);
+- the sentences that say what the atlas is, read from `web/src/lib/intro.ts`: the About window prints the same constant, so the two
+  cannot differ, and a test reads the window's source for it;
+- the sentence the page already carried for a visitor without scripts (that the page needs JavaScript to draw the map), read from the
+  page and not typed again;
+- a run of links for each list of pages that the build is given (the pages of the site that are made at build time). It holds none
+  until the build is given a list.
+
+The block holds no figure and no image, asks for no font and no file, and its colours are read from the stylesheet of the atlas's own
+design tokens (`web/src/styles/tokens.css`), not typed. It is written inside a `<noscript>` element: a visitor who runs scripts never
+has it on the screen and never has it in the page's elements, and one who does not run them reads it as a short page in a column, in the
+system fonts. The build never fails for it: if the marker, the name or a token cannot be read, the build prints a warning and leaves the
+page as it was.
+
+A second form exists and is off: the same block as an ordinary element under the app, invisible for half a second and then shown until
+the app has painted its first screen, which then removes it. It would put a sentence on the first screen of the visitors who run
+scripts, so it is the owner's to accept, and it is built behind one constant (`INTRO_WHILE_LOADING` in `site-build.mjs`) and tested in both
+forms. Its measure is given to him with the question. This is a choice made without the owner, listed in PROGRESS.md: the block is
+inside `<noscript>`.
+
+*Assumption, named as such.* Whether a search engine reads the links of a `<noscript>` block in the first document, and whether it
+indexes what they lead to, is not known and is not claimed: it is its decision. The sitemap is the second route.
+
+### The overview lanes
+
+The map's first view draws the largest lanes of ten groups of goods, a few of each (`OVERVIEW` in `web/src/lib/laneOverview.ts`). The
+lane file of a group holds every lane of the group, in every year, with its geometry and its history, and the first view draws a small
+part of it. The build therefore writes one file, `data/freight/lanes-overview.json` in the build folder, that holds exactly what the first
+view draws: for each group, the lanes it would pick from the full file, whole and unchanged, the ports those lanes name, the fields of the
+group that the layer reads, and the scale the lanes are drawn at (the largest figure of the whole group in any year, in Mt, as the layer
+finds it from the full file). The file is made from the lane files of the commit that is built, by `web/scripts/site-build.mjs`; it is not
+tracked.
+
+The layer uses the file only in the default view: no commodity, no country, no family tab, no vessel filter, no selected lane, and no
+past year in any group. Any other state loads the full lane files, as before, and so does a visitor's page when the file is absent or is
+not the overview (the dev server, a build that could not write it). The rule that picks the lanes is one function (`overviewItems`),
+which the build and the layer both call.
+
+On the audit's profile, with the first view asking for the one file, the lanes were received about 1.4 to 1.9 s sooner than when it asked
+for the ten lane files, the last asset file about 0.9 to 1.4 s sooner, and the country shapes no later. The
+panels and the map canvas were within the noise of the machine. A page opened from a link (a commodity, for instance) asks for the same
+files as before. Measured on 1 December 2026, three runs of each build, one after the other, with the local server and the conditions
+described under "The first view": the figures compare two builds and are not a promise about the public site.
+
+*Assumption, named as such.* The lanes of the overview are the lanes the layer would pick from the full files of the same commit. A
+test proves it on the real files (`web/scripts/lane-overview.test.mjs`): it restates the layer's own loop, compares the lanes and their
+order, the scale and the ports for every group, and fails when a lane file changes shape.
+
+### Which figures a static page prints
+
+A page made at build time says what the app says, with the same functions: a figure is written by `fig()` (`web/src/lib/figureText.ts`,
+which the app's `format.ts` re-exports), a key figure keeps the labels and the conversion brackets of `altKpi()` and `exportsLabel()`,
+and the line under it is `publisher · year` from `factSource()`, the function the app's key figure prints its own source line with. A
+page is not a second reading of the data: it prints a part of what the app prints, under a rule that the registry's own text supports.
+
+**The rule.** A figure is printed on a page only when its source is in the registry (`data/sources.json`), the registry entry is not one of
+the publishers the atlas only links to, the entry's licence text states a permission to reuse (`licenceAllows()`, the test the CSV
+downloads use: a text that says "terms to be confirmed" is no permission, whatever else it says), the entry is not on the held-back
+list, the figure has a year and its value is a number. The rule is one function, `printable()` in `web/src/lib/pageFacts.ts`, and a
+test runs it over every entry of the registry. A figure that fails is left out, never printed as a dash, and a page keeps its
+description and its link into the app when it loses every figure. A page with no description of its own is not written. Where the
+registry changes (a licence is settled, a source is added) the pages follow at the next build.
+
+**What the rule rests on.** The registry quotes the page it rests on, with its address and the date, for the EIA, the USGS, CEPII and the FAO: the EIA's "Copyrights and Reuse" page and the USGS's copyright and permissions page, each read on 25 November 2026 (the
+EIA's publications are in the public domain and may be reproduced with an acknowledgment that carries the publication date; the USGS-authored data and
+information are in the U.S. public domain, with a request for proper credit); CEPII's page for BACI, as the pipeline saved it on 22 November 2026
+(the licence is the Etalab licence 2.0); and the FAO's Statistical Database Terms of Use, as saved on 1 December 2026 (the datasets are
+under CC BY 4.0, with additional terms and a citation format). No page that states the terms of the USDA's production data was read, and the IMF's
+special terms for statistical data list datasets that do not include PortWatch. The rule does not go beyond this; the held-back list holds the
+entries that a licence text names a permission for and that no page read supports.
+
+**The citation the terms ask for.** A registry entry may carry `cite`, the citation in the form its publisher's terms ask for, built by the registry's writer (`update_sources()` of
+`pipeline/commodities/build_commodities.py`, with `pipeline/common/cite.py`) from facts the repository records and never from a typed date: the status file the jobs write
+(`data/_status/updates.json`), the date a registry entry holds for its page, the meta file of a bulk file, and `pipeline/cache/source_editions.json`, which keeps what a publisher's page or file
+header said, with the day it was read and how. Where it exists, the closing line of every page that credits the source prints it in place of the publisher's name
+and the licence short name (CEPII's, which is no sentence, as an item of the list "Data: ..."; the FAO's and the EIA's, each a sentence of its own, after the list, word for word and ending with one full stop, in the order of first use; a page whose credits are such sentences only prints them without the label "Data:"), the Sources tab of the About window prints it under the entry and `DATA_SOURCES.md` ends the licence cell with it. A page prints the citation the registry holds when it is built; it moves when the writer is run again
+(it is run with the commodity files), not at every rewrite of the status file, and a test asserts its form and its link to the recorded facts, never a date.
+A recorded fact describes one edition and is used for that edition only. What is printed, and from which fact:
+(1) The FAO, whose terms say that the citation "must follow the following format": "FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0." The year is the year of the
+`Last-Modified` header of the bulk file (31 December 2025 for the crops file, 5 October 2026 for the fertiliser file, read on 2 December 2026 with one HEAD request each and kept, with the header's text, in `source_editions.json`); the day accessed is the day the job
+downloaded the files (`last_success` of "faostat-wna"). The header read counts only for a download made on or after its date and not later than the day it was read, because a later download may be a newer edition; the fetcher
+(`pipeline/commodities/fetch_external.py`) now records the header of each file it downloads as `state.fao_updated` of that status entry, and from the first download after the reading the citation is built from that record, or not at all when an answer had no readable header.
+The status entry that dates the fertiliser file is the one of the job that downloads both files in one run, which the log of 22 November 2026 shows as an "unchanged" run of the whole script, so the fertiliser file is the one held at that date.
+(2) CEPII, whose Etalab licence asks for the source and the date of its last update: "CEPII, BACI, version 202601, last update 30 January 2026 (Etalab Open Licence 2.0)". The page of CEPII, saved on 22 November 2026, reads "Last update: January 30, 2026 . See the release notes . This is the 202601 version."; the
+version is the one the status file records ("V202601"), and the citation is built only while the recorded version is the one that date describes, so a new version has no citation until its own date is recorded.
+(3) The EIA, whose page says that a reuser "should use an acknowledgment, which includes the publication date": "Source: U.S. Energy Information Administration (Mar 2026)". The date is always one the EIA itself gives: the date its own page gives for itself (the chokepoints page, 3 March 2026), or the
+`Last-Modified` date of the bulk file of coal (1 October 2026, in the meta file of the Metallurgical coal page). It is never the day the atlas read a file: the international data file (`eia-intl`) has no citation, because the repository records of it only the day it was read and the newest `last_updated` of its series
+(the end of its coverage, not a date the EIA gives for the file); no other EIA entry has a citation. The pages of the entries that have no citation print the publisher's name, the licence and the year of the data, and the licence text of an FAO or CEPII entry without a citation says in one sentence that the format is not yet printed and why; so does that of each EIA entry that quotes the request for the acknowledgment with its date, has no citation and no date of the EIA's in its own text, and whose figures the atlas prints (`eia-intl`, `eia-storage-capacity`, `eia-ng`, `eia-refinery-capacity`). An entry whose own text gives such a date (a brief, an article or a report with its date) carries no such sentence.
+
+**The held-back list.** `HELD_BACK` holds four registry ids, each with the reason and what lifts it. `usda-psd` (USDA): the registry text is
+"Public domain (US Government)" with no sentence, address or date read; the id leaves the list when the registry quotes the sentence of the
+publisher's own terms page with its address and the date it was read. A test applies that rule to each of the three US ids against the registry
+(`usgs-mcs` and `usgs-myb` are not held because their text quotes the USGS's sentence with its address and the date it was read, in either
+wording, "read 25 November 2026" or "read on 25 November 2026"), and fails when the registry and the list disagree, so that the list is not
+kept by habit. `portwatch`, `portwatch-ports` and `portwatch-port-traffic` (IMF
+PortWatch): the owner decided how the atlas reads PortWatch, not that its figures may be printed on pages that a search engine copies;
+they stay in the app and leave the list only by his answer. This is a choice made without the owner, listed in PROGRESS.md. What it costs
+is counted from the data by `web/scripts/page-facts.test.mjs`, which prints, by source, the figures the pages leave out; no count is
+written here.
+
+**Prose.** A sentence is quoted on a page only from a page whose terms the registry carries: an English Wikipedia article (the page then
+prints the licence short name, CC BY-SA 4.0, read from the registry's text and not typed, beside the words) or a page of the EIA. The
+hosts are one constant, `EVENT_PROSE_HOSTS`, and a test reads it against the registry; a text from any other host is not quoted. The
+prose of a passage's limits and of a vessel class's constraints and canal limits is printed only when every page it rests on passes the
+rule. A sentence that names a source the rule leaves out stays off the page whatever source stands under it (the data quote one source
+inside the sentences of another), and so does a figure of the atlas that its own note says is converted or estimated from such a source.
+
+**Notes by clause.** A note or a warning that the app prints under a figure is printed clause by clause. It is cut at "; ", at " · " (the app joins a figure's note, its conversion's note and its table's warning with it) and after a full stop that ends
+a sentence, outside brackets, with decimals and abbreviations ("i.e.", "U.S.", "e.g.") kept whole; the clauses that name a source the rule leaves out are taken out, the rest is printed in the app's words and, when a clause was taken out,
+the note ends with one sentence, the same on every page: "One clause of this note cites a figure of another publisher and is not reprinted here." A note of which every clause names such a source is that sentence alone. A letter flag ("FAO flag: X")
+is printed only with a clause that gives its meaning (the commodity's note lists the FAO's flags, a country line does not carry the list), and otherwise goes without a sentence of its own. What is taken out is recorded among the omissions. The sentence
+and the cut are in `reprint()` and `clausesOf()` of `web/src/lib/pageFacts.ts`; `web/scripts/page-facts.test.mjs` counts from the data the notes printed in full, in part and taken out.
+
+**What a page prints.** A commodity: its name, family and description, the key figures of its summary with their publisher and year, and
+the five largest rows of its production, exports and imports tables. A second value in brackets after a key figure (a conversion to another
+unit) is printed with the note that explains it, as the app does; when that note names a source the rule leaves out the figure is printed alone and
+the bracket is recorded among the omissions. A row that the atlas estimated or converted says how: the row's own note when it begins "Atlas
+estimate" or "Atlas conversion", else the table's note under the table, with the line of the table's source as the app prints it. A passage: its name and kind, the description (its summary, printed with the line of the pages it rests on that the app prints under it, "Sources: ..." with the date each page
+carries or the month it was read; the summary is printed only when every one of those pages passes the rule and it names no source the rule leaves out, and a summary that rests on an article of Wikipedia
+carries "Text adapted from Wikipedia" with the licence short name; the passage's own source is the credit of its figures, not of a summary it did not give), the banner of an
+active disruption that names it, the published flows whose source passes with their period, its physical limits, and links to its
+events and commodities; the traffic that PortWatch counts and the atlas's own estimates are not printed. A passage whose summary only says
+that it is one of those a held-back source counts prints no summary, and when it then has no banner, flow or limits of its own the page is not
+written (links alone do not make a page): it is listed with the code `rule` among the deliberate omissions, and no page, list, sitemap entry or
+run of links of the root document points to it. A vessel class: its name and
+segment, the size band with the note of the band under it (from its second sentence on when its first sentence is the lede of the page, so that the page does not say it twice; a sentence of it that names a source the rule leaves out is not printed) and, when its own source passes, the typical size, the assumed laden speed, the constraints and canal limits whose
+pages pass, the first sentence of its notes, and links to the routes it serves (a page whose printed words quote an article of Wikipedia, "Wikipedia, Oil tanker", names Wikipedia with its licence short name in its closing line; the data record no month of reading for such a quotation inside a band the atlas set itself, so none is printed); the Baltic Exchange's standard vessel and typical size are
+left out because that source fails the rule. Every page that prints a figure ends with one line that names the publisher and the licence short name of each
+source of its figures, in the order of first use; every page has a link into the app at the address the app itself writes for it.
+
+**The description** that a search engine shows is built from fields by one function, `metaDescription()`: an ordered list of candidates,
+of which the first that is 50 to 200 characters is used. No candidate is cut inside a sentence, a sentence that holds a number is not used
+(a number is not printed without its source on the same page), and the last candidate of each kind is made of the labels the page prints.
+The words "with sources and years" are written only when the page prints at least one figure with its source and year; a page of a summary
+and links says so ("summary and related events and commodities"). A name too long for any candidate gives no description, and the page is not written.
+
+*What is not claimed.* That a search engine will index these pages, or in what order or when, is not known and is not claimed. Which
+pages are written depends on the data and on this rule at the time of the build.
+
+### The static pages
+
+The build writes one static document for each commodity, each passage, each vessel class, each route, each event and each country that has a page, three lists (of the routes, of the countries and of the events) and a sitemap that lists them. Which kinds exist, and
+which do not: lanes do not (thousands of near-identical pages, whose substance is on the page of their route and of their commodity, and which no
+search names), nor do the infrastructure assets, the status board or the prices (live data, and the terms of some of it are the least settled of the
+site). Pages for routes and events are written in the same way (see "Route and event pages and the two lists"), and those for countries too (see "Country pages"). A page is not a second interface: it prints a part
+of what the app prints for the same page, with the functions the app uses, and links into the app.
+
+**What a page holds.** Its name, with a kicker in the words the app's own heading uses; its description; the banner of an active disruption that
+names a passage, first; its figures as a list of tiles (a label, the value, the line `publisher · year` and the note the app prints under the figure),
+each with the path in the data it was read from, so that a test can find it again; the pages it relates to, as links where the page exists and as
+names where it does not yet; one link, "Open on the map", at the address the app writes for the page; and a closing line that names the publisher and
+the licence short name of every source of its figures. The rule that decides which figures are printed is the one of "Which figures a static page
+prints", by reference: the page never prints a figure that rule leaves out. A page holds no script (but a block of structured data that names the page
+and its place under the site and claims no licence, author or date), no font and no image, and one stylesheet whose colours are read from
+`tokens.css`.
+
+**The addresses.** A page is `<kind>/<slug>/` under the site's address, with the kinds `commodity`, `passage`, `vessel-class`, `route`, `event` and `country`; the slug is the
+page's id made of lower-case letters, digits and hyphens (a country's is its name made the same way, and its ISO code when two names collapse), one for each page of a kind. Its canonical address is itself, and is the one the sitemap
+lists; the site's address is read from the root document's own canonical link and its name from the root document's `og:site_name`, never typed. The
+app's addresses, with the `#`, keep their meaning. The root document lists the commodities, the passages and the vessel classes as runs of links inside its `<noscript>` block, and the three lists in a run of their own. The build makes the
+pages from the tracked data of the commit it publishes and stores nothing between two builds. A page whose data lack what its kind needs, a description
+or a file, is not written, and the build says so in one line for each page; the build does not fail for the pages.
+
+*What is not claimed.* That a search engine reads the links of a `<noscript>` block, indexes the pages, or in what order or when, is not known and is
+not claimed: the sitemap is the second way in, and a search engine finds it only if somebody submits it (a choice of the owner's account, not made).
+
+### Route and event pages and the two lists
+
+**A route page** says where a route goes and what it carries, in the words the atlas gives the route itself. Its name, with the code in front of it for a
+Baltic benchmark ("C3 · Tubarao – Qingdao"); the kicker the app's page prints; a sentence made of its vessel class, its cargoes and its two regions; the
+regions and ports it joins (the ports one after the other with a comma, as the app writes them); its vessel class, its cargoes (named as the app's chips name them: a corridor of one customs group takes the group's name) and
+the passages it crosses, as links to the pages that exist; the corridor shares and the first and the last year of the corridor's volume, each with the
+source and the year it carries and the note the app prints under it (a volume the atlas estimated says "Atlas estimate" on its source line, as the app's does); and the route's own notes and cargo note. **What it does not print, and why.** The
+notes and the cargo note are printed only when the route's own source passes the rule of "Which figures a static page prints": the notes of a route that
+rests on the Baltic Exchange, on its circulars or on a press item are left out, because the Baltic Exchange's terms restrict the reuse of its content (its
+definitions stay in the app) and the terms of a press item are in no registry entry. A route whose notes name a source that rule leaves out is printed
+without them. Nothing of a benchmark's definition, parcel size or duration, nor of its status, its stand-in trace or its discontinuation: a discontinued
+route and a stand-in trace are written like the others and print nothing of either. No distance and no laden days, because they rest on a routing
+network whose terms the registry says are to be confirmed; they stay in the app, which a visitor reaches through "Open on the map". No rate and no index
+value. These are choices made without the owner, listed in PROGRESS.md.
+
+**An event page** prints the event's title, its kind and its dates, what happened and its impact, the passages, routes and countries it names (links
+where the page exists, names where it does not), the source it points to and each other page the event links, and the line "Text checked against its
+source on" with the date of the check. The text is the atlas's own words adapted from its source, and it is printed only when the source is on a host
+whose terms the registry records: English Wikipedia and the pages of the EIA. The page says the text is adapted from Wikipedia, with the licence short
+name read from the registry's text, and names Wikipedia's licence in its closing line, whenever its main page is an article of Wikipedia, one of its other pages is, or its own
+words name Wikipedia; the description says that the page holds the date of its check only when the page prints that date. An event whose source is on another host has no page, and the build says so in one line
+that names the host; an event whose title or summary names a source the rule leaves out has none either, and an impact or a link label that names one is
+left off its page. Nothing on an event page depends on the date it is built: the app adds to the same words the clause "(more than 90 days ago)" when the
+check is old, which depends on today's date, and a static page, which must say the same whenever it is read, never carries that clause.
+
+**The lists.** `routes/` lists every route page, grouped by vessel class in the order of the app's class list, and `events/` every event page, newest
+first, each with its kind and its date. A list holds exactly the pages that exist, has its own title, description and canonical address, is in the sitemap
+and is linked from the root document: the hundreds of pages are reached through the lists and through the pages that link them. A page that is left out
+of a run is in none of the lists and is linked by no other page.
+
+### Country pages
+
+**A country page** says what the atlas records of a country's trade and production, in the words and with the figures of the country's profile in the app. Its
+name, with the kicker "Country" and the country's region; then up to three blocks, under the headings the app's own country page uses: Exports, Imports and
+Production, share of world. Each block holds up to five lines of the profile's own list. A line is the name of the commodity (as the app names the line: the
+label the profile gives it when it gives one, else the catalogue's name, and a link to the commodity's page when that page exists), its value and unit as the
+app prints them (a figure that the atlas estimated is rounded to two significant digits and says so), its share of the world, what the tonnage measures
+and the table it belongs to when the profile says so, and, under it, the publisher and the year exactly as the file gives them (a market year such as
+2026/27 is printed as it is). Under a line the page also prints, in the app's words, what the app prints visibly under the same line: the line's own note (for an
+estimate, its method) and the warning of its table (for gold, silver and the platinum-group metals, and for refined products, that the ranking is of customs trade and
+not of mine supply or refinery output); what the app gives only in a tooltip is not printed. A text of that kind that names a source the rule leaves out is not printed
+and is recorded as left out (see "Notes by clause" above); the words of the app that point to a place a page does not have are dropped and the rest of the sentence stands: "see the notes of the page", "(see the notes on the commodity page)" and "(method in the About window)", and the clause "which each row's note gives" of the tables of gold, silver and the platinum-group metals, whose row notes the app shows as a tooltip. The page ends with the line that names the publisher and the licence short name of every source of its lines and a link
+into the app at the address the app writes for the country. No page has a script, a font or an image.
+
+**Which lines.** The lines of a block are the first five lines of the profile's own list, in the order the app gives them (the file's order: the app's country page
+shows the same list and folds it after eight lines). The page never takes a later line to fill the place of an earlier one, so that no block shows small lines in place of
+a larger one that the rule leaves out. A line whose source passes the rule of "Which figures a static page prints" is printed with its value, its share, its source and its
+year. A line whose figure the rule leaves out keeps its place and is printed by its name alone (a link to the commodity's page when it exists), with the statement "Figure not
+reprinted on this page" where the value stands: no value, no share, no year and no publisher. When the profile's list holds more than five lines, the block ends with one line that
+says that the list goes on in the application ("the application" is a link to the country's page there) and gives the number of lines it holds. The order is the pipeline's, not a ranking
+the page makes: the headings say nothing of size, and no word on a country page says "largest", "top" or "main". The words of the description say that the page holds lines of exports,
+imports and production, figures with sources and years, in the order of the app's country page, and name the blocks the page has. A line of the atlas itself that its own profile, its own note or the
+notes of its commodity's table say was made from a source the rule leaves out (a conversion of a held-back source's production figure) is left out with that source. A line of the atlas that is
+no conversion carries the word the app's source line gives it ("Atlas estimate"), and a line the atlas estimated prints its own note, which gives the method and the inputs, after the share
+and the basis, as the app does under the line, unless that note names a source the rule leaves out. Nothing else of a profile is printed: not the value of a line in USD, its world rank, its
+history, its warnings, the consumption, reserves, stocks and capacity tables, the goods outside the catalogue, the balance, the basket of all goods, the freight block, the infrastructure, the
+operators or the companies; their sources are mixed and several are press or company pages.
+
+**Which countries.** An entry of the index has a page when at least one of the first five lines of its lists passes the rule: a page of names alone, with no figure, is not written. A profile that says the atlas has no
+data for the country, a profile with no line of exports, imports or production, a profile whose first five lines of every list fail the rule, a profile file that cannot be
+read and a name too long for a description each give no page and one line in the build, `::warning::static pages: country <ISO code> left out: <reason>`.
+The aggregate of the European Union has a profile file and no entry in the index: it has no page. The list `countries/` holds the pages that exist,
+grouped by the region of the index; an event or a passage links a country's name to its page when the page exists and prints the name when it does not.
+
+**What the held-back sources cost the country pages.** The lines of USDA, which the rule holds back, are a large part of the lines of agricultural
+exports and imports and of crop production; the country pages are therefore thinner than the app's: a held-back line stays in its place by its name and its figure is in the app. `web/scripts/page-facts.test.mjs` counts from the data, by source,
+the lines kept by their name and the lines that would be printed if the registry quoted the USDA's terms; no count is written here.
+When an id leaves `HELD_BACK` its lines come back by the same rule, with no change to this code. This is a choice made without the owner, listed in PROGRESS.md.
+
+*What is not claimed.* That the five lines of a block are the most important for the country, or the country's largest, is not said and not claimed; that a
+search engine indexes these pages is not known.
+
+### What the load leaves
+
+The first view asks for fewer files than before and asks for them sooner, but it is not the smallest load the page could have. What is left, on purpose, is
+this, so that a reader of the checks does not take the list of the first view for a list of what is needed:
+
+- **Files asked for at the start that nothing removes.** The Route finder is mounted while it is folded, so `pairs/coal` and `caveats` are asked for; the
+  History bar asks for `alerts`; the whole of `routes.json` and `chokepoints.json` are asked for, because several readers (the layers, the panels, the search)
+  need the full objects, and a lighter file would be a second reading of the same data. Taking them off the first view would gain less than the overview
+  file did and would change when the panels learn what a route is.
+- **A page opened from a link.** A starting address other than the default view asks for nothing early (`OTHER_STARTS_ASK` in `firstViewPlan.ts`): its lane
+  files, its assets and the files of its own page are asked for by the layers and the page when the state needs them, as before. The overview file is used
+  only by the default view.
+- **The overview and the full files can disagree for a few minutes.** The host serves the data files with a short cache lifetime, so a visitor can hold an
+  overview file from one publication and a full lane file from the next. The overview draws itself from its own content and never mixes lanes of two
+  publications; a tooltip opened after a click reads the full file, which may be the newer one.
+- **The stylesheet and the map engine.** The stylesheet is one file and the map engine is loaded with the page, not after the panels: neither was changed. A
+  lighter stylesheet, a font preload (which was measured and moved the first text later) and a map engine loaded after the panels were looked at and are not
+  built; nothing in this section depends on them.
+- **No cache in the browser.** Nothing is kept between two visits: no service worker, no stored copy of a data file, no version in the data addresses.
+- **Pages the build does not write.** A page for each lane, for each asset (port, terminal, mine), for the prices and for the status board is not made. A
+  lane is reached through its route and its commodity; the asset pages are the owner's to decide, and they would carry the terms of the World Port Index,
+  which are not settled.
+
+### What is not claimed
+
+- That a search engine reads the links of a `<noscript>` block in the first document, that it indexes the static pages, or in what time. The pages are listed in
+  a sitemap and linked from the root document and from each other; the sitemap is found only if somebody submits it in a search engine's webmaster tools, and a
+  project site cannot publish the `robots.txt` that crawlers read. Whether, and when, a page is read and indexed is the search engine's own decision.
+- That the figures of the first view hold on any other connection, any other server or any other browser than those they were measured with. They compare two
+  builds run one after the other on a local server (HTTP/1.1) under one throttle, on a machine shared with other work; they are not a promise about the public
+  site. The measure on the public site is made after publication, by a person, in a browser.
+- That the host compresses the geographic data files. It was read, on 1 December 2026, on the public site as it stood at the eleventh release, by a request that
+  accepts gzip: `data/infrastructure/mines.geojson` and `data/infrastructure/ports.geojson` were answered with `content-type: application/geo+json` and
+  `content-encoding: gzip`, over HTTP/2, with a cache lifetime of ten minutes, as the `.json` files of `data/` were. It was not read again on this release, and
+  it is the host's to change.
+- That a page of the static kind carries every figure the app carries. It carries those whose source the licence rule lets through, and says nothing of the
+  others (see "Which figures a static page prints"); the app remains the complete reading.
+- That a page and the app agree at every moment. The shared functions and the tests of the facts of every kind make them agree on what is printed, and a
+  script run by hand compares a sample of each kind with the app in a browser; but both are made from the data of one publication, and a visitor's browser may
+  hold a data file of an earlier one for as long as the host's cache lifetime.
+
+*Assumptions, named as such.* The pages are made from the data of the commit that is published, so that a page and the app of the same publication read the same files.
+The list of the first view is the list the layers ask for, read from their source by a test; a layer that asks for a new file at the start fails that test until the
+list is changed on purpose. The slow profile of the measures is the audit's, an assumption about a typical weak phone and not a measure of the site's visitors: the atlas
+stores nothing and counts nothing.

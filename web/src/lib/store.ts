@@ -6,6 +6,7 @@
  */
 import { signal, computed, batch, effect } from '@preact/signals';
 import type { Family, InfraType } from '../types';
+import { noteAct } from './announce';
 
 export type FamilyFilter = Family | 'all';
 
@@ -61,6 +62,13 @@ export const routeVia = signal<Set<string> | null>(null);
 
 /** Number of overland / pipeline flow arcs currently drawn (drives the legend). */
 export const landFlowsShown = signal(0);
+/**
+ * What the map draws as lines, by set (`lanes`, `routes`, `land`): the distinct lines of the last data it drew, and the stamp
+ * of that moment. `lineStamp` is, per set, the number of the last change that could move it (raised by components/Status.tsx):
+ * a count that carries a lower stamp than a change was drawn before that change and is not used for it.
+ */
+export const lineCounts = signal<Record<string, { n: number; stamp: number }>>({});
+export const lineStamp = signal<Record<string, number>>({});
 /** Small empty-state notice on the map (e.g. commodity without any mapped flows). */
 export const mapNotice = signal<string | null>(null);
 /** The map could not start (WebGL switched off or missing): the panels work without it. */
@@ -332,6 +340,8 @@ export function writeHash() {
  */
 function onNavigate() {
   if (location.hash === currentHash()) return;
+  // a move in the history is an act of the visitor: the status line must know of it before it judges the change that this causes
+  noteAct(performance.now());
   const st = parseHash(location.hash);
   entrySel = selKey(st.selection);
   applyHash(st);

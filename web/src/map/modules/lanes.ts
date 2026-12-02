@@ -16,8 +16,10 @@ import type { Lane, LaneFile } from '../../types';
 import { registerLayerModule } from '../layers';
 import { setLineSet, flyToLine, type LineFeatureProps } from '../controller';
 import { commodity, family, laneVia, layers, selection, vesselClasses, year } from '../../lib/store';
-import { commodities, commodityMeta, countries, countryName, sourceLabel, sources } from '../../lib/data';
-import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, loadLaneFile, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
+import { commodities, commodityMeta, countries, countryName, loadFailed, sourceLabel, sources } from '../../lib/data';
+import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, loadLaneFile, loadLaneOverview, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
+import { LANE_OVERVIEW_FILE } from '../../lib/firstViewPlan';
+import { drawFromOverview, isPastYear, overviewItems, overviewUsable, type OverviewEntry } from '../../lib/laneOverview';
 import { FAMILY_COLOR, escapeHtml as esc, fmt, fmtEst, pct } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
 import { editionText, editionYear } from '../../lib/provenance';
@@ -39,11 +41,6 @@ export const mixedLanesShown = signal(0);
 export const LANE_PX = { min: 0.8, max: 4.5 };
 export function laneWidthPx(v: number, max: number): number {
   return LANE_PX.min + (LANE_PX.max - LANE_PX.min) * Math.sqrt(Math.min(1, Math.max(0, v / max)));
-}
-
-/** A past year of the timeline: not the latest year, which is the default view. */
-export function isPastYear(file: LaneFile, yr: number | null): yr is number {
-  return yr != null && yr !== file.y && file.years.includes(yr);
 }
 
 /** Annual value of a lane for the chosen year; null when the lane has no figure that year (not 0). */
@@ -90,6 +87,7 @@ const COUNTRY_TOP = 12;
 registerLayerModule(() => {
   let seq = 0;
   let flown: string | null = null;
+  let overviewDown = false;
 
   effect(() => {
     // read every dependency synchronously (signals read after an await are not tracked)
@@ -127,7 +125,12 @@ registerLayerModule(() => {
     const groups = new Set(plan.map((p) => p.group));
     if (selLane) groups.add(laneGroup(selLane));
 
-    Promise.all([...groups].map((g) => loadLaneFile(g).catch(() => null))).then((files) => {
+    const loadFull = () => Promise.all([...groups].map((g) => loadLaneFile(g).catch(() => null)));
+    // The default view (no commodity, country, family tab, vessel filter or selected lane) draws the largest lanes of ten groups: the build writes
+    // them in one small file (lib/laneOverview.ts, which holds the rules that say when it is used). A year that is past in any group, a file that is
+    // absent or incomplete, and every other state take the full lane files, as they always did.
+    const fromOverview = overviewUsable({ plan, fam, vesselCount: vc.size, selLane, down: overviewDown || loadFailed(LANE_OVERVIEW_FILE) });
+    const draw = ({ files, overview }: { files: (LaneFile | null)[]; overview: boolean }): void => {
       if (my !== seq) return; // stale
       const byGroup = new Map(files.filter((f): f is LaneFile => !!f).map((f) => [f.group, f]));
       type Item = { lane: Lane; file: LaneFile; v: number };
@@ -140,7 +143,8 @@ registerLayerModule(() => {
         if (!file) continue;
         let part: Item[] = [];
         const past = isPastYear(file, yr);
-        for (const lane of file.lanes) {
+        if (overview) part = overviewItems(file, top ?? file.lanes.length).map((lane) => ({ lane, file, v: lane.flow.v }));
+        for (const lane of overview ? [] : file.lanes) {
           if (iso && lane.o !== iso && lane.d !== iso) continue;
           if (!k && fam !== 'all' && commodityMeta(lane.k)?.family !== fam) continue;
           if (!vesselMatches(lane.vclass, vc)) continue;
@@ -182,6 +186,12 @@ registerLayerModule(() => {
       const scaleFiles = plan.length ? plan.map((p) => byGroup.get(p.group)) : [picked?.file];
       for (const file of scaleFiles) {
         if (!file) continue;
+        if (overview) {
+          // the overview file carries the largest figure of its whole group (in Mt), which the loop below finds in the full file
+          units.add(file.unit);
+          max = Math.max(max, (file as unknown as OverviewEntry).scaleMaxMt);
+          continue;
+        }
         for (const lane of file.lanes) {
           if (!k && plan.length && fam !== 'all' && commodityMeta(lane.k)?.family !== fam) continue;
           units.add(file.unit);
@@ -244,6 +254,19 @@ registerLayerModule(() => {
 
       if (selLane && picked && flown !== selLane) flyToLine(picked.lane.g);
       flown = selLane;
-    });
+    };
+    if (!fromOverview) {
+      loadFull().then((files) => draw({ files, overview: false }));
+      return;
+    }
+    drawFromOverview(
+      () => loadLaneOverview(),
+      yr,
+      (ov) => draw({ files: ov as unknown as LaneFile[], overview: true }),
+      () => {
+        overviewDown = true; // no file (the dev server, a build that could not write it), not the overview, or a failure while drawing from it: not asked for again
+      },
+    )
+      .then((needFull) => (needFull ? loadFull().then((files) => draw({ files, overview: false })) : undefined));
   });
 });

@@ -585,7 +585,7 @@ class B4TwoMoreFertiliserGroups(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(DATA, "freight", "pairs", g + ".json")), g)
 
     def test_the_web_lists_the_groups(self):
-        with open(os.path.join(ROOT, "web", "src", "lib", "freight.ts"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "web", "src", "lib", "laneGroups.ts"), encoding="utf-8") as f:
             src = f.read()
         self.assertIn("'ammonium-nitrate-limestone'", src)
         self.assertRegex(src, r"npk: \['npk', 'npk-two-nutrient'\]")

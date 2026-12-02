@@ -34,7 +34,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 
-from common import fetch  # noqa: E402  (the shared downloader: retries, type checks, a truthful User-Agent)
+from common import cite, fetch  # noqa: E402  (the shared downloader: retries, type checks, a truthful User-Agent; the facts a citation is built from)
 CACHE = os.path.join(HERE, "..", "cache")
 WNA_URL = "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production"
 FAO_URL = "https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip"
@@ -49,13 +49,21 @@ EU_M49 = {"040": "AUT", "056": "BEL", "100": "BGR", "191": "HRV", "196": "CYP", 
 EU_AGG = {"001": "World", "097": "European Union (27)"}
 
 
-def get(url, kind="zip"):
-    """The bytes of ``url``, downloaded through common/fetch.py (an HTML error page is never taken for a zip)."""
+def get(url, kind="zip", headers_out=None):
+    """The bytes of ``url``, downloaded through common/fetch.py (an HTML error page is never taken for a zip). ``headers_out`` receives the headers of the answer."""
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "download")
-        fetch.download(url, path, kind=kind, min_bytes=1000, timeout=(20, 300))
+        fetch.download(url, path, kind=kind, min_bytes=1000, timeout=(20, 300), headers_out=headers_out)
         with open(path, "rb") as fh:
             return fh.read()
+
+
+def last_modified(headers):
+    """The day (ISO) of the Last-Modified header of an answer, or None when it has none or cannot be read: the citation that the FAO's terms ask for names the year of last update
+    (common/cite.py), and a header that is missing records nothing and fails nothing."""
+    value = next((v for k, v in (headers or {}).items() if str(k).lower() == "last-modified"), None)
+    d = cite.http_day(value)
+    return d.isoformat() if d else None
 
 
 def num(s):
@@ -89,11 +97,14 @@ def parse_wna(text):
     return out
 
 
-def fertilizer(fert_csv=None):
+def fertilizer(fert_csv=None, seen=None):
     if fert_csv:
         f = open(fert_csv, encoding="utf-8", newline="")
     else:
-        z = zipfile.ZipFile(io.BytesIO(get(FERT_URL)))
+        headers = {}
+        z = zipfile.ZipFile(io.BytesIO(get(FERT_URL, headers_out=headers)))
+        if last_modified(headers) and seen is not None:
+            seen["faostat-rfb"] = last_modified(headers)
         name = [n for n in z.namelist() if n.endswith("Normalized).csv")][0]
         f = io.TextIOWrapper(z.open(name), encoding="utf-8", newline="")
     out = []
@@ -124,10 +135,14 @@ def main():
         json.dump(w, open(os.path.join(CACHE, "wna_uranium.json"), "w"), indent=1)
         print("wna rows:", len(w["rows"]), "years", w["years"][0], "-", w["years"][-1])
 
+    seen = {}  # registry id -> the day of the Last-Modified header of the file downloaded
     if a.fao_csv:
         f = open(a.fao_csv, encoding="utf-8", newline="")
     else:
-        z = zipfile.ZipFile(io.BytesIO(get(FAO_URL)))
+        headers = {}
+        z = zipfile.ZipFile(io.BytesIO(get(FAO_URL, headers_out=headers)))
+        if last_modified(headers):
+            seen["faostat"] = last_modified(headers)
         name = [n for n in z.namelist() if n.endswith("Normalized).csv")][0]
         f = io.TextIOWrapper(z.open(name), encoding="utf-8", newline="")
     rd = csv.DictReader(f)
@@ -152,7 +167,9 @@ def main():
     print("faostat EU crop rows:", len(crops))
 
     if not a.only:
-        fertilizer(a.fert_csv)
+        fertilizer(a.fert_csv, seen)
+    # the job that ran this script records it with the download (state.fao_updated of the status entry); no header, nothing to record
+    print(cite.RECORD_MARK, json.dumps(seen, sort_keys=True))
 
 
 if __name__ == "__main__":

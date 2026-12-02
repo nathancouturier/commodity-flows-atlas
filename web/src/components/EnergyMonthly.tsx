@@ -76,6 +76,7 @@ function LatestTable(props: { block: MonthlyBlock; rows: MonthlyRow[]; lead?: Mo
       <TrendLine vals={r.v.slice(-24)} at={r.v.slice(-24).length - 1} w={56} title={trendTitle(r, block.from, 24, block.u)} />
       <Cell v={r.la.v} m={r.la.m} />
       <span class={`mo-pct${tone(r.p)}`} title={r.b != null ? `${base} average ${fmt(r.b)} ${block.u}` : undefined}>
+        {r.p != null && <span class="sr-only">against the {base} average: </span>}
         {signedPct(r.p)}
       </span>
     </div>
@@ -122,7 +123,10 @@ function RangeTable(props: { rows: (MonthlyRow | ImportRow)[]; from: string; to:
           title={r.la == null && imp.last ? `EIA gives no figure for ${monthName(props.to)}; its latest figure is ${fmt(imp.last.v)} ${props.u} in ${monthName(imp.last.m)}` : undefined}
           strong
         />
-        <span class={`mo-pct${tone(r.p)}`}>{signedPct(r.p)}</span>
+        <span class={`mo-pct${tone(r.p)}`}>
+          {r.p != null && <span class="sr-only">against the {props.baseYear} average: </span>}
+          {signedPct(r.p)}
+        </span>
       </div>
     );
   };
@@ -246,7 +250,8 @@ function Stocks({ m }: { m: CommodityMonthly }) {
               <RowName r={r} />
               <TrendLine vals={r.v.slice(-24)} at={r.v.slice(-24).length - 1} w={44} title={trendTitle(r, st.from, 24, st.u)} />
               <Cell v={r.la.v} m={r.la.m} />
-              <span class={`mo-pct${tone(chg)}`} title={r.ya ? `${monthName(r.ya.m)}: ${fmt(r.ya.v)} Mbbl` : undefined}>
+              <span class={`mo-pct${tone(chg)}`} title={r.end ? `${monthName(r.end.m)}: ${fmt(r.end.v)} Mbbl` : undefined}>
+                {r.end && <span class="sr-only">against {monthName(r.end.m)}: </span>}
                 {signedPct(chg)}
               </span>
               <span class="mo-cell" title={r.cons != null ? `Stocks of ${monthName(r.la.m)} over oil demand of the same month, ${fmt(r.cons)} kb/d (EIA)` : undefined}>

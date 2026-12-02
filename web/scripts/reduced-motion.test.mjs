@@ -39,7 +39,7 @@ test('the overlay follows the setting while the page is open and asks shouldDraw
   const overlay = read('map/flowOverlay.ts');
   assert.match(overlay, /prefers-reduced-motion: reduce/);
   assert.match(overlay, /addEventListener\('change'/, 'the media query is listened to');
-  assert.match(overlay, /frameStep\(\{ visible: this\.visible, reduced: this\.reduced, dirty: this\.dirty, repaint: this\.repaint \}\)/, 'loop() asks frameStep with the overlay\'s own state');
+  assert.match(overlay, /frameStep\(\{ reduced: this\.reduced, dirty: this\.dirty, repaint: this\.repaint \}\)/, 'loop() asks frameStep with the overlay\'s own state');
   assert.match(overlay, /from '\.\/overlayRules'/);
   assert.match(overlay, /from '\.\/copies'/);
 });
@@ -59,13 +59,7 @@ test('the two moves that opened a page by a flight are still flights', () => {
 
 // ---------------------------------------------------------------- a frame
 
-const frame = (o) => ({ visible: true, reduced: false, dirty: false, repaint: false, ...o });
-
-test('a hidden overlay does not project or draw, and keeps owing the frame it could not draw', () => {
-  for (const reduced of [false, true]) for (const dirty of [false, true]) for (const repaint of [false, true]) {
-    assert.deepEqual(frameStep(frame({ visible: false, reduced, dirty, repaint })), { project: false, draw: false, repaint });
-  }
-});
+const frame = (o) => ({ reduced: false, dirty: false, repaint: false, ...o });
 
 test('without the setting every frame draws, and the paths are projected again only when they are out of date', () => {
   assert.deepEqual(frameStep(frame({})), { project: false, draw: true, repaint: false });
@@ -80,11 +74,11 @@ test('under reduced motion a frame draws only for a change, and a repaint that w
 });
 
 test('every combination agrees with shouldDraw, and a frame that draws never owes a repaint', () => {
-  for (const visible of [false, true]) for (const reduced of [false, true]) for (const dirty of [false, true]) for (const repaint of [false, true]) {
-    const s = frame({ visible, reduced, dirty, repaint });
+  for (const reduced of [false, true]) for (const dirty of [false, true]) for (const repaint of [false, true]) {
+    const s = frame({ reduced, dirty, repaint });
     const step = frameStep(s);
-    assert.equal(step.draw, visible && shouldDraw(s));
-    assert.equal(step.project, visible && dirty);
+    assert.equal(step.draw, shouldDraw(s));
+    assert.equal(step.project, dirty);
     if (step.draw) assert.equal(step.repaint, false);
   }
 });
@@ -98,7 +92,7 @@ test('what an event does to the flags', () => {
   }
   for (const dirty of [false, true]) {
     assert.deepEqual(afterEvent({ dirty, repaint: false }, 'resize'), { dirty: true, repaint: true });
-    for (const e of ['shown', 'tab-shown', 'motion-setting']) assert.deepEqual(afterEvent({ dirty, repaint: false }, e), { dirty, repaint: true }, e);
+    for (const e of ['tab-shown', 'motion-setting']) assert.deepEqual(afterEvent({ dirty, repaint: false }, e), { dirty, repaint: true }, e);
   }
 });
 
@@ -107,7 +101,7 @@ test('under reduced motion: one frame at the start, none at rest, one after a pa
   const draws = (n, reduced = true) => {
     let drawn = 0;
     for (let i = 0; i < n; i++) {
-      const step = frameStep({ visible: true, reduced, ...flags });
+      const step = frameStep({ reduced, ...flags });
       if (step.project) flags = { ...flags, dirty: false };
       flags = { ...flags, repaint: step.repaint };
       if (step.draw) drawn++;
@@ -116,7 +110,7 @@ test('under reduced motion: one frame at the start, none at rest, one after a pa
   };
   assert.equal(draws(10), 1, 'the first frame, then nothing');
   assert.equal(draws(10), 0, 'at rest');
-  for (const e of ['move', 'paths', 'resize', 'shown', 'tab-shown', 'motion-setting']) {
+  for (const e of ['move', 'paths', 'resize', 'tab-shown', 'motion-setting']) {
     flags = afterEvent(flags, e);
     assert.equal(draws(10), 1, `${e}: one frame`);
     assert.equal(draws(10), 0, `${e}: then rest`);
@@ -162,14 +156,13 @@ test('every handler of the overlay passes the event it is for, and the frame, th
   assert.match(o, /map\.on\('resize', \(\) => \{ this\.resize\(\); this\.on\('resize'\); \}\)/);
   assert.match(o, /this\.reduced = this\.motionQuery\.matches; this\.on\('motion-setting'\);/);
   assert.match(o, /this\.on\('paths'\);/);
-  assert.match(o, /if \(v\) this\.on\('shown'\);/);
   assert.match(o, /if \(step\.project\) this\.project\(\); this\.repaint = step\.repaint; if \(step\.draw\) this\.draw\(/);
   assert.match(o, /const \{ west, east \} = lngRange\(\(x, y\) => this\.map\.unproject\(\[x, y\]\)\.lng, w, h, 20\);/);
   assert.match(o, /const phase = particlePhase\(this\.reduced, t, speed, spacing\);/);
   assert.ok(!/this\.repaint = (true|false)|this\.dirty = true/.test(o), 'a flag is raised by afterEvent only (project() clears `dirty`, a frame clears `repaint`)');
 });
 
-test('the setting is read when the overlay is made, a projection clears the flag it answers, the copies are the ones of the pure function and a hidden overlay stays hidden', () => {
+test('the setting is read when the overlay is made, a projection clears the flag it answers, the copies are the ones of the pure function and the overlay holds no flag that hides it', () => {
   const o = read('map/flowOverlay.ts').replace(/\s+/g, ' ');
   // the state at load is the setting's: an overlay made under reduced motion does not animate until the setting changes
   assert.match(o, /private reduced = this\.motionQuery\.matches;/);
@@ -178,8 +171,8 @@ test('the setting is read when the overlay is made, a projection clears the flag
   // the world is drawn again on each side: the projection of every path and every copy of it is the pure function's (world-copies.test.mjs)
   assert.ok(!/pathCopies/.test(o), 'the copies are taken in copies.ts only');
   assert.ok(!/copyShifts/.test(o), 'the shifts are taken in copies.ts only');
-  // the flag that frameStep reads is the one setVisible sets
-  assert.match(o, /setVisible\(v: boolean\) \{ this\.visible = v;/);
+  // nothing hides the overlay by a flag of its own: the frame has no `visible` input, and the overlay no function that sets one
+  assert.ok(!/visible/.test(o.replace(/visibilitychange|onVisibility/g, '')), 'the overlay holds no visible flag');
 });
 
 test('destroy() removes the two listeners the overlay added to the document and to the media query, the same functions it added', () => {
@@ -204,4 +197,14 @@ test('a page first opened in a hidden tab runs one chain of frames: the frame al
   const tab = handler.indexOf("this.on('tab-shown')");
   const loop = handler.indexOf('this.loop()');
   assert.ok(cancel >= 0 && cancel < hidden && hidden < tab && tab < loop, handler);
+});
+
+test('the Route finder scrolls to its answer at once under reduced motion, and smoothly otherwise', () => {
+  const rf = read('components/RouteFinder.tsx');
+  const calls = [...rf.matchAll(/scrollIntoView\(\{[^}]*\}\)/g)].map((m) => m[0]);
+  assert.equal(calls.length, 1, 'one scroll to the answer');
+  assert.ok(!/behavior: 'smooth'/.test(calls[0]), 'the behaviour is not fixed to smooth');
+  assert.match(calls[0], /behavior: calm \? 'auto' : 'smooth'/);
+  assert.match(rf, /const calm = window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches;/, 'the setting is read where the scroll is made');
+  assert.ok(rf.indexOf("const calm = window.matchMedia('(prefers-reduced-motion: reduce)')") < rf.indexOf('scrollIntoView('), 'read before it is used');
 });

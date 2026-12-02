@@ -116,7 +116,7 @@ const EV = {
     says: `every hand-written route of data/freight/routes.geo.json that comes within ${NEAR_KM} km of the products pipeline does so within ${ROUTE_END_REACH_KM} km of the pipeline's first end, and none does near its last end; every generated corridor (drawn by the yearly build, so its ends are not fixed) that comes near the line does so only within ${ROUTE_END_REACH_KM} km of one of its own two ends, so that none runs beside the line away from its ends; and at least one hand-written Tankers route does come near, which is what makes the two ambers meet there`,
     ok: () => ROUTES_AT_COLONIAL.some((r) => !r.generated && r.segment === 'tanker') && ROUTES_AT_COLONIAL.every(meetsColonialAtItsEnds),
   },
-  pipelineNotInLegend: FILE('components/Legend.tsx', /^(?![\s\S]*PIPELINE_COLOR)[\s\S]*Dashed pipeline = not operating/, 'the legend does not key the colours of the pipelines: it holds the overland item and the note on a dashed pipeline only (components/Legend.tsx)'),
+  pipelineNotInLegend: FILE('components/Legend.tsx', /^(?![\s\S]*PIPELINE_COLOR)[\s\S]*LEGEND\.dashedPipeline/, 'the legend does not key the colours of the pipelines: it holds the overland item and the note on a dashed pipeline only (components/Legend.tsx)'),
   accentRing: FILE('map/modules/infrastructure.ts', /'circle-stroke-color': FAMILY_COLOR\.freight/, 'the accent is the ring of the opened asset (map/modules/infrastructure.ts)'),
   noFreightCommodity: {
     says: 'no commodity of the atlas is of the Freight family, so no lane takes the accent (data/commodities)',

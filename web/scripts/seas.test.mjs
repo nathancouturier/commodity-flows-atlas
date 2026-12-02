@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mapshaper from 'mapshaper';
 import { inGeometry, inRing, onEdge, roundInside } from '../../pipeline/geo/polygon.mjs';
+import { dataCheck } from './pages-checks.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -248,6 +249,92 @@ if (!fs.existsSync(rawShp)) {
     refuses(build(shp, '--out', out), /VERSION\.txt is not next to the shapefile/, out);
   }
   assert.equal(sha(tracked), trackedSha, 'the tracked file was never touched');
+}
+
+// The site names the water between Arabia and Iran as Natural Earth does ("Persian Gulf", the name of the sea the map draws): no text of the site calls it
+// by the other name, which stood once in the note of an oil field. The atlas takes no position on the naming dispute: it follows the names it draws.
+// The other name is typed here once; this reads the tracked files only, so it runs everywhere. Every text the site serves is read: all the JSON and
+// GeoJSON files under data/ except data/geo (Natural Earth's own names, which are not the atlas's texts), the source files of the page, and the hand-kept
+// JSON of the pipeline that feeds texts (pipeline/commodities, common, companies, freight and geo). Not read: pipeline/cache (the publishers' own downloads,
+// whose labels are theirs) and pipeline/tests/fixtures (quotations of outside pages kept as test inputs; none of it is served).
+// What the atlas wrote, or a person typed, fails in every mode. What a scheduled job writes from a publisher's file without a human reading it (JOB_WRITTEN
+// below: the chokepoint and port series of IMF PortWatch, the price series, the monthly energy files, the state of the jobs) holds the publisher's own labels,
+// and a job could bring the other name in with no change by the atlas: a hit there goes through `dataCheck` as the tests of the pages do, so it fails the
+// build in the default mode and is a warning (`::warning::`) with PAGES_CHECKS=warn, the mode of the update jobs.
+{
+  const drawn = 'Persian Gulf';
+  const other = 'Arabian Gulf';
+  assert.ok(JSON.parse(fs.readFileSync(tracked, 'utf8')).seas.some((x) => x.n === drawn), `the map draws a sea named ${drawn}`);
+  const walkFiles = (dir, keep) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) return keep(e.name, true) ? walkFiles(f, keep) : [];
+      return keep(e.name, false) ? [f] : [];
+    });
+  const isJson = (n) => /\.(geo)?json$/.test(n);
+  const served = [
+    ...walkFiles(path.join(repo, 'data'), (n, dir) => (dir ? n !== 'geo' : isJson(n))),
+    ...walkFiles(path.join(repo, 'pipeline'), (n, dir) => (dir ? !['cache', 'fixtures', '__pycache__'].includes(n) : isJson(n))),
+    ...walkFiles(path.join(repo, 'web/src'), (n, dir) => dir || /\.(ts|tsx|css|json|html)$/.test(n)),
+  ];
+  assert.ok(served.length > 800, 'the files of the check were found');
+  for (const dir of ['data/commodities', 'data/countries', 'data/prices', 'data/freight', 'data/infrastructure', 'pipeline/freight', 'pipeline/companies', 'pipeline/commodities', 'web/src/lib']) {
+    assert.ok(served.some((f) => f.startsWith(path.join(repo, dir) + path.sep)), `${dir} is read`);
+  }
+  assert.ok(!served.some((f) => f.startsWith(path.join(repo, 'data/geo') + path.sep) || f.startsWith(path.join(repo, 'pipeline/cache') + path.sep)), 'the folders left out are left out');
+  // The places that the scheduled jobs write from a publisher's file, as the workflows name them (the `paths:` of update-portwatch, update-prices and
+  // update-annual): each must be read, and each must be a place one of those workflows owns.
+  const JOB_WRITTEN = ['data/freight/portwatch', 'data/freight/port-traffic', 'data/prices', 'data/commodities/monthly', 'data/_status'];
+  const owned = fs
+    .readdirSync(path.join(repo, '.github/workflows'))
+    .filter((n) => /^(update-portwatch|update-prices|update-annual)\.yml$/.test(n))
+    .flatMap((n) => [...fs.readFileSync(path.join(repo, '.github/workflows', n), 'utf8').matchAll(/^\s*paths:\s*"([^"]*)"/gm)].flatMap((m) => m[1].split(/\s+/)));
+  for (const dir of JOB_WRITTEN) {
+    assert.ok(owned.some((o) => dir === o || dir.startsWith(`${o}/`)), `${dir} is a place a scheduled job commits (a workflow's paths:)`);
+    assert.ok(served.some((f) => f.startsWith(path.join(repo, dir) + path.sep)), `${dir} is read`);
+  }
+  const jobWritten = (rel) => JOB_WRITTEN.some((dir) => rel === dir || rel.startsWith(`${dir}/`));
+  // A text that legitimately holds the other name (the title of a cited page, a publisher's own label) is excepted here, by its file and the field that
+  // holds it, with the reason; the data is not edited for it. None does today.
+  const EXCEPT = [];
+  const fieldsWith = (value, trail, out) => {
+    if (typeof value === 'string') {
+      if (value.includes(other)) out.push(trail);
+    } else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) fieldsWith(v, `${trail}.${Array.isArray(value) ? '[]' : k}`, out);
+    }
+    return out;
+  };
+  const holders = (read) =>
+    served.flatMap((f) => {
+      const rel = path.relative(repo, f);
+      const text = read(f);
+      if (!text.includes(other)) return [];
+      if (!isJson(f)) return [rel];
+      const left = fieldsWith(JSON.parse(text), '', []).filter((trail) => !EXCEPT.some((x) => x.file === rel && trail.endsWith(x.field)));
+      return left.length ? [rel] : [];
+    });
+  // a hit in what the atlas wrote or a person typed fails in every mode; a hit in what a job wrote is a data check (a warning in the update jobs)
+  const judge = (hits) => {
+    assert.deepEqual(hits.filter((r) => !jobWritten(r)), [], `a text of the site calls the sea "${other}" and not "${drawn}"`);
+    const theirs = hits.filter(jobWritten);
+    return dataCheck(theirs.length === 0, `a publisher's label in ${theirs.join(', ')} calls the sea "${other}": the atlas names it "${drawn}"`);
+  };
+  judge(holders((f) => fs.readFileSync(f, 'utf8')));
+  // the check sees the name where it stands: the note of the field, with the old word put back, is found
+  const field = path.join(repo, 'data/infrastructure/fields.geojson');
+  const noted = fs.readFileSync(field, 'utf8').replace(`(${drawn})`, `(${other})`);
+  assert.notEqual(noted, fs.readFileSync(field, 'utf8'), 'the note of the field names the sea in brackets');
+  assert.deepEqual(holders((f) => (f === field ? noted : fs.readFileSync(f, 'utf8'))).filter((r) => !jobWritten(r)), ['data/infrastructure/fields.geojson']);
+  // and in a file the first version of the check did not read: the note of a commodity, a country file and a hand-kept file of the pipeline
+  for (const rel of ['data/commodities/copper.json', 'data/countries/places.json', 'pipeline/freight/chokepoints.json']) {
+    const f = path.join(repo, rel);
+    if (!fs.existsSync(f)) continue;
+    const text = fs.readFileSync(f, 'utf8');
+    const put = text.replace(/"(note|n|name)":\s*"/, (m) => `${m}${other}. `);
+    assert.ok(put !== text, `${rel} has a text field to put the name in`);
+    assert.deepEqual(holders((g) => (g === f ? put : fs.readFileSync(g, 'utf8'))).filter((r) => !jobWritten(r)), [rel], `the name in ${rel} is found`);
+  }
 }
 
 assert.equal(sha(tracked), trackedSha, 'the tracked file was never touched');

@@ -1,6 +1,6 @@
 /**
  * Tests of the trade names the search finds the commodity pages by (COMMODITY_ALIASES of src/lib/search.ts), with the matching of
- * src/lib/searchMatch.ts: `node web/scripts/search-aliases.test.mjs` (package FNCC, reviews GNC1.8 and GNC3.4).
+ * src/lib/searchMatch.ts: `node web/scripts/search-aliases.test.mjs`.
  * The list is read from the source file, so that the test follows the page ids and the order of data/commodities/index.json.
  */
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const src = fs.readFileSync(path.join(here, '../src/lib/search.ts'), 'utf8');
 const literal = src.slice(src.indexOf('const COMMODITY_ALIASES'), src.indexOf('const cap ='));
 const ALIASES = new Function(`return ${literal.slice(literal.indexOf('= {') + 2, literal.lastIndexOf('};') + 1)}`)();
-// the tie among the five fertiliser pages is read from the source as well (FNCI, GV8B.5)
+// the tie among the five fertiliser pages is read from the source as well
 const pagesLiteral = src.slice(src.indexOf('const FERTILISER_PAGES'), src.indexOf('/** Trade names of the products'));
 const FERTILISER_PAGES = new Function(`return ${pagesLiteral.slice(pagesLiteral.indexOf('= [') + 2, pagesLiteral.lastIndexOf('];') + 1)}`)();
 // and the words it is for (the matcher names no commodity: the words ride on the item)
@@ -61,11 +61,11 @@ test('the pages that lost "dried" are still found by their other names', () => {
 test('the commodity list (index.json rank) has sulphur before NPK, as the finder and LANE_GROUPS now have', () => {
   const rank = Object.fromEntries(items.map((i) => [i.id, i.order]));
   assert.ok(rank.sulphur < rank.npk);
-  const freight = fs.readFileSync(path.join(here, '../src/lib/freight.ts'), 'utf8');
+  const freight = fs.readFileSync(path.join(here, '../src/lib/laneGroups.ts'), 'utf8');
   assert.ok(freight.indexOf("  sulphur: ['sulphur'],") < freight.indexOf("  npk: ['npk', 'npk-two-nutrient'],"));
 });
 
-// package FNCE (review of FNCC): "DRI" is a whole word of the pig iron page's name and alias, and the beginning of "Dried"
+// "DRI" is a whole word of the pig iron page's name and alias, and the beginning of "Dried"
 const routes = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/routes.json'), 'utf8'));
 const commodityName = Object.fromEntries((Array.isArray(index) ? index : index.commodities).map((c) => [c.id, c.name]));
 // as search.ts makes a route item: the name, and the ends, the vessel class and the cargo pages' names as secondary text
@@ -105,7 +105,7 @@ test('a prefix of another word comes after every item that has the word whole, i
   assert.equal(g[0].total, 3);
 });
 
-// package FNCG (review GV7B.3): a whole word counts as a promotion only in the names, the codes and the cargo names of an item, not in its ports or regions
+// a whole word counts as a promotion only in the names, the codes and the cargo names of an item, not in its ports or regions
 test('"chi": the routes of China come before the route whose port is Ho Chi Minh City', () => {
   const found = matchKind(tokens('chi'), routeItems, 'route');
   assert.ok(found.length > 3);
@@ -122,7 +122,7 @@ test('a whole word of a cargo name still counts: "DRI" finds the routes of the p
   assert.ok(found[0].item.d.k.some((k) => /dri/.test(k)));
 });
 
-// ---- the queries of the review (GV6C.3, GV6C.4), on the catalogue and the aliases as the site builds them
+// ---- queries on the catalogue and the aliases as the site builds them
 const countries = JSON.parse(fs.readFileSync(path.join(here, '../../data/countries/index.json'), 'utf8'));
 const countryItems = countries.map((c) => ({ kind: 'country', id: c.c, label: c.name, order: c.name, d: prepare([c.name], [c.c, c.a2 ?? ''], [c.region ?? '', 'country']) }));
 const all = [...items, ...countryItems];
@@ -167,7 +167,7 @@ test('"fertiliser" and "fertilizer" give the five pages in the order of the seab
   assert.deepEqual(matchKind([], items, 'commodity').map((m) => m.item.id).filter((id) => FERTILISER_PAGES.includes(id)), ['potash', 'phosphate', 'urea', 'sulphur', 'npk']);
 });
 
-// review GV9B.1: the tie is for the queries "fertiliser" and "fertilizer" and their beginnings of four letters or more, and for no other
+// the tie is for the queries "fertiliser" and "fertilizer" and their beginnings of four letters or more, and for no other
 test('the tie is read from the source: the words fertiliser and fertilizer, and the matcher names no commodity', () => {
   assert.deepEqual(TIE_FOR, ['fertiliser', 'fertilizer']);
   const matcher = fs.readFileSync(path.join(here, '../src/lib/searchMatch.ts'), 'utf8');

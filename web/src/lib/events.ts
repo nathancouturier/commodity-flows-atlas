@@ -10,6 +10,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Alert, FreightEvent } from '../types';
 import { load } from './data';
+import { checkedText } from './eventText';
 
 /** event id -> commodities of the alerts that point to it */
 export type AlertEvents = Map<string, string[]>;
@@ -67,5 +68,5 @@ export function checkedLabel(checked: string | undefined | null, fmtDay: (iso: s
   if (!checked) return null;
   const t = Date.parse(checked + 'T00:00:00Z');
   const old = Number.isFinite(t) && (now - t) / 86_400_000 > CHECK_STALE_DAYS;
-  return `Text checked against its source on ${fmtDay(checked)}${old ? ` (more than ${CHECK_STALE_DAYS} days ago)` : ''}`;
+  return `${checkedText(checked, fmtDay)}${old ? ` (more than ${CHECK_STALE_DAYS} days ago)` : ''}`;
 }

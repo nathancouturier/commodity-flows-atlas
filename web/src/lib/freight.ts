@@ -9,86 +9,24 @@ import { groupChipLabels, routeChipLabels } from './cargoChips';
 import { atlasKind } from './format';
 import { commodity, family, layers, select, selection, setFamily, toggleLayer, vesselClasses } from './store';
 
-/** Customs product groups with lanes, per atlas commodity id. */
-export const LANE_GROUPS: Record<string, string[]> = {
-  'crude-oil': ['crude-oil'],
-  'refined-products': ['refined-products'],
-  lng: ['lng'],
-  lpg: ['lpg'],
-  'thermal-coal': ['coal'],
-  'met-coal': ['coal', 'coke'],
-  'iron-ore': ['iron-ore'],
-  steel: ['steel'],
-  copper: ['copper-ore', 'copper-refined'],
-  aluminium: ['aluminium'],
-  bauxite: ['bauxite', 'alumina'],
-  nickel: ['nickel-ore', 'nickel-int', 'nickel-fe'],
-  lithium: ['spodumene', 'lithium'],
-  zinc: ['zinc-ore', 'zinc-metal'],
-  lead: ['lead-ore', 'lead-metal'],
-  tin: ['tin-metal', 'tin-ore'],
-  cobalt: ['cobalt'],
-  'rare-earths': ['rare-earths'],
-  manganese: ['manganese'],
-  chromium: ['chromium-ore'],
-  'ferro-alloys': ['ferro-chromium', 'ferro-manganese', 'silico-manganese', 'ferro-silicon'],
-  'ferrous-scrap': ['ferrous-scrap'],
-  'pig-iron': ['pig-iron', 'dri'],
-  wheat: ['wheat'],
-  corn: ['corn'],
-  soybeans: ['soybeans'],
-  soymeal: ['soymeal'],
-  soyoil: ['soyoil'],
-  rice: ['rice'],
-  sugar: ['sugar'],
-  coffee: ['coffee'],
-  cocoa: ['cocoa'],
-  cotton: ['cotton'],
-  'palm-oil': ['palm-oil'],
-  rapeseed: ['rapeseed', 'rapeseed-oil', 'rapeseed-meal'],
-  barley: ['barley'],
-  sorghum: ['sorghum'],
-  sunflower: ['sunflower-seed', 'sunflower-oil', 'sunflower-meal'],
-  pulses: ['pulses'],
-  potash: ['potash', 'potassium-sulphate'],
-  phosphate: ['phosphate-rock', 'dap', 'monoammonium-phosphate', 'superphosphates', 'phosphoric-acid'],
-  urea: ['urea', 'ammonia', 'ammonium-nitrate', 'ammonium-nitrate-limestone', 'uan', 'ammonium-sulphate'],
-  sulphur: ['sulphur'],
-  npk: ['npk', 'npk-two-nutrient'],
-};
+// the two tables of customs groups are in a file with no import, so the route pages and their test read the same ones
+import { GROUP_LABEL, LANE_GROUPS } from './laneGroups';
+export { GROUP_LABEL, LANE_GROUPS };
 
-/** Groups shown in the default "global flows" overview, with how many lanes of each. */
-export const OVERVIEW: { group: string; top: number }[] = [
-  { group: 'crude-oil', top: 10 },
-  { group: 'iron-ore', top: 5 },
-  { group: 'coal', top: 8 },
-  { group: 'lng', top: 8 },
-  { group: 'soybeans', top: 4 },
-  { group: 'refined-products', top: 6 },
-  { group: 'bauxite', top: 2 },
-  { group: 'corn', top: 4 },
-  { group: 'wheat', top: 4 },
-  { group: 'lpg', top: 4 },
-];
+// the overview's groups are in a file with no import, so the plan of the first view and its test can read them
+export { OVERVIEW } from './laneOverview';
 
-export const SEGMENT_LABEL: Record<Segment, string> = {
-  dry: 'Dry bulk',
-  tanker: 'Tankers',
-  gas: 'Gas carriers',
-  container: 'Container',
-};
+// the labels are written once, in the file the static pages load too
+export { SEGMENT_LABEL, SHARE_LABEL } from './figureText';
 
 /** Route line colours by vessel segment (freight layer): lib/palette.ts. */
 export { SEGMENT_COLOR } from './palette';
 
-/** Human labels for chokepoint share keys that are not commodity ids. */
-export const SHARE_LABEL: Record<string, string> = {
-  'petroleum-liquids': 'All oil (crude + products)',
-};
-
 // ---------------------------------------------------------------- loaders
 
 export const loadLaneFile = (group: string) => load<LaneFile>(`freight/lanes/${group}.json`);
+/** The lanes of the first view in one file, written by the build (scripts/site-build.mjs); absent in the dev server, where the layer loads the full files. */
+export const loadLaneOverview = () => load<LaneFile[]>('freight/lanes-overview.json');
 export const loadPairs = (group: string) => load<PairsFile>(`freight/pairs/${group}.json`);
 export const loadCaveats = () => load<CaveatsFile>('freight/caveats.json');
 export const loadRoutes = () => load<Route[]>('freight/routes.json');
@@ -171,9 +109,8 @@ export function laneEst(lane: { flow: { s: string; est?: boolean; n?: string } }
   return atlasKind(lane.flow) === 'est';
 }
 
-/** A lane figure in Mt, whatever the unit of its file: a group under 1 Mt a year is published in kt (build_lanes.py SMALL_MT),
- * so figures of several files are compared, summed or scaled in Mt. */
-export const laneMt = (v: number, unit: string | undefined): number => (unit === 'kt' ? v / 1e3 : v);
+// the conversion to Mt lives with the overview rule (lib/laneOverview.ts), which the build also runs
+export { laneMt } from './laneOverview';
 
 /** Who ships through the foreign port of "Sea via ...": "Zambia is landlocked", or for an end with a coast of its own that the
  * atlas sends through another country's port, "DR Congo ships through a port of Tanzania" (from the adjacency data the files
@@ -328,55 +265,6 @@ export const BASIS_QUALIFIER: Record<string, string> = {
   'page names the cargo in the other direction': 'page names this cargo in the other direction',
   'page names the plant, not the cargo': 'page names the plant, not the cargo',
   'general port of the country': 'general port of the country',
-};
-
-/** Product names of the commodities that have two customs groups (the Route finder tells them apart). */
-export const GROUP_LABEL: Record<string, string> = {
-  'phosphate-rock': 'Phosphate rock',
-  dap: 'DAP',
-  'monoammonium-phosphate': 'MAP',
-  superphosphates: 'Superphosphates',
-  'phosphoric-acid': 'Phosphoric acid',
-  potash: 'Potassium chloride',
-  'potassium-sulphate': 'Potassium sulphate (SOP)',
-  urea: 'Urea',
-  ammonia: 'Ammonia',
-  'ammonium-nitrate': 'Ammonium nitrate',
-  'ammonium-nitrate-limestone': 'Ammonium nitrate with limestone',
-  npk: 'NPK (three nutrients)',
-  'npk-two-nutrient': 'Two-nutrient compounds',
-  uan: 'UAN solution',
-  'ammonium-sulphate': 'Ammonium sulphate',
-  rapeseed: 'Rapeseed',
-  'rapeseed-oil': 'Rapeseed, canola & mustard oil',
-  'rapeseed-meal': 'Rapeseed meal',
-  'sunflower-seed': 'Sunflower seed',
-  'sunflower-oil': 'Sunflower & safflower oil',
-  'sunflower-meal': 'Sunflower meal',
-  coke: 'Coke and semi-coke',
-  'pig-iron': 'Pig iron',
-  dri: 'Direct-reduced iron & spongy iron',
-  'chromium-ore': 'Chromium ore',
-  'ferrous-scrap': 'Ferrous scrap',
-  'ferro-chromium': 'Ferro-chromium',
-  'ferro-manganese': 'Ferro-manganese',
-  'silico-manganese': 'Silico-manganese',
-  'ferro-silicon': 'Ferro-silicon',
-  'copper-ore': 'Copper concentrate',
-  'copper-refined': 'Refined copper',
-  bauxite: 'Bauxite',
-  alumina: 'Alumina',
-  'nickel-ore': 'Nickel ore',
-  'nickel-int': 'Nickel intermediates',
-  'nickel-fe': 'Ferro-nickel & NPI',
-  spodumene: 'Spodumene concentrate (Atlas estimate)',
-  lithium: 'Lithium carbonate & hydroxide',
-  'zinc-ore': 'Zinc concentrate',
-  'zinc-metal': 'Unwrought zinc',
-  'lead-ore': 'Lead concentrate',
-  'lead-metal': 'Unwrought lead',
-  'tin-metal': 'Unwrought tin',
-  'tin-ore': 'Tin concentrate',
 };
 
 /** Chip labels of a lane's commodity page when the lane is one product of it (see cargoChips.ts). */

@@ -25,7 +25,7 @@ agriculture — and of **freight**, the shipping that moves them.
 
 Every figure carries its source and year (hover it, or see the detail panel).
 No live vessel positions are used. Credits and licences are in the About window (Sources and
-Notices tabs) and in [`NOTICE.md`](NOTICE.md).
+Notices tabs) and in [`NOTICE.md`](NOTICE.md); a Guide tab describes the controls, the legend and the keys.
 
 ## Repository layout
 
@@ -146,9 +146,13 @@ After any change to `data/sources.json`, regenerate the table of `DATA_SOURCES.m
 the deploy, so a stale table never blocks a release.
 
 **Search engines.** The site is served under a project path (`/commodity-flows-atlas/`), where crawlers do not read a
-`robots.txt`, so none is published (everything may be indexed). `web/public/sitemap.xml` is found only if it is
-submitted in the search engines' webmaster tools (for example Google Search Console). `404.html` finds the site root
-from the address it is served on, so it also works on a custom domain.
+`robots.txt`, so none is published (everything may be indexed). The build writes one static page for each commodity,
+passage, vessel class and route, for each event whose source the atlas quotes, for each country whose profile has a
+line the licence rule lets through, three lists (of the routes, the countries and the events), and a sitemap that lists them (`web/public/sitemap.xml`, the root address alone, is the
+fallback when the build cannot make the list); the pages are linked from the root document and from each other. The
+sitemap is found only if it is submitted in the search engines' webmaster tools (for example Google Search Console), and whether and when a search engine
+reads and indexes the pages is its own decision.
+`404.html` finds the site root from the address it is served on, so it also works on a custom domain; the build writes the public address of the atlas (the canonical address of the root document) into its link and its icon, so that they are right with scripts off.
 
 ## Licence
 

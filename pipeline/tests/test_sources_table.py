@@ -69,7 +69,8 @@ def fragment_differences(served, fragments):
     """(file, id, fields) for every entry of a fragment that differs from the served entry of the same id. build_freight.py adds a fragment's entry
     to data/sources.json only when its id is not there yet, so an entry that differs is a stale copy: regenerating the registry from the fragments
     would bring it back."""
-    by_id = {s["id"]: s for s in served}
+    # `cite` is not a field of a fragment: the registry's writer builds it from the facts the repository records (pipeline/common/cite.py)
+    by_id = {s["id"]: {k: v for k, v in s.items() if k != "cite"} for s in served}
     return [(name, e["id"], sorted(k for k in set(e) | set(by_id[e["id"]]) if e.get(k) != by_id[e["id"]].get(k)))
             for name, entries in fragments.items() for e in entries if e["id"] in by_id and e != by_id[e["id"]]]
 

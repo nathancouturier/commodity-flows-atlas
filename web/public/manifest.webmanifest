@@ -1,7 +1,7 @@
 {
   "name": "Commodity Flows Atlas",
   "short_name": "Flows Atlas",
-  "description": "Interactive atlas of global commodity trade: energy, metals, crops and fertilisers, with shipping routes, vessel classes, chokepoints and prices.",
+  "description": "Raw-material trade and freight on one map: routes, vessel classes, chokepoints and prices for energy, metals, crops and fertilisers. No live ship positions.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

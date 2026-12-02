@@ -393,6 +393,35 @@ class TheDocumentsSayWhereTheFiguresComeFrom(unittest.TestCase):
             self.assertIn(needle, u)
         self.assertIn("EIA Global Energy Security Data page", squash(text(os.path.join(ROOT, ".github", "workflows", "watch-releases.yml"))))
 
+    def test_the_table_of_build_failures_has_the_stop_of_build_freight_for_a_quarter_the_cache_lacks(self):
+        """The row of "When something fails" for a failed build step says that `build-freight` also stops, with the message the code writes, when the cache
+        of the EIA's table lacks a quarter that a row of chokepoints.json names. The words of the message are read from read_eia_security.py (a message
+        edited there changes the row's expectation, so they are typed once): `fill_shares` prefixes the passage and the share, `cell` names the table and the quarter."""
+        source = text(os.path.join(ROOT, "pipeline", "freight", "read_eia_security.py"))
+        prefix = re.search(r'raise KeyError\(f"(chokepoint \{c\[\'id\'\]\}, share \{i\}): \{e\.args\[0\]\}"\)', source)
+        lacks = re.search(r'raise KeyError\(f"(Table \{table\} of the cache has no quarter \{quarter!r\})', source)
+        self.assertTrue(prefix and lacks, "the two messages of read_eia_security.py are found")
+        shown = {"{c['id']}": "<id>", "{i}": "<i>", "{table}": "<n>", "{quarter!r}": "'<quarter>'"}
+
+        def written(f_string):
+            for braces, placeholder in shown.items():
+                f_string = f_string.replace(braces, placeholder)
+            return f_string
+
+        message = f"{written(prefix.group(1))}: {written(lacks.group(1))}"
+        self.assertEqual(message, "chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'")
+        rows = [line for line in text(os.path.join(ROOT, "docs", "UPDATING.md")).splitlines() if line.startswith("| a build step fails")]
+        self.assertEqual(len(rows), 1)
+        row = squash(rows[0])
+        self.assertIn(f"`{message}`", row)
+        self.assertIn("pipeline/cache/eia_steo_security.json", row)
+        self.assertIn("a row of `pipeline/freight/chokepoints.json` names", row)
+        self.assertIn('(see "Pages read by hand")', row)
+        # the existing stop of the same row is still there
+        self.assertIn("a PortWatch counter of its own has no full year", row)
+        self.assertIn("The step also stops", row)
+        self.assertLess(row.index("a PortWatch counter of its own"), row.index("The step also stops"))
+
 
 def saved_page(address):
     """The local copy of a page a sentence rests on, or None."""
@@ -937,7 +966,8 @@ class TheEiaPageDateIsWrittenOnce(unittest.TestCase):
 
     def test_the_registry_copies_of_the_two_entries_say_the_same_in_all_three_files(self):
         for entry_id in ("eia-chokepoints", "sca-rules"):
-            main = self.registry[entry_id]
+            # `cite` is built by the registry's writer from recorded facts (pipeline/common/cite.py), not copied into the fragments
+            main = {k: v for k, v in self.registry[entry_id].items() if k != "cite"}
             for path in (SOURCES_FILE, SOURCES_FREIGHT):
                 copies = [s for s in load(path) if s["id"] == entry_id]
                 if copies:

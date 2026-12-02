@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { LONG_LICENCE, csvCell, numberText, onceColumn, toCsv } from '../src/lib/csvCore.ts';
 
-// no floating-point noise: the values the review found in the files
+// no floating-point noise: the values the files once held
 assert.equal(csvCell(153.81379999997444), '153.8138');
 assert.equal(csvCell(0.632000000000005), '0.632');
 assert.equal(csvCell(15593.699999999997), '15593.7');

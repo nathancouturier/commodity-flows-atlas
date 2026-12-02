@@ -68,7 +68,8 @@ Run in order: `build_lanes.py`, `build_freight.py`, `infrastructure/port_limits.
   `rank` is the position in the list (0 to n-1, each once, a test checks it) and the list is in that order: put the page where it
   belongs (the grains together, the fertilisers last under their sub-heading) and renumber. Name in a blurb only what the page's own
   table shows (the countries that lead its exports) and write no figure. `hs` lists the codes the page loads, a heading when every code
-  of the heading is loaded and the six-digit codes when only some are (1512 also holds cottonseed oil).
+  of the heading is loaded and the six-digit codes when only some are (1512 also holds cottonseed oil). A `unit` that the Guide's unit tables
+  do not hold fails `web/scripts/guide.test.mjs`: add its base or its symbol to `web/src/lib/guide.ts`.
 - `build_commodities.py`: `TRADE` (page to main group), `INDEX_SUB`, `BASIS` (what each table measures, printed in titles),
   `USGS` or `PSD` for production (read the unit and measure of the file; say them in the title; `PSD_WHAT` names the crop in the
   table notes), `EXTRA_GROUPS` for extra groups (keys `<stem>-exports` / `<stem>-imports`, the only form that the page, the history and

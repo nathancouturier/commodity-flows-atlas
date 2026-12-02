@@ -164,7 +164,7 @@ assert.ok(labels('iran war', 'event').some((l) => /2026|strikes on Iran/i.test(l
 // a short query is not flooded: every event "iran war" finds names Iran and a war
 for (const l of everyLabel('iran war', 'event')) assert.ok(/iran/i.test(l), `"iran war" finds ${l}`);
 
-// ---- the fifth wave's review (GCO1.12, GBR1.7, GPT1.13)
+// ---- companies, benchmark codes and port spellings
 // a company is found by its name, first
 for (const q of ['Vitol', 'Frontline', 'Sovcomflot', 'Pacific Basin', 'Glencore', 'Saudi Aramco', 'Kazatomprom'])
   assert.equal(top(q)[0], `company:${q}`, `"${q}" leads with ${top(q)[0]}`);

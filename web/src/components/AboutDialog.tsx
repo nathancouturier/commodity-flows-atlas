@@ -5,8 +5,8 @@
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { load, sources } from '../lib/data';
-import { ESTIMATE_DEFINITION } from '../lib/freight';
+import { commodities, load, sources } from '../lib/data';
+import { ESTIMATE_DEFINITION, chokepointList, loadRoutes, vesselClassList } from '../lib/freight';
 import { isLinkOnly, linkOnlyClause } from '../lib/linkOnly';
 import { BUILD, HEALTH_LABEL, RELEASE, fmtDate, loadChanges, loadStatus, loadVintages, type Changes, type Freshness, type StatusView } from '../lib/status';
 import type { Alert } from '../types';
@@ -17,15 +17,26 @@ import { Calendar, FamilySummary } from './AboutFresh';
 import { ReportLink } from './ReportLink';
 import { QualityTabView } from './Coverage';
 import { DOC, REPO } from '../lib/links';
+import { INTRO } from '../lib/intro';
+import { scopeLine } from '../lib/scope';
+import { loadInfra } from '../map/modules/infrastructure';
+import { AboutGuide } from './AboutGuide';
 
 const TABS: { id: AboutTab; label: string }[] = [
   { id: 'about', label: 'About' },
+  { id: 'guide', label: 'Guide' },
   { id: 'sources', label: 'Sources' },
   { id: 'freshness', label: 'Data freshness' },
   { id: 'quality', label: 'Quality' },
   { id: 'method', label: 'Method' },
   { id: 'notices', label: 'Notices' },
 ];
+
+/** A link inside a panel that selects another tab: the link goes with its panel, so the focus goes to the selected tab, not to the page behind the window. */
+function goToTab(id: AboutTab) {
+  aboutTab.value = id;
+  requestAnimationFrame(() => document.getElementById(`about-tab-${id}`)?.focus());
+}
 
 function Ext(props: { href: string; children: ComponentChildren }) {
   return (
@@ -49,19 +60,46 @@ function AboutTabView(props: { changes: Changes | null | undefined }) {
   // the registry also lists the atlas's own figures (id `atlas`), which are not a third-party source, and the publishers the atlas only links to,
   // of which it takes no data
   const n = Object.values(sources.value).filter((s) => s.id !== 'atlas' && !isLinkOnly(s)).length;
+  // the counts of the line under the identity: the catalogues the app has loaded anyway (Search counts the same lists); a list that is not there
+  // leaves its noun out of the line
+  const [routes, setRoutes] = useState<number | null>(null);
+  const [assets, setAssets] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadRoutes().then(
+      (r) => live && setRoutes(r.length),
+      () => undefined,
+    );
+    loadInfra().then(
+      (f) => live && setAssets(f.length),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  const scope = scopeLine({
+    release: RELEASE.number,
+    commodities: commodities.value.length,
+    routes,
+    vesselClasses: vesselClassList.value.length,
+    chokepoints: chokepointList.value.length,
+    infrastructure: assets,
+  });
   return (
     <>
-      {RELEASE.number && /^\d{4}-\d{2}-\d{2}$/.test(RELEASE.date) && (
-        <p class="muted small about-release">
-          Release {RELEASE.number}, {longDate(RELEASE.date)} · <Ext href={`${DOC}CHANGELOG.md`}>Release notes</Ext>
-        </p>
-      )}
-      <WhatChanged changes={props.changes} />
       <h3>What the atlas is</h3>
+      <p>{INTRO}</p>
+      {scope && <p>{scope}</p>}
       <p>
-        Commodity Flows Atlas is an interactive map of the world's raw material trade: who produces, exports and imports energy, metals and
-        minerals, agricultural goods and fertilisers, and the ships, routes and chokepoints that carry them. Every figure shows its source and
-        its year.
+        Freight is in the Controls panel (the sheet at the bottom of the screen on a phone), under Routes by vessel class: every route, and each
+        vessel class with its routes and its page. On the Freight view, a row for the Freight market now page sits just below that dropdown. The Route
+        finder in the same panel gives the route and vessel class for a commodity and a pair of countries.
+        Every control and every symbol of the legend is described in the{' '}
+        <button class="about-link" onClick={() => goToTab('guide')}>
+          Guide
+        </button>
+        .
       </p>
       <h3>Who it is for</h3>
       <p>Analysts, traders, shipbrokers, students and journalists who need a quick, sourced picture of a commodity, a country, a route or a chokepoint.</p>
@@ -70,7 +108,14 @@ function AboutTabView(props: { changes: Changes | null | undefined }) {
         <li>No live vessel positions and no AIS tracking.</li>
         <li>No Baltic Exchange index values and no other paid data: the atlas uses free, public sources only.</li>
         <li>No real-time prices. Price series are daily or monthly and are checked every week. Trade statistics are annual and are published a year or more after the fact.</li>
+        <li>No freight rates: the atlas prints no market rate per tonne or per day. The voyage calculator of a route page is a calculation on figures the visitor types.</li>
       </ul>
+      {RELEASE.number && /^\d{4}-\d{2}-\d{2}$/.test(RELEASE.date) && (
+        <p class="muted small about-release">
+          Release {RELEASE.number}, {longDate(RELEASE.date)} · <Ext href={`${DOC}CHANGELOG.md`}>Release notes</Ext>
+        </p>
+      )}
+      <WhatChanged changes={props.changes} />
       <h3>Before you rely on it</h3>
       <ul class="about-terms">
         <li>
@@ -98,11 +143,11 @@ function AboutTabView(props: { changes: Changes | null | undefined }) {
         (through the atlas's country index), sea names from Natural Earth marine areas 1:50m; map lettering in Inter (SIL OFL 1.1). Sea routes: Eurostat SeaRoute network, through the{' '}
         <Ext href="https://github.com/genthalili/searoute-py">searoute</Ext> package. Data: {n > 0 ? `${n} public sources` : 'public sources'}, listed
         with their licences under{' '}
-        <button class="about-link" onClick={() => (aboutTab.value = 'sources')}>
+        <button class="about-link" onClick={() => goToTab('sources')}>
           Sources
         </button>
         . The licences of the atlas itself are under{' '}
-        <button class="about-link" onClick={() => (aboutTab.value = 'notices')}>
+        <button class="about-link" onClick={() => goToTab('notices')}>
           Notices
         </button>
         .
@@ -168,6 +213,7 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
                   </th>
                   <td data-label="Licence">
                     <LicenceText text={s.licence} />
+                    {s.cite && <small>Citation: {s.cite}</small>}
                   </td>
                   <td data-label="Vintage and updates">
                     {v && <span class="about-vintage">Data to <span class="num">{v}</span></span>}
@@ -402,6 +448,10 @@ function MethodTabView() {
         <li>Chokepoint shares computed by the atlas are an Atlas estimate in two figures. {ESTIMATE_DEFINITION}</li>
         <li>Infrastructure is a selection of major mines, fields, refineries, terminals, pipelines and ports, not a complete register.</li>
         <li>
+          The lanes, routes, assets and country fills are drawn on a canvas and cannot be reached one by one with a keyboard or a screen
+          reader. The same lanes, routes, assets, passages and countries are listed on their own pages.
+        </li>
+        <li>
           The map follows Natural Earth's default boundaries; the trade flows between countries follow the customs codes of CEPII BACI, except those
           of metallurgical coal (EIA and the Queensland Government, by destination), and do not change with the map. A territory that the customs
           data have no code for has no customs trade flow under its own name.
@@ -605,6 +655,8 @@ export default function AboutDialog() {
         <div class="about-body" id="about-panel" role="tabpanel" aria-labelledby={`about-tab-${tab}`} tabIndex={0} ref={body}>
           {tab === 'about' ? (
             <AboutTabView changes={changes} />
+          ) : tab === 'guide' ? (
+            <AboutGuide />
           ) : tab === 'sources' ? (
             <SourcesTabView status={status} vintages={vintages} />
           ) : tab === 'freshness' ? (

@@ -1,7 +1,7 @@
 /**
  * Size budget of the built site (web/dist), checked after `vite build` by the CI and deploy workflows:
- *   the map library chunk, the rest of the JavaScript, the CSS, the largest data file, the whole data folder and the
- *   glyph files of the map's lettering (dist/glyphs).
+ *   the map library chunk, the rest of the JavaScript, the CSS, the largest data file, the whole data folder, the
+ *   glyph files of the map's lettering (dist/glyphs) and the static pages (every .html file but the root page and 404.html, and pages.css).
  * The budgets leave about a fifth of room over the release of November 2026 (map library 1,054 kB, other JavaScript
  * 471 kB, CSS 165 kB, largest data file 1,328 kB, data 24.4 MB): a jump beyond them is a regression to look at, not
  * a hard limit of the platform. Change a budget here, with the reason, when the growth is wanted.
@@ -15,7 +15,11 @@ import { fileURLToPath } from 'node:url';
 const KB = 1000;
 export const BUDGET = {
   mapChunk: 1300 * KB,
-  otherJs: 600 * KB,
+  // The other JavaScript measured 578 kB at the release of 1 December 2026 (names on the map, the tablet layout, the tables by year, the freight
+  // market page). The work that follows adds scripts on purpose (what assistive technology gets from the charts and the map, units and
+  // currencies in the price tool, a guide), and its designs measured that together they pass 600 kB. The budget is that measured size plus a
+  // fifth, rounded up to 100 kB: 700 kB. What a visitor waits for at the start is guarded by the first-view measures, not by this total.
+  otherJs: 700 * KB,
   css: 220 * KB,
   // Package NC3 (audit A-010, the metal bulks that were missing: ferrous scrap, chromium, ferro-alloys, pig iron and direct-reduced iron, coke,
   // molybdenum, graphite) took the data folder from 31,715 kB to 34,657 kB (+2,942 kB) and the largest file, the chokepoint lanes, from 1,634 kB
@@ -30,6 +34,14 @@ export const BUDGET = {
   // rounded up to 10 kB, and leaves 18% over the whole 51 kB. They are served as they are, outside assets/ and data/, so they had no
   // budget before: a second range or a larger character set is a growth to look at.
   glyphs: 60 * KB,
+  // The static pages the build writes (commodities, passages, vessel classes, routes, events and countries, and the three lists: scripts/pages.mjs) are outside assets/,
+  // data/ and glyphs/, so a growth in their number or their size would go unseen. `pages` is the sum of every .html file of the build folder other than the root
+  // index.html and 404.html, plus pages.css; `pageFile` is the largest of those .html files. Set from the build that holds all six kinds (3,547 kB in all, 1,019 kB
+  // compressed; the largest page is the list of the routes, 32.0 kB, and the largest page of a kind is 13.95 kB) plus a fifth, rounded up to 100 kB for the total and
+  // to 10 kB for one page: 4,300 kB and 40 kB. A page for each new route, event or country, or a longer list, raises the total on its own: a jump past the budget is
+  // a page to look at.
+  pages: 4300 * KB,
+  pageFile: 40 * KB,
 };
 
 function files(dir) {
@@ -43,6 +55,21 @@ function files(dir) {
   return out;
 }
 
+/** The static pages of a dist folder: every .html file other than the root index.html and 404.html (the app's own folders are not searched), and pages.css. */
+function pageFiles(dist) {
+  const skip = new Set(['assets', 'data', 'glyphs']);
+  const walk = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = path.join(dir, e.name);
+      if (dir === dist && skip.has(e.name)) return [];
+      return e.isDirectory() ? walk(p) : [{ p, size: fs.statSync(p).size }];
+    });
+  const all = fs.existsSync(dist) ? walk(dist) : [];
+  const html = all.filter((f) => f.p.endsWith('.html') && !['index.html', '404.html'].includes(path.relative(dist, f.p)));
+  const css = all.filter((f) => path.relative(dist, f.p) === 'pages.css');
+  return { html, css };
+}
+
 /** {measures, problems} of a dist folder. */
 export function measure(dist) {
   const assets = files(path.join(dist, 'assets'));
@@ -52,6 +79,8 @@ export function measure(dist) {
   const largest = data.reduce((a, f) => (f.size > a.size ? f : a), { p: '', size: 0 });
   const glyphs = fs.existsSync(path.join(dist, 'glyphs')) ? files(path.join(dist, 'glyphs')) : [];
   const largestGlyph = glyphs.reduce((a, f) => (f.size > a.size ? f : a), { p: '', size: 0 });
+  const page = pageFiles(dist);
+  const largestPage = page.html.reduce((a, f) => (f.size > a.size ? f : a), { p: '', size: 0 });
   const m = {
     mapChunk: Math.max(0, ...map.map((f) => f.size)),
     otherJs: js.filter((f) => !map.includes(f)).reduce((a, f) => a + f.size, 0),
@@ -59,10 +88,12 @@ export function measure(dist) {
     dataFile: largest.size,
     data: data.reduce((a, f) => a + f.size, 0),
     glyphs: glyphs.reduce((a, f) => a + f.size, 0),
+    pages: [...page.html, ...page.css].reduce((a, f) => a + f.size, 0),
+    pageFile: largestPage.size,
   };
   const problems = Object.entries(BUDGET)
     .filter(([k, b]) => m[k] > b)
-    .map(([k, b]) => `${k}: ${Math.round(m[k] / KB)} kB, over its budget of ${Math.round(b / KB)} kB${k === 'dataFile' ? ` (${path.relative(dist, largest.p)})` : ''}${k === 'glyphs' ? ` (largest: ${path.relative(dist, largestGlyph.p)})` : ''}`);
+    .map(([k, b]) => `${k}: ${Math.round(m[k] / KB)} kB, over its budget of ${Math.round(b / KB)} kB${k === 'dataFile' ? ` (${path.relative(dist, largest.p)})` : ''}${k === 'glyphs' ? ` (largest: ${path.relative(dist, largestGlyph.p)})` : ''}${k === 'pageFile' ? ` (${path.relative(dist, largestPage.p)})` : ''}`);
   if (!js.length) problems.push('no JavaScript in assets/: is this a built site?');
   return { m, problems };
 }

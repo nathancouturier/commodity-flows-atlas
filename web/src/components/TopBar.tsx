@@ -35,7 +35,7 @@ export function TopBar() {
           </svg>
           <span>History</span>
         </button>
-        <button class="tool-btn" aria-haspopup="dialog" aria-label="About" title="About, sources and data freshness" onClick={(e) => openAbout('about', e.currentTarget)}>
+        <button class="tool-btn" aria-haspopup="dialog" aria-label="About" title="About, guide, sources and data freshness" onClick={(e) => openAbout('about', e.currentTarget)}>
           <svg viewBox="0 0 14 14" aria-hidden="true">
             <circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5" />
             <path d="M7 6.4v3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />

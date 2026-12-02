@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { commodity, priceDrawer, priceSeries, priceView, select } from '../lib/store';
 import { commodityMeta, sourceLabel, sources } from '../lib/data';
 import { withoutCredit } from '../lib/credit';
+import { focusWhenVisible, keyboardActivated } from '../lib/pageFocus';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
 import { EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
@@ -55,7 +56,7 @@ import {
   type PriceGroup,
   type PriceMeta,
 } from '../lib/prices';
-import { TimeChart, parseDate, parseEnd, type TimeMarker, type TimeSeries } from './charts/TimeChart';
+import { TimeChart, fmtTime, parseDate, parseEnd, type TimeMarker, type TimeSeries } from './charts/TimeChart';
 import { PriceBoard, PriceStatusLine } from './PriceBoard';
 import { CloseIcon } from './ui';
 import type { FreightEvent } from '../types';
@@ -487,12 +488,28 @@ export function PriceDrawer() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || (e.target as HTMLElement)?.closest?.('.pd-pop')) return;
-      if (boardOpen.current) setBoard(false);
-      else closePrices();
+      // a press that was already taken (a Controls dropdown folded, a layer App.tsx closed) is not this drawer's
+      if (e.key !== 'Escape' || e.defaultPrevented || (e.target as HTMLElement)?.closest?.('.pd-pop')) return;
+      if (boardOpen.current) {
+        // App.tsx leaves the drawer open while the board is: the board closes first, the drawer with the next press
+        e.preventDefault();
+        setBoard(false);
+        // the board's own buttons go with it: the focus returns to the button that opened it
+        requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>('.pd-board-btn')?.focus());
+      } else closePrices();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  // opened from the keyboard (Enter or Space on Prices): the drawer takes the focus, so that the next Tab is in it.
+  // A click, a link, a restored address do not move it. Closing is the opener's: App.tsx hands the focus back on Escape.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    const opened = open && !wasOpen.current;
+    wasOpen.current = open;
+    const el = rootRef.current;
+    if (opened && el && keyboardActivated()) return focusWhenVisible(el);
   }, [open]);
 
   const setIds = (next: string[]) => {
@@ -541,6 +558,7 @@ export function PriceDrawer() {
       class={`pd glass${open ? ' open' : ''}${data.length >= 2 ? ' pd-tall' : ''}${data.length > 2 ? ' pd-tall3' : ''}${board ? ' pd-board-open' : ''}`}
       aria-label="Price explorer"
       aria-hidden={!open}
+      tabIndex={-1}
     >
       {everOpen && (
         <div class="pd-grid">
@@ -687,7 +705,7 @@ export function PriceDrawer() {
             )}
             <div class="pd-chart" ref={chartBox}>
               {error ? (
-                <div class="pd-msg">Could not load the price series ({error}).</div>
+                <div class="pd-msg" role="status">Could not load the price series ({error}).</div>
               ) : merged ? (
                 <TimeChart
                   x={merged.x}
@@ -707,7 +725,8 @@ export function PriceDrawer() {
                     // keep the controlled view in step so that rebasing never snaps a drag-zoom back
                     if (idxOn) setView((v) => (v && Math.abs(v.min - min) < 1 && Math.abs(v.max - max) < 1 ? v : { min, max }));
                   }}
-                  ariaLabel={`Price chart: ${data.map((d) => d.meta.name).join(', ')}`}
+                  summary={false}
+                  ariaLabel={`Price chart: ${data.map((d) => d.meta.name).join(', ')}${win ? `, ${fmtTime(win.min, 'month')} to ${fmtTime(win.max, 'month')}` : ''}`}
                 />
               ) : (
                 <div class="pd-msg">

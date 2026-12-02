@@ -1,4 +1,4 @@
-/** A page that no longer exists says so and gives a way back (GV6D.7): the route page, the lane page and the unknown commodity page; the passage and the vessel class too (FNCI, GV8B.4). */
+/** A page that no longer exists says so and gives a way back: the route page, the lane page and the unknown commodity page; the passage and the vessel class too. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +43,7 @@ test('an unknown passage links to the list of passages and an unknown vessel cla
   assert.match(vessel, /import \{[^}]*\bFreightWayBack\b[^}]*\} from '\.\/shared'/);
 });
 
-test('the source line of the estimates lists PortWatch whenever a ship-type line is printed or a shown figure is capped (FNCI, GV8B.1)', () => {
+test('the source line of the estimates lists PortWatch whenever a ship-type line is printed or a shown figure is capped', () => {
   const cp = read('components/views/ChokepointView.tsx');
   assert.match(cp, /const typeLines = TYPE_ORDER\.filter\(\(t\) => cp\.typeNotes\?\.\[t\]\);/);
   assert.match(cp, /typeLines\.map\(\(t\) =>/);

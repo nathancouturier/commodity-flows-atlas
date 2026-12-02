@@ -55,7 +55,7 @@ an issue with the label `data-update` when it repeats:
 | What | Recorded as | Issue |
 |---|---|---|
 | a source fails (download refused, file malformed, a column, commodity or series missing) | a failure of that source; the previous files are kept | "Data update failing: <source>" after 3 runs in a row for a weekly source, 2 for a monthly one |
-| a build step fails (`build-freight`, `build-commodities`, `build-coverage`, ...) | a failure of the step; its previous outputs are restored (for `build-coverage`: the previous `data/coverage.json`; the other steps still run). `build-freight` also stops, with a message that names the passage and the year, when a passage that carries estimates and a PortWatch counter of its own has no full year for the year of the estimates (a revised PortWatch table with fewer than 365 days of that year): the previous files are kept, and a CEPII BACI refresh made in the same run is taken back (its previous caches put back, the steps after `build-freight` recorded as not run) and waits until PortWatch's table is whole | at the first failure (`build-market-now`: after 3 runs in a row, see "Freight market digest") |
+| a build step fails (`build-freight`, `build-commodities`, `build-coverage`, ...) | a failure of the step; its previous outputs are restored (for `build-coverage`: the previous `data/coverage.json`; the other steps still run). `build-freight` also stops, with a message that names the passage and the year, when a passage that carries estimates and a PortWatch counter of its own has no full year for the year of the estimates (a revised PortWatch table with fewer than 365 days of that year): the previous files are kept, and a CEPII BACI refresh made in the same run is taken back (its previous caches put back, the steps after `build-freight` recorded as not run) and waits until PortWatch's table is whole. The step also stops, with a message that names the passage, the share and the quarter (`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), when the cache of the EIA's table (`pipeline/cache/eia_steo_security.json`) no longer holds a quarter that a row of `pipeline/freight/chokepoints.json` names: the previous files are kept, and the row is changed or removed by hand (see "Pages read by hand") | at the first failure (`build-market-now`: after 3 runs in a row, see "Freight market digest") |
 | a step times out, crashes (an import error after a failed `pip install`) or is cancelled | the finish action records a failure for each source the step had begun and not recorded (`status.py interrupted`); when it had begun none, for each source it always runs | as above |
 | the data checks refuse the result (`web/scripts/validate-data.mjs`, or `guard-data.mjs`: see "The before-and-after guard" below; the guard's coverage rule is one of them: a page that lost a block of `coverage_floor.json`, see "The coverage matrix") | the whole update is discarded, path by path; a failure of every source of the job, so that its builds run again. If the checks still fail after the discard, nothing is committed, not even the failure | one "Data update discarded by the data checks", with the output of the checks (at once when nothing could be committed) |
 | the update cannot be pushed (a conflict with a newer commit, or a refused push) | the update is dropped; a failure of every source of the job, pushed alone | one "Data update not pushed" (at once when not even the failure could be pushed) |
@@ -227,6 +227,20 @@ version is recorded in `data/_status/updates.json` and the issue closes at the n
 download from your machine too, download the archive by hand from the BACI page
 (http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), put it in `raw/baci/`, and run the same command:
 a complete archive already on disk is not downloaded again.
+
+After a new version, also record the date of last update that CEPII's page gives for it: in `pipeline/cache/source_editions.json`, the entry `baci` takes
+the new `edition` (the version as the status file writes it, "V202601"), the `updated` date, the day it was `read`, the page's own words in `text` and a
+sentence in `how`. Until it does, the citation of CEPII's entry is not built (the pages print the publisher and the data year, and the licence text says why):
+the date of the previous version is never used for the new one.
+
+### Citations the FAO's and CEPII's terms ask for
+
+`pipeline/common/cite.py` builds each citation from recorded facts, and `update_sources()` of `pipeline/commodities/build_commodities.py` writes it into `data/sources.json`
+(field `cite`). The FAO's year of last update is the year of the `Last-Modified` header of the bulk file: `pipeline/commodities/fetch_external.py` prints the day of that header
+for each file it downloads and the yearly job records it as `state.fao_updated` of the `faostat-wna` entry of `data/_status/updates.json`, replacing the earlier record
+(an answer with no readable header records none, and the download does not fail); when the files are unchanged but the date recorded is not the earlier one, the step still reports a change, so that `build-commodities` runs and rewrites the registry. The header read by hand on 2 December 2026, with how it was read, is in
+`pipeline/cache/source_editions.json`; it counts only for a download made between the date of the header and the day it was read, so the first download after that day is
+cited from its own header. The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
 
 ### Pages read by hand
 
@@ -666,7 +680,8 @@ What a release does today, in this order:
 4. **The routes and lanes that stay.** Once the site is published, `pipeline/freight/release_ids.py` writes
    `pipeline/freight/released_ids.json` (the section "At each release" above gives the command).
 5. **The checks.** `.github/workflows/ci.yml` runs the type check, the node tests, `node web/scripts/validate-data.mjs`,
-   the Python unit suite, the production build and `npm run check-size`; `deploy.yml` calls it and publishes nothing
+   the Python unit suite, the production build, `npm run check-size` and `node scripts/validate-pages.mjs dist` (the static pages the
+   build wrote: "What the build also writes" below says what it requires); `deploy.yml` calls it and publishes nothing
    unless all pass. Two of the checks guard "every figure with its source and its year". `validate-data.mjs` refuses a figure
    `{v, s}` whose year is `null` or a text that names no year (`undated`, `n/a`; a quarter such as `2Q26`, a half, a fiscal year or
    `28 days to <date>` pass), a figure of the atlas (`s: "atlas"`) with neither a note `n` nor a `basis`, and a registry entry whose
@@ -698,7 +713,104 @@ What a release does today, in this order:
    - Exit code 0: nothing failed. Exit code 1: a rule failed, or an entry of `provenance-allow.json` of kind `page` excuses nothing
      any more (a full run only): fix the page, or remove the entry; add one only with a reason. Exit code 2: Playwright or the site
      could not be reached.
+
+   **What assistive technology gets** is checked in the same way, by hand, because GitHub's checks hold no browser: the source
+   tests of `web/scripts/a11y-source.test.mjs` and the unit tests of `chart-text.test.mjs` and `announce.test.mjs` run in
+   `npm test`, and `BASE=<address of a dev server or of the built site, with the slash> node web/scripts/a11y-run.cjs` is the
+   run of a release (it is not a job, and it asserts nothing). For a lane page, a route page, a passage page, a port page, the
+   copper page, the passages board and the home page, at 1440x900, 820x1180 and 390x844, it prints the role and name of every
+   chart with the paragraph and the table that follow it, the name and description of the map's canvas, the first 24 stops of the
+   Tab walk, the focus and the status line after a colour measure, a family header and a vessel class, the focus after Prices and
+   History open and after Escape, the live regions that hold text, and the console errors. What to look at: every chart is one
+   image with a name and its paragraph right after it, an annual chart has its table, the canvas is "Map view" with a description,
+   the focus is never on the page body after a choice, and the console is empty. The numbers it prints move with the data. It is
+   Chromium only: it shows what the browser exposes, not what a screen reader says, and no screen reader is part of the
+   release. `WIDTHS`, `PAGES` and `DETAIL=1` narrow or widen it; section 17 of `METHODOLOGY.md` says what it does not claim.
+
+   **Before a release**, also run `web/scripts/guide-run.cjs`, the hand run of the Guide (the second tab of the About window). GitHub's
+   checks hold no browser, so nothing in them can tell that a sentence of the Guide is still true: `web/scripts/guide.test.mjs`,
+   `web/scripts/guide-keys.test.mjs`, `web/scripts/legend-text.test.mjs`, `web/scripts/scope.test.mjs`, `web/scripts/about-tab.test.mjs`
+   and `web/scripts/no-storage.test.mjs` run in `npm test` and show that a control, a legend entry, a unit or a key handler has an
+   entry, not that the entry still describes what it does. Like `check-provenance.mjs`, it is not part of `npm test` or of any workflow,
+   and Playwright must be installed where it runs (`NODE_PATH` if it is not found, exit code 2 if it is not).
+   - `BASE=<address of a dev server, with the slash> node web/scripts/guide-run.cjs` (default `http://localhost:5173/`; start the server
+     with `cd web && npx vite --port <port> --strictPort`: the script reads the map's own handlers and the Guide's module from it, which a
+     built folder does not serve). Every host but `BASE` is refused, and nothing is written. A full run took 52 minutes on a busy machine (2 December 2026): allow an hour. `ONLY=<word>`
+     runs the groups whose name holds the word (`about`, `screen`, `controls`, `map`, `pages`, `prices`, `phone`, `keys`, `legend`,
+     `escape`); `LEGEND_REF=<folder>` compares the legend's markup in its twenty-two states with files of an earlier run.
+   - It prints one line for each behaviour the Guide describes: the id of the entry of `web/src/lib/guide.ts` it reads against, what was
+     done and what was seen. Read the output against the Guide, entry by entry, as a visitor would: the Escape cases against the entry
+     "Escape", the Tab stops against "Tab", the map's numbers against "Rotation and tilt". A line that starts with `!!` is a case where
+     the sentence of the Guide, or what the script expects from it, no longer holds: correct the sentence in `web/src/lib/guide.ts`
+     (or the interface, if the interface is wrong) and run again. A new entry of the Guide that no line names is listed at the end.
+   - Exit code 0: no line starts with `!!`, every entry has a line and no page error was raised. Exit code 1: one of them did not hold.
+     Exit code 2: Playwright or the server could not be reached.
 6. **The push.** A push to `main` runs `deploy.yml`, which builds the site and publishes it on GitHub Pages.
+
+### What the build also writes
+
+The build makes files that are not in the repository and writes them into the build folder only, so a data update has nothing to do for them.
+
+- `data/freight/lanes-overview.json`: the largest lanes of the ten groups that the map draws in its first view (`OVERVIEW` in
+  `web/src/lib/laneOverview.ts`), with the scale they are drawn at, in one small file. `web/scripts/site-build.mjs` makes it from the lane files
+  of the commit it publishes (`data/freight/lanes/<group>.json`), once Vite has copied `public/` into the build folder, so it cannot
+  disagree with them. It reads no `raw/`, no `pipeline/cache/` and no network, and it never writes under `data/` of the repository.
+  If a lane file changes shape (a renamed field, a missing file, a group with no lane to draw), the build prints
+  `::warning::lanes overview: <reason>`, writes no overview file and goes on: the app then loads the full lane files, as it did
+  before. `web/scripts/lane-overview.test.mjs` fails in a pull request in that case and names the field.
+- `commodity/<slug>/`, `passage/<slug>/`, `vessel-class/<slug>/`, `route/<slug>/`, `event/<slug>/` and `country/<slug>/` (one `index.html` each), the lists `routes/`, `countries/` and `events/`,
+  `pages.css` and `sitemap.xml` (it replaces the copy of
+  `web/public`, which stays as the fallback): the static pages a search engine can read. `web/scripts/pages.mjs` makes them from the tracked data of
+  the commit it publishes (the registry, the commodity files, the lists of passages, vessel classes, routes and events, the index of countries and the profile of
+  each country in it, with the page's own `index.html` and `tokens.css`), once when the build starts, and writes them after the overview file. An event whose source is on a host the atlas does not quote has no page
+  (`left out: its source is on <host>`, one line each), and neither has one whose text names a source the licence rule leaves out; a route that rests on the Baltic
+  Exchange, its circulars or a press item is written without its notes (one deliberate line each). A country page prints, in each of its exports, imports and
+  production blocks, the first five lines of the country's profile that pass the licence rule: a line the rule leaves out is dropped and the next printable
+  line takes its place, and the page's one line says how many it dropped (`figures left out: held back (<source id>) <number>`); a country whose profile says the
+  atlas has no data for it, or has no line that passes, has no page. A data update needs nothing: the deploy builds the pages from the
+  data of the commit it publishes. A page whose data lost what its kind needs (a description, a file) is not written, and a figure the pages leave out
+  (the licence rule) is left off its page; each is one line, `::warning::static pages: <kind> <id> left out: <reason>`, in the build step of the log,
+  with `figures left out: <why> (<source id>) <number>` for a page that lost figures. A reason that names the licence rule (`no permission`,
+  `held back`, `link only`) is deliberate and lasts until the registry changes; any other reason is a loss to look at. In a pull request the tests of
+  the pages (`web/scripts/static-pages.test.mjs`, `page-facts.test.mjs`) fail on a lost page; in a scheduled update, which `ci.yml` calls with `soft`,
+  `PAGES_CHECKS=warn` makes the same findings warnings. If the pages cannot be made the build prints `::warning::static pages: ...`, leaves the build
+  as Vite made it and goes on: the root document then has no list of links and the sitemap is the root address alone. The size of the pages is the
+  `pages` and `pageFile` lines of `web/scripts/check-size.mjs`, set from the build that holds every kind of page plus a fifth of room, rounded up: a
+  new route, event or country page, or a longer list, raises the total, and a jump past the budget is a page to look at (the budget is changed
+  there, with the reason, when the growth is wanted).
+
+The build itself never fails for any of this: its plugin catches everything and prints a warning. What catches a page that was lost is
+`web/scripts/validate-pages.mjs <build folder>`, which `ci.yml` runs in the step "Production build and size budget", after `npm run check-size`. It
+reads files only. It requires that every address of `sitemap.xml` is a file of the build folder and every page of the folder is in the sitemap; that
+each page has one canonical address, equal to its sitemap entry and to no other page's, a title, a description of 50 to 200 characters and one `<h1>`; that no page
+holds a script but its JSON-LD block; that every relative link and source of a page and of the root document resolves to a file of the folder; that the root document
+still holds `<div id="app"></div>`, the app's module script and the links to the pages; and that `data/freight/lanes-overview.json`, when it is there, is a
+non-empty array and, when the lane files of the commit can give one, is there and is what they give. It then runs the page generator in memory on the data of the commit and requires that every file the generator writes is in the folder with
+the same bytes (a stale or half-written folder fails) and that no other page is there. Last, for each kind of page, it counts the entries that have no
+page for a reason other than the licence rule and an event's host (a missing field, a renamed field, a file that cannot be read, a description out of bounds)
+and fails when they are more than a tenth of the kind's entries; the entries left out by the rule or the host are listed and not counted.
+
+`PAGES_CHECKS` decides what a finding is, in the node tests (the step "Node tests") and in the validator (the step "Production build and size budget"):
+`ci.yml` sets it to `warn` when it is called with `soft`, as a scheduled data update does, and to `fail` otherwise. In a scheduled update a page lost to a
+change of the data is a line `::warning::static pages: <what>: <the first things found>` in the run and the update is published: one odd record
+must not keep a weekly or monthly update from being published. In a pull request or a push, where somebody is looking, the same finding fails the step. A rule
+of the code itself (a test on a made input) fails in both. The size budget is not softened: the `pages` and `pageFile` lines fail the step in either case, as
+the `data` line does.
+
+Reading the warning lines of a run. A build prints one `::warning::static pages: <kind> <id> left out: <reason>` for each page it did not write and for each
+page that lost figures. A reason that names the licence rule or an event's host (`no permission`, `held back`, `link only`, `names a source the rule leaves out`,
+`derived from a source the rule leaves out`, `its source is on <host>`) is deliberate and lasts until the registry or the list of hosts changes. Any other reason (a field
+that is not there, a file that cannot be read, a profile or an event with nothing to describe it, a description that does not fit its bounds, a template that threw) is a
+loss: look at the file the reason names; the validator's summary lists each kind's lost entries with their code (`missing-field`, `unreadable`, `no-description`,
+`bounds`, `template`). A country whose profile says the atlas has no data for it is left out on purpose, but it carries the code `no-description` and the validator counts
+it with the losses of its kind: the countries stay under a tenth only while few profiles say so. The validator's lines say what the folder lacks: a sitemap entry with no file, a page that is not what the
+generator writes now (the folder is stale, or the build did not write the pages: look for `::warning::static pages: nothing written` above it), an overview
+file that cannot be made from the lane files (it names the group and the field), or a kind that lost more than a tenth of its entries, with the first ids and
+their reasons. The usual cause of a loss is a lane file or an events file that changed
+shape: a renamed field in a lane file leaves out the overview file (`::warning::lanes overview: <reason>`, which names the group and the field; the app then loads the full lane files)
+and fails `web/scripts/lane-overview.test.mjs` in a pull request; an events file whose records lost their `summary` or `src` leaves the event pages out one
+by one, and the validator fails when more than a tenth of them are gone. Run `node web/scripts/validate-pages.mjs <build folder>` on a build to see the
+whole list.
 
 ## A site that refuses the downloader
 

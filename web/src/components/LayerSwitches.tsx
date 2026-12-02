@@ -8,7 +8,7 @@ import { FAMILY_COLOR, FAMILY_LABEL } from '../lib/format';
 import { InfraIcon, INFRA_META, INFRA_ORDER, Switch } from './ui';
 import type { Family } from '../types';
 
-const LAYERS = [
+export const LAYERS = [
   { id: 'flows', label: 'Physical flows', desc: 'What is traded: country-to-country volumes (customs data; metallurgical coal from official statistics); width = tonnage' },
   { id: 'routes', label: 'Freight routes', desc: "How it ships: Baltic benchmark routes, main routes and the atlas's generated corridors, by vessel class" },
   { id: 'chokepoints', label: 'Chokepoints', desc: 'Straits, canals and passages, with IMF PortWatch traffic' },
@@ -25,6 +25,9 @@ export function LayerSwitches() {
     </>
   );
 }
+
+/** A type's plural in the middle of a sentence: "Refineries" becomes "refineries", and "LNG export" keeps its acronym. */
+const inSentence = (s: string) => (/^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
 export function InfraTypeChips() {
   const hidden = infraHidden.value;
@@ -48,7 +51,7 @@ export function InfraTypeChips() {
               key={t}
               aria-pressed={on}
               onClick={() => toggleInSet(infraHidden, t)}
-              title={`${on ? 'Hide' : 'Show'} ${INFRA_META[t].plural.toLowerCase()}`}
+              title={`${on ? 'Hide' : 'Show'} ${inSentence(INFRA_META[t].plural)}`}
             >
               <InfraIcon type={t} size={18} color={on ? FAMILY_COLOR.freight : '#7d8896'} />
               {INFRA_META[t].plural}

@@ -3,25 +3,40 @@
  * Views are lazy so their code only loads when first opened.
  */
 import { lazy, Suspense } from 'preact/compat';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentType } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import '../styles/views.css';
 import { selection, select, type SheetSnap } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
-import { takePageFocus } from '../lib/pageFocus';
+import { keyboardActivated, takePageFocus } from '../lib/pageFocus';
+import { titleIsId } from '../lib/announce';
 import { CloseIcon, Placeholder, Skeleton, WayBack } from './ui';
 import { DetailActions } from './DetailActions';
+import { LOAD_FAILED, loaded } from '../lib/loadFailure';
 
-const CountryView = lazy(() => import('./views/CountryView'));
-const CommodityView = lazy(() => import('./views/CommodityView'));
-const RouteView = lazy(() => import('./views/RouteView'));
-const LaneView = lazy(() => import('./views/LaneView'));
-const ChokepointView = lazy(() => import('./views/ChokepointView'));
-const VesselView = lazy(() => import('./views/VesselView'));
-const InfraView = lazy(() => import('./views/InfraView'));
-const EventView = lazy(() => import('./views/EventView'));
-const BoardView = lazy(() => import('./views/BoardView'));
-const FreightNowView = lazy(() => import('./views/FreightNowView'));
-const GenericView = lazy(() => import('./views/GenericView'));
+/** What a page shows in place of its view when the view's code could not be loaded and the page did not reload itself (lib/loadFailure.ts). */
+function LoadFailed() {
+  return (
+    <div role="status" style={{ padding: '52px 18px 18px' }}>
+      <Placeholder>{LOAD_FAILED}</Placeholder>
+    </div>
+  );
+}
+
+/** A view that loads when its page first opens; if its code cannot be loaded, the page says so. */
+const view = (load: () => Promise<{ default: ComponentType<any> }>) => lazy(() => loaded(load, { default: LoadFailed }));
+
+const CountryView = view(() => import('./views/CountryView'));
+const CommodityView = view(() => import('./views/CommodityView'));
+const RouteView = view(() => import('./views/RouteView'));
+const LaneView = view(() => import('./views/LaneView'));
+const ChokepointView = view(() => import('./views/ChokepointView'));
+const VesselView = view(() => import('./views/VesselView'));
+const InfraView = view(() => import('./views/InfraView'));
+const EventView = view(() => import('./views/EventView'));
+const BoardView = view(() => import('./views/BoardView'));
+const FreightNowView = view(() => import('./views/FreightNowView'));
+const GenericView = view(() => import('./views/GenericView'));
 
 /** A link to a commodity or a country the atlas does not have: say so, instead of an empty page. */
 function UnknownView({ kind, id }: { kind: string; id: string }) {
@@ -50,25 +65,16 @@ function readTitle(panel: HTMLElement): string | null {
     return `Unknown ${sel.kind === 'infra' ? 'asset' : sel.kind === 'vessel' ? 'vessel class' : sel.kind}`;
   }
   const title = panel.querySelector('.detail-title')?.textContent?.trim() ?? '';
-  if (!title || /^(Loading)?…$/.test(title)) return null;
+  // a route, a passage, a vessel class (and a page whose catalogue is still loading) print their id until the name is known
+  if (!title || /^(Loading)?…$/.test(title) || (sel && titleIsId(title, sel.id))) return null;
   // a lane's heading is its two countries: its kicker says which commodity
   const kicker = selection.peek()?.kind === 'lane' ? panel.querySelector('.detail-kicker')?.textContent?.trim() : '';
-  return kicker && kicker !== 'Seaborne lane' ? `${kicker}: ${title}` : title;
+  // while its file loads the kicker is the bare kind: the heading is only the two countries, and the commodity is not known yet
+  if (kicker === 'Seaborne lane') return null;
+  return kicker ? `${kicker}: ${title}` : title;
 }
 
 const SNAPS: SheetSnap[] = ['peek', 'half', 'full'];
-
-// A page opened from the keyboard (Enter or Space on a marker, a button or a row) takes the focus to its heading, so
-// that the next Tab reads the page; a click leaves the focus where it is. Enter or Space within the last 1.5 s is what
-// tells the two apart, since a selection can come from anywhere (Back, a pasted link, the timeline).
-let lastActivation = -Infinity;
-addEventListener(
-  'keydown',
-  (e) => {
-    if (e.key === 'Enter' || e.key === ' ') lastActivation = performance.now();
-  },
-  true,
-);
 
 /** Grab handle of the detail sheet (tablet / phone, hidden by CSS elsewhere): same gestures as the controls sheet. */
 function DetailHandle({ snap, setSnap }: { snap: SheetSnap; setSnap: (s: SheetSnap) => void }) {
@@ -111,33 +117,49 @@ export function DetailPanel() {
   useEffect(() => setSnap('half'), [selKey]);
   // the heading of a page opened from the keyboard, once the view has written it
   const focusHeading = useRef(false);
+  /** where the focus was when the key asked for the page: a page that arrives late takes the focus only if it is still there */
+  const keyHeld = useRef<Element | null>(null);
+  /** the page was asked by the Search's Enter: the field closes then, so "still there" also means the page body or the Search itself */
+  const fromSearch = useRef(false);
   /** the heading given the focus: a view that shows a loading heading first replaces it, and the focus goes with it */
   const given = useRef<HTMLElement | null>(null);
-  useEffect(() => {
+  // a layout effect: it records the focus in the task that renders the page, not after the next paint, which a busy map can put off by
+  // more than a second (a Tab pressed meanwhile would then be taken for where the focus was when the page was asked)
+  useLayoutEffect(() => {
     // the previous / next event buttons of the timeline keep the focus: they are stepping through pages
     const stepping = !!document.activeElement?.closest('.tl-step');
     // a result of the search field chosen with Enter says so itself: its page can open well after the key
     const asked = takePageFocus();
-    focusHeading.current = !!selKey && !stepping && (asked || performance.now() - lastActivation < 1500);
+    focusHeading.current = !!selKey && !stepping && (asked || keyboardActivated());
+    keyHeld.current = document.activeElement;
+    fromSearch.current = asked;
     given.current = null;
   }, [selKey]);
   // the views load their own data and write their own heading: follow it as it appears
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    /** nothing holds the focus, or (for a page the Search asked) the Search still does: a result closes the field and the phone's overlay, and puts the focus nowhere */
+    const idle = () => {
+      const a = document.activeElement;
+      return !a || a === document.body || (fromSearch.current && !!a.closest('.search'));
+    };
     const read = () => {
       detailTitle.value = readTitle(el);
       const h = focusHeading.current && el.querySelector<HTMLElement>('.detail-title');
       if (h && detailTitle.value) {
         focusHeading.current = false;
-        h.tabIndex = -1;
-        h.focus({ preventScroll: true });
-        given.current = h;
+        // the visitor has moved the focus elsewhere while the page loaded: it is not taken back
+        if (!keyHeld.current || document.activeElement === keyHeld.current || (fromSearch.current && idle())) {
+          h.tabIndex = -1;
+          h.focus({ preventScroll: true });
+          given.current = h;
+        }
       } else if (given.current && !given.current.isConnected) {
         // the loading heading was replaced by the page's own: the focus follows, if nothing else took it
         given.current = null;
         const next = el.querySelector<HTMLElement>('.detail-title');
-        if (next && (!document.activeElement || document.activeElement === document.body)) {
+        if (next && idle()) {
           next.tabIndex = -1;
           next.focus({ preventScroll: true });
           given.current = next;

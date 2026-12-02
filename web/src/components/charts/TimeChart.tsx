@@ -8,6 +8,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type uPlot from 'uplot';
 import { fmt, fmtEst, TOUCH } from '../../lib/format';
+import { summary, tableOf, windowOf } from '../../lib/chartText';
+import { ChartTable } from './ChartTable';
 import { HUES } from '../../lib/palette';
 import '../../styles/timechart.css';
 
@@ -92,6 +94,14 @@ export interface TimeChartProps {
   onCursor?: (i: number | null) => void;
   /** called when a marker that has an `id` is clicked */
   onMarker?: (m: TimeMarker) => void;
+  /** a paragraph for assistive technology after the chart: what the series shows over the window (default true; only one series or a stack has one) */
+  summary?: boolean;
+  /** written before every date of that paragraph ("week of " for weekly points) */
+  datePrefix?: string;
+  /** a table of every point after the paragraph, for assistive technology only (never painted; refused over MAX_TABLE_ROWS points); only the annual charts ask for one */
+  table?: boolean;
+  /** per point of `x`: what the table says of that point (its Note column) */
+  notes?: (string | undefined)[];
 }
 
 export const DAY = 86400;
@@ -216,6 +226,8 @@ export function TimeChart(props: TimeChartProps) {
   const [mkHot, setMkHot] = useState<TimeMarker | null>(null);
   const initial = props.defaultRange ?? (ranges && ranges.length ? ranges[ranges.length - 1].label : undefined);
   const [active, setActive] = useState<string | null>(initial ?? null);
+  // the window the chart shows, for the summary; tied to the `x` it was read from so that another series never inherits it
+  const [win, setWin] = useState<{ x: number[]; w: [number, number] } | null>(null);
   const markersRef = useRef<TimeMarker[]>([]);
   markersRef.current = markers ?? [];
   const cbRef = useRef({ onRange: props.onRange, onCursor: props.onCursor, onMarker: props.onMarker, view: props.view });
@@ -377,6 +389,9 @@ export function TimeChart(props: TimeChartProps) {
             (u, key) => {
               if (key !== 'x') return;
               cbRef.current.onRange?.(u.scales.x.min ?? xMin, u.scales.x.max ?? xMax);
+              const wmin = u.scales.x.min ?? xMin;
+              const wmax = u.scales.x.max ?? xMax;
+              setWin((p) => (p && p.x === x && Math.abs(p.w[0] - wmin) < 1 && Math.abs(p.w[1] - wmax) < 1 ? p : { x, w: [wmin, wmax] }));
               const e = expected.current;
               if (e && Math.abs((u.scales.x.min ?? 0) - e[0]) < 1 && Math.abs((u.scales.x.max ?? 0) - e[1]) < 1) return;
               setActive(null);
@@ -534,9 +549,54 @@ export function TimeChart(props: TimeChartProps) {
   const jumpMin = x.length ? new Date(xMin * 1000).toISOString().slice(0, 7) : undefined;
   const jumpMax = x.length ? new Date(xMax * 1000).toISOString().slice(0, 7) : undefined;
   const hasTools = (ranges && ranges.length > 0) || jump;
+  const name = props.ariaLabel ?? [...series.map((s) => s.label), props.unit].filter(Boolean).join(', ');
+  const wantText = props.summary !== false && x.length > 0 && (series.length === 1 || (!!stacked && props.showTotal !== false));
+  const text = useMemo(() => {
+    if (!wantText) return '';
+    // before uPlot has loaded the window is the one the props ask for
+    let w: [number, number] = win && win.x === x ? win.w : [xMin, xMax];
+    if (!(win && win.x === x)) {
+      const r = ranges?.find((r) => r.label === initial);
+      if (props.view) w = [props.view.min, props.view.max];
+      else if (r && r.seconds != null) w = [Math.max(xMin, xMax - r.seconds), xMax];
+    }
+    const ix = windowOf(x, w[0], w[1]);
+    return summary({
+      x,
+      series,
+      from: ix ? ix[0] : 0,
+      to: ix ? ix[1] : -1,
+      total: !!stacked && props.showTotal !== false,
+      est: props.estimated,
+      unit: props.unit,
+      datePrefix: props.datePrefix,
+      num: (v, i) => (props.readoutFormat ? props.readoutFormat(v) : fmtEst(v, !!props.estimated?.[i])),
+      numTotal: (v) => (props.readoutFormat ? props.readoutFormat(v) : fmt(v)),
+      date: (t) => fmtTime(t, xf),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantText, win, x, series, stacked, props.showTotal, props.estimated, props.unit, props.datePrefix, props.readoutFormat, props.view?.min, props.view?.max, initial, xf]);
+
+  const tab = useMemo(
+    () =>
+      props.table
+        ? tableOf({
+            x,
+            series: series.map((s) => ({ label: props.unit ? `${s.label}, ${props.unit}` : s.label, values: s.values })),
+            total: !!stacked && props.showTotal !== false,
+            notes: props.notes,
+            head: xf === 'year' ? 'Year' : 'Date',
+            num: (v, i) => (props.readoutFormat ? props.readoutFormat(v) : fmtEst(v, !!props.estimated?.[i])),
+            numTotal: (v) => (props.readoutFormat ? props.readoutFormat(v) : fmt(v)),
+            date: (t) => fmtTime(t, xf),
+          })
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [props.table, x, series, stacked, props.showTotal, props.notes, props.estimated, props.unit, props.readoutFormat, xf],
+  );
 
   return (
-    <div class="tc" role="img" aria-label={props.ariaLabel ?? 'Time series chart'}>
+    <div class="tc">
       {hasTools && (
         <div class="tc-tools">
           {ranges && ranges.length > 0 && (
@@ -614,7 +674,9 @@ export function TimeChart(props: TimeChartProps) {
           ' '
         )}
       </div>
-      <div ref={host} class="tc-plot" style={{ height: `${height}px` }} />
+      <div ref={host} class="tc-plot" style={{ height: `${height}px` }} role="img" aria-label={name} />
+      {text && <p class="sr-only">{text}</p>}
+      {tab && <ChartTable caption={name} table={tab} />}
       {zoom && props.foot !== false && (
         <div class="tc-foot">{TOUCH ? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click to reset'}</div>
       )}

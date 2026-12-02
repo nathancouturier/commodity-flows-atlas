@@ -231,7 +231,8 @@ export function RouteFinder() {
       autoOpened = matchId;
       select({ kind: 'lane', id: matchId });
     } else if (!sel?.lane) {
-      root.current?.querySelector('.rf-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.current?.querySelector('.rf-card')?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
     }
   }, [complete, matchId]);
 

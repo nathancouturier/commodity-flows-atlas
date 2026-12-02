@@ -128,6 +128,20 @@ test('the page is below the top bar, as on a desktop, so that the search results
   for (const d of drawers) assert.ok(Number(/z-index: (\d+);/.exec(d)[1]) > z, 'the drawers are above the page');
 });
 
+test('the top bar is above the price drawer and the History bar, at every width, so that the search results are not cut by them', () => {
+  const zs = [];
+  for (const [file, css] of [['drawers.css', drawersCss], ['app.css', appCss], ['tablet.css', tabletCss]]) {
+    for (const [, sel, decl] of stripComments(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!sel.split(',').some((s) => /\.(pd|tl)(?![\w-])/.test(s))) continue;
+      const z = /z-index:\s*(\d+)/.exec(decl);
+      if (z) zs.push({ file, sel: norm(sel), z: Number(z[1]) });
+    }
+  }
+  assert.ok(zs.some((d) => d.file === 'drawers.css') && zs.some((d) => d.file === 'tablet.css'), 'the z-indexes of the drawers are found in both files');
+  const top = zOf(appCss, '.topbar');
+  for (const d of zs) assert.ok(top > d.z, `the top bar (${top}) is above ${d.sel} (${d.z}, ${d.file})`);
+});
+
 test('the columns: the width of the page, the left edge of the drawers and the width of the legend beside a page', () => {
   const { body } = theBlock(tabletCss);
   assert.match(body, /--detail-w: clamp\(320px, 46vw, 372px\);/, 'the width of the page column');

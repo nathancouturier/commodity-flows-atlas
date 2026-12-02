@@ -58,7 +58,7 @@ from datetime import datetime, timezone
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 
-from common import fetch, inputs, status  # noqa: E402
+from common import cite, fetch, inputs, status  # noqa: E402
 
 RAW = os.path.join(ROOT, "raw")
 CACHE = os.path.join(ROOT, "pipeline", "cache")
@@ -148,6 +148,7 @@ def run(cmd, timeout, annotate=False):
     if r.returncode != 0:
         tail = (r.stderr.strip().splitlines() or r.stdout.strip().splitlines() or ["?"])[-1]
         raise RuntimeError(f"exit {r.returncode}: {tail}"[:200])
+    return r.stdout
 
 
 class Snapshot:
@@ -409,7 +410,7 @@ def src_external(opts):
     before = [sha256(f) if os.path.exists(f) else None for f in files]
     snap = Snapshot(files)
     try:
-        run([PY, script], STEP_MIN["external"] * 60)
+        out = run([PY, script], STEP_MIN["external"] * 60)
         for f in files:
             if not os.path.exists(f) or os.path.getsize(f) < 200:
                 raise ValueError(f"{os.path.basename(f)} missing or empty")
@@ -419,7 +420,14 @@ def src_external(opts):
     finally:
         snap.close()
     after = [sha256(f) for f in files]
-    return {"changed": before != after, "note": "updated" if before != after else "unchanged"}
+    # the header of each FAO file the script downloaded, recorded with the download (common/cite.py reads it); it replaces the ones of the earlier download, so that no
+    # citation is built from the date of a file that is no longer the one held
+    got = cite.parse_record(out)
+    was = (prev.get("state") or {}).get("fao_updated")
+    # files that did not change but whose recorded date did: the registry holds the citation of the date before, and only build-commodities rewrites it
+    moved = got != (was if isinstance(was, dict) else {})
+    note = "updated" if before != after else "files unchanged, the date of the FAO's files moved" if moved else "unchanged"
+    return {"changed": before != after or moved, "note": note, "state": {"fao_updated": got}}
 
 
 SOURCES = {"usda-psd": src_usda, "usgs-mcs": src_usgs, "eia-intl": src_eia, "baci": src_baci, "faostat-wna": src_external}

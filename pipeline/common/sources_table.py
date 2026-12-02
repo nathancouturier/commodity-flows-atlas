@@ -6,7 +6,7 @@ Regenerates the sources table of DATA_SOURCES.md from data/sources.json, so the 
 
 The table sits between the markers <!-- sources:start --> and <!-- sources:end -->; the rest of the file is
 written by hand. Fields read from each registry entry: id, name, publisher, url, licence, update, access
-(how it is fetched), use (what it feeds) and, when an account or key is needed, key. An entry whose use says "no value is stored or shown"
+(how it is fetched), use (what it feeds), cite (the citation the publisher's terms ask for, built by the registry's writer from recorded facts: it ends the licence cell) and, when an account or key is needed, key. An entry whose use says "no value is stored or shown"
 is one the atlas only links to: the introduction names those entries and does not call their pages free to read.
 """
 import json
@@ -57,8 +57,9 @@ def render(sources):
         pub = cell(s.get("publisher"))
         # a name that already starts with its publisher does not name it twice in a row
         src = name if pub and cell(s["name"]).startswith(pub) else f"{name}, {pub}"
+        licence = cell(s.get("licence")) + (f" Citation printed on the pages: {cell(s['cite'])}" if s.get("cite") else "")
         lines.append(
-            f"| `{s['id']}` | {src} | {cell(s.get('licence'))} | {cell(s.get('update'))} | "
+            f"| `{s['id']}` | {src} | {licence} | {cell(s.get('update'))} | "
             f"{cell(s.get('access'))} | {cell(s.get('use'))} |"
         )
     lines.append(END)

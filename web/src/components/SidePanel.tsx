@@ -36,7 +36,7 @@ import { flyToWorld } from '../map/controller';
 import { Section, INFRA_META, INFRA_ORDER } from './ui';
 import type { CommodityMeta, Family, Route, Segment, VesselClass } from '../types';
 
-const METRICS: { id: Metric; label: string }[] = [
+export const METRICS: { id: Metric; label: string }[] = [
   { id: 'none', label: 'Off' },
   { id: 'production', label: 'Production' },
   { id: 'reserves', label: 'Reserves' },
@@ -156,8 +156,22 @@ function Dropdown(props: {
   const [inner, setInner] = useState(!!props.defaultOpen);
   const open = props.open ?? inner;
   const hasValue = props.value != null && props.value !== false && props.value !== '';
+  const root = useRef<HTMLDetailsElement>(null);
+  // The focus is inside as this render starts. A choice folds the dropdown under the focused button and the × unmounts
+  // with its value; either drops the focus on the page, where the next Tab starts again at the top. The browser
+  // fires the same blur for that as for a click elsewhere, so the focus is read here, before the DOM changes.
+  const hadFocus = !!root.current?.contains(document.activeElement);
+  useEffect(() => {
+    if (!hadFocus) return;
+    // a page opened from the keyboard takes the focus to its heading in the meantime: that one wins
+    requestAnimationFrame(() => {
+      const a = document.activeElement;
+      if (!a || a === document.body) root.current?.querySelector('summary')?.focus();
+    });
+  });
   return (
     <details
+      ref={root}
       class={`cc-browse dd${props.stack ? ' dd-stack' : ''}`}
       open={open}
       onToggle={(e) => {
@@ -213,15 +227,13 @@ function ColourBySection(props: { current: CommodityMeta | undefined }) {
         open={metricOpen}
         onToggle={setMetricOpen}
       >
-        <div role="radiogroup" aria-label="Colour countries by">
+        <div role="group" aria-label="Colour countries by">
           {METRICS.map((m) => {
             const noData = m.id !== 'none' && !!current && !current.has.includes(m.id);
             const off = m.id !== 'none' && (!current || noData);
             return (
               <button
                 class="list-btn"
-                role="radio"
-                aria-checked={metric.value === m.id}
                 aria-pressed={metric.value === m.id}
                 disabled={off}
                 title={!current && m.id !== 'none' ? 'Choose a commodity first' : noData ? 'No free country-level data' : undefined}
@@ -566,7 +578,7 @@ function SheetHead({ summary }: { summary?: string }) {
       >
         <span class="sheet-grip" aria-hidden="true" />
       </button>
-      <div class="sheet-summary">{summary ? `${summary} · map controls` : 'Map layers, commodities, route finder'}</div>
+      <div class="sheet-summary">{summary ? `${summary} · map controls` : 'Commodities, freight, route finder, map layers'}</div>
     </div>
   );
 }

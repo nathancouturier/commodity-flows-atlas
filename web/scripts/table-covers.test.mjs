@@ -1,7 +1,7 @@
 /**
  * The words that name the tables a shared note covers (src/lib/commodityTables.ts, coverText), read on the built data of the pages that
- * have further tables: the EU member states and the stocks of the crops are not "kinds" (GV6C.2), and a list mixes labels a reader can
- * match to the titles on the page (GV6D.2): `node --test web/scripts/table-covers.test.mjs`.
+ * have further tables: the EU member states and the stocks of the crops are not "kinds", and a list mixes labels a reader can
+ * match to the titles on the page: `node --test web/scripts/table-covers.test.mjs`.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

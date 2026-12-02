@@ -42,7 +42,7 @@
    "bauxite"
   ],
   "constraints": [
-   "The large dimensions and deep draughts of capesize vessels mean that only the largest deep-water terminals can accommodate them"
+   "Capesize ships are so large and draw so much water that only the biggest deep-water terminals can handle them"
   ],
   "constraintsSrc": [
    {
@@ -143,7 +143,7 @@
    "bauxite"
   ],
   "constraints": [
-   "Newcastlemax has a maximum beam of 50 m and a maximum length overall of 300 m: the largest vessel able to enter the port of Newcastle, Australia"
+   "Newcastlemax is the biggest ship that Australia's port of Newcastle can admit, with a beam of at most 50 m and a length overall of at most 300 m"
   ],
   "constraintsSrc": [
    {
@@ -242,8 +242,8 @@
    "iron-ore"
   ],
   "constraints": [
-   "With a maximum draught of between 22 and 23 m while loaded, Valemax ships are limited only to a few deepwater ports in Brazil, Europe and China",
-   "China's Ministry of Commerce banned dry bulk carriers of more than 300,000 tons from Chinese ports on 31 January 2012; the ban was officially lifted in July 2015"
+   "When loaded, Valemax ships have a greatest draught of 22 to 23 m, so only a few deepwater ports can take them: those in Brazil, Europe and China",
+   "China's Ministry of Commerce banned dry bulk carriers of more than 300,000 tons from Chinese ports on 31 January 2012; the ban was formally lifted in July 2015"
   ],
   "constraintsSrc": [
    {
@@ -438,7 +438,7 @@
    "pulses"
   ],
   "constraints": [
-   "Maximum length overall of 229 m: the size that can berth at the Port of Kamsar (Republic of Guinea), where the major bauxite loading terminal is restricted to vessels of not more than 229 m"
+   "A maximum length overall of 229 m: the size that can berth at Kamsar's port, in the Republic of Guinea, where the main bauxite loading terminal accepts no vessel longer than 229 m"
   ],
   "constraintsSrc": [
    {
@@ -538,7 +538,7 @@
    "lithium": "Spodumene concentrate (Atlas estimate)"
   },
   "constraints": [
-   "Modern handymax and supramax designs have five cargo holds and four cranes of around 30 tonnes working load, which makes them easier to use in ports with limited infrastructure"
+   "Modern designs of handymax and supramax ships have four cranes with a working load of around 30 tonnes and five cargo holds, so they are easier to use at ports with limited infrastructure"
   ],
   "constraintsSrc": [
    {
@@ -759,7 +759,7 @@
    "met-coal": "Coke"
   },
   "constraints": [
-   "Their small size allows Handysize vessels to enter smaller ports, and because in most cases they are geared (fitted with cranes) they can often load and discharge cargoes at ports which lack cranes or other cargo handling systems"
+   "Handysize vessels are small enough to enter smaller ports, and because most of them are geared (fitted with cranes) they are often able to load and discharge cargo at ports with no cranes or other cargo-handling equipment"
   ],
   "constraintsSrc": [
    {
@@ -842,8 +842,8 @@
    "crude-oil"
   ],
   "constraints": [
-   "Because of their size, supertankers often cannot enter port fully loaded: they can take on their cargo at offshore platforms and single-point moorings",
-   "At the other end of the journey, supertankers often pump their cargo off to smaller tankers at designated lightering points off the coast"
+   "Supertankers are often too large to enter port fully loaded, so they can take on cargo at single-point moorings and offshore platforms",
+   "At the discharge end of the voyage, supertankers often pump cargo across to smaller tankers, at lightering points off the coast that are designated for the purpose"
   ],
   "constraintsSrc": [
    {
@@ -854,8 +854,8 @@
    }
   ],
   "canals": {
-   "suez": "Does not transit laden. A few fully laden supertankers are too deep for the canal's maximum draft of 20.1 m, and most vessels do not transit the canal fully laden: they unload into the Suez-Mediterranean (Sumed) pipeline before the transit and reload after it",
-   "panama": "Does not transit laden. Supertankers are among the ships larger than Panamax that do not fit in the original canal locks"
+   "suez": "Does not transit laden. A few supertankers, when fully laden, sit deeper than the canal's maximum draft of 20.1 m, and most vessels do not transit the canal fully laden: they unload into the Suez-Mediterranean (Sumed) pipeline before the transit and reload after it",
+   "panama": "Does not transit laden. Supertankers are among the ships bigger than Panamax size that cannot fit in the original locks of the canal"
   },
   "canalsSrc": {
    "suez": [
@@ -935,7 +935,7 @@
     "laden": 38.5,
     "ballast": 28.5
    },
-   "n": "The Baltic Exchange's standard Suezmax, from its guide: deadweight, speed and fuel oil in tonnes a day. The beam, about 48 m, is Wikipedia's (Suezmax, 2026). Neither gives a length or a draught.",
+   "n": "The Baltic Exchange's standard Suezmax, from its guide: deadweight, speed and fuel oil in tonnes a day. The beam, about 48 m, is Wikipedia's (Suezmax, read in November 2026). Neither gives a length or a draught.",
    "s": "baltic",
    "url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
    "y": 2025
@@ -1056,7 +1056,7 @@
    "refined-products"
   ],
   "constraints": [
-   "Aframax tankers can serve most ports in the world and are optimal for short- to medium-haul crude oil transportation"
+   "Aframax tankers are best suited to carrying crude oil over short to medium hauls, and they can serve most of the world's ports"
   ],
   "constraintsSrc": [
    {
@@ -1222,7 +1222,7 @@
    "refined-products"
   ],
   "constraints": [
-   "Panamax-size product tanker: tankers of up to 80,000 dwt (Panamax vessels) generally carry refined petroleum products, and an LR1 tanker is 45,000 to 79,999 dwt on the flexible market scale"
+   "Panamax-size product tanker: tankers up to 80,000 dwt, the Panamax size, usually carry refined petroleum products, and an LR1 tanker is 45,000 to 79,999 dwt on the flexible market scale"
   ],
   "constraintsSrc": [
    {
@@ -1467,7 +1467,7 @@
    "rapeseed": "Rapeseed oil"
   },
   "constraints": [
-   "Separate cargo tanks, either coated (for example with phenolic epoxy or zinc paint) or made of stainless steel; the tank material determines what types of cargo a tank can carry. Besides industrial chemicals and clean petroleum products, such ships often carry cargoes that need a high standard of tank cleaning, such as palm oil, vegetable oils, tallow, caustic soda and methanol",
+   "Separate cargo tanks, either made of stainless steel or coated (for example with zinc paint or phenolic epoxy); the tank material decides which types of cargo a tank can carry. Besides clean petroleum products and industrial chemicals, these ships often carry sensitive cargoes whose tanks must be cleaned to a high standard, such as methanol, caustic soda, tallow, vegetable oils and palm oil",
    "The Baltic's chemical and agricultural oil assessments are basis 5,000 mt or 10,000 mt shipments, and 40,000 mt for vegetable oils, more than the 35,000 dwt at the upper end of the range given for oceangoing chemical tankers"
   ],
   "constraintsSrc": [
@@ -1557,7 +1557,7 @@
    }
   ],
   "canals": {
-   "suez": "Q-Max: the first Q-Max, Mozah, transited the canal for the first time days before it delivered its first cargo, 266,000 cbm, at Bilbao in January 2009; the page implies a laden transit. A Q-Max measures 53.8 m wide with a draft of approximately 12 m, and the wetted surface cross-sectional area of a ship in the canal is limited to 1,006 m2. For the class, Q-Max included: no restriction applied by the Atlas rules",
+   "suez": "Q-Max: the first Q-Max, Mozah, transited the canal for the first time days before it delivered its first cargo, 266,000 cbm, at Bilbao in January 2009; the page implies a laden transit. A Q-Max is 53.8 m wide and has a draft of about 12 m, and a ship's wetted surface cross-sectional area in the canal may not exceed 1,006 m2. For the class, Q-Max included: no restriction applied by the Atlas rules",
    "panama": "The Baltic's BLNG3 route (round voyage from Sabine via Tokyo) goes through the Panama Canal. The Q-Max is 53.8 m wide, more than the 51.25 m greatest beam of a New Panamax ship"
   },
   "canalsSrc": {
@@ -1781,7 +1781,7 @@
    "lithium": "Lithium carbonate & hydroxide"
   },
   "constraints": [
-   "A container ship carries all of its load in truck-size intermodal containers; container ships under 3,000 TEU are generally called feeders and typically operate between smaller container ports"
+   "A container ship carries its entire load in intermodal containers of truck size; those under 3,000 TEU are generally known as feeders and typically run between smaller container ports"
   ],
   "constraintsSrc": [
    {

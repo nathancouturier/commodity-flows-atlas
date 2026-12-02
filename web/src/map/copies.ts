@@ -64,3 +64,12 @@ export function projectPaths<P extends { coords: readonly (readonly number[])[] 
   }
   return out;
 }
+
+/**
+ * The longitude of the copy of a point that is nearest to a centre: `lng + 360 * k` with the smallest distance to `centreLng`. A tie (the point
+ * is exactly 180 degrees from the centre) goes to the copy east of the centre, the greater longitude. The markers that stand on a copy of the
+ * world other than the one in view are made again at this longitude (see the chokepoint markers).
+ */
+export function nearestCopyLng(lng: number, centreLng: number): number {
+  return lng + 360 * Math.round((centreLng - lng) / 360) + 0;
+}
