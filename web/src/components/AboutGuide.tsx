@@ -7,7 +7,7 @@
 import type { ComponentChildren } from 'preact';
 import { FAMILY_COLOR, FAMILY_LABEL } from '../lib/format';
 import { SEGMENT_LABEL } from '../lib/freight';
-import { GUIDE, KEY_CAP, UNIT_BASE, UNIT_SYMBOL, type GuideEntry, type GuideSection } from '../lib/guide';
+import { GUIDE, KEY_CAP, PRICE_PER, UNIT_BASE, UNIT_SYMBOL, type GuideEntry, type GuideSection } from '../lib/guide';
 import type { StatusClass } from '../lib/infra';
 import { LEGEND, mixedTitle, rampCaption } from '../lib/legendText';
 import { statusRingSvg } from '../lib/palette';
@@ -218,6 +218,7 @@ function UnitsSection(props: { section: GuideSection }) {
       </dl>
       <UnitList label="Bases" units={UNIT_BASE} />
       <UnitList label="Symbols" units={UNIT_SYMBOL} />
+      <UnitList label="Prices per" units={PRICE_PER} />
     </section>
   );
 }

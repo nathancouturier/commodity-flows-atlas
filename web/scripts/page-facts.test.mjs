@@ -21,7 +21,7 @@ import { isLinkOnly, LINK_ONLY_MARK } from '../src/lib/linkOnly.ts';
 import { pageTables } from '../src/lib/commodityTables.ts';
 import {
   altKpi, CLAUSE_TAKEN, clausesOf, commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, exportsLabel, factSource, firstSentence, HELD_BACK, hashFor, metaDescription, namesHeldSource, NOT_REPRINTED, pageTitle, passageFacts, passageWhy, printable,
-  printableReason, proseCredit, reprint, routeFacts, withoutPointer, routesList, routeTitle, shareAlike, slug, uniqueSlugs, vesselFacts,
+  printableReason, proseCredit, sourceReason, reprint, routeFacts, withoutPointer, routesList, routeTitle, shareAlike, slug, uniqueSlugs, vesselFacts,
 } from '../src/lib/pageFacts.ts';
 import { dataCheck, warnOnly } from './pages-checks.mjs';
 
@@ -629,6 +629,27 @@ test('the names the pattern keeps off a page cover every registry entry that fai
   assert.equal(namesHeldSource('Atlas conversion: USGS MCS 2026, potash'), false, 'the USGS is no longer held back');
   assert.equal(namesHeldSource('ICCO: 4,362 kt for the 2023/24 crop year'), true);
   assert.equal(namesHeldSource('CEPII BACI HS92, EIA International Energy Data, FAOSTAT'), false);
+});
+
+test('the IMF\'s commodity price series is held back by the licence rule, and its name stays off a page; the ECB\'s rates state a permission and are printable', () => {
+  // imf-pcps: its registry text quotes the IMF's permission for statistical data and ends "No download of them is offered (terms to be confirmed)": a text that says its terms are
+  // to be confirmed is no permission (licence.ts), so the entry fails the rule, with no entry in HELD_BACK
+  const pcps = registry['imf-pcps'];
+  assert.ok(pcps, 'the entry is in the registry');
+  assert.match(pcps.licence, /terms to be confirmed/);
+  assert.equal(licenceAllows(pcps.licence), false);
+  assert.equal(printable(pcps), false);
+  assert.equal(sourceReason('imf-pcps', registry), 'no permission');
+  assert.ok(!HELD_BACK.includes('imf-pcps'), 'it is held back by the rule, not by a list');
+  // ecb-fx: "may make free use of the information obtained directly from it", the ECB cited and a modification stated
+  const ecb = registry['ecb-fx'];
+  assert.match(ecb.licence, /may make free use of the information obtained directly from it/);
+  assert.equal(printable(ecb), true);
+  assert.equal(sourceReason('ecb-fx', registry), null);
+  // what the pattern keeps off a page: the entry's name, the publisher's and the sentence that names a price of the IMF
+  for (const t of [pcps.name, pcps.publisher, 'The page has two prices: the IMF\'s monthly LME spot price (since 2010), and the USGS annual average price', 'IMF PCPS uranium']) assert.equal(namesHeldSource(t), true, t);
+  assert.equal(namesHeldSource('Euro foreign exchange reference rates (ECB)'), false, 'the ECB is not held back');
+  assert.equal(namesHeldSource('Imfeld is a town'), false, 'a word that holds the letters is not the name');
 });
 
 test('a bracketed second value is printed with the note of its conversion; when that note names a source the rule leaves out the value is not printed and the omission is recorded', () => {

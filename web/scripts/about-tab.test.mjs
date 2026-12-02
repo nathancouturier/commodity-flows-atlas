@@ -108,11 +108,11 @@ test('the fourth "does not do" bullet says no freight rate is printed, with the 
   assert.ok(!/Baltic/i.test(bullet), 'the Baltic Exchange has its own bullet');
 });
 
-test('the three bullets and the audience line are as they were', () => {
+test('the three bullets and the audience line are as they were, but for the sentence on the prices, which says which series the weekly job reads', () => {
   const list = between('<h3>What it does not do</h3>', '</ul>');
   assert.ok(list.includes('<li>No live vessel positions and no AIS tracking.</li>'));
   assert.ok(list.includes('<li>No Baltic Exchange index values and no other paid data: the atlas uses free, public sources only.</li>'));
-  assert.ok(list.includes('<li>No real-time prices. Price series are daily or monthly and are checked every week. Trade statistics are annual and are published a year or more after the fact.</li>'));
+  assert.ok(list.includes('<li>No real-time prices. Price series are daily, monthly or annual; the weekly job reads the daily and monthly ones except the IMF&apos;s, which are read by hand. Trade statistics are annual and are published a year or more after the fact.</li>'));
   assert.ok(tab.includes('<p>Analysts, traders, shipbrokers, students and journalists who need a quick, sourced picture of a commodity, a country, a route or a chokepoint.</p>'));
 });
 

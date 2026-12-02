@@ -16,7 +16,8 @@
  * What it does not do: it sends no request outside BASE (every other host is aborted, github.com included, and the hosts are listed at the end),
  * it writes no file (an optional LEGEND_REF=<folder> is only read: a folder of `<n>.html` files, the outerHTML of the legend in each state, to compare
  * with; without it each state prints a short fingerprint of its legend), and it needs no dependency but Playwright (NODE_PATH if it is not found).
- *   ONLY=<word>   run only the groups whose name contains the word (about, screen, controls, map, pages, prices, phone, keys, legend, escape)
+ *   CASES=<ids>   with the escape group: run only the cases with these ids (CASES=5b,5c)
+ *   ONLY=<word>   run only the groups whose name contains the word (about, screen, controls, map, pages, prices, pricetool, phone, keys, legend, escape)
  */
 'use strict';
 const crypto = require('crypto');
@@ -67,6 +68,23 @@ async function scene(browser, w, h, hash = '', opts = {}) {
     deviceScaleFactor: touch ? 2 : 1,
     permissions: opts.clipboard ? ['clipboard-read', 'clipboard-write'] : [],
   });
+  // a made date for a page that reads the clock (a series is late when its next value is overdue): `new Date()` and Date.now() read it
+  if (opts.date) {
+    await ctx.addInitScript((iso) => {
+      const fixed = new Date(iso).getTime();
+      const Real = Date;
+      class Fixed extends Real {
+        constructor(...a) {
+          if (a.length === 0) super(fixed);
+          else super(...a);
+        }
+        static now() {
+          return fixed;
+        }
+      }
+      window.Date = Fixed;
+    }, opts.date);
+  }
   await ctx.route('**/*', (route) => {
     let u;
     try {
@@ -157,7 +175,8 @@ function snapshot(p) {
     const dd = [...document.querySelectorAll('details.dd[open]')];
     if (dd.length) open.push('dropdown');
     if (input && (input.value || q('.sr-chip') || input.getAttribute('aria-expanded') === 'true' || q('.search.over'))) open.push('search');
-    if (q('.pd-pop')) open.push('picker');
+    if (q('.pd-pop:not(.pdu-pop)')) open.push('picker');
+    if (q('.pdu-pop')) open.push('units');
     if (q('.pb')) open.push('board');
     if (q('.pd.open')) open.push('explorer');
     if (q('aside.detail-panel.open')) open.push('page');
@@ -1543,8 +1562,14 @@ GROUPS.push([
       ['4', 'Search with a kind chosen (a chip)', '', async (p) => { await p.click('.search input'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(700); }, [[]]],
       ['4b', 'x: a kind chosen and a query typed', '', async (p) => { await p.click('.search input'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(500); await p.keyboard.type('cop'); await p.waitForTimeout(700); }, [[]]],
       ['5', 'the price explorer with its series picker open', '#c=copper&m=production', async (p) => { await prices(p); await picker(p); }, [['explorer'], []]],
+      ['5b', 'the price explorer with the Units window open (the focus on a button in it)', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); }, [['explorer'], []]],
+      ['5c', 'x: a page and the price explorer with the Units window open', PAGE, async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); }, [['page', 'explorer'], ['page'], []]],
+      ['5e', 'x: the series picker and the Units window both open (the second opened with the keyboard)', '#c=copper&m=production', async (p) => { await prices(p); await picker(p); await p.evaluate(() => document.querySelector('.pd-units-btn')?.focus()); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); }, [['units', 'explorer'], ['explorer'], []]],
+      ['5f', 'x: the Units window open and a Controls dropdown opened with the keyboard, the focus in the dropdown', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); await p.focus('details.dd >> nth=1 >> summary'); await p.keyboard.press('Enter'); await p.waitForTimeout(500); }, [['units', 'explorer'], ['explorer'], []]],
+      ['5g', 'x: the Units window open and the Search field holding the focus with a query', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); await p.focus('.search input'); await p.keyboard.type('cop'); await p.waitForTimeout(900); }, [['units', 'explorer'], ['explorer'], []]],
       ['6', 'the price explorer with the price board open', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); }, [['explorer'], []]],
       ['6c', 'x: a page and the price explorer with the price board open', PAGE, async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); }, [['page', 'explorer'], ['page'], []]],
+      ['6d', 'x: the Units window left open and the price board opened with the keyboard', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.pd-board-btn')?.focus()); await p.keyboard.press('Enter'); await p.waitForTimeout(1200); }, [['board', 'explorer'], ['explorer'], []]],
       ['6b', 'x: the price board open, the focus on a button of the board', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); await p.evaluate(() => document.querySelector('.pb button')?.focus()); await p.waitForTimeout(200); }, [['explorer'], []]],
       ['7', 'the price explorer alone', '#c=copper&m=production', async (p) => prices(p), [[]]],
       ['8', 'a page alone, opened by the address', PAGE, async () => {}, [[]]],
@@ -1559,11 +1584,12 @@ GROUPS.push([
       ['14', 'phone: the search overlay, the focus in its field', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(800); }, [[]], true],
       ['14b', 'phone: the overlay with a query', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(600); await p.keyboard.type('cop'); await p.waitForTimeout(700); }, [[]], true],
       ['14c', 'phone: the overlay, the focus on Cancel', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('.sr-cancel')?.focus()); await p.waitForTimeout(200); }, [[]], true],
+      ['14e', 'phone: the price explorer with the Units window open (it spans the drawer)', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); }, [['explorer'], []], true],
       ['14d', 'phone: the overlay with a kind chosen, the focus on the chip', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('.sr-chip')?.focus()); await p.waitForTimeout(200); }, [[]], true],
     ];
     for (const phone of [false, true]) {
       const s = await scene(browser, phone ? 390 : 1440, phone ? 844 : 900, '', { wait: 500 });
-      for (const [id, label, hash, setup, expected] of CASES.filter((c) => !!c[5] === phone)) {
+      for (const [id, label, hash, setup, expected] of CASES.filter((c) => !!c[5] === phone && (!process.env.CASES || process.env.CASES.split(',').includes(c[0])))) {
         let p;
         try {
           p = await fresh(s.ctx, null, hash);
@@ -1577,6 +1603,488 @@ GROUPS.push([
         if (p) await p.close();
       }
       await s.ctx.close();
+    }
+  },
+]);
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// The price explorer's own controls and words (the entries of the Guide on the explorer, its statistics, switches, Units window, currency, board, CSV,
+// basis, late series and price units), the address it writes, the name of its chart, what the status line says of it, and the focus after a price
+// series chosen in the Search
+GROUPS.push([
+  'pricetool',
+  async (browser) => {
+    const txt = (p, sel) => p.evaluate((s) => document.querySelector(s)?.innerText.replace(/\s+/g, ' ').trim() ?? null, sel);
+    const waitOpen = async (p) => {
+      await p.waitForSelector('.pd.open', { timeout: 30000 });
+      await p.waitForTimeout(2500);
+    };
+    const hashNow = (p) => hashOf(p);
+    const switches = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pd-toggle')].map((e) => [e.textContent.trim(), e.getAttribute('aria-checked') + (e.disabled ? ' (greyed)' : '')])));
+    const chartName = (p) => p.evaluate(() => document.querySelector('.pd-chart [role=img]')?.getAttribute('aria-label') ?? null);
+    const spoken = (p) =>
+      p.evaluate(() => {
+        const r = window.__said ? window.__said.slice() : [];
+        if (window.__said) window.__said.length = 0;
+        return r;
+      });
+    const listen = (p) =>
+      p.evaluate(() => {
+        window.__said = [];
+        const n = document.querySelector('[role=status][aria-live=polite][aria-atomic=true].sr-only');
+        new MutationObserver(() => window.__said.push(n.textContent)).observe(n, { childList: true, characterData: true, subtree: true });
+      });
+
+    // ---- 1440x900: the drawer, the statistics, the switches
+    let s = await scene(browser, 1440, 900, '#p=copper-m,brent-m', { wait: 5000 });
+    let p = s.p;
+    await waitOpen(p);
+    await listen(p);
+    const chips = await p.evaluate(() => [...document.querySelectorAll('.pd-chip')].map((c) => ({ text: c.innerText.replace(/\s+/g, ' ').trim(), cross: !!c.querySelector('.pd-chip-x'), pressed: c.querySelector('.pd-chip-main')?.getAttribute('aria-pressed') })));
+    const closeLabel = await p.evaluate(() => document.querySelector('.pd-close')?.getAttribute('aria-label'));
+    const fold1 = await p.evaluate(() => ({ present: !!document.querySelector('.pd-side details'), open: !!document.querySelector('.pd-side details[open]') }));
+    await p.click('.pd-side summary');
+    await p.waitForTimeout(800);
+    const foldFirst = await txt(p, '.pd-side details');
+    await p.click('.pd-chip-main >> nth=1');
+    await p.waitForTimeout(1200);
+    const foldSecond = await txt(p, '.pd-side details');
+    const pressed = await p.evaluate(() => [...document.querySelectorAll('.pd-chip-main')].map((b) => b.getAttribute('aria-pressed')));
+    await p.click('.pd-chip-x >> nth=1');
+    await p.waitForTimeout(1500);
+    const oneChip = await p.evaluate(() => ({ chips: document.querySelectorAll('.pd-chip').length, crosses: document.querySelectorAll('.pd-chip-x').length }));
+    const dateBits = await p.evaluate(() => ({ field: !!document.querySelector('.pd-lookup input[aria-label^="Look up a date"]'), go: document.querySelector('.pd-lookup button[type=submit]')?.textContent.trim() }));
+    say(
+      'prices:drawer',
+      'opened copper and Brent; read the chips, pressed the second chip with the Seasonal pattern fold open, removed it with its cross, read the Date field and the Close button',
+      { chips, closeLabel, foldFirst: foldFirst?.slice(0, 40), foldSecond: foldSecond?.slice(0, 40), pressed, afterRemoval: oneChip, dateBits },
+      chips.length === 2 && chips.every((c) => c.cross) && /USD\/t/.test(chips[0].text) && / R$/.test(chips[1].text) && !/ R$/.test(chips[0].text) && closeLabel === 'Close price explorer' && /Copper/.test(foldFirst) && /Brent/.test(foldSecond) && pressed.join() === 'false,true' && oneChip.chips === 1 && oneChip.crosses === 0 && dateBits.field && dateBits.go === 'Go',
+    );
+    // the statistics: one series gives the tiles, the Volatility tile and the closed fold; two give a row each
+    const single = await txt(p, '.pd-stats');
+    const foldClosedOnOpening = fold1.present && !fold1.open;
+    await p.click('.pd-add[aria-haspopup]');
+    await p.waitForTimeout(500);
+    await p.fill('.pd-pop input', 'gold');
+    await p.waitForTimeout(400);
+    await p.click('.pd-pop [role=option] >> nth=0');
+    await p.waitForTimeout(1800);
+    const rows = await p.evaluate(() => ({ rows: document.querySelectorAll('.pd-st').length, tiles: document.querySelectorAll('.pd-tile').length, head: document.querySelector('.pd-st-cols')?.innerText.replace(/\s+/g, ' ') }));
+    await p.mouse.move(700, 700);
+    const box = await p.locator('.pd-chart .u-over').boundingBox();
+    await p.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5);
+    await p.waitForTimeout(500);
+    const hover = await txt(p, '.pd-read');
+    await p.fill('.pd-lookup input', 'Mar 2008');
+    await p.click('.pd-lookup button[type=submit]');
+    await p.mouse.move(5, 5);
+    await p.waitForTimeout(900);
+    const looked = await txt(p, '.pd-read');
+    say(
+      'prices:stats',
+      'read the statistics of one series, then of two; hovered the chart and looked up Mar 2008; read the fold on opening',
+      { single: single?.slice(0, 200), foldClosedOnOpening, twoSeries: rows, hover: hover?.slice(0, 90), looked: looked?.slice(0, 110) },
+      /LAST[\s\S]*CHANGE[\s\S]*LOW[\s\S]*HIGH/i.test(single) && /Oct 2026/.test(single) && /VOLATILITY/i.test(single) && /a year/.test(single) && foldClosedOnOpening && rows.rows === 2 && rows.tiles === 0 && /LAST CHANGE LOW HIGH/i.test(rows.head) && /at cursor/i.test(hover) && /lookup · mar 2008/i.test(looked),
+    );
+    // the reasons the fold and the tile give when they have nothing: an annual series, and a window of too few years
+    await go(s, '#p=barley-a', 5000);
+    await waitOpen(p);
+    const annualFold = await txt(p, '.pd-side');
+    const annualVol = await txt(p, '.pd-stats');
+    await go(s, '#p=copper-m&pr=2024-01-01_2026-10-01', 5000);
+    await waitOpen(p);
+    await p.click('.pd-side summary');
+    await p.waitForTimeout(800);
+    const fewFold = await txt(p, '.pd-side details');
+    say('prices:stats', 'opened an annual series, then a window of under three years: read what the fold and the Volatility tile say', { annualVolatility: annualVol?.slice(annualVol.indexOf('VOLATILITY')), annualFold: /Not for annual series/.test(annualFold), fewFold: fewFold?.slice(0, 80) }, /VOLATILITY — /i.test(annualVol) && /Not for annual series/.test(annualFold) && /Fewer than \w+ years in view|Fewer than \d+ years in view/.test(fewFold));
+    // the switches
+    await go(s, '#p=copper-m', 5000);
+    await waitOpen(p);
+    await listen(p);
+    const sw0 = await switches(p);
+    const h0 = await hashNow(p);
+    const pf = async () => (/pf=([a-z]*)/.exec(await hashNow(p)) || [])[1] || '';
+    const click = async (label, wait = 1000) => {
+      await p.click(`.pd-toggle:has-text("${label}")`);
+      await p.waitForTimeout(wait);
+    };
+    const flags = {};
+    await click('Index to 100');
+    flags.index = await pf();
+    flags.baseLine = await txt(p, '.pd-sources .pd-hint');
+    await click('Index to 100');
+    flags.indexOff = await pf();
+    // Real prices replaces the series by its annual real twin: the Units button and the average go grey
+    await click('Real prices', 1500);
+    flags.real = await pf();
+    flags.realSwitches = await switches(p);
+    flags.realUnitsButton = await p.evaluate(() => document.querySelector('.pd-units-btn')?.disabled);
+    await click('Real prices', 1500);
+    await click('Log scale');
+    flags.log = await pf();
+    await click('12-month average');
+    flags.avg = await pf();
+    await click('Events');
+    flags.events = await pf();
+    flags.eventsOff = (await switches(p)).Events;
+    const nameLog = await chartName(p);
+    say(
+      'prices:switches',
+      'switched Index to 100, Real prices, Log scale, 12-month average and Events one after the other on copper; read the address, the base date line, the greyed controls',
+      { before: sw0, hashBefore: h0, flags, chartName: nameLog },
+      Object.keys(sw0).join() === 'Index to 100,Events,Real prices,Log scale,12-month average' &&
+        flags.index === 'i' && /start of the visible range/.test(flags.baseLine) && /\(Oct 2006\)/.test(flags.baseLine) && flags.indexOff === '' &&
+        flags.real === 'r' && flags.realSwitches['12-month average'].includes('greyed') && flags.realUnitsButton === true &&
+        flags.log === 'l' && flags.avg === 'la' && flags.events === 'la' && flags.eventsOff === 'false' && !/Events/.test(await hashNow(p)),
+    );
+    // Index to 100 is on by itself and greyed when the units are more than the axes; greyed for a deviation; Log scale greyed for a value at or below zero
+    await go(s, '#p=copper-m,brent-m,gold-m', 5000);
+    await waitOpen(p);
+    const forced = await switches(p);
+    const forcedName = await chartName(p);
+    await go(s, '#p=igrea-m', 5000);
+    await waitOpen(p);
+    const dev = await switches(p);
+    await go(s, '#p=wti-d', 5000);
+    await waitOpen(p);
+    const zero = await switches(p);
+    await go(s, '#p=barley-a', 5000);
+    await waitOpen(p);
+    const annual = await switches(p);
+    await go(s, '#p=freight-ppi-m', 5000);
+    await waitOpen(p);
+    const noReal = await switches(p);
+    say(
+      'prices:switches',
+      'opened three series in three units, a deviation from a trend, a daily price that goes below zero, an annual series and an index with no real twin: read which switches are on and greyed',
+      { threeUnits: forced['Index to 100'], deviation: dev['Index to 100'], dailyBelowZero: zero['Log scale'], annual: annual['12-month average'], noRealTwin: noReal['Real prices'] },
+      /^true \(greyed\)/.test(forced['Index to 100']) && /\(greyed\)/.test(dev['Index to 100']) && /\(greyed\)/.test(zero['Log scale']) && /\(greyed\)/.test(annual['12-month average']) && /\(greyed\)/.test(noReal['Real prices']) && /indexed/.test(forcedName),
+    );
+    say('prices:drawer', 'read the name of the chart with the units forced to an index', forcedName, /^Price chart: Copper, USD\/t, indexed; Brent crude, USD\/bbl, indexed; Gold, USD\/troy oz, indexed\. Lines indexed to 100/.test(forcedName));
+
+    // ---- the Units window and the currency, at three sizes
+    for (const [w, h] of [
+      [1440, 900],
+      [820, 1180],
+      [390, 844],
+    ]) {
+      const size = `${w}x${h}`;
+      const t = await scene(browser, w, h, '#p=copper-m,brent-m', { wait: 5000 });
+      await waitOpen(t.p);
+      await t.p.click('.pd-units-btn');
+      await t.p.waitForSelector('.pdu-pop');
+      await t.p.waitForTimeout(1500);
+      const win = await t.p.evaluate(() => {
+        const r = document.querySelector('.pdu-pop').getBoundingClientRect();
+        const d = document.querySelector('.pd').getBoundingClientRect();
+        return { role: document.querySelector('.pdu-pop').getAttribute('role'), label: document.querySelector('.pdu-pop').getAttribute('aria-label'), left: Math.round(r.left), width: Math.round(r.width), inside: r.left >= 0 && r.right <= innerWidth, drawerWidth: Math.round(d.width), heads: [...document.querySelectorAll('.pdu-h')].map((e) => e.textContent), published: [...document.querySelectorAll('.pdu-opt[aria-pressed=true]')].map((e) => e.textContent.trim()) };
+      });
+      await t.p.click('.pdu-opt:has-text("USD/lb")');
+      await t.p.waitForTimeout(800);
+      const factor = await txt(t.p, '.pdu-text');
+      await t.p.click('.pdu-row >> nth=1 >> .pdu-opt:has-text("USD/t")');
+      await t.p.waitForTimeout(800);
+      const assumption = await t.p.evaluate(() => [...document.querySelectorAll('.pdu-text')].map((e) => e.innerText.replace(/\s+/g, ' ')).find((x) => /assumption/.test(x)) ?? null);
+      const hashU = await hashNow(t.p);
+      say(
+        'prices:units',
+        `${size}: opened the Units window on copper and Brent, chose USD/lb for copper and USD/t for Brent, read the window, the factor and the kinds`,
+        { win, factor, assumption: assumption?.slice(0, 120), hash: hashU },
+        win.role === 'dialog' && win.label === 'Units' && win.heads.join() === 'Unit,Currency' && win.published.some((x) => /as published/.test(x)) && win.inside && /definition/.test(factor) && /assumption/.test(assumption ?? '') && /pu=/.test(hashU) && (w >= 500 || win.width >= w * 0.9),
+      );
+      if (w === 1440) {
+        await t.p.click('.pdu-cur .pdu-opt:has-text("EUR")');
+        await t.p.waitForTimeout(1500);
+        const cur = await t.p.evaluate(() => ({ codes: [...document.querySelectorAll('.pdu-cur .pdu-opt')].map((e) => e.textContent.trim()), source: document.querySelector('.pdu-cur .pdu-text')?.innerText, chips: [...document.querySelectorAll('.pd-chip-unit')].map((e) => e.textContent), closing: [...document.querySelectorAll('.pd-hint')].map((e) => e.innerText).find((x) => /^Exchange rates:/.test(x)) ?? null }));
+        const hashC = await hashNow(t.p);
+        await t.p.keyboard.press('Escape');
+        await t.p.waitForTimeout(300);
+        const nameEur = await chartName(t.p);
+        say(
+          'prices:currency',
+          'chose EUR in the Currency section on copper and Brent; read the codes, the sentence of the source, the chips, the closing line and the address',
+          { codes: cur.codes.join(' '), source: cur.source?.slice(0, 90), chips: cur.chips, closing: cur.closing?.slice(0, 120), hash: hashC, chartName: nameEur },
+          cur.codes.join() === 'USD, as published,EUR,CNY,JPY,INR,AUD,BRL' && /European Central Bank/.test(cur.source) && cur.chips.every((c) => /^EUR\//.test(c)) && /modified by the Atlas/.test(cur.closing) && /pc=EUR/.test(hashC) && /EUR\/lb/.test(nameEur),
+        );
+        // an annual series and a daily series stay as they are and are listed as not converted; with no monthly price in US dollars the codes are greyed
+        await go(t, '#p=wti-d', 5000);
+        await waitOpen(t.p);
+        await t.p.click('.pd-units-btn');
+        await t.p.waitForTimeout(1500);
+        const daily = await t.p.evaluate(() => ({ codes: [...document.querySelectorAll('.pdu-cur .pdu-opt')].map((e) => e.textContent.trim() + (e.disabled ? ' (greyed)' : '')), note: [...document.querySelectorAll('.pdu-cur .pdu-text')].map((e) => e.innerText).find((x) => /^Not converted/.test(x)) ?? null }));
+        say('prices:currency', 'opened a daily series alone and read the Currency section', daily, daily.codes.every((c) => /greyed/.test(c)) && /daily series/.test(daily.note ?? ''));
+        await go(t, '#p=copper-m', 5000);
+        await waitOpen(t.p);
+        await t.p.click('.pd-toggle:has-text("Real prices")');
+        await t.p.waitForTimeout(1500);
+        const real = await t.p.evaluate(() => ({ disabled: document.querySelector('.pd-units-btn').disabled, title: document.querySelector('.pd-units-btn').title }));
+        say('prices:units', 'opened copper with Real prices on: read the Units button', { realPrices: real }, real.disabled && /Real prices/.test(real.title));
+      }
+      await t.ctx.close();
+    }
+
+    // ---- the Price board and the CSV
+    s = await scene(browser, 1440, 900, '#p=copper-m', { wait: 5000 });
+    p = s.p;
+    await waitOpen(p);
+    await p.click('button:has-text("Price board")');
+    await p.waitForSelector('.pb');
+    await p.waitForTimeout(1500);
+    const board = await p.evaluate(() => ({
+      head: document.querySelector('.pb-head')?.innerText.replace(/\s+/g, ' '),
+      families: [...document.querySelectorAll('.pb-groups button')].map((b) => b.textContent.trim()),
+      sortBy: document.querySelector('.pb-sort span')?.textContent,
+      cols: [...document.querySelectorAll('.pb-table thead th')].map((e) => e.textContent.replace(/[↑↓]/g, '').trim()),
+      rows: document.querySelectorAll('.pb-table tbody tr:not(.pb-grp)').length,
+      first: document.querySelector('.pb-table tbody tr:not(.pb-grp)')?.innerText.replace(/\s+/g, ' ').slice(0, 120),
+      foot: (/[^.]*not listed here[^.]*\./.exec(document.querySelector('.pb').innerText.replace(/\s+/g, ' ')) || [null])[0],
+      close: document.querySelector('.pb .pd-close')?.getAttribute('aria-label'),
+      back: document.querySelector('.pb-back')?.textContent.trim(),
+    }));
+    await p.click('.pb-groups button:has-text("Energy")');
+    await p.waitForTimeout(600);
+    const energyRows = await p.evaluate(() => document.querySelectorAll('.pb-table tbody tr:not(.pb-grp)').length);
+    await p.selectOption('.pb-sort select', '1 month');
+    await p.waitForTimeout(600).catch(() => null);
+    const sorted = await p.evaluate(() => document.querySelector('.pb-table thead th[aria-sort=descending]')?.innerText.replace(/[↑↓]/g, '').trim() ?? null);
+    await p.click('.pb-name >> nth=1');
+    await p.waitForTimeout(1500);
+    const afterRow = await p.evaluate(() => ({ board: !!document.querySelector('.pb'), chips: document.querySelectorAll('.pd-chip').length, hash: decodeURIComponent(location.hash) }));
+    await p.click('button:has-text("Price board")');
+    await p.waitForSelector('.pb');
+    await p.click('.pb-back');
+    await p.waitForTimeout(500);
+    const backed = await p.evaluate(() => !document.querySelector('.pb'));
+    await p.click('button:has-text("Price board")');
+    await p.waitForSelector('.pb');
+    await p.click('.pb .pd-close');
+    await p.waitForTimeout(500);
+    const closed = await p.evaluate(() => !document.querySelector('.pb') && !!document.querySelector('.pd.open'));
+    say(
+      'prices:board',
+      'opened the Price board; read its head, families, columns, first row and footer; chose the Energy family, sorted by 1 month, opened a series by its name, used Back to chart and the close button',
+      { board, energyRows, sortedBy: sorted, afterRow, backed, closed },
+      board.families.length >= 4 && board.families[0] === 'All' && board.sortBy === 'Sort by' && board.cols.join() === 'Series,Last,1 week,1 month,3 months,Year to date,1 year,52 weeks' && board.rows > 20 && !!board.foot && board.close === 'Close the price board' && board.back === 'Back to chart' && energyRows < board.rows && afterRow.chips === 1 && !afterRow.board && backed && closed,
+    );
+    await p.click('.pd-close');
+    // the CSV: offered, offered in part, and replaced by its line
+    const csv = async (hash) => {
+      await go(s, hash, 5000);
+      await waitOpen(p);
+      return p.evaluate(() => ({ button: [...document.querySelectorAll('.pd-tools button')].find((b) => /^CSV/.test(b.textContent.trim()))?.textContent.trim() ?? null, line: document.querySelector('.no-download')?.textContent.trim() ?? null }));
+    };
+    const csvAll = await csv('#p=copper-m');
+    const csvPart = await csv('#p=wti-d,copper-m');
+    const csvNone = await csv('#p=wti-d');
+    await go(s, '#p=copper-m', 5000);
+    await waitOpen(p);
+    const dl = p.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+    await p.click('.pd-tools button:has-text("CSV")');
+    const file = await dl;
+    say(
+      'prices:csv',
+      'read the CSV button with copper, with the EIA daily price and copper together, and with the EIA price alone; pressed it on copper',
+      { copper: csvAll, together: csvPart, alone: csvNone, download: file ? file.suggestedFilename() : null },
+      csvAll.button === 'CSV' && /^CSV · 1 of 2$/.test(csvPart.button ?? '') && !csvNone.button && /^No download/.test(csvNone.line ?? '') && !!file,
+    );
+
+    // ---- what each price measures, where a price is quoted, a late series
+    await go(s, '#p=wti-d', 5000);
+    await waitOpen(p);
+    const basis = await txt(p, '.pd-basis');
+    await p.click('.pd-bs-at .port-link');
+    await p.waitForTimeout(2500);
+    const quoted = await p.evaluate(() => ({ hash: decodeURIComponent(location.hash), page: !!document.querySelector('aside.detail-panel.open'), title: document.querySelector('aside.detail-panel .detail-title')?.textContent ?? null }));
+    const src = await txt(p, '.pd-sources');
+    say(
+      'prices:basis',
+      'opened the EIA daily price of WTI, read the block, pressed the place named after Quoted at',
+      { block: basis?.slice(0, 200), quoted, sourceLine: src?.slice(0, 120) },
+      /WHAT THE PRICE MEASURES/i.test(basis) && /Quoted at Cushing/.test(basis) && /sel=infra:/.test(quoted.hash) && quoted.page && /daily/.test(src) && /USD\/bbl/.test(src),
+    );
+    await s.ctx.close();
+    const late = await scene(browser, 1440, 900, '#p=imf-uranium-m', { wait: 5000, date: '2026-12-17T12:00:00Z' });
+    await waitOpen(late.p);
+    const lateLine = await txt(late.p, '.pd-sources');
+    await late.p.click('button:has-text("Price board")');
+    await late.p.waitForSelector('.pb');
+    await late.p.waitForTimeout(1200);
+    const lateRows = await late.p.evaluate(() => [...document.querySelectorAll('.pb-late')].map((r) => r.innerText.replace(/\s+/g, ' ').slice(0, 80)));
+    await go(late, '#c=uranium&sel=commodity:uranium', 6000);
+    await late.p.waitForTimeout(2500);
+    const figure = await late.p.evaluate(() => [...document.querySelectorAll('.detail-panel *')].filter((e) => e.children.length === 0 && /\blate\b/.test(e.textContent) && /IMF/.test(e.parentElement?.textContent ?? '')).map((e) => e.parentElement.textContent.replace(/\s+/g, ' ').slice(0, 120)).slice(0, 2));
+    const early = await scene(browser, 1440, 900, '#p=imf-uranium-m', { wait: 5000, date: '2026-12-02T12:00:00Z' });
+    await waitOpen(early.p);
+    const notLate = await txt(early.p, '.pd-sources');
+    say(
+      'prices:late',
+      'with the clock at 17 December 2026 opened the IMF uranium price, its row on the Price board and the key figure of the uranium page; with the clock at 2 December opened the series again',
+      { line: lateLine?.slice(0, 160), boardRows: lateRows.slice(0, 3), keyFigure: figure, atTwoDecember: /late/.test(notLate) },
+      /late: no new value yet/.test(lateLine) && lateRows.some((r) => /Uranium|late/i.test(r)) && figure.length > 0 && !/late/.test(notLate),
+    );
+    await late.ctx.close();
+    await early.ctx.close();
+
+    // ---- the units of a price, as the Guide tab prints them
+    const g = await scene(browser, 1440, 900, '', { wait: 2000 });
+    await g.p.click('button[aria-label=About]');
+    await g.p.waitForSelector('dialog.about[open]');
+    await g.p.click('#about-tab-guide');
+    await g.p.waitForTimeout(1200);
+    const tab = await g.p.evaluate(() => {
+      const h = [...document.querySelectorAll('dialog.about .guide-sub')].find((e) => e.textContent === 'Prices per');
+      const dl = h?.nextElementSibling;
+      return { heading: !!h, items: dl ? [...dl.querySelectorAll('div')].map((d) => d.innerText.replace(/\s+/g, ' ')) : [], entry: [...document.querySelectorAll('dialog.about .guide-dl dt')].map((e) => e.textContent).filter((x) => /price unit|Price board|Switches|Currency|Late/.test(x)) };
+    });
+    say('units-prices', 'opened the Guide tab of the About window and read the table of the quantities of a price unit', tab, tab.heading && tab.items.some((x) => /bbl\s*barrel/.test(x)) && tab.items.some((x) => /lb\s*pound/.test(x)) && tab.entry.length >= 4);
+    for (const id of ['prices:stats', 'prices:switches', 'prices:units', 'prices:currency', 'prices:board', 'prices:csv', 'prices:basis', 'prices:late']) named.add(id);
+    await g.ctx.close();
+
+    // ---- the address: a state written, reloaded, and read again
+    const a = await scene(browser, 1440, 900, '#p=copper-m,brent-m&pu=copper-m.lb&pc=EUR&pf=la', { wait: 5000 });
+    await waitOpen(a.p);
+    const restored = await a.p.evaluate(() => ({ chips: [...document.querySelectorAll('.pd-chip-unit')].map((e) => e.textContent), sw: Object.fromEntries([...document.querySelectorAll('.pd-toggle')].map((e) => [e.textContent.trim(), e.getAttribute('aria-checked')])), hash: decodeURIComponent(location.hash) }));
+    say(
+      'page:link',
+      'opened an address with two series, a unit, a currency and two switches; read what the explorer restored and the address it wrote back',
+      restored,
+      restored.chips[0] === 'EUR/lb' && restored.sw['Log scale'] === 'true' && restored.sw['12-month average'] === 'true' && restored.sw['Index to 100'] === 'false' && /pu=copper-m\.lb/.test(restored.hash) && /pc=EUR/.test(restored.hash) && /pf=la/.test(restored.hash) && /pr=/.test(restored.hash),
+    );
+    await a.ctx.close();
+
+    // ---- the status line and the price explorer
+    s = await scene(browser, 1440, 900, '#c=copper&m=production', { wait: 5000 });
+    p = s.p;
+    await listen(p);
+    const acts = [];
+    const act = async (label, fn) => {
+      await fn();
+      await p.waitForTimeout(2200);
+      acts.push([label, await spoken(p)]);
+    };
+    await act('opened with a click', async () => { await p.click('button[aria-label=Prices]'); await p.waitForSelector('.pd.open'); });
+    await act('a series added', async () => { await p.click('.pd-add[aria-haspopup]'); await p.waitForTimeout(500); await p.fill('.pd-pop input', 'brent'); await p.waitForTimeout(400); await p.click('.pd-pop [role=option] >> nth=0'); });
+    await act('a unit chosen', async () => { await p.click('.pd-units-btn'); await p.waitForTimeout(1500); await p.click('.pdu-opt:has-text("USD/lb")'); });
+    await act('a currency chosen', async () => { await p.click('.pdu-cur .pdu-opt:has-text("EUR")'); });
+    await act('the window closed', async () => { await p.keyboard.press('Escape'); });
+    await act('the log scale', async () => { await p.click('.pd-toggle:has-text("Log scale")'); });
+    await act('Real prices', async () => { await p.click('.pd-toggle:has-text("Real prices")'); });
+    await act('the board opened', async () => { await p.click('button:has-text("Price board")'); await p.waitForSelector('.pb'); });
+    await act('the board closed with Escape', async () => { await p.keyboard.press('Escape'); });
+    await act('the explorer closed with Escape', async () => { await p.keyboard.press('Escape'); });
+    await act('the explorer opened with Enter', async () => { await p.focus('button[aria-label=Prices]'); await p.keyboard.press('Enter'); await p.waitForSelector('.pd.open'); });
+    const live = await p.evaluate(() => [...document.querySelectorAll('.pd [aria-live], .pd [role=status], .pd [role=alert]')].map((e) => (e.getAttribute('aria-live') ? 'aria-live=' + e.getAttribute('aria-live') : 'role=' + e.getAttribute('role')) + ' .' + (e.className || '(none)')));
+    say(
+      'key:status',
+      'made the choices of the price explorer one after the other, with the mouse and with Enter and Escape, and read every sentence the status line spoke',
+      { spoken: acts.filter(([, t]) => t.length), choices: acts.map(([l]) => l), regionsOfTheExplorer: live },
+      acts.every(([, t]) => t.length === 0),
+    );
+    await s.ctx.close();
+
+    // ---- the chart's name in five states, and a series file that fails
+    s = await scene(browser, 1440, 900, '#p=copper-m', { wait: 5000 });
+    p = s.p;
+    await waitOpen(p);
+    const names = [['one series', await chartName(p)]];
+    await p.click('.pd-units-btn');
+    await p.waitForTimeout(1500);
+    await p.click('.pdu-opt:has-text("USD/lb")');
+    await p.click('.pdu-cur .pdu-opt:has-text("EUR")');
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(800);
+    names.push(['pounds and euros', await chartName(p)]);
+    await p.click('.pd-toggle:has-text("Log scale")');
+    await p.click('.pd-toggle:has-text("12-month average")');
+    await p.waitForTimeout(1000);
+    names.push(['log and average', await chartName(p)]);
+    await p.click('.pd-toggle:has-text("Index to 100")');
+    await p.waitForTimeout(1000);
+    names.push(['indexed too', await chartName(p)]);
+    await go(s, '#p=copper-m&pf=r', 5000);
+    await waitOpen(p);
+    names.push(['real prices', await chartName(p)]);
+    say(
+      'prices:drawer',
+      'read the name of the price chart in five states: one series, pounds and euros, log scale and average, indexed, real prices',
+      Object.fromEntries(names),
+      names.every(([, n]) => /^Price chart: Copper/.test(n)) && /Copper, USD\/t\.\s/.test(names[0][1]) && /Copper, EUR\/lb\./.test(names[1][1]) && /Logarithmic scale\./.test(names[2][1]) && /Dashed lines: the 12-month average/.test(names[2][1]) && /Copper, EUR\/lb, indexed\. Lines indexed to 100/.test(names[3][1]) && /Real prices, annual, in constant 2010 US dollars\./.test(names[4][1]) && names.every(([, n]) => / to /.test(n)),
+    );
+    await s.ctx.close();
+    // a series file that fails: the statement of the application, announced from a region that was in the page before, and no file path
+    const f = await scene(browser, 1440, 900, '', { wait: 3000 });
+    await f.ctx.route('**/data/prices/copper-m.json', (r) => r.fulfill({ status: 404, body: 'no' }));
+    await go(f, '#p=copper-m', 4000);
+    await f.p.waitForSelector('.pd.open', { timeout: 30000 });
+    await f.p.waitForTimeout(2500);
+    const fail = await f.p.evaluate(() => {
+      const r = document.querySelector('.pd-chart [role=status]');
+      return { region: !!r, text: r?.textContent ?? null, path: /prices\/|\.json|HTTP/.test(document.querySelector('.pd').innerText) };
+    });
+    await go(f, '#p=brent-m', 4000);
+    await f.p.waitForSelector('.pd.open', { timeout: 30000 });
+    await f.p.waitForTimeout(2500);
+    const before = await f.p.evaluate(() => ({ region: !!document.querySelector('.pd-chart [role=status]'), empty: (document.querySelector('.pd-chart [role=status]')?.textContent ?? 'x') === '' }));
+    say('prices:drawer', 'blocked the file of the copper series, opened it; opened Brent with the file there', { blocked: fail, regionBeforeAnyFailure: before }, fail.region && fail.text === 'The price series could not be loaded.' && !fail.path && before.region && before.empty);
+    await f.ctx.close();
+
+  },
+]);
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// The focus after a price series chosen in the Search (two sizes), and what the status line says of it
+GROUPS.push([
+  'pricefocus',
+  async (browser) => {
+    const spoken = (p) =>
+      p.evaluate(() => {
+        const r = window.__said ? window.__said.slice() : [];
+        if (window.__said) window.__said.length = 0;
+        return r;
+      });
+    const listen = (p) =>
+      p.evaluate(() => {
+        window.__said = [];
+        const n = document.querySelector('[role=status][aria-live=polite][aria-atomic=true].sr-only');
+        new MutationObserver(() => window.__said.push(n.textContent)).observe(n, { childList: true, characterData: true, subtree: true });
+      });
+    // ---- the focus after a price series chosen with Enter in the Search, at two sizes
+    for (const [w, h] of [
+      [1440, 900],
+      [390, 844],
+    ]) {
+      const phone = w < 500;
+      const size = `${w}x${h}`;
+      const open = async (pg) => {
+        if (phone) {
+          await pg.click('button[aria-label=Search]');
+          await pg.waitForTimeout(600);
+        } else await pg.click('.search input');
+        await pg.keyboard.type('copper price');
+        await pg.waitForSelector('.sr-opt[data-k=price]', { timeout: 30000 });
+        await pg.waitForTimeout(300);
+      };
+      const focusNow = (pg) => pg.evaluate(() => (document.activeElement === document.body ? 'body' : (document.activeElement.className || document.activeElement.tagName).split(' ')[0] + '[' + (document.activeElement.getAttribute('aria-label') || '') + ']'));
+      const results = {};
+      const trial = async (name, hash, setup, how) => {
+        const t = await scene(browser, w, h, hash, { wait: 4000 });
+        if (setup) await setup(t.p);
+        await open(t.p);
+        await listen(t.p);
+        await how(t.p);
+        await t.p.waitForTimeout(2500);
+        results[name] = { focus: await focusNow(t.p), explorer: await t.p.evaluate(() => !!document.querySelector('.pd.open')), hash: (await hashOf(t.p)).slice(0, 40), statusSpoke: await spoken(t.p) };
+        await t.ctx.close();
+      };
+      await trial('Enter, no Tab', '#c=copper&m=production', null, async (pg) => pg.keyboard.press('Enter'));
+      await trial('Enter then one Tab', '#c=copper&m=production', null, async (pg) => { await pg.keyboard.press('Enter'); await pg.keyboard.press('Tab'); });
+      await trial('Enter with the explorer open on Brent', '#p=brent-m', async (pg) => { await pg.waitForSelector('.pd.open'); await pg.waitForTimeout(2000); }, async (pg) => pg.keyboard.press('Enter'));
+      await trial('a click on the result', '#c=copper&m=production', null, async (pg) => pg.click('.sr-opt[data-k=price] >> nth=0'));
+      say(
+        'key:page-focus',
+        `${size}: chose the price series of the Search with Enter (no Tab, one Tab, the explorer already open on another series) and with a click`,
+        results,
+        results['Enter, no Tab'].focus.includes('Price explorer') && !results['Enter then one Tab'].focus.includes('Price explorer') && results['Enter then one Tab'].focus !== 'body' && results['Enter with the explorer open on Brent'].focus.includes('Price explorer') && /p=copper-m/.test(results['Enter with the explorer open on Brent'].hash) && results['a click on the result'].focus === 'body' && Object.values(results).every((r) => r.explorer && r.statusSpoke.length === 0),
+      );
     }
   },
 ]);

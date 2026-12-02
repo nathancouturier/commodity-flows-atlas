@@ -3484,6 +3484,11 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   `MAX_TABLE_ROWS` rows, 160, is not an equivalent anyone navigates, and the guard refuses it; the test reads every lane file and
   the history of every route and fails if the longest passes it. A visible "Table" control is not built: it would be new visible
   content on every lane and route page, and the choice is not made.
+- **The price chart.** The image of the price chart is named by `priceChartName` of `web/src/lib/chartText.ts`: the series, each with its unit and currency
+  as shown, then, when they are on, that the lines are indexed to 100 at the start of the period in view, that the prices are real, that the scale is
+  logarithmic and that each series has its 12-month average, then the period in view. When a series file cannot be loaded the explorer says "The price
+  series could not be loaded." in a status region that is in the page, empty, before any file fails (the rule of the weekly port traffic message), and
+  prints no file name. Its own choices (a series, a unit, a currency, a switch) are not announced by the status line; the readout is a polite region.
 - **The map.** What is exposed: the chokepoint markers, each a button (`role="button"`) named for the passage and described by the
   figure of its hover card (the note, the counter's label, the value with its unit, its source and its year), which is left out
   while the registry has not yet given the source's name, so that the raw source id is never read; the labelled countries of the
@@ -3534,14 +3539,16 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   with `aria-pressed`), not a radio group. Prices and History take the focus, as a region with a ring drawn inside its box, when they
   are opened with Enter or Space, and not when they are clicked (the ring is that of `:focus-visible`: none after a click). One clock tells a key from a click: Enter or Space within the last 20 seconds
   (`keyboardActivated` of `web/src/lib/pageFocus.ts`, which holds the only listener, shared with the heading of a page). The bound is the
-  one of the Search's wish for the page of a result, because a view can arrive long after the key (its code loads on the first opening,
+  one of the Search's wish for the page of a result, which a price series chosen with Enter makes too (the price explorer, closed or already open, then takes the focus if nothing holds it or the Search still does, as a page does), because a view can arrive long after the key (its code loads on the first opening,
   and a slow processor is busy first). The key stands for the view only while nothing has ended it: a press of the pointer, a move in the
   history, an edited address, and a focus that has moved elsewhere since the key each end it, so that a view that a click, a link or a
   restored address opens never takes the focus, and neither does one that arrives after the visitor has gone elsewhere. Escape hands the
   focus back to the control that opened the page, the price explorer or the timeline: the element that held the focus when the panel
   opened, unless nothing held it, the body did, or it was part of the map and not a chokepoint marker (`useFocusReturn` of `web/src/App.tsx`,
   with the rule in `web/src/lib/focusOpeners.ts`). A panel opened from such a place has no opener: it does not inherit the one that an
-  earlier page left, and a panel that has closed keeps none.
+  earlier page left, and a panel that has closed keeps none. One Escape closes one layer: a Controls dropdown that holds the focus, then the series picker
+  or the Units window of the price explorer, the price board, the explorer, the page and the History timeline; the picker and the Units window leave the
+  press to a Controls dropdown, the Search or the About window when the focus is in one of them (`holdsOwnEscape` of `web/src/lib/focusOpeners.ts`).
 - **Hidden text.** The texts that only assistive technology reads are: the summary of a chart, the table of an annual chart, the
   description of the map and of the chokepoint markers, the status line, and the words "against the <year> average" before a
   percentage of the monthly tables of the energy pages, and "against <month year>" before the change of a petroleum stock (the

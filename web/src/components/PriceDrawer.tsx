@@ -4,12 +4,14 @@
  * "14 Mar 2008"), key stats for the visible window and toggleable, clickable freight-event markers.
  * Every number carries its date and source.
  */
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { commodity, priceDrawer, priceSeries, priceView, select } from '../lib/store';
 import { commodityMeta, load, sourceLabel, sources } from '../lib/data';
 import { withoutCredit } from '../lib/credit';
-import { focusWhenVisible, keyboardActivated } from '../lib/pageFocus';
+import { focusIdle, focusWhenVisible, keyboardActivated, takePageFocus } from '../lib/pageFocus';
+import { holdsOwnEscape } from '../lib/focusOpeners';
 import { canLog } from '../lib/logAxis';
+import { priceChartName } from '../lib/chartText';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
 import { AVERAGE_DASH, EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
@@ -272,7 +274,8 @@ export function PriceDrawer() {
       })
       .catch((e) => {
         if (!alive) return;
-        setError(String(e.message ?? e));
+        // the text is not shown: it names a file (`prices/x.json: HTTP 404`); the state only says that a file failed
+        setError(String(e.message ?? e) || 'failed');
         setLoading(false);
       });
     return () => {
@@ -675,13 +678,24 @@ export function PriceDrawer() {
 
   // opened from the keyboard (Enter or Space on Prices): the drawer takes the focus, so that the next Tab is in it.
   // A click, a link, a restored address do not move it. Closing is the opener's: App.tsx hands the focus back on Escape.
+  // A series chosen with Enter in the Search asks for it too, as a page does (the wish is the Search's, one for both), whether the explorer
+  // was closed or already open: the field has closed, so the focus is nowhere. The wish is taken in the task that renders the request.
   const wasOpen = useRef(open);
+  const askedBySearch = useRef(false);
+  useLayoutEffect(() => {
+    askedBySearch.current = !!req && takePageFocus();
+  }, [reqKey]);
   useEffect(() => {
     const opened = open && !wasOpen.current;
     wasOpen.current = open;
     const el = rootRef.current;
-    if (opened && el && keyboardActivated()) return focusWhenVisible(el);
-  }, [open]);
+    if (!el || !open) return;
+    if (askedBySearch.current) {
+      askedBySearch.current = false;
+      return focusWhenVisible(el, 1000, () => focusIdle(true));
+    }
+    if (opened && keyboardActivated()) return focusWhenVisible(el);
+  }, [open, reqKey]);
 
   const setIds = (next: string[]) => {
     priceSeries.value = next;
@@ -994,9 +1008,11 @@ export function PriceDrawer() {
               <div class="pd-note" role="status">{PRICE_COVERAGE_NOTE[openedFor]}</div>
             )}
             <div class="pd-chart" ref={chartBox}>
-              {error ? (
-                <div class="pd-msg" role="status">Could not load the price series ({error}).</div>
-              ) : merged ? (
+              {/* the status region is in the page, empty, before a file fails: a region that arrives with its text is announced unreliably */}
+              <div role="status" class={error ? 'pd-msg' : undefined}>
+                {error ? 'The price series could not be loaded.' : null}
+              </div>
+              {error ? null : merged ? (
                 <TimeChart
                   x={merged.x}
                   series={chartSeries}
@@ -1018,7 +1034,13 @@ export function PriceDrawer() {
                   summary={false}
                   logY={logOn}
                   axisLabels={axisLabels}
-                  ariaLabel={`Price chart: ${data.map((d) => (d.meta.conv ? `${d.meta.name} in ${d.meta.unit}` : d.meta.name)).join(', ')}${win ? `, ${fmtTime(win.min, 'month')} to ${fmtTime(win.max, 'month')}` : ''}`}
+                  ariaLabel={priceChartName({
+                    series: data.map((d, i) => ({ name: d.meta.name, unit: d.meta.unit, role: roles[i] as 'own' | 'index' | 'off' })),
+                    real: realOn,
+                    log: logOn,
+                    average: avgOn && avgList.length > 0,
+                    period: win ? `${fmtTime(win.min, 'month')} to ${fmtTime(win.max, 'month')}` : undefined,
+                  })}
                 />
               ) : (
                 <div class="pd-msg">
@@ -1648,7 +1670,10 @@ function Picker(props: { meta: PriceMeta[]; ids: string[]; onPick: (id: string) 
       if (!wrap.current?.contains(e.target as Node)) setOpen(false);
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      // a layer the focus is in (a Controls dropdown, the Search, the About window) takes its own press
+      if (e.key === 'Escape' && !e.defaultPrevented && !holdsOwnEscape(e.target as Element)) {
+        // the press is taken: the Units window, whose own handler may run after this one, leaves it (the DOM no longer shows the picker by then)
+        e.preventDefault();
         e.stopPropagation();
         setOpen(false);
         (wrap.current?.querySelector('.pd-add') as HTMLElement | null)?.focus();

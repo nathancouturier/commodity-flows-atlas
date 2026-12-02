@@ -5,6 +5,7 @@
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { holdsOwnEscape } from '../lib/focusOpeners';
 import { CURRENCIES } from '../lib/priceHash';
 import { KIND_WORD, fxSectionText, monthLabel, type Alt, type RatesFile } from '../lib/priceUnits';
 
@@ -48,7 +49,9 @@ export function PriceUnits(props: {
   const shiftNow = useRef(0);
   shiftNow.current = shift;
 
-  // the same closing rules as the series picker: Escape closes it and gives the focus back, a pointer down outside closes it
+  // the same closing rules as the series picker: Escape closes it and gives the focus back, a pointer down outside closes it.
+  // The press is left to a layer the focus is in (a Controls dropdown folds, the Search clears, the About window closes), and to the series
+  // picker when it is open too; otherwise this window closes first, before the price board, the explorer and the page.
   useEffect(() => {
     if (!open) return;
     const b = button.current;
@@ -62,7 +65,7 @@ export function PriceUnits(props: {
       if (!wrap.current?.contains(e.target as Node)) setOpen(false);
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented || holdsOwnEscape(e.target as Element) || document.querySelector('.pd-pop:not(.pdu-pop)')) return;
       e.stopPropagation();
       setOpen(false);
       button.current?.focus();

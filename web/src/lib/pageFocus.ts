@@ -9,6 +9,10 @@
  * Space holds good for as long as the Search's wish does (WISH_MS), and for that long only while nothing has ended it: a press
  * of the pointer, a move in the history and an edited address end it, and so does a focus that has moved elsewhere since the
  * key (the view that arrives is then not the one the key asked for). There is one clock, here, for the pages and the drawers.
+ *
+ * What the Search's wish is for: the page of a result, and the price explorer for a price series. The view that opens takes the wish
+ * (`takePageFocus`), and gives the focus only while it is free (`focusIdle(true)`): nothing holds it, or the Search does, the field having
+ * closed with the choice. A focus that the visitor has moved since is left where it is.
  */
 const WISH_MS = 20000;
 
@@ -41,16 +45,27 @@ export function keyboardActivated(ms = WISH_MS): boolean {
  * Gives `el` the focus in the first frame in which it can take it (a drawer that was closed is `visibility: hidden`
  * until it opens), for up to `ms`. Returns what cancels it.
  */
-export function focusWhenVisible(el: HTMLElement, ms = 1000): () => void {
+export function focusWhenVisible(el: HTMLElement, ms = 1000, still?: () => boolean): () => void {
   const from = performance.now();
   let id = 0;
   const tick = () => {
     if (!el.isConnected) return;
+    // `still`: the visitor has not moved the focus since the view was asked for
+    if (still && !still()) return;
     if (getComputedStyle(el).visibility === 'visible') el.focus({ preventScroll: true });
     else if (performance.now() - from < ms) id = requestAnimationFrame(tick);
   };
   id = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(id);
+}
+
+/**
+ * Whether the focus is free for a view that was asked for: nothing holds it, or the body does. With `fromSearch`, the Search holds it too:
+ * a result closes the field (and the phone's overlay), which leaves the focus nowhere, but a focus that is still in the field is the field's.
+ */
+export function focusIdle(fromSearch = false): boolean {
+  const a = document.activeElement;
+  return !a || a === document.body || (fromSearch && !!a.closest('.search'));
 }
 
 /** Whether the wish of the search field stands, without using it up (`takePageFocus` does that). */

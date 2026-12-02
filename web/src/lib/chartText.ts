@@ -163,3 +163,35 @@ export function tableOf(inp: TextInput): TextTable | null {
   }
   return { head, rows };
 }
+
+/** What the price chart shows, as the accessible name of its image needs it. */
+export interface PriceChartFacts {
+  /** the series as drawn: its name, the unit and currency as shown (`EUR/lb`), and its role: drawn in its own unit, drawn as an index, or not drawn (a deviation that no axis can hold) */
+  series: { name: string; unit: string; role: 'own' | 'index' | 'off' }[];
+  /** the lines are real prices (annual, constant dollars) */
+  real: boolean;
+  /** the vertical axis is logarithmic */
+  log: boolean;
+  /** each series has its 12-month average drawn dashed */
+  average: boolean;
+  /** the period in view, as the chart writes its dates ("Mar 2006 to Oct 2026"), when it is known */
+  period?: string;
+}
+
+/**
+ * The name of the price chart: the series, each with its unit and currency as shown, then what changes how the lines are to be read (indexed,
+ * real, log scale, with the averages) and the period in view. It is what the chart is, not what it says: the summary of the weekly charts
+ * (`summary`) is not made for several series in several units.
+ */
+export function priceChartName(f: PriceChartFacts): string {
+  const part = (s: PriceChartFacts['series'][number]) => (s.role === 'off' ? `${s.name}, not drawn` : s.role === 'index' ? `${s.name}, ${s.unit}, indexed` : `${s.name}, ${s.unit}`);
+  const words = [
+    `Price chart: ${f.series.map(part).join('; ')}.`,
+    f.series.some((s) => s.role === 'index') ? 'Lines indexed to 100 at the start of the period in view.' : '',
+    f.real ? 'Real prices, annual, in constant 2010 US dollars.' : '',
+    f.log ? 'Logarithmic scale.' : '',
+    f.average ? 'Dashed lines: the 12-month average of each series.' : '',
+    f.period ? `${f.period}.` : '',
+  ];
+  return words.filter(Boolean).join(' ');
+}

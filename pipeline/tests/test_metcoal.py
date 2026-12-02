@@ -865,17 +865,31 @@ class ExportPrice(unittest.TestCase):
         self.assertIn("annual export price of metallurgical coal", src["use"])
         self.assertIn("unit value", src["use"])
         self.assertIn("Public domain (US Government)", src["licence"], "the licence text is unchanged")
+        # the writer also builds the citation of each entry from the facts the repository records (the status file, the file of editions, the files of the coal meta):
+        # a temporary folder that lacks them would make it drop every citation, so they are copied in, as test_cite.WriterOnCommittedState does
         with tempfile.TemporaryDirectory() as tmp:
+            cache = os.path.join(tmp, "cache")
+            os.makedirs(os.path.join(tmp, "_status"))
+            os.makedirs(cache)
             shutil.copy(os.path.join(DATA, "sources.json"), os.path.join(tmp, "sources.json"))
-            saved = B.DATA
-            B.DATA = tmp
+            shutil.copy(os.path.join(DATA, "_status", "updates.json"), os.path.join(tmp, "_status", "updates.json"))
+            for name in ("source_editions.json", "metcoal_meta.json", "metcoal_pairs.csv", "metcoal_ports.csv"):
+                shutil.copy(os.path.join(CACHE, name), os.path.join(cache, name))
+            saved = [(B, "DATA", B.DATA), (B, "CACHE", B.CACHE), (metcoal, "CACHE", metcoal.CACHE), (metcoal, "_DOC", metcoal._DOC)]
+            B.DATA, B.CACHE, metcoal.CACHE, metcoal._DOC = tmp, cache, cache, {}
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
                     B.update_sources()
             finally:
-                B.DATA = saved
-            self.assertEqual(open_bytes(os.path.join(tmp, "sources.json")), open_bytes(os.path.join(DATA, "sources.json")),
-                             "the next run of build_commodities.py rewrites the registry text of the two sources from its own literals: they must be the registry's")
+                for mod, name, value in saved:
+                    setattr(mod, name, value)
+            with open(os.path.join(tmp, "sources.json"), encoding="utf-8") as f:
+                written = {s["id"]: s for s in json.load(f)}
+            committed = {s["id"]: s for s in load("sources.json")}
+            self.assertEqual(written[EIA], committed[EIA],
+                             "the next run of build_commodities.py rewrites the registry text of the source from its own literals: it must be the registry's")
+            self.assertEqual(written, committed, "and no other entry of the registry changes")
+            self.assertEqual(open_bytes(os.path.join(tmp, "sources.json")), open_bytes(os.path.join(DATA, "sources.json")), "nor does the file")
 
     def test_the_notice_the_methodology_and_the_updating_guide_quote_the_definition_and_name_the_hand_step(self):
         q = self.quoted["pages"]

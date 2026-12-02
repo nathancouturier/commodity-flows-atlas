@@ -182,6 +182,12 @@ export const GUIDE: GuideSection[] = [
         text: 'A unit is a base, optionally followed by a symbol that names what is counted: “kt Cu” counts copper in thousand tonnes. Uranium is written “tU”, tonnes of uranium, with no space.',
         covers: 'units:reading',
       },
+      {
+        id: 'units-prices',
+        term: 'Reading a price unit',
+        text: 'In the price explorer a unit is a currency, a slash and a quantity: “USD/bbl” is US dollars per barrel and “US cents/lb” is US cents per pound. An index states its base period in brackets, a real price states the year of its dollars in brackets, and a deviation names what it deviates from.',
+        covers: 'units:prices',
+      },
     ],
   },
   {
@@ -251,7 +257,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'page:link',
         term: 'Address',
-        text: 'The address of the browser holds the view: the page open, the commodity or family, the colouring of the countries, the year, the vessel classes, the route finder’s question and the price series charted. A link opens the same page and map; the layer switches and the About window are not part of it.',
+        text: 'The address of the browser holds the view: the page open, the commodity or family, the colouring of the countries, the year, the vessel classes, the route finder’s question and, for the price explorer, the series charted, the period in view, the date looked up, the switches Index to 100, Real prices, Log scale and 12-month average, the unit chosen for a series and the currency. A link opens the same page and map; the layer switches and the About window are not part of it.',
         covers: 'page:link',
       },
       {
@@ -269,8 +275,56 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'prices:drawer',
         term: 'Price explorer',
-        text: 'The price explorer is a drawer along the bottom edge with a chart of the series chosen: the Add series button opens a picker with a search field, up to a limit that the button shows when it is reached. The range buttons and a drag across the chart zoom it, and a double-click shows the whole series. Under the chart are the last value, the change, the low and the high of the range shown, a readout that follows the pointer or the date typed in the Date field, and a note on what each price measures.',
+        text: 'The price explorer is a drawer along the bottom edge with a chart of the series chosen. A chip above the chart names each series with its unit as shown, and the chip of a series drawn against the right axis carries an R. The chip pressed marks the series that the Seasonal pattern fold describes, and the cross on a chip, present while another series is charted, removes its series. The Add series button opens a picker with a search field, up to a limit that the button shows when it is reached. The range buttons and a drag across the chart zoom it, and a double-click shows the whole series. The Date field and its Go button take a year, a quarter, a month or a day and read that date in the readout. The Close price explorer button, at the top right, closes the drawer.',
         covers: 'prices:drawer',
+      },
+      {
+        id: 'prices:stats',
+        term: 'Statistics and readout',
+        text: 'Beside the chart, the statistics give, for the range in view, the last value, the change since the start of the range, the low and the high, each with its date and in the unit as shown, and a row of them for each series when several are charted. A single series adds a Volatility tile, the annualised standard deviation of the log returns between consecutive observations, which reads a dash and says why when the range holds no figure. The Seasonal pattern fold, closed on opening, gives the index of each calendar month against the year’s level, and says when it has none, for an annual series or for too few years in view. The readout under it follows the pointer or the date typed in the Date field, and names for each series the date, the value and its source.',
+        covers: 'prices:stats',
+      },
+      {
+        id: 'prices:switches',
+        term: 'Switches',
+        text: 'Index to 100 gives every series the same value at the start of the range in view, names that date under the chart so that series in different units share one axis, and leaves the readout and the statistics in the native units. It is on by itself, and greyed, when the series have more units than the chart has axes, and greyed for a deviation from a trend. Log scale spaces the vertical axis by percentage change and is greyed while a charted value is zero or negative. Real prices replaces each series by its annual average in constant dollars of a base year, and is greyed unless every charted series has one; while it is on the Units button and the 12-month average are greyed. 12-month average draws, as a dashed line for each series, the mean of its values over the latest year, and is greyed for annual series. Events shows or hides the markers of the freight and market events, and a marker opens the page of its event. The address carries every switch but Events.',
+        covers: 'prices:switches',
+      },
+      {
+        id: 'prices:units',
+        term: 'Units',
+        text: 'The Units button opens a window with a Unit section and a Currency section. The Unit section shows, for each charted series that has other units of its market, the unit as published and the alternatives; a choice converts the series and prints under the row the factor and its kind, a definition or a convention, or for an assumption the sentence that says so. As published means the unit and the currency of the source, with no conversion by the atlas. The button is greyed while Real prices is on. On a phone the window spans the drawer under the row of buttons. The address carries the unit chosen for a series.',
+        covers: 'prices:units',
+      },
+      {
+        id: 'prices:currency',
+        term: 'Currency',
+        text: 'The Currency section of the Units window offers USD, as published, and EUR, CNY, JPY, INR, AUD and BRL. A code converts each monthly series in US dollars on the chart at the monthly average rates of the European Central Bank, with the sentence of the source under the codes and, under the chart, a closing line that names the bank and says that the atlas modified the rates. A daily series, an annual series and a series whose unit is not a US dollar price stay as they are, and are listed under the codes as not converted. The codes are greyed while no charted series is a monthly price in US dollars. The address carries the currency.',
+        covers: 'prices:currency',
+      },
+      {
+        id: 'prices:board',
+        term: 'Price board',
+        text: 'The Price board button replaces the chart with a table of the daily and monthly series of the atlas. A row gives the unit and the frequency of a series, its last value with the date, its change over a week for a daily series, a month, a quarter, the year to date and a year, and a bar for where the last value stands between the low and the high of the last year. The family buttons narrow the table, the Sort by field and the column headings order it, and the name of a series opens that series alone on the chart and closes the board. The Back to chart button and the Close the price board button return to the chart. A line under the table says that annual series and series their publisher stopped are left out, and where they open.',
+        covers: 'prices:board',
+      },
+      {
+        id: 'prices:csv',
+        term: 'CSV',
+        text: 'The CSV button downloads the series charted, over the range in view, with the source and the licence of each, as published: never indexed and never converted. Where the licence of a source states no permission to reuse its data, the button leaves that series out and reads CSV with the number offered and the number charted. When no charted series may be offered, a line that begins No download and names the source takes the place of the button.',
+        covers: 'prices:csv',
+      },
+      {
+        id: 'prices:basis',
+        term: 'What the price measures',
+        text: 'Under the readout, the block What the price measures describes each charted series: what it is, the changes of basis that thin lines on the chart mark, the years whose monthly values are all identical that grey bands mark, and the months that the source estimates, amber bands. Where a price is quoted at a place that has a page of its own, a line Quoted at names the place, and its name opens the page of the asset. A line under the chart gives each series its source, unit, frequency and first and last month.',
+        covers: 'prices:basis',
+      },
+      {
+        id: 'prices:late',
+        term: 'Late series',
+        text: 'A series whose source has published nothing new by the date it is due is marked late: the line under the chart ends with “late: no new value yet”, and its row on the Price board and the key figure of its commodity page carry the word late.',
+        covers: 'prices:late',
       },
       {
         id: 'history:controls',
@@ -330,8 +384,8 @@ export const GUIDE: GuideSection[] = [
         steps: [
           'In the Search field it clears the field and the kind chosen, closes the list and leaves the field. A page or a price explorer behind it stays open. On a phone it closes the search from the field, from Cancel and from the kind chip alike.',
           'In the About window it closes the window and nothing behind it. On the Quality tab an open reason closes first and the window with the next press.',
-          'In a Controls dropdown it folds that dropdown. A page or a price explorer behind it stays open.',
-          'Anywhere else it closes the layers one for each press, in this order: the series picker of the price explorer, the price explorer, the page, the History timeline. With the price board open, the board closes first.',
+          'In a Controls dropdown it folds that dropdown. A series picker, a Units window, a price explorer or a page behind it stays open.',
+          'Anywhere else it closes the layers one for each press, in this order: the series picker of the price explorer, the Units window, the price board, the price explorer, the page, the History timeline.',
         ],
       },
       {
@@ -388,14 +442,14 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'key:page-focus',
         term: 'Focus on a new page',
-        text: 'A page opened with Enter on a Search result takes the focus to its heading once it has loaded, even when it loads late, so that the next Tab reads the page. A page opened with Enter or Space on a chokepoint marker, and the price explorer and the History timeline opened with Enter or Space on their buttons, take the focus when they arrive, even when they arrive late. None of them takes it if the focus has moved elsewhere in the meantime. A page, the price explorer or the timeline opened by a click does not move the focus.',
+        text: 'A page opened with Enter on a Search result takes the focus to its heading once it has loaded, even when it loads late, so that the next Tab reads the page, and a price series chosen the same way takes the focus to the price explorer, whether the explorer was closed or already open. A page opened with Enter or Space on a chokepoint marker, and the price explorer and the History timeline opened with Enter or Space on their buttons, take the focus when they arrive, even when they arrive late. None of them takes it if the focus has moved elsewhere in the meantime. A page, the price explorer or the timeline opened by a click does not move the focus.',
         covers: 'key:page-focus',
         keys: ['Enter', 'Space'],
       },
       {
         id: 'key:status',
         term: 'Status line',
-        text: 'A line that is not drawn on the screen tells a screen reader what a choice did: the commodity or the family chosen, the Freight view, the vessel classes chosen, a country isolated or released, a change of the colouring of the countries, and a page that a click opened. It speaks after a click, after a press on the screen, after a move back or forward through the browser’s history and after Enter, Space, an arrow key or Escape, and only for a change that follows within a moment. It says nothing when the page loads, and nothing for the year, a hover, the closing of a page other than a country’s, or a page opened with Enter or Space, whose heading takes the focus and is read.',
+        text: 'A line that is not drawn on the screen tells a screen reader what a choice did: the commodity or the family chosen, the Freight view, the vessel classes chosen, a country isolated or released, a change of the colouring of the countries, and a page that a click opened. It speaks after a click, after a press on the screen, after a move back or forward through the browser’s history and after Enter, Space, an arrow key or Escape, and only for a change that follows within a moment. It says nothing when the page loads, and nothing for the year, a hover, the closing of a page other than a country’s, a choice made in the price explorer, or a page opened with Enter or Space, whose heading takes the focus and is read.',
         covers: 'key:status',
         keys: ['Enter', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Escape'],
       },
@@ -442,4 +496,28 @@ export function splitUnit(unit: string): { base: string; symbol: string | null }
   if (unit === 'tU') return { base: 't', symbol: 'U' };
   const m = /^(t|kt|Mt|kb\/d|bcm)(?: (\S+))?$/.exec(unit);
   return m ? { base: m[1], symbol: m[2] ?? null } : null;
+}
+
+/** The quantity after the slash of a price unit of the price explorer ("USD/bbl"): the standard expansion of the symbol, not a figure of a source. */
+export const PRICE_PER: Record<string, string> = {
+  bbl: 'barrel',
+  bu: 'bushel',
+  dmtu: 'dry metric ton unit',
+  'dry t': 'dry tonne',
+  g: 'gram',
+  gal: 'gallon',
+  kg: 'kilogram',
+  lb: 'pound',
+  MMBtu: 'million British thermal units',
+  mtu: 'metric ton unit',
+  MWh: 'megawatt hour',
+  'short ton': 'short ton',
+  t: 'tonne',
+  'troy oz': 'troy ounce',
+};
+
+/** A unit of a price series: a currency (USD, US cents), a slash and a quantity, with `(…dollars)` after it for a real price. Null for an index, a deviation and the other units that carry no quantity. */
+export function splitPriceUnit(unit: string): { money: string; per: string } | null {
+  const m = /^(USD|US cents)\/(.+?)(?: \(\d{4} dollars\))?$/.exec(unit);
+  return m ? { money: m[1], per: m[2] } : null;
 }

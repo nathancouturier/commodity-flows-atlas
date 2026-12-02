@@ -106,6 +106,7 @@ export const KEY_FILES = {
   'components/Status.tsx': ['key:status'],
   'lib/pageFocus.ts': ['key:page-focus'],
   'components/PriceDrawer.tsx': ['key:escape'],
+  'components/PriceUnits.tsx': ['key:escape'],
   'components/Coverage.tsx': ['key:escape'],
   'components/Timeline.tsx': ['key:year'],
   'map/modules/chokepoints.ts': ['key:chokepoint'],
@@ -324,10 +325,21 @@ test('the entries describe what was seen: the skip links are the links of App.ts
   const anywhere = byId.get('key:escape').steps.find((s) => s.startsWith('Anywhere else'));
   assert.ok(anywhere, 'the step for the rest of the screen exists');
   const listed = /in this order: ([^.]+)\./.exec(anywhere)?.[1].split(', ');
-  assert.deepEqual(listed, ['the series picker of the price explorer', 'the price explorer', 'the page', 'the History timeline'], 'the step names them in the order the handlers close them');
+  assert.deepEqual(listed, ['the series picker of the price explorer', 'the Units window', 'the price board', 'the price explorer', 'the page', 'the History timeline'], 'the step names them in the order the handlers close them');
   const picker = sources['components/PriceDrawer.tsx'];
   assert.match(picker, /document\.addEventListener\('keydown', key, true\)/, 'the series picker closes from a capture handler of the document, so before the others');
   assert.match(picker, /e\.stopPropagation\(\)/, 'and stops the event there');
+  // the Units window closes the same way, so before the board, the explorer and the page; it comes after the picker, which it leaves the press to when both are open
+  const unitsWindow = sources['components/PriceUnits.tsx'];
+  assert.match(unitsWindow, /document\.addEventListener\('keydown', key, true\)/, 'the Units window closes from a capture handler of the document too');
+  assert.match(unitsWindow, /document\.querySelector\('\.pd-pop:not\(\.pdu-pop\)'\)\) return;\n\s+e\.stopPropagation\(\);\n\s+setOpen\(false\);\n\s+button\.current\?\.focus\(\);/, 'it gives the focus back to its button, and leaves the press to the picker when that is open');
+  assert.match(unitsWindow, /e\.key !== 'Escape' \|\| e\.defaultPrevented \|\| holdsOwnEscape\(e\.target as Element\)/, 'and to a layer the focus is in');
+  assert.match(picker, /e\.key === 'Escape' && !e\.defaultPrevented && !holdsOwnEscape\(e\.target as Element\)\) \{\n\s+e\.preventDefault\(\);\n\s+e\.stopPropagation\(\);/, 'the picker leaves the press to such a layer too, and marks the press as taken, which the Units window reads (the picker is out of the DOM by the time its handler runs)');
+  const openers = fs.readFileSync(path.join(SRC, 'lib', 'focusOpeners.ts'), 'utf8');
+  assert.match(openers, /closest\?\.\('\.search, dialog\.about, details\.dd\[open\]'\)/, 'the layers that keep their own Escape: the Search, the About window, an open Controls dropdown');
+  // the order of the steps: the board is closed by the drawer's own handler, the explorer next by App.tsx, which waits while the board is open
+  const board = handler.slice(handler.indexOf('if (priceDrawer.value) {'), handler.indexOf('if (selection.value) {'));
+  assert.match(board, /\.pd-board-open/, 'App.tsx leaves the explorer to the board while the board is open');
   assert.match(sources['components/Search.tsx'], /e\.key === 'Escape'[\s\S]{0,120}e\.stopPropagation\(\)/, 'the Search field keeps its Escape to itself');
   assert.match(sources['components/AboutDialog.tsx'], /e\.key !== 'Escape'\) return;[\s\S]{0,200}e\.stopPropagation\(\)/, 'the About window keeps its Escape to itself');
 });
@@ -350,8 +362,8 @@ test('an Escape that a Controls dropdown or the price board has taken is not tak
   assert.match(drawer, /class="pd-add pd-board-btn" onClick=\{\(\) => setBoard\(true\)\}/, 'which is the button that opens it');
   // what the Guide says of the two cases
   const steps = byId.get('key:escape').steps;
-  assert.ok(steps.some((s) => s.startsWith('In a Controls dropdown it folds that dropdown. A page or a price explorer behind it stays open.')), 'the dropdown step');
-  assert.ok(steps.some((s) => s.startsWith('Anywhere else') && s.endsWith('With the price board open, the board closes first.')), 'the board sentence ends the step for the rest of the screen');
+  assert.ok(steps.some((s) => s.startsWith('In a Controls dropdown it folds that dropdown. A series picker, a Units window, a price explorer or a page behind it stays open.')), 'the dropdown step');
+  assert.ok(steps.some((s) => s.startsWith('Anywhere else') && s.includes('the Units window, the price board, the price explorer, the page')), 'the Units window and the board come before the explorer in the step for the rest of the screen');
 });
 
 test('the keys are drawn as caps and the Escape order as an ordered list, in the Guide of the About window, with no table', () => {

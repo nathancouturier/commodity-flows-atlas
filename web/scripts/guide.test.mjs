@@ -298,10 +298,17 @@ test('the tables hold the words of the units, in one line each, and say nothing 
 /** The words the JSX of a function prints: expressions and tags taken out, white space folded. */
 const words = (jsx) => jsx.replace(/\{[^{}]*\}/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
+/**
+ * Two controls of the price explorer carry a number in their label. The Guide names a control by its label, so the label is not a figure the entry types:
+ * the helper reads the text with those labels set aside (the labels are asserted to be the controls' own, below).
+ */
+const CONTROL_LABELS = ['Index to 100', '12-month average'];
+const plain = (text) => CONTROL_LABELS.reduce((t, l) => t.split(l).join('X'), text);
+
 test('no sentence of the Guide tells the visitor what to do, and none holds a number, a second person or a phrase about terms', () => {
   for (const e of entries) {
     assert.deepEqual(breaks(e.term), [], `${e.id}: term`);
-    assert.deepEqual(breaks(e.text), [], `${e.id}: ${e.text}`);
+    assert.deepEqual(breaks(plain(e.text)), [], `${e.id}: ${e.text}`);
     assert.ok(!/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(e.text), `${e.id}: a count typed as a word goes stale with the list it counts`);
   }
   const printed = words(fn(aboutGuide, 'LegendSection'));
@@ -422,7 +429,7 @@ const names = (text, labels, what) => {
 const SECTIONS = {
   map: ['map:pan', 'map:zoom', 'map:reset', 'map:scale', 'map:rotation', 'map:country', 'map:click', 'map:hover'],
   pages: ['page:actions', 'page:link', 'page:source'],
-  'prices-history': ['prices:drawer', 'history:controls', 'history:year'],
+  'prices-history': ['prices:drawer', 'prices:stats', 'prices:switches', 'prices:units', 'prices:currency', 'prices:board', 'prices:csv', 'prices:basis', 'prices:late', 'history:controls', 'history:year'],
   devices: ['phone:sheets', 'phone:charts', 'tablet:columns'],
 };
 
@@ -480,8 +487,25 @@ test('the three heights of a sheet are the words of the handle, on the Controls 
 
 test('the address holds what the entry says it holds, and not the layer switches or the About window', () => {
   const hash = fn(storeSource, 'currentHash');
-  for (const key of ['f', 'c', 'm', 'v', 'y', 'sel', 'rf', 'p']) assert.match(hash, new RegExp(`p\\.set\\('${key}'`), `the address carries ${key}`);
+  for (const key of ['f', 'c', 'm', 'v', 'y', 'sel', 'rf']) assert.match(hash, new RegExp(`p\\.set\\('${key}'`), `the address carries ${key}`);
   assert.ok(!/layer|about/i.test(hash), 'the address names no layer switch and no window');
+  // the price explorer's part is written by priceHash.ts: every parameter it sets is named by the entry, in the words of the thing it holds
+  assert.match(hash, /writePriceParams\(p, priceSeries\.value, priceView\.value\)/, 'the store writes the explorer\'s part with the module that holds it');
+  const written = [...fn(stripComments(read('../src/lib/priceHash.ts')), 'writePriceParams').matchAll(/p\.set\('([a-z]+)'/g)].map((m) => m[1]);
+  const WORDS = {
+    p: 'the series charted',
+    pr: 'the period in view',
+    pd: 'the date looked up',
+    pf: ['Index to 100', 'Real prices', 'Log scale', '12-month average'],
+    pu: 'the unit chosen for a series',
+    pc: 'the currency',
+  };
+  assert.deepEqual([...written].sort(), Object.keys(WORDS).sort(), 'a parameter that the explorer writes has its words here, then in the entry on the address');
+  const link = textOf('page:link');
+  for (const k of written) for (const w of [WORDS[k]].flat()) assert.ok(link.includes(w), `the entry on the address names ${k}: ${w}`);
+  assert.ok(!/Events/.test(link), 'the Events switch is not in the address');
+  const flags = fn(stripComments(read('../src/lib/priceHash.ts')), 'writePriceParams');
+  assert.match(flags, /v\?\.index \? 'i'[\s\S]*v\?\.real \? 'r'[\s\S]*v\?\.log \? 'l'[\s\S]*v\?\.avg \? 'a'/, 'the four flags are the four switches the entry names, in that order');
   // the width of a lane keeps one scale for every year, and the hover text of the width key says so
   assert.match(laneScaleTitle('MAX', 'unit'), /same for every year/);
   assert.match(legendSource, /title=\{laneScaleTitle\(/, 'the width key carries that text');
@@ -554,7 +578,135 @@ test('the entry on the status line says what the line says, after which acts, th
   // and no sentence for the year, a hover or the closing of a page (a country's release of its isolation is the one close that speaks); a page opened with Enter or Space is left to its heading
   assert.ok(!kinds.includes('year') && !kinds.includes('hover') && !kinds.includes('closed'));
   assert.match(status, /p\.kind === 'opened' && pageByKey/);
-  assert.ok(e.text.includes('nothing for the year, a hover, the closing of a page other than a country’s, or a page opened with Enter or Space'));
+  assert.ok(e.text.includes('nothing for the year, a hover, the closing of a page other than a country’s, a choice made in the price explorer, or a page opened with Enter or Space'));
+  // a choice made in the price explorer (a series, a unit, a currency, a switch) changes none of the signals the line reads
+  for (const src of [status, announce]) assert.doesNotMatch(src, /priceDrawer|priceSeries|priceView/, 'the status line reads no signal of the price explorer');
   assert.ok(!/nothing for[^.]*browser’s history/.test(e.text), 'a move through the history is not among the silences');
   assert.ok(e.text.includes('a page opened with Enter or Space'));
+});
+
+// ------------------------------------------------------------------ the price explorer
+
+const priceUnitsSource = stripComments(read('../src/components/PriceUnits.tsx'));
+const priceBoardSource = stripComments(read('../src/components/PriceBoard.tsx'));
+const priceAnalysisSource = stripComments(read('../src/lib/priceAnalysis.ts'));
+const csvActionSource = stripComments(read('../src/components/CsvAction.tsx'));
+const priceHashSource = stripComments(read('../src/lib/priceHash.ts'));
+const priceText = Object.fromEntries(entries.filter((e) => e.id.startsWith('prices:')).map((e) => [e.id, e.text]));
+const allPriceText = Object.values(priceText).join(' ');
+
+test('the price explorer has an entry for each of its parts, and each entry covers itself', () => {
+  const ids = entries.filter((e) => e.id.startsWith('prices:')).map((e) => e.id);
+  assert.deepEqual(ids, ['prices:drawer', 'prices:stats', 'prices:switches', 'prices:units', 'prices:currency', 'prices:board', 'prices:csv', 'prices:basis', 'prices:late']);
+  for (const e of entries.filter((x) => x.id.startsWith('prices:'))) assert.equal(e.covers, e.id);
+});
+
+test('every switch of the price explorer is named by the entry on the switches, in the order of the drawer, and the labels with a number are the controls\' own', () => {
+  const labels = [...priceDrawer.matchAll(/<span class="switch" aria-hidden="true" \/>\s*([^<{]+?)\s*</g)].map((m) => m[1]);
+  assert.ok(labels.length >= 4, 'the switches were read');
+  assert.match(priceDrawer, /<span class="switch" aria-hidden="true" \/>\s*\{AVG_LABEL\}/, 'the last switch is the average, labelled by AVG_LABEL');
+  assert.match(priceAnalysisSource, /export const AVG_MONTHS = 12;/);
+  assert.match(priceAnalysisSource, /export const AVG_LABEL = `\$\{AVG_MONTHS\}-month average`;/);
+  const all = [...labels, '12-month average'];
+  for (const l of all) assert.ok(priceText['prices:switches'].includes(l), `the entry names the switch "${l}"`);
+  for (const l of CONTROL_LABELS) assert.ok(all.includes(l), `${l} is a label of the drawer`);
+});
+
+test('every button, field and block of the price explorer that has a name is named by an entry', () => {
+  const tools = priceDrawer.slice(priceDrawer.indexOf('<div class="pd-tools">'), priceDrawer.indexOf('{!noSeries && openedFor'));
+  const buttons = [...tools.matchAll(/>\s*(Price board|Go)\s*<\/button>/g)].map((m) => m[1]);
+  assert.deepEqual(buttons, ['Price board', 'Go']);
+  for (const w of ['Add series', 'Price board', 'CSV', 'Units', 'Date', 'Go', 'Close price explorer', 'Seasonal pattern', 'Volatility', 'Quoted at', 'What the price measures']) assert.ok(allPriceText.includes(w), `an entry names "${w}"`);
+  for (const w of ['last value', 'change', 'low', 'high']) assert.ok(priceText['prices:stats'].includes(w), `the entry on the statistics names the tile "${w}"`);
+  assert.match(priceDrawer, /aria-label="Close price explorer"/);
+  assert.match(priceDrawer, /Quoted at\{' '\}/);
+  assert.match(priceDrawer, /<span>What the price measures<\/span>/);
+  assert.match(priceAnalysisSource, /export const VOL_LABEL = 'Volatility';/);
+  assert.match(priceAnalysisSource, /export const SEASON_LABEL = 'Seasonal pattern';/);
+  assert.match(priceDrawer, /<Tile label="Last"/);
+  assert.match(priceDrawer, /label="Change"/);
+  assert.match(priceDrawer, /label="Low"/);
+  assert.match(priceDrawer, /label="High"/);
+  assert.match(priceDrawer, /<span>Readout<\/span>|'Readout'/, 'the readout has its name');
+  assert.match(priceDrawer, / · R'|' · R'/, 'the chip of a series on the right axis carries an R');
+  assert.ok(priceText['prices:drawer'].includes('R'), 'and the entry says so');
+});
+
+test('the Units window: its sections, its "as published" and its button are the words of the entry; the button is greyed as the entry says', () => {
+  assert.match(priceUnitsSource, /<div class="pdu-h">Unit<\/div>/);
+  assert.match(priceUnitsSource, /<div class="pdu-h">Currency<\/div>/);
+  assert.match(priceUnitsSource, /\{r\.from\}, as published/);
+  assert.match(priceUnitsSource, /USD, as published/);
+  for (const w of ['Unit section', 'Currency section', 'as published', 'As published', 'Units button']) assert.ok((priceText['prices:units'] + priceText['prices:currency']).includes(w), `the entries name "${w}"`);
+  assert.match(priceDrawer, /const unitsDisabled = realOn \|\| \(!unitsOffered && !ccyAny\);/, 'greyed while Real prices is on (and, once the unit table is read, while nothing has another unit or currency: the entry says the first only)');
+  assert.ok(priceText['prices:units'].includes('The button is greyed while Real prices is on.'));
+  // the three kinds of a factor, and the sentence that an assumption carries
+  const kinds = /KIND_WORD: Record<FactorKind, string> = \{([^}]*)\}/.exec(stripComments(read('../src/lib/priceUnits.ts')))?.[1] ?? '';
+  assert.match(kinds, /definition: 'definition'/);
+  assert.match(kinds, /convention: 'convention'/);
+  assert.match(kinds, /assumption: ''/);
+  assert.ok(/a definition or a convention, or for an assumption the sentence that says so/.test(priceText['prices:units']));
+});
+
+test('the currencies the Guide names are the six of the module, and the entry on the currency says what the module does and does not convert', () => {
+  const codes = /CURRENCIES = \[([^\]]*)\] as const/.exec(priceHashSource)?.[1].match(/'([A-Z]{3})'/g)?.map((c) => c.slice(1, -1)) ?? [];
+  assert.ok(codes.length >= 5, 'the codes were read');
+  for (const c of codes) assert.ok(priceText['prices:currency'].includes(c), `the entry names ${c}`);
+  const named = priceText['prices:currency'].match(/\b[A-Z]{3}\b/g).filter((c) => c !== 'USD');
+  assert.deepEqual(named.sort(), [...codes].sort(), 'and no other code');
+  const units = stripComments(read('../src/lib/priceUnits.ts'));
+  assert.match(priceUnitsSource, /Monthly prices in USD are converted; daily and annual series stay in USD\./);
+  assert.match(priceUnitsSource, /Not converted: /);
+  assert.match(units, /Exchange rates: \$\{FX_CREDIT\}[^`]*modified by the Atlas/);
+  assert.match(units, /European Central Bank, euro foreign exchange reference rates/);
+});
+
+test('the Price board: its buttons, its field and its columns are the entry\'s words', () => {
+  for (const w of ['Back to chart', 'Close the price board', 'Sort by']) {
+    assert.ok(priceText['prices:board'].includes(w), `the entry names "${w}"`);
+    assert.ok(priceBoardSource.includes(w), `the board carries "${w}"`);
+  }
+  assert.match(priceBoardSource, /!m\.hidden && !m\.closed && m\.stats && m\.freq !== 'A'/, 'annual series and stopped series are left out');
+  assert.match(priceBoardSource, /1 week[\s\S]*1 month[\s\S]*3 months[\s\S]*Year to date[\s\S]*1 year[\s\S]*52 weeks/, 'the columns are the ones the entry lists, in its order');
+  assert.ok(/over a week for a daily series, a month, a quarter, the year to date and a year/.test(priceText['prices:board']));
+  assert.match(priceBoardSource, /not listed here: they open from the search/, 'the line under the table says where the left-out series open');
+});
+
+test('the CSV button and the line that takes its place, and the word late, are the words of the entries', () => {
+  assert.match(csvActionSource, /No download: terms of/);
+  assert.match(priceDrawer, /`CSV · \$\{fileOf\.offered\.length\} of \$\{data\.length\}`/);
+  assert.ok(priceText['prices:csv'].includes('No download') && priceText['prices:csv'].includes('CSV with the number offered and the number charted'));
+  assert.match(priceDrawer, /late: no new value yet/);
+  assert.match(priceBoardSource, /late \? ' · late'/);
+  assert.match(stripComments(read('../src/components/PriceFigure.tsx')), /late \? ' · late'/);
+  assert.ok(priceText['prices:late'].includes('late: no new value yet'));
+});
+
+test('a unit of the price explorer is a currency, a slash and a quantity the Guide explains, or an index or a deviation that carries none', async () => {
+  const { PRICE_PER, splitPriceUnit } = await import('../src/lib/guide.ts');
+  const index = JSON.parse(read('../../data/prices/index.json'));
+  const table = JSON.parse(read('../../data/price-tools/units.json'));
+  const units = new Set([...index.map((m) => m.unit), ...table.groups.flatMap((g) => [g.from, ...g.alts.map((a) => a.u)])]);
+  assert.ok(units.size > 15, 'the units were read from the files');
+  const lacks = [];
+  const used = new Set();
+  for (const u of units) {
+    const p = splitPriceUnit(u);
+    if (p) {
+      used.add(p.per);
+      if (!(p.per in PRICE_PER)) lacks.push(`${u}: "${p.per}" is not in PRICE_PER`);
+    } else if (!/^(index \(|% deviation|standard deviations)/.test(u)) lacks.push(`${u}: neither a price unit nor an index or a deviation`);
+  }
+  assert.deepEqual(lacks, [], 'every unit of the price series and of the units table is read by the Guide; add its quantity to PRICE_PER in web/src/lib/guide.ts');
+  assert.deepEqual(Object.keys(PRICE_PER).filter((k) => !used.has(k)), [], 'and the table holds no quantity that no unit uses');
+  for (const [k, v] of Object.entries(PRICE_PER)) assert.deepEqual(breaks(v), [], `${k}: ${v}`);
+  assert.deepEqual(splitPriceUnit('USD/bbl'), { money: 'USD', per: 'bbl' });
+  assert.deepEqual(splitPriceUnit('US cents/lb'), { money: 'US cents', per: 'lb' });
+  assert.deepEqual(splitPriceUnit('USD/t (2010 dollars)'), { money: 'USD', per: 't' });
+  assert.equal(splitPriceUnit('index (1982 = 100)'), null);
+  assert.ok(aboutGuide.includes('<UnitList label="Prices per" units={PRICE_PER} />'), 'AboutGuide prints the table');
+  const e = textOf('units-prices');
+  assert.ok(e.includes('“USD/bbl” is US dollars per barrel') && e.includes('“US cents/lb” is US cents per pound'));
+  assert.equal(PRICE_PER.bbl, 'barrel');
+  assert.equal(PRICE_PER.lb, 'pound');
 });

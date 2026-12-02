@@ -25,3 +25,12 @@ export function skipsOpener(el: { closest(selector: string): unknown } | null | 
   if (!el || el === body) return true;
   return !!el.closest('.map-root') && !el.closest('.cp');
 }
+
+/**
+ * Whether `el` is inside a layer that closes on its own Escape and keeps the press for itself: the Search, the About window, an open Controls
+ * dropdown. A popover of the price explorer (the series picker, the Units window) listens to Escape on the document, before everything else,
+ * and leaves the press to such a layer when the focus is in it.
+ */
+export function holdsOwnEscape(el: { closest(selector: string): unknown } | null | undefined): boolean {
+  return !!el?.closest?.('.search, dialog.about, details.dd[open]');
+}
