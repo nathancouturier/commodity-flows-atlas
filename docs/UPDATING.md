@@ -238,7 +238,7 @@ the date of the previous version is never used for the new one.
 `pipeline/common/cite.py` builds each citation from recorded facts, and `update_sources()` of `pipeline/commodities/build_commodities.py` writes it into `data/sources.json`
 (field `cite`). The FAO's year of last update is the year of the `Last-Modified` header of the bulk file: `pipeline/commodities/fetch_external.py` prints the day of that header
 for each file it downloads and the yearly job records it as `state.fao_updated` of the `faostat-wna` entry of `data/_status/updates.json`, replacing the earlier record
-(an answer with no readable header records none, and the download does not fail). The header read by hand on 2 December 2026, with how it was read, is in
+(an answer with no readable header records none, and the download does not fail); when the files are unchanged but the date recorded is not the earlier one, the step still reports a change, so that `build-commodities` runs and rewrites the registry. The header read by hand on 2 December 2026, with how it was read, is in
 `pipeline/cache/source_editions.json`; it counts only for a download made between the date of the header and the day it was read, so the first download after that day is
 cited from its own header. The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
 

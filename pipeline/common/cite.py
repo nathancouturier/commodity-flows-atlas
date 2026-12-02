@@ -177,9 +177,22 @@ NOT_PRINTED = {
             "the date of CEPII's last update is not recorded for the version the atlas holds.",
 }
 NOT_PRINTED["faostat-rfb"] = NOT_PRINTED["faostat"]
+# the EIA's request for an acknowledgment with the publication date, for the entries whose licence text quotes it, that have no `cite` and whose figures the atlas prints; not for an entry
+# whose own text gives a date of the EIA's (an article or a brief with its date: the registry entries `eia-cab-russia`, `eia-dpr`, `eia-exports-destination`, `sca-rules`, `eia-steo-security`, and `eia-todayinenergy`,
+# whose printed note gives the article's date)
+EIA_REQUEST = ("The acknowledgment with a publication date that the EIA asks for is not yet printed with the figures of this entry, which name the publisher and the data year: "
+               "no date that the EIA gives for it is recorded.")
+for _id in ("eia-intl", "eia-storage-capacity", "eia-ng", "eia-refinery-capacity"):
+    NOT_PRINTED[_id] = EIA_REQUEST
 
 
 def with_note(entry, licence, cite):
     """The licence text of an entry with, when it has no `cite` although its terms ask for one, the sentence that says so."""
     note = NOT_PRINTED.get(entry.get("id"))
     return licence if cite or not note else f"{licence} {note}"
+
+
+def without_note(entry, licence):
+    """The licence text of an entry without the sentence `with_note` may have added to it."""
+    note = NOT_PRINTED.get(entry.get("id"))
+    return licence[:-len(note) - 1] if note and licence.endswith(f" {note}") else licence

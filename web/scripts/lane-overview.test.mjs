@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { buildOverview, drawFromOverview, isPastYear, laneMt, OVERVIEW, overviewAnswer, overviewComplete, overviewItems, overviewUsable, scaleMaxMt } from '../src/lib/laneOverview.ts';
+import { buildOverview, drawFromOverview, isPastYear, laneMt, OVERVIEW, overviewAnswer, overviewComplete, overviewIssue, overviewItems, overviewUsable, scaleMaxMt } from '../src/lib/laneOverview.ts';
 import { LANE_OVERVIEW_FILE } from '../src/lib/firstViewPlan.ts';
 import { load, loadFailed } from '../src/lib/data.ts';
 import { checkLaneFile, OVERVIEW_FILE, overviewFileText, siteBuild, writeOverview } from './site-build.mjs';
@@ -271,6 +271,60 @@ test('the build step stops, naming the reason, when a lane file is missing, empt
     fs.rmSync(path.join(copy, 'lpg.json'));
     assert.throws(() => overviewFileText(copy), /lpg is missing/);
     assert.throws(() => checkLaneFile('g', { ...made([['a', 1]]), group: 'other' }), /group is "other"/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('the build step refuses an overview that the page would refuse on every load, naming the lane and the field, and the plugin then writes no overview', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lane-overview-'));
+  const copy = path.join(tmp, 'lanes');
+  try {
+    fs.mkdirSync(copy);
+    for (const { group } of OVERVIEW) fs.copyFileSync(path.join(lanesDir, `${group}.json`), path.join(copy, `${group}.json`));
+    // the committed lane files build an overview that the client's own rule accepts
+    const text = dataStep('lanes overview', () => overviewFileText(copy));
+    if (text === undefined) return;
+    assert.equal(overviewComplete(JSON.parse(text)), true);
+    assert.equal(overviewIssue(JSON.parse(text)), null);
+    // each damage, to the second lane the overview draws of coal: the file is not made, and the message holds the group, the lane and the field
+    const file = path.join(copy, 'coal.json');
+    const keep = fs.readFileSync(file, 'utf8');
+    const top = OVERVIEW.find((o) => o.group === 'coal').top;
+    const drawn = overviewItems(JSON.parse(keep), top);
+    assert.ok(drawn.length > 2, 'coal has lanes to draw');
+    const id = drawn[1].id;
+    const damage = {
+      days: (l) => { delete l.days; },
+      share: (l) => { delete l.share; },
+      'flow\\.y': (l) => { delete l.flow.y; },
+      'flow\\.s': (l) => { delete l.flow.s; },
+      // a transit port the file's ports do not hold (the tooltip would print its id)
+      'transit port zz': (l) => { l.transit = { port: 'zz' }; },
+    };
+    for (const [field, change] of Object.entries(damage)) {
+      const o = JSON.parse(keep);
+      change(o.lanes.find((l) => l.id === id));
+      fs.writeFileSync(file, JSON.stringify(o));
+      assert.throws(() => overviewFileText(copy), new RegExp(`would be refused by the page: coal: ${id}: ${field}`), field);
+      // the plugin warns, as it does for any failure of the step, and writes no file: the first view then asks for the ten lane files
+      const lines = [];
+      const out = path.join(tmp, `dist-${field.replace(/\W/g, '')}`);
+      fs.mkdirSync(path.join(out, 'data'), { recursive: true });
+      const plugin = siteBuild({ lanesDir: copy, log: (l) => lines.push(l) });
+      plugin.configResolved({ root: tmp, build: { outDir: out } });
+      plugin.closeBundle();
+      assert.match(lines[0], new RegExp(`^::warning::lanes overview: the overview made from the lane files would be refused by the page: coal: ${id}: ${field}`), field);
+      assert.ok(!fs.existsSync(path.join(out, OVERVIEW_FILE)), `${field}: no overview was written`);
+    }
+    // a lane the overview does not draw is not read by the page: the same damage to the smallest lane of the file changes nothing
+    const o = JSON.parse(keep);
+    const outside = o.lanes.filter((l) => !drawn.some((d) => d.id === l.id) && l.set !== 'history').at(-1);
+    assert.ok(outside, 'coal has a lane outside the overview');
+    delete outside.days;
+    fs.writeFileSync(file, JSON.stringify(o));
+    assert.equal(overviewComplete(JSON.parse(overviewFileText(copy))), true);
+    fs.writeFileSync(file, keep);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

@@ -3292,7 +3292,7 @@ def update_sources():
             s["cite"] = c
             changed = True
         if s["id"] in CITE.NOT_PRINTED:
-            lic = CITE.with_note(s, fixes[s["id"]]["licence"], c)
+            lic = CITE.with_note(s, fixes.get(s["id"], {}).get("licence") or CITE.without_note(s, s["licence"]), c)
             if s["licence"] != lic:
                 s["licence"] = lic
                 changed = True

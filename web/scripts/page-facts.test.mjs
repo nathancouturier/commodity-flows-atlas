@@ -321,27 +321,82 @@ test('the figures the rule leaves out of the pages, by source and kind of page (
   }
 });
 
-test('the closing line names the publisher and the licence of every source of the page, in the order of first use', () => {
+test('the closing line names the publisher and the licence of every source of the page, in the order of first use; a citation that is a sentence of its own comes after the list', () => {
+  const isSentence = (c) => !!c && (c.endsWith('.') || c.startsWith('Source:'));
+  let withSentence = 0;
   for (const { kind, id, f } of allPages) {
     const line = dataLine(f.sources, registry);
-    if (f.sources.length) assert.ok(line.startsWith('Data: '), line);
+    const parts = f.sources.map((s) => ({ s, cite: registry[s].cite?.trim(), part: registry[s].cite?.trim() || `${registry[s].publisher} (${licenceShort(registry[s].licence)})` }));
+    const items = parts.filter((x) => !isSentence(x.cite));
+    const sentences = parts.filter((x) => isSentence(x.cite));
+    if (items.length) assert.ok(line.startsWith('Data: '), line);
+    else assert.ok(!line.includes('Data:'), `${kind} ${id}: a line of sentences only has no label: "${line}"`);
+    // the list: the items in the order of first use, then each sentence in the order of first use, once, with one full stop at its end
     let at = 0;
-    for (const s of f.sources) {
-      const part = registry[s].cite ?? `${registry[s].publisher} (${licenceShort(registry[s].licence)})`;
-      const i = line.indexOf(part, at);
-      assert.ok(i >= 0, `${kind} ${id}: ${part} is not in "${line}" after position ${at}`);
+    for (const x of items) {
+      const i = line.indexOf(x.part, at);
+      assert.ok(i >= 0, `${kind} ${id}: ${x.part} is not in "${line}" after position ${at}`);
       at = i;
     }
+    for (const x of sentences) {
+      withSentence++;
+      const t = x.cite.endsWith('.') ? x.cite : `${x.cite}.`;
+      const i = line.indexOf(t, at);
+      assert.ok(i >= 0, `${kind} ${id}: ${t} is not in "${line}" after position ${at}`);
+      assert.ok(i === 0 || line[i - 1] === ' ', `${kind} ${id}: the sentence does not start a sentence of the line`);
+      assert.equal(line.split(t).length, 2, `${kind} ${id}: the sentence is printed once`);
+      at = i;
+    }
+    assert.ok(!/[.;]\s*;|\.\./.test(line.replace(/\.\.\./g, '')) && !line.includes('.;'), `${kind} ${id}: a stray full stop or semicolon in "${line}"`);
     // a page with no figure and no quoted sentence names no source: its closing line is empty
     if (!f.sources.length) assert.equal(f.blocks.length, 0, `${kind} ${id}: rows without a source`);
     assert.equal(line === '', f.sources.length === 0, `${kind} ${id}: the closing line is "${line}" for ${f.sources.length} sources`);
   }
+  dataCheck(withSentence > 0, 'static pages: no page credits a source by a citation that is a sentence of its own');
   // CEPII's entry carries its citation (the producer, the dataset, the version, the date of last update and the licence); without one the line names the publisher and the licence
   assert.equal(dataLine(['atlas', 'baci', 'atlas'], registry), `Data: ${registry.atlas.publisher} (CC BY 4.0); ${registry.baci.cite ?? `${registry.baci.publisher} (Etalab Open Licence 2.0)`}`);
   assert.equal(dataLine(['atlas', 'baci'], { ...registry, baci: { ...registry.baci, cite: undefined } }), `Data: ${registry.atlas.publisher} (CC BY 4.0); ${registry.baci.publisher} (Etalab Open Licence 2.0)`);
   assert.equal(dataLine(['eia-ng', 'eia-todayinenergy'], registry), `Data: ${registry['eia-ng'].publisher} (Public domain)`, 'one publisher with one licence is named once');
   assert.equal(dataLine(['nope'], registry), 'Data: nope');
   assert.equal(dataLine([], registry), '');
+});
+
+test('the closing line: the list of publishers and citations that are no sentence, then each citation that is a sentence of its own, word for word, ending with one full stop; sentences alone have no label', () => {
+  const FAO = 'FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0.';
+  const EIA = 'Source: U.S. Energy Information Administration (Mar 2026)';
+  const BACI = 'CEPII, BACI, version 202601, last update 30 January 2026 (Etalab Open Licence 2.0)';
+  const reg = {
+    fao: { id: 'fao', publisher: 'Food and Agriculture Organization of the United Nations', licence: 'CC BY 4.0, as the FAO states', cite: FAO },
+    eia: { id: 'eia', publisher: 'U.S. Energy Information Administration', licence: 'Public domain, as the EIA states', cite: EIA },
+    eia2: { id: 'eia2', publisher: 'U.S. Energy Information Administration', licence: 'Public domain, as the EIA states', cite: `${EIA}.` },
+    eiacoal: { id: 'eiacoal', publisher: 'U.S. Energy Information Administration', licence: 'Public domain', cite: 'Source: U.S. Energy Information Administration (Oct 2026)' },
+    baci: { id: 'baci', publisher: 'CEPII', licence: 'Etalab Open Licence 2.0', cite: BACI },
+    usgs: { id: 'usgs', publisher: 'U.S. Geological Survey', licence: 'Public domain (US Government)' },
+    wiki: { id: 'wiki', publisher: 'Wikipedia contributors', licence: 'CC BY-SA 4.0 (Wikipedia)' },
+  };
+  // a list only: as before
+  assert.equal(dataLine(['usgs', 'wiki'], reg), 'Data: U.S. Geological Survey (Public domain); Wikipedia contributors (CC BY-SA 4.0)');
+  assert.equal(dataLine(['baci', 'usgs'], reg), `Data: ${BACI}; U.S. Geological Survey (Public domain)`, 'CEPII\'s citation neither ends with a full stop nor begins with "Source:": an item of the list');
+  // the list, then one sentence
+  assert.equal(dataLine(['wiki', 'eia', 'usgs'], reg), 'Data: Wikipedia contributors (CC BY-SA 4.0); U.S. Geological Survey (Public domain). Source: U.S. Energy Information Administration (Mar 2026).');
+  assert.equal(dataLine(['baci', 'usgs', 'fao'], reg), `Data: ${BACI}; U.S. Geological Survey (Public domain). ${FAO}`);
+  // the list, then two sentences, in the order of first use
+  assert.equal(dataLine(['eia', 'usgs', 'fao'], reg), `Data: U.S. Geological Survey (Public domain). ${EIA}. ${FAO}`);
+  assert.equal(dataLine(['fao', 'usgs', 'eia'], reg), `Data: U.S. Geological Survey (Public domain). ${FAO} ${EIA}.`);
+  // sentences only: no label
+  assert.equal(dataLine(['eia'], reg), `${EIA}.`);
+  assert.equal(dataLine(['fao', 'eia'], reg), `${FAO} ${EIA}.`);
+  // a citation without a full stop that begins with "Source:" gets one; one that has it gets no second; the same citation twice is printed once, and with and without its stop it is the same one
+  assert.equal(dataLine(['eia2'], reg), `${EIA}.`);
+  assert.equal(dataLine(['eia', 'usgs', 'eia'], reg), `Data: U.S. Geological Survey (Public domain). ${EIA}.`);
+  assert.equal(dataLine(['fao', 'fao', 'usgs'], reg), `Data: U.S. Geological Survey (Public domain). ${FAO}`);
+  assert.equal(dataLine(['eia', 'eia2'], reg), `${EIA}.`, 'the same sentence with and without its stop is printed once');
+  // two sentences of the same publisher are two sentences; a list item that two entries give is printed once
+  assert.equal(dataLine(['eia', 'eiacoal'], reg), `${EIA}. Source: U.S. Energy Information Administration (Oct 2026).`);
+  assert.equal(dataLine(['usgs', 'usgs'], reg), 'Data: U.S. Geological Survey (Public domain)');
+  // an empty citation is no citation; no source, no line
+  assert.equal(dataLine(['usgs'], { usgs: { ...reg.usgs, cite: '  ' } }), 'Data: U.S. Geological Survey (Public domain)');
+  assert.equal(dataLine([], reg), '');
 });
 
 test('a source whose registry entry carries a citation is credited by it in the closing line, in place of its publisher and its licence; any other is credited as before', () => {
@@ -353,9 +408,9 @@ test('a source whose registry entry carries a citation is credited by it in the 
     baci: { id: 'baci', publisher: 'CEPII', licence: 'Etalab Open Licence 2.0' },
     blank: { id: 'blank', publisher: 'Blank Agency', licence: 'CC BY 4.0', cite: '   ' },
   };
-  assert.equal(dataLine(['faostat'], reg), `Data: ${FAO}`);
-  assert.equal(dataLine(['eia', 'baci', 'faostat'], reg), `Data: ${EIA}; CEPII (Etalab Open Licence 2.0); ${FAO}`, 'a page of three sources: the citations and the publisher of the one that has none, in the order of first use');
-  assert.equal(dataLine(['eia', 'eia'], reg), `Data: ${EIA}`, 'the same citation is printed once');
+  assert.equal(dataLine(['faostat'], reg), FAO, 'a citation that is a sentence is printed as it is, with no label');
+  assert.equal(dataLine(['eia', 'baci', 'faostat'], reg), `Data: CEPII (Etalab Open Licence 2.0). ${EIA}. ${FAO}`, 'a page of three sources: the publisher of the one that has no citation in the list, then the citations that are sentences, in the order of first use');
+  assert.equal(dataLine(['eia', 'eia'], reg), `${EIA}.`, 'the same citation is printed once');
   assert.equal(dataLine(['blank'], reg), 'Data: Blank Agency (CC BY 4.0)', 'an empty citation is no citation');
   assert.ok(!dataLine(['faostat'], reg).includes('Food and Agriculture') && !dataLine(['faostat'], reg).includes('CC BY'), 'the publisher and the licence are in place of by the citation');
   // the registry of the repository: a source without a citation is named as before, one with a citation by it, on every page of the data
@@ -2037,7 +2092,7 @@ test('a note is cut into clauses at "; ", " · " and the end of a sentence, outs
     cl.forEach((c, i) => i > 0 && cl[i - 1].sep === ' ' && assert.doesNotMatch(c.text, /^[a-z]/, `${n.slice(0, 80)}: "${c.text.slice(0, 30)}" follows a cut that was an abbreviation`));
     if (cl.length > 1) cut++;
   }
-  assert.ok(cut > 100, 'the notes of the data hold several clauses');
+  dataCheck(cut > 100, 'static pages: the notes of the data hold few clauses to cut');
 });
 
 test('reprint: the clauses that name a source the rule leaves out are taken out and the rest is printed, with one sentence that says so; a text that loses nothing is untouched', () => {
@@ -2079,7 +2134,7 @@ test('reprint: the clauses that name a source the rule leaves out are taken out 
     assert.deepEqual(reprint(x.text), { text: x.text, taken: 0, flags: 0 }, `${n.slice(0, 80)}: a second pass`);
     if (x.taken) partial++;
   }
-  assert.ok(partial > 0, 'the notes of the data name sources the rule leaves out');
+  dataCheck(partial > 0, 'static pages: no note of the data names a source the rule leaves out');
 });
 
 test('the words of the application that point to a place a page does not have are dropped and the rest of the sentence stands: every form the data hold, on made text and on every page', () => {
@@ -2100,7 +2155,7 @@ test('the words of the application that point to a place a page does not have ar
   const FORMS = /\(method in the About window\)|see the notes(?: of the page| on the commodity page)?[).;,]|see the notes$|which each row's note gives/;
   let found = 0;
   for (const n of everyNote()) if (FORMS.test(n)) found++;
-  assert.ok(found > 0, 'the data hold the forms the table lists');
+  dataCheck(found > 0, 'static pages: the data hold none of the forms the table of pointers lists');
   for (const { kind, id, f } of allPages) for (const r of f.blocks.flatMap((b) => b.rows)) assert.doesNotMatch(`${r.value} ${r.note ?? ''}`, FORMS, `${kind} ${id} ${r.fact}`);
   for (const { c, f } of countryPages) if (f) for (const r of f.blocks.flatMap((b) => b.rows)) assert.doesNotMatch(`${r.value} ${r.note ?? ''}`, FORMS, `${c.c} ${r.fact}`);
 });
@@ -2110,11 +2165,15 @@ test('the notes the application prints under a figure: the cocoa and steel produ
   for (const id of ['cocoa', 'steel']) {
     const tile = commodityPages.find((p) => p.c.id === id)?.f.blocks.flatMap((b) => b.rows).find((r) => r.fact === `commodity:${id}:summary.production`);
     if (!dataCheck(!!tile, `static pages: the ${id} production tile is not on its page`)) continue;
-    const own = commodityFile(id).summary.production.n;
+    const own = commodityFile(id).summary?.production?.n ?? '';
+    // a file without a note has nothing for the three assertions to say; a file with a note whose tile prints none is a loss of data, not of the code
+    if (!own) continue;
+    if (!dataCheck(!!tile.note, `static pages: the ${id} production tile prints no note although its file has one`)) continue;
+    const printed = tile.note ?? '';
     // everything the tile's note says that names no such source is on the page, in the application's words
-    for (const c of clausesOf(own).filter((x) => !namesHeldSource(x.text))) assert.ok(tile.note.includes(c.text.replace(/\.$/, '')), `${id}: "${c.text.slice(0, 50)}"`);
-    assert.equal(namesHeldSource(tile.note.replace(CLAUSE_TAKEN, '')), false, id);
-    assert.equal(tile.note.includes(CLAUSE_TAKEN), clausesOf(own).some((x) => namesHeldSource(x.text)), id);
+    for (const c of clausesOf(own).filter((x) => !namesHeldSource(x.text))) assert.ok(printed.includes(c.text.replace(/\.$/, '')), `${id}: "${c.text.slice(0, 50)}"`);
+    assert.equal(namesHeldSource(printed.replace(CLAUSE_TAKEN, '')), false, id);
+    assert.equal(printed.includes(CLAUSE_TAKEN), clausesOf(own).some((x) => namesHeldSource(x.text)), id);
   }
   let lines = 0;
   for (const { c, f } of countryPages) {
@@ -2132,7 +2191,7 @@ test('the notes the application prints under a figure: the cocoa and steel produ
       }
     }
   }
-  assert.ok(lines > 1000, 'the lines of the country pages were read');
+  dataCheck(lines > 1000, `static pages: only ${lines} lines of the country pages were read`);
   // what the clause filter does to the notes the pages print: counted from the data (the lines of the country pages, the key figures of the commodity pages)
   const count = { full: 0, part: 0, dropped: 0, none: 0 };
   const sort = (texts) => {

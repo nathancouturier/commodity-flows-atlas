@@ -417,18 +417,29 @@ export function hashFor(kind: PageKind, id: string): string {
 // ---------------------------------------------------------------- the closing line
 
 /**
- * "Data: U.S. Energy Information Administration (Public domain); CEPII (Etalab Open Licence 2.0)": the publisher and the licence short name of every source of the page's figures, in the order of
- * first use; nothing for a page with no source. A source whose entry carries a `cite` (the citation its publisher's terms ask for) is credited by it, in place of the publisher and the licence.
+ * The closing line of credits: "Data: U.S. Energy Information Administration (Public domain); CEPII (Etalab Open Licence 2.0)": the publisher and the licence short name of every source of the
+ * page's figures, in the order of first use; nothing for a page with no source. A source whose entry carries a `cite` (the citation its publisher's terms ask for) is credited by it, in place of
+ * the publisher and the licence. A credit is an item of the list when it is "publisher (licence)" or a citation that neither ends with a full stop nor begins with "Source:" (CEPII's); a citation
+ * that is a sentence of its own (it ends with a full stop, as the FAO's, or begins with "Source:", as the EIA's) is printed after the list, word for word, as a sentence ending with one full stop,
+ * in the order of first use: "Data: CEPII (Etalab Open Licence 2.0); U.S. Geological Survey (Public domain). FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0.".
+ * A page whose credits are all sentences prints them without the label ("Source: U.S. Energy Information Administration (Mar 2026)."): "Data:" introduces the list only.
  */
 export function dataLine(sourceIds: string[], sources: Registry): string {
-  if (!sourceIds.length) return '';
-  const parts: string[] = [];
+  const items: string[] = [];
+  const sentences: string[] = [];
   for (const id of sourceIds) {
     const s = sources[id];
-    const p = s?.cite?.trim() ? s.cite.trim() : `${s?.publisher ?? id}${s ? ` (${licenceShort(s.licence)})` : ''}`;
-    if (!parts.includes(p)) parts.push(p);
+    const c = s?.cite?.trim();
+    if (!c) {
+      const p = `${s?.publisher ?? id}${s ? ` (${licenceShort(s.licence)})` : ''}`;
+      if (!items.includes(p)) items.push(p);
+    } else if (c.endsWith('.') || c.startsWith('Source:')) {
+      const t = c.endsWith('.') ? c : `${c}.`;
+      if (!sentences.includes(t)) sentences.push(t);
+    } else if (!items.includes(c)) items.push(c);
   }
-  return `Data: ${parts.join('; ')}`;
+  const list = items.length ? `Data: ${items.join('; ')}${sentences.length ? '.' : ''}` : '';
+  return [list, ...sentences].filter(Boolean).join(' ');
 }
 
 // ---------------------------------------------------------------- the facts of a page
