@@ -1851,7 +1851,7 @@ totals of the series by year are the same for every country: they are in one fil
   readout and the lookup, and the source line ("converted by the Atlas from" the published unit, with the sentence of the factor) all follow, and the source of a figure in
   the readout, the lookup and the statistics reads "Atlas conversion" (for an assumption, "Atlas conversion, assumption"). The percentage change, the index to 100 and the
   log scale are not changed by a conversion, which only multiplies. The button is not available while "Real prices" is on, which are constant 2010 dollars and not in a unit of
-  the table, nor when no charted series has another unit; the table of units is read the first time the button is used, or when an address names a unit, and a table that
+  the table, nor when no charted series has another unit; the table of units is read when the price explorer opens, not at the first page load, and a table that
   cannot be read leaves the chart in the published units. The CSV of the drawer holds the values as published, never the converted ones, and says so. The number of decimals
   of a converted figure is the smaller of the decimals that give its significant digits (four, or two for an assumption) and the decimals the source's own step allows once
   scaled (the step of the last published decimal, times the factor; none where the series has no `dp`, and then the digits alone decide); the figure is rounded once, at the
@@ -1903,7 +1903,7 @@ totals of the series by year are the same for every country: they are in one fil
   modified them. A date before the first month, or after the last month, of the converted series reads "no exchange rate before ..." or "no exchange rate after ..., the latest
   month of the ECB's average" while the published series goes on. A 12-month average is of the converted values. The "Real prices" switch turns the currency off (the real series
   are in constant 2010 dollars). The CSV is of the series as published, in US dollars, and says so. The address carries the currency as `pc=` (one of the six codes, only
-  while it is applied); the rate file is read when the popover is first opened or an address names a currency, not at the first page load.
+  while it is applied); the rate file is read when the price explorer opens, with the table of units, not at the first page load.
 - **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
   logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
   in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a
