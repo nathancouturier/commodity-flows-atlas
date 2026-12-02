@@ -1271,30 +1271,59 @@ class PublishedDecimals(unittest.TestCase):
 
 
 class DpOnly(unittest.TestCase):
-    """--dp-only: the index and the figures get `dp` from the series files, nothing else changes, and a second run changes nothing."""
+    """--dp-only: the index and the figures get `dp` from the series files, nothing else changes, and a second run changes nothing.
+
+    Each rule is tested on three series written by the test itself (a monthly one with two decimals, a monthly one with four, an annual one
+    with two), so that it is tested in every state of the published data. A series of the published index of each kind, chosen by what its
+    file holds (the weekly job rewrites the files, and a series can gain or lose decimals), is added when there is one."""
+
+    # what the test writes: id, entry of the index, values of the series file
+    SYNTHETIC = (
+        ("synthetic-with-m", {"k": "synthetic-with", "name": "Synthetic, two decimals", "unit": "USD/t", "freq": "M", "s": "wb-pink",
+                              "start": "2020-01", "end": "2020-03", "stats": {"last": {"v": 12.0, "t": "2020-03"}}}, [10.5, 11.25, 12.0]),
+        ("synthetic-without-m", {"k": "synthetic-without", "name": "Synthetic, four decimals", "unit": "USD/t", "freq": "M", "s": "wb-pink",
+                                 "start": "2020-01", "end": "2020-03", "stats": {"last": {"v": 3.0, "t": "2020-03"}}}, [1.2345, 2.5, 3.0]),
+        ("synthetic-annual-a", {"k": "synthetic-annual", "name": "Synthetic, annual", "unit": "USD/t", "freq": "A", "s": "wb-pink",
+                                "start": "2020", "end": "2021", "stats": {"last": {"v": 101.5, "t": "2021"}}}, [100.25, 101.5]),
+    )
 
     @classmethod
     def setUpClass(cls):
-        # three entries chosen by what their files hold, not by name: the weekly job rewrites the files, and a series can gain or lose decimals
         index = jload("index.json")
 
         def pick(test):
             return next((m["id"] for m in index if not m.get("hidden") and test(m)), None)
 
-        cls.WITH = pick(lambda m: m["freq"] == "M" and file_decimals(m["id"]) is not None)  # a monthly series with at most three decimals: it gets a dp
-        cls.WITHOUT = pick(lambda m: file_decimals(m["id"]) is None)  # a series with more than three: it gets none
-        cls.ANNUAL = pick(lambda m: m["freq"] == "A" and file_decimals(m["id"]) is not None)
-        if None in (cls.WITH, cls.WITHOUT, cls.ANNUAL):
-            raise unittest.SkipTest("the index holds no monthly series with at most three decimals, no series with more, or no annual series with a count")
-        cls.IDS = (cls.WITH, cls.WITHOUT, cls.ANNUAL)
+        published = (
+            pick(lambda m: m["freq"] == "M" and file_decimals(m["id"]) is not None),  # a monthly series with at most three decimals: it gets a dp
+            pick(lambda m: file_decimals(m["id"]) is None),  # a series with more than three: it gets none
+            pick(lambda m: m["freq"] == "A" and file_decimals(m["id"]) is not None),  # an annual series with a count
+        )
+        if not any(published):
+            raise AssertionError("the published index was expected to hold visible series (a monthly one with at most three decimals, one with "
+                                 "more than three, an annual one); it holds none, so --dp-only would be tested on nothing but the series this test writes")
+        # the entries of the folder: (id, entry without dp, bytes of the series file)
+        cls.ENTRIES = [(i, dict(m, id=i), json.dumps({"id": i, "freq": m["freq"], "start": m["start"], "v": v}).encode()) for i, m, v in cls.SYNTHETIC]
+        by = {m["id"]: m for m in index}
+        for i in dict.fromkeys(p for p in published if p):
+            with open(os.path.join(DATA, i + ".json"), "rb") as f:
+                cls.ENTRIES.append((i, {k: v for k, v in by[i].items() if k != "dp"}, f.read()))
+        # the dp each entry must get, counted on its file by the test's own rule: None above three decimals
+        cls.DP = {}
+        for i, _, raw in cls.ENTRIES:
+            top = max(fraction_digits(v) for v in json.loads(raw)["v"] if v is not None)
+            cls.DP[i] = top if top <= 3 else None
+        cls.IDS = tuple(i for i, _, _ in cls.ENTRIES)
+        cls.WITH = [i for i in cls.IDS if cls.DP[i] is not None]
+        cls.WITHOUT = [i for i in cls.IDS if cls.DP[i] is None]
+        cls.ANNUAL = [i for i, m, _ in cls.ENTRIES if m["freq"] == "A" and cls.DP[i] is not None]
 
     def make(self, d):
-        """A folder with the index cut to three entries stripped of dp, their series files, and the figures as they were."""
-        idx = [{k: v for k, v in m.items() if k != "dp"} for m in jload("index.json") if m["id"] in self.IDS]
-        self.assertEqual(sorted(m["id"] for m in idx), sorted(self.IDS))
-        for m in idx:
-            with open(os.path.join(DATA, m["id"] + ".json"), "rb") as f, open(os.path.join(d, m["id"] + ".json"), "wb") as g:
-                g.write(f.read())
+        """A folder with the index cut to the entries (stripped of dp), their series files, and the figures as they were."""
+        idx = [dict(m) for _, m, _ in self.ENTRIES]
+        for i, _, raw in self.ENTRIES:
+            with open(os.path.join(d, i + ".json"), "wb") as g:
+                g.write(raw)
         with open(os.path.join(d, "index.json"), "w") as f:
             json.dump(idx, f, separators=(",", ":"))
         with open(os.path.join(d, "figures.json"), "w") as f:
@@ -1305,11 +1334,23 @@ class DpOnly(unittest.TestCase):
         with open(os.path.join(d, name), "rb") as f:
             return f.read()
 
+    def test_the_folder_holds_each_kind_of_series(self):
+        # the rules below are tested on a series of each kind in every state of the published data
+        self.assertTrue(any(m["freq"] == "M" for i, m, _ in self.ENTRIES if self.DP[i] is not None))
+        self.assertTrue(self.WITHOUT)
+        self.assertTrue(self.ANNUAL)
+
+    def test_a_count_that_no_longer_applies_is_taken_off_the_entry(self):
+        # a series that gains a fourth decimal loses its dp; one that has at most three gets the largest count of its values
+        self.assertNotIn("dp", P.with_dp({"id": "x", "dp": 2}, [1.2345, 2.5]))
+        self.assertEqual(P.with_dp({"id": "x"}, [1.25, 2.5, None])["dp"], 2)
+        self.assertEqual(P.with_dp({"id": "x", "dp": 3}, [1.0, 2.5])["dp"], 1)
+
     def test_it_adds_dp_and_only_dp_and_a_second_run_changes_nothing(self):
         with tempfile.TemporaryDirectory() as d:
             before = self.make(d)
             series = {m["id"]: self.read(d, m["id"] + ".json") for m in before}
-            self.assertEqual(P.dp_only(d), 2)  # the series with more than three decimals gets none
+            self.assertEqual(P.dp_only(d), len(self.WITH))  # the entries start without dp: those with more than three decimals get none
             index = json.loads(self.read(d, "index.json"))
             self.assertEqual([m["id"] for m in index], [m["id"] for m in before])
             for old, new in zip(before, index):
@@ -1317,10 +1358,12 @@ class DpOnly(unittest.TestCase):
                 if "dp" in new:
                     self.assertEqual(list(new)[-1], "dp")
             by = {m["id"]: m for m in index}
-            self.assertEqual(by[self.WITH]["dp"], file_decimals(self.WITH))
-            self.assertEqual(by[self.ANNUAL]["dp"], file_decimals(self.ANNUAL))
-            self.assertNotIn("dp", by[self.WITHOUT])
+            for i in self.WITH:
+                self.assertEqual(by[i]["dp"], self.DP[i], i)
+            for i in self.WITHOUT:
+                self.assertNotIn("dp", by[i], i)
             figures = json.loads(self.read(d, "figures.json"))
+            self.assertTrue(figures)
             for k, f in figures.items():
                 self.assertEqual(f.get("dp"), by[f["id"]].get("dp"), k)
             for m in before:
@@ -1333,15 +1376,17 @@ class DpOnly(unittest.TestCase):
     def test_a_stale_dp_is_refreshed_and_a_dp_that_no_longer_applies_is_removed(self):
         with tempfile.TemporaryDirectory() as d:
             idx = self.make(d)
-            wrong = (file_decimals(self.WITH) + 1) % 4  # not the count of the file; written first in the entry, it goes back to the end of it
-            idx = [{"dp": wrong, **m} if m["id"] == self.WITH else {**m, "dp": 2} if m["id"] == self.WITHOUT else m for m in idx]
+            # a count that is not the one of the file, written first in the entry (it goes back to the end of it), and a dp on a series that has none
+            idx = [{"dp": (self.DP[m["id"]] + 1) % 4, **m} if m["id"] in self.WITH else {**m, "dp": 2} for m in idx]
             with open(os.path.join(d, "index.json"), "w") as f:
                 json.dump(idx, f, separators=(",", ":"))
-            P.dp_only(d)
+            self.assertEqual(P.dp_only(d), len(idx))
             by = {m["id"]: m for m in json.loads(self.read(d, "index.json"))}
-            self.assertEqual(by[self.WITH]["dp"], file_decimals(self.WITH))
-            self.assertEqual(list(by[self.WITH])[-1], "dp")
-            self.assertNotIn("dp", by[self.WITHOUT])
+            for i in self.WITH:
+                self.assertEqual(by[i]["dp"], self.DP[i], i)
+                self.assertEqual(list(by[i])[-1], "dp", i)
+            for i in self.WITHOUT:
+                self.assertNotIn("dp", by[i], i)
 
     def test_the_command_line_flag_is_read_before_the_paths(self):
         with tempfile.TemporaryDirectory() as d:
@@ -1353,13 +1398,17 @@ class DpOnly(unittest.TestCase):
                     P.main()
             finally:
                 P.OUT, sys.argv = saved
-            self.assertIn("dp", {m["id"]: m for m in json.loads(self.read(d, "index.json"))}[self.WITH])
+            by = {m["id"]: m for m in json.loads(self.read(d, "index.json"))}
+            for i in self.WITH:
+                self.assertEqual(by[i]["dp"], self.DP[i], i)
+            for i in self.WITHOUT:
+                self.assertNotIn("dp", by[i], i)
             self.assertEqual(sorted(os.listdir(d)), sorted(["index.json", "figures.json"] + [i + ".json" for i in self.IDS]))
 
     def test_the_series_the_run_did_not_rebuild_get_dp_from_their_file(self):
         # main() keeps the entries of series that failed this run (no raw input here: every input is missing) and gives them dp from their file
         with tempfile.TemporaryDirectory() as d:
-            idx = self.make(d)
+            self.make(d)
             saved = (P.OUT, P.usgs_file, P.freight_series, P.IMF.series, P.metcoal_price_series, sys.argv)
             # the IMF series and the export price of metallurgical coal come from tracked caches and not from raw/: made empty here too, so that the entries of this folder are the ones that failed
             P.OUT, P.usgs_file, P.freight_series, P.IMF.series, P.metcoal_price_series, sys.argv = d, (lambda _d: None), (lambda *a, **k: []), (lambda *a, **k: []), (lambda *a, **k: []), ["build_prices.py", os.path.join(d, "no-pink.xlsx"), os.path.join(d, "no-eia")]
@@ -1370,9 +1419,11 @@ class DpOnly(unittest.TestCase):
                 P.OUT, P.usgs_file, P.freight_series, P.IMF.series, P.metcoal_price_series, sys.argv = saved
             by = {m["id"]: m for m in json.loads(self.read(d, "index.json"))}
             self.assertEqual(sorted(by), sorted(self.IDS))
-            self.assertEqual(by[self.WITH]["dp"], file_decimals(self.WITH))
-            self.assertNotIn("dp", by[self.WITHOUT])
-            self.assertEqual(list(by[self.WITH])[-1], "dp")
+            for i in self.WITH:
+                self.assertEqual(by[i]["dp"], self.DP[i], i)
+                self.assertEqual(list(by[i])[-1], "dp", i)
+            for i in self.WITHOUT:
+                self.assertNotIn("dp", by[i], i)
 
 
 def unit_value_by_the_tests_rule(m):

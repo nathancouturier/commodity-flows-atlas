@@ -57,8 +57,10 @@ FACTORS = {
 # The words that name the source of a factor in the sentence under a chosen unit: factor name -> (the words, the host that the page of the factor, or one
 # of the pages it also lists, must have). Typed once; build() refuses a label whose host is not one of the factor's own pages, so that a sentence never
 # names a source that the file does not hold. The bushels carry the handbook's name in their own sentence (bushel() below).
+# The pound is credited to the page that prints its eight digits (Wikipedia, on the agreement of 1959): NIST SP 811 prints seven
+# (4.535 924 E-01), so a sentence that shows 0.45359237 cannot name NIST as the source of that figure.
 SOURCE_WORDS = {
-    "kg_per_lb": ("NIST SP 811", "nist.gov"),
+    "kg_per_lb": ("Wikipedia", "wikipedia.org"),
     "kg_per_tonne": ("NIST SP 811", "nist.gov"),
     "lb_per_short_ton": ("NIST SP 811", "nist.gov"),
     "g_per_troy_oz": ("Wikipedia", "wikipedia.org"),
@@ -143,7 +145,7 @@ def groups():
                       f"1 MWh = {num(CN.MMBTU_PER_MWH, 5)} million Btu ({SOURCE_WORDS['btu_it_j'][0]}); {MWH_BASIS}")]},
         {"id": "ammonia", "from": "USD/short ton", "ids": ["usgs-ammonia-a", "eia-metcoal-export-a"],
          "alts": [alt("t", "USD/t", t_kg / (f("lb_per_short_ton") * lb_kg), "definition", ["lb_per_short_ton", "kg_per_lb", "kg_per_tonne"],
-                      f"1 short ton = {num(f('lb_per_short_ton'))} lb = {num(f('lb_per_short_ton') * lb_kg / t_kg)} t ({SOURCE_WORDS['lb_per_short_ton'][0]})")]},
+                      f"1 short ton = {num(f('lb_per_short_ton'))} lb ({SOURCE_WORDS['lb_per_short_ton'][0]}) = {num(f('lb_per_short_ton') * lb_kg / t_kg)} t")]},
         {"id": "lb-metals", "from": "USD/lb", "ids": ["usgs-cobalt-spot-a", "usgs-cobalt-lme-a", "usgs-ferrochromium-a"],
          "alts": [alt("t", "USD/t", t_kg / lb_kg, "definition", ["kg_per_lb", "kg_per_tonne"], lb_text)]},
         {"id": "cents-lb", "from": "US cents/lb", "ids": ["usgs-ferrosilicon-75-a"],

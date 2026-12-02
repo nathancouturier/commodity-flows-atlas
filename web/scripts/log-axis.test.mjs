@@ -146,7 +146,7 @@ test('axisNum is what it was with no decimals added, and gains the decimals aske
 });
 
 test('a deep zoom on a log axis labels every tick with its own value: two labels of the same number, or a label that is not its tick, are not printed', () => {
-  // the reviewer's two windows: copper-m over its last two months (14,474 and 14,508), and Japan LNG over a month
+  // two windows of the published data: copper-m over its last two months (14,474 and 14,508), and Japan LNG over a month
   const lng = series('lng-japan-m');
   const lngTail = lng.v.filter((q) => q != null).slice(-2);
   const cases = [
@@ -178,6 +178,45 @@ test('a label that repeats no other is still refused when it stands more than ha
   // the limit is half a percent: 10,040 stays "10k" (0.4% away); 10,060 would be 0.6% away as "10k" and is written "10.1k" (0.4% away)
   assert.deepEqual(tickLabels([10040, 12000], axisNum), ['10k', '12k']);
   assert.deepEqual(tickLabels([10060, 12000], axisNum), ['10.1k', '12k']);
+});
+
+// The half percent of src/lib/logAxis.ts (LABEL_TOLERANCE, not exported): how far a label may stand from its tick, in parts of the tick.
+const TOLERANCE = 0.005;
+
+test('a label is accepted just inside half a percent of its tick and refused just outside, on either side of the tick', () => {
+  // each tick is the value that stands `gap` from the label "12k" (12,000): above the label (the tick is the larger, so the label is under it)
+  // or below it. The gaps are 0.02% either side of the tolerance, about 1e-4 of the tick, far from the 1e-9 where floating point could decide.
+  const label = 12000;
+  const inside = TOLERANCE * 0.9998; // 0.4999%: accepted
+  const outside = TOLERANCE * 1.0002; // 0.5001%: refused
+  const above = (gap) => label / (1 - gap); // |label - tick| / tick = gap, the label under the tick
+  const below = (gap) => label / (1 + gap); // |label - tick| / tick = gap, the label over the tick
+  for (const [side, make] of [['label under its tick', above], ['label over its tick', below]]) {
+    const near = make(inside);
+    const far = make(outside);
+    // the setup itself: each tick reads "12k" with no decimal added, and its distance from 12,000 is on the side said
+    assert.equal(axisNum(near), '12k', side);
+    assert.equal(axisNum(far), '12k', side);
+    assert.ok(Math.abs(label - near) / near < TOLERANCE && Math.abs(label - far) / far > TOLERANCE, `${side}: the two ticks straddle the tolerance`);
+    assert.deepEqual(tickLabels([near, 20000], axisNum), ['12k', '20k'], `${side}, 0.4999% away: kept as "12k"`);
+    // one decimal more is enough: 12.1k (above 12,060) or 11.9k (under 11,941) is within 0.4% of its tick
+    const want = side === 'label under its tick' ? '12.1k' : '11.9k';
+    assert.deepEqual(tickLabels([far, 20000], axisNum), [want, '20k'], `${side}, 0.5001% away: written with a decimal more`);
+  }
+});
+
+test('two ticks whose short label is the same, each within tolerance of its tick, get a label each', () => {
+  // 1,000 and 1,004 are 0.4% apart: "1k" stands within half a percent of both. A formatter that gives "1k" to both until three decimals are added
+  const fmt = (v, more) => (more === 0 ? '1k' : `${+(v / 1e3).toFixed(more)}k`);
+  const ticks = [1000, 1004];
+  const first = ticks.map((v) => fmt(v, 0));
+  assert.deepEqual(first, ['1k', '1k']);
+  assert.ok(ticks.every((v, i) => Math.abs(readLabel(first[i]) - v) <= TOLERANCE * v), 'the control: each is within tolerance of its tick');
+  const labels = tickLabels(ticks, fmt);
+  assert.deepEqual(labels, ['1k', '1.004k']);
+  assert.notEqual(labels[0], labels[1]);
+  // the same with the real formatter, where a label is accepted only while it is its own
+  assert.deepEqual(tickLabels([12000, 12040], axisNum), ['12k', '12.04k']);
 });
 
 test('an axis that no number of decimals can write stops after six and gives its labels', () => {

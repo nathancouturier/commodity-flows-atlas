@@ -246,17 +246,19 @@ class Methodology(unittest.TestCase):
         added later changes the counts and this test then asks for the text to be written again."""
         import glob
         imp, exp = {}, {}
-        tables = 0
+        files = tables = 0
         for path in sorted(glob.glob(os.path.join(ROOT, "data", "commodities", "*.json"))):
             doc = json.loads(read_abs(path))
             if not isinstance(doc, dict) or "imports" not in doc:
                 continue
-            tables += 1
+            files += 1
             for key, count in (("imports", imp), ("exports", exp)):
-                for row in ((doc.get(key) or {}).get("rows") or [])[:3]:
+                rows = (doc.get(key) or {}).get("rows") or []
+                tables += 1 if rows else 0
+                for row in rows[:3]:
                     count[row["c"]] = count.get(row["c"], 0) + 1
         b = currencies_bullet()
-        self.assertIn("in the %d tables of `data/commodities`" % tables, b)
+        self.assertIn("in the %d import and export tables of the %d commodity files of `data/commodities`" % (tables, files), b)
         for code, word in (("CHN", "China is one of the three largest importers %d times"), ("USA", "the United States %d"), ("IND", "India %d"), ("JPN", "Japan %d"),
                            ("KOR", "Korea %d")):
             self.assertIn(word % imp[code], b, code)

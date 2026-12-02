@@ -50,7 +50,8 @@ releases: the About window's "What changed" lists them. The full account of each
 ### Changed
 - Prices are printed with the decimals their source publishes (aluminium 3,061, not 3,061.00; propane 1.019, not 1.02;
   sugar 0.43, not 0.430) in the price explorer, the price board, the event pages and Freight market now; a negative
-  price uses a true minus sign.
+  price uses a true minus sign. A monthly series whose source drops trailing zeros shows the largest count of decimals
+  of its file, and the IMF's four series and the two deviation indices are printed by magnitude.
 - The key figure of a commodity page and the price explorer say what a value is. The USGS's import and mine unit
   values of bauxite, alumina, graphite and sulphur read "Annual value" and "not a market price" in place of "annual
   average"; an index reads "not a price in dollars". The explorer's block reads "What the series measures" when a
@@ -71,9 +72,9 @@ releases: the About window's "What changed" lists them. The full account of each
 
 ### Corrected
 - The chart of Thai 25% rice drew a price of zero for March to June 2008, months for which the World Bank's workbook
-  gives no quotation. Those months, and the three other months the sheet leaves empty (August 1988, June 1989, June
-  1990), are shown as no value, the series' basis says so, and the Low tile of a window that holds them no longer
-  reads zero.
+  gives no quotation. Those four months are shown as no value, like February 2008 and the three other months for which
+  the sheet gives none (August 1988, June 1989, June 1990); the series' basis names the eight months, and the Low tile
+  of a window that holds them no longer reads zero.
 - A monthly series was joined by a straight line across a month with no value; it is drawn with a gap, as a daily
   series is over more than seven days (Thai 25% rice, Vietnamese 5% rice, sunflower oil).
 - One Escape closed the page and the price explorer together when both came from the address; it closes one of them.

@@ -1810,7 +1810,7 @@ totals of the series by year are the same for every country: they are in one fil
   holds its groups against the index, and no digit of a factor is typed in a builder or in the script of the site: the text of each alternative, which the popover and the
   source line print, is written by the script from the factors.
   *The three kinds of factor*, each with its page and the day it was read in `pipeline/common/constants.py` (and, from there, in the file). A **definition**: the pound
-  (0.45359237 kilogram, exact by the agreement of 1959; Wikipedia, "International yard and pound", and NIST SP 811 appendix B.8), the metric ton (NIST B.8, printed in boldface,
+  (0.45359237 kilogram, exact by the agreement of 1959: Wikipedia, "International yard and pound", which the window credits; NIST SP 811 appendix B.8 prints the pound to seven digits), the metric ton (NIST B.8, printed in boldface,
   that is exact), the short ton of 2,000 pounds, the troy ounce of 480 grains (NIST B.9, Wikipedia "Troy ounce"), the barrel of 42 US gallons (EIA, "Units and calculators
   explained", and NIST B.8), the kilowatt hour (3.6 million joules, printed in boldface on NIST B.8) and the British thermal unit of the international table (1,055.056 joules,
   as NIST B.8 prints it: seven digits, in a cell that is not in boldface, so that the page does not mark it exact). A **convention** of a page: the weight of a bushel, 60
@@ -1869,7 +1869,7 @@ totals of the series by year are the same for every country: they are in one fil
   currency for one euro, kept to five significant digits. A month is in the file only when it is complete, that is when the ECB's file holds a rate dated in a later month: `to`
   is the month before the month of the newest rate, `asof`. The repository keeps the same means at full precision, with the number of rates behind each, in
   `pipeline/cache/fx/ecb-monthly.json`, and no copy of the ECB's file. *Why these six.* The euro is the audit's own ask and the ECB's base. For the others, the atlas's own
-  commodity tables were counted on 1 December 2026: in the 51 tables of `data/commodities`, how many times a country is among the three largest importers or exporters of
+  commodity tables were counted on 1 December 2026: in the 102 import and export tables of the 51 commodity files of `data/commodities`, how many times a country is among the three largest importers or exporters of
   the table. China is one of the three largest importers 38 times, the United States 17, India 14, Japan 13, the EU 8 and Korea 8; Russia is one of the three largest
   exporters 14 times, the United States 14, Australia 13, Brazil 11, Canada 9 and China 7. The ECB quotes the yuan, the rupee, the yen, the Australian dollar and the real, and
   has suspended its rate for the Russian rouble (its rates page, read on 1 December 2026; the last rouble rate in its file is of 1 March 2022). The Canadian dollar (9 times
@@ -1906,8 +1906,7 @@ totals of the series by year are the same for every country: they are in one fil
   while it is applied); the rate file is read when the price explorer opens, with the table of units, not at the first page load.
 - **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
   logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
-  in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a
-  power of ten, so that a close zoom never leaves the axis without a label. The scale is padded by a factor of 1.08 above the highest and below the lowest value in view
+  in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a power of ten, so that a close zoom never leaves the axis without a label. A label is written with as few decimals as it takes for no two ticks to carry the same label and for none to stand more than half a percent from its tick. The scale is padded by a factor of 1.08 above the highest and below the lowest value in view
   (the library's own log scale would round out to whole powers of ten). The switch is not available while any value of a charted series is zero or negative, and the
   rule is on the whole series, never on the window in view, so that the switch does not change when the visitor zooms; a series that is not drawn (the second deviation
   of an indexed chart, which has no axis left) is not counted. A test reads the published files to say which series that is: today the daily WTI spot price, which went
@@ -1915,7 +1914,7 @@ totals of the series by year are the same for every country: they are in one fil
   with "Index to 100", whose rebased values are above zero when the series is. The address carries it as the flag `l` in `pf` (the flags come in the order `i`, `r`, `l`);
   a link that asks for it where it is not available is read as if it did not, and the address is not written back with it. *Unit on the axis.* Each vertical axis is
   labelled with the unit of the series drawn against it, `index (start = 100)` when the chart is indexed, and a deviation series kept on the right axis of an indexed chart
-  keeps its own unit. The line under an indexed chart names the observation each series is set to 100 at: one date when the series share it, else each series with its date.
+  keeps its own unit. The line under an indexed chart names the observation each series is set to 100 at: one date when the series share it, else each series with its date. That observation is the first one in view that has a value and is not zero.
   *12-month average.* The "12-month average" switch draws, for each charted series that is monthly or daily, a dashed line in the colour of its series, on the same axis;
   it has no chip, tile, statistic or source line of its own. Monthly series: the simple mean of the 12 monthly values of the 12 consecutive calendar months ending at
   the month, a trailing window counted by the calendar, so that a month the series does not carry is a hole; a month has no average when any of its 12 values is missing,
@@ -1941,14 +1940,14 @@ totals of the series by year are the same for every country: they are in one fil
   out is a usable month. The index of a calendar
   month is the mean of its *r(t)*; the twelve indices are then multiplied by 100 over their own mean, so that they average 100. At least three usable months for each
   calendar month are needed; the caption gives the number of calendar years that contributed, the first and the last. Where there is no pattern the fold says why,
-  in one of four sentences, each of them true of what the window holds: "Fewer than 3 years in view" when the window holds the first day of fewer than 36 months;
+  in one of five sentences, each of them true of the series or of what the window holds: "Fewer than 3 years in view" when the window holds the first day of fewer than 36 months;
   "A monthly value in view or within six months of it is at or below zero" when a monthly value (for a daily series, the mean of a month) in the window or in the six
   months on each side of it is at or below zero, because a ratio to a level has no meaning there and leaving those months out would leave an index that rests on the
   months above zero only (a daily price below zero inside a month whose mean is above zero does not stop the pattern: it is made of monthly means); "A calendar
   month has fewer than 3 usable values in view" when the window is long enough and no month is at or below zero but some calendar month has fewer than three usable
   months (the six months at each end of the window that the series does not carry, months with no value, a daily series' months with fewer than 10 quotes, and
   the runs of identical annual values are what makes a month unusable); and "Not for annual series". A deviation from a trend or an average (the two freight indicators
-  of the price explorer) crosses zero and has none: the fold says "Not for a deviation from a trend or an average, which crosses zero", by the rule that also
+  of the price explorer) crosses zero and has none: the fold says "Not for a deviation from a trend or an average, which crosses zero" (the fifth sentence), by the rule that also
   withholds its volatility and the Index to 100. The
   method assumes the seasonal effect is stable over the window: over a few years one unusual year can dominate a month, and a pattern is not a forecast. An annual
   series has none. Why this and not the simpler ratio of each month to the mean of its calendar year: that ratio mixes the trend of the year into the pattern (in a
@@ -1965,8 +1964,7 @@ totals of the series by year are the same for every country: they are in one fil
   chart does not join either) is a break, and nothing is filled in. The tile prints the nearest percent, and one decimal below 10 percent ("23%", "8.4%"), under the
   words "monthly returns" or "daily returns" with the dates of the first and of the last observation used. It prints "—", and says why, for an annual series and for a
   deviation from a trend or an average (which crosses zero): "not for this series"; for a window that holds a price at or below zero, since the log return of such a
-  price does not exist (the WTI spot price of 20 April 2020 is negative: every window that holds that day has no figure, and the window that starts after it has one;
-  the Thai rice file records some months as zero, and the windows that hold them have none either); and for a window with fewer than 12 returns. The series is the one shown: a price converted to a unit moves by a constant, so its log returns do not
+  price does not exist (the WTI spot price of 20 April 2020 is negative: every window that holds that day has no figure, and the window that starts after it has one; a month without a value, as Thai 25% rice has from February to June 2008, is a break and not a zero: no return is taken across it, and a window that holds it has a figure when it holds twelve returns or more); and for a window with fewer than 12 returns. The series is the one shown: a price converted to a unit moves by a constant, so its log returns do not
   change, but a price converted to a currency has the returns of the converted months, and its own figure. Why one figure of the window and not a rolling line: a line
   of the volatility would need a third unit, a percentage axis, on a chart that already holds two price axes; the one figure is defined in the same way for a monthly and
   for a daily series and changes with the window (a year, or the whole series). A monthly series is made of monthly averages,
@@ -2096,8 +2094,7 @@ totals of the series by year are the same for every country: they are in one fil
   systematic way." and "For material not attributed to the IMF, users should obtain permission directly from the respective third-party copyright holder." The credit line is the
   IMF's own form: "Source: International Monetary Fund, Primary Commodity Price System (PCPS), https://data.imf.org/en/datasets/IMF.RES:PCPS" (the full line is in the About window; the registry names the publisher and the
   dataset, and the source line of a chart names "IMF Primary Commodity Price System (PCPS)"). *No scheduled request, and no download.* The page does not define "bulk" or "systematic", and the atlas does not read them for the IMF. The owner was
-  asked on 1 December 2026 whether one request a month, credited, is acceptable and has not answered: a choice made without the owner, listed in `PROGRESS.md`, is that no job
-  asks the IMF for anything (no script of the repository makes a request to an IMF host). A person asks the IMF's data service once, saves
+  asked on 1 December 2026 whether one request a month, credited, is acceptable and has not answered: a choice made without the owner, listed in `PROGRESS.md`, is that no job asks the IMF's data service for these series (no script of the repository makes a request to an IMF host; IMF PortWatch, a different service of the IMF whose data sit on another host, is read every week under the owner's decision of 25 November 2026). A person asks the IMF's data service once, saves
   the answer, and reads it with `imf_pcps.py --from-file` (`docs/UPDATING.md`); the command refuses an answer of another shape, one that returns less than the cache already holds
   or one that moves a month by more than half. The four series therefore stand at the month of the answers saved on 1 December 2026, and are marked late by the page, like any
   monthly series, from the 15th of the second month after their last; nothing is recorded in the status file for them. The robots files were tried on 1 December 2026 and none

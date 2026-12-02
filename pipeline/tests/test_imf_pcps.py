@@ -580,7 +580,7 @@ class Uranium(unittest.TestCase):
     """The IMF's uranium is the Nuexco restricted price. Its comparison with the "Uranium industry spot price" of the Australian Resources and Energy Quarterly
     (sheet 22, the method of the atlas's own check) is made only where that workbook is on the machine: it is third-party content and is not in the repository."""
 
-    WORKBOOK = "/home/user/commodity-flows-atlas/raw/australia/disr-req/resources-and-energy-quarterly-december-2025-historical-data.xlsx"
+    WORKBOOK = os.path.join(ROOT, "raw", "australia", "disr-req", "resources-and-energy-quarterly-december-2025-historical-data.xlsx")
     SHEET, DATE_COLUMN, VALUE_COLUMN = "22", 5, 15
 
     @classmethod

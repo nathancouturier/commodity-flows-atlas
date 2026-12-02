@@ -314,31 +314,47 @@ const plain = (text) => [...CONTROL_LABELS, AVERAGE_WORDS].reduce((t, l) => t.sp
 
 // ------------------------------------------------------------------ the sentences of the price explorer's own files
 
+/** The verbs that start the name of a control, and may start no sentence: the list of the shared rules does not hold them. */
+const NAME_VERBS = ['Add', 'Back', 'Clear', 'Close', 'Remove', 'Search', 'Sort', 'Rebase', 'Skip', 'Pick', 'Choose', 'Click', 'Hover', 'Touch', 'Drag', 'Use', 'Try', 'Show', 'Open', 'Look'];
+/**
+ * More verbs an interface plausibly uses to give an instruction, which neither list above holds. The rule knows the verbs of its lists and no
+ * others: a text that starts with a verb that is in none of them passes, so a verb that turns up in a sentence is added here. Not every verb can be
+ * on the list: one that is also the name of a control or a plain noun in a true statement would flag the explorer's own words.
+ */
+const MORE_VERBS = ['Wait', 'Move', 'Navigate', 'Retry', 'Refresh', 'Expand', 'Collapse', 'Apply', 'Enable', 'Disable', 'Keep', 'Let'];
+const VERBS = new Set([...NAME_VERBS, ...MORE_VERBS, ...IMPERATIVE_STARTS]);
+const capital = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
+const firstWord = (s) => capital(/^[A-Za-z]+/.exec(s)?.[0]);
+
 /**
  * The texts a component can print: its string literals, its template strings (an expression inside a template is read as X) and the text between
  * JSX tags, found with the TypeScript parser that the project type checks with, so that an apostrophe inside a sentence, a template inside a
  * template or a `>` of an expression does not put the scan out of step (a scan by regular expression lost the title of the price board's rows
- * that way). A string that only names something for the code is left out: an import path, the key of a property, a key of the keyboard
- * compared with `e.key` or named in a `case`. Only a text that starts with a capital letter is kept: a class name, an id or a unit in lower
- * case is not a sentence. A control's own label is a name, not a sentence: the labels below are the exact names of buttons and fields, and
- * every other text is read by the rules of the Guide.
+ * that way). A string that only names something for the code is left out: an import path, the key of a property that holds no space (a key that
+ * reads as words is printed when the object is listed, so it is read), a key of the keyboard compared with `e.key` by `===`, `!==`, `==` or `!=`
+ * or named in a `case` (an expression such as `'Choose ' + e.key` is a sentence). A text is kept when it starts with a capital word (followed by a
+ * space, a comma, a colon, a semicolon, a full stop, a question or exclamation mark, or the end), or with a sign before its first word
+ * ("· click a marker to open the event"), or when it is in lower case, has at least two words and its first word, capitalised, is a verb of the
+ * lists: a class name, an id or a unit in lower case is not a sentence, and none of the explorer's class lists or ids starts with such a verb.
+ * A control's own label is a name, not a sentence: the allowance names the exact names of buttons and fields, and every other text is read by the
+ * rules of the Guide.
  */
 function printedLiterals(src, file = 'component.tsx') {
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const out = new Set();
   const add = (text) => {
     const s = text.replace(/\s+/g, ' ').trim();
-    if (/^[A-Z][A-Za-z]*( |$)/.test(s)) out.add(s);
+    if (/^[A-Z][A-Za-z]*([ ,:;.?!]|$)/.test(s) || /^[^\w\s]+\s*[A-Za-z]+ /.test(s) || (/^[a-z]+ \S/.test(s) && VERBS.has(firstWord(s)))) out.add(s);
   };
   const namesAKey = (n) => {
     const p = n.parent;
     if (ts.isCaseClause(p)) return true;
-    return ts.isBinaryExpression(p) && /\.key$/.test((p.left === n ? p.right : p.left).getText(sf));
+    return ts.isBinaryExpression(p) && ['===', '!==', '==', '!='].includes(p.operatorToken.getText(sf)) && /\.key$/.test((p.left === n ? p.right : p.left).getText(sf));
   };
   const walk = (n) => {
     if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) return;
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
-      if (!namesAKey(n) && !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)) add(n.text);
+      if (!namesAKey(n) && !(ts.isPropertyAssignment(n.parent) && n.parent.name === n && !/\s/.test(n.text))) add(n.text);
     } else if (ts.isTemplateExpression(n)) add(n.head.text + n.templateSpans.map((s) => `X${s.literal.text}`).join(''));
     else if (ts.isJsxText(n)) add(n.text);
     ts.forEachChild(n, walk);
@@ -346,75 +362,147 @@ function printedLiterals(src, file = 'component.tsx') {
   walk(sf);
   return [...out];
 }
-/** The parts of a text that each start a statement: its sentences, and what follows a middle dot inside one ("Shown now · click to remove"). */
-const statementsOf = (text) => sentencesOf(text).flatMap((s) => s.split(' · ')).map((s) => s.trim()).filter(Boolean);
-const capital = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
+/**
+ * The parts of a text that each start a statement: its sentences, and inside one what follows a middle dot ("Shown now · click to remove"), a
+ * colon or a semicolon ("... months the source estimates: hover them."), a dash with a space on each side ("Zoomed - drag to move") or a comma
+ * ("The chart is empty, add a series"); a sign before the first word of a part is not its first word. A part after a comma that starts with a verb
+ * of the lists is read as an instruction, so a noun spelled like a verb after a comma ("... the range, close to the end") would be flagged
+ * wrongly; none of the explorer's texts has one, and the day one does, the split at commas is the line to drop.
+ */
+const statementsOf = (text) => sentencesOf(text).flatMap((s) => s.split(/ · |[:;,] | [-–—] /)).map((s) => s.replace(/^[^A-Za-z]+/, '').trim()).filter(Boolean);
+/** The names of controls: the sort button's label starts with the name of the control ("Sort", a verb of the list) and states its direction. */
 const CONTROL_NAMES = new Set(['Go', 'Clear', 'Add series', 'Back to chart', 'Sort by', 'Close price explorer', 'Close the price board', 'Remove X', 'Search price series']);
 /**
- * The line under the explorer's chart, in its two forms (a touch screen, a mouse). The owner decided that the lines under the charts stay
- * as they are, under the charts of the passage pages and of the price drawer (PROGRESS.md, "Decisions of the owner", "Lines under the
- * charts"): the rule against a sentence that tells the visitor what to do does not cover these two, and only these two.
+ * The lines under the explorer's chart: the line of the chart in its two forms (a touch screen, a mouse), and the end of the line above it,
+ * which lists the kinds of events drawn on the chart. The owner decided that the lines under the charts stay as they are, under the charts
+ * of the passage pages and of the price drawer (PROGRESS.md, "Decisions of the owner", "Lines under the charts"): the rule against a
+ * sentence that tells the visitor what to do does not cover these three, and only these three. All three are as the thirteenth release
+ * shows them.
  */
-const CHART_LINES = new Set(['Touch the chart to read values · the range buttons zoom', 'Drag to zoom · double-click resets · Esc closes']);
-/** verbs that start the name of a control, and may start no sentence: the helper's list does not hold them */
-const NAME_VERBS = ['Add', 'Back', 'Clear', 'Close', 'Remove', 'Search', 'Sort', 'Rebase', 'Skip', 'Pick', 'Choose', 'Click', 'Hover', 'Touch', 'Drag', 'Use', 'Try', 'Show', 'Open', 'Look'];
+const EVENTS_LINE = '· click a marker to open the event';
+const CHART_LINES = new Set(['Touch the chart to read values · the range buttons zoom', 'Drag to zoom · double-click resets · Esc closes', EVENTS_LINE]);
+
+/**
+ * The one rule of the explorer's texts, used by the test of the four files and by the test of the scan: the texts of a source that tell the
+ * visitor what to do, each with its reason. A text breaks the rule when `breaks` of the shared rules finds something in it (a sentence that starts
+ * with a verb of the shared list, a second person, a forbidden phrase), or when a statement of it starts with a verb of NAME_VERBS, MORE_VERBS or
+ * the shared list; the statements are the sentences and the parts after a middle dot, a colon, a semicolon, a dash or a comma (see statementsOf).
+ * `allowed` is the set of texts that pass unread: the names of controls, and in the price drawer the lines under its chart.
+ */
+function instructionsIn(src, file, allowed = new Set()) {
+  const found = [];
+  for (const t of printedLiterals(src, file)) {
+    if (allowed.has(t)) continue;
+    for (const b of breaks(t, { digits: true })) found.push({ text: t, reason: b });
+    for (const s of statementsOf(t)) {
+      const first = firstWord(s);
+      if (VERBS.has(first)) found.push({ text: t, reason: `a statement starting with the verb ${first}: ${s}` });
+    }
+  }
+  return found;
+}
 
 test('no sentence that the price explorer prints, in a label, a title, a message or a line of text, tells the visitor what to do', () => {
   const files = ['PriceDrawer.tsx', 'PriceBoard.tsx', 'PriceUnits.tsx', 'SeasonalFold.tsx'];
+  // the four are the components of the explorer: a component added to it is named Price... or Seasonal... and joins the list (PriceFigure.tsx is the
+  // key figure of a commodity page, outside the explorer)
+  const inFolder = fs.readdirSync(new URL('../src/components/', import.meta.url)).filter((n) => /^(Price|Seasonal).*\.tsx$/.test(n) && n !== 'PriceFigure.tsx');
+  assert.deepEqual([...files].sort(), inFolder.sort(), 'every component of the explorer is read');
   let seen = 0;
   for (const f of files) {
-    for (const t of printedLiterals(read(`../src/components/${f}`), f)) {
-      seen++;
-      if (CONTROL_NAMES.has(t)) continue;
-      if (f === 'PriceDrawer.tsx' && CHART_LINES.has(t)) continue;
-      assert.deepEqual(breaks(t, { digits: true }), [], `${f}: ${t}`);
-      // every sentence of the text, and every part after a middle dot, not only its first word
-      for (const s of statementsOf(t)) {
-        const first = capital(/^[A-Za-z]+/.exec(s)?.[0]);
-        assert.ok(!NAME_VERBS.includes(first) && !IMPERATIVE_STARTS.includes(first), `${f}: a statement starting with the verb ${first}: ${t}`);
-      }
-    }
+    const src = read(`../src/components/${f}`);
+    seen += printedLiterals(src, f).length;
+    const allowed = new Set([...CONTROL_NAMES, ...(f === 'PriceDrawer.tsx' ? CHART_LINES : [])]);
+    assert.deepEqual(instructionsIn(src, f, allowed), [], `${f} prints a text that tells the visitor what to do`);
   }
   assert.ok(seen > 150, `${seen} literals read`);
   // the names that the allowance holds are printed as the names of controls
   const drawer = read('../src/components/PriceDrawer.tsx');
   for (const n of ['Add series', 'Close price explorer', 'Remove ${d.meta.name}', 'Search price series']) assert.ok(drawer.includes(n), `${n} is a name in PriceDrawer.tsx`);
   assert.ok(read('../src/components/PriceBoard.tsx').includes('Back to chart'));
-  // the two lines under the chart are printed once, in the one element under the chart, and nowhere else in the four files
+  // the lines under the chart are printed once, in the two elements under the chart, and nowhere else in the four files
   for (const line of CHART_LINES) {
-    assert.equal(drawer.split(`'${line}'`).length - 1, 1, `"${line}" is printed once in PriceDrawer.tsx`);
+    assert.equal(drawer.split(line === EVENTS_LINE ? `<span>${line}</span>` : `'${line}'`).length - 1, 1, `"${line}" is printed once in PriceDrawer.tsx`);
     for (const f of files.slice(1)) assert.ok(!read(`../src/components/${f}`).includes(line), `${f} does not print "${line}"`);
   }
   assert.match(drawer, /<div class="pd-hint">\{TOUCH \? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'\}<\/div>/, 'the line under the chart, as the thirteenth release shows it');
-  // the sentences the reviewer found, and the rule that finds them
+  assert.match(drawer, /<div class="pd-hint pd-kinds">\s*<span>Events:<\/span>[\s\S]{0,400}?<span>· click a marker to open the event<\/span>\s*<\/div>/, 'the line of the kinds of events, under the chart');
+  // the sentences the explorer used to print, and the rule that finds them
   for (const old of ['Use "Add series" to chart another commodity.', 'Not a date. Try 2008, Q3 2008, Mar 2008 or 14 Mar 2008', 'Hover the chart, or type a year, a quarter, a month or a day to read the exact value.', 'Pick a price series to begin.', 'Click to remove from the chart', 'Show statistics for this series']) {
     assert.ok(breaks(old, { digits: true }).length > 0, `the rule sees: ${old}`);
   }
-  for (const f of files) for (const old of ['Use "Add series"', 'Try 2008', 'Hover the chart, or type', 'series max: remove one', 'Click to remove']) assert.ok(!read(`../src/components/${f}`).includes(old), `${f} no longer prints "${old}"`);
+  for (const f of files) for (const old of ['Use "Add series"', 'Try 2008', 'Hover the chart, or type', 'series max: remove one', 'Click to remove', 'estimates: hover them']) assert.ok(!read(`../src/components/${f}`).includes(old), `${f} no longer prints "${old}"`);
 });
 
-test('the scan of the explorer\'s texts sees a template string, the second sentence of a text and what follows a middle dot', () => {
-  const flagged = (src) => {
-    const out = [];
-    for (const t of printedLiterals(src, 'sample.tsx')) {
-      if (breaks(t, { digits: true }).length) out.push(t);
-      else if (statementsOf(t).some((s) => [...NAME_VERBS, ...IMPERATIVE_STARTS].includes(capital(/^[A-Za-z]+/.exec(s)?.[0])))) out.push(t);
-    }
-    return out;
-  };
+test('the scan of the explorer\'s texts sees a template string, the second sentence of a text, what follows a sign or a dash, a lower-case text and a verb of every list', () => {
+  const flagged = (src, allowed) => [...new Set(instructionsIn(src, 'sample.tsx', allowed).map((f) => f.text))];
+  const once = (src, text) => assert.deepEqual(flagged(src), [text], src);
+  const none = (src) => assert.deepEqual(flagged(src), [], src);
   // the title of the price board's rows as it was: a template string after another one on the same line, which a scan by regular expression lost
   const row = 'const a = <th class={`pb-num ${c.cls}`}><button title={`Open ${m.name} on the chart · ${sourceLabel(m.s)}`}>{m.name}</button></th>;';
   assert.deepEqual(flagged(row), ['Open X on the chart · X']);
   assert.deepEqual(flagged(row.replace('`Open ', '`Opens ')), []);
+  // a string literal and a text between tags
+  once("const m = { title: 'Pick a series' };", 'Pick a series');
+  // a template string with nothing to fill in
+  once('const m = `Pick a series`;', 'Pick a series');
+  once('const a = <p>Pick a series</p>;', 'Pick a series');
   // an instruction that is not the first sentence of its text, with a verb that only the list of control names holds
-  assert.deepEqual(flagged("const m = 'The chart holds no series. Add one from the list.';"), ['The chart holds no series. Add one from the list.']);
-  assert.deepEqual(flagged("const m = 'The chart holds no series: one is added from the list.';"), []);
-  // an instruction after a middle dot, in lower case
-  assert.deepEqual(flagged('const a = <div>Shown now · click to remove</div>;'), ['Shown now · click to remove']);
+  once("const m = 'The chart holds no series. Add one from the list.';", 'The chart holds no series. Add one from the list.');
+  none("const m = 'The chart holds no series: one is added from the list.';");
+  // the reason names the verb
+  assert.match(instructionsIn("const m = 'The chart holds no series. Add one from the list.';", 'sample.tsx')[0].reason, /verb Add/);
+  // an instruction after a middle dot, in lower case: one with a verb of the list of control names, one with a verb that only the shared list holds
+  once('const a = <div>Shown now · click to remove</div>;', 'Shown now · click to remove');
+  once('const a = <div>Shown now · remove it</div>;', 'Shown now · remove it');
+  once('const a = <div>Shown now · scroll to read</div>;', 'Shown now · scroll to read');
+  // an instruction after a colon or a semicolon inside a sentence, and the statement that took its place
+  once('const a = <div>Amber bands mark months the source estimates: hover them.</div>;', 'Amber bands mark months the source estimates: hover them.');
+  once('const a = <div>Grey bands mark the years; hover one to read it.</div>;', 'Grey bands mark the years; hover one to read it.');
+  none('const a = <div>Amber bands mark months the source estimates; the row under the chart names the one under the pointer.</div>;');
+  // an instruction after a dash with a space on each side: a hyphen, an en dash, an em dash
+  once("const m = 'Zoomed - drag to move';", 'Zoomed - drag to move');
+  once("const m = 'Zoomed – drag to move';", 'Zoomed – drag to move');
+  once("const m = 'Zoomed — drag to move';", 'Zoomed — drag to move');
+  none("const m = 'Zoomed in, 12-month average';");
+  // a second person is a break of the shared rules, whatever its place in the text
+  once("const m = 'The chart lets you zoom';", 'The chart lets you zoom');
+  // an instruction after a comma
+  once("const m = 'The chart is empty, add a series';", 'The chart is empty, add a series');
+  // a capital first word followed by a comma, a colon, a full stop or the end
+  once("const m = 'Click, then drag';", 'Click, then drag');
+  once("const m = 'Click: then drag';", 'Click: then drag');
+  once("const m = 'Click.';", 'Click.');
+  once("const m = 'Click';", 'Click');
+  once("const m = 'Ascending: switch to descending';", 'Ascending: switch to descending');
+  none("const m = 'Direction: ascending';");
+  // a lower-case text of at least two words that starts with a verb is read; a class list, an id, a lone word and a text that starts with another word are not
+  once('const a = <span>click a marker to open it</span>;', 'click a marker to open it');
+  none("const a = <span class=\"pd-hint pd-kinds\">a marker opens its event</span>; const b = 'open'; const c = 'pb-open x'; const d = 'opening a marker';");
+  // a text that starts with a sign and not with a capital letter is read too: the one such line of the explorer passes by its allowance, not unseen
+  once('const a = <span>· click a marker to open the event</span>;', '· click a marker to open the event');
+  none('const a = <span class="pd-hint pd-kinds">· a marker opens its event</span>;');
   // an apostrophe in a text between tags does not hide the string that follows it
-  assert.deepEqual(flagged("const a = <p>The World Bank's sheet<b title={'Pick a series'}>x</b></p>;"), ['Pick a series']);
-  // what only names something for the code is not a text: a key of the keyboard, the key of a property, an import
-  assert.deepEqual(flagged("import x from 'Open/this';\nconst o = { 'Use it': 1 };\nif (e.key === 'Enter') go();\nswitch (e.key) { case 'Enter': break; }"), []);
+  once("const a = <p>The World Bank's sheet<b title={'Pick a series'}>x</b></p>;", 'Pick a series');
+  // a verb that neither the control names nor the shared list hold is read through the third list, and a verb that no list holds passes
+  once("const m = 'Wait for the chart to load';", 'Wait for the chart to load');
+  once("const m = 'switch to descending';", 'switch to descending');
+  none("const m = 'Await the chart';");
+  // what only names something for the code is not a text: a key of the keyboard compared with ===, !==, == or !=, a case label, the key of a property that holds no space, an import
+  none("import x from 'Open this/file';\nexport { y } from 'Open this/file';\nconst o = { Open: 1, 'Pick': 2 };\nif (e.key === 'Enter') go();\nif (e.key !== 'Enter' || 'Escape' == e.key || e.key != 'Press') go();\nswitch (e.key) { case 'Enter': break; }");
+  none("const o = { 'Open': 1, 'Pick': 2 };");
+  // what is printed by an expression, or by a key that reads as words, is a text
+  once("const m = 'Choose a ' + e.key;", 'Choose a');
+  once("const o = { 'Pick a series': 1 };", 'Pick a series');
+  // the allowance: a text passes unread only when it is named
+  const line = 'const a = <span>· click a marker to open the event</span>;';
+  assert.deepEqual(flagged(line, new Set(['· click a marker to open the event'])), []);
+  assert.deepEqual(flagged(line, new Set()), ['· click a marker to open the event']);
+  // the allowance is the exact text: a longer text that holds an allowed one, or the same words in another case, is read
+  assert.deepEqual(flagged('const a = <span>· click a marker to open the event now</span>;', new Set(['· click a marker to open the event'])), ['· click a marker to open the event now']);
+  assert.deepEqual(flagged("const m = 'Clear the field';", new Set(['Clear'])), ['Clear the field']);
+  assert.deepEqual(flagged("const m = 'Add Series';", new Set(['Add series'])), ['Add Series']);
+  assert.deepEqual(flagged(line), ['· click a marker to open the event']);
 });
 
 test('the 12-month average is described as the line is drawn: twelve calendar months for a monthly series, 365 days for a daily one', () => {

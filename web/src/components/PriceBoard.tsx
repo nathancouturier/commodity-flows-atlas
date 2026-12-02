@@ -149,7 +149,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
               </option>
             ))}
           </select>
-          <button class="tc-btn" onClick={() => setSort({ ...sort, dir: sort.dir === 1 ? -1 : 1 })} aria-label={sort.dir === 1 ? 'Ascending: switch to descending' : 'Descending: switch to ascending'}>
+          <button class="tc-btn" onClick={() => setSort({ ...sort, dir: sort.dir === 1 ? -1 : 1 })} aria-label={sort.dir === 1 ? 'Ascending order' : 'Descending order'}>
             {sort.dir === 1 ? '↑' : '↓'}
           </button>
         </label>

@@ -121,7 +121,8 @@ export function stepRange(scale) {
  * is not a value that is gone, in a series that is not a deviation, when a later value of the last commit is not 0: the World Bank's sheet
  * of prices writes 0 where it has no quotation (build_prices.py reads it as a missing value), and a price is never 0; a deviation series
  * is 0 at times, and its zero is a value. The zeros at the end of a series are counted like any value, so that this rule never lets a
- * series lose its last months.
+ * series lose its last months. The rule holds because no price series of the atlas carries a true zero: a series that can be 0 without
+ * being a deviation (a share, a spread) has to join the exception when it is added.
  */
 function compareShape(rel, before, after, unit) {
   if (before.freq !== after.freq) return [`${rel}: the frequency changed from ${before.freq} to ${after.freq}`];

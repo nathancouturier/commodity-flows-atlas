@@ -75,8 +75,7 @@ repository, and the owner must watch it to be notified.
   to less than half, a folder of 10 or more files that lost more than a tenth of them;
 - a price series whose shape broke: its frequency changed, its days are not one per value in increasing order, or a
   value of the last commit is gone (a hole, or a series that now ends earlier; a 0 of a price series is not a value: the World Bank's sheet writes 0 where it has no
-  quotation and the builder reads it as a missing value, so a 0 that becomes a hole is not refused, unless the series is a deviation or the 0 stands
-  after the last value of the series that is not 0: the end of a series is never given up by this rule). This is the only test of the two
+  quotation and the builder reads it as a missing value, so a 0 that becomes a hole is not refused, unless the series is a deviation or the 0 stands after the last value of the series that is not 0: the end of a series is never given up by this rule. The rule rests on the fact that no price series of the atlas holds a true zero: a series that can be 0 without being a deviation, such as a share or a spread, has to be added to the exception when it is added to the atlas). This is the only test of the two
   series whose unit is a deviation (`igrea-m`, % deviation from trend; `gscpi-m`, standard deviations from average:
   the unit is read in `data/prices/index.json`): they cross zero, so a move is not proportional to their level, and
   their past months can be revised;
@@ -90,8 +89,7 @@ repository, and the owner must watch it to be notified.
   half, and, for a daily or monthly series, a new value that moves in one step further than the series itself has
   ever moved in one step: the range is ×0.5 to ×1.5 for a quiet series, widened to the largest one-step move of its
   history raised to the third power, and never wider than ×0.2 to ×5, so a value ten times too large or too small is
-  always refused. Only steps between strictly positive values are tested (WTI's negative day of April 2020 and the
-  zeros of one Pink Sheet rice series in 2008 are left out, not the whole series). Annual series are tested on
+  always refused. Only steps between strictly positive values are tested (WTI's negative day of April 2020 is left out, not the whole series; a month without a value is skipped, and the step is measured between the values on each side of it). Annual series are tested on
   revisions only: a yearly price can halve.
 
 Replayed over the whole published history of the 138 series (every month, every week of the 8 daily series, every
@@ -401,7 +399,7 @@ writes has changed (it reads `raw/`).
 ### IMF Primary Commodity Prices (by hand, when a newer answer is wanted)
 
 Four monthly series of the IMF (uranium `PURAN`, cobalt `PCOBA`, palladium `PPALLA`, molybdenum `PLMMODY`; source `imf-pcps`) are read from an answer of the IMF's SDMX data
-service that **a person** asked for and saved. No script of the repository makes a request to the IMF, and no workflow reads it: the IMF's terms of use "prohibit bulk
+service that **a person** asked for and saved. No script of the repository makes a request to the IMF's data service or to any host of imf.org, and no workflow reads these series (IMF PortWatch, a different service of the IMF, has its own weekly job: see "Port traffic" below): the IMF's terms of use "prohibit bulk
 download of information by automated technology without explicit permission" and list "Copying or downloading IMF Content in any systematic way" among the uses that need
 written permission, no page read says what the two words mean, and the owner has not said whether a scheduled monthly request is acceptable. A scheduled job is not built
 until he does (the choice is listed in `PROGRESS.md`).
@@ -469,15 +467,14 @@ files do not have. From the repository root, with `raw/` on disk:
      the page. Australia's own figure for thermal coal to India (3.78 Mt, table 41 of the Resources and Energy Quarterly) is read from the workbook in `raw/`
      when it is there; the test skips itself without it;
    - `EIA_FILE_DATE` and, when the workbook is renamed, `RAW_QLD` in `pipeline/trade/extract_metcoal.py` (steps 1 and 2), and `GUARD_2024` when the extractor stops beyond 2%.
-   The cache of the export price carries its own dates (`file`, `last_updated`, the year range) and no text types them. The registry's `update`, `access` and `use` text of the two sources (`DATA_SOURCES.md`, the file name, the dates) is built from the meta file by
+   The cache of the export unit value carries its own dates (`file`, `last_updated`, the year range) and no text types them. The registry's `update`, `access` and `use` text of the two sources (`DATA_SOURCES.md`, the file name, the dates) is built from the meta file by
    `build_commodities.py` and replaces the text already in `data/sources.json`.
 5. **Rebuild and check.** `.venv/bin/python -I pipeline/commodities/build_commodities.py`, then `pipeline/common/sources_table.py` and
    `pipeline/common/notice_lists.py` (they rewrite `DATA_SOURCES.md` and the lists of `NOTICE.md`), `node web/scripts/validate-data.mjs`, and the unit suite.
    The words that describe each source under the block ("by destination as the file gives it", "by destination country") come from the definition in
    the meta file, and the test of the definitions reads it there.
-6. **Export price.** After step 2, `.venv/bin/python -I pipeline/trade/extract_metcoal.py --price` (with `--zip <path>` for a zip kept elsewhere), then
-   `.venv/bin/python -I pipeline/prices/build_prices.py --only eia-metcoal-export-a`. The first writes only `pipeline/cache/metcoal_price.json`, the annual
-   export price of metallurgical coal (series `COAL.EXPORT_PRICE.MET-TOT-TOT.A`), and never the three files of step 3; the second writes the series file and the two
+6. **Export unit value.** After step 2, `.venv/bin/python -I pipeline/trade/extract_metcoal.py --price` (with `--zip <path>` for a zip kept elsewhere), then
+   `.venv/bin/python -I pipeline/prices/build_prices.py --only eia-metcoal-export-a`. The first writes only `pipeline/cache/metcoal_price.json`, the annual export unit value of metallurgical coal (series `COAL.EXPORT_PRICE.MET-TOT-TOT.A`, which the EIA titles an export price), and never the three files of step 3; the second writes the series file and the two
    index files. The EIA's definition of the average price, a note under Table 12 of the Quarterly Coal Report (the page that report links, and the address that
    `PRICE_DEFINITION` holds), is read again at each download (the report's page first, robots file read before, one request each) and `PRICE_DEFINITION` is rewritten if the
    EIA changed it. The last year is shown as estimated, because the EIA says that the most current periods are preliminary. The extractor stops when the series is
@@ -777,10 +774,9 @@ it comes. A run that records "up to date" or "not yet" writes no rate file: the 
 header that lacks `Date`, `USD` or one of the five other currencies, fewer than 6,500 rows, a last row (the file is newest first) that is not dated 4 January 1999, a date
 twice, a value that is not a positive number, a newest rate older than the one the cache was made from, a currency with no rate in a month after its first, a month already
 in the cache that has gone or has moved by more than 0.5% (an assumption: no page read says that the ECB never revises a rate). A download that is refused or times out is a
-failure of `ecb-fx` as well, with the downloader's words. Whatever the rates do, the other sources of the job are recorded as they would have been: the rates are read in a
-step of their own (not in `rebuild()`, which restores `data/prices`), the data file is built from the cache in the same `try` that wrote the cache (when that fails, the cache and
+failure of `ecb-fx` as well, with the downloader's words. Whatever the rates do, the other sources of the job are recorded as they would have been: the rates are read apart from the prices, after them and in the same step of the workflow (not in `rebuild()`, which restores `data/prices`), the data file is built from the cache in the same `try` that wrote the cache (when that fails, the cache and
 the data file are put back as they were), and the record of `ecb-fx` is written last. The converted series of the drawer end at the last month that has a rate. After three failed
-runs in a row (the Wednesday run, the Thursday run and the next Wednesday's: each run counts, so about eight days) "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
+runs in a row (the Wednesday run, the Thursday run and the next Wednesday's: each run counts, so about seven days after the first) "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
 check says nothing about it and the About window has no row for it until it has a record.
 
 **The rates come last, and the data file heals.** `main()` fetches the Pink Sheet, the EIA files and the three freight sources, rebuilds `data/prices`, checks the late series and
