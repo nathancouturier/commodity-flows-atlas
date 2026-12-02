@@ -14,7 +14,7 @@ import { FAMILY_COLOR, TOUCH } from '../lib/format';
 import { AVERAGE_DASH, EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
 import { altsOf, convLabel, convLine, convertCurrency, convertUnit, convTitle, currencyEligible, firstRateMonth, fxClosingLine, monthLabel, rateNote, type RatesFile, type UnitsFile } from '../lib/priceUnits';
-import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, averageOf } from '../lib/priceAnalysis';
+import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, SEASON_LABEL, SEASON_NOT_ANNUAL, averageOf } from '../lib/priceAnalysis';
 import { CsvAction } from './CsvAction';
 import { loadEvents } from '../lib/freight';
 import { eventShownForAny, useAlertEvents } from '../lib/events';
@@ -1156,6 +1156,8 @@ export function PriceDrawer() {
               )}
             </div>
 
+            {ready && fs && <SeasonalBlock d={fs} color={colors[fi]} win={win} />}
+
             <div class="pd-read" aria-live="polite" ref={readBox}>
               <div class="pd-read-head">
                 <span>{hoverRows ? 'At cursor' : lookup ? `Lookup · ${lookupLabel(lookup.parsed)}` : 'Readout'}</span>
@@ -1495,6 +1497,34 @@ function windowStats(fs: LoadedSeries, win: Win) {
     max: { v: fs.v[mx]!, d: d(mx) },
     n: last - first + 1,
   };
+}
+
+type SeasonalModule = typeof import('./SeasonalFold');
+
+/**
+ * The fold "Seasonal pattern" for the focused series over the window in view: closed on load, open or closed as a state of this block
+ * alone (never stored, never in the address). The fold's body is a file of its own, read the first time the fold opens; an annual series
+ * has no pattern and the fold is a line that says so.
+ */
+function SeasonalBlock({ d, color, win }: { d: LoadedSeries; color: string; win: Win | null }) {
+  const [open, setOpen] = useState(false);
+  const [body, setBody] = useState<SeasonalModule | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!open || body || failed) return;
+    import('./SeasonalFold').then(setBody, () => setFailed(true));
+  }, [open]);
+  if (d.meta.freq === 'A') return <div class="pd-fold pd-fold-none">{SEASON_NOT_ANNUAL}</div>;
+  const Fold = body?.default;
+  return (
+    <details class="pd-fold" open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary>{SEASON_LABEL}</summary>
+      {open && failed && <div class="pdf-none">The seasonal pattern could not be loaded</div>}
+      {open && Fold && win && (
+        <Fold name={d.meta.name} color={color} x={d.x} v={d.v} freq={d.meta.freq} annual={d.meta.annual} win={win} source={sourceLabel(d.meta.s)} />
+      )}
+    </details>
+  );
 }
 
 /** What each charted price measures and when that changed, read from the source's own description. */

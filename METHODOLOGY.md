@@ -1919,6 +1919,22 @@ totals of the series by year are the same for every country: they are in one fil
   `r`, `l`, `a`); a link that asks for it where every charted series is annual is read as if it did not. There is one window, 12 months for a monthly series and 365
   days for a daily one, because one definition reads the same on both and one dashed line per series keeps a chart of three series legible. The 50-day and 200-day
   averages of trading practice are not drawn: two windows would double the lines, and a count of days means something else on a monthly series.
+  *Seasonal pattern.* The closed fold "Seasonal pattern" in the side column of the drawer shows, for the series of the focused chip over the window in view, the index
+  of each calendar month against the level of its year (100 = no seasonal effect): twelve points, January first, with a line at 100. The definition: a daily series is
+  first reduced to monthly means, over the months that hold at least 10 quotes (the other months are holes). For each month *t* whose first day lies in the window,
+  *C(t)* = (*v*(*t*−6) / 2 + *v*(*t*−5) + ... + *v*(*t*+5) + *v*(*t*+6) / 2) / 12, the centred 2 × 12-month moving average, and *r(t)* = 100 × *v(t)* / *C(t)*.
+  *C(t)* is made from the series' own months, which may lie outside the window: the window chooses which ratios are averaged, not which values are read, so that the
+  months at its edges are not lost. A month is left out when one of its 13 values is missing or is not above zero, and when its calendar year is one of the runs of
+  twelve identical monthly values that the series lists as `annual` in `data/prices/index.json` (a source that publishes one price a year). The index of a calendar
+  month is the mean of its *r(t)*; the twelve indices are then multiplied by 100 over their own mean, so that they average 100. At least three values for each calendar
+  month are needed, otherwise the fold says "Fewer than 3 years in view"; the caption gives the number of calendar years that contributed, the first and the last. The
+  method assumes the seasonal effect is stable over the window: over a few years one unusual year can dominate a month, and a pattern is not a forecast. An annual
+  series has none. Why this and not the simpler ratio of each month to the mean of its calendar year: that ratio mixes the trend of the year into the pattern (in a
+  year in which the price rises, January reads low and December high whatever the season), whereas the centred average follows the trend and leaves the season; the
+  cost is that a month needs six months of the series on each side. The pattern is computed in the browser, when the fold is opened, on the series as it is shown (a
+  ratio does not change with the unit; a series converted to a currency has its own months and so its own pattern); it is a figure of the atlas, with the words
+  "computed by the Atlas from" and the series' source, it is not in the CSV, which holds the values as published, and the fold's state is not in the address. Like the
+  12-month average it is also drawn for the eight daily EIA series, on screen only and never exported, under the credit those series carry.
 - Price indices: the 16 indices of the sheet "Monthly Indices" (World Bank, nominal US dollars,
   2010 = 100), the natural gas index and the MUV index. The header of that sheet is spread over four
   rows, so a column is found by the text above it, never by its position, and the builder refuses a

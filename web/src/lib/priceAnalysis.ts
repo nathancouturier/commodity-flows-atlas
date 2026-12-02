@@ -114,3 +114,93 @@ export function averageOf(d: LoadedSeries): LoadedSeries | null {
     gaps: averageGaps(d.x, avg, d.gaps),
   };
 }
+
+// ---------------------------------------------------------------- the seasonal pattern
+
+/** A calendar month needs this many values (one a year) for its index to be drawn. */
+export const SEASON_MIN_YEARS = 3;
+/** A daily series is reduced to the means of the months that hold at least this many quotes; the other months are holes. */
+export const SEASON_MIN_QUOTES = 10;
+/** The ratio is made against the 2 x 12-month centred average: six months on each side of the month. */
+const SEASON_SIDE = 6;
+/** What the fold is called, and what it says of a series it cannot give a pattern for. */
+export const SEASON_LABEL = 'Seasonal pattern';
+export const SEASON_FEW = `Fewer than ${SEASON_MIN_YEARS} years in view`;
+export const SEASON_NOT_ANNUAL = AVG_NOT_ANNUAL;
+/** The words of the caption's definition, written once for the fold and the text under it. */
+export const SEASON_MEASURE = "index of each month against the year's level (100 = no seasonal effect)";
+
+export interface SeasonalPattern {
+  /** the index of each calendar month, January first, scaled to a mean of 100 */
+  index: number[];
+  /** the number of distinct calendar years that contributed a month */
+  years: number;
+  /** the first and the last of those years */
+  first: number;
+  last: number;
+}
+
+/**
+ * The seasonal pattern of a monthly or daily series over a window, or null when a calendar month has fewer than three values in it
+ * (and for an annual series).
+ * A daily series is first reduced to monthly means over the months with at least 10 quotes. For each month t whose first day lies in
+ * the window `win` (seconds), the ratio to the centred 2 x 12-month average is r(t) = 100 v(t) / C(t), with
+ * C(t) = (v(t-6) / 2 + v(t-5) + ... + v(t+5) + v(t+6) / 2) / 12 read from the series' own months, which may lie outside the window.
+ * A month is left out when one of those 13 values is missing or not above zero, or when its calendar year is one of `annualRuns`
+ * (years of twelve identical monthly values). The index of a calendar month is the mean of its ratios; the twelve are then
+ * multiplied by 100 over their own mean. The method assumes the seasonal effect is stable over the window.
+ */
+export function seasonalPattern(
+  x: number[],
+  v: (number | null)[],
+  freq: 'D' | 'M' | 'A',
+  annualRuns: [number, number][] | undefined,
+  win: { min: number; max: number },
+): SeasonalPattern | null {
+  if (freq === 'A') return null;
+  // the monthly values, by month number (year * 12 + month); only a value above zero stands
+  const sum = new Map<number, number>();
+  const count = new Map<number, number>();
+  for (let i = 0; i < x.length; i++) {
+    const q = v[i];
+    if (q == null) continue;
+    const k = monthOf(x[i]);
+    sum.set(k, (sum.get(k) ?? 0) + q);
+    count.set(k, (count.get(k) ?? 0) + 1);
+  }
+  const mv = new Map<number, number>();
+  for (const [k, s] of sum) {
+    const n = count.get(k)!;
+    if (freq === 'D' && n < SEASON_MIN_QUOTES) continue;
+    const m = s / n;
+    if (m > 0) mv.set(k, m);
+  }
+  const ratios: number[][] = Array.from({ length: 12 }, () => []);
+  const years = new Set<number>();
+  for (const t of mv.keys()) {
+    const year = Math.floor(t / 12);
+    const start = Date.UTC(year, t % 12, 1) / 1000;
+    if (start < win.min - 1 || start > win.max + 1) continue;
+    if (annualRuns?.some((r) => year >= r[0] && year <= r[1])) continue;
+    let c = 0;
+    let whole = true;
+    for (let k = -SEASON_SIDE; k <= SEASON_SIDE; k++) {
+      const q = mv.get(t + k);
+      if (q == null) {
+        whole = false;
+        break;
+      }
+      c += k === -SEASON_SIDE || k === SEASON_SIDE ? q / 2 : q;
+    }
+    if (!whole) continue;
+    ratios[t % 12].push((100 * mv.get(t)!) / (c / 12));
+    years.add(year);
+  }
+  if (ratios.some((r) => r.length < SEASON_MIN_YEARS)) return null;
+  const raw = ratios.map(mean);
+  const scale = 100 / mean(raw);
+  const ys = [...years];
+  return { index: raw.map((q) => q * scale), years: years.size, first: Math.min(...ys), last: Math.max(...ys) };
+}
+
+const mean = (a: number[]): number => a.reduce((s, q) => s + q, 0) / a.length;

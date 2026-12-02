@@ -1060,6 +1060,81 @@
   color: var(--ink-0);
 }
 
+/* the fold "Seasonal pattern" in the side column: a muted summary like the sources fold; closed it is one line, open it holds the drawing and its caption */
+.pd-fold {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+.pd-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink-1);
+}
+.pd-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.pd-fold > summary::before {
+  content: '\25B8  ';
+}
+.pd-fold[open] > summary::before {
+  content: '\25BE  ';
+}
+.pd-fold > summary:hover {
+  color: var(--ink-0);
+}
+.pd-fold-none {
+  color: var(--ink-3);
+}
+.pdf {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+}
+.pdf-svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  touch-action: pan-y;
+}
+.pdf-100 {
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.pdf-guide {
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+}
+.pdf-line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.pdf-dot {
+  fill: var(--c);
+}
+.pdf-dot.on {
+  stroke: var(--ink-0);
+  stroke-width: 1;
+}
+.pdf-mon {
+  fill: currentColor;
+  font-size: 8px;
+}
+.pdf-at {
+  min-height: 1.3em;
+  color: var(--ink-0);
+}
+.pdf-cap,
+.pdf-none {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
 /* notes in the main column: no series for the commodity, partial coverage */
 .pd-main > .pd-note {
   padding: 4px 8px;

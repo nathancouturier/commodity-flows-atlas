@@ -4,13 +4,15 @@
  * test's own that does not use the module. No price, no count of quotes and no number of days of a file is typed here.
  * Source tests keep the dash pattern in lib/palette.ts, the average out of the chips, the tiles and the CSV, and the drawer free of
  * browser storage.
+ * The seasonal pattern (the same module, the fold in components/SeasonalFold.tsx) is worked on made series whose pattern is built in
+ * the comments, and on the published files against a plain loop of this test's own that shares no code with the module.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { AVG_DAYS, AVG_DEFINITION, AVG_LABEL, AVG_MIN_QUOTES, AVG_MONTHS, AVG_SUFFIX, AVG_NOT_ANNUAL, averageGaps, averageOf, movingAverage12 } from '../src/lib/priceAnalysis.ts';
+import { AVG_DAYS, AVG_DEFINITION, AVG_LABEL, AVG_MIN_QUOTES, AVG_MONTHS, AVG_SUFFIX, AVG_NOT_ANNUAL, SEASON_FEW, SEASON_LABEL, SEASON_MEASURE, SEASON_MIN_QUOTES, SEASON_MIN_YEARS, SEASON_NOT_ANNUAL, averageGaps, averageOf, movingAverage12, seasonalPattern } from '../src/lib/priceAnalysis.ts';
 import { AVERAGE_DASH, isDashed } from '../src/lib/palette.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -215,6 +217,246 @@ test('hh-d: the average stands where the window holds 200 quotes or more, and no
   assert.ok(present > 0);
 });
 
+// ---------------------------------------------------------------- the seasonal pattern
+
+// A made shape: the index of each calendar month, January first. Its twelve values add to 1200, so their mean is 100.
+const SHAPE = [108, 104, 97, 92, 90, 94, 98, 101, 103, 104, 105, 104];
+/** the whole of 2018 to 2023 (72 months) and the window that holds all of them */
+const SIX = { min: month(2018, 0), max: month(2023, 11) };
+const monthsFrom = (y, n) => Array.from({ length: n }, (_, i) => month(y, i));
+const everyone = (x) => ({ min: x[0], max: x.at(-1) });
+const calendarMonth = (t) => new Date(t * 1000).getUTCMonth();
+const yearOf = (t) => new Date(t * 1000).getUTCFullYear();
+
+/**
+ * The pattern again, by plain loops over a dense array of months and none of the module's code. A month is `null` when the series has
+ * no value there (a daily series: fewer than 10 quotes); the window is read on the first day of each month.
+ */
+function reference(x, v, freq, runs, win) {
+  const ym = (t) => yearOf(t) * 12 + calendarMonth(t);
+  const first = ym(x[0]);
+  const n = ym(x.at(-1)) - first + 1;
+  const sum = new Array(n).fill(0);
+  const cnt = new Array(n).fill(0);
+  for (let i = 0; i < x.length; i++) {
+    if (v[i] == null) continue;
+    sum[ym(x[i]) - first] += v[i];
+    cnt[ym(x[i]) - first]++;
+  }
+  const m = sum.map((s, k) => (cnt[k] > 0 && (freq === 'M' || cnt[k] >= 10) && s / cnt[k] > 0 ? s / cnt[k] : null));
+  const ratios = Array.from({ length: 12 }, () => []);
+  const ys = new Set();
+  for (let t = 6; t < n - 6; t++) {
+    const k = first + t;
+    const y = Math.floor(k / 12);
+    const start = Date.UTC(y, k % 12, 1) / 1000;
+    if (start < win.min - 1 || start > win.max + 1) continue;
+    if ((runs ?? []).some(([a, b]) => y >= a && y <= b)) continue;
+    let ok = m[t] != null;
+    for (let j = t - 6; j <= t + 6; j++) if (m[j] == null) ok = false;
+    if (!ok) continue;
+    let c = m[t - 6] / 2 + m[t + 6] / 2;
+    for (let j = t - 5; j <= t + 5; j++) c += m[j];
+    ratios[k % 12].push((100 * m[t]) / (c / 12));
+    ys.add(y);
+  }
+  if (ratios.some((r) => r.length < 3)) return null;
+  const raw = ratios.map((r) => r.reduce((a, b) => a + b, 0) / r.length);
+  const scale = 100 / (raw.reduce((a, b) => a + b, 0) / 12);
+  return { index: raw.map((q) => q * scale), years: ys.size, first: Math.min(...ys), last: Math.max(...ys) };
+}
+/** the runs of calendar years of twelve identical monthly values, as the index lists them for a series */
+const runsOf = (id) => json('../../data/prices/index.json').find((s) => s.id === id)?.annual;
+const sameAs = (got, want, msg) => {
+  assert.ok(got && want, `${msg}: both give a pattern`);
+  for (let m = 0; m < 12; m++) near(got.index[m], want.index[m], `${msg}, month ${m}`);
+  assert.deepEqual([got.years, got.first, got.last], [want.years, want.first, want.last], `${msg}: the years`);
+};
+
+test('seasonal: a series that is its shape, year after year, gives the shape (and so does the ratio to a centred average that is 100 at every month)', () => {
+  // v(i) = SHAPE[i mod 12], January 2018 to December 2023. C(t) is the mean of the twelve months round t, the two ends counted
+  // half each: they are the same calendar month, so C(t) = 1200 / 12 = 100 for every t, r(t) = SHAPE[month], and the mean of the
+  // twelve indices is 100, so the scaling changes nothing.
+  const x = monthsFrom(2018, 72);
+  const v = x.map((_, i) => SHAPE[i % 12]);
+  const p = seasonalPattern(x, v, 'M', undefined, SIX);
+  assert.equal(p.index.length, 12);
+  SHAPE.forEach((q, m) => near(p.index[m], q, `month ${m}`));
+  // the months with six neighbours on each side are July 2018 to June 2023: five values for each calendar month, six years touched
+  assert.deepEqual([p.years, p.first, p.last], [6, 2018, 2023]);
+});
+
+test('seasonal: the shape times a trend is recovered within the trend\'s own distortion, and the twelve indices have a mean of 100', () => {
+  // v(i) = SHAPE[i mod 12] * (1 + 0.004 i): a rise of 0.4 percent of the first month, every month. The centred average of the shape alone is 100,
+  // that of the line 1 + 0.004 t exactly (its weights are symmetric); the shape and the line are not separable inside the window, so each
+  // ratio is off by the slope times a few months: the test holds every index to within 0.1 of the shape (it is off by 0.054 at most).
+  const x = monthsFrom(2018, 72);
+  const v = x.map((_, i) => SHAPE[i % 12] * (1 + 0.004 * i));
+  const p = seasonalPattern(x, v, 'M', undefined, SIX);
+  SHAPE.forEach((q, m) => assert.ok(Math.abs(p.index[m] - q) < 0.1, `month ${m}: ${p.index[m]} against ${q}`));
+  near(mean(p.index), 100, 'the mean of the twelve indices');
+  sameAs(p, reference(x, v, 'M', undefined, SIX), 'against the plain loops');
+});
+
+test('seasonal: a constant series gives 100 for every month', () => {
+  const x = monthsFrom(2018, 72);
+  const p = seasonalPattern(x, x.map(() => 7.5), 'M', undefined, SIX);
+  for (const q of p.index) near(q, 100, 'constant');
+});
+
+test('seasonal: a calendar month needs three values: two years in the window give no pattern, three do', () => {
+  const x = monthsFrom(2018, 72);
+  const v = x.map((_, i) => SHAPE[i % 12]);
+  // a window of two calendar years (2020 and 2021): two months of each kind. Their neighbours are outside the window, and used.
+  assert.equal(seasonalPattern(x, v, 'M', undefined, { min: month(2020, 0), max: month(2021, 11) }), null);
+  const three = seasonalPattern(x, v, 'M', undefined, { min: month(2020, 0), max: month(2022, 11) });
+  assert.ok(three, 'three calendar years');
+  assert.deepEqual([three.years, three.first, three.last], [3, 2020, 2022]);
+  assert.equal(SEASON_MIN_YEARS, 3);
+  assert.equal(SEASON_FEW, 'Fewer than 3 years in view');
+});
+
+test('seasonal: the margins are read outside the window: one calendar year of an eight-year series gives no pattern, the whole series gives one', () => {
+  const x = monthsFrom(2016, 96);
+  const v = x.map((_, i) => SHAPE[i % 12] * (1 + 0.002 * i));
+  // inside the window of 2020 each calendar month has one value, which is far from three; its ratios still use 2019 and 2021
+  assert.equal(seasonalPattern(x, v, 'M', undefined, { min: month(2020, 0), max: month(2020, 11) }), null);
+  // a window that starts in 2016 loses its first six months and ends in 2023 with its last six: 84 months give seven values a month
+  const all = seasonalPattern(x, v, 'M', undefined, everyone(x));
+  assert.ok(all);
+  sameAs(all, reference(x, v, 'M', undefined, everyone(x)), 'the whole series');
+  // a window of the first three calendar years, whose last six months have their neighbours only in 2019, is still a pattern
+  const head = seasonalPattern(x, v, 'M', undefined, { min: month(2016, 0), max: month(2018, 11) });
+  assert.equal(head, null, '2016 has no month with six before it: the first calendar months have two values, not three');
+});
+
+test('seasonal: a month with a missing neighbour is left out, with its 12 neighbours; a value that is not above zero is a hole too', () => {
+  const x = monthsFrom(2018, 72);
+  const clean = x.map((_, i) => SHAPE[i % 12]);
+  const plain = seasonalPattern(x, clean, 'M', undefined, SIX);
+  // a value ten times too large in the middle moves the pattern; the month with no value (or 0, or below) leaves out the 13 months that read it
+  const loud = clean.slice();
+  loud[30] = 10 * loud[30];
+  const moved = seasonalPattern(x, loud, 'M', undefined, SIX);
+  assert.ok(SHAPE.some((q, m) => Math.abs(moved.index[m] - q) > 1), 'the control: the outlier is felt');
+  for (const hole of [null, 0, -5]) {
+    const v = clean.slice();
+    v[30] = hole;
+    const p = seasonalPattern(x, v, 'M', undefined, SIX);
+    assert.ok(p, `with ${hole} the calendar months still have three values`);
+    plain.index.forEach((q, m) => near(p.index[m], q, `${hole}: month ${m}`));
+  }
+  // a month the series does not carry at all is a hole as well
+  const x2 = x.filter((_, i) => i !== 30);
+  const p2 = seasonalPattern(x2, clean.filter((_, i) => i !== 30), 'M', undefined, SIX);
+  plain.index.forEach((q, m) => near(p2.index[m], q, `absent: month ${m}`));
+  // the missing neighbour is not interpolated: with 10 holes in a row no calendar month keeps three values
+  const wide = clean.slice();
+  for (let i = 20; i < 40; i++) wide[i] = null;
+  assert.equal(seasonalPattern(x, wide, 'M', undefined, SIX), null);
+});
+
+test('seasonal: a calendar year of identical monthly values is left out, and so is no neighbour of it', () => {
+  // eight years, the middle one (2019) is the same value twelve times (what a source that publishes one price a year gives)
+  const x = monthsFrom(2016, 96);
+  const v = x.map((_, i) => SHAPE[i % 12] * (1 + 0.002 * i));
+  for (let i = 36; i < 48; i++) v[i] = 90;
+  const win = everyone(x);
+  const withRun = seasonalPattern(x, v, 'M', [[2019, 2019]], win);
+  const without = seasonalPattern(x, v, 'M', undefined, win);
+  sameAs(withRun, reference(x, v, 'M', [[2019, 2019]], win), 'the year left out');
+  sameAs(without, reference(x, v, 'M', undefined, win), 'no run given');
+  assert.ok(withRun.index.some((q, m) => Math.abs(q - without.index[m]) > 1e-6), 'the run changes the pattern');
+  // the year is still read as a neighbour (the value stands) but contributes no ratio: the years touched are the others
+  assert.equal(without.years, withRun.years + 1, 'one year fewer contributes');
+  // a run that covers several years, as the file lists it: [first, last]
+  const two = seasonalPattern(x, v, 'M', [[2016, 2018]], win);
+  assert.ok(two.first >= 2019);
+});
+
+test('seasonal: a daily series is first reduced to the months that hold at least 10 quotes', () => {
+  // 28 quotes a month, each the month's shape value: the pattern is the shape. Then one month has 9 quotes at ten times the value:
+  // with 9 it is a hole (and leaves its 13 months out), with 10 it is a value and is felt.
+  const days = (cnt) => {
+    const x = [];
+    const v = [];
+    for (let i = 0; i < 72; i++)
+      for (let d = 1; d <= (i === 30 ? cnt : 28); d++) {
+        x.push(Date.UTC(2018, i, d) / 1000);
+        v.push(SHAPE[i % 12] * (i === 30 ? 10 : 1));
+      }
+    return { x, v };
+  };
+  const win = SIX;
+  const nine = days(SEASON_MIN_QUOTES - 1);
+  const ten = days(SEASON_MIN_QUOTES);
+  const p9 = seasonalPattern(nine.x, nine.v, 'D', undefined, win);
+  const p10 = seasonalPattern(ten.x, ten.v, 'D', undefined, win);
+  SHAPE.forEach((q, m) => near(p9.index[m], q, `nine quotes: month ${m} is the shape`));
+  assert.ok(SHAPE.some((q, m) => Math.abs(p10.index[m] - q) > 1), 'ten quotes: the month stands and is felt');
+  sameAs(p9, reference(nine.x, nine.v, 'D', undefined, win), 'nine');
+  sameAs(p10, reference(ten.x, ten.v, 'D', undefined, win), 'ten');
+  assert.equal(SEASON_MIN_QUOTES, 10);
+  // the means are of the quotes that exist: a null quote is not counted, so a month of 10 days with one null has 9
+  const holey = days(SEASON_MIN_QUOTES);
+  const at = holey.x.findIndex((t) => t === Date.UTC(2018, 30, 1) / 1000);
+  holey.v[at] = null;
+  const ph = seasonalPattern(holey.x, holey.v, 'D', undefined, win);
+  SHAPE.forEach((q, m) => near(ph.index[m], q, `ten quotes, one without a value: month ${m}`));
+});
+
+test('seasonal: an annual series has no pattern', () => {
+  assert.equal(seasonalPattern([month(2000, 0), month(2001, 0)], [1, 2], 'A', undefined, { min: 0, max: 1e10 }), null);
+  assert.equal(SEASON_NOT_ANNUAL, AVG_NOT_ANNUAL);
+});
+
+test('seasonal: hh-m, ttf-m, wheat-hrw-m and copper-m over windows of whole calendar years equal the plain loops, and nothing is typed', () => {
+  for (const id of ['hh-m', 'ttf-m', 'wheat-hrw-m', 'copper-m']) {
+    const doc = json(`../../data/prices/${id}.json`);
+    const { x, v } = loadFile(id);
+    const runs = runsOf(id);
+    const last = yearOf(x.at(-1)) - 1;
+    for (const [y0, y1] of [[last - 19, last], [last - 9, last], [last - 4, last - 1]]) {
+      const win = { min: month(y0, 0), max: month(y1, 11) };
+      const got = seasonalPattern(x, v, 'M', runs, win);
+      const want = reference(x, v, 'M', runs, win);
+      sameAs(got, want, `${id} ${y0} to ${y1}`);
+      near(mean(got.index), 100, `${id}: the mean of the twelve`);
+    }
+    assert.equal(doc.freq, 'M');
+  }
+});
+
+test('seasonal: hh-m over twenty whole calendar years: January and the lowest month are read from the loop, the module agrees', () => {
+  const { x, v } = loadFile('hh-m');
+  const last = yearOf(x.at(-1)) - 1;
+  const win = { min: month(last - 19, 0), max: month(last, 11) };
+  const want = reference(x, v, 'M', runsOf('hh-m'), win);
+  const got = seasonalPattern(x, v, 'M', runsOf('hh-m'), win);
+  const low = (p) => p.index.indexOf(Math.min(...p.index));
+  assert.equal(low(got), low(want), 'the month with the lowest index');
+  near(got.index[0], want.index[0], 'January');
+  // the window is twenty years of ratios whose margins are read from the file: every year of it contributes
+  assert.deepEqual([got.years, got.first, got.last], [20, last - 19, last]);
+  // the design's own reading of its window (2006 to 2025) is compared in the report as a remark, never asserted here.
+});
+
+test('seasonal: hh-d, reduced by the loop to months with at least 10 quotes, equals the module', () => {
+  const { x, v } = loadFile('hh-d');
+  const last = yearOf(x.at(-1)) - 1;
+  const win = { min: month(last - 14, 0), max: month(last, 11) };
+  sameAs(seasonalPattern(x, v, 'D', undefined, win), reference(x, v, 'D', undefined, win), 'hh-d');
+});
+
+test('seasonal: the window decides the months, the file decides the margins', () => {
+  const { x, v } = loadFile('hh-m');
+  const last = yearOf(x.at(-1)) - 1;
+  const narrow = seasonalPattern(x, v, 'M', runsOf('hh-m'), { min: month(last, 0), max: month(last, 11) });
+  assert.equal(narrow, null, 'one year of a long file: one value a month');
+  const wide = seasonalPattern(x, v, 'M', runsOf('hh-m'), { min: month(last - 4, 0), max: month(last, 11) });
+  assert.ok(wide && wide.years === 5, 'five years in the window, five contribute');
+});
+
 // ---------------------------------------------------------------- source tests
 
 const drawer = read('../src/components/PriceDrawer.tsx');
@@ -285,4 +527,60 @@ test('the module and the drawer keep nothing in the browser', () => {
   for (const [name, text] of [['priceAnalysis.ts', analysis], ['PriceDrawer.tsx', drawer]]) assert.doesNotMatch(text, /localStorage|sessionStorage|indexedDB/, `${name} stores nothing`);
   assert.doesNotMatch(analysis, /^import (?!type)/m, 'the module imports types only');
   assert.doesNotMatch(analysis, /#[0-9a-fA-F]{3,8}\b/, 'no colour literal');
+});
+
+// ---------------------------------------------------------------- the seasonal fold: source tests
+
+const foldSrc = read('../src/components/SeasonalFold.tsx');
+const block = drawer.slice(drawer.indexOf('function SeasonalBlock'), drawer.indexOf('/** What each charted price measures'));
+
+test('the fold is closed on load, its state is the block\'s own, and its body is read the first time it opens', () => {
+  assert.ok(block.length > 100, 'the block is found');
+  assert.match(block, /const \[open, setOpen\] = useState\(false\)/, 'closed to begin with');
+  assert.match(block, /<details class="pd-fold" open=\{open\} onToggle=/);
+  assert.doesNotMatch(drawer, /<details[^>]*\sopen[\s>]/, 'no details element is born open');
+  assert.match(block, /if \(!open \|\| body \|\| failed\) return;\s*\n\s*import\('\.\/SeasonalFold'\)/, 'the file is read when the fold is open, once');
+  assert.equal(drawer.match(/import\('\.\/SeasonalFold'\)\.then/g)?.length, 1, 'one call (the type alias names the module too)');
+  assert.doesNotMatch(drawer, /from '\.\/SeasonalFold'/, 'no static import of the body');
+  assert.doesNotMatch(block, /\blazy\(/);
+  assert.match(block, /d\.meta\.freq === 'A'\) return <div class="pd-fold pd-fold-none">\{SEASON_NOT_ANNUAL\}/, 'an annual series gets one muted line');
+  assert.match(block, /\{SEASON_LABEL\}/);
+  assert.equal(SEASON_LABEL, 'Seasonal pattern');
+});
+
+test('the fold reads the focused series of the displayed list over the window in view, and sits after the statistics and before the readout', () => {
+  assert.match(drawer, /\{ready && fs && <SeasonalBlock d=\{fs\} color=\{colors\[fi\]\} win=\{win\} \/>\}/);
+  assert.match(drawer, /const fs = ready \? data\[fi\] : null;/, 'fs is of `data`, the list after units and currency');
+  assert.ok(drawer.indexOf('<SeasonalBlock d={fs}') < drawer.indexOf('<div class="pd-read"'), 'before the readout');
+  assert.ok(drawer.indexOf('aria-label="Statistics for the visible range"') < drawer.indexOf('<SeasonalBlock d={fs}'), 'after the statistics');
+  assert.doesNotMatch(block, /\bloaded[.[,)}]/, 'never the published series');
+  assert.match(block, /x=\{d\.x\} v=\{d\.v\} freq=\{d\.meta\.freq\} annual=\{d\.meta\.annual\} win=\{win\} source=\{sourceLabel\(d\.meta\.s\)\}/);
+});
+
+test('the fold is not in the address, and the pattern is not a line of the chart', () => {
+  for (const f of ['../src/lib/priceHash.ts', '../src/lib/store.ts']) assert.doesNotMatch(read(f), /season/i, `${f} knows nothing of the fold`);
+  assert.doesNotMatch(drawer.slice(drawer.indexOf('const merged'), drawer.indexOf('const hoverRows')), /seasonalPattern|SeasonalBlock/, 'no rolling seasonal line on the chart');
+  assert.doesNotMatch(drawer, /seasonalPattern/, 'the drawer computes nothing: the body does, when it is open');
+});
+
+test('SeasonalFold.tsx keeps nothing in the browser, types no colour, and describes the drawing for assistive technology without an instruction', () => {
+  assert.doesNotMatch(foldSrc, /localStorage|sessionStorage|indexedDB/);
+  assert.doesNotMatch(foldSrc, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/, 'no colour literal: the series colour is a prop');
+  assert.match(foldSrc, /style=\{\{ '--c': p\.color \}\}/);
+  assert.match(foldSrc, /role="img" aria-label=\{label\}/);
+  assert.match(foldSrc, /<p class="sr-only">\{pat\.index\.map\(/, 'the twelve values in words');
+  assert.match(foldSrc, /highest \$\{MON\[top\]\}.*lowest \$\{MON\[bottom\]\}/, 'the label names the highest and the lowest month');
+  assert.doesNotMatch(foldSrc, /\b(click|tap|press|hover over|use)\b/i, 'no sentence that tells the visitor what to do');
+  assert.match(foldSrc, /computed by the Atlas from \{p\.source\}/);
+  assert.match(foldSrc, /\{SEASON_MEASURE\}/);
+  assert.match(foldSrc, /return <div class="pdf-none">\{SEASON_FEW\}<\/div>/);
+  assert.equal(SEASON_MEASURE, "index of each month against the year's level (100 = no seasonal effect)");
+  assert.doesNotMatch(foldSrc, /^import (?!type)[^\n]*from '\.\.\/lib\/(?!priceAnalysis)/m, 'the body reads the pattern from the module and nothing else');
+});
+
+test('the seasonal pattern keeps the module free of storage and colour, and its constants are written once', () => {
+  assert.doesNotMatch(analysis, /localStorage|sessionStorage|indexedDB/);
+  assert.doesNotMatch(analysis, /#[0-9a-fA-F]{3,8}\b/);
+  assert.doesNotMatch(block, /Fewer than|\(100 = no seasonal effect\)/, 'the words are the module\'s');
+  assert.doesNotMatch(foldSrc, /Fewer than|\(100 = no seasonal effect\)/);
 });
