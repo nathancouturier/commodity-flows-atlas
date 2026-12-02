@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmdirSync, statSync, u
 import path from 'node:path';
 import { DOC } from '../src/lib/links.ts';
 import { commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, firstSentence, namesHeldSource, pageTitle, passageFacts, passageWhy, proseCredit, routeFacts, routesList, routeTitle, sourceReason, uniqueSlugs, vesselFacts } from '../src/lib/pageFacts.ts';
-import { readTokens, siteName } from './site-build.mjs';
+import { canonicalOf, readTokens, siteName } from './site-build.mjs';
 
 /**
  * Why a page or a figure is missing. `rule` and `host` are what the licence rule and the event-host rule leave out on purpose; the others are losses (a
@@ -105,8 +105,7 @@ function siteContext(site) {
   if (!Array.isArray(site.sources)) throw new Error('data/sources.json cannot be read');
   const name = siteName(site.html);
   const tags = site.html.match(/<link\b[^>]*>/gi) ?? [];
-  const canonicalTag = tags.find((t) => /\brel\s*=\s*"canonical"/i.test(t));
-  const canonical = canonicalTag ? attr(canonicalTag, 'href') : undefined;
+  const canonical = canonicalOf(site.html);
   if (!canonical || !/^https:\/\/[^/]+\/(?:.*\/)?$/.test(canonical)) throw new Error('no canonical address ending in a slash in index.html');
   const icons = tags
     .filter((t) => /\brel\s*=\s*"(?:icon|apple-touch-icon)"/i.test(t))
@@ -183,13 +182,15 @@ export function renderSitemap(root, urls) {
 const fromRoot = (href, up = '../../') => (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(href) ? href : `${up}${href.replace(/^\.\//, '')}`);
 
 /** One row of facts: `data-fact` holds the path the page read it from. */
-function factRow(r, tag, address) {
+function factRow(r, tag, address, open) {
   // a label is a link to the page it names when that page is in the run
   const to = r.to && address ? address(r.to.kind, r.to.id) : null;
   const name = to ? `<a href="${esc(to)}">${esc(r.label)}</a>` : esc(r.label);
   const label = r.label ? (tag === 'dl' ? `<dt>${name}</dt>` : `<p class="l">${name}</p>`) : '';
   // the places of a route and the sentences of an event carry no source line of their own: the page's closing line and its source links say where they come from
-  const body = `${label}<${tag === 'dl' ? 'dd' : 'p'} class="v">${esc(r.value)}</${tag === 'dl' ? 'dd' : 'p'}>${r.source ? `<${tag === 'dl' ? 'dd' : 'p'} class="s">${esc(r.source)}</${tag === 'dl' ? 'dd' : 'p'}>` : ''}`;
+  // the words of a line that name the application are a link to the page of the same thing there (the address of the page's "Open on the map" link)
+  const value = r.inApp && open && r.value.includes(r.inApp) ? esc(r.value).replace(esc(r.inApp), `<a href="${esc(open)}">${esc(r.inApp)}</a>`) : esc(r.value);
+  const body = `${label}<${tag === 'dl' ? 'dd' : 'p'} class="v">${value}</${tag === 'dl' ? 'dd' : 'p'}>${r.source ? `<${tag === 'dl' ? 'dd' : 'p'} class="s">${esc(r.source)}</${tag === 'dl' ? 'dd' : 'p'}>` : ''}`;
   const note = r.note ? `<${tag === 'dl' ? 'dd' : 'p'} class="n">${esc(r.note)}</${tag === 'dl' ? 'dd' : 'p'}>` : '';
   // a sentence is set as text, a figure as a figure
   const cls = r.kind === 'text' ? 'fact prose' : 'fact';
@@ -199,9 +200,9 @@ function factRow(r, tag, address) {
 /** Where an event's words come from: its source and the other pages it points to, as the app prints them. */
 const sourceParagraph = (links) => `<p class="srcl">Source: ${links.map((l) => `<a href="${esc(l.url)}" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join(' · ')}</p>`;
 
-function blockHtml(b, sourceLinks = [], address = null) {
+function blockHtml(b, sourceLinks = [], address = null, open = '') {
   const withLabels = b.rows.every((r) => r.label);
-  const rows = b.rows.map((r) => factRow(r, withLabels ? 'dl' : 'ul', address)).join('');
+  const rows = b.rows.map((r) => factRow(r, withLabels ? 'dl' : 'ul', address, open)).join('');
   // sentences with no label run the width of the page; a tile of them in half of it would be a narrow strip
   const one = b.rows.every((r) => r.kind === 'text' && !r.label) ? ' one' : '';
   const list = withLabels ? `<dl class="facts${one}">${rows}</dl>` : `<ul class="facts${one}">${rows}</ul>`;
@@ -268,7 +269,7 @@ export function renderPage(ctx, page, address) {
   // the banner of a disruption that names the passage comes first
   const sourceLinks = f.sourceLinks ?? [];
   const banner = f.blocks.filter((b) => b.heading === 'Active disruption').map((b) => blockHtml(b)).join('');
-  const blocks = f.blocks.filter((b) => b.heading !== 'Active disruption').map((b) => blockHtml(b, sourceLinks, address)).join('');
+  const blocks = f.blocks.filter((b) => b.heading !== 'Active disruption').map((b) => blockHtml(b, sourceLinks, address, open)).join('');
   // links to the words' source when the page has no block that holds them
   const orphan = sourceLinks.length && !f.blocks.some((b) => b.heading === 'Source') ? `<section class="block"><h2>Source</h2>${sourceParagraph(sourceLinks)}</section>` : '';
   const groups = [];

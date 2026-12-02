@@ -152,7 +152,7 @@ line the licence rule lets through, three lists (of the routes, the countries an
 fallback when the build cannot make the list); the pages are linked from the root document and from each other. The
 sitemap is found only if it is submitted in the search engines' webmaster tools (for example Google Search Console), and whether and when a search engine
 reads and indexes the pages is its own decision.
-`404.html` finds the site root from the address it is served on, so it also works on a custom domain.
+`404.html` finds the site root from the address it is served on, so it also works on a custom domain; the build writes the public address of the atlas (the canonical address of the root document) into its link and its icon, so that they are right with scripts off.
 
 ## Licence
 

@@ -1114,7 +1114,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   that commodity, both from BACI for the latest year. The corridor is the set of origin and
   destination countries the route represents, listed per route in `routes_def.json`. It is a
   country-pair volume (all ports and vessel sizes, not the route's own ports), so routes that share
-  a country pair show the same tonnes and must not be added up.
+  a country pair show the same tonnes, and the figures of such routes are not additive.
   - A customs group is counted once per country pair and route (thermal and metallurgical coal
     are one group, "coal").
   - Pairs that move both by sea and overland are not counted; the note gives their tonnage. A
@@ -3318,7 +3318,7 @@ events and commodities; the traffic that PortWatch counts and the atlas's own es
 that it is one of those a held-back source counts prints no summary, and when it then has no banner, flow or limits of its own the page is not
 written (links alone do not make a page): it is listed with the code `rule` among the deliberate omissions, and no page, list, sitemap entry or
 run of links of the root document points to it. A vessel class: its name and
-segment, the size band with the whole note of the band under it (a sentence of it that names a source the rule leaves out is not printed) and, when its own source passes, the typical size, the assumed laden speed, the constraints and canal limits whose
+segment, the size band with the note of the band under it (from its second sentence on when its first sentence is the lede of the page, so that the page does not say it twice; a sentence of it that names a source the rule leaves out is not printed) and, when its own source passes, the typical size, the assumed laden speed, the constraints and canal limits whose
 pages pass, the first sentence of its notes, and links to the routes it serves; the Baltic Exchange's standard vessel and typical size are
 left out because that source fails the rule. Every page that prints a figure ends with one line that names the publisher and the licence short name of each
 source of its figures, in the order of first use; every page has a link into the app at the address the app itself writes for it.
@@ -3363,9 +3363,9 @@ not claimed: the sitemap is the second way in, and a search engine finds it only
 
 **A route page** says where a route goes and what it carries, in the words the atlas gives the route itself. Its name, with the code in front of it for a
 Baltic benchmark ("C3 · Tubarao – Qingdao"); the kicker the app's page prints; a sentence made of its vessel class, its cargoes and its two regions; the
-regions and ports it joins; its vessel class, its cargoes (named as the app's chips name them: a corridor of one customs group takes the group's name) and
+regions and ports it joins (the ports one after the other with a comma, as the app writes them); its vessel class, its cargoes (named as the app's chips name them: a corridor of one customs group takes the group's name) and
 the passages it crosses, as links to the pages that exist; the corridor shares and the first and the last year of the corridor's volume, each with the
-source and the year it carries and the note the app prints under it; and the route's own notes and cargo note. **What it does not print, and why.** The
+source and the year it carries and the note the app prints under it (a volume the atlas estimated says "Atlas estimate" on its source line, as the app's does); and the route's own notes and cargo note. **What it does not print, and why.** The
 notes and the cargo note are printed only when the route's own source passes the rule of "Which figures a static page prints": the notes of a route that
 rests on the Baltic Exchange, on its circulars or on a press item are left out, because the Baltic Exchange's terms restrict the reuse of its content (its
 definitions stay in the app) and the terms of a press item are in no registry entry. A route whose notes name a source that rule leaves out is printed
@@ -3377,8 +3377,9 @@ value. These are choices made without the owner, listed in PROGRESS.md.
 **An event page** prints the event's title, its kind and its dates, what happened and its impact, the passages, routes and countries it names (links
 where the page exists, names where it does not), the source it points to and each other page the event links, and the line "Text checked against its
 source on" with the date of the check. The text is the atlas's own words adapted from its source, and it is printed only when the source is on a host
-whose terms the registry records: English Wikipedia (the page then says the text is adapted from Wikipedia, with the licence short name read from the
-registry's text, and links the article) and the pages of the EIA. An event whose source is on another host has no page, and the build says so in one line
+whose terms the registry records: English Wikipedia and the pages of the EIA. The page says the text is adapted from Wikipedia, with the licence short
+name read from the registry's text, and names Wikipedia's licence in its closing line, whenever its main page is an article of Wikipedia, one of its other pages is, or its own
+words name Wikipedia; the description says that the page holds the date of its check only when the page prints that date. An event whose source is on another host has no page, and the build says so in one line
 that names the host; an event whose title or summary names a source the rule leaves out has none either, and an impact or a link label that names one is
 left off its page. Nothing on an event page depends on the date it is built: the app adds to the same words the clause "(more than 90 days ago)" when the
 check is old, which depends on today's date, and a static page, which must say the same whenever it is read, never carries that clause.
@@ -3399,25 +3400,29 @@ and the table it belongs to when the profile says so, and, under it, the publish
 2026/27 is printed as it is). The page ends with the line that names the publisher and the licence short name of every source of its lines and a link
 into the app at the address the app writes for the country. No page has a script, a font or an image.
 
-**Which lines.** The lines of a block are the first five lines of the profile's own list, in the file's order, that pass the rule of "Which figures a static
-page prints": a line the rule leaves out is dropped and the next line of the file that passes takes its place, so that a block holds up to five lines the
-page may print. The order is the pipeline's, not a ranking the page makes, and once a line has been dropped the five lines are not the first five of the
-list either: the headings therefore say nothing of size, and no word on a country page says "largest" or "top". The words of the description ("main
-exports, imports and production recorded in the atlas") name the blocks the page has and no more. A line of the atlas itself that its own profile or the
-notes of its commodity's table say was made from a source the rule leaves out (a conversion of a held-back source's production figure) is left out with
-that source. Nothing else of a profile is printed: not the value of a line in USD, its world rank, its history, its notes and warnings, the consumption,
-reserves, stocks and capacity tables, the goods outside the catalogue, the balance, the basket of all goods, the freight block, the infrastructure, the
+**Which lines.** The lines of a block are the first five lines of the profile's own list, in the order the app gives them (the file's order: the app's country page
+shows the same list and folds it after eight lines). The page never takes a later line to fill the place of an earlier one, so that no block shows small lines in place of
+a larger one that the rule leaves out. A line whose source passes the rule of "Which figures a static page prints" is printed with its value, its share, its source and its
+year. A line whose figure the rule leaves out keeps its place and is printed by its name alone (a link to the commodity's page when it exists), with the statement "Figure not
+reprinted on this page" where the value stands: no value, no share, no year and no publisher. When the profile's list holds more than five lines, the block ends with one line that
+says that the list goes on in the application ("the application" is a link to the country's page there) and gives the number of lines it holds. The order is the pipeline's, not a ranking
+the page makes: the headings say nothing of size, and no word on a country page says "largest", "top" or "main". The words of the description say that the page holds lines of exports,
+imports and production, figures with sources and years, in the order of the app's country page, and name the blocks the page has. A line of the atlas itself that its own profile, its own note or the
+notes of its commodity's table say was made from a source the rule leaves out (a conversion of a held-back source's production figure) is left out with that source. A line of the atlas that is
+no conversion carries the word the app's source line gives it ("Atlas estimate"), and a line the atlas estimated prints its own note, which gives the method and the inputs, after the share
+and the basis, as the app does under the line, unless that note names a source the rule leaves out. Nothing else of a profile is printed: not the value of a line in USD, its world rank, its
+history, its warnings, the consumption, reserves, stocks and capacity tables, the goods outside the catalogue, the balance, the basket of all goods, the freight block, the infrastructure, the
 operators or the companies; their sources are mixed and several are press or company pages.
 
-**Which countries.** An entry of the index has a page when its profile has at least one line that passes the rule. A profile that says the atlas has no
-data for the country, a profile with no line of exports, imports or production, a profile whose every line fails the rule, a profile file that cannot be
+**Which countries.** An entry of the index has a page when at least one of the first five lines of its lists passes the rule: a page of names alone, with no figure, is not written. A profile that says the atlas has no
+data for the country, a profile with no line of exports, imports or production, a profile whose first five lines of every list fail the rule, a profile file that cannot be
 read and a name too long for a description each give no page and one line in the build, `::warning::static pages: country <ISO code> left out: <reason>`.
 The aggregate of the European Union has a profile file and no entry in the index: it has no page. The list `countries/` holds the pages that exist,
 grouped by the region of the index; an event or a passage links a country's name to its page when the page exists and prints the name when it does not.
 
 **What the held-back sources cost the country pages.** The lines of USDA, which the rule holds back, are a large part of the lines of agricultural
-exports and imports and of crop production; the country pages are therefore thinner than the app's, and the block of a crop-producing country shows the lines of the sources that pass and leaves out the others. `web/scripts/page-facts.test.mjs` counts from the data, by source,
-the lines the rule drops to fill the blocks and the lines that would come back if the registry quoted the USDA's terms; no count is written here.
+exports and imports and of crop production; the country pages are therefore thinner than the app's: a held-back line stays in its place by its name and its figure is in the app. `web/scripts/page-facts.test.mjs` counts from the data, by source,
+the lines kept by their name and the lines that would be printed if the registry quoted the USDA's terms; no count is written here.
 When an id leaves `HELD_BACK` its lines come back by the same rule, with no change to this code. This is a choice made without the owner, listed in PROGRESS.md.
 
 *What is not claimed.* That the five lines of a block are the most important for the country, or the country's largest, is not said and not claimed; that a

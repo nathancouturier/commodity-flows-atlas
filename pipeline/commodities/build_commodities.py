@@ -3164,7 +3164,7 @@ def update_sources():
         {"id": "faostat", "name": "FAOSTAT Crops and livestock products (QCL)", "publisher": "Food and Agriculture Organization of the United Nations",
          "url": "https://www.fao.org/faostat/en/data/QCL", "licence": FAOSTAT_LICENCE, "update": "annual"},
         {"id": "faostat-rfb", "name": "FAOSTAT Fertilizers by Product (RFB)", "publisher": "Food and Agriculture Organization of the United Nations",
-         "url": "https://www.fao.org/faostat/en/data/RFB", "licence": "CC BY 4.0 (FAO statistical database terms of use also apply)", "update": "annual",
+         "url": "https://www.fao.org/faostat/en/data/RFB", "licence": FAOSTAT_LICENCE, "update": "annual",
          "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, at most every 80 days (pipeline/commodities/fetch_external.py)",
          "use": "Urea production in tonnes of product; potassium chloride production as a check on the potash units"},
         {"id": "icco", "name": "ICCO Quarterly Bulletin of Cocoa Statistics (news pages)", "publisher": "International Cocoa Organization",
@@ -3242,6 +3242,8 @@ def update_sources():
                          "use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
                          "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download at most every 80 days; the cocoa rows and the "
                                    "EU member-state crop rows are kept in pipeline/cache (pipeline/commodities/fetch_external.py --only crops)"},
+             # the same FAO terms govern the fertiliser dataset: FAOSTAT is one of the databases the page's Annex 1 lists
+             "faostat-rfb": {"licence": FAOSTAT_LICENCE},
              "icco": {"use": "World cocoa production per crop year, beside the FAOSTAT table, and the world grindings of the latest crop year",
                       "licence": "Copyright ICCO; only the world totals of production and of grindings are cited, with attribution, and none of its tables is copied (its country tables are sold by subscription)"},
              "worldsteel": {"name": "worldsteel: World Steel in Figures and crude steel production press releases",

@@ -8,6 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -15,6 +16,8 @@ import {
   MARKER,
   TOKEN_NAMES,
   applyIntro,
+  applyNotFound,
+  canonicalOf,
   introBlock,
   noticeText,
   readTokens,
@@ -162,12 +165,12 @@ test('the hook never throws: a made page without the marker, an unreadable token
   assert.throws(() => readTokens(css, ['--no-such-token']), /--no-such-token/);
 });
 
-test('the plugin builds only, writes one file (the overview lanes, in the build folder: lane-overview.test.mjs) and reads files of the repository only', () => {
+test('the plugin builds only, writes the overview of the lanes (lane-overview.test.mjs) and the page for a missing address into the build folder, and reads files of the repository only', () => {
   const plugin = siteBuild({ log() {} });
   assert.equal(plugin.apply, 'build', 'the dev server shows the page as the source has it');
   const text = read('./site-build.mjs');
   assert.ok(!/appendFile|unlink|rmSync|rmdir|rename/.test(text), 'it deletes and moves nothing');
-  assert.equal((text.match(/writeFileSync\(/g) ?? []).length, 1, 'it writes one file');
+  assert.equal((text.match(/writeFileSync\(/g) ?? []).length, 2, 'it writes two files: the overview of the lanes and the page for a missing address');
   assert.ok(!/from '(?!node:|\.\.\/src\/lib\/(?:intro|laneOverview)\.ts)/.test(text), 'no import but node: modules, intro.ts and laneOverview.ts');
   assert.ok(!/https?:\/\//.test(text), 'no address');
 });
@@ -189,4 +192,64 @@ test('the About window prints the sentences of intro.ts and does not type them',
   assert.ok(!/^\s*import\b/m.test(intro), 'intro.ts has no import');
   assert.ok(INTRO.length > 0 && !/\n/.test(INTRO), 'one string with no line break');
   assert.ok(textOf(INTRO) === INTRO, 'no markup, no double space');
+});
+
+// ---------------------------------------------------------------- the page for a missing address
+
+const notFound = read('../public/404.html');
+const canonical = canonicalOf(source);
+
+test('the public address of the site is the canonical link of the root document, read in one place', () => {
+  assert.match(canonical, /^https:\/\/[^/]+\/(?:.*\/)?$/, 'an https address ending in a slash');
+  assert.equal(canonicalOf('<link rel="icon" href="./a.svg"><link rel="canonical" href="https://example.invalid/x/">'), 'https://example.invalid/x/');
+  assert.equal(canonicalOf('<link rel="icon" href="./a.svg">'), undefined);
+  // the pages and their sitemap read it through the same function, not their own copy of the pattern
+  assert.ok(/canonicalOf\(site\.html\)/.test(read('./pages.mjs')) && !/rel\\s\*=\\s\*"canonical"/.test(read('./pages.mjs')), 'pages.mjs reads the canonical address through canonicalOf');
+});
+
+test('the built page for a missing address links to the public address of the atlas and names its icon there, with scripts off; its script stays', () => {
+  // the source file holds a link to the host root: the fault
+  assert.match(notFound, /<a id="home" href="\/">/);
+  const out = applyNotFound(notFound, source);
+  assert.match(out, new RegExp(`<a id="home" href="${canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">Open the atlas</a>`), 'the link is the public address');
+  assert.doesNotMatch(out, /<a id="home" href="\/">/);
+  const icon = /<link rel="icon" href="([^"]*favicon\.svg)"/.exec(source)[1];
+  assert.ok(out.includes(`<link id="icon" rel="icon" href="${new URL(icon, canonical).href}"`), 'the icon is at the public address too');
+  // the script is the one of the source file, unchanged: with scripts on it sets the same address from the path
+  const script = (h) => /<script>[\s\S]*<\/script>/.exec(h)[0];
+  assert.equal(script(out), script(notFound));
+  // idempotent; a root document with no canonical address leaves the file as it is; a file with no such element is not changed
+  assert.equal(applyNotFound(out, source), out);
+  assert.equal(applyNotFound(notFound, '<html></html>'), notFound);
+  assert.equal(applyNotFound('<p>no link</p>', source), '<p>no link</p>');
+  // an address with a character that needs escaping is escaped
+  assert.ok(applyNotFound(notFound, '<link rel="canonical" href="https://example.invalid/a&b/"><link rel="icon" href="./f.svg">').includes('href="https://example.invalid/a&amp;b/"'));
+});
+
+test('the plugin writes the page for a missing address into the build folder from the root document, and only when the build folder has one', async () => {
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'site-build-404-'));
+  try {
+    const lines = [];
+    const dist = path.join(tmp, 'dist');
+    fs.mkdirSync(path.join(dist, 'data'), { recursive: true });
+    const page = path.join(dist, '404.html');
+    fs.writeFileSync(page, notFound);
+    const plugin = siteBuild({ lanesDir: path.join(tmp, 'none'), loadPages: async () => ({ buildPages: () => ({ warnings: [], files: new Map() }), readSiteData: () => ({}), formatWarning: String }), log: (l) => lines.push(l) });
+    plugin.configResolved({ root: path.resolve(here, '..'), build: { outDir: dist } });
+    await plugin.closeBundle();
+    assert.equal(fs.readFileSync(page, 'utf8'), applyNotFound(notFound, source), 'the build folder holds the file with the public address');
+    assert.ok(!lines.some((l) => /missing address/.test(l)), lines.join('\n'));
+    // a build folder with no such file, and a root document that cannot be read: a warning, never an exception
+    fs.rmSync(page);
+    await plugin.closeBundle();
+    assert.ok(!fs.existsSync(page));
+    fs.writeFileSync(page, notFound);
+    const broken = siteBuild({ lanesDir: path.join(tmp, 'none'), indexFile: path.join(tmp, 'no-such-index.html'), log: (l) => lines.push(l) });
+    broken.configResolved({ root: tmp, build: { outDir: dist } });
+    await broken.closeBundle();
+    assert.equal(fs.readFileSync(page, 'utf8'), notFound, 'the file is left as it was');
+    assert.ok(lines.some((l) => /^::warning::page for a missing address: /.test(l)));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

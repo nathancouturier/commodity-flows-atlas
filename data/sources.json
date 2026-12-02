@@ -555,7 +555,7 @@
   "name": "FAOSTAT Fertilizers by Product (RFB)",
   "publisher": "Food and Agriculture Organization of the United Nations",
   "url": "https://www.fao.org/faostat/en/data/RFB",
-  "licence": "CC BY 4.0 (FAO statistical database terms of use also apply)",
+  "licence": "CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): \"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, ask for a citation in the format they give, and say that a database may hold data of third parties under other terms.",
   "update": "annual",
   "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, at most every 80 days (pipeline/commodities/fetch_external.py)",
   "use": "Urea production in tonnes of product; potassium chloride production as a check on the potash units"

@@ -145,7 +145,13 @@ assert.ok(fao.licence.startsWith('CC BY 4.0, as the FAO states in its Statistica
 assert.ok(fao.licence.includes('(page saved on 1 December 2026)'), 'faostat: the day');
 assert.ok(fao.licence.includes(`"${faoSentence}"`), 'faostat: the FAO\'s sentence, word for word');
 assert.ok(!/decided|accepted/i.test(fao.licence), 'faostat: nobody decided anything, a page was read');
-assert.deepEqual(registry.filter((s) => s.licence.includes(faoSentence)).map((s) => s.id), ['faostat'], 'the FAO sentence is claimed for one source');
+// the fertiliser dataset (RFB) is governed by the same FAO terms and carries the same quoted sentence, its own address and the same day
+const faoRfb = registry.find((s) => s.id === 'faostat-rfb');
+assert.ok(licenceAllows(faoRfb.licence) && licenceShort(faoRfb.licence) === 'CC BY 4.0');
+assert.equal(faoRfb.licence, fao.licence, 'faostat-rfb: the same words as faostat');
+assert.ok(faoRfb.licence.includes('(page saved on 1 December 2026)') && faoRfb.licence.includes(`"${faoSentence}"`), 'faostat-rfb: the day and the FAO\'s sentence, word for word');
+assert.ok(!/decided|accepted/i.test(faoRfb.licence), 'faostat-rfb: nobody decided anything, a page was read');
+assert.deepEqual(registry.filter((s) => s.licence.includes(faoSentence)).map((s) => s.id), ['faostat', 'faostat-rfb'], 'the FAO sentence is claimed for the two FAOSTAT datasets and no other source');
 
 // The nine EIA entries that were left with "Public domain (US Government)" carry the EIA's own statement as the entry of the Panama Canal expansion article
 // (`sca-rules`) quotes it, word for word: the text of that entry up to what the page says of protected material, copied and not retyped (a text edited in

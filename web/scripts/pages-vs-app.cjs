@@ -53,7 +53,7 @@ const kindOf = (fact) =>
     ? 'places'
     : /^route:[^:]+:history\.\d+$/.test(fact)
       ? 'history'
-      : /^country:[^:]+:(?:exports|imports|production)\.\d+$/.test(fact)
+      : /^country:[^:]+:(?:exports|imports|production)\.(?:\d+|more)$/.test(fact)
         ? 'country'
         : /^route:[^:]+:(?:shareCommodity|shareClass|shares\.\d+\.f)$/.test(fact)
         ? 'line'
@@ -194,10 +194,10 @@ async function settled(page, selector) {
         const kind = kindOf(f.fact);
         const [publisher, year] = source.split(' · ');
         if (kind === 'places') {
-          // "Brazil (Tubarao) · Tubarao / Santos": the region, then each port
+          // "Brazil (Tubarao) · Tubarao, Santos": the region, then the ports as the app joins them, a comma and a space
           const [region, ...ports] = f.value.split(' · ');
           if (!text.includes(norm(region))) missing.push(`${f.fact}: the region "${region}" is not in the app`);
-          for (const port of ports.join(' · ').split(' / ').filter(Boolean)) if (!text.includes(norm(port))) missing.push(`${f.fact}: the port "${port}" is not in the app`);
+          if (ports.length && !text.includes(norm(ports.join(' · ')))) missing.push(`${f.fact}: the ports "${ports.join(' · ')}" are not in the app as the page writes them`);
         } else if (kind === 'history') {
           const r = routesData.find((x) => x.id === f.fact.split(':')[1]);
           const i = Number(/history\.(\d+)$/.exec(f.fact)[1]);
@@ -214,10 +214,21 @@ async function settled(page, selector) {
         } else if (kind === 'row') {
           if (!near(text, norm(f.label), value)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
           if (!text.includes(year)) missing.push(`${f.fact}: the year ${year} is not in the app`);
+        } else if (kind === 'country' && f.fact.endsWith('.more')) {
+          // the closing line of a list that goes on: the number of lines the app's own heading of the list gives, and the link into the app
+          const n = /holds (\d+) lines there\.$/.exec(f.value)?.[1];
+          const heading = { exports: 'exports', imports: 'imports', production: 'production, share of world' }[f.fact.split(':')[2].split('.')[0]];
+          if (!n || !text.includes(`${heading} ${n}`)) missing.push(`${f.fact}: the app's heading "${heading}" does not give ${n} lines`);
+        } else if (kind === 'country' && f.value === 'Figure not reprinted on this page') {
+          // a line kept by its name: the name is in the app, and the page prints no source, no share and no note
+          if (!text.includes(norm(f.label))) missing.push(`${f.fact}: the name "${f.label}" is not in the app`);
+          if (f.source || f.note) missing.push(`LEAK: ${f.fact} prints a source or a note beside a figure it does not reprint`);
         } else if (kind === 'country') {
-          // the name beside the value, the share under it and the year; the table's scope and what the tonnage measures
+          // the name beside the value, the share under it and the year; the table's scope and what the tonnage measures; the method of an estimate (the app's text, with the pointer to its Notes section taken off)
           if (!near(text, norm(f.label), value, 200)) missing.push(`${f.fact}: "${f.label}" with "${f.value}" is not in the app`);
-          const [share, ...rest] = f.note.split(' · ');
+          const [head, ...method] = f.note.split('. ');
+          if (method.length && !text.replace(/[,;]? see the notes of the page(?=[).;,]|$)/g, '').includes(norm(method.join('. ')))) missing.push(`${f.fact}: the method "${method.join('. ').slice(0, 80)}" is not in the app`);
+          const [share, ...rest] = head.split(' · ');
           if (!near(text, norm(f.label), norm(share), 300)) missing.push(`${f.fact}: "${f.label}" with "${share}" is not in the app`);
           if (!near(text, norm(f.label), year, 400)) missing.push(`${f.fact}: the year ${year} beside "${f.label}" is not in the app`);
           for (const part of rest) if (!/^Atlas (?:estimate|conversion)$/.test(part) && !near(text, norm(f.label), norm(part), 500)) missing.push(`${f.fact}: "${part}" beside "${f.label}" is not in the app`);

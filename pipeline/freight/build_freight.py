@@ -1052,7 +1052,7 @@ def main():
                 n = (f"{lead}: {v:.1f} Mt of " if v >= 1 else f"{lead}: {v:.2f} Mt of ") + (f"{tot:,.0f}" if tot >= 10 else f"{tot:.1f}") + f" Mt seaborne {word} trade, CEPII BACI customs data"
                 if vm >= 0.05:
                     n += f"; a further {vm:.1f} Mt move both by sea and overland (split not known) and are not counted"
-            n += ". Routes that share a country pair show the same tonnes: do not add them up"
+            n += ". Routes that share a country pair show the same tonnes; the figures of such routes are not additive"
             share = round(100 * v / tot, 1) if v > 0 and tot > 0 else 0.0
             if share > 0:
                 shares.append({"k": c["k"], **({"g": c["g"]} if c.get("g") else {}), "f": {"v": share, "u": "%", "y": latest, "s": "atlas", "n": n}})

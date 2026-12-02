@@ -20,7 +20,7 @@ import { licenceAllows, licenceShort } from '../src/lib/licence.ts';
 import { isLinkOnly, LINK_ONLY_MARK } from '../src/lib/linkOnly.ts';
 import { pageTables } from '../src/lib/commodityTables.ts';
 import {
-  altKpi, commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, exportsLabel, factSource, firstSentence, HELD_BACK, hashFor, metaDescription, namesHeldSource, pageTitle, passageFacts, passageWhy, printable,
+  altKpi, commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, exportsLabel, factSource, firstSentence, HELD_BACK, hashFor, metaDescription, namesHeldSource, NOT_REPRINTED, pageTitle, passageFacts, passageWhy, printable,
   printableReason, proseCredit, routeFacts, routesList, routeTitle, shareAlike, slug, uniqueSlugs, vesselFacts,
 } from '../src/lib/pageFacts.ts';
 import { dataCheck, warnOnly } from './pages-checks.mjs';
@@ -675,30 +675,48 @@ test('the description of a page that prints no figure says what it holds: a summ
       }
 });
 
-test('a vessel class page prints the whole note of its size band under the range, sentence by sentence through the guard on held-back sources', () => {
+test('a vessel class page prints the note of its size band under the range from its second sentence on when the first is the lede, sentence by sentence through the guard on held-back sources', () => {
   const reg = { ...madeReg(), baltic: { id: 'baltic', publisher: 'The Baltic Exchange', licence: "The site's terms restrict copying and sharing." } };
   const note = 'Wikipedia (read in November 2026) puts the class at 80,000 dwt and over. The Atlas starts it at 85,000 dwt, where its next band ends. The typical size is that of the Baltic Exchange\'s reference ship.';
   const v = { id: 'tstmax', name: 'Testmax', segment: 'dry', s: 'wikipedia', size: { min: 85000, max: 200000, typical: 182000, typicalS: 'baltic', typicalY: 2026, u: 'dwt', s: 'wikipedia', read: '2026-11', n: note }, cargoes: [], constraints: [], canals: { suez: 'x', panama: 'y' }, routes: [], notes: 'A note.', speed: { v: 12, u: 'kn', y: 2026, s: 'atlas' } };
-  const f = vesselFacts(v, reg, {});
-  const range = f.blocks.find((b) => b.heading === 'Size').rows.find((r) => r.kind === 'range' && r.label === 'Size range');
-  assert.equal(range.note, 'Wikipedia (read in November 2026) puts the class at 80,000 dwt and over. The Atlas starts it at 85,000 dwt, where its next band ends.');
+  const rangeOf = (g) => g.blocks.find((b) => b.heading === 'Size').rows.find((r) => r.kind === 'range' && r.label === 'Size range');
+  // three sentences: the first is the lede and is not said again, the last names a source the rule leaves out
+  let f = vesselFacts(v, reg, {});
+  assert.equal(f.description, 'Wikipedia (read in November 2026) puts the class at 80,000 dwt and over.');
+  assert.equal(rangeOf(f).note, 'The Atlas starts it at 85,000 dwt, where its next band ends.');
   assert.ok(f.left.some((l) => l.what === 'vessel:tstmax:size:note' && l.why === 'note names a source the rule leaves out'));
-  // a note with nothing to leave out is printed whole; a band that is left out takes its note with it
-  assert.equal(vesselFacts({ ...v, size: { ...v.size, n: 'Wikipedia (read in November 2026) puts the class at 85,000 dwt and over. The Atlas ends it at 200,000 dwt.' } }, reg, {}).blocks[0].rows[0].note, 'Wikipedia (read in November 2026) puts the class at 85,000 dwt and over. The Atlas ends it at 200,000 dwt.');
+  // a sentence that names a held-back source in the middle is dropped, the rest stands
+  const middle = 'Wikipedia (read in November 2026) puts the class at 80,000 dwt and over. The Baltic Exchange counts its own reference ship. The Atlas ends it at 200,000 dwt.';
+  f = vesselFacts({ ...v, size: { ...v.size, n: middle } }, reg, {});
+  assert.equal(rangeOf(f).note, 'The Atlas ends it at 200,000 dwt.');
+  assert.ok(f.left.some((l) => l.what === 'vessel:tstmax:size:note'));
+  // a note of one sentence is the lede: the range row has no note and nothing is recorded as left out
+  f = vesselFacts({ ...v, size: { ...v.size, n: 'Wikipedia (read in November 2026) puts the class at 85,000 dwt and over.' } }, reg, {});
+  assert.equal(f.description, 'Wikipedia (read in November 2026) puts the class at 85,000 dwt and over.');
+  assert.equal(rangeOf(f).note, undefined);
+  assert.ok(!f.left.some((l) => l.what === 'vessel:tstmax:size:note'));
+  // a first sentence that names a held-back source is not the lede: the description is the notes' and the whole band note (less that sentence) stands under the range
+  f = vesselFacts({ ...v, size: { ...v.size, n: 'The Baltic Exchange puts the class at 85,000 dwt. The Atlas ends it at 200,000 dwt.' } }, reg, {});
+  assert.equal(f.description, 'A note.');
+  assert.equal(rangeOf(f).note, 'The Atlas ends it at 200,000 dwt.');
+  // a band that is left out takes its note with it
   assert.ok(!vesselFacts({ ...v, size: { ...v.size, read: undefined } }, reg, {}).blocks.some((b) => b.rows.some((r) => r.note?.includes('Atlas starts'))));
-  // the real pages: the note under every range row is the sentences of the data's size note that name no held-back source
+  // the real pages: the note under every range row is the sentences of the data's size note that name no held-back source, from the second on when the first is the page's lede
   for (const { c, f: g } of vesselPages) {
     if (!g) continue;
     const row = g.blocks.flatMap((b) => b.rows).find((r) => r.fact === `vessel:${c.id}:size`);
     if (!row) continue;
     const kept = [];
+    let first = true;
     for (let rest = (c.size.n ?? '').trim(); rest; ) {
       const t = firstSentence(rest) ?? rest;
-      if (!namesHeldSource(t)) kept.push(t);
+      if (!namesHeldSource(t) && !(first && g.description === t)) kept.push(t);
+      first = false;
       rest = rest.slice(t.length).trim();
     }
     assert.equal(row.note ?? '', kept.join(' '), c.id);
     assert.ok(!namesHeldSource(row.note ?? ''), c.id);
+    if (row.note) assert.ok(!row.note.includes(g.description), `${c.id}: the lede is not said again under the range`);
   }
 });
 
@@ -1124,11 +1142,19 @@ test('a route page on made data: the places, the shares of the route, the first 
   assert.equal(f.kicker, 'Atlas corridor · Tankers');
   assert.equal(f.description, 'Testmax route carrying xite and thermal coal from Alphaland to Betaland.');
   const rows = Object.fromEntries(f.blocks.map((b) => [b.heading, b.rows]));
-  assert.deepEqual(rows.Route.map((r) => [r.label, r.value, r.source]), [['From', 'Alphaland · Port A / Port B', ''], ['To', 'Betaland', '']]);
+  assert.deepEqual(rows.Route.map((r) => [r.label, r.value, r.source]), [['From', 'Alphaland · Port A, Port B', ''], ['To', 'Betaland', '']]);
   // the commodity's share and the route's two shares: the same value and product once
   assert.deepEqual(rows['Corridor shares'].map((r) => [r.label, r.value, r.source]), [['Corridor share of seaborne xite', '12.3%', 'Commodity Flows Atlas · 2024'], ['Corridor share of seaborne coal (all types)', '4.5%', 'Commodity Flows Atlas · 2024'], ['Share of class tonne-miles', '7.0%', 'Atlas estimate · 2024']]);
   assert.deepEqual(rows['Corridor volume'].map((r) => [r.label, r.value, r.source]), [['Corridor volume, all modes, 2005', '1 Mt', 'CEPII · 2005'], ['Corridor volume, all modes, 2024', '9 Mt', 'CEPII · 2024']]);
   assert.match(rows['Corridor volume'][1].note, /^All cargoes of the corridor, every mode of transport\. All modes: the volume includes overland trade$/);
+  // a volume the atlas estimated says so on its source line, as the app's does; one of another source names its publisher
+  const est = routeFacts({ ...route, historySrc: 'atlas', historyNote: undefined }, { sources: reg, cat: catalog });
+  assert.deepEqual(est.blocks.find((b) => b.heading === 'Corridor volume').rows.map((r) => r.source), ['Atlas estimate · 2005', 'Atlas estimate · 2024']);
+  for (const { r, f } of routePages) {
+    if (!f || r.historySrc !== 'atlas') continue;
+    assert.ok(f.blocks.find((b) => b.heading === 'Corridor volume').rows.every((x) => /^Atlas estimate · \d{4}$/.test(x.source)), `${r.id}: its history is the atlas's estimate`);
+  }
+  assert.ok(routePages.some(({ r, f }) => f && r.historySrc === 'atlas'), 'the data hold a route whose history is the atlas\'s own');
   assert.equal(rows['Corridor volume'][0].note, undefined);
   assert.deepEqual(rows.Notes.map((r) => r.value), ['A made note of the atlas. A second sentence.', 'Typical cargoes of the class.']);
   assert.deepEqual(f.links.map((l) => `${l.group}:${l.kind}:${l.id}:${l.name}`), ['Vessel class:vessel:tstmax:Testmax', 'Cargoes:commodity:xite:Xite', 'Cargoes:commodity:thermal-coal:Thermal coal', 'Passages crossed:chokepoint:suez:Suez Canal', 'Passages crossed:chokepoint:ghost:ghost']);
@@ -1233,6 +1259,7 @@ test('the words of an event: eventText.ts loads as it is, the view re-exports th
 test('an event page: the prose only from a host the atlas quotes, the licence short name of a Wikipedia text read from the registry, the source and its other links, the line "checked"', () => {
   let wiki = 0;
   let eia = 0;
+  let credited = 0;
   for (const { e, f } of eventPages) {
     if (!f) continue;
     const where = `event ${e.id}`;
@@ -1245,17 +1272,24 @@ test('an event page: the prose only from a host the atlas quotes, the licence sh
     else assert.ok(!impact, `${where}: an impact that names a source the rule leaves out is printed`);
     if (e.impact && namesHeldSource(e.impact)) assert.ok(f.left.some((l) => l.what === `event:${e.id}:impact`), `${where}: the dropped impact is recorded`);
     const credit = rows.find((r) => r.fact === `event:${e.id}:credit`);
-    if (host === 'en.wikipedia.org') {
-      wiki++;
+    // the text is adapted from Wikipedia when the main page is an article of it, when one of the other pages is, or when the text names it
+    const adapted = host === 'en.wikipedia.org' || (e.also ?? []).some((x) => hostOf(x.url) === 'en.wikipedia.org') || /\bWikipedia\b/.test(`${e.title} ${e.summary} ${e.impact ?? ''}`);
+    if (host === 'en.wikipedia.org') wiki++;
+    else eia++;
+    if (adapted) {
+      credited++;
       assert.equal(credit?.value, `Text adapted from Wikipedia (${licenceShort(registry.wikipedia.licence)})`, where);
       assert.match(credit.value, /CC BY-SA 4\.0/);
-      assert.deepEqual(f.sources, ['wikipedia'], where);
+      assert.ok(f.sources.includes('wikipedia'), `${where}: the closing line names Wikipedia's licence`);
+      assert.match(dataLine(f.sources, registry), /Wikimedia|Wikipedia/, where);
     } else {
-      eia++;
-      assert.ok(!credit, `${where}: no adaptation line for an EIA text`);
-      assert.deepEqual(f.sources, ['eia-todayinenergy'], where);
+      assert.ok(!credit, `${where}: no adaptation line for a text that cites no Wikipedia page`);
+      assert.ok(!f.sources.includes('wikipedia'), where);
     }
+    assert.deepEqual(f.sources, host === 'en.wikipedia.org' ? ['wikipedia'] : adapted ? ['eia-todayinenergy', 'wikipedia'] : ['eia-todayinenergy'], where);
     assert.equal(rows.find((r) => r.fact === `event:${e.id}:checked`)?.value, checkedText(e.checked, fmtEventDate), where);
+    // the description says the date was checked only when the page prints it
+    if (/date it was checked/.test(f.meta)) assert.ok(e.checked && rows.some((r) => r.fact === `event:${e.id}:checked`), `${where}: the description says a date is printed`);
     assert.deepEqual(f.sourceLinks.map((l) => l.url), [e.src, ...(e.also ?? []).filter((x) => !namesHeldSource(x.label)).map((x) => x.url)], `${where}: the source and each also link`);
     assert.equal(f.sourceLinks[0].label, host.replace(/^www\./, ''));
     assert.equal(f.kicker, `Event · ${EVENT_KIND_LABEL[e.kind]}`);
@@ -1269,6 +1303,7 @@ test('an event page: the prose only from a host the atlas quotes, the licence sh
     for (const l of f.links) assert.ok({ chokepoint: chokepoints, route: routes, country: countries.map((c) => ({ id: c.c })) }[l.kind]?.some((x) => x.id === l.id), `${where}: link to ${l.kind} ${l.id}`);
   }
   assert.ok(wiki > 0 && eia > 0, 'both quoted hosts have events');
+  assert.ok(credited > wiki, 'an event of the EIA is credited to Wikipedia when it cites an article of it');
   // a made registry: the Wikipedia text changes, the line says the new licence; a text that no longer states a permission leaves the page out
   const wp = eventPages.find((p) => p.f && hostOf(p.e.src) === 'en.wikipedia.org').e;
   const re = (lic) => ({ ...registry, wikipedia: { ...registry.wikipedia, licence: lic } });
@@ -1276,6 +1311,24 @@ test('an event page: the prose only from a host the atlas quotes, the licence sh
   assert.equal(credit(registry), `Text adapted from Wikipedia (${licenceShort(registry.wikipedia.licence)})`);
   assert.equal(credit(re('CC BY-SA 3.0 (adapted)')), 'Text adapted from Wikipedia (CC BY-SA 3.0)');
   assert.equal(eventFacts(wp, { sources: re('CC BY-SA 4.0 (terms to be confirmed)'), cat }), null, 'no permission, no page');
+  // an event whose main source is another publisher: the credit follows a Wikipedia article among its other pages, or its own words naming Wikipedia, and nothing else
+  const eiaEvent = { ...wp, src: 'https://www.eia.gov/todayinenergy/detail.php?id=1', title: 'A made event', summary: 'A made event closed the strait for two weeks.', impact: undefined, also: [] };
+  const creditOf = (ev) => eventFacts(ev, ctx).blocks.flatMap((b) => b.rows).find((r) => r.fact.endsWith(':credit'))?.value;
+  assert.equal(creditOf(eiaEvent), undefined, 'a text that cites no Wikipedia page has no credit');
+  assert.deepEqual(eventFacts(eiaEvent, ctx).sources, ['eia-todayinenergy']);
+  const viaAlso = { ...eiaEvent, also: [{ label: 'The strait, an article', url: 'https://en.wikipedia.org/wiki/Strait' }] };
+  assert.equal(creditOf(viaAlso), `Text adapted from Wikipedia (${licenceShort(registry.wikipedia.licence)})`, 'an article of Wikipedia among the other pages');
+  assert.deepEqual(eventFacts(viaAlso, ctx).sources, ['eia-todayinenergy', 'wikipedia'], 'and the closing line names its licence');
+  assert.match(dataLine(eventFacts(viaAlso, ctx).sources, registry), /CC BY-SA 4\.0/);
+  assert.equal(creditOf({ ...eiaEvent, summary: 'According to Wikipedia, the strait closed for two weeks.' }), `Text adapted from Wikipedia (${licenceShort(registry.wikipedia.licence)})`, 'a text that names Wikipedia');
+  assert.equal(creditOf({ ...eiaEvent, impact: 'Wikipedia also cites a price war.' }), `Text adapted from Wikipedia (${licenceShort(registry.wikipedia.licence)})`, 'an impact that names Wikipedia');
+  assert.equal(creditOf({ ...eiaEvent, also: [{ label: 'An article', url: 'https://en.wikipedia.org.example.com/wiki/Strait' }, { label: 'A page', url: 'https://example.org/Wikipedia' }] }), undefined, 'a host that only resembles it is not Wikipedia');
+  // an event page says it prints the date of its check only when it does
+  const noCheck = eventFacts({ ...wp, summary: 'The canal closed in 2021. More follows.', checked: undefined }, ctx);
+  assert.doesNotMatch(noCheck.meta, /checked/, 'no checked row, no claim of a date');
+  assert.ok(!noCheck.blocks.flatMap((b) => b.rows).some((r) => r.fact.endsWith(':checked')));
+  const withCheck = eventFacts({ ...wp, summary: 'The canal closed in 2021. More follows.', checked: '2026-11-23' }, ctx);
+  assert.match(withCheck.meta, /with its source and the date it was checked\.$/);
   // an event of another host, one with no summary and one whose summary names the Baltic Exchange have no page
   assert.equal(eventFacts({ ...wp, src: 'https://www.whitehouse.gov/briefing-room/x' }, ctx), null);
   assert.equal(eventFacts({ ...wp, src: 'https://en.wikipedia.org.example.com/wiki/x' }, ctx), null);
@@ -1341,25 +1394,28 @@ test('every route and event page has a description of 50 to 200 characters that 
 test('metaDescription of a route and of an event: the sentence of the page, else labels; the bounds hold for every name up to 80 characters and every label', () => {
   const m = (kind, p) => metaDescription(kind, p);
   assert.equal(m('route', { name: 'C3 · Tubarao – Qingdao', label: 'Baltic benchmark, Dry bulk', text: 'Capesize route carrying iron ore from Brazil to China.' }), 'C3 · Tubarao – Qingdao: Capesize route carrying iron ore from Brazil to China.');
-  assert.equal(m('route', { name: 'Tin route', label: 'Heavy-traffic route', text: 'A route with a 2024 number in its sentence, too.', blocks: ['corridor figures'] }), 'Tin route: Heavy-traffic route; ports, vessel class and cargoes; corridor figures with sources and years.');
-  assert.equal(m('route', { name: 'Tin route', label: 'Heavy-traffic route', text: null }), 'Tin route: Heavy-traffic route; ports, vessel class and cargoes.');
+  assert.equal(m('route', { name: 'Tin route', label: 'Heavy-traffic route', text: 'A route with a 2024 number in its sentence, too.', blocks: ['ports', 'corridor figures'] }), 'Tin route: Heavy-traffic route; regions, ports, vessel class and cargoes; corridor figures with sources and years.');
+  assert.equal(m('route', { name: 'Tin route', label: 'Heavy-traffic route', text: null, blocks: ['ports'] }), 'Tin route: Heavy-traffic route; regions, ports, vessel class and cargoes.');
+  assert.equal(m('route', { name: 'Tin route', label: 'Heavy-traffic route', text: null }), 'Tin route: Heavy-traffic route; regions, vessel class and cargoes.', 'a route whose ends have no port is not said to have ports');
   assert.equal(m('event', { name: 'Canal closed', label: 'Canal', text: 'The canal closed for two weeks after a ship ran aground in the channel.', blocks: ['what happened', 'impact'] }), 'Canal closed: The canal closed for two weeks after a ship ran aground in the channel.');
   assert.equal(m('event', { name: 'Canal closed', label: 'Canal', text: 'The canal closed in 2021. More follows.', blocks: ['what happened', 'impact'] }), 'Canal closed: Canal event; what happened and impact with its source and the date it was checked.');
   const routeLabels = ['Atlas corridor, Dry bulk', 'Atlas corridor, Tankers', 'Atlas corridor, Gas carriers', 'Atlas corridor, Container', 'Baltic benchmark, Dry bulk', 'Baltic benchmark, Gas carriers', 'Heavy-traffic route'];
-  for (const blocks of [undefined, [], ['corridor figures']])
+  for (const blocks of [undefined, [], ['corridor figures'], ['ports'], ['ports', 'corridor figures']])
     for (const label of routeLabels)
       for (let n = 1; n <= 80; n++) {
         const s = m('route', { name: 'N'.repeat(n), label, text: null, blocks });
         assert.ok(s && s.length >= 50 && s.length <= 200, `route ${label} ${n} ${JSON.stringify(blocks)}: ${s?.length}`);
         assert.match(s, /\.$/);
       }
-  for (const blocks of [undefined, ['what happened'], ['what happened', 'impact']])
-    for (const label of Object.values(EVENT_KIND_LABEL))
-      for (let n = 1; n <= 80; n++) {
-        const s = m('event', { name: 'N'.repeat(n), label, text: null, blocks });
-        assert.ok(s && s.length >= 50 && s.length <= 200, `event ${label} ${n} ${JSON.stringify(blocks)}: ${s?.length}`);
-        assert.match(s, /\.$/);
-      }
+  for (const checked of [true, false])
+    for (const blocks of [undefined, ['what happened'], ['what happened', 'impact']])
+      for (const label of Object.values(EVENT_KIND_LABEL))
+        for (let n = 1; n <= 80; n++) {
+          const s = m('event', { name: 'N'.repeat(n), label, text: null, blocks, checked });
+          assert.ok(s && s.length >= 50 && s.length <= 200, `event ${label} ${n} ${JSON.stringify(blocks)}: ${s?.length}`);
+          assert.match(s, /\.$/);
+          assert.equal(/date it was checked/.test(s), checked, `the words say a date is printed only when it is: ${s}`);
+        }
   for (const kind of ['route', 'event']) assert.equal(m(kind, { name: 'N'.repeat(81), label: 'Canal', text: 'A fine sentence of text.' }), null, `${kind}: 81 characters`);
 });
 
@@ -1381,6 +1437,12 @@ test('every figure of a route or event page that the generator will print is a f
     for (const row of f.blocks.flatMap((b) => b.rows)) {
       const rest = row.fact.split(':').slice(2).join(':');
       assert.ok(row.fact.startsWith(`route:${r.id}:`), row.fact);
+      // the ports are joined as the app's route page joins them: a comma and a space
+      if (rest === 'from' || rest === 'to') {
+        const end = r[rest];
+        assert.equal(row.value, end.ports.length ? `${end.region} · ${end.ports.join(', ')}` : end.region, row.fact);
+        n++;
+      }
       if (row.kind === 'fig') {
         const at = rest === 'shareCommodity' ? r.shareCommodity : rest === 'shareClass' ? r.shareClass : /^shares\.(\d+)\.f$/.test(rest) ? r.shares[Number(/(\d+)/.exec(rest)[1])].f : { ...r.history[Number(/(\d+)/.exec(rest)[1])], u: r.historyUnit, s: r.historySrc };
         assert.equal(row.value, fig(at.u !== undefined && at.y !== undefined && at.s !== undefined ? at : at), row.fact);
@@ -1430,15 +1492,15 @@ const passes = (e, list) => lineOk(e) && !derivedFromHeld(e, list);
 const blockRows = (f, heading) => f.blocks.find((b) => b.heading === heading)?.rows ?? [];
 const indexOfFact = (fact) => Number(fact.split('.').pop());
 
-test('country pages: a page for every country of the index whose profile has a line that passes the rule, computed from the data; the others are listed with the reason', () => {
+test('country pages: a page for every country of the index whose profile has a line among the first five of a list that passes the rule, computed from the data; the others are listed with the reason', () => {
   const wanted = (c) => {
     const p = profiles[c.c];
-    return !!p && !p.none && COUNTRY_LISTS.some(([l]) => (p[l] ?? []).some((e) => passes(e, l))) && c.name.length <= 80;
+    return !!p && !p.none && COUNTRY_LISTS.some(([l]) => (p[l] ?? []).slice(0, 5).some((e) => passes(e, l))) && c.name.length <= 80;
   };
   const written = [];
   const left = [];
   for (const { c, f } of countryPages) {
-    assert.equal(!!f, wanted(c), `${c.c}: a page exactly when its profile has a printable line`);
+    assert.equal(!!f, wanted(c), `${c.c}: a page exactly when the first five lines of its lists hold a printable line`);
     if (f) written.push(c.c);
     else left.push(`${c.c} (${countryWhy(c, profiles[c.c], cctx).code}: ${countryWhy(c, profiles[c.c], cctx).reason})`);
   }
@@ -1456,50 +1518,114 @@ test('every printed line of a country page is the profile line found by the path
     assert.deepEqual(f.blocks.map((b) => b.heading), COUNTRY_LISTS.map(([, h]) => h).filter((h) => f.blocks.some((b) => b.heading === h)), `${c.c}: exports, imports, production, in that order`);
     for (const b of f.blocks) {
       const [list] = COUNTRY_LISTS.find(([, h]) => h === b.heading);
-      assert.ok(b.rows.length > 0 && b.rows.length <= 5, `${c.c} ${list}: one to five lines`);
-      for (const r of b.rows) {
+      const lines = b.rows.filter((r) => !r.fact.endsWith('.more'));
+      assert.ok(lines.length > 0 && lines.length <= 5, `${c.c} ${list}: one to five lines`);
+      for (const r of lines) {
         const m = new RegExp(`^country:${c.c}:${list}\\.(\\d+)$`).exec(r.fact);
         assert.ok(m, r.fact);
         const e = profiles[c.c][list][Number(m[1])];
-        assert.deepEqual({ v: r.fig.v, u: r.fig.u, y: r.fig.y, s: r.fig.s }, { v: e.v, u: e.u, y: e.y, s: e.s }, r.fact);
-        assert.equal(r.value, `${e.est ? fmtEst(e.v, true) : fmt(e.v)} ${e.u}`, `${r.fact}: the value as the app prints it`);
-        assert.equal(r.source, factSource({ s: e.s, y: e.y }, registry), `${r.fact}: publisher and year as the file gives them`);
-        assert.ok(r.note.startsWith(`${pct(e.share, e.v > 0)} of world`), `${r.fact}: the share the app prints`);
         assert.equal(r.label, e.label ?? index.find((x) => x.id === e.k)?.name ?? e.k, `${r.fact}: the name`);
         assert.deepEqual(r.to, index.some((x) => x.id === e.k) ? { kind: 'commodity', id: e.k } : undefined, `${r.fact}: a link to the commodity when the catalogue has it`);
-        assert.equal(r.kind, 'row');
-        assert.deepEqual(r.refs, [{ s: e.s, y: e.y }]);
-        assert.ok(passes(e, list), `${r.fact} rests on ${e.s}, which the rule leaves out`);
-        assert.ok(printable(registry[r.refs[0].s]) && !heldNow(r.refs[0].s), r.fact);
-        n++;
+        if (r.fig) {
+          assert.deepEqual({ v: r.fig.v, u: r.fig.u, y: r.fig.y, s: r.fig.s }, { v: e.v, u: e.u, y: e.y, s: e.s }, r.fact);
+          assert.equal(r.value, `${e.est ? fmtEst(e.v, true) : fmt(e.v)} ${e.u}`, `${r.fact}: the value as the app prints it`);
+          assert.equal(r.source, factSource({ s: e.s, y: e.y }, registry), `${r.fact}: publisher and year as the file gives them`);
+          assert.ok(r.note.startsWith(`${pct(e.share, e.v > 0)} of world`), `${r.fact}: the share the app prints`);
+          assert.equal(r.kind, 'row');
+          assert.deepEqual(r.refs, [{ s: e.s, y: e.y }]);
+          assert.ok(passes(e, list), `${r.fact} rests on ${e.s}, which the rule leaves out`);
+          assert.ok(printable(registry[r.refs[0].s]) && !heldNow(r.refs[0].s), r.fact);
+          n++;
+        } else {
+          // a line the rule leaves out: its name and the statement, nothing of its figure
+          assert.ok(!passes(e, list), `${r.fact}: a line that passes the rule is printed with its figure`);
+          assert.equal(r.value, NOT_REPRINTED, r.fact);
+          assert.equal(r.source, '', r.fact);
+          assert.equal(r.note, undefined, r.fact);
+          assert.equal(r.kind, 'text');
+          assert.deepEqual(r.refs, [], `${r.fact}: it credits no source`);
+        }
       }
     }
   }
   assert.ok(n > 100, 'lines were checked');
 });
 
-test('a block holds the first five lines of the profile\'s own list that pass the rule, in the file\'s order, and every line dropped before them is recorded with its source', () => {
+test('a block holds the first five lines of the profile\'s own list in the application\'s order: a line the rule leaves out keeps its place and is printed by its name, and a list that goes on ends with the number of lines the application holds', () => {
+  let named = 0;
+  let more = 0;
   for (const { c, f } of countryPages) {
     if (!f) continue;
     for (const [list, heading] of COUNTRY_LISTS) {
       const lines = profiles[c.c][list] ?? [];
-      const want = lines.map((e, i) => [e, i]).filter(([e]) => passes(e, list)).map(([, i]) => i).slice(0, 5);
-      const got = blockRows(f, heading).map((r) => indexOfFact(r.fact));
-      assert.deepEqual(got, want, `${c.c} ${list}: the first printable lines, in the file's order`);
-      // the lines examined to fill the block: up to the fifth printed one, or all of them when fewer than five pass
-      const examined = lines.map((_, i) => i).filter((i) => !want.includes(i) && (want.length < 5 || i < want[want.length - 1]));
+      const rows = blockRows(f, heading);
+      const got = rows.filter((r) => !r.fact.endsWith('.more')).map((r) => indexOfFact(r.fact));
+      assert.deepEqual(got, lines.slice(0, 5).map((_, i) => i), `${c.c} ${list}: the first five lines, none skipped, in the file's order (the application's)`);
+      // the lines the rule leaves out are those that print their name only, and each is recorded with its source
+      const out = lines.slice(0, 5).map((e, i) => [e, i]).filter(([e]) => !passes(e, list)).map(([, i]) => i);
+      assert.deepEqual(rows.filter((r) => !r.fig && !r.fact.endsWith('.more')).map((r) => indexOfFact(r.fact)), out, `${c.c} ${list}: the names alone`);
       const recorded = f.left.filter((l) => new RegExp(`^country:${c.c}:${list}\\.\\d+$`).test(l.what));
-      assert.deepEqual(recorded.map((l) => indexOfFact(l.what)).sort((a, b) => a - b), examined, `${c.c} ${list}: the lines dropped are recorded`);
+      assert.deepEqual(recorded.map((l) => indexOfFact(l.what)).sort((a, b) => a - b), out, `${c.c} ${list}: the lines left out are recorded`);
       for (const l of recorded) {
-        const e = lines[indexOfFact(l.what)];
-        assert.equal(l.s, e.s, l.what);
+        assert.equal(l.s, lines[indexOfFact(l.what)].s, l.what);
         assert.ok(l.why && l.kind === 'country' && l.n === 1, l.what);
+      }
+      named += out.length;
+      // the closing line: only when the list holds more than the page prints, and it gives the number of lines the application holds
+      const last = rows.at(-1);
+      if (lines.length > 5) {
+        more++;
+        assert.equal(last.fact, `country:${c.c}:${list}.more`);
+        assert.equal(last.value, `The list goes on in the application: it holds ${lines.length} lines there.`);
+        assert.equal(last.inApp, 'the application');
+        assert.deepEqual([last.label, last.source, last.kind, last.refs], ['', '', 'text', []]);
+        assert.equal(rows.length, 6, `${c.c} ${list}`);
+      } else assert.ok(!rows.some((r) => r.fact.endsWith('.more')), `${c.c} ${list}: a list of ${lines.length} lines goes on nowhere`);
+    }
+  }
+  assert.ok(named > 100 && more > 100, `names alone ${named}, lists that go on ${more}`);
+});
+
+test('every line the atlas estimated prints its own note on a country page: the method and the inputs, as the app prints them under the line', () => {
+  let n = 0;
+  for (const { c, f } of countryPages) {
+    if (!f) continue;
+    for (const [list, heading] of COUNTRY_LISTS) {
+      for (const r of blockRows(f, heading).filter((x) => x.fig)) {
+        const e = profiles[c.c][list][indexOfFact(r.fact)];
+        if (!e.est) continue;
+        n++;
+        if (e.n) assert.ok(r.note.includes(e.n.replace(/[,;]? see the notes of the page(?=[).;,]|$)/i, '')), `${r.fact}: the line's own note is printed`);
+        assert.ok(!/see the notes of the page/.test(r.note), `${r.fact}: no pointer to a section the page does not have`);
+        assert.ok(!namesHeldSource(r.note), `${r.fact}: the note names no held-back source`);
+        assert.equal((r.note.match(/Atlas estimate/g) ?? []).length >= 1, true, `${r.fact}: the mark`);
       }
     }
   }
+  assert.ok(n > 50, `${n} estimated lines were checked`);
+  // an atlas line that is no estimate and no conversion carries the word of the app's source line
+  for (const { c, f } of countryPages) for (const [list, heading] of COUNTRY_LISTS) for (const r of blockRows(f ?? { blocks: [] }, heading).filter((x) => x.fig?.s === 'atlas')) assert.match(r.note, /Atlas (estimate|conversion)/, `${c.c} ${r.fact}`);
 });
 
-test('no line of a held-back, failing or Baltic source is on a country page; the lines the rule drops are counted by source (printed as a table), and what lifting the US ids would restore', () => {
+test('no figure, share, year or publisher of a line the rule leaves out is on a country page', () => {
+  let n = 0;
+  for (const { c, f } of countryPages) {
+    if (!f) continue;
+    for (const [list] of COUNTRY_LISTS) {
+      for (const [i, e] of (profiles[c.c][list] ?? []).slice(0, 5).entries()) {
+        if (passes(e, list)) continue;
+        const row = blockRows(f, COUNTRY_LISTS.find(([l]) => l === list)[1]).find((r) => r.fact === `country:${c.c}:${list}.${i}`);
+        assert.ok(row && !row.fig && row.value === NOT_REPRINTED && !row.source && !row.note && !row.refs.length, `${c.c} ${list}.${i}`);
+        const publisher = registry[e.s]?.publisher;
+        if (publisher) assert.ok(!f.blocks.flatMap((b) => b.rows).some((r) => r.fact === row.fact && `${r.value} ${r.source}`.includes(publisher)), `${row.fact}: the publisher`);
+        n++;
+      }
+    }
+  }
+  assert.ok(n > 100, `${n} lines kept by their name were checked`);
+});
+
+test('no figure of a held-back, failing or Baltic source is on a country page; the lines kept by their name are counted by source (printed as a table), and what lifting the US ids would restore', () => {
   const inFile = {};
   const dropped = {};
   const printed = {};
@@ -1519,11 +1645,11 @@ test('no line of a held-back, failing or Baltic source is on a country page; the
   }
   console.log('lines of the profiles of countries with data, by source: ' + Object.entries(inFile).sort().map(([k, v]) => `${k} ${v}`).join(', '));
   console.log('lines printed on country pages, by source: ' + Object.entries(printed).sort().map(([k, v]) => `${k} ${v}`).join(', '));
-  console.log('lines dropped to fill the blocks, by source | reason:');
+  console.log('lines kept by their name (their figure is not printed), by source | reason:');
   for (const [k, v] of Object.entries(dropped).sort((a, b) => b[1] - a[1])) console.log(`  ${k.padEnd(48)} ${String(v).padStart(5)}`);
-  // what question 5 would restore: the same selection run again with the US ids not held, written here from the data and the registry alone
+  // what question 5 would restore: the same selection run again with the US ids not held, written here from the data and the registry alone: of the first five lines of each list, those that pass
   const select = (p, list, held) =>
-    (p[list] ?? []).map((e, i) => [e, i]).filter(([e]) => !!registry[e.s] && licenceAllows(registry[e.s].licence) && !isLinkOnly(registry[e.s]) && !held(e.s) && e.y != null && e.y !== '' && Number.isFinite(e.v) && !(e.s === 'atlas' && list === 'production' && derivedFromHeld(e, list, held))).slice(0, 5);
+    (p[list] ?? []).slice(0, 5).map((e, i) => [e, i]).filter(([e]) => !!registry[e.s] && licenceAllows(registry[e.s].licence) && !isLinkOnly(registry[e.s]) && !held(e.s) && e.y != null && e.y !== '' && Number.isFinite(e.v) && !(e.s === 'atlas' && derivedFromHeld(e, list, held)));
   const sums = (held) => {
     let lines = 0;
     let pages = 0;
@@ -1572,7 +1698,7 @@ test('a profile that says "none" has no page, a country of the index without a p
   assert.equal(countryWhy({ c: 'ZZZ', name: 'Zedland', region: 'Nowhere' }, empty, cctx).code, 'no-description');
 });
 
-test('a country page on made profiles: a held-back line is replaced by the next printable line, a block with none is absent, a page with none is not written, and the reason is told', () => {
+test('a country page on made profiles: a line the rule leaves out keeps its place and its name, a list that goes on says so with its count, a page with no printable figure is not written, and the reason is told', () => {
   const held = HELD_BACK[0];
   const reg = {
     ok: { id: 'ok', publisher: 'Ok Agency', licence: 'CC BY 4.0' },
@@ -1586,23 +1712,43 @@ test('a country page on made profiles: a held-back line is replaced by the next 
   const entry = { c: 'ZZZ', name: 'Zedland', region: 'Nowhere' };
   const ctx = { sources: reg, cat: { commodities: names } };
   const facts = (profile, c = ctx) => countryFacts(entry, { c: 'ZZZ', exports: [], imports: [], production: [], ...profile }, c);
-  // five held-back lines first: the lines after them take their place, in the file's order
-  let f = facts({ exports: [...Array.from({ length: 5 }, () => L('a', held)), L('a', 'ok', { v: 10 }), L('b', 'ok', { v: 9 }), L('z', 'ok', { v: 8 })] });
-  assert.deepEqual(blockRows(f, 'Exports').map((r) => r.fact), ['country:ZZZ:exports.5', 'country:ZZZ:exports.6', 'country:ZZZ:exports.7']);
-  assert.deepEqual(f.left.map((l) => [l.what, l.why, l.s]), Array.from({ length: 5 }, (_, i) => [`country:ZZZ:exports.${i}`, 'held back', held]));
-  assert.deepEqual(blockRows(f, 'Exports').map((r) => r.label), ['Alpha', 'Beta', 'z'], 'a commodity the catalogue does not hold is named by its id, with no link');
-  assert.deepEqual(blockRows(f, 'Exports').map((r) => r.to?.id), ['a', 'b', undefined]);
+  const GOES = (n) => `The list goes on in the application: it holds ${n} lines there.`;
+  // the first line held back: it keeps its place, by its name, with no value, share, year or publisher; the others are printed as before
+  let f = facts({ exports: [L('a', held, { v: 99.5, share: 0.333, y: 2031 }), L('b', 'ok', { v: 9 }), L('z', 'ok', { v: 8 })] });
+  const ex = blockRows(f, 'Exports');
+  assert.deepEqual(ex.map((r) => r.fact), ['country:ZZZ:exports.0', 'country:ZZZ:exports.1', 'country:ZZZ:exports.2']);
+  assert.deepEqual([ex[0].label, ex[0].value, ex[0].source, ex[0].note, ex[0].kind, ex[0].fig, ex[0].refs], ['Alpha', 'Figure not reprinted on this page', '', undefined, 'text', undefined, []]);
+  assert.deepEqual(ex[0].to, { kind: 'commodity', id: 'a' }, 'the name is a link to the commodity page when there is one');
+  assert.doesNotMatch(JSON.stringify(ex[0]), /99|0\.333|33|2031|Held Agency/, 'nothing of the held figure');
+  assert.deepEqual(ex.slice(1).map((r) => [r.label, r.value, r.source]), [['Beta', '9 Mt', 'Ok Agency · 2024'], ['z', '8 Mt', 'Ok Agency · 2024']]);
+  assert.deepEqual(f.left.map((l) => [l.what, l.why, l.s, l.n]), [['country:ZZZ:exports.0', 'held back', held, 1]], 'the line is recorded');
+  assert.deepEqual(f.sources, ['ok'], 'the closing line credits only what is printed');
   assert.equal(f.blocks.length, 1, 'a block with no line is absent');
-  assert.match(f.meta, /main exports recorded in the atlas/);
-  assert.doesNotMatch(f.meta, /imports|production/);
-  // more than five printable lines: the first five, and the others are not looked at
-  f = facts({ imports: Array.from({ length: 9 }, (_, i) => L('a', i === 2 ? 'maybe' : 'ok', { v: 100 - i })) });
-  assert.deepEqual(blockRows(f, 'Imports').map((r) => indexOfFact(r.fact)), [0, 1, 3, 4, 5], 'the line of a source with no permission is skipped, five are printed');
-  assert.deepEqual(f.left.map((l) => [indexOfFact(l.what), l.why]), [[2, 'no permission']]);
-  // a link-only publisher, an unknown source, no year, no value
-  f = facts({ production: [L('a', 'linked'), L('a', 'nobody'), L('a', 'ok', { y: undefined }), L('a', 'ok', { y: '' }), L('a', 'ok', { v: NaN }), L('b', 'ok', { y: '2026/27', v: 0.049 })] });
-  assert.deepEqual(f.left.map((l) => l.why), ['link only', 'unknown source', 'no year', 'no year', 'no value']);
-  assert.deepEqual(blockRows(f, 'Production, share of world').map((r) => [r.value, r.source]), [['0.049 Mt', 'Ok Agency · 2026/27']], 'a market year is printed as the file gives it');
+  assert.equal(f.meta, 'Zedland: Nowhere; lines of exports, figures with sources and years, in the order of the atlas\'s country page.');
+  // exactly five lines: no closing line; six: the sixth is not printed and the block ends with the count
+  f = facts({ imports: Array.from({ length: 5 }, (_, i) => L('a', 'ok', { v: 100 - i })) });
+  assert.deepEqual(blockRows(f, 'Imports').map((r) => r.fact), Array.from({ length: 5 }, (_, i) => `country:ZZZ:imports.${i}`), 'exactly five lines print five lines and no closing line');
+  f = facts({ imports: Array.from({ length: 6 }, (_, i) => L('a', 'ok', { v: 100 - i })) });
+  assert.deepEqual(blockRows(f, 'Imports').map((r) => r.fact), [...Array.from({ length: 5 }, (_, i) => `country:ZZZ:imports.${i}`), 'country:ZZZ:imports.more']);
+  assert.equal(blockRows(f, 'Imports').at(-1).value, GOES(6));
+  assert.equal(blockRows(f, 'Imports').at(-1).inApp, 'the application');
+  // more than five lines, the first five held back and a printable sixth: the sixth is not pulled up; five names stand and the page, with no figure, is not written
+  const heldFirst = { exports: [...Array.from({ length: 5 }, () => L('a', held)), L('a', 'ok', { v: 10 }), L('b', 'ok', { v: 9 }), L('z', 'ok', { v: 8 })] };
+  assert.equal(facts(heldFirst), null);
+  assert.equal(countryWhy(entry, { c: 'ZZZ', exports: [], imports: [], production: [], ...heldFirst }, ctx).code, 'rule');
+  // the same profile with a printable figure in another list: the page holds the five names and the closing line of the exports, the figure of the other list
+  f = facts({ ...heldFirst, production: [L('b', 'ok')] });
+  assert.deepEqual(blockRows(f, 'Exports').map((r) => [r.fact, r.value]), [...Array.from({ length: 5 }, (_, i) => [`country:ZZZ:exports.${i}`, NOT_REPRINTED]), ['country:ZZZ:exports.more', GOES(8)]]);
+  assert.deepEqual(blockRows(f, 'Production, share of world').map((r) => r.value), ['1.5 Mt']);
+  assert.deepEqual(f.left.map((l) => l.what), Array.from({ length: 5 }, (_, i) => `country:ZZZ:exports.${i}`));
+  assert.match(f.meta, /lines of exports and production/);
+  // a source that fails the rule for another reason keeps its place the same way; a line with no year or no value too
+  f = facts({ production: [L('a', 'linked'), L('a', 'nobody'), L('a', 'maybe'), L('a', 'ok', { y: undefined }), L('a', 'ok', { v: NaN }), L('b', 'ok', { y: '2026/27', v: 0.049 })] });
+  assert.equal(f, null, 'five lines that fail the rule and a printable sixth: the sixth is not pulled up, and a page of names alone is not written');
+  f = facts({ production: [L('a', 'linked'), L('a', 'nobody'), L('a', 'maybe'), L('a', 'ok', { y: undefined }), L('b', 'ok', { y: '2026/27', v: 0.049 }), L('a', 'ok', { v: NaN })] });
+  assert.deepEqual(f.left.map((l) => l.why), ['link only', 'unknown source', 'no permission', 'no year']);
+  assert.deepEqual(blockRows(f, 'Production, share of world').map((r) => [r.value, r.source]), [[NOT_REPRINTED, ''], [NOT_REPRINTED, ''], [NOT_REPRINTED, ''], [NOT_REPRINTED, ''], ['0.049 Mt', 'Ok Agency · 2026/27'], [GOES(6), '']], 'a market year is printed as the file gives it');
+  assert.equal(facts({ production: [L('a', 'linked'), L('a', 'nobody'), L('a', 'maybe'), L('a', 'ok', { y: undefined }), L('a', 'ok', { v: NaN })] }), null);
   // none printable: no page, and the reason
   const none = { exports: [L('a', held), L('b', 'linked')], production: [L('a', 'maybe')] };
   assert.equal(facts(none), null);
@@ -1621,15 +1767,31 @@ test('a country page on made profiles: a held-back line is replaced by the next 
   assert.equal(r0.note, `${pct(0.0004, true)} of world · fine-metal equivalent · Atlas estimate`);
   assert.equal(r1.note, `${pct(0.05, true)} of world · fine-metal equivalent (Atlas estimate)`, 'the mark is not said twice');
   assert.equal(r2.note, '<0.1% of world · EU member states table · gross weight');
+  // the method of an estimate is the line's own note, as the app prints it under the line; the mark is not said twice when the note begins with it
+  f = facts({ imports: [L('a', 'atlas', { est: true, basis: 'fine-metal equivalent', n: 'customs gross weight 5.35 t' }), L('b', 'atlas', { est: true, n: 'Atlas estimate: 92% of this tonnage is estimated from the volume in the exporter\'s own statistics.' }), L('a', 'ok', { n: 'A note of a line that is no estimate.' })] });
+  const [m0, m1, m2] = blockRows(f, 'Imports');
+  assert.equal(m0.note, `${pct(0.05, true)} of world · fine-metal equivalent · Atlas estimate. customs gross weight 5.35 t`);
+  assert.equal(m1.note, `${pct(0.05, true)} of world. Atlas estimate: 92% of this tonnage is estimated from the volume in the exporter's own statistics.`);
+  assert.equal(m2.note, `${pct(0.05, true)} of world`, 'only the estimates print their note');
+  // a pointer to the app's Notes section is dropped from the method, the rest of the sentence stands
+  f = facts({ imports: [L('a', 'atlas', { est: true, n: 'Atlas estimate: 92% of this tonnage is estimated (customs declared 9.33 Mt; a plausible cause, not established here; see the notes of the page)' })] });
+  assert.equal(blockRows(f, 'Imports')[0].note, `${pct(0.05, true)} of world. Atlas estimate: 92% of this tonnage is estimated (customs declared 9.33 Mt; a plausible cause, not established here)`);
+  // a line of the atlas that is no estimate and no conversion carries the word the application's source line gives it
+  f = facts({ production: [L('a', 'atlas', { basis: 'potassium chloride equivalent' })] });
+  assert.equal(blockRows(f, 'Production, share of world')[0].note, `${pct(0.05, true)} of world · potassium chloride equivalent · Atlas estimate`);
+  // an estimate whose own note names a source the rule leaves out is left out whole: its name stays, its note is not printed
+  f = facts({ exports: [L('a', 'atlas', { est: true, n: 'Atlas estimate from the USDA balance.' }), L('b', 'ok')] });
+  assert.deepEqual(f.left.map((l) => [l.why, l.s]), [['derived from a source the rule leaves out', 'atlas']]);
+  assert.deepEqual(blockRows(f, 'Exports').map((r) => [r.label, r.value]), [['Alpha', NOT_REPRINTED], ['Beta', '1.5 Mt']]);
   // a line of the atlas made from a source the rule leaves out: by its own basis, or by the notes of its commodity's own table
   f = facts({ exports: [L('a', 'atlas', { basis: 'as USDA states it' }), L('b', 'ok')] });
   assert.deepEqual(f.left.map((l) => [l.why, l.s]), [['derived from a source the rule leaves out', 'atlas']]);
   const file = { id: 'a', production: { y: 2025, s: 'atlas', u: 'Mt KCl', world: 1, n: 'Atlas conversion: USDA PSD 2026, potash mine production', basis: 'kcl', rows: [] } };
   f = facts({ production: [L('a', 'atlas', { basis: 'kcl' }), L('b', 'ok')] }, { ...ctx, commodities: { a: file } });
   assert.deepEqual(f.left.map((l) => l.why), ['derived from a source the rule leaves out']);
-  assert.deepEqual(blockRows(f, 'Production, share of world').map((r) => r.label), ['Beta']);
+  assert.deepEqual(blockRows(f, 'Production, share of world').map((r) => [r.label, r.value]), [['Alpha', NOT_REPRINTED], ['Beta', '1.5 Mt']]);
   f = facts({ production: [L('a', 'atlas', { basis: 'kcl' })] }, { ...ctx, commodities: { a: { ...file, production: { ...file.production, n: 'Atlas conversion of the figures of a source that passes' } } } });
-  assert.equal(blockRows(f, 'Production, share of world').length, 1, 'a note that names no held source leaves the line');
+  assert.equal(blockRows(f, 'Production, share of world')[0].fig?.v, 1.5, 'a note that names no held source leaves the line');
   // a note that names a held source is not printed, the line is
   f = facts({ exports: [L('a', 'ok', { basis: 'as the USDA counts it' })] });
   assert.equal(blockRows(f, 'Exports')[0].note, undefined);
@@ -1640,11 +1802,12 @@ test('a country page on made profiles: a held-back line is replaced by the next 
   assert.equal(dataLine(f.sources, reg), 'Data: Ok Agency (CC BY 4.0); The Atlas (CC BY 4.0)');
 });
 
-test('the description of a country page: its name, its region and the blocks it has; 50 to 200 characters for every real page and for every name up to 80 characters; none for 81', () => {
+test('the description of a country page: its name, its region, the lines of the blocks it has and the order of the atlas\'s country page; 50 to 200 characters for every real page and for every name up to 80 characters; none for 81', () => {
   for (const { c, f } of countryPages) {
     if (!f) continue;
     dataCheck(f.meta.length >= 50 && f.meta.length <= 200, `static pages: country ${c.c} has a description of ${f.meta.length} characters`);
-    assert.ok(f.meta.startsWith(`${c.name}: ${c.region}; main `) && f.meta.endsWith(' recorded in the atlas, with sources and years.'), f.meta);
+    assert.ok(f.meta.startsWith(`${c.name}: ${c.region}; lines of `) && f.meta.endsWith(', figures with sources and years, in the order of the atlas\'s country page.'), f.meta);
+    assert.doesNotMatch(f.meta, /\b(?:largest|biggest|top|main)\b/i, f.meta);
     assert.ok(!/\d/.test(f.meta.replace(c.name, '')), `${c.c}: a digit`);
     const words = COUNTRY_LISTS.filter(([, h]) => f.blocks.some((b) => b.heading === h)).map(([l]) => WORDS[l]);
     assert.ok(words.every((w) => f.meta.includes(w)), `${c.c}: the description names the blocks the page has (${words.join(', ')})`);
@@ -1658,8 +1821,8 @@ test('the description of a country page: its name, its region and the blocks it 
   }
   assert.equal(m('N'.repeat(81), 'Nowhere', ['exports']), null);
   assert.equal(m('', 'Nowhere', ['exports']), null);
-  assert.equal(m('Chad', 'Middle Africa', ['exports', 'imports', 'production']), 'Chad: Middle Africa; main exports, imports and production recorded in the atlas, with sources and years.');
-  assert.equal(m('Chad', '', ['exports']), 'Chad: main exports recorded in the atlas, with sources and years.');
+  assert.equal(m('Chad', 'Middle Africa', ['exports', 'imports', 'production']), 'Chad: Middle Africa; lines of exports, imports and production, figures with sources and years, in the order of the atlas\'s country page.');
+  assert.equal(m('Chad', '', ['exports']), 'Chad: lines of exports, figures with sources and years, in the order of the atlas\'s country page.');
 });
 
 test('the list of countries: the pages that exist, by region, the regions and the names in the order of their addresses; none gives no list', () => {
@@ -1681,11 +1844,13 @@ test('the facts of a country read the three lists only: no company, operator, as
   for (const field of ['companies', 'operators', 'infra', 'balance', 'basket', 'freight', 'other', 'gaps', 'top10', 'usd', 'years', 'hv', 'hk', 'noCode', 'stocks', 'capacity', 'reserves', 'consumption'])
     assert.ok(!new RegExp(`\\b(?:profile|e)\\.${field}\\b`).test(code), `the country facts read .${field}`);
   assert.deepEqual([...code.matchAll(/\bprofile\.(\w+)/g)].map((m) => m[1]).filter((v, i, a) => a.indexOf(v) === i).sort(), ['none'], 'the profile is read through its three lists and `none`');
-  assert.ok(!/largest|biggest|\btop\b|ranked|top-/i.test(code.replace(/COUNTRY_LINES|top10/g, '')), 'no word that ranks by size in the code that makes the words');
+  assert.ok(!/largest|biggest|\btop\b|ranked|top-|\bmain\b/i.test(code.replace(/COUNTRY_LINES|top10/g, '')), 'no word that ranks by size in the code that makes the words');
   for (const { c, f } of countryPages) {
     if (!f) continue;
     for (const b of f.blocks) assert.ok(!/largest|biggest|top/i.test(b.heading), `${c.c}: ${b.heading}`);
-    assert.ok(f.blocks.flatMap((b) => b.rows).every((r) => /^country:[A-Z]{3}:(?:exports|imports|production)\.\d+$/.test(r.fact)), c.c);
+    assert.ok(f.blocks.flatMap((b) => b.rows).every((r) => /^country:[A-Z]{3}:(?:exports|imports|production)\.(?:\d+|more)$/.test(r.fact)), c.c);
+    // the words the page adds to the data's own are free of the words that rank by size
+    for (const r of f.blocks.flatMap((b) => b.rows)) if (!r.fig) assert.doesNotMatch(`${r.value}`, /\b(?:largest|biggest|top|main)\b/i, r.fact);
     assert.deepEqual(f.links, [], 'a country page links its commodities through its lines');
   }
 });

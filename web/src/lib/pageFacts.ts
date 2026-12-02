@@ -168,6 +168,8 @@ export interface MetaParts {
   figures?: boolean;
   /** true when the page links to related pages: a page with no figure says so */
   related?: boolean;
+  /** an event: true when the page prints the date the text was checked, the only case in which its description says so (default true) */
+  checked?: boolean;
 }
 
 /** "a, b and c". */
@@ -221,15 +223,18 @@ export function metaDescription(kind: MetaKind, p: MetaParts): string | null {
   } else if (kind === 'route') {
     // the sentence the route's own fields make, else labels; "corridor figures" in the blocks says the page prints shares or volumes with their sources
     if (first) cands.push(`${name}: ${first}`);
-    const head = `${name}: ${p.label}; ports, vessel class and cargoes`;
+    // a route whose ends have no port is given by its regions: the words say ports only when the page prints some
+    const head = `${name}: ${p.label}; ${p.blocks?.includes('ports') ? 'regions, ports' : 'regions'}, vessel class and cargoes`;
     if (p.blocks?.includes('corridor figures')) cands.push(`${head}; corridor figures with sources and years.`);
     cands.push(`${head}.`);
   } else if (kind === 'event') {
     if (first) cands.push(`${name}: ${first}`);
-    cands.push(...labels(`${name}: ${p.label} event; `, ' with its source and the date it was checked.', p.blocks?.length ? p.blocks : ['what happened']));
+    cands.push(...labels(`${name}: ${p.label} event; `, (p.checked ?? true) ? ' with its source and the date it was checked.' : ' with a link to its source.', p.blocks?.length ? p.blocks : ['what happened']));
   } else if (kind === 'country') {
-    // a country has no sentence of its own: the figures are the page, and the words say which blocks it holds
-    cands.push(...labels(`${name}: ${p.label ? `${p.label}; ` : ''}main `, ' recorded in the atlas, with sources and years.', p.blocks?.length ? p.blocks : ['exports']));
+    // a country has no sentence of its own: its lines are the page, and the words say which blocks it holds and in whose order
+    const head = `${name}: ${p.label ? `${p.label}; ` : ''}lines of `;
+    const words = p.blocks?.length ? p.blocks : ['exports'];
+    cands.push(...labels(head, ', figures with sources and years, in the order of the atlas\'s country page.', words), ...labels(head, ', figures with sources and years.', words));
   } else {
     // the words of a class's band are quotations with figures and a missing-page statement: only the labels of the page make its description
     const words = p.blocks?.length ? p.blocks : ['size band', 'constraints and routes'];
@@ -340,6 +345,8 @@ export interface FactRow {
   kind: 'tile' | 'row' | 'fig' | 'range' | 'text';
   /** the page the label is a link to, when that page exists in the run (a country's line names a commodity) */
   to?: { kind: PageKind; id: string };
+  /** the words of `value` that link to the page of the same thing in the application (the address the page's own "Open on the map" link has) */
+  inApp?: string;
   /** the figure as printed (kinds tile, row, fig) */
   fig?: Fig;
   refs: Ref[];
@@ -493,12 +500,13 @@ function tableNote(t: Ranked): string | undefined {
  * else in the table's note when that does (the app prints it under the table); the mark alone when neither does.
  */
 function methodNote(row: { n?: string }, table: Ranked, mark: string): string {
-  // the app's Notes section does not exist on a page: a pointer to it is dropped, the rest of the sentence stands
-  const alone = (t: string) => t.replace(/,? see the notes of the page(?=[).;,]|$)/i, '');
-  if (row.n && METHOD_NOTE.test(row.n)) return alone(row.n);
+  if (row.n && METHOD_NOTE.test(row.n)) return withoutPointer(row.n);
   const n = tableNote(table);
-  return n && METHOD_NOTE.test(n) ? alone(n) : mark;
+  return n && METHOD_NOTE.test(n) ? withoutPointer(n) : mark;
 }
+
+/** The app's Notes section does not exist on a page: a pointer to it is dropped, the rest of the sentence stands. */
+const withoutPointer = (t: string): string => t.replace(/[,;]? see the notes of the page(?=[).;,]|$)/i, '');
 
 const TILES = ['production', 'exports', 'reserves', 'consumption', 'seaborne'] as const;
 const TABLES = ['production', 'exports', 'imports'] as const;
@@ -708,9 +716,10 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
   const bandWhy = printableReason({ s: bandSource, y: bandYear, v: z.max }, sources);
   if (bandWhy) p.skip(`vessel:${id}:size`, bandWhy, bandSource);
   else {
-    // the whole note of the band stands under the range, as in the app's "Size band" fold: it says where the limits come from, so a range that is the atlas's convention is never read as the source's.
+    // the note of the band stands under the range, as in the app's "Size band" fold: it says where the limits come from, so a range that is the atlas's convention is never read as the source's.
     // A sentence of it that names a source the rule leaves out (the typical size of the Baltic Exchange's reference ship) is not printed.
-    const said = sentencesOf(z.n ?? '');
+    // When the lede is the first sentence of this note, the note is printed from its second sentence on.
+    const said = sentencesOf(z.n ?? '').slice(fromBand ? 1 : 0);
     const kept = said.filter((t) => !namesHeldSource(t));
     if (kept.length < said.length) p.skip(`vessel:${id}:size:note`, 'note names a source the rule leaves out', bandSource, 0);
     p.add('Size', { label: 'Size range', value: range, source: `${rangeSource}${sa(bandSource)}`, note: kept.join(' ') || undefined, fact: `vessel:${id}:size`, kind: 'range', refs: [{ s: bandSource, y: bandYear }] });
@@ -787,7 +796,7 @@ export function routeFacts(r: Route, ctx: PageCtx): PageFacts | null {
   const kicker = r.generated ? `Atlas corridor · ${SEGMENT_LABEL[segment]}` : r.benchmark ? `Baltic benchmark · ${SEGMENT_LABEL[segment]}` : 'Heavy-traffic route';
   const chips = routeChipLabels(r.corridor, LANE_GROUPS, GROUP_LABEL);
   const cargoName = (k: string) => chips?.[k] ?? nameOf(cat.commodities, k) ?? k;
-  const end = (e: Route['from']) => (e.ports.length ? `${e.region} · ${e.ports.join(' / ')}` : e.region);
+  const end = (e: Route['from']) => (e.ports.length ? `${e.region} · ${e.ports.join(', ')}` : e.region);
   // the places are the route's own words: no source line, no figure
   p.add('Route', { label: 'From', value: end(r.from), source: '', fact: `route:${id}:from`, kind: 'text', refs: [] });
   p.add('Route', { label: 'To', value: end(r.to), source: '', fact: `route:${id}:to`, kind: 'text', refs: [] });
@@ -815,7 +824,8 @@ export function routeFacts(r: Route, ctx: PageCtx): PageFacts | null {
       const h = r.history![i];
       const f: Fig = { v: h.v, u: r.historyUnit ?? '', y: h.y, s: r.historySrc ?? '' };
       const note = i === last ? `All cargoes of the corridor${allModes ? ', every mode of transport' : ''}${r.historyNote ? `. ${r.historyNote}` : ''}` : undefined;
-      p.fig('Corridor volume', { label: `Corridor volume${allModes ? ', all modes' : ''}, ${h.y}`, value: fmtFig(f), source: factSource(f, sources), note, fact: `route:${id}:history.${i}`, kind: 'fig' }, f);
+      // a volume the atlas estimated says so, as the app's source line does ("Commodity Flows Atlas estimate (derived; ...)"): the same words as the class share's line
+      p.fig('Corridor volume', { label: `Corridor volume${allModes ? ', all modes' : ''}, ${h.y}`, value: fmtFig(f), source: f.s === 'atlas' ? `Atlas estimate · ${h.y}` : factSource(f, sources), note, fact: `route:${id}:history.${i}`, kind: 'fig' }, f);
     });
   }
 
@@ -838,7 +848,7 @@ export function routeFacts(r: Route, ctx: PageCtx): PageFacts | null {
   const lede = `${vesselName} route${cargoNames.length ? ` carrying ${listWords(cargoNames)}` : ''} from ${r.from.region} to ${r.to.region}.`;
   const title = routeTitle(r);
   const figures = p.blocks.some((b) => b.heading === 'Corridor shares' || b.heading === 'Corridor volume');
-  const meta = metaDescription('route', { name: title, label: kicker.replace(' · ', ', '), text: lede, blocks: figures ? ['corridor figures'] : [] });
+  const meta = metaDescription('route', { name: title, label: kicker.replace(' · ', ', '), text: lede, blocks: [...(r.from.ports.length || r.to.ports.length ? ['ports'] : []), ...(figures ? ['corridor figures'] : [])] });
   if (!meta) return null;
   return { title, kicker, description: lede, meta, blocks: p.blocks, links, hash: hashFor('route', id), sources: p.ids(), left: p.left };
 }
@@ -860,7 +870,7 @@ const webAddress = (u: string): boolean => /^https?:\/\/[^\s"<>]+$/i.test(u);
 /**
  * The facts of an event page: its kind and dates, what happened and its impact (the atlas's own words, printed only when the source is on a
  * host the atlas quotes, `EVENT_PROSE_HOSTS`), the passages, routes and countries it names, the source it points to and the date the text was last
- * checked against it. For a Wikipedia source the page says the text is adapted from it, with the licence short name read from the registry. A
+ * checked against it. When the event's main page, one of its other pages or its own text is Wikipedia, the page says the text is adapted from it, with the licence short name read from the registry. A
  * sentence that names a source the rule leaves out is not printed (an event whose summary does has no page), nor is the label of a link that does. Null when the host is not quoted, the
  * event has no summary, or its title is too long for a description.
  */
@@ -871,14 +881,17 @@ export function eventFacts(e: FreightEvent, ctx: PageCtx): PageFacts | null {
   const p = new Page('event', sources);
   const id = e.id;
   const refs: Ref[] = [{ s: credit.s }];
+  // the words are adapted from Wikipedia when the event's main page is a Wikipedia article, when one of its other pages is, or when its text names Wikipedia:
+  // each case carries the credit and the licence, read from the registry
+  const wikipedia = credit.s === 'wikipedia' || (e.also ?? []).some((x) => sourceHost(x.url) === 'en.wikipedia.org') || /\bWikipedia\b/.test(`${e.title} ${e.summary} ${e.impact ?? ''}`);
   p.add('What happened', { label: '', value: e.summary, source: '', fact: `event:${id}:summary`, kind: 'text', refs });
   if (e.impact) {
     if (namesHeldSource(e.impact)) p.skip(`event:${id}:impact`, 'names a source the rule leaves out', credit.s);
     else p.add('Impact', { label: '', value: e.impact, source: '', fact: `event:${id}:impact`, kind: 'text', refs });
   }
-  if (credit.s === 'wikipedia') {
-    const sa = shareAlike(credit.s, sources);
-    p.add('Source', { label: '', value: `Text adapted from Wikipedia${sa ? ` (${sa})` : ''}`, source: '', fact: `event:${id}:credit`, kind: 'text', refs });
+  if (wikipedia && !sourceReason('wikipedia', sources)) {
+    const sa = shareAlike('wikipedia', sources);
+    p.add('Source', { label: '', value: `Text adapted from Wikipedia${sa ? ` (${sa})` : ''}`, source: '', fact: `event:${id}:credit`, kind: 'text', refs: [{ s: 'wikipedia' }] });
   }
   if (e.checked) p.add('Source', { label: '', value: checkedText(e.checked, fmtEventDate), source: '', fact: `event:${id}:checked`, kind: 'text', refs });
   const links: FactLink[] = [];
@@ -897,7 +910,7 @@ export function eventFacts(e: FreightEvent, ctx: PageCtx): PageFacts | null {
   const sourceLinks = [{ label: sourceHost(e.src), url: e.src }, ...also.map((x) => ({ label: x.label, url: x.url }))].filter((l) => webAddress(l.url));
   const blocks = ['what happened', ...(p.blocks.some((b) => b.heading === 'Impact') ? ['impact'] : [])];
   const kindLabel = EVENT_KIND_LABEL[e.kind] ?? e.kind;
-  const meta = metaDescription('event', { name: e.title, label: kindLabel, text: e.summary, blocks });
+  const meta = metaDescription('event', { name: e.title, label: kindLabel, text: e.summary, blocks, checked: !!e.checked });
   if (!meta) return null;
   const dates = `${fmtEventDate(e.date)}${e.end ? ` → ${fmtEventDate(e.end)}` : ''}`;
   return { title: e.title, kicker: `Event · ${kindLabel}`, description: dates, meta, blocks: p.blocks, links, hash: hashFor('event', id), sources: p.ids(), left: p.left, sourceLinks };
@@ -924,7 +937,7 @@ export function routesList(pages: { id: string; name: string; vclass: string }[]
       items: pages.filter((x) => x.vclass === c).map((x) => ({ kind: 'route' as const, id: x.id, name: x.name })),
     }))
     .filter((g) => g.items.length);
-  const description = 'Freight routes of the atlas by vessel class: Baltic benchmarks, atlas corridors drawn from customs pairs and heavy-traffic routes, each with its ports, its cargoes and the passages it crosses.';
+  const description = 'Freight routes of the atlas by vessel class: Baltic benchmarks, atlas corridors and heavy-traffic routes, each with its regions and cargoes and, where it has them, its ports and passages.';
   return { title: 'Routes', kicker: 'Freight', description, meta: description, groups };
 }
 
@@ -933,7 +946,7 @@ export function eventsList(pages: { id: string; name: string; kind: string; date
   if (!pages.length) return null;
   const sorted = [...pages].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? -1 : 1));
   const items = sorted.map((x) => ({ kind: 'event' as const, id: x.id, name: x.name, note: `${EVENT_KIND_LABEL[x.kind as FreightEvent['kind']] ?? x.kind} · ${fmtEventDate(x.date)}` }));
-  const description = 'Dated events that changed seaborne trade, newest first: closures, conflicts, weather, policy changes and accidents, each with the passages, routes and countries it names.';
+  const description = 'Dated events that changed seaborne trade, newest first, each with its kind and date and, where it names any, its passages, routes and countries.';
   return { title: 'Events', kicker: 'Freight', description, meta: description, groups: [{ heading: '', items }] };
 }
 
@@ -945,8 +958,13 @@ const COUNTRY_LISTS = [
   ['imports', 'Imports'],
   ['production', 'Production, share of world'],
 ] as const;
-/** Lines a block of a country page holds: the first five of the profile's own list, in the file's order, whose figure passes the rule. */
+/** Lines a block of a country page holds: the first five of the profile's own list, in the order the application gives them. */
 const COUNTRY_LINES = 5;
+/** What a line whose figure the rule leaves out says in the place of its value: the line keeps its place and its name, and no figure of it is printed. */
+export const NOT_REPRINTED = 'Figure not reprinted on this page';
+/** The words of the closing line of a block whose list goes on in the application, with the words that link there. */
+export const IN_APP = 'the application';
+const goesOn = (n: number): string => `The list goes on in ${IN_APP}: it holds ${n} lines there.`;
 /** The words of a country page's list, in the order of its blocks, for the description. */
 const COUNTRY_BLOCK_WORDS: Record<(typeof COUNTRY_LISTS)[number][0], string> = { exports: 'exports', imports: 'imports', production: 'production' };
 
@@ -969,46 +987,64 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
   const { sources, cat = {} } = ctx;
   const p = new Page('country', sources);
   for (const [list, heading] of COUNTRY_LISTS) {
-    let printed = 0;
-    (profile[list] ?? []).forEach((e: ProfileEntry, i) => {
-      if (printed >= COUNTRY_LINES) return;
+    const lines = profile[list] ?? [];
+    // the first five lines of the profile's list, in the order the application gives them: a line the rule leaves out keeps its place and is printed by its name
+    lines.slice(0, COUNTRY_LINES).forEach((e: ProfileEntry, i) => {
       const f: Fig = { v: e.v, u: e.u, y: e.y, s: e.s, ...(e.est ? { est: true } : {}) };
-      const mark = e.est ? 'Atlas estimate' : e.conv ? 'Atlas conversion' : null;
-      // the words the app prints under a line: its share of the world, the table it belongs to and what the tonnage measures
+      // the word the application gives a figure of the atlas's own: its source line reads "Atlas estimate" for any of them
+      const mark = e.est ? 'Atlas estimate' : e.conv ? 'Atlas conversion' : e.s === 'atlas' ? 'Atlas estimate' : null;
+      const saysMethod = (t: string | undefined) => !!t && /Atlas (estimate|conversion)/i.test(t);
+      // the method of an estimate is the line's own note, as the app prints it under the line
+      const method = e.est && e.n ? withoutPointer(e.n) : null;
+      // the words the app prints under a line: its share of the world, the table it belongs to and what the tonnage measures, then the method of an estimate
       const note = [
-        e.share != null ? `${pct(e.share, e.v > 0)} of world` : null,
-        e.scope ? `${e.scope} table` : null,
-        e.basis ?? null,
-        mark && !(e.basis && /Atlas (estimate|conversion)/i.test(e.basis)) ? mark : null,
+        [
+          e.share != null ? `${pct(e.share, e.v > 0)} of world` : null,
+          e.scope ? `${e.scope} table` : null,
+          e.basis ?? null,
+          mark && !saysMethod(e.basis) && !(method && /^Atlas (estimate|conversion)/i.test(method)) ? mark : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        method,
       ]
         .filter(Boolean)
-        .join(' · ');
+        .join('. ');
       const named = nameOf(cat.commodities, e.k);
-      // a line of the atlas that its profile or the notes of its commodity's own table say was made from a source the rule leaves out is left out with it
-      const basis = e.s === 'atlas' ? [e.basis, ...atlasTableNotes(ctx.commodities?.[e.k], e.k, list, e.basis)].filter(Boolean).join(' ') : undefined;
+      // a line of the atlas that its profile, its own note or the notes of its commodity's own table say was made from a source the rule leaves out is left out with it
+      const basis = e.s === 'atlas' ? [e.basis, e.n, ...atlasTableNotes(ctx.commodities?.[e.k], e.k, list, e.basis)].filter(Boolean).join(' ') : undefined;
+      const label = e.label ?? named ?? e.k;
+      const to = named ? { to: { kind: 'commodity' as const, id: e.k } } : {};
+      const fact = `country:${entry.c}:${list}.${i}`;
       const had = p.blocks.find((b) => b.heading === heading)?.rows.length ?? 0;
-      p.fig(heading, { label: e.label ?? named ?? e.k, value: fmtFig(f), source: factSource(f, sources), note: note || undefined, fact: `country:${entry.c}:${list}.${i}`, kind: 'row', ...(named ? { to: { kind: 'commodity' as const, id: e.k } } : {}) }, f, e.s, basis);
-      if ((p.blocks.find((b) => b.heading === heading)?.rows.length ?? 0) > had) printed++;
+      p.fig(heading, { label, value: fmtFig(f), source: factSource(f, sources), note: note || undefined, fact, kind: 'row', ...to }, f, e.s, basis);
+      if ((p.blocks.find((b) => b.heading === heading)?.rows.length ?? 0) === had) p.add(heading, { label, value: NOT_REPRINTED, source: '', fact, kind: 'text', ...to, refs: [] });
     });
+    if (lines.length > COUNTRY_LINES) p.add(heading, { label: '', value: goesOn(lines.length), source: '', fact: `country:${entry.c}:${list}.more`, kind: 'text', inApp: IN_APP, refs: [] });
   }
   return p;
 }
 
 /**
- * The facts of a country page: for exports, imports and production, the first five lines of the profile's own list that pass the rule, in the file's order
- * (a line the rule leaves out is dropped and the next printable line takes its place, so the block says nothing of size), each with the commodity's name
- * (a link when its page exists), the value as the app prints it, its share of the world, and the publisher and year. No company, operator, asset, balance,
- * basket or price. Null when the country has no profile or an empty one, no line passes the rule, its name is too long for a description, or its region
- * is missing from the catalogue's words.
+ * The facts of a country page: for exports, imports and production, the first five lines of the profile's own list in the order the application gives them,
+ * each with the commodity's name (a link when its page exists). A line whose source the rule allows has the value as the app prints it, its share of the
+ * world, and the publisher and year; a line whose figure the rule leaves out keeps its place and is printed by its name with the statement that its figure is
+ * not reprinted here, no value, share, year or publisher; a list that holds more lines than the page prints ends with a line that says it goes on in the
+ * application and how many lines it holds. No company, operator, asset, balance, basket or price. Null when the country has no profile or an empty one,
+ * no line of the first five passes the rule (a page of names alone is not written), its name is too long for a description, or its region is missing from
+ * the catalogue's words.
  */
 export function countryFacts(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile: CountryProfile | null | undefined, ctx: CountryCtx): PageFacts | null {
   const p = countryPage(entry, profile, ctx);
-  if (!p || !p.blocks.length) return null;
+  if (!p || !hasFigure(p)) return null;
   const blocks = COUNTRY_LISTS.filter(([, heading]) => p.blocks.some((b) => b.heading === heading)).map(([list]) => COUNTRY_BLOCK_WORDS[list]);
   const meta = metaDescription('country', { name: entry.name, label: entry.region, blocks });
   if (!meta) return null;
   return { title: entry.name, kicker: `Country${entry.region ? ` · ${entry.region}` : ''}`, description: '', meta, blocks: p.blocks, links: [], hash: hashFor('country', entry.c), sources: p.ids(), left: p.left };
 }
+
+/** True when a page prints at least one figure: a line kept by its name does not make a page. */
+const hasFigure = (p: Page): boolean => p.blocks.some((b) => b.rows.some((r) => r.fig));
 
 /**
  * Why a country has no page, in the build's words: its profile is missing, it says the atlas has no data for the country, it holds no line, every line fails the
@@ -1019,10 +1055,10 @@ export function countryWhy(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, pr
   if (profile.none) return { code: 'no-description', reason: 'its profile says the atlas has no data for it' };
   if (countryFacts(entry, profile, ctx)) return null;
   const p = countryPage(entry, profile, ctx)!;
-  if (p.blocks.length) return { code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' };
+  if (hasFigure(p)) return { code: 'bounds', reason: 'no description of 50 to 200 characters can be made from its name' };
   if (!p.left.length) return { code: 'no-description', reason: 'its profile has no line of exports, imports or production' };
-  if (p.left.some((l) => l.why === 'no year' || l.why === 'no value')) return { code: 'missing-field', reason: 'no line of its profile has a year and a value' };
-  return { code: 'rule', reason: 'no line of its profile passes the licence rule' };
+  if (p.left.some((l) => l.why === 'no year' || l.why === 'no value')) return { code: 'missing-field', reason: 'no line among the first five of each list of its profile has a year and a value' };
+  return { code: 'rule', reason: 'no line among the first five of each list of its profile passes the licence rule' };
 }
 
 /** The pages of a list of countries, by region (the regions and the names in the order of their addresses), each item the name of a page that exists. Null when there is none. */
@@ -1034,6 +1070,6 @@ export function countriesList(pages: { id: string; name: string; region: string 
   const groups = [...by.entries()]
     .sort(([a], [b]) => order(a, b))
     .map(([heading, items]) => ({ heading, items: items.sort((a, b) => order(a.name, b.name)).map((x) => ({ kind: 'country' as const, id: x.id, name: x.name })) }));
-  const description = 'Countries and territories of the atlas, by region: their main exports, imports and production, each line with its source and year.';
+  const description = 'Countries and territories of the atlas, by region: lines of exports, imports and production in the order of the atlas\'s country page, the figures with their sources and years.';
   return { title: 'Countries', kicker: 'Country profiles', description, meta: description, groups };
 }

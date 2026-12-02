@@ -56,6 +56,33 @@ export function siteName(html) {
   throw new Error('no og:site_name in the page');
 }
 
+/** The value of an attribute of a tag, or undefined. */
+const attrOf = (tag, name) => new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(tag)?.[1];
+
+/**
+ * The public address of the site: the `href` of `<link rel="canonical">` in the root document. The canonical addresses of the pages, their sitemap and the page for a
+ * missing address read it here and nowhere else. Undefined when the document has none.
+ */
+export function canonicalOf(html) {
+  const tag = (html.match(/<link\b[^>]*>/gi) ?? []).find((t) => /\brel\s*=\s*"canonical"/i.test(t));
+  return tag ? attrOf(tag, 'href') : undefined;
+}
+
+/**
+ * The page for a missing address with the public address of the atlas written into its link and its icon. GitHub Pages serves that file for an unknown address at any depth,
+ * so a relative link cannot work and a link to `/` leaves a project site; with scripts on the file's own script sets the same address from the page's path. The icon is the
+ * root document's first `rel="icon"`, resolved against the public address. A file that holds neither element, or a root document with no canonical address, is returned as it is.
+ */
+export function applyNotFound(html, rootHtml) {
+  const canonical = canonicalOf(rootHtml);
+  if (!canonical) return html;
+  const icon = (rootHtml.match(/<link\b[^>]*>/gi) ?? []).find((t) => /\brel\s*=\s*"icon"/i.test(t));
+  const href = icon ? attrOf(icon, 'href') : undefined;
+  let out = html.replace(/(<a\b[^>]*\bid="home"[^>]*\bhref=")[^"]*(")/, (_, a, b) => `${a}${escAttr(canonical)}${b}`);
+  if (href) out = out.replace(/(<link\b[^>]*\bid="icon"[^>]*\bhref=")[^"]*(")/, (_, a, b) => `${a}${escAttr(new URL(href, canonical).href)}${b}`);
+  return out;
+}
+
 const BODY_NOSCRIPT = /[ \t]*<noscript>([\s\S]*?)<\/noscript>[ \t]*\r?\n?/i;
 
 /** The sentence the body's `<noscript>` line holds today. */
@@ -211,7 +238,7 @@ export function writeOverview({ outDir, lanesDir }) {
 }
 
 /** The Vite plugin. It never fails the build: any exception becomes a `::warning::` line and the page, the overview file or the pages are left as they were. */
-export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFile, lanesDir, repoRoot, loadPages = () => import('./pages.mjs'), log = console.log } = {}) {
+export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFile, lanesDir, repoRoot, indexFile, loadPages = () => import('./pages.mjs'), log = console.log } = {}) {
   let root = process.cwd();
   let outDir = path.join(root, 'dist');
   // the static pages, made once when the build starts (null when they could not be made)
@@ -245,6 +272,16 @@ export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFil
         if (pages?.files.size) (await loadPages()).writePages(outDir, pages.files);
       } catch (e) {
         log(`::warning::static pages: nothing written: ${e instanceof Error ? e.message : String(e)}`);
+      }
+      try {
+        const file = path.join(outDir, '404.html');
+        if (existsSync(file)) {
+          const html = readFileSync(file, 'utf8');
+          const out = applyNotFound(html, readFileSync(indexFile ?? path.join(root, 'index.html'), 'utf8'));
+          if (out !== html) writeFileSync(file, out);
+        }
+      } catch (e) {
+        log(`::warning::page for a missing address: ${e instanceof Error ? e.message : String(e)}`);
       }
     },
     transformIndexHtml: {

@@ -311,6 +311,15 @@ class F4TurkishScrap(unittest.TestCase):
         self.assertIn("allocation", fr["note"])
 
 
+# the note of a corridor share was reworded after the fifth release (an instruction became a statement of fact): a record is compared in the words it was released in
+_SHARE_REWORD = ("Routes that share a country pair show the same tonnes; the figures of such routes are not additive",
+                 "Routes that share a country pair show the same tonnes: do not add them up")
+
+
+def as_released(obj):
+    return json.loads(json.dumps(obj).replace(*_SHARE_REWORD))
+
+
 def _released_routes():
     return load(FIXTURES, "released_routes_digest.json")
 
@@ -379,11 +388,11 @@ class F5ReleasedRoutes(unittest.TestCase):
                     fields, without, _ = self.CHANGED[rid]
                     self.assertIn(rid, now, rid)
                     # every field but the ones changed on purpose is the released one
-                    self.assertEqual(digest({k: v for k, v in now[rid].items() if k not in fields}), without, rid)
+                    self.assertEqual(digest(as_released({k: v for k, v in now[rid].items() if k not in fields})), without, rid)
                     # and the entry is not stale: the record as a whole differs from the released one
-                    self.assertNotEqual(digest(now[rid]), e["sha256"], f"{rid} is the released record: leave it out of CHANGED")
+                    self.assertNotEqual(digest(as_released(now[rid])), e["sha256"], f"{rid} is the released record: leave it out of CHANGED")
                     continue
-                self.assertEqual(digest(now[rid]), e["sha256"], rid)
+                self.assertEqual(digest(as_released(now[rid])), e["sha256"], rid)
                 n += 1
         self.assertGreater(n, 100)
         self.assertTrue(set(self.CHANGED) <= set(_released_routes()), "a route changed on purpose is a route of the fifth release")
