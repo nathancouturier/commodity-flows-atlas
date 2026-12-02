@@ -643,7 +643,11 @@ class BuiltData(unittest.TestCase):
 
     def test_estimates_of_the_source_are_kept(self):
         self.assertEqual(self.by["coal-zaf-m"]["est"][0], ["2022-06", "2022-11"])
-        self.assertEqual(self.by["lng-japan-m"]["est"], [["2026-09", "2026-10"]])
+        # the Description sheet says "recent two months' averages are estimates": the two newest months of the series, whichever they are
+        end = self.by["lng-japan-m"]["end"]
+        y, mo = int(end[:4]), int(end[5:7])
+        previous = f"{y - (mo == 1)}-{(mo - 2) % 12 + 1:02d}"
+        self.assertEqual(self.by["lng-japan-m"]["est"], [[previous, end]])
 
     def test_real_prices_name_their_deflator(self):
         reals = [m for m in self.idx if m.get("hidden")]
@@ -679,7 +683,8 @@ class BuiltData(unittest.TestCase):
     def test_the_series_that_existed_keep_their_numbers(self):
         # the other 44 files of the first build are unchanged; only iron ore was cut at the start of the spot series
         doc = jload("copper-m.json")
-        self.assertEqual((doc["start"], len(doc["v"])), ("1960-01", 802))
+        end = self.by["copper-m"]["end"]  # one value a month from January 1960 to the newest month, whichever it is
+        self.assertEqual((doc["start"], len(doc["v"])), ("1960-01", (int(end[:4]) - 1960) * 12 + int(end[5:7])))
 
 
 class IndexColumnsAreRead(unittest.TestCase):

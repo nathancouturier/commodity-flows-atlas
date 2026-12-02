@@ -12,6 +12,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import warnings
 from datetime import date
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -225,7 +226,14 @@ class PublishedSeries(unittest.TestCase):
         if FI.load_bls_cache().get("seed"):
             self.assertEqual(claims, sorted(texts), "while the seed is in use, every text says where the older years come from")
         else:
-            self.assertEqual(claims, [], "the BLS has returned every year: remove the sentence on the copy taken through FRED")
+            # The run of the weekly job that gets the last older years from the BLS clears the seed and commits the data in the
+            # same run. In the checks of that scheduled update (ci.yml sets COVERAGE_CHECKS=warn) the reminder is a warning, so
+            # that the data is published; in every other run it fails until the sentences are removed.
+            message = "the BLS has returned every year: remove the sentence on the copy taken through FRED"
+            if claims and os.environ.get("COVERAGE_CHECKS") == "warn":
+                warnings.warn(f"{message} ({', '.join(claims)})")
+            else:
+                self.assertEqual(claims, [], message)
 
     def test_deviation_series_have_no_percent_change_on_the_board(self):
         for i in ("igrea-m", "gscpi-m"):

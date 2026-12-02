@@ -124,23 +124,34 @@ class PriceMoves(unittest.TestCase):
             idx = json.load(fh)
         deviations = {m["id"] for m in idx if "deviation" in m["unit"].lower() and m["freq"] in ("D", "M")}
         self.assertIn("igrea-m", deviations)         # the Dallas Fed index of global real economic activity, in % deviation from trend
-        with tempfile.TemporaryDirectory() as tmp:
-            for m in idx:                            # a copy of the folder whose deviations are given another unit: what the digest listed before
-                os.symlink(os.path.join(prices, m["id"] + ".json"), os.path.join(tmp, m["id"] + ".json"))
-            write(tmp, "index", [{**m, "unit": "index" if m["id"] in deviations else m["unit"]} for m in idx])
-            old_top = C.TOP
-            C.TOP = 10_000
-            try:
-                before = C.price_moves(tmp)
-                now = C.price_moves(prices)
-            finally:
-                C.TOP = old_top
-        for was, is_ in zip(before, now):
-            self.assertEqual([m["id"] for m in is_["moves"]], [m["id"] for m in was["moves"] if m["id"] not in deviations])
-            self.assertEqual(is_["moves"], [m for m in was["moves"] if m["id"] not in deviations])
-            self.assertEqual(is_["refused"], [r for r in was["refused"] if r["id"] not in deviations])
-        self.assertTrue({m["id"] for block in before for m in block["moves"]} & deviations, "the folder before the rule lists a deviation: the test would pass on nothing")
-        self.assertFalse({m["id"] for block in now for m in block["moves"] + block["refused"]} & deviations)
+        # The digest lists only the series that run to the newest month. The Dallas Fed and New York Fed indices are not always in it: the
+        # Pink Sheet comes out some days or weeks before them, and for that time the newest month holds none of them. So the test is made on
+        # the real index as it is (the deviations count for the sanity check only when the newest month is one of theirs) and, always, on the
+        # real index cut to the month where the deviation series end (the digest then does list them before the rule).
+        newest_deviation = max(m["end"] for m in idx if m["id"] in deviations and m["freq"] == "M")
+        for rows, always in ((idx, False), ([m for m in idx if m["freq"] != "M" or m["end"] == newest_deviation], True)):
+            with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as tmp_now:
+                for folder in (tmp, tmp_now):
+                    for m in rows:
+                        os.symlink(os.path.join(prices, m["id"] + ".json"), os.path.join(folder, m["id"] + ".json"))
+                # a copy of the folder whose deviations are given another unit: what the digest listed before
+                write(tmp, "index", [{**m, "unit": "index" if m["id"] in deviations else m["unit"]} for m in rows])
+                write(tmp_now, "index", rows)
+                old_top = C.TOP
+                C.TOP = 10_000
+                try:
+                    before = C.price_moves(tmp)
+                    now = C.price_moves(tmp_now)
+                finally:
+                    C.TOP = old_top
+            for was, is_ in zip(before, now):
+                self.assertEqual([m["id"] for m in is_["moves"]], [m["id"] for m in was["moves"] if m["id"] not in deviations])
+                self.assertEqual(is_["moves"], [m for m in was["moves"] if m["id"] not in deviations])
+                self.assertEqual(is_["refused"], [r for r in was["refused"] if r["id"] not in deviations])
+            ends = {m["end"] for m in rows if m["id"] in deviations}
+            if always or any(block["to"] in ends for block in before):
+                self.assertTrue({m["id"] for block in before for m in block["moves"]} & deviations, "the folder before the rule lists a deviation: the test would pass on nothing")
+            self.assertFalse({m["id"] for block in now for m in block["moves"] + block["refused"]} & deviations)
 
 
 class RefusedMoves(unittest.TestCase):
