@@ -427,12 +427,13 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   publishes the EIA's quarterly totals through a passage, not vessel positions, and the totals are not covered by this line either:
   no page read says whether EIA's analysis of those inputs may be redistributed, so no download of them is offered (terms to be
   confirmed; the pages read, with their quotations, are in the registry entry `eia-steo-security` and in DATA_SOURCES.md).
-  The EIA's daily spot prices (Brent, WTI, Henry Hub and the five other series of the price drawer) are not covered by this line:
+  The EIA's daily spot prices (Brent, WTI, Henry Hub and the nine other series of the price drawer) are not covered by this line:
   the EIA's pages give Refinitiv, an LSEG business, as their source, and no page read says whether they may be redistributed. The
-  eight series are published in full in `data/prices/*-d.json`, which the charts read. They are shown with the credit "EIA (source:
+  twelve series are published in full in `data/prices/*-d.json`, which the charts read. They are shown with the credit "EIA (source:
   Refinitiv)" on the commodity pages, the price drawer and the price board, and as a few figures of the weekly digest and its feed.
   No button offers a CSV file or a copy of them, and no text of the atlas calls them public domain. The owner decided on 25 November
-  2026 to keep them, saying where they come from. Terms to be confirmed; the pages read, with their quotations, are in the registry
+  2026 to keep the first eight, saying where they come from; the four read since (US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles
+  reformulated RBOB gasoline and CARB diesel) carry the same credit and the same reservation, a choice made without the owner, listed in PROGRESS.md. Terms to be confirmed; the pages read, with their quotations, are in the registry
   entry `eia-spot` and in DATA_SOURCES.md.
 - **Queensland Government** (the Metallurgical coal page): the dataset "Quarterly coal reports", workbook "Quarterly Coal Sales" (exports by country and
   by port), CC BY 4.0. Credit as the workbook gives it: "Source: Department of Natural Resources and Mines, Manufacturing and Regional and Rural
@@ -742,7 +743,7 @@ heading and the release.
   ODbL's share-alike clause, or should be re-sourced.
 - Terms of the Norwegian Offshore Directorate, Natural Resources Canada, Wilhelmsen and Cochilco.
 - Whether the EIA's daily spot prices, which the EIA credits to Refinitiv, may be redistributed (registry entry `eia-spot`): the
-  eight series stay on the site with that credit and are served as JSON for the charts, without a CSV button.
+  twelve series stay on the site with that credit and are served as JSON for the charts, without a CSV button (the first eight by his decision of 25 November 2026, the other four by a choice made without him).
 - Whether a scheduled monthly request to the IMF's data service for the four commodity series is acceptable, given the IMF's sentences on bulk download by automated technology and
   on copying "in any systematic way" (the owner was asked on 1 December 2026; no job exists until he answers), and whether the IMF's terms cover the third-party content of the four
   series (the prices of the London Metal Exchange and Nuexco; registry entry `imf-pcps`), which is why no file of them is offered.

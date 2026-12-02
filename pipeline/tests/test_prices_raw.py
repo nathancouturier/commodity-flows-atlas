@@ -67,6 +67,10 @@ EIA_FILES = {
     "nyh-heatingoil-d": ("EER_EPD2F_PF4_Y35NY_DPGd", "Dollars per Gallon", "USD/gal"),
     "usgc-jet-d": ("EER_EPJK_PF4_RGC_DPGd", "Dollars per Gallon", "USD/gal"),
     "propane-mb-d": ("EER_EPLLPA_PF4_Y44MB_DPGd", "Dollars per Gallon", "USD/gal"),
+    "usgc-gasoline-d": ("EER_EPMRU_PF4_RGC_DPGd", "Dollars per Gallon", "USD/gal"),
+    "la-rbob-d": ("EER_EPMRR_PF4_Y05LA_DPGd", "Dollars per Gallon", "USD/gal"),
+    "usgc-ulsd-d": ("EER_EPD2DXL0_PF4_RGC_DPGd", "Dollars per Gallon", "USD/gal"),
+    "la-carb-d": ("EER_EPD2DC_PF4_Y05LA_DPGd", "Dollars per Gallon", "USD/gal"),
 }
 # series id -> (USGS commodity, text its Statistics_detail holds, the unit of the atlas); Statistics = "Price"
 USGS_ROWS = {
@@ -396,8 +400,30 @@ def index_table_annual(rows):
     return cols, data
 
 
-@unittest.skipUnless(os.path.isdir(EIA_DIR) and glob.glob(os.path.join(EIA_DIR, "*.xls")), "raw/ is not tracked in git: the EIA spot files are not on this machine")
+@unittest.skipUnless(all(os.path.exists(os.path.join(EIA_DIR, f + ".xls")) for f, _, _ in EIA_FILES.values()), "raw/ is not tracked in git: the EIA spot files are not all on this machine")
 class EiaDaily(unittest.TestCase):
+    def test_the_registry_counts_the_source_cells_of_the_contents_sheets(self):
+        """The licence text of `eia-spot` says how many of the spot files give a source in their "Contents" sheet and how many leave the cell empty:
+        both counts, and the number of files, are read here from the files themselves."""
+        import xlrd
+
+        words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"]
+        given = empty = 0
+        for fname, _, _ in EIA_FILES.values():
+            sheet = xlrd.open_workbook(os.path.join(EIA_DIR, fname + ".xls")).sheet_by_name("Contents")
+            cells = [str(r[2]).strip() for r in (sheet.row_values(i) for i in range(sheet.nrows)) if len(r) > 2 and str(r[1]).strip() == "Source:"]
+            self.assertEqual(len(cells), 1, f"{fname}: one Source row in the Contents sheet")
+            if cells[0] == "":
+                empty += 1
+            else:
+                self.assertEqual(cells[0], "U.S. Energy Information Administration", f"{fname}: the only source a cell gives")
+                given += 1
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
+            entry = next(e for e in json.load(f) if e["id"] == "eia-spot")
+        sentence = (f'Of the {words[len(EIA_FILES)]} spot files the atlas downloads (sheet "Contents"), {words[given]} give "Source: U.S. Energy Information Administration" '
+                    f"and {words[empty]} leave the source cell empty.")
+        self.assertIn(sentence, entry["licence"])
+
     def test_every_daily_series_is_its_file(self):
         import xlrd
 

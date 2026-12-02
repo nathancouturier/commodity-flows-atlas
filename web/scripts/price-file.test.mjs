@@ -43,6 +43,13 @@ assert.deepEqual(ids(all.withheld), ids(index.filter((m) => !allowed(m.s))));
 assert.deepEqual(ids(all.offered), ids(index.filter((m) => allowed(m.s))));
 assert.equal(all.offered.length + all.withheld.length, index.length);
 assert.ok(daily.every((m) => !allowed(m.s)) && daily.every((m) => ids(all.withheld).includes(m.id)), 'every daily EIA series is withheld');
+// the four daily product prices that follow the first eight (US Gulf Coast, Los Angeles) are daily EIA series like the others: drawn with the credit, never in the file
+for (const id of ['usgc-gasoline-d', 'la-rbob-d', 'usgc-ulsd-d', 'la-carb-d']) {
+  const m = index.find((x) => x.id === id);
+  assert.ok(m && m.s === 'eia-spot', `${id} is a daily EIA series`);
+  assert.deepEqual(offer([m]).offered, [], `${id}: no file`);
+  assert.deepEqual(ids(offer([m, wb]).offered), ['brent-m'], `${id} beside a World Bank series: the file holds the World Bank series only`);
+}
 // the IMF's monthly series (terms to be confirmed): drawn with their credit and never in the file, alone or beside a series that may be offered
 const imf = index.filter((m) => m.s === 'imf-pcps');
 assert.ok(imf.length > 0, 'the IMF series');

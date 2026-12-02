@@ -1681,13 +1681,15 @@ totals of the series by year are the same for every country: they are in one fil
   IMF's monthly series of uranium, cobalt, palladium and molybdenum are loaded ("Monthly prices of the IMF", below); the IMF's codes for barley and sorghum may continue the two closed series and have not been read. Sunflower oil, which had no page, is on the
   sunflower page; the rapeseed page keeps the rapeseed oil series, and both pages say that the price is the oil's.
 - Daily prices: EIA spot series (Brent, WTI, Henry Hub, New York Harbor gasoline, ULSD and heating
-  oil, US Gulf jet fuel, Mont Belvieu propane). The EIA's table page of the petroleum spot prices reads "Source: Refinitiv" under
+  oil, US Gulf jet fuel, Mont Belvieu propane, US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles reformulated RBOB gasoline and CARB diesel). The EIA's table page of the petroleum spot prices reads "Source: Refinitiv" under
   the table and its natural gas definitions page gives "Spot Price: Refinitiv, an LSEG business." (read on 25 November 2026); no
   page read says whether these prices may be redistributed, whatever the EIA's sentence on its own publications. The atlas
   therefore credits them as "EIA (source: Refinitiv)" and offers no download of them: the files `data/prices/*-d.json` that the charts
   read are served with the site, and no button offers a CSV file or a copy of them (the owner decided on 25 November 2026 to
-  keep these series, saying where they come from: see "Decisions of the owner" in PROGRESS.md); the quotations and the
-  addresses are in the registry entry `eia-spot` (terms to be confirmed).
+  keep the first eight of these series, saying where they come from: see "Decisions of the owner" in PROGRESS.md); the quotations and the
+  addresses are in the registry entry `eia-spot` (terms to be confirmed). The four series of US Gulf Coast gasoline and ultra-low sulphur diesel and of Los Angeles
+  reformulated RBOB gasoline and CARB diesel were first read on 2 December 2026, are read by the weekly job like the other eight, and carry the same credit and the
+  same reservation: a choice made without the owner, listed in PROGRESS.md. The registry entry counts, file by file, the files whose "Contents" sheet gives a source.
 - Freight (the "Freight" family of the price drawer and the board): the atlas shows no freight rate: for none
   of the sources it has read has it established that the rates may be republished (see "Freight rates that are not stored" below). Three indicators are shown, each taken
   from its publisher and each labelled for what it is (`pipeline/prices/freight_indicators.py`):
@@ -1934,7 +1936,7 @@ totals of the series by year are the same for every country: they are in one fil
   cost is that a month needs six months of the series on each side. The pattern is computed in the browser, when the fold is opened, on the series as it is shown (a
   ratio does not change with the unit; a series converted to a currency has its own months and so its own pattern); it is a figure of the atlas, with the words
   "computed by the Atlas from" and the series' source, it is not in the CSV, which holds the values as published, and the fold's state is not in the address. Like the
-  12-month average it is also drawn for the eight daily EIA series, on screen only and never exported, under the credit those series carry.
+  12-month average it is also drawn for the daily EIA series, on screen only and never exported, under the credit those series carry.
   *Volatility.* One more tile, "Volatility", after "High" in the statistics of a single series, gives the realised volatility of the series of the chip over the window
   in view: the sample standard deviation of the log returns *r* = ln(*v(t)* / *v(t−1)*) between consecutive observations that both lie in the window, times the square
   root of 12 for a monthly series or of 252 for a daily one, times 100: a percent a year. The standard deviation is the sample one (divided by *n* − 1, with *n* the
@@ -1950,7 +1952,7 @@ totals of the series by year are the same for every country: they are in one fil
   for a daily series and changes with the window (a year, or the whole series). A monthly series is made of monthly averages,
   which are smoother than the daily prices they average: the figure of a monthly series and that of a daily series of the same benchmark are not the same measure. It
   describes the movement of the window, it is not a forecast. It is a figure of the atlas, computed in the browser, and it is not in the CSV, which holds the values as
-  published; like the other analysis options it is also given for the eight daily EIA series, on screen only and never exported, under the credit those series carry.
+  published; like the other analysis options it is also given for the daily EIA series, on screen only and never exported, under the credit those series carry.
 - Price indices: the 16 indices of the sheet "Monthly Indices" (World Bank, nominal US dollars,
   2010 = 100), the natural gas index and the MUV index. The header of that sheet is spread over four
   rows, so a column is found by the text above it, never by its position, and the builder refuses a

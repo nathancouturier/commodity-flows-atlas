@@ -7,7 +7,7 @@ Sources (each recorded separately in data/_status/updates.json)
   wb-pink   World Bank Pink Sheet, monthly xlsx. The current link is scraped from
             https://www.worldbank.org/en/research/commodity-markets ("CMO-Historical-Data-Monthly.xlsx");
             the last known URL in raw/DOWNLOAD_REPORT.md is the fallback.
-  eia-spot  EIA daily spot prices, 8 xls files (the ones build_prices.py reads).
+  eia-spot  EIA daily spot prices, 12 xls files (the ones build_prices.py reads).
   bls       BLS producer price index for deep-sea freight, public API version 1 without a key, cached in
             pipeline/cache/bls (freight_indicators.fetch_bls: the current window every week, the history once).
   dallasfed Dallas Fed index of global real economic activity, igrea.xlsx -> raw/dallasfed.

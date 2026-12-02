@@ -241,6 +241,10 @@ EIA = {
     "EER_EPD2F_PF4_Y35NY_DPGd": ("nyh-heatingoil-d", "refined-products", "No. 2 heating oil, New York Harbor, daily spot", "USD/gal"),
     "EER_EPJK_PF4_RGC_DPGd": ("usgc-jet-d", "refined-products", "Jet fuel (kerosene), US Gulf Coast, daily spot", "USD/gal"),
     "EER_EPLLPA_PF4_Y44MB_DPGd": ("propane-mb-d", "lpg", "Propane, Mont Belvieu, daily spot", "USD/gal"),
+    "EER_EPMRU_PF4_RGC_DPGd": ("usgc-gasoline-d", "refined-products", "Gasoline, US Gulf Coast, daily spot", "USD/gal"),
+    "EER_EPMRR_PF4_Y05LA_DPGd": ("la-rbob-d", "refined-products", "Reformulated RBOB gasoline, Los Angeles, daily spot", "USD/gal"),
+    "EER_EPD2DXL0_PF4_RGC_DPGd": ("usgc-ulsd-d", "refined-products", "Ultra-low sulphur diesel, US Gulf Coast, daily spot", "USD/gal"),
+    "EER_EPD2DC_PF4_Y05LA_DPGd": ("la-carb-d", "refined-products", "Ultra-low sulphur CARB diesel, Los Angeles, daily spot", "USD/gal"),
 }
 # The series a commodity page, its price figure and the price drawer open on: the first series of the commodity in
 # data/prices/index.json. Daily before monthly before annual decides first (a commodity that has a daily or a monthly
@@ -271,9 +275,11 @@ OPENS_ON = {
     "ferro-alloys": "usgs-ferrochromium-a",  # ferro-chromium, the alloy the page opens on; the 75% ferrosilicon follows it
 }
 
-# Pink Sheet series added after the first release (M-066): listed after the original benchmark of their commodity
+# Pink Sheet series added after the first release (M-066), and the four EIA daily product prices added after the first eight:
+# listed after the original benchmark of their commodity
 ADDED = {"crude-avg-m", "ng-index-m", "palm-kernel-oil-m", "sunflower-oil-m", "coconut-oil-m", "groundnut-oil-m", "fish-meal-m",
-         "rice-thai25-m", "rice-thai-a1-m", "rice-viet-m", "sugar-eu-m", "sugar-us-m", "tsp-m"}
+         "rice-thai25-m", "rice-thai-a1-m", "rice-viet-m", "sugar-eu-m", "sugar-us-m", "tsp-m",
+         "usgc-gasoline-d", "la-rbob-d", "usgc-ulsd-d", "la-carb-d"}
 
 # daily series -> the Pink Sheet monthly series of the same benchmark: it covers a month the daily file only partly
 # has, and its real annual counterpart is the real price of the daily series

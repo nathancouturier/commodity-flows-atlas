@@ -1624,7 +1624,7 @@ class OnlyMode(unittest.TestCase):
         self.assertNotIn("usgs-fixture-b", [m["id"] for m in self.index()])
 
     def test_the_readers_open_no_file_of_a_series_that_was_not_named(self):
-        # EIA: one file of eight
+        # EIA: one file of the table
         saved = P.EIA_DIR
         for stem in P.EIA:
             open(os.path.join(P.EIA_DIR, stem + ".xls"), "wb").close()
@@ -1912,6 +1912,120 @@ class OnlyModeIsDocumented(unittest.TestCase):
         for word in ("ONLY_READERS", "KIND_OF_ID", "never merged by hand", "A second run", "nothing written", "weekly job keeps the full mode"):
             self.assertIn(word, section)
         self.assertNotRegex(section, r"(?i)public domain|\bPR[0-9]\b|\bPX[0-9]")
+
+
+NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+                "seventeen", "eighteen", "nineteen", "twenty"]
+
+
+class EiaDailyProductPrices(unittest.TestCase):
+    """The daily product prices of the EIA that follow the first eight (US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB
+    diesel): their place in the tables of the builder and the index, the places that count the EIA's files in words, and the Los Angeles port."""
+
+    # the hand-written expectation of this class: the series of the EIA that came after the first eight, and the commodity they sit in
+    ADDED_DAILY = ("usgc-gasoline-d", "la-rbob-d", "usgc-ulsd-d", "la-carb-d")
+
+    def setUp(self):
+        self.idx = jload("index.json")
+        self.by = {m["id"]: m for m in self.idx}
+
+    @staticmethod
+    def text(*parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+            return " ".join(f.read().split())  # one line: the documents wrap their sentences
+
+    def test_the_files_the_weekly_job_downloads_are_the_keys_of_the_table_and_it_has_no_other_list(self):
+        import fetch_prices as F
+
+        ids = {v[0] for v in P.EIA.values()}
+        for sid in self.ADDED_DAILY:
+            self.assertIn(sid, ids)
+            self.assertIn(sid, P.ADDED, "listed after the original benchmark of the commodity")
+        asked, saved = [], F.fetch.download
+
+        def refuse(url, dest, **kw):
+            asked.append(url)
+            raise F.fetch.FetchError("refused here: no request is made by this test")
+
+        F.fetch.download = refuse
+        try:
+            with open(os.devnull, "w") as dn, contextlib.redirect_stdout(dn):
+                F.fetch_eia(tempfile.gettempdir())
+        finally:
+            F.fetch.download = saved
+        self.assertEqual(sorted(u.rsplit("/", 1)[1] for u in asked), sorted(stem + ".xls" for stem in P.EIA), "one request for each key of the table, and none other")
+        self.assertTrue(all(u.startswith(F.EIA_BASE["pet"]) for u in asked if "RNG" not in u))
+        self.assertIn(f"{len(P.EIA)} xls files", F.__doc__.split("eia-spot", 1)[1].split("\n", 1)[0], "the docstring counts the files of the table")
+
+    def test_the_new_series_are_daily_quotes_of_the_eia_with_the_files_own_description(self):
+        for sid in self.ADDED_DAILY:
+            with self.subTest(sid):
+                m = self.by[sid]
+                self.assertEqual((m["s"], m["unit"], m["freq"], m["k"]), ("eia-spot", "USD/gal", "D", "refined-products"))
+                self.assertNotIn("kind", m)
+                self.assertNotIn("hidden", m)
+                self.assertTrue(m["basis"].startswith("EIA series "))
+                self.assertIn("(Dollars per Gallon)", m["basis"])
+                self.assertEqual(jload(sid + ".json")["freq"], "D")
+
+    def test_the_four_follow_the_four_original_daily_series_of_the_commodity_and_the_page_still_opens_on_the_first(self):
+        daily = [m for m in self.idx if m["k"] == "refined-products" and m["freq"] == "D"]
+        self.assertEqual([m["id"] for m in daily], [m["id"] for m in sorted(daily, key=P.order_key)], "the index is in the order of the builder")
+        old = [m["id"] for m in daily if m["id"] not in P.ADDED]
+        new = [m["id"] for m in daily if m["id"] in P.ADDED]
+        self.assertEqual(sorted(new), sorted(self.ADDED_DAILY))
+        self.assertEqual([m["id"] for m in daily], old + new, "every added series stands after every original one")
+        self.assertEqual(old[0], P.OPENS_ON["refined-products"])
+        fig = jload("figures.json")
+        self.assertEqual(fig["refined-products"]["id"], P.OPENS_ON["refined-products"], "the key figure of the page is not changed by the new series")
+
+    def test_the_documents_name_the_number_of_files_the_table_holds_in_words(self):
+        n = len(P.EIA)
+        self.assertLess(n, len(NUMBER_WORDS))
+        notice = self.text("NOTICE.md")
+        names = re.search(r"The EIA's daily spot prices \(([^)]*?) and the (\w+) other series of the price drawer\)", notice)
+        self.assertTrue(names, "the NOTICE paragraph on the EIA's daily spot prices")
+        listed = len(re.split(r", | and ", names.group(1)))  # Brent, WTI, Henry Hub: the series the sentence names itself
+        self.assertEqual(names.group(2), NUMBER_WORDS[n - listed], "the other series of the price drawer")
+        for pattern in (r"The (\w+) series are published in full in `data/prices/\*-d\.json`", r"the (\w+) series stay on the site with that credit"):
+            found = re.search(pattern, notice)
+            self.assertTrue(found, pattern)
+            self.assertEqual(found.group(1), NUMBER_WORDS[n], pattern)
+        methodology = self.text("METHODOLOGY.md")
+        bullet = methodology[methodology.index("- Daily prices: EIA spot series"):]
+        bullet = bullet[:bullet.index(" - Freight (the")]
+        for name in ("US Gulf Coast gasoline", "ultra-low sulphur diesel", "Los Angeles reformulated RBOB gasoline", "CARB diesel"):
+            self.assertIn(name, bullet)
+        self.assertRegex(bullet, r"first read on \d+ \w+ 2026, are read by the weekly job like the other eight")
+        self.assertIn("a choice made without the owner, listed in PROGRESS.md", bullet)
+        self.assertNotRegex(methodology, r"(?i)\b(?:eight|8) daily EIA series")
+        self.assertNotRegex(bullet, r"(?i)public domain")
+
+    def test_the_registry_counts_its_files_in_words_and_names_the_new_series(self):
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
+            entry = next(e for e in json.load(f) if e["id"] == "eia-spot")
+        found = re.search(r'Of the (\w+) spot files the atlas downloads \(sheet "Contents"\), (\w+) give "Source: U\.S\. Energy Information Administration" and (\w+) leave the source cell empty\.',
+                          entry["licence"])
+        self.assertTrue(found, "the sentence on the Contents sheets")
+        words = [NUMBER_WORDS.index(w) for w in found.groups()]
+        self.assertEqual(words[0], len(P.EIA))
+        self.assertEqual(words[1] + words[2], words[0], "every file either gives a source or leaves the cell empty")  # the counts themselves: test_prices_raw.py, from the files
+        self.assertTrue(entry["licence"].rstrip().endswith("(terms to be confirmed)"))
+        for words_of_use in ("US Gulf Coast gasoline", "ultra-low sulphur diesel", "Los Angeles reformulated gasoline and CARB diesel"):
+            self.assertIn(words_of_use, entry["use"])
+
+    def test_the_los_angeles_port_lists_the_series_whose_basis_names_los_angeles_and_no_gulf_coast_series_has_a_place(self):
+        with open(os.path.join(ROOT, "data", "infrastructure", "ports.geojson"), encoding="utf-8") as f:
+            ports = {x["properties"]["id"]: x["properties"] for x in json.load(f)["features"]}
+        named = sorted(m["id"] for m in self.idx if "Los Angeles" in m.get("basis", ""))
+        self.assertTrue(named, "the index holds series quoted at Los Angeles")
+        listed = ports["los-angeles-long-beach"].get("prices", [])
+        self.assertEqual(sorted(listed), named)
+        self.assertEqual(len(set(listed)), len(listed))
+        for place in ports.values():
+            for sid in place.get("prices", []):
+                self.assertIn(sid, self.by, f"{place['id']} names a series the index does not hold")
+                self.assertNotIn(sid, ("usgc-gasoline-d", "usgc-ulsd-d"), "a coast is not a point")
 
 
 if __name__ == "__main__":
