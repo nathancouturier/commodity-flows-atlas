@@ -8,7 +8,7 @@ one GitHub issue.
 
 | Workflow | When (UTC) | What |
 |---|---|---|
-| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices, freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates") |
+| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve files), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
 | `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL, FAOSTAT and WNA (every 80 days), a check of the CEPII BACI version, then the rebuilds that depend on them |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
@@ -368,7 +368,15 @@ series that are named from their own inputs and touches nothing else:
   checks the lists and the index against each other both ways.
 
 `index.json` and `figures.json` are rewritten by the weekly job every Wednesday (their statistics), so they are never merged by hand: whoever adds a series records the exact
-command and where its inputs are kept, and the merge runs the commands again, in order, on the files of the branch it merges into, then `--only` with no id.
+command and where its inputs are kept, and the merge runs the commands again, in order, on the files of the branch it merges into, then `--only` with no id. When several
+series are added in one change the order is that of the changes: the four IMF series (`--only imf-uranium-m imf-cobalt-m imf-palladium-m imf-molybdenum-m`, from the tracked cache),
+the USGS steel index (`--only usgs-steel-mill-ppi-a`, from the newest `raw/usgs/MCS<year>_Commodities_Data.csv`), the metallurgical coal export price (`--only eia-metcoal-export-a`,
+from the tracked cache), the four EIA daily series (`--only usgc-gasoline-d la-rbob-d usgc-ulsd-d la-carb-d`, from their four files in `raw/eia-spot`, which the weekly job
+downloads: a tree that has not had that run takes the files saved when the series were built), then `--only` with no id, which writes `kind` and `at` again and changes nothing else.
+After it, `.venv/bin/python -I pipeline/prices/units.py` (a series that has another unit is listed by id in a group table of that script, which refuses an id that is not in the
+index, is hidden or has another unit than its group; it is run by hand, is never part of a workflow, and `--check` says whether `data/price-tools/units.json` is current), then
+`build_coverage.py` with `--raise-floor`, `sources_table.py` and `notice_lists.py --check`, and `build_commodities.py` where a page note or the text of a registry entry that it
+writes has changed (it reads `raw/`).
 
 ### IMF Primary Commodity Prices (by hand, when a newer answer is wanted)
 
@@ -888,4 +896,9 @@ results under `!cancelled()`, the concurrency group across three workflows), the
 `issues: write` permission it is granted, the issue calls with the real API and permissions, the runner's Python with
 `setup-python` in the watchers, whether commits made with the workflow token keep the schedules alive, and the
 downloads from GitHub's runners with the new identification (checked from a development machine only), and the first request to the ECB for the exchange rates (the first
-weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates").
+weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates"). Also only confirmed by a real run: the first weekly
+prices run after the release that adds them downloads the four additional EIA spot files (Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB diesel)
+from GitHub's runners for the first time, so that the weekly job reads twelve files; they were downloaded once, from a development machine, on 2 December 2026. A file of the twelve
+that is refused is a failure of the source `eia-spot` like any other file of it. No run reads the IMF: the four IMF series stand at the month of the answer that a person last read and
+are marked late by the page from the 15th of the second month after it (see "IMF Primary Commodity Prices"). The BLS series of steel mill products (WPU1017) was asked for once, on
+2 December 2026, and the service refused the request for the quota of its address; it is not read by any job, and the weekly job reads the one BLS series of the freight indicators.

@@ -100,7 +100,7 @@ def groups():
                    f"1 bu = {num(lb)} lb = {num(kg, 6)} kg, a weight by convention (USDA ERS Handbook 697)")
 
     return [
-        {"id": "metals-t", "from": "USD/t", "ids": ["aluminium-m", "copper-m", "lead-m", "nickel-m", "tin-m", "zinc-m"],
+        {"id": "metals-t", "from": "USD/t", "ids": ["aluminium-m", "copper-m", "imf-cobalt-m", "lead-m", "nickel-m", "tin-m", "zinc-m"],
          "alts": [alt("lb", "USD/lb", lb_kg / t_kg, "definition", ["kg_per_lb", "kg_per_tonne"], lb_text)]},
         {"id": "grain-60", "from": "USD/t", "ids": ["wheat-hrw-m", "wheat-srw-m", "soybeans-m"], "alts": [bushel("bushel_lb_60")]},
         {"id": "grain-56", "from": "USD/t", "ids": ["maize-m", "sorghum-m", "sorghum-a"], "alts": [bushel("bushel_lb_56")]},
@@ -110,12 +110,12 @@ def groups():
                   alt("clb", "US cents/lb", CENTS_PER_USD * lb_kg, "definition", ["kg_per_lb"], cents_text)]},
         {"id": "soyoil", "from": "USD/t", "ids": ["soyoil-m"],
          "alts": [alt("clb", "US cents/lb", CENTS_PER_USD * lb_kg / t_kg, "definition", ["kg_per_lb", "kg_per_tonne"], cents_text)]},
-        {"id": "precious", "from": "USD/troy oz", "ids": ["gold-m", "silver-m", "platinum-m", "usgs-palladium-a", "usgs-rhodium-a"],
+        {"id": "precious", "from": "USD/troy oz", "ids": ["gold-m", "silver-m", "platinum-m", "imf-palladium-m", "usgs-palladium-a", "usgs-rhodium-a"],
          "alts": [alt("g", "USD/g", 1 / f("g_per_troy_oz"), "definition", ["g_per_troy_oz"], f"1 troy oz = {num(f('g_per_troy_oz'))} g")]},
         {"id": "crude", "from": "USD/bbl", "ids": ["brent-d", "wti-d", "brent-m", "wti-m", "dubai-m", "crude-avg-m"],
          "alts": [alt("t", "USD/t", f("bbl_per_t_crude"), "assumption", ["bbl_per_t_crude"],
                       assumption(f("bbl_per_t_crude"), "EIA data for United States crude, 1980 to 1999; other crudes differ"))]},
-        {"id": "products", "from": "USD/gal", "ids": ["nyh-gasoline-d", "nyh-heatingoil-d", "nyh-ulsd-d", "usgc-jet-d"],
+        {"id": "products", "from": "USD/gal", "ids": ["nyh-gasoline-d", "nyh-heatingoil-d", "nyh-ulsd-d", "usgc-jet-d", "usgc-gasoline-d", "la-rbob-d", "usgc-ulsd-d", "la-carb-d"],
          "alts": [alt("bbl", "USD/bbl", f("gal_per_bbl"), "definition", ["gal_per_bbl"], f"1 bbl = {num(f('gal_per_bbl'))} US gal")]},
         {"id": "propane", "from": "USD/gal", "ids": ["propane-mb-d"],
          "alts": [alt("bbl", "USD/bbl", f("gal_per_bbl"), "definition", ["gal_per_bbl"], f"1 bbl = {num(f('gal_per_bbl'))} US gal"),
@@ -124,7 +124,7 @@ def groups():
         {"id": "gas", "from": "USD/MMBtu", "ids": ["hh-d", "hh-m", "ttf-m", "lng-japan-m"],
          "alts": [alt("mwh", "USD/MWh", CN.MMBTU_PER_MWH, "definition", ["btu_it_j", "j_per_kwh"],
                       f"1 MWh = {num(CN.MMBTU_PER_MWH, 5)} million Btu")]},
-        {"id": "ammonia", "from": "USD/short ton", "ids": ["usgs-ammonia-a"],
+        {"id": "ammonia", "from": "USD/short ton", "ids": ["usgs-ammonia-a", "eia-metcoal-export-a"],
          "alts": [alt("t", "USD/t", t_kg / (f("lb_per_short_ton") * lb_kg), "definition", ["lb_per_short_ton", "kg_per_lb", "kg_per_tonne"],
                       f"1 short ton = {num(f('lb_per_short_ton'))} lb = {num(f('lb_per_short_ton') * lb_kg / t_kg)} t")]},
         {"id": "lb-metals", "from": "USD/lb", "ids": ["usgs-cobalt-spot-a", "usgs-cobalt-lme-a", "usgs-ferrochromium-a"],

@@ -559,6 +559,7 @@ verdict (redistribute, cite a few facts, link only).
 | Baltic Exchange route names and definitions | Names and codes of the benchmark routes and their public definitions are used as facts. No index value or rate is shown. Not affiliated with the Baltic Exchange. |
 | Shanghai Shipping Exchange indices | Two index pages are linked from the "Freight market now" page; no value is stored or shown. The only statement read on its pages is the footer "All Rights Reserved". See below. |
 | USDA Agricultural Marketing Service (weekly port region grain ocean vessel activity, grain ocean freight rates) | The datasets page is linked from the "Freight market now" page; no value is stored or shown. The sentences read are quoted below. |
+| Ship & Bunker (bunker fuel prices, as credited by a dataset of the USDA's AgTransport platform) | No value is stored or shown. The sentences of its terms that were read are quoted below. |
 | GIIGNL and other association reports | A few cited figures with attribution. No table, text or file is redistributed. |
 | World Steel Association, World Gold Council, International Cocoa Organization, International Gas Union | One world total each (crude steel production, gold mine production, cocoa bean production, LNG trade), with publisher, year and link, beside the atlas's own table. Their tables are not copied. |
 | Natural Resources Canada (conversion factors), Wilhelmsen (LPG carrier sizes) | A conversion factor and a size band, cited with attribution. Reuse terms to be confirmed. |
@@ -722,6 +723,18 @@ prohibited" and that their use for such purposes "requires prior express authori
 Suez Canal Authority's pages carry "Copyright 2017 | All Right Reserved Suez Canal Authority" and no page read states terms of
 reuse. Terms to be confirmed.
 
+### Ship & Bunker (bunker fuel prices: not stored)
+
+The USDA's AgTransport platform serves a dataset "Daily Bunker Fuel Prices" (https://agtransport.usda.gov/api/views/4v3x-mj86.json) whose attribution field reads "Ship & Bunker"
+(link https://www.shipandbunker.com/) and whose licence field is empty. The atlas stores no value of it and shows none. The terms of Ship & Bunker, read on 1 December 2026
+(https://shipandbunker.com/terms):
+
+- "Big Ranch retains all rights to the Content and the Content may not be reproduced, transmitted or distributed without the prior written consent of Big Ranch." and "Where our
+  information is quoted or referenced you agree to quote Ship & Bunker (or other website as appropriate) with a link to the source being quoted."
+
+A series of the table would be a reproduction, which the first sentence does not allow without written consent; the atlas does not read the dataset's being open on the USDA's
+platform as a release of figures that the terms of Ship & Bunker reserve to the company. Ship & Bunker is not affiliated with the atlas and does not endorse it. METHODOLOGY.md, section 7, records the page under "References looked at and not used".
+
 ## Use of the data
 
 Not investment advice. Routes, lanes and distances are schematic and must not be used for navigation. The data are
@@ -747,6 +760,11 @@ heading and the release.
 - Whether a scheduled monthly request to the IMF's data service for the four commodity series is acceptable, given the IMF's sentences on bulk download by automated technology and
   on copying "in any systematic way" (the owner was asked on 1 December 2026; no job exists until he answers), and whether the IMF's terms cover the third-party content of the four
   series (the prices of the London Metal Exchange and Nuexco; registry entry `imf-pcps`), which is why no file of them is offered.
+- Whether the atlas may show three prices that the pages read leave unsettled, none of which is shown: the EU LNG assessment of ACER (its legal notice says both that downloading and
+  republication are prohibited and that its webpages' material may be reproduced for commercial and non-commercial purposes with the Agency acknowledged), the Western Canadian
+  Select series of the Government of Alberta (its disclaimer allows copying for non-commercial use only, against the CC BY 4.0 of the atlas's own derived figures), and the series of the
+  Australian Government's Resources and Energy Quarterly that may be content supplied by third parties, which its About sheet leaves out of its CC BY 4.0 (the sheet does not say
+  which rows; METHODOLOGY.md, section 7, "References looked at and not used").
 - The terms of use, and the edition, of the World Port Index file used: the statement read is on the 2017 edition of the
   publication and not on the file, the publisher's page held no text in the archived copies, and the file is the Internet Archive's
   copy of 29 September 2026, for which no terms of the archive's own were read.

@@ -1721,7 +1721,8 @@ totals of the series by year are the same for every country: they are in one fil
 - Freight rates that are not stored. The atlas stores no value of the Baltic Exchange (its terms restrict
   the copying of its content: NOTICE.md), of the Shanghai Shipping Exchange (the pages read say "All Rights
   Reserved" and state no licence) or of Clarksons, Platts, Argus and Ship & Bunker, for which it has read no
-  terms that allow republication. The USDA Agricultural Marketing Service publishes
+  terms that allow republication. The USDA's AgTransport table "Daily Bunker Fuel Prices" (dataset 4v3x-mj86) credits "Ship & Bunker" and has no licence field, and Ship & Bunker's
+  terms are quoted in NOTICE.md: the atlas stores no value of it (see "References looked at and not used"). The USDA Agricultural Marketing Service publishes
   free grain ocean rates on its AgTransport platform: US Gulf and Pacific Northwest to Japan (dataset
   ehs5-yac3, source "O'Neil Commodity Consulting"), Brazilian ports to Shanghai and Hamburg (j6ns-hzra,
   source University of São Paulo ESALQ and USDA), Ukrainian ports to Egypt and other buyers (2n8s-739j,
@@ -1794,7 +1795,14 @@ totals of the series by year are the same for every country: they are in one fil
   average from dollars per barrel to dollars per tonne; the four products of the New York Harbor and Gulf Coast daily series from dollars per gallon to dollars per barrel;
   propane from dollars per gallon to dollars per barrel and to dollars per tonne; Henry Hub, TTF and Japan LNG from dollars per million Btu to dollars per megawatt hour;
   ammonia from dollars per short ton to dollars per tonne; cobalt and ferrochromium from dollars per pound to dollars per tonne; ferrosilicon from US cents per pound to
-  dollars per tonne. The file lists the series of each group by id; the number of series with an alternative is counted from it. A conversion of a unit is linear: the
+  dollars per tonne. The file lists the series of each group by id; the number of series with an alternative is counted from it. The series of the price item that have a
+  unit of a group join it (the IMF's monthly palladium price, in dollars per troy ounce, the precious metals; the IMF's monthly cobalt price, in dollars per tonne, the London
+  Metal Exchange metals, to dollars per pound, as the USGS series of cobalt already have; the four EIA daily product prices of the Gulf Coast and Los Angeles, in dollars per
+  gallon, the products, to dollars per barrel; the EIA's export price of metallurgical coal, in dollars per short ton, the group of the USGS price of ammonia, to dollars per
+  tonne, a group whose own id names ammonia and whose sentence does not); these do not, each for its reason: the IMF's uranium price (dollars per pound in a description
+  that does not say whether the pound is of the oxide or of the uranium in it, so that no definition turns it into a price per tonne of uranium), the IMF's molybdenum price
+  (no page read quotes a roasted concentrate per pound), the USGS steel index (an index, not a price) and the USGS import unit values already listed above as not converted;
+  the IMF's monthly series in dollars are in the currency switch below by its rule, not by this file. A conversion of a unit is linear: the
   value shown is the published value times a factor `k`, kept with ten significant digits, and the file changes no published figure (`data/prices` stays in the units of
   the sources). A unit change is not a change of basis: the basis of a series, on its source line, is the source's own. The file is written by `pipeline/prices/units.py`
   from `pipeline/common/constants.py` and the price index, by hand, when a constant or the unit of a series changes; it is not part of the weekly job, so that a fault in a
@@ -2136,6 +2144,70 @@ totals of the series by year are the same for every country: they are in one fil
   before) and palm oil ("Malaysia"), and the IMF, USGS, EIA coal and LME series, whose definitions name no point or a country. The audit asked for about forty places. The ports of
   Fujairah, Qingdao and Vancouver exist as assets but no series' definition names them, so no list links them; no asset of Zurich or of the warehouses of the LME exists, and the
   LME's list of warehouses was not read. No asset type, layer or marker was added for pricing points: a type for Henry Hub alone would put one more row in the legend for one dot.
+- **References looked at and not used.** On 1 December 2026 the atlas read the pages below, one request at a time, to find a free price that could be added, and shows none of
+  them. Each entry gives the address, what the page said and why nothing is shown. The atlas has looked at these references and has not looked at the world: no sentence here says that
+  no other reference exists. *Liquefied natural gas and coal.* The spot LNG price statistics of Japan's Ministry of Economy, Trade and Industry
+  (https://www.meti.go.jp/english/statistics/sho/slng/index.html): the page, the site's home page and its robots file answered HTTP 403 to a script, and so did one attempt a little
+  later; the atlas stopped. Its copy in e-Stat (https://www.e-stat.go.jp/en/statistics/00550710) is titled "Spot LNG Price Statistics" and reads "Update date 2021-05-14"; that the
+  series ended in March 2021 comes from a search engine's summary and not from a page of the Ministry. e-Stat's terms (https://www.e-stat.go.jp/en/terms-of-use) say "may be freely
+  used, copied, publicly transmitted, translated or otherwise modified on condition that the user complies with provisions 1) to 6) below. Commercial use of Content is also
+  permitted."; nothing is shown, because the series is closed and its form is one PDF a month, none of which was read. The monthly spot LNG price of JOGMEC
+  (https://journal.jogmec.go.jp/oilgas/nglng-en/spotprice/index.html, with a history file in Excel): the site's policy (https://www.jogmec.go.jp/about/policy/sitepolicy.html, in
+  Japanese) says, in the atlas's translation, that beyond personal non-commercial use and the quotation that copyright law allows, reproducing or reusing all or part of the site, as it
+  is or modified, is prohibited ("著作権法等で認められている非営利目的の個人的な使用、引用の範囲を超え、当サイトの一部又は全部について既存のままあるいは改変して転用、複製を禁止いたします。");
+  the page says "We can publish the price of the spot LNG only in the cases where there are two or more companies that imported spot LNG.", and the history file reads "not disclosed"
+  for the contract-based price of many months; nothing is copied or shown. The EU LNG assessment of ACER (https://www.acer.europa.eu/gas/lng-price-assessment; the data of its Terminal
+  application are offered as a CSV file): the legal notice (https://www.acer.europa.eu/legal-notice) says, in this order, "Downloading of this Licensed Material other than for personal
+  use is prohibited. The republication, retransmission, reproduction or other use of this Licensed Material is prohibited." and "Information and documents made available on the Agency's
+  webpages are public and may be reproduced and/or distributed, totally or in part, irrespective of the means and/or the formats used, for non-commercial and commercial purposes,
+  provided that the Agency is always acknowledged as the source of the material."; the Terminal's own robots file answered 503 twice and no terms page of the Terminal was read; nothing
+  is shown, and the question is open. Indonesia's coal reference price (HBA): the ministry's page of reference prices (https://www.minerba.esdm.go.id/harga_acuan) showed only a
+  maintenance notice ("SISTEM SEDANG DALAM PERBAIKAN"); each period is announced in the prose of a news item on https://www.esdm.go.id, with no table and no licence statement (the
+  footer of the page reads "Hak Cipta © 2026 Kementerian Energi dan Sumber Daya Mineral"); nothing is shown. The EIA's NYMEX futures (https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm):
+  the title of the page reads "NYMEX Futures Prices (Futures prices after April 5, 2024, are not available)", and the page of natural gas futures says the same; no series.
+  *Refined products and bunker fuel.* The European Commission's Weekly Oil Bulletin (https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en): "the European Commission's
+  Oil Bulletin presents weekly consumer prices for petroleum products in EU countries.", so the prices are those of consumers (its files give them by member state, with and without taxes)
+  and not the price of a cargo; its history file ("Price developments 2005 onwards (xlsx)") was never read, only its header was asked for, so its sheets, units and gaps are unknown to the atlas. The Commission's
+  legal notice (https://commission.europa.eu/legal-notice_en) says "Unless otherwise indicated (e.g. in individual copyright notices), content owned by the EU on this website is licensed
+  under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence. This means that reuse is allowed, provided appropriate credit is given and changes are indicated." and "To
+  use or reproduce content that is not owned by the EU, you may need to seek permission directly from the rightholders."; whether the national data that the Bulletin collects are owned by
+  the EU is not stated; nothing is shown. The USDA's "Daily Bunker Fuel Prices" (https://agtransport.usda.gov/api/views/4v3x-mj86.json): the dataset credits "Ship & Bunker" and has no
+  licence field, and Ship & Bunker's terms (https://shipandbunker.com/terms, quoted in NOTICE.md) say "Big Ranch retains all rights to the Content and the Content may not be reproduced,
+  transmitted or distributed without the prior written consent of Big Ranch."; a series would be a reproduction, so the atlas stores no value of it (see also "Freight rates that are not
+  stored"). *Crude oil.* The OPEC Reference Basket (https://www.opec.org/basket-price.html) answered HTTP 403 twice, with the page of a protection service ("Attention Required!"); the
+  atlas stopped, and the IMF's code for the basket (`POPEC`) returns no data for US dollars, monthly. Urals: the site of the Ministry of Economic Development of Russia (economy.gov.ru)
+  reset the connection twice, and that of the Ministry of Finance (minfin.gov.ru) answered HTTP 503 with a notice that access to the site was temporarily restricted; the atlas stopped.
+  The Japan Crude Cocktail and the ten-day prices of China's National Bureau of Statistics were not reached. The Indian basket of the Petroleum Planning and Analysis Cell
+  (https://ppac.gov.in/prices/international-prices-of-crude-oil): its button "Download Historical Report" opens a sign-in, and the history is behind it; its terms
+  (https://ppac.gov.in/terms-conditions) say "Material featured on this website may be reproduced free of charge."; not shown, since the history cannot be read without signing in.
+  Western Canadian Select (https://economicdashboard.alberta.ca/OilPrice, whose data an open interface serves as JSON): the disclaimer of the Government of Alberta
+  (https://www.alberta.ca/disclaimer/) says "Unless indicated otherwise, this website (and materials on it) may be copied and distributed for non-commercial use without charge or
+  further permission" and "This website (and materials on it) may not be copied and/or distributed for commercial purposes without prior written permission"; the Open Government Licence
+  - Alberta (https://open.alberta.ca/licence) "grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes", but it
+  applies to an older dataset of the province (https://open.alberta.ca/opendata/energy-prices) and the pages read do not say that it covers the dashboard's interface; the atlas
+  publishes its own derived figures under CC BY 4.0, which allows commercial reuse, and a source that allows non-commercial copying only does not fit it, so the series is not shown and the
+  question is open. *Third-party series in a free workbook.* The Resources and Energy Quarterly of the Australian Government (December 2025 historical workbook, downloaded by hand):
+  its premium hard coking coal series ends in November 2023 (monthly, sheet 22), the About sheet licenses the publication under CC BY 4.0 "with the exception of" content supplied by
+  third parties, and the sheet's footnote names its sources without saying which row is whose (see "Steel and metallurgical coal"); the workbook also holds a uranium industry spot price
+  and other series of the same kind. The atlas does not read any of them as free, and none is shown; the question is open. *The IMF's other codes.* Lithium metal and rare-earth carbonate
+  (the code list's descriptions name no unit of quantity) and electrolytic manganese (the metal, not the ore of the manganese page) are not loaded (see "Monthly prices of the IMF"); and
+  the IMF's robots files could not be read on 1 December 2026: `api.imf.org` answered 502 four times, `www.imf.org` 404 and, once, 429, and `data.imf.org` 404.
+- **Long histories.** The longest histories the atlas holds are the World Bank's monthly series (from 1960) and the EIA's daily series (from 1986). For a longer history of annual
+  unit values the atlas looked at three datasets on 1 December 2026, and could read none by script. *USGS Data Series 140*, "Historical statistics for mineral and material commodities in
+  the United States": its publication record (https://pubs.usgs.gov/pubs-services/publication/ds140) says "The database contains information on approximately 90 mineral commodities,
+  including production, imports, exports, and stocks; reported and apparent consumption; and unit value (the real and nominal price in U.S. dollars of a metric ton of apparent
+  consumption). For many of the commodities, data are reported as far back as 1900."; the pages that carry the files
+  (https://www.usgs.gov/centers/nmic/historical-statistics-mineral-and-material-commodities-united-states: its robots file, the page and one file) answered HTTP 403 to a script, and
+  again on one retry, two searches of ScienceBase's catalogue returned no item, and the item address that a search engine gave answered "Item not found". The terms of the files were not
+  read, and a unit value of apparent consumption is not a market price. *D. Jacks's dataset of long commodity price series*, listed by search engines as "From Boom to Bust": the address they give for the author's page
+  (https://www.sfu.ca/~djacks/data/boombust/index.html) answered HTTP 404 to a script, the openICPSR project page answered 403 and the Princeton catalogue showed a check for automated clients; no terms were read. *USDA NASS Quick Stats*: its
+  robots file (https://quickstats.nass.usda.gov/robots.txt) reads "User-agent: *" and "Disallow: /", and its documentation page says "To use the Quick Stats API, you must first agree to
+  the NASS Terms of Service and obtain an API key"; that page was requested in the same command as the robots file, and nothing more of the host was read. *What a person would
+  do by hand,* if a century of annual unit values is wanted for the commodities that have no market series (nothing of it is built, and nothing in the atlas depends on it): open the
+  page of Data Series 140 above in a browser, download the workbook of each commodity it lists that the atlas lacks a price for (the list itself could not be read by the atlas), read
+  the page's own sentence on the reuse of the files, put the files in a folder of `raw/usgs/` and send the sentence back. A package could then write a reader from a real file (a reader
+  cannot be designed from a file nobody here has opened) and build annual series labelled "unit value of apparent consumption", with the `kind` `unit-value`, and a registry entry whose
+  licence text is the sentence sent back.
 - Baltic Exchange freight indices are proprietary and are not shown.
 
 ## 8. Discrepancies
