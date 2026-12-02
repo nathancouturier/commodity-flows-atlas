@@ -181,6 +181,30 @@ test('the first series of bauxite in figures.json reads the unit-value words', (
   assert.equal(count(`${label(w, m, m.stats.last.t.slice(0, 4))} ${w.source}`, 'unit value'), 1);
 });
 
+test('the steel entries of the index are indices: their words are the table, whichever of them the page opens on', () => {
+  const steel = index.filter((m) => m.k === 'steel');
+  assert.ok(steel.length > 0, 'the steel page has a series');
+  for (const m of steel) {
+    assert.equal(m.kind, 'index', `${m.id} is an index, not a price in dollars`);
+    const t = table.index[m.freq];
+    const w = priceWords(m, { name: m.name });
+    assert.equal(w.lead, t.lead, `${m.id} lead`);
+    assert.equal(w.source, natureLine('index', m.freq, m.name), `${m.id} source`);
+    assert.equal(w.tip, t.tip, `${m.id} tip`);
+    assert.equal(m.freq === 'A' ? w.annual : w.monthly, m.freq === 'A' ? t.annual : t.monthly, `${m.id} drawer word`);
+    // the name says "producer price index": the source line does not say it twice
+    assert.match(m.name, /producer price index/i);
+    assert.equal(w.source, 'not a price in dollars', m.id);
+  }
+  const first = figures.steel;
+  assert.ok(first, 'the steel page has a key figure');
+  assert.equal(first.id, steel[0].id, 'the key figure is the first series of the commodity');
+  const w = priceWords(first, { name: first.name, closed: !!first.closed });
+  const tile = `${label(w, first, first.stats.last.t.slice(0, 4))} ${w.source}`;
+  assert.doesNotMatch(tile, /average|unit value/i, tile);
+  assert.equal(count(tile, 'price index'), 1, tile);
+});
+
 test('every figure that has a kind reads its table words, and the tile says the nature once', () => {
   const list = Object.values(figures).filter((m) => m.kind);
   assert.ok(list.length > 0);

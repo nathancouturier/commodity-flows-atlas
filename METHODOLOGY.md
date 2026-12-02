@@ -2089,6 +2089,22 @@ totals of the series by year are the same for every country: they are in one fil
   sentence is worked out by the builder from the values and goes by itself when it stops being true. *What is not loaded.* The IMF's series for lithium metal and rare-earth
   carbonate (their descriptions name no unit of quantity), for electrolytic manganese (the metal, not the ore of the manganese page), for barley and sorghum (codes that may
   continue the two closed series; not read), and its OPEC basket (an empty answer for US dollars, monthly).
+- **Steel and metallurgical coal.** No free source gives a market quote of either. Looked at on 1 December 2026: the IMF's Primary Commodity Price System (its code list of
+  136 indicators has no steel and no coking coal), the columns of the World Bank Pink Sheet that the atlas maps (none), the US Bureau of Labor Statistics, the USGS Mineral
+  Commodity Summaries, the EIA and the Australian Government's Resources and Energy Quarterly (REQ). *Steel.* The page shows one series, the USGS's own row "Producer price index,
+  steel mill products (1982=100)" of the Salient Statistics of the iron and steel chapter (statistic "Price"), annual, five values, the last marked "Estimated." by the USGS. Its
+  notes name "U.S. Department of Labor, Bureau of Labor Statistics, North American Industry Classification System Code 331100 and 332100"; the basis of the series quotes them. It is a
+  producer price index with a base, not a price in dollars: its `kind` is `index` (see "What a price is"), so the key figure reads "Annual value <year>" and "not a price in
+  dollars", and the note under the "Price history" button says that the sources the atlas reads give no price of steel in dollars. The BLS publishes the commodity index of steel mill
+  products as series WPU1017, monthly; its service answers without a key for the last three years only (the same helper that reads the deep-sea freight index, which asked for older
+  years in November 2026 and was given the last three years instead). The atlas asked it once, on 2 December 2026, for the current window of that series: the service answered that
+  the daily quota of requests allocated to the address had been reached (the quota is shared by everyone who uses the address), so no value of the series was read, none is held,
+  and the monthly series is not shown. The atlas has therefore not compared the USGS row with WPU1017, and does not say that they are one index or two. Whether a free BLS key, which only the
+  owner of the atlas can create, would give more years has not been tested. *Metallurgical coal.* The one benchmark in a free file that the atlas found is the "Premium hard coking
+  coal fob East Coast Australia" series of the REQ's December 2025 historical workbook (sheet 22, monthly, in US dollars a tonne); it is not shown. The workbook's About sheet
+  licenses its material under CC BY 4.0 "with the exception of" content supplied by third parties, and the footnote of the sheet names the London Metal Exchange, the London Bullion
+  Market Association, The Ux Consulting Company, the US Department of Energy, Metal Bulletin and Argus without saying which row comes from which: whether the coking coal row is third-party
+  content is not stated, and the atlas does not read it as free. The sources the atlas reads give no price of steel in dollars and no benchmark price of metallurgical coal.
 - Baltic Exchange freight indices are proprietary and are not shown.
 
 ## 8. Discrepancies

@@ -712,6 +712,8 @@ USGS_PRICES = [
     ("usgs-sulphur-a", "sulphur", "Sulphur (elemental), US mine or plant unit value, annual average", "USD/t", "Sulfur", "Price, average unit value, free on board, mine and (or) plant"),
     ("usgs-ammonia-a", "urea", "Ammonia, US Gulf Coast, annual average", "USD/short ton", "Nitrogen (Fixed)\u2014Ammonia", "Price, average, free on board Gulf Coast"),
     ("usgs-ferrosilicon-75-a", "ferro-alloys", "Ferrosilicon (75% silicon), US salient statistics, annual average", "US cents/lb", "Silicon", "Price, average, cents per pound of silicon: Ferrosilicon, 75% silicon"),
+    # steel has no price in dollars in a free source: the row is an index with a base (kind "index", KIND_OF_ID). Its notes name the BLS and the NAICS codes 331100 and 332100.
+    ("usgs-steel-mill-ppi-a", "steel", "US steel mill products, producer price index (USGS table)", "index (1982 = 100)", "Iron And Steel", "Producer price index, steel mill products"),
 ]
 
 
@@ -902,7 +904,9 @@ def with_dp(meta, values):
 # the freight indicators), has one: the words of those stay as the site has them.
 KINDS = ("unit-value", "index")
 USGS_UNIT_VALUE = "Price, average unit value"  # how the Statistics_detail of the file begins for a unit value (bauxite, alumina, graphite, sulphur)
-KIND_OF_ID = {}  # series id -> kind, for a series whose kind its source's text does not say
+KIND_OF_ID = {  # series id -> kind, for a series whose kind its source's text does not say
+    "usgs-steel-mill-ppi-a": "index",  # a producer price index of steel mill products (the row says "(1982=100)"), not a price in dollars
+}
 # the keys of an entry that follow the descriptive ones (id, k, name, unit, freq, s, start, end, fam, note, basis): `kind` stands before the first of them
 AFTER_KIND = ("breaks", "annual", "est", "hidden", "realOf", "stats", "real", "monthly", "closed", "dp")
 

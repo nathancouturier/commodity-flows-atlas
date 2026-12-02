@@ -27,7 +27,7 @@
   "licence": "Public domain (US Government)",
   "update": "annual (late January)",
   "access": "Data release (CSV) found through the ScienceBase search API, monthly check",
-  "use": "Mine, refinery and smelter production and reserves of metals, minerals and fertilisers; annual average prices (lithium, manganese, rare earths, bauxite and alumina, cobalt, palladium, rhodium)"
+  "use": "Mine, refinery and smelter production and reserves of metals, minerals and fertilisers; annual average prices (lithium, manganese, rare earths, bauxite and alumina, cobalt, palladium, rhodium); the annual producer price index of steel mill products (the row names the BLS and the NAICS codes 331100 and 332100)"
  },
  {
   "id": "usgs-myb",

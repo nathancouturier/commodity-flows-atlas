@@ -249,7 +249,7 @@
     "trade": "p",
     "lanes": "p",
     "routes": "p",
-    "price": "m",
+    "price": "p",
     "assets": "p",
     "companies": "p"
    }
@@ -864,9 +864,6 @@
    "production",
    "consumption",
    "monthly"
-  ],
-  "steel": [
-   "price"
   ],
   "bauxite": [
    "consumption"

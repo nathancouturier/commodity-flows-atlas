@@ -472,7 +472,7 @@ class UsgsPrices(unittest.TestCase):
         self.assertEqual(jload("usgs-alumina-import-a.json")["v"][0], 462.0)
         self.assertEqual({m["k"] for m in usgs}, {"lithium", "manganese", "rare-earths", "bauxite", "cobalt", "pgm",
                                                       "chromium", "ferro-alloys", "ferrous-scrap", "molybdenum", "graphite",
-                                                      "sulphur", "urea"})  # the five before the last two: FNCC, GNC3.5; sulphur and ammonia (urea page): FNCD, D5
+                                                      "sulphur", "urea", "steel"})  # the five before the last two: FNCC, GNC3.5; sulphur and ammonia (urea page): FNCD, D5; steel: the index of the steel mill products
 
 
 class WeeklyJobRecordsFrozenSeries(unittest.TestCase):
@@ -1312,6 +1312,24 @@ class KindInThePublishedIndex(unittest.TestCase):
         found = [m["id"] for m in jload("index.json") if unit_value_by_the_tests_rule(m)]
         self.assertTrue(found)
         self.assertTrue(all(m["s"] == "usgs-mcs" for m in jload("index.json") if m["id"] in found))
+
+    def test_every_series_of_the_steel_page_is_an_index_and_the_page_opens_on_the_first(self):
+        idx = jload("index.json")
+        steel = [m for m in idx if m["k"] == "steel" and not m.get("hidden")]
+        self.assertTrue(steel)
+        for m in steel:
+            self.assertEqual(m.get("kind"), "index", m["id"])  # the table says so: nothing in the series' text would
+            self.assertIn(m["id"], P.KIND_OF_ID)
+            self.assertTrue(m["unit"].startswith("index"), m["id"])
+            self.assertNotIn("average", m["name"].lower(), m["id"])
+        figure = jload("figures.json")["steel"]
+        self.assertEqual(figure["id"], steel[0]["id"])  # the first series of the commodity
+        self.assertEqual(figure["kind"], "index")
+        # the USGS row is the file's own words: the row names the BLS and the NAICS codes, and the series' text quotes them
+        usgs = next(m for m in steel if m["s"] == "usgs-mcs")
+        self.assertTrue(usgs["basis"].startswith("Producer price index, steel mill products (1982=100)."))
+        self.assertIn("North American Industry Classification System Code 331100 and 332100", usgs["basis"])
+        self.assertEqual(usgs["freq"], "A")
 
     def test_no_real_price_twin_and_no_atlas_index_has_a_kind(self):
         idx = jload("index.json")

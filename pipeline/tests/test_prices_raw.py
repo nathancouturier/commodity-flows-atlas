@@ -96,6 +96,8 @@ USGS_ROWS = {
     "usgs-sulphur-a": ("Sulfur", "free on board, mine and (or) plant", "USD/t"),
     "usgs-ammonia-a": ("Nitrogen (Fixed)\u2014Ammonia", "free on board Gulf Coast", "USD/short ton"),
     "usgs-ferrosilicon-75-a": ("Silicon", "Ferrosilicon, 75% silicon", "US cents/lb"),
+    # steel: an index with a base, in the file's own words ("(1982=100)")
+    "usgs-steel-mill-ppi-a": ("Iron And Steel", "Producer price index, steel mill products", "index (1982 = 100)"),
 }
 # the Freight family (BLS cache, Dallas Fed, New York Fed) is proved by test_freight_indicators.py
 # the IMF's four monthly series (imf-pcps) are built from the cache a person fills by hand, pipeline/cache/imf/pcps.json, which test_imf_pcps.py proves from the tracked cache
@@ -442,7 +444,8 @@ class UsgsAnnual(unittest.TestCase):
                 # the unit written in the file's own words
                 words = mine[0]["Unit"] + " " + mine[0]["Statistics_detail"]
                 self.assertIn({"USD/t": "per metric ton", "USD/mtu": "per metric ton unit", "USD/kg": "per kilogram", "USD/lb": "per pound",
-                               "USD/troy oz": "per troy ounce", "USD/short ton": "per short ton", "US cents/lb": "cents per pound"}[unit], words)
+                               "USD/troy oz": "per troy ounce", "USD/short ton": "per short ton", "US cents/lb": "cents per pound",
+                               "index (1982 = 100)": "(1982=100)"}[unit], words)
 
 
 if __name__ == "__main__":

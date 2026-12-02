@@ -117,7 +117,13 @@ try {
     const figures = JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8'));
     const shown = Object.values(figures).filter((f) => unitValues.some((m) => m.id === f.id));
     assert.ok(shown.length && shown.every((f) => f.kind === 'unit-value'));
-    for (const m of priceIndex) if (!isUnitValue(m)) assert.equal('kind' in m, false, `${m.id} has a kind`);
+    // a kind other than unit-value is `index`, on a series whose unit says it is an index with a base (the steel producer price indices), never on a twin or an index of the atlas
+    for (const m of priceIndex) {
+      if (isUnitValue(m) || !('kind' in m)) continue;
+      assert.equal(m.kind, 'index', `${m.id} has a kind that is not index`);
+      assert.match(m.unit, /^index/, `${m.id}: an index kind needs an index unit`);
+      assert.ok(!m.realOf && !m.hidden && m.k !== 'index' && m.k !== 'freight', `${m.id} has a kind it may not have`);
+    }
   });
   ok('a kind that is neither unit-value nor index is refused', () => {
     const m = priceIndex.find((x) => !x.realOf && !x.hidden && x.k !== 'index' && x.k !== 'freight' && !isUnitValue(x));
