@@ -232,8 +232,8 @@ const ROUTES_AT_COLONIAL = (() => {
 
 /**
  * What holds of a route near the products pipeline whatever the yearly build leaves. A hand-written route meets the line at its first end only. A generated
- * corridor is drawn from the customs pairs and ends at a port, which may be beside either end of the line: it must come near it only close to one of its own
- * two ends (it must not run along it).
+ * corridor is drawn from the customs pairs and ends at a port: it must come near the line only within reach of one of its own two ends, wherever along the line
+ * that end is (it must not run along it).
  */
 function meetsColonialAtItsEnds(r) {
   return r.generated ? r.fromOwnEnds <= ROUTE_END_REACH_KM : r.fromFirstEnd <= ROUTE_END_REACH_KM && r.fromLastEnd > ROUTE_END_REACH_KM;
@@ -605,7 +605,7 @@ test('METHODOLOGY states the cue of each pair of the Gas carriers route, the fre
 
 test('METHODOLOGY gives the routes that meet the products pipeline as the data and the line give them', () => {
   // only the hand-written routes are counted: the generated corridors are rebuilt from the customs pairs every year, so their number is not a figure the text may keep
-  const m = section.match(/at the pipeline's (\w+) end, where (\d+) hand-written routes \((\d+) of them Tankers routes\) come within (\d+) km of the line and none does anywhere else along it, and except where a generated corridor, which the yearly build draws \(their number depends on that build\), ends at a port beside either end of the line: such a corridor comes within \d+ km of the line only within (\d+) km of one of its own two ends and never runs along it/);
+  const m = section.match(/at the pipeline's (\w+) end, where (\d+) hand-written routes \((\d+) of them Tankers routes\) come within (\d+) km of the line and none does anywhere else along it, and except where a generated corridor, which the yearly build draws \(their number depends on that build\), comes within (\d+) km of the line: it does so only within (\d+) km of one of its own two ends and never runs along it/);
   assert.ok(m, 'the section says where and how many hand-written routes come within reach of the products pipeline');
   assert.equal(COLONIAL.length, 1, 'the one products pipeline');
   const port = JSON.parse(read(path.join(ROOT, 'data/infrastructure/ports.geojson'))).features.find((f) => f.properties.name === m[1]);
@@ -615,7 +615,8 @@ test('METHODOLOGY gives the routes that meet the products pipeline as the data a
   assert.equal(num(m[2]), hand.length, 'the hand-written routes within reach of the line');
   assert.equal(num(m[3]), hand.filter((r) => r.segment === 'tanker').length, 'of which Tankers routes');
   assert.equal(num(m[4]), NEAR_KM);
-  assert.equal(num(m[5]), ROUTE_END_REACH_KM, 'the reach of a generated corridor from its own ends');
+  assert.equal(num(m[5]), NEAR_KM, 'the distance from the line that a generated corridor is judged at');
+  assert.equal(num(m[6]), ROUTE_END_REACH_KM, 'the reach of a generated corridor from its own ends');
   assert.ok(EV.routesMeetColonialAtItsEnds.ok(), 'the hand-written routes at the first end of the line, a generated corridor near its own ends');
 });
 

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { distanceSourceCell, editionText, editionYear, figureYear, ladenSub, longDate, pageDateText, pageDateToken, portsReadLine, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
+import { distanceSourceCell, distancesNote, editionText, editionYear, figureYear, ladenSub, longDate, pageDateText, pageDateToken, portsReadLine, portsReadPlace, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
 import { yearsOf } from '../src/lib/years.ts';
 import { voyageDefaults } from '../src/lib/voyage.ts';
 
@@ -125,10 +125,11 @@ test('the registry holds the edition of the network, and its tile text carries a
   assert.ok(routingTitle(entry).includes(`searoute ${entry.version}`));
 });
 
-test('every vessel class that has a speed has an integer year for it, so that no laden-days tile prints without one', () => {
+test('every vessel class has a speed with an integer year for it, so that the speed tile of the class page and no laden-days tile prints without one', () => {
   let seen = 0;
   for (const c of classes) {
-    if (c.speed == null) continue;
+    // the class page prints the speed tile from `speed` alone: the builder writes it for every class and the validator requires it
+    assert.ok(c.speed != null, `${c.id}: has a speed record`);
     seen++;
     assert.ok(Number.isInteger(c.speed.y), `${c.id}: speed.y`);
     assert.ok(c.speed.y >= 2020 && c.speed.y <= new Date().getFullYear(), `${c.id}: speed.y ${c.speed.y}`);
@@ -153,7 +154,11 @@ test('the calculator of every route that has one dates the traces of its distanc
     assert.equal(d.traces.ladenNm.s, 'eurostat-searoute', r.id);
     assert.equal(d.traces.ladenNm.y, y, `${r.id}: laden distance`);
     assert.equal(d.traces.ballastNm.y, y, `${r.id}: ballast distance`);
-    for (const f of ['ladenKn', 'ballastKn']) assert.ok(Number.isInteger(d.traces[f].y), `${r.id}: ${f} has a year`);
+    for (const f of ['ladenKn', 'ballastKn']) {
+      const ty = d.traces[f].y;
+      // the year of the speed, or `read 2026` where the page of the standard vessel carries no date (a standard vessel of the Baltic's service pages)
+      assert.ok(Number.isInteger(ty) || /^read \d{4}$/.test(ty), `${r.id}: ${f} has a year or a month read`);
+    }
     assert.ok(!JSON.stringify(d.traces).includes(NOT_STATED));
   }
   assert.ok(eligible > 100);
@@ -221,11 +226,40 @@ test('the lane table prints its edition once, under the table, and none per row'
   assert.ok(!/\b1\.6\.0\b/.test(t) && !/\b15 March 2026\b/.test(t), 'no typed version or date');
 });
 
+test('the line under a list of distances is the lane table\'s note, written once, from the registry entry', () => {
+  const src = { version: '9.8.7', released: '2031-02-03' };
+  assert.equal(distancesNote(src), 'Distances: Atlas estimate · SeaRoute 9.8.7 · 2031');
+  assert.equal(distancesNote(undefined), 'Distances: Atlas estimate · SeaRoute', 'before the registry has loaded: no year, no "undefined"');
+  assert.equal(distancesNote(entry), `Distances: Atlas estimate · ${editionText(entry)}`);
+  assert.ok(text('components/LaneTable.tsx').includes('Distances: Atlas estimate · {editionText(sources.value[\'eurostat-searoute\'])}'), 'the lane table says the same words');
+  const shared = text('components/views/shared.tsx');
+  const note = shared.slice(shared.indexOf('export function DistancesNote('), shared.indexOf('function AltOne('));
+  assert.ok(note.includes("distancesNote(sources.value['eurostat-searoute'])"), 'the component reads the registry entry');
+  assert.ok(!/Distances:|\bSeaRoute\b|\b1\.6\.0\b|\b20\d\d\b/.test(note), 'the component types neither the words, the version nor a year');
+  // the words are written in provenance.ts and in the lane table only
+  const views = ['components/views/LaneView.tsx', 'components/views/RouteView.tsx', 'components/views/VesselView.tsx', 'components/views/shared.tsx'];
+  for (const rel of views) assert.ok(!text(rel).includes('Distances: '), `${rel} does not type the line`);
+});
+
+test('a vessel class page names the routing edition under its "Routes served" rows, once, when a row prints a distance', () => {
+  const t = text('components/views/VesselView.tsx');
+  const block = t.slice(t.indexOf('function RoutesServed('), t.indexOf('export default function VesselView('));
+  assert.equal(block.split('<DistancesNote />').length - 1, 1, 'one line under the rows');
+  assert.ok(block.indexOf('<DistancesNote />') > block.indexOf('{alsoShown.map(') && block.indexOf('<DistancesNote />') < block.indexOf('{n > FIRST_ROUTES'), 'under the rows, before the "Show all" button');
+  assert.ok(/\{ownShown\.some\(\(r\) => !r\.standIn\) && <DistancesNote \/>\}/.test(block), 'only when a row shown prints a distance (a stand-in trace and a route of another class print none)');
+  assert.ok(/<span class="meta num">\{fmt\(r\.distanceNm\)\} nm<\/span>/.test(block), 'the row that prints a distance is the one the condition counts');
+  assert.ok(/import \{[^}]*\bDistancesNote\b[^}]*\} from '\.\/shared'/.test(t));
+  // the other pages that list distances with no tile of their own
+  for (const rel of ['components/views/LaneView.tsx', 'components/views/RouteView.tsx']) assert.ok(text(rel).includes('<DistancesNote />'), `${rel} names the edition under its lists of distances`);
+});
+
 test('the finder names the edition on its distance, on its closing line, and the year of the speed beside the days', () => {
   const t = text('components/RouteFinder.tsx');
   assert.ok(t.includes("sources.value['eurostat-searoute']"));
   assert.ok(t.includes('routingTitle(edition'), 'the title of the distance row names the edition');
-  assert.ok(/vessel classes · \{editionText\(edition\)\} distances/.test(t), 'the closing line names the edition of the distances, after the vessel classes');
+  assert.ok(t.includes('vessel classes · distances {editionText(edition)}'), 'the closing line names the edition of the distances, after the vessel classes');
+  assert.ok(/days \$\{ladenSub\(fmt\(speedKn\), speedYear\)\}/.test(t), 'the days have their own source and year: the speed of the class, an Atlas assumption, and the year it was set');
+  assert.ok(!/\{editionText\(edition\)\} distances/.test(t) && !/distances\{days != null \? ' and days'/.test(t), 'the edition is not put after the distances, and the days are not attached to it');
   assert.ok(!/vessel classes, distances/.test(t), 'the old closing line is gone');
   assert.ok(t.includes('speed?.y'), 'the year of the class speed is read from the catalogue');
   assert.ok(!/\b1\.6\.0\b/.test(t), 'no typed version');
@@ -250,7 +284,7 @@ test('the labels of the map name the edition after the customs source and year, 
 // ---------------------------------------------------------------- the closing line of a route page without a Baltic definition
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/** The form of fmtEventDate (src/components/views/EventView.tsx), which the page passes: "2026-01-17" -> "17 Jan 2026". */
+/** The form of fmtEventDate (src/components/views/EventView.tsx), which the page passes: "2025-12-03" -> "3 Dec 2025". */
 const eventDate = (iso) => {
   const [y, m, d] = iso.split('-');
   return `${Number(d)} ${MON[Number(m) - 1]} ${y}`;
@@ -259,14 +293,15 @@ const noDefinition = routes.filter((r) => !r.definition);
 const bare = noDefinition.filter((r) => !r.shareCommodity && !r.history);
 const THREE = ['simandou-china-iron-ore', 'guyana-europe-crude', 'middle-east-japan-products'];
 
-test('the year of the closing line: the corridor year, else the last year of the history, else the date of the notes, else the edition', () => {
+test('the year of the closing line: the corridor year, else the last year of the history, else the date of the page, else the edition', () => {
   const ed = { version: '9.8.7', released: '2031-02-03' };
   const share = { v: 1, u: '%', y: 2019, s: 'atlas' };
   const history = [{ y: 2001, v: 1 }, { y: 2017, v: 2 }];
-  assert.deepEqual(routeLineYear({ s: 'atlas', shareCommodity: share, history, date: '2020-05-06' }, ed), { y: 2019 });
-  assert.deepEqual(routeLineYear({ s: 'atlas', history, date: '2020-05-06' }, ed), { y: 2017 });
-  assert.deepEqual(routeLineYear({ s: 'atlas', date: '2020-05-06' }, ed, eventDate), { y: '6 May 2020' });
-  assert.deepEqual(routeLineYear({ s: 'news', date: '2020-05-06' }, ed), { y: '2020-05-06' }, 'with no formatter the day is left as it is');
+  assert.deepEqual(routeLineYear({ s: 'atlas', shareCommodity: share, history, pageDate: '2020-05-06' }, ed), { y: 2019 });
+  assert.deepEqual(routeLineYear({ s: 'atlas', history, pageDate: '2020-05-06' }, ed), { y: 2017 });
+  assert.deepEqual(routeLineYear({ s: 'atlas', pageDate: '2020-05-06' }, ed, eventDate), { y: '6 May 2020' });
+  assert.deepEqual(routeLineYear({ s: 'news', pageDate: '2020-05-06' }, ed), { y: '2020-05-06' }, 'with no formatter the day is left as it is');
+  assert.deepEqual(routeLineYear({ s: 'news', date: '2020-05-06' }, ed), {}, 'a field `date` is no date of the page: the line prints none');
   assert.deepEqual(routeLineYear({ s: 'atlas' }, ed), { y: 2031, n: 'distance on SeaRoute 9.8.7' });
   assert.deepEqual(routeLineYear({ s: 'atlas' }, { released: '2031-02-03' }), { y: 2031, n: 'distance on SeaRoute' });
 });
@@ -288,7 +323,9 @@ test('every route without a Baltic definition has a year or a date to print, and
   for (const r of routes.filter((x) => x.standIn)) assert.ok(r.definition, `${r.id}: a stand-in trace is a benchmark with a definition, so its page does not carry this line`);
 });
 
-test('the routes with neither a corridor share nor a history are the two atlas routes (the edition) and the news route (the date of its notes), by id', () => {
+const simandou = json('pipeline/tests/fixtures/simandou_news_quotations.json');
+
+test('the routes with neither a corridor share nor a history are the two atlas routes (the edition) and the news route (the date of its page), by id', () => {
   for (const id of THREE) assert.ok(bare.some((r) => r.id === id), `${id} has neither shareCommodity nor history`);
   const byId = (id) => routes.find((r) => r.id === id);
   for (const id of ['guyana-europe-crude', 'middle-east-japan-products']) {
@@ -297,11 +334,26 @@ test('the routes with neither a corridor share nor a history are the two atlas r
   }
   const news = byId('simandou-china-iron-ore');
   assert.notEqual(news.s, 'atlas');
-  assert.match(news.date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(news.pageDate, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(news.date, undefined, 'no route carries the date of its notes in a field `date`');
   const line = routeLineYear(news, entry, eventDate);
-  assert.deepEqual(line, { y: eventDate(news.date) });
-  assert.ok(news.notes.includes(line.y), `the notes of ${news.id} give "${line.y}"`);
+  assert.deepEqual(line, { y: eventDate(news.pageDate) });
   assert.ok(registry.some((s) => s.id === news.s), 'the source id of the news route is in the registry');
+});
+
+test('the date printed after the title of the news route is the date its page gives as its own, not the date of an event the notes tell', () => {
+  const news = routes.find((r) => r.id === 'simandou-china-iron-ore');
+  const src = registry.find((s) => s.id === news.s);
+  assert.equal(src.url, simandou.item.url, 'the registry address is the page the quotations were read from');
+  assert.equal(news.pageDate, simandou.item.page_date, 'the closing line prints the date of the page');
+  assert.equal(simandou.item.metadata_published.slice(0, 10), simandou.item.page_date, 'the date the page shows and the one in its metadata are one day');
+  assert.equal(eventDate(simandou.item.page_date), eventDate(news.pageDate));
+  // each event the notes tell is dated by a page, and none of those dates is the page's
+  const told = [...news.notes.matchAll(/\b(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})\b/g)].map((m) => m[0]);
+  const sailed = /left Guinea on December (\d{1,2})/.exec(simandou.item.departure);
+  assert.ok(sailed, 'the quotation gives the day the ship left');
+  assert.deepEqual(told, [`${Number(sailed[1])} Dec 2025`, eventDate(simandou.arrival.published)], 'the notes carry the day the page gives for the departure and the date of the article that reports the arrival, and no other day');
+  assert.ok(simandou.arrival.statement.includes('earlier this week'), 'the article gives no day for the arrival, so the notes give none');
 });
 
 test('the route page passes the year and the note to its closing line, in the form the page writes dates', () => {
@@ -338,13 +390,46 @@ test('every lane file names the month its port pages were read, and the line is 
   }
 });
 
+test('the line goes under "Sea via" when only a transit port names a page, under the ports otherwise', () => {
+  assert.equal(portsReadPlace([{ s: null }, undefined], [{ s: 'wikipedia' }]), 'transit');
+  assert.equal(portsReadPlace([], [{ s: 'wikipedia' }, null]), 'transit');
+  assert.equal(portsReadPlace([{ s: 'wikipedia' }], [{ s: 'wikipedia' }]), 'ports', 'a port page and a transit page: under the ports as before');
+  assert.equal(portsReadPlace([{ s: 'wikipedia' }, null], []), 'ports');
+  assert.equal(portsReadPlace([{ s: null }], [{ s: null }]), 'ports', 'no page named: the line prints nowhere, whichever place');
+  assert.equal(portsReadPlace([], []), 'ports');
+});
+
+test('in every lane file the line has exactly one place when a page is named, and none when no page is, and a transit-only lane exists only where its ports name none', () => {
+  const dir = path.join(root, 'data/freight/lanes');
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const file = json(`data/freight/lanes/${f}`);
+    for (const lane of file.lanes) {
+      const ports = [...lane.load, ...lane.discharge].map((p) => file.ports[p]);
+      const transits = [lane.transit, lane.transit2].filter(Boolean);
+      const place = portsReadPlace(ports, transits);
+      const named = [...ports, ...transits].some((p) => !!p?.s);
+      const underSea = place === 'transit' && portsReadLine(file.portsRead, transits, monthName) !== null;
+      const underPorts = place === 'ports' && portsReadLine(file.portsRead, [...ports, ...transits], monthName) !== null;
+      assert.equal(Number(underSea) + Number(underPorts), named ? 1 : 0, `${lane.id}`);
+      if (place === 'transit') {
+        assert.ok(!ports.some((p) => !!p?.s) && transits.some((p) => !!p?.s), `${lane.id}: a transit page and no port page`);
+      }
+    }
+  }
+});
+
 test('the lane page and the Route finder print the line once, from the month of the lane file, and the per-port text is unchanged', () => {
   const lane = text('components/views/LaneView.tsx');
-  assert.equal(lane.split('<PortsRead').length - 1, 1, 'the lane page prints it once');
+  // two places, one at a time: under "Sea via" or under the ports
+  assert.equal(lane.split('<PortsRead').length - 1, 2, 'the lane page has the line in two places');
+  assert.ok(lane.includes("readAt === 'transit' && <PortsRead") && lane.includes("readAt === 'ports' && <PortsRead"), 'each place is the one place of the line');
+  assert.ok(lane.includes('portsReadPlace('), 'the place comes from the helper');
   assert.ok(lane.includes('month={file.portsRead}'));
   assert.ok(lane.includes('<PortSource p={file.ports[p]} />'), 'the text of each port is the same');
   const finder = text('components/RouteFinder.tsx');
-  assert.equal(finder.split('<PortsRead').length - 1, 1, 'the finder prints it once');
+  assert.equal(finder.split('<PortsRead').length - 1, 2, 'the finder has the line in two places');
+  assert.ok(finder.includes("readAt === 'transit' && <PortsRead") && finder.includes("readAt === 'ports' && <PortsRead"), 'each place is the one place of the line');
+  assert.ok(finder.includes('portsReadPlace('), 'the place comes from the helper');
   assert.ok(finder.includes('month={laneFile?.portsRead}'), 'the month is read from the lane file the finder loads');
   const shared = text('components/views/shared.tsx');
   assert.ok(shared.includes('portsReadLine(month, refs, monthYear)'), 'the month is written with monthYear of lib/infra.ts');
@@ -369,9 +454,10 @@ test('the date token of a page is the one the citation keeps whole, and a ref wi
   assert.equal(pageDateToken({ y: 2014 }), '2014');
   assert.equal(pageDateToken({ published: '2014-09-17' }), '2014-09-17');
   assert.equal(pageDateToken({ updated: '2026-03-03' }), '2026-03-03');
-  assert.equal(pageDateToken({ read: '2026-11' }), '2026-11');
+  assert.equal(pageDateToken({ read: '2026-11' }), 'read 2026-11', 'a page that carries no date is cited as read, never as a bare month that reads as a version');
+  assert.equal(pageDateToken({ updated: '2024-02-22', read: '2026-11' }), '2024-02-22', 'a date the page states wins over the month it was read');
   assert.equal(pageDateToken({}), null);
-  for (const t of ['2014', '2014-09-17', '2026-03-03', '2026-11']) assert.deepEqual(yearsOf(t), [t], `the citation keeps ${t} whole`);
+  for (const t of ['2014', '2014-09-17', '2026-03-03', 'read 2026-11']) assert.deepEqual(yearsOf(t), [t], `the citation keeps ${t} whole`);
 });
 
 const chokepoints = json('data/freight/chokepoints.json');
@@ -462,15 +548,20 @@ test('the real vessel classes: no record prints a plain year where it has a mont
   assert.ok(read > 0 && kept > read, `${read} read, ${kept} years`);
 });
 
-test('the calculator keeps its standard vessel with an integer year: every class that has speed and fuel has y and no month read', () => {
+test('the calculator prints the year of its standard vessel, or "read 2026" where its page carries no date: every class that has speed and fuel has exactly one of y and read', () => {
+  let read = 0;
   for (const c of classes) {
     if (c.std?.speed || c.std?.cons) {
-      assert.ok(Number.isInteger(c.std.y), c.id);
-      assert.equal(c.std.read, undefined, c.id);
+      assert.ok(Number.isInteger(c.std.y) !== (c.std.read !== undefined), `${c.id}: exactly one of y and read`);
+      if (c.std.read !== undefined) read += 1;
+      // the calculator's text is the vessel page's: figureYear of the same record
+      const d = voyageDefaults(routes.find((r) => r.vclass === c.id && r.distanceNm > 0 && r.parcelUnit === 't') ?? routes[0], null, classes, entry);
+      if (d.vessel?.classId === c.id) assert.equal(String(d.vessel.y), figureYear({ y: c.std.y, read: c.std.read }), c.id);
     }
   }
+  assert.ok(read > 0, 'a standard vessel read from a page with no date is among them');
   const voyage = text('lib/voyage.ts');
-  assert.match(voyage, /y: std\.y!,/, 'the calculator reads the integer year of a standard vessel with speed and fuel');
+  assert.match(voyage, /y: std\.y \?\? /, 'the calculator reads the year of a standard vessel with speed and fuel, else the month read');
 });
 
 test('the vessel page prints the year of a figure through figureYear, on the tile, its title and its data-y, and the page line says "read <month>" for a read record', () => {
@@ -489,6 +580,17 @@ test('the page line of a read record prints the month and the citation keeps "re
   assert.equal(pageDateText({ read: '2026-11' }), 'read November 2026');
   assert.deepEqual(yearsOf('read 2026'), ['read 2026']);
   assert.deepEqual(yearsOf('2024'), ['2024']);
+});
+
+test('a read page is cited as "read 2026-11" on the vessel pages and on the passage pages, which print their pages through one helper', () => {
+  const ui = text('components/ui.tsx');
+  assert.match(ui, /\[pageDateToken\(p\)\]/, 'PagesLine cites the token of pageDateToken');
+  for (const file of ['components/views/VesselView.tsx', 'components/views/ChokepointView.tsx']) assert.match(text(file), /<PagesLine /, `${file} prints its pages with PagesLine`);
+  for (const read of ['2026-11', '2026-12']) {
+    const token = pageDateToken({ read });
+    assert.equal(token, `read ${read}`);
+    assert.deepEqual(yearsOf(token), [token]);
+  }
 });
 
 // ---------------------------------------------------------------- the constraints and canals blocks of the vessel pages

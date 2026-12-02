@@ -635,8 +635,8 @@ export interface VesselClass {
   /** typical laden speed, knots (Atlas assumption, see speedNote): laden days = distance / (speed x 24) */
   speedKn?: number;
   speedNote?: string;
-  /** the same speed as a figure: an assumed laden service speed, `s` is `atlas` */
-  speed?: Fig;
+  /** the same speed as a figure: an assumed laden service speed, `s` is `atlas`; the builder writes it for every class and the validator requires it */
+  speed: Fig;
 }
 
 export interface VesselStd {
@@ -650,7 +650,7 @@ export interface VesselStd {
   n: string;
   s: string;
   url?: string;
-  /** the year of the figures; a page that carries no date has `read` ("YYYY-MM") instead. A std with speed and fuel (the calculator's) always has `y`. */
+  /** the year of the figures; a page that carries no date has `read` ("YYYY-MM") instead (a std with speed and fuel too: the calculator prints `read 2026`). */
   y?: number;
   read?: string;
 }
@@ -717,8 +717,8 @@ export interface Route {
   /** an Atlas corridor generated from the customs pairs table (never a benchmark): ports, class, distance and passages are those of its largest pair */
   generated?: boolean;
   discontinued?: string;
-  /** ISO day of the newest event the notes give, for a route whose source is a news item (read from its own notes) */
-  date?: string;
+  /** ISO day the page named by `s` gives as its own publication date, for a route whose source is one news item: the date of the page, never of an event its notes tell */
+  pageDate?: string;
   roundVoyage?: boolean;
   /** "typical laden leg" when a time-charter trip is drawn as its laden leg */
   drawnAs?: string;
@@ -937,6 +937,8 @@ export interface Chokepoint {
   limits?: string;
   /** the pages the sentences of `limits` rest on, each with its own address and the date it carries or was read: a passage with `limits` has them */
   limitsSrc?: PageRef[];
+  /** the pages the sentences of `summary` rest on (a summary that states more than the atlas's own data has them), printed under it */
+  summarySrc?: PageRef[];
   traffic?: Fig;
   /** PortWatch's estimated trade volume of the vessels counted, last 28 days (Mt/day) */
   trafficVol?: Fig;

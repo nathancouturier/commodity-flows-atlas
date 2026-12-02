@@ -7,7 +7,7 @@ import { loadRoutes, loadVesselClasses, SEGMENT_COLOR, SEGMENT_LABEL, vesselName
 import { select } from '../../lib/store';
 import { figureYear, pageDateText } from '../../lib/provenance';
 import { Section, SourceLine, PagesLine, Kpi, Skeleton, Placeholder } from '../ui';
-import { CommodityChips, FreightWayBack, publisher, useFreightCatalogue, useLoaded } from './shared';
+import { CommodityChips, DistancesNote, FreightWayBack, publisher, useFreightCatalogue, useLoaded } from './shared';
 import { ShippingCompaniesBlock } from '../Companies';
 import { RouteSwatch } from '../RouteSwatch';
 
@@ -86,7 +86,7 @@ function FleetBlock({ v }: { v: VesselClass }) {
           UNCTADstat counts the world fleet by ship type (oil tankers, bulk carriers, general cargo, container ships, other
           types of ships), and none of these is this kind of ship alone. {free}
         </p>
-        {fleet && <PageLine s={fleet.s} url={fleet.url} />}
+        {fleet && <PageLine s={fleet.s} url={fleet.url} y={fleet.y} />}
       </>
     );
   return (
@@ -138,6 +138,8 @@ function RoutesServed({ v, own, also }: { v: VesselClass; own: Route[]; also: Ro
           {alsoShown.map((r) => row(r, true))}
         </>
       )}
+      {/* a row prints a distance unless it is a stand-in trace or a route of another class: those rows name none */}
+      {ownShown.some((r) => !r.standIn) && <DistancesNote />}
       {n > FIRST_ROUTES && (
         <button class="act-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setAll(!all)} aria-expanded={all}>
           {all ? 'Show fewer' : `Show all (${n})`}
@@ -187,11 +189,7 @@ export default function VesselView({ id }: { id: string }) {
             y={typicalYear}
           />
           <Kpi label="Size range" value={z.min > 0 ? `${fmt(z.min)}–${fmt(z.max)}` : `up to ${fmt(z.max)}`} sub={rangeSub} title={`Size range (${z.s ?? v.s} · ${rangeYear})`} s={z.s ?? v.s} y={rangeYear} />
-          {v.speed ? (
-            <Kpi label="Assumed laden service speed" value={`${fmt(v.speed.v)} ${v.speed.u}`} sub={`Atlas assumption · ${v.speed.y}`} title={`${v.speed.s} · ${v.speed.y}`} note={v.speed.n} span s={v.speed.s} y={v.speed.y} />
-          ) : v.speedKn ? (
-            <Kpi label="Assumed laden service speed" value={`${fmt(v.speedKn)} kn`} sub="Atlas assumption" note={v.speedNote} span />
-          ) : null}
+          <Kpi label="Assumed laden service speed" value={`${fmt(v.speed.v)} ${v.speed.u}`} sub={`Atlas assumption · ${v.speed.y}`} title={`${v.speed.s} · ${v.speed.y}`} note={v.speed.n} span s={v.speed.s} y={v.speed.y} />
           {v.fleet && <Kpi label="Fleet" f={v.fleet} note={v.fleet.n} span />}
         </div>
         {z.n && (

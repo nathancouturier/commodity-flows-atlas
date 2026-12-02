@@ -10,7 +10,7 @@ import { lowerName } from '../../lib/prices';
 import { flyToLine } from '../../map/controller';
 import { Section, SourceLine, Kpi, Skeleton, Placeholder, AlertBanners } from '../ui';
 import { RouteSwatch } from '../RouteSwatch';
-import { AltBox, CommodityChips, FreightWayBack, HistoryChart, RiverNotes, ViaSection, VesselChip, publisher, useFreightCatalogue, useLoaded } from './shared';
+import { AltBox, CommodityChips, DistancesNote, FreightWayBack, HistoryChart, RiverNotes, ViaSection, VesselChip, publisher, useFreightCatalogue, useLoaded } from './shared';
 import { EventList } from '../EventList';
 import { fmtEventDate } from './EventView';
 import { RoutePorts } from './RoutePorts';
@@ -162,6 +162,7 @@ function Body({ r }: { r: Route }) {
               The distance above is for this route's own ports. The Route finder shows the largest recorded pair of this corridor, {countryName(r.finder.o)} to {countryName(r.finder.d)} ({fmt(r.finder.mt)} Mt in {r.finder.y}), between that pair's typical ports, {r.finder.from} and {r.finder.to}: {fmt(r.finder.nm)} nm.
               {(r.finder.nm > 1.5 * r.distanceNm || r.finder.nm < r.distanceNm / 1.5) && ' The two distances differ by more than half: that pair does not use this route\'s ports.'}
             </p>
+            <DistancesNote />
             <p class="prose">The corridor figures on this page (share of seaborne trade, volume history, tonne-miles) count every port of the countries of the corridor, not only this route's ports.</p>
           </Section>
         )}

@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-01, after the eleventh release of audit fixes_
+_Last updated: 2026-12-02, after the twelfth release of audit fixes_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -21,7 +21,161 @@ released. This file is updated at each release.
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals) |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, what the owner decides on the questions the release raises |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December) |
+
+## Twelfth release (2 December 2026): what changed
+
+One point of the audit, C-111: a figure of the atlas shows its source and its year, and on the freight pages many
+did not. A reading of every page of the ninth release had counted them: the closing line of 211 route pages, 54
+source lines of the vessel-class pages and 24 of the passage pages carried no year, nor did the Distance and
+Laden days tiles of the lane pages; five passage figures cited a news site that repeated the EIA; the statements
+on canal limits and on what constrains a vessel class cited "ship-size and strait articles" in general. A design
+was written and read by a critic before anything was built (five points had to change); ten packages then built
+it one after the other in a separate working tree while the eleventh release was being finished, and one more
+package closed three known limits of the eleventh release.
+
+The whole release was then read by five independent reviewers on frozen copies. None found a wrong figure:
+every cell of the EIA's table and the 33 quotations of the passage blocks were compared with the saved pages, and
+the lane files equal those of the eleventh release apart from one new field. They found seven important points
+and about thirty minor ones. The important ones: the page of a ship manager shows "Updated 22. Feb 2024" and had
+been treated as a page without a date; the statements on the Panama Canal gave as the width of the locks the
+greatest width allowed to a ship; one sentence said that the Atlas compares a Q-Max with the Suez Canal's limit,
+which no code does; the registry's licence text for the Panama Canal Authority's release ignored the terms that
+METHODOLOGY quotes; the closing line of one route printed the day a ship arrived as the date of a page about its
+departure; the "Routes served" rows of the vessel-class pages still printed distances without a source and a
+year; and four vessel-class pages still printed a source line without a year while this file said that none was
+left. Five packages corrected these and the minor points, and two reviewers then read the corrections on a new
+frozen copy. Every point of the first reading was closed. They found five wordings that the corrections
+themselves had brought and a few minor points: the new summaries of the passage pages reproduced sentences of
+Wikipedia's articles; three vessel-class pages repeated a phrase of the Panama Canal Authority's release, of
+which the registry said that no text is copied; a sentence of METHODOLOGY said that the owner had decided a
+rule that is the atlas's; a note called a figure of the EIA "its own" where the EIA's page cites two outside
+sources for it; and the changelog announced a change of "Copy citation" that had not happened. One last package
+corrected them, and a last reader checked it: every point was closed, and what it found (two lines of the
+changelog that said more than the pages show, one sentence on the depth of the Strait of Dover that had lost
+its range, two tests to tighten) was corrected before publication.
+
+### Distances and laden days say where they come from
+
+- The registry entry of the sea-route network (`eurostat-searoute`) carries the version of the routing library
+  the build used and the date its changelog gives for that version (1.6.0, 15 March 2026), written by
+  `pipeline/freight/build_freight.py` from the installed library (`pipeline/freight/routing_edition.py`); the
+  library states no date for the network itself. A version is never written beside a date that is not its own.
+  The routing code and the route caches are untouched.
+- On a lane or a route page the Distance tile reads "Atlas estimate · SeaRoute 1.6.0 · 2026" and the Laden days
+  tile "at 12 kn · Atlas assumption · 2026" (the speed of the class and the year it was set), both read from the
+  registry and from the class's record, none typed. The same edition is named in the alternative-routing box,
+  under the lane table of a commodity page, under the "Routes served" rows of a vessel-class page and the lists
+  of distances of the lane and route pages ("Distances: Atlas estimate · SeaRoute 1.6.0 · 2026"), in the Route
+  finder (whose closing line gives the distances and the days each their own source and year) and in the hover
+  labels of the map; the lane CSV has a new last column `distance_source` and, for a row with a distance, the
+  licence text of the network.
+- The Method tab and METHODOLOGY section 3 say what that year is (the date of the library's changelog, not a
+  year of survey) and quote the library's own sentence "Not for routing purposes!...": the distances and the days
+  are schematic and are not a transit time. METHODOLOGY also says that 12 kn is the speed of the two classes that
+  have no speed of their own (chemical tankers, mid-size gas carriers).
+
+### Route pages, ports and route notes
+
+- The route pages without a Baltic definition (211 when the work was done; the yearly build changes their number)
+  close with a year or a date: the customs year of the corridor's flows, the routing edition for two routes
+  written by hand without a flow year, and, for the route whose source is a news item (the first shipment from
+  Simandou), the date that the page itself carries, 3 December 2025: the page was read on 1 December 2026 (its
+  robots file first: two requests) after a reviewer saw that the line printed the day of the ship's arrival.
+- A lane page and the Route finder say once "Port pages read in November 2026" where at least one port names a
+  page (`portsRead` in the header of every lane file), under the "Sea via" sentence on the six lanes whose only
+  page is a transit port's. The ports with "no source page yet" are unchanged.
+- Typed figures left the route notes (">100 Mt/yr", "400,000 dwt", "82 kdwt" in five Panamax notes, then, after
+  the reading, draughts, a temperature and durations in eight notes); a test refuses in a hand-written note a
+  rate, a flow, a draught, a temperature or a duration, and a size that the route's data do not hold.
+- The package had run the lane builder in a tree without the raw downloads, which that builder reads quietly:
+  seven files came out without the check notes it writes from the USDA and USGS files. They were rebuilt with the
+  raw downloads; the lane files then equal those of the eleventh release apart from the new field.
+
+### Passage pages
+
+- The flows that cited "via Rigzone" are the EIA's own Table 2 (Global Energy Security Data, supplement of
+  16 November 2026), read by hand by `pipeline/freight/read_eia_security.py`; the tracked cache keeps only the 13
+  cells that the pages and the events use. Two values changed with the source: Hormuz in the second quarter of
+  2026, 5.1 million barrels a day (4.9 before), and the Cape of Good Hope, 9.5 (9.4). After the reading the third
+  quarter of 2026 was added to the four passages that showed the second (Hormuz 9.1, Suez with the SUMED pipeline
+  7.1, Bab el-Mandeb 6.3, the Cape of Good Hope 8.7 million barrels a day), so that the quarter tagged "latest"
+  is the latest of the table. The script has not been run against the site (the page had been saved on
+  25 November); nothing is scheduled; the monthly watcher of releases follows the page.
+- The ten "Physical limits" blocks print each page they rest on, linked at its own address, with the date the
+  page carries (the EIA's chokepoints page: updated 3 March 2026; the Panama Canal Authority's release of
+  14 June 2021, which gives the draught of 15.24 m in the Neopanamax locks) or the month it was read (Wikipedia
+  articles: November or December 2026). Sentences that no page read supports are gone, among them the
+  instruction "Check Suez Canal Authority for current limits"; the notes of the alternatives carry their pages,
+  and the note of Hormuz says that the two capacity figures are different things (each pipeline's stated
+  capacity; the EIA's own figure for the two together). Five Wikipedia articles were read on 1 December (five
+  requests, one at a time).
+- The opening summary of 16 of the 30 passage pages was rewritten from what the saved pages say (the EIA's
+  chokepoints page in its own sentences; Wikipedia's articles restated in the atlas's words), with those pages
+  printed under it; statements that no page read holds are gone, and three passages say only that IMF PortWatch
+  counts them. On the passage pages a test refuses a text that shares a run of more than five words with the
+  passage of the Wikipedia article quoted for it, and with the saved article where it is on the machine.
+
+### Vessel-class pages
+
+- 22 figures whose page carries no date read "read 2026" in place of a bare "2026" (nine size bands, eight
+  typical sizes, five standard vessels), and the source line under them "read November 2026": among them the
+  nine records of the Baltic Exchange's pages, whose saved copies show no date. The page of a ship manager
+  (Wilhelmsen) shows its own date: its two size bands print 2024.
+- The statements of the Constraints and Canals blocks each name the page they rest on, linked and dated, or say
+  that they are an Atlas rule; four constraints were removed because no page read holds them; the statements on
+  the Panama Canal speak of the greatest width, beam and draught of a ship, as the pages do, and a sentence
+  labelled "Atlas rules" says only what the routing applies to the class. No source line of the 20 pages is
+  without a year (54 at the ninth release). The Panama Canal Authority's release was read on 1 December (its
+  robots file first: two requests); the registry quotes the terms of use of its site.
+
+### The guard
+
+- `web/scripts/validate-data.mjs` refuses a figure whose year is missing, "undated" or "n/a", an Atlas figure
+  with neither a note nor a basis, and a registry date that is not a real day.
+- A scan of the views, run with the web tests, refuses a tile or a source line without a source and a year (an
+  attribute that is present and empty counts as missing) and a distance printed outside a block that names the
+  routing edition; `web/scripts/provenance-allow.json` lists what is excused, each with its reason, and a stale
+  entry fails.
+- `web/scripts/check-provenance.mjs` reads the rendered pages in a browser (193 pages at two widths: one lane
+  per customs group, 54 routes, every vessel class and passage, a commodity page of each family), run by hand
+  before a release: it finds no page of the release without a source and a year outside the excused list, and
+  it fails on the eleventh release and on the tenth (1,649 failures over 191 pages when the check was written).
+  A number followed by a unit ("1850 nm") or the word "read" alone does not count as a year.
+
+### Three known limits of the eleventh release closed
+
+- The description of the "Physical flows" switch and the "Trade flows between countries" line of the Data
+  freshness tab named customs data for every flow: both now say that the flows of metallurgical coal come from
+  the EIA and the Queensland Government.
+- The page of the platinum-group metals asked for a file of yearly tables that does not exist: the catalogue now
+  says which commodities have one (the word `history`, written by the builder that writes the files), and the
+  page asks only then.
+- The test of the routes beside the products pipeline no longer requires of a corridor that the yearly build
+  draws anything but to come near the line at one of its own ends; METHODOLOGY section 16 says the same.
+
+### Checks
+
+- 2,446 unit tests (2,252 at the eleventh release; 118 skip without the raw downloads) and 504 web tests
+  (410), all passing without the raw downloads and with the variables a GitHub machine sets; the checks of GitHub
+  rehearsed on a fresh clone. The script of the site stands at 584 of its 600 kB (the map library apart:
+  1,054 kB), the styles at 176 kB, the data at 38,167 of 42,400 kB.
+- On a frozen copy of the final state, served as GitHub Pages serves it (a missing file answers 404): the four
+  check scripts of a release pass (19, 50, 25 and 29 checks: the first view and the main pages, the pages of the
+  earlier releases, the freight-market page, the port blocks), and so do the five browser suites and the
+  browser check of sources and years (193 pages at two widths, every excused line matched).
+- 1,780 pages were read (every commodity, country, passage, route, vessel-class and event page, 402 lane pages
+  and 655 asset pages; the passage and vessel-class pages and the two route pages that the last corrections
+  changed were read again on the final copy) and the 1,396 that the reading of the eleventh release also holds
+  were compared with it. The 240 country pages, the 271 asset pages, 79 of the 80 event pages, 14 of the 30 passage
+  pages and 7 of the 51 commodity pages read the same. The others differ by what this release adds or
+  rewrites: one line that names the routing edition under the lane table of 44 commodity pages; the tiles, the
+  ports line and the closing lines of the 402 lane pages and the 301 route pages; the dates and the statements
+  of the 20 vessel-class pages; the summaries, the limits and the rows of the third quarter on 16 passage pages;
+  the date of the EIA's table on one event page.
+- **Published on 2 December 2026 at 00:06 UTC** (commit `bde4520`; GitHub's checks and deployment green in ten
+  minutes). On the public site the same four scripts pass (123 checks), and the page of the platinum-group
+  metals makes no failed request.
 
 ## Eleventh release (1 December 2026): what changed
 
@@ -1731,6 +1885,51 @@ These were needed to finish the work; each is reversible.
      long tons), and three older figures were brought to the same rule (Cameco 8,080 t, Barrick 101 t, Albemarle
      220 kt); Nutrien's urea is its sales line "Urea and ESN", not the production table's urea liquor.
 
+17. Twelfth release, each reversible:
+   - **The year beside a distance** is the year of the date that the routing library's changelog gives for the
+     version used (SeaRoute 1.6.0, 15 March 2026): no page gives a year of survey of the network. The tile says
+     "Atlas estimate", the tooltip and the Method tab say what the year is. The year beside the laden days is
+     the year the class's speed was set.
+   - **SeaRoute's distances are kept**, and the days computed from them, although the library describes itself
+     as a tool for drawing realistic routes and not for routing ships: the sentence is quoted in METHODOLOGY and
+     in `NOTICE.md`, and the pages say "Not for navigation".
+   - **The lane CSV keeps its distance** and now names its source with the licence text of the network, which the
+     registry gives as "terms to be confirmed".
+   - **The EIA's quarterly flows through four passages are kept**, credited to the EIA with the page's own words
+     on what they rest on (Vortexa tanker tracking, Panama Canal Authority data), with no download; the third
+     quarter of 2026 was added after the reading.
+   - **The canal limits** rest on a 2014 article of the EIA, on Wikipedia's Suezmax and Panamax articles and on
+     one release of the Panama Canal Authority (one figure, 15.24 m, cited as a fact with its address and date,
+     on the vessel pages and on the Panama page): plain facts with page and date, nothing copied; the registry
+     quotes the terms of use of the Authority's site, which forbid copying for commercial purposes. The registry
+     text of the EIA's 2014 article now quotes the EIA's own sentence on the public domain; the article's graphic
+     names third parties and the atlas copies no graphic.
+   - **Sentences removed** from the passage and vessel-class pages because no page read supports them, the
+     summaries of 16 passage pages rewritten from sentences of the pages they now name, "Largest bauxite flow"
+     cut from a route note, and fifteen route notes reworded without a typed figure.
+   - **Reading months**: the pages read on 1 December are dated "read December 2026" and those saved earlier
+     "read November 2026"; the width of Bab el-Mandeb is the 26 km (14 nautical miles) of one sentence of
+     Wikipedia's article, which gives two other figures elsewhere; the records of the Baltic Exchange's pages
+     read "read 2026" like those of every page without a date (one date of a note, 2 January 2026, is kept
+     because the route records hold it).
+   - **Classes barred from the Panama Canal when laden by an Atlas rule** where no page read gives the class's
+     laden draught (Newcastlemax and Suezmax): the text says "Does not transit laden (Atlas rule)" with the
+     dimensions that the pages do hold, and the source line reads "Atlas rules"; the texts of the Capesize, the
+     Valemax and the VLCC give the page's reason.
+   - **The Simandou route**: its closing line carries the date of its page (3 December 2025); the day of the
+     ship's arrival left its notes, because no page the atlas cites states it.
+   - **Texts that rest on Wikipedia**: on the passage pages they state the article's facts in the atlas's words
+     and share no run of more than five words with it; the statements of the vessel-class pages still follow
+     their articles more closely, under the terms that `NOTICE.md` states for the material adapted from
+     Wikipedia.
+   - **What stays excused from "a source and a year"**: the tiles and lines that other audit entries own (the
+     years of the infrastructure pages, the "World top-10 in" tile of a country page, the page-level credit
+     line of nine passage pages, the two results of the voyage calculator) and the distances of the country
+     pages' rows and of the passage pages' detours, each listed with its reason in
+     `web/scripts/provenance-allow.json`.
+   - **The Data freshness tab** gained one sentence on the flows of metallurgical coal, and the "Physical flows"
+     switch a longer description.
+
 ## Known limits
 
 - Baltic Exchange index values are proprietary and are not shown.
@@ -1778,14 +1977,32 @@ These were needed to finish the work; each is reversible.
   the hover names each. A click on an icon that lies under a lane or a route opens the line, while the hover
   shows the icon; and where a sea lane and a freight route overlap, which of the two takes the hover and the
   click depends on which of their files arrived first (both as at the tenth release).
-- The switch "Physical flows" of the controls and the Data freshness tab still describe every flow between
-  countries as customs data of CEPII BACI; those of metallurgical coal come from the EIA and the Queensland
-  Government, as the Method tab says.
-- The page of the platinum-group metals asks for a file of yearly series that does not exist (a failed request in
-  the browser's console, nothing missing on the page), as at the tenth release.
-- The test of the routes beside the products pipeline still requires that no route, hand-written or generated,
-  runs beside the pipeline's New York end: a corridor that a yearly build drew there would hold back that
-  publication until the test is narrowed.
+- **A source and a year on every figure (C-111): what is left.** The ports that say "no source page yet" (and the
+  country pages' repeat of them), a reading year per port row, the vintage of the "typical vessels" rules, the
+  block-level credit lines of the country, event and infrastructure pages (their rows carry their own dates),
+  the page-level credit line of nine passage pages, the distances of the country pages' rows and of the passage
+  pages' detours (no line of their block names the routing edition), and the registry texts "Public domain (US
+  Government)" of the EIA entries that quote no page. The scan of the views reads source text and the browser
+  check opens a sample of the pages (one lane per customs group, 54 of the routes, every vessel class and every
+  passage, a commodity page of each family): a figure without its year on a page that the sample does not open
+  would pass both; the scan cannot see a list of sources passed by name or a line built in a string, and a
+  number shaped like a year with no unit after it still counts as one.
+- The comparison of the quotations of the passage and vessel-class pages with the pages they come from runs only
+  on a machine that holds the saved pages; on GitHub's machines it is skipped. It is made by hand when the pages
+  are read again.
+- The EIA's table of flows through the passages is read by hand; its reader has not been run against the site
+  (first reading after the EIA's outlook of 8 December 2026). The window of quarters then moves: the rows of the
+  third quarter and the sentences of the events must be read again, and if a row names a quarter that the cache
+  no longer holds, the freight build stops and names the missing cell.
+- The summaries of the passage pages say only what their source pages say: the cargoes that pass and the state
+  of a passage are on the page in the lanes, the flows and the events, not in the summary.
+- The statements of the vessel-class pages that rest on Wikipedia's articles share runs of 6 to 20 words with
+  them in 16 places (each credited with its article, and listed in `NOTICE.md`); the rule of the passage pages
+  (the facts restated, no run of more than five words shared) is not applied to them yet.
+- The closing line of the Simandou route links only its news item; the article that its note names for the
+  ship's arrival is linked from the event's page.
+- The description of the "Physical flows" switch and the Method tab name the exception of metallurgical coal but
+  not the few arcs that are Atlas estimates (rice, LPG), which the hover labels as such.
 - **Company figures.** 315 of the 435 entries have no figure. The figures read on sec.gov are those of the
   latest annual reports as first filed: two amended filings (Mosaic's 10-K/A of March 2026, Cosan's
   20-F/A of October 2026) were not read. 13 of the 83 requests followed the previous answer by less than 3
@@ -2126,7 +2343,25 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     20-F)? (f) May a company without a ticker (Pemex) be identified from the SEC's own page of its filings? (g)
     Older entries convert pounds and troy ounces with factors that section 12 does not list: add them? (h) Read
     the two amended filings (Mosaic, Cosan) under the same rules?
-46. The choices listed above, each reversible.
+46. **A source and a year on every figure.** (a) The year beside a distance is the date of the routing library's
+    changelog (2026): keep, or print no year there (an exception to the rule that only you can grant)? (b) Keep
+    SeaRoute's distances and the laden days although the library says it is not made for routing ships? (c) Keep
+    the distance in the lane CSV while the network's licence reads "terms to be confirmed"? (d) The EIA's
+    quarterly flows rest on Vortexa's tanker tracking: keep them, credited to the EIA, without download? (e) The
+    canal limits rest on the EIA, Wikipedia and one figure of the Panama Canal Authority, whose terms forbid
+    copying for commercial purposes: keep the plain facts with page and date? (f) "read November 2026" and "read
+    December 2026" month by month, or one "read 2026"? (g) Bab el-Mandeb's width: Wikipedia gives three figures;
+    the page shows 26 km: another, or none? (h) The summaries of the passage pages now hold only what their
+    source pages say: add an "Atlas note" written from the atlas's own lanes and events (which cargoes pass, what
+    is closed)? (i) The classes barred from a canal by an Atlas rule without a page for their laden draught:
+    keep? (j) Should the page-level credit line of nine passage pages carry a year, and which (the page's date or
+    the years of the figures)? (k) Should the "Physical flows" description and the Method tab also say that a few
+    arcs are Atlas estimates? (l) The registry text of the EIA's 2014 article on the Suez Canal quotes the EIA's
+    sentence on the public domain although the article's graphic names third parties: keep, or "terms to be
+    confirmed"? (m) The texts that rest on a Wikipedia article state its facts in the atlas's words and share no
+    run of more than five words with it (passage pages): keep that rule and extend it to the vessel-class pages,
+    or quote a short sentence with its article named?
+47. The choices listed above, each reversible.
 
 ## Update jobs
 

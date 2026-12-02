@@ -7,12 +7,20 @@ The page is the supplement of the U.S. Energy Information Administration's Short
 STEO (https://www.eia.gov/outlooks/steo/report/energysecurity/article.php). Table 2 gives the volume of crude oil and
 petroleum liquids through the chokepoints and around the Cape of Good Hope, by quarter, in million barrels a day; Table 4 gives
 the Strait of Hormuz by product, and its LNG row is in billion cubic feet a day (the unit of a row is read from its own
-label, not from the title of the table). Nothing else of the page is read or kept.
+label, not from the title of the table). Nothing else of the page is read.
+
+The whole of both tables is read and validated (the checks below), but the cache keeps only the cells the build uses: the cells that
+the share rows of pipeline/freight/chokepoints.json name (`from`: a table, a row and a quarter) and the cells that the sentences of
+data/freight/events.json quote (EVENT_CELLS), each with its row's unit, the title of its table, the quarters of the table's header, the
+release dates of the supplement and of the outlook, and the month the page was read. The other passages, the world total, the Hormuz
+product rows and the quarters nobody names are not kept: the registry says that no page read settles whether these totals may be
+redistributed, so the tracked cache holds no more of the tables than the site shows. No note of the tables is kept either: no row prints one
+(the caution of the Hormuz rows is the page's own sentence about 2026 volumes, quoted in tests/fixtures/eia_steo_security_quotations.json).
 
 The result is written to pipeline/cache/eia_steo_security.json (tracked) only when every check passes; otherwise the reason
-is printed and the old file stays. Nothing is scheduled: the script is run by hand after a release (the monthly release
-watcher, pipeline/common/release_watch.json, says when), and build_freight.py reads the cache through fill_shares(), so the
-numbers of the five chokepoint rows stand in the cache and nowhere else.
+is printed and the old file stays; so does a cell that chokepoints.json or EVENT_CELLS names and the page lacks. Nothing is scheduled: the
+script is run by hand after a release (the monthly release watcher, pipeline/common/release_watch.json, says when), and build_freight.py
+reads the cache through fill_shares(), so the numbers of the share rows that cite the table stand in the cache and nowhere else.
 
 Live mode asks through the shared downloader (pipeline/common/fetch.py): the robots file of the host first, then the page only
 if the rules allow its path. A robots file that cannot be read (anything but a 404 or a 410) stops the run. With --from-file
@@ -50,6 +58,12 @@ PASSAGES = ["Strait of Malacca", "Strait of Hormuz", "Suez Canal and SUMED Pipel
 WORLD = "World total oil supply"
 HORMUZ_ROWS = ["Total oil flows through the Strait of Hormuz", "Crude oil and condensate", "Petroleum products",
                "LNG flows through the Strait of Hormuz"]
+# the cells the sentences of data/freight/events.json quote (the Hormuz and Bab el-Mandeb events: test_chokepoints_sources.py compares each
+# figure of the sentence with the cache): (table, row, quarter)
+EVENT_CELLS = [("2", "Strait of Hormuz", q) for q in ("4Q25", "2Q26", "3Q26")] + \
+              [("4", "LNG flows through the Strait of Hormuz", q) for q in ("4Q25", "2Q26", "3Q26")] + \
+              [("2", "Bab el-Mandeb", q) for q in ("1Q26", "2Q26", "3Q26")]
+SPEC = os.path.join(HERE, "chokepoints.json")
 MAX_CELL = 200  # a cell above this is not a volume in these tables (the largest is the world's supply, near 110)
 QUARTER = re.compile(r"^([1-4])Q(\d\d)$")
 
@@ -236,6 +250,42 @@ def parse(page, read):
     return {"s": SOURCE_ID, "url": URL, "released": released, "steo": steo, "read": read, "tables": tables}
 
 
+def wanted_cells(spec_path=SPEC):
+    """The cells the build uses, as a set of (table, row, quarter): those the share rows of the chokepoint specification name and those the
+    events quote."""
+    with open(spec_path, encoding="utf-8") as f:
+        spec = json.load(f)
+    cells = set(EVENT_CELLS)
+    for c in spec:
+        for s in c.get("shares", []):
+            frm = s.get("from")
+            if frm:
+                cells.add((str(frm["table"]), frm["row"], frm["quarter"]))
+    return cells
+
+
+def keep(doc, cells):
+    """The cache document: the tables of `doc` (as parse() returns them, validated whole) cut down to the cells named, each row as
+    {quarter: value}. A cell named that the tables lack is a refusal, so that nothing is written."""
+    lacking = []
+    tables = {}
+    for key, t in doc["tables"].items():
+        rows = {}
+        for name, vals in t["rows"].items():
+            mine = {q: v for q, v in zip(t["quarters"], vals) if (key, name, q) in cells}
+            if mine:
+                rows[name] = mine
+        tables[key] = {"title": t["title"], "u": t["u"], "quarters": t["quarters"], "rows": rows}
+        units = {n: u for n, u in t.get("rowUnits", {}).items() if n in rows}
+        if units:
+            tables[key]["rowUnits"] = units
+        lacking += [c for c in cells if c[0] == key and (c[1] not in t["rows"] or c[2] not in t["quarters"])]
+    lacking += [c for c in cells if c[0] not in doc["tables"]]
+    if lacking:
+        raise Refused(f"cells that the build names are not on the page: {sorted(set(lacking))}")
+    return {**{k: v for k, v in doc.items() if k != "tables"}, "tables": tables}
+
+
 def write_cache(doc, path=CACHE):
     tmp = path + ".part"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
@@ -259,7 +309,7 @@ def allowed_by_robots(get_text=None):
     return rp.can_fetch(fetch.USER_AGENT, URL)
 
 
-def read_live(get_text=None, today=None, cache=CACHE):
+def read_live(get_text=None, today=None, cache=CACHE, cells=None):
     """The robots file, then the page if its path is allowed; writes the cache when the page passes every check."""
     get = get_text or fetch.get_text
     if not allowed_by_robots(get):
@@ -269,15 +319,15 @@ def read_live(get_text=None, today=None, cache=CACHE):
     except fetch.FetchError as e:
         raise Refused(f"the page could not be read ({e})")
     month = (today or datetime.datetime.now(datetime.timezone.utc).date()).strftime("%Y-%m")
-    doc = parse(page, month)
+    doc = keep(parse(page, month), wanted_cells() if cells is None else cells)
     write_cache(doc, cache)
     return doc
 
 
-def read_file(path, read, cache=CACHE):
+def read_file(path, read, cache=CACHE, cells=None):
     with open(path, encoding="utf-8", errors="replace") as f:
         page = f.read()
-    doc = parse(page, read)
+    doc = keep(parse(page, read), wanted_cells() if cells is None else cells)
     write_cache(doc, cache)
     return doc
 
@@ -290,15 +340,17 @@ def load_cache(path=CACHE):
 
 
 def cell(cache, table, row, quarter):
-    """(value, unit) of one cell of the cache, or KeyError naming what is missing."""
+    """(value, unit) of one cell of the cache, or KeyError naming what is missing. The cache keeps only the cells the build names: a cell
+    added to chokepoints.json is read from the page again (read_eia_security.py)."""
     t = cache["tables"].get(str(table))
     if t is None:
         raise KeyError(f"the cache has no Table {table}")
-    if row not in t["rows"]:
-        raise KeyError(f"Table {table} of the cache has no row {row!r}")
     if quarter not in t["quarters"]:
-        raise KeyError(f"Table {table} of the cache has no quarter {quarter!r} (it has {t['quarters']})")
-    return t["rows"][row][t["quarters"].index(quarter)], t.get("rowUnits", {}).get(row, t["u"])
+        raise KeyError(f"Table {table} of the cache has no quarter {quarter!r} (the page's table has {t['quarters']})")
+    if row not in t["rows"] or quarter not in t["rows"][row]:
+        raise KeyError(f"Table {table} of the cache does not hold the cell {row!r} {quarter}: read the page again with read_eia_security.py, "
+                       "which keeps the cells that chokepoints.json names")
+    return t["rows"][row][quarter], t.get("rowUnits", {}).get(row, t["u"])
 
 
 def long_date(iso):
@@ -347,9 +399,10 @@ def main(argv=None):
         print(f"read_eia_security: nothing written: {e}", file=sys.stderr)
         return 1
     t2 = doc["tables"]["2"]
+    n = sum(len(r) for t in doc["tables"].values() for r in t["rows"].values())
     print(f"read_eia_security: {os.path.relpath(CACHE, ROOT)} written; supplement of {doc['released']} (STEO of {doc['steo']}), "
-          f"read {doc['read']}, quarters {t2['quarters'][0]} to {t2['quarters'][-1]}, "
-          f"{len(t2['rows'])} rows in Table 2, {len(doc['tables']['4']['rows'])} in Table 4")
+          f"read {doc['read']}, quarters {t2['quarters'][0]} to {t2['quarters'][-1]}; "
+          f"{n} cells kept ({len(t2['rows'])} rows of Table 2, {len(doc['tables']['4']['rows'])} of Table 4)")
     return 0
 
 

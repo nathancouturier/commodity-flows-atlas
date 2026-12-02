@@ -8,12 +8,21 @@
    26.55
   ],
   "portwatch": "chokepoint6",
-  "limits": "EIA: the strait is deep enough and wide enough to handle the world's largest crude oil tankers. Wikipedia: the traffic separation scheme is in Omani territorial waters; to the south-east of the strait, very large vessels need to use Iranian waters, as the alternative waters closer to the United Arab Emirates coastline are relatively shallow.",
+  "limits": "EIA: the strait is deep enough and wide enough to handle the world's largest crude oil tankers. Wikipedia: the traffic separation scheme lies in Omani territorial waters, but south-east of the strait ships of very large size have to use Iranian waters, because the waters nearer the coast of the United Arab Emirates are relatively shallow.",
   "limitsSrc": [
    {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Hormuz", "label": "Wikipedia, Strait of Hormuz", "read": "2026-12"}
   ],
   "shares": [
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Strait of Hormuz",
+     "quarter": "3Q26"
+    },
+    "note": "The EIA writes: \"For 2026 Hormuz volumes, tanker tracking data are being revised frequently based on the best available information.\""
+   },
    {
     "k": "petroleum-liquids",
     "from": {
@@ -30,7 +39,7 @@
      "row": "Strait of Hormuz",
      "quarter": "4Q25"
     },
-    "note": "Pre-war level: the last quarter before the strikes of {date:iran-war-hormuz-2026}"
+    "note": "Atlas note: 4Q25 is the last full quarter before the strikes of {date:iran-war-hormuz-2026}"
    },
    {
     "k": "crude-oil",
@@ -76,7 +85,7 @@
    {
     "label": "Saudi East-West pipeline to Yanbu (Red Sea) plus UAE Abu Dhabi-Fujairah pipeline",
     "pipelines": ["east-west-petroline", "adcop"],
-    "note": "EIA: Saudi Aramco's East-West pipeline and the UAE's Abu Dhabi pipeline together could provide about 4.7 million b/d of capacity to bypass the strait in the event of a supply disruption. EIA: the effective capacity of Iran's Goreh-Jask pipeline remains around 0.3 million b/d, and by 2027 the UAE plans to build another 1.5 million b/d pipeline, from the Jebel Dhanna export terminal to Fujairah.",
+    "note": "Atlas note: the capacities above are each pipeline's stated capacity; the EIA's figure that follows is for the two pipelines together, and its page cites a Middle East Economic Survey article and Vortexa tanker tracking for it without saying how it is derived. EIA: Saudi Aramco's East-West pipeline and the UAE's Abu Dhabi pipeline together could provide about 4.7 million b/d of capacity to bypass the strait in the event of a supply disruption. EIA: the effective capacity of Iran's Goreh-Jask pipeline remains around 0.3 million b/d, and by 2027 the UAE plans to build another 1.5 million b/d pipeline, from the Jebel Dhanna export terminal to Fujairah.",
     "src": [
      {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
     ]
@@ -91,7 +100,11 @@
    "hormuz-memorandum-2026",
    "hormuz-collapse-2026"
   ],
-  "summary": "The only sea exit from the Persian Gulf, carrying about a fifth of world oil consumption and roughly a fifth of global LNG trade in 2024. Since the US-Israeli strikes on Iran on 28 February 2026 it has been largely closed to commercial traffic, the largest oil supply disruption on record.",
+  "summary": "Ships leaving the Persian Gulf for the open sea have no other way out than the Strait of Hormuz. In the first half of 2025, total oil flows through the strait were the equivalent of about 20% of global petroleum liquids consumption. The strait carried 20% of the world's LNG each year from 2023 to 2025. The strait was not shut for any long period during Middle East conflicts before the 2026 Iran war. Iranian blockades closed the strait during that war, and the closure became a major focus.",
+  "summarySrc": [
+   {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
+   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Hormuz", "label": "Wikipedia, Strait of Hormuz", "read": "2026-12"}
+  ],
   "s": "eia-chokepoints"
  },
  {
@@ -103,7 +116,7 @@
    2.5
   ],
   "portwatch": "chokepoint5",
-  "limits": "Wikipedia gives the strait a minimum depth of 25 m, at a shallow point in the Singapore Strait, and says the draught of some of the world's largest ships, mostly oil tankers, exceeds it. A typical Malaccamax tanker, the largest tonnage of ship able to fit through the strait, has a maximum length of 333 m, a beam of 60 m, a draught of 20.5 m and 300,000 dwt.",
+  "limits": "Wikipedia gives the strait a minimum depth of 25 m, at a shallow point in the Singapore Strait, and says that some of the largest ships in the world, mostly oil tankers, draw more water than that. Malaccamax is the term for the largest ship that can pass the strait; a typical Malaccamax tanker is up to 333 m long and 60 m wide, with a draught of 20.5 m and 300,000 dwt.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Malacca", "label": "Wikipedia, Strait of Malacca", "read": "2026-11"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Malaccamax", "label": "Wikipedia, Malaccamax", "read": "2026-11"}
@@ -140,7 +153,7 @@
   "alternatives": [
    {
     "label": "Lombok / Makassar and Sunda Straits",
-    "note": "EIA: the Sunda Strait and the Lombok Strait, two smaller Pacific Ocean chokepoints in the Indonesian archipelago, are alternatives to the Strait of Malacca; flows could also travel a longer route around the entire archipelago. Wikipedia: the Sunda Strait is even shallower and narrower than the Strait of Malacca, so ships exceeding the Malaccamax must detour a few thousand nautical miles and use the Lombok Strait, Makassar Strait, Sibutu Passage and Mindoro Strait instead.",
+    "note": "EIA: the Sunda Strait and the Lombok Strait, two smaller Pacific Ocean chokepoints in the Indonesian archipelago, are alternatives to the Strait of Malacca; flows could also travel a longer route around the entire archipelago. Wikipedia: the Sunda Strait, the next passage eastwards, is shallower and narrower still, so a ship that exceeds the Malaccamax must make a detour of a few thousand nautical miles, by way of the Lombok Strait, the Makassar Strait, the Sibutu Passage and the Mindoro Strait.",
     "src": [
      {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
      {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Malacca", "label": "Wikipedia, Strait of Malacca", "read": "2026-11"}
@@ -155,7 +168,11 @@
    }
   ],
   "events": [],
-  "summary": "The shortest sea route between the Indian Ocean and the Pacific, carrying the largest oil flow of any chokepoint and most Gulf crude, LNG, and Indonesian coal and Australian ore routes to north Asia.",
+  "summary": "The Strait of Malacca is the main waterway for shipping from the Indian Ocean to the Pacific, and one of the world's most important shipping lanes. It is the largest chokepoint in the world in terms of oil transit volume, with an estimated 23.2 million b/d of oil flow in the first half of 2025.",
+  "summarySrc": [
+   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Malacca", "label": "Wikipedia, Strait of Malacca", "read": "2026-11"},
+   {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
+  ],
   "s": "eia-chokepoints"
  },
  {
@@ -170,7 +187,10 @@
   "seeAlso": [
    "malacca"
   ],
-  "summary": "Eastern end of the Strait of Malacca; very high local traffic density.",
+  "summary": "The Singapore Strait links the Strait of Malacca, to its west, with the South China Sea, to its east.",
+  "summarySrc": [
+   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Singapore_Strait", "label": "Wikipedia, Singapore Strait", "read": "2026-11"}
+  ],
   "parallelNote": "Ships can also pass south of Singapore through the Riau islands and the Durian Strait, about 130 nm longer from Samarinda to Paradip; the atlas counts them at Singapore.",
   "s": "atlas"
  },
@@ -183,9 +203,12 @@
    -5.97
   ],
   "portwatch": "chokepoint19",
-  "summary": "Indonesian strait between Java and Sumatra, an alternative to Malacca for some Indian Ocean to South China Sea traffic, notably from the Cape; heavy volcanic and shallow hazards limit size.",
+  "summary": "The Sunda Strait separates Java from Sumatra, two Indonesian islands. It links the Java Sea to the Indian Ocean.",
+  "summarySrc": [
+   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Sunda_Strait", "label": "Wikipedia, Sunda Strait", "read": "2026-11"}
+  ],
   "s": "portwatch",
-  "limits": "The strait becomes much shallower towards its north-eastern end, with a minimum depth of only 20 m in parts. Its narrowness, shallowness and lack of accurate charting make it unsuitable for many modern, large ships, most of which use the Strait of Malacca instead.",
+  "limits": "The strait narrows towards the north-east and becomes much shallower; its shallowest parts, at that end, are only 20 m deep. Because the strait is narrow and shallow and has not been charted accurately, many large modern ships are unsuited to it, and most of them take the Strait of Malacca.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Sunda_Strait", "label": "Wikipedia, Sunda Strait", "read": "2026-11"}
   ]
@@ -199,11 +222,14 @@
    -8.42
   ],
   "portwatch": "chokepoint15",
-  "limits": "The strait is at least 250 m deep, much deeper than the Strait of Malacca, so ships that draw too much water to pass through the Strait of Malacca (so-called post-Malaccamax vessels) often use it instead.",
+  "limits": "The strait is at least 250 m deep, a good deal deeper than the Malacca Strait, and ships with too great a draught for Malacca, known as post-Malaccamax vessels, often use it instead.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Lombok_Strait", "label": "Wikipedia, Lombok Strait", "read": "2026-11"}
   ],
-  "summary": "Deep-water route between Bali and Lombok used by Capesizes and VLCCs too deep for Malacca, and an alternative if Malacca is restricted. Preferred for Australian iron ore and coal to north Asia.",
+  "summary": "The Lombok Strait runs between Bali and Lombok, two Indonesian islands, and connects the Bali Sea and the Indian Ocean.",
+  "summarySrc": [
+   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Lombok_Strait", "label": "Wikipedia, Lombok Strait", "read": "2026-11"}
+  ],
   "parallelNote": "Ships can also take the Alas Strait, between Lombok and Sumbawa, about 50 nm longer on the Port Hedland to Qingdao run; the atlas counts them at Lombok.",
   "s": "portwatch"
  },
@@ -216,12 +242,21 @@
    30.5
   ],
   "portwatch": "chokepoint1",
-  "limits": "The Suezmax limit is a draft of 66 feet (20.1 m) and a width of 164 feet (50 m). Wikipedia: a few fully laden supertankers are too deep to fit through; they either unload part of their cargo to other ships or to a pipeline terminal before passing through, or avoid the canal. EIA: most vessels do not transit the canal fully laden; they unload into the Suez-Mediterranean (Sumed) pipeline, which runs parallel to the canal, before the transit and reload after it.",
+  "limits": "The Suezmax limit is a draft of 66 feet (20.1 m) and a width of 164 feet (50 m). Wikipedia: a small number of fully loaded supertankers draw too much water for the canal; they move part of the cargo to a pipeline terminal or to other ships before the transit, or stay out of the canal. EIA: most vessels do not transit the canal fully laden; they unload into the Suez-Mediterranean (Sumed) pipeline, which runs parallel to the canal, before the transit and reload after it.",
   "limitsSrc": [
    {"s": "sca-rules", "url": "https://www.eia.gov/todayinenergy/detail.php?id=18011", "label": "EIA, Today in Energy", "published": "2014-09-17"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Suezmax", "label": "Wikipedia, Suezmax", "read": "2026-11"}
   ],
   "shares": [
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Suez Canal and SUMED Pipeline",
+     "quarter": "3Q26"
+    },
+    "note": "Suez Canal and SUMED pipeline together, as the table's row reads"
+   },
    {
     "k": "petroleum-liquids",
     "from": {
@@ -281,7 +316,10 @@
    "gaza-ceasefire-2025",
    "suez-return-2026"
   ],
-  "summary": "Shortcut between the Mediterranean and Red Sea carrying tankers, LNG, boxships and Black Sea/Mediterranean cargoes to Asia. Traffic collapsed after the Houthi attacks of 2023 and has been recovering in 2026 as carriers return.",
+  "summary": "The Suez Canal and SUMED pipeline are in Egypt and connect the Red Sea with the Mediterranean Sea. After Yemen-based Houthi militia attacks on commercial ships transiting the Red Sea started in November 2023, some vessels began taking longer, more costly routes around the Cape of Good Hope, which avoids the Bab el-Mandeb as well as the Suez Canal.",
+  "summarySrc": [
+   {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
+  ],
   "s": "eia-chokepoints"
  },
  {
@@ -293,11 +331,19 @@
    12.65
   ],
   "portwatch": "chokepoint4",
-  "limits": "The strait is 26 km (14 nautical miles) wide at its narrowest point, which limits tanker traffic to two 2-mile-wide channels for inbound and outbound shipments. The island of Perim divides it into two channels: the eastern, Bab Iskender, is 5.37 km wide and has a depth of 29 m; the western, Dact-el-Mayun, is 20.3 km wide and has a depth of 310 m; the article gives them as depths of the channels, not as draught limits.",
+  "limits": "At its narrowest the strait is 26 km across, or 14 nautical miles. The island of Perim splits the strait in two: the eastern channel, Bab Iskender, is 5.37 km wide and 29 m deep, and the western channel, Dact-el-Mayun, is 20.3 km wide and 310 m deep; the article gives these as the depths of the channels, not as draught limits.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Bab-el-Mandeb", "label": "Wikipedia, Bab-el-Mandeb", "read": "2026-12"}
   ],
   "shares": [
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Bab el-Mandeb",
+     "quarter": "3Q26"
+    }
+   },
    {
     "k": "petroleum-liquids",
     "from": {
@@ -352,7 +398,11 @@
    "houthi-saudi-2026",
    "suez-return-2026"
   ],
-  "summary": "Southern entrance to the Red Sea, connecting Suez to the Indian Ocean. Targeted by Houthi attacks since November 2023 and again by the Houthi blockade of Saudi Arabia in 2026; now also carrying Saudi bypass crude from Yanbu.",
+  "summary": "The Bab el-Mandeb Strait is between the Horn of Africa and the Middle East, connecting the Red Sea to the Gulf of Aden and Arabian Sea. Yemen-based Houthi militia attacks on commercial ships transiting the Red Sea started in November 2023. The Houthis announced on 20 July 2026 that they would blockade at sea ships from Saudi Arabia that try to pass through the Bab al-Mandab.",
+  "summarySrc": [
+   {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
+   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Bab-el-Mandeb", "label": "Wikipedia, Bab-el-Mandeb", "read": "2026-12"}
+  ],
   "s": "eia-chokepoints"
  },
  {
@@ -364,9 +414,10 @@
    9.12
   ],
   "portwatch": "chokepoint2",
-  "limits": "The original locks take Panamax ships, with a beam of up to 32.3 m; the larger locks, in use since 26 June 2016, take New Panamax ships, with a beam of up to 51.25 m and a draft of up to 15.2 m. When the water level of Lake Gatún is low in an exceptionally dry season, the maximum permitted draft may be reduced.",
+  "limits": "The original locks take Panamax ships, with a beam of up to 32.3 m; the larger locks, in use since 26 June 2016, take New Panamax ships, with a beam of up to 51.25 m. The Panama Canal Authority offers a draft of 15.24 m (50 feet) in the Neopanamax locks. The maximum draft allowed may be lowered when the water level of Lake Gatún is low in an exceptionally dry season.",
   "limitsSrc": [
-   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Panamax", "label": "Wikipedia, Panamax", "read": "2026-11"}
+   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Panamax", "label": "Wikipedia, Panamax", "read": "2026-11"},
+   {"s": "pca-vessel-requirements", "url": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/", "label": "Panama Canal Authority, news release", "published": "2021-06-14"}
   ],
   "trafficRef": {
    "v": 13404,
@@ -432,7 +483,10 @@
    "panama-drought-2023",
    "panama-fy2025-2025"
   ],
-  "summary": "Connects Atlantic and Pacific, key for US Gulf LPG, grain and products to Asia and west-coast South America, and for containers. Drought in 2023-24 limited transits; FY2025 transits recovered to 13,404.",
+  "summary": "The Panama Canal connects the Pacific Ocean with the Caribbean Sea and the Atlantic Ocean. Total oil flows through the canal fell in FY 2024 because of drought, limiting ship traffic.",
+  "summarySrc": [
+   {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
+  ],
   "s": "pca-stats"
  },
  {
@@ -444,7 +498,7 @@
    41.17
   ],
   "portwatch": "chokepoint3",
-  "limits": "EIA: the Bosporus is a 17-nautical-mile waterway and the Dardanelles a 37-nautical-mile waterway; the Turkish Straits are less than half a nautical mile wide at the narrowest point. Wikipedia: there is no set limit on the depth and length of a ship in the Bosporus, but ships over 150 m long or with a draught of 10 m must pre-book their passage, those over 300 m long must follow a special clearance procedure, and there is an air draft limit of 57 m.",
+  "limits": "EIA: the Bosporus is a 17-nautical-mile waterway and the Dardanelles a 37-nautical-mile waterway; the Turkish Straits are less than half a nautical mile wide at the narrowest point. Wikipedia: the Bosporus has no fixed limit on a ship's depth or length, but a ship more than 150 m long or drawing 10 m must book its passage in advance, one longer than 300 m has to go through a special clearance procedure, and the air draft is limited to 57 m.",
   "limitsSrc": [
    {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"},
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Bosporus", "label": "Wikipedia, Bosporus", "read": "2026-12"}
@@ -507,7 +561,10 @@
    "ukraine-corridor-2023",
    "black-sea-attacks-2026"
   ],
-  "summary": "Only outlet of the Black Sea, carrying Russian and CPC (Kazakh) crude, Russian and Ukrainian grain and Black Sea products. Large tankers face daylight-only and traffic-control rules; LNG carriers may not transit.",
+  "summary": "The Bosporus connects the Black Sea with the Sea of Marmara, and the Dardanelles links the Sea of Marmara with the Aegean and Mediterranean Seas.",
+  "summarySrc": [
+   {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
+  ],
   "s": "eia-chokepoints"
  },
  {
@@ -521,7 +578,7 @@
   "portwatch": "chokepoint10",
   "portwatchLabel": "Oresund (PortWatch); Great Belt not covered",
   "portwatchNote": "IMF PortWatch counts the Oresund only. It has no counter for the Great Belt, the other main passage of the Danish Straits, so this series is not the traffic of the Danish Straits as a whole.",
-  "limits": "Wikipedia describes Drogden as a channel through the Oresund, on the Danish side between Saltholm and Amager, and gives 8 m as the maximum depth for ships to pass; it does not say that this is an official draught limit.",
+  "limits": "Wikipedia describes Drogden as a channel through the Oresund, on the Danish side between Saltholm and Amager, and gives a maximum depth of 8 m for the passage of ships; it does not say that this is an official draught limit.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Drogden", "label": "Wikipedia, Drogden", "read": "2026-12"}
   ],
@@ -567,7 +624,10 @@
    "nord-stream-2022",
    "eu-crude-embargo-2022"
   ],
-  "summary": "Exit for Baltic exports, notably Russian Primorsk and Ust-Luga crude and products, and a feeder for Baltic coal and grain.",
+  "summary": "The Danish Straits are a series of channels that connect the Baltic Sea to the North Sea. Russia remained the largest oil exporter through the Danish Straits in the first half of 2025.",
+  "summarySrc": [
+   {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
+  ],
   "s": "eia-chokepoints"
  },
  {
@@ -579,7 +639,7 @@
    35.97
   ],
   "portwatch": "chokepoint8",
-  "summary": "Gateway between the Atlantic and the Mediterranean, linking Suez-bound and Cape-diverted traffic with Europe.",
+  "summary": "One of the 28 passages counted by IMF PortWatch.",
   "s": "portwatch"
  },
  {
@@ -591,11 +651,14 @@
    51.0
   ],
   "portwatch": "chokepoint9",
-  "limits": "The depth of the strait varies between 68 m in the Lobourg strait and 20 m at the highest banks; the article gives them as depths of the strait, not as draught limits. The traffic separation scheme became mandatory on 15 July 1977 for all vessels over 300 gross tonnes.",
+  "limits": "The depth of the strait ranges from 20 m over its highest banks to 68 m in the Lobourg strait; the article gives these as depths of the strait, not as draught limits. From 15 July 1977 every vessel of more than 300 gross tonnes was required to follow the traffic separation scheme.",
   "limitsSrc": [
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Dover", "label": "Wikipedia, Strait of Dover", "read": "2026-12"}
   ],
-  "summary": "Busiest strait in the world by transits, linking the North Sea to the English Channel for ARA and Baltic traffic.",
+  "summary": "The Strait of Dover lies where the English Channel is narrowest, and marks where the Channel gives way to the North Sea. More than 400 commercial vessels use the strait every day, and it ranks among the world's busiest international waterways.",
+  "summarySrc": [
+   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Dover", "label": "Wikipedia, Strait of Dover", "read": "2026-12"}
+  ],
   "parallelNote": "Ships can also reach the North Sea north of Scotland, about 160 nm longer from Corpus Christi to Rotterdam; the atlas counts them at Dover.",
   "s": "portwatch"
  },
@@ -609,6 +672,14 @@
   ],
   "portwatch": "chokepoint7",
   "shares": [
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Cape of Good Hope",
+     "quarter": "3Q26"
+    }
+   },
    {
     "k": "petroleum-liquids",
     "from": {
@@ -653,7 +724,10 @@
    "simandou-first-2025",
    "suez-return-2026"
   ],
-  "summary": "Not a chokepoint but the main alternative to Suez/Bab el-Mandeb; also the usual route for ultra-large vessels. Traffic rose sharply after the Red Sea crisis began.",
+  "summary": "The Cape of Good Hope is not a chokepoint but is a major trade route and alternative route to other chokepoints. It is an alternative sea route for vessels traveling westward that want to bypass the Gulf of Aden, Bab el-Mandeb Strait, and the Suez Canal.",
+  "summarySrc": [
+   {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
+  ],
   "s": "eia-chokepoints"
  },
  {
@@ -667,7 +741,7 @@
   "alternatives": [
    {
     "label": "Magellan Strait",
-    "note": "Wikipedia: the strait is shorter and more sheltered than the Drake Passage, the open sea route around Cape Horn, and maritime piloting is now compulsory.",
+    "note": "Wikipedia: the strait is shorter and better sheltered than the Drake Passage, which is the open-sea route round Cape Horn, and taking a maritime pilot is now compulsory.",
     "src": [
      {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Strait_of_Magellan", "label": "Wikipedia, Strait of Magellan", "read": "2026-11"}
     ]
@@ -675,7 +749,11 @@
   ],
   "seriesFrom": "magellan",
   "portwatchNote": "IMF PortWatch has no counter for Cape Horn. It counts the Magellan Strait, the sheltered passage to the north: that series is shown here under its own name.",
-  "summary": "Southernmost tip of South America; alternative to the Panama Canal and Magellan Strait for oversized vessels, with harsh weather.",
+  "summary": "Cape Horn lies in southern Chile and is the most southerly headland of Tierra del Fuego. The waters off the cape are especially hazardous: winds and currents are strong, waves are large and icebergs occur. The EIA lists Cape Horn among the alternatives to the Panama Canal that add up to 8,000 miles of travel or involve traversing dangerous waterways.",
+  "summarySrc": [
+   {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Cape_Horn", "label": "Wikipedia, Cape Horn", "read": "2026-11"},
+   {"s": "eia-chokepoints", "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints", "label": "EIA, World Oil Transit Chokepoints", "updated": "2026-03-03"}
+  ],
   "s": "portwatch"
  },
  {
@@ -687,7 +765,7 @@
    24.7
   ],
   "portwatch": "chokepoint11",
-  "summary": "Main north-south route for China-Japan-Korea trade, container and crude flows.",
+  "summary": "One of the 28 passages counted by IMF PortWatch.",
   "s": "portwatch"
  },
  {
@@ -699,7 +777,7 @@
    34.1
   ],
   "portwatch": "chokepoint12",
-  "summary": "Link between the East China Sea and the Sea of Japan between Korea and Japan.",
+  "summary": "One of the 28 passages counted by IMF PortWatch.",
   "parallelNote": "Ships from the Pacific to northern China can also pass south of Japan, 1 to 4.5% longer (about 245 nm from Callao to Qingdao); the atlas counts their cargo in the up-to figure only.",
   "s": "portwatch"
  },

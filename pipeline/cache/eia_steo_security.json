@@ -17,78 +17,24 @@
     "3Q26"
    ],
    "rows": {
-    "Strait of Malacca": [
-     23.9,
-     23.5,
-     25.0,
-     21.4,
-     16.7,
-     19.4
-    ],
-    "Strait of Hormuz": [
-     21.1,
-     21.4,
-     21.6,
-     15.0,
-     5.1,
-     9.1
-    ],
-    "Suez Canal and SUMED Pipeline": [
-     5.1,
-     5.6,
-     5.9,
-     5.7,
-     5.8,
-     7.1
-    ],
-    "Bab el-Mandeb": [
-     4.5,
-     4.7,
-     5.4,
-     5.6,
-     8.1,
-     6.3
-    ],
-    "Danish Straits": [
-     4.8,
-     5.0,
-     5.0,
-     4.9,
-     4.7,
-     4.5
-    ],
-    "Turkish Straits (Dardanelles)": [
-     3.7,
-     3.7,
-     3.7,
-     3.3,
-     4.1,
-     3.4
-    ],
-    "Panama Canal": [
-     2.5,
-     2.8,
-     2.8,
-     2.9,
-     3.2,
-     3.0
-    ],
-    "Cape of Good Hope": [
-     9.4,
-     9.1,
-     10.0,
-     8.3,
-     9.5,
-     8.7
-    ],
-    "World total oil supply": [
-     107.9,
-     108.4,
-     103.5,
-     96.2,
-     101.8,
-     105.1
-    ]
+    "Strait of Hormuz": {
+     "4Q25": 21.6,
+     "2Q26": 5.1,
+     "3Q26": 9.1
+    },
+    "Suez Canal and SUMED Pipeline": {
+     "2Q26": 5.8,
+     "3Q26": 7.1
+    },
+    "Bab el-Mandeb": {
+     "1Q26": 5.6,
+     "2Q26": 8.1,
+     "3Q26": 6.3
+    },
+    "Cape of Good Hope": {
+     "2Q26": 9.5,
+     "3Q26": 8.7
+    }
    }
   },
   "4": {
@@ -103,38 +49,11 @@
     "3Q26"
    ],
    "rows": {
-    "Total oil flows through the Strait of Hormuz": [
-     21.1,
-     21.4,
-     21.6,
-     15.0,
-     5.1,
-     9.1
-    ],
-    "Crude oil and condensate": [
-     14.9,
-     15.1,
-     15.9,
-     10.9,
-     3.8,
-     7.3
-    ],
-    "Petroleum products": [
-     6.2,
-     6.3,
-     5.7,
-     4.1,
-     1.2,
-     1.8
-    ],
-    "LNG flows through the Strait of Hormuz": [
-     11.0,
-     10.9,
-     10.5,
-     7.4,
-     0.8,
-     1.4
-    ]
+    "LNG flows through the Strait of Hormuz": {
+     "4Q25": 10.5,
+     "2Q26": 0.8,
+     "3Q26": 1.4
+    }
    },
    "rowUnits": {
     "LNG flows through the Strait of Hormuz": "bcf/d"

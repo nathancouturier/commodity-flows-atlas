@@ -1,7 +1,7 @@
 """Tests of the reader of the EIA's "Global Energy Security Data" page (pipeline/freight/read_eia_security.py): the parser on a fragment
 of the page (its two release dates and Tables 2 and 4, in fixtures/eia_steo_security_tables.html), what it refuses, that a refusal writes
-nothing and keeps the old file, the robots rule with a mocked downloader, the release watcher's pattern, and the step that fills the
-chokepoint rows from the cache. No test makes a request.
+nothing and keeps the old file, that the cache keeps only the cells the build names (after the whole table was validated), the robots rule
+with a mocked downloader, the release watcher's pattern, and the step that fills the chokepoint rows from the cache. No test makes a request.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_eia_security.py"
 """
@@ -87,10 +87,13 @@ class TheParser(unittest.TestCase):
         self.assertEqual(t4["u"], "mb/d")
         self.assertEqual(t4["rowUnits"], {"LNG flows through the Strait of Hormuz": "bcf/d"})
         self.assertNotIn("rowUnits", self.doc["tables"]["2"])
-        v, u = R.cell(self.doc, "4", "LNG flows through the Strait of Hormuz", "4Q25")
-        self.assertEqual(u, "bcf/d")
-        self.assertEqual(R.cell(self.doc, "4", "Petroleum products", "4Q25")[1], "mb/d")
-        self.assertEqual(R.cell(self.doc, "2", "Strait of Hormuz", "2Q26")[1], "mb/d")
+        kept = R.keep(self.doc, R.wanted_cells())
+        v, u = R.cell(kept, "4", "LNG flows through the Strait of Hormuz", "4Q25")
+        self.assertEqual((v, u), (10.5, "bcf/d"))
+        self.assertEqual(R.cell(kept, "2", "Strait of Hormuz", "2Q26")[1], "mb/d")
+        # the products of Table 4 are in mb/d (the table's own unit) whatever the cache keeps of them
+        only = R.keep(self.doc, {("4", "Petroleum products", "4Q25")})
+        self.assertEqual(R.cell(only, "4", "Petroleum products", "4Q25")[1], "mb/d")
 
     def test_the_values_are_the_cells_of_the_fragment(self):
         for key, name in (("2", "Strait of Hormuz"), ("2", "Cape of Good Hope"), ("4", "LNG flows through the Strait of Hormuz")):
@@ -228,12 +231,88 @@ class NothingIsWrittenOnARefusal(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.object(R, "CACHE", self.cache), contextlib.redirect_stdout(out):
             self.assertEqual(R.main(["--from-file", self.saved, "--read", READ]), 0)
-        self.assertEqual(json.loads(slurp(self.cache)), R.parse(page(), READ))
+        self.assertEqual(json.loads(slurp(self.cache)), R.keep(R.parse(page(), READ), R.wanted_cells()))
         with mock.patch.object(R, "CACHE", self.cache), contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
                 R.main(["--from-file", self.saved])
             with self.assertRaises(SystemExit):
                 R.main(["--read", READ])
+
+
+class TheCacheKeepsOnlyWhatTheBuildUses(unittest.TestCase):
+    """The whole of Tables 2 and 4 is validated, and the cache then keeps the cells that chokepoints.json (`from`) and the events name."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.whole = R.parse(page(), READ)
+        cls.cells = R.wanted_cells()
+
+    def test_the_cells_wanted_are_those_of_the_specification_and_of_the_events(self):
+        with open(R.SPEC, encoding="utf-8") as f:
+            spec = json.load(f)
+        named = {(s["from"]["table"], s["from"]["row"], s["from"]["quarter"]) for c in spec for s in c.get("shares", []) if "from" in s}
+        self.assertTrue(named)
+        self.assertEqual(self.cells, named | set(R.EVENT_CELLS))
+        self.assertTrue(set(R.EVENT_CELLS) <= self.cells)
+
+    def test_only_the_cells_named_are_kept_each_row_as_quarter_and_value_with_its_unit(self):
+        kept = R.keep(self.whole, self.cells)
+        got = {(key, name, q) for key, t in kept["tables"].items() for name, row in t["rows"].items() for q in row}
+        self.assertEqual(got, self.cells)
+        for key, name, q in self.cells:
+            self.assertEqual(kept["tables"][key]["rows"][name][q], self.whole["tables"][key]["rows"][name][self.whole["tables"][key]["quarters"].index(q)])
+        for gone in ("Strait of Malacca", "Danish Straits", "Panama Canal", R.WORLD):
+            self.assertNotIn(gone, kept["tables"]["2"]["rows"])
+        self.assertEqual(sorted(kept["tables"]["4"]["rows"]), ["LNG flows through the Strait of Hormuz"])
+        self.assertEqual(kept["tables"]["4"]["rowUnits"], {"LNG flows through the Strait of Hormuz": "bcf/d"})
+        self.assertNotIn("rowUnits", kept["tables"]["2"])
+        for key in ("s", "url", "released", "steo", "read"):
+            self.assertEqual(kept[key], self.whole[key])
+        for key, t in kept["tables"].items():
+            self.assertEqual((t["title"], t["u"], t["quarters"]), tuple(self.whole["tables"][key][k] for k in ("title", "u", "quarters")))
+
+    def test_less_than_a_fifth_of_the_cells_of_the_two_tables_are_kept(self):
+        whole = sum(len(r) for t in self.whole["tables"].values() for r in t["rows"].values())
+        kept = sum(len(r) for t in R.keep(self.whole, self.cells)["tables"].values() for r in t["rows"].values())
+        self.assertEqual((whole, kept), (13 * 6, len(self.cells)))
+        self.assertLess(kept * 5, whole)
+
+    def test_a_cell_named_that_the_page_lacks_is_refused_and_nothing_is_written(self):
+        for bad in (("2", "Strait of Hormuz", "4Q26"), ("2", "Strait of Nowhere", "2Q26"), ("3", "Strait of Hormuz", "2Q26")):
+            with self.assertRaises(R.Refused) as ctx:
+                R.keep(self.whole, self.cells | {bad})
+            self.assertIn(bad[1], str(ctx.exception))
+        with tempfile.TemporaryDirectory() as d:
+            saved, cache = os.path.join(d, "saved.html"), os.path.join(d, "cache.json")
+            with open(saved, "w", encoding="utf-8") as f:
+                f.write(page())
+            with self.assertRaises(R.Refused):
+                R.read_file(saved, READ, cache, cells=self.cells | {("2", "Strait of Hormuz", "4Q26")})
+            self.assertEqual(os.listdir(d), ["saved.html"])
+
+    def test_a_row_the_cache_does_not_keep_is_still_validated_before_the_cut(self):
+        malacca = row_of(page(), "Strait of Malacca")
+        self.assertNotIn(("2", "Strait of Malacca", "2Q26"), self.cells)
+        with self.assertRaises(R.Refused) as ctx:
+            R.parse(page().replace(malacca, malacca.replace("<td>16.7</td>", "<td>n/a</td>", 1)), READ)
+        self.assertIn("is not a number", str(ctx.exception))
+        world = row_of(page(), "World total oil supply")
+        with self.assertRaises(R.Refused):
+            R.parse(page().replace(world, ""), READ)
+
+    def test_the_committed_cache_holds_exactly_the_cells_the_build_names(self):
+        cache = R.load_cache()
+        got = {(key, name, q) for key, t in cache["tables"].items() for name, row in t["rows"].items() for q in row}
+        self.assertEqual(got, self.cells)
+        for key, name, q in self.cells:
+            R.cell(cache, key, name, q)
+
+    def test_a_cell_the_cache_does_not_keep_is_a_key_error_that_says_to_read_the_page_again(self):
+        cache = R.load_cache()
+        for args in (("2", "Strait of Malacca", "2Q26"), ("2", "World total oil supply", "2Q26"), ("2", "Strait of Hormuz", "3Q25")):
+            with self.assertRaises(KeyError) as ctx:
+                R.cell(cache, *args)
+            self.assertIn("read the page again", str(ctx.exception))
 
 
 class TheLiveModeAsksTheRobotsFileFirst(unittest.TestCase):
@@ -342,7 +421,7 @@ class TheReleaseWatcher(unittest.TestCase):
 class TheFillOfTheRows(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.cache = R.parse(page(), READ)
+        cls.cache = R.keep(R.parse(page(), READ), R.wanted_cells())
 
     def spec(self, **over):
         s = {"k": "petroleum-liquids", "from": {"table": "2", "row": "Strait of Hormuz", "quarter": "2Q26"}}
@@ -376,7 +455,8 @@ class TheFillOfTheRows(unittest.TestCase):
 
     def test_a_row_or_quarter_or_table_the_cache_lacks_stops_the_build(self):
         for frm in ({"table": "2", "row": "Strait of Nowhere", "quarter": "2Q26"}, {"table": "2", "row": "Strait of Hormuz", "quarter": "4Q26"},
-                    {"table": "3", "row": "Strait of Hormuz", "quarter": "2Q26"}):
+                    {"table": "3", "row": "Strait of Hormuz", "quarter": "2Q26"},
+                    {"table": "2", "row": "Strait of Hormuz", "quarter": "3Q25"}):  # a quarter of the table the cache does not keep
             with self.assertRaises(KeyError) as ctx:
                 self.fill(self.spec(**{"from": frm}))
             self.assertIn("chokepoint hormuz, share 0", str(ctx.exception))

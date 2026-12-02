@@ -916,7 +916,7 @@ def main():
         if b is None:
             tp = r["to"]["ports"][0]
             b = find_port(tp["name"], tp["c"], g0)
-        out = {k: r[k] for k in ("id", "name", "benchmark", "vclass", "cargoes", "cargoNote", "notes", "s", "date") if k in r}
+        out = {k: r[k] for k in ("id", "name", "benchmark", "vclass", "cargoes", "cargoNote", "notes", "s", "pageDate") if k in r}
         if r.get("generated"):
             out["generated"] = True
         if r.get("discontinued"):
@@ -1134,7 +1134,10 @@ def main():
         # then the generated corridors (the list `routes` is in that order)
         vc["routes"] = list(vc["routes"]) + [r["id"] for r in routes if r["vclass"] == vc["id"] and r["id"] not in vc["routes"]]
         vc["speedKn"] = VR.speed(vc["id"])
-        vc["speedNote"] = ("Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not "
+        # a class with no entry in SPEED gets the default of VR.speed(): its note says so, not that a speed was chosen for the class
+        what = ("an assumed typical laden service speed of the class" if vc["id"] in VR.SPEED
+                else "the atlas's default laden service speed, which this class has because it has no speed of its own")
+        vc["speedNote"] = (f"Atlas assumption: {what}, not a measured speed and not "
                            "from a published source. It is used for laden days (distance divided by speed) on routes and in the "
                            "Route finder")
         # the same figure in the atlas's figure shape (source and year); speedKn and speedNote stay for the site

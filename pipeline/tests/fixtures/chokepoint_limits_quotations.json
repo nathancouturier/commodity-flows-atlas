@@ -1,5 +1,5 @@
 {
- "about": "Quotations of the sentences of the limits and alternatives of the chokepoint pages (pipeline/freight/chokepoints.json), word for word from the pages they rest on, with each page's address and the day or month it was read or the date it carries: the EIA's World Oil Transit Chokepoints page (last updated 3 March 2026, saved 25 November 2026), the EIA's Today in Energy article of 17 September 2014 (saved 25 November 2026), and the Wikipedia articles (saved 22 November 2026, or read on 1 December 2026). A sentence is kept under its key; a sentence made from two pages has one entry per page.",
+ "about": "Quotations of the sentences of the limits and alternatives of the chokepoint pages (pipeline/freight/chokepoints.json): the passages are word for word from the pages the sentences rest on (the sentence of an EIA page, which is public domain, may be the passage itself; the sentence that rests on a Wikipedia article restates its fact in the atlas's own words and shares no run of six words with the passage), with each page's address and the day or month it was read or the date it carries: the EIA's World Oil Transit Chokepoints page (last updated 3 March 2026, saved 25 November 2026), the EIA's Today in Energy article of 17 September 2014 (saved 25 November 2026), and the Wikipedia articles (saved 22 November 2026, or read on 1 December 2026). A sentence is kept under its key; a sentence made from two pages has one entry per page.",
  "quotations": [
   {
    "key": "hormuz.limits.1",
@@ -12,7 +12,7 @@
   },
   {
    "key": "hormuz.limits.2",
-   "sentence": "Wikipedia: the traffic separation scheme is in Omani territorial waters; to the south-east of the strait, very large vessels need to use Iranian waters, as the alternative waters closer to the United Arab Emirates coastline are relatively shallow.",
+   "sentence": "Wikipedia: the traffic separation scheme lies in Omani territorial waters, but south-east of the strait ships of very large size have to use Iranian waters, because the waters nearer the coast of the United Arab Emirates are relatively shallow.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Hormuz",
    "read": "2026-12",
    "quotations": [
@@ -22,7 +22,7 @@
   },
   {
    "key": "malacca.limits.1",
-   "sentence": "Wikipedia gives the strait a minimum depth of 25 m, at a shallow point in the Singapore Strait, and says the draught of some of the world's largest ships, mostly oil tankers, exceeds it.",
+   "sentence": "Wikipedia gives the strait a minimum depth of 25 m, at a shallow point in the Singapore Strait, and says that some of the largest ships in the world, mostly oil tankers, draw more water than that.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Malacca",
    "read": "2026-11",
    "quotations": [
@@ -31,7 +31,7 @@
   },
   {
    "key": "malacca.limits.2",
-   "sentence": "A typical Malaccamax tanker, the largest tonnage of ship able to fit through the strait, has a maximum length of 333 m, a beam of 60 m, a draught of 20.5 m and 300,000 dwt.",
+   "sentence": "Malaccamax is the term for the largest ship that can pass the strait; a typical Malaccamax tanker is up to 333 m long and 60 m wide, with a draught of 20.5 m and 300,000 dwt.",
    "address": "https://en.wikipedia.org/wiki/Malaccamax",
    "read": "2026-11",
    "quotations": [
@@ -41,7 +41,7 @@
   },
   {
    "key": "sunda.limits.1",
-   "sentence": "The strait becomes much shallower towards its north-eastern end, with a minimum depth of only 20 m in parts.",
+   "sentence": "The strait narrows towards the north-east and becomes much shallower; its shallowest parts, at that end, are only 20 m deep.",
    "address": "https://en.wikipedia.org/wiki/Sunda_Strait",
    "read": "2026-11",
    "quotations": [
@@ -50,7 +50,7 @@
   },
   {
    "key": "sunda.limits.2",
-   "sentence": "Its narrowness, shallowness and lack of accurate charting make it unsuitable for many modern, large ships, most of which use the Strait of Malacca instead.",
+   "sentence": "Because the strait is narrow and shallow and has not been charted accurately, many large modern ships are unsuited to it, and most of them take the Strait of Malacca.",
    "address": "https://en.wikipedia.org/wiki/Sunda_Strait",
    "read": "2026-11",
    "quotations": [
@@ -59,7 +59,7 @@
   },
   {
    "key": "lombok.limits.1",
-   "sentence": "The strait is at least 250 m deep, much deeper than the Strait of Malacca, so ships that draw too much water to pass through the Strait of Malacca (so-called post-Malaccamax vessels) often use it instead.",
+   "sentence": "The strait is at least 250 m deep, a good deal deeper than the Malacca Strait, and ships with too great a draught for Malacca, known as post-Malaccamax vessels, often use it instead.",
    "address": "https://en.wikipedia.org/wiki/Lombok_Strait",
    "read": "2026-11",
    "quotations": [
@@ -88,7 +88,7 @@
   },
   {
    "key": "suez.limits.2",
-   "sentence": "Wikipedia: a few fully laden supertankers are too deep to fit through; they either unload part of their cargo to other ships or to a pipeline terminal before passing through, or avoid the canal.",
+   "sentence": "Wikipedia: a small number of fully loaded supertankers draw too much water for the canal; they move part of the cargo to a pipeline terminal or to other ships before the transit, or stay out of the canal.",
    "address": "https://en.wikipedia.org/wiki/Suezmax",
    "read": "2026-11",
    "quotations": [
@@ -106,16 +106,16 @@
   },
   {
    "key": "bab-el-mandeb.limits.1",
-   "sentence": "The strait is 26 km (14 nautical miles) wide at its narrowest point, which limits tanker traffic to two 2-mile-wide channels for inbound and outbound shipments.",
+   "sentence": "At its narrowest the strait is 26 km across, or 14 nautical miles.",
    "address": "https://en.wikipedia.org/wiki/Bab-el-Mandeb",
    "read": "2026-12",
    "quotations": [
-    "The Bab al-Mandab Strait is 26 kilometres (14 nautical miles) wide at its narrowest point, limiting tanker traffic to two 2-mile-wide channels for inbound and outbound shipments."
+    "The Bab al-Mandab Strait is 26 kilometres (14 nautical miles) wide at its narrowest point"
    ]
   },
   {
    "key": "bab-el-mandeb.limits.2",
-   "sentence": "The island of Perim divides it into two channels: the eastern, Bab Iskender, is 5.37 km wide and has a depth of 29 m; the western, Dact-el-Mayun, is 20.3 km wide and has a depth of 310 m; the article gives them as depths of the channels, not as draught limits.",
+   "sentence": "The island of Perim splits the strait in two: the eastern channel, Bab Iskender, is 5.37 km wide and 29 m deep, and the western channel, Dact-el-Mayun, is 20.3 km wide and 310 m deep; the article gives these as the depths of the channels, not as draught limits.",
    "address": "https://en.wikipedia.org/wiki/Bab-el-Mandeb",
    "read": "2026-12",
    "quotations": [
@@ -124,20 +124,29 @@
   },
   {
    "key": "panama.limits.1",
-   "sentence": "The original locks take Panamax ships, with a beam of up to 32.3 m; the larger locks, in use since 26 June 2016, take New Panamax ships, with a beam of up to 51.25 m and a draft of up to 15.2 m.",
+   "sentence": "The original locks take Panamax ships, with a beam of up to 32.3 m; the larger locks, in use since 26 June 2016, take New Panamax ships, with a beam of up to 51.25 m.",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
    "quotations": [
     "The maximum dimensions allowed for a ship transiting the canal using the original locks and the new locks (New Panamax) are:",
     "Width over outer surface of the shell plating: 32.3 m (106 ft).",
     "This was expanded to 51.25 m (168.1 ft) during June 2018.",
-    "New Panamax increases allowable draft to 15.2 m (49.9 ft)",
     "which came into effect when the canal's third set of locks, larger than the original two, opened on 26 June 2016."
    ]
   },
   {
    "key": "panama.limits.2",
-   "sentence": "When the water level of Lake Gatún is low in an exceptionally dry season, the maximum permitted draft may be reduced.",
+   "sentence": "The Panama Canal Authority offers a draft of 15.24 m (50 feet) in the Neopanamax locks.",
+   "address": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/",
+   "published": "2021-06-14",
+   "quotations": [
+    "Panama Canal Extends Maximum Length Overall and Increases Draft for Neopanamax Locks",
+    "the Canal has announced that it is now offering 15.24 meters (50 feet) draft"
+   ]
+  },
+  {
+   "key": "panama.limits.3",
+   "sentence": "The maximum draft allowed may be lowered when the water level of Lake Gatún is low in an exceptionally dry season.",
    "address": "https://en.wikipedia.org/wiki/Panamax",
    "read": "2026-11",
    "quotations": [
@@ -156,7 +165,7 @@
   },
   {
    "key": "bosphorus.limits.2",
-   "sentence": "Wikipedia: there is no set limit on the depth and length of a ship in the Bosporus, but ships over 150 m long or with a draught of 10 m must pre-book their passage, those over 300 m long must follow a special clearance procedure, and there is an air draft limit of 57 m.",
+   "sentence": "Wikipedia: the Bosporus has no fixed limit on a ship's depth or length, but a ship more than 150 m long or drawing 10 m must book its passage in advance, one longer than 300 m has to go through a special clearance procedure, and the air draft is limited to 57 m.",
    "address": "https://en.wikipedia.org/wiki/Bosporus",
    "read": "2026-12",
    "quotations": [
@@ -165,7 +174,7 @@
   },
   {
    "key": "danish-straits.limits.1",
-   "sentence": "Wikipedia describes Drogden as a channel through the Oresund, on the Danish side between Saltholm and Amager, and gives 8 m as the maximum depth for ships to pass; it does not say that this is an official draught limit.",
+   "sentence": "Wikipedia describes Drogden as a channel through the Oresund, on the Danish side between Saltholm and Amager, and gives a maximum depth of 8 m for the passage of ships; it does not say that this is an official draught limit.",
    "address": "https://en.wikipedia.org/wiki/Drogden",
    "read": "2026-12",
    "quotations": [
@@ -176,7 +185,7 @@
   },
   {
    "key": "dover.limits.1",
-   "sentence": "The depth of the strait varies between 68 m in the Lobourg strait and 20 m at the highest banks; the article gives them as depths of the strait, not as draught limits.",
+   "sentence": "The depth of the strait ranges from 20 m over its highest banks to 68 m in the Lobourg strait; the article gives these as depths of the strait, not as draught limits.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Dover",
    "read": "2026-12",
    "quotations": [
@@ -185,7 +194,7 @@
   },
   {
    "key": "dover.limits.2",
-   "sentence": "The traffic separation scheme became mandatory on 15 July 1977 for all vessels over 300 gross tonnes.",
+   "sentence": "From 15 July 1977 every vessel of more than 300 gross tonnes was required to follow the traffic separation scheme.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Dover",
    "read": "2026-12",
    "quotations": [
@@ -193,10 +202,21 @@
    ]
   },
   {
+   "key": "hormuz.alt.0.0",
+   "sentence": "Atlas note: the capacities above are each pipeline's stated capacity; the EIA's figure that follows is for the two pipelines together, and its page cites a Middle East Economic Survey article and Vortexa tanker tracking for it without saying how it is derived.",
+   "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+   "updated": "2026-03-03",
+   "atlasNote": "The atlas's own sentence: it quotes no passage and holds no figure. What it says of the EIA page is that the page gives no capacity for either pipeline alone and no derivation of its figure, which holds while none of the words of `notOnPage` is on the saved page, and that the page cites the Middle East Economic Survey and Vortexa tanker tracking for the figure of the two pipelines together: the words of `onPage` are in the endnote of the sentence that gives that figure (hormuz.alt.0.1, `endnote`).",
+   "notOnPage": ["Petroline", "Habshan", "ADCOP", "derived", "derive", "Yanbu"],
+   "onPage": ["Middle East Economic Survey", "Vortexa"],
+   "quotations": []
+  },
+  {
    "key": "hormuz.alt.0.1",
    "sentence": "EIA: Saudi Aramco's East-West pipeline and the UAE's Abu Dhabi pipeline together could provide about 4.7 million b/d of capacity to bypass the strait in the event of a supply disruption.",
    "address": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
    "updated": "2026-03-03",
+   "endnote": 9,
    "quotations": [
     "Saudi Aramco's East-West crude oil pipeline and the UAE's Abu Dhabi pipeline together could provide about 4.7 million b/d of capacity to bypass the strait in the event of a supply disruption."
    ]
@@ -222,7 +242,7 @@
   },
   {
    "key": "malacca.alt.0.2",
-   "sentence": "Wikipedia: the Sunda Strait is even shallower and narrower than the Strait of Malacca, so ships exceeding the Malaccamax must detour a few thousand nautical miles and use the Lombok Strait, Makassar Strait, Sibutu Passage and Mindoro Strait instead.",
+   "sentence": "Wikipedia: the Sunda Strait, the next passage eastwards, is shallower and narrower still, so a ship that exceeds the Malaccamax must make a detour of a few thousand nautical miles, by way of the Lombok Strait, the Makassar Strait, the Sibutu Passage and the Mindoro Strait.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Malacca",
    "read": "2026-11",
    "quotations": [
@@ -307,7 +327,7 @@
   },
   {
    "key": "cape-horn.alt.0.1",
-   "sentence": "Wikipedia: the strait is shorter and more sheltered than the Drake Passage, the open sea route around Cape Horn, and maritime piloting is now compulsory.",
+   "sentence": "Wikipedia: the strait is shorter and better sheltered than the Drake Passage, which is the open-sea route round Cape Horn, and taking a maritime pilot is now compulsory.",
    "address": "https://en.wikipedia.org/wiki/Strait_of_Magellan",
    "read": "2026-11",
    "quotations": [
