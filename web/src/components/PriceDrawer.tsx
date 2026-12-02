@@ -13,7 +13,7 @@ import { canLog } from '../lib/logAxis';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
 import { AVERAGE_DASH, EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
-import { altsOf, convLabel, convertUnit, convTitle, type UnitsFile } from '../lib/priceUnits';
+import { altsOf, convLabel, convLine, convertCurrency, convertUnit, convTitle, currencyEligible, firstRateMonth, fxClosingLine, monthLabel, rateNote, type RatesFile, type UnitsFile } from '../lib/priceUnits';
 import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, averageOf } from '../lib/priceAnalysis';
 import { CsvAction } from './CsvAction';
 import { loadEvents } from '../lib/freight';
@@ -60,7 +60,7 @@ import {
 } from '../lib/prices';
 import { TimeChart, fmtTime, parseDate, parseEnd, type TimeMarker, type TimeSeries } from './charts/TimeChart';
 import { PriceBoard, PriceStatusLine } from './PriceBoard';
-import { PriceUnits, type UnitRow } from './PriceUnits';
+import { PriceCurrency, PriceUnits, type UnitRow } from './PriceUnits';
 import { CloseIcon } from './ui';
 import type { FreightEvent } from '../types';
 import '../styles/drawers.css';
@@ -167,12 +167,19 @@ export function PriceDrawer() {
   const [unitsFile, setUnitsFile] = useState<UnitsFile | null>(null);
   const [unitsFail, setUnitsFail] = useState(false);
   const [wantUnits, setWantUnits] = useState(false);
+  // the currency the prices are shown in, and the ECB's rates, read when the Units popover is first opened or an address names a currency
+  const [ccy, setCcy] = useState<string | null>(null);
+  const [fxFile, setFxFile] = useState<RatesFile | null>(null);
+  const [fxFail, setFxFail] = useState(false);
+  const [wantFx, setWantFx] = useState(false);
   // with three series the source lines fold under one line, so that the plot keeps its height
   const [srcOpen, setSrcOpen] = useState(false);
   const boardOpen = useRef(false);
   boardOpen.current = board;
   const chartBox = useRef<HTMLDivElement>(null);
   const resetView = useRef(true);
+  // a currency chosen or removed cuts or restores the months of the chart: the window in view is cut to them
+  const clampView = useRef(false);
   const pendingDate = useRef<string | null>(null);
   const pendingRange = useRef<[number, number] | null>(null);
   const [rangeTick, setRangeTick] = useState(0);
@@ -218,6 +225,11 @@ export function PriceDrawer() {
       if (req.real != null) setReal(req.real);
       if (req.log != null) setLog(req.log);
       if (req.avg != null) setAvg(req.avg);
+      // the currency is the drawer's own unless the request names one (an address does: `pc`, or none)
+      if (req.ccy !== undefined) {
+        setCcy(req.ccy);
+        if (req.ccy) setWantFx(true);
+      }
       // an address names the units of its series; any other request that changes the series leaves the old choices behind
       if (req.units) {
         setUnits(req.units);
@@ -294,13 +306,33 @@ export function PriceDrawer() {
     for (const id of ids) if (units[id] && altsOf(unitsFile, id).some((a) => a.id === units[id])) out[id] = units[id];
     return out;
   }, [units, ids, unitsFile, realOn]);
-  const data = useMemo(() => {
+  // the table of rates, read once when it is first needed; a table that cannot be read leaves every chart in dollars
+  useEffect(() => {
+    if (!wantFx || fxFile) return;
+    let alive = true;
+    load<RatesFile>('price-tools/fx-monthly.json').then(
+      (f) => alive && (f?.base === 'EUR' && f.ccy && typeof f.start === 'string' && typeof f.to === 'string' ? setFxFile(f) : setFxFail(true)),
+      () => alive && setFxFail(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [wantFx]);
+  // `staged`: the series after the unit step; `data` below is that list after the currency step, and every reader but the CSV reads it
+  const staged = useMemo(() => {
     const out = loaded.map((d) => {
       const alt = unitsOn[d.meta.id] ? altsOf(unitsFile, d.meta.id).find((a) => a.id === unitsOn[d.meta.id]) : undefined;
       return alt ? convertUnit(d, alt) : d;
     });
     return out.some((d, i) => d !== loaded[i]) ? out : loaded;
   }, [loaded, unitsOn, unitsFile]);
+  // a currency applies to the monthly prices in dollars among the charted series, and not to real prices (constant 2010 dollars)
+  const ccyAny = staged.some((d) => currencyEligible(d.meta));
+  const ccyOn = !!ccy && !!fxFile && !realOn && ccyAny;
+  const priced = useMemo(() => (ccyOn ? staged.map((d) => convertCurrency(d, ccy!, fxFile!)) : staged), [staged, ccyOn, ccy, fxFile]);
+  // a series with no month that has a rate is not drawn (its chip stays and says so): `kept` holds the places of the others in `staged`
+  const kept = useMemo(() => priced.flatMap((d, i) => (d ? [i] : [])), [priced]);
+  const data = useMemo(() => (kept.length === priced.length ? (priced as LoadedSeries[]) : kept.map((i) => priced[i]!)), [priced, kept]);
 
   // ---- derived chart data
   const ready = data.length > 0;
@@ -319,7 +351,9 @@ export function PriceDrawer() {
   // the file holds the series whose source states a permission to reuse its data: the daily EIA spot prices stay on the chart and are left out of it
   // (a file is of the series as published: never of a converted one)
   const fileOf = useMemo(() => offeredPrices(loaded), [loaded]);
-  const colors = useMemo(() => pickColors(data.map((d) => d.meta)), [data]);
+  // a series keeps its colour when a currency leaves it out of the chart
+  const stagedColors = useMemo(() => pickColors(staged.map((d) => d.meta)), [staged]);
+  const colors = useMemo(() => kept.map((i) => stagedColors[i]), [kept, stagedColors]);
   // two axes carry two units; with a third, the series are indexed rather than sharing an axis with an unrelated unit
   const unitCount = new Set(data.map((d) => d.meta.unit)).size;
   const forcedIndex = unitCount > 2;
@@ -394,18 +428,36 @@ export function PriceDrawer() {
   const xMax = merged ? merged.x[merged.x.length - 1] : 0;
   const hasDaily = data.some((d) => d.meta.freq === 'D');
 
+  // a currency applied or removed: the months of the chart change, and the window in view is cut to them
+  const ccyKey = ccyOn ? ccy : '';
+  useEffect(() => {
+    clampView.current = true;
+  }, [ccyKey]);
+
   // default window once data is there
   useEffect(() => {
     if (!merged) return;
     // after the switch to real prices (or back): the window in view, which the new chart is to open on
     const seen = recheckView.current ? (win ?? view) : null;
     recheckView.current = false;
+    const clamp = clampView.current;
+    clampView.current = false;
     const outside = !!seen && !seriesCovers(seen, xMin, xMax, DAY_S);
-    if (resetView.current || !view || outside) {
+    const fresh = () => {
       resetView.current = false;
       const w = { min: Math.max(xMin, xMax - 20 * 365.25 * DAY_S), max: xMax };
       setView(w);
       setWin(w);
+    };
+    if (resetView.current || !view || outside) fresh();
+    else if (clamp) {
+      // the window in view, as far as the chart now goes: never a window the series does not reach
+      const w0 = win ?? view;
+      const w = { min: Math.max(xMin, w0.min), max: Math.min(xMax, w0.max) };
+      if (w.max > w.min) {
+        setView(w);
+        setWin(w);
+      } else fresh();
     } else if (seen) setView({ min: seen.min, max: seen.max });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [merged]);
@@ -460,7 +512,7 @@ export function PriceDrawer() {
   useEffect(() => {
     const r = pendingRange.current;
     // only once the chart holds the series the request names (the series of the page before it may still be there)
-    if (!merged || !r || data.map((d) => d.meta.id).join() !== loadIds.join()) return;
+    if (!merged || !r || loaded.map((d) => d.meta.id).join() !== loadIds.join() || (ccy && wantFx && !fxFile && !fxFail)) return;
     pendingRange.current = null;
     const w = { min: Math.max(xMin, Math.min(r[0], xMax)), max: Math.min(xMax, Math.max(r[1], xMin)) };
     if (w.max > w.min) {
@@ -468,7 +520,7 @@ export function PriceDrawer() {
       setWin(w);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [merged, reqKey, rangeTick]);
+  }, [merged, reqKey, rangeTick, fxFile, fxFail]);
 
   // what the drawer shows beyond its series goes to the address, once it has settled (a drag-zoom fires many times)
   useEffect(() => {
@@ -477,9 +529,10 @@ export function PriceDrawer() {
       return;
     }
     // not while a requested period is still to be applied, nor while the chart holds the series of the page before
-    if (pendingRange.current || data.map((d) => d.meta.id).join() !== loadIds.join()) return;
-    // nor while the table of units is awaited: the address would lose the units it was opened with
+    if (pendingRange.current || loaded.map((d) => d.meta.id).join() !== loadIds.join()) return;
+    // nor while the table of units or of rates is awaited: the address would lose the units or the currency it was opened with
     if (wantUnits && !unitsFile && !unitsFail) return;
+    if (ccy && wantFx && !fxFile && !fxFail) return;
     const id = setTimeout(() => {
       priceView.value = {
         range: win && merged ? [Math.floor(win.min), Math.floor(win.max)] : null,
@@ -489,11 +542,12 @@ export function PriceDrawer() {
         log: logOn,
         avg: avgOn,
         units: unitsOn,
+        ccy: ccyOn ? ccy : null,
       };
     }, 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, win, merged, lookup, indexed, realOn, logOn, avgOn, unitsOn, unitsFile, unitsFail, data, rangeTick]);
+  }, [open, win, merged, lookup, indexed, realOn, logOn, avgOn, unitsOn, unitsFile, unitsFail, ccyOn, ccy, fxFile, fxFail, loaded, data, rangeTick]);
 
   const lookupRows = useMemo(() => {
     if (!lookup || !ready) return null;
@@ -537,6 +591,8 @@ export function PriceDrawer() {
   const fs = ready ? data[fi] : null;
   const allStats = useMemo(() => (win ? data.map((d) => windowStats(d, win)) : []), [data, win]);
   const stats = allStats[fi] ?? null;
+  // a figure of nine characters or more (yen or rupees a tonne) takes more of a row than the four columns give it
+  const statsWide = data.length > 1 && allStats.some((st, i) => st && [st.last.v, st.min.v, st.max.v].some((v) => fmtSeriesValue(data[i].meta, v).length > 8));
 
   // ---- markers
   const markers: TimeMarker[] = useMemo(() => {
@@ -666,30 +722,40 @@ export function PriceDrawer() {
       return next;
     });
   };
+  // a currency chosen or removed: the chart is built again on the months that have a rate, and opens on the window in view as far as it goes
+  const chooseCcy = (code: string | null) => {
+    if (win) setView({ min: win.min, max: win.max });
+    setCcy(code);
+    if (code) setWantFx(true);
+  };
+  // the rows are of the series after the unit step (a series the currency leaves out of the chart keeps its unit choice)
   const unitRows: UnitRow[] = unitsFile
-    ? data.flatMap((d, i) => {
+    ? staged.flatMap((d, j) => {
         const alts = altsOf(unitsFile, d.meta.id);
-        return alts.length ? [{ id: d.meta.id, name: d.meta.name, color: colors[i], from: d.meta.conv?.from ?? d.meta.unit, alts, chosen: unitsOn[d.meta.id] ?? null }] : [];
+        return alts.length ? [{ id: d.meta.id, name: d.meta.name, color: stagedColors[j], from: d.meta.conv?.from ?? d.meta.unit, alts, chosen: unitsOn[d.meta.id] ?? null }] : [];
       })
     : [];
   // before the table is read nothing says which series have other units, so the button is offered unless no series could have (a spread has none)
-  const unitsDisabled = realOn || unitsFail || (unitsFile ? !unitRows.length : !ids.some((id) => !id.startsWith('spread:')));
+  const unitsOffered = unitsFile ? unitRows.length > 0 : !unitsFail && ids.some((id) => !id.startsWith('spread:'));
+  const unitsDisabled = realOn || (!unitsOffered && !ccyAny);
   const unitsTitle = realOn
-    ? 'Real prices are in constant 2010 dollars; units apply to nominal series'
-    : unitsFail
-      ? 'The unit table could not be loaded'
-      : unitsDisabled
-        ? 'No charted series has another unit'
-        : 'The unit of each charted series: as published, or another unit of its market, with the factor and where it comes from';
+    ? 'Real prices are in constant 2010 dollars; units and currencies apply to nominal series'
+    : unitsDisabled
+      ? unitsFail
+        ? 'The unit table could not be loaded'
+        : 'No charted series has another unit or another currency'
+      : 'The unit and the currency of the charted series: as published, or another unit of its market, or one of six currencies, with the factor or the rates and where they come from';
 
   const meta = priceIndex.value;
   const shown = RANGES.filter((r) => !r.dailyOnly || hasDaily);
   const lookupBlock: Row[] | null = hoverRows ?? lookupRows;
+  // while a currency is on, the sources carry the ECB's line (and longer lines for each series): the sheet is as much taller on a desktop
+  const fxLine = !!fxFile && data.some((d) => d.meta.conv?.ccy);
 
   return (
     <section
       ref={rootRef}
-      class={`pd glass${open ? ' open' : ''}${data.length >= 2 ? ' pd-tall' : ''}${data.length > 2 ? ' pd-tall3' : ''}${board ? ' pd-board-open' : ''}`}
+      class={`pd glass${open ? ' open' : ''}${data.length >= 2 ? ' pd-tall' : ''}${data.length > 2 ? ' pd-tall3' : ''}${fxLine ? ' pd-fx' : ''}${board ? ' pd-board-open' : ''}`}
       aria-label="Price explorer"
       aria-hidden={!open}
       tabIndex={-1}
@@ -699,7 +765,28 @@ export function PriceDrawer() {
           <div class="pd-main">
             <div class="pd-head">
               <div class="pd-chips" role="group" aria-label="Selected price series">
-                {data.map((d, i) => (
+                {staged.map((s, j) => {
+                  const i = kept.indexOf(j);
+                  // a series with no month that has a rate is not drawn: its chip stays, and says why
+                  if (i < 0)
+                    return (
+                      <span class="pd-chip" key={s.meta.id} style={{ '--c': stagedColors[j] }}>
+                        <button class="pd-chip-main" aria-disabled="true" title={noRateTitle(s.meta, ccy!, fxFile!)}>
+                          <i />
+                          <span class="pd-chip-name" title={s.meta.name}>{s.meta.name}</span>
+                          <small class="num">
+                            <span class="pd-chip-unit">no rate</span>
+                          </small>
+                        </button>
+                        {staged.length > 1 && (
+                          <button class="pd-chip-x" aria-label={`Remove ${s.meta.name}`} onClick={() => setIds(ids.filter((_, k) => k !== j))}>
+                            <CloseIcon />
+                          </button>
+                        )}
+                      </span>
+                    );
+                  const d = data[i];
+                  return (
                   <span class={`pd-chip${i === fi ? ' on' : ''}`} key={d.meta.id} style={{ '--c': colors[i] }}>
                     <button
                       class="pd-chip-main"
@@ -723,13 +810,14 @@ export function PriceDrawer() {
                         {roles[i] !== 'off' && chartSeries[i]?.scale === 'y2' ? ' · R' : ''}
                       </small>
                     </button>
-                    {data.length > 1 && (
-                      <button class="pd-chip-x" aria-label={`Remove ${d.meta.name}`} onClick={() => setIds(ids.filter((_, j) => j !== i))}>
+                    {staged.length > 1 && (
+                      <button class="pd-chip-x" aria-label={`Remove ${d.meta.name}`} onClick={() => setIds(ids.filter((_, k) => k !== j))}>
                         <CloseIcon />
                       </button>
                     )}
                   </span>
-                ))}
+                  );
+                })}
               </div>
               <button class="pd-close" aria-label="Close price explorer" onClick={closePrices}>
                 <CloseIcon />
@@ -757,12 +845,28 @@ export function PriceDrawer() {
               <PriceUnits
                 rows={unitRows}
                 onChoose={chooseUnit}
-                active={Object.keys(unitsOn).length > 0}
+                active={Object.keys(unitsOn).length > 0 || ccyOn}
                 disabled={unitsDisabled}
                 title={unitsTitle}
                 loading={wantUnits && !unitsFile && !unitsFail}
-                onOpen={() => setWantUnits(true)}
-              />
+                busy={wantFx && !fxFile && !fxFail}
+                failed={unitsFail}
+                onOpen={() => {
+                  setWantUnits(true);
+                  setWantFx(true);
+                }}
+              >
+                <PriceCurrency
+                  file={fxFile}
+                  loading={wantFx && !fxFile && !fxFail}
+                  failed={fxFail}
+                  applied={ccyOn ? ccy : null}
+                  onChoose={chooseCcy}
+                  eligible={ccyAny}
+                  stays={staged.filter((d) => !currencyEligible(d.meta)).map((d) => ({ name: d.meta.name, why: d.meta.freq === 'D' ? 'daily series' : d.meta.freq === 'A' ? 'annual series' : d.meta.unit }))}
+                  firstMonth={(code: string) => (fxFile ? firstRateMonth(fxFile, code) : null)}
+                />
+              </PriceUnits>
               <div class="tc-ranges" role="group" aria-label="Time range">
                 {shown.map((r) => (
                   <button
@@ -911,6 +1015,8 @@ export function PriceDrawer() {
                 <div class="pd-msg">
                   {loading ? (
                     'Loading prices…'
+                  ) : staged.length > 0 && ccyOn ? (
+                    `The ECB has no rate for ${ccy} in the months of ${staged.length > 1 ? 'these series' : 'this series'}`
                   ) : noSeries ? (
                     <span>
                       <b>No free price series for {noSeries} yet.</b>
@@ -934,6 +1040,7 @@ export function PriceDrawer() {
                   {devHint(data.find((_, i) => roles[i] === 'own')?.meta, data.find((_, i) => roles[i] === 'off')?.meta)}
                 </div>
               )}
+              {fxLine && <div class="pd-hint">{fxClosingLine(fxFile)}</div>}
               {data.length > 2 && (
                 <button class="pd-src-fold" aria-expanded={srcOpen} onClick={() => setSrcOpen(!srcOpen)}>
                   {srcOpen ? '▾' : '▸'} Sources of the {data.length} series
@@ -945,9 +1052,9 @@ export function PriceDrawer() {
                   <span>
                     {d.meta.name}: {sourceLabel(d.meta.s)}
                     {d.meta.basis ? ` · ${shortBasis(withoutCredit(d.meta.basis, sources.value[d.meta.s]))}` : ''}
-                    {d.meta.note ? ` · ${d.meta.note}` : ''} · {d.meta.conv ? `${d.meta.unit}, converted by the Atlas from ${d.meta.conv.from} (${d.meta.conv.text})` : d.meta.unit} · {FREQ_WORD[d.meta.freq]} {d.meta.start.slice(0, 7)} to {d.meta.end.slice(0, 7)}
+                    {d.meta.note ? ` · ${d.meta.note}` : ''} · {d.meta.conv ? convLine(d.meta.unit, d.meta.conv) : d.meta.unit} · {FREQ_WORD[d.meta.freq]} {d.meta.start.slice(0, 7)} to {d.meta.end.slice(0, 7)}
                     {d.gaps?.length ? ` · ${d.gaps.length} stretch${d.gaps.length === 1 ? '' : 'es'} of more than 7 days without a quote left blank` : ''}
-                    {isLate(d.meta) ? ' · late: no new value yet' : ''}
+                    {isLate(publishedMeta(d.meta)) ? ' · late: no new value yet' : ''}
                     {d.meta.closed ? ' · closed: no new values' : ''}
                   </span>
                 </div>
@@ -974,7 +1081,7 @@ export function PriceDrawer() {
           </div>
 
           <aside class="pd-side">
-            <div class="pd-stats" aria-label="Statistics for the visible range">
+            <div class={`pd-stats${statsWide ? ' pd-stats-wide' : ''}`} aria-label="Statistics for the visible range">
               {data.length <= 1 ? (
                 <>
                   <div class="pd-stats-head">
@@ -1161,8 +1268,23 @@ interface Row {
   change?: string;
 }
 
-/** The source of a figure: its registry name, and for a converted series the Atlas conversion that was made. */
-const sourceOf = (m: PriceMeta): string => sourceLabel(m.s) + (m.conv ? ` · ${convLabel(m.conv)}` : '');
+/**
+ * The source of a figure: its registry name, and for a converted series the Atlas conversion that was made; given the date of the observation
+ * (`at`), a series converted to a currency names the rate or rates of that month ("ECB average of Oct 2026, 1 EUR = 1.1202 USD").
+ */
+const sourceOf = (m: PriceMeta, at?: number): string => {
+  const rates = at != null && m.conv?.ccy ? rateNote(m.conv.ccy, at) : null;
+  return sourceLabel(m.s) + (m.conv ? ` · ${convLabel(m.conv)}${rates ? `: ${rates}` : ''}` : '');
+};
+/** The series as the source publishes it, for the questions that are about the source: the last month of a converted series is the last month with a rate. */
+const publishedMeta = (m: PriceMeta): PriceMeta => (m.conv?.ccy ? { ...m, start: m.conv.ccy.publishedStart, end: m.conv.ccy.publishedEnd } : m);
+/** Why a series with no month that has a rate is not drawn: the first month the currency has a rate, or the last one of the file. */
+function noRateTitle(m: PriceMeta, code: string, file: RatesFile): string {
+  const first = firstRateMonth(file, code);
+  if (first && m.end.slice(0, 7) < first) return `The ECB has no rate for ${code} before ${monthLabel(first)}`;
+  if (m.start.slice(0, 7) > file.to) return `The ECB has no rate for ${code} after ${monthLabel(file.to)}, the latest month of its average`;
+  return `The ECB has no rate for ${code} in the months of this series`;
+}
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 /** "14 Mar 2008" for a daily quote; "Mar 2008 monthly average" for a monthly price ("monthly value" for an index). */
 const obsLabel = (d: LoadedSeries, i: number) => {
@@ -1215,11 +1337,15 @@ function blankRow(d: LoadedSeries, color: string): Row {
 /** Wording for a date outside the series. `asked` names the date or period ("Nov 2026", "21 Nov 2026"). */
 function outside(d: LoadedSeries, row: Row, kind: 'before' | 'after', i: number, asked: string, askedStart: number): Row {
   const f = d.meta.freq;
+  // a series converted to a currency stops where the rates start or end, while the published series may go on: the words say which it is
+  const c = d.meta.conv?.ccy;
+  if (c && kind === 'before' && c.publishedStart < c.first) return { ...row, pre: `no exchange rate before ${monthLabel(c.first)}` };
+  if (c && kind === 'after' && c.publishedEnd > c.last) return { ...row, pre: `no exchange rate after ${monthLabel(c.last)}, the latest month of the ECB's average` };
   if (kind === 'before') return { ...row, pre: `no data before ${fmtObsDate(d.x[i], f)}, the start of this series` };
   // a past date just after the last value is a publication lag, not the end of the series: show the latest value, named as such
   const lag = askedStart - obsEnd(d.x[i], f);
   if (askedStart * 1000 <= Date.now() && lag <= (f === 'D' ? 14 : 92) * DAY_S)
-    return { ...row, pre: `${asked} is not published yet`, label: `latest: ${obsLabel(d, i)}`, value: fmtSeriesValue(d.meta, d.v[i]) };
+    return { ...row, pre: `${asked} is not published yet`, label: `latest: ${obsLabel(d, i)}`, value: fmtSeriesValue(d.meta, d.v[i]), source: sourceOf(d.meta, d.x[i]) };
   return { ...row, pre: `no data after ${fmtObsDate(d.x[i], f)}, the latest value of this series` };
 }
 
@@ -1238,7 +1364,7 @@ function rowAt(d: LoadedSeries, color: string, t: number): Row {
   if (o.kind === 'missing') return { ...row, pre: 'no value at this date' };
   if (o.kind === 'before' || o.kind === 'after') return outside(d, row, o.kind, o.i, fmtObsDate(t, f), t);
   const notes = obsCaveats(d, o.i);
-  const out = { ...row, label: obsLabel(d, o.i), value: fmtSeriesValue(d.meta, d.v[o.i]), num: d.v[o.i] ?? undefined, post: notes.length ? notes.join(' · ') : null };
+  const out = { ...row, label: obsLabel(d, o.i), value: fmtSeriesValue(d.meta, d.v[o.i]), num: d.v[o.i] ?? undefined, post: notes.length ? notes.join(' · ') : null, source: sourceOf(d.meta, d.x[o.i]) };
   if (o.kind !== 'previous') return out;
   const gap = Math.round((t - d.x[o.i]) / DAY_S);
   const day = `${WEEKDAY[new Date(t * 1000).getUTCDay()]} ${fmtObsDate(t, 'D')}`;
@@ -1296,12 +1422,12 @@ function periodRow(d: LoadedSeries, color: string, p: ParsedDate): Row {
   ]
     .filter(Boolean)
     .join(' · ') || null;
-  if (f === 'M' && p.precision === 'month') return { ...row, label: obsLabel(d, st.min.i), value: fmtSeriesValue(d.meta, st.avg), num: st.avg, post };
+  if (f === 'M' && p.precision === 'month') return { ...row, label: obsLabel(d, st.min.i), value: fmtSeriesValue(d.meta, st.avg), num: st.avg, post, source: sourceOf(d.meta, d.x[st.min.i]) };
   const on = (i: number) => fmtObsDate(d.x[i], f);
   return {
     ...row,
     // the source publishes the observations, not this average
-    source: allAnnual ? row.source : `average computed by the atlas from ${row.source}`,
+    source: allAnnual ? row.source : `average computed by the atlas from ${row.source}${d.meta.conv?.ccy ? ', each month at the ECB average rate of its own' : ''}`,
     label: allAnnual
       ? `${name} value, unchanged all year`
       : f === 'M'

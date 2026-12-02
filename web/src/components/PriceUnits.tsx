@@ -1,11 +1,12 @@
 /**
  * The "Units" button of the price drawer and its popover: for each charted series that has other units, the published unit and the
- * alternatives, with the sentence that states the selected factor. The conversion itself is the drawer's (lib/priceUnits.ts); this
- * file only shows the choice. The series colours come in as props, the rest are CSS variables (styles/drawers.css); nothing is stored.
+ * alternatives, with the sentence that states the selected factor, and under them the currency of the prices. The conversion itself is the
+ * drawer's (lib/priceUnits.ts); this file only shows the choice. The series colours come in as props, the rest are CSS variables (styles/drawers.css); nothing is stored.
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { KIND_WORD, type Alt } from '../lib/priceUnits';
+import { CURRENCIES } from '../lib/priceHash';
+import { KIND_WORD, fxSectionText, monthLabel, type Alt, type RatesFile } from '../lib/priceUnits';
 
 /** One charted series that has other units. `chosen` is the id of its alternative, or null for the published unit. */
 export interface UnitRow {
@@ -29,6 +30,10 @@ export function PriceUnits(props: {
   title: string;
   /** the unit table is being loaded */
   loading: boolean;
+  /** the table of rates is being loaded */
+  busy?: boolean;
+  /** the unit table could not be loaded */
+  failed?: boolean;
   /** the first time the popover is opened (the unit table is loaded then, not before) */
   onOpen: () => void;
   /** the sections below the units (the currency) */
@@ -75,8 +80,8 @@ export function PriceUnits(props: {
     if (props.disabled) setOpen(false);
   }, [props.disabled]);
 
-  // the focus goes in when the table is there
-  const ready = open && !props.loading && props.rows.length > 0;
+  // the focus goes in when what the popover holds is there
+  const ready = open && !props.loading && !props.busy;
   useEffect(() => {
     if (ready) pop.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
   }, [ready]);
@@ -100,8 +105,9 @@ export function PriceUnits(props: {
       </button>
       {open && !props.disabled && (
         <div class="pd-pop pdu-pop" role="dialog" aria-label="Units" ref={pop} style={{ '--pdu-top': top == null ? undefined : `${top}px`, '--pdu-shift': `${shift}px` }}>
-          <div class="pdu-h">Unit</div>
+          {(props.rows.length > 0 || props.loading || props.failed) && <div class="pdu-h">Unit</div>}
           {props.loading && <div class="pdu-note">Loading the unit table…</div>}
+          {props.failed && <div class="pdu-note">The unit table could not be loaded</div>}
           {props.rows.map((r) => {
             const sel = r.alts.find((a) => a.id === r.chosen);
             const word = sel ? KIND_WORD[sel.kind] : '';
@@ -136,3 +142,59 @@ export function PriceUnits(props: {
     </span>
   );
 }
+
+/** The Currency section of the popover: the currencies of the ECB's rate file, as published (USD) first, and what a choice does and does not convert. */
+export function PriceCurrency(props: {
+  /** the table of rates: null until it is read */
+  file: RatesFile | null;
+  loading: boolean;
+  failed: boolean;
+  /** the currency in force, or null for US dollars as published */
+  applied: string | null;
+  onChoose: (code: string | null) => void;
+  /** some charted series is a monthly price in US dollars */
+  eligible: boolean;
+  /** the charted series a currency leaves as they are, and why (daily, annual, another unit) */
+  stays: { name: string; why: string }[];
+  /** the first month a currency has a rate in the file (YYYY-MM) */
+  firstMonth: (code: string) => string | null;
+}) {
+  const { file } = props;
+  const offered = file ? CURRENCIES.filter((c) => props.firstMonth(c)) : [];
+  const off = !props.eligible;
+  return (
+    <div class="pdu-cur">
+      <div class="pdu-h">Currency</div>
+      {props.loading && <div class="pdu-note">Loading the exchange rates…</div>}
+      {props.failed && <div class="pdu-note">Exchange rates could not be loaded</div>}
+      {file && (
+        <>
+          <div class="pdu-opts" role="group" aria-label="Currency">
+            <button class="pdu-opt" aria-pressed={!props.applied} disabled={off} title={off ? NO_CCY : undefined} onClick={() => props.onChoose(null)}>
+              USD, as published
+            </button>
+            {offered.map((c) => (
+              <button
+                class="pdu-opt"
+                key={c}
+                aria-pressed={props.applied === c}
+                disabled={off}
+                title={off ? NO_CCY : `ECB rate of ${c} from ${monthLabel(props.firstMonth(c)!)}`}
+                onClick={() => props.onChoose(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          {props.applied && <div class="pdu-text">{fxSectionText(file)}</div>}
+          <div class="pdu-text">Monthly prices in USD are converted; daily and annual series stay in USD.</div>
+          {props.stays.length > 0 && (
+            <div class="pdu-text">Not converted: {props.stays.map((s) => `${s.name} (${s.why})`).join(', ')}.</div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+const NO_CCY = 'No charted series is a monthly price in US dollars';

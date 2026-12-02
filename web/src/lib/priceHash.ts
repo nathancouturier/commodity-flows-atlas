@@ -21,6 +21,8 @@ export interface PriceDrawerState {
   avg?: boolean;
   /** the unit chosen for a series: `{ 'copper-m': 'lb' }` (an address carries it; an open request that leaves it out keeps the drawer's own) */
   units?: Record<string, string>;
+  /** the currency the prices are shown in: one of CURRENCIES, `null` for US dollars as published (an address carries it; an open request that leaves it out keeps the drawer's own) */
+  ccy?: string | null;
   /** changes on every open request so the drawer re-applies identical requests */
   nonce?: number;
 }
@@ -35,6 +37,17 @@ export interface PriceView {
   avg: boolean;
   /** the units in force (a conversion that is applied: none while Real prices is on) */
   units: Record<string, string>;
+  /** the currency in force (a conversion that is applied: none while Real prices is on), or null */
+  ccy: string | null;
+}
+
+/** The currencies the drawer offers: the euro, the base of the ECB's rates, and five of the currencies it quotes (data/price-tools/fx-monthly.json holds them). */
+export const CURRENCIES = ['EUR', 'CNY', 'JPY', 'INR', 'AUD', 'BRL'] as const;
+export type CurrencyCode = (typeof CURRENCIES)[number];
+
+/** `pc=EUR` as `'EUR'`; anything that is not one of the six codes (as written, capitals) is no currency. */
+export function ccyFromParam(raw: string | null): CurrencyCode | null {
+  return (CURRENCIES as readonly string[]).includes(raw ?? '') ? (raw as CurrencyCode) : null;
 }
 
 const SERIES_ID = /^[a-z0-9][a-z0-9:_-]*$/i;
@@ -75,7 +88,7 @@ const isoDay = (t: number): string => new Date(t * 1000).toISOString().slice(0, 
 /**
  * Price explorer part of a link: `p=<series>[,<series>...]` (empty = the commodity's own series) opens it, with `pr=<from>_<to>`
  * (the period shown, two dates), `pd=<date>` (the date looked up: 2008, 2008-Q3, 2008-03, 2008-03-14), `pf=` (`i` index to 100,
- * `r` real prices, `l` log scale, `a` 12-month average) and `pu=` (the unit of a series: `copper-m.lb`). Null when the link has no `p`. Series ids are checked against the price index by the drawer.
+ * `r` real prices, `l` log scale, `a` 12-month average), `pu=` (the unit of a series: `copper-m.lb`) and `pc=` (the currency: `EUR`). Null when the link has no `p`. Series ids are checked against the price index by the drawer.
  */
 export function parsePriceParams(p: URLSearchParams): PriceDrawerState | null {
   const raw = p.get('p');
@@ -94,6 +107,7 @@ export function parsePriceParams(p: URLSearchParams): PriceDrawerState | null {
     log: flags.includes('l'),
     avg: flags.includes('a'),
     units: unitsFromParam(p.get('pu')),
+    ccy: ccyFromParam(p.get('pc')),
   };
 }
 
@@ -106,4 +120,6 @@ export function writePriceParams(p: URLSearchParams, series: string[], v: PriceV
   if (flags) p.set('pf', flags);
   const pu = v ? unitsToParam(v.units ?? {}, series) : '';
   if (pu) p.set('pu', pu);
+  const pc = ccyFromParam(v?.ccy ?? null);
+  if (pc) p.set('pc', pc);
 }

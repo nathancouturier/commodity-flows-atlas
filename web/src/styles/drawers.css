@@ -375,6 +375,16 @@
   line-height: 1.4;
   color: var(--ink-2);
 }
+.pdu-cur {
+  margin-top: 6px;
+  border-top: 1px solid var(--hairline);
+}
+.pdu-cur .pdu-opts {
+  margin-top: 2px;
+}
+.pdu-opt:disabled {
+  opacity: 0.4;
+}
 .pd-tools {
   position: relative;
 }
@@ -1005,6 +1015,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* a figure of nine characters or more (yen a tonne): the columns give the figures what the change column does not need, and the figures a size less */
+.pd-stats-wide .pd-st-g {
+  grid-template-columns: 1fr 0.8fr 1fr 1fr;
+  gap: 0 4px;
+}
+.pd-stats-wide .pd-st-g b {
+  font-size: 10px;
+}
 
 /* three series: a taller sheet, so that the plot keeps its height under three chips and three source lines */
 @media (min-width: 1025px) {
@@ -1013,6 +1031,18 @@
   }
   .pd.pd-tall3 {
     height: clamp(440px, 50vh, 560px);
+  }
+}
+/* a currency is on: the sources carry the ECB's line and longer lines for each series, and the sheet is as much taller as they are */
+@media (min-width: 1025px) {
+  .pd.pd-fx {
+    height: calc(clamp(330px, 39vh, 470px) + 32px);
+  }
+  .pd.pd-fx.pd-tall {
+    height: calc(clamp(390px, 46vh, 530px) + 52px);
+  }
+  .pd.pd-fx.pd-tall3 {
+    height: calc(clamp(440px, 50vh, 560px) + 30px);
   }
 }
 /* three series: the plot keeps at least 180 px (its box less the axis); the source lines fold under one line and scroll when opened */

@@ -8,12 +8,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { MAX_UNIT_PAIRS, parsePriceParams, unitsFromParam, unitsToParam, writePriceParams } from '../src/lib/priceHash.ts';
+import { CURRENCIES, MAX_UNIT_PAIRS, ccyFromParam, parsePriceParams, unitsFromParam, unitsToParam, writePriceParams } from '../src/lib/priceHash.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, '..', rel), 'utf8');
 const parse = (q) => parsePriceParams(new URLSearchParams(q));
-const view = (o = {}) => ({ range: null, date: null, index: false, real: false, log: false, avg: false, units: {}, ...o });
+const view = (o = {}) => ({ range: null, date: null, index: false, real: false, log: false, avg: false, units: {}, ccy: null, ...o });
 const write = (series, v) => {
   const p = new URLSearchParams();
   writePriceParams(p, series, v);
@@ -201,4 +201,33 @@ test('the units are read and written by the module, not by the store', () => {
   const store = read('src/lib/store.ts');
   assert.ok(!/unitsFromParam|unitsToParam|'pu'/.test(store), 'store.ts calls parsePriceParams and writePriceParams only');
   assert.ok(/parsePriceParams\(p\)/.test(store));
+});
+
+test('pc: the currency of the prices is read back as written, only the six codes are taken, and it is written only when applied', () => {
+  for (const c of CURRENCIES) {
+    assert.equal(parse(`p=copper-m&pc=${c}`).ccy, c);
+    const p = write(['copper-m'], view({ ccy: c }));
+    assert.equal(p.get('pc'), c);
+    assert.equal(parse(p.toString()).ccy, c, 'the address that was written reads back');
+  }
+  for (const bad of ['', 'usd', 'USD', 'eur', 'GBP', 'EUR,JPY', 'copper-m']) assert.equal(parse(`p=copper-m&pc=${bad}`).ccy, null, bad);
+  assert.equal(parse('p=copper-m').ccy, null);
+  assert.equal(ccyFromParam('EUR'), 'EUR');
+  // nothing is written for a default (US dollars as published), nor for a code that is not offered
+  assert.equal(write(['copper-m'], view()).has('pc'), false);
+  assert.equal(write(['copper-m'], view({ ccy: 'GBP' })).has('pc'), false);
+  assert.equal(write(['copper-m'], null).has('pc'), false);
+  // with the other parts, after them and in a fixed place: the series, the period, the date, the flags, the units, the currency
+  const all = write(['copper-m', 'brent-m'], view({ range: [Date.UTC(2010, 0, 1) / 1000, Date.UTC(2020, 0, 1) / 1000], date: '2008-03', index: true, units: { 'copper-m': 'lb' }, ccy: 'JPY' }));
+  assert.deepEqual([...all.keys()], ['p', 'pr', 'pd', 'pf', 'pu', 'pc']);
+  const back = parse(all.toString());
+  assert.equal(back.ccy, 'JPY');
+  assert.deepEqual(back.units, { 'copper-m': 'lb' });
+  assert.equal(back.index, true);
+});
+
+test('the key that does not belong to the commodity: `pc` is not `c`, and a link with both reads each', () => {
+  const p = new URLSearchParams('c=copper&p=copper-m&pc=EUR');
+  assert.equal(p.get('c'), 'copper');
+  assert.equal(parsePriceParams(p).ccy, 'EUR');
 });

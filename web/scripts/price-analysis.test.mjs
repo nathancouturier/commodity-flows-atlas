@@ -233,7 +233,8 @@ test('the dash of the average line is a constant of lib/palette.ts, and the draw
 test('the average has no chip, no tile, no statistics, no source line and no CSV: it is read from avgList and by the chart and the cursor only', () => {
   // every reader of the charted series reads `data`, which holds none of the averages
   assert.match(drawer, /const merged = useMemo\(\(\) => \(ready \? mergeSeries\(\[\.\.\.data, \.\.\.avgList\.map\(\(a\) => a\.s\)\]\) : null\), \[data, avgList, ready\]\)/);
-  assert.match(drawer, /\{data\.map\(\(d, i\) => \(\s*<span class=\{`pd-chip/, 'the chips are the series');
+  assert.match(drawer, /\{staged\.map\(\(s, j\) => \{\s*const i = kept\.indexOf\(j\);/, 'the chips are the series, those the currency leaves out included');
+  assert.match(drawer, /const d = data\[i\];\s*return \(\s*<span class=\{`pd-chip/, 'the chip of a series that is drawn reads `data`');
   // the average is of the series as shown (converted when a unit is chosen), never of the published one: the CSV is the only reader of `loaded`
   assert.match(drawer, /return data\.flatMap\(\(d, i\) => \{\s*const a = averageOf\(d\);/, 'the average is computed from `data`, the list in the units shown');
   assert.doesNotMatch(drawer, /averageOf\(loaded/);

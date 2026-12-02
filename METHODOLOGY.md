@@ -1878,7 +1878,20 @@ totals of the series by year are the same for every country: they are in one fil
   refusal leaves the cache and the data file as they were, and the converted series end at the last month that has a rate. The job asks for the file only when the cache does not
   hold the month before the current one: once a month when the file already holds a rate of the new month, and again at the next weekly run when it does not (a file with no rate
   of the new month yet is not a failure: the cache stays as it is). A failure of the rates is recorded for the rates alone: the price series and the sources they come from are
-  neither held back nor marked late by it.
+  neither held back nor marked late by it. *In the drawer.* The "Units" button opens one popover; its second section, Currency, offers US dollars as published and the
+  currencies of the rate file (the buttons are the codes the file holds a rate for). A currency applies to a monthly series whose unit starts with USD/, after the unit chosen in
+  the first section when there is one: a series in US cents, an index, a daily series and an annual series stay as they are, and the popover names the charted series that stay.
+  A converted series is trimmed to the months that have a rate: it starts at the first month of the currency (or of the series, if that is later) and stops at the last month of
+  the rate file, a month with no rate is not shown, nothing is carried forward, and a series with no month that has a rate is not drawn (its chip stays, reads "no rate" and gives
+  the first month of the currency in its title). The value is the published value times the month's rate, the unit is the code and the rest of the unit (EUR/t), and the digits
+  follow the rule of the units: four significant digits at most, and no decimal finer than the source's last decimal scaled by the largest rate of the months shown. Each line says
+  what was done: the chip's title, the source line ("EUR/t, converted by the Atlas from USD/t at the ECB's monthly average rates"), the readout and the lookup, which give the rate or
+  rates of the month next to the figure ("Atlas conversion: ECB average of Oct 2026, 1 EUR = 1.1202 USD", and for another currency "1 EUR = 176.91 JPY and 1 EUR = 1.1202 USD", the
+  numbers the file holds), and one closing line under the chart names the European Central Bank, says that the rates are monthly averages of the daily rates and that the atlas
+  modified them. A date before the first month, or after the last month, of the converted series reads "no exchange rate before ..." or "no exchange rate after ..., the latest
+  month of the ECB's average" while the published series goes on. A 12-month average is of the converted values. The "Real prices" switch turns the currency off (the real series
+  are in constant 2010 dollars). The CSV is of the series as published, in US dollars, and says so. The address carries the currency as `pc=` (one of the six codes, only
+  while it is applied); the rate file is read when the popover is first opened or an address names a currency, not at the first page load.
 - **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
   logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
   in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a

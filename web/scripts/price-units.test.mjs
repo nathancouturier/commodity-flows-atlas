@@ -253,7 +253,7 @@ test('the drawer reads the table late, and the CSV reads the series as published
   assert.match(drawer, /load<UnitsFile>\('price-tools\/units\.json'\)/);
   assert.doesNotMatch(read('../index.html'), /price-tools/, 'not part of the first page');
   assert.match(drawer, /if \(!wantUnits \|\| unitsFile\) return;/, 'only when wanted');
-  assert.match(drawer, /onOpen=\{\(\) => setWantUnits\(true\)\}/);
+  assert.match(drawer, /onOpen=\{\(\) => \{\s*setWantUnits\(true\);\s*setWantFx\(true\);\s*\}\}/, 'the tables of units and of rates are read when the popover is first opened');
   assert.match(drawer, /if \(Object\.keys\(req\.units\)\.length\) setWantUnits\(true\)/);
   // the file of the CSV is made of `loaded`, never of `data`
   assert.match(drawer, /offeredPrices\(loaded\)/);
@@ -262,7 +262,8 @@ test('the drawer reads the table late, and the CSV reads the series as published
   assert.equal((drawer.match(/values as published, not indexed and not converted/g) ?? []).length, 2, 'the title of the CSV button says so, with and without a series left out');
   // the loader stays on the published ids; the converted list is the one every other reader uses
   assert.match(drawer, /Promise\.all\(loadIds\.map\(loadSeries\)\)/);
-  assert.match(drawer, /const data = useMemo\(\(\) => \{/);
+  assert.match(drawer, /const staged = useMemo\(\(\) => \{/, 'the list after the unit step');
+  assert.match(drawer, /const data = useMemo\(\(\) => \(kept\.length === priced\.length/, 'the list after the currency step is the one every reader but the CSV uses');
   assert.match(drawer, /convertUnit\(d, alt\)/);
   assert.doesNotMatch(drawer, /setData\(/, 'the state holds the series as published');
   assert.match(drawer, /priceView\.value = \{[^}]*units: unitsOn,/s, 'the address carries the units that are applied');
@@ -272,12 +273,12 @@ test('the drawer reads the table late, and the CSV reads the series as published
 test('the words of a converted figure: the chip, the source line, the readout and the statistics say so, and no sentence tells the visitor what to do', () => {
   const drawer = read('../src/components/PriceDrawer.tsx');
   assert.match(drawer, /convTitle\(d\.meta\.conv\)/, 'the chip');
-  assert.match(drawer, /converted by the Atlas from \$\{d\.meta\.conv\.from\} \(\$\{d\.meta\.conv\.text\}\)/, 'the source line');
-  assert.match(drawer, /sourceLabel\(m\.s\) \+ \(m\.conv \? ` · \$\{convLabel\(m\.conv\)\}` : ''\)/, 'one source text for the readout, the lookup and the statistics');
-  assert.equal((drawer.match(/sourceOf\(/g) ?? []).length, 4, 'the readout rows, the head of the statistics, the statistics of several series and the row of an average');
+  assert.match(drawer, /convLine\(d\.meta\.unit, d\.meta\.conv\)/, 'the source line');
+  assert.match(drawer, /sourceLabel\(m\.s\) \+ \(m\.conv \? ` · \$\{convLabel\(m\.conv\)\}\$\{rates \? `: \$\{rates\}` : ''\}` : ''\)/, 'one source text for the readout, the lookup and the statistics');
+  assert.equal((drawer.match(/sourceOf\(/g) ?? []).length, 7, 'the head of the statistics, the statistics of several series, the blank row, the latest value, the row of an average, the row of a day and the row of a month (the last three name the rate of their month)');
   const comp = read('../src/components/PriceUnits.tsx');
   const title = drawer.slice(drawer.indexOf('const unitsTitle'), drawer.indexOf('const meta = priceIndex.value'));
-  for (const s of ["'Real prices are in constant 2010 dollars; units apply to nominal series'", "'The unit table could not be loaded'", "'No charted series has another unit'"]) assert.ok(title.includes(s), s);
+  for (const s of ["'Real prices are in constant 2010 dollars; units and currencies apply to nominal series'", "'The unit table could not be loaded'", "'No charted series has another unit or another currency'"]) assert.ok(title.includes(s), s);
   for (const t of [...title.matchAll(/'([^']{12,})'/g)].map((m) => m[1]).concat([...comp.matchAll(/>\s*([A-Z][^<>{}]{8,})\s*</g)].map((m) => m[1]))) {
     assert.doesNotMatch(t, /^(Click|Choose|Pick|Select|Press|Use|Try|Tap|Hover|Drag|See|Open|Close)\b/, t);
   }
