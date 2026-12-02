@@ -75,7 +75,8 @@ repository, and the owner must watch it to be notified.
   to less than half, a folder of 10 or more files that lost more than a tenth of them;
 - a price series whose shape broke: its frequency changed, its days are not one per value in increasing order, or a
   value of the last commit is gone (a hole, or a series that now ends earlier; a 0 of a price series is not a value: the World Bank's sheet writes 0 where it has no
-  quotation and the builder reads it as a missing value, so a 0 that becomes a hole is not refused, unless the series is a deviation). This is the only test of the two
+  quotation and the builder reads it as a missing value, so a 0 that becomes a hole is not refused, unless the series is a deviation or the 0 stands
+  after the last value of the series that is not 0: the end of a series is never given up by this rule). This is the only test of the two
   series whose unit is a deviation (`igrea-m`, % deviation from trend; `gscpi-m`, standard deviations from average:
   the unit is read in `data/prices/index.json`): they cross zero, so a move is not proportional to their level, and
   their past months can be revised;

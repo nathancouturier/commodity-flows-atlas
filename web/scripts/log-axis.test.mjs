@@ -172,6 +172,14 @@ test('an axis whose labels are already its ticks is written as before: no decima
   assert.deepEqual(tickLabels([null, 2, null, 5], axisNum), [null, '2', null, '5']);
 });
 
+test('a label that repeats no other is still refused when it stands more than half a percent from its tick', () => {
+  // 10,300 written "10k" repeats no label and stands 2.9% from its tick: a decimal is added
+  assert.deepEqual(tickLabels([10300, 12000, 14000], axisNum), ['10.3k', '12k', '14k']);
+  // the limit is half a percent: 10,040 stays "10k" (0.4% away); 10,060 would be 0.6% away as "10k" and is written "10.1k" (0.4% away)
+  assert.deepEqual(tickLabels([10040, 12000], axisNum), ['10k', '12k']);
+  assert.deepEqual(tickLabels([10060, 12000], axisNum), ['10.1k', '12k']);
+});
+
 test('an axis that no number of decimals can write stops after six and gives its labels', () => {
   const same = tickLabels([7, 7, 7], () => '7');
   assert.deepEqual(same, ['7', '7', '7']);

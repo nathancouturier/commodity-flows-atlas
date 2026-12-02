@@ -83,6 +83,16 @@ ok('a zero of the last commit that is now a missing value is not a lost value fo
   assert.ok(real.some((x) => /2 value\(s\) of the last commit are missing/.test(x)), real.join('\n'));
   // a zero that stays, or comes back as a value, is no problem of shape either
   assert.deepEqual(comparePrice('prices/x-m.json', before, before, 'USD/t'), []);
+  // the rule never lets a series lose its end: zeros after the last value that is not 0 are counted like any value
+  const tail = comparePrice('prices/x-m.json', monthly([10, 11, 12, 0, 0]), monthly([10, 11, 12]), 'USD/t');
+  assert.ok(tail.some((x) => /2 value\(s\) of the last commit are missing/.test(x)), tail.join('\n'));
+  const tailNull = comparePrice('prices/x-m.json', monthly([10, 11, 12, 0, 0]), monthly([10, 11, 12, null, null]), 'USD/t');
+  assert.ok(tailNull.some((x) => /2 value\(s\) of the last commit are missing/.test(x)), tailNull.join('\n'));
+  // nor be emptied because it held only zeros
+  const empty = comparePrice('prices/x-m.json', monthly([0, 0, 0]), monthly([null, null, null]), 'USD/t');
+  assert.ok(empty.some((x) => /3 value\(s\) of the last commit are missing/.test(x)), empty.join('\n'));
+  // a zero inside the series is still a month without a quotation when the series also grows
+  assert.deepEqual(comparePrice('prices/x-m.json', monthly([10, 0, 11]), monthly([10, null, 11, 12]), 'USD/t'), []);
 });
 ok('a deviation series that lost a month, or whose frequency changed, is refused', () => {
   const unit = '% deviation from trend';

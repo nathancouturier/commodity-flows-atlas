@@ -14,7 +14,8 @@ import { GUIDE, UNIT_BASE, UNIT_SYMBOL, splitUnit } from '../src/lib/guide.ts';
 import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../src/lib/legendText.ts';
 import { FAMILY_LABEL, SEGMENT_LABEL } from '../src/lib/figureText.ts';
 import { AVG_DAYS, AVG_MIN_QUOTES, AVG_MONTHS, movingAverage12 } from '../src/lib/priceAnalysis.ts';
-import { breaks, sentencesOf } from './text-rules.mjs';
+import ts from 'typescript';
+import { IMPERATIVE_STARTS, breaks, sentencesOf } from './text-rules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, rel), 'utf8');
@@ -314,18 +315,40 @@ const plain = (text) => [...CONTROL_LABELS, AVERAGE_WORDS].reduce((t, l) => t.sp
 // ------------------------------------------------------------------ the sentences of the price explorer's own files
 
 /**
- * The literals a component prints: its quoted strings, template strings and JSX text, with `${...}` set to X. A control's own label is a name, not
- * a sentence: the labels below are the exact names of buttons and fields, and every other literal is read by the rules of the Guide.
+ * The texts a component can print: its string literals, its template strings (an expression inside a template is read as X) and the text between
+ * JSX tags, found with the TypeScript parser that the project type checks with, so that an apostrophe inside a sentence, a template inside a
+ * template or a `>` of an expression does not put the scan out of step (a scan by regular expression lost the title of the price board's rows
+ * that way). A string that only names something for the code is left out: an import path, the key of a property, a key of the keyboard
+ * compared with `e.key` or named in a `case`. Only a text that starts with a capital letter is kept: a class name, an id or a unit in lower
+ * case is not a sentence. A control's own label is a name, not a sentence: the labels below are the exact names of buttons and fields, and
+ * every other text is read by the rules of the Guide.
  */
-function printedLiterals(src) {
+function printedLiterals(src, file = 'component.tsx') {
+  const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const out = new Set();
-  for (const m of stripComments(src).matchAll(/'((?:[^'\\\n]|\\.)+)'|"((?:[^"\\\n]|\\.)+)"|`((?:[^`\\]|\\.)+)`/g)) {
-    const t = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, 'X').trim();
-    if (/^[A-Z][A-Za-z]*( |$)/.test(t)) out.add(t);
-  }
-  for (const m of stripComments(src).matchAll(/>\s*([A-Z][a-z]+[^<>{}]*?)\s*</g)) out.add(m[1].replace(/\s+/g, ' '));
+  const add = (text) => {
+    const s = text.replace(/\s+/g, ' ').trim();
+    if (/^[A-Z][A-Za-z]*( |$)/.test(s)) out.add(s);
+  };
+  const namesAKey = (n) => {
+    const p = n.parent;
+    if (ts.isCaseClause(p)) return true;
+    return ts.isBinaryExpression(p) && /\.key$/.test((p.left === n ? p.right : p.left).getText(sf));
+  };
+  const walk = (n) => {
+    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) return;
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+      if (!namesAKey(n) && !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)) add(n.text);
+    } else if (ts.isTemplateExpression(n)) add(n.head.text + n.templateSpans.map((s) => `X${s.literal.text}`).join(''));
+    else if (ts.isJsxText(n)) add(n.text);
+    ts.forEachChild(n, walk);
+  };
+  walk(sf);
   return [...out];
 }
+/** The parts of a text that each start a statement: its sentences, and what follows a middle dot inside one ("Shown now · click to remove"). */
+const statementsOf = (text) => sentencesOf(text).flatMap((s) => s.split(' · ')).map((s) => s.trim()).filter(Boolean);
+const capital = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
 const CONTROL_NAMES = new Set(['Go', 'Clear', 'Add series', 'Back to chart', 'Sort by', 'Close price explorer', 'Close the price board', 'Remove X', 'Search price series']);
 /**
  * The line under the explorer's chart, in its two forms (a touch screen, a mouse). The owner decided that the lines under the charts stay
@@ -340,13 +363,16 @@ test('no sentence that the price explorer prints, in a label, a title, a message
   const files = ['PriceDrawer.tsx', 'PriceBoard.tsx', 'PriceUnits.tsx', 'SeasonalFold.tsx'];
   let seen = 0;
   for (const f of files) {
-    for (const t of printedLiterals(read(`../src/components/${f}`))) {
+    for (const t of printedLiterals(read(`../src/components/${f}`), f)) {
       seen++;
       if (CONTROL_NAMES.has(t)) continue;
       if (f === 'PriceDrawer.tsx' && CHART_LINES.has(t)) continue;
       assert.deepEqual(breaks(t, { digits: true }), [], `${f}: ${t}`);
-      const first = /^[A-Za-z]+/.exec(t)?.[0];
-      assert.ok(!NAME_VERBS.includes(first), `${f}: a sentence starting with the verb ${first}: ${t}`);
+      // every sentence of the text, and every part after a middle dot, not only its first word
+      for (const s of statementsOf(t)) {
+        const first = capital(/^[A-Za-z]+/.exec(s)?.[0]);
+        assert.ok(!NAME_VERBS.includes(first) && !IMPERATIVE_STARTS.includes(first), `${f}: a statement starting with the verb ${first}: ${t}`);
+      }
     }
   }
   assert.ok(seen > 150, `${seen} literals read`);
@@ -365,6 +391,30 @@ test('no sentence that the price explorer prints, in a label, a title, a message
     assert.ok(breaks(old, { digits: true }).length > 0, `the rule sees: ${old}`);
   }
   for (const f of files) for (const old of ['Use "Add series"', 'Try 2008', 'Hover the chart, or type', 'series max: remove one', 'Click to remove']) assert.ok(!read(`../src/components/${f}`).includes(old), `${f} no longer prints "${old}"`);
+});
+
+test('the scan of the explorer\'s texts sees a template string, the second sentence of a text and what follows a middle dot', () => {
+  const flagged = (src) => {
+    const out = [];
+    for (const t of printedLiterals(src, 'sample.tsx')) {
+      if (breaks(t, { digits: true }).length) out.push(t);
+      else if (statementsOf(t).some((s) => [...NAME_VERBS, ...IMPERATIVE_STARTS].includes(capital(/^[A-Za-z]+/.exec(s)?.[0])))) out.push(t);
+    }
+    return out;
+  };
+  // the title of the price board's rows as it was: a template string after another one on the same line, which a scan by regular expression lost
+  const row = 'const a = <th class={`pb-num ${c.cls}`}><button title={`Open ${m.name} on the chart · ${sourceLabel(m.s)}`}>{m.name}</button></th>;';
+  assert.deepEqual(flagged(row), ['Open X on the chart · X']);
+  assert.deepEqual(flagged(row.replace('`Open ', '`Opens ')), []);
+  // an instruction that is not the first sentence of its text, with a verb that only the list of control names holds
+  assert.deepEqual(flagged("const m = 'The chart holds no series. Add one from the list.';"), ['The chart holds no series. Add one from the list.']);
+  assert.deepEqual(flagged("const m = 'The chart holds no series: one is added from the list.';"), []);
+  // an instruction after a middle dot, in lower case
+  assert.deepEqual(flagged('const a = <div>Shown now · click to remove</div>;'), ['Shown now · click to remove']);
+  // an apostrophe in a text between tags does not hide the string that follows it
+  assert.deepEqual(flagged("const a = <p>The World Bank's sheet<b title={'Pick a series'}>x</b></p>;"), ['Pick a series']);
+  // what only names something for the code is not a text: a key of the keyboard, the key of a property, an import
+  assert.deepEqual(flagged("import x from 'Open/this';\nconst o = { 'Use it': 1 };\nif (e.key === 'Enter') go();\nswitch (e.key) { case 'Enter': break; }"), []);
 });
 
 test('the 12-month average is described as the line is drawn: twelve calendar months for a monthly series, 365 days for a daily one', () => {

@@ -1273,7 +1273,20 @@ class PublishedDecimals(unittest.TestCase):
 class DpOnly(unittest.TestCase):
     """--dp-only: the index and the figures get `dp` from the series files, nothing else changes, and a second run changes nothing."""
 
-    IDS = ("aluminium-m", "gscpi-m", "usgs-palladium-a")
+    @classmethod
+    def setUpClass(cls):
+        # three entries chosen by what their files hold, not by name: the weekly job rewrites the files, and a series can gain or lose decimals
+        index = jload("index.json")
+
+        def pick(test):
+            return next((m["id"] for m in index if not m.get("hidden") and test(m)), None)
+
+        cls.WITH = pick(lambda m: m["freq"] == "M" and file_decimals(m["id"]) is not None)  # a monthly series with at most three decimals: it gets a dp
+        cls.WITHOUT = pick(lambda m: file_decimals(m["id"]) is None)  # a series with more than three: it gets none
+        cls.ANNUAL = pick(lambda m: m["freq"] == "A" and file_decimals(m["id"]) is not None)
+        if None in (cls.WITH, cls.WITHOUT, cls.ANNUAL):
+            raise unittest.SkipTest("the index holds no monthly series with at most three decimals, no series with more, or no annual series with a count")
+        cls.IDS = (cls.WITH, cls.WITHOUT, cls.ANNUAL)
 
     def make(self, d):
         """A folder with the index cut to three entries stripped of dp, their series files, and the figures as they were."""
@@ -1296,7 +1309,7 @@ class DpOnly(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             before = self.make(d)
             series = {m["id"]: self.read(d, m["id"] + ".json") for m in before}
-            self.assertEqual(P.dp_only(d), 2)  # gscpi-m holds six decimals and gets none
+            self.assertEqual(P.dp_only(d), 2)  # the series with more than three decimals gets none
             index = json.loads(self.read(d, "index.json"))
             self.assertEqual([m["id"] for m in index], [m["id"] for m in before])
             for old, new in zip(before, index):
@@ -1304,9 +1317,9 @@ class DpOnly(unittest.TestCase):
                 if "dp" in new:
                     self.assertEqual(list(new)[-1], "dp")
             by = {m["id"]: m for m in index}
-            self.assertEqual(by["aluminium-m"]["dp"], file_decimals("aluminium-m"))
-            self.assertEqual(by["usgs-palladium-a"]["dp"], file_decimals("usgs-palladium-a"))
-            self.assertNotIn("dp", by["gscpi-m"])
+            self.assertEqual(by[self.WITH]["dp"], file_decimals(self.WITH))
+            self.assertEqual(by[self.ANNUAL]["dp"], file_decimals(self.ANNUAL))
+            self.assertNotIn("dp", by[self.WITHOUT])
             figures = json.loads(self.read(d, "figures.json"))
             for k, f in figures.items():
                 self.assertEqual(f.get("dp"), by[f["id"]].get("dp"), k)
@@ -1320,15 +1333,15 @@ class DpOnly(unittest.TestCase):
     def test_a_stale_dp_is_refreshed_and_a_dp_that_no_longer_applies_is_removed(self):
         with tempfile.TemporaryDirectory() as d:
             idx = self.make(d)
-            idx[0] = {"dp": 3, **idx[0]}  # aluminium holds none; a dp in the middle of the entry goes back to the end of it
-            idx[1]["dp"] = 2  # gscpi-m holds six
+            wrong = (file_decimals(self.WITH) + 1) % 4  # not the count of the file; written first in the entry, it goes back to the end of it
+            idx = [{"dp": wrong, **m} if m["id"] == self.WITH else {**m, "dp": 2} if m["id"] == self.WITHOUT else m for m in idx]
             with open(os.path.join(d, "index.json"), "w") as f:
                 json.dump(idx, f, separators=(",", ":"))
             P.dp_only(d)
             by = {m["id"]: m for m in json.loads(self.read(d, "index.json"))}
-            self.assertEqual(by["aluminium-m"]["dp"], file_decimals("aluminium-m"))
-            self.assertEqual(list(by["aluminium-m"])[-1], "dp")
-            self.assertNotIn("dp", by["gscpi-m"])
+            self.assertEqual(by[self.WITH]["dp"], file_decimals(self.WITH))
+            self.assertEqual(list(by[self.WITH])[-1], "dp")
+            self.assertNotIn("dp", by[self.WITHOUT])
 
     def test_the_command_line_flag_is_read_before_the_paths(self):
         with tempfile.TemporaryDirectory() as d:
@@ -1340,7 +1353,7 @@ class DpOnly(unittest.TestCase):
                     P.main()
             finally:
                 P.OUT, sys.argv = saved
-            self.assertIn("dp", json.loads(self.read(d, "index.json"))[0])
+            self.assertIn("dp", {m["id"]: m for m in json.loads(self.read(d, "index.json"))}[self.WITH])
             self.assertEqual(sorted(os.listdir(d)), sorted(["index.json", "figures.json"] + [i + ".json" for i in self.IDS]))
 
     def test_the_series_the_run_did_not_rebuild_get_dp_from_their_file(self):
@@ -1357,9 +1370,9 @@ class DpOnly(unittest.TestCase):
                 P.OUT, P.usgs_file, P.freight_series, P.IMF.series, P.metcoal_price_series, sys.argv = saved
             by = {m["id"]: m for m in json.loads(self.read(d, "index.json"))}
             self.assertEqual(sorted(by), sorted(self.IDS))
-            self.assertEqual(by["aluminium-m"]["dp"], file_decimals("aluminium-m"))
-            self.assertNotIn("dp", by["gscpi-m"])
-            self.assertEqual(list(by["aluminium-m"])[-1], "dp")
+            self.assertEqual(by[self.WITH]["dp"], file_decimals(self.WITH))
+            self.assertNotIn("dp", by[self.WITHOUT])
+            self.assertEqual(list(by[self.WITH])[-1], "dp")
 
 
 def unit_value_by_the_tests_rule(m):

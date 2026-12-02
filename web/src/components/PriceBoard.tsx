@@ -192,7 +192,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
                   return (
                     <tr key={m.id} class={late ? 'pb-late' : ''}>
                       <th scope="row">
-                        <button class="pb-name" onClick={() => props.onOpen(m.id)} title={`Open ${m.name} on the chart · ${sourceLabel(m.s)}${basisSuffix(m.basis, sources.value[m.s])}`}>
+                        <button class="pb-name" onClick={() => props.onOpen(m.id)} title={`Opens ${m.name} on the chart · ${sourceLabel(m.s)}${basisSuffix(m.basis, sources.value[m.s])}`}>
                           {m.name}
                         </button>
                         <small class="pb-unit">

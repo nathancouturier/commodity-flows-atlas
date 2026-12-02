@@ -70,14 +70,17 @@ try {
     undo();
     assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
   });
-  ok('a dp of 2 on a series whose file holds whole numbers is refused', () => {
-    const whole = monthly.find((m) => decimalsIn(m.id) === 0);
-    assert.ok(whole, 'no monthly series with whole numbers to test with');
-    const undo = edit('prices/index.json', (doc) => (doc.find((m) => m.id === whole.id).dp = 2));
+  ok('a dp that is not the count of the series file is refused', () => {
+    // any monthly series whose file has a count (at most three decimals), not one that is named: the weekly job rewrites these files
+    const pick = monthly.find((m) => decimalsIn(m.id) !== null);
+    assert.ok(pick, 'no monthly series with at most three decimals to test with');
+    const held = decimalsIn(pick.id);
+    const wrong = held === 2 ? 1 : 2;
+    const undo = edit('prices/index.json', (doc) => (doc.find((m) => m.id === pick.id).dp = wrong));
     const r = run();
     undo();
     assert.equal(r.status, 1);
-    assert.match(r.stderr, new RegExp(`prices/${whole.id}: dp is 2, the file holds 0 decimals`));
+    assert.match(r.stderr, new RegExp(`prices/${pick.id}: dp is ${wrong}, the file holds ${held} decimals`));
   });
   ok('a dp of 4, or one that is not an integer, is refused', () => {
     for (const dp of [4, 1.5, -1, '2']) {

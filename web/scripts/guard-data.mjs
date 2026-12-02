@@ -118,8 +118,10 @@ export function stepRange(scale) {
 
 /**
  * Shape problems of a price series between two versions: frequency, days, values of the last commit that are gone. A 0 of the last commit
- * is not a value that is gone, in a series that is not a deviation: the World Bank's sheet of prices writes 0 where it has no quotation
- * (build_prices.py reads it as a missing value), and a price is never 0; a deviation series is 0 at times, and its zero is a value.
+ * is not a value that is gone, in a series that is not a deviation, when a later value of the last commit is not 0: the World Bank's sheet
+ * of prices writes 0 where it has no quotation (build_prices.py reads it as a missing value), and a price is never 0; a deviation series
+ * is 0 at times, and its zero is a value. The zeros at the end of a series are counted like any value, so that this rule never lets a
+ * series lose its last months.
  */
 function compareShape(rel, before, after, unit) {
   if (before.freq !== after.freq) return [`${rel}: the frequency changed from ${before.freq} to ${after.freq}`];
@@ -128,7 +130,10 @@ function compareShape(rel, before, after, unit) {
   const have = new Set();
   after.v.forEach((x, i) => typeof x === 'number' && have.add(periodOf(after, i)));
   const lost = [];
-  before.v.forEach((x, i) => typeof x === 'number' && !(x === 0 && !isDeviation(unit)) && !have.has(periodOf(before, i)) && lost.push(labelOf(before, i)));
+  // the place of the last value of the last commit that is not 0: a zero before it is a month without a quotation, a zero after it is the end of the series
+  const lastValue = before.v.reduce((k, x, i) => (typeof x === 'number' && x !== 0 ? i : k), -1);
+  const noQuotation = (x, i) => x === 0 && i < lastValue && !isDeviation(unit);
+  before.v.forEach((x, i) => typeof x === 'number' && !noQuotation(x, i) && !have.has(periodOf(before, i)) && lost.push(labelOf(before, i)));
   return lost.length ? [`${rel}: ${lost.length} value(s) of the last commit are missing (from ${lost[0]} to ${lost.at(-1)})`] : [];
 }
 
