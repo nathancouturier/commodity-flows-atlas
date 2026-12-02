@@ -2,7 +2,11 @@
  * Validates every JSON file under /data before the site is built:
  *  - each file parses,
  *  - every `s` (source id) referenced anywhere exists in data/sources.json,
- *  - every sourced figure object ({v, s}) also carries a year `y`,
+ *  - every sourced figure object ({v, s}) also carries a year `y`: a number (its range is checked below) or a text that holds a
+ *    four-digit year or a quarter, half or fiscal year (`2Q26`, `1H25`, `FY25`, `28 days to 2026-11-22`); `y: null`, `undated`
+ *    and `n/a` are refused,
+ *  - every figure of the atlas ({v, s: "atlas"}) carries a note `n` or a `basis` that says how it was made or what it counts,
+ *  - a registry entry's `released`, `pageUpdated` and `published` are real ISO days (YYYY-MM-DD), and its `version` a text,
  *  - every chokepoint with a PortWatch counter has a complete weekly series file, and chokepoint-lanes.json only
  *    names chokepoints that exist,
  *  - the weekly port traffic files (freight/port-traffic, rules in scripts/port-traffic-rules.mjs): each file follows its
@@ -44,6 +48,37 @@ const sources = new Set(JSON.parse(fs.readFileSync(path.join(root, 'sources.json
 const errors = [];
 let files = 0;
 
+const filled = (x) => typeof x === 'string' && x.trim() !== '';
+const QUARTER_HALF_FISCAL = /\b[1-4]Q\d\d\b|\b[12]H\d\d\b|\bFY\d\d/;
+
+/** What is wrong with the year `y` of a figure, or null. A number is checked for its range with the other ranges; a text must say a
+ * year (`2024`, `2024/25`, `28 days to 2026-11-22`) or a quarter, a half or a fiscal year (`2Q26`, `1H25`, `FY25`). */
+function yearProblem(y) {
+  if (typeof y === 'number') return null;
+  if (typeof y !== 'string') return `a year that is ${y === null ? 'null' : typeof y}`;
+  if (/(?<!\d)\d{4}(?!\d)/.test(y) || QUARTER_HALF_FISCAL.test(y)) return null;
+  return `a year that names no year: "${y}"`;
+}
+
+const isoDay = (s) => {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s; // 2026-02-30 and 2026-13-01 are not days
+};
+
+/** The registry: the dates an entry carries for its own source (the release of an edition, the day a page says it was updated, the day a
+ * document was published) are real ISO days, and a version is a text. The routing network's own entry is checked again, more closely,
+ * by scripts/validate-freight.mjs. */
+function checkRegistry() {
+  const reg = JSON.parse(fs.readFileSync(path.join(root, 'sources.json'), 'utf8'));
+  for (const e of reg) {
+    for (const k of ['released', 'pageUpdated', 'published']) {
+      if (k in e && !isoDay(e[k])) errors.push(`sources.json: ${e.id} has ${k} ${JSON.stringify(e[k])}, which is not an ISO day (YYYY-MM-DD)`);
+    }
+    if ('version' in e && !filled(e.version)) errors.push(`sources.json: ${e.id} has a version that is not a text: ${JSON.stringify(e.version)}`);
+  }
+}
+
 function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -67,7 +102,11 @@ function check(file) {
     if (!o || typeof o !== 'object') return;
     if (typeof o.s === 'string') {
       if (!sources.has(o.s)) errors.push(`${file}: unknown source "${o.s}" at ${trail}`);
-      if ('v' in o && o.y === undefined) errors.push(`${file}: figure without year at ${trail}`);
+      if ('v' in o) {
+        if (o.y === undefined) errors.push(`${file}: figure without year at ${trail}`);
+        else if (yearProblem(o.y)) errors.push(`${file}: figure with ${yearProblem(o.y)} at ${trail}`);
+        if (o.s === 'atlas' && !filled(o.n) && !filled(o.basis)) errors.push(`${file}: figure of the atlas without a note (n) or a basis at ${trail}`);
+      }
     }
     for (const [k, v] of Object.entries(o)) visit(v, `${trail}.${k}`);
   };
@@ -360,6 +399,16 @@ function checkCommodityTables() {
     }
   }
   const hdir = path.join(dir, 'history');
+  // the index says `history` of exactly the commodities that have a file there (the page asks for the file only when it does)
+  const withFile = new Set(fs.existsSync(hdir) ? fs.readdirSync(hdir).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : []);
+  const flagged = new Set();
+  try {
+    for (const e of JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'))) if (Array.isArray(e.has) && e.has.includes('history')) flagged.add(e.id);
+  } catch {
+    // an index that cannot be read is reported by its own check
+  }
+  for (const id of flagged) if (!withFile.has(id)) errors.push(`commodities/index.json: ${id} says it has a history but commodities/history/${id}.json does not exist`);
+  for (const id of withFile) if (!flagged.has(id)) errors.push(`commodities/index.json: ${id} has commodities/history/${id}.json but its \`has\` list does not say history`);
   if (!fs.existsSync(hdir)) return;
   let bytes = 0;
   for (const f of fs.readdirSync(hdir)) {
@@ -659,6 +708,7 @@ function checkRanges() {
 }
 
 walk(root);
+checkRegistry();
 checkRanges();
 checkCountryProfiles();
 checkChokepoints();

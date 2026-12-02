@@ -322,5 +322,22 @@ class Series(unittest.TestCase):
         self.assertTrue(next(r for r in t["rows"] if r["c"] == c).get("est"))
 
 
+class IndexSaysHistory(unittest.TestCase):
+    """The page asks for its file of series by year only when the index says `history` (web/src/lib/data.ts loadHistory): the word and the file
+    go together. One builder writes both (build_commodities.main, the monthly job of the annual sources), so the pair holds after every run."""
+
+    def test_the_index_says_history_of_exactly_the_commodities_with_a_file(self):
+        flagged = {e["id"] for e in load("commodities/index.json") if "history" in e["has"]}
+        files = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(COMMOD, "history", "*.json"))}
+        self.assertEqual(flagged - files, set(), "the index says history, no file")
+        self.assertEqual(files - flagged, set(), "a file, and the index does not say history")
+
+    def test_the_builder_adds_the_word_from_the_file_it_has_just_written(self):
+        with open(os.path.join(ROOT, "pipeline", "commodities", "build_commodities.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn('if os.path.exists(os.path.join(OUT, "history", e["id"] + ".json")):\n            mine.append("history")', src)
+        self.assertLess(src.index("HI.write_all(docs"), src.index('mine.append("history")'), "the files are written before the index is")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -26,6 +26,7 @@ const base = () => ({
     unit: 'Mt',
     y: 2024,
     s: 'baci',
+    portsRead: '2026-11',
     years: [2023, 2024],
     seaborne: [1, 2],
     world: [1, 2],
@@ -299,19 +300,54 @@ rejects("a generated route with a distance that is not its pair's", withRoutes((
 rejects("a generated route with a class that is not its pair's", withRoutes((d) => (d.routes[0].vclass = 'vlcc')), 'vessel class vlcc');
 rejects('a generated route with other ports', withRoutes((d) => (d.routes[0].to.ports = ['C'])), 'ports are not those');
 rejects('a corridor entry without a customs group', withRoutes((d) => delete d.routes[0].corridor[0].g), 'names its customs group');
-rejects('a corridor entry with neither g nor gs', withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, via: [], corridor: [{ k: 'copper', o: ['AUS'], d: ['CHN'] }] })), 'neither a customs group');
+rejects('a corridor entry with neither g nor gs', withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, s: 'atlas', via: [], corridor: [{ k: 'copper', o: ['AUS'], d: ['CHN'] }] })), 'neither a customs group');
 test('a hand-written corridor entry with gs passes', () => {
-  const { errors } = run(withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, via: [], corridor: [{ k: 'copper', gs: ['copper-ore'], o: ['AUS'], d: ['CHN'] }] })));
+  const { errors } = run(withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, s: 'atlas', via: [], corridor: [{ k: 'copper', gs: ['copper-ore'], o: ['AUS'], d: ['CHN'] }] })));
   assert.deepEqual(errors, []);
 });
 rejects("a generated route whose passages are not its pair's", withRoutes((d) => (d.routes[0].via = ['malacca', 'suez'])), 'every port option');
 rejects("a generated route whose alternatives are not its pair's", withRoutes((d) => (d.routes[0].viaAlt = [])), 'may cross');
 rejects('a pair in two generated corridors', withRoutes((d) => d.routes.push(route({ id: 'gen-coal-y-y' }))), 'is in the corridor of');
 rejects('two routes with one id', withRoutes((d) => d.routes.push(route())), 'appears twice');
+// ---- the closing line of a route page: a year or a date for every route without a definition, a share or a history
+const bare = (extra) => (d) => {
+  d.routes = [route(), { id: 'hand', benchmark: false, via: [], s: 'atlas', ...extra }];
+};
+test('a hand-written route of the atlas with no share and no history passes: its line carries the routing edition', () => {
+  const { errors, status } = run(bare({}));
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+test('a news-sourced route with the ISO date of its page passes', () => {
+  const { errors } = run(bare({ s: 'simandou-news', pageDate: '2026-01-17' }));
+  assert.deepEqual(errors, []);
+});
+test('a news-sourced route with a corridor share needs no date', () => {
+  const { errors } = run(bare({ s: 'simandou-news', shareCommodity: { v: 1, u: '%', y: 2024, s: 'atlas' } }));
+  assert.deepEqual(errors, []);
+});
+rejects('a route with no definition, share or history and no source id', bare({ s: undefined }), 'has no source id');
+rejects('a news-sourced route with no share, no history and no page date', bare({ s: 'simandou-news' }), 'has no pageDate');
+rejects('a route whose page date is not an ISO day', bare({ s: 'simandou-news', pageDate: '17 Jan 2026' }), 'is not an ISO date');
+rejects('a route whose page date does not exist', bare({ s: 'simandou-news', pageDate: '2026-02-31' }), 'is not an ISO date');
+rejects('a route whose page date is in month 13', bare({ s: 'simandou-news', pageDate: '2026-13-01' }), 'pageDate "2026-13-01" is not an ISO date');
+rejects('a route that carries the date of its notes in a field "date"', bare({ s: 'simandou-news', pageDate: '2025-12-03', date: '2026-01-17' }), 'the date of the page its source names is "pageDate"');
+
+// ---- the month the pages of the ports were read, in the header of every lane file
+test('a lane file with its month of reading passes', () => {
+  const { errors } = run();
+  assert.deepEqual(errors, []);
+});
+rejects('a lane file without the month of reading', (d) => delete d.lane.portsRead, 'portsRead "undefined" is not a month');
+rejects('a lane file whose month of reading is a year', (d) => (d.lane.portsRead = '2026'), 'portsRead "2026" is not a month');
+rejects('a lane file whose month of reading is a day', (d) => (d.lane.portsRead = '2026-11-22'), 'is not a month');
+rejects('a lane file whose month of reading is month 13', (d) => (d.lane.portsRead = '2026-13'), 'is not a month');
+rejects('a lane file whose month of reading is month 0', (d) => (d.lane.portsRead = '2026-00'), 'is not a month');
+
 rejects('a route that names a passage that does not exist', withRoutes((d) => (d.routes[0].via = ['atlantis'])), '"atlantis"');
-rejects('a route whose shareOn is not a generated route', withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, via: [], shareNa: 'x', shareOn: 'hand' })), 'shareOn "hand"');
+rejects('a route whose shareOn is not a generated route', withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, s: 'atlas', via: [], shareNa: 'x', shareOn: 'hand' })), 'shareOn "hand"');
 test('a route whose shareOn is a generated route passes', () => {
-  const { errors } = run(withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, via: [], shareNa: 'x', shareOn: 'gen-coal-z-z' })));
+  const { errors } = run(withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, s: 'atlas', via: [], shareNa: 'x', shareOn: 'gen-coal-z-z' })));
   assert.deepEqual(errors, []);
 });
 // ---- a benchmark's definition
@@ -327,9 +363,11 @@ rejects('a benchmark whose unnamed cargo has no reading in cargoNote', withRoute
 rejects('a definition without the year of its document', withRoutes((d) => d.routes.push(bench({ y: undefined }, { cargoNote: "atlas's reading" }))), 'no year of its document');
 // ---- the standard vessels of the classes (the voyage calculator reads them)
 const STD = () => ({ speed: { laden: 14, ballast: 14 }, cons: { laden: 52, ballast: 44 }, n: 'x', s: 'baltic', y: 2026 });
+const SIZE = () => ({ s: 'baltic', y: 2026, typicalS: 'baltic', typicalY: 2026 });
+const SPEED = () => ({ v: 12, u: 'kn', y: 2026, s: 'atlas', n: 'x' });
 const withClasses = (mutate) => (d) => {
   d.sources = [{ id: 'baltic' }, { id: 'atlas' }];
-  d.classes = [{ id: 'big', std: STD() }, { id: 'bigger', bench: { id: 'big', n: 'Benchmarks: the big routes' } }, { id: 'odd', std: { dwt: 400000, s: 'atlas', y: 2026, n: 'x' } }];
+  d.classes = [{ id: 'big', size: SIZE(), speed: SPEED(), std: STD() }, { id: 'bigger', size: SIZE(), speed: SPEED(), bench: { id: 'big', n: 'Benchmarks: the big routes' } }, { id: 'odd', size: SIZE(), speed: SPEED(), std: { dwt: 400000, s: 'atlas', y: 2026, n: 'x' } }];
   mutate?.(d);
 };
 test('vessel classes with a standard vessel, a bench and a std of dimensions only pass', () => {
@@ -343,10 +381,83 @@ rejects('a standard vessel with a fuel figure that is not a number', withClasses
 rejects('a standard vessel with speed and no fuel', withClasses((d) => delete d.classes[0].std.cons), 'std gives speed but no fuel');
 rejects('a standard vessel with fuel and no speed', withClasses((d) => delete d.classes[0].std.speed), 'std gives fuel but no speed');
 rejects('a standard vessel whose source is not in sources.json', withClasses((d) => (d.classes[0].std.s = 'nobody')), 'std.s "nobody"');
-rejects('a standard vessel with no year', withClasses((d) => (d.classes[0].std.y = '2026')), 'std has no year');
+rejects('a standard vessel with a year that is not an integer', withClasses((d) => (d.classes[0].std.y = '2026')), 'class big: std y "2026" is not a year');
 rejects('a bench that names a class that does not exist', withClasses((d) => (d.classes[1].bench.id = 'nowhere')), 'bench names "nowhere"');
 rejects('a bench that names a class with no standard vessel', withClasses((d) => (d.classes[1].bench.id = 'odd')), 'bench names odd');
 rejects('a bench whose class lost the legs of its standard vessel', withClasses((d) => delete d.classes[0].std.cons.laden), 'bench names big');
+// ---- the year of a figure of a class, or the month its page was read (a page with no date): exactly one of the two
+const toRead = (o, y, r) => { delete o[y]; o[r] = '2026-11'; };
+test('a size band, a typical size and a std of dimensions only that carry the month read in place of a year pass', () => {
+  const { errors, status } = run(withClasses((d) => {
+    toRead(d.classes[0].size, 'y', 'read');
+    toRead(d.classes[1].size, 'typicalY', 'typicalRead');
+    toRead(d.classes[2].std, 'y', 'read');
+  }));
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+rejects('a size band with a year and a month read', withClasses((d) => (d.classes[0].size.read = '2026-11')), 'class big: size has both y and read');
+rejects('a size band with neither', withClasses((d) => delete d.classes[0].size.y), 'class big: size has neither y nor read');
+rejects('a size band whose year is a string', withClasses((d) => (d.classes[0].size.y = '2026')), 'class big: size y "2026" is not a year');
+rejects('a size band whose month read is a year', withClasses((d) => toRead(d.classes[0].size, 'y', 'read') || (d.classes[0].size.read = '2026')), 'class big: size read "2026" is not a month');
+rejects('a size band whose month read is month 13', withClasses((d) => toRead(d.classes[0].size, 'y', 'read') || (d.classes[0].size.read = '2026-13')), 'is not a month');
+rejects('a typical size with a year and a month read', withClasses((d) => (d.classes[0].size.typicalRead = '2026-11')), 'class big: typical size has both typicalY and typicalRead');
+rejects('a typical size with neither', withClasses((d) => delete d.classes[1].size.typicalY), 'class bigger: typical size has neither typicalY nor typicalRead');
+rejects('a std of dimensions only with a year and a month read', withClasses((d) => (d.classes[2].std.read = '2026-11')), 'class odd: std has both y and read');
+rejects('a std of dimensions only with neither', withClasses((d) => delete d.classes[2].std.y), 'class odd: std has neither y nor read');
+rejects('a standard vessel with speed and fuel that has a month read as well as its year', withClasses((d) => (d.classes[0].std.read = '2026-11')), 'class big: std has both y and read');
+rejects('a standard vessel with speed and fuel that has neither a year nor a month read', withClasses((d) => delete d.classes[0].std.y), 'class big: std has neither y nor read');
+test('a standard vessel with speed and fuel whose page carries no date has the month read in place of its year', () => {
+  const { errors, status } = run(withClasses((d) => toRead(d.classes[0].std, 'y', 'read')));
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+rejects('a class with no size', withClasses((d) => delete d.classes[0].size), 'class big: has no size');
+// the class page prints the speed tile with no fallback: every class has its record
+rejects('a class with no speed record', withClasses((d) => delete d.classes[1].speed), 'class bigger: has no speed record');
+rejects('a class whose speed record is null', withClasses((d) => (d.classes[0].speed = null)), 'class big: has no speed record');
+rejects('a class whose speed is zero', withClasses((d) => (d.classes[0].speed.v = 0)), 'class big: speed needs a value above 0 and a year');
+rejects('a class whose speed has no year', withClasses((d) => delete d.classes[2].speed.y), 'class odd: speed needs a value above 0 and a year');
+rejects('a class whose speed year is a string', withClasses((d) => (d.classes[0].speed.y = '2026')), 'class big: speed needs a value above 0 and a year');
+// ---- the pages of the statements of the constraints and canals blocks of a class
+const wiki = (over = {}) => ({ s: 'baltic', url: 'https://en.wikipedia.org/wiki/Capesize', label: 'Wikipedia, Capesize', read: '2026-11', ...over });
+const rules = (over = {}) => ({ s: 'atlas', url: 'https://example.org/METHODOLOGY.md', label: 'Atlas rules', y: 2026, ...over });
+const withStatements = (mutate) => withClasses((d) => {
+  const c = d.classes[0];
+  c.constraints = ['Only the largest deep-water terminals can take them'];
+  c.constraintsSrc = [wiki()];
+  c.canals = { suez: 'Transits laden within the canal limits: a draft of 20.1 m', panama: 'Transits laden' };
+  c.canalsSrc = { suez: [rules(), wiki({ label: 'Wikipedia, Suezmax' })], panama: [rules()] };
+  d.classes.push({ id: 'free', size: SIZE(), speed: SPEED(), constraints: [], canals: { suez: 'No restriction applied by the Atlas rules (no sourced limit read)', panama: 'No restriction applied by the Atlas rules' } });
+  mutate?.(d);
+});
+test('statements with their pages, a canal with no restriction and no pages, and a block with no statement pass', () => {
+  const { errors, status } = run(withStatements());
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+rejects('constraints with no constraintsSrc', withStatements((d) => delete d.classes[0].constraintsSrc), 'has constraints and no constraintsSrc');
+rejects('constraints with an empty constraintsSrc', withStatements((d) => (d.classes[0].constraintsSrc = [])), 'has constraints and no constraintsSrc');
+rejects('constraintsSrc with no constraint', withStatements((d) => (d.classes[3].constraintsSrc = [wiki()])), 'class free: has constraintsSrc and no constraint');
+rejects('a canal limit with no canalsSrc for it', withStatements((d) => delete d.classes[0].canalsSrc.suez), 'canals.suez is a limit or a rule and has no canalsSrc.suez');
+rejects('a canal statement with no canalsSrc at all', withStatements((d) => delete d.classes[0].canalsSrc), 'canals.panama is a limit or a rule');
+rejects('a canal with no restriction that has pages', withStatements((d) => (d.classes[3].canalsSrc = { suez: [rules()] })), 'class free: canals.suez says no restriction is applied and has canalsSrc.suez');
+rejects('a canal that is neither a statement nor a string', withStatements((d) => (d.classes[0].canals.panama = '')), 'canals.panama is missing');
+rejects('a page of an unknown canal', withStatements((d) => (d.classes[0].canalsSrc.suez2 = [wiki()])), 'canalsSrc.suez2 is not a canal');
+rejects('a page whose source is not in sources.json', withStatements((d) => (d.classes[0].constraintsSrc[0].s = 'nobody')), 'constraints page 1 source id "nobody"');
+rejects('a page with no address', withStatements((d) => delete d.classes[0].constraintsSrc[0].url), 'constraints page 1 address');
+rejects('a page with an address that is not https', withStatements((d) => (d.classes[0].canalsSrc.panama[0].url = 'http://example.org')), 'canals.panama page 1 address');
+rejects('a page with no date', withStatements((d) => delete d.classes[0].constraintsSrc[0].read), 'constraints page 1 has none of y, published, updated and read');
+rejects('a page with a date field doubled', withStatements((d) => (d.classes[0].constraintsSrc[0].y = 2026)), 'has y and read');
+rejects('a page whose month read is month 13', withStatements((d) => (d.classes[0].constraintsSrc[0].read = '2026-13')), 'is not a month');
+rejects('a page whose published day does not exist', withStatements((d) => { const p = d.classes[0].canalsSrc.suez[1]; delete p.read; p.published = '2014-02-31'; }), 'is not an ISO date');
+test('a page with a published day passes', () => {
+  const { errors } = run(withStatements((d) => { const p = d.classes[0].canalsSrc.suez[1]; delete p.read; p.published = '2014-09-17'; }));
+  assert.deepEqual(errors, []);
+});
+rejects('a page of the atlas that is not labelled Atlas rules', withStatements((d) => (d.classes[0].canalsSrc.panama[0].label = 'The atlas')), 'is labelled "The atlas", not "Atlas rules"');
+rejects('a canal statement with a figure that only the Atlas rules stand for', withStatements((d) => (d.classes[0].canalsSrc.suez = [rules()])), 'canals.suez has a figure and no page that holds it');
+rejects('constraints with a figure that only the Atlas rules stand for', withStatements((d) => { d.classes[0].constraints = ['A beam of 50 m']; d.classes[0].constraintsSrc = [rules()]; }), 'constraints has a figure and no page that holds it');
 
 // ---- the digest of the freight market page: its shape only, never stricter than the builder (a rule here discards the whole weekly update)
 // the example is the builder's own file (a digest of the real weekly files): its passages are not those of chokepoints.json of base(),
@@ -405,6 +516,7 @@ const market_rejects = (name, mutate, expected) => rejects(name, withMarket(muta
 market_rejects('a digest whose source is not in the registry', (m) => (m.s = 'nobody'), 's "nobody" is not a source id');
 market_rejects('a date that is not ISO', (m) => (m.to = '22 Nov 2026'), 'to "22 Nov 2026" is not a date');
 market_rejects('a date that does not exist', (m) => (m.yearAgoTo = '2025-02-30'), 'yearAgoTo "2025-02-30" is not a date');
+market_rejects('a date in month 13', (m) => (m.to = '2026-13-01'), 'to "2026-13-01" is not a date');
 market_rejects('two dates 363 days apart', (m) => (m.yearAgoTo = '2025-11-24'), 'are not 364 days apart');
 market_rejects('a window of three weeks', (m) => (m.weeks = 3), 'weeks, days and rankWeeks must be 4, 28 and 52');
 market_rejects('a window of 27 days', (m) => (m.days = 27), 'weeks, days and rankWeeks must be 4, 28 and 52');
@@ -441,6 +553,110 @@ test('a digest file that is not JSON is reported', () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+// ---- the edition of the routing network, written in the registry by the builder
+const NET = (o) => ({ id: 'eurostat-searoute', version: '1.6.0', released: '2026-03-15', ...o });
+const withNet = (o) => (d) => (d.sources = [{ id: 'atlas' }, NET(o)]);
+test('a registry entry of the routing network with a version and an ISO date passes', () => {
+  const { errors, status } = run(withNet());
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+test('a registry without the entry of the routing network is not an error of this rule', () => {
+  const { errors } = run((d) => (d.sources = [{ id: 'atlas' }]));
+  assert.deepEqual(errors, []);
+});
+rejects('a routing network without a version', withNet({ version: '' }), 'eurostat-searoute: version is missing');
+rejects('a routing network without the date of its changelog', withNet({ released: undefined }), 'eurostat-searoute: released');
+rejects('a routing network whose date is not an ISO date', withNet({ released: '15/03/2026' }), 'is not an ISO date');
+rejects('a routing network whose date does not exist', withNet({ released: '2026-02-31' }), 'is not an ISO date');
+// a month that does not exist: `new Date` is invalid and `toISOString` throws, so the message must come from the validator and not from a stack trace
+rejects('a routing network whose month is 13', withNet({ released: '2026-13-01' }), 'eurostat-searoute: released "2026-13-01" is not an ISO date');
+rejects('a routing network whose day is 00', withNet({ released: '2026-03-00' }), 'is not an ISO date');
+test('a routing network whose date is month 13 is reported, not thrown, by the function and by the command', () => {
+  const { errors, status } = run(withNet({ released: '2026-13-01' }));
+  assert.equal(errors.length, 1, JSON.stringify(errors));
+  assert.equal(status, 1);
+});
+
+// ---- the share rows of a chokepoint: no figure read through a third party, a quarter for the EIA's table
+const withShare = (f, k = 'petroleum-liquids') => (d) => (d.chokepoints[0].shares = [{ k, f }]);
+const eiaFig = (over = {}) => ({ v: 5.1, u: 'mb/d', y: '2Q26', s: 'eia-steo-security', n: 'EIA, Global Energy Security Data, 16 November 2026, Table 2', ...over });
+test('a share row of the EIA table with a quarter and a plain note passes', () => {
+  const { errors } = run(withShare(eiaFig()));
+  assert.deepEqual(errors, []);
+});
+test('a share row with no note and a share row whose note says "via" in lower case pass', () => {
+  assert.deepEqual(run(withShare(eiaFig({ n: undefined }))).errors, []);
+  assert.deepEqual(run(withShare({ v: 1, u: 'mb/d', y: '1H25', s: 'eia-chokepoints', n: 'crude oil via the Cape' })).errors, []);
+});
+rejects('a share row cited "via" a news site', withShare(eiaFig({ s: 'eia-chokepoints', n: 'EIA via Newswire' })), 'the note names a third party');
+rejects('a share row "as reported by" a third party', withShare(eiaFig({ n: 'Pre-war level per EIA STEO, as reported by Newswire' })), 'the note names a third party');
+rejects('a row of the EIA table with a year in place of a quarter', withShare(eiaFig({ y: 2026 })), 'has a quarter (2Q26) for its year');
+rejects('a row of the EIA table with a half-year', withShare(eiaFig({ y: '1H26' })), 'has a quarter (2Q26) for its year');
+rejects('a row of the EIA table with no year', withShare(eiaFig({ y: undefined })), 'has a quarter (2Q26) for its year');
+
+// ---- the pages a sentence of a chokepoint page rests on: a page and a date for the limits and for the alternatives
+const eiaPage = (over = {}) => ({ s: 'eia-chokepoints', url: 'https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints', label: 'EIA, World Oil Transit Chokepoints', updated: '2026-03-03', ...over });
+const wikiPage = (over = {}) => ({ s: 'wikipedia-vessel-classes', url: 'https://en.wikipedia.org/wiki/Sunda_Strait', label: 'Wikipedia, Sunda Strait', read: '2026-11', ...over });
+const withPages = (limitsSrc, src) => (d) => {
+  d.sources = [{ id: 'eia-chokepoints' }, { id: 'wikipedia-vessel-classes' }];
+  d.chokepoints[0].limits = 'The strait is 25 m deep.';
+  d.chokepoints[0].limitsSrc = limitsSrc;
+  d.chokepoints[0].alternatives = [{ label: 'Cape', note: 'EIA: the cape is an alternative.', ...(src ? { src } : {}) }];
+};
+test('limits with their pages, and an alternative with its pages, pass', () => {
+  assert.deepEqual(run(withPages([eiaPage(), wikiPage()], [eiaPage()])).errors, []);
+});
+test('every kind of date passes: a year, a published day, an updated day, a month read', () => {
+  const pages = [eiaPage({ updated: undefined, y: 2014 }), eiaPage({ updated: undefined, published: '2014-09-17' }), eiaPage(), wikiPage()];
+  assert.deepEqual(run(withPages(pages, [eiaPage()])).errors, []);
+});
+test('a passage with no limits needs no pages, and an alternative with no pages passes', () => {
+  assert.deepEqual(run((d) => { d.sources = [{ id: 'eia-chokepoints' }]; d.chokepoints[0].alternatives = [{ label: 'Cape', note: 'Atlas wording' }]; }).errors, []);
+});
+rejects('limits with no limitsSrc', (d) => { withPages([eiaPage()])(d); delete d.chokepoints[0].limitsSrc; }, 'has limits and no limitsSrc');
+rejects('limits with an empty limitsSrc', withPages([]), 'has limits and no limitsSrc');
+rejects('a limitsSrc with no limits', (d) => { withPages([eiaPage()])(d); delete d.chokepoints[0].limits; }, 'has limitsSrc and no limits');
+rejects('the old limitsS left in a passage', (d) => { withPages([eiaPage()])(d); d.chokepoints[0].limitsS = 'wikipedia-vessel-classes'; }, 'still has limitsS');
+rejects('a page whose source id is not in the registry', withPages([eiaPage({ s: 'nowhere' })]), 'source id "nowhere" is not in sources.json');
+rejects('a page without an address', withPages([eiaPage({ url: undefined })]), 'is not an address starting https://');
+rejects('a page whose address is not https', withPages([eiaPage({ url: 'http://www.eia.gov/page' })]), 'is not an address starting https://');
+rejects('a page with no date', withPages([eiaPage({ updated: undefined })]), 'none of y, published, updated and read');
+rejects('a page with two dates', withPages([wikiPage({ y: 2026 })]), 'has y and read of y, published, updated and read');
+rejects('a page whose year is a string', withPages([eiaPage({ updated: undefined, y: '2014' })]), 'y "2014" is not a year');
+rejects('a page whose updated day does not exist', withPages([eiaPage({ updated: '2026-02-31' })]), 'updated "2026-02-31" is not an ISO date');
+rejects('a page whose published day is written as text', withPages([eiaPage({ updated: undefined, published: '17 September 2014' })]), 'published "17 September 2014" is not an ISO date');
+rejects('a page whose month read has a day', withPages([wikiPage({ read: '2026-11-22' })]), 'read "2026-11-22" is not a month');
+rejects('a page whose month read is month 13', withPages([wikiPage({ read: '2026-13' })]), 'read "2026-13" is not a month');
+// the label names the article: with none, two articles of one publisher print as one page
+rejects('a page with no label', withPages([wikiPage({ label: undefined })]), 'has no label');
+rejects('a page with a null label', withPages([wikiPage({ label: null })]), 'has no label');
+rejects('a page with an empty label', withPages([wikiPage({ label: '' })]), 'label is empty');
+rejects('a page whose label is only white space', withPages([wikiPage({ label: '  ' })]), 'label is empty');
+rejects('a page of an alternative that has no label', withPages([eiaPage()], [eiaPage({ label: undefined })]), 'alternatives[0].src[0]: has no label');
+rejects('a page of a vessel class that has no label', withStatements((d) => { delete d.classes[0].canalsSrc.suez[1].label; }), 'has no label');
+const withSummary = (summarySrc) => (d) => { d.sources = [{ id: 'eia-chokepoints' }, { id: 'wikipedia-vessel-classes' }]; d.chokepoints[0].summary = 'It is a strait.'; d.chokepoints[0].summarySrc = summarySrc; };
+test('a summary with its pages passes', () => {
+  assert.deepEqual(run(withSummary([eiaPage(), wikiPage()])).errors, []);
+});
+rejects('a page of a summary with no label', withSummary([wikiPage({ label: undefined })]), 'summarySrc[0]: has no label');
+rejects('a page of a summary with no date', withSummary([eiaPage({ updated: undefined })]), 'summarySrc[0]');
+rejects('a page of a summary whose source id is unknown', withSummary([eiaPage({ s: 'nowhere' })]), 'summarySrc[0]: source id "nowhere"');
+rejects('an empty list of pages for a summary', withSummary([]), 'has an empty summarySrc');
+test('the real files: every page of the passages and of the vessel classes has a label', () => {
+  const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../data/freight/${f}`, import.meta.url), 'utf8'));
+  const pages = read('chokepoints.json').flatMap((c) => [...(c.limitsSrc ?? []), ...(c.summarySrc ?? []), ...(c.alternatives ?? []).flatMap((a) => a.src ?? [])]);
+  const vessel = read('vessel-classes.json').flatMap((c) => [...(c.constraintsSrc ?? []), ...Object.values(c.canalsSrc ?? {}).flat()]);
+  assert.ok(pages.length > 20 && vessel.length > 50, `${pages.length} passage pages and ${vessel.length} vessel pages are read`);
+  for (const p of [...pages, ...vessel]) assert.ok(typeof p.label === 'string' && p.label.trim(), `${p.s} ${p.url}`);
+});
+rejects('a page of an alternative that has no date', withPages([eiaPage()], [eiaPage({ updated: undefined })]), 'alternatives[0].src[0]');
+rejects('a page of an alternative whose source id is unknown', withPages([eiaPage()], [eiaPage({ s: 'nowhere' })]), 'alternatives[0].src[0]: source id "nowhere"');
+test('a folder with no registry is not checked for source ids', () => {
+  const { errors } = run((d) => { withPages([eiaPage({ s: 'nowhere' })])(d); delete d.sources; });
+  assert.deepEqual(errors, []);
 });
 
 // ---- the split lane files of the chokepoint pages: one for every passage of the catalogue

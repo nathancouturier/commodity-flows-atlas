@@ -1,6 +1,7 @@
 # Monthly release watcher (3rd of the month) of the pages the atlas reads by hand once a year
 # (pipeline/common/release_watch.json: EIA World Oil Transit Chokepoints, the GIIGNL annual report, the WNA uranium
-# table). One request per page with the downloader's plain identification; a page whose date or Last-Modified header
+# table, and the EIA Global Energy Security Data page, which has a new release with each Short-Term Energy Outlook).
+# One request per page with the downloader's plain identification; a page whose date or Last-Modified header
 # differs from the one recorded opens one issue "New release available: <id>" with the tasks, closed once the value is
 # recorded. When the watcher itself cannot run (Python, its dependency or its script failing), one issue "Watcher
 # failing: Watch yearly releases" says so, closed at the next run that succeeds. Writes nothing to the repository and

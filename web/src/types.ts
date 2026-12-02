@@ -40,6 +40,12 @@ export interface Source {
   update: string;
   /** what the source feeds; an entry whose use says that no value is stored or shown is a publisher the atlas only links to */
   use?: string;
+  /** a package version, written by the builder (`eurostat-searoute`) */
+  version?: string;
+  /** the date a release states in its own changelog or title page, "YYYY-MM-DD" (`eurostat-searoute`) */
+  released?: string;
+  /** the date a page says it was last updated, "YYYY-MM-DD" */
+  pageUpdated?: string;
 }
 
 /** A ranked country table (production, reserves, exports...). Shares are computed against `world`. */
@@ -202,7 +208,7 @@ export interface CommodityMeta {
   /** price series ids available for this commodity */
   prices?: string[];
   /** which panels/layers have data */
-  has: Array<'production' | 'reserves' | 'consumption' | 'exports' | 'imports' | 'flows' | 'infrastructure' | 'prices' | 'companies'>;
+  has: Array<'production' | 'reserves' | 'consumption' | 'exports' | 'imports' | 'flows' | 'infrastructure' | 'prices' | 'companies' | 'history'>;
   /** display order inside its family */
   rank: number;
   /** sub-heading in the commodity list ("Fertilisers"), shown before the first commodity that has it */
@@ -600,10 +606,11 @@ export interface VesselClass {
   segment: Segment;
   /** deadweight range in tonnes (or cbm for gas carriers, see unit) */
   /** typicalS: source id of the typical size when it is not the class's own source (the atlas, for a convention) */
-  /** s, url, y, n: the page and year of the band (`atlas` for an Atlas convention) and what it says; typicalUrl, typicalY: the same for the typical size */
+  /** s, url, y, n: the page and year of the band (`atlas` for an Atlas convention) and what it says; typicalUrl, typicalY: the same for the typical size.
+   *  A page that carries no date has `read` ("YYYY-MM", the month the atlas read it) in place of `y`, and `typicalRead` in place of `typicalY`: exactly one of the two. */
   size: {
-    min: number; max: number; typical: number; typicalS?: string; typicalUrl?: string; typicalY?: number; u: 'dwt' | 'cbm' | 'teu';
-    s?: string; url?: string; y?: number; n?: string;
+    min: number; max: number; typical: number; typicalS?: string; typicalUrl?: string; typicalY?: number; typicalRead?: string; u: 'dwt' | 'cbm' | 'teu';
+    s?: string; url?: string; y?: number; read?: string; n?: string;
   };
   dims?: { loa?: number; beam?: number; draft?: number; s?: string };
   /** standard vessel of the class as a page describes it: metres, knots, tonnes of fuel a day; n names the fuel and the wording */
@@ -616,7 +623,11 @@ export interface VesselClass {
   /** the product of a cargo page when only one group of the page sails in this class (urea page -> "Ammonia" on a gas carrier) */
   cargoLabels?: Record<string, string>;
   constraints: string[];
+  /** the pages the constraints rest on, each with the date it carries or the month it was read */
+  constraintsSrc?: PageRef[];
   canals: { suez: string; panama: string };
+  /** the pages of each canal's statement; a page of source `atlas` (label "Atlas rules") stands for a statement of how the Atlas rules treat the class; absent for "No restriction applied by the Atlas rules" */
+  canalsSrc?: { suez?: PageRef[]; panama?: PageRef[] };
   fleet?: Fig;
   routes: string[];
   notes?: string;
@@ -624,8 +635,8 @@ export interface VesselClass {
   /** typical laden speed, knots (Atlas assumption, see speedNote): laden days = distance / (speed x 24) */
   speedKn?: number;
   speedNote?: string;
-  /** the same speed as a figure: an assumed laden service speed, `s` is `atlas` */
-  speed?: Fig;
+  /** the same speed as a figure: an assumed laden service speed, `s` is `atlas`; the builder writes it for every class and the validator requires it */
+  speed: Fig;
 }
 
 export interface VesselStd {
@@ -639,7 +650,9 @@ export interface VesselStd {
   n: string;
   s: string;
   url?: string;
-  y: number;
+  /** the year of the figures; a page that carries no date has `read` ("YYYY-MM") instead (a std with speed and fuel too: the calculator prints `read 2026`). */
+  y?: number;
+  read?: string;
 }
 
 /** data/freight/fleet.json: world fleet by UNCTADstat ship type, latest year and the last years */
@@ -704,6 +717,8 @@ export interface Route {
   /** an Atlas corridor generated from the customs pairs table (never a benchmark): ports, class, distance and passages are those of its largest pair */
   generated?: boolean;
   discontinued?: string;
+  /** ISO day the page named by `s` gives as its own publication date, for a route whose source is one news item: the date of the page, never of an event its notes tell */
+  pageDate?: string;
   roundVoyage?: boolean;
   /** "typical laden leg" when a time-charter trip is drawn as its laden leg */
   drawnAs?: string;
@@ -899,14 +914,31 @@ export interface ChokepointTypeNote {
   n: string;
 }
 
+/**
+ * A page a block of sentences rests on, and when: `s` is the registry id, `url` the page's own address (not the registry's general one),
+ * `label` a short name for the link. Exactly one of `y` (a year the document carries), `published` and `updated` ("YYYY-MM-DD", a date the page
+ * states) and `read` ("YYYY-MM", the month it was read, for a page that carries no date).
+ */
+export interface PageRef {
+  s: string;
+  url: string;
+  label?: string;
+  y?: number;
+  published?: string;
+  updated?: string;
+  read?: string;
+}
+
 export interface Chokepoint {
   id: string;
   name: string;
   kind: 'strait' | 'canal' | 'cape' | 'channel' | 'passage';
   at: [number, number];
   limits?: string;
-  /** source id of the depth figures quoted in `limits`, when they do not come from `s` */
-  limitsS?: string;
+  /** the pages the sentences of `limits` rest on, each with its own address and the date it carries or was read: a passage with `limits` has them */
+  limitsSrc?: PageRef[];
+  /** the pages the sentences of `summary` rest on (a summary that states more than the atlas's own data has them), printed under it */
+  summarySrc?: PageRef[];
   traffic?: Fig;
   /** PortWatch's estimated trade volume of the vessels counted, last 28 days (Mt/day) */
   trafficVol?: Fig;
@@ -927,7 +959,8 @@ export interface Chokepoint {
   typeNotes?: Partial<Record<'dry' | 'tanker' | 'cargo', ChokepointTypeNote>>;
   /** a route of similar length around this passage that the atlas does not count as a choice (or counts as one), one sentence */
   parallelNote?: string;
-  alternatives?: { label: string; extraNm?: number; extraDays?: number; note?: string }[];
+  /** `src`: the pages the figures of `note` rest on (printed under the box) */
+  alternatives?: { label: string; extraNm?: number; extraDays?: number; note?: string; src?: PageRef[] }[];
   events?: string[];
   portwatch?: string;
   /** PortWatch's own name for the counter behind `traffic` and the weekly series (e.g. "Oresund Strait") */
@@ -1144,6 +1177,8 @@ export interface LaneFile {
   unit: string;
   y: number;
   s: string;
+  /** "YYYY-MM": the month the pages named for the ports of this file were read (the gateway modules state it; no row carries its own) */
+  portsRead?: string;
   years: number[];
   /** seaborne total per year (unit): sea and transit pairs, after cleaning */
   seaborne: number[];

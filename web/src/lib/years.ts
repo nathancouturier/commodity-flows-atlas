@@ -9,6 +9,8 @@ export function yearsOf(text: string): string[] {
       return ' ';
     });
   };
+  take(/\bread \d{4}-\d{2}(?!\d)/g); // the month a page was read (a citation's token for a page with no date): kept with its word
+  take(/\bread \d{4}\b/g); // the year a page was read, never the year of a figure: kept with its word
   take(/\d{4}-\d{2}-\d{2}/g);
   take(/\d{4}\s*[–—-]\s*\d{4}/g, (m) => m.replace(/\s*[–—-]\s*/, '–'));
   take(/\d{4}\/\d{2,4}/g);

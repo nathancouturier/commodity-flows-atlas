@@ -7,7 +7,7 @@ import { ESTIMATE_DEFINITION, GROUP_LABEL, chokepointName, loadChokepoints, load
 import { getMap, isTabletLayout, viewPadding } from '../../map/controller';
 import { centerForPadding, passagePadding } from '../../map/camera';
 import { select } from '../../lib/store';
-import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, FoldNote, WayBack } from '../ui';
+import { Section, SourceLine, SourcesLine, PagesLine, Kpi, Skeleton, Placeholder, AlertBanners, FoldNote, WayBack } from '../ui';
 import { TimeChart, DAY, parseDate, parseEnd } from '../charts/TimeChart';
 import type { TimeMarker } from '../charts/TimeChart';
 import { PW_COLORS, PW_DASH, RANGES } from '../charts/pwChart';
@@ -385,7 +385,8 @@ export default function ChokepointView({ id }: { id: string }) {
     return (<><div class="detail-head"><div class="detail-kicker">Chokepoint</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Placeholder>This chokepoint is not in the atlas catalogue.<WayBack onClick={() => select({ kind: 'board', id: 'chokepoints' })}>All passages</WayBack></Placeholder></div></>);
 
   const FlowRow = ({ k, f, before }: { k: string; f: Fig; before?: Fig[] }) => (
-    <div class="flow-row" title={`${sources.value[f.s]?.name ?? f.s} · ${f.y}`}>
+    // data-src and data-y: what "Copy citation" reads; a source that gives its release date (the EIA asks for the publication date) adds it
+    <div class="flow-row" title={`${sources.value[f.s]?.name ?? f.s} · ${f.y}`} data-src={f.s} data-y={[sources.value[f.s]?.released, f.y].filter(Boolean).join(' ')}>
       <div class="flow-main">
         <span class="flow-k">{shareLabel(k)}</span>
         <span class="flow-v num">{fmtFig(f)}</span>
@@ -431,6 +432,7 @@ export default function ChokepointView({ id }: { id: string }) {
         </div>
         <AlertBanners chokepoints={[cp.id]} />
         <p class="prose" style={{ margin: '8px 0 0' }}>{cp.summary}</p>
+        <PagesLine pages={cp.summarySrc} />
         {(traffic || trafficVol || cp.trafficRef) && (
           <div class="kpis">
             {traffic && <Kpi label={trafficLabel(traffic, 'Traffic', counter)} f={traffic} note={traffic.n} span />}
@@ -523,11 +525,11 @@ export default function ChokepointView({ id }: { id: string }) {
           <Estimates cp={cp} withDefinition={estimatesNew} small={(g) => !!g && (lanes?.groups[g]?.seaborne ?? Infinity) < 1} />
         )}
         {lanes && laneRows && laneRows.length > 0 && <LaneTable doc={lanes} id={cp.id} name={cp.name} definitionHere={!estimatesNew} estimates={cp.estimates ?? []} />}
-        {cp.limits && (
+        {/* a sentence of the limits stands on a page and a date: with no page the block is not shown */}
+        {cp.limits && cp.limitsSrc && cp.limitsSrc.length > 0 && (
           <Section title="Physical limits">
             <p class="prose">{cp.limits}</p>
-            <SourceLine s={cp.s} />
-            {cp.limitsS && <SourceLine s={cp.limitsS} />}
+            <PagesLine pages={cp.limitsSrc} />
           </Section>
         )}
         {((cp.alternatives && cp.alternatives.length > 0) || cp.detour) && (
@@ -550,6 +552,7 @@ export default function ChokepointView({ id }: { id: string }) {
                   </div>
                 )}
                 {a.note && <div class="muted small" style={{ marginTop: '6px' }}>{a.note}</div>}
+                {a.src && a.src.length > 0 && <PagesLine pages={a.src} />}
               </div>
             ))}
           </Section>

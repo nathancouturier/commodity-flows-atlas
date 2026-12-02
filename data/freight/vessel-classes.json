@@ -9,12 +9,12 @@
 "typical": 182000,
 "typicalS": "baltic",
 "typicalUrl": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Bulk_carrier",
-"y": 2026,
-"n": "Wikipedia (Bulk carrier, size categories, read in November 2026) puts Capesize at 80,000 dwt and over, and the very large ore and bulk carriers of over 200,000 dwt in a subset of their own. The Atlas starts the class at 85,000 dwt, where its Kamsarmax band ends, and ends it at 200,000 dwt, where its VLOC band starts; Newcastlemax is a port-defined class that sits inside this band and the next."
+"read": "2026-11",
+"n": "Wikipedia (Bulk carrier, size categories, read in November 2026) puts Capesize at 80,000 dwt and over, and the very large ore and bulk carriers of over 200,000 dwt in a subset of their own. The Atlas starts the class at 85,000 dwt, where its Kamsarmax band ends, and ends it at 200,000 dwt, where its VLOC band starts; Newcastlemax is a port-defined class that sits inside this band and the next. The typical size is that of the Baltic Exchange's reference ship (dry services page, read in November 2026)."
 },
 "std": {
 "dwt": 182000,
@@ -30,10 +30,10 @@
 "laden": 52,
 "ballast": 44
 },
-"n": "The Baltic Exchange's reference ship for its Capesize time-charter routes, with the figures of its dry services page: capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
+"n": "The Baltic Exchange's reference ship for its Capesize time-charter routes, with the figures of its dry services page (read in November 2026): capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
 "s": "baltic",
 "url": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
-"y": 2026
+"read": "2026-11"
 },
 "cargoes": [
 "iron-ore",
@@ -42,12 +42,67 @@
 "bauxite"
 ],
 "constraints": [
-"Loads only at deep-water terminals",
-"Cannot use Panama laden; routes via Cape of Good Hope/Cape Horn"
+"The large dimensions and deep draughts of capesize vessels mean that only the largest deep-water terminals can accommodate them"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Capesize",
+"label": "Wikipedia, Capesize",
+"read": "2026-11"
+}
 ],
 "canals": {
-"suez": "Transits laden within SCA limits (max draft 20.1 m at beam up to 50 m)",
-"panama": "Too wide for Panamax locks and laden draft exceeds the 15.24 m Neopanamax limit; does not transit laden"
+"suez": "Transits laden within the Suezmax limits: a draft of 20.1 m and a width of 50 m",
+"panama": "Does not transit laden. A typical capesize is 45 m wide and draws 18 m: wider than the 32.3 m greatest width of a ship in the original locks, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "sca-rules",
+"url": "https://www.eia.gov/todayinenergy/detail.php?id=18011",
+"label": "EIA, Today in Energy",
+"published": "2014-09-17"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Suezmax",
+"label": "Wikipedia, Suezmax",
+"read": "2026-11"
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Capesize",
+"label": "Wikipedia, Capesize",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+},
+{
+"s": "pca-vessel-requirements",
+"url": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/",
+"label": "Panama Canal Authority, news release",
+"published": "2021-06-14"
+}
+]
 },
 "fleetType": "Bulk carriers",
 "routes": [
@@ -94,11 +149,11 @@
 "typical": 185000,
 "typicalS": "wikipedia",
 "typicalUrl": "https://en.wikipedia.org/wiki/Bulk_carrier",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Bulk_carrier",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Bulk carrier, read in November 2026) defines Newcastlemax by the port of Newcastle, Australia: at most 50 m beam and 300 m length overall, the largest vessel able to enter the port at about 185,000 dwt. That figure is the typical size. The band, 185,000 to 210,000 dwt, is an Atlas convention for ships built to the port's beam and length limits (no page read gives a band). The class sits inside the Capesize and VLOC bands: it is defined by a port, not by a size step."
 },
 "cargoes": [
@@ -107,12 +162,61 @@
 "bauxite"
 ],
 "constraints": [
-"Max LOA ~300 m, beam ~50 m (design limits at Newcastle)",
-"Deep-water terminals only"
+"Newcastlemax has a maximum beam of 50 m and a maximum length overall of 300 m: the largest vessel able to enter the port of Newcastle, Australia"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Bulk_carrier",
+"label": "Wikipedia, Bulk carrier",
+"read": "2026-11"
+}
 ],
 "canals": {
-"suez": "Transits at the SCA beam limit (50 m beam allows 20.1 m draft); verify per vessel",
-"panama": "Too wide for Panamax locks and laden draft exceeds the 15.24 m Neopanamax limit; does not transit laden"
+"suez": "Transits laden. The largest ships of the class have a beam of 50 m, the beam the canal allows at a draft of 20.1 m",
+"panama": "Does not transit laden (Atlas rule). The largest ships of the class have a beam of 50 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Bulk_carrier",
+"label": "Wikipedia, Bulk carrier",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Suezmax",
+"label": "Wikipedia, Suezmax",
+"read": "2026-11"
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Bulk_carrier",
+"label": "Wikipedia, Bulk carrier",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+}
+]
 },
 "fleetType": "Bulk carriers",
 "routes": [
@@ -145,11 +249,11 @@
 "typical": 400000,
 "typicalS": "wikipedia",
 "typicalUrl": "https://en.wikipedia.org/wiki/Valemax",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Bulk_carrier",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Bulk carrier, read in November 2026): very large ore and bulk carriers are a subset of the Capesize category reserved for ships over 200,000 dwt. The upper end is the Valemax's 400,000 dwt (Wikipedia, Valemax: 380,000 to 400,000 dwt), which meets the Chinamax standard."
 },
 "std": {
@@ -160,18 +264,74 @@
 "n": "Not a Baltic standard vessel: the Valemax as Wikipedia (Valemax, read in November 2026) gives it, 380,000 to 400,000 dwt, 360 to 362 m long, about 65 m wide, 22 to 23 m loaded draught (about 12 m in ballast); the figures above are the upper deadweight and the lower length and draught.",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Valemax",
-"y": 2026
+"read": "2026-11"
 },
 "cargoes": [
 "iron-ore"
 ],
 "constraints": [
-"Only a few ports can take them (e.g. Ponta da Madeira, Tubarao, Qingdao, Dalian, Rizhao, Rotterdam via Maasvlakte)",
-"Valemax had a Chinese port ban until 2016, then restricted to approved berths"
+"With a maximum draught of between 22 and 23 m while loaded, Valemax ships are limited only to a few deepwater ports in Brazil, Europe and China",
+"China's Ministry of Commerce banned dry bulk carriers of more than 300,000 tons from Chinese ports on 31 January 2012; the ban was officially lifted in July 2015"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Valemax",
+"label": "Wikipedia, Valemax",
+"read": "2026-11"
+}
 ],
 "canals": {
-"suez": "Cannot transit Suez laden (beam/draft beyond the SCA wetted-area limit)",
-"panama": "Too wide for Panamax locks and laden draft exceeds the 15.24 m Neopanamax limit; does not transit laden"
+"suez": "Does not transit laden. A loaded Valemax draws 22 to 23 m, more than the canal's maximum draft of 20.1 m",
+"panama": "Does not transit laden. A Valemax is 65 m wide and draws 22 to 23 m loaded: wider than the 51.25 m greatest beam of a New Panamax ship, and deeper than the 15.24 m draft that the Panama Canal Authority offers in the Neopanamax locks"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Valemax",
+"label": "Wikipedia, Valemax",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Suezmax",
+"label": "Wikipedia, Suezmax",
+"read": "2026-11"
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Valemax",
+"label": "Wikipedia, Valemax",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+},
+{
+"s": "pca-vessel-requirements",
+"url": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/",
+"label": "Panama Canal Authority, news release",
+"published": "2021-06-14"
+}
+]
 },
 "fleetType": "Bulk carriers",
 "routes": [
@@ -202,7 +362,7 @@
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Panamax",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Panamax, read in November 2026): a Panamax cargo ship would typically have 65,000 to 80,000 dwt. (Wikipedia, Bulk carrier, starts the category at 60,000 dwt; the Atlas uses the Panamax article's band so that it does not overlap Ultramax.) The typical size, 74,000 dwt, is an Atlas convention: the size in the name of the Baltic's Panamax 74 time-charter average (P4TC), which the Baltic's Guide to Market Benchmarks (December 2025) derives from its 82,500 dwt routes without describing a 74,000 dwt vessel; the Baltic's Panamax vessel of the P*_82 routes is an 82,500 dwt ship, filed under Kamsarmax."
 },
 "cargoes": [
@@ -215,12 +375,34 @@
 "manganese",
 "potash"
 ],
-"constraints": [
-"Draft limits at US Gulf river terminals, Up-River Parana and Columbia River restrict cargo size (cargo then topped off elsewhere)"
-],
+"constraints": [],
 "canals": {
 "suez": "Transits laden",
-"panama": "Fits Panamax locks (design size: LOA 289.56 m, beam 32.31 m, TFW draft 12.04 m)"
+"panama": "Transits laden. The size of a Panamax ship is a length of 289.56 m, a beam of 32.31 m and a draft of 12.04 m in tropical fresh water"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+}
+]
 },
 "fleetType": "Bulk carriers",
 "routes": [
@@ -264,11 +446,11 @@
 "typical": 82500,
 "typicalS": "baltic",
 "typicalUrl": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "atlas",
 "y": 2026,
-"n": "Wikipedia (Bulk carrier, read in November 2026) defines Kamsarmax by its 229 m length overall, the limit of the port of Kamsar, Guinea, not by deadweight. The band, 80,000 to 85,000 dwt, is an Atlas convention, from the upper end of Panamax (80,000 dwt, Wikipedia, Panamax) to the start of the Atlas's Capesize band."
+"n": "Wikipedia (Bulk carrier, read in November 2026) defines Kamsarmax by its 229 m length overall, the limit of the port of Kamsar, Guinea, not by deadweight. The band, 80,000 to 85,000 dwt, is an Atlas convention, from the upper end of Panamax (80,000 dwt, Wikipedia, Panamax) to the start of the Atlas's Capesize band. The typical size is that of the Baltic Exchange's reference ship (dry services page, read in November 2026)."
 },
 "std": {
 "dwt": 82500,
@@ -284,10 +466,10 @@
 "laden": 33,
 "ballast": 31
 },
-"n": "The Baltic Exchange's reference ship for its Panamax time-charter routes (P*_82), with the figures of its dry services page: capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
+"n": "The Baltic Exchange's reference ship for its Panamax time-charter routes (P*_82), with the figures of its dry services page (read in November 2026): capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
 "s": "baltic",
 "url": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
-"y": 2026
+"read": "2026-11"
 },
 "cargoes": [
 "thermal-coal",
@@ -303,11 +485,43 @@
 "pulses"
 ],
 "constraints": [
-"229 m LOA limit set by Kamsar port, Guinea"
+"Maximum length overall of 229 m: the size that can berth at the Port of Kamsar (Republic of Guinea), where the major bauxite loading terminal is restricted to vessels of not more than 229 m"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Bulk_carrier",
+"label": "Wikipedia, Bulk carrier",
+"read": "2026-11"
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Beam fits Panamax locks (32.31 m) but laden draft typically exceeds the 12.04 m TFW limit; usually uses Neopanamax locks or goes via Suez/Cape"
+"panama": "Transits laden. The Atlas rules apply no draught limit to this class. In the original locks the greatest width of a ship is 32.3 m and its greatest draft 12.04 m in tropical fresh water"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+}
+]
 },
 "fleetType": "Bulk carriers",
 "routes": [
@@ -416,11 +630,43 @@
 "lithium": "Spodumene concentrate (Atlas estimate)"
 },
 "constraints": [
-"Geared; used at ports lacking shore cranes"
+"Modern handymax and supramax designs have five cargo holds and four cranes of around 30 tonnes working load, which makes them easier to use in ports with limited infrastructure"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Handymax",
+"label": "Wikipedia, Handymax",
+"read": "2026-11"
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Transits Panamax locks (beam ~32 m, draft up to 12.04 m TFW)"
+"panama": "Transits laden. The Atlas rules apply no draught limit to this class. In the original locks the greatest width of a ship is 32.3 m and its greatest draft 12.04 m in tropical fresh water"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+}
+]
 },
 "fleetType": "Bulk carriers",
 "routes": [
@@ -544,11 +790,11 @@
 "typical": 63500,
 "typicalS": "baltic",
 "typicalUrl": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "atlas",
 "y": 2026,
-"n": "No page read gives an Ultramax band. The band is an Atlas convention: from 60,000 dwt, where Supramax ends (Wikipedia, Handymax), to 65,000 dwt, where Panamax starts (Wikipedia, Panamax). The Baltic's Standard Supramax (63,500 dwt) falls in it."
+"n": "No page read gives an Ultramax band. The band is an Atlas convention: from 60,000 dwt, where Supramax ends (Wikipedia, Handymax), to 65,000 dwt, where Panamax starts (Wikipedia, Panamax). The Baltic's Standard Supramax (63,500 dwt) falls in it. The typical size is that of the Baltic Exchange's reference ship (dry services page, read in November 2026)."
 },
 "std": {
 "dwt": 63500,
@@ -564,10 +810,10 @@
 "laden": 29,
 "ballast": 25
 },
-"n": "The Baltic Exchange's reference ship for its Supramax time-charter routes (S*_63), with the figures of its dry services page: capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
+"n": "The Baltic Exchange's reference ship for its Supramax time-charter routes (S*_63), with the figures of its dry services page (read in November 2026): capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
 "s": "baltic",
 "url": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
-"y": 2026
+"read": "2026-11"
 },
 "cargoes": [
 "thermal-coal",
@@ -582,11 +828,43 @@
 "sulphur"
 ],
 "constraints": [
-"Geared: the Baltic standard Supramax has four 30 t cranes with grabs"
+"Geared: the Baltic's standard Supramax has four cranes of 30 t with four grabs of 12 cbm"
+],
+"constraintsSrc": [
+{
+"s": "baltic",
+"url": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
+"label": "The Baltic Exchange, dry services page",
+"read": "2026-11"
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Transits Panamax locks (beam ~ 32 m, draft 12.04 m)"
+"panama": "Transits laden. The Atlas rules apply no draught limit to this class. In the original locks the greatest width of a ship is 32.3 m and its greatest draft 12.04 m in tropical fresh water"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+}
+]
 },
 "fleetType": "Bulk carriers",
 "routes": [
@@ -624,12 +902,12 @@
 "typical": 38200,
 "typicalS": "baltic",
 "typicalUrl": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Handymax",
 "y": 2025,
-"n": "Wikipedia (Handymax, version of 2025 read in November 2026): Handy ships are under 40,000 dwt. The lower end, 10,000 dwt, is the start of the Handysize category in Wikipedia (Bulk carrier, size categories). Wikipedia (Handysize) says there is no official definition in exact tonnages."
+"n": "Wikipedia (Handymax, version of 2025 read in November 2026): Handy ships are under 40,000 dwt. The lower end, 10,000 dwt, is the start of the Handysize category in Wikipedia (Bulk carrier, size categories). Wikipedia (Handysize) says there is no official definition in exact tonnages. The typical size is that of the Baltic Exchange's reference ship (dry services page, read in November 2026)."
 },
 "std": {
 "dwt": 38200,
@@ -645,10 +923,10 @@
 "laden": 26,
 "ballast": 24
 },
-"n": "The Baltic Exchange's reference ship for its Handysize time-charter routes (HS*_38), with the figures of its dry services page: capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
+"n": "The Baltic Exchange's reference ship for its Handysize time-charter routes (HS*_38), with the figures of its dry services page (read in November 2026): capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
 "s": "baltic",
 "url": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
-"y": 2026
+"read": "2026-11"
 },
 "cargoes": [
 "steel",
@@ -677,11 +955,37 @@
 "met-coal": "Coke"
 },
 "constraints": [
-"Can call at shallow ports and use own cranes"
+"Their small size allows Handysize vessels to enter smaller ports, and because in most cases they are geared (fitted with cranes) they can often load and discharge cargoes at ports which lack cranes or other cargo handling systems"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Handysize",
+"label": "Wikipedia, Handysize",
+"read": "2026-11"
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Transits Panamax locks"
+"panama": "Transits laden"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+]
 },
 "fleetType": "Bulk carriers",
 "routes": [
@@ -726,7 +1030,7 @@
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Oil_tanker",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Oil tanker, size categories, read in November 2026), flexible market scale: VLCC 200,000 to 320,000 dwt. The typical size is the Baltic Exchange's standard VLCC of the benchmark routes (VLCC300), from its Guide to Market Benchmarks (December 2025)."
 },
 "std": {
@@ -748,12 +1052,56 @@
 "crude-oil"
 ],
 "constraints": [
-"Deep draft: loads at offshore/deep-water terminals (e.g. LOOP, Corpus Christi, Ras Tanura)",
-"Cannot enter most US Gulf ports fully laden - lightering/reverse lightering"
+"Because of their size, supertankers often cannot enter port fully loaded: they can take on their cargo at offshore platforms and single-point moorings",
+"At the other end of the journey, supertankers often pump their cargo off to smaller tankers at designated lightering points off the coast"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Oil_tanker",
+"label": "Wikipedia, Oil tanker",
+"read": "2026-11"
+}
 ],
 "canals": {
-"suez": "Cannot transit laden (ballast only or partially laden); cargo goes via SUMED or Cape",
-"panama": "Too wide for Panamax locks and laden draft exceeds the 15.24 m Neopanamax limit; does not transit laden"
+"suez": "Does not transit laden. A few fully laden supertankers are too deep for the canal's maximum draft of 20.1 m, and most vessels do not transit the canal fully laden: they unload into the Suez-Mediterranean (Sumed) pipeline before the transit and reload after it",
+"panama": "Does not transit laden. Supertankers are among the ships larger than Panamax that do not fit in the original canal locks"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Suezmax",
+"label": "Wikipedia, Suezmax",
+"read": "2026-11"
+},
+{
+"s": "sca-rules",
+"url": "https://www.eia.gov/todayinenergy/detail.php?id=18011",
+"label": "EIA, Today in Energy",
+"published": "2014-09-17"
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+}
+]
 },
 "fleetType": "Oil tankers",
 "routes": [
@@ -793,12 +1141,12 @@
 "typical": 160000,
 "typicalS": "wikipedia",
 "typicalUrl": "https://en.wikipedia.org/wiki/Suezmax",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Oil_tanker",
-"y": 2026,
-"n": "Wikipedia (Oil tanker, size categories, read in November 2026), flexible market scale: Suezmax 120,000 to 200,000 dwt. Typical size: Wikipedia (Suezmax), about 160,000 dwt, the deadweight of the Baltic Exchange's standard Suezmax (SUEZ160) too."
+"read": "2026-11",
+"n": "Wikipedia (Oil tanker, size categories, read in November 2026), flexible market scale: Suezmax 120,000 to 200,000 dwt. Typical size: Wikipedia (Suezmax, read in November 2026), about 160,000 dwt, the deadweight of the Baltic Exchange's standard Suezmax (SUEZ160) too."
 },
 "std": {
 "dwt": 160000,
@@ -822,9 +1170,65 @@
 "constraints": [
 "Suez Canal limit for a laden transit: 20.1 m draft at a beam of up to 50 m (a limit of the canal, not the size of a typical ship)"
 ],
+"constraintsSrc": [
+{
+"s": "sca-rules",
+"url": "https://www.eia.gov/todayinenergy/detail.php?id=18011",
+"label": "EIA, Today in Energy",
+"published": "2014-09-17"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Suezmax",
+"label": "Wikipedia, Suezmax",
+"read": "2026-11"
+}
+],
 "canals": {
-"suez": "Transits laden at 20.1 m max draft (design size)",
-"panama": "Too wide for Panamax locks; Neopanamax locks since 2016 allow laden Suezmax up to 15.24 m draft (below typical full draft)"
+"suez": "Transits laden; the canal's maximum draft is 20.1 m",
+"panama": "Does not transit laden (Atlas rule). The typical beam is about 48 m: wider than the 32.3 m greatest width of a ship in the original locks, and within the 51.25 m greatest beam of a New Panamax ship. The Panama Canal Authority offers a draft of 15.24 m in the Neopanamax locks"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Suezmax",
+"label": "Wikipedia, Suezmax",
+"read": "2026-11"
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Suezmax",
+"label": "Wikipedia, Suezmax",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+},
+{
+"s": "pca-vessel-requirements",
+"url": "https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/",
+"label": "Panama Canal Authority, news release",
+"published": "2021-06-14"
+}
+]
 },
 "fleetType": "Oil tankers",
 "routes": [
@@ -864,7 +1268,7 @@
 "u": "dwt",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Aframax",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Aframax, read in November 2026): an oil tanker of 80,000 to 120,000 dwt. The typical size is the Baltic Exchange's standard Aframax (AFRA115, 115,000 dwt), from its Guide to Market Benchmarks (December 2025)."
 },
 "std": {
@@ -887,11 +1291,37 @@
 "refined-products"
 ],
 "constraints": [
-"Used for short-haul and ship-to-ship transfer"
+"Aframax tankers can serve most ports in the world and are optimal for short- to medium-haul crude oil transportation"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Aframax",
+"label": "Wikipedia, Aframax",
+"read": "2026-11"
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Neopanamax locks yes (full cargo); too wide for Panamax locks"
+"panama": "Transits laden"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+]
 },
 "fleetType": "Oil tankers",
 "routes": [
@@ -955,12 +1385,44 @@
 "refined-products"
 ],
 "constraints": [
-"Aframax-size clean tanker",
-"Used for Gulf-Europe diesel/jet and naphtha"
+"An LR2 (Long Range 2) tanker is 80,000 to 159,999 dwt on the flexible market scale; the Aframax class is 80,000 to 120,000 dwt",
+"The Baltic's LR2 routes carry clean petroleum products and naphtha: TC1 (Ras Tanura to Yokohama), TC15 (Skikda to Chiba) and TC20 (Jubail to Rotterdam)"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Oil_tanker",
+"label": "Wikipedia, Oil tanker",
+"read": "2026-11"
+},
+{
+"s": "baltic",
+"url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
+"label": "The Baltic Exchange, Guide to Market Benchmarks",
+"y": 2025
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Neopanamax locks yes; too wide for Panamax locks"
+"panama": "Transits laden"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+]
 },
 "fleetType": "Oil tankers",
 "routes": [
@@ -1018,11 +1480,37 @@
 "refined-products"
 ],
 "constraints": [
-"Panamax-size clean tanker"
+"Panamax-size product tanker: tankers of up to 80,000 dwt (Panamax vessels) generally carry refined petroleum products, and an LR1 tanker is 45,000 to 79,999 dwt on the flexible market scale"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Oil_tanker",
+"label": "Wikipedia, Oil tanker",
+"read": "2026-11"
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Fits Panamax locks (design size, beam ~32 m)"
+"panama": "Transits laden"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+]
 },
 "fleetType": "Oil tankers",
 "routes": [
@@ -1087,11 +1575,37 @@
 "rapeseed": "Rapeseed oil"
 },
 "constraints": [
-"Clean products: the Baltic's MR routes carry cargoes of 35,000 to 40,000 t"
+"The Baltic's MR routes carry parcels of 35,000 to 40,000 t, mostly of clean petroleum products"
+],
+"constraintsSrc": [
+{
+"s": "baltic",
+"url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
+"label": "The Baltic Exchange, Guide to Market Benchmarks",
+"y": 2025
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Fits Panamax locks"
+"panama": "Transits laden"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+]
 },
 "fleetType": "Oil tankers",
 "routes": [
@@ -1178,11 +1692,37 @@
 "phosphate": "Phosphoric acid"
 },
 "constraints": [
-"Clean products or fuel oil: the Baltic's Handy routes carry 30,000 t cargoes"
+"The Baltic's TC6, TC23 and TD18 routes carry 30,000 t of clean petroleum products or fuel oil; TC9, which carried the same, ceased from 24 December 2025"
+],
+"constraintsSrc": [
+{
+"s": "baltic",
+"url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
+"label": "The Baltic Exchange, Guide to Market Benchmarks",
+"y": 2025
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Fits Panamax locks"
+"panama": "Transits laden"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+]
 },
 "fleetType": "Oil tankers",
 "routes": [
@@ -1238,8 +1778,22 @@
 "rapeseed": "Rapeseed oil"
 },
 "constraints": [
-"Coated or stainless-steel tanks cleaned between cargoes; besides chemicals it carries palm oil, vegetable oils, tallow, caustic soda and methanol (Wikipedia, Chemical tanker)",
-"The Baltic Exchange's chemical tanker assessments price vegetable oils basis 40,000 t shipments (Baltic Chemical and Agricultural Oil Assessments), a parcel larger than the largest chemical tanker of this band (35,000 dwt, Wikipedia, Chemical tanker)"
+"Separate cargo tanks, either coated (for example with phenolic epoxy or zinc paint) or made of stainless steel; the tank material determines what types of cargo a tank can carry. Besides industrial chemicals and clean petroleum products, such ships often carry cargoes that need a high standard of tank cleaning, such as palm oil, vegetable oils, tallow, caustic soda and methanol",
+"The Baltic's chemical and agricultural oil assessments are basis 5,000 mt or 10,000 mt shipments, and 40,000 mt for vegetable oils, more than the 35,000 dwt at the upper end of the range given for oceangoing chemical tankers"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Chemical_tanker",
+"label": "Wikipedia, Chemical tanker",
+"read": "2026-11"
+},
+{
+"s": "baltic",
+"url": "https://www.balticexchange.com/en/data-services/market-information0/chemical-and-agricultural-oil-assessments-.html",
+"label": "The Baltic Exchange, chemical and agricultural oil page",
+"read": "2026-11"
+}
 ],
 "canals": {
 "suez": "No restriction applied by the Atlas rules (no sourced limit read)",
@@ -1254,13 +1808,13 @@
 "notes": "The Atlas puts the class second on vegetable-oil lanes (palm oil, soybean oil, and the sunflower and rapeseed oils of M-023), after the MR: the Baltic's 40,000 t vegetable-oil basis is larger than the largest chemical tanker on the Wikipedia scale (35,000 dwt) and the size of an MR cargo, which is why the MR comes first. Speed: the class has none of its own, so the default speed the Atlas assumes for such a class applies (see the assumed laden service speed). It is also first on the lanes of UAN solution (the Urea & nitrogen page) and of phosphoric acid (the Phosphate page), the Handy tanker second: liquids that are not dry bulk. This is an Atlas assumption: no page was read for the class of these lanes.",
 "s": "wikipedia-vessel-classes",
 "speedKn": 12.0,
-"speedNote": "Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder",
+"speedNote": "Atlas assumption: the atlas's default laden service speed, which this class has because it has no speed of its own, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder",
 "speed": {
 "v": 12.0,
 "u": "kn",
 "y": 2026,
 "s": "atlas",
-"n": "Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder"
+"n": "Atlas assumption: the atlas's default laden service speed, which this class has because it has no speed of its own, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder"
 }
 },
 {
@@ -1273,12 +1827,12 @@
 "typical": 174000,
 "typicalS": "baltic",
 "typicalUrl": "https://www.balticexchange.com/en/data-services/market-information0/gas-services.html",
-"typicalY": 2026,
+"typicalRead": "2026-11",
 "u": "cbm",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/LNG_carrier",
-"y": 2026,
-"n": "Wikipedia (LNG carrier, read in November 2026): LNG carriers have grown to the Q-Max of up to 266,000 cbm; the Q-Flex and Q-Max carry 210,000 to 266,000 cbm. The lower end, 140,000 cbm, is an Atlas convention for the conventional carriers (no page read gives it); small-scale carriers below 40,000 cbm (same page) are not an Atlas class. The typical size is the Baltic's LNG carrier of the BLNG routes (174,000 cbm)."
+"read": "2026-11",
+"n": "Wikipedia (LNG carrier, read in November 2026): LNG carriers have grown to the Q-Max of up to 266,000 cbm; the Q-Flex and Q-Max carry 210,000 to 266,000 cbm. The lower end, 140,000 cbm, is an Atlas convention for the conventional carriers (no page read gives it); small-scale carriers below 40,000 cbm (same page) are not an Atlas class. The typical size is the Baltic's LNG carrier of the BLNG routes (174,000 cbm; gas services page, read in November 2026)."
 },
 "std": {
 "dwt": 93500,
@@ -1302,12 +1856,73 @@
 "lng"
 ],
 "constraints": [
-"Conventional carrier of 174,000 cbm (the Baltic's BLNG routes); Q-Flex and Q-Max of 210,000 to 266,000 cbm (Wikipedia, LNG carrier), owned by Nakilat and chartered to Qatar's LNG producers (Wikipedia, Q-Flex and Q-Max)",
-"Terminal draft and berth restrictions at some US/European terminals"
+"Conventional carrier of 174,000 cbm (the Baltic's BLNG routes); Q-Flex and Q-Max of 210,000 to 266,000 cbm, the Q-Max owned by Nakilat and chartered to Qatar's LNG producers"
+],
+"constraintsSrc": [
+{
+"s": "baltic",
+"url": "https://www.balticexchange.com/en/data-services/market-information0/gas-services.html",
+"label": "The Baltic Exchange, gas services page",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/LNG_carrier",
+"label": "Wikipedia, LNG carrier",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Q-Max",
+"label": "Wikipedia, Q-Max",
+"read": "2026-11"
+}
 ],
 "canals": {
-"suez": "Q-Max: Wikipedia (Q-Max) says the first Q-Max, Mozah, transited the canal for the first time days before it delivered its first cargo, 266,000 cbm, at Bilbao in January 2009; the page implies a laden transit. The Atlas checks the Q-Max's 53.8 m beam at about 12 m draft (Wikipedia, Q-Max), about 645 m2, against the canal's wetted-area limit of 1,006 m2 (Wikipedia, Suezmax). Conventional carriers and Q-Flex: no restriction applied by the Atlas rules",
-"panama": "Conventional carriers use the Neopanamax locks (the Baltic's BLNG3 route, US Gulf to Japan, is defined via the Panama Canal); the Q-Max's 53.8 m beam (Wikipedia, Q-Max) is wider than the 51.25 m of the Neopanamax locks (Wikipedia, Panamax). No beam of a Q-Flex was read"
+"suez": "Q-Max: the first Q-Max, Mozah, transited the canal for the first time days before it delivered its first cargo, 266,000 cbm, at Bilbao in January 2009; the page implies a laden transit. A Q-Max measures 53.8 m wide with a draft of approximately 12 m, and the wetted surface cross-sectional area of a ship in the canal is limited to 1,006 m2. For the class, Q-Max included: no restriction applied by the Atlas rules",
+"panama": "The Baltic's BLNG3 route (round voyage from Sabine via Tokyo) goes through the Panama Canal. The Q-Max is 53.8 m wide, more than the 51.25 m greatest beam of a New Panamax ship"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Q-Max",
+"label": "Wikipedia, Q-Max",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Suezmax",
+"label": "Wikipedia, Suezmax",
+"read": "2026-11"
+}
+],
+"panama": [
+{
+"s": "baltic",
+"url": "https://www.balticexchange.com/content/dam/balticexchange/consumer/data-services-/documents-/ocean-bulk/GMB.pdf",
+"label": "The Baltic Exchange, Guide to Market Benchmarks",
+"y": 2025
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Q-Max",
+"label": "Wikipedia, Q-Max",
+"read": "2026-11"
+},
+{
+"s": "wikipedia-vessel-classes",
+"url": "https://en.wikipedia.org/wiki/Panamax",
+"label": "Wikipedia, Panamax",
+"read": "2026-11"
+}
+]
 },
 "fleetType": null,
 "routes": [
@@ -1355,8 +1970,8 @@
 "u": "cbm",
 "s": "wilhelmsen-lpg-sizes",
 "url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management",
-"y": 2026,
-"n": "Wilhelmsen (LPG vessel management, read in November 2026): very large gas carriers are LPG ships of 70,000 cbm and above. The upper end, 100,000 cbm, is an Atlas convention. Large gas carriers (50,000 to 70,000 cbm, same page) are not an Atlas class: no lane rule uses them, so the bands leave that step out. The typical size is the Baltic Exchange's standard LPG carrier of the LPG routes (VLGC84, 84,000 cbm), from its Guide to Market Benchmarks (December 2025)."
+"y": 2024,
+"n": "Wilhelmsen (LPG vessel management, version of 2024 read in November 2026): very large gas carriers are LPG ships of 70,000 cbm and above. The upper end, 100,000 cbm, is an Atlas convention. Large gas carriers (50,000 to 70,000 cbm, same page) are not an Atlas class: no lane rule uses them, so the bands leave that step out. The typical size is the Baltic Exchange's standard LPG carrier of the LPG routes (VLGC84, 84,000 cbm), from its Guide to Market Benchmarks (December 2025)."
 },
 "std": {
 "dwt": 54500,
@@ -1385,11 +2000,37 @@
 "urea": "Ammonia"
 },
 "constraints": [
-"Fully refrigerated LPG carrier; Neopanamax-size (beam > 32.31 m)"
+"Very Large Gas Carriers are LPG vessels of 70,000 cbm and above, usually fully refrigerated and employed on long-haul trade routes, particularly from the US and Middle East Gulf to Asia"
+],
+"constraintsSrc": [
+{
+"s": "wilhelmsen-lpg-sizes",
+"url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management",
+"label": "Wilhelmsen, LPG vessel management",
+"updated": "2024-02-22"
+}
 ],
 "canals": {
 "suez": "Transits laden",
-"panama": "Neopanamax locks only; too wide for Panamax locks"
+"panama": "Transits laden"
+},
+"canalsSrc": {
+"suez": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+],
+"panama": [
+{
+"s": "atlas",
+"url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+"label": "Atlas rules",
+"y": 2026
+}
+]
 },
 "fleetType": null,
 "routes": [
@@ -1428,8 +2069,8 @@
 "u": "cbm",
 "s": "wilhelmsen-lpg-sizes",
 "url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management",
-"y": 2026,
-"n": "Wilhelmsen (LPG vessel management, read in November 2026): mid-size, fully refrigerated LPG ships of 25,000 to 50,000 cbm, used on intra-regional routes and medium-haul cross-trades. The typical size is the middle of the band, an Atlas convention."
+"y": 2024,
+"n": "Wilhelmsen (LPG vessel management, version of 2024 read in November 2026): mid-size, fully refrigerated LPG ships of 25,000 to 50,000 cbm, used on intra-regional routes and medium-haul cross-trades. The typical size is the middle of the band, an Atlas convention."
 },
 "cargoes": [
 "lpg",
@@ -1439,7 +2080,15 @@
 "urea": "Ammonia"
 },
 "constraints": [
-"Fully refrigerated LPG carrier, smaller than a VLGC; serves regional LPG trades and short hauls"
+"Mid-size gas carriers are fully refrigerated LPG ships of 25,000 to 50,000 cbm, commonly used for intra-regional routes within the Americas or Asia and medium-haul cross-trades in the North Sea and Europe"
+],
+"constraintsSrc": [
+{
+"s": "wilhelmsen-lpg-sizes",
+"url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management",
+"label": "Wilhelmsen, LPG vessel management",
+"updated": "2024-02-22"
+}
 ],
 "canals": {
 "suez": "No restriction applied by the Atlas rules (no sourced limit read)",
@@ -1454,13 +2103,13 @@
 "notes": "Band as a ship manager states it for its mid-size, fully refrigerated LPG ships (25,000 to 50,000 cbm); other published scales cut the gas-carrier classes differently. The typical size is the middle of the band, an Atlas convention: no typical size was read. The Atlas puts the class first on LPG lanes shorter than 1,000 nm, and on lanes under 3,000 nm that load less than one VLGC parcel a week (44 kt x 52); the two distances are Atlas assumptions. Speed: the class has none of its own, so the default speed the Atlas assumes for such a class applies (see the assumed laden service speed). The Atlas also puts it first on ammonia lanes (the Urea & nitrogen page), the VLGC second: ammonia is a refrigerated liquid carried in gas carriers like LPG. This is an Atlas assumption: no page was read for the class of ammonia lanes.",
 "s": "wilhelmsen-lpg-sizes",
 "speedKn": 12.0,
-"speedNote": "Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder",
+"speedNote": "Atlas assumption: the atlas's default laden service speed, which this class has because it has no speed of its own, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder",
 "speed": {
 "v": 12.0,
 "u": "kn",
 "y": 2026,
 "s": "atlas",
-"n": "Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder"
+"n": "Atlas assumption: the atlas's default laden service speed, which this class has because it has no speed of its own, not a measured speed and not from a published source. It is used for laden days (distance divided by speed) on routes and in the Route finder"
 }
 },
 {
@@ -1476,7 +2125,7 @@
 "u": "teu",
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Container_ship",
-"y": 2026,
+"read": "2026-11",
 "n": "Wikipedia (Container ship, read in November 2026): size categories from small feeders of up to 1,000 TEU to ultra-large ships of 14,501 TEU and more, and a capacity of up to 24,000 TEU in the infobox. The typical size is the middle of the band, an Atlas convention that describes no single lane."
 },
 "cargoes": [
@@ -1499,7 +2148,15 @@
 "lithium": "Lithium carbonate & hydroxide"
 },
 "constraints": [
-"Carries cargo in standard containers, not in bulk; ships under 3,000 TEU are called feeders and mostly serve smaller container ports"
+"A container ship carries all of its load in truck-size intermodal containers; container ships under 3,000 TEU are generally called feeders and typically operate between smaller container ports"
+],
+"constraintsSrc": [
+{
+"s": "wikipedia",
+"url": "https://en.wikipedia.org/wiki/Container_ship",
+"label": "Wikipedia, Container ship",
+"read": "2026-11"
+}
 ],
 "canals": {
 "suez": "No restriction applied by the Atlas rules (no sourced limit read for the class as a whole)",

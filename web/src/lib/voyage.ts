@@ -98,7 +98,8 @@ export interface StandardVessel {
   fuel: { laden: number; ballast: number } | null;
   /** source id, year, page and the sentence the class page prints */
   s: string;
-  y: number;
+  /** the year of the figures, or `read 2026` where their page carries no date (the validator holds one of `y` and `read` in the class) */
+  y: number | string;
   url?: string;
   n: string;
 }
@@ -131,7 +132,9 @@ export function standardVessel(r: Pick<Route, 'vclass'>, classes: VesselClass[])
     speed: { laden: std.speed!.laden!, ballast: std.speed!.ballast! },
     fuel: NO_FUEL_DEFAULT.has(from.id) ? null : { laden: std.cons!.laden!, ballast: std.cons!.ballast! },
     s: std.s,
-    y: std.y,
+    // a standard vessel has a year or, where its page carries no date, the month it was read: printed `read 2026`, never as the year of the
+    // figures (the same words as figureYear of lib/provenance.ts; this module imports no other module). validate-freight.mjs refuses neither or both
+    y: std.y ?? (/^(\d{4})-(0[1-9]|1[0-2])$/.exec(std.read ?? '') ? `read ${std.read!.slice(0, 4)}` : 'year not stated'),
     url: std.url,
     n: std.n,
   };
@@ -142,7 +145,7 @@ export function standardVessel(r: Pick<Route, 'vclass'>, classes: VesselClass[])
 /** Where a default comes from: a source id, the year of the page when a file gives one, and what the atlas did to it. */
 export interface Trace {
   s: string;
-  y?: number;
+  y?: number | string;
   /** "Atlas estimate" or "Atlas assumption" for a figure the atlas supplies itself */
   label?: string;
   n?: string;
@@ -171,11 +174,13 @@ export const routingOptions = (r: Pick<Route, 'alts'>): AltRouting[] => (r.alts 
  * What each field starts from for a route and one of its routings (`alt`: an index into `routingOptions`, null for the main
  * routing). A field that no file holds and the atlas does not supply stays null.
  * - cargo: the parcel of the definition, when it is in tonnes;
- * - laden distance: the distance of the routing (SeaRoute, as the Distance tile shows it; no year);
- * - ballast distance: the laden one, an Atlas estimate (the ship is taken to return in ballast by the same routing);
- * - speeds and fuel: the standard vessel's, else the speed assumed for the class (Atlas assumption) and no fuel.
+ * - laden distance: the distance of the routing (SeaRoute, as the Distance tile shows it), with the year of the edition when
+ *   `edition` (the registry entry of the network) carries its release date;
+ * - ballast distance: the laden one, an Atlas estimate (the ship is taken to return in ballast by the same routing), dated alike;
+ * - speeds and fuel: the standard vessel's, else the speed assumed for the class (Atlas assumption, with the year it was set) and
+ *   no fuel.
  */
-export function voyageDefaults(r: Route, alt: number | null, classes: VesselClass[]): Defaults {
+export function voyageDefaults(r: Route, alt: number | null, classes: VesselClass[], edition?: { version?: string; released?: string }): Defaults {
   const values = emptyInputs();
   const traces: Partial<Record<Field, Trace>> = {};
   const options = routingOptions(r);
@@ -194,10 +199,14 @@ export function voyageDefaults(r: Route, alt: number | null, classes: VesselClas
   const ladenNm = chosen ? chosen.distanceNm : r.distanceNm;
   if (pos(ladenNm)) {
     values.ladenNm = ladenNm;
-    traces.ladenNm = { s: 'eurostat-searoute', n: 'SeaRoute network, Atlas routing' };
+    // the year of the release is read as lib/provenance.ts reads it (this module imports no other module)
+    const ed = /^(\d{4})-\d{2}-\d{2}$/.exec(edition?.released ?? '');
+    const editionY = ed ? Number(ed[1]) : undefined;
+    traces.ladenNm = { s: 'eurostat-searoute', y: editionY, n: `SeaRoute${edition?.version ? ` ${edition.version}` : ''} network, Atlas routing` };
     values.ballastNm = ladenNm;
     traces.ballastNm = {
       s: 'atlas',
+      y: editionY,
       label: 'Atlas estimate',
       n: 'Atlas estimate: the ship is taken to return in ballast by the same routing, so the ballast distance is the laden distance of the routing chosen. The benchmark definitions give no ballast leg.',
     };
@@ -224,7 +233,7 @@ export function voyageDefaults(r: Route, alt: number | null, classes: VesselClas
       values.ladenKn = kn;
       traces.ladenKn = { s: 'atlas', y: typeof cls?.speed?.y === 'number' ? cls.speed.y : undefined, label: 'Atlas assumption', n: cls?.speed?.n ?? 'Atlas assumption: the laden service speed assumed for the class' };
       values.ballastKn = kn;
-      traces.ballastKn = { s: 'atlas', label: 'Atlas estimate', n: 'Atlas estimate: the ballast speed is taken equal to the laden speed' };
+      traces.ballastKn = { s: 'atlas', y: typeof cls?.speed?.y === 'number' ? cls.speed.y : undefined, label: 'Atlas estimate', n: 'Atlas estimate: the ballast speed is taken equal to the laden speed' };
     }
   }
   return { values, traces, routing: { label: chosen ? chosen.label : null, via: via ?? [] }, canals: tollCanals(via), vessel };

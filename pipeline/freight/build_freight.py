@@ -37,6 +37,8 @@ import build_portwatch as BW  # noqa: E402
 import build_chokepoint_lanes as BCL  # noqa: E402
 import build_port_index as BPI  # noqa: E402
 import routing as RT  # noqa: E402
+import routing_edition as RE  # noqa: E402
+import read_eia_security as ES  # noqa: E402
 import vessel_rules as VR  # noqa: E402
 import route_countries as RC  # noqa: E402
 import generated_routes as GR  # noqa: E402
@@ -630,10 +632,17 @@ def bypass_notes(chk, reg):
                     parts.append(f"{p['name']} {cap['v']:,} {cap['u']}")
             if parts:
                 # the layer's year of reading: `y`, or `read` (year-month) in the newer infrastructure shape
-                src = sorted({f"{names.get(layer[i]['s'], layer[i]['s'])}, {layer[i].get('y') or str(layer[i].get('read', ''))[:4]}"
+                src = sorted({f"{names.get(layer[i]['s'], layer[i]['s'])}, {layer[i].get('y') or 'read ' + str(layer[i].get('read', ''))[:4]}"
                               for i in ids if i in layer})
                 lead = "Stated capacities in the atlas's pipeline layer: " + "; ".join(parts) + f" ({'; '.join(src)})"
                 a["note"] = lead + (". " + a["note"] if a.get("note") else "")
+                # the pages of those capacities, printed under the box with the other pages of the alternative
+                for i in ids:
+                    p = layer.get(i)
+                    if p and p.get("capacity") and p.get("url"):
+                        page = {"s": p["s"], "url": p["url"], "label": f"{names.get(p['s'], p['s'])}, {unquote(p['url'].rsplit('/', 1)[1]).replace('_', ' ')}"}
+                        page.update({"y": p["y"]} if p.get("y") else {"read": str(p.get("read", ""))[:7]})
+                        a.setdefault("src", []).append(page)
 
 
 # Time-charter trips and round voyages have delivery/redelivery areas rather than ports.
@@ -907,7 +916,7 @@ def main():
         if b is None:
             tp = r["to"]["ports"][0]
             b = find_port(tp["name"], tp["c"], g0)
-        out = {k: r[k] for k in ("id", "name", "benchmark", "vclass", "cargoes", "cargoNote", "notes", "s") if k in r}
+        out = {k: r[k] for k in ("id", "name", "benchmark", "vclass", "cargoes", "cargoNote", "notes", "s", "pageDate") if k in r}
         if r.get("generated"):
             out["generated"] = True
         if r.get("discontinued"):
@@ -1125,7 +1134,10 @@ def main():
         # then the generated corridors (the list `routes` is in that order)
         vc["routes"] = list(vc["routes"]) + [r["id"] for r in routes if r["vclass"] == vc["id"] and r["id"] not in vc["routes"]]
         vc["speedKn"] = VR.speed(vc["id"])
-        vc["speedNote"] = ("Atlas assumption: an assumed typical laden service speed of the class, not a measured speed and not "
+        # a class with no entry in SPEED gets the default of VR.speed(): its note says so, not that a speed was chosen for the class
+        what = ("an assumed typical laden service speed of the class" if vc["id"] in VR.SPEED
+                else "the atlas's default laden service speed, which this class has because it has no speed of its own")
+        vc["speedNote"] = (f"Atlas assumption: {what}, not a measured speed and not "
                            "from a published source. It is used for laden days (distance divided by speed) on routes and in the "
                            "Route finder")
         # the same figure in the atlas's figure shape (source and year); speedKn and speedNote stay for the site
@@ -1144,6 +1156,9 @@ def main():
     # chokepoints: Atlas estimates of the share of every lane group's seaborne trade (pairs table), against PortWatch
     chk = load("chokepoints.json")
     reg = json.load(open(os.path.join(ROOT, "data", "sources.json")))
+    # the rows that cite the EIA's table (written as a table, a row and a quarter) take their value from the cache that
+    # read_eia_security.py wrote: the numbers are typed nowhere else, and a cell the cache lacks stops the build
+    print(f"EIA security data: {ES.fill_shares(chk, ES.load_cache(), events)} share rows filled from pipeline/cache/eia_steo_security.json")
     bypass_notes(chk, reg)
     # the daily table kept by fetch_portwatch.py (pipeline/cache/portwatch, not in git), else the saved raw pages
     rows = BW.read_rows()
@@ -1196,6 +1211,9 @@ def main():
             if s["id"] not in have:
                 reg.append(s)
                 have.add(s["id"])
+    # the version of the routing package and the date of its changelog, read from the installed package
+    for line in RE.stamp_registry(reg, RE.network_edition()):
+        print(line)
     json.dump(reg, open(os.path.join(ROOT, "data", "sources.json"), "w"), indent=1, ensure_ascii=False)
     BL.save_geom_cache()
     print(f"build_freight: {time.time() - t_start:.0f} s")

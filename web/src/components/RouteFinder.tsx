@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { batch } from '@preact/signals';
 import type { CaveatsFile, Lane, LaneFile, PairsFile, PortRef, Route } from '../types';
-import { commodityMeta, countryName, sourceLabel } from '../lib/data';
+import { commodityMeta, countryName, sourceLabel, sources } from '../lib/data';
 import {
   GROUP_LABEL,
   LANE_GROUPS,
@@ -30,16 +30,18 @@ import {
   originCaveats,
   sameVesselFamily,
   transitWho,
+  vesselById,
   vesselName,
   NO_SPEED,
   type LaneStatus,
   type Pair,
 } from '../lib/freight';
 import { fmt, pct, sig2 } from '../lib/format';
+import { editionText, ladenSub, portsReadPlace, routingTitle } from '../lib/provenance';
 import { rfCommodity, rfDest, rfFrom, rfGroup, rfOrigin, routeFinderOpen, select } from '../lib/store';
 import { isSheetLayout } from '../map/controller';
 import { SourceLine } from './ui';
-import { PortSource, RiverNotes } from './views/shared';
+import { PortSource, PortsRead, RiverNotes } from './views/shared';
 import '../styles/finder.css';
 
 /** One "Coal" entry covers both coal commodities: customs data do not separate thermal and metallurgical coal. */
@@ -498,10 +500,18 @@ function Answer({
       : shown?.transit
         ? [shown.transit, shown.transit2].filter((t): t is NonNullable<typeof t> => !!t).map((t) => ({ id: t.port, name: portName(t.port), c: t.c as string | undefined, end: t === shown.transit2 || (!shown.transit2 && !shown.load.includes(t.port)) ? pair.d : pair.o, landlocked: t.landlocked, p: { s: t.s, url: t.url, basis: t.url && laneFile?.ports[t.port]?.url === t.url ? laneFile.ports[t.port].basis : undefined } as Partial<PortRef> }))
         : transitPorts(pair).map((t) => ({ ...t, landlocked: pf.landlocked ? pf.landlocked.includes(t.end) : undefined, p: laneFile?.ports[t.id] }));
+  // the line that dates the port pages sits where the page it dates is named: under "Sea via" when only a transit port names one
+  const portRefs = [...loadIds, ...disIds].map((id) => laneFile?.ports[id]);
+  const readAt = portsReadPlace(portRefs, transits.map((t) => t.p));
   // a class with no speed in the catalogue: the days cannot be checked against a speed, so none is printed and the card says so
   const noSpeed = !!typical && lacksSpeed(typical);
   const days = noSpeed ? undefined : shown ? shown.days : ladenDays(nm, typical ?? null)?.days;
   const speed = !shown ? ladenDays(nm, typical ?? null) : null;
+  // the distances rest on the routing network (its edition, from the registry), the days on the class's assumed speed (the year it was set)
+  const edition = sources.value['eurostat-searoute'];
+  const speedClass = typical ? vesselById.value[typical] : undefined;
+  const speedYear = speedClass?.speed?.y;
+  const speedKn = speedClass?.speed?.v ?? speedClass?.speedKn;
 
   return (
     <div class="rf-card">
@@ -547,7 +557,7 @@ function Answer({
         {routed && (
           <div>
             <dt>{days != null ? 'Distance · laden' : 'Distance'}</dt>
-            <dd class="num" title={speed?.note ?? (noSpeed ? `The atlas publishes ${NO_SPEED}` : shown ? 'At the assumed laden service speed of the primary vessel class (Atlas assumption)' : undefined)}>
+            <dd class="num" title={[routingTitle(edition, 'the ports of this pair'), speed?.note ?? (noSpeed ? `The atlas publishes ${NO_SPEED}` : shown ? 'At the assumed laden service speed of the primary vessel class (Atlas assumption)' : undefined)].filter(Boolean).join(' ')}>
               {fmt(nm)} nm{days != null ? ` · ${fmt(days)} days` : ''}
               {days == null && noSpeed && <small> · {NO_SPEED}</small>}
             </dd>
@@ -581,6 +591,7 @@ function Answer({
               : {transitWho(transits.map((t) => ({ end: t.end, c: t.c ?? '', landlocked: t.landlocked })), countryName)}
             </p>
           )}
+          {readAt === 'transit' && <PortsRead month={laneFile?.portsRead} refs={transits.map((t) => t.p)} cls="rf-read muted small" />}
           <dl class="rf-stats rf-ports">
             <div>
               <dt>Load port{loadIds.length > 1 ? 's' : ''}</dt>
@@ -591,6 +602,7 @@ function Answer({
               <dd>{disIds.length ? portsOf(disIds) : 'n/a'}</dd>
             </div>
           </dl>
+          {readAt === 'ports' && <PortsRead month={laneFile?.portsRead} refs={[...portRefs, ...transits.map((t) => t.p)]} cls="rf-read muted small" />}
           <RiverNotes rivers={[...loadIds, ...disIds, ...(shown?.opts ?? []).flatMap((o) => [o.load, o.discharge])].map((id) => laneFile?.ports[id]?.river ?? [pair.load, pair.dis].find((p) => p?.id === id)?.river)} />
           {shown?.opts && shown.opts.length > 0 && (
             <>
@@ -677,10 +689,10 @@ function Answer({
           {shown?.altNote && <p class="rf-small">{shown.altNote}</p>}
           {speed && (
             <p class="rf-small">
-              Days at {speed.speedKn} kn, the assumed laden service speed of the {vesselName(typical!)} (Atlas assumption).
+              Days at {speed.speedKn} kn, the assumed laden service speed of the {vesselName(typical!)} (Atlas assumption{speedYear != null ? ` · ${speedYear}` : ''}).
             </p>
           )}
-          <div class="src-line">Atlas estimate · {pf.y} · vessel classes, distances{days != null ? ' and days' : ''}</div>
+          <div class="src-line">Atlas estimate · {pf.y} · vessel classes · distances {editionText(edition)}{days != null && speedKn != null ? ` · days ${ladenSub(fmt(speedKn), speedYear)}` : ''}</div>
           {!shown && !pair.lane && <p class="rf-small">Not drawn on the map (below the lanes shown for this commodity).</p>}
 
           {benchmarks.length > 0 && (

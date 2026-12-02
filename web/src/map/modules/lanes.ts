@@ -20,6 +20,7 @@ import { commodities, commodityMeta, countries, countryName, sourceLabel, source
 import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, loadLaneFile, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
 import { FAMILY_COLOR, escapeHtml as esc, fmt, fmtEst, pct } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
+import { editionText, editionYear } from '../../lib/provenance';
 import '../../styles/lane-engine.css';
 
 /**
@@ -68,6 +69,9 @@ function laneLabel(lane: Lane, file: LaneFile, v: number | null, yr: number | nu
   const transitPorts = [lane.transit, lane.transit2].filter((t): t is NonNullable<typeof t> => !!t).map((t) => esc(file.ports[t.port]?.name ?? t.port));
   const transit = transitPorts.length ? `<div class="muted">Sea via ${transitPorts.join(' and ')}</div>` : '';
   const figure = `${fmtEst(v, est)} ${esc(lane.flow.u)}`;
+  // the days rest on the routing network: its edition after the customs source and year (no registry yet or no date in it, no suffix)
+  const ed = sources.value['eurostat-searoute'];
+  const edition = editionYear(ed) != null ? ` · ${esc(editionText(ed))}` : '';
   const tail = mixed ? ' · by sea and overland (split not known)' : allModes ? ' · all modes' : ` · ${pct(share, (v ?? 0) > 0)} of seaborne trade`;
   return (
     `<div><b>${esc(countryName(lane.o))} → ${esc(countryName(lane.d))}</b> · ${esc(name)}</div>` +
@@ -76,7 +80,7 @@ function laneLabel(lane: Lane, file: LaneFile, v: number | null, yr: number | nu
       : `<div class="num">No figure for ${shown}</div>`) +
     transit +
     `<div class="muted">${vessel}${fmt(lane.days)} days${via}</div>` +
-    `<div class="src-line">${esc(est ? (volSrc ? `${sourceLabel(volSrc)}, volume` : `${sourceLabel(file.s)}, declared value`) : sourceLabel(past ? file.s : lane.flow.s))} · ${esc(String(shown))}</div>`
+    `<div class="src-line">${esc(est ? (volSrc ? `${sourceLabel(volSrc)}, volume` : `${sourceLabel(file.s)}, declared value`) : sourceLabel(past ? file.s : lane.flow.s))} · ${esc(String(shown))}${edition}</div>`
   );
 }
 

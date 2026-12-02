@@ -65,5 +65,51 @@ class Introduction(unittest.TestCase):
         self.assertIn("| `c` |", text)
 
 
+def fragment_differences(served, fragments):
+    """(file, id, fields) for every entry of a fragment that differs from the served entry of the same id. build_freight.py adds a fragment's entry
+    to data/sources.json only when its id is not there yet, so an entry that differs is a stale copy: regenerating the registry from the fragments
+    would bring it back."""
+    by_id = {s["id"]: s for s in served}
+    return [(name, e["id"], sorted(k for k in set(e) | set(by_id[e["id"]]) if e.get(k) != by_id[e["id"]].get(k)))
+            for name, entries in fragments.items() for e in entries if e["id"] in by_id and e != by_id[e["id"]]]
+
+
+class TheFragmentsAgreeWithTheRegistry(unittest.TestCase):
+    """The lists of sources that the freight builder merges (pipeline/freight/sources_*.json, the glob of build_freight.py) carry the entries as the
+    registry serves them: a hand edit of an entry of data/sources.json is made in its fragment too."""
+
+    @staticmethod
+    def fragments():
+        import glob
+        out = {}
+        for path in sorted(glob.glob(os.path.join(ROOT, "pipeline", "freight", "sources_*.json"))):
+            with open(path, encoding="utf-8") as fh:
+                out[os.path.relpath(path, ROOT)] = json.load(fh)
+        return out
+
+    def test_every_entry_of_a_fragment_that_the_registry_serves_is_the_served_entry(self):
+        frags = self.fragments()
+        self.assertGreaterEqual(len(frags), 2)
+        self.assertEqual(fragment_differences(registry(), frags), [])
+
+    def test_the_glob_of_the_test_is_the_glob_of_the_builder(self):
+        with open(os.path.join(ROOT, "pipeline", "freight", "build_freight.py"), encoding="utf-8") as fh:
+            self.assertIn('glob.glob(os.path.join(HERE, "sources_*.json"))', fh.read())
+
+    def test_a_stale_copy_is_found_and_named(self):
+        served = [dict(entry("a"), access="Web pages, read by hand", use="Used for something")]
+        stale = dict(served[0])
+        del stale["access"]
+        stale["name"] = "An older name"
+        self.assertEqual(fragment_differences(served, {"f.json": [served[0], stale]}), [("f.json", "a", ["access", "name"])])
+        self.assertEqual(fragment_differences(served, {"f.json": [served[0], entry("new")]}), [], "an id the registry does not serve yet is not stale")
+
+    def test_a_fragment_holds_only_ids_the_registry_serves_once_the_freight_build_has_run(self):
+        served = {s["id"] for s in registry()}
+        for name, entries in self.fragments().items():
+            for e in entries:
+                self.assertIn(e["id"], served, f"{name}: {e['id']} is not in data/sources.json: the freight build has not run since it was added")
+
+
 if __name__ == "__main__":
     unittest.main()

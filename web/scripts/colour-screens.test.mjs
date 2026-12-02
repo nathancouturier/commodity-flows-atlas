@@ -113,8 +113,8 @@ const EV = {
     },
   },
   routesMeetColonialAtItsEnds: {
-    says: `every route of data/freight/routes.geo.json that comes within ${NEAR_KM} km of the products pipeline does so within ${ROUTE_END_REACH_KM} km of its first end, and none does near its last end, so that away from its first end no route runs beside it, and at least one Tankers route does come near, which is what makes the two ambers meet there`,
-    ok: () => ROUTES_AT_COLONIAL.some((r) => r.segment === 'tanker') && ROUTES_AT_COLONIAL.every((r) => r.fromFirstEnd <= ROUTE_END_REACH_KM && r.fromLastEnd > ROUTE_END_REACH_KM),
+    says: `every hand-written route of data/freight/routes.geo.json that comes within ${NEAR_KM} km of the products pipeline does so within ${ROUTE_END_REACH_KM} km of the pipeline's first end, and none does near its last end; every generated corridor (drawn by the yearly build, so its ends are not fixed) that comes near the line does so only within ${ROUTE_END_REACH_KM} km of one of its own two ends, so that none runs beside the line away from its ends; and at least one hand-written Tankers route does come near, which is what makes the two ambers meet there`,
+    ok: () => ROUTES_AT_COLONIAL.some((r) => !r.generated && r.segment === 'tanker') && ROUTES_AT_COLONIAL.every(meetsColonialAtItsEnds),
   },
   pipelineNotInLegend: FILE('components/Legend.tsx', /^(?![\s\S]*PIPELINE_COLOR)[\s\S]*Dashed pipeline = not operating/, 'the legend does not key the colours of the pipelines: it holds the overland item and the note on a dashed pipeline only (components/Legend.tsx)'),
   accentRing: FILE('map/modules/infrastructure.ts', /'circle-stroke-color': FAMILY_COLOR\.freight/, 'the accent is the ring of the opened asset (map/modules/infrastructure.ts)'),
@@ -193,7 +193,8 @@ const SUBSEA = PIPELINES.filter((f) => seaShare(f) >= SUBSEA_SEA_SHARE);
  * Where a route of the freight layer comes within `NEAR_KM` of the products pipeline (Colonial), read from `data/freight/routes.geo.json` and the
  * pipeline's line: each route is sampled every 5 km, and a sample is near when it is within `NEAR_KM` of a leg of the line (a plane around the
  * sample, longitudes scaled by the cosine of its latitude). The routes that are near (the alternative routing of a route is the route's own),
- * their vessel segment, how far the farthest near sample of each is from the first end of the line and how far the nearest is from the other.
+ * their vessel segment, how far the farthest near sample of each is from the first end of the line and how far the nearest is from the other, and how far
+ * the farthest near sample is from the nearer of the route's own two ends.
  */
 const COLONIAL = PIPELINES.filter((f) => f.properties.product === 'products').map((f) => f.geometry.coordinates);
 const SEGMENT_OF = Object.fromEntries((() => { const v = JSON.parse(read(path.join(ROOT, 'data/freight/vessel-classes.json'))); return Array.isArray(v) ? v : Object.values(v).find(Array.isArray); })().map((v) => [v.id, v.segment]));
@@ -224,10 +225,19 @@ const ROUTES_AT_COLONIAL = (() => {
         if (line.slice(1).some((b, k) => distToLeg(q, line[k], b) <= NEAR_KM)) near.push(q);
       }
     }
-    if (near.length) out.push({ id: f.properties.id, generated: ROUTE_GENERATED[f.properties.id], segment: SEGMENT_OF[ROUTE_CLASS[f.properties.id]], fromFirstEnd: Math.max(...near.map((q) => km(q, ends[0]))), fromLastEnd: Math.min(...near.map((q) => km(q, ends[1]))) });
+    if (near.length) out.push({ id: f.properties.id, generated: ROUTE_GENERATED[f.properties.id], segment: SEGMENT_OF[ROUTE_CLASS[f.properties.id]], fromFirstEnd: Math.max(...near.map((q) => km(q, ends[0]))), fromLastEnd: Math.min(...near.map((q) => km(q, ends[1]))), fromOwnEnds: Math.max(...near.map((q) => Math.min(km(q, c[0]), km(q, c[c.length - 1])))) });
   }
   return out;
 })();
+
+/**
+ * What holds of a route near the products pipeline whatever the yearly build leaves. A hand-written route meets the line at its first end only. A generated
+ * corridor is drawn from the customs pairs and ends at a port: it must come near the line only within reach of one of its own two ends, wherever along the line
+ * that end is (it must not run along it).
+ */
+function meetsColonialAtItsEnds(r) {
+  return r.generated ? r.fromOwnEnds <= ROUTE_END_REACH_KM : r.fromFirstEnd <= ROUTE_END_REACH_KM && r.fromLastEnd > ROUTE_END_REACH_KM;
+}
 
 /** Proofs for the cue `dash`: a function that is true when the two marks of the pair are drawn with patterns that differ. */
 const SOLID = [1, 0]; // a lane, and a pipeline that is operating
@@ -595,7 +605,7 @@ test('METHODOLOGY states the cue of each pair of the Gas carriers route, the fre
 
 test('METHODOLOGY gives the routes that meet the products pipeline as the data and the line give them', () => {
   // only the hand-written routes are counted: the generated corridors are rebuilt from the customs pairs every year, so their number is not a figure the text may keep
-  const m = section.match(/at the pipeline's (\w+) end, where (\d+) hand-written routes \((\d+) of them Tankers routes\) come within (\d+) km of the line, and so do the generated corridors that the yearly build draws there \(their number depends on that build\), and none does anywhere else along it/);
+  const m = section.match(/at the pipeline's (\w+) end, where (\d+) hand-written routes \((\d+) of them Tankers routes\) come within (\d+) km of the line and none does anywhere else along it, and except where a generated corridor, which the yearly build draws \(their number depends on that build\), comes within (\d+) km of the line: it does so only within (\d+) km of one of its own two ends and never runs along it/);
   assert.ok(m, 'the section says where and how many hand-written routes come within reach of the products pipeline');
   assert.equal(COLONIAL.length, 1, 'the one products pipeline');
   const port = JSON.parse(read(path.join(ROOT, 'data/infrastructure/ports.geojson'))).features.find((f) => f.properties.name === m[1]);
@@ -605,7 +615,9 @@ test('METHODOLOGY gives the routes that meet the products pipeline as the data a
   assert.equal(num(m[2]), hand.length, 'the hand-written routes within reach of the line');
   assert.equal(num(m[3]), hand.filter((r) => r.segment === 'tanker').length, 'of which Tankers routes');
   assert.equal(num(m[4]), NEAR_KM);
-  assert.ok(EV.routesMeetColonialAtItsEnds.ok(), 'all of them at the first end of the line');
+  assert.equal(num(m[5]), NEAR_KM, 'the distance from the line that a generated corridor is judged at');
+  assert.equal(num(m[6]), ROUTE_END_REACH_KM, 'the reach of a generated corridor from its own ends');
+  assert.ok(EV.routesMeetColonialAtItsEnds.ok(), 'the hand-written routes at the first end of the line, a generated corridor near its own ends');
 });
 
 /** What each kind of `place` entry of ALLOWED is called in the definition of `place`, and which entries it is. */

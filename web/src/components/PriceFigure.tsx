@@ -71,6 +71,8 @@ export function PriceFigure({ commodity }: { commodity: string }) {
               ? `Change of ${m.name} between ${when} and the year before: arithmetic on the published figures`
               : `Change of ${m.name} between the last value (${when}) and the value one year earlier: arithmetic on the published figures`
           }
+          data-src={m.s}
+          data-y={st.last.t.slice(0, 4)}
         >
           <div class="kpi-label">{annual ? 'Change on previous year' : 'Change on one year'}</div>
           <div class={`kpi-value num ${y > 0 ? 'pf-up' : y < 0 ? 'pf-dn' : ''}`}>{fmtPct(y)}</div>

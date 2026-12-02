@@ -13,7 +13,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 0
  },
@@ -30,7 +31,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 1
  },
@@ -46,7 +48,8 @@
   "has": [
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 2
  },
@@ -64,7 +67,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 3
  },
@@ -82,7 +86,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 4
  },
@@ -105,7 +110,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 5
  },
@@ -123,7 +129,8 @@
    "production",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 6
  },
@@ -141,7 +148,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 7
  },
@@ -164,7 +172,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 8
  },
@@ -182,7 +191,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 9
  },
@@ -198,7 +208,8 @@
   "has": [
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 10
  },
@@ -216,7 +227,8 @@
    "production",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 11
  },
@@ -237,7 +249,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 12
  },
@@ -255,7 +268,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 13
  },
@@ -274,7 +288,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 14
  },
@@ -295,7 +310,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 15
  },
@@ -314,7 +330,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 16
  },
@@ -333,7 +350,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 17
  },
@@ -352,7 +370,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 18
  },
@@ -372,7 +391,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 19
  },
@@ -391,7 +411,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 20
  },
@@ -410,7 +431,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 21
  },
@@ -428,7 +450,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 22
  },
@@ -446,7 +469,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 23
  },
@@ -475,7 +499,8 @@
   "has": [
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 24
  },
@@ -493,7 +518,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 25
  },
@@ -511,7 +537,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 26
  },
@@ -529,7 +556,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 27
  },
@@ -547,7 +575,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 28
  },
@@ -584,7 +613,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 30
  },
@@ -603,7 +633,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 31
  },
@@ -621,7 +652,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 32
  },
@@ -639,7 +671,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 33
  },
@@ -657,7 +690,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 34
  },
@@ -675,7 +709,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 35
  },
@@ -693,7 +728,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 36
  },
@@ -711,7 +747,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 37
  },
@@ -727,7 +764,8 @@
   "has": [
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 38
  },
@@ -745,7 +783,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 39
  },
@@ -763,7 +802,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 40
  },
@@ -780,7 +820,8 @@
    "production",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 41
  },
@@ -798,7 +839,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 42
  },
@@ -816,7 +858,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 43
  },
@@ -837,7 +880,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 44
  },
@@ -857,7 +901,8 @@
    "consumption",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 45
  },
@@ -876,7 +921,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "sub": "Fertilisers",
   "rank": 46
@@ -899,7 +945,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "sub": "Fertilisers",
   "rank": 47
@@ -922,7 +969,8 @@
    "production",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "sub": "Fertilisers",
   "rank": 48
@@ -941,7 +989,8 @@
    "production",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "sub": "Fertilisers",
   "rank": 49
@@ -961,7 +1010,8 @@
   "has": [
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "sub": "Fertilisers",
   "rank": 50

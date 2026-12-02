@@ -7,11 +7,12 @@ import { shortSource } from './ui';
 import '../styles/changes.css';
 
 /** The families of data, each with the update jobs (keys of updates.json) that feed it. */
-const FAMILIES: { name: string; keys: string[] }[] = [
+const FAMILIES: { name: string; keys: string[]; byHand?: { what: string; ids: string[] } }[] = [
   { name: 'Prices', keys: ['eia-spot', 'wb-pink', 'bls', 'dallasfed', 'nyfed'] },
   { name: 'Chokepoint traffic', keys: ['portwatch'] },
   { name: 'Port traffic', keys: ['portwatch-port-traffic'] },
-  { name: 'Trade flows between countries', keys: ['baci'] },
+  // the flows of metallurgical coal are the statistics of the exporters (the Metallurgical coal page), read by hand: no job, so no date here
+  { name: 'Trade flows between countries (customs data)', keys: ['baci'], byHand: { what: 'Metallurgical coal flows', ids: ['eia-coal', 'qld-coal-sales'] } },
   { name: 'Production, reserves and consumption', keys: ['usgs-mcs', 'usda-psd', 'eia-intl'] },
   { name: 'Cocoa, uranium and fertilisers', keys: ['faostat-wna'] },
 ];
@@ -59,10 +60,13 @@ export function FamilySummary(props: { status: StatusView; vintages: Record<stri
           })
           .filter(Boolean);
         const upd = latest(rs.map((r) => r.checked));
+        const named = (f.byHand?.ids ?? []).filter((id) => sources.value[id]).map((id) => shortSource(id));
+        const byHand = f.byHand && named.length ? `${f.byHand.what} are not customs data: they come from ${named.join(' and ')}, read by hand.` : null;
         return (
           <li key={f.name} data-family={f.name}>
             <b>{f.name}:</b> {runs.length ? <>run to <span class="num">{runs.join(', ')}</span>.</> : 'no end date recorded.'}{' '}
             {upd ? <>Last successful update <span class="num">{fmtDate(upd)}</span>.</> : rs.some((r) => r.health === 'retrying') ? 'No successful update recorded; the first checks did not complete, retrying.' : 'No successful update recorded.'}
+            {byHand && <> {byHand}</>}
           </li>
         );
       })}

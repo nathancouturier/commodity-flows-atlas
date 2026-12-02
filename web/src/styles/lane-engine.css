@@ -41,6 +41,10 @@
 .le-port {
   display: block;
 }
+/* the month the pages of the ports above were read: once per block */
+.le-read {
+  margin-top: 4px;
+}
 .le-dist {
   margin-top: 8px;
   font-size: var(--fs-sm);

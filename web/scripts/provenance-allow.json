@@ -1,0 +1,400 @@
+[
+  {
+    "file": "components/views/CountryView.tsx",
+    "kind": "Kpi",
+    "label": "World top-10 in",
+    "reason": "A count of the commodities in which the country ranks in the top 10 of production, exports or imports. The lines it counts come from several sources and years, so the tile names them in its sub-line as a list and a range; a single s and y would name one of them. Each row of the country page below carries its own source and year (entry C-101 of the audit is the country pages)."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "k === 'draught' && lim.depth ? 'Depth' : label",
+    "reason": "Port limits read from the World Port Index or a port page: the year of such a figure is its own year or the month the page was read, written by yearSource of lib/infra.ts into the sub-line. The reading-year rule of the infrastructure pages is entry C-067 of the audit; this scan does not decide it here."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "label",
+    "reason": "A capacity or an output of an infrastructure asset (FigureKpi): its year is the figure's own, or the month the page was read, written by yearSource of lib/infra.ts into the sub-line. The reading-year rule of the infrastructure pages is entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "Opened",
+    "reason": "A fact of the asset's record (the year it opened), not a measured figure. The page's own source line names the record's source and the month it was read; the infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "Length",
+    "reason": "A fact of the asset's record (the length of a pipeline), not a measured figure. The page's own source line names the record's source and the month it was read; the infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "Kpi",
+    "label": "Carries",
+    "reason": "A fact of the asset's record (the product a pipeline carries), not a figure. The page's own source line names the record's source and the month it was read; the infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/RouteView.tsx",
+    "kind": "Kpi",
+    "label": "Corridor share",
+    "reason": "The tile prints n/a and the sentence that says why a share is not given (shareNa): there is no figure, so no source and no year to name."
+  },
+  {
+    "file": "components/views/RouteVoyage.tsx",
+    "kind": "Kpi",
+    "label": "Freight to cover the hire",
+    "reason": "A result of the voyage calculator, computed in the browser from the figures typed in its fields. Every default of those fields carries its own source, year and note (voyageDefaults, tested in voyage.test.mjs); the result is a calculation, not a figure of a source."
+  },
+  {
+    "file": "components/views/RouteVoyage.tsx",
+    "kind": "Kpi",
+    "label": "Time-charter equivalent",
+    "reason": "A result of the voyage calculator, computed in the browser from the figures typed in its fields. Every default of those fields carries its own source, year and note (voyageDefaults, tested in voyage.test.mjs); the result is a calculation, not a figure of a source."
+  },
+  {
+    "file": "components/views/ChokepointView.tsx",
+    "kind": "SourceLine",
+    "label": "cp.s",
+    "reason": "The page's own credit for the passage record, printed only where the page shows no PortWatch chart. The figures under it each carry their own source and year (data-src and data-y on the flow and traffic rows, the pages and dates of PagesLine on the limits), so the line names a record and not a figure."
+  },
+  {
+    "file": "components/views/BoardView.tsx",
+    "kind": "year-literal",
+    "text": "closure of Hormuz in 2026",
+    "reason": "A sentence of the page that explains the reference year of its comparison: 2026 is the year of an event (the closure of Hormuz), not the year of a figure or of a reading. No source line is built from it."
+  },
+  {
+    "file": "components/LaneTable.tsx",
+    "kind": "distance",
+    "text": "r.nm.toLocaleString('en-US')} nm",
+    "reason": "A row of the lane table (LaneLine). The table names the routing edition once, in its closing note \"Distances: Atlas estimate · SeaRoute <version> · <year>\", and the CSV names it in its distance_source column; provenance.test.mjs holds the note and check-provenance.mjs expects it on the commodity page that carries the table. The row is a separate component, so this scan does not see the note."
+  },
+  {
+    "file": "components/RouteFinder.tsx",
+    "kind": "distance",
+    "text": "(typical class), ${fmt(sel.nm)} nautical miles",
+    "reason": "The sentence the Route finder announces to a screen reader when a pair is chosen (a live region that is not drawn). The card it announces ends with the line that names the routing edition for its distances; the announcement repeats the card's figure and is not a second place a figure is shown."
+  },
+  {
+    "file": "components/views/ChokepointView.tsx",
+    "kind": "distance",
+    "text": "cp.detour.nm.toLocaleString('en-US')} nm",
+    "reason": "The typical detour of a passage page. Left on purpose: the passage pages belong to another piece of work. Today the line says \"(Atlas estimate)\", its tooltip names the registry source and the year, and the note under it gives the method (a volume-weighted median over the mapped lanes) and the year of the lanes' flows; it does not name the routing network."
+  },
+  {
+    "file": "components/views/ChokepointView.tsx",
+    "kind": "distance",
+    "text": "a.extraNm.toLocaleString('en-US')} nm",
+    "reason": "The extra distance of an alternative of a passage page, a figure of the page named under it (the alternative's own PagesLine gives the page and its date), not a distance of the atlas's routing. No alternative of the published data carries one today. The passage pages belong to another piece of work."
+  },
+  {
+    "file": "components/views/CountryView.tsx",
+    "kind": "distance",
+    "text": "r.nm.toLocaleString('en-US')} nm",
+    "reason": "A row of the country page's Suppliers and Customers tables. Left on purpose with the block-level credit lines of the country pages: the line under the table names the customs source and the year of the flows (\"all transport modes; shares are of the country's recorded imports or exports\"), and each row is a lane or a pair that has its own page, where the distance carries the routing edition."
+  },
+  {
+    "file": "components/views/CommodityView.tsx",
+    "kind": "src-line",
+    "text": "Series by year:",
+    "reason": "The notes on a series as a whole (a first year set by a rule, a change of membership or coverage, a country that split), printed under the source line of the table in the same class. A note is not a credit and names the years it speaks of in its own text; the source line above it carries the source and the year of the table."
+  },
+  {
+    "file": "components/views/CommodityView.tsx",
+    "kind": "src-line",
+    "text": "{defsText}",
+    "reason": "The definition of the flows the table counts (what a demand series is, which statistic a column is), printed with the table whose heading and source line give the years. It is a description in the class of a source line, not a credit."
+  },
+  {
+    "file": "components/views/CountryBlocks.tsx",
+    "kind": "SourcesLine",
+    "text": "{ s: srcs.get(a)! }",
+    "reason": "The sources of the infrastructure layers an operator list is read from: an asset's record carries its own year, or the month its page was read, and the line's note says that each asset's page gives its source and year. The infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/InfraList.tsx",
+    "kind": "SourcesLine",
+    "text": "{ s: r.f.p.s }",
+    "reason": "The foot of a ranked list of infrastructure assets: each row carries its own figure with its source and year (the comment above the line says so), and the foot names and links the sources. The infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/EventView.tsx",
+    "kind": "src-line",
+    "text": "href={ev.src}",
+    "reason": "The block credit line of an event page, which the design leaves out on purpose: the event's own dates are on its first lines and the line under this one, where the event has one, says on which day its text was checked against the source."
+  },
+  {
+    "file": "components/views/InfraView.tsx",
+    "kind": "src-line",
+    "text": "sourceText(sourceLabel(lim.s), lim.url)",
+    "reason": "The credit line of the port-limits block: each limit tile above it prints its year (its own, or the month the page was read) beside the source. A bare year added to this line would be read by \"Copy citation\" as a second source (lib/cite.ts takes each part of a hand-written line, split at the middle dot, for one source and only \"read <month> <year>\" for a date). The infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "file": "components/views/RouteView.tsx",
+    "kind": "src-line",
+    "text": "{d.stateNote}",
+    "reason": "The link, in the Status row of a Baltic definition, to the page where the status is read. The row's own text carries the date (\"since ...\") and the block's source line below says when the definition was read."
+  },
+  {
+    "file": "components/ui.tsx",
+    "kind": "src-line",
+    "text": "text={data.n}",
+    "reason": "The note of a ranked table that is long enough to fold, printed under the table's source line, which carries the source and the year (y=) of the table: the note continues that line and is not a second credit."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "route",
+      "route-other",
+      "route-standin"
+    ],
+    "label": "Corridor share",
+    "skip": [
+      "kpi-src",
+      "kpi-data"
+    ],
+    "reason": "The tile prints n/a and the sentence that says why a share is not given: there is no figure, so no source and no year to name. The route's own closing line carries the year of the page."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "route",
+      "route-generated",
+      "route-other"
+    ],
+    "label": "Freight to cover the hire",
+    "skip": [
+      "kpi-year",
+      "kpi-data"
+    ],
+    "reason": "A result of the voyage calculator, computed in the browser from the figures typed in its fields. Every default of those fields carries its own source, year and note (voyageDefaults, tested in voyage.test.mjs); the result is a calculation, not a figure of a source."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "route",
+      "route-generated",
+      "route-other"
+    ],
+    "label": "Time-charter equivalent",
+    "skip": [
+      "kpi-year",
+      "kpi-data"
+    ],
+    "reason": "A result of the voyage calculator, computed in the browser from the figures typed in its fields. Every default of those fields carries its own source, year and note (voyageDefaults, tested in voyage.test.mjs); the result is a calculation, not a figure of a source."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "country"
+    ],
+    "label": "World top-10 in",
+    "skip": [
+      "kpi-data"
+    ],
+    "reason": "A count of the commodities in which the country ranks in the top 10, over several sources and years, so it names none of them in data-src; its sub-line lists them. Each row of the country page below carries its own source and year (entry C-101 of the audit)."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "infra"
+    ],
+    "label": "Capacity",
+    "skip": [
+      "kpi-data"
+    ],
+    "reason": "A figure of an infrastructure asset: its year is its own or the month the page was read, in the tile's sub-line or in the page's source line (yearSource of lib/infra.ts). The reading-year rule of the infrastructure pages is entry C-067 of the audit; the block credit lines of those pages are left out of this item on purpose."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "infra"
+    ],
+    "label": "Production",
+    "skip": [
+      "kpi-data"
+    ],
+    "reason": "A figure of an infrastructure asset: its year is its own or the month the page was read, in the tile's sub-line or in the page's source line (yearSource of lib/infra.ts). The reading-year rule of the infrastructure pages is entry C-067 of the audit; the block credit lines of those pages are left out of this item on purpose."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "infra"
+    ],
+    "label": "Throughput",
+    "skip": [
+      "kpi-data"
+    ],
+    "reason": "A figure of an infrastructure asset: its year is its own or the month the page was read, in the tile's sub-line or in the page's source line (yearSource of lib/infra.ts). The reading-year rule of the infrastructure pages is entry C-067 of the audit; the block credit lines of those pages are left out of this item on purpose."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "infra"
+    ],
+    "label": "Depth",
+    "skip": [
+      "kpi-data"
+    ],
+    "reason": "A figure of an infrastructure asset: its year is its own or the month the page was read, in the tile's sub-line or in the page's source line (yearSource of lib/infra.ts). The reading-year rule of the infrastructure pages is entry C-067 of the audit; the block credit lines of those pages are left out of this item on purpose."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "infra"
+    ],
+    "label": "Max deadweight",
+    "skip": [
+      "kpi-data"
+    ],
+    "reason": "A figure of an infrastructure asset: its year is its own or the month the page was read, in the tile's sub-line or in the page's source line (yearSource of lib/infra.ts). The reading-year rule of the infrastructure pages is entry C-067 of the audit; the block credit lines of those pages are left out of this item on purpose."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "infra"
+    ],
+    "label": "Carries",
+    "skip": [
+      "kpi-src",
+      "kpi-data"
+    ],
+    "reason": "A fact of the asset's record, not a measured figure (its opening year, its length, the product a pipeline carries): the page's own source line names the record's source and the month it was read. The infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "infra"
+    ],
+    "label": "Length",
+    "skip": [
+      "kpi-src",
+      "kpi-data"
+    ],
+    "reason": "A fact of the asset's record, not a measured figure (its opening year, its length, the product a pipeline carries): the page's own source line names the record's source and the month it was read. The infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "kind": "page",
+    "element": "kpi",
+    "pages": [
+      "infra"
+    ],
+    "label": "Opened",
+    "skip": [
+      "kpi-src",
+      "kpi-data"
+    ],
+    "reason": "A fact of the asset's record, not a measured figure (its opening year, its length, the product a pipeline carries): the page's own source line names the record's source and the month it was read. The infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "route"
+    ],
+    "textStart": "Listed on the Baltic Exchange",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The link in the Status row of the Baltic definition, to the page where the status is read. The row's own text carries the date (\"since ...\") and the block's source line below says when the definition was read."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "chokepoint"
+    ],
+    "text": "Source: World Oil Transit Chokepoints",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The page-level credit for the passage record, printed where the page shows no PortWatch series. It names a record, not a figure: every figure of the page (the flow rows, the traffic, the limits and alternatives) carries its own source, year or date. Left as the design had it; a year here would have to choose among the several years of those figures."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "chokepoint"
+    ],
+    "text": "Source: Commodity Flows Atlas estimate (derived; method in About)",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The page-level credit for the passage record, printed where the page shows no PortWatch series. It names a record, not a figure: every figure of the page (the flow rows, the traffic, the limits and alternatives) carries its own source, year or date. Left as the design had it; a year here would have to choose among the several years of those figures. On this page the record is the atlas's own, and its estimates carry their year (2024)."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "chokepoint"
+    ],
+    "text": "Source: Panama Canal Authority fiscal-year statistics and results",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The page-level credit for the passage record, printed where the page shows no PortWatch series. It names a record, not a figure: every figure of the page (the flow rows, the traffic, the limits and alternatives) carries its own source, year or date. Left as the design had it; a year here would have to choose among the several years of those figures."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "infra"
+    ],
+    "text": "Source: Wikipedia",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The block credit line of the port-limits block of an infrastructure page (the derived class limits): the rows of the block carry the page's own limits and the infrastructure pages are entry C-067 of the audit."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "event"
+    ],
+    "textStart": "Source: ",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The block credit line of an event page, which the design leaves out on purpose: the event's own dates are on its first lines and the next line says on which day its text was checked against the source."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "commodity",
+      "lane-table"
+    ],
+    "textStart": "EIA International Energy Data, petroleum and other liquids consumption",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The definition of a demand series, printed with the table whose heading gives its years (\"World, 2005 to ...\"); it is a description, not a credit line."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "commodity",
+      "lane-table"
+    ],
+    "textHas": "ranked within each type among figures of the same kind",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The block credit line of the infrastructure lists of a commodity page: each row carries its own year or the month it was read (entries C-067 and C-028 of the audit)."
+  }
+]

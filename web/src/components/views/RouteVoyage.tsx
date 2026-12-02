@@ -11,6 +11,7 @@
 import { Fragment } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import type { Route } from '../../types';
+import { sources } from '../../lib/data';
 import { vesselClassList } from '../../lib/freight';
 import {
   FIELD_LABEL, OPTIONAL_FIELDS, emptyInputs, formatDays, formatUsd, parseField, routingOptions, voyage, voyageDefaults, voyageEligible,
@@ -63,7 +64,8 @@ function Calculator({ r, classes }: { r: Route; classes: ReturnType<typeof vesse
     setState(next);
   };
   const options = routingOptions(r);
-  const d = useMemo(() => voyageDefaults(r, state.alt, classes), [r, state.alt, classes]);
+  const edition = sources.value['eurostat-searoute'];
+  const d = useMemo(() => voyageDefaults(r, state.alt, classes, edition), [r, state.alt, classes, edition]);
   const tolls = d.canals.length > 0;
   const visible = FORM.filter((f) => f !== 'tollsUsd' || tolls);
 

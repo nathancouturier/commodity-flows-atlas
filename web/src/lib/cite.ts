@@ -67,9 +67,11 @@ function pageSources(panel: Element): { label: string; years: string[] }[] {
   for (const el of panel.querySelectorAll<HTMLElement>('[data-src], [data-srcs]')) {
     if (el.dataset.srcs) {
       try {
-        for (const [s, ys] of JSON.parse(el.dataset.srcs) as [string, string[]][]) {
-          if (!ys.length) add(sourceLabel(s));
-          for (const y of ys) add(sourceLabel(s), y);
+        // an entry may name its own page as a third item ("Wikipedia, Suezmax"): a block of pages (PagesLine) cites each page, not only its source
+        for (const [s, ys, name] of JSON.parse(el.dataset.srcs) as [string, string[], string?][]) {
+          const label = name || sourceLabel(s);
+          if (!ys.length) add(label);
+          for (const y of ys) add(label, y);
         }
       } catch {
         // a malformed attribute is left out, the rest of the page still gives its sources

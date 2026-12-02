@@ -577,7 +577,12 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   evidence; the brief names the refinery, not the berth); Taiwan's crude ports are the two named by
   its EIA brief; the Netherlands' crude ports come from the Wikipedia list of oil refineries. LNG
   rows are the terminals of the atlas's own layer (GIIGNL annual report). A row for which no page
-  was read is not added; the candidates are listed in the `UNSOURCED` tables of the three files.
+  was read is not added; the candidates are listed in the `UNSOURCED` tables of the three files. The lane page and the Route finder say once,
+  under the ports, "Port pages read in <month>" when at least one of the ports shown names a page, and nothing when every port says "no source
+  page yet". The month is the constant `PORTS_READ` of `pipeline/freight/ports.py`, written into the header of each lane file (`portsRead`). It
+  states what the three modules say of their own rows (the pages were read in that month); it does not date each row, and a row whose page was
+  read at another date would have to carry its own date. The country pages do not carry it: their ports come from the profile files, which have
+  no field for it, and they keep saying "no source page yet" port by port.
 - **Coast rules** (`COAST_RULES`, Atlas assumptions with their reason) choose a gateway from the
   other end of the pair: Russia by destination basin (Far East for East Asia, Black Sea for the
   Mediterranean, Baltic otherwise; crude for India may load on the Baltic or the Black Sea); Saudi
@@ -606,7 +611,15 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   weight. When a coast rule chose the principal port of such a lane, the lane page says so in the same sentence (`portRule` in the lane file: 181 lanes). No measured split is loaded (`pipeline/freight/splits/` is empty). Freight zones: 36, in
   `data/freight/zones.json`.
 - **Geometry**: shortest sea path on Eurostat's SeaRoute maritime network, using the `searoute`
-  package (version pinned at 1.6.0). Port coordinates come from the UN/LOCODE list bundled with the
+  package (version pinned in `pipeline/requirements-lock.txt`; the build records the version and the date of its
+  changelog in the registry). The package's changelog dates version 1.6.0 "15/03/2026" (the line is read from the
+  installed package by `pipeline/freight/routing_edition.py`, never typed); the package states no date for the network
+  itself, and credits Eurostat's SeaRoute Java library for it. The year printed with a distance is therefore the date of
+  that changelog line, a statement about the edition and not about when the sea was surveyed. The package's README
+  says: "Not for routing purposes! This library was developed to generate realistic-looking sea routes for
+  visualizations of maritime routes, not for mariners to route their ships." The atlas draws the consequence that its
+  distances and laden days are schematic and are not a transit time (the About window says "Not for navigation"); keeping
+  them and the laden days computed from them, in spite of that sentence, is a choice made without the owner, listed in `PROGRESS.md`. Port coordinates come from the UN/LOCODE list bundled with the
   package, with terminals added by hand from their pages. Always avoided: the Northwest Passage,
   and the network's lane along 50 S that no cargo ship uses between South America and Asia (every
   edge with a point south of 42 S between 55 W and 140 E). Two passages are closed to every route:
@@ -712,9 +725,45 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
 - **Laden days** are distance ÷ typical laden speed for the class (`SPEED` in
   `pipeline/freight/vessel_rules.py`): 11 kn for Capesize, Newcastlemax and VLOC; 12 kn for
   Panamax, Kamsarmax, Supramax and Ultramax; 11.5 kn for Handysize; 12.5 kn for VLCC, MR and
-  handy tankers; 13 kn for Suezmax, Aframax, LR1 and LR2; 15.5 kn for VLGCs; 12 kn for mid-size gas
-  carriers; and 17 kn for LNG carriers and container ships. These are Atlas assumptions, published
-  with each class (`vessel-classes.json`, source id `atlas`).
+  handy tankers; 13 kn for Suezmax, Aframax, LR1 and LR2; 15.5 kn for VLGCs; 17 kn for LNG carriers and
+  container ships; and 12 kn for a class that has no entry of its own, which is the default of `speed()` and today the
+  chemical tanker and the mid-size gas carrier (their 12 kn is the atlas's default, not a speed chosen for the class). These
+  are Atlas assumptions, published with each class (`vessel-classes.json`, source id `atlas`). The year printed beside the days (`at 12 kn · Atlas
+  assumption · <year>`) is the year the speed table was set (`speed.y` of the class), an Atlas assumption: it is not the year of
+  a measurement, and the route page's tile and the lane page's tile read it from the same field.
+
+  **Dating of figures.** A figure the atlas computes wears one of four labels, and the year beside it is the year of the newest
+  thing it rests on:
+  - *Atlas estimate*: computed from sources and rules (shares, tonne-miles, a tonnage from a declared value, a distance and its
+    days). The year is that of the newest input: the customs year of the tonnage; for a distance, the year of the release of the
+    SeaRoute edition, written `SeaRoute <version> · <year>` and read from the registry (section 3, "Geometry"). That year is the
+    date of the package's changelog for the version used. It does not say when the sea was surveyed.
+  - *Atlas assumption*: a value the atlas chose (the laden speed of a class, the typical port, the typical class). The year is the
+    year it was set.
+  - *Atlas convention*: a bound the atlas set so that bands neither overlap nor leave a gap. The year is the year it was set.
+  - *read YYYY*: a page that carries no date of its own, read in that year; the year is always said to be the year read.
+
+  The year of a figure is, by kind: the customs year, the marketing year, a quarter (`2Q26`), a span of days ("28 days to" a
+  date), the year of an edition, or "read YYYY". A distance whose edition has no release date prints `year not stated`, and
+  `validate-freight.mjs` refuses the registry that lacks it. The CSV of the lane table of a commodity page names the edition
+  in its `distance_source` column (the network, the version of the package and the date of its changelog, read from the
+  registry) and, for a row that has a distance, ends its `licence` cell with the registry's own text for the network, which says
+  its terms are to be confirmed; the file is offered or not by the sources of the tonnage, as before. A list of distances that has
+  no tile of its own ends with one line, `Distances: Atlas estimate · SeaRoute <version> · <year>`, read from the same registry
+  entry: the lane table, the "Routes served" of a vessel class page, the port options and the routes of a lane page and the
+  "In the Route finder" paragraph of a route page. The closing line of the Route finder names the distances (the edition) and the days
+  (the speed of the class, an Atlas assumption, and the year it was set) each with its own year. The distances of the country pages'
+  partner tables and of the passage pages' detours are not named this way: they carry the credit line of their block.
+  The closing line of the page of a route without a Baltic definition names its source with a year: the customs year of the corridor its ports,
+  class and distance were chosen from (or the last year of its history), and for the two routes of the atlas that have neither, the routing
+  edition the distance rests on (`distance on SeaRoute <version>`, with its year). The route sourced from a news item carries the date that
+  page gives as its own, in the field `pageDate` of `routes_def.json` (never the date of an event its notes tell), which a test compares
+  with the page's quoted date.
+  On a vessel class page the size band, the typical size and the standard vessel of a class each print a year, or, where their page
+  carries no date of its own (a Wikipedia article, a service page of the Baltic Exchange), `read YYYY`, and the source line under the
+  band and the standard vessel says the month ("read November 2026"). The Baltic's Guide to Market Benchmarks, a page that states its own
+  date (the ship manager's page says "Updated 22. Feb 2024": its figures print 2024), a version of an article ("version of 2025 read
+  in November 2026" keeps 2025) and an Atlas convention keep their year (section 4).
 - **Generated corridors** (`pipeline/freight/generated_routes.py`, called by `build_freight.py`). The 133 hand-written
   routes name 43.5% of the 8,298 Mt of 2024 seaborne tonnes of the 71 customs groups. For the rest, the pairs table
   is grouped, for each group, into corridors: the freight zone of the typical loading port and the zone of the typical
@@ -887,10 +936,12 @@ What each field starts from. Every default has its source and its year beside it
 and the atlas does not supply starts empty.
 - Cargo, t: the parcel of the benchmark definition, when the definition gives it in tonnes (source and year of the definition;
   the smaller one, and the line says so, when the definition allows two sizes, as C5 does); else empty (a route whose definition gives the capacity of its carrier, not a cargo, has none).
-- Laden distance, nm: the distance of the routing chosen, as the Distance tile shows it (the SeaRoute network, no year). The
+- Laden distance, nm: the distance of the routing chosen, as the Distance tile shows it (the SeaRoute network, with the year of
+  its edition, as on the tile). The
   routing is the main one or an alternative that has a distance of its own; the parallel passages listed beside a route have
   none and are not offered. The distance is shown, not typed.
-- Ballast distance, nm: the laden distance of the routing chosen, an Atlas estimate (source id `atlas`, no year): the ship is
+- Ballast distance, nm: the laden distance of the routing chosen, an Atlas estimate (source id `atlas`, with the year of the
+  edition of the laden distance): the ship is
   taken to return in ballast by the same routing. The benchmark definitions give no ballast leg. It is wrong for a backhaul and
   differs from the Baltic's own time-charter equivalent, which counts a ballast leg from a named starting place to the loading
   port. The visitor types another distance, or 0.
@@ -1022,12 +1073,40 @@ vessel). The standard vessel gives the figures of the Baltic Exchange's standard
 for dry bulk from its dry services page, for tankers and gas carriers from its Guide to Market Benchmarks (version
 7.09, December 2025), stated as facts in the atlas's words with a link to the page (the Baltic Exchange's site terms
 restrict copying; see the `baltic` entry of DATA_SOURCES.md). The Suezmax adds the beam of Wikipedia's typical ship;
-the VLOC, which has no Baltic standard vessel, shows the typical ship of its Wikipedia article. Laden days use the assumed laden service speed of the class, not the
+the VLOC, which has no Baltic standard vessel, shows the typical ship of its Wikipedia article. A size band, a typical size or a typical
+ship taken from a page that carries no date (a Wikipedia article, the dry, gas and chemical service pages of the Baltic Exchange) is labelled
+"read YYYY", the year the page was read, never the year of the figure: its record in `vessel_classes.json` carries the month (`read`,
+`typicalRead`) and no year, and a test holds the rule (a page record whose own note says "read in <Month YYYY>" has the month, no other record
+does). The Baltic's Guide to Market Benchmarks keeps the year of the guide, the ship manager's page the year it says it was updated (2024), the
+version of an article its year, and an Atlas convention the year it was set. Every saved copy of a page that a record calls undated was opened for a
+visible date of publication or update: the Baltic Exchange's service pages show none (the saved copies of 23 November 2026), a Wikipedia article carries no date of its own and is
+labelled "read <month year>", the month the atlas read it (a rule of the atlas, listed under "Choices made without the owner" in PROGRESS.md). Laden days use the assumed laden service speed of the class, not the
 standard vessel's speed; the voyage calculator of the route pages takes the standard vessel's speed with its fuel figure ("Voyage calculator" in section 3). A class page lists the routes of its class, ended benchmarks last, then, under "Also served
 by", routes of another class that it also serves (the Kamsarmax benchmarks on the Panamax page, the palm oil route on
 the chemical tanker page); choosing a class in the side panel shows both. The world fleet is UNCTADstat's count by ship type
 (oil tankers, bulk carriers, container ships), rebuilt by `pipeline/freight/fleet.py`: it covers every ship of the
 type, not one commercial class, whose fleet, age and orderbook are not published for free.
+
+Constraints and canals. Each statement of the "Constraints" and "Canals" blocks of a class page has the page it rests on, linked at its own
+address, with the date that page carries or the month it was read: the EIA's Today in Energy article carries its date, the Panama Canal Authority's
+release of the Neopanamax draft carries its date, the ship manager's page says when it was updated ("updated 22 February 2024"), a Wikipedia article
+or a service page of the Baltic Exchange carries none and is "read <month year>", and the Baltic's Guide to Market Benchmarks keeps the year of the guide. A figure is kept only when a page that was read
+holds it, in that page's own numbers and terms (a draft of 66 feet is 20.1 m: the EIA article gives the feet, Wikipedia's Suezmax article the metres and the
+wetted section; the Neopanamax draft is the Authority's 15.24 m, where Wikipedia's Panamax article rounds it to 15.2 m; the Panamax article gives 32.3 m as the
+greatest width of a ship in the original locks and 51.25 m as the greatest beam of a New Panamax ship, so a statement says "wider than the greatest width of a
+ship in the original locks", never that a ship is wider than the locks, which are 33.5 m and 55 m wide); a statement that no page read
+supports is not published, and a page is never cited for a figure it lacks. The statements that say how the Atlas rules treat a class (the classes
+barred from a canal when laden, and the others, which transit) are the atlas's own: the source line names them "Atlas rules", with the year the
+rules were set, and a test compares each text with the lists of classes barred from the Panama and Suez canals in `pipeline/freight/routing.py`
+(`NO_PANAMA`, `NO_SUEZ`); a class whose canal text is "No restriction applied by the Atlas rules" has no source line for that canal. The rules
+apply nothing else to the two canals (the draught rule of `vessel_rules.py` is for straits, and `CAPE_PREFERRED` only chooses the Cape of Good Hope
+when it costs no more than `CAPE_MAX_EXTRA_DAYS` more days), so no text says that the Atlas compares a ship with a canal's limit: where a text puts a ship's size beside a
+limit, both figures are the pages' and the source lines are theirs. Every
+statement that rests on a page has the passage it rests on quoted, word for word, in
+`pipeline/tests/fixtures/vessel_statements_quotations.json`, and a test holds each figure of the statement to its quotation. The comparison of each
+quotation with its saved page runs only on the machine that holds the saved pages (they are not in the repository), so on GitHub's machines it is skipped:
+there the test holds the figures to the quotations and the Baltic's quotations to the route definitions, and the quotations are compared with the pages by
+hand, at the January reading of the pages (`docs/UPDATING.md`).
 
 ## 5. Shares
 
@@ -1110,7 +1189,7 @@ type, not one commercial class, whose fleet, age and orderbook are not published
     **The note of a ship type** is written once on the passage record (`typeNotes` of `chokepoints.json`, one object by ship type that has
     something to say: the 'at least' sum of the type, PortWatch's volume of the year and its best year, the regime of the cap, the number of groups of
     the type and of those that the cap cuts, a line `line` and its reason `n`), and not in the note of each estimate, where it had been repeated (the same
-    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and was 728,891 at the eleventh release; the weekly job, which rewrites its headline figures, moves the size by a few bytes). The passage page prints the line above the
+    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and was 737,558 at the twelfth release; the weekly job, which rewrites its headline figures, moves the size by a few bytes). The passage page prints the line above the
     list of estimates, and the reason folds. A type has a note where its 'at least' tonnage is above PortWatch's volume of the year, or from 85% of it. PortWatch's
     volume is an estimate made from ship movements, and the atlas's groups are not all the cargo these ships carry: where the atlas's own sum is above it, the ports,
     routes or ship types the atlas assumes probably overstate the passage (Bosphorus and Gibraltar dry bulk, Torres Strait tankers: 207 against 203 Mt, 394 against 384 Mt,
@@ -1158,6 +1237,21 @@ type, not one commercial class, whose fleet, age and orderbook are not published
     in 2024, 1.24 for Suez and 1.37 for Bab el-Mandeb (where the atlas keeps the normal itinerary). The ratio is read from EIA's file
     (`raw/eia/INTL.txt`) when it is on the machine and kept, with the file's name and date, in `pipeline/cache/eia_barrels_per_tonne.json`,
     which the builder reads when the file is not there: these findings are the same on every machine.
+  - **The EIA's quarterly flows through four passages** (Hormuz, Suez, Bab el-Mandeb, the Cape of Good Hope; the rows of `shares` of
+    `data/freight/chokepoints.json` whose source is `eia-steo-security`) are the cells of Table 2 of the EIA's own "Global Energy
+    Security Data", the supplement released on 16 November 2026 to the Short-Term Energy Outlook of 10 November. The page is read by
+    hand with `pipeline/freight/read_eia_security.py` (the robots file first; nothing is scheduled) into
+    `pipeline/cache/eia_steo_security.json`, and `build_freight.py` copies each cell into its row from that cache: no figure of these
+    rows is typed, and the build stops if a cell is missing. The reader checks the whole of Tables 2 and 4 and the cache keeps only the
+    cells the rows and the sentences of two events use, so that the tracked file holds no more
+    of the tables than the site shows. Each of the four passages shows the quarters 2Q26 and 3Q26 of the table, the latest it holds, and the
+    page tags the latest quarter of a passage "latest"; the Hormuz page also shows 4Q25, which is the atlas's own choice of the last full quarter
+    before the strikes of 28 February 2026, said so in its note ("Atlas note"), not the EIA's label. The Suez row is the EIA's "Suez Canal and SUMED Pipeline", the canal and
+    the pipeline together. The EIA writes that tanker tracking data for the 2026 volumes of Hormuz "are being revised frequently";
+    the rows of 2026 say so. The table's source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the
+    EIA's own analysis, and the page says that the data rest on information that ships broadcast through AIS signals: the atlas
+    publishes the EIA's quarterly totals through a passage, no vessel position, and the registry entry says that no page read settles
+    whether these totals may be redistributed, so no download of them is offered.
   - 2024 examples: Hormuz crude oil at least 27.2% (509 Mt) and up to 40.1% (751 Mt, not capped: it is under PortWatch's 915 Mt of tankers; Saudi
     crude for westbound buyers and Emirati crude may load outside the strait); Hormuz LPG 31.3% (32.3% in the released file: its 40.6 Mt are the same, the seaborne LPG total grows by 3.8 Mt);
     Malacca crude 31.0% to 41.9%.
@@ -1172,6 +1266,30 @@ type, not one commercial class, whose fleet, age and orderbook are not published
   counts"); the counts are aggregated, no vessel position or track is used. PortWatch counts the Oresund but not the Great Belt, so the Danish Straits series is
   labelled as Oresund only; it has no counter for the Singapore Strait or for Cape Horn, whose
   page shows the Magellan Strait counter under its own name.
+- **Physical limits and alternatives of a passage** (`limits` and `alternatives` of `pipeline/freight/chokepoints.json`, copied into
+  `data/freight/chokepoints.json`). Each sentence of the limits has a page and a date: the block "Physical limits" of the page lists its
+  pages (`limitsSrc`), each linked at its own address and followed by the date the page carries ("published", "updated") or, for a page
+  that carries none, the month it was read ("read November 2026"); the figures of an alternative's note are listed the same way under
+  its box (`src`). The EIA's chokepoints page is dated by the date it gives for itself (`pageUpdated` of its registry entry, which the
+  monthly release watcher also reads), the 2014 Today in Energy article by its publication date, a Wikipedia article by the month it was
+  read. A sentence that no page read supports is not published: the sentences of this block that the EIA's page does not hold (the
+  Omani traffic separation scheme, the Suez draft and lightering, the width of Bab el-Mandeb, the daylight rule of the Bosporus) were
+  removed or re-sourced to the page that does hold them, and an instruction addressed to the visitor is never a limit. A depth that a
+  page gives for a channel is shown as a depth, not as a draught limit, unless the page says so. The capacities of the pipelines of the
+  atlas's own layer are the layer's stated capacities (the infobox of each Wikipedia article, with the month read); the EIA's figure
+  for the two Hormuz pipelines together is shown beside them, and the two are neither added nor reconciled: the note says that the capacities are each
+  pipeline's stated capacity, that the EIA's figure is for the two together, and that its page cites a Middle East Economic Survey article (22 March 2024)
+  and Vortexa tanker tracking for it (its endnote 9) without saying how it is derived (the EIA's page gives no capacity for either pipeline alone). The Neopanamax draft of the Panama page is the Panama Canal Authority's 15.24 m, as on the vessel pages,
+  with its release of 14 June 2021; Wikipedia gives the beam and the effect of the lake. The Bab el-Mandeb block gives the widths and depths that the article gives for the two
+  channels either side of Perim; the article's "two 2-mile-wide channels" for tanker traffic, which it does not tie to them, is not published. The `summary` that opens each passage page says only what a page
+  says: each of its sentences is kept with its page in `pipeline/tests/fixtures/chokepoint_summaries_quotations.json` and the pages are printed under it
+  (`summarySrc`); a passage that no page read describes says that it is one of the 28 that IMF PortWatch counts. The passage of the page
+  that each sentence of a `limits` text or of an alternative's note rests on is kept word for word, with its page, in
+  `pipeline/tests/fixtures/chokepoint_limits_quotations.json`, and a test holds each figure of the text to its quotation. A sentence that
+  rests on a Wikipedia article restates the article's fact in the atlas's own words (the article is under CC BY-SA 4.0: see `NOTICE.md`): a test holds that
+  it shares no run of more than five words with its passage, nor with the saved article where the article is on the machine; the sentences of the EIA's
+  pages, which are public domain, may stay as the page words them. The pages are read by hand each January with the Baltic figures (`docs/UPDATING.md`); no
+  encyclopaedia page is watched.
 - **Incremental update of the traffic**: the weekly job keeps the daily table as a working file,
   `pipeline/cache/portwatch/daily_<year>.csv.gz`, which is **not in git** (the atlas publishes only its
   own weekly averages and comparisons: NOTICE.md, "IMF PortWatch"). On GitHub the job restores it at its
@@ -2872,8 +2990,9 @@ module, and the same test reads this section and fails if a number written here 
   legend or in the hover (for the four pairs of a lane and a pipeline the word is in the hover of the pipeline only, because
   the legend does not key the colours of the pipelines). `place`: the marks are not drawn where each other is: the
   products pipeline lies on land and a Tankers route at sea, except at the pipeline's Houston end, where 12 hand-written routes (8 of them Tankers
-  routes) come within 11 km of the line, and so do the generated corridors that the yearly build draws there (their number
-  depends on that build), and none does anywhere else along it (read from `data/freight/routes.geo.json`
+  routes) come within 11 km of the line and none does anywhere else along it, and except where a generated corridor, which the yearly build
+  draws (their number depends on that build), comes within 11 km of the line: it does so only
+  within 30 km of one of its own two ends and never runs along it (read from `data/freight/routes.geo.json`
   and the line of the pipeline; there the hover of the pipeline names it and the hover of a route gives its name and its vessel
   class, so the two are told apart by the word and not by the place); the freight cyan rings the opened asset and colours no
   line; and the alert colour is drawn on no map mark. A `dash` or `glyph` cue is backed by a test of

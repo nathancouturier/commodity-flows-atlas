@@ -357,6 +357,8 @@ export default function CountryView({ id }: { id: string }) {
             sub={`${topExp.label ?? commodityMeta(topExp.k)?.name ?? topExp.k} · of the atlas's commodities · ${shortSource(topExp.usdS ?? topExp.s)} ${topExp.usdY ?? topExp.y}`}
             title={`The largest export among the atlas's commodities, by customs value (${sourceLabel(topExp.usdS ?? topExp.s)} · ${topExp.usdY ?? topExp.y})`}
             note={missNote ?? topExp.warn}
+            s={topExp.usdS ?? topExp.s}
+            y={topExp.usdY ?? topExp.y}
           />
         )}
         {allGoods && (
@@ -367,6 +369,8 @@ export default function CountryView({ id }: { id: string }) {
             title={`The largest four-digit HS heading of the country's merchandise exports, every chapter (${sourceLabel(p.basket!.s)} · ${p.basket!.y})`}
             note={missNote}
             span={top10 > 0 && pubs.length > 0 && !!topExp}
+            s={p.basket!.s}
+            y={p.basket!.y}
           />
         )}
       </div>

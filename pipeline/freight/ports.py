@@ -235,6 +235,12 @@ Option = namedtuple("Option", "load discharge w")
 Assignment = namedtuple("Assignment", "main options basis rule", defaults=(None,))
 ROLES = ("load", "discharge", "both")
 MODULES = ("food", "coasts", "energy")  # merge order: for one country, rows of food come first, then coasts, then energy
+# The month the pages named in the gateway tables were read: the three modules state it themselves (food.py and coasts.py "each
+# page was read on 22 November 2026", the passes of 23 and 24 November in coasts.py and food.py, energy.py "read in November 2026").
+# It is written into the header of every lane file (`portsRead`) and printed once, never per port. A row whose page was read at
+# another date would have to carry its own date; none does. Change it by hand when the pages are read again, with the modules'
+# statements, then run build_lanes.py (docs/UPDATING.md).
+PORTS_READ = "2026-11"
 
 G = {}          # iso3 -> [Gw]
 ZONES = {}      # zone id -> name

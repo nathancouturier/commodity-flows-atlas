@@ -3,8 +3,11 @@ segment follow each other, the lane rules name classes that exist, and the world
 
     python -m unittest discover -s pipeline/tests -p "test_vessel_classes.py"
 """
+import decimal
+import html
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -13,6 +16,8 @@ FREIGHT = os.path.join(ROOT, "pipeline", "freight")
 sys.path.insert(0, FREIGHT)
 import fleet  # noqa: E402
 import vessel_rules as VR  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
+from shared_text_runs import MAX_SHARED, longest_shared_run  # noqa: E402
 
 
 def load(*p):
@@ -22,6 +27,35 @@ def load(*p):
 
 CLASSES = {c["id"]: c for c in load("pipeline", "freight", "vessel_classes.json")}
 SOURCES = {s["id"]: s for s in load("data", "sources.json")}
+
+MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+READ_IN = re.compile(r"read in ((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4})")
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+# registry ids of pages that carry no date of their own, and the address of the Baltic Exchange's service pages (the registry entry `baltic` also
+# covers its Guide to Market Benchmarks, which carries a date): the year printed with a figure from one of them is the year it was read. The ship
+# manager's page (Wilhelmsen) says "Updated 22. Feb 2024": it is dated, and prints that year.
+PAGE_SOURCES = {"wikipedia", "wikipedia-vessel-classes"}
+BALTIC_SERVICE_PAGES = "https://www.balticexchange.com/en/data-services/market-information0/"
+
+
+def carries_no_date(source, url):
+    return source in PAGE_SOURCES or bool(url and url.startswith(BALTIC_SERVICE_PAGES))
+
+
+
+def one_year_or_read(test, rec, y, read, where):
+    """A figure carries exactly one of a year (an integer) and the month its page was read (YYYY-MM)."""
+    test.assertNotEqual(y in rec, read in rec, f"{where}: exactly one of {y} and {read}")
+    if y in rec:
+        test.assertIsInstance(rec[y], int, where)
+    else:
+        test.assertRegex(rec[read], MONTH, where)
+
+
+def months_read(*texts):
+    """The months ("2026-11") that a text says a page was read in ("read in November 2026")."""
+    return {f"{y}-{MONTHS.index(m) + 1:02d}" for t in texts for m, y in (x.split() for x in READ_IN.findall(t or ""))}
+
 
 # size steps of a segment, smallest first: each band ends where the next starts (classes defined by a port or a cargo,
 # Newcastlemax, LR2 and the chemical tanker, sit inside these steps on purpose and are checked apart)
@@ -34,10 +68,10 @@ class Bands(unittest.TestCase):
         for cid, c in CLASSES.items():
             z = c["size"]
             self.assertIn(z["s"], SOURCES, cid)
-            self.assertIsInstance(z["y"], int, cid)
+            one_year_or_read(self, z, "y", "read", f"{cid} size")
             self.assertTrue(z["n"], cid)
             self.assertIn(z["typicalS"], SOURCES, cid)
-            self.assertIsInstance(z["typicalY"], int, cid)
+            one_year_or_read(self, z, "typicalY", "typicalRead", f"{cid} typical size")
             self.assertLessEqual(z["min"], z["typical"], cid)
             self.assertLessEqual(z["typical"], z["max"], cid)
             if z["s"] == "wikipedia":
@@ -75,7 +109,10 @@ class StandardVessel(unittest.TestCase):
             if not s:
                 continue
             self.assertIn(s["s"], SOURCES, cid)
-            self.assertIsInstance(s["y"], int, cid)
+            one_year_or_read(self, s, "y", "read", f"{cid} standard vessel")
+            if "speed" in s or "cons" in s:
+                # the calculator's standard vessel has a year or the month its page was read, and prints "read 2026" for the month (lib/voyage.ts)
+                self.assertTrue(isinstance(s.get("y"), int) or re.fullmatch(MONTH, s.get("read", "")), cid)
             self.assertTrue(s["n"] and s["url"], cid)
             for k in ("dwt", "loa", "beam", "draught", "cubic"):
                 if k in s:
@@ -129,7 +166,7 @@ class StandardVessel(unittest.TestCase):
                 continue
             for phrase in ("non-scrubber", "salt-water", "maximum age", "bale", "cranes", "the page also gives"):
                 self.assertNotIn(phrase, s["n"], cid)
-            self.assertLessEqual(len(s["n"]), 220, cid)
+            self.assertLessEqual(len(s["n"]), 240, cid)  # one sentence of the atlas's own, with the month the page was read
         for sid in ("baltic", "baltic-circulars"):
             lic = SOURCES[sid]["licence"]
             self.assertIn("without the prior written consent of the Baltic", lic, sid)
@@ -138,6 +175,502 @@ class StandardVessel(unittest.TestCase):
                 self.assertIn(w, lic, sid)
             self.assertNotIn("verdict", lic, sid)
             self.assertNotIn("owner", lic, sid)
+
+
+class TheYearOfAFigure(unittest.TestCase):
+    """A figure whose page carries no date is printed with the month the atlas read it ("read 2026"), never with a year: a record whose page
+    is one that carries no date (a Wikipedia article, a service page of the Baltic Exchange) says in its own note "read in <Month YYYY>" and has
+    `read`, no other record does. The Baltic's Guide to Market Benchmarks keeps its year (the guide carries its date), the ship manager's page the
+    year it says it was updated, an Atlas convention the year it was set, and a version of 2025 read in 2026 keeps 2025."""
+
+    def records(self):
+        """(class id, group, source id, record, y key, read key, the text of the class that says when the page was read, the page's address)."""
+        out = []
+        for cid, c in CLASSES.items():
+            z, std = c["size"], c.get("std")
+            out.append((cid, "size", z["s"], z, "y", "read", z.get("n"), z.get("url")))
+            # the note of the size band names the page of the typical size when that page is not the band's own
+            out.append((cid, "typical size", z["typicalS"], z, "typicalY", "typicalRead", z.get("n"), z.get("typicalUrl")))
+            if std:
+                out.append((cid, "std", std["s"], std, "y", "read", std.get("n"), std.get("url")))
+        return out
+
+    def test_a_record_with_read_has_a_note_that_says_when_the_page_was_read(self):
+        n = 0
+        for cid, group, s, rec, y, read, text, url in self.records():
+            if read not in rec:
+                continue
+            n += 1
+            self.assertTrue(carries_no_date(s, url), (cid, group))
+            self.assertNotIn(y, rec, (cid, group))  # a reading year is not kept beside the month: it would be printed as a year
+            self.assertIn(rec[read], months_read(text), (cid, group, rec[read]))
+        self.assertGreater(n, 0)
+
+    def test_every_record_of_a_page_with_no_date_says_when_it_was_read_and_has_read_and_no_other_record_does(self):
+        for cid, group, s, rec, y, read, text, url in self.records():
+            version = group == "size" and re.search(r"version of (\d{4}) read in", rec["n"])
+            expect = carries_no_date(s, url) and not version
+            if expect:
+                self.assertTrue(months_read(text), (cid, group, "a page that carries no date says when it was read"))
+            self.assertEqual(read in rec, expect, (cid, group, s))
+            if version:  # the year of the version, not the year it was read
+                self.assertEqual(rec[y], int(version.group(1)), (cid, group))
+
+    def test_a_typical_size_from_a_baltic_service_page_is_named_in_the_size_note_with_the_month_the_page_was_read(self):
+        n = 0
+        for cid, c in CLASSES.items():
+            z = c["size"]
+            if not (z.get("typicalUrl") or "").startswith(BALTIC_SERVICE_PAGES):
+                continue
+            n += 1
+            m = re.search(r"services page, read in ((?:%s) \d{4})" % "|".join(MONTHS), z["n"])
+            self.assertTrue(m, (cid, "the size note names the service page of the typical size and when it was read"))
+            self.assertEqual(z["typicalRead"], months_read(m.group(0)).pop(), cid)
+        self.assertGreater(n, 4)
+
+    def test_the_guide_the_ship_manager_and_the_atlas_keep_a_year(self):
+        kept = [(cid, group) for cid, group, s, rec, y, read, text, url in self.records() if not carries_no_date(s, url)]
+        self.assertGreater(len(kept), 20)
+        for cid, group, s, rec, y, read, text, url in self.records():
+            if not carries_no_date(s, url):
+                self.assertIsInstance(rec[y], int, (cid, group))
+                self.assertNotIn(read, rec, (cid, group))
+        # the Baltic Capesize vessel's page is read, not dated: its figures print "read 2026" (the date of the change is a route record's, below)
+        std = CLASSES["capesize"]["std"]
+        self.assertEqual((std["s"], std.get("read"), "y" in std), ("baltic", "2026-11", False))
+        # the Wilhelmsen page says when it was updated, and the guide the year of its version
+        self.assertEqual(CLASSES["vlgc"]["size"]["y"], 2024)
+        self.assertEqual(CLASSES["vlgc"]["std"]["y"], 2025)
+
+    def test_the_date_a_note_gives_for_a_baltic_vessel_is_held_by_a_route_record(self):
+        """The Capesize note says the vessel moved on 2 Jan 2026. That date is on none of the saved Baltic pages: it is the date the route records
+        give for the Baltic's C5TC index (data/freight/routes.json, `since`), which the test reads."""
+        m = re.search(r"effective (\d{1,2}) ([A-Z][a-z]{2}) (\d{4})", CLASSES["capesize"]["notes"])
+        self.assertTrue(m)
+        iso = f"{m.group(3)}-{[x[:3] for x in MONTHS].index(m.group(2)) + 1:02d}-{int(m.group(1)):02d}"
+        held = [i for r in load("data", "freight", "routes.json") for i in (r.get("definition") or {}).get("index") or [] if i.get("since") == iso]
+        self.assertTrue(held, f"no index of a route record has since {iso}")
+
+    def test_the_published_file_carries_the_same_years_and_months(self):
+        built = {c["id"]: c for c in load("data", "freight", "vessel-classes.json")}
+        for cid, c in CLASSES.items():
+            for k in ("y", "read", "typicalY", "typicalRead"):
+                self.assertEqual(built[cid]["size"].get(k), c["size"].get(k), (cid, k))
+            for k in ("y", "read"):
+                self.assertEqual((built[cid].get("std") or {}).get(k), (c.get("std") or {}).get(k), (cid, "std", k))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# The statements of the constraints and canals blocks: each rests on a page that is named with the date it carries or the
+# month it was read, or says how the Atlas rules treat the class (source `atlas`, label "Atlas rules").
+
+QUOTATIONS = load("pipeline", "tests", "fixtures", "vessel_statements_quotations.json")["quotations"]
+SAVED_IN = [os.path.join("/tmp/claude-0/audit/work", d) for d in
+            ("review/GE2/wp", "VC1/wp", "VC1/pages", "review/GVC1/pages", "7A/C111/dl", "CF8/pca")]
+DATE_FIELDS = ("y", "published", "updated", "read")
+ISO_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ROUTE_CODE = re.compile(r"\b[A-Z]{2,4}\d+(?:_\d+)?\b")
+
+
+def statements(cid):
+    """(field, index, text, pages) of every statement of a class's two blocks."""
+    c = CLASSES[cid]
+    for i, text in enumerate(c["constraints"]):
+        yield "constraints", i, text, c.get("constraintsSrc") or []
+    for canal in ("suez", "panama"):
+        yield f"canals.{canal}", 0, c["canals"][canal], (c.get("canalsSrc") or {}).get(canal) or []
+
+
+def figures(text):
+    """The numbers of a statement (a route code such as TC20 is a name, not a figure), without their thousands commas."""
+    nums = re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d{3})", "", ROUTE_CODE.sub("", text)))
+    return {format(decimal.Decimal(n).normalize(), "f") for n in nums}
+
+
+def squash(s):
+    return re.sub(r"\s+", "", s.replace("\xa0", " ").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"'))
+
+
+def saved_path(names):
+    for n in names:
+        for d in SAVED_IN:
+            p = os.path.join(d, n)
+            if os.path.isfile(p):
+                return p
+    return None
+
+
+def saved_page(names):
+    p = saved_path(names)
+    if p is None:
+        return None
+    with open(p, encoding="utf-8") as f:
+        t = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", "", f.read())
+    return squash(html.unescape(re.sub(r"<[^>]+>", "", t)))
+
+
+def routing_set(name):
+    """A set of class ids of routing.py (read from its text: importing the module loads the routing network)."""
+    with open(os.path.join(FREIGHT, "routing.py"), encoding="utf-8") as f:
+        m = re.search(rf"^{name} = \{{([^}}]*)\}}", f.read(), re.M)
+    return set(re.findall(r'"([a-z-]+)"', m.group(1)))
+
+
+def date_of(p):
+    return next((k, p[k]) for k in DATE_FIELDS if k in p)
+
+
+class TheStatementsOfTheBlocks(unittest.TestCase):
+    def pages(self):
+        for cid, c in CLASSES.items():
+            for p in c.get("constraintsSrc") or []:
+                yield cid, "constraintsSrc", p
+            for canal, ps in (c.get("canalsSrc") or {}).items():
+                for p in ps:
+                    yield cid, f"canalsSrc.{canal}", p
+
+    def test_a_block_that_says_something_has_its_pages_and_a_canal_with_no_restriction_has_none(self):
+        for cid, c in CLASSES.items():
+            if c["constraints"]:
+                self.assertTrue(c.get("constraintsSrc"), f"{cid}: a statement without a page is not published")
+            else:
+                self.assertNotIn("constraintsSrc", c, cid)
+            src = c.get("canalsSrc") or {}
+            self.assertLessEqual(set(src), {"suez", "panama"}, cid)
+            for canal in ("suez", "panama"):
+                if c["canals"][canal].startswith("No restriction"):
+                    self.assertNotIn(canal, src, f"{cid}: {canal} says no restriction is applied and needs no page")
+                else:
+                    self.assertTrue(src.get(canal), f"{cid}: canals.{canal} is a limit or a rule and has no page")
+
+    def test_every_page_has_a_registry_id_an_address_and_exactly_one_date_and_the_atlas_page_is_the_registrys(self):
+        n = 0
+        for cid, where, p in self.pages():
+            n += 1
+            at = (cid, where, p.get("label"))
+            self.assertIn(p["s"], SOURCES, at)
+            self.assertTrue(p["url"].startswith("https://"), at)
+            given = [k for k in DATE_FIELDS if k in p]
+            self.assertEqual(len(given), 1, f"{at}: exactly one of y, published, updated and read")
+            k, v = date_of(p)
+            if k == "y":
+                self.assertIsInstance(v, int, at)
+            elif k == "read":
+                self.assertRegex(v, MONTH, at)
+            else:
+                self.assertRegex(v, ISO_DAY, at)
+            if p["s"] == "atlas":
+                self.assertEqual(p["label"], "Atlas rules", at)
+                self.assertEqual(p["url"], SOURCES["atlas"]["url"], at)
+        self.assertGreater(n, 60)
+
+    def test_a_page_that_carries_no_date_has_the_month_it_was_read_and_no_other_page_has_it(self):
+        for cid, where, p in self.pages():
+            self.assertEqual("read" in p, carries_no_date(p["s"], p["url"]), (cid, where, p["url"]))
+
+    def test_a_page_that_says_when_it_was_updated_has_that_date_in_every_record_that_rests_on_it(self):
+        """The Wilhelmsen page shows "Updated 22. Feb 2024": its pages say `updated`, its size bands print that year, its quotations carry the date, and
+        the saved copy (when this machine holds it) shows it."""
+        url = "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management"
+        dates = {p["updated"] for cid, where, p in self.pages() if p["url"] == url}
+        self.assertEqual(len(dates), 1, dates)
+        iso = dates.pop()
+        for cid, where, p in self.pages():
+            if p["url"] == url:
+                self.assertEqual(list(set(DATE_FIELDS) & set(p)), ["updated"], (cid, where))
+        sized = [cid for cid, c in CLASSES.items() if c["size"].get("url") == url]
+        self.assertTrue(sized)
+        for cid in sized:
+            self.assertEqual(CLASSES[cid]["size"]["y"], int(iso[:4]), cid)
+        for q in QUOTATIONS:
+            if q["address"] == url:
+                self.assertEqual(q["updated"], iso, q["class"])
+        for names in (["wilhelmsen.html"],):
+            path = saved_path(names)
+            if path:
+                with open(path, encoding="utf-8") as f:
+                    self.assertIn(f'datetime="{iso}"', f.read())
+
+    def test_a_quotation_of_a_dated_page_quotes_the_date_the_page_shows(self):
+        n = 0
+        for q in QUOTATIONS:
+            if "published" in q or "updated" in q:
+                n += 1
+                self.assertTrue(q.get("dateQuotation"), (q["class"], q["field"], q["address"]))
+                page = saved_page(q["saved"]) if "saved" in q else None
+                if page is not None:
+                    self.assertIn(squash(q["dateQuotation"]), page, (q["class"], q["address"]))
+        self.assertGreater(n, 5)
+
+    def test_the_published_file_carries_the_same_statements_and_pages(self):
+        built = {c["id"]: c for c in load("data", "freight", "vessel-classes.json")}
+        for cid, c in CLASSES.items():
+            for k in ("constraints", "constraintsSrc", "canals", "canalsSrc"):
+                self.assertEqual(built[cid].get(k), c.get(k), (cid, k))
+
+    def test_a_class_the_rules_bar_from_a_canal_says_so_and_no_other_class_does(self):
+        barred = {"panama": routing_set("NO_PANAMA"), "suez": routing_set("NO_SUEZ")}
+        self.assertTrue(barred["panama"] and barred["suez"])
+        for cid, c in CLASSES.items():
+            for canal in ("suez", "panama"):
+                says = c["canals"][canal].startswith("Does not transit laden")
+                self.assertEqual(says, cid in barred[canal], f"{cid}: {canal}: the text and the rule (routing.py) agree")
+                if cid not in barred[canal]:
+                    self.assertNotRegex(c["canals"][canal], r"(?i)cannot|does not transit|too wide", (cid, canal))
+
+    def test_no_statement_tells_the_visitor_what_to_do(self):
+        for cid in CLASSES:
+            for field, i, text, pages in statements(cid):
+                self.assertNotRegex(text, r"(?i)\b(verify|check)\b ", (cid, field, text))
+
+    def test_a_sentence_about_the_atlas_rules_says_only_what_the_code_applies_to_the_class(self):
+        """Every statement with a page "Atlas rules" says "Does not transit laden", "Transits laden" or that no restriction (no draught limit) is
+        applied, and the code agrees: routing.py bars the classes of NO_PANAMA and NO_SUEZ and no other from a canal, and the draught rule of
+        vessel_rules.py names straits, never a canal. No statement says that the Atlas compares or checks a ship against a limit."""
+        barred = {"panama": routing_set("NO_PANAMA"), "suez": routing_set("NO_SUEZ")}
+        n = 0
+        for cid, c in CLASSES.items():
+            self.assertFalse({"panama", "suez"} & set(VR.avoids(cid)), f"{cid}: the draught rule is for straits")
+            for field, i, text, pages in statements(cid):
+                self.assertNotRegex(text, r"(?i)\bThe Atlas (compares|checks|tests|calculates|computes)\b", (cid, field, text))
+                if not field.startswith("canals."):
+                    self.assertNotIn("atlas", [p["s"] for p in pages], (cid, field))
+                    continue
+                canal = field.split(".")[1]
+                none = re.search(r"(?i)no restriction applied by the Atlas rules|the Atlas rules apply no draught limit", text)
+                bars = text.startswith("Does not transit laden")
+                if any(p["s"] == "atlas" for p in pages):
+                    n += 1
+                    self.assertTrue(none or bars or text.startswith("Transits laden"), (cid, field, text))
+                if none:
+                    self.assertNotIn(cid, barred[canal], f"{cid}: {canal}: the text says no restriction, the rules bar the class")
+                if text.startswith("Transits laden"):
+                    self.assertNotIn(cid, barred[canal], (cid, canal))
+        self.assertGreater(n, 30)
+
+    def test_no_statement_gives_the_limit_of_a_ship_to_a_lock(self):
+        """The Panamax article gives 32.3 m as the greatest width of a ship in the original locks and 51.25 m as the greatest beam of a New Panamax
+        ship; the locks themselves are wider (33.5 m and 55 m). A statement never says that a ship is wider than the locks, or that a lock has a beam."""
+        for cid in CLASSES:
+            for field, i, text, pages in statements(cid):
+                self.assertNotRegex(text, r"(?i)(original|Neopanamax|New Panamax) locks \(\d", (cid, field, text))
+                self.assertNotRegex(text, r"(?i)\b(than|within|beam of|width of) the (original|Neopanamax) locks\b", (cid, field, text))
+                self.assertNotRegex(text, r"(?i)\d m of the (original|Neopanamax) locks", (cid, field, text))
+        panama = [t for cid in CLASSES for f, i, t, _ in statements(cid) if f == "canals.panama"]
+        self.assertTrue([t for t in panama if "greatest width of a ship in the original locks" in t])
+        self.assertTrue([t for t in panama if "greatest beam of a New Panamax ship" in t])
+
+    def test_a_route_that_has_ended_is_named_with_the_date_the_route_record_gives(self):
+        """The statement of the handy tanker names the Baltic's routes of 30,000 t: one of them has ended, and the sentence says it with the date of
+        its record (data/freight/routes.json), read from the file: a route that ends later is caught here."""
+        routes = {r["id"]: r for r in load("data", "freight", "routes.json")}
+        for cid in CLASSES:
+            for field, i, text, pages in statements(cid):
+                for code in ROUTE_CODE.findall(text):
+                    d = (routes.get(code) or {}).get("definition") or {}
+                    if d.get("state") == "ended":
+                        y, m, day = d["stateDate"].split("-")
+                        self.assertIn(f"{int(day)} {MONTHS[int(m) - 1]} {y}", text, (cid, field, code))
+                        self.assertRegex(text, rf"{code}[^;]*\b(ceased|ended)\b", (cid, field, code))
+                    elif d:
+                        self.assertNotRegex(text, rf"{code}[^;]*\b(ceased|ended)\b", (cid, field, code))
+
+    def test_a_statement_that_rests_on_a_page_is_quoted_and_a_statement_of_the_rules_is_not(self):
+        quoted = {(q["class"], q["field"], q["index"]) for q in QUOTATIONS}
+        for cid in CLASSES:
+            for field, i, text, pages in statements(cid):
+                on_page = any(p["s"] != "atlas" for p in pages)
+                if text.startswith("No restriction"):
+                    self.assertEqual(pages, [], (cid, field))
+                    self.assertNotIn((cid, field, i), quoted, (cid, field))
+                    continue
+                self.assertEqual((cid, field, i) in quoted, on_page, (cid, field, i, text))
+        for q in QUOTATIONS:
+            self.assertIn(q["class"], CLASSES, q)
+
+    def test_the_sentences_of_the_fixture_are_the_statements_word_for_word(self):
+        by = {(cid, f, i): t for cid in CLASSES for f, i, t, _ in statements(cid)}
+        for q in QUOTATIONS:
+            self.assertEqual(q["sentence"], by[(q["class"], q["field"], q["index"])], q)
+
+    def test_every_figure_of_a_statement_is_in_the_passages_quoted_for_it(self):
+        quotes = {}
+        for q in QUOTATIONS:
+            quotes.setdefault((q["class"], q["field"], q["index"]), []).append(q)
+        n = 0
+        for (cid, field, i), qs in quotes.items():
+            text = qs[0]["sentence"]
+            held = figures(" ".join(x for q in qs for x in q["quotations"]))
+            for fig in figures(text):
+                n += 1
+                self.assertIn(fig, held, f"{cid} {field}: {fig} of '{text}' is in none of its quotations")
+        self.assertGreater(n, 60)
+
+    def test_every_statement_with_a_figure_has_a_page_that_holds_it(self):
+        quoted = {(q["class"], q["field"], q["index"]) for q in QUOTATIONS}
+        for cid in CLASSES:
+            for field, i, text, pages in statements(cid):
+                if figures(text) and not text.startswith("No restriction"):
+                    self.assertIn((cid, field, i), quoted, f"{cid} {field}: a figure that no page quoted holds")
+
+    def test_the_pages_of_a_block_are_the_pages_its_statements_are_quoted_from_with_the_dates_recorded_there(self):
+        for cid, c in CLASSES.items():
+            for field, src in [("constraints", c.get("constraintsSrc") or [])] + [
+                    (f"canals.{k}", v) for k, v in (c.get("canalsSrc") or {}).items()]:
+                want = {(p["url"], date_of(p)) for p in src if p["s"] != "atlas"}
+                got = {(q["address"], date_of(q)) for q in QUOTATIONS if q["class"] == cid and q["field"] == field}
+                self.assertEqual(got, want, (cid, field))
+
+    def test_the_quotations_are_on_the_saved_pages_when_the_pages_are_on_the_machine(self):
+        """The link between a statement and its page: each quotation is looked for on the saved copy of its page. The copies are on the machine that
+        read the pages (the paths of SAVED_IN) and are not in the repository, so on GitHub's machines this test finds none and is skipped: there the
+        suite holds only what needs no page (each figure of a statement is in the quotations of that statement, the Baltic's quotations are in the
+        route definitions of data/freight/routes.json). The comparison of the quotations with the pages is then made by hand, at the January reading
+        of the pages (docs/UPDATING.md); METHODOLOGY.md says the same."""
+        found = 0
+        for q in QUOTATIONS:
+            if "saved" not in q:
+                continue
+            page = saved_page(q["saved"])
+            if page is None:
+                continue
+            found += 1
+            for quote in q["quotations"]:
+                self.assertIn(squash(quote), page, f"{q['class']} {q['field']}: {quote[:80]}")
+        if not found:
+            self.skipTest("the saved pages are not on this machine")
+
+    def test_the_baltic_guide_quotations_are_the_route_definitions_the_atlas_holds(self):
+        text = squash(" ".join(str(v) for r in load("data", "freight", "routes.json") for v in (r.get("definition") or {}).values()
+                               if isinstance(v, (str, int))))
+        n = 0
+        for q in QUOTATIONS:
+            if q.get("checkedAgainst") == "data/freight/routes.json":
+                for quote in q["quotations"]:
+                    n += 1
+                    self.assertIn(squash(quote), text, f"{q['class']} {q['field']}: {quote[:80]}")
+        self.assertGreater(n, 5)
+        for q in QUOTATIONS:  # a quotation names where it is checked: a saved page, or the route definitions
+            self.assertTrue(("saved" in q) != ("checkedAgainst" in q), q)
+
+
+class TheLicenceTextsOfTheCanalPages(unittest.TestCase):
+    """The registry says what the two canal pages' own terms say, in their words, with the address and the day they were read: the Panama Canal
+    Authority's Terms of Use (copying for commercial purposes prohibited without express authorization: no download is offered, terms to be
+    confirmed) and the EIA's "Copyrights and Reuse" page for the 2014 article."""
+    PCA_TERMS = ["their copying, distribution, transmission, reproduction or publication for commercial or lucrative purposes is prohibited",
+                 "requires prior express authorization from the Panama Canal Authority"]
+    TERMS_SAVED = ["/tmp/claude-0/audit/work/6B/VOYAGE/dl/pancanal-terms.txt"]
+    EIA_SAVED = ["/tmp/claude-0/audit/work/7A/C111/dl/eia_copyright.txt"]
+    RELEASE_SAVED = ["/tmp/claude-0/audit/work/CF8/pca/page-2026-12-01.txt"]
+
+    @staticmethod
+    def file_text(*parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+            return squash(f.read())
+
+    def saved_text(self, paths):
+        for p in paths:
+            if os.path.isfile(p):
+                with open(p, encoding="utf-8") as f:
+                    return squash(f.read())
+        return None
+
+    def test_the_panama_canal_authoritys_terms_are_quoted_with_their_address_and_date_and_no_download_is_offered(self):
+        lic = SOURCES["pca-vessel-requirements"]["licence"]
+        self.assertTrue(lic.rstrip().endswith("(terms to be confirmed)"))
+        self.assertIn("https://pancanal.com/en/terms-of-use/, read on 25 November 2026", lic)
+        quote = re.search(r'say: "(Copyright @ Panama Canal Authority 2021.*?requires prior express authorization from the Panama Canal Authority\.)" The atlas', lic)
+        self.assertTrue(quote)
+        for fragment in self.PCA_TERMS:
+            self.assertIn(fragment, quote.group(1))
+        for doc in ("METHODOLOGY.md", "NOTICE.md"):
+            with open(os.path.join(ROOT, doc), encoding="utf-8") as f:
+                text = re.sub(r"\s+", " ", f.read())
+            for fragment in self.PCA_TERMS:
+                self.assertIn(fragment, text, doc)
+        self.assertNotIn("No licence stated", lic)
+        for w in ("cites one figure", "copies no text", "offers no download"):
+            self.assertIn(w, lic)
+        # the registry's two copies and the generated table are one text
+        copies = [s for s in load("pipeline", "freight", "sources_freight.json") if s["id"] == "pca-vessel-requirements"]
+        self.assertEqual(copies[0]["licence"], lic)
+        page = self.saved_text(self.TERMS_SAVED)
+        if page is not None:
+            self.assertIn(squash(quote.group(1)), page)
+
+    def test_the_authoritys_statistics_page_carries_the_same_terms_as_its_release(self):
+        """The two pages are on pancanal.com, under the terms of the site: the registry entry of the fiscal-year statistics quotes the same sentence and
+        says what the atlas does with the page (cites the transits of one fiscal year as facts, with the address and the fiscal year, copies no text, offers
+        no download), and its two copies are one text."""
+        stats, release = SOURCES["pca-stats"]["licence"], SOURCES["pca-vessel-requirements"]["licence"]
+        sentence = re.search(r'say: "(Copyright @ Panama Canal Authority 2021.*?requires prior express authorization from the Panama Canal Authority\.)"', release)
+        self.assertTrue(sentence)
+        self.assertIn(sentence.group(1), stats)
+        self.assertIn("https://pancanal.com/en/terms-of-use/, read on 25 November 2026", stats)
+        self.assertTrue(stats.rstrip().endswith("(terms to be confirmed)"))
+        self.assertNotIn("No licence stated", stats)
+        for w in ("cites the transits of one fiscal year", "with the page's address and the fiscal year", "copies no text", "offers no download"):
+            self.assertIn(w, stats)
+        copies = [s for s in load("pipeline", "freight", "sources_chokepoints.json") if s["id"] == "pca-stats"]
+        self.assertEqual(copies[0]["licence"], stats)
+        with open(os.path.join(ROOT, "NOTICE.md"), encoding="utf-8") as f:
+            row = next(line for line in f if line.startswith("| Panama Canal Authority, Suez Canal Authority"))
+        self.assertIn(SOURCES["pca-stats"]["url"], row)
+        self.assertIn("the vessel pages and the Panama Canal page cite one figure of its news release", row)
+        self.assertIn("the Panama Canal page cites the transits of fiscal year 2025", row)
+
+    def test_no_statement_and_no_registry_text_copies_a_run_of_six_words_of_the_authoritys_release_when_the_page_is_on_the_machine(self):
+        """The registry says that the atlas "copies no text of" the Panama Canal Authority's news release of 14 June 2021 and cites one figure of it (the
+        15.24 m draft): no statement of a vessel page, no limit of the Panama page, no text of the two registry entries of the Authority (but the name of
+        the entry, which is the title of the page it links) and no line of the NOTICE row shares a run of more than five words with the saved release.
+        The quotation of the fixture is the release's own sentence and stays word for word: it is the passage the figure is held to."""
+        # the release's words stand in the fixture only: the sentence is read from there, and so are the phrase and the tail the checks look for
+        quoted = [x for q in QUOTATIONS for x in q["quotations"] if "15.24 meters (50 feet) draft" in x]
+        self.assertTrue(quoted)
+        self.assertEqual(len(set(quoted)), 1, "the fixture quotes the release's sentence the same way under every statement")
+        sentence = quoted[0]
+        tail = sentence.split("draft, ", 1)[1].rstrip(".")
+        phrase = " ".join(tail.split()[1:4])
+        self.assertEqual(len(phrase.split()), 3, "the fixture's quotation of the release is unchanged")
+        copy = "the 15.24 m draft that the Panama Canal Authority offers, " + tail
+        self.assertGreater(longest_shared_run(copy, sentence)[0], MAX_SHARED)
+        texts = {f"{cid} {field}": text for cid in CLASSES for field, i, text, pages in statements(cid)}
+        for passage in load("pipeline", "freight", "chokepoints.json"):
+            if passage["id"] == "panama":
+                texts["panama limits"] = passage["limits"]
+        for entry in ("pca-vessel-requirements", "pca-stats"):
+            for field in ("licence", "update", "access", "use"):
+                texts[f"registry {entry} {field}"] = SOURCES[entry][field]
+        with open(os.path.join(ROOT, "NOTICE.md"), encoding="utf-8") as f:
+            texts["NOTICE row"] = next(line for line in f if line.startswith("| Panama Canal Authority, Suez Canal Authority"))
+        for where, text in texts.items():
+            self.assertNotIn(phrase, text, where)
+        page = next((p for p in self.RELEASE_SAVED if os.path.isfile(p)), None)
+        if page is None:
+            self.skipTest("the saved copy of the release is not on this machine")
+        with open(page, encoding="utf-8") as f:
+            release = f.read()
+        self.assertIn(" ".join(tail.split()[1:]), release)
+        for where, text in texts.items():
+            n, run = longest_shared_run(text, release)
+            self.assertLessEqual(n, MAX_SHARED, f"{where}: {n} words in common with the release: {run!r}")
+
+    def test_the_eia_article_carries_the_eias_own_statement(self):
+        lic = SOURCES["sca-rules"]["licence"]
+        quote = re.search(r'read on 25 November 2026\): "(U\.S\. government publications.*?\(Oct 2008\)\."?)" The same page', lic)
+        self.assertTrue(quote)
+        self.assertNotIn("No licence stated", lic)
+        self.assertIn("public domain and are not subject to copyright protection", quote.group(1))
+        # the same words as the entries that already quote the EIA's page
+        for other in ("eia-spot", "eia-steo-security"):
+            self.assertIn("U.S. government publications are in the public domain and are not subject to copyright protection.", SOURCES[other]["licence"])
+        self.assertIn("17 September 2014", lic)
+        copies = [s for s in load("pipeline", "freight", "sources_freight.json") if s["id"] == "sca-rules"]
+        self.assertEqual(copies[0]["licence"], lic)
+        page = self.saved_text(self.EIA_SAVED)
+        if page is not None:
+            self.assertIn(squash(quote.group(1)), page)
 
 
 class TypicalSize(unittest.TestCase):
@@ -195,6 +728,36 @@ class Rules(unittest.TestCase):
         self.assertIn("palm-oil", CLASSES["chemical-tanker"]["cargoes"])
         self.assertIn("palm-oil", CLASSES["mr"]["cargoes"])
         self.assertNotIn("palm-oil", CLASSES["handy-tanker"]["cargoes"])
+
+
+class TheSpeedOfAClass(unittest.TestCase):
+    """The laden speed is the atlas's: a table entry for most classes, the default of speed() for a class with no entry."""
+
+    BUILT = {c["id"]: c for c in load("data", "freight", "vessel-classes.json")}
+
+    def test_a_class_with_no_entry_says_it_has_the_default_and_a_class_with_one_says_it_was_assumed_for_it(self):
+        no_entry = [c for c in self.BUILT if c not in VR.SPEED]
+        self.assertTrue(no_entry, "every class has an entry: the default is unused and this test has nothing to say")
+        for cid, c in self.BUILT.items():
+            note = c["speed"]["n"]
+            self.assertEqual(c["speed"]["v"], VR.speed(cid), cid)
+            self.assertEqual(note, c["speedNote"], cid)
+            self.assertIn("not a measured speed", note, cid)
+            if cid in VR.SPEED:
+                self.assertIn("typical laden service speed of the class", note, cid)
+                self.assertNotIn("default", note, cid)
+            else:
+                self.assertEqual(c["speed"]["v"], VR.speed("no-such-class"), f"{cid}: the speed is the default's")
+                self.assertIn("default laden service speed", note, cid)
+                self.assertNotIn("typical laden service speed of the class", note, cid)
+
+    def test_the_classes_with_no_entry_are_named_in_the_methodology_as_having_the_default(self):
+        with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
+            doc = " ".join(f.read().split())
+        no_entry = [c for c in self.BUILT if c not in VR.SPEED]
+        self.assertIn(f"{VR.speed('no-such-class'):g} kn for a class that has no entry of its own", doc)
+        for cid in no_entry:
+            self.assertIn(self.BUILT[cid]["name"].lower(), doc.lower(), cid)
 
 
 class WorldFleet(unittest.TestCase):

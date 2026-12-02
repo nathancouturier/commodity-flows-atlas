@@ -1,0 +1,21 @@
+{
+ "about": "What the news item named by the source `simandou-news` says of its own date and of the first Simandou cargo, and what the Maritime Executive article of 21 January 2026 says of its arrival: a few sentences, word for word, with the address and the date they were read, kept so that the route's page date and the dates of its notes can be compared with them on every machine. Nothing else of either page is copied here; the pages belong to their publishers.",
+ "item": {
+  "s": "simandou-news",
+  "url": "https://gmk.center/en/news/the-first-commercial-shipment-of-iron-ore-from-simandou-has-departed-for-china/",
+  "read": "2026-12-01",
+  "title": "The first commercial shipment of iron ore from Simandou has departed for China",
+  "visible_date": "03 December 2025",
+  "metadata_published": "2025-12-03T14:51:51+02:00",
+  "page_date": "2025-12-03",
+  "departure": "The Winning Youth, loaded with ore from Simandou, left Guinea on December 2, according to data from the ship tracking service Kpler. The shipment is expected to arrive in China in mid-January.",
+  "destination": "The ship departed from the port of Morebaya, specially built for Simandou ore, and is heading to the port of Majishan in the eastern province of Zhejiang in China.",
+  "ramp_up": "with full production ramp-up planned over the next 2.5 years"
+ },
+ "arrival": {
+  "url": "https://maritime-executive.com/article/first-cargo-of-iron-ore-from-giant-simandou-mine-arrives-in-china",
+  "read": "2026-11-23",
+  "published": "2026-01-21",
+  "statement": "An initial cargo arrived at the Majishan ore transfer terminal in Zhoushan earlier this week, according to steel mill giant China Baowu Steel."
+ }
+}

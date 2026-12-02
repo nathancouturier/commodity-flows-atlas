@@ -1,0 +1,63 @@
+{
+ "s": "eia-steo-security",
+ "url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+ "released": "2026-11-16",
+ "steo": "2026-11-10",
+ "read": "2026-11",
+ "tables": {
+  "2": {
+   "title": "Table 2. Volume of crude oil and petroleum liquids transported through world chokepoints and the Cape of Good Hope, 2Q25–3Q26",
+   "u": "mb/d",
+   "quarters": [
+    "2Q25",
+    "3Q25",
+    "4Q25",
+    "1Q26",
+    "2Q26",
+    "3Q26"
+   ],
+   "rows": {
+    "Strait of Hormuz": {
+     "4Q25": 21.6,
+     "2Q26": 5.1,
+     "3Q26": 9.1
+    },
+    "Suez Canal and SUMED Pipeline": {
+     "2Q26": 5.8,
+     "3Q26": 7.1
+    },
+    "Bab el-Mandeb": {
+     "1Q26": 5.6,
+     "2Q26": 8.1,
+     "3Q26": 6.3
+    },
+    "Cape of Good Hope": {
+     "2Q26": 9.5,
+     "3Q26": 8.7
+    }
+   }
+  },
+  "4": {
+   "title": "Table 4. Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported through the Strait of Hormuz, 2Q25–3Q26",
+   "u": "mb/d",
+   "quarters": [
+    "2Q25",
+    "3Q25",
+    "4Q25",
+    "1Q26",
+    "2Q26",
+    "3Q26"
+   ],
+   "rows": {
+    "LNG flows through the Strait of Hormuz": {
+     "4Q25": 10.5,
+     "2Q26": 0.8,
+     "3Q26": 1.4
+    }
+   },
+   "rowUnits": {
+    "LNG flows through the Strait of Hormuz": "bcf/d"
+   }
+  }
+ }
+}
