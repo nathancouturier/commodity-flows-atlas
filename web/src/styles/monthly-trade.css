@@ -114,17 +114,15 @@ button.mt-name:hover {
 .mt-head > span:not(:first-child) {
   text-align: right;
 }
+/* a long name (Trinidad and Tobago) takes a second line rather than losing its end; the full name is also the button's title */
 .mt-pn {
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
 }
 button.mt-pb {
   max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   text-align: left;
   color: inherit;
   font: inherit;
@@ -147,11 +145,12 @@ button.mt-pb:hover {
   color: var(--ink-0);
   line-height: 1.15;
 }
+/* "8 of 12 months" is wider than its column: it wraps inside the column and cannot run into the next one */
 .mt-fig small {
   font-family: var(--font-ui);
   font-size: 10px;
   color: var(--ink-3);
-  white-space: nowrap;
+  text-align: right;
 }
 .mt-pct {
   text-align: right;

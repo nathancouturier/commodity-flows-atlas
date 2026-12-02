@@ -122,6 +122,16 @@ class Methodology(unittest.TestCase):
         ):
             self.assertIn(phrase, block)
 
+    def test_the_whole_subsection_types_no_month_no_count_and_no_ratio(self):
+        """The subsection says "the latest month of the file", never a month; a number of series, lanes or groups is read from the files."""
+        text = re.sub(r"https?://\S+", "", self.sub.replace("1 December 2026", "").replace("DS-045409", ""))
+        months = r"January|February|March|April|May|June|July|August|September|October|November|December"
+        self.assertIsNone(re.search(rf"\b({months}) \d{{4}}\b", text), "a month typed")
+        self.assertIsNone(re.search(r"\b20\d\d-\d\d\b", text), "an ISO month typed")
+        self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", text), "a year typed")
+        self.assertIsNone(re.search(r"\b\d[\d,.]*\s+(?:lanes?|groups?|series|requests?|codes?|partners?|reporters?|files?|months?|countries|pairs?)\b", text), "a count typed")
+        self.assertIsNone(re.search(r"\b0\.\d+\b|\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*(?:x|times)\b", text), "a ratio or a share typed")
+
     def test_the_lane_block_lead_types_no_month_year_or_count(self):
         text = self.sub[self.sub.index("**The lane block.**"):]
         text = text[:text.index("- **", 4)]
@@ -165,6 +175,184 @@ class MethodologyCommodityBlock(unittest.TestCase):
 
     def test_it_tells_the_visitor_nothing_to_do(self):
         self.assertNotRegex(self.lead, r"\b(see|click|choose|select|please|you|your)\b")
+
+
+# ---------------------------------------------------------------------------------------------------------------- the words agree
+QUOTES = json.loads(read("pipeline", "tests", "fixtures", "customs_terms_quotations.json"))
+ENTRY = [s for s in json.loads(read("data", "sources.json")) if s["id"] == "eurostat-comext"][0]
+LANE_SOURCE = read("web", "src", "components", "MonthlyTrade.tsx")
+
+
+def notice_bullet():
+    """The bullet of NOTICE.md that credits Eurostat Comext: from its bold lead to the next bullet."""
+    text = read("NOTICE.md")
+    start = text.index("- **Eurostat Comext**")
+    return flat(text[start:text.index("\n- **", start + 4)])
+
+
+def methodology_subsection():
+    text = read("METHODOLOGY.md")
+    start = text.index("### Latest months, as declared by the reporter")
+    return flat(text[start:text.index("\n## 2. ", start)])
+
+
+def lead(sub, name):
+    """The text of one lead of the subsection, up to the next lead."""
+    at = sub.index(f"**{name}**")
+    rest = sub[at:]
+    return rest[:rest.index("- **", 4)] if "- **" in rest[4:] else rest
+
+
+def function_source(name, until):
+    """The source of a component of MonthlyTrade.tsx, from its declaration to the next declaration named `until`."""
+    start = LANE_SOURCE.index(name)
+    return flat(LANE_SOURCE[start:LANE_SOURCE.index(until, start)])
+
+
+class TheWordsAgree(unittest.TestCase):
+    """The places that say what the layer is: the lane block, the commodity block, the About credit and the Method item, METHODOLOGY's subsection,
+    NOTICE.md's bullet and the registry entry. A sentence of the registry is quoted from the page it names; every other place quotes it again from the
+    same fixture or from the constant of web/src/lib/monthlyTrade.ts, so that nothing is typed twice."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.registry = flat(" ".join(ENTRY[k] for k in ("name", "licence", "update", "access", "use")))
+        cls.notice = notice_bullet()
+        cls.sub = methodology_subsection()
+        cls.credit = item("<b>Latest months of trade.</b>")
+        cls.method_item = item("The latest months of some lanes are the monthly customs statistics")
+        cls.lane = function_source("function MonthlyOne", "export function LaneMonthly")
+        cls.commodity = function_source("function PartnerTable", "export function CommodityMonthly") + " " + function_source("export function CommodityMonthly", "\n}\n")
+        cls.definition = re.search(r'MONTHLY_DEFINITION = "([^"]+)"', MODULE).group(1)
+
+    # -- the dataset's name and the three quoted sentences
+    def test_the_dataset_is_named_the_same_way_in_every_place(self):
+        name = ENTRY["name"]
+        code = re.search(r"DS-\d+", name).group(0)
+        custom = "customised by reporter, product and partner"
+        title = re.search(r'"([^"]+)"', read("NOTICE.md")[read("NOTICE.md").index("- **Eurostat Comext**"):]).group(1)
+        self.assertIn(title, name, "the dataset's title is the registry's")
+        self.assertIn(custom, name)
+        self.assertIn(f'dataset {code}, "{title}", {custom}', self.notice)
+        self.assertIn(f"Comext dataset {code}, {custom}", self.credit)
+        self.assertIn(f"dataset {code}", self.sub)
+        self.assertIn("Eurostat Comext", name)
+        self.assertEqual(self.credit.count(code), 1)
+        # the source line of both blocks takes the registry's own name: the page prints the entry, it does not type one
+        self.assertIn("<SourceLine", LANE_SOURCE)
+        self.assertIn("<SourcesLine", LANE_SOURCE)
+        self.assertNotIn(code, LANE_SOURCE)
+        self.assertNotIn("Comext", LANE_SOURCE)
+
+    def test_the_three_quoted_sentences_are_whole_in_the_registry_the_notice_and_methodology(self):
+        s = QUOTES["sentences"]
+        for place, text in (("registry", ENTRY["licence"]), ("NOTICE.md", self.notice), ("METHODOLOGY.md", self.sub)):
+            text = flat(text)
+            for key in ("reuse", "modification", "disclaimer", "citation"):
+                self.assertIn(s[key], text, f"{place}: {key}")
+            self.assertIn(f"{s['modification']} {s['disclaimer']}", text, f"{place}: the sentence and its disclaimer, whole")
+            self.assertIn(QUOTES["page"], text, f"{place}: the address of the page")
+            self.assertIn("1 December 2026", text, f"{place}: the date read")
+
+    def test_the_about_window_reaches_the_quoted_sentences_through_the_registry(self):
+        # the Sources tab prints the licence text of every entry as it is; the credit adds the dataset and the disclaimer, and says where the date is
+        self.assertIn("<LicenceText text={s.licence} />", ABOUT)
+        self.assertIn(QUOTES["sentences"]["disclaimer"], ENTRY["licence"])
+        self.assertIn("the source line of each block gives the date the dataset was accessed", self.credit)
+
+    # -- the disclaimer
+    def test_the_disclaimer_is_the_constant_everywhere_it_is_printed_or_quoted(self):
+        self.assertEqual(DISCLAIMER, QUOTES["atlas"]["disclaimer"])
+        for place, text in (("registry", ENTRY["licence"]), ("NOTICE.md bullet", self.notice), ("METHODOLOGY.md Terms", lead(self.sub, "Terms.")), ("About credit", self.credit)):
+            self.assertEqual(flat(text).count(DISCLAIMER), 1, place)
+        # both blocks print the constant, once each, after their source line, and neither types the words
+        self.assertEqual(LANE_SOURCE.count("{MONTHLY_DISCLAIMER}"), 2)
+        self.assertNotIn("is not responsible", LANE_SOURCE)
+        one = LANE_SOURCE[LANE_SOURCE.index("function MonthlyOne"):LANE_SOURCE.index("export function LaneMonthly")]
+        self.assertLess(one.index("<SourceLine"), one.index("{MONTHLY_DISCLAIMER}"))
+        table = LANE_SOURCE[LANE_SOURCE.index("export function CommodityMonthly"):]
+        self.assertLess(table.rindex("groupsShown.map"), table.index("{MONTHLY_DISCLAIMER}"))
+        self.assertLess(LANE_SOURCE.index("<SourcesLine"), LANE_SOURCE.rindex("{MONTHLY_DISCLAIMER}"))
+
+    def test_the_atlas_statement_of_the_conversion_is_the_same_in_the_registry_and_the_notice(self):
+        statement = QUOTES["atlas"]["statement"]
+        self.assertIn(statement, ENTRY["licence"])
+        self.assertIn(statement, self.notice)
+        # the methodology says the same thing in its own words, and the two blocks print it in their source line
+        self.assertIn("converts the unit and sums months and codes", lead(self.sub, "Terms."))
+        self.assertEqual(len(re.findall(r"converted to \$\{[a-z.]+\} and summed by the atlas", LANE_SOURCE)), 2)
+        self.assertIn("converted and summed by the atlas", self.credit)
+
+    # -- the facts every place that states them states in the same words
+    FACTS = {
+        "the figures are the reporter's own declaration": {
+            "registry": r"The series are declarations of EU member states",
+            "notice": r"as those reporters declared them",
+            "method": r"as declared by the reporter",
+            "method-item": r"as that country declares them",
+            "lane": r"declares them",
+            "commodity": r"Each reporter declares its own trade",
+        },
+        "net mass, all modes of transport": {
+            "registry": r"net mass",
+            "notice": r"in net mass and all modes of transport",
+            "method": r"net mass, all modes of transport",
+            "method-item": r"in net mass and all modes of transport",
+            "lane": r"in net mass and all modes of transport",
+        },
+        "imports, by country of origin": {
+            "registry": r"imports of the member states and of the European Union by country of origin",
+            "notice": r"imports of the member states of the European Union, and of the Union as a bloc, by country of origin",
+            "method": r"Imports by country of origin",
+            "lane": r"imports by country of origin",
+            "commodity": r"imports by country of origin",
+        },
+        "never added to the yearly CEPII BACI flows": {
+            "registry": r"never added to them",
+            "notice": r"never adds them to those",
+            "method": r"never summed with it, subtracted from it or shown as a share of it",
+            "method-item": r"never added to it",
+            "lane": r"not added to the CEPII BACI figure",
+            "commodity": r"are not added to the BACI flows",
+        },
+        "not reconciled with the other side's declaration": {
+            "method": r"not a reconciled flow",
+            "lane": r"Not reconciled with the other side's declaration",
+            "commodity": r"are not reconciled with the other side's",
+        },
+        "the date the dataset was read is printed": {
+            "notice": r"the date the cache was read",
+            "method": r"the date the dataset was accessed",
+            "credit": r"the date the dataset was accessed",
+            "lane": r"readText\(rep\.read\)",
+            "commodity": r"readText\(rep\.read\)",
+        },
+    }
+
+    def places(self):
+        return {"registry": self.registry, "notice": self.notice, "method": self.sub, "method-item": self.method_item, "credit": self.credit,
+                "lane": self.lane, "commodity": self.commodity + " " + self.definition}
+
+    def test_each_shared_fact_is_stated_in_the_same_words_in_every_place_that_states_it(self):
+        places = self.places()
+        missing = []
+        for fact, where in self.FACTS.items():
+            for place, pattern in where.items():
+                if not re.search(pattern, places[place]):
+                    missing.append(f"{fact}: {place}: /{pattern}/")
+        self.assertEqual(missing, [])
+
+    def test_the_methodology_lead_on_each_block_says_what_the_block_prints(self):
+        # the lane block's note and the lead of METHODOLOGY name the same three figures and the same limit
+        lane = lead(self.sub, "The lane block.")
+        for words in ("the sum of the last twelve months", "the sum of the base year as the same reporter declared it", "the change", "no figure", "date the dataset was accessed"):
+            self.assertIn(words, lane)
+        for words in ("Last 12 months", "same source", "Change", "No figure:"):
+            self.assertIn(words, self.lane)
+        commodity = lead(self.sub, "The commodity block.")
+        for words in ("Latest months, as declared", "closed when the page opens", "never adds the partners together", "no total is printed"):
+            self.assertIn(words, commodity)
+        self.assertIn("Latest months, as declared", self.commodity)
 
 
 class PinnedBullets(unittest.TestCase):

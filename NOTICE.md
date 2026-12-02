@@ -387,8 +387,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   the Product-Level. The 1994-2007 Version. CEPII Working Paper N°2010-23. The atlas filters and cleans the data
   (METHODOLOGY.md, section 1); it does not republish the database.
 - **Eurostat Comext** (dataset DS-045409, "EU trade since 1988 by HS2-4-6 and CN8", customised by reporter, product and partner): the monthly
-  imports of the member states of the European Union, and of the Union as a bloc, by country of origin, net mass, as those reporters declared
-  them. Eurostat's copyright notice (<https://ec.europa.eu/eurostat/web/main/help/copyright-notice>, read 1 December 2026) says: "Reuse of
+  imports of the member states of the European Union, and of the Union as a bloc, by country of origin, in net mass and all modes of transport,
+  as those reporters declared them; the atlas shows them beside the yearly CEPII BACI flows and never adds them to those. Eurostat's copyright notice (<https://ec.europa.eu/eurostat/web/main/help/copyright-notice>, read 1 December 2026) says: "Reuse of
   statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is
   authorised provided the source is acknowledged." and "When reuse involves translations of publications or modifications to the data or text,
   this must be stated clearly to the end user of the information. A disclaimer regarding the non-responsibility of Eurostat shall be included."
