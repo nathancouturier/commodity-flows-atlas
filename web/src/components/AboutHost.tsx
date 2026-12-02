@@ -6,7 +6,7 @@ import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 
-export type AboutTab = 'about' | 'sources' | 'freshness' | 'quality' | 'method' | 'notices';
+export type AboutTab = 'about' | 'guide' | 'sources' | 'freshness' | 'quality' | 'method' | 'notices';
 
 /** Tab shown in the About window; null = window closed. */
 export const aboutTab = signal<AboutTab | null>(null);

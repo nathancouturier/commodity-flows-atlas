@@ -212,6 +212,115 @@
   color: var(--ink-2);
 }
 
+/* guide: a term and its sentences side by side (stacked on a phone) */
+
+.guide-dl {
+  margin: 0;
+}
+
+.guide-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 2px 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.guide-row:first-child {
+  border-top: 0;
+}
+
+.guide-row dt {
+  font-weight: 600;
+  color: var(--ink-0);
+  overflow-wrap: anywhere;
+}
+
+.guide-row dd {
+  margin: 0;
+  max-width: 76ch;
+}
+
+.about-body ul.guide-keys,
+.about-body ul.guide-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  max-width: none;
+}
+
+.about-body .guide-keys li,
+.about-body .guide-list li {
+  margin: 0;
+}
+
+.guide-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
+
+.guide-keys .legend-item {
+  font-size: var(--fs-sm);
+}
+
+.about-body .guide-list li {
+  margin: 7px 0 0;
+}
+
+.guide-list b {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-0);
+}
+
+.guide-mark {
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: -1px;
+}
+
+.guide-example {
+  display: block;
+  margin: 6px 0;
+  font-family: var(--font-num);
+  font-size: var(--fs-sm);
+  color: var(--ink-0);
+}
+
+.about-body h4.guide-sub {
+  margin: 12px 0 4px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+.guide-units {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.guide-units div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.guide-units dt {
+  flex: none;
+  min-width: 2.6em;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-0);
+}
+
+.guide-units dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
 /* tables */
 
 .about-table {
@@ -328,6 +437,10 @@
   .about-foot {
     padding-left: 14px;
     padding-right: 14px;
+  }
+
+  .guide-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .about-table thead {

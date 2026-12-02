@@ -140,6 +140,6 @@ test('the tab asks for nothing the app does not already load, and keeps nothing'
   assert.match(tab, /\(f\) => live && setAssets\(f\.length\),\s*\n\s*\(\) => undefined,/);
 });
 
-test('the other tabs, the host and the tab list are untouched by the tab', () => {
-  assert.match(about, /const TABS: \{ id: AboutTab; label: string \}\[\] = \[\s*\n\s*\{ id: 'about', label: 'About' \},\s*\n\s*\{ id: 'sources', label: 'Sources' \},/);
+test('the tab list is About, Guide, then the tabs that were there; the tab itself changes none of them', () => {
+  assert.match(about, /const TABS: \{ id: AboutTab; label: string \}\[\] = \[\s*\n\s*\{ id: 'about', label: 'About' \},\s*\n\s*\{ id: 'guide', label: 'Guide' \},\s*\n\s*\{ id: 'sources', label: 'Sources' \},/);
 });

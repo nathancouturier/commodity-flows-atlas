@@ -20,9 +20,11 @@ import { DOC, REPO } from '../lib/links';
 import { INTRO } from '../lib/intro';
 import { scopeLine } from '../lib/scope';
 import { loadInfra } from '../map/modules/infrastructure';
+import { AboutGuide } from './AboutGuide';
 
 const TABS: { id: AboutTab; label: string }[] = [
   { id: 'about', label: 'About' },
+  { id: 'guide', label: 'Guide' },
   { id: 'sources', label: 'Sources' },
   { id: 'freshness', label: 'Data freshness' },
   { id: 'quality', label: 'Quality' },
@@ -86,7 +88,11 @@ function AboutTabView(props: { changes: Changes | null | undefined }) {
       <p>
         Freight is in the Controls panel (the sheet at the bottom of the screen on a phone), under Routes by vessel class: every route, each vessel
         class with its routes and its page and, on the Freight view, the Freight market now page. The Route finder in the same panel gives the route
-        and vessel class for a commodity and a pair of countries.
+        and vessel class for a commodity and a pair of countries. Every control and every symbol of the legend is described in the{' '}
+        <button class="about-link" onClick={() => (aboutTab.value = 'guide')}>
+          Guide
+        </button>
+        .
       </p>
       <h3>Who it is for</h3>
       <p>Analysts, traders, shipbrokers, students and journalists who need a quick, sourced picture of a commodity, a country, a route or a chokepoint.</p>
@@ -637,6 +643,8 @@ export default function AboutDialog() {
         <div class="about-body" id="about-panel" role="tabpanel" aria-labelledby={`about-tab-${tab}`} tabIndex={0} ref={body}>
           {tab === 'about' ? (
             <AboutTabView changes={changes} />
+          ) : tab === 'guide' ? (
+            <AboutGuide />
           ) : tab === 'sources' ? (
             <SourcesTabView status={status} vintages={vintages} />
           ) : tab === 'freshness' ? (
