@@ -53,6 +53,12 @@ def price_index():
     return {m["id"]: m for m in load(DATA, "prices", "index.json")}
 
 
+def annual_years(series_id):
+    """(first year, last year) of a published annual series, from its start year and its number of values."""
+    doc = load(DATA, "prices", series_id + ".json")
+    return int(doc["start"]), int(doc["start"]) + len(doc["v"]) - 1
+
+
 class C1AnnualAfterTheClosedSeries(unittest.TestCase):
     def workbook(self, rows):
         """An annual workbook of the shape the builder reads: title lines, the header row, the unit row, one row a year."""
@@ -131,7 +137,12 @@ class C1AnnualAfterTheClosedSeries(unittest.TestCase):
             fig = load(DATA, "prices", "figures.json")[k]
             self.assertEqual((fig["id"], fig["freq"], fig.get("closed")), (f"{k}-a", "A", None))  # the key figure is the annual average, never the closed month
             self.assertEqual(idx[f"{k}-m"]["real"], f"{k}-real-a")
-            self.assertEqual(idx[f"{k}-real-a"]["end"], "2025")
+            # the years are read from the published files, so that the day the World Bank's next annual edition adds a year the yearly job moves the series, the
+            # index and the notes together and this test follows
+            annual, real = (annual_years(f"{k}-{twin}") for twin in ("a", "real-a"))
+            self.assertEqual(idx[f"{k}-a"]["end"], str(annual[1]))
+            self.assertEqual(idx[f"{k}-real-a"]["end"], str(real[1]))
+            self.assertEqual(real[1], annual[1])
         self.assertEqual(P.OPENS_ON["barley"], "barley-m")  # the monthly history stays first; the annual average follows it
         self.assertEqual(P.opening_problems(list(idx.values())), [])
 
@@ -140,7 +151,8 @@ class C1AnnualAfterTheClosedSeries(unittest.TestCase):
             txt = " ".join(load(DATA, "commodities", k + ".json")["notes"])
             self.assertIn("stops in August 2020", txt)
             self.assertIn("annual average", txt)
-            self.assertIn("2021 to 2025", txt)
+            first, last = annual_years(f"{k}-a")
+            self.assertIn(f"{first} to {last}", txt)
             self.assertNotIn("No free series after it was found", txt)
 
     def test_the_drawer_opens_a_closed_series_with_its_live_successor_and_loads_one_real_twin(self):

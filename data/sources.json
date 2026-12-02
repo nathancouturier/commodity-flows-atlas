@@ -24,7 +24,7 @@
   "name": "USGS Mineral Commodity Summaries",
   "publisher": "U.S. Geological Survey",
   "url": "https://pubs.usgs.gov/periodicals/mcs2026/",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the USGS states on the page at https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits (read on 25 November 2026): \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" The same page asks that \"proper credit be given\", and says that some material on the USGS sites is not in the public domain. The atlas uses the USGS's own tables and figures.",
   "update": "annual (late January)",
   "access": "Data release (CSV) found through the ScienceBase search API, monthly check",
   "use": "Mine, refinery and smelter production and reserves of metals, minerals and fertilisers; annual average prices (lithium, manganese, rare earths, bauxite and alumina, cobalt, palladium, rhodium)"
@@ -34,7 +34,7 @@
   "name": "USGS Minerals Yearbook, area reports (major mineral industry facilities)",
   "publisher": "U.S. Geological Survey, National Minerals Information Center",
   "url": "https://www.usgs.gov/centers/national-minerals-information-center/international-minerals-statistics-and-information",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the USGS states on the page at https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits (read on 25 November 2026): \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" The same page asks that \"proper credit be given\", and says that some material on the USGS sites is not in the public domain. The atlas uses the USGS's own tables and figures.",
   "update": "annual, one report per country, years differ by country",
   "access": "Area report PDFs (pubs.usgs.gov/myb/vol3), table 'Structure of the mineral industry', read by hand and linked on each asset (url)",
   "use": "Mines and smelters of the infrastructure layer: estimated annual capacity of a facility, its operator and owners, and the year of the report"
@@ -134,7 +134,7 @@
   "name": "EIA Working and Net Available Shell Storage Capacity (as of 31 March 2024)",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/petroleum/storagecapacity/",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "annual (data for 31 March, released in May)",
   "access": "Report workbook storagecapacity.xlsx, read by hand",
   "use": "Storage hubs: the crude oil storage capacity of Cushing, Oklahoma"
@@ -206,7 +206,7 @@
   "name": "World Oil Transit Chokepoints",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "irregular (last updated 3 March 2026)",
   "pageUpdated": "2026-03-03",
   "access": "Web page, read by hand",
@@ -288,7 +288,7 @@
   "name": "EIA International Energy Data",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/international/data/world",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "annual, partial monthly",
   "access": "Bulk file INTL.zip, monthly check",
   "use": "Production and consumption of crude, products, gas and coal; coal reserves"
@@ -435,7 +435,7 @@
   "name": "EIA Natural Gas data: liquefied U.S. natural gas exports",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/opendata/bulk/NG.zip",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "monthly, annual series",
   "access": "Bulk file NG.zip, series NG.N9133US2.A read by hand",
   "use": "United States LNG exports, as a check on the LNG tables"
@@ -445,7 +445,7 @@
   "name": "EIA Country Analysis Brief: Russia",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/international/analysis/country/RUS",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "irregular (last updated 24 July 2025)",
   "access": "Web page, read by hand",
   "use": "Russia's petroleum product exports and their destinations, beside the customs figures"
@@ -485,7 +485,7 @@
   "name": "EIA Refinery Capacity Report 2026 (operable capacity at 1 January 2026)",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/petroleum/refinerycapacity/",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "annual (2026 edition: data as of 1 January 2026)",
   "access": "Report workbook, read by hand",
   "use": "Refineries of the United States: operable capacity"
@@ -495,7 +495,7 @@
   "name": "EIA Drilling Productivity Report",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/petroleum/drilling/",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "monthly (the page read carries the report released on 13 May 2024, with figures for June 2024)",
   "access": "Web page, read by hand",
   "use": "Oil and gas production of the United States by shale region (Permian, Bakken, Appalachia, Haynesville): basin figures of the infrastructure layer"
@@ -505,7 +505,7 @@
   "name": "EIA Today in Energy articles (see the page linked on each asset)",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/todayinenergy/",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "daily articles",
   "access": "Web pages, read by hand and linked per asset (url)",
   "use": "Production figures of a shale play (Vaca Muerta, Argentina: natural gas, September 2024)"
@@ -635,7 +635,7 @@
   "name": "EIA Exports by Destination: propane, normal butane and isobutane (annual, thousand barrels per day)",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/dnav/pet/pet_move_expc_a_EPLLPA_EEX_mbblpd_a.htm",
-  "licence": "Public domain (US Government)",
+  "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "annual (release of 30 October 2026)",
   "access": "Web pages read by hand, the history page of each series; a small cache holds the series of Mexico and Canada (pipeline/trade/us_lpg.py)",
   "use": "Volume of United States LPG exports to Mexico and Canada, 2004 to 2025, to date the break in the customs tonnage of the pair United States to Mexico"

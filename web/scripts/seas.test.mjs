@@ -250,6 +250,34 @@ if (!fs.existsSync(rawShp)) {
   assert.equal(sha(tracked), trackedSha, 'the tracked file was never touched');
 }
 
+// The site names the water between Arabia and Iran as Natural Earth does ("Persian Gulf", the name of the sea the map draws): no text of the site calls it
+// by the other name, which stood once in the note of an oil field. The atlas takes no position on the naming dispute: it follows the names it draws.
+// The other name is typed here once; this reads the tracked files only, so it runs everywhere.
+{
+  const drawn = 'Persian Gulf';
+  const other = 'Arabian Gulf';
+  assert.ok(JSON.parse(fs.readFileSync(tracked, 'utf8')).seas.some((x) => x.n === drawn), `the map draws a sea named ${drawn}`);
+  const walkFiles = (dir, keep) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const f = path.join(dir, e.name);
+      return e.isDirectory() ? walkFiles(f, keep) : keep(e.name) ? [f] : [];
+    });
+  const served = [
+    ...walkFiles(path.join(repo, 'data/infrastructure'), (n) => n.endsWith('.geojson')),
+    path.join(repo, 'data/freight/chokepoints.json'),
+    path.join(repo, 'data/freight/events.json'),
+    ...walkFiles(path.join(repo, 'web/src'), (n) => /\.(ts|tsx|css|json|html)$/.test(n)),
+  ];
+  assert.ok(served.length > 20, 'the files of the check were found');
+  const holders = (read) => served.filter((f) => read(f).includes(other)).map((f) => path.relative(repo, f));
+  assert.deepEqual(holders((f) => fs.readFileSync(f, 'utf8')), [], `a text of the site calls the sea "${other}" and not "${drawn}"`);
+  // the check sees the name where it stands: the note of the field, with the old word put back, is found
+  const field = path.join(repo, 'data/infrastructure/fields.geojson');
+  const noted = fs.readFileSync(field, 'utf8').replace(`(${drawn})`, `(${other})`);
+  assert.notEqual(noted, fs.readFileSync(field, 'utf8'), 'the note of the field names the sea in brackets');
+  assert.deepEqual(holders((f) => (f === field ? noted : fs.readFileSync(f, 'utf8'))), ['data/infrastructure/fields.geojson']);
+}
+
 assert.equal(sha(tracked), trackedSha, 'the tracked file was never touched');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('seas: ok');

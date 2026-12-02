@@ -228,6 +228,27 @@ class TheYearOfAFigure(unittest.TestCase):
             self.assertEqual(z["typicalRead"], months_read(m.group(0)).pop(), cid)
         self.assertGreater(n, 4)
 
+    BRACKET_WITH_A_YEAR = re.compile(r"\([A-Z][^(),]*, \d{4}\)")
+
+    def test_no_note_names_a_page_with_a_bare_year_in_brackets(self):
+        """A page that carries no date is named with the month it was read, "(Valemax, read in November 2026)": a bracket such as "(Suezmax, 2026)" would
+        read as the page's own year. Every string of the file is read, the notes of the size bands and of the standard vessels among them."""
+        def strings(v):
+            if isinstance(v, str):
+                yield v
+            elif isinstance(v, list):
+                for x in v:
+                    yield from strings(x)
+            elif isinstance(v, dict):
+                for x in v.values():
+                    yield from strings(x)
+        found = [t for c in CLASSES.values() for t in strings(c) if self.BRACKET_WITH_A_YEAR.search(t)]
+        self.assertEqual(found, [])
+        # the form the rule refuses, and the form the notes use
+        self.assertTrue(self.BRACKET_WITH_A_YEAR.search("The beam is Wikipedia's (Suezmax, 2026)."))
+        self.assertFalse(self.BRACKET_WITH_A_YEAR.search("Wikipedia (Valemax, read in November 2026)"))
+        self.assertFalse(self.BRACKET_WITH_A_YEAR.search("its Guide to Market Benchmarks (December 2025)"))
+
     def test_the_guide_the_ship_manager_and_the_atlas_keep_a_year(self):
         kept = [(cid, group) for cid, group, s, rec, y, read, text, url in self.records() if not carries_no_date(s, url)]
         self.assertGreater(len(kept), 20)
@@ -552,6 +573,66 @@ class TheStatementsOfTheBlocks(unittest.TestCase):
         self.assertGreater(n, 5)
         for q in QUOTATIONS:  # a quotation names where it is checked: a saved page, or the route definitions
             self.assertTrue(("saved" in q) != ("checkedAgainst" in q), q)
+
+
+def words_of_saved_page(path):
+    """The text of a saved page for the comparison of words: scripts and styles dropped, tags removed without a space, entities read."""
+    with open(path, encoding="utf-8") as f:
+        t = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", "", f.read())
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", t)).replace("\xa0", " ").split())
+
+
+class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
+    """A statement of a vessel page that rests on a Wikipedia article states the article's fact in the atlas's own words (the article is licensed CC BY-SA 4.0
+    and NOTICE.md says that its facts are restated, each with the article named and linked): it shares no run of more than MAX_SHARED words with the
+    passage quoted for it in the fixture, nor, where the article is saved on the machine, with the article. The pages of the Baltic Exchange, of the EIA
+    and of the other sources are not held to this: the Baltic's facts are kept with attribution, the EIA's pages are public domain."""
+    # statements as they stood before they were restated: each shares a long run with its quotation (the mutation of this test)
+    COPIES = [
+        ("The large dimensions and deep draughts of capesize vessels mean that only the largest deep-water terminals can accommodate them",
+         "The large dimensions and deep draughts of such vessels mean that only the largest deep-water terminals can accommodate them."),
+        ("With a maximum draught of between 22 and 23 m while loaded, Valemax ships are limited only to a few deepwater ports in Brazil, Europe and China",
+         "With a maximum draught of between 22 and 23 metres (72 and 75 ft) while loaded, the ships are limited only to a few deepwater ports in Brazil, Europe and China."),
+        ("Because of their size, supertankers often cannot enter port fully loaded: they can take on their cargo at offshore platforms and single-point moorings",
+         "These ships can take on their cargo at offshore platforms and single-point moorings."),
+        ("Aframax tankers can serve most ports in the world and are optimal for short- to medium-haul crude oil transportation",
+         "Due to their favorable size, Aframax tankers can serve most ports in the world."),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = [q for q in QUOTATIONS if q["address"].startswith("https://en.wikipedia.org/wiki/")]
+
+    def test_the_fixture_holds_wikipedia_statements_to_check(self):
+        self.assertGreater(len(self.entries), 30)
+        self.assertGreater(len({q["class"] for q in self.entries}), 10)
+
+    def test_no_statement_shares_a_run_of_six_words_with_the_passage_quoted_for_it(self):
+        for q in self.entries:
+            for quote in q["quotations"]:
+                n, run = longest_shared_run(q["sentence"], quote)
+                self.assertLessEqual(n, MAX_SHARED, f"{q['class']} {q['field']}: {n} words in common with the article: {run!r}")
+
+    def test_a_statement_that_copies_its_quotation_is_found(self):
+        by = {q["sentence"]: q for q in QUOTATIONS}
+        for sentence, quotation in self.COPIES:
+            self.assertGreater(longest_shared_run(sentence, quotation)[0], MAX_SHARED, sentence)
+            self.assertNotIn(sentence, by)  # the published statement is no longer this sentence
+        self.assertLessEqual({quotation for _, quotation in self.COPIES}, {x for q in self.entries for x in q["quotations"]})
+
+    def test_no_statement_shares_a_run_of_six_words_with_the_saved_article_when_the_article_is_on_the_machine(self):
+        """Run only where the articles are saved (SAVED_IN): none saved, skipped; some saved and some not, failed with the missing ones named."""
+        paths = {q["address"]: saved_path(q["saved"]) for q in self.entries}
+        missing = sorted(a for a, p in paths.items() if p is None)
+        if missing and len(missing) == len(paths):
+            self.skipTest("none of the saved articles is on this machine: the comparison with the articles is not made here")
+        self.assertEqual(missing, [], "some saved articles are missing, so the comparison with them was not made")
+        pages = {}
+        for q in self.entries:
+            path = paths[q["address"]]
+            pages.setdefault(path, words_of_saved_page(path))
+            n, run = longest_shared_run(q["sentence"], pages[path])
+            self.assertLessEqual(n, MAX_SHARED, f"{q['class']} {q['field']}: {n} words in common with the saved article: {run!r}")
 
 
 class TheLicenceTextsOfTheCanalPages(unittest.TestCase):

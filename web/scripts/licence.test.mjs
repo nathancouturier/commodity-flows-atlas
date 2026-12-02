@@ -109,6 +109,40 @@ for (const id of ['eia-intl', 'eia-ng', 'eia-chokepoints']) {
   assert.ok(e && licenceAllows(e.licence) && !/Refinitiv/.test(`${e.name} ${e.use}`), `${id} stays an EIA statistic with a permission`);
 }
 
+// The USGS's two entries quote the USGS's own page: its address, the day it was read and its sentence on its own data, each typed here once and compared
+// with the registry text; the sentence is claimed for no other source.
+const usgsPage = 'https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits';
+const usgsSentence = 'USGS-authored or produced data and information are considered to be in the U.S. Public Domain.';
+for (const id of ['usgs-mcs', 'usgs-myb']) {
+  const e = registry.find((s) => s.id === id);
+  assert.ok(e && licenceAllows(e.licence), `${id}: the text states a permission`);
+  assert.ok(e.licence.startsWith('Public domain, as the USGS states'), `${id}: the text starts with "Public domain, as the USGS states"`);
+  assert.ok(e.licence.includes(usgsPage), `${id}: the text gives the page`);
+  assert.ok(e.licence.includes('(read on 25 November 2026)'), `${id}: the text gives the day the page was read`);
+  assert.ok(e.licence.includes(`"${usgsSentence}"`), `${id}: the text quotes the USGS's sentence`);
+  assert.ok(e.licence.includes('asks that "proper credit be given"'), `${id}: the text says that the page asks for credit`);
+  assert.ok(/some material on the USGS sites is not in the public domain/.test(e.licence), `${id}: the text says that some material is not in the public domain`);
+  assert.ok(!/decided|accepted/i.test(e.licence), `${id}: nobody decided anything, a page was read`);
+  assert.equal(licenceShort(e.licence), 'Public domain');
+}
+assert.deepEqual(registry.filter((s) => s.licence.includes(usgsSentence)).map((s) => s.id), ['usgs-mcs', 'usgs-myb'], 'the USGS sentence is claimed for no other source');
+assert.deepEqual(registry.filter((s) => /as the USGS states/.test(s.licence)).map((s) => s.id), ['usgs-mcs', 'usgs-myb']);
+
+// The nine EIA entries that were left with "Public domain (US Government)" carry the EIA's own statement as the entry of the Panama Canal expansion article
+// (`sca-rules`) quotes it, word for word: the text of that entry up to what the page says of protected material, copied and not retyped (a text edited in
+// one place and not the other fails here). The entry of the article adds what is its own: the graphic and the facts cited.
+const eiaStatement = registry.find((s) => s.id === 'sca-rules').licence.split('; the graphic of this article')[0] + '.';
+assert.ok(eiaStatement.startsWith('Public domain, as the EIA states on its "Copyrights and Reuse" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): "U.S. government publications'));
+assert.ok(eiaStatement.endsWith('may be protected.'));
+const eiaNine = ['eia-storage-capacity', 'eia-chokepoints', 'eia-intl', 'eia-ng', 'eia-cab-russia', 'eia-refinery-capacity', 'eia-dpr', 'eia-todayinenergy', 'eia-exports-destination'];
+for (const id of eiaNine) {
+  const e = registry.find((s) => s.id === id);
+  assert.ok(e && e.publisher === 'U.S. Energy Information Administration', `${id} is an entry of the EIA`);
+  assert.equal(e.licence, eiaStatement, `${id}: the licence text is the EIA's statement as sca-rules quotes it`);
+  assert.ok(licenceAllows(e.licence) && licenceShort(e.licence) === 'Public domain', `${id}: the text states a permission`);
+}
+assert.deepEqual(registry.filter((s) => s.licence === 'Public domain (US Government)').map((s) => s.id), ['usda-psd'], 'only the USDA entry still says "Public domain (US Government)" with no page quoted');
+
 // The EIA's Global Energy Security Data: the table's own source line names Vortexa tanker tracking and the Panama Canal Authority as the inputs of the
 // EIA's analysis, and no page read says whether that analysis may be redistributed. The registry says what was read and "terms to be confirmed", no text
 // calls the totals public domain outside the quotation of the EIA's own sentence, and no file of them is offered. The quotations themselves are kept in

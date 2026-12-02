@@ -417,7 +417,9 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
 - **U.S. Energy Information Administration, USGS, USDA**: U.S. Government publications, public domain; EIA asks for an
   acknowledgment that carries the publication date: its "Copyrights and Reuse" page (https://www.eia.gov/about/copyrights_reuse.php,
   read 25 November 2026) says "you should use an acknowledgment, which includes the publication date, such as: "Source: U.S. Energy
-  Information Administration (Oct 2008)."" The date is shown on the dated source lines of the pages and, for the sources updated on a
+  Information Administration (Oct 2008)."" The USGS states, on its page https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  (read 25 November 2026): "USGS-authored or produced data and information are considered to be in the U.S. Public Domain."; the same page asks that
+  "proper credit be given" and says that some material on the USGS sites is not in the public domain. The date is shown on the dated source lines of the pages and, for the sources updated on a
   schedule, as "Data to" and "Last successful update" in the About window. The EIA material used includes the International
   Energy Data, the country analysis briefs (refinery towns and ports of entry of the gateway tables, the Saudi coast
   rule), the company-level crude and products imports, the refinery capacity report and the natural gas data, and the
