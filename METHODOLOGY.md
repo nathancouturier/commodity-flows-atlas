@@ -303,6 +303,15 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   confidential, and the atlas does not say which. A record whose net mass is zero is no figure either: some reporters give the record and no
   quantity (the answer holds zero for every month), and a series that has no figure at all is not written. A missing month is never read as zero and
   never summed over. Thousand tonnes are kept to the decimals the unit of the group's page allows.
+- **The lane block.** On the page of a lane that has a series, "Latest months" draws the series as bars, month by month to the reporter's own
+  latest month, and prints three figures under the chart: the sum of the last twelve months, the sum of the base year as the same reporter
+  declared it, and the change of the first against the second, an Atlas calc on the reporter's own figures (the sums are in the unit of the lane's
+  page, converted by the atlas from thousand tonnes). A sum is printed only when all of its months have a figure; otherwise the cell says "no
+  figure" and how many of the twelve months have one, and a line under the chart names the months with no figure. Nothing is printed for a lane
+  that has no series, or whose series has fewer than three months with a figure. The base year is that of the lane file the page reads: a monthly
+  file built for another year prints the last twelve months alone, with no base year and no change. These figures are never added to, subtracted
+  from or shown as a share of the yearly CEPII BACI figure of the lane, which the page prints as before; the block's source line names the dataset,
+  the latest month, the unit conversion and the date the dataset was accessed, and is followed by the disclaimer below.
 - **Revisions and lag.** Eurostat's metadata say that the monthly release is published "around 46 days after the reference month", that "monthly
   data are generally considered final in October following the reference year" and that "previously published data and estimations are revised
   accordingly". The reader therefore asks for the whole window each time, and a code read again replaces all its rows: a revised figure replaces

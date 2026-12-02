@@ -1511,3 +1511,54 @@ export interface MarketNow {
   mtUnit: string;
   types: { tanker: MarketNowRow[]; dry: MarketNowRow[] };
 }
+
+/** One series of data/freight/lanes-monthly/<group>.json: what the reporter `r` declared for the partner `p`, one value per month from the file's `from` (thousand tonnes, `null` = no figure, trailing months without a figure cut). */
+export interface MonthlySeries {
+  r: string;
+  f: 'M' | 'X';
+  p: string;
+  v: (number | null)[];
+  /** the declared base-year sum over the raw CEPII BACI sum of the pair, present only where it lies outside the band the builder derives */
+  x?: number;
+}
+
+/** A reporter of a monthly file: the source, the reporter's own last month, the product codes asked for and the dates of the dataset and of the reading. */
+export interface MonthlyReporter {
+  r: string;
+  f: 'M' | 'X';
+  s: string;
+  /** the name of a bloc (`EU27`) */
+  name?: string;
+  /** "YYYY-MM": the reporter's own latest month */
+  to: string;
+  codes: string[];
+  /** "YYYY-MM-DD": the date the dataset says it was updated; the date the atlas read it */
+  upd?: string;
+  read?: string;
+  /** the share (0..1) of the group's base-year tonnes of CEPII BACI that the reporter covers, and the total (`tot`, in the file's unit) */
+  cover?: { v: number; y: number; tot: number };
+}
+
+/** data/freight/lanes-monthly/<group>.json */
+export interface LanesMonthlyFile {
+  group: string;
+  label?: string;
+  u: 'kt';
+  /** the unit the lane page of the group prints (the lane file's) */
+  unit: 'Mt' | 'kt';
+  dec: number;
+  /** "YYYY-MM": the month of `v[0]` of every series */
+  from: string;
+  /** the year of the lane file (CEPII BACI's latest) */
+  base: number;
+  /** "YYYY-MM": the latest month of any series */
+  to: string;
+  reporters: MonthlyReporter[];
+  series: MonthlySeries[];
+}
+
+/** data/freight/lanes-monthly/index.json */
+export interface LanesMonthlyIndex {
+  groups: string[];
+  to: string;
+}

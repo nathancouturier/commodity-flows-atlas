@@ -1029,7 +1029,9 @@ class TheDocuments(unittest.TestCase):
         before = text[: text.index("### Latest months, as declared by the reporter")]
         self.assertTrue(before.rstrip().endswith("production and consumption."))
         leads = re.findall(r"^- \*\*([^*]+)\*\*", self.sub, re.M)
-        self.assertEqual(leads, ["What the layer is.", "Sources and codes.", "A figure.", "Revisions and lag.", "Terms."])
+        # a later part of the work adds a lead of its own: these five stay, in this order
+        first = ["What the layer is.", "Sources and codes.", "A figure.", "Revisions and lag.", "Terms."]
+        self.assertEqual([x for x in leads if x in first], first)
 
     def test_the_subsection_types_no_month_no_count_and_no_ratio(self):
         self.assertIsNone(re.search(r"20\d\d-\d\d", self.sub))

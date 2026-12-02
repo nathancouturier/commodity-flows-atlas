@@ -41,7 +41,7 @@ const walk = (dir, out = []) => {
 const rel = (f) => path.relative(src, f).split(path.sep).join('/');
 const all = walk(src).map(rel).sort();
 /** The views, and the three components that print figures and source lines outside them. */
-const SCANNED = all.filter((f) => /^components\/views\/[^/]+\.tsx$/.test(f) || /^components\/(Companies|LaneTable|RouteFinder)\.tsx$/.test(f));
+const SCANNED = all.filter((f) => /^components\/views\/[^/]+\.tsx$/.test(f) || /^components\/(Companies|LaneTable|MonthlyTrade|RouteFinder)\.tsx$/.test(f));
 /** The files that print a distance: those above, and the labels of the map. */
 const DISTANCE_SCANNED = [...SCANNED, ...all.filter((f) => /^map\/modules\/[^/]+\.tsx?$/.test(f))];
 /** Every component: a line written inline with the class of a source line may be in any of them (the views, the list components, the helpers of ui.tsx). */
