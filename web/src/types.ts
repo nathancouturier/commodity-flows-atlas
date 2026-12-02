@@ -1457,6 +1457,8 @@ export interface PriceSeriesMeta {
   basis?: string;
   /** what the price is when it is not a quote or an average of quotes: a value divided by a quantity, or an index with a base */
   kind?: 'unit-value' | 'index';
+  /** the assets whose price list names this series: the place where the series is quoted, from data/infrastructure */
+  at?: { t: InfraType; id: string; n: string }[];
   /** dates the basis changed (monthly series) */
   breaks?: PriceBreak[];
   /** runs of calendar years whose twelve monthly values are one and the same number (what is observed, not what the source says it publishes) */

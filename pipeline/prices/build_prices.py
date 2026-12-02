@@ -26,6 +26,8 @@ What the builder adds to the bare numbers, all of it read from the source files
                   price board; arithmetic on the published figures
   kind            "unit-value" (a value divided by a quantity) or "index" (an index with a base): what a price is when it is not a
                   quote or an average of quotes; absent for a quote (kind_of, KIND_OF_ID)
+  at              the places where the series is quoted: the assets of data/infrastructure whose `prices` list names it, [{t, id, n}]
+                  (assets_prices, apply_at); absent for a series no asset lists. Not copied into figures.json
   real            id of the annual real-price counterpart (constant 2010 US dollars, deflated by the World Bank's MUV
                   index, sheet "Annual Prices (Real)" of the annual workbook)
 
@@ -948,8 +950,9 @@ KIND_OF_ID = {  # series id -> kind, for a series whose kind its source's text d
     "usgs-steel-mill-ppi-a": "index",  # a producer price index of steel mill products (the row says "(1982=100)"), not a price in dollars
     "eia-metcoal-export-a": "unit-value",  # the EIA's average price of everything the United States shipped as metallurgical coal, not a quote of a grade or a contract
 }
-# the keys of an entry that follow the descriptive ones (id, k, name, unit, freq, s, start, end, fam, note, basis): `kind` stands before the first of them
-AFTER_KIND = ("breaks", "annual", "est", "hidden", "realOf", "stats", "real", "monthly", "closed", "dp")
+# the keys of an entry that follow the descriptive ones (id, k, name, unit, freq, s, start, end, fam, note, basis): `kind` stands before the first of them,
+# and `at` (where the series is quoted) right after `kind`
+AFTER_KIND = ("breaks", "annual", "est", "hidden", "realOf", "stats", "real", "monthly", "closed", "dp", "at")
 
 
 def kind_of(meta):
@@ -979,6 +982,50 @@ def with_kind(meta):
 def apply_kind(metas):
     """The entries with `kind` set or removed (new dicts, the argument is not touched; nothing else changes in them)."""
     return [with_kind(dict(m)) for m in metas]
+
+
+# ---------------------------------------------------------------- where a series is quoted (`at` of an entry)
+
+INFRA_DIR = os.path.join(ROOT, "data", "infrastructure")
+
+
+def assets_prices(infra_dir=None):
+    """{series id: [{"t": type of the asset, "id": its id, "n": its name}, ...]}: the assets whose `prices` list names the series, read from the
+    tracked files data/infrastructure/*.geojson (no raw/), in file order (by file name) then feature order. The lists are typed by hand, as the
+    assets are: this is the one place where they are copied into the price index."""
+    infra_dir = infra_dir or INFRA_DIR
+    out = {}
+    for name in sorted(os.listdir(infra_dir)):
+        if not name.endswith(".geojson"):
+            continue
+        with open(os.path.join(infra_dir, name)) as f:
+            features = json.load(f)["features"]
+        for ft in features:
+            p = ft["properties"]
+            for sid in p.get("prices") or []:
+                place = {"t": p["type"], "id": p["id"], "n": p["name"]}
+                if place not in out.setdefault(sid, []):
+                    out[sid].append(place)
+    return out
+
+
+def with_at(meta, places):
+    """Set or remove meta["at"] in place, at its one place in the entry (before the first key of AFTER_KIND, which is right after `kind` when
+    there is one, else last), whichever way the entry was written. Every other key keeps its value and its place. Returns meta."""
+    at = places.get(meta["id"])
+    items = [(k, v) for k, v in meta.items() if k != "at"]
+    if at:
+        i = next((j for j, (k, _) in enumerate(items) if k in AFTER_KIND), len(items))
+        items.insert(i, ("at", [dict(p) for p in at]))
+    meta.clear()
+    meta.update(items)
+    return meta
+
+
+def apply_at(metas, places):
+    """The entries with `at` set on those whose id is in `places` and removed from the others (new dicts, the argument is not touched;
+    nothing else changes in them)."""
+    return [with_at(dict(m), places) for m in metas]
 
 
 def stats_of(doc, meta):
@@ -1103,9 +1150,12 @@ def dp_only(out_dir=None):
     return changed
 
 
-def finish_index(metas):
+def finish_index(metas, places=None):
     """What turns the entries into the index, in place: the pairing of each series with its real-price twin (and a daily series with its
-    monthly one), the order, the `closed` flag, `kind` and `dp` last in each entry. Shared by main() and --only, so that the two write the same bytes."""
+    monthly one), the order, the `closed` flag, `kind`, `at` (from the assets' price lists: `places`, read from data/infrastructure when not
+    given) and `dp` last in each entry. Shared by main() and --only, so that the two write the same bytes."""
+    if places is None:
+        places = assets_prices()
     ids = {m["id"] for m in metas}
     for m in metas:
         if m["id"] in REAL_OF_DAILY and REAL_OF_DAILY[m["id"]] in ids:
@@ -1122,6 +1172,7 @@ def finish_index(metas):
     mark_closed(metas)
     for m in metas:
         with_kind(m)
+        with_at(m, places)
         if "dp" in m:
             m["dp"] = m.pop("dp")  # last in the entry, where --dp-only puts it: the two ways of writing the index agree byte for byte
     return metas
@@ -1183,8 +1234,11 @@ def _dumps(obj):
     return json.dumps(obj, separators=(",", ":"))
 
 
+DERIVED = ("kind", "at")  # the keys that finish_index() sets from rules and tables, so that a run may change them on an entry it did not name
+
+
 def untouched_changes(old, merged, named):
-    """[(id, what)]: the entries that were not named and that the merge changed in anything but `kind` (a value, a key, the order of the keys)."""
+    """[(id, what)]: the entries that were not named and that the merge changed in anything but `kind` and `at` (a value, a key, the order of the keys)."""
     new = {m["id"]: m for m in merged}
     bad = []
     for m in old:
@@ -1194,8 +1248,8 @@ def untouched_changes(old, merged, named):
         if n is None:
             bad.append((m["id"], "the entry is gone"))
             continue
-        a = {k: v for k, v in m.items() if k != "kind"}
-        b = {k: v for k, v in n.items() if k != "kind"}
+        a = {k: v for k, v in m.items() if k not in DERIVED}
+        b = {k: v for k, v in n.items() if k not in DERIVED}
         for k in sorted(set(a) | set(b)):
             if _dumps(a.get(k, "<absent>")) != _dumps(b.get(k, "<absent>")):
                 bad.append((m["id"], k))
@@ -1266,7 +1320,10 @@ def only_mode(ids, out_dir=None, readers=None):
                      + (f", kind {meta['kind']}" if "kind" in meta else ""))
     gained = sorted(m["id"] for m in merged if m["id"] not in named and "kind" in m and "kind" not in next(o for o in old if o["id"] == m["id"]))
     lost = sorted(m["id"] for m in old if m["id"] not in named and "kind" in m and "kind" not in next(n for n in merged if n["id"] == m["id"]))
-    lines.append(f"{len(merged)} entries ({len(named)} written, kind gained by {len(gained)}, lost by {len(lost)}); files changed: {', '.join(changed) or 'none'}")
+    at_gained = sorted(m["id"] for m in merged if m["id"] not in named and "at" in m and "at" not in next(o for o in old if o["id"] == m["id"]))
+    at_lost = sorted(m["id"] for m in old if m["id"] not in named and "at" in m and "at" not in next(n for n in merged if n["id"] == m["id"]))
+    lines.append(f"{len(merged)} entries ({len(named)} written, kind gained by {len(gained)}, lost by {len(lost)}, at gained by {len(at_gained)}, lost by {len(at_lost)}); "
+                 f"files changed: {', '.join(changed) or 'none'}")
     return lines
 
 

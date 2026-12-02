@@ -1618,7 +1618,9 @@ class OnlyMode(unittest.TestCase):
             builtins.open = real_open
             P.eia_series, P.freight_series, P.Pink, P.FI.bls_series, P.FI.dallasfed_series, P.FI.nyfed_series, P.usgs_series = saved
         self.assertEqual(calls, [{"usgs-fixture-a"}], "the reader was not limited to the id named")
-        allowed = {os.path.join(self.usgs, "MCS2026_Commodities_Data.csv"), *(os.path.join(self.d, n) for n in ("index.json", "figures.json", "usgs-fixture-a.json"))}
+        # the geojson files of the assets are read too: their price lists give the `at` of the index (tracked files, no raw/)
+        allowed = {os.path.join(self.usgs, "MCS2026_Commodities_Data.csv"), *(os.path.join(self.d, n) for n in ("index.json", "figures.json", "usgs-fixture-a.json")),
+                   *(os.path.join(P.INFRA_DIR, n) for n in os.listdir(P.INFRA_DIR) if n.endswith(".geojson"))}
         self.assertEqual(sorted(set(p for p in opened if isinstance(p, str))), sorted(allowed))
         self.assertFalse(os.path.exists(os.path.join(self.d, "usgs-fixture-b.json")))
         self.assertNotIn("usgs-fixture-b", [m["id"] for m in self.index()])

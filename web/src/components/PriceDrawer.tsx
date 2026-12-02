@@ -1545,7 +1545,7 @@ function SeasonalBlock({ d, color, win }: { d: LoadedSeries; color: string; win:
 
 /** What each charted price measures and when that changed, read from the source's own description. */
 function BasisBlock({ data, colors, avg }: { data: LoadedSeries[]; colors: string[]; avg: boolean }) {
-  const noted = data.some((d) => d.meta.basis || d.meta.breaks?.length || d.meta.annual?.length || d.meta.est?.length);
+  const noted = data.some((d) => d.meta.basis || d.meta.breaks?.length || d.meta.annual?.length || d.meta.est?.length || d.meta.at?.length);
   if (!noted && !avg) return null;
   return (
     <div class="pd-basis" aria-label="What each price measures">
@@ -1566,6 +1566,19 @@ function BasisBlock({ data, colors, avg }: { data: LoadedSeries[]; colors: strin
               {m.name}
             </b>
             {m.basis && <p>{m.basis}</p>}
+            {!!m.at?.length && (
+              <p class="pd-bs-at">
+                Quoted at{' '}
+                {m.at.slice(0, 2).map((a, j) => (
+                  <span key={a.id}>
+                    {j > 0 && ', '}
+                    <button class="port-link" title={`Open the asset page of ${a.n}`} onClick={() => select({ kind: 'infra', id: a.id, layer: a.t })}>
+                      {a.n}
+                    </button>
+                  </span>
+                ))}
+              </p>
+            )}
             {!!m.breaks?.length && (
               <ul>
                 {[...m.breaks].reverse().map((b) => (

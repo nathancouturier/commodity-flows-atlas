@@ -14,7 +14,7 @@
  *    first load is made in sittings, an entry of `pending` in index.json, and nothing else is in the folder,
  *  - the price files agree with prices/index.json: ordered dates, range, frequency, source id, breaks and estimate
  *    ranges inside the series, real-price pairs, board statistics equal to the last observation, `dp` (when present) equal to
- *    the decimals of the file, no orphan file,
+ *    the decimals of the file, `at` (when present) a short list of places that the assets' price lists give, no orphan file,
  *  - price-tools/units.json (when it exists): every group names series that are in the price index, not hidden and in the unit
  *    the group converts from; `k` positive and finite; alternative ids unique in a group; every factor named is there with its
  *    page and the day it was read,
@@ -247,6 +247,18 @@ function checkPrices() {
   const ymd = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
   const ids = new Set();
   const byId = new Map(idx.map((m) => [m.id, m]));
+  // how many assets list each series in their `prices` (the places `at` may name; validate-infra.mjs checks the two against each other)
+  const listedBy = new Map();
+  try {
+    const infra = path.join(root, 'infrastructure');
+    for (const name of fs.readdirSync(infra).filter((n) => n.endsWith('.geojson'))) {
+      for (const f of JSON.parse(fs.readFileSync(path.join(infra, name), 'utf8')).features ?? []) {
+        for (const sid of f.properties?.prices ?? []) listedBy.set(sid, (listedBy.get(sid) ?? 0) + 1);
+      }
+    }
+  } catch {
+    // no infrastructure files: an `at` then names an asset that is not there, which is reported below
+  }
   for (const m of idx) {
     const at = `prices/${m?.id}`;
     if (!m || typeof m.id !== 'string' || !/^[a-z0-9-]+$/.test(m.id)) {
@@ -284,6 +296,16 @@ function checkPrices() {
     if ('kind' in m && (m.realOf || m.hidden || m.k === 'index' || m.k === 'freight')) errors.push(`${at}: a real-price twin, an atlas index or a freight indicator has no kind`);
     if (m.s === 'usgs-mcs' && typeof m.basis === 'string' && m.basis.startsWith('Price, average unit value') && !m.realOf && m.kind !== 'unit-value') {
       errors.push(`${at}: a USGS average unit value has kind "unit-value"`);
+    }
+    // `at` (pipeline/prices/build_prices.py assets_prices): the places where the series is quoted, copied from the assets' `prices` lists: a non-empty list of
+    // {t, id, n} texts, at most as long as the number of assets that list the series; none on a real-price twin or a hidden series
+    if ('at' in m) {
+      if (!Array.isArray(m.at) || !m.at.length || m.at.some((a) => !a || typeof a !== 'object' || ['t', 'id', 'n'].some((k) => typeof a[k] !== 'string' || !a[k]))) {
+        errors.push(`${at}: at must be a non-empty list of places {t, id, n}, each a text`);
+      } else if (m.at.length > (listedBy.get(m.id) ?? 0)) {
+        errors.push(`${at}: at names ${m.at.length} place(s), the assets list the series ${listedBy.get(m.id) ?? 0} time(s)`);
+      }
+      if (m.realOf || m.hidden) errors.push(`${at}: a real-price twin or a hidden series has no place`);
     }
     const last = v.length - 1 - [...v].reverse().findIndex((x) => x !== null);
     if (v.every((x) => x === null)) errors.push(`${at}: no value`);

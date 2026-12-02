@@ -354,14 +354,18 @@ series that are named from their own inputs and touches nothing else:
   `data/prices/figures.json`. It prints one line a series and one line with the files that changed. No other file of `data/prices/` is written, and
   `data/_status/` is not touched.
 - **What it refuses**, with nothing written and the reason named: an id that no reader builds; an input that is missing or has no row for the id; a series that fails
-  the validation of the builder; a merge that would change, in any way but its `kind`, an entry that was not named (a `closed` flag that moves, a changed pairing: the
+  the validation of the builder; a merge that would change, in any way but its `kind` or its `at`, an entry that was not named (a `closed` flag that moves, a changed pairing: the
   message names the entry and the field).
-- **With no id** (`--only` alone) it rewrites `index.json` and `figures.json` from the entries they hold, with `kind` worked out again, and nothing else. A second run
+- **With no id** (`--only` alone) it rewrites `index.json` and `figures.json` from the entries they hold, with `kind` and `at` worked out again, and nothing else. A second run
   changes no byte.
 - The weekly job keeps the full mode: it starts from an empty `raw/` and downloads every input first. `--dp-only` is the other mode that reads no download: it refreshes
   `dp` in the two index files from the series files.
 - `kind` is `unit-value` for a USGS series whose own text begins "Price, average unit value" and for the ids of `KIND_OF_ID` in the builder, `index` for the ids of that table
   that say so; it is never set on a real-price twin or on an index of the atlas.
+- `at` (the places where a series is quoted, shown in the price drawer as "Quoted at") is derived at every build, in the full mode as in this one, from the `prices` lists of the
+  assets in `data/infrastructure/*.geojson` (`assets_prices` in the builder): the type, id and name of each asset that lists the series, in the order of the files and of the
+  features in them. It is never typed in the index and is not copied into `figures.json`. After a list of an asset changes, run `--only` with no id; `validate-infra.mjs`
+  checks the lists and the index against each other both ways.
 
 `index.json` and `figures.json` are rewritten by the weekly job every Wednesday (their statistics), so they are never merged by hand: whoever adds a series records the exact
 command and where its inputs are kept, and the merge runs the commands again, in order, on the files of the branch it merges into, then `--only` with no id.

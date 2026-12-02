@@ -618,6 +618,25 @@
   text-transform: none;
   color: var(--accent);
 }
+/* "Quoted at <place>" under the basis of a series: muted like the key line of the block; each place is a link to its asset page, drawn as .port-link is on the route
+   pages (infra.css, which loads with the views and not with the drawer: a drawer opened first would show plain text) */
+.pd-bs .pd-bs-at {
+  color: var(--ink-2);
+}
+.pd-bs-at .port-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.pd-bs-at .port-link:hover {
+  color: var(--ink-0);
+}
 .pd-row {
   display: flex;
   gap: 7px;

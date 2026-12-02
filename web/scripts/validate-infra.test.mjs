@@ -39,7 +39,7 @@ const feat = (p, coordinates = [-71.6, -16.5]) => ({ type: 'Feature', properties
 const FILE_OF = { field: 'fields', refinery: 'refineries', 'lng-export': 'lng', 'lng-import': 'lng', pipeline: 'pipelines', mine: 'mines', smelter: 'smelters', port: 'ports', storage: 'storage' };
 
 /** A data folder with one valid mine and empty files for the other seven; each feature goes to the file of its type, unless `place` is false. */
-function folder(mutate, place = true) {
+function folder(mutate, place = true, indexOf = undefined) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'infra-test-'));
   fs.mkdirSync(path.join(dir, 'infrastructure'), { recursive: true });
   for (const f of ['fields', 'refineries', 'lng', 'pipelines', 'smelters', 'ports', 'storage'])
@@ -52,7 +52,6 @@ function folder(mutate, place = true) {
   fs.mkdirSync(path.join(dir, 'freight'));
   fs.writeFileSync(path.join(dir, 'freight/vessel-classes.json'), JSON.stringify([{ id: 'capesize', segment: 'dry' }, { id: 'suezmax', segment: 'tanker' }]));
   fs.mkdirSync(path.join(dir, 'prices'));
-  fs.writeFileSync(path.join(dir, 'prices/index.json'), JSON.stringify([{ id: 'wti-d' }]));
   fs.mkdirSync(path.join(dir, 'geo'));
   fs.copyFileSync(path.join(realData, 'geo/countries.topo.json'), path.join(dir, 'geo/countries.topo.json'));
   const features = [feat(mine())];
@@ -61,6 +60,13 @@ function folder(mutate, place = true) {
   for (const ft of features) (files[place ? (FILE_OF[ft.properties.type] ?? 'mines') : 'mines'] ??= []).push(ft);
   files.mines ??= [];
   for (const [name, list] of Object.entries(files)) fs.writeFileSync(path.join(dir, `infrastructure/${name}.geojson`), JSON.stringify({ type: 'FeatureCollection', features: list }));
+  // the price index: the one series 'wti-d', quoted at each asset that lists it (the builder derives `at` the same way); `indexOf` may then break it
+  const wti = { id: 'wti-d' };
+  const at = features.filter((ft) => ft.properties.prices?.includes('wti-d')).map((ft) => ({ t: ft.properties.type, id: ft.properties.id, n: ft.properties.name }));
+  if (at.length) wti.at = at;
+  const index = [wti];
+  indexOf?.(index);
+  fs.writeFileSync(path.join(dir, 'prices/index.json'), JSON.stringify(index));
   return dir;
 }
 
@@ -68,8 +74,8 @@ function folder(mutate, place = true) {
 const portTable = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'infra-table-')), 'portwatch_ports.csv');
 fs.writeFileSync(portTable, 'portid,name,iso3,locode,lat,lon,pageid\nport88,Matarani,PER,PEMRI,-17.0,-72.1,a\nport89,"Callao, Lima",PER,PECLL,-12.0,-77.1,b\nport90,Antofagasta,CHL,CLANF,-23.6,-70.4,c\n');
 
-async function run(mutate, tolerateOldShape = false, place = true, extra = {}) {
-  const dir = folder(mutate, place);
+async function run(mutate, tolerateOldShape = false, place = true, extra = {}, indexOf = undefined) {
+  const dir = folder(mutate, place, indexOf);
   const errors = [];
   const warnings = [];
   await validateInfra(dir, errors, warnings, { tolerateOldShape, portwatchPorts: portTable, ...extra });
@@ -312,6 +318,31 @@ for (const [name, [edit, re]] of Object.entries(breaks)) {
   const noTable = await run((fs) => (fs[0] = feat(port({ portwatch: 'port999' }), [-72.1, -17.0])), false, true, { portwatchPorts: path.join(os.tmpdir(), 'no-such-table.csv') });
   assert.deepEqual(noTable.errors, [], noTable.all);
   assert.ok(noTable.warnings.some((w) => /PortWatch ports table .* not available/.test(w)), noTable.all);
+  // `at` of the price index and the assets' `prices` lists say the same, both ways (build_prices.py --only writes `at` from the lists)
+  {
+    const listing = (fs) => (fs[0] = feat(port({ prices: ['wti-d'] }), [-72.1, -17.0]));
+    const good = await run(listing);
+    assert.deepEqual(good.errors, [], good.all);
+    // a series an asset lists, with no place in the index
+    const none = await run(listing, false, true, {}, (idx) => delete idx[0].at);
+    assert.ok(none.errors.some((e) => /port-test lists the price series "wti-d", which has no "at" naming it/.test(e)), none.all);
+    // a place that names another asset of the same file, a place with the wrong type, id or name, a place whose list does not name the series
+    const wrong = {
+      'an asset that is not there': [(a) => (a.id = 'port-elsewhere'), /at names port:port-elsewhere, which is not an asset with a "prices" list/],
+      'the wrong type': [(a) => (a.t = 'storage'), /at names storage:port-test, which is not an asset with a "prices" list/],
+      'the wrong name': [(a) => (a.n = 'Port'), /at names "Port", the asset port-test is called "Port test"/],
+    };
+    for (const [name, [change, re]] of Object.entries(wrong)) {
+      const r = await run(listing, false, true, {}, (idx) => change(idx[0].at[0]));
+      assert.ok(r.errors.some((e) => re.test(e)), `${name}: expected ${re}, got ${JSON.stringify(r.errors)}`);
+    }
+    // an asset with a price list that does not name the series the index puts at it
+    const elsewhere = await run((fs) => (fs[0] = feat(port({ prices: ['wti-d'] }), [-72.1, -17.0])), false, true, {}, (idx) => idx.push({ id: 'brent-d', at: [{ t: 'port', id: 'port-test', n: 'Port test' }] }));
+    assert.ok(elsewhere.errors.some((e) => /prices\/brent-d: at names port-test, whose "prices" list does not name the series/.test(e)), elsewhere.all);
+    // an index without any place and assets without any list pass; so does a series the assets list that the index does not hold (the other rule names that one)
+    const empty = await run();
+    assert.deepEqual(empty.errors, [], empty.all);
+  }
   // limits belong to a port
   const onMine = await run((fs) => (fs[0].properties.limits = lim));
   assert.ok(onMine.errors.some((e) => /"limits" belong to a port/.test(e)), onMine.all);

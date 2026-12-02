@@ -166,6 +166,48 @@ try {
     undo();
     assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 2000));
   });
+  // `at` of a price series: where it is quoted, copied from the `prices` lists of the assets. The expected places are read from the geojson files of the copy by the
+  // test's own loop (no id typed); the two-way rule between the index and the assets is validate-infra.mjs, which validate-data.mjs runs as well.
+  const placesListed = () => {
+    const dir = path.join(data, 'infrastructure');
+    const out = new Map();
+    for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.geojson')).sort()) {
+      for (const ft of JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')).features) {
+        for (const sid of ft.properties.prices ?? []) out.set(sid, [...(out.get(sid) ?? []), { t: ft.properties.type, id: ft.properties.id, n: ft.properties.name }]);
+      }
+    }
+    return out;
+  };
+  const withAt = priceIndex.filter((m) => 'at' in m);
+  ok('the places of the published index are those the assets list, and the published data passes', () => {
+    const listed = placesListed();
+    assert.ok(withAt.length && listed.size, 'no series with a place, or no asset with a price list');
+    for (const m of priceIndex) assert.deepEqual(m.at ?? null, listed.get(m.id) ?? null, `${m.id}: at differs from what the assets list`);
+    // a series that no asset lists has no `at`, an absent key and not an empty list; a quote of a commodity with no asset in sight is among them
+    assert.ok(priceIndex.some((m) => !listed.has(m.id) && !('at' in m) && m.freq === 'D'), 'no daily series without a place');
+    // the figures of a commodity do not carry it
+    for (const f of Object.values(JSON.parse(fs.readFileSync(path.join(data, 'prices', 'figures.json'), 'utf8')))) assert.ok(!('at' in f), `${f.id}: a figure carries at`);
+  });
+  ok('an at that is not a non-empty list of places made of texts is refused', () => {
+    const m = withAt[0];
+    const bad = { 'an empty list': [], 'a text': 'Cushing', 'an entry without a name': [{ t: m.at[0].t, id: m.at[0].id }], 'an id that is a number': [{ ...m.at[0], id: 3 }], 'an entry that is a text': ['Cushing'], null: null };
+    for (const [label, value] of Object.entries(bad)) kindFailsWith(m.id, (e) => (e.at = value), new RegExp(`prices/${m.id}: at must be a non-empty list of places`), label);
+  });
+  ok('more places than assets list the series is refused, and so is a place on a real-price twin or a hidden series', () => {
+    const m = withAt[0];
+    kindFailsWith(m.id, (e) => (e.at = [...e.at, ...e.at]), new RegExp(`prices/${m.id}: at names ${m.at.length * 2} place\\(s\\), the assets list the series ${m.at.length} time`), 'a place twice');
+    const twin = priceIndex.find((x) => x.realOf);
+    assert.ok(twin, 'no real-price twin in the index');
+    kindFailsWith(twin.id, (e) => (e.at = m.at), new RegExp(`prices/${twin.id}: a real-price twin or a hidden series has no place`), 'a twin');
+  });
+  ok('a place the assets do not list, and a series an asset lists without a place, are refused (the two ways)', () => {
+    const m = withAt[0];
+    const other = priceIndex.find((x) => !('at' in x) && x.freq === m.freq && !x.realOf && !x.hidden);
+    // `at` removed from a series an asset lists
+    kindFailsWith(m.id, (e) => delete e.at, new RegExp(`${m.at[0].id} lists the price series "${m.id}", which has no "at"`), 'at removed');
+    // an `at` on a series no asset lists: refused by the count here, and by the lists in validate-infra.mjs
+    kindFailsWith(other.id, (e) => (e.at = m.at), new RegExp(`prices/${other.id}: at names 1 place\\(s\\), the assets list the series 0 time`), 'a place nobody lists');
+  });
   // price-tools/units.json (written by hand with pipeline/prices/units.py): the groups against the price index, k, the factors. These sit before the test
   // that removes freight/port-traffic from the copy, after which the copy no longer passes.
   const unitsFile = 'price-tools/units.json';

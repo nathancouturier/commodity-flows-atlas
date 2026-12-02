@@ -2122,6 +2122,20 @@ totals of the series by year are the same for every country: they are in one fil
   All data for 2025 and 2026 are preliminary."); the rule is the last year of the cache, so it moves with the file. The file also holds a quarterly series of the same price,
   which the atlas does not show because it has no quarterly frequency.
   The sources the atlas reads give no price of steel in dollars and no benchmark price of metallurgical coal.
+- **Where a price is quoted.** The price drawer says, under the definition of a series, "Quoted at <place>" and links the place to its asset page, when the source's own
+  definition of the series names a place and an asset of that name exists. The `prices` list of an asset (`data/infrastructure/*.geojson`, typed by hand as the assets are) is
+  the single source: the builder copies the type, id and name of each asset that lists a series into the `at` field of the series' entry in `data/prices/index.json` at every
+  build, and the drawer prints at most two places. Nothing is typed twice, and a check reads the index and the lists against each other both ways. The asset pages already list the
+  series quoted at them ("Price series quoted at this place"); the line is the way back. Series with a place: WTI (Cushing), propane (Mont Belvieu), gasoline, heating oil and
+  ultra-low sulphur diesel of New York Harbor (the port of New York / New Jersey), Los Angeles RBOB gasoline and CARB diesel (Los Angeles / Long Beach), Australian and South African
+  thermal coal (Newcastle, Richards Bay) and four Rotterdam prices (rapeseed oil, soybean meal, sunflower oil, palm kernel oil); a test holds, for each asset, the words of the series'
+  definition that name the place. Series left without a place, read from their definitions: Henry Hub gas ("Henry Hub", a pricing point on a pipeline system that no asset of the
+  atlas stands for), the Thai and Vietnamese rice prices ("f.o.b. Bangkok", "f.o.b. Hanoi": no asset of those names exists), TTF ("Netherlands Title Transfer Facility", a trading
+  point with no place), the US Gulf Coast series (a coast, not a point), Brent ("Europe Brent Spot Price FOB") and Dubai (no place), iron ore ("c.f.r. China"), silver ("London
+  afternoon fixing") and gold (an average of daily rates), potash ("Brazil CFR granular spot price"; the source's description gives it from January 2020 and names f.o.b. Vancouver
+  before) and palm oil ("Malaysia"), and the IMF, USGS, EIA coal and LME series, whose definitions name no point or a country. The audit asked for about forty places. The ports of
+  Fujairah, Qingdao and Vancouver exist as assets but no series' definition names them, so no list links them; no asset of Zurich or of the warehouses of the LME exists, and the
+  LME's list of warehouses was not read. No asset type, layer or marker was added for pricing points: a type for Henry Hub alone would put one more row in the legend for one dot.
 - Baltic Exchange freight indices are proprietary and are not shown.
 
 ## 8. Discrepancies
