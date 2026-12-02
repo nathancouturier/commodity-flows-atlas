@@ -743,6 +743,35 @@ workflow") once after the step is on `main`, and read `customs-comext` and `buil
 step. A refusal by the site (403, 429) ends the host for the run and is recorded: it is not worked around, and the source then becomes a step done by
 hand.
 
+### Latest months of trade: the US Census Bureau's monthly export files (by hand, a sitting)
+
+`pipeline/trade/fetch_census_monthly.py` reads the Bureau's monthly files of merchandise exports (`EXDB<yy><mm>.ZIP`, no key) into a tracked cache of the
+atlas's own sums by group, country and month, in whole kilograms (`pipeline/cache/monthly_census.csv.gz` and `monthly_census_meta.json`: the cache is written
+by the first load of the exports, not by the reader's measurement). No scheduled step runs it yet and no workflow names it.
+
+- **The plan.** `.venv/bin/python -I pipeline/trade/fetch_census_monthly.py --dry-run --latest YYYY-MM` prints the requests and asks for nothing: the robots file
+  of the host (once), the listing page `https://www.census.gov/foreign-trade/data/dataproducts.html` (once: the files it links name the latest month; a link inside
+  an HTML comment is a month not posted yet), a HEAD of each file from the first month of the window to that month for its `Last-Modified`, and at most
+  `--max-downloads` downloads (`--only YYYY-MM` for one). Every request goes through `pipeline/common/fetch.py`, at least three seconds after the one before it,
+  with two attempts, one at a time, with the helper's own client name. The robots file and the listing page are read through the downloader and the paths
+  are checked with `urllib.robotparser`; an answer to the robots file other than 200 or 404 stops the host, as does an answer of 403 or 429 to any request, and
+  three files in a row that were refused or failed.
+- **A file.** `--live` downloads a ZIP into a temporary folder (never the tree), reads its members by streaming, and deletes it as soon as it was read
+  (whatever came of the reading). The disk is checked before each file and a file is not asked for under three gigabytes free. The layout is read from the
+  `.STR` inside the ZIP and checked against the positions the reader uses; the file is refused when it is not a ZIP, has no `EXP_DETL.txt`, has a layout that
+  differs, has rows of another month, has a unit table for the codes of the crosswalk that is not the previous file's, or has under half the previous month's
+  rows. A refused file keeps the rows the cache had and the others are read. The files the cache lacks are read first (oldest first), then the files whose
+  `Last-Modified` is not the recorded one (newest first): the Bureau posts a file again after its annual revision.
+- **The reference tables.** `pipeline/cache/census_schedule_b.csv` (the ten-digit codes of the groups with their units, from `CONCORD.txt`),
+  `pipeline/cache/census_country_iso.csv` (the Bureau's country codes with the atlas's ISO3, from `COUNTRY.txt`) and `pipeline/cache/census_reference_meta.json`
+  (the file they were read from, with its `Last-Modified` and the date read) were written once by `--write-reference <ZIP> --last-modified "<header>"` and
+  `census_countries.py --countries COUNTRY.txt`. A new Schedule B each January changes the unit table: the first file of the year is then refused ("the unit table
+  is not the previous file's"), which is the signal to read the table again by hand with `--write-reference` from that file, look at what changed in
+  `git diff pipeline/cache/census_schedule_b.csv`, and commit it; the tests that follow (`test_monthly_trade.py`, `test_census_countries.py`) say what else
+  moved. A country code that a later file adds and the table does not list has no atlas code: to extend the table, run
+  `census_countries.py` on that file's `COUNTRY.txt`, which stops on a name it cannot place (add the name to its tables of exceptions or of codes that name no country by hand).
+- **Reading a ZIP already on disk.** `--from-zip FILE` reads it (the file is not deleted) and writes the cache given by `--cache` and `--meta`: use a temporary copy.
+
 ## Releasing
 
 A release is a state of the code and of the hand-made layers that the owner decides to number. The weekly and monthly

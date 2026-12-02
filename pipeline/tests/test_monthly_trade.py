@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -1483,7 +1484,10 @@ class TheRegistry(unittest.TestCase):
         cls.registry = load(os.path.join(ROOT, "data", "sources.json"))
 
     def test_the_entry_of_the_file_is_in_the_registry_identical(self):
-        self.assertEqual(len(self.entry), 1)
+        # one entry for each reporter: Eurostat's first, the Census Bureau's after it (its own tests are in TheCensusRegistry)
+        self.assertEqual([x["id"] for x in self.entry], [MC.SOURCE_ID, "census-trade-monthly"])
+        for x in self.entry:
+            self.assertEqual([r for r in self.registry if r["id"] == x["id"]], [x])
         e = self.entry[0]
         self.assertEqual(e["id"], MC.SOURCE_ID)
         self.assertEqual([x for x in self.registry if x["id"] == e["id"]], [e])
@@ -2259,6 +2263,951 @@ class TheScheduleInTheDocuments(unittest.TestCase):
         self.assertIn("`bootstrap.sh` does not run the step", u)
         self.assertIn("a monthly customs file (`data/freight/lanes-monthly/<group>.json`), for its lane series only", u)
         self.assertIn("the first month (`from`) must not move", u)
+
+
+# ====================================================================================================================== the US Census Bureau
+# The monthly export files: the codes and units, the layout check, the reader of one file, a run (robots, listing, HEADs, downloads), the cache, the registry.
+# No test makes a request: the downloader is mocked, and the files are built here from twenty synthetic rows (pipeline/tests/fixtures/census_synthetic_rows.json:
+# made-up codes, countries and quantities, in the layout of EXP_DETL.txt; none is a row of a file of the Bureau).
+import fetch_census_monthly as CM  # noqa: E402
+import zipfile  # noqa: E402
+
+CENSUS_FIX = os.path.join(FIX, "census_synthetic_rows.json")
+CENSUS_LISTING = os.path.join(FIX, "census_listing_excerpt.html")
+CENSUS_ROBOTS = os.path.join(FIX, "census_robots.txt")
+CENSUS_QUOTES = os.path.join(FIX, "census_terms_quotations.json")
+# the words of a permission that no text about these files may use: written in parts, because another test of the repository forbids that phrase near the Bureau's name
+NO_PERMISSION_WORDS = re.compile("pub" + "lic dom" + "ain|CC BY|CC0|open licen[cs]e|free to reuse|Public-Use Statement", re.IGNORECASE)
+
+
+def census_doc():
+    return load(CENSUS_FIX)
+
+
+def fixed_row(r, month, field_value=0):
+    """One record of EXP_DETL.txt (323 characters) from a row of the fixture: the fields this reader does not read are filled with a number."""
+    y, m = month.split("-")
+    head = r["df"] + r["commodity"] + r["cty"] + r["district"] + y + m
+    f = lambda n: f"{n:>15d}"  # noqa: E731
+    mo = f(1) + f(r["qty_mo"]) + f(0) + "".join(f(field_value) for _ in range(7))
+    yr = f(1) + f(r["qty_yr"]) + f(0) + "".join(f(field_value) for _ in range(7))
+    line = head + mo + yr
+    assert len(line) == CM.RECORD_LENGTH, len(line)
+    return line
+
+
+def concord_text(table):
+    out = []
+    for code, unit in sorted(table.items()):
+        out.append(code + "SYNTHETIC".ljust(150) + "SYNTHETIC".ljust(50) + unit.ljust(3) + " " * 19)
+    return "\r\n".join(out) + "\r\n"
+
+
+def census_zip(path, doc=None, *, month=None, table=None, layout=None, rows=None, drop=(), extra_layout=None, record_length_delta=0, not_zip=False):
+    """Write a ZIP with the members of a monthly file (EXP_DETL.txt, CONCORD.txt, COUNTRY.txt and two copies of the layout), built from the fixture."""
+    doc = doc or census_doc()
+    month = month or doc["month"]
+    if not_zip:
+        with open(path, "wb") as f:
+            f.write(b"<html><title>Request Rejected</title></html>")
+        return path
+    lines = [fixed_row(r, month) for r in (doc["rows"] if rows is None else rows)]
+    if record_length_delta:
+        lines[0] = lines[0] + "0" * record_length_delta if record_length_delta > 0 else lines[0][:record_length_delta]
+    layout = layout if layout is not None else doc["layout"]
+    members = {
+        "EXP_DETL.txt": "\r\n".join(lines) + "\r\n",
+        "CONCORD.txt": concord_text(table or doc["table"]),
+        "COUNTRY.txt": "\r\n".join(doc["countries"]) + "\r\n",
+        "DOCUMENTATION/EXP_DETL.STR": "\r\n".join(layout) + "\r\n",
+        "REF/EXP_DETL.STR": "\r\n".join(extra_layout if extra_layout is not None else layout) + "\r\n",
+        "Documentation/EXP_DETL.lay": "FILENAME: EXP_DETL.TXT\r\n",
+    }
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, text in members.items():
+            if name not in drop:
+                z.writestr(name, text.encode("latin-1"))
+    return path
+
+
+def hand_sums(doc=None, month_field="qty_mo"):
+    """{(group, country code): kg} from the rows of the fixture, worked out here with the fixture's own table and the groups' prefixes, not with the reader."""
+    doc = doc or census_doc()
+    out = {}
+    for r in doc["rows"]:
+        unit = doc["table"].get(r["commodity"])
+        if unit not in ("KG", "T"):
+            continue
+        group = [g for g in MC.census_groups() if any(r["commodity"].startswith(p) for p in MC.census_prefixes(g))]
+        if not group:
+            continue
+        assert len(group) == 1
+        q = r[month_field] * (1000 if unit == "T" else 1)
+        if q > 0:
+            out[(group[0], r["cty"])] = out.get((group[0], r["cty"]), 0) + q
+    return out
+
+
+class TheCensusCodesAndUnits(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.table = MC.read_census_table()
+        cls.meta = load(MC.CENSUS_META)
+
+    def test_the_groups_are_the_groups_of_the_yearly_flows_whose_codes_can_be_written_down(self):
+        self.assertEqual(sorted(MC.CODES["census"]), sorted(g for g in HS if not any(c.endswith("*") for c in HS[g])))
+        for g in HS:
+            if any(c.endswith("*") for c in HS[g]):
+                self.assertNotIn(g, MC.CODES["census"], g)
+
+    def test_every_code_of_a_group_starts_with_a_prefix_of_the_group_and_has_a_unit_of_mass(self):
+        for g, e in MC.CODES["census"].items():
+            prefixes = MC.census_prefixes(g)
+            for c in e["codes"]:
+                self.assertRegex(c, r"^\d{10}$")
+                self.assertTrue(any(c.startswith(p) for p in prefixes), (g, c))
+                self.assertIn(self.table[c], ("KG", "T"), (g, c))
+
+    def test_no_code_belongs_to_two_groups(self):
+        seen = {}
+        for g, e in MC.CODES["census"].items():
+            for c in e["codes"]:
+                self.assertNotIn(c, seen, f"{c} is in {seen.get(c)} and {g}")
+                seen[c] = g
+                self.assertEqual(MC.census_group_of_code(c), g)
+
+    def test_a_code_of_another_unit_is_left_out_and_counted_by_group_and_unit(self):
+        for g in MC.census_groups():
+            prefixes = MC.census_prefixes(g)
+            expect = {}
+            for c, u in self.table.items():
+                if any(c.startswith(p) for p in prefixes) and u not in ("KG", "T"):
+                    expect[u] = expect.get(u, 0) + 1
+            self.assertEqual(MC.CODES["census"][g]["left_out"], dict(sorted(expect.items())), g)
+            for c in MC.CODES["census"][g]["codes"]:
+                self.assertIn(self.table[c], ("KG", "T"))
+        all_left = {u for e in MC.CODES["census"].values() for u in e["left_out"]}
+        self.assertTrue({"BBL", "M3"} <= all_left, "barrels and cubic metres are left out of this reading and counted")
+        self.assertFalse(all_left & {"KG", "T"})
+
+    def test_one_six_digit_code_can_hold_both_kilograms_and_tonnes(self):
+        units = {}
+        for c, u in self.table.items():
+            units.setdefault(c[:6], set()).add(u)
+        mixed = sorted(k for k, v in units.items() if {"KG", "T"} <= v)
+        self.assertTrue(mixed, "no six-digit code of the table holds both KG and T")
+        k = mixed[0]
+        group = next(g for g in MC.census_groups() if any(k.startswith(p) for p in MC.census_prefixes(g)))
+        got = {self.table[c] for c in MC.CODES["census"][group]["codes"] if c.startswith(k)}
+        self.assertEqual(got, {"KG", "T"}, "both units are read, each by its own factor")
+
+    def test_the_factors_are_kilograms_for_a_kilogram_and_a_thousand_for_a_tonne(self):
+        self.assertEqual(MC.UNIT["census"]["kg_per_unit"], {"KG": 1, "T": 1000})
+        self.assertEqual(MC.CENSUS_KG, {"KG": 1, "T": 1000})
+
+    def test_a_group_with_a_prefix_that_no_code_starts_with_says_so(self):
+        for g, e in MC.CODES["census"].items():
+            prefixes = MC.census_prefixes(g)
+            expect = [p for p in prefixes if not any(c.startswith(p) for c in self.table)]
+            self.assertEqual(e["missing"], expect, g)
+            if not e["codes"] and not e["left_out"]:
+                self.assertTrue(e["missing"], f"{g}: no code and nothing said")
+
+    def test_a_split_code_is_read_as_its_heading_only_where_the_heading_holds_no_code_outside_the_group(self):
+        for g, o in MC.CENSUS_OVERRIDES.items():
+            self.assertTrue(o["reason"] and o["codes"], g)
+            for h in o["codes"]:
+                if len(h) == 4:
+                    self.assertTrue(MC.heading_holds_only_the_group(g, h), f"{g}: the heading {h} holds a code outside the group")
+                else:
+                    self.assertIn(h, HS[g], f"{g}: {h} is neither a heading nor a code of the group")
+            headings = [h for h in o["codes"] if len(h) == 4]
+            self.assertTrue(headings, f"{g}: an override names a heading")
+            covered = {c for c in HS[g] if any(c.startswith(h) for h in headings)}
+            self.assertTrue(covered, f"{g}: the heading covers no code of the group")
+            self.assertTrue(MC.CODES["census"][g]["codes"], f"{g}: the override gives no code")
+            self.assertEqual(MC.CODES["census"][g]["note"], o["reason"])
+
+    def test_the_split_codes_of_the_other_reporter_are_read_the_same_way(self):
+        for g, o in MC.OVERRIDES["eurostat"].items():
+            if g in MC.CENSUS_OVERRIDES:
+                continue
+            self.assertEqual(MC.census_prefixes(g), o["codes"], g)
+
+    def test_the_tracked_table_is_the_one_the_reference_meta_names(self):
+        self.assertEqual(self.meta["schedule_b"]["codes"], len(self.table))
+        self.assertEqual(self.meta["schedule_b"]["sha"], CM.table_sha(self.table))
+        self.assertRegex(self.meta["file"], r"^EXDB\d{4}\.ZIP$")
+        self.assertTrue(self.meta["last_modified"] and self.meta["read"])
+
+    def test_the_table_is_what_a_concord_file_gives(self):
+        text = concord_text({"1005909901": "KG", "1005909902": "T", "2709009901": "BBL", "0101019901": "NO", "1234567890": "KG"})
+        got = MC.census_table_from_concord(text.splitlines(True))
+        self.assertEqual(got, {"1005909901": "KG", "1005909902": "T", "2709009901": "BBL"})
+
+    def test_the_reporters_published_are_a_choice_of_one_constant(self):
+        self.assertIsInstance(MC.PUBLISHED_REPORTERS, tuple)
+        self.assertEqual(set(MC.PUBLISHED_REPORTERS), {"eurostat", "census"})
+        for s in MC.PUBLISHED_REPORTERS:
+            self.assertIn(s, MC.CODES)
+
+
+class TheCensusLayout(unittest.TestCase):
+    def setUp(self):
+        self.layout = census_doc()["layout"]
+
+    def text(self, lines):
+        return "\r\n".join(lines)
+
+    def test_the_layout_of_the_fixture_gives_the_positions_that_are_read(self):
+        pos = CM.check_layout(self.text(self.layout))
+        for name, want in CM.READ_FIELDS.items():
+            self.assertEqual(pos[name], want)
+        self.assertEqual(CM.parse_layout(self.text(self.layout))[1], CM.RECORD_LENGTH)
+
+    def test_a_field_added_before_the_quantity_shifts_it_and_the_file_is_refused(self):
+        i = next(k for k, l in enumerate(self.layout) if l.startswith("QTY1_MO"))
+        shifted = self.layout[:i] + ["NEWFIELD  C  3  0N"] + self.layout[i:]
+        with self.assertRaises(CM.FileRefused) as cm:
+            CM.check_layout(self.text(shifted))
+        self.assertIn("QTY1_MO", str(cm.exception))
+
+    def test_a_wider_field_before_the_quantity_is_refused(self):
+        wider = [l.replace("CARDS_MO  N 15", "CARDS_MO  N 16") for l in self.layout]
+        with self.assertRaises(CM.FileRefused):
+            CM.check_layout(self.text(wider))
+
+    def test_a_longer_record_is_refused_even_when_the_fields_read_stay_where_they_are(self):
+        with self.assertRaises(CM.FileRefused) as cm:
+            CM.check_layout(self.text(self.layout + ["EXTRA     N 15  0N"]))
+        self.assertIn("record", str(cm.exception))
+
+    def test_a_line_the_reader_does_not_know_is_refused(self):
+        with self.assertRaises(CM.FileRefused):
+            CM.check_layout(self.text(self.layout + ["this is not a layout line"]))
+
+
+class TheCensusReader(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="census-test-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.doc = census_doc()
+        self.path = os.path.join(self.tmp, "EXDB2501.ZIP")
+
+    def read(self, **kw):
+        return CM.read_zip(self.path, kw.pop("month", self.doc["month"]), table=self.doc["table"], **kw)
+
+    def test_the_sums_are_the_ones_worked_out_from_the_rows(self):
+        census_zip(self.path)
+        res = self.read()
+        self.assertEqual(res.sums, hand_sums())
+        self.assertEqual(res.rows, len(self.doc["rows"]))
+
+    def test_a_code_with_two_units_is_split_by_unit_and_a_tonne_is_a_thousand_kilograms(self):
+        census_zip(self.path)
+        res = self.read()
+        corn = [r for r in self.doc["rows"] if r["commodity"].startswith("100590")]
+        by_unit = {"KG": sum(r["qty_mo"] for r in corn if self.doc["table"][r["commodity"]] == "KG" and r["cty"] == "9991"),
+                   "T": sum(r["qty_mo"] for r in corn if self.doc["table"][r["commodity"]] == "T" and r["cty"] == "9991")}
+        self.assertTrue(by_unit["KG"] and by_unit["T"])
+        self.assertEqual(res.sums[("corn", "9991")], by_unit["KG"] + 1000 * by_unit["T"])
+
+    def test_a_unit_outside_kilograms_and_tonnes_is_counted_and_left_out(self):
+        census_zip(self.path)
+        res = self.read()
+        want = {}
+        for r in self.doc["rows"]:
+            u = self.doc["table"].get(r["commodity"])
+            if u and u not in ("KG", "T"):
+                g = next(g for g in MC.census_groups() if any(r["commodity"].startswith(p) for p in MC.census_prefixes(g)))
+                want[(g, u)] = want.get((g, u), 0) + 1
+        self.assertEqual(res.left_out, want)
+        self.assertTrue(want)
+        for (g, cty) in res.sums:
+            self.assertNotIn(g, {k[0] for k in want})
+
+    def test_a_record_with_no_quantity_is_not_a_figure(self):
+        census_zip(self.path)
+        res = self.read()
+        self.assertEqual(res.zero, sum(1 for r in self.doc["rows"] if r["qty_mo"] == 0 and self.doc["table"].get(r["commodity"]) in ("KG", "T")))
+        self.assertGreaterEqual(res.zero, 1)
+        self.assertNotIn(("corn", "9993"), res.sums)
+
+    def test_a_row_of_a_code_no_group_asks_for_is_counted_in_the_rows_and_kept_nowhere(self):
+        census_zip(self.path)
+        res = self.read()
+        self.assertGreater(res.rows, res.kept + sum(res.left_out.values()))
+
+    def test_the_year_to_date_field_is_read_when_asked_for(self):
+        census_zip(self.path)
+        res = self.read(field="yr")
+        self.assertEqual(res.sums, hand_sums(month_field="qty_yr"))
+
+    def test_no_value_is_read_into_the_result(self):
+        census_zip(self.path)
+        res = self.read()
+        self.assertEqual(sorted(vars(res)), sorted(["sums", "left_out", "rows", "kept", "zero", "units", "units_sha", "countries", "seconds"]))
+        census_zip(self.path, rows=[dict(r, qty_mo=r["qty_mo"]) for r in self.doc["rows"]])
+        a = self.read().sums
+        # the same rows with every other field of the record changed give the same sums: only the quantity is read
+        real = fixed_row
+
+        def with_other_fields(r, month, field_value=0):
+            return real(r, month, field_value=987654321)
+        with mock.patch(f"{__name__}.fixed_row", with_other_fields):
+            census_zip(self.path)
+        self.assertEqual(self.read().sums, a)
+
+    def test_the_countries_of_the_file_are_returned_as_text(self):
+        census_zip(self.path)
+        self.assertIn("SYNTHETIC ONE", self.read().countries)
+
+    def test_a_file_that_is_not_a_zip_is_refused(self):
+        census_zip(self.path, not_zip=True)
+        with self.assertRaises(CM.FileRefused) as cm:
+            self.read()
+        self.assertIn("not a ZIP", str(cm.exception))
+
+    def test_a_zip_without_the_detail_file_is_refused(self):
+        census_zip(self.path, drop=("EXP_DETL.txt",))
+        with self.assertRaises(CM.FileRefused) as cm:
+            self.read()
+        self.assertIn("EXP_DETL.txt", str(cm.exception))
+
+    def test_a_zip_without_a_layout_is_refused(self):
+        census_zip(self.path, drop=("DOCUMENTATION/EXP_DETL.STR", "REF/EXP_DETL.STR"))
+        with self.assertRaises(CM.FileRefused) as cm:
+            self.read()
+        self.assertIn("layout", str(cm.exception))
+
+    def test_copies_of_the_layout_that_differ_are_refused(self):
+        census_zip(self.path, extra_layout=self.doc["layout"] + ["EXTRA     N 15  0N"])
+        with self.assertRaises(CM.FileRefused):
+            self.read()
+
+    def test_a_shifted_layout_is_refused_before_a_row_is_read(self):
+        i = next(k for k, l in enumerate(self.doc["layout"]) if l.startswith("QTY1_MO"))
+        shifted = self.doc["layout"][:i] + ["NEWFIELD  C  3  0N"] + self.doc["layout"][i:]
+        census_zip(self.path, layout=shifted)
+        with self.assertRaises(CM.FileRefused) as cm:
+            self.read()
+        self.assertIn("QTY1_MO", str(cm.exception))
+
+    def test_a_record_of_another_length_is_refused(self):
+        census_zip(self.path, record_length_delta=1)
+        with self.assertRaises(CM.FileRefused):
+            self.read()
+
+    def test_rows_of_another_month_are_refused(self):
+        census_zip(self.path)
+        with self.assertRaises(CM.FileRefused) as cm:
+            self.read(month="2025-02")
+        self.assertIn("month", str(cm.exception))
+
+    def test_a_changed_unit_table_is_refused(self):
+        census_zip(self.path)
+        with self.assertRaises(CM.FileRefused) as cm:
+            self.read(expected_sha=CM.table_sha(dict(self.doc["table"], **{"1005909901": "T"})))
+        self.assertIn("unit table", str(cm.exception))
+
+    def test_a_unit_that_changed_in_the_file_itself_is_refused(self):
+        census_zip(self.path, table=dict(self.doc["table"], **{"1005909901": "T"}))
+        with self.assertRaises(CM.FileRefused):
+            self.read()
+
+    def test_a_new_code_under_a_prefix_of_a_group_is_a_changed_table(self):
+        census_zip(self.path, table=dict(self.doc["table"], **{"1001999902": "KG"}))
+        with self.assertRaises(CM.FileRefused):
+            self.read()
+
+    def test_a_file_with_no_record_is_refused(self):
+        census_zip(self.path, rows=[])
+        with self.assertRaises(CM.FileRefused):
+            self.read()
+
+
+class Hosted:
+    """The three calls of a run, recorded: the robots file and the listing (get_text), a HEAD of each file, a download (writes a ZIP built from the fixture)."""
+
+    def __init__(self, tmp, robots=None, listing=None, last_modified="Tue, 30 Jun 2026 18:55:11 GMT", build=None, fail=None):
+        self.calls, self.tmp = [], tmp
+        self.robots = slurp(CENSUS_ROBOTS) if robots is None else robots
+        self.listing = slurp(CENSUS_LISTING) if listing is None else listing
+        self.last_modified, self.build, self.fail = last_modified, build, fail or {}
+        self.active = 0
+        self.max_active = 0
+        self.zips_seen = []
+
+    def _fail(self, what, url):
+        e = self.fail.get((what, url)) or self.fail.get((what, None))
+        if e is not None:
+            raise e
+
+    def get_text(self, url, **kw):
+        self.calls.append(("get_text", url, kw))
+        self._fail("get_text", url)
+        if url == CM.ROBOTS:
+            if isinstance(self.robots, Exception):
+                raise self.robots
+            return self.robots
+        if url == CM.LISTING:
+            return self.listing
+        raise AssertionError(url)
+
+    def head(self, url, **kw):
+        self.calls.append(("head", url, kw))
+        self._fail("head", url)
+        return {"Last-Modified": self.last_modified, "Content-Length": "1000"}
+
+    def download(self, url, dest, **kw):
+        self.calls.append(("download", url, kw))
+        self._fail("download", url)
+        self.active += 1
+        self.max_active = max(self.max_active, self.active)
+        try:
+            month = CM.month_of_name(url)
+            if self.build:
+                self.build(dest, month)
+            else:
+                census_zip(dest, month=month)
+            self.zips_seen.append(dest)
+            return os.path.getsize(dest)
+        finally:
+            self.active -= 1
+
+    def kinds(self):
+        return [c[0] for c in self.calls]
+
+
+class TheCensusRun(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="census-test-")
+        self.work = os.path.join(self.tmp, "work")
+        os.makedirs(self.work)
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.doc = census_doc()
+        self.table = self.doc["table"]
+        self.listing_months = CM.listing_months(slurp(CENSUS_LISTING))
+        self.free = lambda path: 50 * 1024 ** 3
+
+    def run_live(self, host, cache=None, **kw):
+        kw.setdefault("limit", 2)
+        return CM.run_live(cache or CM.Cache(), get_text=host.get_text, head=host.head, download=host.download, workdir=self.work, read="2026-12-02",
+                           free=self.free, table=self.table, **kw)
+
+    def test_the_listing_gives_the_latest_month_and_a_commented_link_is_not_a_month(self):
+        months = CM.listing_months(slurp(CENSUS_LISTING))
+        self.assertTrue(months and months == sorted(months))
+        text = slurp(CENSUS_LISTING)
+        commented = {CM.month_of_name(m) for m in __import__("re").findall(r"<!--.*?-->", text, flags=__import__("re").S)}
+        self.assertTrue(commented, "the fixture holds links inside comments")
+        self.assertFalse(commented & set(months))
+        self.assertEqual(CM.listing_months("<a href=\"x/EXDB2503.ZIP\">"), ["2025-03"])
+
+    def test_the_requests_are_the_robots_file_the_listing_a_head_for_each_month_of_the_window_then_the_downloads(self):
+        host = Hosted(self.tmp)
+        out = self.run_live(host)
+        w = CM.window(self.listing_months[-1])
+        self.assertEqual(w[0], CM.WINDOW_FROM)
+        self.assertEqual(host.kinds(), ["get_text", "get_text"] + ["head"] * len(w) + ["download"] * 2)
+        self.assertEqual([c[1] for c in host.calls[:2]], [CM.ROBOTS, CM.LISTING])
+        self.assertEqual([c[1] for c in host.calls if c[0] == "head"], [CM.file_url(m) for m in w])
+        self.assertEqual([r["what"] for r in out["requests"]][:2], ["GET robots", "GET listing"])
+
+    def test_every_request_passes_a_pause_of_at_least_three_seconds_and_two_attempts(self):
+        host = Hosted(self.tmp)
+        self.run_live(host)
+        for kind, url, kw in host.calls:
+            self.assertGreaterEqual(kw["min_interval"], 3.0, (kind, url))
+            self.assertEqual(kw["attempts"], 2, (kind, url))
+        for kind, url, kw in host.calls:
+            if kind == "download":
+                self.assertEqual(kw["kind"], "zip")
+                self.assertTrue(kw["resume"])
+
+    def test_the_downloads_are_one_at_a_time_the_cache_lacks_first_oldest_first(self):
+        host = Hosted(self.tmp)
+        out = self.run_live(host, limit=3)
+        self.assertEqual(host.max_active, 1)
+        asked = [CM.month_of_name(c[1]) for c in host.calls if c[0] == "download"]
+        self.assertEqual(asked, CM.window(self.listing_months[-1])[:3])
+        self.assertEqual([o["month"] for o in out["outcomes"]], asked)
+
+    def test_a_file_that_changed_is_read_again_newest_first_after_the_files_the_cache_lacks(self):
+        w = CM.window(self.listing_months[-1])
+        cache = CM.Cache()
+        for k, m in enumerate(w):
+            if k == 5:
+                continue   # the one file the cache lacks
+            stale = k < 4
+            cache.meta["files"][CM.file_name(m)] = {"last_modified": "Mon, 01 Jan 2026 00:00:00 GMT" if stale else "Tue, 30 Jun 2026 18:55:11 GMT", "rows": 1,
+                                                    "units_sha": CM.table_sha(self.table)}
+        host = Hosted(self.tmp)
+        self.run_live(host, cache=cache, limit=3)
+        asked = [CM.month_of_name(c[1]) for c in host.calls if c[0] == "download"]
+        self.assertEqual(asked, [w[5], w[3], w[2]], "the lacking file first, then the changed ones, newest first; a current file is not asked for")
+
+    def test_a_file_whose_last_modified_is_the_recorded_one_is_not_asked_for(self):
+        w = CM.window(self.listing_months[-1])
+        cache = CM.Cache()
+        for m in w:
+            cache.meta["files"][CM.file_name(m)] = {"last_modified": "Tue, 30 Jun 2026 18:55:11 GMT", "rows": 1, "units_sha": CM.table_sha(self.table)}
+        host = Hosted(self.tmp)
+        out = self.run_live(host, cache=cache, limit=5)
+        self.assertEqual([k for k in host.kinds() if k == "download"], [])
+        self.assertEqual(out["outcomes"], [])
+
+    def test_only_one_month_is_downloaded_when_asked(self):
+        host = Hosted(self.tmp)
+        self.run_live(host, only="2025-03", limit=5)
+        self.assertEqual([CM.month_of_name(c[1]) for c in host.calls if c[0] == "download"], ["2025-03"])
+
+    def test_a_file_that_is_read_enters_the_cache_with_its_last_modified_its_rows_and_its_unit_table(self):
+        host = Hosted(self.tmp)
+        cache = CM.Cache()
+        out = self.run_live(host, cache=cache, limit=1)
+        m = CM.WINDOW_FROM
+        info = cache.meta["files"][CM.file_name(m)]
+        self.assertEqual(info["last_modified"], host.last_modified)
+        self.assertEqual(info["rows"], len(self.doc["rows"]))
+        self.assertEqual(info["units_sha"], CM.table_sha(self.table))
+        self.assertEqual(info["read"], "2026-12-02")
+        self.assertEqual({(g, c): kg for (mm, g, c), kg in cache.rows.items() if mm == m}, hand_sums())
+        self.assertEqual(out["outcomes"][0]["status"], "read")
+
+    def test_a_zip_is_deleted_after_it_was_read(self):
+        host = Hosted(self.tmp)
+        seen = []
+        real = CM.read_zip
+
+        def spy(path, *a, **k):
+            seen.append(os.path.exists(path))
+            return real(path, *a, **k)
+
+        with mock.patch.object(CM, "read_zip", spy):
+            self.run_live(host, limit=3)
+        self.assertEqual(seen, [True, True, True], "the file was on disk while it was read")
+        self.assertEqual(os.listdir(self.work), [], "no ZIP is left behind")
+        self.assertTrue(host.zips_seen)
+        for p in host.zips_seen:
+            self.assertFalse(os.path.exists(p))
+
+    def test_a_zip_that_is_refused_is_deleted_too_and_keeps_the_rows_the_cache_had(self):
+        host = Hosted(self.tmp, build=lambda dest, month: census_zip(dest, month=month, not_zip=True))
+        cache = CM.Cache({("2025-01", "corn", "9991"): 5})
+        cache.meta["files"][CM.file_name("2025-01")] = {"last_modified": "old", "rows": 20, "units_sha": CM.table_sha(self.table)}
+        out = self.run_live(host, cache=cache, limit=1)
+        self.assertEqual(out["outcomes"][0]["status"], "refused")
+        self.assertEqual(cache.rows, {("2025-01", "corn", "9991"): 5})
+        self.assertEqual(cache.meta["files"][CM.file_name("2025-01")]["last_modified"], "old")
+        self.assertEqual(os.listdir(self.work), [])
+
+    def test_a_file_with_under_half_the_rows_of_the_previous_month_is_refused_and_keeps_its_rows(self):
+        cache = CM.Cache({("2025-02", "corn", "9991"): 7})
+        cache.meta["files"][CM.file_name("2025-01")] = {"last_modified": "x", "rows": 5 * len(self.doc["rows"]), "units_sha": CM.table_sha(self.table)}
+        cache.meta["files"][CM.file_name("2025-02")] = {"last_modified": "older", "rows": 1, "units_sha": CM.table_sha(self.table)}
+        host = Hosted(self.tmp)
+        out = self.run_live(host, cache=cache, only="2025-02", limit=1)
+        self.assertEqual(out["outcomes"][0]["status"], "refused")
+        self.assertIn("previous month", out["outcomes"][0]["why"])
+        self.assertEqual(cache.rows, {("2025-02", "corn", "9991"): 7})
+        self.assertEqual(cache.meta["files"][CM.file_name("2025-02")]["last_modified"], "older")
+
+    def test_a_file_whose_unit_table_is_not_the_previous_ones_is_refused(self):
+        cache = CM.Cache()
+        cache.meta["files"][CM.file_name("2025-01")] = {"last_modified": "x", "rows": 1, "units_sha": "0" * 16}
+        host = Hosted(self.tmp)
+        out = self.run_live(host, cache=cache, only="2025-02", limit=1)
+        self.assertEqual(out["outcomes"][0]["status"], "refused")
+        self.assertIn("unit table", out["outcomes"][0]["why"])
+        self.assertEqual(cache.rows, {})
+
+    def test_the_other_files_are_read_when_one_is_refused(self):
+        def build(dest, month):
+            census_zip(dest, month=month, not_zip=(month == "2025-02"))
+        host = Hosted(self.tmp, build=build)
+        cache = CM.Cache()
+        out = self.run_live(host, cache=cache, limit=3)
+        self.assertEqual([o["status"] for o in out["outcomes"]], ["read", "refused", "read"])
+        self.assertEqual({k[0] for k in cache.rows}, {"2025-01", "2025-03"})
+
+    def test_three_files_in_a_row_that_are_refused_stop_the_host(self):
+        host = Hosted(self.tmp, build=lambda dest, month: census_zip(dest, month=month, not_zip=True))
+        with self.assertRaises(CM.HostStopped) as cm:
+            self.run_live(host, limit=6)
+        self.assertEqual(len([c for c in host.calls if c[0] == "download"]), CM.STOP_AFTER)
+        self.assertEqual(len(cm.exception.outcomes), CM.STOP_AFTER)
+        self.assertEqual(os.listdir(self.work), [])
+
+    def test_the_disk_is_checked_before_each_file_and_a_full_disk_asks_for_nothing(self):
+        host = Hosted(self.tmp)
+        self.free = lambda path: CM.MIN_FREE_BYTES - 1
+        with self.assertRaises(CM.HostStopped):
+            self.run_live(host, limit=6)
+        self.assertEqual([c for c in host.calls if c[0] == "download"], [])
+        host2 = Hosted(self.tmp)
+        out = self.run_live(host2, limit=0)
+        self.assertEqual(out["outcomes"], [])
+        with self.assertRaises(CM.DiskLow):
+            CM.check_disk(self.work, free=lambda p: 1)
+        self.assertEqual(CM.check_disk(self.work, minimum=5, free=lambda p: 10), 10)
+
+    def test_the_disk_minimum_is_three_gigabytes(self):
+        self.assertEqual(CM.MIN_FREE_BYTES, 3 * 1024 ** 3)
+
+    def test_the_working_folder_is_never_inside_the_repository(self):
+        with self.assertRaises(ValueError):
+            CM.run_live(CM.Cache(), get_text=Hosted(self.tmp).get_text, head=Hosted(self.tmp).head, download=Hosted(self.tmp).download,
+                        workdir=os.path.join(ROOT, "pipeline", "cache"), free=self.free, table=self.table)
+
+    def test_the_default_working_folder_is_a_temporary_one_removed_after_the_run(self):
+        host = Hosted(self.tmp)
+        before = set(os.listdir(tempfile.gettempdir()))
+        CM.run_live(CM.Cache(), get_text=host.get_text, head=host.head, download=host.download, free=self.free, table=self.table, limit=1, read="2026-12-02")
+        self.assertTrue(host.zips_seen)
+        self.assertTrue(all(not os.path.exists(p) for p in host.zips_seen))
+        self.assertEqual({n for n in os.listdir(tempfile.gettempdir()) if n.startswith("census-")} - before, set())
+
+    # ----- robots
+    def test_the_saved_robots_file_allows_every_planned_request(self):
+        rules = CM.robots_rules(lambda url, **k: slurp(CENSUS_ROBOTS))
+        for url in [CM.LISTING] + [CM.file_url(m) for m in CM.window(self.listing_months[-1])]:
+            self.assertTrue(CM.allowed(rules, url), url)
+
+    def test_a_disallowed_path_is_not_requested(self):
+        host = Hosted(self.tmp, robots="User-agent: *\nDisallow: /trade/downloads/\n")
+        with self.assertRaises(CM.HostStopped):
+            self.run_live(host)
+        self.assertEqual([c[0] for c in host.calls], ["get_text", "get_text", "head"][:len(host.calls)])
+        self.assertEqual([c for c in host.calls if c[0] in ("head", "download")], [])
+
+    def test_a_disallowed_listing_is_not_requested(self):
+        host = Hosted(self.tmp, robots="User-agent: *\nDisallow: /foreign-trade/\n")
+        with self.assertRaises(CM.HostStopped):
+            self.run_live(host)
+        self.assertEqual([c[1] for c in host.calls], [CM.ROBOTS])
+
+    def test_an_answer_to_the_robots_file_other_than_200_or_404_stops_the_host(self):
+        for status in ("HTTP 403 for www.census.gov/robots.txt", "HTTP 410", "HTTP 500", "timeout"):
+            host = Hosted(self.tmp, robots=fetch.FetchError(status))
+            with self.assertRaises(CM.HostStopped, msg=status):
+                self.run_live(host)
+            self.assertEqual([c[1] for c in host.calls], [CM.ROBOTS], status)
+
+    def test_a_web_page_in_place_of_the_robots_file_stops_the_host(self):
+        host = Hosted(self.tmp, robots="<html><head><title>Request Rejected</title></head></html>")
+        with self.assertRaises(CM.HostStopped):
+            self.run_live(host)
+        self.assertEqual([c[1] for c in host.calls], [CM.ROBOTS])
+
+    def test_a_host_without_a_robots_file_is_asked(self):
+        host = Hosted(self.tmp, robots=fetch.FetchError("HTTP 404 for www.census.gov/robots.txt"))
+        out = self.run_live(host, limit=1)
+        self.assertEqual(out["outcomes"][0]["status"], "read")
+
+    # ----- refusals
+    def test_an_answer_of_403_or_429_stops_the_host_at_once(self):
+        for status in ("HTTP 403 for www.census.gov/trade", "HTTP 429 after 2 attempts (www.census.gov)"):
+            host = Hosted(self.tmp, fail={("head", CM.file_url("2025-02")): fetch.FetchError(status)})
+            with self.assertRaises(CM.HostStopped):
+                self.run_live(host)
+            self.assertEqual(len([c for c in host.calls if c[0] == "head"]), 2, status)
+            self.assertEqual([c for c in host.calls if c[0] == "download"], [])
+            host = Hosted(self.tmp, fail={("download", CM.file_url("2025-01")): fetch.FetchError(status)})
+            with self.assertRaises(CM.HostStopped):
+                self.run_live(host, limit=4)
+            self.assertEqual(len([c for c in host.calls if c[0] == "download"]), 1, status)
+
+    def test_three_heads_in_a_row_that_fail_stop_the_host(self):
+        host = Hosted(self.tmp, fail={("head", None): fetch.FetchError("HTTP 500 after 2 attempts")})
+        with self.assertRaises(CM.HostStopped):
+            self.run_live(host)
+        self.assertEqual(len([c for c in host.calls if c[0] == "head"]), CM.STOP_AFTER)
+
+    def test_a_listing_with_no_file_stops_the_host(self):
+        host = Hosted(self.tmp, listing="<html>no file here</html>")
+        with self.assertRaises(CM.HostStopped):
+            self.run_live(host)
+        self.assertEqual(len(host.calls), 2)
+
+    # ----- the plan
+    def test_the_dry_run_prints_the_plan_and_asks_for_nothing(self):
+        latest = self.listing_months[-1]
+        boom = mock.Mock(side_effect=AssertionError("no request in a dry run"))
+        out = io.StringIO()
+        with mock.patch.object(fetch, "get_text", boom), mock.patch.object(fetch, "head", boom), mock.patch.object(fetch, "download", boom), mock.patch.object(fetch, "request", boom):
+            with mock.patch("sys.stdout", out):
+                self.assertEqual(CM.main(["--dry-run", "--latest", latest]), 0)
+        text = out.getvalue()
+        n = len(CM.window(latest))
+        self.assertIn(CM.ROBOTS, text)
+        self.assertIn(CM.LISTING, text)
+        self.assertIn(f"{n} HEAD", text)
+        self.assertIn(f"at most {2 + n + CM.MAX_DOWNLOADS} requests", text)
+        self.assertIn(f"{CM.MIN_INTERVAL:g} s", text)
+
+    def test_the_plan_names_the_files_of_the_window(self):
+        w = CM.window("2026-09")
+        self.assertEqual(w[0], "2025-01")
+        self.assertEqual(len(w), 21)
+        self.assertEqual(CM.file_url("2025-01"), "https://www.census.gov/trade/downloads/2025/Merch/ex_m/EXDB2501.ZIP")
+        self.assertEqual(CM.file_url("2026-09"), "https://www.census.gov/trade/downloads/2026/Merch/ex_m/EXDB2609.ZIP")
+        self.assertEqual(CM.month_of_name("EXDB2609.ZIP"), "2026-09")
+
+
+class TheCensusCache(unittest.TestCase):
+    def cache(self):
+        c = CM.Cache()
+        c.replace("2025-02", {("wheat", "9991"): 5000, ("corn", "9992"): 7}, {"last_modified": "b", "rows": 3, "units_sha": "s"})
+        c.replace("2025-01", {("corn", "9991"): 11000}, {"last_modified": "a", "rows": 2, "units_sha": "s"})
+        return c
+
+    def test_the_same_rows_give_the_same_bytes_and_no_time_stamp(self):
+        a = CM.cache_bytes(self.cache())
+        time.sleep(1.1)
+        b = CM.cache_bytes(self.cache())
+        self.assertEqual(a, b)
+        self.assertEqual(a[0][4:8], b"\x00\x00\x00\x00", "the gzip header holds no time stamp")
+        text = gzip.decompress(a[0]).decode()
+        self.assertEqual(text.splitlines()[0], "m,f,group,cty,kg")
+        self.assertEqual(text.splitlines()[1:], sorted(text.splitlines()[1:]))
+        self.assertEqual(CM.FIELDS, ["m", "f", "group", "cty", "kg"])
+
+    def test_the_cache_reads_back_what_was_written(self):
+        tmp = tempfile.mkdtemp(prefix="census-test-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        p, q = os.path.join(tmp, "c.csv.gz"), os.path.join(tmp, "m.json")
+        c = self.cache()
+        CM.write_cache(c, p, q)
+        back = CM.read_cache(p, q)
+        self.assertEqual(back.rows, c.rows)
+        self.assertEqual(back.meta, c.meta)
+        before = os.path.getmtime(p)
+        time.sleep(0.05)
+        CM.write_cache(back, p, q)
+        self.assertEqual(os.path.getmtime(p), before, "an unchanged cache is not written again")
+
+    def test_a_file_read_again_replaces_its_month_and_no_other(self):
+        c = self.cache()
+        c.replace("2025-01", {("wheat", "9994"): 1}, {"last_modified": "a2", "rows": 9, "units_sha": "s"})
+        self.assertEqual({k for k in c.rows if k[0] == "2025-01"}, {("2025-01", "wheat", "9994")})
+        self.assertEqual({k for k in c.rows if k[0] == "2025-02"}, {("2025-02", "wheat", "9991"), ("2025-02", "corn", "9992")})
+        self.assertEqual(c.previous("2025-02")["last_modified"], "a2")
+        self.assertIsNone(c.previous("2025-01"))
+
+    def test_the_cache_holds_no_value_column(self):
+        for rel in ("pipeline/cache/monthly_census.csv.gz",):
+            path = os.path.join(ROOT, rel)
+            if os.path.exists(path):
+                with gzip.open(path, "rt") as f:
+                    self.assertEqual(f.readline().strip(), "m,f,group,cty,kg")
+
+
+class TheCensusModule(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.src = slurp(os.path.join(ROOT, "pipeline", "trade", "fetch_census_monthly.py"))
+
+    def test_no_value_field_of_the_file_is_read_anywhere(self):
+        code = "\n".join(l for l in self.src.splitlines() if not l.lstrip().startswith("#"))
+        for pattern in (r"usd", r"val_mo", r"val_yr", r"all_val", r"ves_val", r"cnt_val", r"air_val", r"wgt_mo", r"wgt_yr"):
+            self.assertIsNone(re.search(pattern, code, re.IGNORECASE), pattern)
+        self.assertEqual(sorted(CM.READ_FIELDS), sorted(["DF", "COMMODITY", "CTY_CODE", "DISTRICT", "YEAR", "MONTH", "QTY1_MO", "QTY1_YR"]))
+
+    def test_the_module_asks_through_the_shared_downloader_only(self):
+        for forbidden in ("urllib.request", "urlopen(", "requests.get(", "requests.post(", "requests.Session(", "http.client", "socket."):
+            self.assertNotIn(forbidden, self.src, forbidden)
+        self.assertIn("from common import fetch", self.src)
+        self.assertNotIn("User-Agent", self.src, "the client's name is the helper's")
+        self.assertNotIn("headers=", self.src)
+
+    def test_the_pace_is_three_seconds_and_two_attempts(self):
+        self.assertGreaterEqual(CM.MIN_INTERVAL, 3.0)
+        self.assertEqual(CM.ATTEMPTS, 2)
+        self.assertEqual(CM.STOP_AFTER, 3)
+
+    def test_the_module_keeps_no_file_in_the_tree(self):
+        self.assertNotIn("EXDB", [n for n in os.listdir(os.path.join(ROOT, "pipeline", "cache"))])
+        for dirpath, _, names in os.walk(ROOT):
+            if any(part in (".git", ".venv", "node_modules") for part in dirpath.split(os.sep)):
+                continue
+            for n in names:
+                self.assertFalse(n.upper().endswith(".ZIP") and n.upper().startswith("EXDB"), os.path.join(dirpath, n))
+                self.assertNotEqual(n.upper(), "EXP_DETL.TXT", os.path.join(dirpath, n))
+
+    def test_no_scheduled_workflow_runs_the_reader_yet(self):
+        wf = os.path.join(ROOT, ".github", "workflows")
+        for name in os.listdir(wf):
+            self.assertNotIn("fetch_census_monthly", slurp(os.path.join(wf, name)), name)
+
+    def test_the_fixture_says_its_rows_are_synthetic_and_holds_twenty(self):
+        doc = census_doc()
+        self.assertEqual(next(iter(doc)), "about")
+        self.assertIn("Synthetic", doc["about"])
+        self.assertEqual(len(doc["rows"]), 20)
+        real = {c for c in MC.read_census_table()}
+        self.assertFalse(set(doc["table"]) & real, "a made-up code of the fixture is a code of the file")
+        self.assertFalse({r["commodity"] for r in doc["rows"]} & real)
+
+    def test_the_other_scripts_of_the_pipeline_do_not_import_the_reader(self):
+        for dirpath, _, names in os.walk(os.path.join(ROOT, "pipeline")):
+            for n in names:
+                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py"):
+                    self.assertNotIn("import fetch_census_monthly", slurp(os.path.join(dirpath, n)), os.path.join(dirpath, n))
+
+
+class TheCensusRegistry(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entry = next(s for s in load(os.path.join(ROOT, "data", "sources.json")) if s["id"] == "census-trade-monthly")
+        cls.quotes = load(CENSUS_QUOTES)
+
+    def test_the_entry_is_the_same_object_in_the_two_files(self):
+        mine = next(s for s in load(os.path.join(ROOT, "pipeline", "freight", "sources_monthly_trade.json")) if s["id"] == "census-trade-monthly")
+        self.assertEqual(mine, self.entry)
+
+    def test_the_licence_quotes_each_sentence_with_its_address_and_the_date_it_was_revised_and_read(self):
+        text = self.entry["licence"]
+        for key in ("citation", "open_government", "data_products"):
+            q = self.quotes[key]
+            self.assertIn(q["url"], text)
+            self.assertIn(q["read"], text)
+            if q["revised"]:
+                self.assertIn(q["revised"], text)
+            for s in q["sentences"]:
+                self.assertIn(s, text, s)
+
+    def test_the_licence_says_what_is_not_settled_and_what_is_not_endorsed(self):
+        t = self.entry["licence"]
+        self.assertTrue(t.startswith("Not settled"))
+        self.assertTrue(t.rstrip().endswith("(terms to be confirmed)"))
+        self.assertIn("Not endorsed or certified by the Census Bureau", t)
+        self.assertIn("no page of the foreign-trade section", t)
+        self.assertIn("could not be reached", t)
+        self.assertIn("ask.census.gov", t)
+
+    def test_the_licence_says_the_values_are_served_for_the_charts_and_that_a_cache_is_kept(self):
+        t = self.entry["licence"]
+        self.assertIn("The values are served to draw the charts and no download of them is offered", t)
+        self.assertIn("the repository keeps a cache of the monthly sums the atlas made", t)
+        self.assertNotIn("publishes no row", t, "that sentence of census-exports would be false for the cache and the served files")
+        self.assertNotIn("offers none for download", t)
+
+    def test_the_licence_names_no_permission_and_never_says_public_domain(self):
+        for entry_text in (self.entry["licence"], self.entry["use"], self.entry["name"], self.entry["access"]):
+            self.assertIsNone(NO_PERMISSION_WORDS.search(entry_text), entry_text[:60])
+
+    def test_the_use_and_the_access_say_what_is_read_and_how(self):
+        self.assertIn("net mass", self.entry["use"])
+        self.assertIn("never added to them", self.entry["use"])
+        self.assertIn("fetch_census_monthly.py", self.entry["access"])
+        self.assertIn("3 seconds", self.entry["access"])
+        self.assertTrue(self.entry["url"].startswith("https://www.census.gov/"))
+
+    def test_the_quoted_sentences_are_those_of_the_saved_pages_when_the_pages_are_on_the_machine(self):
+        import html as _html
+        for key, path in self.quotes["saved_pages"].items():
+            if not os.path.exists(path):
+                continue
+            page = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", "", slurp(path), flags=re.S))))
+            for s in self.quotes[key]["sentences"]:
+                self.assertIn(s, page, f"{key}: {s}")
+            if self.quotes[key]["revised"]:
+                self.assertIn("Page Last Revised - " + self.quotes[key]["revised"].replace(" 0", " ").replace("24 February 2026", "February 24, 2026").replace("8 July 2026", "July 8, 2026"), page)
+
+    def test_the_short_name_of_the_source_is_the_bureau(self):
+        ui = slurp(os.path.join(ROOT, "web", "src", "components", "ui.tsx"))
+        self.assertIn("'census-trade-monthly': 'US Census Bureau',", ui)
+
+    def test_the_table_of_the_sources_lists_it(self):
+        self.assertIn("census-trade-monthly", slurp(os.path.join(ROOT, "DATA_SOURCES.md")))
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "pipeline", "common", "sources_table.py"), "--check"], capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_the_yearly_precedent_is_left_as_it_was(self):
+        old = next(s for s in load(os.path.join(ROOT, "data", "sources.json")) if s["id"] == "census-exports")
+        self.assertIn("The site publishes no row of the Census file and offers none for download", old["licence"])
+
+
+class TheCensusDocuments(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.notice = flat(slurp(os.path.join(ROOT, "NOTICE.md")))
+        text = slurp(os.path.join(ROOT, "METHODOLOGY.md"))
+        start = text.index("- **US Census Bureau, monthly files.**")
+        cls.lead = flat(text[start:text.index("\n## 2. Seaborne or overland")])
+        cls.quotes = load(CENSUS_QUOTES)
+        cls.updating = flat(slurp(os.path.join(ROOT, "docs", "UPDATING.md")))
+        i = cls.updating.index("### Latest months of trade: the US Census Bureau's monthly export files")
+        cls.section = cls.updating[i:cls.updating.index("## Releasing", i)]
+
+    def test_notice_has_a_bullet_for_the_files_next_to_the_one_of_the_lpg_page(self):
+        raw = slurp(os.path.join(ROOT, "NOTICE.md"))
+        a, b = raw.index("- **US Census Bureau** (the LPG page)"), raw.index("- **US Census Bureau, monthly export files**")
+        self.assertLess(a, b)
+        self.assertLess(b - a, 2200, "the two Census bullets are next to each other")
+        bullet = flat(raw[b:raw.index("- **Wikidata**", b)])
+        for key in ("citation", "open_government", "data_products"):
+            q = self.quotes[key]
+            self.assertIn(q["url"], bullet)
+            for sentence in q["sentences"]:
+                self.assertIn(sentence, bullet)
+        for words in ("not settled", "could not be reached", "no download of them is offered", "keeps a cache of the monthly sums the atlas made",
+                      "twenty synthetic rows", "none of them a row of a file of the Bureau", "Not endorsed or certified by the Census Bureau",
+                      "a choice made without the owner, listed in PROGRESS.md", "census-trade-monthly"):
+            self.assertIn(words, bullet)
+        self.assertIsNone(NO_PERMISSION_WORDS.search(bullet))
+
+    def test_methodology_has_the_lead_after_the_terms_of_the_other_reporter(self):
+        text = slurp(os.path.join(ROOT, "METHODOLOGY.md"))
+        leads = re.findall(r"^- \*\*([^*]+)\*\*", text[text.index("### Latest months, as declared by the reporter"):text.index("\n## 2. Seaborne or overland")], re.M)
+        self.assertEqual(leads[-2:], ["Terms.", "US Census Bureau, monthly files."])
+
+    def test_the_lead_says_the_fields_the_units_the_base_year_the_revision_the_table_and_the_terms(self):
+        t = self.lead
+        for words in ("the value fields of the file are not read and nothing of them is kept", "layout is read from the file itself", "a layout that differs refuses the file",
+                      "a six-digit code can hold both KG and T", "KG is kilograms and T is tonnes", "a tonne is a thousand kilograms",
+                      "left out of the net mass and counted by group", "barrels and cubic metres are a volume and another reading",
+                      "A record that gives no quantity is no figure", "year-to-date fields of the December file", "posts a file again after its annual revision",
+                      "the base year is the revised one", "`Last-Modified`", "carry no ISO column", "census_country_iso.csv", "The match is checked, not trusted",
+                      "census-trade-monthly", "No page of the foreign-trade section that was read names a licence", "could not be reached", "the terms are not settled",
+                      "never the rows of the files", "Not endorsed or certified by the Census Bureau", "a choice made without the owner, listed in PROGRESS.md"):
+            self.assertIn(words, t)
+        self.assertIsNone(NO_PERMISSION_WORDS.search(t))
+        self.assertNotIn("the owner decided", t)
+
+    def test_the_lead_types_no_month_year_count_ratio_or_country_code(self):
+        t = self.lead
+        self.assertIsNone(re.search(r"20\d\d-\d\d", t))
+        self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", t))
+        self.assertIsNone(re.search(r"\b\d[\d,.]*\s+(?:lanes?|groups?|series|requests?|codes?|partners?|reporters?|files?|months?|countries)\b", t))
+        self.assertIsNone(re.search(r"\b0\.\d+\b|\b\d+(?:\.\d+)?\s*%", t))
+        self.assertIsNone(re.search(r"\b\d{4}\b", t), "no four-digit number: no Census country code and no year")
+
+    def test_the_lead_names_no_group_of_the_exceptions_of_the_other_reporter(self):
+        for (source, kind, key), reason in MC.EXCEPTIONS.items():
+            self.assertIsNone(re.search(rf"(?<![\w-]){re.escape(key)}(?![\w-])", self.lead), key)
+
+    def test_the_files_the_lead_names_exist(self):
+        for rel in ("pipeline/cache/census_schedule_b.csv", "pipeline/cache/census_reference_meta.json", "pipeline/cache/census_country_iso.csv", "pipeline/trade/census_countries.py"):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, rel)), rel)
+            self.assertIn(rel.split("/")[-1], self.lead + self.section)
+
+    def test_the_section_of_updating_says_how_the_reader_runs_what_stops_it_and_what_a_changed_table_means(self):
+        t = self.section
+        for words in ("--dry-run --latest YYYY-MM", "the robots file of the host (once)", "the listing page", "a link inside an HTML comment", "at most `--max-downloads` downloads",
+                      "at least three seconds", "two attempts", "one at a time", "`urllib.robotparser`", "an answer of 403 or 429", "three files in a row",
+                      "never the tree", "deletes it as soon as it was read", "three gigabytes free", "The files the cache lacks are read first",
+                      "`Last-Modified`", "--write-reference", "the unit table is not the previous file's", "No scheduled step runs it yet"):
+            self.assertIn(words, t)
+        for option in ("--dry-run", "--latest", "--max-downloads", "--only", "--live", "--from-zip", "--write-reference", "--last-modified"):
+            self.assertIn(option, slurp(os.path.join(ROOT, "pipeline", "trade", "fetch_census_monthly.py")))
+
+    def test_the_numbers_of_the_section_are_constants_of_the_reader(self):
+        self.assertEqual(CM.MIN_INTERVAL, 3.0)
+        self.assertEqual(CM.ATTEMPTS, 2)
+        self.assertEqual(CM.STOP_AFTER, 3)
+        self.assertEqual(CM.MIN_FREE_BYTES, 3 * 1024 ** 3)
 
 
 if __name__ == "__main__":

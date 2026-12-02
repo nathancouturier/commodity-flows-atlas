@@ -125,6 +125,7 @@ const SHORT_SOURCE: Record<string, string> = {
   'giignl-2026': 'GIIGNL',
   'census-exports': 'US Census Bureau',
   'eurostat-comext': 'Eurostat',
+  'census-trade-monthly': 'US Census Bureau',
   comtrade: 'UN Comtrade',
   'qld-coal-sales': 'Queensland Government',
   'trade-press': 'trade press',

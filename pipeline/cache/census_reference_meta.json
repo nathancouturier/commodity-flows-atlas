@@ -1,0 +1,14 @@
+{
+ "countries": {
+  "codes": 238,
+  "member": "COUNTRY.txt"
+ },
+ "file": "EXDB2501.ZIP",
+ "last_modified": "Tue, 30 Jun 2026 18:55:11 GMT",
+ "read": "2026-12-02",
+ "schedule_b": {
+  "codes": 345,
+  "member": "CONCORD.txt",
+  "sha": "d9d4209f3496b962"
+ }
+}

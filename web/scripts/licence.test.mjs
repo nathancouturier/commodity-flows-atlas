@@ -81,6 +81,19 @@ assert.ok(!/public domain|CC BY|CC0|Etalab|ODbL|open licen[cs]e|free to reuse|Pu
 assert.ok(comext.licence.includes('A disclaimer regarding the non-responsibility of Eurostat shall be included.'), 'eurostat-comext: the disclaimer sentence of the page');
 assert.ok(comext.licence.includes('Eurostat is not responsible for the figures as converted and summed by the atlas.'), 'eurostat-comext: the atlas\'s own disclaimer');
 
+// The US Census Bureau's monthly export files (the atlas's own sums by group, country and month): the pages read quote a citation statement for one's own estimates and an
+// open-data sentence, none names a licence for the trade files, so the registry says "Not settled" and "terms to be confirmed", names no permission of the list above, and
+// says that the values are served to draw the charts with no download. It is a source of its own, not census-exports (a few totals of one pair).
+const censusMonthly = registry.find((s) => s.id === 'census-trade-monthly');
+assert.ok(censusMonthly, 'census-trade-monthly is in the registry');
+assert.ok(!allowed.has('census-trade-monthly') && refused.includes('census-trade-monthly'), 'census-trade-monthly: no permission, so no file');
+assert.equal(licenceAllows(censusMonthly.licence), false);
+assert.equal(licenceAllows(censusMonthly.licence.replace(/\(terms to be confirmed\)/g, '')), false, 'census-trade-monthly: the text names no permission pattern');
+assert.ok(censusMonthly.licence.trimEnd().endsWith('(terms to be confirmed)') && /^Not settled/.test(censusMonthly.licence), 'census-trade-monthly: "Not settled" and "terms to be confirmed"');
+assert.ok(!/public domain|CC BY|CC0|Etalab|ODbL|open licen[cs]e|free to reuse|Public-Use Statement/i.test(censusMonthly.licence), 'the Census monthly text must name none of the licences or permissions of the rule');
+assert.ok(censusMonthly.licence.includes('Not endorsed or certified by the Census Bureau'), 'census-trade-monthly: not endorsed');
+assert.ok(!/publishes no row/.test(censusMonthly.licence), 'census-trade-monthly: the sentence of census-exports ("publishes no row ... offers none") would be false for the cache and the served files');
+
 // The EIA's daily spot prices: the EIA's pages give Refinitiv as their source and no page read says whether they may be redistributed, so the
 // registry says what was read and "terms to be confirmed", no text calls them public domain and no file of them is offered. The quotations are
 // those of the pages read on 25 November 2026, each typed here once and compared with the registry text.

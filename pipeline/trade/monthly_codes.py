@@ -269,3 +269,99 @@ def partner_codes(iso3, a2=None):
     """The Comext partner codes that the atlas names with this ISO3 (more than one for Montenegro and for the West Bank and Gaza)."""
     table = a2 if a2 is not None else atlas_a2()
     return sorted({c for c, v in table.items() if v == iso3 and not AGGREGATE.search(c)} | {c for c, v in PARTNER_EXTRA.items() if v == iso3})
+
+
+# ------------------------------------------------------------------------------------------------------------------ the US Census Bureau
+# Reporter read: the US Census Bureau's monthly files of merchandise exports (EXDB<yy><mm>.ZIP), by Schedule B code (ten digits) and by the
+# Bureau's own four-digit country code. fetch_census_monthly.py reads them; census_countries.py holds the table of the country codes.
+#
+#   * PUBLISHED_REPORTERS: the reporters whose series the builder writes into data/. Taking "census" out of it keeps the cache and every test
+#     and writes no United States series (a later "yes" is one word).
+#   * CODES["census"][group]: the ten-digit Schedule B codes (the codes of the group's six-digit codes, or of its heading where OVERRIDES says
+#     so) whose unit is KG or T, with the codes left out for another unit counted by unit ("left_out"), the prefixes of the group that no
+#     code of the file starts with ("missing": a group with one is not complete) and the reason of an override. The table of codes and units
+#     is pipeline/cache/census_schedule_b.csv, written by `fetch_census_monthly.py --write-reference` from the file CONCORD.txt of a monthly
+#     ZIP, with the file it came from in pipeline/cache/census_reference_meta.json: nothing of it is typed here.
+#   * UNIT["census"]: kilograms in one unit of each unit read (KG, T); every other unit is left out.
+PUBLISHED_REPORTERS = ("eurostat", "census")
+
+CENSUS_TABLE = os.path.join(ROOT, "pipeline", "cache", "census_schedule_b.csv")
+CENSUS_META = os.path.join(ROOT, "pipeline", "cache", "census_reference_meta.json")
+CENSUS_KG = {"KG": 1, "T": 1000}   # kilograms in one unit of the file's units KG (kilogram) and T (tonne): the only two that are net mass
+
+# Where the codes of a group cannot be the codes of OVERRIDES["eurostat"] or of hs_map: {group: {"codes": [prefix], "reason": ...}}. A prefix is
+# the beginning of ten-digit codes; it is used only where its heading holds no code outside the group (heading_holds_only_the_group).
+CENSUS_OVERRIDES = {
+    "sorghum": {"codes": ["1007"], "reason": "100700 of 1992 became 100710 and 100790, so no ten-digit code of the file starts with it; the heading 1007 holds exactly this code of the group and no other, so the group is read as the heading"},
+    "sulphur": {"codes": ["2503", "280200"], "reason": "250310 and 250390 of 1992 are one heading in the file, 2503, so no ten-digit code starts with either; the heading 2503 holds exactly these two codes of the group and no other, so the group is read as the heading and the code 280200"},
+}
+
+
+def census_prefixes(group):
+    """The beginnings of the ten-digit codes of a group: its override for the Census, else the codes of the group for Eurostat (the splits that
+    OVERRIDES knows), else those of hs_map."""
+    o = CENSUS_OVERRIDES.get(group)
+    return list(o["codes"]) if o else codes_for("eurostat", group)
+
+
+def census_groups():
+    """The groups of hs_map whose codes can be written down as prefixes of a code (the groups of a chapter, such as steel, cannot)."""
+    return sorted(g for g in HS if not any(c.endswith("*") for c in HS[g]))
+
+
+def read_census_table(path=CENSUS_TABLE):
+    """{ten-digit code: unit} of the tracked table ({} while the table is not written yet: fetch_census_monthly.py --write-reference writes it)."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8", newline="") as f:
+        return {r["code"]: r["unit"] for r in csv.DictReader(f)}
+
+
+def census_table_from_concord(lines):
+    """{ten-digit code: unit} of the codes of CONCORD.txt (the unit of quantity 1 is at positions 211 to 213) that a group of the crosswalk
+    asks for: the codes that start with a prefix of any group, whatever their unit."""
+    prefixes = tuple(sorted({p for g in census_groups() for p in census_prefixes(g)}))
+    out = {}
+    for line in lines:
+        code = line[0:10]
+        if len(line.rstrip("\r\n")) >= 213 and code.isdigit() and code.startswith(prefixes):
+            out[code] = line[210:213].strip()
+    return dict(sorted(out.items()))
+
+
+def census_group_codes(table, group):
+    """{"codes": [KG and T codes], "left_out": {unit: number of codes}, "missing": [prefixes with no code], "all": [every code]} of a group in a
+    table of codes and units."""
+    prefixes = census_prefixes(group)
+    codes = sorted(c for c in table if any(c.startswith(p) for p in prefixes))
+    left = {}
+    for c in codes:
+        if table[c] not in CENSUS_KG:
+            left[table[c]] = left.get(table[c], 0) + 1
+    return {
+        "codes": [c for c in codes if table[c] in CENSUS_KG],
+        "left_out": dict(sorted(left.items())),
+        "missing": [p for p in prefixes if not any(c.startswith(p) for c in table)],
+        "all": codes,
+    }
+
+
+def _census_codes():
+    table = read_census_table()
+    out = {}
+    for g in census_groups():
+        e = census_group_codes(table, g)
+        out[g] = {"codes": e["codes"], "left_out": e["left_out"], "missing": e["missing"], "note": CENSUS_OVERRIDES.get(g, {}).get("reason", "")}
+    return out
+
+
+CODES["census"] = _census_codes()
+UNIT["census"] = {"kg_per_unit": dict(CENSUS_KG), "meaning": "net mass: KG is kilograms and T is tonnes; every other unit of Schedule B is left out and counted"}
+
+
+def census_group_of_code(code):
+    """The group a ten-digit code belongs to (None when no group asks for it, or when its unit is left out)."""
+    for g, e in CODES["census"].items():
+        if code in e["codes"]:
+            return g
+    return None

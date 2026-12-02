@@ -378,6 +378,37 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   statistics. The page's Austrian exception ("it is not allowed to sell export/import declared by Austria") concerns the Combined Nomenclature at
   eight digits and selling: the atlas reads six-digit codes and sells nothing. No page read settles the terms for a table by partner as a whole, so no
   file of these series is offered. This reading is a choice made without the owner, listed in PROGRESS.md.
+- **US Census Bureau, monthly files.** The exports of the United States are read from the Bureau's monthly files of merchandise exports, one ZIP for
+  each month, which need no key: a record is a Schedule B code of ten digits, a country of destination, a customs district and a month, with a
+  quantity in the unit of the code. It is a second reporter of the layer, beside the member states of the Union: a series is what the United States
+  declared as its exports to one country of destination, in net mass, and the same rules apply (a month with no figure is "no figure", never zero, and
+  the series is never added to the yearly CEPII BACI figure). The fields read are the code, the country, the month and the quantity of the month, and,
+  for the base year, the quantity from January to the month; the value fields of the file are not read and nothing of them is kept. The layout is read
+  from the file itself at each reading and checked against the positions the reader uses: a layout that differs refuses the file. **Units.** The unit
+  of a ten-digit code is the one the Bureau's concordance file gives, kept in `pipeline/cache/census_schedule_b.csv` with the file it was read from
+  named in `pipeline/cache/census_reference_meta.json`; a six-digit code can hold both KG and T, so the unit is read for each ten-digit code and
+  never for the six digits. KG is kilograms and T is tonnes: the atlas converts both to whole kilograms (a tonne is a thousand kilograms) and sums
+  over districts and over domestic and foreign exports, as the page of LPG already does. Every other unit (a number, a dozen, a gram, a content
+  kilogram, a cubic metre, a barrel) is left out of the net mass and counted by group, by code in the tracked table and by record in the report of
+  each reading; barrels and cubic metres are a volume and another reading. A record that gives no quantity is no figure. A group is complete only if
+  each of its codes has a code of the file that starts with it: where the nomenclature of the file split a code of the older one, `monthly_codes.py`
+  names the heading or lists the prefix that no code starts with. **The base year and the revision.** The sum of the base year is read from the
+  year-to-date fields of the December file, whose year is the calendar year. The Bureau posts a file again after its annual revision, so the
+  base year is the revised one while the months of the year after it are first releases until the next revision; the reader asks each file's
+  `Last-Modified` with a HEAD and reads a file again when it changed, and a file that fails a check keeps the rows the cache had. **The country table.**
+  The Bureau's four-digit country codes carry no ISO column. `pipeline/cache/census_country_iso.csv` (code, name, ISO3, note) is built once from the
+  file `COUNTRY.txt` by `pipeline/trade/census_countries.py`: a name written as the atlas writes it is matched, every other name is in an explicit
+  table of exceptions or in the table of codes that name no country of the atlas (an aggregate, an area, an overseas department of France), and each
+  code of the file is in the table, matched or with its note. The match is checked, not trusted: a test reads the codes of the pairs that the LPG
+  page names and the countries the first mapping had wrong, and fails if a destination that carries a share of the exports of the United States in
+  a group of the yearly flows (a share named in the test, an assumption of the atlas) has no Census code. **Terms.** The registry entry
+  `census-trade-monthly` quotes, with their addresses and the dates they were revised and read, the Census Bureau's statement for users who create
+  their own estimates from its data (they "should cite the Census Bureau as the source of the original data only"), its open government page and the
+  sentence of its data products page. No page of the foreign-trade section that was read names a licence for the trade files, and the Bureau's
+  question-and-answer site could not be reached, so the terms are not settled: the atlas reads the statement as concerning estimates made from the data,
+  which its monthly sums are, cites the Bureau as the source of the original data, says that the sums and the conversions are its own, and offers
+  no download of the values, which are served to draw the charts; the repository keeps a cache of the monthly sums by group, country and month, never
+  the rows of the files. Not endorsed or certified by the Census Bureau. This reading is a choice made without the owner, listed in PROGRESS.md.
 
 ## 2. Seaborne or overland
 
