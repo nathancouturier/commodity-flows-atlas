@@ -714,6 +714,14 @@ script imports it statically; this is unchanged.
   served compressed (gzip) with `cache-control: max-age=600`; an unknown address under the site answers 404 with the
   sentence of the page and a link to the site's root. The list of released route and lane ids was renewed from that
   commit (the same 168 generated routes and 3,792 main lanes of 71 groups).
+- The same evening three test files were corrected on the public branch, and nothing else: they asserted the month in
+  which the price series ended when they were written (the two estimated months of the Japanese LNG price, the count of
+  values of the monthly copper series, a check of the digest that held only while the Dallas Fed's and the New York
+  Fed's indices ran to the newest month), and one reminder on the BLS's freight index failed where it should warn in a
+  scheduled update. At the first new month of the World Bank's workbook the weekly prices job would have committed the
+  data, skipped the publication and opened an issue. A reviewer of the next release found it; the states the jobs leave
+  (a new month, the month after, a new week of daily prices, the freight indicators ahead or behind) were built on a
+  copy with the project's own builders, and the checks of GitHub were rehearsed on the corrected tests before the push.
 
 ## Twelfth release (2 December 2026): what changed
 
