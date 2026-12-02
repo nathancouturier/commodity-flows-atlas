@@ -13,16 +13,17 @@ import { GROUP_LABEL, LANE_GROUPS } from '../lib/laneGroups';
 import { lowerName } from '../lib/prices';
 import {
   MONTHLY_DEFINITION,
-  MONTHLY_DISCLAIMER,
   ROWS_SHOWN,
-  baseSum,
+  baseOf,
   blocReporters,
   changePct,
   coverText,
+  disclaimerFor,
   enough,
   inUnit,
   last12,
   laneSeries,
+  leadOf,
   monthAt,
   monthLabel,
   monthNumber,
@@ -32,6 +33,7 @@ import {
   reporterLabel,
   shownGroups,
   signedPct,
+  staleText,
   xLine,
   type PartnerRow,
 } from '../lib/monthlyTrade';
@@ -67,22 +69,27 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
   const unit = m.unit;
   const name = countryName(rep.r);
   const partner = countryName(s.p);
-  const span = monthNumber(rep.to) - monthNumber(m.from) + 1;
+  // the reporter's own first month: the file's, or later where its reading starts after it (the values before are null and are not drawn)
+  const lead = leadOf(m, rep);
+  const span = monthNumber(rep.to) - monthNumber(m.from) + 1 - lead;
   // the chart runs to the reporter's own last month: a month the series does not reach has no figure, and is drawn as a gap
-  const x = useMemo(() => Array.from({ length: span }, (_, i) => Date.UTC(Number(m.from.slice(0, 4)), Number(m.from.slice(5)) - 1 + i, 1) / 1000), [m.from, span]);
+  const x = useMemo(() => Array.from({ length: span }, (_, i) => Date.UTC(Number(m.from.slice(0, 4)), Number(m.from.slice(5)) - 1 + lead + i, 1) / 1000), [m.from, span, lead]);
   const series = useMemo(
-    () => [{ label: s.f === 'M' ? 'Imports' : 'Exports', values: Array.from({ length: span }, (_, i) => (typeof s.v[i] === 'number' ? inUnit(s.v[i] as number, unit) : null)), color: props.color ?? FAMILY_COLOR.freight }],
-    [s, span, unit, props.color],
+    () => [{ label: s.f === 'M' ? 'Imports' : 'Exports', values: Array.from({ length: span }, (_, i) => (typeof s.v[lead + i] === 'number' ? inUnit(s.v[lead + i] as number, unit) : null)), color: props.color ?? FAMILY_COLOR.freight }],
+    [s, span, unit, props.color, lead],
   );
   const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit)} ${unit}`;
   const l12 = last12(s.v, m.from, rep.to);
   const atBase = monthNumber(`${m.base}-01`) - monthNumber(m.from);
   // the base year is the lane file's own: a monthly file not rebuilt after the yearly flows moved prints the last twelve months alone
   const same = m.base === file.y;
-  const base = same ? baseSum(s.v, m.from, m.base) : null;
+  const base = same ? baseOf(s, m.from, m.base) : null;
   const change = l12 && base != null ? changePct(l12.sum, base) : null;
   const without = monthsWithout(s.v, m.from, rep.to, span);
+  const stale = staleText(rep.stale);
+  const staleIn12 = l12 ? staleText(rep.stale, (mo) => monthNumber(mo) >= monthNumber(l12.first) && monthNumber(mo) <= monthNumber(l12.last)) : '';
   const calc = `Atlas calc: sum of the monthly figures of ${name}`;
+  const disclaimer = disclaimerFor(rep.s);
   const open = () => select({ kind: 'country', id: rep.r });
   const who = isCountry(rep.r) ? (
     <button class="mt-name" onClick={open}>
@@ -104,8 +111,8 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
         <Cell
           label="Last 12 months"
           value={l12 ? fig(l12.sum) : null}
-          sub={l12 ? `${monthLabel(l12.first)} to ${monthLabel(l12.last)}` : `${figures(s.v, span - 12)} of 12 months`}
-          title={l12 ? `${fig(l12.sum)}, ${monthLabel(l12.first)} to ${monthLabel(l12.last)}. ${calc}` : `${name} gives a figure for ${figures(s.v, span - 12)} of the 12 months to ${monthLabel(rep.to)}, so no sum is shown`}
+          sub={l12 ? `${monthLabel(l12.first)} to ${monthLabel(l12.last)}` : `${figures(s.v, lead + span - 12)} of 12 months`}
+          title={l12 ? `${fig(l12.sum)}, ${monthLabel(l12.first)} to ${monthLabel(l12.last)}. ${calc}${staleIn12 ? `. ${staleIn12}` : ''}` : `${name} gives a figure for ${figures(s.v, lead + span - 12)} of the 12 months to ${monthLabel(rep.to)}, so no sum is shown`}
         />
         {same && (
           <>
@@ -131,9 +138,9 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
       <SourceLine
         s={rep.s}
         y={`monthly, to ${monthLabel(rep.to)}`}
-        n={[`${file.label ?? commodityMeta(lane.k)?.name ?? file.group}, ${s.f === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${unit} and summed by the atlas`, readText(rep.read)].filter(Boolean).join('; ')}
+        n={[`${file.label ?? commodityMeta(lane.k)?.name ?? file.group}, ${s.f === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${unit} and summed by the atlas`, readText(rep.read), stale].filter(Boolean).join('; ')}
       />
-      <div class="mt-disclaimer muted small">{MONTHLY_DISCLAIMER}</div>
+      {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
     </div>
   );
 }
@@ -184,6 +191,7 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
   const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit)} ${unit}`;
   const calc = `Atlas calc: sum of the monthly figures of ${who}`;
   const toLabel = monthLabel(rep.to);
+  const staleIn12 = staleText(rep.stale, (mo) => monthNumber(mo) > monthNumber(rep.to) - 12 && monthNumber(mo) <= monthNumber(rep.to));
   return (
     <div class="mt-table" role="table" aria-label={`${label}, ${reporterLabel(rep)}`} style={{ '--bar-color': color }}>
       <div class="mt-row mt-head" role="row">
@@ -210,7 +218,7 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
             <span role="cell">
               <TrendLine vals={r.trend} at={r.trend.length - 1} w={56} title={trendTitle(r, unit)} />
             </span>
-            <span role="cell" class="mt-fig" title={r.l12 ? `${fig(r.l12.sum)}, ${monthLabel(r.l12.first)} to ${monthLabel(r.l12.last)}. ${calc}` : `${who} gives a figure for ${r.n12} of the 12 months to ${toLabel}, so no sum is shown`}>
+            <span role="cell" class="mt-fig" title={r.l12 ? `${fig(r.l12.sum)}, ${monthLabel(r.l12.first)} to ${monthLabel(r.l12.last)}. ${calc}${staleIn12 ? `. ${staleIn12}` : ''}` : `${who} gives a figure for ${r.n12} of the 12 months to ${toLabel}, so no sum is shown`}>
               {r.l12 ? fmtFlow(inUnit(r.l12.sum, unit), unit) : <span class="mt-none">no figure</span>}
               {!r.l12 && <small>{r.n12} of 12 months</small>}
             </span>
@@ -236,9 +244,8 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
 }
 
 /** One group of the page: its name, the chips of its reporters, the table of the chosen one, the share of the group that it covers and its source line. */
-function GroupMonthly({ m, title, color }: { m: LanesMonthlyFile; title?: string; color?: string }) {
+function GroupMonthly({ m, title, color, at, setAt }: { m: LanesMonthlyFile; title?: string; color?: string; at: number; setAt: (k: number) => void }) {
   const reps = useMemo(() => blocReporters(m), [m]);
-  const [at, setAt] = useState(0);
   if (!reps.length) return null;
   const rep = reps[Math.min(at, reps.length - 1)];
   const name = groupName(m);
@@ -261,7 +268,7 @@ function GroupMonthly({ m, title, color }: { m: LanesMonthlyFile; title?: string
       </div>
       <SourcesLine
         items={[{ s: rep.s, y: `monthly, to ${monthLabel(rep.to)}` }]}
-        n={[`${name}, ${rep.f === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${m.unit} and summed by the atlas`, readText(rep.read)].filter(Boolean).join('; ')}
+        n={[`${name}, ${rep.f === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${m.unit} and summed by the atlas`, readText(rep.read), staleText(rep.stale)].filter(Boolean).join('; ')}
       />
     </div>
   );
@@ -273,6 +280,8 @@ function GroupMonthly({ m, title, color }: { m: LanesMonthlyFile; title?: string
  */
 export function CommodityMonthly({ id, color }: { id: string; color?: string }) {
   const groups = LANE_GROUPS[id];
+  // the reporter chosen in each group: component state, nothing stored
+  const [chosen, setChosen] = useState<Record<string, number>>({});
   const files = useLoaded<LanesMonthlyFile[]>(
     () =>
       groups?.length
@@ -288,13 +297,15 @@ export function CommodityMonthly({ id, color }: { id: string; color?: string }) 
   const titled = (m: LanesMonthlyFile) => files.length > 1 || groupName(m).toLowerCase() !== page?.toLowerCase();
   const groupsShown = files.filter((m) => blocReporters(m).length > 0);
   if (!groupsShown.length) return null;
+  // what the chosen reporters' terms ask to print under their figures, once
+  const disclaimer = groupsShown.map((m) => { const r = blocReporters(m); return disclaimerFor(r[Math.min(chosen[m.group] ?? 0, r.length - 1)].s); }).find(Boolean);
   return (
     <Section fold latest title="Latest months, as declared">
       <div class="mt-define muted small">{MONTHLY_DEFINITION}</div>
       {groupsShown.map((m) => (
-        <GroupMonthly key={m.group} m={m} title={titled(m) ? groupName(m) : undefined} color={color} />
+        <GroupMonthly key={m.group} m={m} title={titled(m) ? groupName(m) : undefined} color={color} at={chosen[m.group] ?? 0} setAt={(k) => setChosen({ ...chosen, [m.group]: k })} />
       ))}
-      <div class="mt-disclaimer muted small">{MONTHLY_DISCLAIMER}</div>
+      {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
     </Section>
   );
 }

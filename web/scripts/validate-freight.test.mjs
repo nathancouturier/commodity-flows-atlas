@@ -719,7 +719,8 @@ rejects('a series with fewer than three figures', withMonthly((m) => (m.series[0
 rejects('a reporter that has no series', withMonthly((m) => m.reporters.push({ r: 'AUS', f: 'M', s: 'eurostat-comext', to: '2024-05', codes: [], upd: '2024-06-14', read: '2024-06-15' })), 'reporters[2] AUS: no series');
 rejects('a series whose reporter is not named', withMonthly((m) => m.series.push({ r: 'AUS', f: 'M', p: 'CHN', v: [1, 2, 3] })), 'its reporter is not in reporters');
 rejects('thirteen series of the bloc', withMonthly((m) => { for (let i = 0; i < 12; i++) m.series.push({ r: 'EU27', f: 'M', p: 'CHN', v: [1, 2, 3] }); }), '13 series of the bloc: at most 12');
-rejects('a series with a flow that is not an import', withMonthly((m) => (m.series[0].f = 'X')), 'f is "X", not "M"');
+rejects('a series with a flow that is neither an import nor an export', withMonthly((m) => (m.series[0].f = 'Z')), 'f is "Z", not "M" (an import) or "X" (an export)');
+rejects('a series whose flow is not its reporter\'s', withMonthly((m) => (m.series[0].f = 'X')), 'f "X" is not the flow of its reporter');
 rejects('an index that lists a group the folder does not hold', withMonthly(null, (d) => (d.monthlyIndex = { groups: ['coal', 'rice'], to: '2024-05' })), 'are not the files of the folder');
 rejects('an index whose last month is not the latest of the files', withMonthly(null, (d) => (d.monthlyIndex = { groups: ['coal'], to: '2024-04' })), 'is not the latest to of the files');
 // x: the declared base-year sum over the raw yearly sum of the pair, only on a series with each month of the base year
@@ -740,6 +741,43 @@ rejects('an x with three decimals', withMonthly((m) => { fullYear(m); m.series[0
 rejects('an x on a series that lacks a month of the base year', withMonthly((m) => { fullYear(m); m.series[0].v[8] = null; m.series[0].x = 0.64; }), 'x is on a series that has no figure for each month of the base year 2024');
 rejects('an x on a series that starts after the base year began', withMonthly((m) => { fullYear(m); m.series[0].v = [null, null, null, null, null].concat(m.series[0].v.slice(5)); m.series[0].x = 1.1; }), 'x is on a series that has no figure for each month of the base year');
 rejects('an x on a series that ends before the base year does', withMonthly((m) => { fullYear(m); m.series[0].v = m.series[0].v.slice(0, 14); m.series[0].x = 1.1; }), 'x is on a series that has no figure for each month of the base year');
+
+// the exports of the United States: a reporter that starts after the file does, a base year the file of December gives, the months not read again yet
+const withUnitedStates = (mutate) =>
+  withMonthly((m) => {
+    m.reporters.push({ r: 'USA', f: 'X', s: 'census-trade-monthly', name: 'United States', from: '2024-03', to: '2024-05', codes: ['1005909901'], upd: '2024-06-14', read: '2024-06-15', cover: { v: 0.3, y: 2024, tot: 1.2 } });
+    m.series.push({ r: 'USA', f: 'X', p: 'NLD', v: [null, null, 5, 6.5, 7], b: 60.3 });
+    mutate?.(m);
+  }, (d) => {
+    d.sources.push({ id: 'census-trade-monthly' });
+    d.countries.push({ c: 'USA' });
+  });
+test('an exporter that starts after the file, with the sum of its base year, passes', () => {
+  assert.deepEqual(run(withUnitedStates()).errors, []);
+  assert.deepEqual(run(withUnitedStates((m) => { m.series[m.series.length - 1].x = 3.2; })).errors, [], 'x on a series whose base year is the sum the file gives');
+  assert.deepEqual(run(withUnitedStates((m) => { m.reporters[2].stale = { '2024-04': '2024-07-01' }; })).errors, []);
+});
+test('a country can be the reporter of its imports and of its exports, each with its series, and not twice of the same', () => {
+  const both = (mutate) => withUnitedStates((m) => {
+    m.reporters.push({ ...m.reporters[2], f: 'M' });
+    m.series.push({ r: 'USA', f: 'M', p: 'AUS', v: [null, null, 1, 2, 3] });
+    mutate?.(m);
+  });
+  assert.deepEqual(run(both()).errors, []);
+  assert.ok(run(both((m) => m.reporters.push({ ...m.reporters[3] }))).errors.some((e) => e.includes('named twice')));
+  assert.ok(run(both((m) => m.series.pop())).errors.some((e) => e.includes('USA: no series')));
+});
+rejects('a reporter whose first month is not after the file\'s', withUnitedStates((m) => (m.reporters[2].from = '2024-01')), 'is not after the file\'s 2024-01');
+rejects('a reporter whose first month is not a month', withUnitedStates((m) => (m.reporters[2].from = '2024-3')), 'from "2024-3" is not a month');
+rejects('a reporter whose first month is after its last', withUnitedStates((m) => (m.reporters[2].from = '2024-05', m.reporters[2].to = '2024-04')), 'is after its to 2024-04');
+rejects('a figure before the first month of its reporter', withUnitedStates((m) => (m.series[m.series.length - 1].v[1] = 4)), 'a figure before its reporter\'s from 2024-03');
+rejects('a base year that is not above zero', withUnitedStates((m) => (m.series[m.series.length - 1].b = 0)), 'b 0 is not a finite number above zero');
+rejects('a base year with more decimals than the file keeps', withUnitedStates((m) => (m.series[m.series.length - 1].b = 60.35)), 'b 60.35 has more than the 1 decimals');
+rejects('an x on a series with neither a full base year nor a sum for it', withUnitedStates((m) => (delete m.series[m.series.length - 1].b, m.series[m.series.length - 1].x = 3.2)), 'x is on a series that has no figure for each month of the base year');
+rejects('stale months that are not an object', withUnitedStates((m) => (m.reporters[2].stale = ['2024-04'])), 'stale is not a non-empty object of month: date');
+rejects('a stale month after the reporter\'s last', withUnitedStates((m) => (m.reporters[2].stale = { '2024-09': '2024-07-01' })), 'stale month "2024-09"');
+rejects('a stale date that is not a day', withUnitedStates((m) => (m.reporters[2].stale = { '2024-04': 'July' })), 'stale 2024-04 date "July" is not an ISO date');
+rejects('an exporter whose series says an import', withUnitedStates((m) => (m.series[m.series.length - 1].f = 'M')), 'f "M" is not the flow of its reporter');
 
 test('the index lists the groups in the order of their names, not of their file names: "coal" comes before "coal-x", whose file name sorts first', () => {
   const both = (index) => withMonthly(null, (d) => {

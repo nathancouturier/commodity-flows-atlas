@@ -746,8 +746,26 @@ hand.
 ### Latest months of trade: the US Census Bureau's monthly export files (by hand, a sitting)
 
 `pipeline/trade/fetch_census_monthly.py` reads the Bureau's monthly files of merchandise exports (`EXDB<yy><mm>.ZIP`, no key) into a tracked cache of the
-atlas's own sums by group, country and month, in whole kilograms (`pipeline/cache/monthly_census.csv.gz` and `monthly_census_meta.json`: the cache is written
-by the first load of the exports, not by the reader's measurement). No scheduled step runs it yet and no workflow names it.
+atlas's own sums by group, country and month, in whole kilograms, and the sums of the base year (`pipeline/cache/monthly_census.csv.gz` and `monthly_census_meta.json`).
+The first load is a sitting by hand (`--load`); after it the monthly customs step of the annual job (`update_monthly_trade.py`, source `customs-census`) keeps the cache up,
+with no new workflow and no new cron line.
+
+- **The first load.** `--load` is `--live` with every file the cache lacks: the files of the window and the file of December of each base year (the lane files' year;
+  its year-to-date fields give the base year as the Bureau declares it, and none of its months is kept). The cache and its meta are written after each file that was
+  read, so a load that is stopped (a refusal, the disk, the machine) is started again with the same command and asks for nothing it has: a second `--load` makes the HEAD
+  requests only. Use `--workdir` for a folder outside the tree (the default is a temporary folder, removed at the end); the ZIP is deleted as soon as it was read and
+  none is ever kept. The groups read are the output of a rule on the lane files (`monthly_codes.census_scope`: the groups with at least `MIN_LANES_US` main lanes that
+  start in the United States, with a code in kilograms or tonnes, a code in the file for each prefix and no code in another unit); a group with a code in another unit
+  is not read (`census_unbuilt` says which units: barrels and cubic metres are a volume, content kilograms and grams are not net mass). The run prints a table of its requests (status, size, seconds) and the free disk before each file.
+- **Revisions, four files a run, `stale`.** Each run asks a HEAD of every file of the window and of the file of December. A file whose `Last-Modified` is not the recorded
+  one is read again, at most four files a run (`MAX_DOWNLOADS`), the newest month first; the files posted again that a run does not read are listed in `stale` in the
+  meta, their months keep the figures of the file read before, and the group file says so on the lane page (the source line gives "figures of the file read on" the
+  date). The next run reads the next four. After the Bureau's annual revision the window is read again over several runs.
+- **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
+  about as many requests as the window has files, three seconds apart, then at most four downloads. `customs-census` is recorded for the step (a success when no file was
+  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 15th of the third month
+  after its latest month. `--dry-run` prints its plan. The finish action's `sources` and `steps` lists name it; `build-customs-monthly` rebuilds the files when either cache changed.
+  On a runner the downloads take as long as the runner's link makes them: the first run by hand ("Run workflow") shows it in the log.
 
 - **The plan.** `.venv/bin/python -I pipeline/trade/fetch_census_monthly.py --dry-run --latest YYYY-MM` prints the requests and asks for nothing: the robots file
   of the host (once), the listing page `https://www.census.gov/foreign-trade/data/dataproducts.html` (once: the files it links name the latest month; a link inside

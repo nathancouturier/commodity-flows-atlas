@@ -1520,6 +1520,8 @@ export interface MonthlySeries {
   v: (number | null)[];
   /** the declared base-year sum over the raw CEPII BACI sum of the pair, present only where it lies outside the band the builder derives */
   x?: number;
+  /** the sum of the base year as the reporter declared it (thousand tonnes), where the months of the base year are not in the file: the monthly reading of the US Census Bureau starts after it */
+  b?: number;
 }
 
 /** A reporter of a monthly file: the source, the reporter's own last month, the product codes asked for and the dates of the dataset and of the reading. */
@@ -1529,9 +1531,13 @@ export interface MonthlyReporter {
   s: string;
   /** the name of a bloc (`EU27`) */
   name?: string;
+  /** "YYYY-MM": the reporter's own first month, written only where it is after the file's `from` (the values before it are `null`) */
+  from?: string;
   /** "YYYY-MM": the reporter's own latest month */
   to: string;
   codes: string[];
+  /** the months whose file the source posted again and the atlas has not read again yet: month -> "YYYY-MM-DD", the date of the file whose figures the file holds */
+  stale?: Record<string, string>;
   /** "YYYY-MM-DD": the date the dataset says it was updated; the date the atlas read it */
   upd?: string;
   read?: string;

@@ -77,8 +77,12 @@ REFUSED_STATUS = ("HTTP 403", "HTTP 429")  # the site refuses the client: the ho
 # a file is taken for a partial one.
 MIN_FREE_BYTES = 3 * 1024 ** 3
 MIN_ROWS_SHARE = 0.5
+# two `Last-Modified` of one file that are less than this many seconds apart are one posting: the copies of a file that the host serves differ by
+# seconds (11 to 17 s were seen for the same file on one day), a repost after the annual revision is hours or days later
+POSTING_SECONDS = 60
 
 MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+YEAR = re.compile(r"^\d{4}$")
 FILE_NAME = re.compile(r"EXDB(\d{2})(0[1-9]|1[0-2])\.ZIP", re.IGNORECASE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
@@ -221,13 +225,23 @@ def table_sha(table):
     return hashlib.sha1("\n".join(f"{c} {u}" for c, u in sorted(table.items())).encode()).hexdigest()[:16]
 
 
+def restricted(table, groups=None):
+    """{code: unit} of the codes of ``groups`` (default: every group of the crosswalk) in a table of codes and units: what the fingerprint of a unit table
+    covers. A change of the unit of a code that no group read asks for is not a change of what is read."""
+    out = {}
+    for g in (MC.CODES["census"] if groups is None else groups):
+        for c in MC.census_group_codes(table, g)["all"]:
+            out[c] = table[c]
+    return out
+
+
 class Read:
     """What one file gave: ``sums`` {(group, country code): whole kilograms}, ``rows`` (the records of the file), ``kept`` (the records of a
     code of a group in KG or T), ``zero`` (of those, the records with no quantity: not kept), ``left_out`` {(group, unit): records}, ``units``
     (the unit table of the file for the codes of the crosswalk) and ``countries`` (COUNTRY.txt as text)."""
 
     def __init__(self):
-        self.sums, self.left_out = {}, {}
+        self.sums, self.left_out, self.year_sums = {}, {}, {}
         self.rows = self.kept = self.zero = 0
         self.units, self.units_sha, self.countries = {}, "", ""
         self.seconds = 0.0
@@ -249,10 +263,13 @@ def _units_of_file(zf):
         return MC.census_table_from_concord(line.decode("latin-1") for line in fh)
 
 
-def read_zip(path, month, *, table=None, expected_sha=None, field="mo"):
+def read_zip(path, month, *, table=None, expected_sha=None, field="mo", groups=None, both=False):
     """Read one monthly ZIP by streaming its members. ``table`` is the tracked table of codes and units ({code: unit}); ``expected_sha`` the
-    fingerprint of the unit table the previous file was read with (default: the tracked table's). Raises FileRefused for a file that is not a
-    ZIP, has no EXP_DETL.txt or no layout, whose layout differs, whose unit table is not the expected one, or whose rows are not of ``month``."""
+    fingerprint of the unit table the previous file was read with (default: the tracked table's). ``groups`` restricts the reading to those groups
+    (default: every group of the crosswalk). ``field`` is the quantity read into ``sums``: the month's ("mo") or the year to date ("yr"); ``both``
+    reads the year to date into ``year_sums`` as well, in the same pass (the file of December: the calendar year as declared). Raises FileRefused
+    for a file that is not a ZIP, has no EXP_DETL.txt or no layout, whose layout differs, whose unit table is not the expected one, or whose rows
+    are not of ``month``."""
     table = MC.read_census_table() if table is None else table
     with open(path, "rb") as fh:
         if fh.read(4) != b"PK\x03\x04":
@@ -274,16 +291,19 @@ def read_zip(path, month, *, table=None, expected_sha=None, field="mo"):
         check_layout(texts.pop())
         res = Read()
         res.units = _units_of_file(zf)
-        res.units_sha = table_sha(res.units)
-        want = expected_sha or table_sha(table)
+        mine, theirs = restricted(res.units, groups), restricted(table, groups)
+        res.units_sha = table_sha(mine)
+        want = expected_sha or table_sha(theirs)
         if res.units_sha != want:
-            changed = sorted(c for c in set(res.units) | set(table) if res.units.get(c) != table.get(c))
+            changed = sorted(c for c in set(mine) | set(theirs) if mine.get(c) != theirs.get(c))
             raise FileRefused(f"the unit table of the codes of the crosswalk is not the one of the previous file ({len(changed)} codes differ, "
                               f"the first {', '.join(changed[:3])}): the table is read again by hand")
         name = _member(zf, "COUNTRY.txt")
         res.countries = zf.read(name).decode("latin-1") if name else ""
-        group_of = {c: g for g in MC.CODES["census"] for c in MC.census_group_codes(table, g)["all"]}
+        group_of = {c: g for g in (MC.CODES["census"] if groups is None else groups) for c in MC.census_group_codes(table, g)["all"]}
+
         lo, hi = READ_FIELDS["QTY1_MO" if field == "mo" else "QTY1_YR"]
+        ylo, yhi = READ_FIELDS["QTY1_YR"]
         want_ym = month[:4].encode() + month[5:7].encode()
         started = time.monotonic()
         wrong = 0
@@ -307,11 +327,15 @@ def read_zip(path, month, *, table=None, expected_sha=None, field="mo"):
                     res.left_out[(g, unit)] = res.left_out.get((g, unit), 0) + 1
                     continue
                 res.kept += 1
+                key = (g, line[11:15].decode("ascii"))
+                if both:
+                    ytd = int(line[ylo - 1:yhi])
+                    if ytd > 0:
+                        res.year_sums[key] = res.year_sums.get(key, 0) + ytd * MC.CENSUS_KG[unit]
                 qty = int(line[lo - 1:hi])
                 if qty <= 0:
                     res.zero += 1
                     continue
-                key = (g, line[11:15].decode("ascii"))
                 res.sums[key] = res.sums.get(key, 0) + qty * MC.CENSUS_KG[unit]
         res.seconds = time.monotonic() - started
     if wrong:
@@ -330,7 +354,12 @@ class Cache:
         self.meta = meta or {"window_from": WINDOW_FROM, "files": {}}
 
     def months(self):
-        return sorted({k[0] for k in self.rows})
+        """The months of the cache (YYYY-MM); the base years' rows are keyed by the year and are not months."""
+        return sorted({k[0] for k in self.rows if MONTH.match(k[0])})
+
+    def years(self):
+        """The base years of the cache (YYYY): the calendar year as declared, taken from the year-to-date fields of the December file."""
+        return sorted({k[0] for k in self.rows if YEAR.match(k[0])})
 
     def replace(self, month, sums, info):
         """A file read again replaces all the rows of its month and no other."""
@@ -340,10 +369,44 @@ class Cache:
             self.rows[(month, g, cty)] = kg
         self.meta["files"][file_name(month)] = info
 
+    def replace_year(self, year, sums):
+        """The December file read again replaces the rows of its year and no other."""
+        year = str(year)
+        for k in [k for k in self.rows if k[0] == year]:
+            del self.rows[k]
+        for (g, cty), kg in sums.items():
+            self.rows[(year, g, cty)] = kg
+
+    def prune(self, groups):
+        """Drop the rows of the groups that are no longer read, and their units left out in the meta of the files; True when something went."""
+        gone = [k for k in self.rows if k[1] not in groups]
+        for k in gone:
+            del self.rows[k]
+        dropped = False
+        for info in self.meta["files"].values():
+            for g in [g for g in info.get("left_out", {}) if g not in groups]:
+                del info["left_out"][g]
+                dropped = True
+            if "left_out" in info and not info["left_out"]:
+                del info["left_out"]
+        return bool(gone) or dropped
+
     def previous(self, month):
         """The meta of the file of the month before ``month`` that the cache holds (the latest of the earlier ones), or None."""
         earlier = [n for n in self.meta["files"] if month_of_name(n) < month]
         return self.meta["files"][max(earlier, key=month_of_name)] if earlier else None
+
+    def comparable(self, month):
+        """The meta of the file whose number of records ``month``'s is judged against: the latest earlier file of the same calendar year, or for a
+        January the file of the January before. The file of December holds the records of the whole year to date and the file of January starts a
+        new one, so a January is never compared with the December before it."""
+        name = self.comparable_name(month)
+        return self.meta["files"].get(name) if name else None
+
+    def comparable_name(self, month):
+        year = month[:4]
+        same = [n for n in self.meta["files"] if month_of_name(n) < month and month_of_name(n)[:4] == year]
+        return max(same, key=month_of_name) if same else file_name(f"{int(year) - 1}{month[4:]}")
 
 
 def read_cache(csv_path=CACHE_CSV, meta_path=CACHE_META):
@@ -406,12 +469,24 @@ def write_reference(zip_path, month, last_modified, read, *, countries_csv=None,
 
 
 # ------------------------------------------------------------------------------------------------------------------ a run
+def same_posting(a, b, tolerance=POSTING_SECONDS):
+    """Whether two `Last-Modified` headers name one posting of a file: equal, or (for two dates that read) less than ``tolerance`` seconds apart.
+    The copies of one file that the host serves were seen to differ by seconds, and a file posted again after a revision is posted hours or days later."""
+    if a == b:
+        return True
+    from email.utils import parsedate_to_datetime
+    try:
+        return abs((parsedate_to_datetime(a) - parsedate_to_datetime(b)).total_seconds()) < tolerance
+    except (TypeError, ValueError):
+        return False
+
+
 def status_of(month, head, cache):
     """"missing" (the cache holds no file of the month), "changed" (the Bureau's `Last-Modified` is not the one recorded) or "current"."""
     held = cache.meta["files"].get(file_name(month))
     if held is None:
         return "missing"
-    return "current" if held.get("last_modified") == head.get("last_modified") else "changed"
+    return "current" if same_posting(held.get("last_modified"), head.get("last_modified")) else "changed"
 
 
 def order_downloads(statuses, only=None, limit=MAX_DOWNLOADS):
@@ -423,14 +498,37 @@ def order_downloads(statuses, only=None, limit=MAX_DOWNLOADS):
     return todo[:limit]
 
 
+def plan_months(latest, bases=(), first=WINDOW_FROM):
+    """The months whose file a run asks about: every month of the window and the December of each base year (the file whose year-to-date fields
+    give the calendar year as declared), those not later than ``latest``."""
+    months = set(window(latest, first))
+    for y in bases:
+        d = f"{int(y):04d}-12"
+        if d <= latest:
+            months.add(d)
+    return sorted(months)
+
+
+def compact_left_out(left_out):
+    """{(group, unit): records} -> {group: {unit: records}}, sorted: what the meta of a file keeps of the units that were left out."""
+    out = {}
+    for (g, u), n in sorted(left_out.items()):
+        out.setdefault(g, {})[u] = n
+    return out
+
+
 def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, only=None, limit=MAX_DOWNLOADS, read=None,
-             free=free_bytes, clock=time.monotonic, window_from=WINDOW_FROM, table=None):
-    """The robots file, the listing, a HEAD of each file of the window, then the downloads (one at a time, the ZIP deleted after it was read).
-    Returns {"outcomes": [...], "latest": month, "requests": [...]}; raises HostStopped (its ``outcomes`` and ``requests`` say what was done)."""
+             free=free_bytes, clock=time.monotonic, window_from=WINDOW_FROM, table=None, bases=(), groups=None, on_read=None, stop_at=None):
+    """The robots file, the listing, a HEAD of each file of the window (and of the December of each base year), then the downloads (one at a time,
+    the ZIP deleted after it was read). ``groups`` restricts the reading to those groups; ``on_read(cache)`` is called after each file that was read
+    (the load writes the cache there, so that it can be stopped and started again). ``stop_at`` is a time of ``clock`` after which nothing more
+    is asked. Returns {"outcomes": [...], "latest": month, "requests": [...], "statuses": {...}}; raises HostStopped (its ``outcomes`` and
+    ``requests`` say what was done)."""
     get_text = get_text or fetch.get_text
     head = head or fetch.head
     download = download or fetch.download
     read = read or today_utc()
+    bases = sorted({int(y) for y in bases})
     requests, outcomes = [], []
 
     def log(what, url, status, **kw):
@@ -440,6 +538,9 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
         e = HostStopped(why, outcomes)
         e.requests = requests
         return e
+
+    def late():
+        return stop_at is not None and clock() >= stop_at
 
     rules = robots_rules(lambda url, **k: get_text(url, **k))
     log("GET robots", ROBOTS, 200)
@@ -455,8 +556,10 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
         raise stop("the listing page names no monthly file: the page changed, nothing is requested")
     latest = months[-1]
     heads, failures = {}, 0
-    for m in window(latest, window_from):
+    for m in plan_months(latest, bases, window_from):
         url = file_url(m)
+        if late():
+            raise stop("the time given to the reading is up: nothing more is asked in this run")
         if not allowed(rules, url):
             raise stop(f"robots.txt disallows {url} for this client: nothing is requested")
         try:
@@ -484,6 +587,9 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
         for m in order_downloads(statuses, only, limit):
             dest = os.path.join(work, file_name(m))
             out = {"month": m, "file": file_name(m), "status": statuses[m]}
+            is_base = m[5:7] == "12" and int(m[:4]) in bases
+            if late():
+                raise stop("the time given to the reading is up: nothing more is asked in this run")
             try:
                 out["disk_free_before"] = check_disk(work, free=free)
                 started = clock()
@@ -497,15 +603,28 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                     raise FileRefused(f"the download failed ({e})")
                 out["seconds"] = round(clock() - started, 1)
                 log("GET download", file_url(m), 200, bytes=out["bytes"], seconds=out["seconds"])
-                prev = cache.previous(m)
-                res = read_zip(dest, m, table=table, expected_sha=prev["units_sha"] if prev else None)
-                if prev and res.rows < MIN_ROWS_SHARE * prev["rows"]:
-                    raise FileRefused(f"the file has {res.rows} records, under {MIN_ROWS_SHARE:.0%} of the {prev['rows']} of the previous month")
-                cache.replace(m, res.sums, {"last_modified": heads[m]["last_modified"], "bytes": out["bytes"], "read": read, "rows": res.rows,
-                                            "kept": res.kept, "zero": res.zero, "units_sha": res.units_sha})
+                prev, comp = cache.previous(m), cache.comparable(m)
+                res = read_zip(dest, m, table=table, expected_sha=prev["units_sha"] if prev else None, groups=groups, both=is_base)
+                if comp and res.rows < MIN_ROWS_SHARE * comp["rows"]:
+                    same_year = month_of_name(cache.comparable_name(m))[:4] == m[:4]
+                    raise FileRefused(f"the file has {res.rows} records, under {MIN_ROWS_SHARE:.0%} of the {comp['rows']} of "
+                                      + ("the previous month" if same_year else "the same month of the year before"))
+                info = {"last_modified": heads[m]["last_modified"], "bytes": out["bytes"], "read": read, "rows": res.rows,
+                        "kept": res.kept, "zero": res.zero, "units_sha": res.units_sha}
+                if res.left_out:
+                    info["left_out"] = compact_left_out(res.left_out)
+                if is_base:
+                    info["base"] = int(m[:4])
+                    cache.replace_year(m[:4], res.year_sums)
+                if m >= window_from:
+                    cache.replace(m, res.sums, info)
+                else:
+                    cache.meta["files"][file_name(m)] = info
                 out.update(status="read", rows=res.rows, kept=res.kept, zero=res.zero, left_out=res.left_out, sums=len(res.sums),
-                           read_seconds=round(res.seconds, 1))
+                           year_sums=len(res.year_sums), read_seconds=round(res.seconds, 1))
                 failures = 0
+                if on_read:
+                    on_read(cache)
             except FileRefused as e:
                 out.update(status="refused", why=str(e))
                 failures += 1
@@ -519,20 +638,27 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
     finally:
         if own:
             shutil.rmtree(work, ignore_errors=True)
+    # the files the Bureau posted again that this run did not read are `stale`: their months keep the figures of the file read before. A month
+    # whose HEAD failed keeps the mark it had.
+    read_months = {o["month"] for o in outcomes if o["status"] == "read"}
+    stale = {m for m, st in statuses.items() if st == "changed" and m not in read_months}
+    stale |= {month_of_name(n) for n in cache.meta.get("stale", []) if month_of_name(n) not in heads}
+    cache.meta["stale"] = sorted(file_name(m) for m in stale)
     return {"outcomes": outcomes, "latest": latest, "requests": requests, "statuses": statuses}
 
 
-def plan_text(latest=None, only=None, limit=MAX_DOWNLOADS):
+def plan_text(latest=None, only=None, limit=MAX_DOWNLOADS, bases=()):
     """The lines a --dry-run prints: the requests in order, the pause, the least time they take."""
     lines = [f"1 GET {ROBOTS}", f"1 GET {LISTING}"]
     if latest:
-        w = window(latest)
+        w = plan_months(latest, bases)
         lines.append(f"{len(w)} HEAD, one for each month from {w[0]} to {w[-1]} ({file_url(w[0])} ... {file_url(w[-1])})")
         n = 2 + len(w) + (1 if only else limit)
         lines.append(f"at most {1 if only else limit} download{'' if only or limit == 1 else 's'} (the files the cache lacks, then those that changed)")
         lines.append(f"at most {n} requests, at least {MIN_INTERVAL:g} s apart: {n * MIN_INTERVAL:.0f} s at the least")
     else:
-        lines.append(f"one HEAD for each month from {WINDOW_FROM} to the latest month the listing names (not known before it is read; give --latest YYYY-MM)")
+        lines.append(f"one HEAD for each month from {WINDOW_FROM} to the latest month the listing names, and for the December of each base year (not known before "
+                     f"the listing is read; give --latest YYYY-MM)")
         lines.append(f"at most {1 if only else limit} download(s); at least {MIN_INTERVAL:g} s between two requests")
     lines.append(f"{ATTEMPTS} attempts each, one at a time, the helper's own client name, no account, no key; nothing is asked by --dry-run")
     return lines
@@ -551,11 +677,39 @@ def report(result, out=sys.stdout):
                 print(f"    left out ({g}): " + ", ".join(f"{u} {n} records" for u, n in units.items()), file=out)
 
 
+def request_table(requests, outcomes=(), out=sys.stdout):
+    """What was asked: every request with its status, its size and the seconds a download took."""
+    print("what, status, bytes, seconds, address", file=out)
+    for r in requests:
+        print(f"{r['what']}, {r['status']}, {r.get('bytes') if r.get('bytes') is not None else ''}, {r.get('seconds', '')}, {r['url']}", file=out)
+    if outcomes:
+        print("disk free before each download (bytes): " + ", ".join(f"{o['month']} {o['disk_free_before']}" for o in outcomes if o.get("disk_free_before")), file=out)
+
+
+def groups_and_bases(root=MC.ROOT):
+    """The groups the cache holds (the Census scope of the lane files) and the base years of their lane files."""
+    groups = sorted(MC.census_scope(root)["in"])
+    return groups, MC.census_base_years(root, groups)
+
+
+def stamp(cache, table=None, groups=None):
+    """The version of the table of units the reading rests on (over the codes of the groups read), and the file of the Bureau it came from (the date
+    of its CONCORD.txt)."""
+    cache.meta["units_sha"] = table_sha(restricted(MC.read_census_table() if table is None else table, groups))
+    try:
+        with open(MC.CENSUS_META, encoding="utf-8") as f:
+            ref = json.load(f)
+        cache.meta["concord"] = {"file": ref["file"], "last_modified": ref["last_modified"]}
+    except (OSError, KeyError, ValueError):
+        pass
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="print the plan and ask for nothing")
-    mode.add_argument("--live", action="store_true", help="the robots file, the listing, the HEADs, then the downloads")
+    mode.add_argument("--live", action="store_true", help="the robots file, the listing, the HEADs, then at most --max-downloads downloads")
+    mode.add_argument("--load", action="store_true", help="the first load: as --live with every file the cache lacks; the cache is written after each file, so it can be stopped and started again")
     mode.add_argument("--from-zip", metavar="FILE", help="read a ZIP already on disk (it is not deleted); the month is the one in its name")
     mode.add_argument("--write-reference", metavar="FILE", help="write the country table and the table of codes from a ZIP on disk (give --last-modified)")
     ap.add_argument("--latest", help="with --dry-run: the latest month the listing names, to count the HEADs")
@@ -567,36 +721,61 @@ def main(argv=None):
     ap.add_argument("--cache", default=CACHE_CSV)
     ap.add_argument("--meta", default=CACHE_META)
     args = ap.parse_args(argv)
-    if args.dry_run:
-        print("\n".join(plan_text(args.latest, args.only, args.max_downloads)))
-        return 0
     if args.write_reference:
         month = month_of_name(os.path.basename(args.write_reference))
         meta = write_reference(args.write_reference, month, args.last_modified, args.read or today_utc())
         print(f"reference tables written from {meta['file']}: {meta['countries']['codes']} country codes, {meta['schedule_b']['codes']} codes of Schedule B")
         return 0
+    groups, bases = groups_and_bases()
+    if args.dry_run:
+        print("\n".join(plan_text(args.latest, args.only, args.max_downloads, bases)))
+        print(f"groups read ({len(groups)}) and base years: {', '.join(map(str, bases))}")
+        return 0
     cache = read_cache(args.cache, args.meta)
     if args.from_zip:
         month = month_of_name(os.path.basename(args.from_zip))
         prev = cache.previous(month)
-        res = read_zip(args.from_zip, month, expected_sha=prev["units_sha"] if prev else None)
-        cache.replace(month, res.sums, {"last_modified": None, "bytes": os.path.getsize(args.from_zip), "read": args.read or today_utc(), "rows": res.rows,
-                                        "kept": res.kept, "zero": res.zero, "units_sha": res.units_sha})
+        is_base = month[5:7] == "12" and int(month[:4]) in bases
+        res = read_zip(args.from_zip, month, expected_sha=prev["units_sha"] if prev else None, groups=groups, both=is_base)
+        info = {"last_modified": None, "bytes": os.path.getsize(args.from_zip), "read": args.read or today_utc(), "rows": res.rows,
+                "kept": res.kept, "zero": res.zero, "units_sha": res.units_sha}
+        if res.left_out:
+            info["left_out"] = compact_left_out(res.left_out)
+        if is_base:
+            info["base"] = int(month[:4])
+            cache.replace_year(month[:4], res.year_sums)
+        if month >= WINDOW_FROM:
+            cache.replace(month, res.sums, info)
+        else:
+            cache.meta["files"][file_name(month)] = info
+        cache.prune(set(groups))
+        stamp(cache, groups=groups)
         write_cache(cache, args.cache, args.meta)
         print(f"{month}: {res.rows} records, {res.kept} of the crosswalk, {len(res.sums)} sums; cache written")
         return 0
+    limit = 10 ** 6 if args.load else args.max_downloads
+    cache.prune(set(groups))
+    stamp(cache, groups=groups)
+
+    def save(c):
+        write_cache(c, args.cache, args.meta)
+
     try:
-        result = run_live(cache, only=args.only, limit=args.max_downloads, read=args.read, workdir=args.workdir)
+        result = run_live(cache, only=args.only, limit=limit, read=args.read, workdir=args.workdir, bases=bases, groups=set(groups), on_read=save)
     except HostStopped as e:
         report({"outcomes": e.outcomes})
+        request_table(getattr(e, "requests", []), e.outcomes)
         if any(o["status"] == "read" for o in e.outcomes):
-            write_cache(cache, args.cache, args.meta)
+            save(cache)
         print(f"STOPPED: {e}", file=sys.stderr)
         return 2
     report(result)
+    request_table(result["requests"], result["outcomes"])
+    save(cache)
     if any(o["status"] == "read" for o in result["outcomes"]):
-        write_cache(cache, args.cache, args.meta)
-        print(f"cache written: {len(cache.rows)} rows in {len(cache.months())} months")
+        print(f"cache written: {len(cache.rows)} rows in {len(cache.months())} months and {len(cache.years())} base year(s)")
+    if cache.meta.get("stale"):
+        print("stale (posted again, not read again yet): " + ", ".join(cache.meta["stale"]))
     return 0 if all(o["status"] == "read" for o in result["outcomes"]) else 1
 
 

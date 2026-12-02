@@ -108,6 +108,8 @@ const TRACKED: Tracked[] = [
   // Eurostat publishes a month about 46 days after it ends and the job reads on the 15th: month M is on the site from the run of the 15th of M+2
   // or M+3, so the row is late only from the 15th of M+4
   { key: 'customs-comext', sources: ['eurostat-comext'], kind: 'month-lag4', maxAge: MONTHLY },
+  // the US Census Bureau posts a month about 35 days after it ends: late only from the 15th of M+3
+  { key: 'customs-census', sources: ['census-trade-monthly'], kind: 'month-lag3', maxAge: MONTHLY },
 ];
 
 /** Daily series are fetched weekly: more than three weeks behind means the publisher or the job is late. */

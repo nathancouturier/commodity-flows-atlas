@@ -401,15 +401,21 @@ const realOf = (g) => ({
   text: fs.readFileSync(path.join(realDir, 'lanes-monthly', `${g}.json`), 'utf8'),
   lanes: laneKeys(JSON.parse(fs.readFileSync(path.join(realDir, 'lanes', `${g}.json`), 'utf8'))),
 });
-ok('every series of the tracked monthly files that is not a bloc series is a lane of its lane file, in its direction', () => {
+ok('every series of the tracked monthly files that is not a bloc series is a lane of its lane file, in its direction (the exporter also has table-only partners)', () => {
   assert.ok(realGroups.length > 0);
+  let tableOnly = 0;
   for (const g of realGroups) {
     const { text, lanes } = realOf(g);
-    const lane = JSON.parse(text).series.filter((x) => x.r !== 'EU27');
-    assert.ok(lane.length > 0, g);
-    assert.ok(lane.every((x) => lanes.has(`${x.p}>${x.r}`)), `${g}: a series that no lane of the lane file stands behind`);
+    const key = (x) => (x.f === 'M' ? `${x.p}>${x.r}` : `${x.r}>${x.p}`);
+    const mine = JSON.parse(text).series.filter((x) => x.r !== 'EU27');
+    assert.ok(mine.length > 0, g);
+    assert.ok(mine.some((x) => lanes.has(key(x))), g);
+    // a member state's series is a lane; the United States also has the twelve largest destinations of its table, which need not be a lane and are not held
+    assert.ok(mine.filter((x) => x.r !== 'USA').every((x) => lanes.has(key(x))), `${g}: a series that no lane of the lane file stands behind`);
+    tableOnly += mine.filter((x) => x.r === 'USA' && !lanes.has(key(x))).length;
     assert.deepEqual(compareFile(`freight/lanes-monthly/${g}.json`, text, text, new Map(), lanes), [], g);
   }
+  assert.ok(tableOnly > 0, 'some destination of the table of the United States is not a lane');
 });
 ok('on a tracked file: a lost lane series is refused, a changed base year and a lost bloc series are not', () => {
   const g = realGroups.includes('crude-oil') ? 'crude-oil' : realGroups[0];

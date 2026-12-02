@@ -1,8 +1,9 @@
 # Monthly update (15th, after WASDE): USDA PSD, USGS MCS, EIA INTL, FAOSTAT/WNA (every 80 days), then rebuild dependent data.
 # CEPII BACI is only checked: a newer version opens a "New release available: baci" issue, and the refresh is done by
 # hand on a local machine (docs/UPDATING.md).
-# A step of its own, after the update, reads Eurostat's monthly customs statistics again (pipeline/trade/update_monthly_trade.py) and
-# rebuilds data/freight/lanes-monthly; it exits 0 whatever happens, validates its own files and puts the previous ones back when they fail.
+# A step of its own, after the update, reads Eurostat's monthly customs statistics again and the US Census Bureau's monthly export files
+# (pipeline/trade/update_monthly_trade.py: a HEAD of each file of the window, at most four downloads) and rebuilds data/freight/lanes-monthly;
+# it exits 0 whatever happens, validates its own files and puts the previous ones back when they fail.
 # Never fails because a source is down: each step is continue-on-error, invalid data is discarded, a step that did not
 # finish is recorded as failed, and the owner is alerted by one GitHub issue per source (after 2 failed monthly runs,
 # at the first failure of a build step). docs/UPDATING.md says what GitHub e-mails and when.
@@ -91,13 +92,13 @@ jobs:
         env:
           DATA_GUARD: ${{ inputs.accept-large-moves && 'off' || 'on' }}
         with:
-          sources: "usda-psd usgs-mcs eia-intl baci faostat-wna customs-comext build-freight build-alerts build-customs-monthly build-commodities build-monthly build-coverage build-profiles build-prices build-changes"
+          sources: "usda-psd usgs-mcs eia-intl baci faostat-wna customs-comext customs-census build-freight build-alerts build-customs-monthly build-commodities build-monthly build-coverage build-profiles build-prices build-changes"
           # only the files the job writes: a hand edit elsewhere in data/ is never part of its commit
           paths: "data/commodities data/coverage.json data/countries data/freight data/prices data/sources.json data/_status pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md web/public/changes.atom"
           message: "data: monthly update of annual sources"
           steps: |
             ${{ steps.update.outcome }} usda-psd usgs-mcs eia-intl baci ?faostat-wna ?build-prices ?build-freight ?build-alerts ?build-commodities ?build-monthly ?build-coverage ?build-profiles
-            ${{ steps.monthly.outcome }} customs-comext ?build-customs-monthly
+            ${{ steps.monthly.outcome }} customs-comext customs-census ?build-customs-monthly
             ${{ steps.changes.outcome }} build-changes
           since: ${{ steps.start.outputs.t }}
       - name: Keep the downloads for the next run

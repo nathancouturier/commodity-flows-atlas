@@ -10,6 +10,11 @@ import type { LanesMonthlyFile, MonthlySeries } from '../types';
 /** What Eurostat's copyright notice asks for where its data are modified: said once, printed under the source line and in the notices. */
 export const MONTHLY_DISCLAIMER = 'Eurostat is not responsible for the figures as converted and summed by the atlas.';
 
+/** The sentence a source's terms ask to print under its figures, or null: only Eurostat's does (the US Census Bureau asks to be cited as the source, which the source line does). */
+export function disclaimerFor(source: string | undefined): string | null {
+  return source === 'eurostat-comext' ? MONTHLY_DISCLAIMER : null;
+}
+
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Months since year 0 of "YYYY-MM": the order and the distance of two months. */
@@ -66,6 +71,19 @@ export function last12(v: (number | null)[], from: string, to: string): { sum: n
   return { sum, first: monthAt(from, end - 11), last: to };
 }
 
+/**
+ * The base year as the reporter declared it: the sum the file gives (`b`, read from the year-to-date fields of the Bureau's file of December), else the
+ * sum of its twelve months; null when neither is complete.
+ */
+export function baseOf(s: Pick<MonthlySeries, 'v' | 'b'>, from: string, base: number): number | null {
+  return typeof s.b === 'number' && Number.isFinite(s.b) ? s.b : baseSum(s.v, from, base);
+}
+
+/** How many months of the file come before the reporter's own first month (the values there are `null`): 0 unless the reporter says `from`. */
+export function leadOf(file: { from: string }, rep: { from?: string }): number {
+  return rep.from ? Math.max(0, monthNumber(rep.from) - monthNumber(file.from)) : 0;
+}
+
 /** The sum of January to December of `base`, null when a month of it is missing or lies outside the series. */
 export function baseSum(v: (number | null)[], from: string, base: number): number | null {
   const at = monthNumber(`${base}-01`) - monthNumber(from);
@@ -97,10 +115,27 @@ export function inUnit(kt: number, unit: string): number {
   return unit === 'Mt' ? kt / 1000 : kt;
 }
 
+/** "2026-12-15" -> "15 Dec 2026"; empty when the text is not a date. */
+export function dayText(day: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day ?? '');
+  return m ? `${Number(m[3])} ${MON[Number(m[2]) - 1]} ${m[1]}` : '';
+}
+
 /** "2026-12-15" -> "accessed 15 Dec 2026": the date the dataset was read, as the source line states it; empty when there is none. */
 export function readText(read: string | null | undefined): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(read ?? '');
-  return m ? `accessed ${Number(m[3])} ${MON[Number(m[2]) - 1]} ${m[1]}` : '';
+  const d = dayText(read);
+  return d ? `accessed ${d}` : '';
+}
+
+/**
+ * The months the source posted again that the atlas has not read again yet, with the date of the file whose figures the page shows
+ * ("Mar 2025, Apr 2025: figures of the file read on 5 Dec 2026"); empty when there is none. Months of one reading are named together.
+ * `within` keeps the months of a window (the last twelve months of a sum).
+ */
+export function staleText(stale: Record<string, string> | undefined, within?: (month: string) => boolean): string {
+  const by = new Map<string, string[]>();
+  for (const m of Object.keys(stale ?? {}).sort()) if (!within || within(m)) by.set(stale![m], [...(by.get(stale![m]) ?? []), monthLabel(m)]);
+  return [...by.entries()].map(([d, ms]) => `${ms.join(', ')}: figures of the file read on ${dayText(d)}`).join('; ');
 }
 
 /**
@@ -165,15 +200,16 @@ const figures12 = (v: (number | null)[], at: number): number => {
  * largest first: the rows whose twelve months all have a figure by their sum, then the ones with a month missing by the sum of the months
  * they have (they print "no figure"), ties by partner code. The sum of partners is never made.
  */
-export function partnerRows(file: Pick<LanesMonthlyFile, 'from' | 'base' | 'series'>, rep: { r: string; f: string; to: string }): PartnerRow[] {
+export function partnerRows(file: Pick<LanesMonthlyFile, 'from' | 'base' | 'series'>, rep: { r: string; f: string; to: string; from?: string }): PartnerRow[] {
   const end = monthNumber(rep.to) - monthNumber(file.from);
+  const lead = leadOf(file, rep);
   const atBase = monthNumber(`${file.base}-01`) - monthNumber(file.from);
   const rows = file.series
     .filter((s) => s.r === rep.r && s.f === rep.f)
     .map((s): PartnerRow => {
       const l12 = last12(s.v, file.from, rep.to);
-      const base = baseSum(s.v, file.from, file.base);
-      const lo = Math.max(0, end - 23);
+      const base = baseOf(s, file.from, file.base);
+      const lo = Math.max(lead, end - 23);
       const trend = Array.from({ length: end - lo + 1 }, (_, i) => (has(s.v[lo + i]) ? (s.v[lo + i] as number) : null));
       let part = 0;
       for (let i = Math.max(0, end - 11); i <= end; i++) if (has(s.v[i])) part += s.v[i] as number;
@@ -209,7 +245,8 @@ export function sharePct(v: number): string {
  * that the table covers no other pair. Said even when the share is small: silence would suggest that the table covers the commodity.
  */
 export function coverText(rep: { name?: string; r: string; f: string; cover: { v: number; y: number; tot: number } }, label: string, unit: string): string {
-  const who = rep.r === 'EU27' && rep.f === 'M' ? 'importer is a member state of the European Union and whose exporter is outside it' : null;
+  const who = rep.r === 'EU27' && rep.f === 'M' ? 'importer is a member state of the European Union and whose exporter is outside it' : rep.r === 'USA' && rep.f === 'X' ? 'exporter is the United States' : null;
   const lead = who ? `Pairs whose ${who}` : `Pairs with ${rep.name ?? rep.r} as ${rep.f === 'M' ? 'importer' : 'exporter'}`;
-  return `${lead} are ${sharePct(rep.cover.v)} % of the ${totalText(rep.cover.tot)} ${unit} that CEPII BACI records for ${label} in ${rep.cover.y}. The table gives the declarations of the ${rep.f === 'M' ? 'importers' : 'exporters'}; it covers no other pair.`;
+  const decl = rep.f === 'M' ? 'the declarations of the importers' : who ? 'the declarations of the exporter' : 'the declarations of the exporters';
+  return `${lead} are ${sharePct(rep.cover.v)} % of the ${totalText(rep.cover.tot)} ${unit} that CEPII BACI records for ${label} in ${rep.cover.y}. The table gives ${decl}; it covers no other pair.`;
 }

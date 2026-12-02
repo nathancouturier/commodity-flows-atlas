@@ -352,7 +352,8 @@ const BLOC_SERIES_MAX = 12;
 const MIN_FIGURES = 3;
 
 /** Whether a series has a figure for each of the twelve months of the file's base year (`from` is the first month of v). */
-function fullBaseYear(v, doc) {
+function fullBaseYear(v, doc, b) {
+  if (typeof b === 'number') return true; // the base year as the reporter declared it, a sum the file of December gives (the monthly cache starts after the base year)
   if (!Array.isArray(v) || !Number.isInteger(doc.base) || !MONTH.test(String(doc.from))) return false;
   const first = monthNumber(`${doc.base}-01`) - monthNumber(doc.from);
   if (first < 0) return false;
@@ -414,20 +415,37 @@ export function validateLanesMonthly(root, errors) {
     const named = new Set();
     for (const [i, r] of reporters.entries()) {
       const at = `reporters[${i}] ${r?.r}`;
-      if (named.has(r?.r)) bad(file, `${at}: named twice`);
-      named.add(r?.r);
+      // a country can be a reporter twice: of its imports (f M) and of its exports (f X)
+      if (named.has(`${r?.r}|${r?.f}`)) bad(file, `${at}: named twice`);
+      named.add(`${r?.r}|${r?.f}`);
       if (r?.r !== BLOC && known && !known.has(r?.r)) bad(file, `${at}: "${r?.r}" is not a country of countries/index.json or places.json`);
       if (sourceIds && !sourceIds.has(r?.s)) bad(file, `${at}: source id "${r?.s}" is not in sources.json`);
       if (typeof r?.to !== 'string' || !MONTH.test(r.to)) bad(file, `${at}: to "${r?.to}" is not a month`);
       else if (monthsOk && monthNumber(r.to) > monthNumber(doc.to)) bad(file, `${at}: to ${r.to} is after the file's ${doc.to}`);
-      if (!series.some((s) => s?.r === r?.r)) bad(file, `${at}: no series`);
+      // from: the first month a reporter has (a reporter whose reading starts after the file's `from` has nulls before it); stale: the months whose
+      // file the Bureau posted again and the atlas did not read again yet, each with the date of the file that was read
+      if (r?.from !== undefined) {
+        if (typeof r.from !== 'string' || !MONTH.test(r.from)) bad(file, `${at}: from "${r.from}" is not a month`);
+        else if (monthsOk && monthNumber(r.from) <= monthNumber(doc.from)) bad(file, `${at}: from ${r.from} is not after the file's ${doc.from} (it is written only when it differs)`);
+        else if (MONTH.test(String(r.to)) && monthNumber(r.from) > monthNumber(r.to)) bad(file, `${at}: from ${r.from} is after its to ${r.to}`);
+      }
+      if (r?.stale !== undefined) {
+        if (!r.stale || typeof r.stale !== 'object' || Array.isArray(r.stale) || !Object.keys(r.stale).length) bad(file, `${at}: stale is not a non-empty object of month: date`);
+        else
+          for (const [m, d] of Object.entries(r.stale)) {
+            if (!MONTH.test(m) || (MONTH.test(String(r.to)) && monthNumber(m) > monthNumber(r.to))) bad(file, `${at}: stale month "${m}" is not a month up to its to ${r.to}`);
+            if (!isCalendarDay(d)) bad(file, `${at}: stale ${m} date "${d}" is not an ISO date`);
+          }
+      }
+      if (!series.some((s) => s?.r === r?.r && s?.f === r?.f)) bad(file, `${at}: no series`);
     }
     const blocs = {};
     for (const [i, s] of series.entries()) {
       const at = `series[${i}] ${s?.r} ${s?.p}`;
-      if (!named.has(s?.r)) bad(file, `${at}: its reporter is not in reporters`);
+      if (!reporters.some((r) => r?.r === s?.r)) bad(file, `${at}: its reporter is not in reporters`);
       for (const k of ['r', 'p']) if (s?.[k] !== BLOC && known && !known.has(s?.[k])) bad(file, `${at}: ${k} "${s?.[k]}" is not a country of countries/index.json or places.json`);
-      if (s?.f !== 'M') bad(file, `${at}: f is "${s?.f}", not "M"`);
+      if (s?.f !== 'M' && s?.f !== 'X') bad(file, `${at}: f is "${s?.f}", not "M" (an import) or "X" (an export)`);
+      else if (reporters.some((r) => r?.r === s?.r) && !named.has(`${s?.r}|${s?.f}`)) bad(file, `${at}: f "${s.f}" is not the flow of its reporter`);
       if (s?.r === BLOC) blocs[s.r] = (blocs[s.r] ?? 0) + 1;
       if (!Array.isArray(s?.v)) {
         bad(file, `${at}: v is not a list`);
@@ -445,7 +463,17 @@ export function validateLanesMonthly(root, errors) {
       if (s.x !== undefined) {
         if (typeof s.x !== 'number' || !Number.isFinite(s.x) || s.x <= 0) bad(file, `${at}: x ${JSON.stringify(s.x)} is not a finite number above zero`);
         else if (Math.abs(s.x * 100 - Math.round(s.x * 100)) > 1e-6) bad(file, `${at}: x ${s.x} has more than two decimals`);
-        if (!fullBaseYear(s.v, doc)) bad(file, `${at}: x is on a series that has no figure for each month of the base year ${doc.base}`);
+        if (!fullBaseYear(s.v, doc, s.b)) bad(file, `${at}: x is on a series that has no figure for each month of the base year ${doc.base}`);
+      }
+      // b: the sum of the base year as the reporter declared it, where the months of it are not in the file
+      if (s.b !== undefined) {
+        if (typeof s.b !== 'number' || !Number.isFinite(s.b) || s.b <= 0) bad(file, `${at}: b ${JSON.stringify(s.b)} is not a finite number above zero`);
+        else if (Math.abs(s.b * factor - Math.round(s.b * factor)) > 1e-6) bad(file, `${at}: b ${s.b} has more than the ${doc.dec} decimals of the file`);
+      }
+      const rep = reporters.find((r) => r?.r === s?.r && r?.f === s?.f);
+      if (rep?.from !== undefined && MONTH.test(String(rep.from)) && monthsOk) {
+        const lead = monthNumber(rep.from) - monthNumber(doc.from);
+        if (s.v.slice(0, lead).some((v) => v !== null)) bad(file, `${at}: a figure before its reporter's from ${rep.from}`);
       }
     }
     if ((blocs[BLOC] ?? 0) > BLOC_SERIES_MAX) bad(file, `${blocs[BLOC]} series of the bloc: at most ${BLOC_SERIES_MAX}`);

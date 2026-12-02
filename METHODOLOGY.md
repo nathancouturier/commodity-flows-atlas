@@ -409,6 +409,37 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   which its monthly sums are, cites the Bureau as the source of the original data, says that the sums and the conversions are its own, and offers
   no download of the values, which are served to draw the charts; the repository keeps a cache of the monthly sums by group, country and month, never
   the rows of the files. Not endorsed or certified by the Census Bureau. This reading is a choice made without the owner, listed in PROGRESS.md.
+- **The first load and the window.** The exports are read for the first time by hand, in sittings, with `pipeline/trade/fetch_census_monthly.py --load`: the
+  robots file of the host first, the listing page once, a HEAD of each file, then the files the cache lacks, one file at a time and at least 3 seconds apart, each ZIP
+  streamed into a temporary folder outside the repository, read member by member and deleted as soon as it was read; the free disk is checked before each file.
+  The cache and its meta are written after each file, so a load that stops is started again and asks for nothing it already has. The window starts at the first
+  month of the year after the base year of the lane files (a constant of the reader, an assumption of the atlas chosen after the speed of one file was measured
+  through the egress proxy) and runs to the latest month the listing page names; the file of December of the base year is read as well, for its year-to-date
+  fields, and none of its months is kept. The groups read are the output of a rule on the lane files (at least a stated number of main lanes that start in the
+  United States, and a code of the group in kilograms or tonnes); a group with a code in another unit is not read, because the
+  kilograms and tonnes read would be a part of the group that the atlas cannot measure. For each lane that starts in the United States, and for the twelve
+  largest destinations of the group by the last twelve months, the layer holds the months of the cache and the sum of the base year as the Bureau declares it
+  (`b`); the Bureau's country codes are mapped to the atlas's through the table above, and a code that names no country of the atlas is counted and kept out. A figure
+  of the last twelve months is a sum only when each of the twelve months has a figure. **The comparison and the band.** The base year as declared is compared with
+  the raw yearly CEPII BACI sum of the same pair, all modes, before the cleaning rules. The band is derived from the quantiles of the ratios of the Census pairs
+  themselves (the 10th and the 90th percentile of the pairs that carry at least a stated number of kilotonnes), never borrowed from the other reporter, and, like
+  the band of Eurostat, it is a regression detector, not a test against CEPII BACI: it can only flag a change of the data. A group outside it must carry a named reason in
+  `monthly_codes.EXCEPTIONS`, which states what was read and claims no cause; a pair outside it carries the line "the atlas does not establish why" with its ratio.
+  The comparison file `pipeline/cache/monthly_trade_checks.json` holds the figures; none is typed here.
+- **Revisions of the Census files.** The Bureau posts a file again after its annual revision, and the `Last-Modified` of a file says when it was last posted. Each
+  reading asks a HEAD of every file of the window and of the file of December, and reads a file again when its `Last-Modified` is not the one the cache records: at
+  most four files a run, the newest month first, so that the latest months are right first. The files posted again that a run does not read are listed `stale` in the
+  meta, their months keep the figures of the file that was read before, and the source line of the lane block says "figures of the file read on" the date of that
+  reading for such a month (with a title on the cell of the last twelve months that contains it). After the annual revision the window is read again over several
+  runs. The base year is the one the file of December gave when it was read: it is the revised one only if that file was posted again after the revision, which its
+  `Last-Modified` in the meta says, while the months of the year after the base year are first releases until the Bureau's next revision, so a change of the last twelve
+  months against the base year can include the effect of a revision: the change is a comparison of two sums of one reporter's declarations, not of two equally mature readings.
+- **Corn from the United States to Mexico.** The pair is the one that the audit and the lane's own note name. The lane page keeps the yearly CEPII BACI figure as it
+  is (a figure of CEPII BACI is not touched; whether this pair should be corrected is the owner's question) and, in its block, prints the months the United States declares
+  for the pair, the sum of the base year as it declares it and, because the pair lies outside the band, the line that gives the ratio of the two sums. Both sums and
+  the ratio are read from the files (`data/freight/lanes-monthly/corn.json` and `pipeline/cache/monthly_trade_checks.json`), none is typed here, and the atlas does not
+  establish why they differ. The same line stands on every pair that lies outside the band; this pair is named because the two sources differ by a large factor for
+  it. This reading is a choice made without the owner, listed in PROGRESS.md.
 
 ## 2. Seaborne or overland
 

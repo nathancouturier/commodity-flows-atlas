@@ -951,7 +951,7 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
 
     def test_the_finish_step_records_and_validates_the_sources_and_the_steps_of_the_monthly_reading(self):
         sources = re.search(r'^\s+sources: "([^"]+)"', self.wf, re.M).group(1).split()
-        for s in ("customs-comext", "build-customs-monthly"):
+        for s in ("customs-comext", "customs-census", "build-customs-monthly"):
             self.assertIn(s, sources)
         for s in ("usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat-wna", "build-freight", "build-alerts", "build-commodities", "build-monthly",
                   "build-coverage", "build-profiles", "build-prices", "build-changes"):
@@ -959,7 +959,7 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
         self.assertEqual(len(sources), len(set(sources)))
         steps_arg = re.search(r"steps: \|\n((?:\s+\$\{\{.*\n)+)", self.wf).group(1).split("\n")
         lines = [ln.strip() for ln in steps_arg if ln.strip()]
-        self.assertIn("${{ steps.monthly.outcome }} customs-comext ?build-customs-monthly", lines)
+        self.assertIn("${{ steps.monthly.outcome }} customs-comext customs-census ?build-customs-monthly", lines)
         # every step that has an id and writes data has its outcome line: a step that does not finish is recorded as failed
         self.assertEqual(sorted(re.search(r"steps\.(\w+)\.outcome", ln).group(1) for ln in lines),
                          sorted(x["id"] for x in self.steps if x.get("id") in ("update", "monthly", "changes")))
@@ -997,6 +997,7 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
         self.assertEqual(doc["jobs"]["update"]["timeout-minutes"], 285)
         finish = steps[ids.index("finish")]["with"]
         self.assertIn("customs-comext", finish["sources"].split())
+        self.assertIn("customs-census", finish["sources"].split())
         self.assertIn("?build-customs-monthly", finish["steps"])
 
     def test_the_header_of_the_workflow_says_what_the_step_does(self):
@@ -1105,13 +1106,44 @@ class MonthlyCustomsAreRegistered(unittest.TestCase):
             self.assertIn(f"'{k}'", kinds)
 
     def test_the_table_of_the_about_window_names_the_family_and_the_calendar_lists_the_source(self):
-        self.assertIn("{ name: 'Latest months of trade, as declared', keys: ['customs-comext'] },", _text("web", "src", "components", "AboutFresh.tsx"))
+        self.assertIn("{ name: 'Latest months of trade, as declared', keys: ['customs-comext', 'customs-census'] },", _text("web", "src", "components", "AboutFresh.tsx"))
         import changes
         self.assertIn("eurostat-comext", changes.JOBS["update-annual"])
         self.assertEqual(changes.SOURCES_OF["customs-comext"], ["eurostat-comext"])
         registry = {s["id"]: s for s in json.load(open(os.path.join(ROOT, "data", "sources.json")))}
         self.assertIn("eurostat-comext", registry)
         self.assertIn("eurostat-comext", [j for j in changes.jobs() if j["id"] == "update-annual"][0]["sources"])
+
+
+class MonthlyCensusIsRegistered(unittest.TestCase):
+    """The US Census Bureau's files are a source of the same step: a monthly source that alerts after two failed runs, judged by the third month, in
+    Python and in the About window alike."""
+
+    def test_the_alert_threshold_and_the_staleness_rule(self):
+        self.assertIn("customs-census", status.MONTHLY_SOURCES)
+        self.assertEqual(status.ALERT_AFTER_SOURCE["customs-census"], 2)
+        self.assertEqual(S.TRACKED["customs-census"], ("month-lag3", S.MONTHLY))
+
+    def test_the_mirror_in_the_about_window_and_the_calendar(self):
+        ts = _text("web", "src", "lib", "status.ts")
+        row = re.search(r"\{ key: 'customs-census', sources: \['census-trade-monthly'\], kind: '([\w-]+)', maxAge: (\w+) \}", ts)
+        self.assertTrue(row, "web/src/lib/status.ts tracks customs-census")
+        self.assertEqual((S.TRACKED["customs-census"][0], "MONTHLY"), (row.group(1), row.group(2)))
+        import changes
+        self.assertIn("census-trade-monthly", changes.JOBS["update-annual"])
+        self.assertEqual(changes.SOURCES_OF["customs-census"], ["census-trade-monthly"])
+        registry = {s["id"]: s for s in json.load(open(os.path.join(ROOT, "data", "sources.json")))}
+        self.assertIn("census-trade-monthly", registry)
+        self.assertIn("census-trade-monthly", [j for j in changes.jobs() if j["id"] == "update-annual"][0]["sources"])
+
+    def test_the_cases_of_the_third_month_judge_the_census(self):
+        cases = json.load(open(os.path.join(ROOT, "pipeline", "tests", "fixtures", "month_lag_cases.json"), encoding="utf-8"))["cases"]
+        lag3 = [c for c in cases if c["kind"] == "month-lag3"]
+        self.assertTrue(any(c["stale"] for c in lag3) and any(not c["stale"] for c in lag3))
+        for c in lag3:
+            now = datetime.strptime(c["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+            entry = {"last_success": (now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "data_to": c["latest"]}
+            self.assertEqual(S.reason("customs-census", entry, now) is not None, c["stale"], c)
 
 
 class MonthLagCases(unittest.TestCase):

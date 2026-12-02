@@ -61,6 +61,8 @@ TRACKED = {
     "faostat-wna": ("none", 80 + MONTHLY),
     # the monthly customs statistics of Eurostat's Comext: read on the 15th, a month is published about 46 days after it ends
     "customs-comext": ("month-lag4", MONTHLY),
+    # the monthly files of the US Census Bureau: a month is posted about 35 days after it ends
+    "customs-census": ("month-lag3", MONTHLY),
 }
 
 

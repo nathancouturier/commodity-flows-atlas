@@ -121,7 +121,7 @@ test('monthLate agrees with every case of the table', () => {
 });
 
 test('the rows of the freshness table follow the table of cases: Eurostat is late from the 15th of the fourth month, a monthly price source from the 15th of the second', async () => {
-  for (const [key, kind] of [['wb-pink', 'month'], ['customs-comext', 'month-lag4']]) {
+  for (const [key, kind] of [['wb-pink', 'month'], ['customs-comext', 'month-lag4'], ['customs-census', 'month-lag3']]) {
     const cases = lagCases.filter((c) => c.kind === kind);
     assert.ok(cases.length >= 3, kind);
     for (const c of cases) {

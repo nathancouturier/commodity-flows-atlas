@@ -1,7 +1,8 @@
 """
 The monthly customs step of the annual job (.github/workflows/update-annual.yml, "Read the monthly customs statistics"): it reads the
-monthly imports of the European Union and of its member states from Eurostat's Comext again, checks them, writes the cache and rebuilds the
-files of the lanes. It exits 0 whatever happens: a failure is recorded in data/_status/updates.json and the last good files stay.
+monthly imports of the European Union and of its member states from Eurostat's Comext again and the monthly exports of the United States from
+the files of the US Census Bureau, checks them, writes the two caches and rebuilds the files of the lanes. It exits 0 whatever happens: a
+failure is recorded in data/_status/updates.json and the last good files stay.
 
     python pipeline/trade/update_monthly_trade.py                  # the step of the job
     python pipeline/trade/update_monthly_trade.py --dry-run        # the plan (requests, pause, earliest end); asks for nothing, writes nothing
@@ -18,7 +19,13 @@ In this order
   3. ``customs-comext`` is recorded: a success (records, the latest month, the number of codes) when every code was accepted; otherwise a
      failure whose short message names the first code refused and its check, how many more were, and how many codes were not asked. The codes
      that were accepted stay in the cache either way.
-  4. ``build-customs-monthly`` begins. The builder runs only when the cache changed or when its last run failed: the files of
+  3b. ``customs-census`` begins and ends in the same way (fetch_census_monthly.run_live): the robots file, the listing page once, a HEAD of
+     each file of the window and of the file of December of each base year, at least 3 seconds apart; then at most MAX_DOWNLOADS files, one at
+     a time, the files the cache lacks first and then those the Bureau posted again (newest month first), the ZIP deleted after it was read.
+     The files not read again are `stale` in the meta and the next run reads them. It shares the time of the step: nothing more is asked
+     once READ_MINUTES have passed since the step began. A file that fails a check keeps the rows it had; the host is stopped for the run
+     by an answer of 403 or 429, by a robots file that disallows the path, or by three files in a row that were refused.
+  4. ``build-customs-monthly`` begins. The builder runs only when a cache changed or when its last run failed: the files of
      data/freight/lanes-monthly and pipeline/cache/monthly_trade_checks.json are copied aside, build_lanes_monthly.py runs, then
      web/scripts/validate-freight.mjs. When either fails the copies are put back and the failure is recorded. The step therefore never
      leaves a file that the data checks of the finish action would refuse: a refusal there discards every path the job owns (the update of
@@ -41,11 +48,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 from common import status  # noqa: E402
+import fetch_census_monthly as FM  # noqa: E402
 import fetch_comext as FC  # noqa: E402
 import monthly_codes as MC  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SOURCE = "customs-comext"
+CENSUS = "customs-census"
 BUILD = "build-customs-monthly"
 READ_MINUTES = 30      # Atlas assumption: the step stops asking after this long (the workflow's limit for the step, STEP_MINUTES, leaves the rest to the build)
 STEP_MINUTES = 40      # the limit of the step in update-annual.yml (a test reads the two together)
@@ -60,6 +69,8 @@ class Paths:
         self.root = root
         self.csv = os.path.join(root, "pipeline", "cache", "monthly_comext.csv.gz")
         self.meta = os.path.join(root, "pipeline", "cache", "monthly_comext_meta.json")
+        self.census_csv = os.path.join(root, "pipeline", "cache", "monthly_census.csv.gz")
+        self.census_meta = os.path.join(root, "pipeline", "cache", "monthly_census_meta.json")
         self.checks = os.path.join(root, "pipeline", "cache", "monthly_trade_checks.json")
         self.lanes = os.path.join(root, "data", "freight", "lanes")
         self.out = os.path.join(root, "data", "freight", "lanes-monthly")
@@ -89,6 +100,16 @@ def plan_text(requests, read_minutes=READ_MINUTES):
         "  " + ", ".join(f"{r['code']} ({r['group']})" for r in requests),
         "  nothing is asked and nothing is written",
     ]
+
+
+def census_plan_text(paths):
+    """The lines --dry-run prints for the files of the Census Bureau: the plan of a run in which the listing names no month after the cache's latest
+    (a month posted since adds one HEAD). The counts are the plan's, never typed."""
+    groups, bases = FM.groups_and_bases(paths.root)
+    cache = FM.read_cache(paths.census_csv, paths.census_meta)
+    latest = max(cache.months(), default=None)
+    lines = FM.plan_text(latest, None, FM.MAX_DOWNLOADS, bases)
+    return [f"{CENSUS}: {len(groups)} groups, base year {', '.join(map(str, bases))}"] + ["  " + l for l in lines]
 
 
 # ------------------------------------------------------------------------------------------------------------------ the reading
@@ -153,6 +174,68 @@ def write_if_changed(cache, paths):
 def latest_month(cache):
     months = [m for m in cache.meta["to"].values() if m]
     return max(months) if months else None
+
+
+def write_census_if_changed(cache, paths):
+    """Write the cache of the Census files when the bytes of either file would change; True when it was written."""
+    data, meta = FM.cache_bytes(cache)
+    if data == slurp(paths.census_csv) and meta == slurp(paths.census_meta):
+        return False
+    FM.write_cache(cache, paths.census_csv, paths.census_meta)
+    return True
+
+
+def census_failure_message(refused, stopped):
+    """One short sentence for the status file: why the host or the clock stopped the run, and the first files refused with their reasons."""
+    parts = []
+    if stopped is not None:
+        parts.append(short(stopped, 80))
+    for o in refused[:MESSAGE_CODES]:
+        parts.append(f"{o['month']} {o['status']}: {short(o.get('why', ''), 70)}")
+    if len(refused) > MESSAGE_CODES:
+        parts.append(f"{len(refused) - MESSAGE_CODES} more")
+    return "; ".join(parts) or "no file was read"
+
+
+def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_at=None, census=None):
+    """The reading of the US Census Bureau's files. ``census`` carries the downloader of a test (get_text, head, download, workdir, free).
+    Returns {"outcomes", "refused", "stopped", "changed", "message", "requests", "stale"}; never raises."""
+    res = {"outcomes": [], "refused": [], "stopped": None, "changed": False, "message": None, "requests": [], "stale": [], "error": None}
+    st.begin(CENSUS)
+    try:
+        groups, bases = FM.groups_and_bases(paths.root)
+        cache = FM.read_cache(paths.census_csv, paths.census_meta)
+        cache.prune(set(groups))
+        FM.stamp(cache, groups=groups)
+        try:
+            out = FM.run_live(cache, limit=FM.MAX_DOWNLOADS, read=read, bases=bases, groups=set(groups), clock=clock, stop_at=stop_at, **(census or {}))
+            res["outcomes"], res["requests"] = out["outcomes"], out["requests"]
+        except FM.HostStopped as e:
+            res["stopped"], res["outcomes"], res["requests"] = str(e), e.outcomes, getattr(e, "requests", [])
+        res["refused"] = [o for o in res["outcomes"] if o["status"] in ("refused", "head failed")]
+        res["stale"] = list(cache.meta.get("stale", []))
+        res["changed"] = write_census_if_changed(cache, paths)
+        FM.report({"outcomes": res["outcomes"]})
+        if res["stopped"]:
+            print(f"{CENSUS}: stopped: {res['stopped']}")
+        if res["refused"] or res["stopped"]:
+            res["message"] = census_failure_message(res["refused"], res["stopped"])
+            print(f"{CENSUS}: {res['message']}")
+            st.record_failure(CENSUS, res["message"])
+        else:
+            to = max(cache.months(), default=None)
+            n = sum(1 for o in res["outcomes"] if o["status"] == "read")
+            st.record_success(CENSUS, records=len(cache.rows), data_to=to, note="updated" if res["changed"] else "unchanged",
+                              state={"files": len(cache.meta["files"]), "read": n, "stale": len(res["stale"]), "requests": len(res["requests"]),
+                                     "read_on": read or FM.today_utc()})
+            print(f"{CENSUS}: {n} files read, {len(cache.rows)} rows, latest month {to}, " + ("cache written" if res["changed"] else "cache unchanged")
+                  + (f", {len(res['stale'])} files posted again and not read again yet" if res["stale"] else ""))
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        res["error"] = f"{e.__class__.__name__}: {e}"
+        res["message"] = short(res["error"], 190)
+        st.record_failure(CENSUS, res["message"])
+    return res
 
 
 # ------------------------------------------------------------------------------------------------------------------ the build
@@ -231,13 +314,16 @@ def pending(name):
 
 
 def run(paths=None, *, groups=None, answers_dir=None, get_text=None, get_json=None, read=None, record=True, clock=time.monotonic,
-        read_seconds=READ_MINUTES * 60, cmds=None, timeout=COMMAND_SECONDS):
+        read_seconds=READ_MINUTES * 60, cmds=None, timeout=COMMAND_SECONDS, census=None, with_census=False):
     """The step. Returns a dict (what the tests read): ``outcomes``, ``refused``, ``unasked``, ``stopped``, ``changed`` (the cache was
-    written), ``built`` (True, False, or None when the builder did not run), ``errors``. Never raises."""
+    written), ``built`` (True, False, or None when the builder did not run), ``errors``, ``census`` (what run_census returned, or None). The
+    Census files are read only when ``with_census`` is true (the command line says so): a caller that does not ask makes no request to the
+    Bureau's host. Never raises."""
     paths = paths or Paths()
     st = Status(record)
     res = {"requests": 0, "outcomes": [], "refused": [], "unasked": [], "stopped": None, "changed": False, "built": None, "error": None,
-           "message": None, "build_message": None}
+           "message": None, "build_message": None, "census": None}
+    begun = clock()
     st.begin(SOURCE)
     try:
         requests, lane_files = make_plan(paths, groups)
@@ -280,9 +366,12 @@ def run(paths=None, *, groups=None, answers_dir=None, get_text=None, get_json=No
         res["message"] = short(res["error"], 190)
         st.record_failure(SOURCE, res["message"])
 
+    if with_census and not answers_dir:
+        res["census"] = run_census(paths, st, record=record, read=read, clock=clock, stop_at=begun + read_seconds, census=census)
+    changed = res["changed"] or bool(res["census"] and res["census"]["changed"])
     st.begin(BUILD)
     try:
-        if res["changed"] or (record and pending(BUILD)):
+        if changed or (record and pending(BUILD)):
             ok, why = build(paths, cmds, timeout)
             res["built"] = ok
             if ok:
@@ -294,7 +383,7 @@ def run(paths=None, *, groups=None, answers_dir=None, get_text=None, get_json=No
                 st.record_failure(BUILD, why)
         else:
             st.end(BUILD)
-            print(f"{BUILD}: the cache did not change and the last build did not fail: not run")
+            print(f"{BUILD}: no cache changed and the last build did not fail: not run")
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         res["built"] = False
@@ -313,7 +402,9 @@ def main(argv=None, **run_kw):
         if args.dry_run:
             requests, _ = make_plan(run_kw.get("paths") or Paths(), run_kw.get("groups"))
             print("\n".join(plan_text(requests)))
+            print("\n".join(census_plan_text(run_kw.get("paths") or Paths())))
             return 0
+        run_kw.setdefault("with_census", True)
         run(answers_dir=args.from_file, record=not args.from_file, **run_kw)
     except Exception:  # noqa: BLE001
         traceback.print_exc()

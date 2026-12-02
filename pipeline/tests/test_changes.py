@@ -260,6 +260,19 @@ class Sources(unittest.TestCase):
         self.assertEqual(C.published(same, registry, C.published(later, registry, None)[1])[0], [])
         self.assertEqual(C.lines_sources(items), [f"{name}: data to Oct 2026, checked on 15 Jan 2027"])
 
+    def test_the_census_reading_is_named_by_its_registry_entry_and_dated_by_its_latest_month(self):
+        registry = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
+        name = next(s["name"] for s in registry if s["id"] == "census-trade-monthly")
+        self.assertEqual(C.SOURCES_OF["customs-census"], ["census-trade-monthly"])
+        self.assertIn("census-trade-monthly", C.JOBS["update-annual"])
+        first = {"sources": {"customs-census": {"last_success": "2026-12-15T22:30:00Z", "data_to": "2026-09", "state": {"files": 22, "read": 22}}}}
+        _, prints = C.published(first, registry, None)
+        later = {"sources": {"customs-census": {"last_success": "2027-01-15T22:30:00Z", "data_to": "2026-10", "state": {"files": 23, "read": 1}}}}
+        items, _ = C.published(later, registry, prints)
+        self.assertEqual([(i["id"], i["name"], i["data_to"]) for i in items], [("customs-census", name, "2026-10")])
+        same = {"sources": {"customs-census": {"last_success": "2027-02-15T22:30:00Z", "data_to": "2026-10", "state": {"files": 23, "read": 0}}}}
+        self.assertEqual(C.published(same, registry, C.published(later, registry, None)[1])[0], [])
+
 
 class Digest(unittest.TestCase):
     def run_build(self, prices, prev, now, updates, series):

@@ -481,7 +481,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   question-and-answer site could not be reached, so the terms are not settled: the registry entry `census-trade-monthly` says so and reads the statement as concerning the
   estimates a user makes from the data. The atlas cites the Census Bureau as the source of the original data only, and says that the sums and the conversion of tonnes to
   kilograms are its own. The values are served to draw the charts and no download of them is offered; the repository keeps a cache of the monthly sums the atlas made by group,
-  country and month (never a row of the files, and no value field), and a fixture of twenty synthetic rows of the layout of the file, with made-up codes, countries and quantities,
+  country and month and, for the base year, by group and country from the file of December (never a row of the files, and no value field), and a fixture of twenty synthetic rows of the layout of the file, with made-up codes, countries and quantities,
   none of them a row of a file of the Bureau. Not endorsed or certified by the Census Bureau.
   This reading is a choice made without the owner, listed in PROGRESS.md.
 - **Wikidata** (points of a few assets): CC0 1.0, no credit required.

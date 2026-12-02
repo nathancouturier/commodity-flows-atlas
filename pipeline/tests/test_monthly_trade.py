@@ -731,7 +731,8 @@ class TheCache(unittest.TestCase):
 
 def build_tree(tmp, lane_year=None):
     """A tree of tracked inputs only (symbolic links to the real files, no raw/), so that the builder is run as GitHub's checks run it."""
-    for rel in ("pipeline/cache/monthly_comext.csv.gz", "pipeline/cache/monthly_comext_meta.json", "pipeline/cache/baci_flows.csv.gz", "data/countries/index.json"):
+    for rel in ("pipeline/cache/monthly_comext.csv.gz", "pipeline/cache/monthly_comext_meta.json", "pipeline/cache/baci_flows.csv.gz", "data/countries/index.json",
+                "pipeline/cache/monthly_census.csv.gz", "pipeline/cache/monthly_census_meta.json", "pipeline/cache/census_country_iso.csv"):
         os.makedirs(os.path.join(tmp, os.path.dirname(rel)), exist_ok=True)
         os.symlink(os.path.join(ROOT, rel), os.path.join(tmp, rel))
     for d in ("lanes", "pairs"):
@@ -747,6 +748,17 @@ def build_tree(tmp, lane_year=None):
             else:
                 os.symlink(src, dst)
     return tmp
+
+
+def eurostat_part(text):
+    """The part of a group file that the importers of Eurostat wrote: the file without the exports of the United States, or None for a group that only
+    the United States speaks for (the Census part is tested in test_census_first_load.py)."""
+    doc = json.loads(text)
+    if not any(r["r"] == "EU27" for r in doc["reporters"]):
+        return None
+    doc["reporters"] = [r for r in doc["reporters"] if r["r"] != "USA"]
+    doc["series"] = [s for s in doc["series"] if s["r"] != "USA"]
+    return doc
 
 
 class TheBuilder(unittest.TestCase):
@@ -787,7 +799,7 @@ class TheBuilder(unittest.TestCase):
             build_tree(tmp, lane_year=load(os.path.join(ROOT, "data", "freight", "lanes", "crude-oil.json"))["y"] + 1)
             moved = B.build(tmp)
         for g in GROUPS:
-            a, b = json.loads(self.files["files"][f"{g}.json"]), json.loads(moved["files"][f"{g}.json"])
+            a, b = eurostat_part(self.files["files"][f"{g}.json"]), eurostat_part(moved["files"][f"{g}.json"])
             self.assertEqual(a["from"], meta["window_from"])
             self.assertEqual(b["from"], meta["window_from"])
             if g == "crude-oil":
@@ -806,7 +818,9 @@ class TheBuilder(unittest.TestCase):
         self.assertEqual(sorted(f[:-5] for f in self.files["files"] if f != "index.json"), index["groups"])
         self.assertEqual(index["to"], max(json.loads(self.files["files"][f"{g}.json"])["to"] for g in index["groups"]))
         for g in index["groups"]:
-            doc, lane_doc = json.loads(self.files["files"][f"{g}.json"]), lanes_of(g)
+            doc, lane_doc = eurostat_part(self.files["files"][f"{g}.json"]), lanes_of(g)
+            if doc is None:
+                continue
             self.assertEqual(list(doc), ["group", "label", "u", "unit", "dec", "from", "base", "to", "reporters", "series"])
             self.assertEqual((doc["group"], doc["u"], doc["unit"], doc["base"]), (g, "kt", lane_doc["unit"], lane_doc["y"]))
             self.assertEqual(doc["label"], lane_doc.get("label") or g)
@@ -850,7 +864,9 @@ class TheBuilder(unittest.TestCase):
         a2 = MC.atlas_a2()
         checked = 0
         for g in json.loads(self.files["files"]["index.json"])["groups"]:
-            doc = json.loads(self.files["files"][f"{g}.json"])
+            doc = eurostat_part(self.files["files"][f"{g}.json"])
+            if doc is None:
+                continue
             codes = MC.CODES["eurostat"][g]["codes"]
             for s in doc["series"]:
                 reporter = "EU27_2020" if s["r"] == "EU27" else MC.COMEXT_REPORTER[s["r"]]
@@ -875,7 +891,9 @@ class TheBuilder(unittest.TestCase):
 
     def test_the_cover_is_the_share_of_the_groups_pairs_read_by_hand(self):
         for g in json.loads(self.files["files"]["index.json"])["groups"]:
-            doc, pairs, lane_doc = json.loads(self.files["files"][f"{g}.json"]), load(os.path.join(ROOT, "data", "freight", "pairs", f"{g}.json")), lanes_of(g)
+            doc, pairs, lane_doc = eurostat_part(self.files["files"][f"{g}.json"]), load(os.path.join(ROOT, "data", "freight", "pairs", f"{g}.json")), lanes_of(g)
+            if doc is None:
+                continue
             ix = {c: i for i, c in enumerate(pairs["cols"])}
             total = sum(r[ix["kt"]] for r in pairs["rows"])
             eu = sum(r[ix["kt"]] for r in pairs["rows"] if r[ix["d"]] in MC.EU27 and r[ix["o"]] not in MC.EU27)
@@ -984,9 +1002,11 @@ class TheComparisonWithTheYearlyFlows(unittest.TestCase):
     def test_every_reporter_asked_for_has_a_record_even_when_it_gave_no_figure(self):
         meta = load(F.CACHE_META)
         for g in json.loads(slurp(os.path.join(OUT, "index.json")))["groups"]:
+            if g not in MC.CODES["eurostat"]:
+                continue   # a group that only the United States speaks for
             asked = {MC.reporter_atlas(r) for c in MC.CODES["eurostat"][g]["codes"] for r in meta["reporters"][c]}
             self.assertEqual([r["r"] for r in self.checks["records"] if r["group"] == g], sorted(asked, key=lambda x: (x != "EU27", x)))
-            written = {r["r"] for r in load(os.path.join(OUT, f"{g}.json"))["reporters"]}
+            written = {r["r"] for r in load(os.path.join(OUT, f"{g}.json"))["reporters"] if r["r"] != "USA"}
             self.assertLessEqual(written, asked)
 
     def test_a_ratio_is_a_number_or_null_never_missing(self):
@@ -1033,8 +1053,10 @@ class TheScope(unittest.TestCase):
         self.assertTrue(all(isinstance(r, str) and r for r in dropped.values()))
         self.assertIn("steel", dropped)
         index = load(os.path.join(OUT, "index.json"))
-        self.assertEqual(sorted(index["groups"]), sorted(built))
-        self.assertEqual(sorted(f[:-5] for f in os.listdir(OUT) if f != "index.json"), sorted(built), "index.json equals the folder")
+        # a group that only the United States speaks for is in the folder too (the Census part is read in test_census_first_load.py)
+        census = set(CHECKS_DOC["census"]["scope"]["built"]) if "census" in MC.PUBLISHED_REPORTERS else set()
+        self.assertEqual(sorted(index["groups"]), sorted(built | census))
+        self.assertEqual(sorted(f[:-5] for f in os.listdir(OUT) if f != "index.json"), sorted(built | census), "index.json equals the folder")
         self.assertEqual(CHECKS_DOC["scope"]["built"], sorted(built))
 
     def test_a_group_whose_code_is_not_in_the_cache_or_has_no_value_in_the_base_year_is_dropped_with_that_reason(self):
@@ -1354,8 +1376,11 @@ class TheBand(unittest.TestCase):
         pairs = {f"{g}:{r}:{p['p']}" for rec in checks_records() for g in (rec["group"],) for r in (rec["r"],) for p in rec["pairs"]}
         for key, reason in MC.EXCEPTIONS.items():
             source, kind, name = key
-            self.assertEqual(source, "eurostat")
+            self.assertIn(source, ("eurostat", "census"))
             self.assertIn(kind, ("group", "pair"))
+            if source == "census":
+                self.assertTrue(reason and not re.search(r"\d", reason) and re.search(r"does not establish|not established", reason), key)
+                continue   # the rows of the Census are read against its own comparison in test_census_first_load.py
             self.assertIn(name, groups if kind == "group" else pairs)
             self.assertTrue(reason and not re.search(r"\d", reason), "a reason names a fact that was read, and types no figure")
             self.assertRegex(reason, r"does not establish|not established", "no cause is claimed")
@@ -1390,7 +1415,7 @@ class TheBand(unittest.TestCase):
             base = doc["base"]
             for s in doc["series"]:
                 key = (g, s["r"], s["p"])
-                if "x" not in s:
+                if "x" not in s or s["r"] == "USA":   # the exports of the United States have their own band (test_census_first_load.py)
                     continue
                 seen += 1
                 self.assertIn(key, outside, f"{key}: x on a series whose pair is inside the band")
@@ -1417,6 +1442,8 @@ class TheBand(unittest.TestCase):
             doc = load(os.path.join(OUT, f"{g}.json"))
             rec = {r["r"]: r for r in checks_records() if r["group"] == g}
             for s in doc["series"]:
+                if s["r"] == "USA":
+                    continue
                 pair = next((p for p in rec[s["r"]]["pairs"] if p["p"] == s["p"]), None)
                 if pair is None or pair["ratio"] is None or lo <= pair["ratio"] <= hi:
                     self.assertNotIn("x", s, f"{g} {s['r']} {s['p']}")
@@ -1577,6 +1604,8 @@ class TheDocuments(unittest.TestCase):
 
     def test_no_group_pair_ratio_or_reason_of_the_exceptions_is_typed_in_the_text(self):
         for (source, kind, key), reason in MC.EXCEPTIONS.items():
+            if source != "eurostat":
+                continue   # the exceptions of the Census are read in test_census_first_load.py (the lead on corn names the pair the brief names)
             for name in key.split(":"):
                 self.assertIsNone(re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", self.sub), f"the exception {key} is named in the text: the table is read from the file")
             self.assertNotIn(reason, self.sub)
@@ -2546,7 +2575,7 @@ class TheCensusReader(unittest.TestCase):
     def test_no_value_is_read_into_the_result(self):
         census_zip(self.path)
         res = self.read()
-        self.assertEqual(sorted(vars(res)), sorted(["sums", "left_out", "rows", "kept", "zero", "units", "units_sha", "countries", "seconds"]))
+        self.assertEqual(sorted(vars(res)), sorted(["sums", "left_out", "year_sums", "rows", "kept", "zero", "units", "units_sha", "countries", "seconds"]))
         census_zip(self.path, rows=[dict(r, qty_mo=r["qty_mo"]) for r in self.doc["rows"]])
         a = self.read().sums
         # the same rows with every other field of the record changed give the same sums: only the quantity is read
@@ -2810,6 +2839,7 @@ class TheCensusRun(unittest.TestCase):
         out = self.run_live(host, cache=cache, only="2025-02", limit=1)
         self.assertEqual(out["outcomes"][0]["status"], "refused")
         self.assertIn("previous month", out["outcomes"][0]["why"])
+        self.assertIn("50%", out["outcomes"][0]["why"])
         self.assertEqual(cache.rows, {("2025-02", "corn", "9991"): 7})
         self.assertEqual(cache.meta["files"][CM.file_name("2025-02")]["last_modified"], "older")
 
@@ -2939,7 +2969,7 @@ class TheCensusRun(unittest.TestCase):
             with mock.patch("sys.stdout", out):
                 self.assertEqual(CM.main(["--dry-run", "--latest", latest]), 0)
         text = out.getvalue()
-        n = len(CM.window(latest))
+        n = len(CM.plan_months(latest, MC.census_base_years()))
         self.assertIn(CM.ROBOTS, text)
         self.assertIn(CM.LISTING, text)
         self.assertIn(f"{n} HEAD", text)
@@ -3052,7 +3082,8 @@ class TheCensusModule(unittest.TestCase):
     def test_the_other_scripts_of_the_pipeline_do_not_import_the_reader(self):
         for dirpath, _, names in os.walk(os.path.join(ROOT, "pipeline")):
             for n in names:
-                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py"):
+                # the builder reads the cache with it (no request) and the monthly step of the job runs it; the tests of the first load import it too
+                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py", "test_census_first_load.py", "build_lanes_monthly.py", "update_monthly_trade.py"):
                     self.assertNotIn("import fetch_census_monthly", slurp(os.path.join(dirpath, n)), os.path.join(dirpath, n))
 
 
@@ -3135,7 +3166,8 @@ class TheCensusDocuments(unittest.TestCase):
         cls.notice = flat(slurp(os.path.join(ROOT, "NOTICE.md")))
         text = slurp(os.path.join(ROOT, "METHODOLOGY.md"))
         start = text.index("- **US Census Bureau, monthly files.**")
-        cls.lead = flat(text[start:text.index("\n## 2. Seaborne or overland")])
+        end = text.find("\n- **The first load and the window.**", start)   # the leads of the first load follow this one: it ends where they begin
+        cls.lead = flat(text[start:end if end > 0 else text.index("\n## 2. Seaborne or overland")])
         cls.quotes = load(CENSUS_QUOTES)
         cls.updating = flat(slurp(os.path.join(ROOT, "docs", "UPDATING.md")))
         i = cls.updating.index("### Latest months of trade: the US Census Bureau's monthly export files")
@@ -3161,7 +3193,9 @@ class TheCensusDocuments(unittest.TestCase):
     def test_methodology_has_the_lead_after_the_terms_of_the_other_reporter(self):
         text = slurp(os.path.join(ROOT, "METHODOLOGY.md"))
         leads = re.findall(r"^- \*\*([^*]+)\*\*", text[text.index("### Latest months, as declared by the reporter"):text.index("\n## 2. Seaborne or overland")], re.M)
-        self.assertEqual(leads[-2:], ["Terms.", "US Census Bureau, monthly files."])
+        i = leads.index("US Census Bureau, monthly files.")
+        self.assertEqual(leads[i - 1], "Terms.")
+        self.assertEqual(leads[i + 1:], ["The first load and the window.", "Revisions of the Census files.", "Corn from the United States to Mexico."])
 
     def test_the_lead_says_the_fields_the_units_the_base_year_the_revision_the_table_and_the_terms(self):
         t = self.lead
@@ -3198,7 +3232,7 @@ class TheCensusDocuments(unittest.TestCase):
         for words in ("--dry-run --latest YYYY-MM", "the robots file of the host (once)", "the listing page", "a link inside an HTML comment", "at most `--max-downloads` downloads",
                       "at least three seconds", "two attempts", "one at a time", "`urllib.robotparser`", "an answer of 403 or 429", "three files in a row",
                       "never the tree", "deletes it as soon as it was read", "three gigabytes free", "The files the cache lacks are read first",
-                      "`Last-Modified`", "--write-reference", "the unit table is not the previous file's", "No scheduled step runs it yet"):
+                      "`Last-Modified`", "--write-reference", "the unit table is not the previous file's", "the monthly customs step of the annual job"):
             self.assertIn(words, t)
         for option in ("--dry-run", "--latest", "--max-downloads", "--only", "--live", "--from-zip", "--write-reference", "--last-modified"):
             self.assertIn(option, slurp(os.path.join(ROOT, "pipeline", "trade", "fetch_census_monthly.py")))

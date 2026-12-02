@@ -265,14 +265,18 @@ class TheWordsAgree(unittest.TestCase):
         self.assertEqual(DISCLAIMER, QUOTES["atlas"]["disclaimer"])
         for place, text in (("registry", ENTRY["licence"]), ("NOTICE.md bullet", self.notice), ("METHODOLOGY.md Terms", lead(self.sub, "Terms.")), ("About credit", self.credit)):
             self.assertEqual(flat(text).count(DISCLAIMER), 1, place)
-        # both blocks print the constant, once each, after their source line, and neither types the words
-        self.assertEqual(LANE_SOURCE.count("{MONTHLY_DISCLAIMER}"), 2)
+        # both blocks print what the source asks for (disclaimerFor: Eurostat's sentence under Eurostat's figures only), once each, after their source
+        # line, and neither types the words
+        self.assertEqual(LANE_SOURCE.count("{disclaimer && "), 2)
         self.assertNotIn("is not responsible", LANE_SOURCE)
+        self.assertNotIn("MONTHLY_DISCLAIMER", LANE_SOURCE, "the constant is the library's, asked of the source")
         one = LANE_SOURCE[LANE_SOURCE.index("function MonthlyOne"):LANE_SOURCE.index("export function LaneMonthly")]
-        self.assertLess(one.index("<SourceLine"), one.index("{MONTHLY_DISCLAIMER}"))
+        self.assertLess(one.index("<SourceLine"), one.index("{disclaimer && "))
         table = LANE_SOURCE[LANE_SOURCE.index("export function CommodityMonthly"):]
-        self.assertLess(table.rindex("groupsShown.map"), table.index("{MONTHLY_DISCLAIMER}"))
-        self.assertLess(LANE_SOURCE.index("<SourcesLine"), LANE_SOURCE.rindex("{MONTHLY_DISCLAIMER}"))
+        self.assertLess(table.rindex("groupsShown.map"), table.index("{disclaimer && "))
+        self.assertLess(LANE_SOURCE.index("<SourcesLine"), LANE_SOURCE.rindex("{disclaimer && "))
+        lib = read("web", "src", "lib", "monthlyTrade.ts")
+        self.assertIn("return source === 'eurostat-comext' ? MONTHLY_DISCLAIMER : null;", lib, "only the source whose terms ask for it")
 
     def test_the_atlas_statement_of_the_conversion_is_the_same_in_the_registry_and_the_notice(self):
         statement = QUOTES["atlas"]["statement"]
