@@ -228,6 +228,10 @@ download from your machine too, download the archive by hand from the BACI page
 (http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), put it in `raw/baci/`, and run the same command:
 a complete archive already on disk is not downloaded again.
 
+In the same sitting, run `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` (and add `data/freight/lanes-monthly` and
+`pipeline/cache/monthly_trade_checks.json` to the commit): the `base` of the monthly files is the year of the lane files, which the new
+version moves, and `node web/scripts/validate-freight.mjs` fails a commit that forgets it.
+
 ### Pages read by hand
 
 `pipeline/common/release_watch.json` lists the yearly pages whose figures are entered by hand and the release each

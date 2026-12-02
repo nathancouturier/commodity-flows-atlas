@@ -278,6 +278,51 @@ is called one where it is shown. The figures below are those of the build from C
   (Canada → US, US → Mexico) are understated about fivefold, so EIA bcm figures are used for
   production and consumption.
 
+### Latest months, as declared by the reporter
+
+The yearly flows end with a base year. For the lanes that end in a member state of the European Union, the importers' own monthly customs
+statistics give a second, fresher reading, shown beside the yearly flow on the lane page and on the commodity page.
+
+- **What the layer is.** A reading by reporter, not a reconciled flow: each series is what one reporting country (a member state of the Union, or
+  the Union as a bloc) declared as its imports from one country of origin, month by month. It is shown beside the yearly CEPII BACI figure and is
+  never summed with it, subtracted from it or shown as a share of it: the yearly figure is CEPII BACI's reading of both sides' declarations after
+  the cleaning rules below, the monthly one is a single side's declaration. It is called "as declared by the reporter", never an estimate. The first
+  month of the series is a constant of the reader (the first month of the window asked for), not the base year of the flows; the base year of a
+  file is that of the lane file it sits beside, and it is the only field that moves when CEPII BACI does.
+- **Sources and codes.** Eurostat's Comext database, dataset DS-045409, asked by reporter, product and partner through its JSON-stat interface,
+  which needs no key. The codes asked for a group are the six-digit codes of its CEPII BACI group (`pipeline/trade/hs_map.py`), read in the
+  nomenclature in force; where a code of the older nomenclature was split, `pipeline/trade/monthly_codes.py` names the heading or the children asked
+  for instead, with the reason. The quantity is the net mass, all modes of transport, which Comext gives in hundreds of kilograms: the atlas converts
+  it to thousand tonnes (one unit is a tenth of a tonne). A partner code that the atlas cannot name is listed by the reader with its tonnage and
+  nothing of it is kept; the aggregates of Comext's partner dimension (totals inside and outside the Union, the world, stores and countries not
+  specified) are not kept.
+- **A figure.** Imports by country of origin: Eurostat defines the partner of a record as "the country of origin for extra-EU imports and the country
+  of consignment for intra-EU imports". A lane series is the pair of an importing member state and an origin outside the Union, for a lane of the
+  atlas; a lane whose origin is inside the Union has no series for that reason. The bloc's series are kept for the twelve largest origins of a group
+  and serve the commodity page. A month with no value in the answer is "no figure": it may be no trade, or a flow that the reporter keeps
+  confidential, and the atlas does not say which. A record whose net mass is zero is no figure either: some reporters give the record and no
+  quantity (the answer holds zero for every month), and a series that has no figure at all is not written. A missing month is never read as zero and
+  never summed over. Thousand tonnes are kept to the decimals the unit of the group's page allows.
+- **Revisions and lag.** Eurostat's metadata say that the monthly release is published "around 46 days after the reference month", that "monthly
+  data are generally considered final in October following the reference year" and that "previously published data and estimations are revised
+  accordingly". The reader therefore asks for the whole window each time, and a code read again replaces all its rows: a revised figure replaces
+  the earlier one and is not refused. It refuses an answer of another shape, an empty answer for a code that had rows, a latest month earlier than
+  the cache's, fewer series than the cache holds, and a total that changed by a factor of two or more over the months both readings share (a unit
+  read wrong is a factor of ten or more); a refused code keeps its earlier rows. These thresholds are assumptions of the atlas, not Eurostat's.
+  Each file names the date its cache was read and the dataset's own update date.
+- **Terms.** Eurostat's copyright notice (<https://ec.europa.eu/eurostat/web/main/help/copyright-notice>, read 1 December 2026) says: "Reuse of
+  statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is
+  authorised provided the source is acknowledged." and "When reuse involves translations of publications or modifications to the data or text, this
+  must be stated clearly to the end user of the information. A disclaimer regarding the non-responsibility of Eurostat shall be included." The atlas
+  converts the unit and sums months and codes, which is a modification: "Eurostat is not responsible for the figures as converted and summed by
+  the atlas." A customised version of a dataset is cited in the form the page gives, "Source: [Eurostat dataset datacode link], [access date]". The
+  page excludes from commercial reuse data for countries other than the member states of the Union and of the European Free Trade Association and
+  the acceding and candidate countries ("Examples are data for the United States of America, Japan or China."): the series here are declarations
+  of member states in which a non-European country is only the partner, and the atlas reads the exception as concerning those countries' own
+  statistics. The page's Austrian exception ("it is not allowed to sell export/import declared by Austria") concerns the Combined Nomenclature at
+  eight digits and selling: the atlas reads six-digit codes and sells nothing. No page read settles the terms for a table by partner as a whole, so no
+  file of these series is offered. This reading is a choice made without the owner, listed in PROGRESS.md.
+
 ## 2. Seaborne or overland
 
 Customs data do not say how a cargo travelled. Every pair of every year gets a mode from a rule,

@@ -386,6 +386,22 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
 - **CEPII BACI**: Etalab Open Licence 2.0. Gaulier, G. and Zignago, S. (2010) BACI: International Trade Database at
   the Product-Level. The 1994-2007 Version. CEPII Working Paper N°2010-23. The atlas filters and cleans the data
   (METHODOLOGY.md, section 1); it does not republish the database.
+- **Eurostat Comext** (dataset DS-045409, "EU trade since 1988 by HS2-4-6 and CN8", customised by reporter, product and partner): the monthly
+  imports of the member states of the European Union, and of the Union as a bloc, by country of origin, net mass, as those reporters declared
+  them. Eurostat's copyright notice (<https://ec.europa.eu/eurostat/web/main/help/copyright-notice>, read 1 December 2026) says: "Reuse of
+  statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is
+  authorised provided the source is acknowledged." and "When reuse involves translations of publications or modifications to the data or text,
+  this must be stated clearly to the end user of the information. A disclaimer regarding the non-responsibility of Eurostat shall be included."
+  The atlas converts the unit and sums months and codes. The figures of the atlas are converted from hundreds of kilograms to thousands of tonnes
+  and summed over months by the atlas. Eurostat is not responsible for the figures as converted and summed by the atlas. For a customised version
+  of a dataset the page gives the citation form "Source: [Eurostat dataset datacode link], [access date]": the pages of the atlas cite the
+  dataset's address (source id `eurostat-comext`) and the date the cache was read. The same page excludes from commercial reuse "Data for countries
+  other than" the member states of the European Union and of the European Free Trade Association and the acceding and candidate countries, and
+  adds: "Examples are data for the United States of America, Japan or China." The series here are declarations of EU member states in which a
+  non-European country is only the partner: the atlas reads that exception as concerning those countries' own statistics. The page also says that
+  "it is not allowed to sell export/import declared by Austria" for the Combined Nomenclature of 8 digits: the atlas reads six-digit codes and sells
+  nothing. Terms for a table by partner as a whole are not settled by the page, so no file of these series is offered (terms to be confirmed; a choice
+  made without the owner, listed in PROGRESS.md).
 - **Natural Earth** (basemap, country names, and the names of oceans, seas, bays and gulfs): the countries 1:50m and the
   marine areas 1:50m (version 5.1.0, used for the names and positions of oceans, seas, bays and gulfs on the map). Its terms of use
   (<https://www.naturalearthdata.com/about/terms-of-use/>, read 25 November 2026) say: "All versions of Natural Earth raster + vector map data

@@ -1,0 +1,1726 @@
+{
+ "from": "2024-01",
+ "records": [
+  {
+   "group": "coal",
+   "r": "EU27",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 61961.6,
+   "baci_kt": 72559.7,
+   "ratio": 0.854,
+   "pairs": [
+    {
+     "p": "AUS",
+     "declared_kt": 19681.8,
+     "baci_kt": 22999.4,
+     "ratio": 0.856
+    },
+    {
+     "p": "USA",
+     "declared_kt": 18117.3,
+     "baci_kt": 20454.2,
+     "ratio": 0.886
+    },
+    {
+     "p": "COL",
+     "declared_kt": 9216.6,
+     "baci_kt": 12533.7,
+     "ratio": 0.735
+    },
+    {
+     "p": "KAZ",
+     "declared_kt": 5221.3,
+     "baci_kt": 4968.6,
+     "ratio": 1.051
+    },
+    {
+     "p": "ZAF",
+     "declared_kt": 4019.6,
+     "baci_kt": 4331.3,
+     "ratio": 0.928
+    },
+    {
+     "p": "CAN",
+     "declared_kt": 2413.2,
+     "baci_kt": 2494.7,
+     "ratio": 0.967
+    },
+    {
+     "p": "IDN",
+     "declared_kt": null,
+     "baci_kt": 1412.5,
+     "ratio": null
+    },
+    {
+     "p": "MOZ",
+     "declared_kt": null,
+     "baci_kt": 1157.4,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "coal",
+   "r": "BEL",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 3237.6,
+   "baci_kt": 3090.0,
+   "ratio": 1.048,
+   "pairs": [
+    {
+     "p": "AUS",
+     "declared_kt": 1847.3,
+     "baci_kt": 1774.1,
+     "ratio": 1.041
+    },
+    {
+     "p": "USA",
+     "declared_kt": 769.8,
+     "baci_kt": 714.9,
+     "ratio": 1.077
+    }
+   ]
+  },
+  {
+   "group": "coal",
+   "r": "DEU",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 8520.8,
+   "baci_kt": 18031.4,
+   "ratio": 0.473,
+   "pairs": [
+    {
+     "p": "AUS",
+     "declared_kt": 3209.2,
+     "baci_kt": 7441.7,
+     "ratio": 0.431
+    },
+    {
+     "p": "USA",
+     "declared_kt": 2742.7,
+     "baci_kt": 6750.8,
+     "ratio": 0.406
+    },
+    {
+     "p": "ZAF",
+     "declared_kt": null,
+     "baci_kt": 1503.7,
+     "ratio": null
+    },
+    {
+     "p": "COL",
+     "declared_kt": null,
+     "baci_kt": 1140.0,
+     "ratio": null
+    },
+    {
+     "p": "CAN",
+     "declared_kt": null,
+     "baci_kt": 551.9,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "coal",
+   "r": "ESP",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 3719.4,
+   "baci_kt": 3858.1,
+   "ratio": 0.964,
+   "pairs": [
+    {
+     "p": "AUS",
+     "declared_kt": null,
+     "baci_kt": 1199.9,
+     "ratio": null
+    },
+    {
+     "p": "COL",
+     "declared_kt": null,
+     "baci_kt": 1046.8,
+     "ratio": null
+    },
+    {
+     "p": "USA",
+     "declared_kt": 978.7,
+     "baci_kt": 981.5,
+     "ratio": 0.997
+    }
+   ]
+  },
+  {
+   "group": "coal",
+   "r": "FRA",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 4248.5,
+   "baci_kt": 4576.3,
+   "ratio": 0.928,
+   "pairs": [
+    {
+     "p": "AUS",
+     "declared_kt": 2679.3,
+     "baci_kt": 2766.4,
+     "ratio": 0.969
+    },
+    {
+     "p": "USA",
+     "declared_kt": 1114.5,
+     "baci_kt": 1136.7,
+     "ratio": 0.981
+    }
+   ]
+  },
+  {
+   "group": "coal",
+   "r": "HRV",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": null,
+   "baci_kt": 1785.2,
+   "ratio": null,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 1131.4,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "coal",
+   "r": "ITA",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 3750.3,
+   "baci_kt": 3881.5,
+   "ratio": 0.966,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": 1708.3,
+     "baci_kt": 1710.3,
+     "ratio": 0.999
+    }
+   ]
+  },
+  {
+   "group": "coal",
+   "r": "NLD",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 24839.3,
+   "baci_kt": 19641.0,
+   "ratio": 1.265,
+   "pairs": [
+    {
+     "p": "COL",
+     "declared_kt": 4131.2,
+     "baci_kt": 6396.7,
+     "ratio": 0.646
+    },
+    {
+     "p": "AUS",
+     "declared_kt": 8390.4,
+     "baci_kt": 6331.4,
+     "ratio": 1.325
+    },
+    {
+     "p": "USA",
+     "declared_kt": 7902.8,
+     "baci_kt": 4008.6,
+     "ratio": 1.971
+    },
+    {
+     "p": "ZAF",
+     "declared_kt": 2191.4,
+     "baci_kt": 1700.0,
+     "ratio": 1.289
+    },
+    {
+     "p": "CAN",
+     "declared_kt": null,
+     "baci_kt": 637.9,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "coal",
+   "r": "POL",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 7369.3,
+   "baci_kt": 7812.5,
+   "ratio": 0.943,
+   "pairs": [
+    {
+     "p": "KAZ",
+     "declared_kt": 3259.0,
+     "baci_kt": 3071.5,
+     "ratio": 1.061
+    },
+    {
+     "p": "COL",
+     "declared_kt": 2452.1,
+     "baci_kt": 2360.6,
+     "ratio": 1.039
+    },
+    {
+     "p": "USA",
+     "declared_kt": 673.5,
+     "baci_kt": 783.5,
+     "ratio": 0.86
+    },
+    {
+     "p": "MOZ",
+     "declared_kt": null,
+     "baci_kt": 755.8,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "coal",
+   "r": "SWE",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 1861.7,
+   "baci_kt": 1968.0,
+   "ratio": 0.946,
+   "pairs": [
+    {
+     "p": "AUS",
+     "declared_kt": null,
+     "baci_kt": 1135.3,
+     "ratio": null
+    },
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 513.0,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "EU27",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 460726.1,
+   "baci_kt": 468699.7,
+   "ratio": 0.983,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": 69906.6,
+     "baci_kt": 76431.2,
+     "ratio": 0.915
+    },
+    {
+     "p": "NOR",
+     "declared_kt": 55381.2,
+     "baci_kt": 59728.6,
+     "ratio": 0.927
+    },
+    {
+     "p": "KAZ",
+     "declared_kt": 54550.8,
+     "baci_kt": 53353.3,
+     "ratio": 1.022
+    },
+    {
+     "p": "SAU",
+     "declared_kt": 35061.5,
+     "baci_kt": 35310.1,
+     "ratio": 0.993
+    },
+    {
+     "p": "LBY",
+     "declared_kt": 34749.2,
+     "baci_kt": 34412.9,
+     "ratio": 1.01
+    },
+    {
+     "p": "IRQ",
+     "declared_kt": 28808.4,
+     "baci_kt": 30043.1,
+     "ratio": 0.959
+    },
+    {
+     "p": "NGA",
+     "declared_kt": 27299.9,
+     "baci_kt": 26684.2,
+     "ratio": 1.023
+    },
+    {
+     "p": "BRA",
+     "declared_kt": 22432.9,
+     "baci_kt": 22414.1,
+     "ratio": 1.001
+    },
+    {
+     "p": "GBR",
+     "declared_kt": 20810.5,
+     "baci_kt": 22186.7,
+     "ratio": 0.938
+    },
+    {
+     "p": "AZE",
+     "declared_kt": 18446.9,
+     "baci_kt": 18358.5,
+     "ratio": 1.005
+    },
+    {
+     "p": "GUY",
+     "declared_kt": 16668.2,
+     "baci_kt": 17940.7,
+     "ratio": 0.929
+    },
+    {
+     "p": "DZA",
+     "declared_kt": 14948.8,
+     "baci_kt": 13725.5,
+     "ratio": 1.089
+    },
+    {
+     "p": "RUS",
+     "declared_kt": 12900.6,
+     "baci_kt": 12709.4,
+     "ratio": 1.015
+    },
+    {
+     "p": "MEX",
+     "declared_kt": 10429.6,
+     "baci_kt": 10526.1,
+     "ratio": 0.991
+    },
+    {
+     "p": "AGO",
+     "declared_kt": 9095.8,
+     "baci_kt": 8404.1,
+     "ratio": 1.082
+    },
+    {
+     "p": "CAN",
+     "declared_kt": 4749.3,
+     "baci_kt": 3933.1,
+     "ratio": 1.208
+    },
+    {
+     "p": "TCD",
+     "declared_kt": null,
+     "baci_kt": 3671.0,
+     "ratio": null
+    },
+    {
+     "p": "VEN",
+     "declared_kt": null,
+     "baci_kt": 3290.0,
+     "ratio": null
+    },
+    {
+     "p": "CMR",
+     "declared_kt": null,
+     "baci_kt": 1983.5,
+     "ratio": null
+    },
+    {
+     "p": "GNQ",
+     "declared_kt": null,
+     "baci_kt": 1868.2,
+     "ratio": null
+    },
+    {
+     "p": "EGY",
+     "declared_kt": 1663.9,
+     "baci_kt": 1677.5,
+     "ratio": 0.992
+    },
+    {
+     "p": "CIV",
+     "declared_kt": null,
+     "baci_kt": 1459.0,
+     "ratio": null
+    },
+    {
+     "p": "GAB",
+     "declared_kt": null,
+     "baci_kt": 1402.9,
+     "ratio": null
+    },
+    {
+     "p": "ARE",
+     "declared_kt": null,
+     "baci_kt": 1401.0,
+     "ratio": null
+    },
+    {
+     "p": "GHA",
+     "declared_kt": null,
+     "baci_kt": 1221.8,
+     "ratio": null
+    },
+    {
+     "p": "COG",
+     "declared_kt": null,
+     "baci_kt": 712.7,
+     "ratio": null
+    },
+    {
+     "p": "COL",
+     "declared_kt": null,
+     "baci_kt": 628.6,
+     "ratio": null
+    },
+    {
+     "p": "ISR",
+     "declared_kt": null,
+     "baci_kt": 582.6,
+     "ratio": null
+    },
+    {
+     "p": "TUN",
+     "declared_kt": 508.0,
+     "baci_kt": 581.8,
+     "ratio": 0.873
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "AUT",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 7664.3,
+   "baci_kt": 7464.0,
+   "ratio": 1.027,
+   "pairs": [
+    {
+     "p": "KAZ",
+     "declared_kt": 4281.0,
+     "baci_kt": 4281.1,
+     "ratio": 1.0
+    },
+    {
+     "p": "LBY",
+     "declared_kt": 1058.7,
+     "baci_kt": 1058.7,
+     "ratio": 1.0
+    },
+    {
+     "p": "SAU",
+     "declared_kt": null,
+     "baci_kt": 925.8,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "DEU",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 64968.4,
+   "baci_kt": 64262.1,
+   "ratio": 1.011,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": 10410.4,
+     "baci_kt": 13349.1,
+     "ratio": 0.78
+    },
+    {
+     "p": "NOR",
+     "declared_kt": 12521.3,
+     "baci_kt": 11673.9,
+     "ratio": 1.073
+    },
+    {
+     "p": "LBY",
+     "declared_kt": 7342.7,
+     "baci_kt": 7396.8,
+     "ratio": 0.993
+    },
+    {
+     "p": "GBR",
+     "declared_kt": 6157.3,
+     "baci_kt": 6652.6,
+     "ratio": 0.926
+    },
+    {
+     "p": "KAZ",
+     "declared_kt": 10163.3,
+     "baci_kt": 4292.4,
+     "ratio": 2.368
+    },
+    {
+     "p": "GUY",
+     "declared_kt": null,
+     "baci_kt": 3777.2,
+     "ratio": null
+    },
+    {
+     "p": "IRQ",
+     "declared_kt": null,
+     "baci_kt": 3305.5,
+     "ratio": null
+    },
+    {
+     "p": "NGA",
+     "declared_kt": 2020.0,
+     "baci_kt": 2448.2,
+     "ratio": 0.825
+    },
+    {
+     "p": "TCD",
+     "declared_kt": null,
+     "baci_kt": 1750.4,
+     "ratio": null
+    },
+    {
+     "p": "SAU",
+     "declared_kt": null,
+     "baci_kt": 1719.0,
+     "ratio": null
+    },
+    {
+     "p": "DZA",
+     "declared_kt": null,
+     "baci_kt": 1387.6,
+     "ratio": null
+    },
+    {
+     "p": "MEX",
+     "declared_kt": null,
+     "baci_kt": 1286.8,
+     "ratio": null
+    },
+    {
+     "p": "AZE",
+     "declared_kt": 1768.0,
+     "baci_kt": 1211.5,
+     "ratio": 1.459
+    },
+    {
+     "p": "ARE",
+     "declared_kt": null,
+     "baci_kt": 987.4,
+     "ratio": null
+    },
+    {
+     "p": "CAN",
+     "declared_kt": null,
+     "baci_kt": 862.0,
+     "ratio": null
+    },
+    {
+     "p": "BRA",
+     "declared_kt": null,
+     "baci_kt": 518.4,
+     "ratio": null
+    },
+    {
+     "p": "EGY",
+     "declared_kt": null,
+     "baci_kt": 512.6,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "ESP",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 63894.2,
+   "baci_kt": 63064.4,
+   "ratio": 1.013,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": 10172.2,
+     "baci_kt": 10226.4,
+     "ratio": 0.995
+    },
+    {
+     "p": "BRA",
+     "declared_kt": 9040.3,
+     "baci_kt": 9295.7,
+     "ratio": 0.973
+    },
+    {
+     "p": "MEX",
+     "declared_kt": 8560.3,
+     "baci_kt": 8586.8,
+     "ratio": 0.997
+    },
+    {
+     "p": "NGA",
+     "declared_kt": 7647.6,
+     "baci_kt": 7647.8,
+     "ratio": 1.0
+    },
+    {
+     "p": "LBY",
+     "declared_kt": null,
+     "baci_kt": 3904.5,
+     "ratio": null
+    },
+    {
+     "p": "AGO",
+     "declared_kt": 3784.4,
+     "baci_kt": 3556.6,
+     "ratio": 1.064
+    },
+    {
+     "p": "SAU",
+     "declared_kt": 3515.3,
+     "baci_kt": 3529.6,
+     "ratio": 0.996
+    },
+    {
+     "p": "VEN",
+     "declared_kt": null,
+     "baci_kt": 2919.5,
+     "ratio": null
+    },
+    {
+     "p": "DZA",
+     "declared_kt": 2661.1,
+     "baci_kt": 2661.6,
+     "ratio": 1.0
+    },
+    {
+     "p": "KAZ",
+     "declared_kt": 2651.9,
+     "baci_kt": 2348.6,
+     "ratio": 1.129
+    },
+    {
+     "p": "GUY",
+     "declared_kt": null,
+     "baci_kt": 2112.7,
+     "ratio": null
+    },
+    {
+     "p": "IRQ",
+     "declared_kt": null,
+     "baci_kt": 1697.3,
+     "ratio": null
+    },
+    {
+     "p": "CAN",
+     "declared_kt": null,
+     "baci_kt": 1125.9,
+     "ratio": null
+    },
+    {
+     "p": "GNQ",
+     "declared_kt": null,
+     "baci_kt": 1125.0,
+     "ratio": null
+    },
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 915.8,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "FIN",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": null,
+   "baci_kt": 8607.8,
+   "ratio": null,
+   "pairs": [
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 6702.6,
+     "ratio": null
+    },
+    {
+     "p": "GBR",
+     "declared_kt": null,
+     "baci_kt": 995.2,
+     "ratio": null
+    },
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 661.5,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "FRA",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 46992.8,
+   "baci_kt": 45870.2,
+   "ratio": 1.024,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": 11480.5,
+     "baci_kt": 11198.3,
+     "ratio": 1.025
+    },
+    {
+     "p": "NGA",
+     "declared_kt": 6404.7,
+     "baci_kt": 6403.3,
+     "ratio": 1.0
+    },
+    {
+     "p": "KAZ",
+     "declared_kt": 5384.8,
+     "baci_kt": 5311.9,
+     "ratio": 1.014
+    },
+    {
+     "p": "DZA",
+     "declared_kt": 4124.8,
+     "baci_kt": 4124.8,
+     "ratio": 1.0
+    },
+    {
+     "p": "IRQ",
+     "declared_kt": null,
+     "baci_kt": 3755.6,
+     "ratio": null
+    },
+    {
+     "p": "LBY",
+     "declared_kt": null,
+     "baci_kt": 3277.3,
+     "ratio": null
+    },
+    {
+     "p": "NOR",
+     "declared_kt": 3445.7,
+     "baci_kt": 3149.2,
+     "ratio": 1.094
+    },
+    {
+     "p": "AGO",
+     "declared_kt": null,
+     "baci_kt": 2515.8,
+     "ratio": null
+    },
+    {
+     "p": "SAU",
+     "declared_kt": null,
+     "baci_kt": 1352.4,
+     "ratio": null
+    },
+    {
+     "p": "TCD",
+     "declared_kt": null,
+     "baci_kt": 1128.1,
+     "ratio": null
+    },
+    {
+     "p": "BRA",
+     "declared_kt": null,
+     "baci_kt": 1046.8,
+     "ratio": null
+    },
+    {
+     "p": "GBR",
+     "declared_kt": null,
+     "baci_kt": 884.5,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "GRC",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 24648.2,
+   "baci_kt": 23743.7,
+   "ratio": 1.038,
+   "pairs": [
+    {
+     "p": "IRQ",
+     "declared_kt": 8229.9,
+     "baci_kt": 8229.9,
+     "ratio": 1.0
+    },
+    {
+     "p": "KAZ",
+     "declared_kt": 6528.9,
+     "baci_kt": 5818.5,
+     "ratio": 1.122
+    },
+    {
+     "p": "LBY",
+     "declared_kt": 3913.6,
+     "baci_kt": 3913.6,
+     "ratio": 1.0
+    },
+    {
+     "p": "SAU",
+     "declared_kt": 2160.9,
+     "baci_kt": 2160.9,
+     "ratio": 1.0
+    },
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 1413.4,
+     "ratio": null
+    },
+    {
+     "p": "EGY",
+     "declared_kt": null,
+     "baci_kt": 925.4,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "ITA",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 54474.2,
+   "baci_kt": 62944.1,
+   "ratio": 0.865,
+   "pairs": [
+    {
+     "p": "KAZ",
+     "declared_kt": 8766.7,
+     "baci_kt": 15376.8,
+     "ratio": 0.57
+    },
+    {
+     "p": "LBY",
+     "declared_kt": 11343.4,
+     "baci_kt": 11343.4,
+     "ratio": 1.0
+    },
+    {
+     "p": "AZE",
+     "declared_kt": 8625.2,
+     "baci_kt": 10235.6,
+     "ratio": 0.843
+    },
+    {
+     "p": "USA",
+     "declared_kt": 4604.5,
+     "baci_kt": 4691.2,
+     "ratio": 0.982
+    },
+    {
+     "p": "IRQ",
+     "declared_kt": 4400.4,
+     "baci_kt": 4400.4,
+     "ratio": 1.0
+    },
+    {
+     "p": "NGA",
+     "declared_kt": 3614.6,
+     "baci_kt": 3614.6,
+     "ratio": 1.0
+    },
+    {
+     "p": "SAU",
+     "declared_kt": 3573.9,
+     "baci_kt": 3573.9,
+     "ratio": 1.0
+    },
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 1548.0,
+     "ratio": null
+    },
+    {
+     "p": "DZA",
+     "declared_kt": null,
+     "baci_kt": 1018.5,
+     "ratio": null
+    },
+    {
+     "p": "AGO",
+     "declared_kt": null,
+     "baci_kt": 915.5,
+     "ratio": null
+    },
+    {
+     "p": "MEX",
+     "declared_kt": null,
+     "baci_kt": 652.5,
+     "ratio": null
+    },
+    {
+     "p": "BRA",
+     "declared_kt": null,
+     "baci_kt": 626.2,
+     "ratio": null
+    },
+    {
+     "p": "GBR",
+     "declared_kt": null,
+     "baci_kt": 587.0,
+     "ratio": null
+    },
+    {
+     "p": "CMR",
+     "declared_kt": null,
+     "baci_kt": 570.8,
+     "ratio": null
+    },
+    {
+     "p": "GHA",
+     "declared_kt": null,
+     "baci_kt": 509.6,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "LTU",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 8803.2,
+   "baci_kt": 8681.7,
+   "ratio": 1.014,
+   "pairs": [
+    {
+     "p": "SAU",
+     "declared_kt": 3709.8,
+     "baci_kt": 3709.8,
+     "ratio": 1.0
+    },
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 2412.9,
+     "ratio": null
+    },
+    {
+     "p": "DZA",
+     "declared_kt": null,
+     "baci_kt": 963.9,
+     "ratio": null
+    },
+    {
+     "p": "GBR",
+     "declared_kt": null,
+     "baci_kt": 939.1,
+     "ratio": null
+    },
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 656.1,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "NLD",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 95098.7,
+   "baci_kt": 89132.0,
+   "ratio": 1.067,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": 22102.2,
+     "baci_kt": 25326.8,
+     "ratio": 0.873
+    },
+    {
+     "p": "NOR",
+     "declared_kt": 13098.1,
+     "baci_kt": 10980.8,
+     "ratio": 1.193
+    },
+    {
+     "p": "GBR",
+     "declared_kt": 8220.9,
+     "baci_kt": 7804.3,
+     "ratio": 1.053
+    },
+    {
+     "p": "KAZ",
+     "declared_kt": 8372.7,
+     "baci_kt": 7621.4,
+     "ratio": 1.099
+    },
+    {
+     "p": "IRQ",
+     "declared_kt": 7203.9,
+     "baci_kt": 7172.6,
+     "ratio": 1.004
+    },
+    {
+     "p": "BRA",
+     "declared_kt": 6808.5,
+     "baci_kt": 6431.3,
+     "ratio": 1.059
+    },
+    {
+     "p": "GUY",
+     "declared_kt": 6126.8,
+     "baci_kt": 4842.0,
+     "ratio": 1.265
+    },
+    {
+     "p": "SAU",
+     "declared_kt": null,
+     "baci_kt": 4002.8,
+     "ratio": null
+    },
+    {
+     "p": "NGA",
+     "declared_kt": 4222.2,
+     "baci_kt": 3179.8,
+     "ratio": 1.328
+    },
+    {
+     "p": "LBY",
+     "declared_kt": null,
+     "baci_kt": 1497.6,
+     "ratio": null
+    },
+    {
+     "p": "CAN",
+     "declared_kt": null,
+     "baci_kt": 1492.1,
+     "ratio": null
+    },
+    {
+     "p": "DZA",
+     "declared_kt": null,
+     "baci_kt": 1346.5,
+     "ratio": null
+    },
+    {
+     "p": "RUS",
+     "declared_kt": 1163.9,
+     "baci_kt": 1164.0,
+     "ratio": 1.0
+    },
+    {
+     "p": "AGO",
+     "declared_kt": null,
+     "baci_kt": 1093.0,
+     "ratio": null
+    },
+    {
+     "p": "CMR",
+     "declared_kt": null,
+     "baci_kt": 828.4,
+     "ratio": null
+    },
+    {
+     "p": "CIV",
+     "declared_kt": null,
+     "baci_kt": 826.7,
+     "ratio": null
+    },
+    {
+     "p": "TCD",
+     "declared_kt": null,
+     "baci_kt": 792.5,
+     "ratio": null
+    },
+    {
+     "p": "COL",
+     "declared_kt": null,
+     "baci_kt": 575.0,
+     "ratio": null
+    },
+    {
+     "p": "ISR",
+     "declared_kt": null,
+     "baci_kt": 537.3,
+     "ratio": null
+    },
+    {
+     "p": "GAB",
+     "declared_kt": null,
+     "baci_kt": 518.6,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "POL",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 24977.1,
+   "baci_kt": 26646.1,
+   "ratio": 0.937,
+   "pairs": [
+    {
+     "p": "SAU",
+     "declared_kt": 13375.5,
+     "baci_kt": 13375.5,
+     "ratio": 1.0
+    },
+    {
+     "p": "NOR",
+     "declared_kt": 7615.9,
+     "baci_kt": 8965.0,
+     "ratio": 0.85
+    },
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 1599.0,
+     "ratio": null
+    },
+    {
+     "p": "GBR",
+     "declared_kt": null,
+     "baci_kt": 1107.6,
+     "ratio": null
+    },
+    {
+     "p": "NGA",
+     "declared_kt": null,
+     "baci_kt": 634.5,
+     "ratio": null
+    },
+    {
+     "p": "GUY",
+     "declared_kt": null,
+     "baci_kt": 601.7,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "PRT",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 10687.3,
+   "baci_kt": 10357.1,
+   "ratio": 1.032,
+   "pairs": [
+    {
+     "p": "BRA",
+     "declared_kt": 4670.4,
+     "baci_kt": 4466.1,
+     "ratio": 1.046
+    },
+    {
+     "p": "DZA",
+     "declared_kt": null,
+     "baci_kt": 1787.4,
+     "ratio": null
+    },
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 1152.4,
+     "ratio": null
+    },
+    {
+     "p": "AZE",
+     "declared_kt": null,
+     "baci_kt": 1042.1,
+     "ratio": null
+    },
+    {
+     "p": "NGA",
+     "declared_kt": null,
+     "baci_kt": 893.9,
+     "ratio": null
+    },
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 533.7,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "ROU",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 8276.8,
+   "baci_kt": 7893.2,
+   "ratio": 1.049,
+   "pairs": [
+    {
+     "p": "KAZ",
+     "declared_kt": 4551.6,
+     "baci_kt": 4534.1,
+     "ratio": 1.004
+    },
+    {
+     "p": "GUY",
+     "declared_kt": null,
+     "baci_kt": 1029.0,
+     "ratio": null
+    },
+    {
+     "p": "AZE",
+     "declared_kt": null,
+     "baci_kt": 750.2,
+     "ratio": null
+    },
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 591.2,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "crude-oil",
+   "r": "SWE",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 17420.2,
+   "baci_kt": 16897.4,
+   "ratio": 1.031,
+   "pairs": [
+    {
+     "p": "NOR",
+     "declared_kt": 8936.9,
+     "baci_kt": 8645.3,
+     "ratio": 1.034
+    },
+    {
+     "p": "GBR",
+     "declared_kt": 2540.0,
+     "baci_kt": 2463.5,
+     "ratio": 1.031
+    },
+    {
+     "p": "USA",
+     "declared_kt": 2304.9,
+     "baci_kt": 2260.5,
+     "ratio": 1.02
+    },
+    {
+     "p": "GUY",
+     "declared_kt": null,
+     "baci_kt": 1691.3,
+     "ratio": null
+    },
+    {
+     "p": "NGA",
+     "declared_kt": null,
+     "baci_kt": 1195.1,
+     "ratio": null
+    },
+    {
+     "p": "LBY",
+     "declared_kt": null,
+     "baci_kt": 574.3,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "EU27",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 53567.6,
+   "baci_kt": 76550.0,
+   "ratio": 0.7,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": 22166.3,
+     "baci_kt": 32466.5,
+     "ratio": 0.683
+    },
+    {
+     "p": "RUS",
+     "declared_kt": 9310.5,
+     "baci_kt": 14686.6,
+     "ratio": 0.634
+    },
+    {
+     "p": "DZA",
+     "declared_kt": 4027.9,
+     "baci_kt": 8814.6,
+     "ratio": 0.457
+    },
+    {
+     "p": "QAT",
+     "declared_kt": 7374.9,
+     "baci_kt": 7532.9,
+     "ratio": 0.979
+    },
+    {
+     "p": "NGA",
+     "declared_kt": 3665.5,
+     "baci_kt": 4187.0,
+     "ratio": 0.875
+    },
+    {
+     "p": "NOR",
+     "declared_kt": 2791.8,
+     "baci_kt": 3991.1,
+     "ratio": 0.7
+    },
+    {
+     "p": "TTO",
+     "declared_kt": 1759.1,
+     "baci_kt": 1281.4,
+     "ratio": 1.373
+    },
+    {
+     "p": "PER",
+     "declared_kt": null,
+     "baci_kt": 1227.6,
+     "ratio": null
+    },
+    {
+     "p": "AGO",
+     "declared_kt": null,
+     "baci_kt": 703.3,
+     "ratio": null
+    },
+    {
+     "p": "GBR",
+     "declared_kt": null,
+     "baci_kt": 568.4,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "BEL",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 5774.1,
+   "baci_kt": 5689.9,
+   "ratio": 1.015,
+   "pairs": [
+    {
+     "p": "RUS",
+     "declared_kt": 2420.8,
+     "baci_kt": 2420.8,
+     "ratio": 1.0
+    },
+    {
+     "p": "QAT",
+     "declared_kt": null,
+     "baci_kt": 1884.1,
+     "ratio": null
+    },
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 997.3,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "DEU",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": null,
+   "baci_kt": 3483.9,
+   "ratio": null,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 3204.9,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "ESP",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 13585.5,
+   "baci_kt": 11991.9,
+   "ratio": 1.133,
+   "pairs": [
+    {
+     "p": "RUS",
+     "declared_kt": 5011.5,
+     "baci_kt": 4045.8,
+     "ratio": 1.239
+    },
+    {
+     "p": "USA",
+     "declared_kt": 3435.1,
+     "baci_kt": 3154.5,
+     "ratio": 1.089
+    },
+    {
+     "p": "DZA",
+     "declared_kt": null,
+     "baci_kt": 2018.3,
+     "ratio": null
+    },
+    {
+     "p": "NGA",
+     "declared_kt": null,
+     "baci_kt": 1542.6,
+     "ratio": null
+    },
+    {
+     "p": "QAT",
+     "declared_kt": null,
+     "baci_kt": 635.4,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "FIN",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 1551.3,
+   "baci_kt": 1549.6,
+   "ratio": 1.001,
+   "pairs": [
+    {
+     "p": "NOR",
+     "declared_kt": 1004.4,
+     "baci_kt": 1007.6,
+     "ratio": 0.997
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "FRA",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": null,
+   "baci_kt": 20465.3,
+   "ratio": null,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 6893.4,
+     "ratio": null
+    },
+    {
+     "p": "RUS",
+     "declared_kt": null,
+     "baci_kt": 6341.8,
+     "ratio": null
+    },
+    {
+     "p": "DZA",
+     "declared_kt": null,
+     "baci_kt": 4958.1,
+     "ratio": null
+    },
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 729.4,
+     "ratio": null
+    },
+    {
+     "p": "NGA",
+     "declared_kt": null,
+     "baci_kt": 579.2,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "GRC",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 1605.7,
+   "baci_kt": 1584.0,
+   "ratio": 1.014,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 1185.2,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "HRV",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 1700.0,
+   "baci_kt": 1679.4,
+   "ratio": 1.012,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 1061.9,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "ITA",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 10266.5,
+   "baci_kt": 10217.1,
+   "ratio": 1.005,
+   "pairs": [
+    {
+     "p": "QAT",
+     "declared_kt": 4752.9,
+     "baci_kt": 4752.9,
+     "ratio": 1.0
+    },
+    {
+     "p": "USA",
+     "declared_kt": 3544.7,
+     "baci_kt": 3496.2,
+     "ratio": 1.014
+    },
+    {
+     "p": "DZA",
+     "declared_kt": 1336.2,
+     "baci_kt": 1336.2,
+     "ratio": 1.0
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "LTU",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 1816.8,
+   "baci_kt": 1798.5,
+   "ratio": 1.01,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 836.6,
+     "ratio": null
+    },
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 793.8,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "NLD",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 13417.5,
+   "baci_kt": 12461.2,
+   "ratio": 1.077,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": 9252.0,
+     "baci_kt": 8370.0,
+     "ratio": 1.105
+    },
+    {
+     "p": "RUS",
+     "declared_kt": null,
+     "baci_kt": 1245.5,
+     "ratio": null
+    },
+    {
+     "p": "NOR",
+     "declared_kt": null,
+     "baci_kt": 870.7,
+     "ratio": null
+    },
+    {
+     "p": "PER",
+     "declared_kt": null,
+     "baci_kt": 824.3,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "POL",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": null,
+   "baci_kt": 1588.1,
+   "ratio": null,
+   "pairs": [
+    {
+     "p": "USA",
+     "declared_kt": null,
+     "baci_kt": 1492.4,
+     "ratio": null
+    }
+   ]
+  },
+  {
+   "group": "lng",
+   "r": "PRT",
+   "f": "M",
+   "base": 2024,
+   "declared_kt": 3177.6,
+   "baci_kt": 3177.1,
+   "ratio": 1.0,
+   "pairs": [
+    {
+     "p": "NGA",
+     "declared_kt": 1654.4,
+     "baci_kt": 1653.9,
+     "ratio": 1.0
+    },
+    {
+     "p": "USA",
+     "declared_kt": 1268.3,
+     "baci_kt": 1268.3,
+     "ratio": 1.0
+    }
+   ]
+  }
+ ]
+}

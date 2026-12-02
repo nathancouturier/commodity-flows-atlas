@@ -76,6 +76,10 @@ function write(root, d) {
     put('freight/chokepoint-lanes.json', { s: 'atlas', y: 2024, unit: 'Mt', groups: {}, chokepoints: d.laneRows });
     for (const c of d.chokepoints) if (!d.noSplit?.includes(c.id)) put(`freight/chokepoint-lanes/${c.id}.json`, { s: 'atlas', y: 2024, unit: 'Mt', groups: {}, chokepoints: { [c.id]: d.splitRows?.[c.id] ?? d.laneRows[c.id] ?? [] } });
   }
+  if (d.monthlyDocs) {
+    for (const [g, doc] of Object.entries(d.monthlyDocs)) put(`freight/lanes-monthly/${g}.json`, doc);
+    if (d.monthlyIndex !== false) put('freight/lanes-monthly/index.json', d.monthlyIndex ?? { groups: Object.keys(d.monthlyDocs).sort(), to: Object.values(d.monthlyDocs).map((x) => x.to).sort().pop() });
+  }
   if (d.assets) put('infrastructure/ports.geojson', { type: 'FeatureCollection', features: d.assets.map((id) => ({ properties: { id } })) });
 }
 
@@ -672,6 +676,55 @@ rejects('a split file that holds rows the table does not', (d) => { withLaneRows
 test('a folder with no table of lanes is not checked for split files', () => {
   const { errors } = run();
   assert.deepEqual(errors, []);
+});
+
+// ---- the monthly series of the lanes (freight/lanes-monthly), beside a lane file of the same group
+const monthly = () => ({
+  group: 'coal', label: 'Coal (all types)', u: 'kt', unit: 'Mt', dec: 1, from: '2024-01', base: 2024, to: '2024-05',
+  reporters: [
+    { r: 'EU27', f: 'M', s: 'eurostat-comext', name: 'European Union (27)', to: '2024-05', codes: ['270111'], upd: '2024-06-14', read: '2024-06-15', cover: { v: 0.2, y: 2024, tot: 1.2 } },
+    { r: 'NLD', f: 'M', s: 'eurostat-comext', to: '2024-04', codes: ['270111'], upd: '2024-06-14', read: '2024-06-15' },
+  ],
+  series: [{ r: 'NLD', f: 'M', p: 'AUS', v: [10.5, null, 12, 11.2] }, { r: 'EU27', f: 'M', p: 'AUS', v: [20, 21.5, 22, 23.1, 24] }],
+});
+const withMonthly = (mutate, top) => (d) => {
+  d.countries.push({ c: 'NLD' });
+  d.sources = [{ id: 'eurostat-comext' }];
+  const m = monthly();
+  mutate?.(m);
+  d.monthlyDocs = { coal: m };
+  top?.(d);
+};
+test('the monthly series of a lane file pass, and so does a tree with no monthly folder', () => {
+  assert.deepEqual(run(withMonthly()).errors, []);
+  assert.deepEqual(run().errors, []);
+});
+rejects('a monthly file whose unit is not kt', withMonthly((m) => (m.u = 'Mt')), 'u is "Mt", not "kt"');
+rejects('a monthly file whose first month is not a month', withMonthly((m) => (m.from = '2024-13')), 'from "2024-13" is not a month');
+rejects('a monthly file whose last month is before the first', withMonthly((m) => { m.to = '2023-12'; m.reporters.forEach((r) => (r.to = '2023-12')); }), 'is before from 2024-01');
+rejects('a monthly file whose base is not the year of the lane file', withMonthly((m) => (m.base = 2025)), 'base 2025 is not the year of the lane file (2024)');
+rejects('a monthly file whose unit is not the lane file\'s', withMonthly((m) => (m.unit = 'kt')), 'unit "kt" is not the unit of the lane file');
+rejects('a monthly file for a group without a lane file', withMonthly(null, (d) => { d.monthlyDocs.rice = { ...d.monthlyDocs.coal, group: 'rice' }; }), 'no lane file lanes/rice.json');
+rejects('a monthly file named for another group', withMonthly((m) => (m.group = 'rice')), 'group "rice" does not match the file name');
+rejects('a reporter with a source id that is not in the registry', withMonthly((m) => (m.reporters[1].s = 'nowhere')), 'source id "nowhere" is not in sources.json');
+rejects('a reporter that is no country of the atlas', withMonthly((m) => { m.reporters[1].r = 'XXX'; m.series[0].r = 'XXX'; }), '"XXX" is not a country');
+rejects('a partner that is no country of the atlas', withMonthly((m) => (m.series[0].p = 'XXX')), 'p "XXX" is not a country');
+rejects('a reporter that reaches later than the file', withMonthly((m) => (m.reporters[1].to = '2024-09')), 'to 2024-09 is after the file\'s 2024-05');
+rejects('a file that no reporter reaches', withMonthly((m) => { m.reporters[0].to = '2024-04'; }), 'no reporter reaches the file\'s to 2024-05');
+rejects('a negative figure', withMonthly((m) => (m.series[0].v[0] = -1)), 'is not a finite figure that is not negative, or null');
+rejects('a figure that is not a number', withMonthly((m) => (m.series[0].v[0] = '10')), 'is not a finite figure');
+rejects('a list longer than the months of the file', withMonthly((m) => m.series[0].v.push(1, 2)), '6 values for 5 months');
+rejects('a figure with more decimals than the file keeps', withMonthly((m) => (m.series[0].v[0] = 10.55)), 'has more than the 1 decimals');
+rejects('a series with fewer than three figures', withMonthly((m) => (m.series[0].v = [10.5, null, null, 11.2].map((v, i) => (i === 3 ? null : v)))), 'fewer than 3 figures');
+rejects('a reporter that has no series', withMonthly((m) => m.reporters.push({ r: 'AUS', f: 'M', s: 'eurostat-comext', to: '2024-05', codes: [], upd: '2024-06-14', read: '2024-06-15' })), 'reporters[2] AUS: no series');
+rejects('a series whose reporter is not named', withMonthly((m) => m.series.push({ r: 'AUS', f: 'M', p: 'CHN', v: [1, 2, 3] })), 'its reporter is not in reporters');
+rejects('thirteen series of the bloc', withMonthly((m) => { for (let i = 0; i < 12; i++) m.series.push({ r: 'EU27', f: 'M', p: 'CHN', v: [1, 2, 3] }); }), '13 series of the bloc: at most 12');
+rejects('a series with a flow that is not an import', withMonthly((m) => (m.series[0].f = 'X')), 'f is "X", not "M"');
+rejects('an index that lists a group the folder does not hold', withMonthly(null, (d) => (d.monthlyIndex = { groups: ['coal', 'rice'], to: '2024-05' })), 'are not the files of the folder');
+rejects('an index whose last month is not the latest of the files', withMonthly(null, (d) => (d.monthlyIndex = { groups: ['coal'], to: '2024-04' })), 'is not the latest to of the files');
+test('a tree whose monthly files have no index is refused', () => {
+  const { errors } = run(withMonthly(null, (d) => (d.monthlyIndex = false)));
+  assert.ok(errors.some((e) => e.includes('lanes-monthly/index.json: unreadable') || e.includes('lanes-monthly/index.json: missing')), JSON.stringify(errors));
 });
 
 if (failed) {

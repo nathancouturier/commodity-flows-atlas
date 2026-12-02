@@ -659,5 +659,15 @@
   "update": "quarterly and annual (the file read is dated 1 October 2026)",
   "access": "Bulk file COAL.zip downloaded by hand, series COAL.EXPORT_QTY read by pipeline/trade/extract_metcoal.py into small tracked files in pipeline/cache, never by a scheduled job",
   "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page"
+ },
+ {
+  "id": "eurostat-comext",
+  "name": "Eurostat Comext, EU trade since 1988 by HS2-4-6 and CN8 (dataset DS-045409), customised by reporter, product and partner",
+  "publisher": "Eurostat, European Commission",
+  "url": "https://ec.europa.eu/eurostat/cache/metadata/en/ext_go_detail_sims.htm",
+  "licence": "Eurostat's copyright notice (https://ec.europa.eu/eurostat/web/main/help/copyright-notice, read on 1 December 2026) says: \"Reuse of statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is authorised provided the source is acknowledged.\" and \"When reuse involves translations of publications or modifications to the data or text, this must be stated clearly to the end user of the information. A disclaimer regarding the non-responsibility of Eurostat shall be included.\" For a customised version of a dataset the page gives the citation form \"Source: [Eurostat dataset datacode link], [access date]\". The figures of the atlas are converted from hundreds of kilograms to thousands of tonnes and summed over months by the atlas. Eurostat is not responsible for the figures as converted and summed by the atlas. The series are declarations of EU member states in which a non-European country is only the partner; the page's exception for data of other countries, whose examples are \"the United States of America, Japan or China\", is read as concerning those countries' own statistics; the Austrian exception concerns the Combined Nomenclature of 8 digits and selling, and the atlas reads six-digit codes and sells nothing; terms for a table by partner as a whole are not settled by the page, and no file of these series is offered (terms to be confirmed).",
+  "update": "monthly, about 46 days after the reference month (Eurostat's metadata: \"around 46 days after the reference month\")",
+  "access": "JSON-stat API, no key; one request per HS code with every reporter and partner, the whole window each time, read by pipeline/trade/fetch_comext.py, 3 seconds apart",
+  "use": "Monthly imports of the member states and of the European Union by country of origin, net mass, to the latest month; shown beside the yearly CEPII BACI flows, never added to them"
  }
 ]

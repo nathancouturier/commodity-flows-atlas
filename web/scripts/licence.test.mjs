@@ -69,6 +69,18 @@ assert.ok(wpi && refused.includes('nga-wpi'));
 assert.ok(/terms to be confirmed/.test(wpi.licence) && /not read/.test(wpi.licence));
 assert.ok(!/public domain|open licen[cs]e|free to reuse/i.test(wpi.licence), 'the World Port Index licence text must not say public domain, open or free to reuse');
 
+// Eurostat Comext (the monthly imports of the member states): its copyright notice authorises reuse with the source acknowledged, a disclaimer and a statement that the
+// data were modified, and no page settles a table by partner as a whole. The registry quotes the notice and names no permission of the list above, so the rule gives no
+// permission, no file of these series is offered and no static page prints one. The text without its closing words is no permission either: it names none.
+const comext = registry.find((s) => s.id === 'eurostat-comext');
+assert.ok(comext, 'eurostat-comext is in the registry');
+assert.ok(!allowed.has('eurostat-comext') && refused.includes('eurostat-comext'), 'eurostat-comext: no permission, so no file');
+assert.equal(licenceAllows(comext.licence), false);
+assert.equal(licenceAllows(comext.licence.replace(/\(terms to be confirmed\)/g, '')), false, 'eurostat-comext: the text names no permission pattern');
+assert.ok(!/public domain|CC BY|CC0|Etalab|ODbL|open licen[cs]e|free to reuse|Public-Use Statement|terms of use/i.test(comext.licence), 'the Eurostat Comext text must name none of the licences or permissions of the rule');
+assert.ok(comext.licence.includes('A disclaimer regarding the non-responsibility of Eurostat shall be included.'), 'eurostat-comext: the disclaimer sentence of the page');
+assert.ok(comext.licence.includes('Eurostat is not responsible for the figures as converted and summed by the atlas.'), 'eurostat-comext: the atlas\'s own disclaimer');
+
 // The EIA's daily spot prices: the EIA's pages give Refinitiv as their source and no page read says whether they may be redistributed, so the
 // registry says what was read and "terms to be confirmed", no text calls them public domain and no file of them is offered. The quotations are
 // those of the pages read on 25 November 2026, each typed here once and compared with the registry text.

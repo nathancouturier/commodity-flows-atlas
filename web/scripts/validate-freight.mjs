@@ -51,6 +51,12 @@
  *    that is not negative, the two changes in per cent of a row (`pct`, `mt.pct`: a finite number or null, never recomputed here), the ranking figure
  *    not increasing down a list (two passages may print the same one). No rule reads chokepoints.json:
  *    a passage that the catalogue does not hold is a page that says so, not a reason to refuse the week's data.
+ *  - the monthly series of the lanes (freight/lanes-monthly/<group>.json and index.json, when the folder exists; written by
+ *    pipeline/freight/build_lanes_monthly.py): a file for a group that has a lane file, `u` kt, `from` a month, `base` the year of the lane file (the only
+ *    field that follows CEPII BACI: a commit that forgets to rebuild fails here), `to` a month at or after `from`, a source id of the registry on every
+ *    reporter, countries the atlas knows (or the bloc EU27), every `v` a list of figures that are finite and not negative, or null, no longer than the
+ *    months from `from` to `to` and with the decimals `dec` allows, no reporter later than the file, no series under three figures, a series for every
+ *    reporter and a reporter for every series, at most twelve bloc series, and an index that lists the files and the latest `to`;
  * Called by validate-data.mjs; `node validate-freight.mjs [data folder]` runs it alone.
  * A tree from before the pairs table (no data/freight/pairs folder) is checked by the rules that its lane files
  * can meet; once the folder exists every lane file must also meet the rules of the new shape.
@@ -331,11 +337,108 @@ export function validateFreight(root, errors) {
   validateRoutes(read('freight/routes.json'), pairDocs, chokepoints, bad);
   validateVesselClasses(read('freight/vessel-classes.json'), read('sources.json'), bad);
   validateRoutingEdition(read('sources.json'), bad);
+  validateLanesMonthly(root, errors);
   validateEvents(root, errors, { read, list, chokepoints, knownCountries });
   if (read('freight/market-now.json') === null && fs.existsSync(path.join(root, 'freight/market-now.json'))) errors.push('freight/market-now.json: unreadable');
   else validateMarketNow(read('freight/market-now.json'), read('sources.json'), errors);
   // a port that no gateway row sources (the typical ports of the older tables) is allowed with s = null, and said once
   if (unsourced.size) console.warn(`freight: ${unsourced.size} lane ports have no source yet (s = null): ${[...unsourced].sort().slice(0, 12).join(', ')}...`);
+}
+
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const monthNumber = (m) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1;
+const BLOC = 'EU27';
+const BLOC_SERIES_MAX = 12;
+const MIN_FIGURES = 3;
+
+/**
+ * The monthly series of the lanes (freight/lanes-monthly): what build_lanes_monthly.py writes, checked against the lane files it sits beside and the
+ * registry. Nothing is checked when the folder does not exist (a tree from before the monthly layer).
+ */
+export function validateLanesMonthly(root, errors) {
+  const dir = path.join(root, 'freight/lanes-monthly');
+  if (!fs.existsSync(dir)) return;
+  const read = (rel) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  const bad = (file, msg) => errors.push(`freight/lanes-monthly/${file}: ${msg}`);
+  const registry = read('sources.json');
+  const sourceIds = Array.isArray(registry) ? new Set(registry.map((x) => x?.id)) : null;
+  const countries = [...(read('countries/index.json') ?? []), ...(read('countries/places.json') ?? [])];
+  const known = countries.length ? new Set(countries.map((c) => c.c)) : null;
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json').sort();
+  const groups = [];
+  let latest = null;
+  for (const file of files) {
+    const group = file.replace(/\.json$/, '');
+    const doc = read(`freight/lanes-monthly/${file}`);
+    if (!doc || typeof doc !== 'object') {
+      bad(file, 'unreadable');
+      continue;
+    }
+    groups.push(group);
+    const lane = read(`freight/lanes/${group}.json`);
+    if (!lane) bad(file, `no lane file lanes/${group}.json: the file is for a group of the lane files`);
+    if (doc.group !== group) bad(file, `group "${doc.group}" does not match the file name`);
+    if (doc.u !== 'kt') bad(file, `u is "${doc.u}", not "kt"`);
+    if (typeof doc.from !== 'string' || !MONTH.test(doc.from)) bad(file, `from "${doc.from}" is not a month (YYYY-MM)`);
+    if (typeof doc.to !== 'string' || !MONTH.test(doc.to)) bad(file, `to "${doc.to}" is not a month (YYYY-MM)`);
+    const monthsOk = MONTH.test(String(doc.from)) && MONTH.test(String(doc.to));
+    if (monthsOk && monthNumber(doc.to) < monthNumber(doc.from)) bad(file, `to ${doc.to} is before from ${doc.from}`);
+    if (lane) {
+      if (doc.base !== lane.y) bad(file, `base ${doc.base} is not the year of the lane file (${lane.y}): build_lanes_monthly.py is run in the same sitting as build_lanes.py`);
+      if (doc.unit !== lane.unit) bad(file, `unit "${doc.unit}" is not the unit of the lane file ("${lane.unit}")`);
+    }
+    if (!Number.isInteger(doc.dec) || doc.dec < 0 || doc.dec > 3) bad(file, `dec ${doc.dec} is not a number of decimals`);
+    if (monthsOk && (latest === null || monthNumber(doc.to) > monthNumber(latest))) latest = doc.to;
+    const months = monthsOk ? monthNumber(doc.to) - monthNumber(doc.from) + 1 : 0;
+    const reporters = Array.isArray(doc.reporters) ? doc.reporters : [];
+    const series = Array.isArray(doc.series) ? doc.series : [];
+    if (!Array.isArray(doc.reporters) || !Array.isArray(doc.series)) bad(file, 'reporters and series must be lists');
+    const named = new Set();
+    for (const [i, r] of reporters.entries()) {
+      const at = `reporters[${i}] ${r?.r}`;
+      if (named.has(r?.r)) bad(file, `${at}: named twice`);
+      named.add(r?.r);
+      if (r?.r !== BLOC && known && !known.has(r?.r)) bad(file, `${at}: "${r?.r}" is not a country of countries/index.json or places.json`);
+      if (sourceIds && !sourceIds.has(r?.s)) bad(file, `${at}: source id "${r?.s}" is not in sources.json`);
+      if (typeof r?.to !== 'string' || !MONTH.test(r.to)) bad(file, `${at}: to "${r?.to}" is not a month`);
+      else if (monthsOk && monthNumber(r.to) > monthNumber(doc.to)) bad(file, `${at}: to ${r.to} is after the file's ${doc.to}`);
+      if (!series.some((s) => s?.r === r?.r)) bad(file, `${at}: no series`);
+    }
+    const blocs = {};
+    for (const [i, s] of series.entries()) {
+      const at = `series[${i}] ${s?.r} ${s?.p}`;
+      if (!named.has(s?.r)) bad(file, `${at}: its reporter is not in reporters`);
+      for (const k of ['r', 'p']) if (s?.[k] !== BLOC && known && !known.has(s?.[k])) bad(file, `${at}: ${k} "${s?.[k]}" is not a country of countries/index.json or places.json`);
+      if (s?.f !== 'M') bad(file, `${at}: f is "${s?.f}", not "M"`);
+      if (s?.r === BLOC) blocs[s.r] = (blocs[s.r] ?? 0) + 1;
+      if (!Array.isArray(s?.v)) {
+        bad(file, `${at}: v is not a list`);
+        continue;
+      }
+      if (s.v.length > months) bad(file, `${at}: ${s.v.length} values for ${months} months from ${doc.from} to ${doc.to}`);
+      const factor = 10 ** (Number.isInteger(doc.dec) ? doc.dec : 0);
+      s.v.forEach((v, j) => {
+        if (v === null) return;
+        if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) bad(file, `${at}: v[${j}] ${JSON.stringify(v)} is not a finite figure that is not negative, or null`);
+        else if (Math.abs(v * factor - Math.round(v * factor)) > 1e-6) bad(file, `${at}: v[${j}] ${v} has more than the ${doc.dec} decimals of the file`);
+      });
+      if (s.v.filter((v) => v !== null).length < MIN_FIGURES) bad(file, `${at}: fewer than ${MIN_FIGURES} figures: such a series is not written`);
+    }
+    if ((blocs[BLOC] ?? 0) > BLOC_SERIES_MAX) bad(file, `${blocs[BLOC]} series of the bloc: at most ${BLOC_SERIES_MAX}`);
+    if (reporters.length && reporters.every((r) => r?.to !== doc.to)) bad(file, `no reporter reaches the file's to ${doc.to}`);
+  }
+  const index = read('freight/lanes-monthly/index.json');
+  if (index === null) bad('index.json', fs.existsSync(path.join(dir, 'index.json')) ? 'unreadable' : 'missing');
+  else {
+    if (JSON.stringify(index.groups) !== JSON.stringify(groups)) bad('index.json', `groups ${JSON.stringify(index.groups)} are not the files of the folder ${JSON.stringify(groups)}`);
+    if (index.to !== latest) bad('index.json', `to ${index.to} is not the latest to of the files (${latest})`);
+  }
 }
 
 /** The registry entry of the routing network names the installed package's version and the date of its changelog (written by build_freight.py). */
