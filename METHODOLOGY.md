@@ -1857,6 +1857,21 @@ totals of the series by year are the same for every country: they are in one fil
   a link that asks for it where it is not available is read as if it did not, and the address is not written back with it. *Unit on the axis.* Each vertical axis is
   labelled with the unit of the series drawn against it, `index (start = 100)` when the chart is indexed, and a deviation series kept on the right axis of an indexed chart
   keeps its own unit. The line under an indexed chart names the observation each series is set to 100 at: one date when the series share it, else each series with its date.
+  *12-month average.* The "12-month average" switch draws, for each charted series that is monthly or daily, a dashed line in the colour of its series, on the same axis;
+  it has no chip, tile, statistic or source line of its own. Monthly series: the simple mean of the 12 monthly values of the 12 consecutive calendar months ending at
+  the month, a trailing window counted by the calendar, so that a month the series does not carry is a hole; a month has no average when any of its 12 values is missing,
+  and the first 11 months of a series have none. Daily series: the simple mean of all the quotes dated after the day 365 days earlier and up to the day itself, drawn at the
+  days that have a quote; a day has no average when that window holds fewer than 200 quotes (about 80% of the trading days of a year: the Henry Hub file has 58 to 99
+  quotes a year from 1998 to 2006, see "Gaps" below, so no average is drawn there rather than a distorted one). Annual series have none: the switch is greyed when every
+  charted series is annual, and when only some are, the annual ones are left without a line. Months that the source itself estimates are averaged like any other, and the
+  amber bands of the chart still mark them. Nothing is interpolated: the line stops where an average is missing and starts again where the next one exists, and it is not
+  drawn over a stretch of more than seven days without a quote either. The average is computed in the browser on the series as it is shown, so after a change of unit it
+  is in the unit shown, and in an indexed chart it is rebased with its series (the average of rebased values is the rebased average); it is not in the CSV, which holds
+  the values as published, and the date lookup does not give it. Under the cursor a second row, under the row of its series, gives its value at that date with the words
+  "computed by the Atlas from" and the series' source; this is a figure of the atlas, not of the source. The address carries it as the flag `a` in `pf` (the order is `i`,
+  `r`, `l`, `a`); a link that asks for it where every charted series is annual is read as if it did not. There is one window, 12 months for a monthly series and 365
+  days for a daily one, because one definition reads the same on both and one dashed line per series keeps a chart of three series legible. The 50-day and 200-day
+  averages of trading practice are not drawn: two windows would double the lines, and a count of days means something else on a monthly series.
 - Price indices: the 16 indices of the sheet "Monthly Indices" (World Bank, nominal US dollars,
   2010 = 100), the natural gas index and the MUV index. The header of that sheet is spread over four
   rows, so a column is found by the text above it, never by its position, and the builder refuses a

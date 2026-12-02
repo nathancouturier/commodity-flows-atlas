@@ -13,7 +13,7 @@ import { MAX_UNIT_PAIRS, parsePriceParams, unitsFromParam, unitsToParam, writePr
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, '..', rel), 'utf8');
 const parse = (q) => parsePriceParams(new URLSearchParams(q));
-const view = (o = {}) => ({ range: null, date: null, index: false, real: false, log: false, units: {}, ...o });
+const view = (o = {}) => ({ range: null, date: null, index: false, real: false, log: false, avg: false, units: {}, ...o });
 const write = (series, v) => {
   const p = new URLSearchParams();
   writePriceParams(p, series, v);
@@ -60,7 +60,7 @@ test('each flag alone', () => {
 
 test('an unknown flag, a malformed period and a malformed date are ignored', () => {
   const s = parse('p=copper-m&pf=zx&pr=2020-01-01_2010-01-01&pd=March');
-  assert.equal(s.index || s.real || s.log, false);
+  assert.equal(s.index || s.real || s.log || s.avg, false);
   assert.equal(s.range, undefined, 'a period that ends before it starts');
   assert.equal(s.date, undefined);
   assert.equal(parse('p=copper-m&pr=2010_2020').range, undefined);
@@ -77,6 +77,32 @@ test('the writer gives the flags in the order i, r, l and nothing when none is s
   assert.equal(write(['copper-m'], view({ log: true })).get('pf'), 'l');
   assert.equal(write(['copper-m'], view({ log: true, index: true })).get('pf'), 'il');
   assert.equal(write(['copper-m'], view({ log: true, real: true, index: true })).get('pf'), 'irl');
+  assert.equal(write(['copper-m'], view({ avg: true })).get('pf'), 'a');
+  assert.equal(write(['copper-m'], view({ avg: true, log: true })).get('pf'), 'la', 'the average comes after the log scale');
+  assert.equal(write(['copper-m'], view({ avg: true, log: true, real: true, index: true })).get('pf'), 'irla');
+  assert.equal(write(['copper-m'], view({ avg: true, index: true })).get('pf'), 'ia');
+});
+
+test('pf=a is the 12-month average, alone and with the other flags; an unknown flag next to it is ignored', () => {
+  assert.equal(parse('p=copper-m&pf=a').avg, true);
+  assert.equal(parse('p=copper-m&pf=ila').avg, true);
+  const s = parse('p=copper-m&pf=ila');
+  assert.deepEqual({ index: s.index, real: s.real, log: s.log, avg: s.avg }, { index: true, real: false, log: true, avg: true });
+  assert.equal(parse('p=copper-m&pf=il').avg, false);
+  assert.equal(parse('p=copper-m').avg, false, 'no pf, no average');
+  assert.equal(parse('p=copper-m&pf=zqa').avg, true, 'a known flag next to unknown ones still counts');
+  assert.equal(parse('p=copper-m&pf=zq').avg, false);
+  // read, written back, read again, for every set of the four flags
+  for (const set of [[], ['index'], ['avg'], ['log', 'avg'], ['index', 'log', 'avg'], ['index', 'real', 'log', 'avg']]) {
+    const flags = Object.fromEntries(set.map((k) => [k, true]));
+    const back = parsePriceParams(write(['hh-m'], view(flags)));
+    assert.deepEqual({ index: back.index, real: back.real, log: back.log, avg: back.avg }, { index: !!flags.index, real: !!flags.real, log: !!flags.log, avg: !!flags.avg });
+  }
+  // the address as it was: pf=a and pf=ila come back as written
+  for (const pf of ['a', 'ila', 'la', 'ia']) {
+    const st = parse(`p=hh-m&pf=${pf}`);
+    assert.equal(write(['hh-m'], view({ index: st.index, real: st.real, log: st.log, avg: st.avg })).get('pf'), pf);
+  }
 });
 
 test('what the writer writes, the parser reads back', () => {

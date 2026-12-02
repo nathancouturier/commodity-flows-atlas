@@ -11,9 +11,10 @@ import { withoutCredit } from '../lib/credit';
 import { focusWhenVisible, keyboardActivated } from '../lib/pageFocus';
 import { canLog } from '../lib/logAxis';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
-import { EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
+import { AVERAGE_DASH, EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
 import { altsOf, convLabel, convertUnit, convTitle, type UnitsFile } from '../lib/priceUnits';
+import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, averageOf } from '../lib/priceAnalysis';
 import { CsvAction } from './CsvAction';
 import { loadEvents } from '../lib/freight';
 import { eventShownForAny, useAlertEvents } from '../lib/events';
@@ -160,6 +161,7 @@ export function PriceDrawer() {
   const [board, setBoard] = useState(false);
   const [real, setReal] = useState(false);
   const [log, setLog] = useState(false);
+  const [avg, setAvg] = useState(false);
   // the unit chosen for a series ({ 'copper-m': 'lb' }); the table of units is read when the Units button is first used or an address names one
   const [units, setUnits] = useState<Record<string, string>>({});
   const [unitsFile, setUnitsFile] = useState<UnitsFile | null>(null);
@@ -215,6 +217,7 @@ export function PriceDrawer() {
       if (req.index != null) setIndexed(req.index);
       if (req.real != null) setReal(req.real);
       if (req.log != null) setLog(req.log);
+      if (req.avg != null) setAvg(req.avg);
       // an address names the units of its series; any other request that changes the series leaves the old choices behind
       if (req.units) {
         setUnits(req.units);
@@ -301,7 +304,18 @@ export function PriceDrawer() {
 
   // ---- derived chart data
   const ready = data.length > 0;
-  const merged = useMemo(() => (ready ? mergeSeries(data) : null), [data, ready]);
+  // the 12-month average of each monthly or daily series is a series of its own, after the charted ones: the columns of `merged` past
+  // `data.length` are the averages, and everything that reads `merged.cols[i]` for i < data.length is as before
+  const avgOk = data.some((d) => d.meta.freq !== 'A');
+  const avgOn = avg && avgOk;
+  const avgList = useMemo(() => {
+    if (!avgOn) return [];
+    return data.flatMap((d, i) => {
+      const a = averageOf(d);
+      return a ? [{ i, s: a }] : [];
+    });
+  }, [data, avgOn]);
+  const merged = useMemo(() => (ready ? mergeSeries([...data, ...avgList.map((a) => a.s)]) : null), [data, avgList, ready]);
   // the file holds the series whose source states a permission to reuse its data: the daily EIA spot prices stay on the chart and are left out of it
   // (a file is of the series as published: never of a converted one)
   const fileOf = useMemo(() => offeredPrices(loaded), [loaded]);
@@ -326,7 +340,7 @@ export function PriceDrawer() {
     const u0 = data[0].meta.unit;
     const second = data.find((d) => d.meta.unit !== u0)?.meta.unit;
     const bases = baseKey ? baseKey.split(',').map((k, i) => (Number(k) >= 0 && roles[i] === 'index' ? data[i].v[Number(k)]! : null)) : null;
-    return data.map((d, i) => ({
+    const lines: TimeSeries[] = data.map((d, i) => ({
       label: bases && roles[i] === 'index' ? `${d.meta.name} (index)` : d.meta.name,
       values: !bases || roles[i] === 'own' ? merged.cols[i] : merged.cols[i].map((v) => (v == null || bases[i] == null ? null : (v / bases[i]!) * 100)),
       color: colors[i],
@@ -334,6 +348,22 @@ export function PriceDrawer() {
       gaps: d.gaps,
       step: isAnnualSeries(d.meta),
     }));
+    // an average has its series' colour and axis, a dash, and the series' base when the chart is indexed (the average of rebased values is the rebased average)
+    const dashed: TimeSeries[] = avgList.flatMap((a, j) => {
+      if (roles[a.i] === 'off') return [];
+      const col = merged.cols[data.length + j];
+      const base = bases?.[a.i];
+      return [{
+        label: a.s.meta.name,
+        values: !bases || roles[a.i] === 'own' ? col : col.map((v) => (v == null || base == null ? null : (v / base) * 100)),
+        color: colors[a.i],
+        scale: lines[a.i].scale,
+        gaps: a.s.gaps,
+        step: false,
+        dash: AVERAGE_DASH,
+      }];
+    });
+    return [...lines, ...dashed];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [merged, data, colors, baseKey, roleKey]);
   // the unit written along each vertical axis: the index when the series are rebased, else the unit of the series drawn against it
@@ -457,12 +487,13 @@ export function PriceDrawer() {
         index: indexed,
         real: realOn,
         log: logOn,
+        avg: avgOn,
         units: unitsOn,
       };
     }, 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, win, merged, lookup, indexed, realOn, logOn, unitsOn, unitsFile, unitsFail, data, rangeTick]);
+  }, [open, win, merged, lookup, indexed, realOn, logOn, avgOn, unitsOn, unitsFile, unitsFail, data, rangeTick]);
 
   const lookupRows = useMemo(() => {
     if (!lookup || !ready) return null;
@@ -491,8 +522,15 @@ export function PriceDrawer() {
     if (hover == null || !merged) return null;
     const t = merged.x[hover];
     if (t == null) return null;
-    return data.map((d, i) => rowAt(d, colors[i], t));
-  }, [hover, merged, data, colors]);
+    // under the row of a series, the row of its average where the average has a value at that date
+    return data.flatMap((d, i) => {
+      const row = rowAt(d, colors[i], t);
+      const a = avgList.find((x) => x.i === i);
+      const ar = a && roles[i] !== 'off' ? averageRowAt(a.s, colors[i], t) : null;
+      return ar ? [row, ar] : [row];
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hover, merged, data, colors, avgList, roleKey]);
 
   // ---- stats for every series over the visible window
   const fi = Math.min(focus, data.length - 1);
@@ -822,6 +860,21 @@ export function PriceDrawer() {
                 <span class="switch" aria-hidden="true" />
                 Log scale
               </button>
+              <button
+                class="pd-toggle"
+                role="switch"
+                aria-checked={avgOn}
+                disabled={!avgOk}
+                onClick={() => {
+                  // the chart is built again: it opens on the window in view, not on the last one a button or the address set
+                  if (win) setView({ min: win.min, max: win.max });
+                  setAvg(!avg);
+                }}
+                title={avgOk ? `Dashed line: ${AVG_DEFINITION}. Not drawn where a month is missing` : AVG_NOT_ANNUAL}
+              >
+                <span class="switch" aria-hidden="true" />
+                {AVG_LABEL}
+              </button>
             </div>
 
             {!noSeries && openedFor && PRICE_COVERAGE_NOTE[openedFor] && data.some((d) => d.meta.k === openedFor) && (
@@ -1055,7 +1108,7 @@ export function PriceDrawer() {
                 <div class="pd-empty">Hover the chart, or type a year, a quarter, a month or a day (for example 2008, Q3 2008 or 14 Mar 2008) to read the exact value.</div>
               )}
             </div>
-            {ready && <BasisBlock data={data} colors={colors} />}
+            {ready && <BasisBlock data={data} colors={colors} avg={avgOn && avgList.length > 0} />}
             <div class="pd-hint">
               <PriceStatusLine />
             </div>
@@ -1168,6 +1221,13 @@ function outside(d: LoadedSeries, row: Row, kind: 'before' | 'after', i: number,
   if (askedStart * 1000 <= Date.now() && lag <= (f === 'D' ? 14 : 92) * DAY_S)
     return { ...row, pre: `${asked} is not published yet`, label: `latest: ${obsLabel(d, i)}`, value: fmtSeriesValue(d.meta, d.v[i]) };
   return { ...row, pre: `no data after ${fmtObsDate(d.x[i], f)}, the latest value of this series` };
+}
+
+/** The row of an average under the cursor: the average at that date where it has one, and the Atlas as its source (the source publishes the observations, not the mean). */
+function averageRowAt(a: LoadedSeries, color: string, t: number): Row | null {
+  const o = observationAt(a, a.meta.freq, t);
+  if ((o.kind !== 'exact' && o.kind !== 'period') || a.v[o.i] == null) return null;
+  return { ...blankRow(a, color), source: `computed by the Atlas from ${sourceOf(a.meta)}`, label: fmtObsDate(a.x[o.i], a.meta.freq), value: fmtSeriesValue(a.meta, a.v[o.i]) };
 }
 
 /** The value at one day (lookup by day, or the chart cursor): see observationAt for the rules. */
@@ -1312,15 +1372,17 @@ function windowStats(fs: LoadedSeries, win: Win) {
 }
 
 /** What each charted price measures and when that changed, read from the source's own description. */
-function BasisBlock({ data, colors }: { data: LoadedSeries[]; colors: string[] }) {
-  if (!data.some((d) => d.meta.basis || d.meta.breaks?.length || d.meta.annual?.length || d.meta.est?.length)) return null;
+function BasisBlock({ data, colors, avg }: { data: LoadedSeries[]; colors: string[]; avg: boolean }) {
+  const noted = data.some((d) => d.meta.basis || d.meta.breaks?.length || d.meta.annual?.length || d.meta.est?.length);
+  if (!noted && !avg) return null;
   return (
     <div class="pd-basis" aria-label="What each price measures">
       <div class="pd-read-head">
         <span>What the price measures</span>
       </div>
-      <div class="pd-bs-key">Thin lines on the chart mark a change of basis, grey bands years whose twelve monthly values are identical, amber bands months the source estimates: hover them.</div>
-      {data.map((d, i) => {
+      {noted && <div class="pd-bs-key">Thin lines on the chart mark a change of basis, grey bands years whose twelve monthly values are identical, amber bands months the source estimates: hover them.</div>}
+      {avg && <div class="pd-bs-key">The dashed line is the {AVG_DEFINITION}.</div>}
+      {noted && data.map((d, i) => {
         const m = d.meta;
         const mf = monthlyFrom(m);
         const inner = (m.annual ?? []).filter((r) => !(mf != null && r[0] === Number(m.start.slice(0, 4))));

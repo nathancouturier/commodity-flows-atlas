@@ -14,10 +14,11 @@ export interface PriceDrawerState {
   date?: string;
   /** the period to show, seconds [from, to] (an address carries it) */
   range?: [number, number];
-  /** index to 100 / real prices / log scale on or off (an address carries them; an open request that leaves them out keeps the drawer's own) */
+  /** index to 100 / real prices / log scale / 12-month average on or off (an address carries them; an open request that leaves them out keeps the drawer's own) */
   index?: boolean;
   real?: boolean;
   log?: boolean;
+  avg?: boolean;
   /** the unit chosen for a series: `{ 'copper-m': 'lb' }` (an address carries it; an open request that leaves it out keeps the drawer's own) */
   units?: Record<string, string>;
   /** changes on every open request so the drawer re-applies identical requests */
@@ -31,6 +32,7 @@ export interface PriceView {
   index: boolean;
   real: boolean;
   log: boolean;
+  avg: boolean;
   /** the units in force (a conversion that is applied: none while Real prices is on) */
   units: Record<string, string>;
 }
@@ -73,7 +75,7 @@ const isoDay = (t: number): string => new Date(t * 1000).toISOString().slice(0, 
 /**
  * Price explorer part of a link: `p=<series>[,<series>...]` (empty = the commodity's own series) opens it, with `pr=<from>_<to>`
  * (the period shown, two dates), `pd=<date>` (the date looked up: 2008, 2008-Q3, 2008-03, 2008-03-14), `pf=` (`i` index to 100,
- * `r` real prices, `l` log scale) and `pu=` (the unit of a series: `copper-m.lb`). Null when the link has no `p`. Series ids are checked against the price index by the drawer.
+ * `r` real prices, `l` log scale, `a` 12-month average) and `pu=` (the unit of a series: `copper-m.lb`). Null when the link has no `p`. Series ids are checked against the price index by the drawer.
  */
 export function parsePriceParams(p: URLSearchParams): PriceDrawerState | null {
   const raw = p.get('p');
@@ -90,16 +92,17 @@ export function parsePriceParams(p: URLSearchParams): PriceDrawerState | null {
     index: flags.includes('i'),
     real: flags.includes('r'),
     log: flags.includes('l'),
+    avg: flags.includes('a'),
     units: unitsFromParam(p.get('pu')),
   };
 }
 
-/** The writer of the same: the series, then what the drawer has settled on (`v`); the flags come in the order i, r, l, and none when none is set. */
+/** The writer of the same: the series, then what the drawer has settled on (`v`); the flags come in the order i, r, l, a, and none when none is set. */
 export function writePriceParams(p: URLSearchParams, series: string[], v: PriceView | null): void {
   p.set('p', series.join(','));
   if (v?.range) p.set('pr', `${isoDay(v.range[0])}_${isoDay(v.range[1])}`);
   if (v?.date) p.set('pd', v.date);
-  const flags = (v?.index ? 'i' : '') + (v?.real ? 'r' : '') + (v?.log ? 'l' : '');
+  const flags = (v?.index ? 'i' : '') + (v?.real ? 'r' : '') + (v?.log ? 'l' : '') + (v?.avg ? 'a' : '');
   if (flags) p.set('pf', flags);
   const pu = v ? unitsToParam(v.units ?? {}, series) : '';
   if (pu) p.set('pu', pu);

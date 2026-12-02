@@ -274,7 +274,7 @@ test('the words of a converted figure: the chip, the source line, the readout an
   assert.match(drawer, /convTitle\(d\.meta\.conv\)/, 'the chip');
   assert.match(drawer, /converted by the Atlas from \$\{d\.meta\.conv\.from\} \(\$\{d\.meta\.conv\.text\}\)/, 'the source line');
   assert.match(drawer, /sourceLabel\(m\.s\) \+ \(m\.conv \? ` · \$\{convLabel\(m\.conv\)\}` : ''\)/, 'one source text for the readout, the lookup and the statistics');
-  assert.equal((drawer.match(/sourceOf\(/g) ?? []).length, 3, 'the readout rows, the head of the statistics and the statistics of several series');
+  assert.equal((drawer.match(/sourceOf\(/g) ?? []).length, 4, 'the readout rows, the head of the statistics, the statistics of several series and the row of an average');
   const comp = read('../src/components/PriceUnits.tsx');
   const title = drawer.slice(drawer.indexOf('const unitsTitle'), drawer.indexOf('const meta = priceIndex.value'));
   for (const s of ["'Real prices are in constant 2010 dollars; units apply to nominal series'", "'The unit table could not be loaded'", "'No charted series has another unit'"]) assert.ok(title.includes(s), s);
