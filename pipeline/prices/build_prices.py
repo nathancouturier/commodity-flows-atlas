@@ -63,6 +63,7 @@ import imf_pcps as IMF  # noqa: E402
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "data", "prices")
 ANNUAL_XLSX = os.path.join(ROOT, "raw", "worldbank", "CMO-Historical-Data-Annual.xlsx")
+PINK_XLSX = os.path.join(ROOT, "raw", "worldbank", "CMO-Historical-Data-Monthly.xlsx")
 
 # Pink Sheet column header (without asterisks and surrounding spaces) -> (series id, commodity id, display name, unit)
 PINK = {
@@ -520,14 +521,33 @@ class Pink:
                     out[j] = f"{out[j]} {norm(c)}" if j in out else norm(c)
         return out
 
-    def column(self, j, rows=None):
+    def column(self, j, rows=None, zero_is_gap=False):
         """[(month 'YYYY-MM', value or None)] of column j of the given rows (default: Monthly Prices), with the empty
-        ends trimmed."""
+        ends trimmed. `zero_is_gap`: a 0 is a month without a quotation (the sheet of prices writes 0 where it has none, as it
+        writes an error value or "..."): it is read as a missing value. Only the price columns ask for it; an index may be 0."""
         vals = [(r[0].strip().replace("M", "-"), num(r[j]) if j < len(r) else None) for r in (self.data if rows is None else rows)]
+        if zero_is_gap:
+            vals = [(mo, None if x == 0 else x) for mo, x in vals]
         ok = [i for i, (_, x) in enumerate(vals) if x is not None]
         if not ok:
             return []
         return vals[ok[0]: ok[-1] + 1]
+
+    def price_gaps(self, j):
+        """[(month, "zero" or "error")] of the months inside column j (the empty ends are not inside) that the sheet of prices leaves
+        without a quotation by a 0 or by an error value ("#VALUE!"), which the series holds as missing values. A month of "..." is
+        not listed: that is how the sheet says it has no figure."""
+        cell = {r[0].strip().replace("M", "-"): (r[j] if j < len(r) else None) for r in self.data}
+        out = []
+        for mo, x in self.column(j, zero_is_gap=True):
+            raw = cell[mo]
+            if x is not None:
+                continue
+            if isinstance(raw, str) and raw.strip().startswith("#"):
+                out.append((mo, "error"))
+            elif num(raw) == 0:
+                out.append((mo, "zero"))
+        return out
 
 
 def basis_note(basis_text, clauses):
@@ -540,6 +560,50 @@ def basis_note(basis_text, clauses):
         note += (f" The dates in the source overlap: {quoted}. The atlas draws no break from the clause that starts inside another"
                  " period and does not chain them.")
     return note
+
+
+NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+
+
+def months_word(months):
+    """'August 1988, June 1989 and February to June 2008': the months ('YYYY-MM', ascending) in runs of consecutive months."""
+    runs = []
+    for mo in months:
+        n = int(mo[:4]) * 12 + int(mo[5:7])
+        if runs and runs[-1][1] == n - 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+
+    def name(n):
+        y, m = divmod(n - 1, 12)
+        return y, B.MONTHS[m]
+
+    words = []
+    for a, b in runs:
+        (ya, ma), (yb, mb) = name(a), name(b)
+        if a == b:
+            words.append(f"{ma} {ya}")
+        elif ya == yb:
+            words.append(f"{ma} to {mb} {ya}")
+        else:
+            words.append(f"{ma} {ya} to {mb} {yb}")
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def gaps_sentence(gaps):
+    """What the series says of the months its column of the sheet leaves without a quotation by a 0 or an error value ([(month, "zero" or
+    "error")], see Pink.price_gaps); "" when there is none. The months and the counts are those found, none is typed."""
+    if not gaps:
+        return ""
+    kinds = [k for _, k in gaps]
+    parts = []
+    for kind, one, many in (("error", "an error value", "error values"), ("zero", "a zero", "zeros")):
+        n = kinds.count(kind)
+        if n:
+            parts.append(one if n == 1 else f"{NUMBER_WORDS[n] if n < len(NUMBER_WORDS) else n} {many}")
+    return (f"The World Bank's workbook gives no price for {months_word([mo for mo, _ in gaps])} ({' and '.join(parts)} in its sheet): "
+            "shown as no value.")
 
 
 def contract_split(desc_row):
@@ -585,7 +649,7 @@ def pink_series(p, today=None):
     out = []
     note = p.updated
     for col, (sid, k, name, unit) in PINK.items():
-        vals = p.column(p.header[col])
+        vals = p.column(p.header[col], zero_is_gap=True)
         if not vals:
             raise BuildError(f"column '{col}' has no values")
         prefix = PINK_DESC[col]
@@ -606,7 +670,8 @@ def pink_series(p, today=None):
             first = vals[0][0]
         v = [x for _, x in vals]
         doc = {"id": sid, "freq": "M", "start": first, "v": v}
-        meta = meta_of(sid, k, name, unit, "M", "wb-pink", first, last, note=note, basis=basis_note(basis_text, clauses),
+        gaps = gaps_sentence([g for g in p.price_gaps(p.header[col]) if g[0] >= first])
+        meta = meta_of(sid, k, name, unit, "M", "wb-pink", first, last, note=note, basis=" ".join(t for t in (basis_note(basis_text, clauses), gaps) if t),
                        breaks=breaks, annual=annual_runs(first, v), est=[[a, b] for a, b in est if a >= first])
         out.append((doc, meta))
     cols = {label: j for j, label in p.index_headers().items()}
@@ -780,7 +845,7 @@ def usgs_series(path, only=None):
 
 METCOAL_PRICE_FILE = os.path.join(ROOT, "pipeline", "cache", "metcoal_price.json")
 METCOAL_PRICE_ID = "eia-metcoal-export-a"
-METCOAL_PRICE_NAME = "Metallurgical coal, US export price"
+METCOAL_PRICE_NAME = "Metallurgical coal, US export unit value"  # the EIA titles the series an export price: its title is quoted in the basis
 METCOAL_PRICE_UNIT = "USD/short ton"  # the file's "$/short ton": the extractor stops on any other units
 
 
@@ -803,7 +868,7 @@ def metcoal_price_series(cache=None):
     doc = {"id": METCOAL_PRICE_ID, "freq": "A", "start": cache["start"], "v": [cache["years"][str(y)] for y in years]}
     meta = meta_of(METCOAL_PRICE_ID, "met-coal", METCOAL_PRICE_NAME, METCOAL_PRICE_UNIT, "A", cache["source"], cache["start"], cache["end"],
                    note=f"EIA: \"{cache['preliminary']}\" \"{cache['final_by']}\"",
-                   basis=f"EIA series {cache['series']}: {cache['name']} ({cache['units']}). The EIA's definition: \"{d['text']}\" ({d['in']}, {d['page']}, read {d['read']}). "
+                   basis=f"EIA series {cache['series']}, which the EIA titles \"{cache['name']}\" ({cache['units']}). The EIA's definition: \"{d['text']}\" ({d['in']}, {d['page']}, read {d['read']}). "
                          f"Exports as declared to the U.S. Census Bureau ({cache['report']}). It covers all destinations and terminals together: no grade and no contract.",
                    est=[[f"{cache['end']}-01", f"{cache['end']}-12"]])
     return [(doc, meta)]
@@ -1182,7 +1247,7 @@ def finish_index(metas, places=None):
 
 # source id -> (ids of the series the source's reader can build, reader). The ids come from the builder's own tables and need no input; the
 # reader takes the ids wanted and returns [(doc, meta)] of those series only, opening no other series' input. A source is added by one line.
-# The Pink Sheet is not a reader of this mode.
+# The Pink Sheet's monthly workbook is a reader for the series of its sheet "Monthly Prices" and "Monthly Indices", not for the real prices (annual workbook).
 EIA_DIR = os.path.join(ROOT, "raw", "eia-spot")
 USGS_DIR = os.path.join(ROOT, "raw", "usgs")
 BLS_IDS = {"freight-ppi-m"}
@@ -1210,6 +1275,16 @@ def only_bls(want):
     return [(d, m) for d, m in FI.bls_series(meta_of=meta_of) if m["id"] in want]
 
 
+def only_pink(want):
+    if not os.path.exists(PINK_XLSX):
+        raise OnlyError(f"no {os.path.relpath(PINK_XLSX, ROOT)} for {', '.join(sorted(want))}")
+    p = Pink(PINK_XLSX)
+    problems = p.check()
+    if problems:
+        raise OnlyError("the Pink Sheet does not have the expected shape: " + "; ".join(problems[:6]))
+    return [(d, m) for d, m in pink_series(p) if m["id"] in want]
+
+
 def only_imf(want):
     return [(d, m) for d, m in IMF.series(meta_of) if m["id"] in want]
 
@@ -1222,6 +1297,7 @@ def only_metcoal(want):
 
 
 ONLY_READERS = {
+    "wb-pink": (lambda: {v[0] for v in PINK.values()} | {v[0] for v in INDEX_SERIES.values()}, only_pink),
     "eia-spot": (lambda: {v[0] for v in EIA.values()}, only_eia),
     "usgs-mcs": (lambda: {r[0] for r in USGS_PRICES}, only_usgs),
     "bls": (lambda: set(BLS_IDS), only_bls),
@@ -1294,6 +1370,12 @@ def only_mode(ids, out_dir=None, readers=None):
         if not prepare(doc, meta):
             raise OnlyError(f"{doc['id']}: the series fails validation")
     named = {m["id"] for _, m in produced}
+    published = {m["id"]: m for m in old}
+    for _, meta in produced:
+        before = published.get(meta["id"])
+        # a daily or monthly series is rebuilt from a download that the weekly job renews: a copy kept on a machine can end before the index does
+        if before and meta["freq"] in ("D", "M") and meta["end"] < before["end"]:
+            raise OnlyError(f"{meta['id']}: its input ends {meta['end']}, before the published series, which ends {before['end']} (the input is older than the index)")
     merged = [json.loads(_dumps(m)) for m in old if m["id"] not in named] + [m for _, m in produced]
     finish_index(merged)
     bad = untouched_changes(old, merged, named)

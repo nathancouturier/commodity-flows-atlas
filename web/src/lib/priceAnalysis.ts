@@ -75,6 +75,23 @@ export function movingAverage12(x: number[], v: (number | null)[], freq: 'D' | '
 }
 
 /**
+ * The stretches of a monthly series over which its line is not drawn, as the chart takes them ([last point before, first point after], in
+ * seconds): every month, or run of months, that has no value between two observations. A month the source gives no quotation for is
+ * not a value and nothing is interpolated over it (a daily series has the same rule over more than a week, GAP_DAYS in lib/prices.ts).
+ * The months are stamped on the first of the month: two consecutive ones are at most 31 days apart.
+ */
+export function monthGapsOf(x: number[], v: (number | null)[]): [number, number][] {
+  const out: [number, number][] = [];
+  let prev = -1;
+  for (let i = 0; i < x.length; i++) {
+    if (v[i] == null) continue;
+    if (prev >= 0 && x[i] - x[prev] > 31 * DAY_S) out.push([x[prev], x[i]]);
+    prev = i;
+  }
+  return out;
+}
+
+/**
  * The stretches over which the average's line is not drawn, as the chart takes them ([last point before, first point after], in
  * seconds): the stretches of the series itself (`base`: a daily series' own gaps) and every run of points between two averages that
  * has none, so that the line stops at a hole and is never joined across it. Sorted, overlaps merged.

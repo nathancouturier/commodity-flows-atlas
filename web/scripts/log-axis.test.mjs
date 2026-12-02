@@ -44,9 +44,10 @@ test('canLog on the published series follows the smallest value of each file', (
     assert.equal(canLog(f.v), lo > 0, `${id}: smallest value ${lo}`);
     if (lo <= 0) refused.push(id);
   }
-  // the four the switch exists to refuse: a price that went negative, a price recorded as zero, two deviations
-  for (const id of ['wti-d', 'rice-thai25-m', 'gscpi-m', 'igrea-m']) assert.ok(refused.includes(id), `${id} is refused`);
-  for (const id of ['brent-m', 'copper-m']) assert.ok(!refused.includes(id), `${id} is accepted`);
+  // the three the switch exists to refuse: a price that went negative, two deviations
+  for (const id of ['wti-d', 'gscpi-m', 'igrea-m']) assert.ok(refused.includes(id), `${id} is refused`);
+  // a price that the source records as zero where it has none is a missing value in its file (METHODOLOGY section 7): the switch is offered again
+  for (const id of ['rice-thai25-m', 'brent-m', 'copper-m']) assert.ok(!refused.includes(id), `${id} is accepted`);
 });
 
 test('canLog looks at the whole series, never at a window of it', () => {

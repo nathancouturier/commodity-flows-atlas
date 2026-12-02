@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { AVG_DAYS, AVG_DEFINITION, AVG_LABEL, AVG_MIN_QUOTES, AVG_MONTHS, AVG_SUFFIX, AVG_NOT_ANNUAL, SEASON_FEW, SEASON_GAPS, SEASON_LABEL, SEASON_MEASURE, SEASON_MIN_QUOTES, SEASON_MIN_YEARS, SEASON_NONE, SEASON_NOT_ANNUAL, SEASON_NOT_DEVIATION, SEASON_ZERO, VOL_DAILY_PERIODS, VOL_LABEL, VOL_MAX_GAP_DAYS, VOL_MIN_RETURNS, VOL_MONTHLY_PERIODS, VOL_NOTE_FEW, VOL_NOTE_NONE, VOL_NOTE_ZERO, VOL_TITLE, VOL_UNIT, averageGaps, averageOf, fmtVolatility, movingAverage12, seasonalPattern, seasonalReading, volatility, volatilityOf } from '../src/lib/priceAnalysis.ts';
+import { AVG_DAYS, AVG_DEFINITION, AVG_LABEL, AVG_MIN_QUOTES, AVG_MONTHS, AVG_SUFFIX, AVG_NOT_ANNUAL, SEASON_FEW, SEASON_GAPS, SEASON_LABEL, SEASON_MEASURE, SEASON_MIN_QUOTES, SEASON_MIN_YEARS, SEASON_NONE, SEASON_NOT_ANNUAL, SEASON_NOT_DEVIATION, SEASON_ZERO, VOL_DAILY_PERIODS, VOL_LABEL, VOL_MAX_GAP_DAYS, VOL_MIN_RETURNS, VOL_MONTHLY_PERIODS, VOL_NOTE_FEW, VOL_NOTE_NONE, VOL_NOTE_ZERO, VOL_TITLE, VOL_UNIT, averageGaps, averageOf, fmtVolatility, monthGapsOf, movingAverage12, seasonalPattern, seasonalReading, volatility, volatilityOf } from '../src/lib/priceAnalysis.ts';
 import { AVERAGE_DASH, isDashed } from '../src/lib/palette.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -123,6 +123,35 @@ test('averageGaps: the line stops where an average is missing between two averag
   // the series' own gaps are kept, sorted and merged with the others
   assert.deepEqual(averageGaps(x, [1, 2, 3, 4, 5, 6, 7, 8], [[6, 8], [2, 3]]), [[2, 3], [6, 8]]);
   assert.deepEqual(averageGaps(x, [1, null, 2, 3, 4, 5, 6, 7], [[2, 4]]), [[1, 4]], 'overlapping gaps are one');
+});
+
+test('monthGapsOf: a month without a value between two observations is a stretch the line is not drawn over, a start or an end without values is not', () => {
+  const x = months(8);
+  assert.deepEqual(monthGapsOf(x, [1, 2, 3, 4, 5, 6, 7, 8]), [], 'no hole, no gap');
+  assert.deepEqual(monthGapsOf(x, [null, 2, 3, 4, 5, 6, null, null]), [], 'the ends are not gaps');
+  assert.deepEqual(monthGapsOf(x, [1, null, 3, 4, 5, 6, 7, 8]), [[x[0], x[2]]], 'one month');
+  assert.deepEqual(monthGapsOf(x, [1, null, null, null, 5, null, 7, 8]), [[x[0], x[4]], [x[4], x[6]]], 'a run of months, then a lone month: the point between them is alone');
+  // the months of a year are 28 to 31 days apart: none is taken for a hole
+  const year = Array.from({ length: 36 }, (_, i) => month(2019, i));
+  assert.deepEqual(monthGapsOf(year, year.map((_, i) => i)), []);
+});
+
+test('monthGapsOf on the published rice file: its gaps are the months the workbook gives no price for', () => {
+  const { x, v } = loadFile('rice-thai25-m');
+  const g = monthGapsOf(x, v);
+  const holes = v.map((q, i) => (q == null ? i : -1)).filter((i) => i >= 0);
+  assert.ok(holes.length > 0);
+  // every missing month lies inside exactly one gap, and no gap holds a month with a value
+  for (const h of holes) assert.equal(g.filter(([a, b]) => x[h] > a && x[h] < b).length, 1, `index ${h}`);
+  for (const [a, b] of g) for (let i = 0; i < x.length; i++) if (x[i] > a && x[i] < b) assert.equal(v[i], null);
+  // 2008: February to June is one stretch from January to July
+  assert.ok(g.some(([a, b]) => a === month(2008, 0) && b === month(2008, 6)), 'January to July 2008');
+});
+
+test('the drawer reads the monthly gaps where it reads the daily ones, and the loaders set them', () => {
+  const prices = read('../src/lib/prices.ts');
+  assert.equal((prices.match(/monthGapsOf\(/g) ?? []).length, 2, 'both loaders (a file and a spread) set the gaps of a monthly series');
+  assert.match(read('../src/components/PriceDrawer.tsx'), /d\.meta\.freq === 'M' \? 'with a month that has no value'/);
 });
 
 test('averageOf: the same timestamps and meta, a name that says what it is, the gaps of the series and of the average', () => {

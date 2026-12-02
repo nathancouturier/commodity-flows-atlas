@@ -71,6 +71,19 @@ ok('a deviation series is checked on its shape only: a real month that moved by 
   // without its unit the same month is a refused move: the unit is what exempts it
   assert.equal(comparePrice('prices/igrea-m.json', igrea([40.1, 52.3, 54.158143]), igrea([40.1, 52.3, 54.158143, 6.208315])).length, 1);
 });
+ok('a zero of the last commit that is now a missing value is not a lost value for a price, and is for a deviation; a real value that goes missing is refused', () => {
+  // Thai 25% rice, March to June 2008: the workbook wrote 0 for months without a quotation, the series now holds missing values there
+  const before = monthly([10, 0, 0, 11, 12]);
+  const after = monthly([10, null, null, 11, 12]);
+  assert.deepEqual(comparePrice('prices/x-m.json', before, after, 'USD/t'), []);
+  assert.deepEqual(comparePrice('prices/x-m.json', before, after), []);
+  const dev = comparePrice('prices/igrea-m.json', igrea([40.1, 0, 54.158143]), igrea([40.1, null, 54.158143]), '% deviation from trend');
+  assert.ok(dev.some((x) => /1 value\(s\) of the last commit are missing \(from 2021-11/.test(x)), dev.join('\n'));
+  const real = comparePrice('prices/x-m.json', monthly([10, 11, 12, 13, 14]), monthly([10, null, null, 13, 14]), 'USD/t');
+  assert.ok(real.some((x) => /2 value\(s\) of the last commit are missing/.test(x)), real.join('\n'));
+  // a zero that stays, or comes back as a value, is no problem of shape either
+  assert.deepEqual(comparePrice('prices/x-m.json', before, before, 'USD/t'), []);
+});
 ok('a deviation series that lost a month, or whose frequency changed, is refused', () => {
   const unit = '% deviation from trend';
   const p = comparePrice('prices/igrea-m.json', igrea([40.1, 52.3, 54.158143]), igrea([40.1, 52.3]), unit);

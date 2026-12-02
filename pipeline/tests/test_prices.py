@@ -336,10 +336,12 @@ def index_value(label, m):
     return 90000.0 + 1000.0 * (known.index(label) if label in known else len(known)) + m * 0.01
 
 
-def workbook(path, header_overrides=None, drop_description=None, index_order=None, index_months=None, index_title=None):
+def workbook(path, header_overrides=None, drop_description=None, index_order=None, index_months=None, index_title=None, cells=None):
     """A minimal Pink Sheet workbook with every mapped column, description row and index column. Every column of
     every sheet holds its own numbers, so a series read from the wrong column or the wrong sheet is seen. The header
-    of Monthly Indices is spread over four rows, as in the real workbook (a column is named by the text above it)."""
+    of Monthly Indices is spread over four rows, as in the real workbook (a column is named by the text above it).
+    `cells` puts what it holds in a cell instead: {(sheet, column label, month number counted from 1960M01): content}."""
+    cells = cells or {}
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Monthly Prices"
@@ -354,7 +356,8 @@ def workbook(path, header_overrides=None, drop_description=None, index_order=Non
     for y in range(1960, 2027):
         for m in range(1, 13):
             # iron ore repeats one value over the twelve months of a year, as its contract years do in the sheet
-            ws.append([f"{y}M{m:02d}"] + [price_value(j, n // 12 * 12 if cols[j] == "Iron ore, cfr spot" else n) for j in range(len(cols))])
+            ws.append([f"{y}M{m:02d}"] + [cells.get(("Monthly Prices", cols[j], n), price_value(j, n // 12 * 12 if cols[j] == "Iron ore, cfr spot" else n))
+                                           for j in range(len(cols))])
             n += 1
     wi = wb.create_sheet("Monthly Indices")
     labels = list(index_order or P.INDEX_SERIES)
@@ -368,7 +371,7 @@ def workbook(path, header_overrides=None, drop_description=None, index_order=Non
     for y in range(1960, 2027):
         for m in range(1, 13):
             if index_months is None or n < index_months:
-                wi.append([f"{y}M{m:02d}"] + [index_value(label, n) for label in labels])
+                wi.append([f"{y}M{m:02d}"] + [cells.get(("Monthly Indices", label, n), index_value(label, n)) for label in labels])
             n += 1
     wd = wb.create_sheet("Description")
     rows = list(P.PINK_DESC.values()) + [P.IRON_ORE_ROW]
@@ -763,6 +766,152 @@ class IndexColumnsAreRead(unittest.TestCase):
                 self.assertAlmostEqual(sum(base) / 12, 100.0, delta=0.5, msg=m["id"])
         muv = jload("muv-a.json")
         self.assertEqual(muv["v"][2010 - int(muv["start"])], 100)
+
+
+def month_number(y, m):
+    return (y - 1960) * 12 + m - 1
+
+
+RICE25 = "Rice, Thai 25%"
+
+
+class ZeroIsNoQuotation(unittest.TestCase):
+    """The sheet of prices writes 0 (or an error value) where it has no quotation: such a month is a missing value, and the series says so."""
+
+    def cells(self, errors=(), zeros=(), dots=()):
+        c = {("Monthly Prices", RICE25, month_number(*ym)): "#VALUE!" for ym in errors}
+        c.update({("Monthly Prices", RICE25, month_number(*ym)): 0 for ym in zeros})
+        c.update({("Monthly Prices", RICE25, month_number(*ym)): "\u2026" for ym in dots})
+        return c
+
+    def built(self, cells=None):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "w.xlsx")
+            workbook(path, cells=cells)
+            p = P.Pink(path)
+            self.assertEqual(p.check(), [])
+            return {m["id"]: (doc, m) for doc, m in P.pink_series(p)}
+
+    def feb_to_june_2008(self):
+        return self.cells(errors=[(2008, 2)], zeros=[(2008, m) for m in range(3, 7)])
+
+    def test_a_zero_and_an_error_value_are_months_without_a_value_and_nothing_else_moves(self):
+        doc, meta = self.built(self.feb_to_june_2008())["rice-thai25-m"]
+        j = list(P.PINK).index(RICE25)
+        # the file has a month for every month of the sheet: the five stay in their place, empty
+        self.assertEqual((doc["start"], len(doc["v"]), meta["end"]), ("1960-01", 67 * 12, "2026-12"))
+        for m in range(1, 13):
+            i = month_number(2008, m)
+            want = None if 2 <= m <= 6 else price_value(j, i)
+            self.assertEqual(doc["v"][i], want, f"2008-{m:02d}")
+        self.assertEqual(len([v for v in doc["v"] if v is None]), 5)
+        self.assertFalse([v for v in doc["v"] if v is not None and v <= 0])
+
+    def test_the_basis_says_which_months_the_workbook_gives_no_price_for(self):
+        plain = self.built()["rice-thai25-m"][1]["basis"]
+        basis = self.built(self.feb_to_june_2008())["rice-thai25-m"][1]["basis"]
+        self.assertNotIn("gives no price", plain)
+        self.assertEqual(basis, plain + " The World Bank's workbook gives no price for February to June 2008 (an error value and four zeros in its sheet): shown as no value.")
+
+    def test_the_months_and_the_counts_are_the_ones_found(self):
+        cells = self.cells(errors=[(1988, 8), (1989, 6)], zeros=[(2008, 12), (2009, 1), (2009, 2), (2012, 5)])
+        basis = self.built(cells)["rice-thai25-m"][1]["basis"]
+        self.assertTrue(basis.endswith("The World Bank's workbook gives no price for August 1988, June 1989, December 2008 to February 2009 and May 2012 "
+                                       "(two error values and four zeros in its sheet): shown as no value."), basis)
+        one = self.built(self.cells(zeros=[(2010, 7)]))["rice-thai25-m"][1]["basis"]
+        self.assertTrue(one.endswith("gives no price for July 2010 (a zero in its sheet): shown as no value."), one)
+
+    def test_no_other_series_changes(self):
+        base, new = self.built(), self.built(self.feb_to_june_2008())
+        self.assertEqual(sorted(base), sorted(new))
+        for sid in base:
+            if sid != "rice-thai25-m":
+                self.assertEqual(json.dumps(base[sid]), json.dumps(new[sid]), sid)
+
+    def test_a_zero_at_an_end_of_the_column_is_not_in_the_series_and_is_not_a_gap(self):
+        n = 67 * 12
+        cells = {("Monthly Prices", RICE25, 0): 0, ("Monthly Prices", RICE25, 1): 0, ("Monthly Prices", RICE25, n - 1): 0}
+        doc, meta = self.built(cells)["rice-thai25-m"]
+        self.assertEqual((doc["start"], meta["end"], len(doc["v"])), ("1960-03", "2026-11", n - 3))
+        self.assertNotIn("gives no price", meta["basis"])
+        self.assertNotIn(None, doc["v"])
+
+    def test_a_cell_the_sheet_marks_not_available_is_a_missing_value_and_is_not_said_to_be_an_error_or_a_zero(self):
+        doc, meta = self.built(self.cells(dots=[(2000, 3)]))["rice-thai25-m"]
+        self.assertIsNone(doc["v"][month_number(2000, 3)])
+        self.assertNotIn("gives no price", meta["basis"])
+
+    def test_an_index_may_be_zero(self):
+        i = month_number(2001, 5)
+        doc, meta = self.built({("Monthly Indices", "Agriculture", i): 0})["idx-agriculture-m"]
+        self.assertEqual(doc["v"][i], 0)
+        self.assertNotIn("gives no price", meta["basis"])
+
+    def test_months_are_worded_in_runs(self):
+        self.assertEqual(P.months_word(["2008-02"]), "February 2008")
+        self.assertEqual(P.months_word(["2008-02", "2008-03", "2008-04"]), "February to April 2008")
+        self.assertEqual(P.months_word(["2008-11", "2008-12", "2009-01"]), "November 2008 to January 2009")
+        self.assertEqual(P.months_word(["1988-08", "1989-06", "2008-02", "2008-03"]), "August 1988, June 1989 and February to March 2008")
+        self.assertEqual(P.gaps_sentence([]), "")
+        self.assertIn("13 zeros", P.gaps_sentence([(f"2000-{m:02d}", "zero") for m in range(1, 13)] + [("2001-01", "zero")]))
+
+    @staticmethod
+    def read_all(folder):
+        out = {}
+        for n in os.listdir(folder):
+            with open(os.path.join(folder, n), "rb") as f:
+                out[n] = f.read()
+        return out
+
+    def test_only_reads_the_workbook_of_the_series_it_is_given_and_refuses_one_older_than_the_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, out = os.path.join(tmp, "w.xlsx"), os.path.join(tmp, "prices")
+            workbook(path, cells=self.feb_to_june_2008())
+            shutil.copytree(DATA, out)
+            saved = P.PINK_XLSX
+            P.PINK_XLSX = path
+            try:
+                before = self.read_all(out)
+                with open(os.path.join(out, "index.json")) as f:
+                    idx = json.load(f)
+                # the workbook of the test ends in December 2026: put the published entry one month after it and the run refuses
+                mine = next(m for m in idx if m["id"] == "rice-thai25-m")
+                end = mine["end"]
+                mine["end"] = "2027-01"
+                with open(os.path.join(out, "index.json"), "w") as f:
+                    json.dump(idx, f, separators=(",", ":"))
+                with self.assertRaises(P.OnlyError) as e:
+                    P.only_mode(["rice-thai25-m"], out)
+                self.assertIn("before the published series", str(e.exception))
+                mine["end"] = end
+                with open(os.path.join(out, "index.json"), "w") as f:
+                    json.dump(idx, f, separators=(",", ":"))
+                lines = P.only_mode(["rice-thai25-m"], out)
+                after = self.read_all(out)
+            finally:
+                P.PINK_XLSX = saved
+        changed = sorted(n for n in after if before.get(n) != after[n] and n != "index.json")
+        self.assertEqual(changed, ["rice-thai25-m.json"], "the index is the only other file written")
+        doc = json.loads(after["rice-thai25-m.json"])
+        self.assertEqual([i for i, v in enumerate(doc["v"]) if v is None], [month_number(2008, m) for m in range(2, 7)])
+        new = {m["id"]: m for m in json.loads(after["index.json"])}
+        self.assertIn("gives no price for February to June 2008", new["rice-thai25-m"]["basis"])
+        self.assertTrue(lines[-1].startswith(f"{len(new)} entries (1 written"), lines[-1])
+
+
+class WorldBankPricesHoldNoZero(unittest.TestCase):
+    """The published World Bank price series (not the indices, whose values are real at any sign): a month the workbook gives no price for is a missing value,
+    never a 0 or a negative price. It holds in every state the weekly, monthly and yearly jobs leave: they rebuild these files with the same reader."""
+
+    def test_no_value_at_or_below_zero(self):
+        checked = 0
+        for m in jload("index.json"):
+            if m["s"] != "wb-pink" or m["k"] == "index":
+                continue
+            checked += 1
+            low = [v for v in jload(m["id"] + ".json")["v"] if v is not None and v <= 0]
+            self.assertEqual(low, [], f"{m['id']}: a price at or below zero")
+        self.assertGreater(checked, 60)
 
 
 class OpeningSeries(unittest.TestCase):
@@ -1313,6 +1462,15 @@ class KindInThePublishedIndex(unittest.TestCase):
                 want = "unit-value"
             self.assertEqual(m.get("kind"), want, m["id"])
 
+    def test_a_unit_value_is_not_named_a_price_and_an_index_is_named_an_index(self):
+        # the name says what the series is: the source's own title of a series (the EIA calls its export unit value an export price) is in its basis, in quotation marks
+        for m in jload("index.json"):
+            if m.get("kind") == "unit-value":
+                self.assertNotRegex(m["name"], r"(?i)\bprices?\b", m["id"])
+                self.assertIn("unit value", m["name"].lower(), m["id"])
+            elif m.get("kind") == "index":
+                self.assertRegex(m["name"], r"(?i)\bindex\b", m["id"])
+
     def test_the_unit_values_are_found_by_their_text_and_there_are_some(self):
         found = [m["id"] for m in jload("index.json") if unit_value_by_the_tests_rule(m)]
         self.assertTrue(found)
@@ -1662,14 +1820,16 @@ class OnlyMode(unittest.TestCase):
         finally:
             P.FI.bls_series = saved_fi
 
-    def test_every_reader_names_ids_without_reading_anything_and_none_is_the_pink_sheet(self):
-        self.assertEqual(sorted(P.ONLY_READERS), ["bls", "eia-coal", "eia-spot", "imf-pcps", "usgs-mcs"])
+    def test_every_reader_names_ids_without_reading_anything_and_only_the_pink_sheet_reader_names_its_series(self):
+        self.assertEqual(sorted(P.ONLY_READERS), ["bls", "eia-coal", "eia-spot", "imf-pcps", "usgs-mcs", "wb-pink"])
         for src, (known, reader) in P.ONLY_READERS.items():
             self.assertTrue(known(), src)
             self.assertTrue(callable(reader))
-        pink = {v[0] for v in P.PINK.values()}
-        for known, _ in P.ONLY_READERS.values():
-            self.assertFalse(known() & pink)
+        pink = {v[0] for v in P.PINK.values()} | {v[0] for v in P.INDEX_SERIES.values()}
+        self.assertEqual(P.ONLY_READERS["wb-pink"][0](), pink)
+        for src, (known, _) in P.ONLY_READERS.items():
+            if src != "wb-pink":
+                self.assertFalse(known() & pink, src)
         # the ids the table names are the builder's own tables
         self.assertEqual(P.ONLY_READERS["eia-spot"][0](), {v[0] for v in P.EIA.values()})
         self.assertEqual(P.ONLY_READERS["eia-coal"][0](), {P.METCOAL_PRICE_ID})
@@ -1795,6 +1955,7 @@ class MetcoalExportPrice(unittest.TestCase):
         with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
             self.assertIn(e["s"], {x["id"] for x in json.load(f)})
         self.assertEqual(e["name"], P.METCOAL_PRICE_NAME)
+        self.assertEqual(e["name"], "Metallurgical coal, US export unit value", "the atlas's name; the EIA's title is in the basis")
         self.assertNotIn("average", e["name"].lower())
         self.assertNotIn("realOf", e)
         self.assertNotIn("hidden", e)
@@ -1811,6 +1972,7 @@ class MetcoalExportPrice(unittest.TestCase):
         d = c["definition"]
         for text in (c["series"], c["name"], c["units"], d["text"], d["page"], d["read"], c["report"], "no grade and no contract"):
             self.assertIn(text, e["basis"])
+        self.assertIn(f'which the EIA titles "{c["name"]}" ({c["units"]})', e["basis"], "the EIA's own title of the series, in quotation marks")
         self.assertIn(c["preliminary"], e["note"])
         self.assertIn(c["final_by"], e["note"])
         for word in ("market price", "benchmark", "quote", "public domain"):

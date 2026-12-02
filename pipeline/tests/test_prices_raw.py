@@ -177,8 +177,10 @@ def annual_table(rows):
     return cols, units, data
 
 
-def column_of(data, j, first_col=0):
-    return trim([(r[first_col].strip().replace("M", "-") if isinstance(r[first_col], str) else r[first_col], number(r[j])) for r in data])
+def column_of(data, j, first_col=0, zero_is_gap=False):
+    """The column as [(month, value or None)]; `zero_is_gap`: in the sheet of prices a 0 is a month without a quotation (an error value and "..." are too)."""
+    return trim([(r[first_col].strip().replace("M", "-") if isinstance(r[first_col], str) else r[first_col],
+                  None if zero_is_gap and number(r[j]) == 0 else number(r[j])) for r in data])
 
 
 @unittest.skipUnless(os.path.exists(MONTHLY), "raw/ is not tracked in git: the World Bank monthly workbook is not on this machine, so the series are not proved against it")
@@ -210,7 +212,7 @@ class PinkSheetMonthly(unittest.TestCase):
             with self.subTest(sid):
                 self.assertIn(header, self.cols, f"no column '{header}' in Monthly Prices")
                 j = self.cols[header]
-                expected = column_of(self.data, j)
+                expected = column_of(self.data, j, zero_is_gap=True)
                 if sid == "iron-ore-m":
                     self.assertTrue(any("spot in US dollar/dry ton and contract in US cents/dmtu" in d for d in self.desc))
                     self.assertEqual(self.idx[sid]["unit"], IRON_ORE_UNITS[0])
@@ -218,6 +220,27 @@ class PinkSheetMonthly(unittest.TestCase):
                 else:
                     self.assertEqual(self.idx[sid]["unit"], SHEET_UNIT[self.units[j]], f"{sid}: the sheet's unit is {self.units[j]}")
                 self.same(sid, expected)
+
+    def test_a_month_the_sheet_gives_no_price_for_is_empty_in_the_file_and_the_basis_says_which(self):
+        """A zero or an error value inside a price column is a missing value; the basis names those months (this proof reads the cells itself)."""
+        said = 0
+        for sid, header in PINK_HEADER.items():
+            if sid == "iron-ore-m":
+                continue  # its column also holds the contract years: proved by the test above
+            with self.subTest(sid):
+                j = self.cols[header]
+                col = column_of(self.data, j, zero_is_gap=True)
+                cells = {r[0].strip().replace("M", "-"): r[j] for r in self.data}
+                holes = [m for m, v in col if v is None and (cells[m] == 0 or (isinstance(cells[m], str) and cells[m].strip().startswith("#")))]
+                doc = jload(sid + ".json")
+                for m in holes:
+                    self.assertIsNone(doc["v"][(int(m[:4]) - int(doc["start"][:4])) * 12 + int(m[5:7]) - int(doc["start"][5:7])], f"{sid} {m}")
+                basis = self.idx[sid]["basis"]
+                self.assertEqual("gives no price for" in basis, bool(holes), f"{sid}: the basis says it when the sheet has such a month")
+                if holes:
+                    said += 1
+                    self.assertTrue(basis.endswith("in its sheet): shown as no value."), sid)
+        self.assertGreaterEqual(said, 1, "the series of Thai 25% rice has such months")
 
     def test_iron_ore_contract_years_are_the_annual_price_the_months_repeat(self):
         j = self.cols["Iron ore, cfr spot"]
