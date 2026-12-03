@@ -766,16 +766,17 @@ class TheComparisonOfTheImportsWithTheYearlyFlows(unittest.TestCase):
         out = [r["group"] for r in self.records if r["ratio"] is not None and not lo <= r["ratio"] <= hi]
         self.assertEqual([x["group"] for x in band["groups_outside"]], out)
         for x in band["groups_outside"]:
-            reason = MC.EXCEPTIONS.get(("census-imports", "group", x["group"]))
-            self.assertTrue(reason, f"{x['group']} lies outside the band of the imports with no reason in EXCEPTIONS")
-            self.assertEqual(x["reason"], reason)
-            self.assertNotRegex(reason, r"\b(because|due to|caused|owing)\b", x["group"])
-            self.assertIn("does not establish why", reason)
+            # true in every state: the band moves with each reading, so a group outside it may have no row (the general statement, ``named`` false)
+            row = MC.EXCEPTIONS.get(("census-imports", "group", x["group"]))
+            self.assertEqual((x["named"], x["reason"]), (bool(row), row or MC.general_reason("census-imports", x["side"])), x["group"])
+            self.assertNotRegex(x["reason"], r"\b(because|due to|caused|owing)\b", x["group"])
+            self.assertIn("does not establish why", x["reason"])
+        scope = set(self.part["scope"]["built"]) | {d["group"] for d in self.part["scope"]["dropped"]}
         for key in MC.EXCEPTIONS:
             if key[0] == "census-imports":
-                self.assertIn(key[2], [x["group"] for x in band["groups_outside"]], "an exception that is not outside the band is a stale row")
+                self.assertIn(key[2], scope, "a row of EXCEPTIONS names a group of the scope")
         for x in band["groups_without_ratio"]:
-            self.assertIn("reason", x)
+            self.assertEqual((x["named"], x["reason"]), (False, MC.general_reason("census-imports")), x["group"])
         want = sorted((r["group"], p["p"]) for r in self.records for p in r["pairs"] if p["ratio"] is not None and not lo <= p["ratio"] <= hi)
         self.assertEqual(sorted((x["group"], x["p"]) for x in band["pairs_outside"]), want)
 

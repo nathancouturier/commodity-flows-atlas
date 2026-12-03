@@ -619,14 +619,18 @@ def cache_bytes(cache):
 
 
 def write_cache(cache, csv_path=CACHE_CSV, meta_path=CACHE_META):
+    """Write the two files, each through a temporary file and os.replace (the rows first, the meta last), and only those whose bytes change: a run that
+    is stopped leaves each file whole, never half written."""
     data, meta = cache_bytes(cache)
     for path, blob in ((csv_path, data), (meta_path, meta)):
         if os.path.exists(path):
             with open(path, "rb") as f:
                 if f.read() == blob:
                     continue
-        with open(path, "wb") as f:
+        tmp = path + ".tmp"
+        with open(tmp, "wb") as f:
             f.write(blob)
+        os.replace(tmp, path)
 
 
 # ------------------------------------------------------------------------------------------------------------------ the reference tables

@@ -153,19 +153,48 @@ KT_PER_UNIT = UNIT["eurostat"]["kt_per_unit"]
 MIN_KT_KEPT = 1.0
 
 # The groups and the pairs that lie outside the band of the comparison with the yearly CEPII BACI figures (build_lanes_monthly.py derives the
-# band from the pairs themselves) and that carry a named reason: {(source, kind, key): reason}, kind "group" (key: the group) or "pair"
-# (key: "group:reporter:partner"). The test fails for a group outside the band that has no row here. A reason names a fact that was read,
-# and claims no cause that no page states.
-_BELOW = ("the importers' declarations of the group sum to less than the lower limit of the band times the yearly CEPII BACI figure of the same pairs; "
-          "the atlas does not establish why")
-_ABOVE = ("the exporter's declarations of the group sum to more than the upper limit of the band times the yearly CEPII BACI figure of the same pairs; "
-          "the atlas does not establish why")
-_ABOVE_M = ("the United States' declarations as importer of the group sum to more than the upper limit of the band times the yearly CEPII BACI figure of the same "
-            "pairs; the atlas does not establish why")
-_BELOW_IND = ("India's declarations as importer of the group sum to less than the lower limit of the band times the yearly CEPII BACI figure of the same "
-              "pairs; the atlas does not establish why")
-_ABOVE_IND = ("India's declarations as importer of the group sum to more than the upper limit of the band times the yearly CEPII BACI figure of the same "
-              "pairs; the atlas does not establish why")
+# band from the pairs themselves) and for which the atlas states a fact more than the general one: {(source, kind, key): reason}, kind "group"
+# (key: the group) or "pair" (key: "group:reporter:partner"). The band moves with each reading, so a group can leave it or enter it between two
+# builds: a group outside the band that has no row here gets the general statement of general_reason() in the comparison file, with ``named``
+# false, and is listed at the end of the builder's run and in the note of the step that rebuilt the files. A row here adds a fact that was read
+# (it wins over the general statement) and claims no cause that no page states.
+DECLARANT = {"eurostat": "the importers' declarations of the group", "census": "the exporter's declarations of the group",
+             "census-imports": "the United States' declarations as importer of the group", "comtrade": "India's declarations as importer of the group"}
+SIDE = {"below": "less than the lower limit", "above": "more than the upper limit"}
+
+
+def general_reason(source, side=None):
+    """The statement for a group outside the band (``side`` "below" or "above") or without a ratio (``side`` None) that has no row in EXCEPTIONS: what
+    the comparison read, in words, with no figure and no cause."""
+    who = DECLARANT[source]
+    if side is None:
+        return (f"{who} have no ratio to the yearly CEPII BACI figure of the same pairs: a month of the base year has no declared figure, or the yearly "
+                "figure is nil; the atlas does not establish why")
+    return f"{who} sum to {SIDE[side]} of the band times the yearly CEPII BACI figure of the same pairs; the atlas does not establish why"
+
+
+def unnamed_groups(checks):
+    """[(source, group, side)] of the groups that carry the general statement (``named`` false) in a parsed comparison file
+    (pipeline/cache/monthly_trade_checks.json): outside the band (side "below" or "above") or without a ratio (side None)."""
+    parts = (("eurostat", checks), ("census", checks.get("census")), ("census-imports", checks.get("census_imports")), ("comtrade", checks.get("comtrade")))
+    out = []
+    for source, part in parts:
+        band = (part or {}).get("band") or {}
+        for key in ("groups_outside", "groups_without_ratio"):
+            out += [(source, d["group"], d.get("side")) for d in band.get(key, []) if d.get("named") is False]
+    return out
+
+
+def unnamed_text(unnamed):
+    """The groups of unnamed_groups in one line: "lng (eurostat, below), corn (census, no ratio)"."""
+    return ", ".join(f"{g} ({source}, {side or 'no ratio'})" for source, g, side in unnamed)
+
+
+_BELOW = general_reason("eurostat", "below")
+_ABOVE = general_reason("census", "above")
+_ABOVE_M = general_reason("census-imports", "above")
+_BELOW_IND = general_reason("comtrade", "below")
+_ABOVE_IND = general_reason("comtrade", "above")
 EXCEPTIONS = {
     ("eurostat", "group", "lng"): _BELOW + ". Some of the importers asked for declare no net mass for any month of the base year (their records in monthly_trade_checks.json have no sum)",
     ("eurostat", "group", "coke"): _BELOW,
