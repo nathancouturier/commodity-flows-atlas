@@ -878,7 +878,7 @@ it, so that the tree after a failed build is the tree before the step and the re
 status files. The two sources are recorded as ones that answered (`last_success` is the day of the run, no failure is counted for them, so no issue
 "failing" opens on their account), with the end of the data of the cache that is in the tree and `state.set_aside`, the day of the reading that was set
 aside; the next success of the source takes the mark off. The next run reads again and builds again, even if the reading is the same bytes as the
-cache. A step stopped by the limit of the workflow puts the four files back in the same way (a SIGTERM is turned into an exception, and a SIGKILL
+cache. A step stopped by the limit of the workflow puts the four files back in the same way (a SIGTERM or a SIGINT is turned into an exception, and a SIGKILL
 that comes between two of the replacements leaves rows newer than their meta, which the next run reads again). Rebuild by hand with
 `build_lanes_monthly.py`, which needs no network. The cache is a gzip file written with no time
 stamp and sorted rows, so that an unchanged reading is the same bytes; a refresh rewrites it, and each rewrite adds the size of the file (`ls -l`
@@ -890,11 +890,12 @@ failed their own validation), or `... timed out after <n> s`, each followed by "
 monthly files and the caches are the ones of the last good run, and `data_to` of `customs-comext` and `customs-census` in
 `data/_status/updates.json` stays on the month they hold. The next run reads the sources again and builds again. When it fails a second time with
 the same message, the reading is the cause, not a hiccup: look at the message of the first run and at `data/_status/log.jsonl` (the lines of
-`build-customs-monthly`), then rebuild from the answers by hand on a machine with the repository's environment, where the failure shows in full:
-read the answers once with `.venv/bin/python -I pipeline/trade/fetch_comext.py --live --groups <group>` (and, for the Census files,
-`fetch_census_monthly.py --live`), or run the step on answers saved as `<folder>/<code>.json` with `update_monthly_trade.py --from-file <folder>`
-(no request, no status recorded), then `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` and `node web/scripts/validate-freight.mjs data`
-print the error. Correct the cause (a code that moved in the source's nomenclature, a layout the reader refuses, a file that lost a lane series) and commit `pipeline/cache` and
+`build-customs-monthly`), then rebuild from the answers by hand on a machine with the repository's environment, where the failure shows in full.
+Write the answers into the caches with the readers, which do not build: `.venv/bin/python -I pipeline/trade/fetch_comext.py --live --groups <group>`
+(or `--from-file <folder>` for answers saved as `<folder>/<code>.json`) and, for the Census files, `fetch_census_monthly.py --live` (or `--from-zip <file>`).
+Then `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` and `node web/scripts/validate-freight.mjs data` print the error. Do not use
+`update_monthly_trade.py --from-file <folder>` for this: it runs the whole step, puts the four caches back when its build fails, as a run of the job does,
+and prints only the last line of the failure, so a builder run afterwards is on the old caches and shows nothing. Correct the cause (a code that moved in the source's nomenclature, a layout the reader refuses, a file that lost a lane series) and commit `pipeline/cache` and
 `data/freight/lanes-monthly` together: a cache committed without the files built from it makes the rebuild check fail.
 
 **The band and the groups outside it.** The band of the comparison with the yearly flows is derived again at each build, from the pairs of that
@@ -904,7 +905,8 @@ revision, and each reading takes them again), so a scheduled reading can move a 
 (`pipeline/trade/monthly_codes.py`) when the table has one (`"named": true`), and otherwise the general statement for its side of the band
 (`"named": false`), which says what was compared and that the atlas does not establish why. The builder prints the groups that carry the general
 statement at the end of its run, and the note of the success of `build-customs-monthly` in `data/_status/log.jsonl` (and `state.unnamed` of that source in
-`data/_status/updates.json`) names them. When a note names a group, look at the pair ratios of that group in the checks file: a ratio of a factor of
+`data/_status/updates.json`) names them. They are in those two files only: the build succeeded, so no issue opens, and `data/_status/changes.json` leaves
+out the `build-` sources. When a note names a group, look at the pair ratios of that group in the checks file: a ratio of a factor of
 10, 100 or 1,000 against the yearly flow is a unit or a code read wrong, and the reading is to be corrected by hand (see "Reading a code again by
 hand"). When the ratios are of the order of the others, nothing is wrong with the reading; add a row to `EXCEPTIONS` (the source, `"group"`, the group, a
 sentence that names the fact read and claims no cause) only to say more than the general statement does, and rebuild with `build_lanes_monthly.py`. A row
@@ -970,7 +972,9 @@ with no new workflow and no new cron line.
   date). The next run reads the next four. After the Bureau's annual revision the window is read again over several runs. The Bureau was seen posting again
   every file of the year with a release: if it does so with each release, a run reads the new month and three files posted again for each flow, and the list
   stays as long as the releases of the year go on (at most the months of the year so far less four), then shrinks by four a run after the last release of the
-  year. The page says so for the months that wait ("figures of the file read on" a date), which stays true. Four files a run is what the time of the step allows
+  year. A model of twelve runs that also has the Bureau post again, in June, the twelve months of the year before (an assumption, not an observation) adds
+  those twelve to the list, and they are never read while newer files of the current year are posted again: with four downloads a flow the list holds 2 to 8
+  months of each flow until the spring and then 12 to 17 (with six downloads a flow, 0 to 6 and then 9 to 12; with eight, 0 to 4 and then 2 to 8), so it does not clear. The page says so for the months that wait ("figures of the file read on" a date), which stays true. Four files a run is what the time of the step allows
   with room to spare at the speed of the first load, which is not known for a runner: the first run by hand shows it in the log.
 - **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
   about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow. `customs-census` is recorded for the step (a success when no file was
