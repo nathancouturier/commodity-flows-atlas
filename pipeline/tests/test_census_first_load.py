@@ -631,11 +631,13 @@ class TheComparisonWithTheYearlyFlowsForTheUnitedStates(unittest.TestCase):
         out = [(r["group"]) for r in self.records if r["ratio"] is not None and not lo <= r["ratio"] <= hi]
         self.assertEqual([x["group"] for x in band["groups_outside"]], out)
         for x in band["groups_outside"]:
-            self.assertTrue(MC.EXCEPTIONS.get(("census", "group", x["group"])), f"{x['group']} lies outside the band of the Census with no reason in EXCEPTIONS")
-            self.assertEqual(x["reason"], MC.EXCEPTIONS[("census", "group", x["group"])])
+            # true in every state: the band moves with each reading, so a group outside it may have no row (the general statement, ``named`` false)
+            row = MC.EXCEPTIONS.get(("census", "group", x["group"]))
+            self.assertEqual((x["named"], x["reason"]), (bool(row), row or MC.general_reason("census", x["side"])), x["group"])
+        scope = set(self.checks["scope"]["built"]) | {d["group"] for d in self.checks["scope"]["dropped"]}
         for key in MC.EXCEPTIONS:
             if key[0] == "census":
-                self.assertIn(key[2], [x["group"] for x in band["groups_outside"]], "an exception that is not outside the band is a stale row")
+                self.assertIn(key[2], scope, "a row of EXCEPTIONS names a group of the scope")
         want = sorted((r["group"], p["p"]) for r in self.records for p in r["pairs"] if p["ratio"] is not None and not lo <= p["ratio"] <= hi)
         self.assertEqual(sorted((x["group"], x["p"]) for x in band["pairs_outside"]), want)
 
@@ -644,6 +646,9 @@ class TheComparisonWithTheYearlyFlowsForTheUnitedStates(unittest.TestCase):
             if key[0] == "census":
                 self.assertNotRegex(reason, r"\b(because|due to|caused|owing)\b", key)
                 self.assertIn("does not establish why", reason)
+        for x in self.checks["band"]["groups_outside"] + self.checks["band"]["groups_without_ratio"]:
+            self.assertNotRegex(x["reason"], r"\b(because|due to|caused|owing)\b", x["group"])
+            self.assertIn("does not establish why", x["reason"])
 
     def test_x_is_on_the_series_of_the_pairs_outside_the_band_and_on_no_other(self):
         band = self.checks["band"]
@@ -823,6 +828,7 @@ class TheCensusStep(unittest.TestCase):
         self.addCleanup(self.patch.stop)
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.cache = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
+        self.start_from(stale=())   # the tracked cache lists files posted again and not read again, or not, according to the last scheduled run
         self.latest = max(self.cache.months())
         self.latest_m = max(self.cache.months("M"))
         self.groups, self.bases = CM.groups_and_bases(self.tmp)
@@ -836,17 +842,28 @@ class TheCensusStep(unittest.TestCase):
         names += "".join(f'<a href="/trade/downloads/{m[:4]}/Merch/im_m/IMDB{m[2:4]}{m[5:7]}.ZIP">x</a>' for m in CM.window(last_m or self.latest_m))
         return f"<html>{names}</html>"
 
-    def current_heads(self):
-        """A host whose files are the ones the cache holds: every HEAD answers the Last-Modified the meta records."""
+    def current_heads(self, posted=None):
+        """A host whose files are the ones the cache holds: every HEAD answers the Last-Modified the meta records, except for the files of
+        ``posted`` ({file name: Last-Modified}), which the Bureau has posted again (a dict the caller may change between two runs)."""
         files = self.cache.meta["files"]
+        posted = {} if posted is None else posted
 
         class Host(Hosted):
             def head(inner, url, **kw):
                 inner.calls.append(("head", url, kw))
                 name = CM.file_name(CM.month_of_name(url), CM.flow_of_name(url))
+                if name in posted:
+                    return {"Last-Modified": posted[name], "Content-Length": "1000"}
                 return {"Last-Modified": files[name]["last_modified"] if name in files else "Wed, 02 Dec 2026 00:00:00 GMT", "Content-Length": "1000"}
 
         return Host(self.tmp, listing=self.listing_for(self.latest))
+
+    def start_from(self, stale=()):
+        """Writes the cache the run starts from: the tracked one with its list of files posted again and not read again replaced by ``stale``
+        (file names), so that a case does not depend on what the tracked cache lists when a scheduled run last wrote it."""
+        self.cache.meta["stale"] = sorted(stale)
+        CM.write_cache(self.cache, self.paths.census_csv, self.paths.census_meta)
+        self.cache = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
 
     def step(self, host, **kw):
         census = dict(get_text=host.get_text, head=host.head, download=host.download, workdir=self.work, free=lambda p: 50 * 1024 ** 3)
@@ -871,6 +888,68 @@ class TheCensusStep(unittest.TestCase):
         self.assertEqual(entry["consecutive_failures"], 0)
         self.assertEqual(entry["data_to"], self.latest)
         self.assertEqual(entry["state"]["read"], 0)
+
+    def test_files_posted_again_are_read_four_of_each_flow_newest_first_and_the_list_of_those_not_read_shrinks(self):
+        newest = {flow: sorted(self.cache.months(flow), reverse=True)[:6] for flow in ("X", "M")}
+        names = {flow: [CM.file_name(m, flow) for m in newest[flow]] for flow in newest}
+        posted = {n: "Thu, 03 Dec 2026 06:00:00 GMT" for flow in names for n in names[flow]}   # six files of each flow, posted again
+        self.start_from(stale=posted)   # the state a scheduled run leaves when it read none of them yet
+        host = self.current_heads(posted)
+
+        def run():
+            host.calls.clear()
+            with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month, kw.get("flow", "X"))):
+                res = U.run_census(self.paths, U.Status(True), read="2027-01-15",
+                                   census=dict(get_text=host.get_text, head=host.head, download=host.download, workdir=self.work, free=lambda p: 50 * 1024 ** 3))
+            return res, [(CM.flow_of_name(c[1]), CM.month_of_name(c[1])) for c in host.calls if c[0] == "download"]
+
+        res, downloads = run()
+        for flow in ("X", "M"):
+            self.assertEqual([m for f, m in downloads if f == flow], newest[flow][:4], "at most four files of the flow, the newest months first")
+        self.assertTrue(res["changed"])
+        self.assertEqual(sorted(res["stale"]), sorted(names["X"][4:] + names["M"][4:]), "the two oldest of each flow stay on the list")
+        entry = STATUS.get("customs-census")
+        self.assertEqual((entry["consecutive_failures"], entry["state"]["read"], entry["state"]["stale"]), (0, 8, 4))
+        self.assertEqual(entry["data_to"], self.latest)
+
+        res, downloads = run()
+        self.assertEqual(sorted(downloads), sorted([("X", m) for m in newest["X"][4:]] + [("M", m) for m in newest["M"][4:]]), "the next run reads the rest")
+        self.assertEqual(res["stale"], [], "the list is empty once every file was read")
+        entry = STATUS.get("customs-census")
+        self.assertEqual((entry["state"]["read"], entry["state"]["stale"]), (4, 0))
+
+        before = self.snap()
+        res, downloads = run()
+        self.assertEqual((downloads, res["changed"]), ([], False), "a third run has nothing left to read and writes nothing")
+        self.assertEqual(self.snap(), before)
+
+    def test_rows_newer_than_their_meta_are_read_again_and_the_run_ends_as_a_clean_one_does(self):
+        """The state a step killed between the replacement of the rows and that of the meta leaves: the rows hold a month that the meta does not list.
+        The next run finds that month missing, reads it again, and the two files are the bytes that a run with no stop gives."""
+        nxt = B.month_name(self.latest, 1)
+
+        def run():
+            host = self.current_heads()
+            host.listing = self.listing_for(nxt, nxt)
+            with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month, kw.get("flow", "X"))):
+                res = U.run_census(self.paths, U.Status(True), read="2027-01-15",
+                                   census=dict(get_text=host.get_text, head=host.head, download=host.download, workdir=self.work, free=lambda p: 50 * 1024 ** 3))
+            return res, sorted((CM.flow_of_name(c[1]), CM.month_of_name(c[1])) for c in host.calls if c[0] == "download")
+
+        before = self.snap()
+        run()
+        clean = self.snap()
+        self.assertNotEqual(clean, before)
+        with open(self.paths.census_meta, "wb") as f:   # the meta of before, the rows of after
+            f.write(before["monthly_census_meta.json"])
+        half = self.snap()
+        self.assertEqual((half["monthly_census.csv.gz"], half["monthly_census_meta.json"]), (clean["monthly_census.csv.gz"], before["monthly_census_meta.json"]))
+        res, downloads = run()
+        self.assertEqual(downloads, [("M", nxt), ("X", nxt)], "the month that the meta does not list is read again")
+        self.assertTrue(res["changed"])
+        self.assertEqual(self.snap(), clean)
+        entry = STATUS.get("customs-census")
+        self.assertEqual((entry["consecutive_failures"], entry["data_to"]), (0, nxt))
 
     def test_a_new_month_is_downloaded_read_and_written_and_the_success_names_its_latest_month(self):
         nxt = B.month_name(self.latest, 1)
@@ -1062,7 +1141,7 @@ class TheDocumentsOfTheFirstLoad(unittest.TestCase):
 
     def test_every_number_the_updating_text_states_for_the_census_is_a_constant_of_the_reader(self):
         text = re.sub(r"\s+", " ", self.upd)
-        a = text.index("customs-census")
+        a = text.index("The first load is a sitting by hand")   # the paragraph of the Census reading; `customs-census` is named before it, in the table of failures
         part = text[a:a + 6000]
         words = {3: "three", 4: "four"}
         self.assertEqual((CM.MAX_DOWNLOADS, CM.MIN_INTERVAL), (4, 3.0), "the words below state these constants")

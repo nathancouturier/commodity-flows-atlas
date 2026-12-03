@@ -369,11 +369,17 @@ class TheBuilderForIndia(unittest.TestCase):
         self.assertEqual({e["group"]: e["ratio"] for e in band["groups_outside"]}, outside)
         for e in band["groups_outside"]:
             self.assertEqual(e["side"], "below" if e["ratio"] < lo else "above")
-            self.assertEqual(e["reason"], MC.EXCEPTIONS[("comtrade", "group", e["group"])])
+            # true in every state: the band moves with each reading, so a group outside it may have no row (the general statement, ``named`` false)
+            row = MC.EXCEPTIONS.get(("comtrade", "group", e["group"]))
+            self.assertEqual((e["named"], e["reason"]), (bool(row), row or MC.general_reason("comtrade", e["side"])), e["group"])
         without = {r["group"] for r in part["records"] if r["ratio"] is None}
         self.assertEqual({e["group"] for e in band["groups_without_ratio"]}, without)
-        # a reason for a group that is inside the band (or that has no record) would be stale
-        self.assertEqual({k[2] for k in MC.EXCEPTIONS if k[0] == "comtrade" and k[1] == "group"}, set(outside) | without)
+        for e in band["groups_without_ratio"]:
+            row = MC.EXCEPTIONS.get(("comtrade", "group", e["group"]))
+            self.assertEqual((e["named"], e["reason"]), (bool(row), row or MC.general_reason("comtrade")), e["group"])
+        # a row of the table names a group of the scope of the source (the scope's groups are the records' and the dropped ones)
+        scope = set(part["scope"]["built"]) | {d["group"] for d in part["scope"]["dropped"]}
+        self.assertLessEqual({k[2] for k in MC.EXCEPTIONS if k[0] == "comtrade" and k[1] == "group"}, scope)
         pairs_out = {(r["group"], p["p"]) for r in part["records"] for p in r["pairs"] if p["ratio"] is not None and not lo <= p["ratio"] <= hi}
         self.assertEqual({(e["group"], e["p"]) for e in band["pairs_outside"]}, pairs_out)
         for e in band["pairs_outside"]:

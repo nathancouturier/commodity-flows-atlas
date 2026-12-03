@@ -56,7 +56,7 @@ an issue with the label `data-update` when it repeats:
 |---|---|---|
 | a source fails (download refused, file malformed, a column, commodity or series missing) | a failure of that source; the previous files are kept | "Data update failing: <source>" after 3 runs in a row for a weekly source, 2 for a monthly one |
 | the monthly customs step: a code is refused by one of its checks, the host refuses or stops, or the time is up | a failure of `customs-comext` that names the first code and its check; the codes that passed are written, the others keep their rows | "Data update failing: customs-comext" after 2 runs in a row |
-| the monthly files fail their own validation, or the builder fails | the previous files are put back; a failure of `build-customs-monthly` | "Data update failing: build-customs-monthly" at once |
+| the monthly files fail their own validation, or the builder fails | the previous files are put back, and so is the reading they were built from (the two caches); `customs-comext` and `customs-census` are recorded as sources that answered, with the mark `set_aside` in their state; a failure of `build-customs-monthly` | "Data update failing: build-customs-monthly" at once |
 | a build step fails (`build-freight`, `build-commodities`, `build-coverage`, ...) | a failure of the step; its previous outputs are restored (for `build-coverage`: the previous `data/coverage.json`; the other steps still run). `build-freight` also stops, with a message that names the passage and the year, when a passage that carries estimates and a PortWatch counter of its own has no full year for the year of the estimates (a revised PortWatch table with fewer than 365 days of that year): the previous files are kept, and a CEPII BACI refresh made in the same run is taken back (its previous caches put back, the steps after `build-freight` recorded as not run) and waits until PortWatch's table is whole. The step also stops, with a message that names the passage, the share and the quarter (`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), when the cache of the EIA's table (`pipeline/cache/eia_steo_security.json`) no longer holds a quarter that a row of `pipeline/freight/chokepoints.json` names: the previous files are kept, and the row is changed or removed by hand (see "Pages read by hand") | at the first failure (`build-market-now`: after 3 runs in a row, see "Freight market digest") |
 | a step times out, crashes (an import error after a failed `pip install`) or is cancelled | the finish action records a failure for each source the step had begun and not recorded (`status.py interrupted`); when it had begun none, for each source it always runs | as above |
 | the data checks refuse the result (`web/scripts/validate-data.mjs`, or `guard-data.mjs`: see "The before-and-after guard" below; the guard's coverage rule is one of them: a page that lost a block of `coverage_floor.json`, see "The coverage matrix") | the whole update is discarded, path by path; a failure of every source of the job, so that its builds run again. If the checks still fail after the discard, nothing is committed, not even the failure | one "Data update discarded by the data checks", with the output of the checks (at once when nothing could be committed) |
@@ -240,8 +240,9 @@ The first command rebuilds the monthly files of the lanes too: `update_annual.py
 when it fails; `git add pipeline/cache data` takes them. The `base` of the monthly files is the year of the lane files, which the new
 version moves, and `node web/scripts/validate-freight.mjs` fails a commit that forgets it: run `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`
 by hand when the lane files changed by another route. A new year moves the band of the comparison with the
-yearly flows with it (it is derived again from the pairs of the new year), and a group that then falls outside it needs a named reason in
-`EXCEPTIONS` of `pipeline/trade/monthly_codes.py` before the tests pass.
+yearly flows with it (it is derived again from the pairs of the new year); a group that then falls outside it carries the general statement in the
+comparison file and the build goes on, and a row of `EXCEPTIONS` of `pipeline/trade/monthly_codes.py` says more when there is a fact to state (see
+"The band and the groups outside it" below).
 
 The cache of the monthly reading (`pipeline/cache/monthly_comext.csv.gz`) holds the codes of every group that the scope rule gives
 (`pipeline/trade/monthly_codes.py`, `scope()`: a minimum number of main lanes into a member state of the Union from outside it, and codes that can
@@ -871,11 +872,43 @@ green, and "Data update failing: customs-comext" opens after two failed runs in 
 
 **The build.** When the cache changed, or when the last build failed, the step copies `data/freight/lanes-monthly` and
 `pipeline/cache/monthly_trade_checks.json` aside, runs `build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs`; if either fails it
-puts the copies back and records the failure of `build-customs-monthly` (an issue at once, as for every build step). The new cache stays in
-place: the next run builds again from it, even if nothing changed in it, and until then the unit test that compares a rebuild with the tracked
-files fails on a checkout. Rebuild by hand with `build_lanes_monthly.py`, which needs no network. The cache is a gzip file written with no time
+puts the copies back and records the failure of `build-customs-monthly` (an issue at once, as for every build step). It also puts back the four
+files of the two caches (`monthly_comext.csv.gz` and its meta, `monthly_census.csv.gz` and its meta), each to the bytes it had before the step wrote
+it, so that the tree after a failed build is the tree before the step and the rebuild check passes on it; the finish action commits nothing but the
+status files. The two sources are recorded as ones that answered (`last_success` is the day of the run, no failure is counted for them, so no issue
+"failing" opens on their account), with the end of the data of the cache that is in the tree and `state.set_aside`, the day of the reading that was set
+aside; the next success of the source takes the mark off. The next run reads again and builds again, even if the reading is the same bytes as the
+cache. A step stopped by the limit of the workflow puts the four files back in the same way (a SIGTERM is turned into an exception, and a SIGKILL
+that comes between two of the replacements leaves rows newer than their meta, which the next run reads again). Rebuild by hand with
+`build_lanes_monthly.py`, which needs no network. The cache is a gzip file written with no time
 stamp and sorted rows, so that an unchanged reading is the same bytes; a refresh rewrites it, and each rewrite adds the size of the file (`ls -l`
 gives it) to the repository's history: accepted, and stated here.
+
+**When `build-customs-monthly` fails.** The issue "Data update failing: build-customs-monthly" opens at the first failure, with the message of the
+step: `builder exit <n>: <last line>` (the builder refused a group or a file), `validate-freight.mjs exit 1: <first finding>` (the monthly files
+failed their own validation), or `... timed out after <n> s`, each followed by "the new reading is set aside". Nothing is broken on the site: the
+monthly files and the caches are the ones of the last good run, and `data_to` of `customs-comext` and `customs-census` in
+`data/_status/updates.json` stays on the month they hold. The next run reads the sources again and builds again. When it fails a second time with
+the same message, the reading is the cause, not a hiccup: look at the message of the first run and at `data/_status/log.jsonl` (the lines of
+`build-customs-monthly`), then rebuild from the answers by hand on a machine with the repository's environment, where the failure shows in full:
+read the answers once with `.venv/bin/python -I pipeline/trade/fetch_comext.py --live --groups <group>` (and, for the Census files,
+`fetch_census_monthly.py --live`), or run the step on answers saved as `<folder>/<code>.json` with `update_monthly_trade.py --from-file <folder>`
+(no request, no status recorded), then `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` and `node web/scripts/validate-freight.mjs data`
+print the error. Correct the cause (a code that moved in the source's nomenclature, a layout the reader refuses, a file that lost a lane series) and commit `pipeline/cache` and
+`data/freight/lanes-monthly` together: a cache committed without the files built from it makes the rebuild check fail.
+
+**The band and the groups outside it.** The band of the comparison with the yearly flows is derived again at each build, from the pairs of that
+build, and the member states revise the months of the base year (the Census Bureau posts the file of December of the base year again at its annual
+revision, and each reading takes them again), so a scheduled reading can move a group across the limit of the band. That never fails the build or a test:
+`pipeline/cache/monthly_trade_checks.json` gives a group outside the band, or without a ratio, the reason of its row in `EXCEPTIONS`
+(`pipeline/trade/monthly_codes.py`) when the table has one (`"named": true`), and otherwise the general statement for its side of the band
+(`"named": false`), which says what was compared and that the atlas does not establish why. The builder prints the groups that carry the general
+statement at the end of its run, and the note of the success of `build-customs-monthly` in `data/_status/log.jsonl` (and `state.unnamed` of that source in
+`data/_status/updates.json`) names them. When a note names a group, look at the pair ratios of that group in the checks file: a ratio of a factor of
+10, 100 or 1,000 against the yearly flow is a unit or a code read wrong, and the reading is to be corrected by hand (see "Reading a code again by
+hand"). When the ratios are of the order of the others, nothing is wrong with the reading; add a row to `EXCEPTIONS` (the source, `"group"`, the group, a
+sentence that names the fact read and claims no cause) only to say more than the general statement does, and rebuild with `build_lanes_monthly.py`. A row
+of the table must name a group of the scope of its source, and the checks hold nothing more than that about the table.
 
 **What the pages show when a month is revised or missing.** A revised month replaces the earlier figure with no trace (the guard does not refuse a revised value). A month with no
 figure is `null` in the series and "no figure" on the page; a sum over twelve months is printed only when each of the twelve has a figure.
@@ -934,7 +967,11 @@ with no new workflow and no new cron line.
 - **Revisions, four files a run, `stale`.** Each run asks a HEAD of every file of the window and of the file of December. A file whose `Last-Modified` is not the recorded
   one is read again, at most four files a run (`MAX_DOWNLOADS`), the newest month first; the files posted again that a run does not read are listed in `stale` in the
   meta, their months keep the figures of the file read before, and the group file says so on the lane page (the source line gives "figures of the file read on" the
-  date). The next run reads the next four. After the Bureau's annual revision the window is read again over several runs.
+  date). The next run reads the next four. After the Bureau's annual revision the window is read again over several runs. The Bureau was seen posting again
+  every file of the year with a release: if it does so with each release, a run reads the new month and three files posted again for each flow, and the list
+  stays as long as the releases of the year go on (at most the months of the year so far less four), then shrinks by four a run after the last release of the
+  year. The page says so for the months that wait ("figures of the file read on" a date), which stays true. Four files a run is what the time of the step allows
+  with room to spare at the speed of the first load, which is not known for a runner: the first run by hand shows it in the log.
 - **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
   about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow. `customs-census` is recorded for the step (a success when no file was
   refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 15th of the third month

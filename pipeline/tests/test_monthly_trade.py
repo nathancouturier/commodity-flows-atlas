@@ -1368,11 +1368,16 @@ class TheBand(unittest.TestCase):
         for d in self.band["groups_outside"] + self.band["pairs_outside"]:
             self.assertEqual(d["side"], "below" if d["ratio"] < lo else "above")
 
-    def test_every_group_outside_the_band_or_without_a_ratio_carries_a_named_reason(self):
+    def test_every_group_outside_the_band_or_without_a_ratio_carries_a_statement_that_claims_no_cause(self):
+        """True in every state a reading can leave: the band moves with the data, so a group may be outside it with no row in EXCEPTIONS. Its reason
+        is then the general statement (``named`` false); a row of the table wins (``named`` true)."""
         for d in self.band["groups_outside"] + self.band["groups_without_ratio"]:
-            reason = MC.EXCEPTIONS.get(("eurostat", "group", d["group"]))
-            self.assertTrue(reason, f"{d['group']} lies outside the band and has no row in EXCEPTIONS")
-            self.assertEqual(d["reason"], reason)
+            row = MC.EXCEPTIONS.get(("eurostat", "group", d["group"]))
+            self.assertEqual(d["named"], bool(row), d["group"])
+            self.assertEqual(d["reason"], row or MC.general_reason("eurostat", d.get("side")), d["group"])
+            self.assertTrue(d["reason"] and not re.search(r"\d", d["reason"]), "a reason types no figure")
+            self.assertRegex(d["reason"], r"does not establish why")
+            self.assertNotRegex(d["reason"], r"\b(because|due to|caused|owing)\b")
 
     def test_an_exception_names_a_group_or_a_pair_of_the_file_and_claims_no_cause(self):
         groups = {rec["group"] for rec in checks_records()}
@@ -1383,6 +1388,10 @@ class TheBand(unittest.TestCase):
             self.assertIn(kind, ("group", "pair"))
             if source in ("census", "census-imports", "comtrade"):
                 self.assertTrue(reason and not re.search(r"\d", reason) and re.search(r"does not establish|not established", reason), key)
+                part = CHECKS_DOC.get({"census": "census", "census-imports": "census_imports", "comtrade": "comtrade"}[source])
+                if part:
+                    scope = set(part["scope"]["built"]) | {d["group"] for d in part["scope"]["dropped"]}
+                    self.assertIn(name, scope, f"{key}: a row of EXCEPTIONS names a group of the scope of its source")
                 continue   # the rows of the Census are read against its own comparison in test_census_first_load.py, those of India in test_comtrade_monthly.py
             self.assertIn(name, groups if kind == "group" else pairs)
             self.assertTrue(reason and not re.search(r"\d", reason), "a reason names a fact that was read, and types no figure")
@@ -1407,6 +1416,58 @@ class TheBand(unittest.TestCase):
         self.assertEqual(none["pairs_outside"], [])
         self.assertAlmostEqual(B.quantile([1, 2, 3, 4], 0.5), 2.5)
         self.assertAlmostEqual(B.quantile([1, 2, 3, 4], 0.1), 1.3)
+
+    def test_a_group_that_a_later_reading_puts_outside_the_band_is_listed_with_the_general_statement_and_the_build_goes_on(self):
+        """The state a revision of the base year can leave, built here from a few pairs: the same groups, read twice. In the first reading every group
+        is inside the band; in the second a group that has no row in EXCEPTIONS has crossed its lower limit, another has crossed its upper limit, a
+        third has no ratio, and a fourth, with a row, is outside. None of them stops the build; each carries a statement that claims no cause, the
+        row of the table where there is one, and ``named`` says which."""
+        def rec(g, ratio, base=1.0):
+            return {"group": g, "r": "EU27", "f": "M", "base": 2000, "declared_kt": base, "baci_kt": 1.0, "ratio": ratio,
+                    "pairs": [{"p": f"P{i}", "declared_kt": 1.0, "baci_kt": 600.0, "ratio": x} for i, x in enumerate((0.9, 0.95, 1.0, 1.0, 1.02, 1.05, 1.1, 1.0, 0.97, 1.03))]}
+
+        first = [rec("alpha", 1.0), rec("beta", 1.0), rec("gamma", 1.0), rec("lng", 1.0)]
+        second = [rec("alpha", 0.2), rec("beta", 5.0), rec("gamma", None), rec("lng", 0.2)]
+        self.assertEqual(B.band_of(first)["groups_outside"] + B.band_of(first)["groups_without_ratio"], [])
+        got = B.band_of(second)
+        by = {d["group"]: d for d in got["groups_outside"] + got["groups_without_ratio"]}
+        self.assertEqual(sorted(by), ["alpha", "beta", "gamma", "lng"])
+        self.assertEqual((by["alpha"]["side"], by["beta"]["side"]), ("below", "above"))
+        self.assertEqual(by["alpha"]["reason"], MC.general_reason("eurostat", "below"))
+        self.assertEqual(by["beta"]["reason"], MC.general_reason("eurostat", "above"))
+        self.assertEqual(by["gamma"]["reason"], MC.general_reason("eurostat"))
+        self.assertEqual(by["lng"]["reason"], MC.EXCEPTIONS[("eurostat", "group", "lng")], "the row of the table wins")
+        self.assertEqual({g: d["named"] for g, d in by.items()}, {"alpha": False, "beta": False, "gamma": False, "lng": True})
+        for g in ("alpha", "beta", "gamma"):
+            r = by[g]["reason"]
+            self.assertTrue(r and not re.search(r"\d", r) and "does not establish why" in r, g)
+            self.assertNotRegex(r, r"\b(because|due to|caused|owing)\b")
+        self.assertNotEqual(by["alpha"]["reason"], by["beta"]["reason"], "the side is said")
+        self.assertEqual(MC.unnamed_groups({"band": got}), [("eurostat", "alpha", "below"), ("eurostat", "beta", "above"), ("eurostat", "gamma", None)])
+        self.assertEqual(MC.unnamed_text(MC.unnamed_groups({"band": got})), "alpha (eurostat, below), beta (eurostat, above), gamma (eurostat, no ratio)")
+
+    def test_the_general_statement_has_a_side_for_each_source_and_matches_the_rows_of_the_table(self):
+        for source in ("eurostat", "census", "census-imports", "comtrade"):
+            below, above, none = (MC.general_reason(source, "below"), MC.general_reason(source, "above"), MC.general_reason(source))
+            self.assertEqual(len({below, above, none}), 3, source)
+            for text in (below, above, none):
+                self.assertIn("yearly CEPII BACI figure", text)
+                self.assertIn("the atlas does not establish why", text)
+                self.assertIsNone(re.search(r"\d", text), source)
+        # the rows of the table that say nothing more than the general statement are the general statement itself
+        for (source, kind, key), reason in MC.EXCEPTIONS.items():
+            if reason in {MC.general_reason(source, "below"), MC.general_reason(source, "above")}:
+                continue
+            self.assertTrue(reason.startswith(MC.general_reason(source, "below")[:40]), key)
+
+    def test_the_build_names_in_the_tracked_file_only_what_is_true_whatever_the_state(self):
+        for part, source in ((CHECKS_DOC, "eurostat"), (CHECKS_DOC.get("census"), "census"), (CHECKS_DOC.get("census_imports"), "census-imports"),
+                             (CHECKS_DOC.get("comtrade"), "comtrade")):
+            if not part:
+                continue
+            for d in part["band"]["groups_outside"] + part["band"]["groups_without_ratio"]:
+                row = MC.EXCEPTIONS.get((source, "group", d["group"]))
+                self.assertEqual((d["named"], d["reason"]), (bool(row), row or MC.general_reason(source, d.get("side"))), (source, d["group"]))
 
     def test_the_x_of_a_series_is_the_declared_base_year_sum_over_the_raw_yearly_sum_of_its_pair(self):
         comparison = TheComparisonWithTheYearlyFlows
@@ -1599,9 +1660,10 @@ class TheDocuments(unittest.TestCase):
         at = leads.index("The lane block.")
         # the commodity page's block is a lead of its own, between the lane block and the files' coverage
         self.assertEqual(leads[at:at + 5], ["The lane block.", "The commodity block.", "What the files cover.", "The band and the exceptions.", "Revisions and lag."])
-        t = self.method
+        t = flat(self.method)
         for words in ("regression detector, not a test against CEPII BACI", "so it can only flag a change of the data", "a unit read wrong is a factor of 10, 100 or 1,000",
-                      "must carry a named reason in the table `EXCEPTIONS`", "none claims a cause", "pipeline/cache/monthly_trade_checks.json", "`MIN_LANES`",
+                      "always carries a reason in the comparison file and the build never fails for one", "the row of the table `EXCEPTIONS`", "`named: false`",
+                      "No reason claims a cause", "pipeline/cache/monthly_trade_checks.json", "`MIN_LANES`",
                       "`PAIR_KT`", "is left out", "roasted pyrites", "an Atlas calc"):
             self.assertIn(words, t)
 
@@ -1812,6 +1874,15 @@ class StepSandbox(unittest.TestCase):
         res = U.run(self.paths, groups=STEP_GROUPS, get_text=rec.get_text, get_json=rec.get_json, read=read, **kw)
         return res, rec
 
+    def settled(self):
+        """Starts from the cache that a reading of its own answers leaves, whatever the tracked cache is: a reading keeps no series that is under
+        the floor of the kept series, so a cache that holds one (for instance a cache a month shorter than the tracked one, whose series were
+        kept for the month that is not in it) is written once without it. The builder is not run and the statuses are forgotten, so that a
+        test can then assert that the same reading writes nothing, runs nothing and leaves the status file empty."""
+        self.step(self.answers(), read=self.same_day(), cmds=[("builder", [sys.executable, "-c", "pass"])])
+        shutil.rmtree(self.status_dir, ignore_errors=True)
+        self.cache = F.read_cache(self.paths.csv, self.paths.meta)
+
     def entry(self, source):
         return STATUS.get(source)
 
@@ -1965,6 +2036,7 @@ class TheMonthlyStepSucceeds(StepSandbox):
         self.assertEqual((b["consecutive_failures"], b["last_error"]), (0, None))
 
     def test_an_unchanged_reading_writes_nothing_and_does_not_run_the_builder(self):
+        self.settled()
         before = self.snap()
         with mock.patch.object(U, "build", side_effect=AssertionError("the builder ran")):
             res, _ = self.step(self.answers(), read=self.same_day())
@@ -1974,6 +2046,27 @@ class TheMonthlyStepSucceeds(StepSandbox):
         self.assertEqual((e["consecutive_failures"], e["last_error"]), (0, None))
         self.assert_same(before, "the same bytes: the cache is not written again")
         self.assertEqual(self.entry(U.BUILD), {})
+
+    def test_rows_newer_than_their_meta_are_read_again_and_the_run_ends_as_a_clean_one_does(self):
+        """The state a step killed between the replacement of the rows and that of the meta leaves (the monthly files not built yet): the next run
+        takes the same answers, finds a change in the meta, builds, and the tree is the one a run with no stop gives."""
+        before = self.snap()
+        answers = self.answers(extra=1)
+        self.step(answers)
+        clean = self.snap()
+        self.assertNotEqual(clean[os.path.relpath(self.paths.meta, self.tmp)], before[os.path.relpath(self.paths.meta, self.tmp)])
+        for name, data in before.items():
+            if name.endswith("monthly_comext_meta.json") or name.startswith("lanes-monthly") or name.endswith("monthly_trade_checks.json"):
+                with open(os.path.join(self.paths.out, name[len("lanes-monthly") + 1:]) if name.startswith("lanes-monthly") else os.path.join(self.tmp, name), "wb") as f:
+                    f.write(data)
+        half = self.snap()
+        self.assertEqual(half[os.path.relpath(self.paths.csv, self.tmp)], clean[os.path.relpath(self.paths.csv, self.tmp)], "new rows")
+        self.assertNotEqual(half[os.path.relpath(self.paths.meta, self.tmp)], clean[os.path.relpath(self.paths.meta, self.tmp)], "old meta")
+        res, _ = self.step(answers)
+        self.assertTrue(res["changed"] and res["built"] is True, res)
+        self.assert_same(clean, "the run after the stop ends where the run with no stop ended")
+        e = self.entry(U.SOURCE)
+        self.assertEqual((e["consecutive_failures"], e["last_error"]), (0, None))
 
     def test_the_pace_and_the_client_of_every_request(self):
         res, rec = self.step(self.answers())
@@ -2038,9 +2131,10 @@ class TheMonthlyBuild(StepSandbox):
         self.assertEqual(b["consecutive_failures"], 1)
         self.assertIn("exit 3", b["last_error"])
         self.assertEqual(b["alert_after"], 1, "a build step alerts at its first failure")
-        # the reading itself was good, and what it read stays in the cache
+        # the reading itself was good, and it is set aside: the cache is the bytes it was, the source is told as one that answered
         self.assertEqual(self.entry(U.SOURCE)["consecutive_failures"], 0)
-        self.assertEqual(F.read_cache(self.paths.csv, self.paths.meta).meta["to"][self.codes()[0]], add_months(self.cache.meta["to"][self.codes()[0]], 1))
+        self.assertEqual(F.read_cache(self.paths.csv, self.paths.meta).meta["to"][self.codes()[0]], self.cache.meta["to"][self.codes()[0]])
+        self.assert_same(before, "the cache and the monthly files are as they were")
 
     def test_a_file_that_fails_the_validator_puts_the_previous_files_back(self):
         out = self.paths.out
@@ -2055,21 +2149,52 @@ class TheMonthlyBuild(StepSandbox):
                 self.assertEqual(after[name], before[name], name)
         self.assertEqual(self.entry(U.BUILD)["consecutive_failures"], 1)
 
-    def test_the_build_is_run_again_after_a_failure_even_when_the_cache_did_not_change(self):
+    def test_the_build_is_run_again_after_a_failure_and_reads_the_month_again(self):
         out = self.paths.out
         failing = [("builder", [sys.executable, "-c", "import sys; sys.exit(1)"])]
         self.run_with(failing)
         self.assertEqual(self.entry(U.BUILD)["consecutive_failures"], 1)
         before = self.snap()
-        # a second run: the cache has what the first run read, nothing changes in it, and the last build failed: it builds, with the real builder
+        # a second run: the first run's reading was set aside, so the tree has the old cache and the run reads the new month again; the last build
+        # failed, and this one builds, with the real builder
         res, _ = self.step(self.answers(extra=1))
-        self.assertFalse(res["changed"], "the cache is as the first run left it")
+        self.assertTrue(res["changed"], "the cache is the one before the first run: the reading is written again")
         self.assertTrue(res["built"], "the last build failed: the builder runs again")
         b = self.entry(U.BUILD)
         self.assertEqual((b["consecutive_failures"], b["last_error"]), (0, None))
         self.assertNotEqual(self.snap()[os.path.join("lanes-monthly", "crude-oil.json")], before[os.path.join("lanes-monthly", "crude-oil.json")])
 
+    def test_the_build_is_run_again_after_a_failure_even_when_the_next_reading_changes_nothing(self):
+        failing = [("builder", [sys.executable, "-c", "import sys; sys.exit(1)"])]
+        self.settled()
+        self.run_with(failing)
+        self.assertEqual(self.entry(U.BUILD)["consecutive_failures"], 1)
+        # the source went back to what the tree holds: this reading is the same bytes as the cache, nothing is written, and the last build failed
+        res, _ = self.step(self.answers(), read=self.same_day())
+        self.assertFalse(res["changed"])
+        self.assertTrue(res["built"], "the last build failed: the builder runs again on the cache that is in the tree")
+        self.assertEqual(self.entry(U.BUILD)["consecutive_failures"], 0)
+
+    def test_the_note_of_a_good_build_names_the_groups_that_carry_the_general_statement(self):
+        """A group that a reading put outside the band is no failure; the success of the build says which groups carry the general statement."""
+        doc = {"band": {"groups_outside": [{"group": "alpha", "side": "below", "named": False}, {"group": "lng", "side": "below", "named": True}],
+                        "groups_without_ratio": [{"group": "gamma", "named": False}]},
+               "census": {"band": {"groups_outside": [{"group": "corn", "side": "above", "named": False}], "groups_without_ratio": []}}}
+        write = ("import json; json.dump(%r, open(%r, 'w'))" % (doc, self.paths.checks))
+        res = self.run_with([("builder", [sys.executable, "-c", write])])
+        self.assertTrue(res["built"], res)
+        want = ["alpha (eurostat, below)", "gamma (eurostat, no ratio)", "corn (census, above)"]
+        b = self.entry(U.BUILD)
+        self.assertEqual((b["consecutive_failures"], b["state"]["unnamed"]), (0, want))
+        with open(STATUS.LOG, encoding="utf-8") as f:
+            note = [json.loads(l)["note"] for l in f if json.loads(l)["source"] == U.BUILD][-1]
+        self.assertEqual(note, "rebuilt; outside the band with the general statement: " + ", ".join(want))
+        res = self.run_with([("builder", [sys.executable, "-c", "import json; json.dump({'band': {}}, open(%r, 'w'))" % self.paths.checks])], self.answers(extra=2))
+        self.assertTrue(res["built"], res)
+        self.assertEqual(self.entry(U.BUILD)["state"]["unnamed"], [], "the next good build clears the list")
+
     def test_a_build_that_is_not_needed_is_not_run(self):
+        self.settled()
         spy = [("builder", [sys.executable, "-c", f"open({os.path.join(self.tmp, 'ran')!r}, 'w').write('x')"])]
         res, _ = self.step(self.answers(), read=self.same_day(), cmds=spy)
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "ran")))
@@ -2083,6 +2208,191 @@ class TheMonthlyBuild(StepSandbox):
         self.assertIn("timed out", res["build_message"])
         after = self.snap()
         self.assertEqual(sorted(k for k in after if k.startswith("lanes-monthly") and after[k] != before.get(k)), [])
+
+
+@unittest.skipUnless(HAS_NODE, "node is not installed: the monthly files are validated with validate-freight.mjs")
+class TheFailedBuildLeavesTheTreeAsItWas(StepSandbox):
+    """A step whose two readings (Eurostat's Comext and the US Census Bureau's files) each bring a new month, and whose build then fails: the four
+    cache files, the monthly files and the comparison file are, byte for byte, those of before the step; the job exits 0; the two sources are told as
+    ones that answered and whose reading was set aside (no failure of their own, so no issue "failing" on their account); the failure is the build's.
+    A tree in that state passes the rebuild check: the finish action commits it and the checks of the repository stay green."""
+
+    def setUp(self):
+        super().setUp()
+        for name in ("monthly_census.csv.gz", "monthly_census_meta.json"):
+            dst = os.path.join(self.tmp, "pipeline", "cache", name)
+            if os.path.islink(dst):
+                os.remove(dst)
+            shutil.copy2(os.path.join(ROOT, "pipeline", "cache", name), dst)
+        self.census = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
+        self.latest = {f: max(self.census.months(f)) for f in ("X", "M")}
+        self.groups = {f: sorted(CM.groups_and_bases(self.tmp, f)[0])[0] for f in ("X", "M")}
+        self.work = os.path.join(self.tmp, "work")
+        os.makedirs(self.work)
+
+    def listing(self):
+        nxt = {f: add_months(m, 1) for f, m in self.latest.items()}
+        names = "".join(f'<a href="/trade/downloads/{m[:4]}/Merch/ex_m/EXDB{m[2:4]}{m[5:7]}.ZIP">x</a>' for m in CM.window(nxt["X"]))
+        names += "".join(f'<a href="/trade/downloads/{m[:4]}/Merch/im_m/IMDB{m[2:4]}{m[5:7]}.ZIP">x</a>' for m in CM.window(nxt["M"]))
+        return f"<html>{names}</html>"
+
+    def host(self):
+        """A source whose files are the ones the cache holds, with one month more of each flow."""
+        files = self.census.meta["files"]
+
+        class Host(Hosted):
+            def head(inner, url, **kw):
+                inner.calls.append(("head", url, kw))
+                name = CM.file_name(CM.month_of_name(url), CM.flow_of_name(url))
+                return {"Last-Modified": files[name]["last_modified"] if name in files else "Wed, 02 Dec 2026 00:00:00 GMT", "Content-Length": "1000"}
+
+        return Host(self.tmp, listing=self.listing())
+
+    def fake_read(self, month, flow="X"):
+        res = CM.Read()
+        res.sums = {(self.groups[flow], "2010"): 123456789}
+        rows = max(i["rows"] for n, i in self.census.meta["files"].items() if CM.flow_of_name(n) == flow)
+        res.rows, res.kept, res.units_sha = rows, 1, self.census.meta.get("units_sha", "x")
+        return res
+
+    def digests(self):
+        """{relative path: sha256} of every file of the tree that a step may write: the cache folder (the temporary files too) and the monthly files."""
+        import hashlib
+        out = {}
+        for folder in (os.path.join(self.tmp, "pipeline", "cache"), self.paths.out):
+            for name in sorted(os.listdir(folder)):
+                if os.path.isfile(os.path.join(folder, name)):
+                    out[os.path.relpath(os.path.join(folder, name), self.tmp)] = hashlib.sha256(bytes_of(os.path.join(folder, name))).hexdigest()
+        return out
+
+    def step_with(self, cmds, timeout=U.COMMAND_SECONDS, call=None):
+        """The step as the job runs it (``main``: it returns the exit code), the two readings each a month further, ``cmds`` for the build."""
+        host, rec = self.host(), Scripted(self.answers(extra=1))
+        census = dict(get_text=host.get_text, head=host.head, download=host.download, workdir=self.work, free=lambda p: 50 * 1024 ** 3)
+        with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month, kw.get("flow", "X"))):
+            code = (call or U.main)([], paths=self.paths, groups=STEP_GROUPS, get_text=rec.get_text, get_json=rec.get_json, read="2027-01-15", census=census,
+                                    cmds=cmds, timeout=timeout)
+        self.assertEqual(rec.asked(), self.codes(), "Eurostat's codes were read")
+        self.assertEqual(sorted((CM.flow_of_name(c[1]), CM.month_of_name(c[1])) for c in host.calls if c[0] == "download"),
+                         [("M", add_months(self.latest["M"], 1)), ("X", add_months(self.latest["X"], 1))], "the Bureau's new month of each flow was read")
+        return code
+
+    def assert_set_aside(self):
+        comext_to = max(self.cache.meta["to"].values())
+        census_to = min(self.latest.values())
+        for source, to in ((U.SOURCE, comext_to), (U.CENSUS, census_to)):
+            e = self.entry(source)
+            self.assertEqual((e["consecutive_failures"], e["last_error"], e["data_to"]), (0, None, to), source)
+            self.assertEqual(e["state"]["set_aside"], "2027-01-15", source)
+        self.assertEqual(self.entry(U.SOURCE)["records"], sum(len(v) for v in self.cache.rows.values()))
+        b = self.entry(U.BUILD)
+        self.assertEqual((b["consecutive_failures"], b["alert_after"]), (1, 1), "the build opens its issue at its first failure")
+        self.assertIn("the new reading is set aside", b["last_error"])
+        self.assertEqual(sorted(STATUS.failing()), [U.BUILD], "no issue 'failing' for a source that answered")
+        with open(STATUS.LOG, encoding="utf-8") as f:
+            log = [json.loads(l) for l in f]
+        self.assertEqual([(l["source"], l["outcome"]) for l in log], [(U.SOURCE, "ok"), (U.CENSUS, "ok"), (U.BUILD, "fail")])
+        self.assertEqual([l["note"] for l in log[:2]], [U.SET_ASIDE, U.SET_ASIDE])
+
+    def assert_tree_as_before(self, before):
+        self.assertEqual(self.digests(), before)
+        self.assertEqual(os.listdir(self.work), [], "no ZIP is left")
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "pipeline", "freight", "build_lanes_monthly.py"), "--check", "--root", self.tmp],
+                           capture_output=True, text=True, env=ENV)
+        self.assertEqual(r.returncode, 0, "the rebuild check passes on the tree after the failed run: " + r.stdout + r.stderr)
+
+    def test_a_builder_that_fails(self):
+        out = self.paths.out
+        bad = [("builder", [sys.executable, "-c", f"import os, sys; open(os.path.join({out!r}, 'crude-oil.json'), 'w').write('{{'); "
+                f"open({self.paths.checks!r}, 'w').write('x'); sys.exit(3)"])]
+        before = self.digests()
+        self.assertEqual(self.step_with(bad), 0, "the step exits 0 whatever happens")
+        self.assert_tree_as_before(before)
+        self.assert_set_aside()
+        self.assertIn("exit 3", self.entry(U.BUILD)["last_error"])
+
+    def test_a_file_that_fails_the_validator(self):
+        out = self.paths.out
+        corrupt = ("corrupt", [sys.executable, "-c", "import json, os; p = os.path.join(%r, 'crude-oil.json'); d = json.load(open(p)); d['u'] = 't'; json.dump(d, open(p, 'w'))" % out])
+        base = U.commands(self.paths)
+        before = self.digests()
+        self.assertEqual(self.step_with([base[0], corrupt, base[1]]), 0)
+        self.assert_tree_as_before(before)
+        self.assert_set_aside()
+        self.assertIn("validate-freight.mjs exit 1", self.entry(U.BUILD)["last_error"])
+
+    def test_a_builder_that_passes_its_time_limit(self):
+        hang = [("builder", [sys.executable, "-c", "import time; time.sleep(30)"])]
+        before = self.digests()
+        self.assertEqual(self.step_with(hang, timeout=1), 0)
+        self.assert_tree_as_before(before)
+        self.assert_set_aside()
+        self.assertIn("timed out", self.entry(U.BUILD)["last_error"])
+
+    def test_a_step_that_is_stopped_during_the_build_puts_the_four_caches_back(self):
+        """The runner's signal reaches the step as an exception in the build (main installs the handler of SIGTERM): the caches go back at once."""
+        before = self.digests()
+        with mock.patch.object(U, "build", side_effect=KeyboardInterrupt("signal 15")):
+            with self.assertRaises(KeyboardInterrupt):
+                self.step_with(None, call=lambda argv, **kw: U.run(**kw))
+        self.assertEqual(self.digests(), before)
+        # nothing was recorded for the two readings: the finish action records them as interrupted, with the build
+        self.assertEqual({k: v for k, v in STATUS.load()["sources"].items()}, {})
+
+    def test_a_sigterm_to_the_running_step_puts_the_four_caches_back_before_the_process_ends(self):
+        """The process as the runner stops it: the answers are on disk, the step writes the cache and starts its build (here a call that waits), the
+        signal comes while it waits, and the files are the bytes they were when the process has gone."""
+        import signal
+        import time
+        answers = os.path.join(self.tmp, "answers")
+        os.makedirs(answers)
+        for code, doc in self.answers(extra=1).items():
+            with open(os.path.join(answers, f"{code}.json"), "w", encoding="utf-8") as f:
+                json.dump(doc, f)
+        mark = os.path.join(self.tmp, "building")
+        script = os.path.join(self.tmp, "child.py")
+        with open(script, "w", encoding="utf-8") as f:
+            f.write("import sys, time\n"
+                    f"sys.path[:0] = {[os.path.join(ROOT, 'pipeline'), os.path.join(ROOT, 'pipeline', 'trade')]!r}\n"
+                    "import update_monthly_trade as U\n"
+                    f"paths = U.Paths({self.tmp!r})\n"
+                    f"def build(*a, **k):\n    open({mark!r}, 'w').write('x')\n    time.sleep(120)\n"
+                    "U.build = build\n"
+                    f"U.main(['--from-file', {answers!r}], paths=paths, groups={STEP_GROUPS!r})\n")
+        before = self.digests()
+        child = subprocess.Popen([sys.executable, "-I", script], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        try:
+            for _ in range(600):
+                if os.path.exists(mark) or child.poll() is not None:
+                    break
+                time.sleep(0.1)
+            self.assertTrue(os.path.exists(mark), "the step reached its build: " + (child.stderr.read().decode()[-500:] if child.poll() is not None else ""))
+            self.assertNotEqual(self.digests(), before, "the cache was written before the signal")
+            child.send_signal(signal.SIGTERM)
+            child.wait(timeout=30)
+        finally:
+            if child.poll() is None:
+                child.kill()
+            child.stderr.close()
+        self.assertNotEqual(child.returncode, 0, "the process ends with an error, so that the workflow sees an interrupted step")
+        self.assertEqual(self.digests(), before)
+
+    def test_the_next_run_reads_again_builds_and_takes_the_mark_off(self):
+        failing = [("builder", [sys.executable, "-c", "import sys; sys.exit(1)"])]
+        before = self.digests()
+        self.step_with(failing)
+        self.assertEqual(self.digests(), before)
+        self.assertEqual(self.entry(U.SOURCE)["state"]["set_aside"], "2027-01-15")
+        self.work = tempfile.mkdtemp(dir=self.tmp)
+        self.step_with(None)
+        for source in (U.SOURCE, U.CENSUS):
+            e = self.entry(source)
+            self.assertEqual((e["consecutive_failures"], e["state"]["set_aside"]), (0, None), source)
+        self.assertEqual(self.entry(U.SOURCE)["data_to"], add_months(max(self.cache.meta["to"].values()), 1))
+        self.assertEqual(self.entry(U.CENSUS)["data_to"], add_months(min(self.latest.values()), 1))
+        b = self.entry(U.BUILD)
+        self.assertEqual((b["consecutive_failures"], b["last_error"]), (0, None))
+        self.assertNotEqual(self.digests(), before)
 
 
 class TheDryRun(StepSandbox):
@@ -2289,7 +2599,9 @@ class TheScheduleInTheDocuments(unittest.TestCase):
         u = self.updating
         self.assertIn("then, a step of its own, Eurostat's monthly customs statistics -> `data/freight/lanes-monthly`", u)
         self.assertIn("a failure of `customs-comext` that names the first code and its check", u)
-        self.assertIn("the previous files are put back; a failure of `build-customs-monthly`", u)
+        self.assertIn("the previous files are put back, and so is the reading they were built from (the two caches)", u)
+        self.assertIn("a failure of `build-customs-monthly`", u)
+        self.assertIn("**When `build-customs-monthly` fails.**", u)
         self.assertIn("The first command rebuilds the monthly files of the lanes too", u)
         self.assertIn("as the step `build-customs-monthly`, after `build-freight`", u)
         self.assertIn("`bootstrap.sh` does not run the step", u)
@@ -3114,6 +3426,30 @@ class TheCensusCache(unittest.TestCase):
         time.sleep(0.05)
         CM.write_cache(back, p, q)
         self.assertEqual(os.path.getmtime(p), before, "an unchanged cache is not written again")
+
+    def test_a_write_that_is_stopped_leaves_each_file_whole_and_no_temporary_file(self):
+        tmp = tempfile.mkdtemp(prefix="census-test-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        p, q = os.path.join(tmp, "c.csv.gz"), os.path.join(tmp, "m.json")
+        c = self.cache()
+        CM.write_cache(c, p, q)
+        self.assertEqual(sorted(os.listdir(tmp)), ["c.csv.gz", "m.json"], "no temporary file is left after a write")
+        old = (bytes_of(p), bytes_of(q))
+        c.replace("2025-03", {("corn", "9991"): 3}, {"last_modified": "c", "rows": 2, "units_sha": "s"})
+        real, calls = os.replace, []
+
+        def stopped(src, dst):
+            calls.append(dst)
+            if len(calls) == 2:   # the stop comes between the replacement of the rows and that of the meta
+                raise KeyboardInterrupt
+            return real(src, dst)
+
+        with mock.patch.object(os, "replace", side_effect=stopped):
+            with self.assertRaises(KeyboardInterrupt):
+                CM.write_cache(c, p, q)
+        self.assertEqual(calls, [p, q], "the rows first, the meta last")
+        self.assertEqual(bytes_of(q), old[1], "the meta is whole and is the one before")
+        self.assertEqual(CM.read_cache(p, q).months(), ["2025-01", "2025-02", "2025-03"], "the rows are whole and are the new ones: the file reads back")
 
     def test_a_file_read_again_replaces_its_month_and_no_other(self):
         c = self.cache()

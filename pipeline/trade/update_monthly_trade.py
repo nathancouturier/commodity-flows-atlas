@@ -28,9 +28,19 @@ In this order
      by an answer of 403 or 429, by a robots file that disallows the path, or by three files in a row that were refused.
   4. ``build-customs-monthly`` begins. The builder runs only when a cache changed or when its last run failed: the files of
      data/freight/lanes-monthly and pipeline/cache/monthly_trade_checks.json are copied aside, build_lanes_monthly.py runs, then
-     web/scripts/validate-freight.mjs. When either fails the copies are put back and the failure is recorded. The step therefore never
-     leaves a file that the data checks of the finish action would refuse: a refusal there discards every path the job owns (the update of
-     the other sources of the run with it), and this step validates its own output first to keep that from happening.
+     web/scripts/validate-freight.mjs. When either fails (or the builder passes its time), the copies are put back and so are the four
+     cache files (the rows and the meta of each of the two caches), each to the bytes it had before the step wrote it, through a temporary file
+     and os.replace: the tree after a failed build is, byte for byte, the tree before the step, the status files apart, and the rebuild check of the
+     repository passes on it. The same happens when the step is stopped by a signal (main turns SIGTERM into an exception, which run() answers
+     by putting the four files back). The statuses then say what the tree holds: ``customs-comext`` and ``customs-census``, whose reading was
+     set aside, are recorded as sources that answered (no failure of their own, so no issue "failing" opens on their account), with the end of the
+     data of the cache that is in the tree and ``set_aside`` (the date of the reading) in their state; the failure of ``build-customs-monthly``
+     says that the new reading is set aside and opens its issue at once. The next run reads again and builds again. The records of the two
+     readings are made after the build, so that they never say more than the tree holds. A group that a later reading puts outside the band of
+     the comparison with the yearly flows is not a failure: the builder gives it the general statement (monthly_codes.general_reason), and the
+     note of the success of ``build-customs-monthly`` (and ``state.unnamed``) names the groups that carry it. The step therefore never leaves a file that the data
+     checks of the finish action would refuse, and never a cache that the monthly files were not built from: a refusal there discards every path
+     the job owns (the update of the other sources of the run with it), and this step validates its own output first to keep that from happening.
 
 The step is stopped by its own limit of the workflow (STEP_MINUTES) if it hangs; the sources it began and did not record are then recorded as
 failed by the finish action ("interrupted"). Nothing is written to data/_status by --dry-run or --from-file. No file of raw/ is read or written.
@@ -39,6 +49,7 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -193,6 +204,53 @@ def write_census_if_changed(cache, paths):
     return True
 
 
+def cache_files(paths):
+    """The four files of the two caches, in the order they are written (the rows, then the meta, of Eurostat and then of the Census Bureau)."""
+    return (paths.csv, paths.meta, paths.census_csv, paths.census_meta)
+
+
+def snapshot(paths):
+    """{path: bytes of the file, or None when there is none} of the four cache files, taken before the step writes any."""
+    return {p: slurp(p) for p in cache_files(paths)}
+
+
+def put_back(paths, kept):
+    """Give the four cache files the bytes of ``kept``, each through a temporary file and os.replace, the meta before the rows (a step stopped half
+    way then leaves the shape a stopped write leaves: rows newer than their meta). A file that already has them is not touched. Returns the paths
+    that were written."""
+    written = []
+    for path in (paths.meta, paths.csv, paths.census_meta, paths.census_csv):
+        data = kept.get(path)
+        if slurp(path) == data:
+            continue
+        if data is None:
+            os.remove(path)
+        else:
+            tmp = path + ".tmp"
+            with open(tmp, "wb") as f:
+                f.write(data)
+            os.replace(tmp, path)
+        written.append(path)
+    return written
+
+
+def census_to(cache):
+    """The latest month of the Census source: the one both flows have reached (a flow that lags holds the source back)."""
+    return min((max(cache.months(f)) for f in ("X", "M") if cache.months(f)), default=None)
+
+
+def comext_facts(paths):
+    """(records, latest month) of the Eurostat cache in the tree, or (None, None) when it holds none."""
+    cache = FC.read_cache(paths.csv, paths.meta)
+    return (sum(len(v) for v in cache.rows.values()), latest_month(cache)) if cache.meta else (None, None)
+
+
+def census_facts(paths):
+    """(records, latest month) of the Census cache in the tree."""
+    cache = FM.read_cache(paths.census_csv, paths.census_meta)
+    return len(cache.rows) + len(cache.imports) + len(cache.vol), census_to(cache)
+
+
 def census_failure_message(refused, stopped):
     """One short sentence for the status file: why the host or the clock stopped the run, and the first files refused with their reasons."""
     parts = []
@@ -205,9 +263,9 @@ def census_failure_message(refused, stopped):
     return "; ".join(parts) or "no file was read"
 
 
-def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_at=None, census=None):
-    """The reading of the US Census Bureau's files. ``census`` carries the downloader of a test (get_text, head, download, workdir, free).
-    Returns {"outcomes", "refused", "stopped", "changed", "message", "requests", "stale"}; never raises."""
+def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_at=None, census=None, defer=None):
+    """The reading of the US Census Bureau's files. ``census`` carries the downloader of a test (get_text, head, download, workdir, free). ``defer``
+    (a list): the record of a success is appended to it as a function, to be called after the build, instead of being made here. Returns {"outcomes", "refused", "stopped", "changed", "message", "requests", "stale"}; never raises."""
     res = {"outcomes": [], "refused": [], "stopped": None, "changed": False, "message": None, "requests": [], "stale": [], "error": None}
     st.begin(CENSUS)
     try:
@@ -236,12 +294,15 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
             print(f"{CENSUS}: {res['message']}")
             st.record_failure(CENSUS, res["message"])
         else:
-            # the latest month of the source is the one both flows have reached: a flow that lags holds the source back
-            to = min((max(cache.months(f)) for f in ("X", "M") if cache.months(f)), default=None)
+            to = census_to(cache)
             n = sum(1 for o in res["outcomes"] if o["status"] == "read")
-            st.record_success(CENSUS, records=len(cache.rows) + len(cache.imports) + len(cache.vol), data_to=to, note="updated" if res["changed"] else "unchanged",
-                              state={"files": len(cache.meta["files"]), "read": n, "stale": len(res["stale"]), "requests": len(res["requests"]),
-                                     "read_on": read or FM.today_utc()})
+            success = dict(records=len(cache.rows) + len(cache.imports) + len(cache.vol), data_to=to, note="updated" if res["changed"] else "unchanged",
+                           state={"files": len(cache.meta["files"]), "read": n, "stale": len(res["stale"]), "requests": len(res["requests"]),
+                                  "read_on": read or FM.today_utc(), **cleared(CENSUS)})
+            if defer is None:
+                st.record_success(CENSUS, **success)
+            else:
+                defer.append((CENSUS, res["changed"], lambda: st.record_success(CENSUS, **success)))
             print(f"{CENSUS}: {n} files read, {len(cache.rows) + len(cache.imports)} rows, latest month {to}, " + ("cache written" if res["changed"] else "cache unchanged")
                   + (f", {len(res['stale'])} files posted again and not read again yet" if res["stale"] else ""))
     except Exception as e:  # noqa: BLE001
@@ -258,6 +319,16 @@ def commands(paths):
     node = shutil.which("node") or "node"
     return [("build_lanes_monthly.py", [sys.executable, paths.builder, "--root", paths.root]),
             ("validate-freight.mjs", [node, paths.validator, paths.data])]
+
+
+def unnamed_groups(paths):
+    """The groups of the comparison file just built that lie outside the band, or have no ratio, and carry the general statement (no row in
+    monthly_codes.EXCEPTIONS), each as a text ("lng (eurostat, below)"); [] when there is none or the file cannot be read."""
+    try:
+        with open(paths.checks, encoding="utf-8") as f:
+            return [MC.unnamed_text([x]) for x in MC.unnamed_groups(json.load(f))]
+    except (OSError, ValueError):
+        return []
 
 
 def build(paths, cmds=None, timeout=COMMAND_SECONDS):
@@ -327,16 +398,71 @@ def pending(name):
     return int(status.get(name).get("consecutive_failures") or 0) > 0
 
 
-def run(paths=None, *, groups=None, answers_dir=None, get_text=None, get_json=None, read=None, record=True, clock=time.monotonic,
-        read_seconds=READ_MINUTES * 60, cmds=None, timeout=COMMAND_SECONDS, census=None, with_census=False):
-    """The step. Returns a dict (what the tests read): ``outcomes``, ``refused``, ``unasked``, ``stopped``, ``changed`` (the cache was
-    written), ``built`` (True, False, or None when the builder did not run), ``errors``, ``census`` (what run_census returned, or None). The
-    Census files are read only when ``with_census`` is true (the command line says so): a caller that does not ask makes no request to the
-    Bureau's host. Never raises."""
+def cleared(source):
+    """The state that takes the mark of a set-aside reading off a source whose entry carries it (nothing for the others)."""
+    return {"set_aside": None} if (status.get(source).get("state") or {}).get("set_aside") else {}
+
+
+def run(paths=None, **kw):
+    """The step; ``kw`` are the arguments of ``_run``. A signal that ends the step (the limit of the workflow) or any exit that is not an error
+    of the step puts the four cache files back to what they were before it wrote them, so that the tree is never left with a cache that the
+    monthly files were not built from."""
     paths = paths or Paths()
+    kept = snapshot(paths)
+    try:
+        return _run(paths, kept, **kw)
+    except BaseException:
+        try:
+            put_back(paths, kept)
+        except OSError:
+            traceback.print_exc()
+        raise
+
+
+def settle(deferred):
+    """Make the records of the readings that were not made yet (each once)."""
+    while deferred:
+        deferred.pop(0)[2]()
+
+
+SET_ASIDE = "reading set aside: the monthly files could not be built from it"
+
+
+def set_aside(paths, st, deferred, kept, res):
+    """The build failed: the four cache files go back to the bytes they had before the step wrote them, and each source whose cache the step had
+    changed is recorded as one that answered, with the end of the data that the tree holds (the earlier month) and the mark ``set_aside`` in its state.
+    No failure is recorded for the source, so that no issue "failing" opens on its account. The record of such a source is taken off ``deferred``.
+    Returns the sources set aside."""
+    changed = {source for source, was, _ in deferred if was}
+    deferred[:] = [d for d in deferred if d[0] not in changed]
+    res["put_back"] = put_back(paths, kept)
+    res["changed"] = False
+    if res["census"]:
+        res["census"]["changed"] = False
+    for source, facts in ((SOURCE, comext_facts), (CENSUS, census_facts)):
+        if source not in changed:
+            continue
+        try:
+            records, to = facts(paths)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+            records, to = None, None
+        st.record_success(source, records=records, data_to=to, note=SET_ASIDE, state={"set_aside": res["read"]})
+    return changed
+
+
+def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=None, read=None, record=True, clock=time.monotonic,
+         read_seconds=READ_MINUTES * 60, cmds=None, timeout=COMMAND_SECONDS, census=None, with_census=False):
+    """The step. Returns a dict (what the tests read): ``outcomes``, ``refused``, ``unasked``, ``stopped``, ``changed`` (the cache was
+    written and is still in the tree: False after a build that failed put it back), ``set_aside`` (the sources whose reading a failed build put
+    back), ``built`` (True, False, or None when the builder did not run), ``errors``, ``census`` (what run_census returned, or None). The
+    Census files are read only when ``with_census`` is true (the command line says so): a caller that does not ask makes no request to the
+    Bureau's host. ``kept`` is the snapshot of the four cache files taken before anything was written. Never raises."""
     st = Status(record)
     res = {"requests": 0, "outcomes": [], "refused": [], "unasked": [], "stopped": None, "changed": False, "built": None, "error": None,
-           "message": None, "build_message": None, "census": None}
+           "message": None, "build_message": None, "census": None, "set_aside": [], "put_back": [], "read": read or FC.today_utc()}
+    # the successes of the two readings are recorded after the build, so that what they say is what the tree holds when the step ends
+    deferred = []
     begun = clock()
     st.begin(SOURCE)
     try:
@@ -371,8 +497,9 @@ def run(paths=None, *, groups=None, answers_dir=None, get_text=None, get_json=No
         else:
             rows = sum(len(v) for v in cache.rows.values())
             to = latest_month(cache)
-            st.record_success(SOURCE, records=rows, data_to=to, note="updated" if res["changed"] else "unchanged",
-                              state={"codes": len(cache.meta["to"]), "requests": len(requests), "read": read or FC.today_utc()})
+            success = dict(records=rows, data_to=to, note="updated" if res["changed"] else "unchanged",
+                           state={"codes": len(cache.meta["to"]), "requests": len(requests), "read": read or FC.today_utc(), **cleared(SOURCE)})
+            deferred.append((SOURCE, res["changed"], lambda: st.record_success(SOURCE, **success)))
             print(f"{SOURCE}: {len(outcomes)} codes read, {rows} rows, latest month {to}, " + ("cache written" if res["changed"] else "cache unchanged"))
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
@@ -381,29 +508,46 @@ def run(paths=None, *, groups=None, answers_dir=None, get_text=None, get_json=No
         st.record_failure(SOURCE, res["message"])
 
     if with_census and not answers_dir:
-        res["census"] = run_census(paths, st, record=record, read=read, clock=clock, stop_at=begun + read_seconds, census=census)
+        res["census"] = run_census(paths, st, record=record, read=read, clock=clock, stop_at=begun + read_seconds, census=census, defer=deferred)
     changed = res["changed"] or bool(res["census"] and res["census"]["changed"])
     st.begin(BUILD)
     try:
         if changed or (record and pending(BUILD)):
             ok, why = build(paths, cmds, timeout)
             res["built"] = ok
-            if ok:
-                st.record_success(BUILD, note="rebuilt")
-                print(f"{BUILD}: rebuilt")
-            else:
+            if not ok:
                 res["build_message"] = why
-                print(f"{BUILD}: FAILED, the previous files are put back: {why}")
-                st.record_failure(BUILD, why)
+                res["set_aside"] = sorted(set_aside(paths, st, deferred, kept, res))
+            settle(deferred)
+            if ok:
+                names = unnamed_groups(paths)
+                note = "rebuilt" + (f"; outside the band with the general statement: {', '.join(names)}" if names else "")
+                st.record_success(BUILD, note=note, state={"unnamed": names})
+                print(f"{BUILD}: {note}")
+            else:
+                print(f"{BUILD}: FAILED, the previous files and caches are put back: {why}")
+                st.record_failure(BUILD, why + ("; the new reading is set aside" if res["put_back"] else ""))
         else:
+            settle(deferred)
             st.end(BUILD)
             print(f"{BUILD}: no cache changed and the last build did not fail: not run")
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         res["built"] = False
         res["build_message"] = short(f"{e.__class__.__name__}: {e}", 190)
-        st.record_failure(BUILD, res["build_message"])
+        try:
+            res["set_aside"] = sorted(set_aside(paths, st, deferred, kept, res))
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+        settle(deferred)
+        st.record_failure(BUILD, res["build_message"] + ("; the new reading is set aside" if res["put_back"] else ""))
     return res
+
+
+def stop_on_signal(signum, frame):
+    """The handler of SIGTERM (what the runner sends first when the step passes its limit): it ends the step with an exception, so that run()
+    puts the four cache files back before the process goes."""
+    raise KeyboardInterrupt(f"signal {signum}")
 
 
 def main(argv=None, **run_kw):
@@ -419,7 +563,15 @@ def main(argv=None, **run_kw):
             print("\n".join(census_plan_text(run_kw.get("paths") or Paths())))
             return 0
         run_kw.setdefault("with_census", True)
-        run(answers_dir=args.from_file, record=not args.from_file, **run_kw)
+        try:
+            old = signal.signal(signal.SIGTERM, stop_on_signal)
+        except ValueError:  # not the main thread: the default stays
+            old = None
+        try:
+            run(answers_dir=args.from_file, record=not args.from_file, **run_kw)
+        finally:
+            if old is not None:
+                signal.signal(signal.SIGTERM, old)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
     return 0

@@ -39,8 +39,11 @@ declared it (only when each of the twelve months has a figure), the raw CEPII BA
 rules; exporter outside the EU, importer the reporter or, for the bloc, any member state), their ratio, and the ratio of each pair of at least
 PAIR_KT. From the ratios of all the pairs it derives the quantiles and the band [lo, hi] (the 10th and the 90th percentile), and lists the
 groups and the pairs outside it. The band is a regression detector, not a test against CEPII BACI: it is derived from the very data it is
-then used on, so that it can only flag a change of the data (a code, a unit, a month read wrong); a group outside it must carry a named
-reason in monthly_codes.EXCEPTIONS, and the tests fail for one that does not.
+then used on, so that it can only flag a change of the data (a code, a unit, a month read wrong). It is derived again at each build, and a reading of
+Eurostat or of the Census Bureau that revises the base year can move a group across its limit; the build then goes on. A group outside the band, or
+without a ratio, carries the reason of its row in monthly_codes.EXCEPTIONS (``named`` true) when it has one, and otherwise the general statement
+(monthly_codes.general_reason: the side of the band, no cause claimed; ``named`` false). The groups that carry the general statement are printed
+at the end of the run, so that a person who rebuilds after a change sees at once which groups are newly outside.
 
 A volume group of the United States' exports (crude oil in barrels, LNG and LPG in cubic metres: monthly_codes.VOLUME_GROUPS) is read from the cache in
 the file's own unit and converted here, never in the cache: crude oil at the barrels per tonne of pipeline/cache/eia_barrels_per_tonne.json (the file
@@ -306,8 +309,11 @@ def checks_for(g, vals, baci, first, base, reporters):
 
 def band_of(records, source=SOURCE, whole=MC.BLOC, basis=None):
     """The quantiles of the ratios of all the pairs of the records, the band, and what lies outside it, as a dict for the comparison file.
-    {"pairs": n, "quantiles", "lo", "hi", "groups_outside", "pairs_outside"}; the band is None when there are fewer than MIN_PAIRS ratios. The
-    band is each source's own (its pairs' quantiles): the one of the Census is never the one of Eurostat. ``whole`` is the reporter whose record
+    {"pairs": n, "quantiles", "lo", "hi", "groups_outside", "groups_without_ratio", "pairs_outside"}; the band is None when there are fewer than
+    MIN_PAIRS ratios. Each group outside the band or without a ratio carries a ``reason``: the row of monthly_codes.EXCEPTIONS when there is one
+    (``named`` true), otherwise the general statement of monthly_codes.general_reason, built from the side of the band (``named`` false). The band
+    moves with each reading, so the build never fails for a group that has crossed its limit; monthly_codes.unnamed_groups lists the ones that carry the
+    general statement. The band is each source's own (its pairs' quantiles): the one of the Census is never the one of Eurostat. ``whole`` is the reporter whose record
     is the group's total (the bloc for Eurostat, the United States for the Census). ``basis`` are the records the quantiles are taken from (default: all
     of them): a group whose figures are estimates is tested against the band of the others and does not move it."""
     ratios = [p["ratio"] for rec in (records if basis is None else basis) for p in rec["pairs"] if p["ratio"] is not None]
@@ -320,12 +326,14 @@ def band_of(records, source=SOURCE, whole=MC.BLOC, basis=None):
     out["lo"], out["hi"] = lo, hi
     for rec in records:
         if rec["r"] == whole:
+            row = MC.EXCEPTIONS.get((source, "group", rec["group"]))
             if rec["ratio"] is None:
                 out["groups_without_ratio"].append({"group": rec["group"], "baci_kt": rec["baci_kt"],
-                                                    "reason": MC.EXCEPTIONS.get((source, "group", rec["group"]))})
+                                                    "reason": row or MC.general_reason(source), "named": bool(row)})
             elif not lo <= rec["ratio"] <= hi:
-                out["groups_outside"].append({"group": rec["group"], "ratio": rec["ratio"], "side": "below" if rec["ratio"] < lo else "above",
-                                              "reason": MC.EXCEPTIONS.get((source, "group", rec["group"]))})
+                side = "below" if rec["ratio"] < lo else "above"
+                out["groups_outside"].append({"group": rec["group"], "ratio": rec["ratio"], "side": side,
+                                              "reason": row or MC.general_reason(source, side), "named": bool(row)})
         for p in rec["pairs"]:
             if p["ratio"] is not None and not lo <= p["ratio"] <= hi:
                 out["pairs_outside"].append({"group": rec["group"], "r": rec["r"], "p": p["p"], "ratio": p["ratio"], "declared_kt": p["declared_kt"],
@@ -863,6 +871,9 @@ def main(argv=None):
     out = args.out or rel(args.root, "data", "freight", "lanes-monthly")
     checks = args.checks or rel(args.root, "pipeline", "cache", "monthly_trade_checks.json")
     result = build(args.root)
+    unnamed = MC.unnamed_groups(json.loads(result["checks"]))
+    if unnamed:
+        print("outside the band, or without a ratio, with the general statement (no row in monthly_codes.EXCEPTIONS): " + MC.unnamed_text(unnamed))
     if args.check:
         with tempfile.TemporaryDirectory() as tmp:
             write(result, os.path.join(tmp, "lanes-monthly"), os.path.join(tmp, "monthly_trade_checks.json"))
