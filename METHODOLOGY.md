@@ -376,7 +376,7 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   does not hold has no ratio: it is listed with the sum the reporter declared and the note "not in the atlas's extract" (the extract leaves out the small pairs, so the
   note never says that CEPII BACI has no trade). **The band** is drawn from the ratios of the tested pairs whose extract figure is at least `PAIR_KT`, so that the pairs
   that only the reporter's side brings in are tested against the band and never move it. The Census Bureau's two flows, its exports and its imports, are one
-  source with one band, drawn from the pairs of both (the imports alone are too few to draw one); the exports of a group whose figures are an estimate are tested
+  source with one band, drawn from the pairs of both, so that the two flows are judged by the same limits (a band is drawn when at least `MIN_PAIRS` pairs are in it, and none is drawn below that); the exports of a group whose figures are an estimate are tested
   against it and do not move it; every other source has its own band, and a band is never borrowed from another source. From the ratios the builder derives the
   quantiles and the band, the 10th and the 90th percentile, and lists the groups and the pairs outside it. The band is a regression detector, not a test against
   CEPII BACI: it is derived from the very data it is then used on, so it can only flag a change of the data (a code that Comext no longer answers, a month read wrong,

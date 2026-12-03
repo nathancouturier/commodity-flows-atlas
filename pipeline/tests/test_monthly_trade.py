@@ -995,8 +995,10 @@ class TheLatestMonthOfAReporter(unittest.TestCase):
     FIRST = F.WINDOW_FROM
 
     def build(self, rows, to):
+        """``to`` is the latest month of the group's code in the meta, or {code: month} for a state with several codes."""
         cache = F.Cache()
-        cache.meta.update(to={"270900": to}, reporters={"270900": ["DE", "FR", "EU27_2020"]}, updated={"270900": "2026-11-13T11:00:00+0100"}, read={"270900": "2026-12-02"})
+        tos = to if isinstance(to, dict) else {"270900": to}
+        cache.meta.update(to=tos, reporters={c: ["DE", "FR", "EU27_2020"] for c in tos}, updated={c: "2026-11-13T11:00:00+0100" for c in tos}, read={c: "2026-12-02" for c in tos})
         cache.rows = {}
         for row in rows:
             cache.rows.setdefault(row[3], []).append(row)
@@ -1070,6 +1072,38 @@ class TheLatestMonthOfAReporter(unittest.TestCase):
         self.assertGreater(len(tie), 1, "the state has a tie at the twelfth place")
         self.assertEqual([k for k in tie if k in got], tie[:sum(k in got for k in tie)], "the tie is broken by the code, the smaller first")
         self.assertNotIn(tie[-1], got)
+
+    def test_the_cap_is_the_latest_month_over_the_codes_of_the_group(self):
+        """A group of two codes whose latest months differ: the cap is the later one, so that a reporter whose latest record is under the code that
+        reaches the later month is not held back by the code that stops earlier, and none goes past the later one."""
+        cache = F.Cache()
+        cache.meta["to"] = {"a": "2025-03", "b": "2025-05", "c": None}
+        self.assertEqual(B.group_latest(cache, ["a", "b"]), "2025-05")
+        self.assertEqual(B.group_latest(cache, ["b", "a", "c"]), "2025-05", "the order of the codes does not matter and a code with no month is not one")
+        self.assertEqual(B.group_latest(cache, ["a", "c", "unknown"]), "2025-03")
+        self.assertIsNone(B.group_latest(cache, ["c", "unknown"]))
+        rows = self.rows("EU27_2020", "US", "2024-01", "2025-04") + self.rows("DE", "US", "2024-01", "2025-04")
+        rows += [("2025-05", "EU27_2020", "US", "271012", 0.0), ("2025-05", "DE", "US", "271012", 0.0)]
+        rows += [("2025-06", "DE", "US", "271012", 0.0)]
+        with mock.patch.object(MC, "codes_for", return_value=["270900", "271012"]):
+            doc = self.build(rows, {"270900": "2025-04", "271012": "2025-05"})
+        self.assertEqual(self.tos(doc), {"EU27": "2025-05", "DEU": "2025-05"}, "the later of the two codes: a record of May under the second code counts, one of June does not")
+
+    def test_the_bloc_ranks_its_origins_over_the_twelve_months_that_end_with_its_latest_month_even_when_its_last_figure_is_earlier(self):
+        """The bloc reported May 2025 with a record of no quantity, so its last figure is April: the window is June 2024 to May 2025. An origin with its
+        only large figure in May 2024 is in the window of April and out of the window of May."""
+        others = ["CN", "JP", "KR", "IN", "BR", "AR", "AU", "CA", "MX", "NO", "RU", "TR"]
+        rows = []
+        for c in others:
+            rows += self.rows("EU27_2020", c, "2024-01", "2025-04", h=1000000.0)
+        rows += self.rows("EU27_2020", "SA", "2024-03", "2024-04", h=1.0) + self.rows("EU27_2020", "SA", "2024-05", "2024-05", h=1000000.0 * 999)
+        rows += [("2025-05", "EU27_2020", "US", "271012", 0.0)]
+        doc = self.build(rows, "2025-05")
+        self.assertEqual(self.tos(doc)["EU27"], "2025-05")
+        longest = max(len(s["v"]) for s in doc["series"] if s["r"] == "EU27")
+        self.assertEqual(B.month_name(self.FIRST, longest - 1), "2025-04", "the last figure of the bloc is April")
+        got = {s["p"] for s in doc["series"] if s["r"] == "EU27"}
+        self.assertEqual(got, {MC.atlas_a2()[c] for c in others}, "the origin of May 2024 is outside the window of the bloc's latest month")
 
     def test_the_window_of_the_bloc_ends_with_its_latest_month_and_not_with_the_files(self):
         """An origin that the bloc declared only in the last months of the file but after the bloc's own latest month is not ranked by those months: the
@@ -1172,6 +1206,20 @@ class TheComparisonOfPairs(unittest.TestCase):
         self.assertEqual(B.x_fields(1.3849, 812.34), {"x": 1.38, "xk": 812.3})
         self.assertIsNone(B.x_fields(0.004, 812.3), "an x that rounds to zero is not written")
         self.assertIsNone(B.x_fields(2.0, 0.04), "an xk that rounds to zero is not written")
+
+    def test_the_floor_itself_is_in_and_a_thousandth_of_a_kt_under_it_is_out_on_either_side(self):
+        floor = B.PAIR_KT
+        under = floor - 0.001
+        side = {"AT": floor, "BT": under, "CT": 1.0, "DT": under, "ET": floor, "FT": 1.0}
+        declared = {"AT": 1.0, "BT": 1.0, "CT": floor, "DT": under, "ET": floor, "FT": under, "GT": floor, "HT": under}
+        pairs, exact = B.pair_rows(side, set(declared), lambda p: declared[p])
+        self.assertEqual(sorted(p["p"] for p in pairs), ["AT", "CT", "ET", "GT"], "a larger side of exactly the floor is tested, one a thousandth under is not")
+        by = {p["p"]: p for p in pairs}
+        self.assertNotIn("draws_band", by["AT"], "the yearly flow at the floor draws the band")
+        self.assertIs(by["CT"]["draws_band"], False, "the declared sum at the floor tests the pair, the yearly flow under it does not draw the band")
+        self.assertNotIn("draws_band", by["ET"])
+        self.assertEqual(by["GT"]["note"], B.NOT_IN_EXTRACT, "the declared sum alone at the floor lists the pair with nothing on the yearly side")
+        self.assertEqual(sorted(exact), ["AT", "CT", "ET"])
 
     def test_the_limits_do_not_move_with_a_pair_that_the_yearly_flow_does_not_draw_and_the_pair_is_listed_outside(self):
         ratios = [0.5, 0.9, 0.95, 1.0, 1.0, 1.02, 1.05, 1.1, 1.3, 2.0, 2.5, 3.0]
@@ -1802,8 +1850,31 @@ class TheBand(unittest.TestCase):
                     self.assertNotIn("x", s, f"{g} {s['r']} {s['p']}")
 
 
+class TheCutOffOfTheExtractInTheDocuments(unittest.TestCase):
+    """The figure under which the atlas's extract of CEPII BACI leaves a pair out is the one of pipeline/trade/extract_baci.py: the documents quote it, and a
+    test brings it from the script."""
+
+    def cut_off(self):
+        m = re.search(r'kept = \(g\["t"\] >= (\d+)\) \| \(g\["usd"\] >= (\d+)\)', slurp(os.path.join(ROOT, "pipeline", "trade", "extract_baci.py")))
+        self.assertIsNotNone(m, "the line of the script that keeps a pair")
+        tonnes, thousands = int(m.group(1)), int(m.group(2))   # the value of CEPII BACI is in thousands of US dollars
+        return f"{tonnes:,} tonnes", f"USD {thousands // 1000:,} million"
+
+    def test_methodology_and_the_updating_guide_quote_the_cut_off_of_the_script(self):
+        tonnes, usd = self.cut_off()
+        meth = flat(slurp(os.path.join(ROOT, "METHODOLOGY.md")))
+        at = meth.index("The extract keeps a pair of a group and a year when it holds at least")
+        self.assertIn(f"at least {tonnes} or {usd}", meth[at:at + 200])
+        upd = flat(slurp(os.path.join(ROOT, "docs", "UPDATING.md")))
+        at = upd.index('a pair that "is not in the atlas\'s extract"')
+        paragraph = upd[at:upd.index("(METHODOLOGY,", at)]
+        self.assertIn(f"under {tonnes} and under {usd}", paragraph)
+
+
 class TheBaseYearMovesAlone(unittest.TestCase):
     def test_with_another_year_in_the_lane_files_the_base_changes_and_no_output_keeps_the_old_year_but_as_a_base_or_in_a_month(self):
+        """A value of the data that equals the old year by chance is not a trace of it: v, b, tot, xk and the sums in kt are left out of the search. x and xk
+        move with the shared band and are pinned elsewhere (TheBand, test_census_first_load.py, test_census_imports.py, test_comtrade_builder.py)."""
         base = lanes_of("crude-oil")["y"]
         old = str(base)
         with tempfile.TemporaryDirectory() as tmp:

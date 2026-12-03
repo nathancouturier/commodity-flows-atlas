@@ -433,16 +433,28 @@ test('every x of the real files is a number above zero with two decimals, on a s
   }
 });
 
-test('the x of a series is the declared base-year sum over the raw CEPII BACI sum of its pair, read here from the extract', () => {
+/** The one mapping of the codes of CEPII BACI that the atlas has, read from the module that defines it (clean.py), not typed here: {code: country} and {"group|exporter": first year it is not read as that country}. */
+const baciCodes = () => {
+  const text = read(repo, 'pipeline', 'trade', 'clean.py');
+  const fix = Object.fromEntries([...text.match(/^CODE_FIX = \{([^}]*)\}/m)[1].matchAll(/"(\w+)":\s*"(\w+)"/g)].map((m) => [m[1], m[2]]));
+  const unspecified = Object.fromEntries([...text.match(/^S19_UNSPECIFIED = \{([^}]*)\}/m)[1].matchAll(/\("([\w-]+)",\s*"(\w+)"\):\s*(\d+)/g)].map((m) => [`${m[1]}|${m[2]}`, Number(m[3])]));
+  const unspecifiedPlace = text.match(/^XAS = "(\w+)"/m)[1];
+  return { fix, unspecified, unspecifiedPlace };
+};
+
+test('the x of a series is the declared base-year sum over the CEPII BACI sum of its pair in the atlas\'s extract, read here through the atlas\'s one mapping of the codes', () => {
   const withX = rows.filter(({ s }) => s.x !== undefined);
   const want = new Set(withX.map(({ g }) => g));
   const lines = zlib.gunzipSync(fs.readFileSync(path.join(repo, 'pipeline', 'cache', 'baci_flows.csv.gz'))).toString('utf8').split('\n');
   const col = Object.fromEntries(lines[0].split(',').map((n, i) => [n, i]));
+  const { fix, unspecified, unspecifiedPlace } = baciCodes();
   const yearly = new Map();
   for (const line of lines.slice(1)) {
     const c = line.split(',');
     if (!want.has(c[col.group]) || !c[col.t]) continue;
-    const k = `${c[col.group]}|${c[col.year]}|${c[col.o]}|${c[col.d]}`;
+    const first = unspecified[`${c[col.group]}|${c[col.o]}`];
+    const d = c[col.d] in fix && first !== undefined && Number(c[col.year]) >= first ? unspecifiedPlace : fix[c[col.d]] ?? c[col.d];
+    const k = `${c[col.group]}|${c[col.year]}|${fix[c[col.o]] ?? c[col.o]}|${d}`;
     yearly.set(k, (yearly.get(k) ?? 0) + Number(c[col.t]) / 1000);
   }
   let checked = 0;
@@ -450,8 +462,12 @@ test('the x of a series is the declared base-year sum over the raw CEPII BACI su
     const dest = s.r === 'EU27' ? EU27 : [s.r];
     // an import is the reporter's as destination, an export as origin
     const raw = s.f === 'X' ? yearly.get(`${g}|${f.base}|${s.r}|${s.p}`) ?? 0 : sum(dest.map((d) => yearly.get(`${g}|${f.base}|${s.p}|${d}`) ?? 0));
-    assert.ok(raw >= 500, `${g} ${s.r} ${s.p}: the pairs of the comparison are those of 500 kt or more`);
     const declared = s.b ?? baseSum(s.v, f.from, f.base);
+    // a pair is tested when the larger of its two sides, the declared sum and the extract's, is 500 kt or more (the declared sum is rounded to the file's decimals: a few units of the last place of margin)
+    assert.ok(raw > 0, `${g} ${s.r} ${s.p}: a pair with a ratio has a figure in the extract`);
+    assert.ok(Math.max(raw, declared) >= 500 - 12 * 10 ** -f.dec, `${g} ${s.r} ${s.p}: the pairs of the comparison are those of which a side is 500 kt or more`);
+    // the extract's figure is written to one decimal
+    assert.ok(Math.abs(s.xk - raw) <= 0.05 + 1e-9, `${g} ${s.r} ${s.p}: xk ${s.xk} against ${raw}`);
     // the months of the file are rounded to the decimals of the file: twelve months, half a unit each (the sum of a year the file gives is one rounding)
     assert.ok(Math.abs(s.x - declared / raw) <= 0.005 + ((s.b === undefined ? 12 : 1) * 0.5 * 10 ** -f.dec) / raw, `${g} ${s.r} ${s.p}: x ${s.x} against ${declared / raw}`);
     checked++;

@@ -420,7 +420,8 @@ class TheBuilderAndAFileReadBeforeTheFieldWasWritten(unittest.TestCase):
         self.assertTrue(json.loads(built["checks"])["census_imports"]["scope"]["built"])
 
         def others(text):
-            # the comparison marks (x, xk) are not compared: the Bureau's two flows share one band, which the exports no longer draw
+            # the comparison marks (x, xk) are not compared here: the Bureau's two flows share one band, which moves with the exports kept, so they move with
+            # it; they are pinned against the comparison file in test_census_first_load.py and test_census_imports.py (test_x_is_on_the_series_of_the_pairs_outside...)
             doc = json.loads(text)
             plain = lambda s: {k: v for k, v in s.items() if k not in ("x", "xk")}   # noqa: E731
             return [r for r in doc["reporters"] if (r["r"], r["f"]) != (MC.US, "X")], [plain(s) for s in doc["series"] if (s["r"], s["f"]) != (MC.US, "X")]

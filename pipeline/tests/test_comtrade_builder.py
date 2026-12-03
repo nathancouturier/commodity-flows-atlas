@@ -414,6 +414,7 @@ class TheBuilderForIndia(unittest.TestCase):
                 self.assertIn((g, s["p"]), outside, f"{g} {s['p']}: x on a series whose pair is inside the band")
                 dp = sum(by[s["p"]][f"{lane['y']}-{k:02d}"] for k in range(1, 13)) / 1e6
                 self.assertEqual(s["x"], round(dp / side[s["p"]], 2), (g, s["p"]))
+                self.assertEqual(s["xk"], round(side[s["p"]], 1), f"{g} {s['p']}: xk is the CEPII BACI figure of the pair, to one decimal")
             for (grp, p) in outside:
                 if grp == g and any(s["p"] == p for s in india_series(doc)):
                     self.assertTrue(any(s["p"] == p and "x" in s for s in india_series(doc)), f"{g} {p}: a pair outside the band has its x")
