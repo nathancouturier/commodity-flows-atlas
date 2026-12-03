@@ -8,6 +8,7 @@ an independent script that read the records with the positions of the layout fil
 """
 import contextlib
 import io
+import json
 import os
 import shutil
 import sys
@@ -21,11 +22,12 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 for sub in ("pipeline", "pipeline/trade", "pipeline/freight", "pipeline/tests"):
     sys.path.insert(0, os.path.join(ROOT, sub))
 
+import build_lanes_monthly as B  # noqa: E402
 import fetch_census_monthly as CM  # noqa: E402
 import monthly_codes as MC  # noqa: E402
 from test_census_first_load import Base  # noqa: E402
 from test_census_volume import CORN, CRUDE, LNG_A, LNG_B, TABLE, VOLUME, ROWS as DOMESTIC_ROWS, by_code, census_layout, row, vessel, whole_by_vessel  # noqa: E402
-from test_monthly_trade import Hosted, census_zip, slurp  # noqa: E402
+from test_monthly_trade import Hosted, build_tree, census_zip, slurp  # noqa: E402
 
 FIXTURES = os.path.join(HERE, "fixtures")
 LISTING = os.path.join(FIXTURES, "census_listing_excerpt.html")
@@ -353,6 +355,93 @@ class TheRealRecords(unittest.TestCase):
         self.assertEqual(CM.status_of("2026-09", {"last_modified": "Wed, 04 Nov 2026 13:32:30 GMT"}, cache, domestic=True), "current", "two copies a few seconds apart")
         self.assertEqual(CM.status_of("2026-09", {"last_modified": "Thu, 05 Nov 2026 13:32:02 GMT"}, cache, domestic=True), "changed")
         self.assertEqual(run().meta["files"]["EXDB2609.ZIP"]["last_modified"], None, "without the option the posting is not known, as before")
+
+
+# ====================================================================================================================== the builder and a cache with a file read before the field
+class TheBuilderAndAFileReadBeforeTheFieldWasWritten(unittest.TestCase):
+    """The United States' export series are the domestic exports. An export file whose meta does not say ``domestic`` was read before the reader told the
+    two apart: no series of the United States' exports is built from a cache that holds one, and the comparison file names the files."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="census-not-domestic-")
+        build_tree(cls.tmp)
+        cls.csv_p, cls.meta_p = (os.path.join(cls.tmp, "pipeline", "cache", n) for n in ("monthly_census.csv.gz", "monthly_census_meta.json"))
+        cls.cache = CM.read_cache(cls.csv_p, cls.meta_p)
+        os.remove(cls.csv_p)
+        os.remove(cls.meta_p)
+        CM.write_cache(cls.cache, cls.csv_p, cls.meta_p)
+        cls.names = sorted(cls.cache.files_of("X"))
+        cls.whole = B.build(cls.tmp)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def without_field(self, name):
+        """The cache with the meta of one export file as a file read before the field was written has it, built; the cache is put back at the end of the test."""
+        info = self.cache.meta["files"][name]
+        saved = info.pop("domestic", None)
+        CM.write_cache(self.cache, self.csv_p, self.meta_p)
+
+        def back():
+            info["domestic"] = saved
+            CM.write_cache(self.cache, self.csv_p, self.meta_p)
+        try:
+            return B.build(self.tmp)
+        finally:
+            back()
+
+    def us_exports(self, files, g):
+        doc = json.loads(files[f"{g}.json"]) if f"{g}.json" in files else {"reporters": [], "series": []}
+        return [r for r in doc["reporters"] if r["r"] == MC.US and r["f"] == "X"], [s for s in doc["series"] if s["r"] == MC.US and s["f"] == "X"]
+
+    def test_a_cache_in_which_every_export_file_says_domestic_gives_the_series_and_names_no_file(self):
+        self.assertTrue(self.names)
+        part = json.loads(self.whole["checks"])["census"]
+        self.assertNotIn("not_domestic", part)
+        self.assertTrue(part["scope"]["built"])
+        for g in part["scope"]["built"]:
+            self.assertTrue(all(self.us_exports(self.whole["files"], g)), g)
+
+    def test_an_export_file_without_the_field_gives_no_export_series_for_the_united_states_and_the_comparison_file_names_it(self):
+        gone = self.names[len(self.names) // 2]
+        built = self.without_field(gone)
+        part = json.loads(built["checks"])["census"]
+        self.assertEqual(part["not_domestic"], [gone])
+        self.assertEqual(part["scope"]["built"], [])
+        reasons = {d["group"]: d["reason"] for d in part["scope"]["dropped"]}
+        for g in json.loads(self.whole["checks"])["census"]["scope"]["built"]:
+            self.assertEqual(reasons[g], B.NOT_DOMESTIC, g)
+            self.assertEqual(self.us_exports(built["files"], g), ([], []), g)
+
+    def test_the_other_reporters_and_the_imports_of_the_united_states_are_what_they_were(self):
+        built = self.without_field(self.names[0])
+        self.assertTrue(json.loads(built["checks"])["census_imports"]["scope"]["built"])
+
+        def others(text):
+            # the comparison marks (x, xk) are not compared: the Bureau's two flows share one band, which the exports no longer draw
+            doc = json.loads(text)
+            plain = lambda s: {k: v for k, v in s.items() if k not in ("x", "xk")}   # noqa: E731
+            return [r for r in doc["reporters"] if (r["r"], r["f"]) != (MC.US, "X")], [plain(s) for s in doc["series"] if (s["r"], s["f"]) != (MC.US, "X")]
+        for name, text in built["files"].items():
+            if name != "index.json":
+                self.assertEqual(others(text), others(self.whole["files"][name]), name)
+
+    def test_the_first_and_the_last_export_file_of_the_cache_count_as_the_ones_between(self):
+        for name in (self.names[0], self.names[-1]):
+            self.assertEqual(json.loads(self.without_field(name)["checks"])["census"]["not_domestic"], [name])
+
+    def test_a_field_that_is_not_true_is_no_field(self):
+        info = self.cache.meta["files"][self.names[0]]
+        saved = info["domestic"]
+        info["domestic"] = False
+        CM.write_cache(self.cache, self.csv_p, self.meta_p)
+        try:
+            self.assertEqual(json.loads(B.build(self.tmp)["checks"])["census"]["not_domestic"], [self.names[0]])
+        finally:
+            info["domestic"] = saved
+            CM.write_cache(self.cache, self.csv_p, self.meta_p)
 
 
 if __name__ == "__main__":

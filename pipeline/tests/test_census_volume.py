@@ -37,6 +37,11 @@ VOLUME = {"crude-oil": {"unit": "BBL", "factor": "eia", "codes": {CRUDE: "BBL"}}
           "lpg": {"unit": "M3", "factor": "vessel", "codes": {LNG_B: "M3"}}}
 
 
+def every_group_published():
+    """The switch of the builder set to every volume group, for a test that needs the groups built whatever the constant names."""
+    return mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", tuple(MC.VOLUME_GROUPS))
+
+
 def row(code, cty, qty_mo, qty_yr=None, district="01", **values):
     return dict(df="1", commodity=code, cty=cty, district=district, qty_mo=qty_mo, qty_yr=3 * qty_mo if qty_yr is None else qty_yr, **values)
 
@@ -340,7 +345,7 @@ class TheVolumeScope(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.table = MC.read_census_table()
-        cls.scope = MC.census_volume_scope()
+        cls.scope = MC.census_volume_scope(published=False)    # what the reader reads: the groups that the builder publishes are another question
 
     def test_each_group_with_a_code_in_a_volume_unit_is_read_or_has_a_reason_not_to(self):
         with_lanes = {l[:-5] for l in os.listdir(os.path.join(ROOT, "data", "freight", "lanes")) if l.endswith(".json")}
@@ -537,7 +542,7 @@ def volume_tree(tmp, drop=None):
             code_of.setdefault(r["iso3"], r["code"])
     months = sorted(m for m in cache.months() if m >= cache.meta["window_from"])
     partners = {}
-    for g in MC.census_volume_scope(tmp)["in"]:
+    for g in MC.census_volume_scope(tmp, published=False)["in"]:
         lane = load(os.path.join(tmp, "data", "freight", "lanes", f"{g}.json"))
         dests = sorted({l["d"] for l in lane["lanes"] if l.get("set") == "main" and l["o"] == MC.US and l["d"] in code_of})[:2]
         code = sorted(MC.census_volume_codes(g))[0]
@@ -560,6 +565,9 @@ class TheFilesBuiltFromVolumeRows(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp(prefix="census-volume-build-")
+        published = every_group_published()      # these tests need the groups built, whatever the constant names
+        published.start()
+        cls.addClassCleanup(published.stop)
         cls.partners, cls.months, cls.code_of = volume_tree(cls.tmp)
         cls.built = B.build(cls.tmp)
         cls.checks = json.loads(cls.built["checks"])
@@ -636,7 +644,9 @@ class TheFilesBuiltFromVolumeRows(unittest.TestCase):
     def test_the_band_of_the_census_is_taken_from_the_groups_in_a_mass_unit_only(self):
         converted = set(self.checks["census"]["volume"])
         self.assertTrue(converted)
-        ratios = [p["ratio"] for rec in self.checks["census"]["records"] if rec["group"] not in converted for p in rec["pairs"] if p["ratio"] is not None]
+        # the Bureau's two flows share one band: the pairs of the imports are in its basis, those of a converted group of the exports are not
+        records = [rec for rec in self.checks["census"]["records"] if rec["group"] not in converted] + self.checks["census_imports"]["records"]
+        ratios = [p["ratio"] for rec in records for p in rec["pairs"] if p["ratio"] is not None and p.get("draws_band", True)]
         self.assertEqual(self.checks["census"]["band"]["pairs"], len(ratios))
         self.assertTrue(any(rec["group"] in converted for rec in self.checks["census"]["records"]), "the converted groups are compared with the yearly figures")
 
@@ -686,64 +696,87 @@ class TheFilesBuiltFromVolumeRows(unittest.TestCase):
 
 @unittest.skipUnless(HAS_CACHE, "the cache of the Census files is not in this tree")
 class TheSwitchOfTheVolumeGroups(unittest.TestCase):
-    """PUBLISHED_VOLUME_GROUPS: True writes the series of the volume groups, False leaves the three groups out of the builder's scope with a stated reason and
-    changes nothing for the reader."""
+    """PUBLISHED_VOLUME_GROUPS names the volume groups whose series the builder writes: a group it does not name is left out of the builder's scope with a
+    stated reason and nothing changes for the reader."""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp(prefix="census-volume-switch-")
-        cls.partners, cls.months, cls.code_of = volume_tree(cls.tmp)
-        cls.groups = [g for g in cls.partners if cls.partners[g]]
+        with every_group_published():
+            cls.partners, cls.months, cls.code_of = volume_tree(cls.tmp)
+        cls.groups = sorted(g for g in cls.partners if cls.partners[g])
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def test_the_switch_is_a_boolean_and_the_series_are_written_when_it_is_true(self):
-        self.assertIsInstance(MC.PUBLISHED_VOLUME_GROUPS, bool)
-        with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", True):
+    def build(self, named):
+        with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", tuple(named)):
             built = B.build(self.tmp)
-            checks = json.loads(built["checks"])
-            self.assertTrue(self.groups)
-            self.assertEqual(sorted(checks["census"]["volume"]), sorted(g for g in self.groups if g in checks["census"]["scope"]["built"]))
-            for g in self.groups:
-                doc = json.loads(built["files"][f"{g}.json"])
-                self.assertTrue([s for s in doc["series"] if s["r"] == MC.US and s["f"] == "X"], g)
+        return built, json.loads(built["checks"])
 
-    def test_the_series_are_not_written_when_it_is_false_and_the_comparison_file_says_why(self):
-        with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", False):
-            built = B.build(self.tmp)
-            checks = json.loads(built["checks"])
-            self.assertEqual(checks["census"].get("volume", {}), {})
-            dropped = {d["group"]: d["reason"] for d in checks["census"]["scope"]["dropped"]}
-            for g in self.groups:
-                self.assertNotIn(g, checks["census"]["scope"]["built"])
-                self.assertIn("PUBLISHED_VOLUME_GROUPS", dropped[g])
-                doc = json.loads(built["files"].get(f"{g}.json", '{"reporters": [], "series": []}'))
-                self.assertEqual([r for r in doc["reporters"] if r["r"] == MC.US and r["f"] == "X"], [], g)
-                self.assertEqual([s for s in doc["series"] if s["r"] == MC.US and s["f"] == "X"], [], g)
+    def written(self, built, g):
+        doc = json.loads(built["files"].get(f"{g}.json", '{"reporters": [], "series": []}'))
+        return ([r for r in doc["reporters"] if r["r"] == MC.US and r["f"] == "X"], [s for s in doc["series"] if s["r"] == MC.US and s["f"] == "X"])
 
-    def test_the_reader_reads_the_volume_groups_whatever_the_switch_says(self):
-        with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", True):
-            on = MC.census_volume_plan(self.tmp)
-            on_scope = MC.census_volume_scope(self.tmp)
-        with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", False):
-            off = MC.census_volume_plan(self.tmp)
-            off_scope = MC.census_volume_scope(self.tmp)
-            self.assertEqual(MC.census_volume_scope(self.tmp, published=False), on_scope)
-        self.assertEqual(on, off)
-        self.assertTrue(on)
-        self.assertEqual(sorted(on), sorted(on_scope["in"]))
-        self.assertEqual(off_scope["in"], {})
-        self.assertEqual(sorted(off_scope["out"]), sorted(set(on_scope["out"]) | set(on_scope["in"])))
+    def test_the_constant_names_groups_that_the_atlas_converts(self):
+        self.assertIsInstance(MC.PUBLISHED_VOLUME_GROUPS, tuple)
+        self.assertTrue(set(MC.PUBLISHED_VOLUME_GROUPS) <= set(MC.VOLUME_GROUPS))
+        self.assertTrue(set(MC.VOLUME_NOT_PUBLISHED) <= set(MC.VOLUME_GROUPS))
+        for g, why in MC.VOLUME_NOT_PUBLISHED.items():
+            self.assertNotIn(g, MC.PUBLISHED_VOLUME_GROUPS, "a group that is published has no reason not to be")
+            self.assertFalse(re.search(r"\d", why), "a reason holds no figure of the data")
 
-    def test_the_other_groups_of_the_census_are_the_same_in_both_positions(self):
+    def test_the_three_positions_of_the_switch_all_the_groups_two_of_them_and_none(self):
+        self.assertGreaterEqual(len(self.groups), 2)
+        some, rest = self.groups[:-1], self.groups[-1:]
+        for named, left in ((self.groups, []), (some, rest), ([], self.groups)):
+            built, checks = self.build(named)
+            part = checks["census"]
+            dropped = {d["group"]: d["reason"] for d in part["scope"]["dropped"]}
+            self.assertEqual(sorted(part.get("volume", {})), sorted(g for g in named if g in part["scope"]["built"]), named)
+            for g in named:
+                self.assertIn(g, part["scope"]["built"], g)
+                reporters, series = self.written(built, g)
+                self.assertTrue(reporters and series, g)
+            for g in left:
+                self.assertNotIn(g, part["scope"]["built"], g)
+                self.assertEqual(dropped[g], MC.VOLUME_NOT_PUBLISHED.get(g) or dropped[g], g)
+                self.assertTrue(dropped[g], g)
+                self.assertEqual(self.written(built, g), ([], []), "the United States' export series of a group left out are not written")
+                self.assertNotIn(g, part.get("volume", {}))
+
+    def test_a_group_left_out_with_no_reason_of_its_own_gets_the_general_one(self):
+        with mock.patch.dict(MC.VOLUME_NOT_PUBLISHED, {}, clear=True):
+            built, checks = self.build([])
+        dropped = {d["group"]: d["reason"] for d in checks["census"]["scope"]["dropped"]}
+        for g in self.groups:
+            self.assertIn("PUBLISHED_VOLUME_GROUPS", dropped[g])
+
+    def test_the_reader_reads_the_volume_groups_whatever_the_switch_names(self):
+        seen = {}
+        for named in (tuple(MC.VOLUME_GROUPS), tuple(self.groups[:1]), ()):
+            with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", named):
+                seen[named] = (MC.census_volume_plan(self.tmp), MC.census_volume_scope(self.tmp, published=False), MC.census_volume_scope(self.tmp))
+        every, one, none = (seen[k] for k in (tuple(MC.VOLUME_GROUPS), tuple(self.groups[:1]), ()))
+        self.assertEqual(every[0], one[0])
+        self.assertEqual(every[0], none[0])
+        self.assertTrue(every[0])
+        self.assertEqual(sorted(every[0]), sorted(every[1]["in"]))
+        self.assertEqual(every[1], one[1])
+        self.assertEqual(every[1], none[1])
+        self.assertEqual(every[2]["in"], every[1]["in"])
+        self.assertEqual(sorted(one[2]["in"]), sorted(self.groups[:1]))
+        self.assertEqual(none[2]["in"], {})
+        self.assertEqual(sorted(none[2]["out"]), sorted(set(every[1]["out"]) | set(every[1]["in"])))
+
+    def test_the_other_groups_of_the_census_are_the_same_whatever_the_switch_names(self):
         files = {}
-        for value in (True, False):
-            with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", value):
-                built = B.build(self.tmp)
-                files[value] = {n: t for n, t in built["files"].items() if n[:-5] not in self.groups and n != "index.json"}
-        self.assertEqual(files[True], files[False])
+        for named in (tuple(self.groups), (), tuple(self.groups[:1])):
+            built, _ = self.build(named)
+            files[named] = {n: t for n, t in built["files"].items() if n[:-5] not in self.groups and n != "index.json"}
+        for named in files:
+            self.assertEqual(files[named], files[tuple(self.groups)])
 
 
 class TheNamesAndTheTexts(unittest.TestCase):

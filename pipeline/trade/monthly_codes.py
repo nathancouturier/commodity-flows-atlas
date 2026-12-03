@@ -192,8 +192,6 @@ def unnamed_text(unnamed):
 
 _BELOW = general_reason("eurostat", "below")
 _ABOVE = general_reason("census", "above")
-_BELOW_X = general_reason("census", "below").rsplit("; the atlas does not establish why", 1)[0]
-_ABOVE_M = general_reason("census-imports", "above")
 _BELOW_IND = general_reason("comtrade", "below")
 _ABOVE_IND = general_reason("comtrade", "above")
 EXCEPTIONS = {
@@ -203,13 +201,10 @@ EXCEPTIONS = {
     ("eurostat", "group", "phosphate-rock"): _BELOW,
     ("eurostat", "group", "tin-metal"): _BELOW,
     ("census", "group", "corn"): _ABOVE,
-    ("census", "group", "potash"): _BELOW_X + ". The Bureau's file of December 2024 holds 4,330 kt of foreign exports of the group (goods of foreign origin that leave the "
-                                              "United States again), which the atlas does not add, beside 104 kt of domestic exports, which it adds; the yearly CEPII BACI "
-                                              "figure of the pairs is several times the domestic exports; the atlas does not establish why",
-    ("census-imports", "group", "ammonium-sulphate"): _ABOVE_M,
-    ("census-imports", "group", "silico-manganese"): _ABOVE_M,
-    ("census-imports", "group", "tin-metal"): _ABOVE_M,
-    ("census-imports", "group", "zinc-metal"): _ABOVE_M,
+    ("census", "group", "potash"): DECLARANT["census"] + " lie outside the band times the yearly CEPII BACI figure of the same pairs. The atlas adds the domestic exports "
+                                                          "only; the Bureau's file of the base year also holds foreign exports of the group (goods of foreign origin that "
+                                                          "leave the United States again), which the atlas does not add and which the meta of the cache gives; the atlas does "
+                                                          "not establish why the yearly CEPII BACI figure of the pairs differs",
     ("comtrade", "group", "coal"): _BELOW_IND,
     ("comtrade", "group", "lng"): _ABOVE_IND,
 }
@@ -511,10 +506,19 @@ VOLUME_GROUPS = {
     "lng": {"unit": "M3", "conv": "m3", "factor": "vessel"},
     "lpg": {"unit": "M3", "conv": "m3", "factor": "vessel"},
 }
-# PUBLISHED_VOLUME_GROUPS: whether the builder writes the series of the volume groups into data/ (the way PUBLISHED_REPORTERS does for a reporter). False
-# leaves the three groups out of the builder's scope with a stated reason and changes nothing for the reader: the cache keeps reading the volume groups
-# (census_volume_plan asks for the scope without the switch), so a later True needs no new reading of any file.
-PUBLISHED_VOLUME_GROUPS = True
+# PUBLISHED_VOLUME_GROUPS: the groups of VOLUME_GROUPS whose series the builder writes into data/ (the way PUBLISHED_REPORTERS does for a reporter). A group
+# that is not named is left out of the builder's scope with a stated reason (VOLUME_NOT_PUBLISHED, else a general one) and the reader is not affected: the
+# cache keeps reading the three volume groups (census_volume_plan asks for the scope without the switch), so adding a group needs no new reading of any file.
+# LPG is not named. The atlas converts a month of LPG only when every code of the group has enough rows wholly by vessel in that month's file to give a
+# density (MIN_VESSEL_ROWS), and one code of the group has them in a few months of the window only: a series with a figure in those months would print
+# "no quantity recorded" for months in which the Bureau did record a volume, which is false. The group is left out until the atlas has a density it can
+# state for every month.
+PUBLISHED_VOLUME_GROUPS = ("crude-oil", "lng")
+VOLUME_NOT_PUBLISHED = {
+    "lpg": "the atlas converts a month of LPG only when every code of the group has enough rows wholly by vessel in that month's file to give a density, "
+           "and one code of the group has them in a few months of the window only; a series with a figure in a few months would print no quantity recorded for "
+           "months in which the Bureau did record a volume, so the group is left out until the atlas has a density it can state for every month",
+}
 MIN_VESSEL_ROWS = 10   # Atlas assumption: the rows wholly by vessel (and with a quantity) under which a density is not taken for one
 
 
@@ -545,8 +549,8 @@ def census_volume_unbuilt(group, table=None):
 def census_volume_scope(root=ROOT, flow="X", table=None, published=True):
     """{"in": {group: main lanes that start in the United States}, "out": {group: reason}} for the groups that have a code in barrels or cubic metres:
     the groups of VOLUME_GROUPS with at least MIN_LANES_US main lanes from the United States and a complete set of codes. Only the exports are read in
-    a volume unit (the imports are another file with its own layout). With ``published`` (the builder's question) and PUBLISHED_VOLUME_GROUPS False, every
-    group is out with the reason that the series of the volume groups are not published; the reader asks with ``published=False`` and reads them anyway."""
+    a volume unit (the imports are another file with its own layout). With ``published`` (the builder's question) a group that PUBLISHED_VOLUME_GROUPS does not
+    name is out, with the reason of VOLUME_NOT_PUBLISHED; the reader asks with ``published=False`` and reads every group anyway."""
     table = read_census_table() if table is None else table
     inside, outside = {}, {}
     if flow != "X":
@@ -571,9 +575,10 @@ def census_volume_scope(root=ROOT, flow="X", table=None, published=True):
             outside[g] = f"fewer than {MIN_LANES_US} main lanes start in the United States ({n[g]})"
         else:
             inside[g] = n[g]
-    if published and not PUBLISHED_VOLUME_GROUPS:
-        outside.update({g: "the series of the volume groups are not published (monthly_codes.PUBLISHED_VOLUME_GROUPS is False)" for g in inside})
-        inside = {}
+    if published:
+        for g in [g for g in inside if g not in PUBLISHED_VOLUME_GROUPS]:
+            outside[g] = VOLUME_NOT_PUBLISHED.get(g, "the series of this volume group are not published (monthly_codes.PUBLISHED_VOLUME_GROUPS does not name it)")
+            del inside[g]
     return {"in": inside, "out": outside}
 
 

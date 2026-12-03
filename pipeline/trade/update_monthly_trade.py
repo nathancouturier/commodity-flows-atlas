@@ -38,7 +38,9 @@ In this order
      says that the new reading is set aside and opens its issue at once. The next run reads again and builds again. The records of the two
      readings are made after the build, so that they never say more than the tree holds. A group that a later reading puts outside the band of
      the comparison with the yearly flows is not a failure: the builder gives it the general statement (monthly_codes.general_reason), and the
-     note of the success of ``build-customs-monthly`` (and ``state.unnamed``) names the groups that carry it. The step therefore never leaves a file that the data
+     note of the success of ``build-customs-monthly`` (and ``state.unnamed``) names the groups that carry it. A Census cache that holds an export file read
+     before domestic exports were told apart (its meta has no ``domestic``) gives no series of the United States' exports (the builder says so in the
+     comparison file); the note then names the files, and ``state.not_domestic`` lists them. The step therefore never leaves a file that the data
      checks of the finish action would refuse, and never a cache that the monthly files were not built from: a refusal there discards every path
      the job owns (the update of the other sources of the run with it), and this step validates its own output first to keep that from happening.
 
@@ -331,6 +333,16 @@ def unnamed_groups(paths):
         return []
 
 
+def not_domestic_files(paths):
+    """The export files of the Census cache that were read before the domestic exports were told apart, as the comparison file just built names them
+    (``census.not_domestic``): the United States' exports are not built from a cache that holds one. [] when there is none or the file cannot be read."""
+    try:
+        with open(paths.checks, encoding="utf-8") as f:
+            return list((json.load(f).get("census") or {}).get("not_domestic") or [])
+    except (OSError, ValueError):
+        return []
+
+
 def build(paths, cmds=None, timeout=COMMAND_SECONDS):
     """Rebuild the monthly files from the cache and validate them. (True, "") on success; on any failure the files and the comparison file of
     before are put back and (False, why) comes back."""
@@ -521,8 +533,11 @@ def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=
             settle(deferred)
             if ok:
                 names = unnamed_groups(paths)
-                note = "rebuilt" + (f"; outside the band with the general statement: {', '.join(names)}" if names else "")
-                st.record_success(BUILD, note=note, state={"unnamed": names})
+                files = not_domestic_files(paths)
+                note = ("rebuilt" + (f"; outside the band with the general statement: {', '.join(names)}" if names else "")
+                        + (f"; the United States' exports are not built: {len(files)} export file{'' if len(files) == 1 else 's'} of the cache "
+                           f"read before domestic exports were told apart ({', '.join(files[:3])}{', ...' if len(files) > 3 else ''})" if files else ""))
+                st.record_success(BUILD, note=note, state={"unnamed": names, "not_domestic": files})
                 print(f"{BUILD}: {note}")
             else:
                 print(f"{BUILD}: FAILED, the previous files and caches are put back: {why}")

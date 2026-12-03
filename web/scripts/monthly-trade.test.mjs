@@ -943,7 +943,8 @@ for (const flow of ['X', 'M']) {
         assert.equal(rep.from, first);
         for (const s of f.series.filter((x) => x.r === 'USA' && x.f === flow)) assert.ok(s.v.slice(0, indexOf(f.from, first)).every((v) => v === null), `${g} ${s.p}`);
       }
-      assert.equal(rep.to, monthsFrom(f.from, 1200)[Math.max(...f.series.filter((x) => x.r === 'USA' && x.f === flow).map((s) => s.v.length)) - 1]);
+      const lastFigure = monthsFrom(f.from, 1200)[Math.max(...f.series.filter((x) => x.r === 'USA' && x.f === flow).map((s) => s.v.length)) - 1];
+      assert.ok(rep.to >= lastFigure, `${g}: the latest month the reporter reported is not before the last figure of any of its series`);
     }
   });
 

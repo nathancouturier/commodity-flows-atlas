@@ -56,7 +56,11 @@
  *    field that follows CEPII BACI: a commit that forgets to rebuild fails here), `to` a month at or after `from`, a source id of the registry on every
  *    reporter, countries the atlas knows (or the bloc EU27), every `v` a list of figures that are finite and not negative, or null, no longer than the
  *    months from `from` to `to` and with the decimals `dec` allows, no reporter later than the file, no series under three figures, a series for every
- *    reporter and a reporter for every series, at most twelve bloc series, and an index that lists the files and the latest `to`;
+ *    reporter and a reporter for every series, at most twelve bloc series, and an index that lists the files and the latest `to`. `dec` is 3 (thousand
+ *    tonnes to the tonne). A reporter's `to` is the latest month it reported: a series may end before it (it is cut after its last figure) and never
+ *    runs past it. `x` and `xk` come together (the ratio to the yearly CEPII BACI figure and that figure in kt, one decimal, above zero); `e12` and `eb`
+ *    (India: the share of the mass, over the last twelve months and over the base year, whose net weight UN Comtrade estimated) are on the series of a
+ *    reporter read by hand, from 0.005 to 1, three decimals at most;
  * Called by validate-data.mjs; `node validate-freight.mjs [data folder]` runs it alone.
  * A tree from before the pairs table (no data/freight/pairs folder) is checked by the rules that its lane files
  * can meet; once the folder exists every lane file must also meet the rules of the new shape.
@@ -350,6 +354,8 @@ const monthNumber = (m) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 
 const BLOC = 'EU27';
 const BLOC_SERIES_MAX = 12;
 const MIN_FIGURES = 3;
+const DEC = 3; // decimals of every value of a monthly file: thousand tonnes to the tonne
+const SHARE_MIN = 0.005; // the smallest share of estimated weight that is written (e12, eb)
 
 /** Whether a series has a figure for each of the twelve months of the file's base year (`from` is the first month of v). */
 function fullBaseYear(v, doc, b) {
@@ -406,7 +412,7 @@ export function validateLanesMonthly(root, errors) {
       if (doc.base !== lane.y) bad(file, `base ${doc.base} is not the year of the lane file (${lane.y}): build_lanes_monthly.py is run in the same sitting as build_lanes.py`);
       if (doc.unit !== lane.unit) bad(file, `unit "${doc.unit}" is not the unit of the lane file ("${lane.unit}")`);
     }
-    if (!Number.isInteger(doc.dec) || doc.dec < 0 || doc.dec > 3) bad(file, `dec ${doc.dec} is not a number of decimals`);
+    if (doc.dec !== DEC) bad(file, `dec ${JSON.stringify(doc.dec)} is not ${DEC}: every value is in thousand tonnes to the tonne`);
     if (monthsOk && (latest === null || monthNumber(doc.to) > monthNumber(latest))) latest = doc.to;
     const months = monthsOk ? monthNumber(doc.to) - monthNumber(doc.from) + 1 : 0;
     const reporters = Array.isArray(doc.reporters) ? doc.reporters : [];
@@ -466,6 +472,10 @@ export function validateLanesMonthly(root, errors) {
         continue;
       }
       if (s.v.length > months) bad(file, `${at}: ${s.v.length} values for ${months} months from ${doc.from} to ${doc.to}`);
+      const rep = reporters.find((r) => r?.r === s?.r && r?.f === s?.f);
+      // a series is cut after its last figure, so it may end before its reporter's window; it never runs past it
+      if (rep && monthsOk && MONTH.test(String(rep.to)) && s.v.length > monthNumber(rep.to) - monthNumber(doc.from) + 1)
+        bad(file, `${at}: ${s.v.length} values run past its reporter's to ${rep.to} (${monthNumber(rep.to) - monthNumber(doc.from) + 1} months from ${doc.from})`);
       const factor = 10 ** (Number.isInteger(doc.dec) ? doc.dec : 0);
       s.v.forEach((v, j) => {
         if (v === null) return;
@@ -479,12 +489,25 @@ export function validateLanesMonthly(root, errors) {
         else if (Math.abs(s.x * 100 - Math.round(s.x * 100)) > 1e-6) bad(file, `${at}: x ${s.x} has more than two decimals`);
         if (!fullBaseYear(s.v, doc, s.b)) bad(file, `${at}: x is on a series that has no figure for each month of the base year ${doc.base}`);
       }
+      // xk: the CEPII BACI figure of the pair in kt that x is the ratio to; the two come together
+      if (s.x !== undefined && s.xk === undefined) bad(file, `${at}: x has no xk, the CEPII BACI figure it is the ratio to`);
+      if (s.xk !== undefined) {
+        if (s.x === undefined) bad(file, `${at}: xk is written only with x`);
+        if (typeof s.xk !== 'number' || !Number.isFinite(s.xk) || s.xk <= 0) bad(file, `${at}: xk ${JSON.stringify(s.xk)} is not a finite number above zero`);
+        else if (Math.abs(s.xk * 10 - Math.round(s.xk * 10)) > 1e-6) bad(file, `${at}: xk ${s.xk} has more than one decimal`);
+      }
+      // e12 and eb: the share of the mass over the last twelve months and over the base year whose net weight UN Comtrade estimated (a reporter read by hand)
+      for (const k of ['e12', 'eb']) {
+        if (s[k] === undefined) continue;
+        if (typeof s[k] !== 'number' || !Number.isFinite(s[k]) || s[k] < SHARE_MIN || s[k] > 1) bad(file, `${at}: ${k} ${JSON.stringify(s[k])} is not a share from ${SHARE_MIN} to 1`);
+        else if (Math.abs(s[k] * 1000 - Math.round(s[k] * 1000)) > 1e-6) bad(file, `${at}: ${k} ${s[k]} has more than three decimals`);
+        if (rep && rep.hand !== true) bad(file, `${at}: ${k} is written only on a series of a reporter read by hand`);
+      }
       // b: the sum of the base year as the reporter declared it, where the months of it are not in the file
       if (s.b !== undefined) {
         if (typeof s.b !== 'number' || !Number.isFinite(s.b) || s.b <= 0) bad(file, `${at}: b ${JSON.stringify(s.b)} is not a finite number above zero`);
         else if (Math.abs(s.b * factor - Math.round(s.b * factor)) > 1e-6) bad(file, `${at}: b ${s.b} has more than the ${doc.dec} decimals of the file`);
       }
-      const rep = reporters.find((r) => r?.r === s?.r && r?.f === s?.f);
       // conv: the unit of the volume the series was converted from; every series of an estimate reporter has one and no other has
       if (s.conv !== undefined) {
         if (s.conv !== 'bbl' && s.conv !== 'm3') bad(file, `${at}: conv "${s.conv}" is not "bbl" or "m3"`);

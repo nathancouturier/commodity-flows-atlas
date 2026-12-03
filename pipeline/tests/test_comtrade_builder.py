@@ -27,7 +27,7 @@ import fetch_comtrade as T  # noqa: E402
 import monthly_codes as MC  # noqa: E402
 from common import fetch  # noqa: E402
 from test_census_first_load import kt  # noqa: E402
-from test_monthly_trade import build_tree  # noqa: E402
+from test_monthly_trade import CODE_FIX, build_tree  # noqa: E402
 
 CACHE = os.path.join(ROOT, "pipeline", "cache")
 OUT = os.path.join(ROOT, "data", "freight", "lanes-monthly")
@@ -71,7 +71,8 @@ def baci_into_india(group, base):
     with gzip.open(os.path.join(CACHE, "baci_flows.csv.gz"), "rt", encoding="utf-8", newline="") as f:
         for rec in csv.DictReader(f):
             if rec["group"] == group and rec["year"] == str(base) and rec["d"] == "IND" and rec["o"] != "IND" and rec["t"]:
-                out[rec["o"]] = out.get(rec["o"], 0.0) + float(rec["t"]) / 1000.0
+                o = CODE_FIX.get(rec["o"], rec["o"])      # the extract's code for Taiwan is read as Taiwan
+                out[o] = out.get(o, 0.0) + float(rec["t"]) / 1000.0
     return out
 
 
@@ -346,18 +347,29 @@ class TheBuilderForIndia(unittest.TestCase):
             self.assertEqual(rec["declared_kt"], None if d is None else round(d, 1), g)
             self.assertEqual(rec["ratio"], None if d is None else round(d / sum(side.values()), 3), g)
             want = []
-            for o in sorted(side, key=lambda k: (-side[k], k)):
-                if side[o] < B.PAIR_KT:
-                    break
-                dp = declared([o])
-                want.append({"p": o, "declared_kt": None if dp is None else round(dp, 1), "baci_kt": round(side[o], 1), "ratio": None if dp is None else round(dp / side[o], 3)})
+            got = {}
+            for o in set(side) | set(by):
+                dp = declared([o]) if o in by else None
+                if max(side.get(o, 0.0), dp or 0.0) >= B.PAIR_KT:
+                    got[o] = (side.get(o, 0.0), dp)
+            for o in sorted(got, key=lambda k: (-got[k][0], -(got[k][1] or 0.0), k)):
+                b, dp = got[o]
+                row = {"p": o, "declared_kt": None if dp is None else round(dp, 1), "baci_kt": round(b, 1) if b else None,
+                       "ratio": None if dp is None or not b else round(dp / b, 3)}
+                if not b:
+                    row["note"] = B.NOT_IN_EXTRACT
+                elif b < B.PAIR_KT:
+                    row["draws_band"] = False
+                want.append(row)
             self.assertEqual(rec["pairs"], want, g)
 
     def test_the_band_is_the_quantiles_of_the_ratios_of_indias_own_pairs_and_a_group_outside_it_carries_its_reason(self):
         part = self.checks["comtrade"]
         band = part["band"]
-        ratios = [p["ratio"] for r in part["records"] for p in r["pairs"] if p["ratio"] is not None]
+        pairs = [p for r in part["records"] for p in r["pairs"] if p["ratio"] is not None]
+        ratios = [p["ratio"] for p in pairs if p.get("draws_band", True)]
         self.assertEqual((band["source"], band["pairs"], band["pair_kt"]), ("comtrade", len(ratios), B.PAIR_KT))
+        self.assertEqual(band["tested"], len(pairs))
         self.assertGreaterEqual(len(ratios), B.MIN_PAIRS)
         want = {name: round(quantile(ratios, q), 3) for name, q in B.QUANTILES}
         self.assertEqual(band["quantiles"], want)

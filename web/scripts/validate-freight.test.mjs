@@ -680,7 +680,7 @@ test('a folder with no table of lanes is not checked for split files', () => {
 
 // ---- the monthly series of the lanes (freight/lanes-monthly), beside a lane file of the same group
 const monthly = () => ({
-  group: 'coal', label: 'Coal (all types)', u: 'kt', unit: 'Mt', dec: 1, from: '2024-01', base: 2024, to: '2024-05',
+  group: 'coal', label: 'Coal (all types)', u: 'kt', unit: 'Mt', dec: 3, from: '2024-01', base: 2024, to: '2024-05',
   reporters: [
     { r: 'EU27', f: 'M', s: 'eurostat-comext', name: 'European Union (27)', to: '2024-05', codes: ['270111'], upd: '2024-06-14', read: '2024-06-15', cover: { v: 0.2, y: 2024, tot: 1.2 } },
     { r: 'NLD', f: 'M', s: 'eurostat-comext', to: '2024-04', codes: ['270111'], upd: '2024-06-14', read: '2024-06-15' },
@@ -714,7 +714,10 @@ rejects('a file that no reporter reaches', withMonthly((m) => { m.reporters[0].t
 rejects('a negative figure', withMonthly((m) => (m.series[0].v[0] = -1)), 'is not a finite figure that is not negative, or null');
 rejects('a figure that is not a number', withMonthly((m) => (m.series[0].v[0] = '10')), 'is not a finite figure');
 rejects('a list longer than the months of the file', withMonthly((m) => m.series[0].v.push(1, 2)), '6 values for 5 months');
-rejects('a figure with more decimals than the file keeps', withMonthly((m) => (m.series[0].v[0] = 10.55)), 'has more than the 1 decimals');
+rejects('a figure with more decimals than the file keeps', withMonthly((m) => (m.series[0].v[0] = 10.5555)), 'has more than the 3 decimals');
+rejects('a file that keeps fewer decimals than the tonne', withMonthly((m) => (m.dec = 1)), 'dec 1 is not 3');
+rejects('a file that keeps more decimals than the tonne', withMonthly((m) => (m.dec = 4)), 'dec 4 is not 3');
+rejects('a file with no decimals told', withMonthly((m) => delete m.dec), 'is not 3');
 rejects('a series with fewer than three figures', withMonthly((m) => (m.series[0].v = [10.5, null, null, 11.2].map((v, i) => (i === 3 ? null : v)))), 'fewer than 3 figures');
 rejects('a reporter that has no series', withMonthly((m) => m.reporters.push({ r: 'AUS', f: 'M', s: 'eurostat-comext', to: '2024-05', codes: [], upd: '2024-06-14', read: '2024-06-15' })), 'reporters[2] AUS: no series');
 rejects('a series whose reporter is not named', withMonthly((m) => m.series.push({ r: 'AUS', f: 'M', p: 'CHN', v: [1, 2, 3] })), 'its reporter is not in reporters');
@@ -732,7 +735,7 @@ const fullYear = (m) => {
   m.series = [{ r: 'NLD', f: 'M', p: 'AUS', v: year(10) }, { r: 'EU27', f: 'M', p: 'AUS', v: year(20) }];
 };
 test('a series with a ratio to the yearly flow passes when it has each month of the base year', () => {
-  assert.deepEqual(run(withMonthly((m) => { fullYear(m); m.series[0].x = 0.64; })).errors, []);
+  assert.deepEqual(run(withMonthly((m) => { fullYear(m); m.series[0].x = 0.64; m.series[0].xk = 812.3; })).errors, []);
 });
 rejects('an x that is not a number', withMonthly((m) => { fullYear(m); m.series[0].x = '0.64'; }), 'is not a finite number above zero');
 rejects('an x of zero', withMonthly((m) => { fullYear(m); m.series[0].x = 0; }), 'is not a finite number above zero');
@@ -741,6 +744,27 @@ rejects('an x with three decimals', withMonthly((m) => { fullYear(m); m.series[0
 rejects('an x on a series that lacks a month of the base year', withMonthly((m) => { fullYear(m); m.series[0].v[8] = null; m.series[0].x = 0.64; }), 'x is on a series that has no figure for each month of the base year 2024');
 rejects('an x on a series that starts after the base year began', withMonthly((m) => { fullYear(m); m.series[0].v = [null, null, null, null, null].concat(m.series[0].v.slice(5)); m.series[0].x = 1.1; }), 'x is on a series that has no figure for each month of the base year');
 rejects('an x on a series that ends before the base year does', withMonthly((m) => { fullYear(m); m.series[0].v = m.series[0].v.slice(0, 14); m.series[0].x = 1.1; }), 'x is on a series that has no figure for each month of the base year');
+
+// xk: the yearly CEPII BACI figure of the pair in kt, which x is the ratio to: the two come together
+const withX = (mutate) => withMonthly((m) => { fullYear(m); m.series[0].x = 0.64; m.series[0].xk = 812.3; mutate?.(m); });
+rejects('an x with no xk', withMonthly((m) => { fullYear(m); m.series[0].x = 0.64; }), 'x has no xk');
+rejects('an xk with no x', withMonthly((m) => { fullYear(m); m.series[0].xk = 812.3; }), 'xk is written only with x');
+rejects('an xk that is not a number', withX((m) => (m.series[0].xk = '812.3')), 'xk "812.3" is not a finite number above zero');
+rejects('an xk of zero', withX((m) => (m.series[0].xk = 0)), 'xk 0 is not a finite number above zero');
+rejects('a negative xk', withX((m) => (m.series[0].xk = -5)), 'xk -5 is not a finite number above zero');
+rejects('an xk with two decimals', withX((m) => (m.series[0].xk = 812.35)), 'xk 812.35 has more than one decimal');
+test('an xk of one decimal, or of a whole number, passes', () => {
+  assert.deepEqual(run(withX((m) => (m.series[0].xk = 812))).errors, []);
+  assert.deepEqual(run(withX((m) => (m.series[0].xk = 0.1))).errors, []);
+});
+
+// a reporter's `to` is the latest month it reported: a series may end before it and never runs past it
+test('a series that ends before its reporter\'s window passes, and a series with no trailing figure is not required', () => {
+  assert.deepEqual(run(withMonthly((m) => { m.reporters[0].to = '2024-05'; m.series[1].v = [20, 21.5, 22]; })).errors, []);
+  assert.deepEqual(run(withMonthly((m) => { m.reporters[1].to = '2024-05'; })).errors, [], 'a reporter later than the end of its series');
+});
+rejects('a series longer than its reporter\'s window', withMonthly((m) => { m.reporters[1].to = '2024-03'; }), 'values run past its reporter\'s to 2024-03');
+rejects('a series that runs one month past its reporter\'s window', withMonthly((m) => { m.reporters[1].to = '2024-03'; m.series[0].v = [10.5, null, 12, 11.2]; }), '4 values run past its reporter\'s to 2024-03 (3 months from 2024-01)');
 
 // the exports of the United States: a reporter that starts after the file does, a base year the file of December gives, the months not read again yet
 const withUnitedStates = (mutate) =>
@@ -754,7 +778,7 @@ const withUnitedStates = (mutate) =>
   });
 test('an exporter that starts after the file, with the sum of its base year, passes', () => {
   assert.deepEqual(run(withUnitedStates()).errors, []);
-  assert.deepEqual(run(withUnitedStates((m) => { m.series[m.series.length - 1].x = 3.2; })).errors, [], 'x on a series whose base year is the sum the file gives');
+  assert.deepEqual(run(withUnitedStates((m) => { m.series[m.series.length - 1].x = 3.2; m.series[m.series.length - 1].xk = 20.1; })).errors, [], 'x on a series whose base year is the sum the file gives');
   assert.deepEqual(run(withUnitedStates((m) => { m.reporters[2].stale = { '2024-04': '2024-07-01' }; })).errors, []);
 });
 test('a country can be the reporter of its imports and of its exports, each with its series, and not twice of the same', () => {
@@ -779,7 +803,7 @@ const withUnitedStatesImports = (mutate) =>
   });
 test('the United States as the importer, with the sum of its base year and its x, passes, and so do its two flows in one file', () => {
   assert.deepEqual(run(withUnitedStatesImports()).errors, []);
-  assert.deepEqual(run(withUnitedStatesImports((m) => { m.series[m.series.length - 1].x = 3.2; })).errors, []);
+  assert.deepEqual(run(withUnitedStatesImports((m) => { m.series[m.series.length - 1].x = 3.2; m.series[m.series.length - 1].xk = 20.1; })).errors, []);
   const both = withUnitedStatesImports((m) => {
     m.reporters.splice(2, 0, { ...m.reporters[2], f: 'X', codes: ['1005909901'] });
     m.series.push({ r: 'USA', f: 'X', p: 'NLD', v: [null, null, 1, 2, 3], b: 4.4 });
@@ -797,7 +821,7 @@ rejects('a reporter whose first month is not a month', withUnitedStates((m) => (
 rejects('a reporter whose first month is after its last', withUnitedStates((m) => (m.reporters[2].from = '2024-05', m.reporters[2].to = '2024-04')), 'is after its to 2024-04');
 rejects('a figure before the first month of its reporter', withUnitedStates((m) => (m.series[m.series.length - 1].v[1] = 4)), 'a figure before its reporter\'s from 2024-03');
 rejects('a base year that is not above zero', withUnitedStates((m) => (m.series[m.series.length - 1].b = 0)), 'b 0 is not a finite number above zero');
-rejects('a base year with more decimals than the file keeps', withUnitedStates((m) => (m.series[m.series.length - 1].b = 60.35)), 'b 60.35 has more than the 1 decimals');
+rejects('a base year with more decimals than the file keeps', withUnitedStates((m) => (m.series[m.series.length - 1].b = 60.3505)), 'b 60.3505 has more than the 3 decimals');
 rejects('an x on a series with neither a full base year nor a sum for it', withUnitedStates((m) => (delete m.series[m.series.length - 1].b, m.series[m.series.length - 1].x = 3.2)), 'x is on a series that has no figure for each month of the base year');
 rejects('stale months that are not an object', withUnitedStates((m) => (m.reporters[2].stale = ['2024-04'])), 'stale is not a non-empty object of month: date');
 rejects('a stale month after the reporter\'s last', withUnitedStates((m) => (m.reporters[2].stale = { '2024-09': '2024-07-01' })), 'stale month "2024-09"');
@@ -825,6 +849,22 @@ rejects('a reading by hand with no day', withIndia((m) => delete m.reporters[2].
 rejects('a reading by hand with a day that is not one', withIndia((m) => (m.reporters[2].read = '2024-13-45')), 'names the day it was read');
 rejects('India as its own partner', withIndia((m) => (m.series[m.series.length - 1].p = 'IND')), 'a country is not its own partner');
 rejects('India with no series', withIndia((m) => m.series.pop()), 'IND: no series');
+
+// e12 and eb: India's shares of estimated net weight, on the series of a reporter read by hand
+const indiaShares = (mutate) => withIndia((m) => { Object.assign(m.series[m.series.length - 1], { e12: 0.548, eb: 0.784 }); mutate?.(m); });
+test('shares of estimated weight on the series of India pass, each alone or both', () => {
+  assert.deepEqual(run(indiaShares()).errors, []);
+  assert.deepEqual(run(indiaShares((m) => delete m.series[m.series.length - 1].eb)).errors, []);
+  assert.deepEqual(run(indiaShares((m) => Object.assign(m.series[m.series.length - 1], { e12: 0.005, eb: 1 }))).errors, [], 'the two ends of the range');
+});
+rejects('an e12 that is not a number', indiaShares((m) => (m.series[m.series.length - 1].e12 = '0.5')), 'e12 "0.5" is not a share from 0.005 to 1');
+rejects('an e12 under 0.005', indiaShares((m) => (m.series[m.series.length - 1].e12 = 0.004)), 'e12 0.004 is not a share from 0.005 to 1');
+rejects('an eb of zero', indiaShares((m) => (m.series[m.series.length - 1].eb = 0)), 'eb 0 is not a share from 0.005 to 1');
+rejects('an eb above one', indiaShares((m) => (m.series[m.series.length - 1].eb = 1.001)), 'eb 1.001 is not a share from 0.005 to 1');
+rejects('an e12 with four decimals', indiaShares((m) => (m.series[m.series.length - 1].e12 = 0.5481)), 'e12 0.5481 has more than three decimals');
+rejects('a negative share', indiaShares((m) => (m.series[m.series.length - 1].eb = -0.2)), 'eb -0.2 is not a share');
+rejects('an e12 on a series of a member state', withIndia((m) => (m.series[0].e12 = 0.5)), 'e12 is written only on a series of a reporter read by hand');
+rejects('an eb on a series of the United States', withUnitedStates((m) => (m.series[m.series.length - 1].eb = 0.5)), 'eb is written only on a series of a reporter read by hand');
 
 // a volume converted to tonnes by the atlas: the reporter says so (est, how) and each of its series says the unit it was converted from (conv)
 const estimated = (mutate) => withUnitedStates((m) => {

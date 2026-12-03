@@ -35,7 +35,7 @@ import update_monthly_trade as U  # noqa: E402
 from common import status as STATUS  # noqa: E402
 from test_census_first_load import ENV, HAS_CACHE, HAS_NODE, build_tree, census_by_iso, census_sandbox, kt  # noqa: E402
 from test_monthly_trade import (  # noqa: E402
-    Hosted, census_doc, census_import_doc, census_zip, import_hand_sums, import_zip, load, slurp)
+    CODE_FIX, Hosted, census_doc, census_import_doc, census_zip, import_hand_sums, import_zip, load, slurp)
 
 CACHE = os.path.join(ROOT, "pipeline", "cache")
 OUT = os.path.join(ROOT, "data", "freight", "lanes-monthly")
@@ -55,7 +55,8 @@ def baci_into_us(group, base):
     with gzip.open(os.path.join(CACHE, "baci_flows.csv.gz"), "rt", encoding="utf-8", newline="") as f:
         for rec in csv.DictReader(f):
             if rec["group"] == group and rec["year"] == str(base) and rec["d"] == "USA" and rec["o"] != "USA" and rec["t"]:
-                out[rec["o"]] = out.get(rec["o"], 0.0) + float(rec["t"]) / 1000.0
+                o = CODE_FIX.get(rec["o"], rec["o"])      # the extract's code for Taiwan is read as Taiwan
+                out[o] = out.get(o, 0.0) + float(rec["t"]) / 1000.0
     return out
 
 
@@ -712,6 +713,7 @@ class TheComparisonOfTheImportsWithTheYearlyFlows(unittest.TestCase):
         doc = load(CHECKS)
         cls.part = doc["census_imports"]
         cls.records = cls.part["records"]
+        cls.exports = doc["census"]
         cls.exports_band = doc["census"]["band"]
         cls.eurostat_band = doc["band"]
 
@@ -731,30 +733,45 @@ class TheComparisonOfTheImportsWithTheYearlyFlows(unittest.TestCase):
             self.assertEqual(rec["ratio"], round(declared / baci, 3) if baci and declared else None, g)
             self.assertEqual((rec["r"], rec["f"], rec["base"]), ("USA", "M", lane["y"]))
 
-    def test_each_pair_of_at_least_the_threshold_has_its_ratio_recomputed_here(self):
+    def test_each_pair_of_which_a_side_reaches_the_threshold_has_its_ratio_recomputed_here(self):
         for rec in self.records:
             g = rec["group"]
             lane = self.lane_doc(g)
             _, years = census_by_iso(self.cache.imports, g)
             base = years.get(str(lane["y"]), {})
-            side = {o: v for o, v in baci_into_us(g, lane["y"]).items() if v >= B.PAIR_KT}
-            self.assertEqual({p["p"] for p in rec["pairs"]}, set(side), g)
+            baci = {o: v for o, v in baci_into_us(g, lane["y"]).items()}
+            tested = {o for o in set(baci) | set(base) if max(baci.get(o, 0.0), base.get(o, 0.0) / 1e6) >= B.PAIR_KT}
+            self.assertEqual({p["p"] for p in rec["pairs"]}, tested, g)
             for p in rec["pairs"]:
-                self.assertEqual(p["baci_kt"], round(side[p["p"]], 1))
-                if p["p"] in base:
-                    self.assertEqual(p["ratio"], round(base[p["p"]] / 1e6 / side[p["p"]], 3), (g, p["p"]))
+                d, b = base.get(p["p"]), baci.get(p["p"])
+                self.assertEqual(p["declared_kt"], None if d is None else round(d / 1e6, 1), (g, p["p"]))
+                if b is None:
+                    self.assertEqual((p["baci_kt"], p["ratio"], p["note"]), (None, None, B.NOT_IN_EXTRACT), (g, p["p"]))
+                    continue
+                self.assertEqual(p["baci_kt"], round(b, 1))
+                self.assertEqual(p.get("draws_band", True), b >= B.PAIR_KT, (g, p["p"]))
+                if d is not None:
+                    self.assertEqual(p["ratio"], round(d / 1e6 / b, 3), (g, p["p"]))
                 else:
                     self.assertIsNone(p["ratio"])
 
-    def test_the_band_is_the_quantiles_of_the_imports_own_pairs_and_neither_the_exports_nor_eurostats(self):
-        ratios = [p["ratio"] for rec in self.records for p in rec["pairs"] if p["ratio"] is not None]
+    def test_the_band_is_the_one_of_the_bureaus_two_flows_and_not_eurostats(self):
+        """The pairs of the exports (but those of a group whose figures are estimates) and of the imports are together the basis of one band."""
+        converted = set(self.exports.get("volume", {}))
+        basis = [p for rec in self.exports["records"] if rec["group"] not in converted for p in rec["pairs"]] + [p for rec in self.records for p in rec["pairs"]]
+        ratios = [p["ratio"] for p in basis if p["ratio"] is not None and p.get("draws_band", True)]
         band = self.part["band"]
+        pairs = [p for rec in self.records for p in rec["pairs"] if p["ratio"] is not None]
         self.assertEqual(band["source"], "census-imports")
-        self.assertEqual(band["pairs"], len(ratios))
+        self.assertEqual(band["basis"], ["census", "census-imports"])
+        self.assertEqual(self.exports_band["basis"], band["basis"])
+        self.assertEqual((band["pairs"], band["tested"]), (len(ratios), len(pairs)))
+        self.assertEqual(band["pairs"], self.exports_band["pairs"])
         q = {name: round(B.quantile(ratios, level), 3) for name, level in B.QUANTILES}
         self.assertEqual(band["quantiles"], q)
+        self.assertEqual(self.exports_band["quantiles"], q)
         self.assertEqual((band["lo"], band["hi"]), (q["p10"], q["p90"]))
-        self.assertNotEqual((band["lo"], band["hi"]), (self.exports_band["lo"], self.exports_band["hi"]))
+        self.assertEqual((band["lo"], band["hi"]), (self.exports_band["lo"], self.exports_band["hi"]))
         self.assertNotEqual((band["lo"], band["hi"]), (self.eurostat_band["lo"], self.eurostat_band["hi"]))
         inc = statistics.quantiles(ratios, n=10, method="inclusive")
         self.assertAlmostEqual(band["lo"], inc[0], places=2)

@@ -295,29 +295,58 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   for instead, with the reason. The quantity is the net mass, all modes of transport, which Comext gives in hundreds of kilograms: the atlas converts
   it to thousand tonnes (one unit is a tenth of a tonne). A partner code that the atlas cannot name is listed by the reader with its tonnage and
   nothing of it is kept; the aggregates of Comext's partner dimension (totals inside and outside the Union, the world, stores and countries not
-  specified) are not kept.
+  specified) are not kept. The places that the reader drops on purpose are of four kinds, each named with its reason in
+  `pipeline/trade/monthly_codes.py` and listed with its weight in the report of each reading: the overseas departments of France and the territories of Spain outside
+  the customs union, the territories of other countries that the atlas's country list has no entry for, the codes of countries that no longer exist, and the regions
+  that are no country. The reader keeps no partner whose total over the whole window is under `MIN_KT_KEPT` of the same module (an assumption of the atlas, not
+  Eurostat's) unless it is the origin of a lane of the group at that reporter, so a partner under that floor is left out of the cache and of the base-year sums of the
+  comparison below.
 - **A figure.** Imports by country of origin: Eurostat defines the partner of a record as "the country of origin for extra-EU imports and the country
   of consignment for intra-EU imports". A lane series is the pair of an importing member state and an origin outside the Union, for a lane of the
   atlas; a lane whose origin is inside the Union has no series for that reason. The bloc's series are kept for the twelve largest origins of a group
-  and serve the commodity page. A month with no value in the answer is "no figure": it may be no trade, or a flow that the reporter keeps
-  confidential, and the atlas does not say which. A record whose net mass is zero is no figure either: some reporters give the record and no
-  quantity (the answer holds zero for every month), and a series that has no figure at all is not written. A missing month is never read as zero and
-  never summed over. Thousand tonnes are kept to the decimals the unit of the group's page allows.
+  and serve the commodity page. A month with no value in the answer is a month with no figure: Eurostat's answer cannot tell a flow that a member state keeps
+  confidential from a month with no trade, and the atlas does not say which, so it writes no zero and the page says how many months a sum holds. A record whose net mass is
+  zero is no figure either. The answers the atlas reads hold, for some reporters and groups, records with a zero quantity (the reporter gave the record and no
+  quantity), and, for others, no record at all; the atlas treats both as a month with no figure, and a series that has no figure at all is not written. A month with
+  no figure adds nothing to a sum and is never read as zero. **Values to the tonne.** Every value of a file is in thousand tonnes with three decimals (`dec` of the
+  file), whatever the unit of the group's page: the sources give a quantity to the kilogram (the Bureau's and UN Comtrade's files) or in hundreds of kilograms to two
+  decimals (Comext), so nothing is lost on the way, and a volume that the atlas converted by a density, which is an estimate, is stored under the same rule and printed
+  to two significant digits. The page sums the stored values and rounds only to print.
+- **The latest month of a reporter.** A reporter's `to` is the latest month it reported, not the last month of its series. For Eurostat (a member state, or the
+  bloc, whose records are the aggregate's own) it is the latest month in which the cache holds any record of that reporter, over every code the atlas reads and whatever
+  the quantity, and never later than the latest month of the group's own codes in the meta of the cache; for the Census Bureau it is the latest month whose file of the
+  flow was read; for India the latest month the reading holds for the group. A series is cut after its last month with a figure, so it can be shorter than the window
+  of its reporter, and a month past its end is a month with no figure: a lane that carries no cargo in a month is not a reporter that is late. The `to` of a file is the
+  latest of the `to` of its reporters. The window of a sum is the twelve months that end with the reporter's `to`, and the bloc's twelve origins are ranked by their sum
+  over the bloc's own window.
 - **The lane block.** On the page of a lane that has a series, "Latest months" draws the series as bars, month by month to the reporter's own
   latest month, and prints three figures under the chart: the sum of the last twelve months, the sum of the base year as the same reporter
   declared it, and the change of the first against the second, an Atlas calc on the reporter's own figures (the sums are in the unit of the lane's
-  page, converted by the atlas from thousand tonnes). A sum is printed only when all of its months have a figure; otherwise the cell says "no
-  figure" and how many of the twelve months have one, and a line under the chart names the months with no figure. Nothing is printed for a lane
-  that has no series, or whose series has fewer than three months with a figure. The base year is that of the lane file the page reads: a monthly
-  file built for another year prints the last twelve months alone, with no base year and no change. These figures are never added to, subtracted
-  from or shown as a share of the yearly CEPII BACI figure of the lane, which the page prints as before; the block's source line names the dataset,
-  the latest month, the unit conversion and the date the dataset was accessed, and is followed by the disclaimer below.
+  page, converted by the atlas from thousand tonnes). A sum is the sum of the months that have a figure: a month with no figure adds nothing to it, and the sum is
+  not left out because a month is missing (the Census Bureau's own year-to-date field is the sum of the months that have a record, and a month with no record adds
+  nothing). A sum of fewer months than a whole year says how many of the twelve months it holds, as text under the figure, and a window with no month has no number:
+  the cell says "none recorded" and that none of the twelve months has a figure. The change is printed when both windows hold at least one month and the base sum
+  is above zero, and is otherwise "no figure"; its hover text says that both are sums of the months with a quantity recorded and gives the two counts when either is
+  below twelve. The words "no figure" stay where a figure is truly absent for a reason other than no record: the months of a volume that the atlas converts (a month
+  can lack a density while the Bureau recorded a quantity, so a window of such a reporter with no month reads "no figure", never "none recorded"), and the change when
+  it cannot be computed. A line under the chart names the months with no quantity recorded, consecutive months as a range with their count when there are three or
+  more, and for a reporter whose figures are an estimate of the atlas the months with no figure; on a lane with two reporters each line carries the name of its
+  reporter. Nothing is printed for a lane that has no series, or whose series has fewer than three months with a figure. The base year is that of the lane file the
+  page reads: a monthly file built for another year prints the last twelve months alone, with no base year and no change. A series whose pair lies outside the band of
+  the comparison (see **The band and the exceptions**) is followed by one sentence that compares the base-year figure of the reporter with the CEPII BACI figure of the
+  pair; for UN Comtrade's net weights that the publisher estimated, a line gives the share of the mass that was estimated, for the last twelve months and for the base
+  year. These figures are never added to, subtracted from or shown as a share of the yearly CEPII BACI figure of the lane, which the page prints as before; the
+  block's source line names the dataset, the latest month, the unit conversion and the date the dataset was accessed, and is followed by the disclaimer below.
 - **The commodity block.** On the page of a commodity whose customs groups have a monthly file, a table folded to its title, "Latest months, as
   declared", gives for each such group the largest partners of the bloc as its member states declared them: the origins that the file keeps for
-  the bloc, ordered by the sum of their last twelve months, the largest first. A partner with a month missing in those twelve has no sum and comes
-  after the others, ordered by the months it has. Each row prints a line of the last two years of the series, the sum of the last twelve months, the
-  sum of the base year as the same reporter declared it and the change of the first against the second, an Atlas calc on the reporter's own figures;
-  a sum is printed only when all of its months have a figure, otherwise the cell says "no figure" and how many of the twelve months have one. The
+  the bloc, ordered by the sum of their last twelve months, the largest first (a tie is ordered by the partner's code). A partner with no month in those twelve has no
+  sum and comes after the others, ordered by the sum of its base year. Each row prints a line of the last two years of the series, the sum of the last twelve months, the
+  sum of the base year as the same reporter declared it and the change of the first against the second, an Atlas calc on the reporter's own figures; a sum is the sum of
+  the months that have a figure, with the number of months under it when a month is missing, and the words "none recorded" when none is, under the same rules as the lane
+  block (the word "no figure" for a volume converted by the atlas and for a change that cannot be computed). A row whose pair lies outside the band of the comparison
+  carries a mark beside its base-year figure, and the table's footnote says that the figure declared for the base year lies outside the usual range around the CEPII
+  BACI figure of the pair and that the atlas does not establish why; the sentence with the figures of the row is the mark's hover text and its accessible text. A row of
+  India whose net weights UN Comtrade estimated in part carries a mark of its own, with the shares in its hover text and its accessible text. The
   page never adds the partners together: the series of a partner can lack a flow that the reporter keeps confidential, so the rows can add up to less
   than the reporter declares in all, and no total is printed. Under the table, the coverage line is an Atlas calc on the `cover` of the reporter:
   the share of the group's yearly tonnes in CEPII BACI whose importer is a member state and whose exporter is outside the Union, with the group's
@@ -336,22 +365,32 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   is outside it, with the group's total in the unit of its page. It says how much of the yearly flow the monthly layer can speak for, not how much
   Comext declares.
 - **The band and the exceptions.** The monthly files are compared with the yearly flow they sit beside only to catch a reading gone wrong, never
-  to correct either. `pipeline/cache/monthly_trade_checks.json` holds, for each group and each reporter asked for, the sum the reporter declared for
-  the base year (when each of its twelve months has a figure), the raw CEPII BACI sum of the same side (the extract before the cleaning rules, all
-  modes of transport), their ratio, and the ratio of each pair above the floor `PAIR_KT` of `pipeline/freight/build_lanes_monthly.py`. From the
-  ratios of all the pairs the builder derives the quantiles and the band, the 10th and the 90th percentile, and lists the groups and the pairs
-  outside it. The band is a regression detector, not a test against CEPII BACI: it is derived from the very data it is then used on, so it can only
-  flag a change of the data (a code that Comext no longer answers, a month read wrong, a unit read wrong: a unit read wrong is a factor of 10, 100
-  or 1,000, which the reader also refuses on its own), and it does not say which of the two readings is right. The band
-  is derived again at each build, and a later reading of the base year (the member states revise it) can move a group across its limit, so a group
+  to correct either. **The CEPII BACI side is the atlas's extract** of CEPII BACI (`pipeline/cache/baci_flows.csv.gz`, written by `pipeline/trade/extract_baci.py`), all
+  modes of transport and before the cleaning rules. The extract keeps a pair of a group and a year when it holds at least 1,000 tonnes or USD 1 million, and leaves
+  out the pairs that reach neither; `pipeline/cache/baci_group_totals.csv` holds the totals of each group and year before that cut. A row of CEPII BACI with a value and
+  no quantity counts as nothing. CEPII BACI gives Taiwan the code it gives to "Other Asia" (the code that `CODE_FIX` of `pipeline/trade/clean.py` reads as Taiwan, here
+  as everywhere in the atlas, through that one mapping), and the comparison reads it as Taiwan, so that the pairs of Taiwan are compared too.
+  `pipeline/cache/monthly_trade_checks.json` holds, for each group and each reporter asked for, the sum the reporter declared for the base year (when each of its
+  twelve months has a figure), the extract's sum of the same side, their ratio, and the pairs that are tested. **A pair is tested** when the larger of its two sides, the
+  sum the reporter declared for the pair and the extract's figure, is at least the floor `PAIR_KT` of `pipeline/freight/build_lanes_monthly.py`. A pair that the extract
+  does not hold has no ratio: it is listed with the sum the reporter declared and the note "not in the atlas's extract" (the extract leaves out the small pairs, so the
+  note never says that CEPII BACI has no trade). **The band** is drawn from the ratios of the tested pairs whose extract figure is at least `PAIR_KT`, so that the pairs
+  that only the reporter's side brings in are tested against the band and never move it. The Census Bureau's two flows, its exports and its imports, are one
+  source with one band, drawn from the pairs of both (the imports alone are too few to draw one); the exports of a group whose figures are an estimate are tested
+  against it and do not move it; every other source has its own band, and a band is never borrowed from another source. From the ratios the builder derives the
+  quantiles and the band, the 10th and the 90th percentile, and lists the groups and the pairs outside it. The band is a regression detector, not a test against
+  CEPII BACI: it is derived from the very data it is then used on, so it can only flag a change of the data (a code that Comext no longer answers, a month read wrong,
+  a unit read wrong: a unit read wrong is a factor of 10, 100 or 1,000, which the reader also refuses on its own), and it does not say which of the two readings is
+  right. The band is derived again at each build, and a later reading of the base year (the member states revise it) can move a group across its limit, so a group
   outside the band, or without a ratio, always carries a reason in the comparison file and the build never fails for one. The reason is the row of the
-  table `EXCEPTIONS` of `pipeline/trade/monthly_codes.py` when the table has one for the group, which adds a fact that was read; otherwise it is the
-  general statement that the importers' declarations sum to less than the lower limit, or to more than the upper limit, of the band times the yearly
+  table `EXCEPTIONS` of `pipeline/trade/monthly_codes.py` when the table has one for the group, which adds a fact that was read and types no figure of the data; otherwise
+  it is the general statement that the declarations sum to less than the lower limit, or to more than the upper limit, of the band times the yearly
   CEPII BACI figure of the same pairs (or that the group has no ratio), and the entry says `named: false`. No reason claims a cause: each says that the
   atlas does not establish why. The builder prints the groups that carry the general statement at the end of its run, and the step of the monthly job
-  puts their names in the note of the success of `build-customs-monthly`. For a series whose pair lies outside the band, the file
-  carries `x`, the declared base-year sum divided by the raw yearly sum of the pair, to two decimals, and the page of the lane prints one line saying
-  so, beside the yearly flow and the sum of the same reporter that it already shows.
+  puts their names in the note of the success of `build-customs-monthly`. For a series whose pair lies outside the band and is tested, the file carries `x`, the
+  base-year sum the reporter declared for the pair divided by the extract's figure of the pair (two decimals), and `xk`, that figure in thousand tonnes (one decimal):
+  both or neither. The page of the lane prints one sentence that names the CEPII BACI figure, "the atlas's extract, all modes", so it never reads as a comparison with
+  the figure that the page prints above it (a lane that prints an estimate of the atlas as its yearly figure keeps its `x` for that reason).
 - **Revisions and lag.** Eurostat's metadata say that the monthly release is published "around 46 days after the reference month", that "monthly
   data are generally considered final in October following the reference year" and that "previously published data and estimations are revised
   accordingly". The reader therefore asks for the whole window each time, and a code read again replaces all its rows: a revised figure replaces
@@ -369,7 +408,7 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   the page keeps showing them, with the dataset's update date and the date it was read that the file carries; a reading that fails changes no file
   and is recorded as a failure. The rebuilt files are validated by the step before the job's own checks see them, and put back when they fail, together with
   the reading they were built from, so that the files and the cache always agree and the page keeps the last good figures. A
-  month with no figure is "no figure" on the page, never zero, and a month that a reporter's series stops short of is a gap, not a decline. The
+  month with no figure adds nothing to a sum on the page and is never a zero, and a month that a reporter's series stops short of is a gap, not a decline. The
   freshness table of the About window dates this source a month later than the other monthly series (the fifteenth of the fourth month after its
   latest month, not the second), because the publisher's lag and the monthly reading add up.
 - **Terms.** Eurostat's copyright notice (<https://ec.europa.eu/eurostat/web/main/help/copyright-notice>, read 1 December 2026) says: "Reuse of
@@ -387,14 +426,14 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
 - **US Census Bureau, monthly files.** The exports of the United States are read from the Bureau's monthly files of merchandise exports, one ZIP for
   each month, which need no key: a record is a Schedule B code of ten digits, a country of destination, a customs district and a month, with a
   quantity in the unit of the code. It is a second reporter of the layer, beside the member states of the Union: a series is what the United States
-  declared as its exports to one country of destination, in net mass, and the same rules apply (a month with no figure is "no figure", never zero, and
+  declared as its exports to one country of destination, in net mass, and the same rules apply (a month with no figure adds nothing to a sum and is never zero, and
   the series is never added to the yearly CEPII BACI figure). The fields read are the code, the country, the mark of domestic or foreign export, the month and the quantity of the month, and,
   for the base year, the quantity from January to the month; the value fields of the file are not read and nothing of them is kept (the one exception, the vessel rows that give a density to a volume group, is under **Volume units**). The layout is read
   from the file itself at each reading and checked against the positions the reader uses: a layout that differs refuses the file. **Domestic and foreign exports.**
   The Bureau marks each record of its export file as a domestic export (goods grown, produced or manufactured in the United States) or as a foreign export (goods of
   foreign origin that leave the United States again). A lane of the atlas starts in the country of origin, so only the domestic exports are added: to the sums of the months, to the sum of the base year, to the volume
   groups and to their vessel rows alike. What the foreign exports hold is totalled apart, by group, and kept in the meta of each file (`foreign`, in kilograms, for a group in mass; `foreign_volume`,
-  in the file's own unit, for a volume group; the file of December also holds the year's, `year_foreign` and `year_foreign_volume`), so that the share left out can be said for each group and month (it is the largest for a fertiliser the United States re-exports, and the reason is in the exceptions of the band). A mark that is neither of the two refuses the file. The meta of a file read this way says `domestic`; a file
+  in the file's own unit, for a volume group; the file of December also holds the year's, `year_foreign` and `year_foreign_volume`), so that the share left out can be said for each group and month: the foreign exports are in no file that the page reads, only in the meta of the cache (`pipeline/cache/monthly_census_meta.json`, for each export file, in kilograms and, for a volume group, in the file's own unit). The atlas publishes the domestic exports only, and the row of the exceptions for a group whose foreign exports are large says so. A mark that is neither of the two refuses the file. The meta of a file read this way says `domestic`; a file
   of exports that the cache holds without it was read when both kinds were added, and a reading by hand reads it again. The imports have no such mark: an import record is of the country of origin. **Units of the Bureau's files.** The unit
   of a ten-digit code is the one the Bureau's concordance file gives, kept in `pipeline/cache/census_schedule_b.csv` with the file it was read from
   named in `pipeline/cache/census_reference_meta.json`; a six-digit code can hold both KG and T, so the unit is read for each ten-digit code and
@@ -431,9 +470,9 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   kilograms and tonnes read would be a part of the group that the atlas cannot measure. For each lane that starts in the United States, and for the twelve
   largest destinations of the group by the last twelve months, the layer holds the months of the cache and the sum of the base year as the Bureau declares it
   (`b`); the Bureau's country codes are mapped to the atlas's through the table above, and a code that names no country of the atlas is counted and kept out. A figure
-  of the last twelve months is a sum only when each of the twelve months has a figure. **The comparison and the band.** The base year as declared is compared with
-  the raw yearly CEPII BACI sum of the same pair, all modes, before the cleaning rules. The band is derived from the quantiles of the ratios of the Census pairs
-  themselves (the 10th and the 90th percentile of the pairs that carry at least a stated number of kilotonnes), never borrowed from the other reporter, and, like
+  of the last twelve months is the sum of the months that have a figure, with the number of months said under it. **The comparison and the band.** The base year as declared is compared with
+  the atlas's extract of the yearly CEPII BACI figure of the same pair, all modes, before the cleaning rules. The band is derived from the quantiles of the ratios of the Census pairs
+  (the 10th and the 90th percentile of the tested pairs whose extract figure is at least a stated number of kilotonnes), the pairs of the imports included (the Bureau's two flows have one band), never borrowed from another reporter, and, like
   the band of Eurostat, it is a regression detector, not a test against CEPII BACI: it can only flag a change of the data. A group outside it carries the reason of its row in
   `monthly_codes.EXCEPTIONS` or, when it has none, the general statement for its side of the band (as for Eurostat); neither claims a cause; a pair outside it carries the line "the atlas does not establish why" with its ratio.
   The comparison file `pipeline/cache/monthly_trade_checks.json` holds the figures; none is typed here.
@@ -466,7 +505,7 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   asked for is read again for them by a reading by hand (`--live` or `--load`, status `volume`), and so is a file of exports read before only the domestic exports were kept
   (status `domestic`, see above; the volume groups are read again with it), never by the monthly step of the job, which reads the volume groups in
   the files it reads anyway and asks for no file because of them. The quantity and the vessel rows of a volume group are those of the domestic exports; the foreign
-  exports of the group are totalled apart in the meta of the file, in the file's own unit. A switch beside the list of published reporters (`PUBLISHED_VOLUME_GROUPS` in `pipeline/trade/monthly_codes.py`) says whether the builder writes the series of these groups into the files; set to false it leaves the three groups out, with the reason in the comparison file, and the reader goes on reading them, so that setting it back needs no new reading of any file. This reading of the owner's decision on estimates, for a volume converted by a density, is a choice made without
+  exports of the group are totalled apart in the meta of the file, in the file's own unit. A list beside the list of published reporters (`PUBLISHED_VOLUME_GROUPS` in `pipeline/trade/monthly_codes.py`) names the volume groups whose series the builder writes into the files; a group it does not name is left out, with the reason in the comparison file, and the reader goes on reading all of them, so that adding a group to the list needs no new reading of any file. LPG is not named: the atlas converts a month of LPG only when every code of the group has enough rows wholly by vessel in that month's file to give a density, and one code of the group has them in a few months of the window only, so a series with a figure in those months would print "no quantity recorded" for months in which the Bureau did record a volume, which is false; the group stays out until the atlas has a density it can state for every month. This reading of the owner's decision on estimates, for a volume converted by a density, is a choice made without
   the owner, listed in PROGRESS.md.
 - **Corn from the United States to Mexico.** The pair is the one that the audit and the lane's own note name. The lane page keeps the yearly CEPII BACI figure as it
   is (a figure of CEPII BACI is not touched; whether this pair should be corrected is the owner's question) and, in its block, prints the months the United States declares
@@ -488,8 +527,8 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   names no country of the atlas counted. The import file has no mark of domestic or foreign: an import record is of its country of origin, and all are read. The base year is read from the year-to-date fields of the file of December, as for the exports. **The series.** A lane that
   ends in the United States has a series {United States, imports, origin} when the cache has the months of figures that every series needs, and so do the twelve
   largest origins of the group by the last twelve months; the groups read are the output of the same rule as the exports', with the United States as the destination
-  of the main lanes. **The comparison.** The base year as the Bureau declares it is compared with the raw yearly CEPII BACI sum of the same side (the importer
-  is the United States), with a band of its own derived from the ratios of its own pairs, never the exports' band or Eurostat's; a group outside it carries the
+  of the main lanes. **The comparison.** The base year as the Bureau declares it is compared with the atlas's extract of the yearly CEPII BACI figure of the same side (the importer
+  is the United States), with the band of the Bureau's two flows, drawn from the pairs of both and never Eurostat's; a group outside it carries the
   reason of its row in `monthly_codes.EXCEPTIONS` under the source `census-imports`, or the general statement for its side of the band, which states what was read and does not establish why. The comparison file
   `pipeline/cache/monthly_trade_checks.json` holds the figures under `census_imports`; none is typed here. **The lane with two reporters.** A lane from the United
   States to a member state of the Union has two declarations: what the member state declared as its imports and what the United States declared as its exports.
@@ -526,7 +565,7 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   of the group by the last twelve months; the window starts with the first month of the base year, so the base year of a series is its own twelve months. The groups read are the
   output of a rule on the lane files: at least three main lanes that end in India, the energy groups first (the groups of one code first, so that a filter or a window that
   the service does not honour shows after three requests); the others only in a later sitting. **The comparison.** The base year as India declared it, when each of its
-  twelve months has a figure, is compared with the raw yearly CEPII BACI sum of the same side, with a band of its own derived from the ratios of India's own pairs,
+  twelve months has a figure, is compared with the atlas's extract of the yearly CEPII BACI figure of the same side, with a band of its own derived from the ratios of India's own pairs,
   never the bands of Eurostat or of the Census; a group outside it carries the reason of its row in `monthly_codes.EXCEPTIONS` under the source `comtrade`, or the general statement for its side of the band, which states what
   was read and does not establish why. Many pairs sit at a ratio of one; the atlas does not establish why. The comparison file `pipeline/cache/monthly_trade_checks.json`
   holds the figures under `comtrade`; none is typed here. **What it does not cover.** China publishes no month after the end of the base year in UN Comtrade (the availability list of

@@ -28,7 +28,9 @@ sys.path.insert(0, os.path.join(ROOT, "pipeline", "freight"))
 
 import build_lanes_monthly as B  # noqa: E402
 import fetch_comext as F  # noqa: E402
+import fetch_comtrade as T  # noqa: E402
 import monthly_codes as MC  # noqa: E402
+from clean import CODE_FIX  # noqa: E402
 from common import fetch  # noqa: E402
 from hs_map import HS  # noqa: E402
 
@@ -389,6 +391,47 @@ class TheParser(unittest.TestCase):
         floor_units = MC.MIN_KT_KEPT / MC.KT_PER_UNIT
         cells = {("DE", "US", "2026-08"): floor_units / 2, ("DE", "US", "2026-09"): floor_units / 2, ("DE", "SA", "2026-09"): floor_units / 2}
         self.assertEqual([(r[1], r[2]) for r in F.parse(make_answer("270900", cells), frozenset()).rows], [("DE", "US"), ("DE", "US")])
+
+
+class TheParserOnARealCutAnswer(unittest.TestCase):
+    """pipeline/tests/fixtures/comext_cut_two_reporters_2025.json is one real answer of Eurostat's Comext (dataset DS-045409, imports of liquefied
+    natural gas, heading 271111, net mass in units of 100 kg), as it was saved, cut to two reporters (EU27_2020 and NL) and the twelve months of
+    2025; the partner dimension is whole, and no value was changed. Eurostat's data may be reused with the source named: the source is Eurostat,
+    Comext, and the answer's own `updated` says when it was published. The cells below were typed by hand from the file's text, not read by code."""
+
+    PATH = os.path.join(FIX, "comext_cut_two_reporters_2025.json")
+
+    def test_the_file_is_small_and_holds_the_two_reporters_and_the_twelve_months(self):
+        self.assertLess(os.path.getsize(self.PATH), 150_000)
+        answer = load(self.PATH)
+        self.assertEqual(answer["size"], [1, 2, 278, 1, 1, 1, 12])
+        self.assertEqual(sorted(answer["dimension"]["reporter"]["category"]["index"]), ["EU27_2020", "NL"])
+        self.assertEqual(sorted(answer["dimension"]["time"]["category"]["index"]), [f"2025-{m:02d}" for m in range(1, 13)])
+
+    def test_the_parser_gives_the_cells_typed_by_hand(self):
+        parsed = F.parse(load(self.PATH), frozenset())
+        rows = {(m, r, p): h for m, r, p, c, h in parsed.rows}
+        typed = {
+            ("2025-01", "NL", "US"): 6357989.57,
+            ("2025-09", "NL", "NG"): 900896.9,
+            ("2025-05", "EU27_2020", "NG"): 6251514.85,
+            ("2025-06", "EU27_2020", "PE"): 2092821.43,
+            ("2025-10", "EU27_2020", "PE"): 0.0,
+        }
+        for key, hkg in typed.items():
+            self.assertIn(key, rows, key)
+            self.assertEqual(rows[key], hkg, key)
+        self.assertEqual({c for _, _, _, c, _ in parsed.rows}, {"271111"})
+        self.assertEqual(parsed.to, "2025-12")
+        self.assertEqual(parsed.years, {"2025"})
+        self.assertEqual(parsed.reporters, ["EU27_2020", "NL"])
+
+    def test_a_month_of_zero_quantity_is_a_row_and_a_partner_that_is_an_aggregate_is_not(self):
+        parsed = F.parse(load(self.PATH), frozenset())
+        zero = [(m, r, p) for m, r, p, c, h in parsed.rows if h == 0.0]
+        self.assertIn(("2025-10", "EU27_2020", "PE"), zero)
+        self.assertEqual(sum(1 for m, r, p, c, h in parsed.rows if p.startswith(("EXT_", "INT_"))), 0)
+        self.assertGreater(parsed.aggregates, 0)
 
 
 class TheFiveChecks(unittest.TestCase):
@@ -755,12 +798,14 @@ def build_tree(tmp, lane_year=None):
 
 def eurostat_part(text):
     """The part of a group file that the importers of Eurostat wrote: the file without the readings of the United States and of India, or None for a group
-    that only they speak for (the Census part is tested in test_census_first_load.py, India's in test_comtrade_builder.py)."""
+    that only they speak for (the Census part is tested in test_census_first_load.py, India's in test_comtrade_builder.py). The file's ``to`` is the
+    latest month of all its reporters, whichever source they are from; the part's ``to`` is that of the reporters that are left."""
     doc = json.loads(text)
     if not any(r["r"] == "EU27" for r in doc["reporters"]):
         return None
     doc["reporters"] = [r for r in doc["reporters"] if r["r"] not in ("USA", "IND")]
     doc["series"] = [s for s in doc["series"] if s["r"] not in ("USA", "IND")]
+    doc["to"] = max(r["to"] for r in doc["reporters"])
     return doc
 
 
@@ -813,6 +858,7 @@ class TheBuilder(unittest.TestCase):
             for doc in (a, b):
                 for s in doc["series"]:
                     s.pop("x", None)   # the ratio to the yearly flow is that of the base year: it moves with it
+                    s.pop("xk", None)
             self.assertEqual(a, b, "only the base year (and the year of the cover, and the ratios to the yearly flow) moved: the series do not")
 
     def test_every_group_file_has_the_shape_and_every_series_is_a_lane_or_a_bloc_series(self):
@@ -827,13 +873,13 @@ class TheBuilder(unittest.TestCase):
             self.assertEqual(list(doc), ["group", "label", "u", "unit", "dec", "from", "base", "to", "reporters", "series"])
             self.assertEqual((doc["group"], doc["u"], doc["unit"], doc["base"]), (g, "kt", lane_doc["unit"], lane_doc["y"]))
             self.assertEqual(doc["label"], lane_doc.get("label") or g)
-            self.assertEqual(doc["dec"], 1 if lane_doc["unit"] == "Mt" else 2)
+            self.assertEqual(doc["dec"], B.DEC, "every value is in thousand tonnes to the tonne, whatever the unit the page prints")
             lanes = {(l["o"], l["d"]) for l in lane_doc["lanes"] if l["set"] in ("main", "history")}
             n_months = B.month_index(doc["to"], doc["from"]) + 1
             blocs = 0
             for s in doc["series"]:
                 self.assertEqual(s["f"], "M")
-                self.assertIn(list(s), (["r", "f", "p", "v"], ["r", "f", "p", "v", "x"]))
+                self.assertIn(list(s), (["r", "f", "p", "v"], ["r", "f", "p", "v", "x", "xk"]))
                 if s["r"] == "EU27":
                     blocs += 1
                     self.assertNotIn(s["p"], MC.EU27)
@@ -850,11 +896,12 @@ class TheBuilder(unittest.TestCase):
             destinations = {d for o, d in lanes if d in MC.EU27}
             self.assertLessEqual({r["r"] for r in doc["reporters"]} - {"EU27"}, destinations, "a member state that is the destination of no lane of the group is not a reporter of its file")
             self.assertEqual(doc["reporters"][0]["r"], "EU27")
-            self.assertEqual(doc["to"], max(r["to"] for r in doc["reporters"]))
+            whole = json.loads(self.files["files"][f"{g}.json"])
+            self.assertEqual(whole["to"], max(r["to"] for r in whole["reporters"]), "the file's latest month is the latest of its reporters, whichever source")
             for r in doc["reporters"]:
                 self.assertEqual(r["s"], MC.SOURCE_ID)
                 self.assertLessEqual(r["to"], doc["to"])
-                self.assertEqual(r["to"], B.month_name(doc["from"], max(len(s["v"]) for s in doc["series"] if s["r"] == r["r"]) - 1))
+                self.assertGreaterEqual(r["to"], B.month_name(doc["from"], max(len(s["v"]) for s in doc["series"] if s["r"] == r["r"]) - 1), "no series runs past its reporter's latest month")
             self.assertEqual([("cover" in r) for r in doc["reporters"]], [True] + [False] * (len(doc["reporters"]) - 1))
 
     def test_a_lane_series_is_the_sum_of_the_codes_and_partner_codes_read_by_hand(self):
@@ -927,7 +974,7 @@ class TheZeroOfAReporterThatGivesNoQuantity(unittest.TestCase):
         months = ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05"]
         rows = [(m, "DE", "US", "270900", h) for m, h in zip(months, [1000000.0, 0.0, 2000000.0, 3000000.0, 4000000.0])]
         rows += [(m, "FR", "US", "270900", 0.0) for m in months]
-        rows += [(m, "EU27_2020", "US", "270900", h) for m, h in zip(months, [1000000.0, 5.0, 2000000.0, 3000000.0, 4000000.0])]
+        rows += [(m, "EU27_2020", "US", "270900", h) for m, h in zip(months, [1000000.0, 4.0, 2000000.0, 3000000.0, 4000000.0])]
         doc, vals = self.build(rows)
         series = {(s["r"], s["p"]): s["v"] for s in doc["series"]}
         self.assertEqual(series[("DEU", "USA")], [100, None, 200, 300, 400])
@@ -942,6 +989,213 @@ class TheZeroOfAReporterThatGivesNoQuantity(unittest.TestCase):
         self.assertEqual(doc["series"], [])
 
 
+class TheLatestMonthOfAReporter(unittest.TestCase):
+    """A reporter's `to` is the latest month it reported, not the last month of its series. Every state is built here from a few records."""
+
+    FIRST = F.WINDOW_FROM
+
+    def build(self, rows, to):
+        cache = F.Cache()
+        cache.meta.update(to={"270900": to}, reporters={"270900": ["DE", "FR", "EU27_2020"]}, updated={"270900": "2026-11-13T11:00:00+0100"}, read={"270900": "2026-12-02"})
+        cache.rows = {}
+        for row in rows:
+            cache.rows.setdefault(row[3], []).append(row)
+        lane_doc = {"group": "crude-oil", "label": None, "unit": "Mt", "y": 2024, "lanes": [{"o": "USA", "d": "DEU", "set": "main"}, {"o": "SAU", "d": "DEU", "set": "main"},
+                                                                                            {"o": "USA", "d": "FRA", "set": "main"}]}
+        pairs_doc = {"cols": ["o", "d", "kt"], "rows": [["USA", "DEU", 100], ["USA", "FRA", 100]]}
+        return B.build_group("crude-oil", lane_doc, pairs_doc, cache, MC.atlas_a2())[0]
+
+    def months(self, first, last):
+        return [B.month_name(self.FIRST, i) for i in range(B.month_index(first, self.FIRST), B.month_index(last, self.FIRST) + 1)]
+
+    def rows(self, reporter, partner, first, last, code="270900", h=1000000.0):
+        return [(m, reporter, partner, code, h) for m in self.months(first, last)]
+
+    def state(self):
+        """The bloc and Germany report to May 2025; France is one month behind; Germany's lane from Saudi Arabia ends a year before its latest month; Germany's
+        record of May 2025 is a record with no quantity under the code of another group."""
+        rows = self.rows("EU27_2020", "US", "2024-01", "2025-05") + self.rows("EU27_2020", "SA", "2024-01", "2025-05")
+        rows += self.rows("DE", "US", "2024-01", "2025-04") + self.rows("DE", "SA", "2024-01", "2024-05")
+        rows += [("2025-05", "DE", "US", "271012", 0.0)]
+        rows += self.rows("FR", "US", "2024-01", "2025-04")
+        return rows
+
+    def tos(self, doc):
+        return {r["r"]: r["to"] for r in doc["reporters"]}
+
+    def test_the_latest_month_is_the_reporters_own_and_a_series_can_end_before_it(self):
+        doc = self.build(self.state(), "2025-05")
+        self.assertEqual(self.tos(doc), {"EU27": "2025-05", "DEU": "2025-05", "FRA": "2025-04"})
+        self.assertEqual(doc["to"], "2025-05")
+        series = {(s["r"], s["p"]): len(s["v"]) for s in doc["series"]}
+        self.assertEqual(series[("DEU", "USA")], B.month_index("2025-04", self.FIRST) + 1, "a series is cut after its last figure")
+        self.assertEqual(series[("DEU", "SAU")], B.month_index("2024-05", self.FIRST) + 1, "a lane whose series ends a year before its reporter's latest month")
+        self.assertLess(series[("DEU", "SAU")], series[("DEU", "USA")])
+
+    def test_a_record_with_no_quantity_under_another_code_counts_and_without_it_the_month_does_not(self):
+        rows = [r for r in self.state() if r[3] == "270900"]
+        self.assertEqual(self.tos(self.build(rows, "2025-05"))["DEU"], "2025-04")
+        self.assertEqual(self.tos(self.build(self.state(), "2025-05"))["DEU"], "2025-05")
+
+    def test_no_reporter_is_later_than_the_latest_month_of_the_groups_codes(self):
+        rows = [r for r in self.state() if r[0] <= "2025-04" or r[3] != "270900"] + [("2025-05", "EU27_2020", "US", "271012", 0.0)]
+        doc = self.build(rows, "2025-04")
+        self.assertEqual(self.tos(doc), {"EU27": "2025-04", "DEU": "2025-04", "FRA": "2025-04"}, "records of May under another code do not move a reporter past the group's codes")
+
+    def test_the_latest_month_is_not_the_one_of_the_longest_series(self):
+        doc = self.build(self.state(), "2025-05")
+        longest = max(len(s["v"]) for s in doc["series"] if s["r"] == "DEU")
+        self.assertNotEqual(B.month_name(self.FIRST, longest - 1), self.tos(doc)["DEU"])
+
+    def test_the_bloc_keeps_the_twelve_origins_of_largest_total_over_its_own_window(self):
+        """The ranking is recomputed with a few lines of this test, not with the builder's function: the window is the twelve months that end with the bloc's
+        latest month; an origin with figures only before the window is not ranked by that total; a tie is broken by the origin's code."""
+        a2 = MC.atlas_a2()
+        small = ["CN", "JP", "KR", "IN", "BR", "AR", "AU", "CA", "MX", "NO", "RU", "TR"]
+        rows = self.rows("EU27_2020", "US", "2024-01", "2024-03", h=900000000.0)               # a huge total, all of it before the window
+        for i, c in enumerate(small):
+            rows += self.rows("EU27_2020", c, "2024-01", "2025-05", h=1000000.0 * (1 + i // 2))   # pairs of origins with the same figures: ties
+        rows += self.rows("EU27_2020", "SA", "2025-03", "2025-05", h=1000000.0 * 99)
+        doc = self.build(rows, "2025-05")
+        window = set(self.months("2024-06", "2025-05"))
+        total = {}
+        for m, r, p, code, h in rows:
+            if m in window:
+                total[a2[p]] = total.get(a2[p], 0) + h
+        order = sorted(total, key=lambda k: (-total[k], k))
+        got = sorted(s["p"] for s in doc["series"] if s["r"] == "EU27")
+        self.assertEqual(got, sorted(order[:12]))
+        self.assertNotIn("USA", got, "figures before the window only")
+        tie = [k for k in order if total[k] == total[order[11]]]
+        self.assertGreater(len(tie), 1, "the state has a tie at the twelfth place")
+        self.assertEqual([k for k in tie if k in got], tie[:sum(k in got for k in tie)], "the tie is broken by the code, the smaller first")
+        self.assertNotIn(tie[-1], got)
+
+    def test_the_window_of_the_bloc_ends_with_its_latest_month_and_not_with_the_files(self):
+        """An origin that the bloc declared only in the last months of the file but after the bloc's own latest month is not ranked by those months: the
+        bloc's latest month is capped by the group's codes."""
+        rows = self.rows("EU27_2020", "US", "2024-01", "2025-04", h=1000000.0)
+        rows += self.rows("EU27_2020", "SA", "2024-01", "2024-03", h=1000000.0 * 999)
+        rows += self.rows("EU27_2020", "SA", "2025-04", "2025-04", h=1.0)
+        doc = self.build(rows, "2025-04")
+        self.assertEqual(self.tos(doc)["EU27"], "2025-04")
+
+
+class TheLatestMonthOfTheCensusAndOfIndia(unittest.TestCase):
+    def lane(self, o, d):
+        return {"y": 2024, "unit": "Mt", "lanes": [{"o": o, "d": d, "set": "main"}]}
+
+    def test_the_bureaus_latest_month_is_the_latest_file_of_the_flow_that_was_read(self):
+        info = {"read": "2026-12-02", "last_modified": "Wed, 04 Nov 2026 13:33:51 GMT", "domestic": True}
+        names = [CM.file_name(f"2025-0{m}", "X") for m in range(1, 7)] + [CM.file_name("2025-09", "M")]
+        meta = {"window_from": F.WINDOW_FROM, "files": {n: dict(info) for n in names}}
+        rows = [(f"2025-0{m}", "1220", 10_000_000) for m in range(1, 5)] + [("2024", "1220", 9 * 10_000_000)]
+        cache = CM.Cache(meta=meta)
+        lane = self.lane("USA", "CAN")
+        pairs = {"cols": ["o", "d", "kt"], "rows": [["USA", "CAN", 100]]}
+        doc = B.add_census(B.census_skeleton("corn", lane, F.WINDOW_FROM), "corn", lane, pairs, cache, rows, {"1220": "CAN"}, {})
+        rep = doc["reporters"][0]
+        self.assertEqual(rep["to"], "2025-06", "the file of June of the exports was read; the imports' file of September is another flow")
+        self.assertEqual(doc["to"], "2025-06")
+        self.assertEqual(len(doc["series"][0]["v"]), B.month_index("2025-04", F.WINDOW_FROM) + 1, "the series is cut after its last figure")
+        self.assertEqual(doc["dec"], B.DEC)
+        self.assertEqual([v for v in doc["series"][0]["v"] if v is not None], [10.0] * 4)
+
+    def test_a_file_before_the_window_is_not_a_latest_month_and_a_cache_with_no_file_has_none(self):
+        meta = {"window_from": "2025-01", "files": {CM.file_name("2024-11", "X"): {"read": "2026-12-02"}}}
+        self.assertIsNone(B.census_latest(CM.Cache(meta=meta), "X"))
+        meta["files"][CM.file_name("2025-02", "X")] = {"read": "2026-12-02"}
+        self.assertEqual(B.census_latest(CM.Cache(meta=meta), "X"), "2025-02")
+
+    def test_the_latest_month_of_india_is_the_latest_the_reading_holds_and_the_shares_of_estimated_weight_follow_the_months(self):
+        kg = 10_000_000
+        rows = [(B.month_name("2024-01", i), "AUS", kg) for i in range(15)] + [(B.month_name("2024-01", i), "IDN", kg) for i in range(3)]
+        est = {("2024-02", "coal", "AUS"): kg // 2, ("2024-06", "coal", "AUS"): kg // 2, ("2025-01", "coal", "AUS"): kg, ("2024-02", "coal", "IDN"): 1}
+        meta = {"by": "hand", "window_from": "2024-01", "groups": {"coal": {"codes": ["270111"], "read": "2026-12-03"}}, "released": {}}
+        cache = T.Cache({(m, "coal", p): v for m, p, v in rows}, meta, est)
+        lane = self.lane("AUS", "IND")
+        lane["lanes"].append({"o": "IDN", "d": "IND", "set": "main"})
+        pairs = {"cols": ["o", "d", "kt"], "rows": [["AUS", "IND", 100]]}
+        doc = B.add_comtrade(B.census_skeleton("coal", lane, "2024-01"), "coal", lane, pairs, cache, B.comtrade_rows_by_group(cache)["coal"], {})
+        self.assertEqual(doc["reporters"][0]["to"], "2025-03")
+        by = {s["p"]: s for s in doc["series"]}
+        self.assertEqual(len(by["IDN"]["v"]), 3, "a series that ends long before its reporter's latest month")
+        # the twelve months that end in March 2025 hold 120 kt of Australia, 15 kt of them estimated; the twelve of 2024 hold 120 kt, 10 kt of them estimated
+        self.assertEqual((by["AUS"]["e12"], by["AUS"]["eb"]), (0.125, 0.083))
+        self.assertNotIn("e12", by["IDN"], "a share under 0.005 is not written")
+        self.assertNotIn("eb", by["IDN"])
+
+
+class TheCodeOfTaiwanIsMappedInOnePlace(unittest.TestCase):
+    """CEPII BACI's code for Taiwan and UN Comtrade's partner 490 are read as Taiwan through clean.CODE_FIX: no other source of the pipeline types the
+    code of BACI or a mapping of 490 (the sources are read, not the data)."""
+
+    def sources(self):
+        for dirpath, dirs, names in os.walk(os.path.join(ROOT, "pipeline")):
+            dirs[:] = [d for d in dirs if d not in ("tests", "__pycache__", "cache", "fixtures")]
+            for n in names:
+                if n.endswith((".py", ".mjs", ".js", ".sh")):
+                    yield os.path.join(dirpath, n)
+
+    def test_no_source_types_the_code_of_baci_or_a_mapping_of_490_but_the_one_that_defines_it(self):
+        code = next(iter(CODE_FIX))
+        typed = re.compile(r"[\"']" + re.escape(code) + r"[\"']|[\"']?\b490\b[\"']?\s*(?::|==|=>|,\s*[\"'](?:TWN|XAS)[\"'])|==\s*[\"']?490\b|[\"']490[\"']")
+        seen = 0
+        for path in self.sources():
+            seen += 1
+            if os.path.relpath(path, ROOT) == os.path.join("pipeline", "trade", "clean.py"):
+                continue
+            hits = [m.group(0) for m in typed.finditer(slurp(path))]
+            self.assertEqual(hits, [], f"{os.path.relpath(path, ROOT)} types the code of Taiwan: it is read through clean.CODE_FIX")
+        self.assertGreater(seen, 20)
+
+    def test_the_one_place_maps_the_code_to_taiwan_and_the_builder_and_the_reader_use_it(self):
+        self.assertEqual(set(CODE_FIX.values()), {"TWN"})
+        for rel in ("pipeline/freight/build_lanes_monthly.py", "pipeline/trade/monthly_codes.py"):
+            self.assertIn("CODE_FIX", slurp(os.path.join(ROOT, rel)), rel)
+
+
+class TheComparisonOfPairs(unittest.TestCase):
+    def test_a_pair_is_tested_when_the_larger_of_its_two_sides_reaches_the_floor_and_only_the_pairs_of_the_yearly_flow_draw_the_band(self):
+        floor = B.PAIR_KT
+        side = {"A": floor + 100, "B": floor * 0.6, "C": floor * 0.2}
+        declared = {"A": floor + 150, "B": floor * 1.04, "C": floor * 0.8, "D": floor * 1.4, "E": None}
+        pairs, exact = B.pair_rows(side, set(declared), lambda p: declared[p])
+        self.assertEqual([p["p"] for p in pairs], ["A", "B", "D"], "C is under the floor on both sides, E has no declared sum; the order is the yearly figure, then none")
+        a, b, d = pairs
+        self.assertNotIn("draws_band", a)
+        self.assertIs(b["draws_band"], False)
+        self.assertEqual((d["baci_kt"], d["ratio"], d["note"]), (None, None, B.NOT_IN_EXTRACT))
+        self.assertEqual(sorted(exact), ["A", "B"], "a pair with nothing on the yearly side has no ratio")
+        self.assertAlmostEqual(exact["B"][0], declared["B"] / side["B"])
+        self.assertEqual(exact["B"][1], side["B"])
+        self.assertEqual(B.x_fields(1.3849, 812.34), {"x": 1.38, "xk": 812.3})
+        self.assertIsNone(B.x_fields(0.004, 812.3), "an x that rounds to zero is not written")
+        self.assertIsNone(B.x_fields(2.0, 0.04), "an xk that rounds to zero is not written")
+
+    def test_the_limits_do_not_move_with_a_pair_that_the_yearly_flow_does_not_draw_and_the_pair_is_listed_outside(self):
+        ratios = [0.5, 0.9, 0.95, 1.0, 1.0, 1.02, 1.05, 1.1, 1.3, 2.0, 2.5, 3.0]
+
+        def rec(extra):
+            pairs = [{"p": f"P{i}", "declared_kt": 1.0, "baci_kt": 600.0, "ratio": x} for i, x in enumerate(ratios)]
+            return {"group": "a", "r": "EU27", "f": "M", "base": 2000, "declared_kt": 1.0, "baci_kt": 1.0, "ratio": 1.0, "pairs": pairs + extra}
+
+        plain = B.band_of([rec([])])
+        more = B.band_of([rec([{"p": "Z", "declared_kt": 900.0, "baci_kt": 20.0, "ratio": 45.0, "draws_band": False}])])
+        self.assertEqual((plain["lo"], plain["hi"], plain["quantiles"], plain["pairs"]), (more["lo"], more["hi"], more["quantiles"], more["pairs"]))
+        self.assertEqual((plain["tested"], more["tested"]), (12, 13))
+        self.assertIn("Z", [d["p"] for d in more["pairs_outside"]])
+
+    def test_the_code_of_taiwan_in_the_extract_is_read_through_the_one_mapping(self):
+        code = next(iter(CODE_FIX))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "extract.csv.gz")
+            with gzip.open(path, "wt", newline="") as f:
+                f.write("year,group,o,d,t,usd\n" + f"2024,corn,USA,{code},700.0,5\n2024,corn,{code},DEU,300.0,5\n2024,corn,USA,JPN,100.0,5\n")
+            got = B.baci_sums(path, {"corn"}, {"corn": 2024})
+        self.assertEqual(got, {("corn", "USA", CODE_FIX[code]): 700.0, ("corn", CODE_FIX[code], "DEU"): 300.0, ("corn", "USA", "JPN"): 100.0})
+
+
 class TheComparisonWithTheYearlyFlows(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -950,7 +1204,8 @@ class TheComparisonWithTheYearlyFlows(unittest.TestCase):
         with gzip.open(os.path.join(ROOT, "pipeline", "cache", "baci_flows.csv.gz"), "rt", newline="") as f:
             for rec in csv.DictReader(f):
                 if rec["group"] in GROUPS and rec["t"]:
-                    cls.baci[(rec["group"], int(rec["year"]), rec["o"], rec["d"])] = float(rec["t"])
+                    key = (rec["group"], int(rec["year"]), CODE_FIX.get(rec["o"], rec["o"]), CODE_FIX.get(rec["d"], rec["d"]))
+                    cls.baci[key] = cls.baci.get(key, 0.0) + float(rec["t"])
         cls.a2 = MC.atlas_a2()
         cls.rows = {}   # (reporter, month) -> [(code, atlas partner, units of 100 kg)]
         with gzip.open(F.CACHE_CSV, "rt", newline="") as f:
@@ -970,6 +1225,21 @@ class TheComparisonWithTheYearlyFlows(unittest.TestCase):
                 return None
             total += sum(got) * MC.KT_PER_UNIT
         return total
+
+    def declared_by_partner(self, g, base, reporter):
+        """{partner: the base-year sum in kt, or None unless each of the twelve months has a figure} of a reporter, for the partners it has any figure for."""
+        codes = MC.CODES["eurostat"][g]["codes"]
+        rep = "EU27_2020" if reporter == "EU27" else MC.COMEXT_REPORTER[reporter]
+        total, months = {}, {}
+        for k in range(1, 13):
+            month = {}
+            for code, iso, h in self.rows.get((rep, f"{base}-{k:02d}"), []):
+                if code in codes and h != 0:
+                    month[iso] = month.get(iso, 0.0) + h * MC.KT_PER_UNIT
+            for iso, v in month.items():
+                total[iso] = total.get(iso, 0.0) + v
+                months[iso] = months.get(iso, 0) + 1
+        return {iso: (total[iso] if months[iso] == 12 else None) for iso in total}
 
     def test_the_ratios_of_the_file_are_the_declared_sums_over_the_raw_yearly_sums(self):
         self.assertTrue(self.checks["records"])
@@ -992,15 +1262,26 @@ class TheComparisonWithTheYearlyFlows(unittest.TestCase):
                     self.assertAlmostEqual(rec["ratio"], declared / sum(side.values()), delta=0.0011, msg=f"{g} {rep}")
                 else:
                     self.assertIsNone(rec["ratio"], "no yearly figure of the side: no ratio")
-            big = [o for o, kt in side.items() if kt >= B.PAIR_KT]
-            self.assertEqual(sorted(p["p"] for p in rec["pairs"]), sorted(big))
+            decl = self.declared_by_partner(g, base, rep)
+            tested = {p for p in set(side) | set(decl) if max(side.get(p, 0.0), decl.get(p) or 0.0) >= B.PAIR_KT}
+            self.assertEqual(sorted(p["p"] for p in rec["pairs"]), sorted(tested), "a pair is tested when the larger of its two sides is at least the floor")
             for pair in rec["pairs"]:
-                d = self.declared(g, base, rep, pair["p"])
-                self.assertAlmostEqual(pair["baci_kt"], side[pair["p"]], delta=0.06)
-                if d is None:
-                    self.assertIsNone(pair["ratio"])
+                d = decl.get(pair["p"])
+                if side.get(pair["p"]):
+                    self.assertAlmostEqual(pair["baci_kt"], side[pair["p"]], delta=0.06)
+                    self.assertEqual(pair.get("draws_band", True), side[pair["p"]] >= B.PAIR_KT)
+                    self.assertNotIn("note", pair)
+                    if d is None:
+                        self.assertIsNone(pair["ratio"])
+                    else:
+                        self.assertAlmostEqual(pair["ratio"], d / side[pair["p"]], delta=0.0011)
                 else:
-                    self.assertAlmostEqual(pair["ratio"], d / side[pair["p"]], delta=0.0011)
+                    self.assertEqual((pair["baci_kt"], pair["ratio"], pair["note"]), (None, None, B.NOT_IN_EXTRACT), "nothing in the extract: no ratio, and it says so")
+                    self.assertNotIn("draws_band", pair)
+                if d is None:
+                    self.assertIsNone(pair["declared_kt"])
+                else:
+                    self.assertAlmostEqual(pair["declared_kt"], d, delta=0.06)
 
     def test_every_reporter_asked_for_has_a_record_even_when_it_gave_no_figure(self):
         meta = load(F.CACHE_META)
@@ -1341,8 +1622,9 @@ class TheBand(unittest.TestCase):
         cls.band = CHECKS_DOC["band"]
         cls.pairs = [(rec["group"], rec["r"], p) for rec in checks_records() for p in rec["pairs"] if p["ratio"] is not None]
 
-    def test_the_quantiles_are_those_of_the_ratios_of_all_the_pairs_listed_in_the_file(self):
-        ratios = [p["ratio"] for _, _, p in self.pairs]
+    def test_the_quantiles_are_those_of_the_ratios_of_the_pairs_that_draw_the_band(self):
+        ratios = [p["ratio"] for _, _, p in self.pairs if p.get("draws_band", True)]
+        self.assertEqual(self.band["tested"], len(self.pairs), "the pairs tested are those that have a ratio")
         self.assertEqual(self.band["pairs"], len(ratios))
         self.assertGreaterEqual(len(ratios), B.MIN_PAIRS)
         want = derived_band(ratios)
@@ -1351,10 +1633,13 @@ class TheBand(unittest.TestCase):
         self.assertEqual((self.band["lo"], self.band["hi"]), (self.band["quantiles"]["p10"], self.band["quantiles"]["p90"]))
         self.assertEqual(self.band["pair_kt"], B.PAIR_KT)
 
-    def test_the_pairs_are_those_of_at_least_the_floor_of_the_yearly_flow_and_the_band_is_not_the_groups(self):
+    def test_the_pairs_that_draw_the_band_are_those_of_at_least_the_floor_of_the_yearly_flow_and_the_band_is_not_the_groups(self):
         for rec in checks_records():
             for p in rec["pairs"]:
-                self.assertGreaterEqual(p["baci_kt"], B.PAIR_KT - 0.06)
+                if p.get("draws_band", True) and p["ratio"] is not None:
+                    self.assertGreaterEqual(p["baci_kt"], B.PAIR_KT - 0.06)
+                else:
+                    self.assertTrue(p["ratio"] is None or p["baci_kt"] < B.PAIR_KT + 0.06, "a pair that does not draw the band has a yearly figure under the floor")
         groups = [rec["ratio"] for rec in checks_records() if rec["r"] == "EU27" and rec["ratio"] is not None]
         self.assertNotEqual({k: round(v, 3) for k, v in derived_band(groups).items()}, self.band["quantiles"], "the band is that of the pairs, not of the groups")
 
@@ -1364,7 +1649,7 @@ class TheBand(unittest.TestCase):
         outside = {g for g, r in groups.items() if r is not None and not lo <= r <= hi}
         self.assertEqual({d["group"] for d in self.band["groups_outside"]}, outside)
         self.assertEqual({d["group"] for d in self.band["groups_without_ratio"]}, {g for g, r in groups.items() if r is None})
-        pairs = {(g, r, p["p"]) for g, r, p in self.pairs if not lo <= p["ratio"] <= hi}
+        pairs = {(g, r, p["p"]) for g, r, p in self.pairs if not lo <= p["ratio"] <= hi}   # every pair tested, drawing the band or not
         self.assertEqual({(d["group"], d["r"], d["p"]) for d in self.band["pairs_outside"]}, pairs)
         for d in self.band["groups_outside"] + self.band["pairs_outside"]:
             self.assertEqual(d["side"], "below" if d["ratio"] < lo else "above")
@@ -1388,9 +1673,9 @@ class TheBand(unittest.TestCase):
             self.assertIn(source, ("eurostat", "census", "census-imports", "comtrade"))
             self.assertIn(kind, ("group", "pair"))
             if source in ("census", "census-imports", "comtrade"):
-                # no figure is typed in a reason, except in the one that states a fact the Bureau's own file holds (what it counts as foreign exports)
+                # no figure of the data is typed in a reason: it would go stale with the next reading or the next base year
                 self.assertTrue(reason and re.search(r"does not establish|not established", reason), key)
-                self.assertTrue(not re.search(r"\d", reason) or "foreign exports" in reason, key)
+                self.assertFalse(re.search(r"\d", reason), f"{key}: a reason types no figure")
                 part = CHECKS_DOC.get({"census": "census", "census-imports": "census_imports", "comtrade": "comtrade"}[source])
                 if part:
                     scope = set(part["scope"]["built"]) | {d["group"] for d in part["scope"]["dropped"]}
@@ -1488,11 +1773,12 @@ class TheBand(unittest.TestCase):
                 self.assertIn(key, outside, f"{key}: x on a series whose pair is inside the band")
                 dest = set(MC.EU27) if s["r"] == "EU27" else {s["r"]}
                 yearly = sum(t / 1000 for (grp, y, o, d), t in comparison.baci.items() if grp == g and y == base and d in dest and o == s["p"])
-                self.assertGreaterEqual(yearly, B.PAIR_KT)
                 declared = comparison.declared(comparison, g, base, s["r"], s["p"])
                 self.assertIsNotNone(declared, f"{key}: x on a series with no full base year")
+                self.assertGreaterEqual(max(yearly, declared), B.PAIR_KT, f"{key}: a pair is tested when the larger of its two sides reaches the floor")
                 self.assertAlmostEqual(s["x"], declared / yearly, delta=0.0051, msg=str(key))
                 self.assertEqual(s["x"], round(s["x"], 2))
+                self.assertEqual(s["xk"], round(yearly, 1), f"{key}: xk is the CEPII BACI figure of the pair")
         for key in outside:
             g, r, p = key
             doc = load(os.path.join(OUT, f"{g}.json"))
@@ -1538,7 +1824,7 @@ class TheBaseYearMovesAlone(unittest.TestCase):
                 if old in node and not month.match(node):
                     found.append((where, node))
             elif isinstance(node, (int, float)) and not isinstance(node, bool):
-                if node == base and where not in ("base", "y"):
+                if node == base and where not in ("base", "y", "v", "b", "tot", "xk") and not where.endswith("_kt"):
                     found.append((where, node))
 
         found = []
@@ -2026,7 +2312,7 @@ class TheMonthlyStepSucceeds(StepSandbox):
             if name.startswith("lanes-monthly") and os.path.basename(name)[:-5] not in STEP_GROUPS + ["index"]:
                 self.assertEqual(after[name], data, name)
         for g in STEP_GROUPS:
-            old, new = json.loads(before[os.path.join("lanes-monthly", f"{g}.json")]), json.loads(after[os.path.join("lanes-monthly", f"{g}.json")])
+            old, new = eurostat_part(before[os.path.join("lanes-monthly", f"{g}.json")]), eurostat_part(after[os.path.join("lanes-monthly", f"{g}.json")])
             self.assertEqual(new["to"], add_months(old["to"], 1), g)
             self.assertEqual(new["from"], old["from"], g)
             self.assertEqual(new["base"], old["base"], g)
@@ -2195,6 +2481,31 @@ class TheMonthlyBuild(StepSandbox):
         res = self.run_with([("builder", [sys.executable, "-c", "import json; json.dump({'band': {}}, open(%r, 'w'))" % self.paths.checks])], self.answers(extra=2))
         self.assertTrue(res["built"], res)
         self.assertEqual(self.entry(U.BUILD)["state"]["unnamed"], [], "the next good build clears the list")
+
+    def test_the_note_of_a_good_build_names_the_export_files_read_before_the_domestic_exports_were_told_apart(self):
+        """A Census cache with such a file gives no export series of the United States: the build is a success (the previous files are not kept for it) and its
+        note and its state say which files stand in the way."""
+        files = ["EXDB2501.ZIP", "EXDB2502.ZIP", "EXDB2503.ZIP", "EXDB2504.ZIP"]
+        doc = {"band": {}, "census": {"band": {}, "not_domestic": files}}
+        res = self.run_with([("builder", [sys.executable, "-c", "import json; json.dump(%r, open(%r, 'w'))" % (doc, self.paths.checks)])])
+        self.assertTrue(res["built"], res)
+        b = self.entry(U.BUILD)
+        self.assertEqual((b["consecutive_failures"], b["state"]["not_domestic"], b["state"]["unnamed"]), (0, files, []))
+        with open(STATUS.LOG, encoding="utf-8") as f:
+            note = [json.loads(l)["note"] for l in f if json.loads(l)["source"] == U.BUILD][-1]
+        self.assertEqual(note, "rebuilt; the United States' exports are not built: 4 export files of the cache read before domestic exports were told apart "
+                               "(EXDB2501.ZIP, EXDB2502.ZIP, EXDB2503.ZIP, ...)")
+        res = self.run_with([("builder", [sys.executable, "-c", "import json; json.dump({'band': {}}, open(%r, 'w'))" % self.paths.checks])], self.answers(extra=2))
+        self.assertTrue(res["built"], res)
+        self.assertEqual(self.entry(U.BUILD)["state"]["not_domestic"], [], "the next good build clears the list")
+
+    def test_the_files_that_stand_in_the_way_are_read_from_the_comparison_file_and_none_when_it_cannot_be_read(self):
+        self.assertEqual(U.not_domestic_files(self.paths), [], "the tracked comparison file names none")
+        with open(self.paths.checks, "w", encoding="utf-8") as f:
+            f.write("{not json")
+        self.assertEqual(U.not_domestic_files(self.paths), [])
+        os.remove(self.paths.checks)
+        self.assertEqual(U.not_domestic_files(self.paths), [])
 
     def test_a_build_that_is_not_needed_is_not_run(self):
         self.settled()
@@ -2597,7 +2908,8 @@ class TheScheduleInTheDocuments(unittest.TestCase):
         self.assertEqual(leads[leads.index("Revisions and lag.") + 1: leads.index("Terms.")], ["Schedule and checks."])
         lead = self.sub[self.sub.index("- **Schedule and checks.**"): self.sub.index("- **Terms.**")]
         for words in ("the 15th of each month", "assumptions of the atlas, not Eurostat's", "`SERIES_FLOOR_KT`", "`KEEP_SHARE`", "`UNIT_FACTOR`",
-                      "keeps its earlier rows", "put back when they fail", '"no figure"', "never zero", "a month later than the other monthly series"):
+                      "keeps its earlier rows", "put back when they fail", "month with no figure adds nothing to a sum on the page and is never a zero",
+                      "a month later than the other monthly series"):
             self.assertTrue(words in flat(lead), words)
         for name in ("SERIES_FLOOR_KT", "KEEP_SHARE", "UNIT_FACTOR"):
             self.assertTrue(hasattr(F, name), name)
