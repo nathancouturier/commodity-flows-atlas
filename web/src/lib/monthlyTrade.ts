@@ -364,8 +364,11 @@ export function xLine(base: number, reporter: string, x: number, estimate: boole
   return `The ${base} figure ${who} ${reporter} is ${x} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.`;
 }
 
-/** The footnote of the table's mark for such a series: the fact, without the figures of the row (they are the mark's hover text and accessible text). */
-export const BAND_FOOTNOTE = 'The figure declared for the base year lies outside the usual range around the CEPII BACI figure of the pair; the atlas does not establish why.';
+/**
+ * The footnote of the table's mark for such a series: the fact, without the figures of the row (they are the mark's hover text and accessible text). It
+ * says "the base-year figure", not "the figure declared": a table of volumes converted by the atlas carries the mark too, and its figures are estimates.
+ */
+export const BAND_FOOTNOTE = 'The base-year figure lies outside the usual range around the CEPII BACI figure of the pair; the atlas does not establish why.';
 
 // ---------------------------------------------------------------- the commodity page's table
 

@@ -516,7 +516,8 @@ test('the block prints the line for a series that carries x, after the strip and
 });
 
 test('a row of the table whose series has x and xk carries a visible double dagger beside its base-year figure, with the whole sentence as the mark\'s title and screen-reader text, and the table has one footnote that states the fact without the row\'s figures', () => {
-  assert.equal(BAND_FOOTNOTE, 'The figure declared for the base year lies outside the usual range around the CEPII BACI figure of the pair; the atlas does not establish why.');
+  assert.equal(BAND_FOOTNOTE, 'The base-year figure lies outside the usual range around the CEPII BACI figure of the pair; the atlas does not establish why.');
+  assert.ok(!/declared|estimate/i.test(BAND_FOOTNOTE), 'one footnote for a table of declared figures and for a table of volumes converted by the atlas: it calls the figure neither');
   assert.deepEqual(breaks(BAND_FOOTNOTE, { digits: false }), []);
   assert.ok(!/\d/.test(BAND_FOOTNOTE), 'the footnote holds none of the row\'s figures');
   assert.ok(!/because|due to|caused|reflects|re-export|transship|mirror/i.test(BAND_FOOTNOTE), 'no cause is claimed');

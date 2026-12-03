@@ -442,7 +442,7 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
       {marked && <div class="mt-note muted small">† UN Comtrade estimated part of the net weight of the partners marked.</div>}
       {compared && <div class="mt-note mt-note-band muted small">‡ {BAND_FOOTNOTE}</div>}
       {rows.length > ROWS_SHOWN && (
-        // the button sat inside the table, which is 2px wider on each side: the same offset keeps it where it was now that it follows the table
+        // the table is 2px wider than its box on each side: the same offset aligns the button, which follows the table, with the table's edge
         <div class="lt-foot" style={{ marginTop: '10px', marginInline: '-2px' }}>
           <button class="act-btn" onClick={() => setAll(!all)} aria-expanded={all}>
             {all ? 'Show fewer' : `Show all (${rows.length})`}

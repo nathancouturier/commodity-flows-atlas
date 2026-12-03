@@ -346,8 +346,9 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   "months" (it is read aloud only, because the header of the column says what the twelve are), and a window with no month prints "none recorded" and no count under it, under the same rules as
   the lane block (the word "no figure" for a volume converted by the atlas and for a change that cannot be computed); the hover text of a sum and the row's accessible text
   hold the count with its word, a count of none included. A row whose pair lies outside the band of the comparison
-  carries a double dagger beside its base-year figure, and the table's footnote, printed only when a row in view carries the mark, says that the figure declared for the base
-  year lies outside the usual range around the CEPII BACI figure of the pair and that the atlas does not establish why; the sentence of the lane page, which names the CEPII BACI
+  carries a double dagger beside its base-year figure, and the table's footnote, printed only when a row in view carries the mark, says that the base-year figure
+  lies outside the usual range around the CEPII BACI figure of the pair and that the atlas does not establish why (the same words under a table of declared figures and under a table of
+  volumes converted by the atlas); the sentence of the lane page, which names the CEPII BACI
   figure of the pair, is the mark's hover text and its accessible text, never the hover text of the cell alone. A phone's width leaves out the base-year column, with its mark and
   the footnote. A row of India whose net weights UN Comtrade estimated in part carries a dagger beside the partner's name, with the shares in its hover text and its accessible text. The
   page never adds the partners together: the series of a partner can lack a flow that the reporter keeps confidential, so the rows can add up to less
