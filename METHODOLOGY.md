@@ -1589,7 +1589,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     accents, parentheses and the words port, terminal, harbor, oil, marine, of, de and international are removed (R2; a row whose
     own name has a parenthesis is not offered). Nothing else pairs a port: a nearer row of another name is not evidence, and one
     PortWatch port serves at most one port of the atlas in this release (a choice made without the owner, listed in
-    `PROGRESS.md`). Of the 190 ports, 163 have an id: the rule reproduces 146 of them (116 by UN/LOCODE, 30 by name), and the other
+    `PROGRESS.md`). Of the 190 ports, 163 have an id: the rule reproduces 146 of them (117 by UN/LOCODE, 29 by name), and the other
     17 were paired when their position was taken from the row of the ports table, so each stands at the row's own point
     (0.0 km). Of the 27 without an id, 18 have a row near them that the rule cannot pair and 9 have no PortWatch port of their
     country within 15 km; they show no block and no sentence. The rule is a test of plausibility, not a proof that the PortWatch
@@ -3133,7 +3133,7 @@ port Forcados 9.1 km away and a row Forcados Oil Terminal 27.5 km away, which ca
 dropped, so the row found by name may be either and neither is shown), or a row within 10 km with no code or name in common. The distances are constants of `pipeline/infrastructure/extract_wpi.py`; the meta file
 `pipeline/cache/wpi_meta.json` writes them with the counts, the reason of every doubtful port and the farthest match kept
 and the nearest refused for its distance, which is how the radius by code was chosen. Of the 190 ports, 138 have an entry
-(115 by code, 18 by name and 5 by review), 36 are doubtful and 16 have no match; the 52 without an entry have no block
+(115 by code, 18 by name and 5 by review), 35 are doubtful and 17 have no match; the 52 without an entry have no block
 and nothing in its place. Among the doubtful, 7 ports have another row of their country nearer to the atlas point than the
 matched one. A short table of the extractor, written by a person who opened the two rows, promotes a doubtful match or
 holds a sure one, each with a sentence that says why (Assumption A7); nothing is promoted without it. A sure match is the
@@ -3323,7 +3323,7 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   follow the setting.
 - **Country names.** The names are those of the country index (`data/countries/index.json`), the same as on the pages:
   Natural Earth's `NAME`, except where the atlas writes the name itself in `NAME_FIX` of `pipeline/geo/build_countries.mjs`
-  (35 entries; some of them repeat Natural Earth's own spelling). The abbreviations that are not in that list are
+  (36 entries; some of them repeat Natural Earth's own spelling). The abbreviations that are not in that list are
   Natural Earth's, such as "Central African Rep." and "Antigua and Barb.". The place of a name is Natural Earth's `LABEL_X`, `LABEL_Y`, kept as the `at` of
   the index, not a computed centre. The names come in four size classes by the area of the country's box in square
   degrees, above 300, above 40, above 6 and below (`COUNTRY_TIERS` in `web/src/map/labelRules.ts`): 21, 65, 62 and 91

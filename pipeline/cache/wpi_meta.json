@@ -80,8 +80,8 @@
   "sure_code": 115,
   "sure_name": 18,
   "sure_review": 5,
-  "doubtful": 36,
-  "none": 16,
+  "doubtful": 35,
+  "none": 17,
   "ports": 190
  },
  "review": {
@@ -333,15 +333,6 @@
    }
   },
   {
-   "id": "pengerang",
-   "reason": "the row lies 620.0 km from the atlas point",
-   "candidate": {
-    "wpi": 49850,
-    "name": "Pulau Pinang",
-    "km": 620.0
-   }
-  },
-  {
    "id": "bandar-imam-khomeini",
    "reason": "position only: no code or name in common (1 row(s) within 10 km)",
    "candidate": {
@@ -493,6 +484,10 @@
   },
   {
    "id": "cpc-terminal",
+   "reason": "no row of the file by code, by name or by position"
+  },
+  {
+   "id": "pengerang",
    "reason": "no row of the file by code, by name or by position"
   },
   {

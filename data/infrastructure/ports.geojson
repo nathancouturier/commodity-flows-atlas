@@ -4621,10 +4621,10 @@
      "crude-oil"
     ],
     "c": "MYS",
-    "locode": "MYPEN",
+    "locode": "MYPGG",
     "portwatch": "port2189",
     "status": "not-stated",
-    "note": "Position from the IMF PortWatch ports database, which codes the port MYPGG; the code here is the trade engine's (MYPEN).",
+    "note": "Position from the IMF PortWatch ports database.",
     "coord": "approx",
     "s": "portwatch-ports",
     "url": "https://portwatch.imf.org/pages/afb653f60faf45ee886ec94ddd5469d7",

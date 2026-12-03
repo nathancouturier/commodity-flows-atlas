@@ -77,8 +77,9 @@ MANUAL_EXTRA = {
     # ports.SEAPORT_KM from the generalised coastline by nature (OFFSHORE).
     "QAHAL": ("Halul Island oil terminal", "QAT", 52.411, 25.675),
     # Pengerang, Johor, is in no list of ports; the point is the town's, as given on its Wikipedia page (1.367 N, 104.117 E);
-    # private code, the UN/LOCODE was not read
-    "MYPEN": ("Pengerang", "MYS", 104.117, 1.367),
+    # the code is the one the IMF PortWatch ports table gives it (the UN/LOCODE list itself was not read); MYPEN is Penang in
+    # the searoute list and stays Penang
+    "MYPGG": ("Pengerang", "MYS", 104.117, 1.367),
     # Nueva Palmira, Uruguay, at the outlet of the Parana-Paraguay waterway (Paraguayan transit row, review GL1.2): the point
     # is the city's, from the infobox of its Wikipedia page (33 53 S, 58 25 W); private code, the UN/LOCODE was not read
     "UYNVP": ("Nueva Palmira", "URY", -58.417, -33.883),
@@ -103,7 +104,7 @@ MANUAL_SRC = {
     "YEBAL": {"zone": "red-sea", "s": "giignl-2026", "url": GIIGNL + "18"},
     "BQKRA": {"zone": "caribbean", "s": "wikipedia", "url": WP + "Kralendijk"},
     "QAHAL": {"zone": "meg", "s": "wikipedia", "url": WP + "Halul_Island"},
-    "MYPEN": {"zone": "sea", "s": "wikipedia", "url": WP + "Pengerang"},
+    "MYPGG": {"zone": "sea", "s": "wikipedia", "url": WP + "Pengerang"},
     "UYNVP": {"zone": "ecsa", "s": "wikipedia", "url": WP + "Nueva_Palmira"},
 }
 # display names: searoute writes "Dar Es Salaam"
@@ -210,9 +211,9 @@ G = {
         # day. Melaka has no port in the searoute list and no coordinates were read for it, and the Kerteh point of the list is
         # inland (not a seaport), so they are no rows; the brief also says Malaysia exported 1.3 million b/d of petroleum
         # products in 2023 (79% to Asia Pacific), without naming a port.
-        ("MYPEN", "sea", {"crude"}, "discharge", "eia-cab", EIAL + "Malaysia/", "EIA country brief (November 2024), table of operating refineries, 2023: Pengerang (Petronas) 300 thousand barrels a day, the largest place; the point is the town of the Pengerang page. The brief names the refinery, not the berth"),
+        ("MYPGG", "sea", {"crude"}, "discharge", "eia-cab", EIAL + "Malaysia/", "EIA country brief (November 2024), table of operating refineries, 2023: Pengerang (Petronas) 300 thousand barrels a day, the largest place; the point is the town of the Pengerang page. The brief names the refinery, not the berth"),
         ("MYPDI", "sea", {"crude"}, "discharge", "eia-cab", EIAL + "Malaysia/", "Same table: Port Dickson, Hengyuan Refining 156 and Petron 85 thousand barrels a day (241 together). The brief names the refineries, not the berth"),
-        ("MYPEN", "sea", {"products"}, "load", "eia-cab", EIAL + "Malaysia/", "Same table: Pengerang 300 thousand barrels a day; the brief says Malaysia exported 1.3 million b/d of petroleum products in 2023. It names the refinery, not the berth, and does not say which refinery exports", "plant"),
+        ("MYPGG", "sea", {"products"}, "load", "eia-cab", EIAL + "Malaysia/", "Same table: Pengerang 300 thousand barrels a day; the brief says Malaysia exported 1.3 million b/d of petroleum products in 2023. It names the refinery, not the berth, and does not say which refinery exports", "plant"),
         ("MYPDI", "sea", {"products"}, "load", "eia-cab", EIAL + "Malaysia/", "Same table: Port Dickson 241 thousand barrels a day; the brief says Malaysia exported 1.3 million b/d of petroleum products in 2023. It names the refineries, not the berth, and does not say which refinery exports", "plant"),
     ],
     "RUS": [

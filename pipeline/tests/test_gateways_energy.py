@@ -633,8 +633,8 @@ class FE4dRefineries(unittest.TestCase):
         ("NLD", "crude", "discharge"): (["NLRTM", "NLVLI"], [994, 190]),                                    # Wikipedia list
         ("ESP", "crude", "discharge"): (["ESBIO", "ESCAR", "ESTAR"], [240, 220, 206]),                      # Wikipedia list
         ("ITA", "crude", "discharge"): (["ITPRI", "ITTAR", "ITAUG"], [220, 120, 100]),                      # Wikipedia list
-        ("MYS", "crude", "discharge"): (["MYPEN", "MYPDI"], [300, 241]),                                    # EIA Malaysia, 2024
-        ("MYS", "products", "load"): (["MYPEN", "MYPDI"], [300, 241]),
+        ("MYS", "crude", "discharge"): (["MYPGG", "MYPDI"], [300, 241]),                                    # EIA Malaysia, 2024
+        ("MYS", "products", "load"): (["MYPGG", "MYPDI"], [300, 241]),
         ("THA", "crude", "discharge"): (["THSRI"], [177]),                                                  # Wikipedia list
         ("THA", "products", "load"): (["THSRI"], [177]),
         ("IND", "products", "load"): (["INSIK", "INBOM", "INVAD"], [1437, 431, 404]),                       # EIA India, 2025
@@ -656,7 +656,7 @@ class FE4dRefineries(unittest.TestCase):
         self.assertEqual(principal("IDN", "crude", "discharge")[0], "IDBPN")   # Balikpapan 360 against Cilacap 348
         self.assertEqual(principal("KOR", "crude", "discharge")[0], "KRUSN")
         self.assertEqual(principal("IND", "products", "load")[0], "INSIK")
-        self.assertEqual(principal("MYS", "crude", "discharge")[0], "MYPEN")
+        self.assertEqual(principal("MYS", "crude", "discharge")[0], "MYPGG")
         self.assertEqual(principal("NLD", "crude", "discharge")[0], "NLRTM")
 
     def test_every_row_says_that_the_page_names_the_refinery_not_the_berth(self):
@@ -679,11 +679,45 @@ class FE4dRefineries(unittest.TestCase):
             self.assertTrue(any(text in r[6] for r in rows), iso3)
 
     def test_pengerang_is_a_manual_port_at_the_coordinates_of_its_page(self):
-        code = "MYPEN"
+        code = "MYPGG"
         name, iso3, lon, lat = EN.MANUAL_EXTRA[code]
         self.assertEqual((iso3, lon, lat), ("MYS", 104.117, 1.367))   # Pengerang: 1 22 N 104 07 E
         self.assertEqual(EN.MANUAL_SRC[code]["url"], "https://en.wikipedia.org/wiki/Pengerang")
         self.assertTrue(self.ports.is_seaport(code))
+        # MYPEN is Penang in the searoute list: the code of Pengerang is the one of the PortWatch ports table
+        self.assertNotIn("MYPEN", EN.MANUAL_EXTRA)
+        self.assertNotIn("MYPEN", [r[0] for r in EN.G["MYS"]])
+
+    # Codes that the atlas gives on purpose to a place other than the one the searoute list names under them.
+    STAND_INS = {
+        "GYGEO": "the Liza floating production ships stand 183 km off Georgetown; Guyana's crude leaves from there",
+    }
+
+    def test_no_manual_port_takes_a_searoute_code_for_another_place(self):
+        """A port defined by hand under a code of the searoute list must be the place that list names (within 50 km: a
+        terminal beside the town), or the router and every file that names the code would mean two places."""
+        import glob
+        import importlib
+        import searoute
+        path = os.path.join(os.path.dirname(searoute.__file__), "data", "ports.geojson")
+        with open(path, encoding="utf-8-sig") as f:
+            listed = {x["properties"]["port"]: (x["properties"]["name"], x["geometry"]["coordinates"])
+                      for x in json.load(f)["features"]}
+        defined = dict(self.ports.MANUAL)
+        for p in sorted(glob.glob(os.path.join(ROOT, "pipeline", "freight", "gateways", "*.py"))):
+            name = os.path.basename(p)[:-3]
+            if name != "__init__":
+                defined.update(getattr(importlib.import_module("gateways." + name), "MANUAL_EXTRA", {}))
+        clashes = {}
+        for code, (name, iso3, lon, lat) in defined.items():
+            if code in listed and code not in self.STAND_INS:
+                d = km((lon, lat), listed[code][1])
+                if d > 50:
+                    clashes[code] = (name, listed[code][0], round(d))
+        self.assertEqual(clashes, {}, "defined here under the code of another place in the searoute list")
+        for code in self.STAND_INS:
+            self.assertIn(code, defined)
+            self.assertGreater(km(defined[code][2:4], listed[code][1]), 50, code)
 
     def test_cilacap_is_the_searoute_point_tanjung_intan(self):
         # the Cilacap page gives 7 44 S, 109 0 E; the searoute point is under 3 km from it
