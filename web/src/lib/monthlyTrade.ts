@@ -1,11 +1,12 @@
 /**
  * The arithmetic and the words of the "Latest months" block of a lane page (components/MonthlyTrade.tsx): which series of a
- * monthly file belongs to a lane, the sum of the last twelve months, the sum of the base year as the same reporter declared it,
- * the change between them and the labels of months. Pure (no import but types), so that a node test loads it as it is:
- * `web/scripts/monthly-trade.test.mjs`. A month is "YYYY-MM"; a series holds one value per month from the file's `from`, in
- * thousand tonnes, with `null` for a month that has no figure.
+ * monthly file belongs to a lane, the sum of the months that have a record among the last twelve, the same for the base year as the
+ * same reporter declared it, the change between them, the months with no record and the labels of months. Pure (no import but
+ * types), so that a node test loads it as it is: `web/scripts/monthly-trade.test.mjs`. A month is "YYYY-MM"; a series holds one value
+ * per month from the file's `from`, in thousand tonnes, with `null` for a month that has no figure; a month past the end of the series
+ * has none either.
  */
-import type { LanesMonthlyFile, MonthlySeries } from '../types';
+import type { LanesMonthlyFile, MonthlyReporter, MonthlySeries } from '../types';
 
 /** What Eurostat's copyright notice asks for where its data are modified: said once, printed under the source line and in the notices. */
 export const MONTHLY_DISCLAIMER = 'Eurostat is not responsible for the figures as converted and summed by the atlas.';
@@ -15,6 +16,14 @@ export function disclaimerFor(source: string | undefined): string | null {
   return source === 'eurostat-comext' ? MONTHLY_DISCLAIMER : null;
 }
 
+/**
+ * The clause of a source note that says what the United States' export figures leave out: the Census Bureau's files count the goods
+ * of foreign origin that leave again apart, and the atlas reads the domestic exports. Null for every other reporter and flow.
+ */
+export function domesticClause(source: string | undefined, flow: 'M' | 'X'): string | null {
+  return source === 'census-trade-monthly' && flow === 'X' ? 'domestic exports (goods of foreign origin shipped out again are not counted)' : null;
+}
+
 /** What the cells of a converted figure say under it: the atlas converted a volume to tonnes with a density, so the figure is an estimate. */
 export const ESTIMATE = 'Atlas estimate';
 
@@ -22,9 +31,9 @@ export const ESTIMATE = 'Atlas estimate';
  * The note of the source line of a figure that is a volume converted by the atlas: where the volume comes from, what the atlas did to it (the factor in
  * words, as the file gives it), and that the result is an estimate. The Census Bureau is credited in the same line (the source ids are `atlas` and the Bureau's).
  */
-export function volumeNote(label: string, flow: 'M' | 'X', how: string | undefined): string {
+export function volumeNote(label: string, flow: 'M' | 'X', how: string | undefined, clause: string | null = null): string {
   const side = flow === 'M' ? 'imports by country of origin' : 'exports by country of destination';
-  return `${label}, ${side}; volume of the Census Bureau converted to tonnes by the atlas${how ? ` (${how})` : ''} and summed by the atlas; ${ESTIMATE}`;
+  return `${label}, ${side}; ${clause ? `${clause}; ` : ''}volume of the Census Bureau converted to tonnes by the atlas${how ? ` (${how})` : ''} and summed by the atlas; ${ESTIMATE}`;
 }
 
 /** The title of a cell of an estimate: what the atlas did, in words. */
@@ -77,28 +86,47 @@ export function enough(v: (number | null)[]): boolean {
   return v.filter(has).length >= 3;
 }
 
-/**
- * The sum of the twelve months that end with `to`, with the first and the last of them, when every one of the twelve has a figure
- * (a month after the end of the series has none); otherwise null: a sum over a gap would be a smaller number that looks like a fall.
- */
-export function last12(v: (number | null)[], from: string, to: string): { sum: number; first: string; last: string } | null {
-  const end = monthNumber(to) - monthNumber(from);
-  if (!Number.isFinite(end) || end < 11) return null;
-  let sum = 0;
-  for (let i = end - 11; i <= end; i++) {
-    const x = v[i];
-    if (!has(x)) return null;
-    sum += x;
-  }
-  return { sum, first: monthAt(from, end - 11), last: to };
+/** What `len` months hold: how many of them have a figure, the sum of those (null when none has one), and the first and the last month of the window. */
+export interface WindowSum {
+  n: number;
+  sum: number | null;
+  first: string;
+  last: string;
 }
 
 /**
- * The base year as the reporter declared it: the sum the file gives (`b`, read from the year-to-date fields of the Bureau's file of December), else the
- * sum of its twelve months; null when neither is complete.
+ * The `len` months that end with `last` of a series that starts at `from`: the months that have a figure are counted and added, a month with no record
+ * adds nothing (it is not a zero), and a month before the start or after the end of the series has no figure. The window ends where the reporter's own
+ * months end, not where the series does.
  */
-export function baseOf(s: Pick<MonthlySeries, 'v' | 'b'>, from: string, base: number): number | null {
-  return typeof s.b === 'number' && Number.isFinite(s.b) ? s.b : baseSum(s.v, from, base);
+export function windowSum(v: (number | null)[], from: string, last: string, len = 12): WindowSum {
+  const end = monthNumber(last) - monthNumber(from);
+  const first = monthAt(last, 1 - len);
+  if (!Number.isFinite(end)) return { n: 0, sum: null, first, last };
+  let n = 0;
+  let sum = 0;
+  for (let i = end - len + 1; i <= end; i++) {
+    const x = v[i];
+    if (has(x)) {
+      n++;
+      sum += x;
+    }
+  }
+  return { n, sum: n > 0 ? sum : null, first, last };
+}
+
+/** The twelve months that end with the reporter's latest month `to`. */
+export function last12(v: (number | null)[], from: string, to: string): WindowSum {
+  return windowSum(v, from, to, 12);
+}
+
+/**
+ * The base year as the reporter declared it: the sum the file gives (`b`, read from the year-to-date fields of the Bureau's file of December, which
+ * adds the months that have a record) counts as the whole year, else the sum of the months of January to December that have a figure.
+ */
+export function baseYear(s: Pick<MonthlySeries, 'v' | 'b'>, from: string, base: number): WindowSum {
+  if (typeof s.b === 'number' && Number.isFinite(s.b)) return { n: 12, sum: s.b, first: `${base}-01`, last: `${base}-12` };
+  return windowSum(s.v, from, `${base}-12`, 12);
 }
 
 /** How many months of the file come before the reporter's own first month (the values there are `null`): 0 unless the reporter says `from`. */
@@ -106,30 +134,124 @@ export function leadOf(file: { from: string }, rep: { from?: string }): number {
   return rep.from ? Math.max(0, monthNumber(rep.from) - monthNumber(file.from)) : 0;
 }
 
-/** The sum of January to December of `base`, null when a month of it is missing or lies outside the series. */
-export function baseSum(v: (number | null)[], from: string, base: number): number | null {
-  const at = monthNumber(`${base}-01`) - monthNumber(from);
-  if (!Number.isFinite(at) || at < 0 || at + 11 >= v.length) return null;
-  let sum = 0;
-  for (let i = at; i < at + 12; i++) {
-    const x = v[i];
-    if (!has(x)) return null;
-    sum += x;
-  }
-  return sum;
-}
-
 /** `a` against `b` in per cent; null unless both are numbers and `b` is above zero. */
 export function changePct(a: number | null | undefined, b: number | null | undefined): number | null {
   return has(a) && has(b) && b > 0 ? (a / b - 1) * 100 : null;
 }
 
-/** The labels of the months with no figure among the last `n` months up to `to` ("Mar 2025"), in order; a month past the end of the series has none. */
-export function monthsWithout(v: (number | null)[], from: string, to: string, n: number): string[] {
+/**
+ * The last twelve months against the base year, each as the sum of the months that have a figure: null unless both windows hold a figure and the base
+ * year's sum is above zero.
+ */
+export function windowChange(last: WindowSum, base: WindowSum): number | null {
+  return last.n >= 1 && base.n >= 1 ? changePct(last.sum, base.sum) : null;
+}
+
+/** The words of the cell of a sum that no month backs. */
+export const NONE_RECORDED = 'none recorded';
+
+/** What the cell of a sum prints in place of a number: a month of an estimate can lack a density, so an estimate is not said to be unrecorded. */
+export function noneText(est = false): string {
+  return est ? 'no figure' : NONE_RECORDED;
+}
+
+/** "9 of 12 months": how many of the twelve months of a window have a figure. */
+export const monthCount = (n: number) => `${n} of 12 months`;
+
+/**
+ * The line under the sum of the last twelve months: the months it covers when all twelve have a figure ("Oct 2025 to Sep 2026"), else how many have
+ * ("9 of 12 months to Sep 2026"). A converted volume says it is an estimate first.
+ */
+export function lastLine(w: WindowSum, est = false): string {
+  if (w.n === 12) return est ? ESTIMATE : `${monthLabel(w.first)} to ${monthLabel(w.last)}`;
+  return `${est ? `${ESTIMATE}, ` : ''}${monthCount(w.n)} to ${monthLabel(w.last)}`;
+}
+
+/** The line under the sum of the base year: "Jan to Dec 2024" when all twelve months have a figure, else "7 of 12 months of 2024". */
+export function baseLine(w: WindowSum, base: number | string, est = false): string {
+  if (w.n === 12) return est ? ESTIMATE : `Jan to Dec ${base}`;
+  return `${est ? `${ESTIMATE}, ` : ''}${monthCount(w.n)} of ${base}`;
+}
+
+/**
+ * The title of the cell of a sum: the figure and the line under it, then what the atlas did; a window with no figure says that no quantity is recorded
+ * (no figure, for an estimate) and that no sum is shown. `fig` is the sum as printed, `who` the reporter, `span` the window ("the 12 months to Sep 2026").
+ */
+export function sumTitle(w: WindowSum, line: string, fig: string, who: string, span: string, calc: string, est = false): string {
+  return w.n > 0 ? `${fig}, ${line}. ${calc}` : `${who} has ${est ? 'no figure' : 'no quantity recorded'} for ${span}, so no sum is shown`;
+}
+
+/**
+ * What a row of the table says of its base year when the column is not in view: "2024 as declared 3.2 Mt", "... 3.2 Mt, 7 of 12 months", or that no
+ * quantity is recorded (no figure, for an estimate) and no sum is shown.
+ */
+export function declaredBase(w: WindowSum, base: number | string, fig: string, who: string, est = false): string {
+  if (w.n === 0) return `${base} as declared: ${who} has ${est ? 'no figure' : 'no quantity recorded'} for the 12 months of ${base}, so no sum is shown`;
+  return `${base} as declared ${fig}${w.n < 12 ? `, ${monthCount(w.n)}` : ''}`;
+}
+
+/**
+ * The title of the change: both sums are of the months with a quantity recorded, and the counts when either is under twelve. `against` names the base
+ * ("2024", "2024 as declared").
+ */
+export function changeTitle(last: WindowSum, base: WindowSum, against: string, who: string): string {
+  const counts = last.n < 12 || base.n < 12 ? `; ${monthCount(last.n)} against ${monthCount(base.n)}` : '';
+  return `Atlas calc: the last 12 months against ${against}, both sums of the months with a quantity recorded in the monthly figures of ${who}${counts}`;
+}
+
+/** A run of consecutive months with no figure: the first and the last month and how many. */
+export interface GapRange {
+  from: string;
+  to: string;
+  count: number;
+}
+
+/**
+ * The months with no figure among the last `n` months up to `to` (a month past the end of the series has none), as runs of consecutive months, in
+ * order. The months before the file's first month are not months of the series.
+ */
+export function gapRanges(v: (number | null)[], from: string, to: string, n: number): GapRange[] {
   const end = monthNumber(to) - monthNumber(from);
-  const out: string[] = [];
-  for (let i = Math.max(0, end - n + 1); i <= end; i++) if (!has(v[i])) out.push(monthLabel(monthAt(from, i)));
+  const out: GapRange[] = [];
+  for (let i = Math.max(0, end - n + 1); i <= end; i++) {
+    if (has(v[i])) continue;
+    const last = out[out.length - 1];
+    if (last && monthNumber(last.to) === monthNumber(from) + i - 1) {
+      last.to = monthAt(from, i);
+      last.count++;
+    } else out.push({ from: monthAt(from, i), to: monthAt(from, i), count: 1 });
+  }
   return out;
+}
+
+/**
+ * The line under the chart of a block that names the months with no figure: a single month by its name, a run as "Mar 2025 to Apr 2025", with the
+ * count from three months on. A reporter whose figures are an estimate says "No figure" (a month can lack a density); every other says that no quantity is
+ * recorded. `who` is the reporter's name where a block has more than one line. Empty when no month lacks a figure.
+ */
+export function gapText(ranges: GapRange[], est = false, who?: string): string {
+  if (!ranges.length) return '';
+  const run = (r: GapRange) => (r.count === 1 ? monthLabel(r.from) : `${monthLabel(r.from)} to ${monthLabel(r.to)}${r.count >= 3 ? ` (${r.count} months)` : ''}`);
+  return `${est ? 'No figure' : 'No quantity recorded'}${who ? `, ${who}` : ''}: ${ranges.map(run).join(', ')}`;
+}
+
+/**
+ * The line of the share of a series' mass that UN Comtrade estimated (`e12`, `eb`: 0 to 1; each is written only where it is at least 0.005): the parts
+ * that are there, in per cent with one decimal; empty when neither is.
+ */
+export function estimatedWeights(e12: number | undefined, eb: number | undefined, base: number | string): string {
+  const parts = [has(e12) ? `${sharePct(e12)} % of the mass of the last 12 months` : '', has(eb) ? `${sharePct(eb)} % of ${base}` : ''].filter(Boolean);
+  return parts.length ? `UN Comtrade estimated part of these net weights: ${parts.join(', ')}.` : '';
+}
+
+/**
+ * The words UN Comtrade asks for under its figures, then the name of the dataset as the registry gives it: "UN Comtrade. Monthly merchandise trade of
+ * India (HS, imports by partner)". The registry's leading "UN Comtrade, " is the first of the two, and a trailing clause on how the atlas read the
+ * dataset is not a name of it. Only the credit when the registry has no name that starts so.
+ */
+export function comtradeCredit(name: string | undefined): string {
+  const rest = (name ?? '').replace(/^UN Comtrade,\s*/, '').replace(/,\s*read with the atlas's own key\s*$/, '').trim();
+  return name?.startsWith('UN Comtrade, ') && rest ? `UN Comtrade. ${rest[0].toUpperCase()}${rest.slice(1)}` : 'UN Comtrade.';
 }
 
 /** The file's thousand tonnes in the unit of the lane page: million tonnes for "Mt", unchanged otherwise. */
@@ -164,6 +286,20 @@ export function staleText(stale: Record<string, string> | undefined, within?: (m
   const by = new Map<string, string[]>();
   for (const m of Object.keys(stale ?? {}).sort()) if (!within || within(m)) by.set(stale![m], [...(by.get(stale![m]) ?? []), monthLabel(m)]);
   return [...by.entries()].map(([d, ms]) => `${ms.join(', ')}: figures of the file read on ${dayText(d)}`).join('; ');
+}
+
+/**
+ * The note of the source line of a block: the group and the flow, what the atlas did to the figures, the date the dataset was read, and the months that
+ * the atlas has not read again. A reading by hand (UN Comtrade's India) says on which day a person read it and that the net weight is as UN Comtrade gives
+ * it, declared or estimated by UN Comtrade; the Census Bureau's exports are domestic exports; a converted volume is an estimate. `who` names the reporter.
+ */
+export function sourceNote(label: string, rep: Pick<MonthlyReporter, 's' | 'hand' | 'est' | 'how' | 'read'>, flow: 'M' | 'X', unit: string, stale: string, who: string): string {
+  if (rep.hand) return [`${label}, imports by country of origin`, readByHand(rep.read), `net weight as UN Comtrade gives it for the declarations of ${who} (declared, or estimated by UN Comtrade where it says so), summed by the atlas`, stale].filter(Boolean).join('; ');
+  const clause = domesticClause(rep.s, flow);
+  const what = rep.est
+    ? volumeNote(label, flow, rep.how, clause)
+    : `${label}, ${flow === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; ${clause ? `${clause}; ` : ''}converted to ${unit} and summed by the atlas`;
+  return [what, readText(rep.read), stale].filter(Boolean).join('; ');
 }
 
 /**
@@ -218,10 +354,13 @@ export function nullGaps(values: (number | null)[], x: number[]): [number, numbe
 
 /**
  * The line under the strip of a series whose base-year sum lies outside the band of the comparison with the yearly flows (`x`: the declared sum over
- * the raw CEPII BACI sum of the pair, as the file gives it). It claims no cause.
+ * the raw CEPII BACI sum of the pair, as the file gives it). It claims no cause. `ref` is the CEPII BACI figure of the pair as printed, with its unit (`xk` of
+ * the series): the sentence names it when the file gives it, and says "the CEPII BACI figure of the pair" when it does not.
  */
-export function xLine(base: number, reporter: string, x: number, estimate = false): string {
-  return `The ${base} figure ${estimate ? 'that the atlas estimates from the volume declared by' : 'declared by'} ${reporter} is ${x} times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.`;
+export function xLine(base: number, reporter: string, x: number, estimate = false, ref?: string): string {
+  const who = estimate ? 'that the atlas estimates from the volume declared by' : 'declared by';
+  const against = ref ? `the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes)` : 'the CEPII BACI figure of the pair (raw extract, all modes)';
+  return `The ${base} figure ${who} ${reporter} is ${x} times ${against}; the atlas does not establish why.`;
 }
 
 // ---------------------------------------------------------------- the commodity page's table
@@ -268,14 +407,15 @@ export interface PartnerRow {
   p: string;
   v: (number | null)[];
   x?: number;
-  /** the sum of the twelve months that end with the reporter's last month, null unless every one has a figure */
-  l12: ReturnType<typeof last12>;
-  /** how many of those twelve months have a figure, and the sum of the ones that have (the order of the rows) */
-  n12: number;
-  part: number;
-  /** the base year's sum, null unless every month of it has a figure */
-  base: number | null;
-  nBase: number;
+  /** the CEPII BACI figure of the pair in thousand tonnes, given with `x` */
+  xk?: number;
+  /** the shares (0 to 1) of the mass of the last twelve months and of the base year that UN Comtrade estimated (India's series) */
+  e12?: number;
+  eb?: number;
+  /** the months that have a figure among the twelve that end with the reporter's latest month: how many, and their sum */
+  last: WindowSum;
+  /** the same for the base year (all twelve when the file gives the year's sum) */
+  base: WindowSum;
   change: number | null;
   /** the last 24 months up to the reporter's last month (null where there is no figure) */
   trend: (number | null)[];
@@ -283,45 +423,46 @@ export interface PartnerRow {
   trendFrom: string;
 }
 
-const figures12 = (v: (number | null)[], at: number): number => {
-  let n = 0;
-  for (let i = at; i < at + 12; i++) if (has(v[i])) n++;
-  return n;
-};
+/**
+ * The rows of a table in the order it prints them: by the sum of the last twelve months, the largest first, ties by partner code; a row with no month
+ * recorded among the twelve comes after the rows that have a sum, in the order of the base year's sum (a row with neither last), ties by partner code.
+ */
+export function orderRows<T extends { p: string; last: WindowSum; base: WindowSum }>(rows: T[]): T[] {
+  const byCode = (a: T, b: T) => (a.p < b.p ? -1 : a.p > b.p ? 1 : 0);
+  const rank = (r: T) => (r.last.n > 0 ? 0 : 1);
+  const size = (r: T) => (r.last.n > 0 ? r.last.sum : r.base.sum) ?? -1;
+  return [...rows].sort((a, b) => rank(a) - rank(b) || size(b) - size(a) || byCode(a, b));
+}
 
 /**
- * The partner rows of one bloc reporter of a file: its series, each with the sums the table prints. Ordered by the last twelve months, the
- * largest first: the rows whose twelve months all have a figure by their sum, then the ones with a month missing by the sum of the months
- * they have (they print "no figure"), ties by partner code. The sum of partners is never made.
+ * The partner rows of one bloc reporter of a file: its series, each with the sums the table prints. Each sum is of the months that have a figure, with
+ * their count. Ordered by `orderRows`. The sum of partners is never made.
  */
 export function partnerRows(file: Pick<LanesMonthlyFile, 'from' | 'base' | 'series'>, rep: { r: string; f: string; to: string; from?: string }): PartnerRow[] {
   const end = monthNumber(rep.to) - monthNumber(file.from);
   const lead = leadOf(file, rep);
-  const atBase = monthNumber(`${file.base}-01`) - monthNumber(file.from);
   const rows = file.series
     .filter((s) => s.r === rep.r && s.f === rep.f)
     .map((s): PartnerRow => {
-      const l12 = last12(s.v, file.from, rep.to);
-      const base = baseOf(s, file.from, file.base);
+      const last = last12(s.v, file.from, rep.to);
+      const base = baseYear(s, file.from, file.base);
       const lo = Math.max(lead, end - 23);
       const trend = Array.from({ length: end - lo + 1 }, (_, i) => (has(s.v[lo + i]) ? (s.v[lo + i] as number) : null));
-      let part = 0;
-      for (let i = Math.max(0, end - 11); i <= end; i++) if (has(s.v[i])) part += s.v[i] as number;
       return {
         p: s.p,
         v: s.v,
         x: s.x,
-        l12,
-        n12: end >= 11 ? figures12(s.v, end - 11) : 0,
-        part,
+        xk: s.xk,
+        e12: s.e12,
+        eb: s.eb,
+        last,
         base,
-        nBase: atBase >= 0 ? figures12(s.v, atBase) : 0,
-        change: l12 && base != null ? changePct(l12.sum, base) : null,
+        change: windowChange(last, base),
         trend,
         trendFrom: monthAt(file.from, lo),
       };
     });
-  return rows.sort((a, b) => Number(!!b.l12) - Number(!!a.l12) || (b.l12 ? b.l12.sum - (a.l12?.sum ?? 0) : b.part - a.part) || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0));
+  return orderRows(rows);
 }
 
 /** "2,263.5": a total as the file gives it, with a thousands separator and no figure that the file does not have. */
@@ -334,15 +475,33 @@ export function sharePct(v: number): string {
   return (Math.round(v * 1000) / 10).toFixed(1);
 }
 
+/** The pairs a table covers, in words: "Pairs whose exporter is the United States", or the bloc as importer or exporter. */
+function coverLead(rep: { name?: string; r: string; f: string }): string {
+  const us = rep.r === 'USA' || rep.r === 'IND';
+  const country = rep.r === 'IND' ? 'India' : 'the United States';
+  const who = rep.r === 'EU27' && rep.f === 'M' ? 'importer is a member state of the European Union and whose exporter is outside it' : us ? `${rep.f === 'M' ? 'importer' : 'exporter'} is ${country}` : null;
+  return who ? `Pairs whose ${who}` : `Pairs with ${rep.name ?? rep.r} as ${rep.f === 'M' ? 'importer' : 'exporter'}`;
+}
+
+/** What the share of a table is a share of: the atlas's yearly flows of the group, which are CEPII BACI with the atlas's own corrections and estimates. */
+const COVER_BASIS = "(CEPII BACI with the atlas's corrections and estimates)";
+
+/** The share of a table: "Pairs whose exporter is the United States are 20.6 % of the 2,263.5 Mt of the atlas's yearly flows for crude oil in 2024 (...)". */
+function coverShare(rep: { name?: string; r: string; f: string; cover: { v: number; y: number; tot: number } }, label: string, unit: string): string {
+  return `${coverLead(rep)} are ${sharePct(rep.cover.v)} % of the ${totalText(rep.cover.tot)} ${unit} of the atlas's yearly flows for ${label} in ${rep.cover.y} ${COVER_BASIS}`;
+}
+
 /**
- * The line under a table (an Atlas calc from the reporter's `cover`): what share of the group's tonnes in CEPII BACI the pairs of the table are, and
+ * The line under a table (an Atlas calc from the reporter's `cover`): what share of the atlas's yearly flows of the group the pairs of the table are, and
  * that the table covers no other pair. Said even when the share is small: silence would suggest that the table covers the commodity.
  */
 export function coverText(rep: { name?: string; r: string; f: string; cover: { v: number; y: number; tot: number } }, label: string, unit: string): string {
   const us = rep.r === 'USA' || rep.r === 'IND';
-  const country = rep.r === 'IND' ? 'India' : 'the United States';
-  const who = rep.r === 'EU27' && rep.f === 'M' ? 'importer is a member state of the European Union and whose exporter is outside it' : us ? `${rep.f === 'M' ? 'importer' : 'exporter'} is ${country}` : null;
-  const lead = who ? `Pairs whose ${who}` : `Pairs with ${rep.name ?? rep.r} as ${rep.f === 'M' ? 'importer' : 'exporter'}`;
   const decl = us ? `the declarations of the ${rep.f === 'M' ? 'importer' : 'exporter'}` : rep.f === 'M' ? 'the declarations of the importers' : 'the declarations of the exporters';
-  return `${lead} are ${sharePct(rep.cover.v)} % of the ${totalText(rep.cover.tot)} ${unit} that CEPII BACI records for ${label} in ${rep.cover.y}. The table gives ${decl}; it covers no other pair.`;
+  return `${coverShare(rep, label, unit)}. The table gives ${decl}; it covers no other pair.`;
+}
+
+/** The title of that line: its share, said as a calculation. */
+export function coverTitle(rep: { name?: string; r: string; f: string; cover: { v: number; y: number; tot: number } }, label: string, unit: string): string {
+  return `Atlas calc: ${coverShare(rep, label, unit)}`;
 }

@@ -1101,6 +1101,10 @@ export function monthlyControls(src, file = 'MonthlyTrade.tsx') {
   const piecesOf = (n) => {
     const out = [];
     const w = (m) => {
+      // the attributes of an element inside the label (a class, a title) are not words of the label
+      if (ts.isJsxAttribute(m)) return;
+      // the words that only a screen reader gets (the month a header goes to) are not a column
+      if (ts.isJsxElement(m) && /class="sr-only"/.test(m.openingElement.getText(sf))) return;
       if (ts.isStringLiteral(m) || ts.isNoSubstitutionTemplateLiteral(m)) out.push(m.text);
       else if (ts.isTemplateExpression(m)) out.push(m.head.text, ...m.templateSpans.map((t) => t.literal.text));
       else if (ts.isJsxText(m)) out.push(m.text);

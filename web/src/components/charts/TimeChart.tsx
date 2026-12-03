@@ -95,7 +95,7 @@ export interface TimeChartProps {
   onCursor?: (i: number | null) => void;
   /** called when a marker that has an `id` is clicked */
   onMarker?: (m: TimeMarker) => void;
-  /** a paragraph for assistive technology after the chart: what the series shows over the window (default true; only one series or a stack has one) */
+  /** a paragraph for assistive technology after the chart: what the series shows over the window (default true; a chart of one series, a stack, or several series with summaryEach has one) */
   summary?: boolean;
   /** several series that are not stacked, each told apart by its label: the paragraph is then one run of words for each series, led by its label, with that series' own first and last month, latest, lowest and highest */
   summaryEach?: boolean;

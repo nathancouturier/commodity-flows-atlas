@@ -426,6 +426,9 @@ test('the two monthly blocks: a chart with its words, a table that is a table, c
   // the chart of two declarations asks for the words of each; the chart of one has the ordinary paragraph; no other file asks
   assert.match(elements(bodyOf('MonthlyTwo'), 'TimeChart')[0].tag, /\ssummaryEach[\s/>]/);
   assert.doesNotMatch(elements(bodyOf('MonthlyOne'), 'TimeChart')[0].tag, /summaryEach|summary=\{false\}/);
+  // both charts write the dates of their words as months ("Sep 2026"): a day would name a date that no figure has
+  assert.match(elements(bodyOf('MonthlyOne'), 'TimeChart')[0].tag, /\sxFormat="month"/);
+  assert.match(elements(bodyOf('MonthlyTwo'), 'TimeChart')[0].tag, /\sxFormat="month"/);
   // the table: a header row of the five columns and, in each row of the body, the five cells; nothing but rows lies inside the table
   const table = bodyOf('PartnerTable');
   const tables = elements(table, 'div').filter((e) => /role="table"/.test(e.tag));
@@ -470,6 +473,51 @@ test('the two monthly blocks: a chart with its words, a table that is a table, c
   // a name that is a country is a button, and nothing else in the blocks is a link or has a key handler
   assert.equal(elements(text, 'button').filter((e) => /onClick=\{(open|\(\) => select\()/.test(e.tag)).length, 3, 'the reporter\'s name on the chart of one declaration, on each reading of two, and the partner\'s name');
   assert.doesNotMatch(text, /onKey(Down|Up|Press)|tabIndex|role="button"|role="img"/, 'no key handler, no tab stop of its own, no role that stands for a button or an image');
+});
+
+test('in the two monthly blocks a title is never the only carrier of a figure or of a count of months: each cell of the strip and of the table prints it as text', () => {
+  const text = src('components/MonthlyTrade.tsx');
+  const bodyOf = (name) => {
+    const at = text.indexOf(`function ${name}(`);
+    assert.ok(at > 0, `${name} is there`);
+    return text.slice(at, text.indexOf('\n}\n', at));
+  };
+  // a cell of the strip prints its label, its value (or the words in its place) and the line under it as text, whatever its title says
+  const cell = elements(bodyOf('Cell'), 'div').find((e) => /class="mt-cell"/.test(e.tag));
+  assert.ok(cell, 'the cell of the strip');
+  assert.match(cell.inner, /<span class="mt-k">\{props\.label\}<\/span>/);
+  assert.match(cell.inner, /<span class="mt-v mt-none">\{props\.none \?\? 'no figure'\}<\/span> : <span class="mt-v">\{props\.value\}<\/span>/);
+  assert.match(cell.inner, /<small>\{props\.sub\}<\/small>/);
+  // and each cell is given its figure through the formatting call, and its line through the module's words
+  const cells = elements(bodyOf('Sums'), 'Cell');
+  assert.equal(cells.length, 3, 'the last twelve months, the base year, the change');
+  assert.match(cells[0].tag, /value=\{last\.sum == null \? null : fig\(last\.sum\)\}[^]*sub=\{lastLine\(last, est\)\}/);
+  assert.match(cells[1].tag, /value=\{base\.sum == null \? null : fig\(base\.sum\)\}[^]*sub=\{baseLine\(base, m\.base, est\)\}/);
+  assert.match(cells[2].tag, /value=\{change != null \? signedPct\(change\) : null\}[^]*sub=\{`last 12 months against \$\{m\.base\}`\}/);
+  // the cells of the table: the name, the two sums with their counts, the change; the 24-month line is decoration and is hidden from assistive technology
+  const table = bodyOf('PartnerTable');
+  const row = elements(table, 'div').find((e) => /role="row"/.test(e.tag) && !/mt-head/.test(e.tag));
+  const spans = elements(row.inner, 'span').filter((e) => /role="cell"/.test(e.tag));
+  assert.equal(spans.length, 5);
+  const [name, trend, last, base, change] = spans;
+  assert.match(trend.tag, /aria-hidden="true"/);
+  assert.match(name.inner, /\{name\}[^]*<\/button>/);
+  assert.match(last.inner, /\{r\.last\.sum != null \? fmtFlow\(inUnit\(r\.last\.sum, unit\), unit, est\) : <span class="mt-none">\{noneText\(est\)\}<\/span>\}/);
+  assert.match(last.inner, /\{r\.last\.n < 12 && <small>\{monthCount\(r\.last\.n\)\}<\/small>\}/);
+  assert.match(base.inner, /\{r\.base\.sum != null \? fmtFlow\(inUnit\(r\.base\.sum, unit\), unit, est\) : <span class="mt-none">\{noneText\(est\)\}<\/span>\}/);
+  assert.match(base.inner, /\{r\.base\.n < 12 && <small>\{monthCount\(r\.base\.n\)\}<\/small>\}/);
+  assert.match(change.inner, /\{signedPct\(r\.change\)\}/);
+  assert.match(change.inner, /<span class="mt-none">no figure<\/span>/);
+  // no cell that is read has its text only in an attribute: strip the attributes of every tag inside it and some text or expression is left
+  for (const c of [name, last, base, change]) {
+    const noTags = c.inner.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    assert.ok(/[A-Za-z{]/.test(noTags), `a cell with only attributes: ${c.tag}`);
+  }
+  // the dagger of a row and the sentence for a screen reader are the same sentence, and the footnote that says what the dagger is is text
+  assert.match(table, /<span class="sr-only">\{weights\}<\/span>/);
+  assert.match(table, /\{marked && <div class="mt-note muted small">† UN Comtrade estimated part of the net weight of the partners marked\.<\/div>\}/);
+  // the header says the month the window ends in, as text for a screen reader beside its title
+  assert.match(table, /<span role="columnheader" title=\{`The 12 months to \$\{toLabel\}`\}>\s*Last 12 months<span class="sr-only"> to \{toLabel\}<\/span>/);
 });
 
 test('a page whose heading is only its id has no title: the page focus and the status line wait for the name', () => {

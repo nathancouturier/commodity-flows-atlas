@@ -55,8 +55,12 @@ button.mt-name:hover {
   color: var(--ink-3);
   white-space: nowrap;
 }
-.mt-x {
+.mt-x,
+.mt-weights {
   margin-top: 8px;
+}
+.mt-weights + .mt-x {
+  margin-top: 4px;
 }
 .mt-x + .mt-note {
   margin-top: 4px;
@@ -126,6 +130,11 @@ button.mt-name:hover {
   min-width: 0;
   overflow-wrap: anywhere;
   line-height: 1.2;
+}
+/* the dagger of a partner whose weights UN Comtrade estimated in part */
+.mt-mark {
+  margin-left: 3px;
+  color: var(--ink-2);
 }
 button.mt-pb {
   max-width: 100%;

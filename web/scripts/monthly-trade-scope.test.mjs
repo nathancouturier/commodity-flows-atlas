@@ -120,7 +120,7 @@ const sentences = (file) => texts(file).filter((t) => /[A-Za-z]{3}/.test(t) && !
 test('the strings of the two blocks tell the visitor nothing to do: none starts with a verb of the list, none holds you, your, please, should, try, note that, public domain, open licence or free to reuse', () => {
   const all = [...sentences('components/MonthlyTrade.tsx'), ...sentences('lib/monthlyTrade.ts')];
   assert.ok(all.length > 40, `${all.length} strings`);
-  for (const words of ['Customs statistics of one country', 'No figure:', 'Last 12 months', 'Latest months, as declared', 'declares them', 'Each reporter declares its own trade', 'Atlas calc: sum of the monthly figures of X', MONTHLY_DISCLAIMER]) {
+  for (const words of ['Customs statistics of one country', 'No quantity recorded', 'No figure', 'none recorded', 'Last 12 months', 'Latest months, as declared', 'declares them', 'Each reporter declares its own trade', 'Atlas calc: sum of the monthly figures of X', MONTHLY_DISCLAIMER]) {
     assert.ok(all.some((t) => t.includes(words)), `the scan sees: ${words}`);
   }
   const found = [];
@@ -155,4 +155,44 @@ test('the two items of the About window are read the same way: a fact each, no o
     assert.ok(!/[Ss]ee |click|choose|select/.test(t), t);
   }
   assert.ok(items[0].startsWith('Latest months of trade.') && items[0].includes(MONTHLY_DISCLAIMER));
+});
+
+test('every source of a reporter in the monthly files is named in the About item "Latest months of trade", with what it is, and the registry says the same of each', () => {
+  const about = read('web', 'src', 'components', 'AboutDialog.tsx');
+  const sf = ts.createSourceFile('AboutDialog.tsx', about, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let item = '';
+  const visit = (n) => {
+    if (ts.isJsxElement(n) && n.openingElement.tagName.getText(sf) === 'li' && n.getText(sf).includes('Latest months of trade.')) {
+      const parts = [];
+      const inner = (m) => {
+        if (ts.isJsxText(m)) parts.push(m.getText(sf));
+        else if (ts.isJsxExpression(m) && m.expression?.getText(sf) === 'MONTHLY_DISCLAIMER') parts.push(MONTHLY_DISCLAIMER);
+        else ts.forEachChild(m, inner);
+      };
+      ts.forEachChild(n, inner);
+      item = flat(parts.join(' ').replace(/&apos;/g, "'"));
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  assert.ok(item, 'the item is there');
+  // what the item says of each source: the words that name it and what it is, and the words of the registry's own name and publisher that they come from
+  const named = {
+    'eurostat-comext': { item: ['Eurostat, Comext dataset DS-045409, customised by reporter, product and partner', 'the imports of the European Union and of its member states'], registry: ['Comext', 'DS-045409', 'customised by reporter, product and partner'], publisher: 'Eurostat' },
+    'census-trade-monthly': { item: ["the US Census Bureau's monthly export and import files", 'the Bureau is cited as the source of the original data only: the sums, the conversions and the estimates are the atlas\'s'], registry: ['monthly export files (EXDB) and import files (IMDB)'], publisher: 'Census Bureau' },
+    'comtrade-monthly': { item: ["UN Comtrade (India's imports, read by hand)"], registry: ['UN Comtrade', 'India', 'imports by partner'], publisher: 'UN Comtrade' },
+  };
+  const used = new Set();
+  for (const g of JSON.parse(read('data', 'freight', 'lanes-monthly', 'index.json')).groups) for (const r of JSON.parse(read('data', 'freight', 'lanes-monthly', `${g}.json`)).reporters) used.add(r.s);
+  assert.ok(used.size >= 3, 'the files hold the three sources');
+  for (const id of used) {
+    assert.ok(named[id], `a source of the files that the item does not name: ${id}`);
+    const reg = registry.find((s) => s.id === id);
+    assert.ok(reg, id);
+    for (const w of named[id].item) assert.ok(item.includes(w), `${id}: the item says "${w}"`);
+    for (const w of named[id].registry) assert.ok(reg.name.includes(w), `${id}: the registry's name says "${w}"`);
+    assert.ok(reg.publisher.includes(named[id].publisher), `${id}: the publisher`);
+  }
+  assert.ok(item.includes('Converted and summed by the atlas; the source line of each block gives the date its source was read.'));
+  assert.ok(item.endsWith(MONTHLY_DISCLAIMER), 'Eurostat\'s sentence follows, as before');
 });

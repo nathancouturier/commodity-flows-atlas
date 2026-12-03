@@ -1528,6 +1528,11 @@ export interface MonthlySeries {
   v: (number | null)[];
   /** the declared base-year sum over the raw CEPII BACI sum of the pair, present only where it lies outside the band the builder derives */
   x?: number;
+  /** the CEPII BACI figure of the pair in thousand tonnes, written with `x` (both or neither): the figure `x` is a ratio to */
+  xk?: number;
+  /** India's series: the share (0 to 1) of the mass of the last twelve months, and of the base year, whose net weight UN Comtrade estimated; each is written only where it is at least 0.005 */
+  e12?: number;
+  eb?: number;
   /** the sum of the base year as the reporter declared it (thousand tonnes), where the months of the base year are not in the file: the monthly reading of the US Census Bureau starts after it */
   b?: number;
   /** the unit of the volume the series was converted from ("bbl" barrels, "m3" cubic metres): the figures are an estimate of the atlas */
