@@ -31,8 +31,8 @@ In this order
      web/scripts/validate-freight.mjs. When either fails (or the builder passes its time), the copies are put back and so are the four
      cache files (the rows and the meta of each of the two caches), each to the bytes it had before the step wrote it, through a temporary file
      and os.replace: the tree after a failed build is, byte for byte, the tree before the step, the status files apart, and the rebuild check of the
-     repository passes on it. The same happens when the step is stopped by a signal (main turns SIGTERM into an exception, which run() answers
-     by putting the four files back). The statuses then say what the tree holds: ``customs-comext`` and ``customs-census``, whose reading was
+     repository passes on it. The same happens when the step is stopped by a signal (main turns SIGTERM and SIGINT into an exception, which run()
+     answers by putting the four files back). The statuses then say what the tree holds: ``customs-comext`` and ``customs-census``, whose reading was
      set aside, are recorded as sources that answered (no failure of their own, so no issue "failing" opens on their account), with the end of the
      data of the cache that is in the tree and ``set_aside`` (the date of the reading) in their state; the failure of ``build-customs-monthly``
      says that the new reading is set aside and opens its issue at once. The next run reads again and builds again. The records of the two
@@ -560,8 +560,8 @@ def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=
 
 
 def stop_on_signal(signum, frame):
-    """The handler of SIGTERM (what the runner sends first when the step passes its limit): it ends the step with an exception, so that run()
-    puts the four cache files back before the process goes."""
+    """The handler of SIGTERM and SIGINT (the signals with which a runner stops a step that passes its limit): it ends the step with an exception,
+    so that run() puts the four cache files back before the process goes. A SIGKILL cannot be caught."""
     raise KeyboardInterrupt(f"signal {signum}")
 
 
@@ -579,14 +579,14 @@ def main(argv=None, **run_kw):
             return 0
         run_kw.setdefault("with_census", True)
         try:
-            old = signal.signal(signal.SIGTERM, stop_on_signal)
-        except ValueError:  # not the main thread: the default stays
-            old = None
+            old = {n: signal.signal(n, stop_on_signal) for n in (signal.SIGTERM, signal.SIGINT)}
+        except ValueError:  # not the main thread: the defaults stay
+            old = {}
         try:
             run(answers_dir=args.from_file, record=not args.from_file, **run_kw)
         finally:
-            if old is not None:
-                signal.signal(signal.SIGTERM, old)
+            for n, handler in old.items():
+                signal.signal(n, handler)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
     return 0

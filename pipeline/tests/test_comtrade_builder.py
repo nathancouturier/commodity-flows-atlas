@@ -404,6 +404,10 @@ class TheBuilderForIndia(unittest.TestCase):
         # a row of the table names a group of the scope of the source (the scope's groups are the records' and the dropped ones)
         scope = set(part["scope"]["built"]) | {d["group"] for d in part["scope"]["dropped"]}
         self.assertLessEqual({k[2] for k in MC.EXCEPTIONS if k[0] == "comtrade" and k[1] == "group"}, scope)
+        for key, reason in MC.EXCEPTIONS.items():   # every row of the table, whether or not its group is outside the band now
+            if key[0] == "comtrade":
+                self.assertNotRegex(reason, r"\b(because|due to|caused|owing)\b", key)
+                self.assertIn("does not establish why", reason, key)
         pairs_out = {(r["group"], p["p"]) for r in part["records"] for p in r["pairs"] if p["ratio"] is not None and not lo <= p["ratio"] <= hi}
         self.assertEqual({(e["group"], e["p"]) for e in band["pairs_outside"]}, pairs_out)
         for e in band["pairs_outside"]:

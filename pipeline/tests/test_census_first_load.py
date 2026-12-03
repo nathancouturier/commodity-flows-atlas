@@ -853,12 +853,29 @@ class TheCensusStep(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.cache = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
         self.start_from(stale=())   # the tracked cache lists files posted again and not read again, or not, according to the last scheduled run
+        self.end_both_flows_on_one_month()
         self.latest = max(self.cache.months())
         self.latest_m = max(self.cache.months("M"))
         self.groups, self.bases = CM.groups_and_bases(self.tmp)
         self.igroups, self.ibases = CM.groups_and_bases(self.tmp, "M")
         self.work = os.path.join(self.tmp, "work")
         os.makedirs(self.work)
+
+    def end_both_flows_on_one_month(self):
+        """The tracked cache may hold one flow a month ahead of the other (a run stopped between the two flows leaves that, and the job commits
+        it). The cases below start from both flows ending on the same month, whatever the tracked cache holds: the months after the earlier end
+        are dropped from the other flow, with their files."""
+        last = min(self.cache.months("X"), self.cache.months("M"), key=max)[-1]
+        later = lambda month: bool(CM.MONTH.match(month)) and month > last
+        for flow in ("X", "M"):
+            rows = self.cache.rows_of(flow)
+            for k in [k for k in rows if later(k[0])]:
+                del rows[k]
+        for k in [k for k in self.cache.vol if later(k[0])]:
+            del self.cache.vol[k]
+        self.cache.meta["files"] = {n: i for n, i in self.cache.meta["files"].items() if not later(CM.month_of_name(n))}
+        CM.write_cache(self.cache, self.paths.census_csv, self.paths.census_meta)
+        self.cache = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
 
     def listing_for(self, last, last_m=None):
         """The listing page of the Bureau: the files of exports up to ``last`` and the files of imports up to ``last_m`` (default: the cache's)."""

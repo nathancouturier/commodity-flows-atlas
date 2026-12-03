@@ -792,8 +792,13 @@ class TheComparisonOfTheImportsWithTheYearlyFlows(unittest.TestCase):
         for key in MC.EXCEPTIONS:
             if key[0] == "census-imports":
                 self.assertIn(key[2], scope, "a row of EXCEPTIONS names a group of the scope")
+        for key, reason in MC.EXCEPTIONS.items():
+            if key[0] == "census-imports":
+                self.assertNotRegex(reason, r"\b(because|due to|caused|owing)\b", key)
+                self.assertIn("does not establish why", reason)
         for x in band["groups_without_ratio"]:
-            self.assertEqual((x["named"], x["reason"]), (False, MC.general_reason("census-imports")), x["group"])
+            row = MC.EXCEPTIONS.get(("census-imports", "group", x["group"]))   # a person may have added a row for a group that has no ratio
+            self.assertEqual((x["named"], x["reason"]), (bool(row), row or MC.general_reason("census-imports")), x["group"])
         want = sorted((r["group"], p["p"]) for r in self.records for p in r["pairs"] if p["ratio"] is not None and not lo <= p["ratio"] <= hi)
         self.assertEqual(sorted((x["group"], x["p"]) for x in band["pairs_outside"]), want)
 
@@ -889,13 +894,14 @@ class TheBuilderForTheImports(unittest.TestCase):
             cache = CM.read_cache()
             months = cache.months("M")
             self.assertGreater(len(months), 4)
-            cut = months[-4]   # the imports' latest month is three months before the exports'
+            # the imports' latest month is three months before the exports' (and never past the imports' own latest, whichever flow the tracked cache holds further)
+            cut = min(cache.months("X")[-4], months[-1])
             cache.imports = {k: v for k, v in cache.imports.items() if not CM.MONTH.match(k[0]) or k[0] <= cut}
             cache.meta["files"] = {n: i for n, i in cache.meta["files"].items() if CM.flow_of_name(n) == "X" or CM.month_of_name(n) <= cut}
             for name in ("monthly_census.csv.gz", "monthly_census_meta.json"):
                 os.remove(os.path.join(tmp, "pipeline", "cache", name))
             CM.write_cache(cache, os.path.join(tmp, "pipeline", "cache", "monthly_census.csv.gz"), os.path.join(tmp, "pipeline", "cache", "monthly_census_meta.json"))
-            self.assertEqual(max(cache.months("X")), months[-1])
+            self.assertGreater(max(cache.months("X")), cut, "the exports go on past where the imports end")
             built = B.build(tmp)
             seen = 0
             for name, text in built["files"].items():

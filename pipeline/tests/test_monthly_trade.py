@@ -1673,6 +1673,7 @@ class TheBand(unittest.TestCase):
         pairs = {f"{g}:{r}:{p['p']}" for rec in checks_records() for g in (rec["group"],) for r in (rec["r"],) for p in rec["pairs"]}
         for key, reason in MC.EXCEPTIONS.items():
             source, kind, name = key
+            self.assertNotRegex(reason, r"\b(because|due to|caused|owing)\b", f"{key}: no cause is claimed")
             self.assertIn(source, ("eurostat", "census", "census-imports", "comtrade"))
             self.assertIn(kind, ("group", "pair"))
             if source in ("census", "census-imports", "comtrade"):
@@ -2654,8 +2655,42 @@ class TheFailedBuildLeavesTheTreeAsItWas(StepSandbox):
         self.assert_set_aside()
         self.assertIn("timed out", self.entry(U.BUILD)["last_error"])
 
+    def test_a_build_that_raises_an_ordinary_exception_is_set_aside_like_one_that_fails(self):
+        """The build itself breaks (not a builder that exits with an error): the same tree, the same three statuses, the exit 0."""
+        before = self.digests()
+        with mock.patch.object(U, "build", side_effect=OSError("disk gone")):
+            self.assertEqual(self.step_with(None), 0)
+        self.assert_tree_as_before(before)
+        self.assert_set_aside()
+        self.assertIn("OSError: disk gone", self.entry(U.BUILD)["last_error"])
+
+    def test_the_caches_go_back_meta_before_rows_so_that_a_stop_leaves_rows_newer_than_their_meta(self):
+        """A stop in the middle of putting the caches back must never leave a meta that lists a month its rows lack (that month would be skipped for
+        ever): the stop at each file leaves the old meta and the rows of the step, which the next run reads again."""
+        kept = U.snapshot(self.paths)
+        self.step_with(None)
+        new = U.snapshot(self.paths)
+        self.assertEqual([p for p in new if new[p] == kept[p]], [], "the step wrote the four files")
+        for stop_at, meta, rows in ((2, self.paths.meta, self.paths.csv), (4, self.paths.census_meta, self.paths.census_csv)):
+            for path, data in new.items():
+                with open(path, "wb") as f:
+                    f.write(data)
+            real, calls = os.replace, []
+
+            def stopped(src, dst):
+                calls.append(dst)
+                if len(calls) == stop_at:
+                    raise KeyboardInterrupt
+                return real(src, dst)
+
+            with mock.patch.object(os, "replace", side_effect=stopped):
+                with self.assertRaises(KeyboardInterrupt):
+                    U.put_back(self.paths, kept)
+            self.assertEqual(bytes_of(meta), kept[meta], f"stop {stop_at}: the meta is the one before the step")
+            self.assertEqual(bytes_of(rows), new[rows], f"stop {stop_at}: the rows are still the step's")
+
     def test_a_step_that_is_stopped_during_the_build_puts_the_four_caches_back(self):
-        """The runner's signal reaches the step as an exception in the build (main installs the handler of SIGTERM): the caches go back at once."""
+        """The runner's signal reaches the step as an exception in the build (main installs the handler of SIGTERM and SIGINT): the caches go back at once."""
         before = self.digests()
         with mock.patch.object(U, "build", side_effect=KeyboardInterrupt("signal 15")):
             with self.assertRaises(KeyboardInterrupt):
@@ -2665,9 +2700,16 @@ class TheFailedBuildLeavesTheTreeAsItWas(StepSandbox):
         self.assertEqual({k: v for k, v in STATUS.load()["sources"].items()}, {})
 
     def test_a_sigterm_to_the_running_step_puts_the_four_caches_back_before_the_process_ends(self):
+        import signal
+        self.stop_the_running_step_with(signal.SIGTERM)
+
+    def test_a_sigint_to_the_running_step_puts_the_four_caches_back_before_the_process_ends(self):
+        import signal
+        self.stop_the_running_step_with(signal.SIGINT)
+
+    def stop_the_running_step_with(self, signum):
         """The process as the runner stops it: the answers are on disk, the step writes the cache and starts its build (here a call that waits), the
         signal comes while it waits, and the files are the bytes they were when the process has gone."""
-        import signal
         import time
         answers = os.path.join(self.tmp, "answers")
         os.makedirs(answers)
@@ -2693,7 +2735,7 @@ class TheFailedBuildLeavesTheTreeAsItWas(StepSandbox):
                 time.sleep(0.1)
             self.assertTrue(os.path.exists(mark), "the step reached its build: " + (child.stderr.read().decode()[-500:] if child.poll() is not None else ""))
             self.assertNotEqual(self.digests(), before, "the cache was written before the signal")
-            child.send_signal(signal.SIGTERM)
+            child.send_signal(signum)
             child.wait(timeout=30)
         finally:
             if child.poll() is None:
@@ -2891,6 +2933,18 @@ class TheScheduleInTheDocuments(unittest.TestCase):
                       "`pipeline/tests/fixtures/month_lag_cases.json`", "discards every path the job owns", "records a failure for every source of the job",
                       "validates its own files first", "--from-file <folder>", "Run workflow", "not worked around"):
             self.assertTrue(words in self.section, words)
+
+    def test_the_hand_rebuild_after_a_failed_build_writes_the_answers_into_the_caches_first(self):
+        """A step run on saved answers puts the caches back when its build fails, so a builder run after it is on the old caches and shows nothing:
+        the section sends a person to the readers, which write the caches and build nothing, and says why not to use the step."""
+        s = self.section
+        i = s.index("**When `build-customs-monthly` fails.**")
+        paragraph = s[i: s.index("**The band and the groups outside it.**", i)]
+        for words in ("Write the answers into the caches with the readers, which do not build", "pipeline/trade/fetch_comext.py --live --groups <group>`",
+                      "`--from-zip <file>`", "Do not use `update_monthly_trade.py --from-file <folder>` for this", "puts the four caches back when its build fails",
+                      "a builder run afterwards is on the old caches and shows nothing"):
+            self.assertIn(words, paragraph)
+        self.assertLess(paragraph.index("Write the answers into the caches"), paragraph.index("pipeline/freight/build_lanes_monthly.py` and `node web/scripts/validate-freight.mjs data`"))
 
     def test_the_numbers_of_the_section_are_the_constants_of_the_step(self):
         sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
