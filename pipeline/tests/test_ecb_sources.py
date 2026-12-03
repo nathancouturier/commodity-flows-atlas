@@ -101,7 +101,9 @@ class Registry(unittest.TestCase):
         self.assertEqual(ENTRY["publisher"], "European Central Bank")
         self.assertEqual(ENTRY["url"], RATES["address"])
         self.assertEqual(ENTRY["update"], "every TARGET working day; read monthly by the weekly prices job")
-        self.assertEqual(ENTRY["access"], "eurofxref-hist.zip, once a month (the first weekly run after a month ends), pipeline/prices/fx.py")
+        self.assertEqual(ENTRY["access"], "eurofxref-hist.zip, once a month when the month comes on time (the first weekly run after a month ends whose "
+                         "file holds a rate of the new month; after a run that comes before that rate, whose download fails or whose file the script "
+                         "refuses, the next run asks again), pipeline/prices/fx.py")
         self.assertEqual(ENTRY["use"], "Monthly average rates for the currency switch of the price drawer")
         self.assertNotIn("key", ENTRY)  # no account and no key
 

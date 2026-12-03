@@ -61,7 +61,9 @@ FACTORS = {
 # (4.535 924 E-01), so a sentence that shows 0.45359237 cannot name NIST as the source of that figure.
 # A sentence prints the factors that a page gives, each followed by its page, and no product of two of them: the tonnes of a short ton
 # (2,000 lb times the pound) and the kilograms of a bushel (its pounds times the pound) have eight digits that no page prints, so the
-# sentence gives the two factors and the atlas's arithmetic stays in the factor k.
+# sentence gives the two factors and the atlas's arithmetic stays in the factor k. The same holds for the megawatt hour: the 3.412141 million Btu
+# of a megawatt hour are the atlas's quotient of two rows of NIST's table (3.6 million joules to the kilowatt hour over 1,055.056 joules to the
+# Btu of the international table), so the sentence prints the two rows.
 SOURCE_WORDS = {
     "kg_per_lb": ("Wikipedia", "wikipedia.org"),
     "kg_per_tonne": ("NIST SP 811", "nist.gov"),
@@ -144,7 +146,8 @@ def groups():
                       assumption(f("bbl_per_t_lpg"), "EIA data for United States LPG, 1980 to 2019; propane is one part of that mix"))]},
         {"id": "gas", "from": "USD/MMBtu", "ids": ["hh-d", "hh-m", "ttf-m", "lng-japan-m"],
          "alts": [alt("mwh", "USD/MWh", CN.MMBTU_PER_MWH, "definition", ["btu_it_j", "j_per_kwh"],
-                      f"1 MWh = {num(CN.MMBTU_PER_MWH, 5)} million Btu ({SOURCE_WORDS['btu_it_j'][0]}); {MWH_BASIS}")]},
+                      f"1 kWh = {num(f('j_per_kwh'))} J ({SOURCE_WORDS['j_per_kwh'][0]}); "
+                     f"1 Btu (international table) = {num(f('btu_it_j'))} J ({SOURCE_WORDS['btu_it_j'][0]}); {MWH_BASIS}")]},
         {"id": "ammonia", "from": "USD/short ton", "ids": ["usgs-ammonia-a", "eia-metcoal-export-a"],
          "alts": [alt("t", "USD/t", t_kg / (f("lb_per_short_ton") * lb_kg), "definition", ["lb_per_short_ton", "kg_per_lb", "kg_per_tonne"],
                       f"1 short ton = {num(f('lb_per_short_ton'))} lb ({SOURCE_WORDS['lb_per_short_ton'][0]}); {lb_text}")]},

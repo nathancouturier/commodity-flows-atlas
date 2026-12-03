@@ -215,7 +215,8 @@ None is a value of a published series that differs from its source. Nearly all a
 changelog, of the methodology or of the updating guide that said more than the files show, or something else; they are
 corrected where they stood. Six are told here because they changed what the texts say of a third party or ask the
 owner, something that the visitor reads, or what a test proves (the reviewers ranked the first three important and the
-last three minor).
+last three minor). Together the first three cover five of the seventeen important points: one on the IMF, two on the
+ECB and two on the sentences.
 
 - The record, the methodology, the updating guide and the registry said that no job asks the IMF for anything and that
   no script makes a request to an IMF host. That is true of the IMF's data service and of the four price series, and
@@ -228,9 +229,10 @@ last three minor).
 - Two sentences of the explorer still told the visitor what to do, the nineteenth and the twentieth of the bullet
   below, and the test that holds the rule had blind spots that were reproduced: its rule was written twice, so that
   the test of the four files could be weakened with nothing failing, and it did not read a text in lower case, a part
-  after a dash, or a first word followed by a comma. The rule is now one function, read as the bullet below says:
-  eighteen faults put into a copy of it, one at a time, each make the test of the scan fail, and six texts of that
-  kind put into a copy of a file of the explorer each make the test of the four files fail.
+  after a dash, or a first word followed by a comma. The rule was made one function: eighteen faults put into a copy
+  of the rule of that time, one at a time, each made the test of the scan fail, and six texts of that kind put into a
+  copy of a file of the explorer each made the test of the four files fail (the two readings that followed changed the
+  rule again; the bullet below says what it reads now).
 - The Units window credited the pound's 0.45359237 kg to NIST SP 811, which prints the pound to seven digits; the
   sentence now names the page that prints the eight, Wikipedia's article on the international yard and pound.
 - The test of the label tolerance of the axis passed with the half percent changed to 0.4 percent, and with the rule
@@ -244,17 +246,17 @@ last three minor).
   one; the class, which holds six tests now (two were added), fails when the index holds no visible series at all.
 
 The twelve other important points were statements of the documents that were false of the files, corrected where they
-stood: 6.5 barrels a tonne was said, in two places, to be 12.8% below 7.33 (it is 11.3% below; 7.33 is 12.8% above
-6.5); the count of the Quality tab in "What the atlas contains today" was the thirteenth release's (362 of 448; it is
-365); the changelog listed seven empty months of Thai 25% rice where the series has eight; the methodology's paragraph
-on volatility still said that the file of that series records months as zero; the list of the series that refuse the
-log scale left out the ten differences of the group "Spreads and ratios"; the third failed run of the weekly job was
-said to come about eight days after the first (it is seven); the closing line under a converted chart was quoted with
-the words of the Units window; the size given for the table of units was its size before its sentences were corrected;
-thirty-six of the thirty-seven points of the verification were said to be closed at their cause (thirty-two were, four
-were left on purpose and one was closed in part); the Guide's entry on the address was said to name the keys of the
-address, which it describes in words; and a known limit said that daily and annual series have no choice of unit, when
-22 of the 54 series with one are daily or annual.
+stood: 6.5 barrels a tonne was said, in two places (two points), to be 12.8% below 7.33 (it is 11.3% below; 7.33 is
+12.8% above 6.5); the count of the Quality tab in "What the atlas contains today" was the thirteenth release's (362 of
+448; it is 365); the changelog listed seven empty months of Thai 25% rice where the series has eight; the
+methodology's paragraph on volatility still said that the file of that series records months as zero; the list of the
+series that refuse the log scale left out the ten differences of the group "Spreads and ratios"; the third failed run
+of the weekly job was said to come about eight days after the first (it is seven); the closing line under a converted
+chart was quoted with the words of the Units window; the size given for the table of units was its size before its
+sentences were corrected; thirty-six of the thirty-seven points of the verification were said to be closed at their
+cause (thirty-two were, four were left on purpose and one was closed in part); the Guide's entry on the address was
+said to name the keys of the address, which it describes in words; and a known limit said that daily and annual series
+have no choice of unit, when 22 of the 54 series with one are daily or annual.
 
 What the reviewers named and the release leaves is under "Known limits" ("Smaller behaviours of the explorer that were
 left as they are", among them the titles of the rows that open a page elsewhere in the atlas, which still begin with
@@ -269,46 +271,96 @@ they stood, or left with the reason; five are told here.
 - The sentence that had replaced the nineteenth instruction was false: it said that the row under the chart names the
   band or the change of basis under the pointer. A label at the top of the chart does (read in a browser at two sizes,
   for an amber band, a grey band and the line of a change of basis; the readout names the two kinds of bands and no
-  change of basis). The sentence now ends "a label at the top of the chart names the one under the pointer".
+  change of basis). The sentence was changed to end "a label at the top of the chart names the one under the pointer";
+  since the check told below it ends "... names the one at the point being read".
 - The test of the explorer's sentences did not read the end of a sentence that a value or a tag cuts off from its
   start: a message of the thirteenth release, "3 series max. Remove one of the series shown to add another.", put back
   after the number, passed. The test now reads such a text, and a sentence that begins in lower case after a full
   stop; fourteen verbs joined its lists; and a line under the chart that it lets pass is counted in the file whatever
-  the quotes or the tags around it. Eighteen faults were put into the four files, one at a time: the test as it stood
-  let fifteen pass and now refuses the eighteen, and three true statements of the same shapes pass. This record said
-  that the test reads every text and every sentence; it now says what the test reads.
+  the quotes or the tags around it. Eighteen faults, a trial other than the one of the reading before, were put into
+  the four files of the explorer, one at a time: the test as it stood let fifteen pass and now refuses the eighteen,
+  and three true statements of the same shapes pass. This record said that the test reads every text and every
+  sentence; it now says what the test reads.
 - A sentence of the Units window printed a figure that no page prints: "1 short ton = 2,000 lb (NIST SP 811) =
-  0.90718474 t", where the tonnes are the atlas's product of two factors. A sentence now prints the factors that the
-  pages give, each followed by its page, and no product of two: "1 short ton = 2,000 lb (NIST SP 811); 1 lb =
-  0.45359237 kg (Wikipedia)", and the same for the three bushels, whose kilograms are no longer printed. No test held
-  the credit of the pound to Wikipedia (returned to NIST in the script and in the file together, it passed every
-  check); a test now holds it, and the sentences of Wikipedia's article, read again on 3 December 2026, are kept with
-  the other quotations that the tests compare.
+  0.90718474 t", where the tonnes are the atlas's product of two factors. A sentence of the short ton and of the
+  bushels now prints the factors that the pages give, each followed by its page, and no product of two (the megawatt
+  hour's still printed a quotient: the check told below): "1 short ton = 2,000 lb (NIST SP 811); 1 lb = 0.45359237 kg
+  (Wikipedia)", and the same for the three bushels, whose kilograms are no longer printed. No test held the credit of
+  the pound to Wikipedia (returned to NIST in the script and in the file together, it passed every check); a test now
+  holds it, and the sentences of Wikipedia's article, read again on 3 December 2026, are kept with the other
+  quotations that the tests compare.
 - Entry 19 said that a "no" to the opening of cobalt and molybdenum on the IMF's series is two entries of the table of
   opening series. It is not: a commodity that has a monthly series never opens on an annual one, whatever the table
   says. The entry now says what a "no" takes.
 - Two known limits described a behaviour that is not the explorer's. A date looked up before the first month of a
   currency moves the window to the start of the converted series at every width, not on a narrow screen only. The 26
-  stretches without a quote of Los Angeles CARB diesel are those of the thirty years of its file, one of them in the
-  twenty years that the chart opens on: the line under the chart counts the whole series whatever the window.
+  stretches without a quote of Los Angeles CARB diesel are those of the thirty years of its file; the twenty years
+  that the chart opens on hold one of them, and held the end of a second on the state read: the line under the chart
+  counts the whole series whatever the window.
 
 The other points were, as before, sentences that said more than the files show, or something else, corrected where
 they stood. The methodology still gave the uranium gap as 17 to 22 percent, which is the bound of the test, where the
 four years measured stand between 18 and 21. This record said "package", "working tree" and "frozen copy" of the work
-of this release, counted six tests of the decimals mode where the state read had four, said that seven points of the
-reading before mattered beyond their wording where the reviewers had ranked seventeen important, named three lines as
-what the test of the sentences lets pass where it also lets pass nine names of controls, and guessed at the reason of
-the BLS's refusal. A known limit said that the Units button stays greyed after a table could not be loaded, which is
-true only of a chart with no series that has a currency alternative; the example of gold on the axis gave figures that
-the chart does not show; and the list of the titles that still begin with "Open" left out two. Question 48 (a) spoke
-of a package, and the header of the weekly workflow said that every run but one a month makes no request to the ECB,
-where a run that finds no complete new month, or whose download fails, is followed by a request at the next run. The
-cost given for the seasonal chart was 3.6 kB for 3.7; the sentence on the seeded rates did not say why a file whose
-last rate is dated 30 November holds no complete November; the methodology's list of the series that refuse the log
-scale had not been corrected with the record's; and an older question printed the address of an agency's mailbox,
-which is removed. Two things are left as they are: the rule of the test knows the verbs of its lists and no others
-("Change", the label of a tile, is not one of them), and the sections of the earlier releases keep the word "package",
-which the head of this record defines. [CHECK OF THE LAST CORRECTIONS]
+of this release, counted six tests of the decimals mode where the class held four when the reviewers read it, said
+that seven points of the reading before mattered beyond their wording where the reviewers had ranked seventeen
+important, named three lines as what the test of the sentences lets pass where it also lets pass nine names of
+controls, and guessed at the reason of the BLS's refusal. A known limit said that the Units button stays greyed after
+a table could not be loaded, which is true only of a chart with no series that has a currency alternative; the example
+of gold on the axis gave figures that the chart does not show; and the list of the titles that still begin with "Open"
+left out two. Question 48 (a) spoke of a package, and the header of the weekly workflow said that every run but one a
+month makes no request to the ECB, where a run that finds no complete new month, or whose download fails, is followed
+by a request at the next run. The cost given for the seasonal chart was 3.6 kB for 3.7; the sentence on the seeded
+rates did not say why a file whose last rate is dated 30 November holds no complete November; the methodology's list
+of the series that refuse the log scale had not been corrected with the record's; and an older question printed the
+address of an agency's mailbox, which is removed. Two things are left as they are: the rule of the test knows the
+verbs of its lists and no others ("Change", the label of a tile, is not one of them), and the sections of the earlier
+releases keep the word "package", which the head of this record defines.
+
+These corrections were read in their turn by two more independent reviewers, each with one task: the code, the tests
+and the explorer in a browser; and this record with the other documents. They found 19 points: 2 important, 14 minor
+and 3 older than this release (two were found by both). None is a value of a published series that differs from its
+source. They are corrected where they stood; four are told here.
+
+- A sentence of the Units window still printed a figure that no page prints, under the name of a page: "1 MWh = 3.4121
+  million Btu (NIST SP 811)", where the 3.4121 is the atlas's quotient of two rows of NIST's table. The sentence now
+  prints the two rows, "1 kWh = 3,600,000 J (NIST SP 811); 1 Btu (international table) = 1,055.056 J (NIST SP 811)",
+  before its words on the heating value. Nothing held the source named in the other sentences either: a test now
+  holds the exact text of each of the fifteen sentences of a definition or of a convention, written from the
+  constants. Eight faults were put into a copy of the script, one at a time (a second source after a factor, a factor
+  credited to another page, the quotient or the tonnes printed again): each is refused, two of them by the new test
+  alone. NIST's row for the short ton, "ton, short (2000 lb)", and the sentences of Wikipedia's articles on the short
+  ton and on the troy ounce, read again on 3 December 2026, joined the quotations that the tests compare (the address
+  of the troy ounce opens the article "Troy weight").
+- No test read the texts that the explorer prints from the data files and that no code of the site holds. A test now
+  reads the names and the units of the series, the names of the places and the sentences of the table of units
+  against the rule of the explorer's sentences; the bullet below says what it leaves and why. A run of the rule by
+  hand over every such text of the two files (896 texts: 371 that the test reads, none refused, and 525 that it
+  leaves, four refused) found no instruction of the atlas: the four are the World Bank's "export price delivered at
+  the US Gulf port" in the descriptions of two wheat series, a note that the EIA prints in its own words, and the
+  words "read 2026-12-02" after a description.
+- The sentence of the block that says what a series measures ended "a label at the top of the chart names the one
+  under the pointer". That is true of a mouse and of a finger held on the chart; after a tap on a touch screen the
+  label and the readout are gone within a tenth of a second. It now ends "names the one at the point being read", and
+  the behaviour is under "Known limits".
+- The test of the explorer's sentences did not read a verb that sits in a tag of its own ("3 series at most;
+  <b>remove</b> one"), nor what follows a closing bracket, an ellipsis, a slash or one of the words "and", "then",
+  "so", "but", "or" and "now". It now does. Of forty-two faults that a reviewer had put into the four files, one at a
+  time, it refuses thirty-six; the six that pass are of the kinds that the bullet below names as not seen (two verbs
+  on no list, an instruction after plain words, one after an opening bracket, one after a hyphen with no space, and
+  "one can click").
+
+The other points were sentences, corrected where they stood. The registry said that the ECB's file is read once a
+month and left out the run that comes before the first rate of a new month, whose download fails or whose file the
+script refuses, after which the next run asks again (the header of the workflow and the updating guide said it). The
+account of the reading by five reviewers did not add up to its seventeen important points, and it called two different
+trials "eighteen faults" without telling them apart. This record said "a copy" of the assembled state that the checks
+read, which is the state itself, and gave the count of the tests of the decimals mode as of "the state read" where two
+states had been read. Entry 19 called the removal of the IMF's two series "the no of the sub-point above", which takes
+out four. The notice did not name Wikipedia's articles on the short ton and on the troy ounce, though entry 19 said
+that it names every page: it names them now, the methodology gives the article of the troy ounce its title, and a test
+holds that both documents name the page of every definition and convention of the table. A comment of the constants
+named a package. The known limit on Los Angeles CARB diesel counted one stretch in the twenty years that the chart
+opens on, where the end of a second, of November 2006, was inside that window on the state read. [LAST CHECK]
 
 ### The price explorer: axes, decimals and the log scale
 
@@ -680,29 +732,41 @@ what is published.
   series ("3 series max: remove one first") and the heading "Shown now · click to remove". The verification found the
   eighteenth, the title of a row of the price board ("Open <series> on the chart", now "Opens ..."), and the last
   reading two more: the nineteenth, inside a sentence of the block that says what a series measures ("... amber bands
-  months the source estimates: hover them", which now ends "a label at the top of the chart names the one under the
-  pointer"), and the twentieth, the name that the sort button of the price board gives a screen reader, a state
+  months the source estimates: hover them", which now ends "a label at the top of the chart names the one at the point
+  being read"), and the twentieth, the name that the sort button of the price board gives a screen reader, a state
   followed by an instruction ("Ascending: switch to descending" and "Descending: switch to ascending", now "Ascending
   order" and "Descending order"). A test reads the texts that the four files of the explorer print against the rule
-  (their strings, their template strings and the text between their tags): sentence by sentence, a sentence that
-  begins in lower case after a full stop included, and inside a sentence part by part after a middle dot, a colon, a
-  semicolon, a dash or a comma. A text that begins with a capital word or with a sign is read whole. A text in lower
-  case of two words or more is read when it begins with a verb of the test's lists and also, since it may be the end
-  of a sentence that a value or a tag cuts off from its start ("3 series max. Remove one ..." after the number), when
-  one of its parts begins with such a verb or when it holds a second person or a phrase that the shared rules forbid;
-  another text in lower case (a class name, an id, a unit) is not read. The rule is one function, which the test of
-  the four files and the test of the scan itself both call, so that the rule cannot be weakened for the four files
-  without the test of the scan failing; the test of the four files fails when a component of the explorer is not among
-  those it reads. The rule knows the verbs of its lists and no others: a sentence that begins with another verb
-  passes. Three lines under the explorer's own chart are not among the twenty and read as in the thirteenth release:
-  the line of the chart in its two forms ("Touch the chart to read values · the range buttons zoom", "Drag to zoom ·
-  double-click resets · Esc closes") and the end of the line that lists the kinds of events drawn on the chart ("click
-  a marker to open the event"). The owner's decision of 24 November keeps the lines under the charts of the passage
-  pages and of the price drawer, and the test lets these three pass, each for its exact text. It lets pass in the same
-  way nine names of controls, which say what a control does and are not sentences: "Go", "Clear", "Add series", "Back
-  to chart", "Sort by", "Close price explorer", "Close the price board", "Remove <series>" and "Search price series".
-  The footers that the chart component prints under the other charts were not changed either, nor the words "· click
-  to open" that it prints beside the name of the event under the pointer.
+  (their strings, their template strings, the text between their tags and, as one text, the words of an element that
+  holds only text, values and tags of emphasis or links, so that a verb in a tag of its own is read with the words
+  around it): sentence by sentence, a sentence that begins in lower case after a full stop included, and inside a
+  sentence part by part after a middle dot, a colon, a semicolon, a dash, a slash, a comma, a closing bracket or an
+  ellipsis, and before the words "and", "then", "so", "but", "or" and "now". A text that begins with a capital word or
+  with a sign is read whole. A text in lower case of two words or more is read when it begins with a verb of the
+  test's lists and also, since it may be the end of a sentence that a value or a tag cuts off from its start ("3
+  series max. Remove one ..." after the number), when one of its parts begins with such a verb or when it holds a
+  second person or a phrase that the shared rules forbid; another text in lower case (a class name, an id, a unit) is
+  not read. The rule is one function, which the test of the four files, the test of the scan itself and the test of
+  the data texts all call, so that the rule cannot be weakened for the four files without the test of the scan
+  failing; the test of the four files fails when a component of the explorer is not among those it reads. The rule
+  knows the verbs of its lists and no others: a sentence that begins with another verb passes, and so does an
+  instruction in the middle of a part (after a plain word, after an opening bracket, after a hyphen with no space) or
+  one worded as a possibility ("one can remove a series"). The other way round, a part that begins with a noun spelled
+  like a verb of the lists ("Share of the total") is refused though it tells the visitor nothing to do: no text of the
+  explorer has one, and the day one does it is reworded, or its exact text joins what the test lets pass. A second
+  test reads against the same rule what the explorer prints from two data files and no code of the site holds: the
+  name and the unit of every series, the names of the places where a price is quoted, and the units and the sentences
+  of the table of units. It leaves the note of a series, the description of what its price is and its changes of
+  basis, which are the sources' own words with the builder's around them and change with an update (read by hand, they
+  hold no instruction of the atlas: the account above), and it reads no other data file (the titles of the events
+  marked on the chart, for one). Three lines under the explorer's own chart are not among the twenty and read as in
+  the thirteenth release: the line of the chart in its two forms ("Touch the chart to read values · the range buttons
+  zoom", "Drag to zoom · double-click resets · Esc closes") and the end of the line that lists the kinds of events
+  drawn on the chart ("click a marker to open the event"). The owner's decision of 24 November keeps the lines under
+  the charts of the passage pages and of the price drawer, and the test lets these three pass, each for its exact
+  text. It lets pass in the same way nine names of controls, which say what a control does and are not sentences:
+  "Go", "Clear", "Add series", "Back to chart", "Sort by", "Close price explorer", "Close the price board", "Remove
+  <series>" and "Search price series". The footers that the chart component prints under the other charts were not
+  changed either, nor the words "· click to open" that it prints beside the name of the event under the pointer.
 - **The title of the port links of the route pages.** It said "Open the asset page of <port>", a sentence that tells
   the visitor what to do; it says "Opens the asset page of <port>", as the link of the place where a price is quoted
   does.
@@ -755,17 +819,19 @@ request carried no key), and the series is not shown.
   other currencies. All passed but one requirement of the second: four key-figure labels (molybdenum, steel, graphite
   flake and sulphur) run to four lines at 390 px, where three were asked. No screen reader, Firefox or Safari was
   used.
-- On a copy of the assembled state, built once and served as GitHub Pages serves it (a missing file answers 404): the
-  four check scripts of a release [pass ([CHECKS COUNTS])], and so do the five browser suites and the browser check of
-  sources and years ([PAGES] pages at two widths). The hand run of the Guide ([GUIDE ENTRIES] entries, [GUIDE LINES]
-  lines; the Escape cases [ESCAPE CASES]) shows no line marked as false.
+- On the assembled state, built once and served as GitHub Pages serves it (a missing file answers 404): the four check
+  scripts of a release [pass ([CHECKS COUNTS])], and so do the five browser suites and the browser check of sources
+  and years ([PAGES] pages at two widths). The hand run of the Guide ([GUIDE ENTRIES] entries, [GUIDE LINES] lines;
+  the Escape cases [ESCAPE CASES]) shows no line marked as false.
 - [PAGES READ] pages were read, one in [N] of each kind, none with an error or a missing value, and compared with the
   reading of the thirteenth release: [SAME] read the same; [DIFFER] differ by what this release adds or corrects.
 - The corrections were read by two independent reviewers, and what they found was corrected (see the account above).
   The corrected state was then read by five more, each with one task: 57 points, 17 of them important, none a value of
   a published series that differs from its source; they are corrected or listed (the same account). The corrections of
   that reading were read by three more: 27 points, 9 of them important, none a value of a published series that
-  differs from its source; they are corrected or left with the reason (the same account). [CHECK BULLET]
+  differs from its source; they are corrected or left with the reason (the same account). Those corrections were read
+  by two more: 19 points, 2 of them important, none a value of a published series that differs from its source; they
+  are corrected (the same account). [LAST CHECK BULLET]
 - **Published on [DATE] at [TIME] UTC** (commit `[HASH]`; GitHub's checks and deployment [RESULT] in [N] minutes). On
   the public site the four scripts pass ([N] checks), and what only the public site can show was read ([N] checks).
   The first weekly run after publication is the first to read the ECB's file and the four new EIA files from GitHub's
@@ -3753,12 +3819,12 @@ These were needed to finish the work; each is reversible.
      credited in the window to NIST SP 811 Appendix B.8 (the terms page read on 1 December 2026 says "public
      information", never public domain), the barrel of 42 gallons to the EIA's units page, and the pound and the troy
      ounce to Wikipedia: NIST prints the pound to seven digits (4.535 924 E-01), and the eight digits the atlas uses,
-     exact by the agreement of 1959, are on Wikipedia's page. The notice and the methodology name every page; no table
-     is copied. The terms of the USDA's Agricultural Handbook 697 were not read (the Economic Research Service's page
-     defers to usda.gov, whose robots file answered 403); the bushel weights (60, 56 and 48 pounds) rest on the
-     handbook and on Wikipedia's article "Bushel", which names no weight for sorghum. The notice's line that USDA
-     publications are public domain stays as it was. A "no" removes the three USD/bushel alternatives and leaves the
-     others.
+     exact by the agreement of 1959, are on Wikipedia's page. The notice and the methodology name every page (a test
+     holds it for every definition and convention of the table); no table is copied. The terms of the USDA's
+     Agricultural Handbook 697 were not read (the Economic Research Service's page defers to usda.gov, whose robots
+     file answered 403); the bushel weights (60, 56 and 48 pounds) rest on the handbook and on Wikipedia's article
+     "Bushel", which names no weight for sorghum. The notice's line that USDA publications are public domain stays as
+     it was. A "no" removes the three USD/bushel alternatives and leaves the others.
    - **The two barrels-per-tonne conversions.** 7.33 barrels per tonne for Brent, WTI, Dubai and the crude average,
      and 11.60 for Mont Belvieu propane, are ratios of United States data applied to other grades and to a part of a
      mix; they are labelled "Atlas conversion, assumption" (the word the commodity pages already use, not "Atlas
@@ -3814,9 +3880,10 @@ These were needed to finish the work; each is reversible.
      different product from the USGS's molybdic oxide, which stays as the annual series. A "no" cannot be made in the
      table of opening series (`OPENS_ON`) alone: the table decides between series of the same frequency, and a
      commodity that has a monthly series never opens on an annual one (the order of the builder, which a test holds).
-     Either the IMF's two series are taken out (the "no" of the sub-point above; cobalt's entry of the table then
-     names the USGS's spot series again and molybdenum's entry is removed, a commodity with one series having none),
-     or the order gets an exception for these two commodities, with its test.
+     Either the IMF's two series are taken out (as part of the "no" of the sub-point above, which takes out all four
+     IMF series; cobalt's entry of the table then names the USGS's spot series again and molybdenum's entry is
+     removed, a commodity with one series having none), or the order gets an exception for these two commodities, with
+     its test.
    - **The words for what a value is.** "Annual value <year>", "unit value, not a market price" (the six USGS unit
      values print "not a market price" since their names say "unit value"), "annual unit value" in the drawer, "price
      index, not a price in dollars" and "What the series measures"; the six USGS series keep their names (their
@@ -4381,15 +4448,19 @@ These were needed to finish the work; each is reversible.
   is reloaded: the Units button stays greyed when the chart holds no series with a currency alternative, and otherwise
   the window opens and says what could not be loaded. A daily series with many stretches of more than seven days
   without a quote says so under the chart, with the count of the whole series whatever the window shown: 26 such
-  stretches for Los Angeles CARB diesel in the thirty years of its file (April 1996 to November 2026), one of them, in
-  September 2024, in the twenty years that the chart opens on; the data are the EIA's. The word "coking" finds the
-  commodity page of metallurgical coal in the Search and no series in the "Add series" list, since no series name says
-  it. On the axis a value above a thousand has no separator where a tile has one (gold's axis reads 4000 where a tile
-  would read 4,000; the axis keeps an older number format). Titles outside the explorer still begin with the verb
-  "Open": those of the rows that open a page elsewhere in the atlas (a country, a lane, a passage, a page of the
-  Quality tab), the title of a price row of the freight market page ("Open <series> in the price explorer") and the
-  title of the link to the page read for an asset ("Open the page read"); the rule against a sentence that tells the
-  visitor what to do was applied to the price explorer in this release.
+  stretches for Los Angeles CARB diesel in the thirty years of its file (from April 1996); the two latest are those of
+  20 to 28 November 2006 and of 13 to 23 September 2024, so that the twenty years that the chart opens on hold one of
+  them, and the end of a second for as long as that window starts before 28 November 2006; the data are the EIA's. On
+  a touch screen the readout of the chart and the label of a band or of a change of basis show while a finger is held
+  on the chart, and are gone within a tenth of a second after a tap. The label of a change of basis is one line, cut
+  with an ellipsis at the width of the chart: the one of aluminium in January 2005 needs 900 px and has 806 at 1440 px
+  and 350 at 390 px. The word "coking" finds the commodity page of metallurgical coal in the Search and no series in
+  the "Add series" list, since no series name says it. On the axis a value above a thousand has no separator where a
+  tile has one (gold's axis reads 4000 where a tile would read 4,000; the axis keeps an older number format). Titles
+  outside the explorer still begin with the verb "Open": those of the rows that open a page elsewhere in the atlas (a
+  country, a lane, a passage, a page of the Quality tab), the title of a price row of the freight market page ("Open
+  <series> in the price explorer") and the title of the link to the page read for an asset ("Open the page read"); the
+  rule against a sentence that tells the visitor what to do was applied to the price explorer in this release.
 - **The BLS reminder test warns, and does not fail, in a scheduled update.** When the BLS returns every older year of
   the freight index, five texts that say the older years came through FRED (the notice, the methodology, the table of
   sources, the About window and the registry entry of the BLS) must be rewritten; the test fails in every other run

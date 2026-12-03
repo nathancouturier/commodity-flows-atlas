@@ -17,10 +17,10 @@ by the builders that need them (pipeline/trade/checks.py barrels_per_tonne for c
 Eia._fill_lpg_us for LPG), and a test recomputes them from raw/eia/INTL.txt.
 
 Not here, and why: the length of a degree of latitude (111.2 km) typed in pipeline/freight/ports.py: no page that gives that digit was
-read (it follows from the Earth radius below, 111.19 km, but changing it would move the lanes), see the report of package FE1.
+read (it follows from the Earth radius below, 111.19 km, but changing it would move the lanes).
 """
 
-READ = "2026-11-23"  # the day the pages below were read (package FE1, audit of November 2026)
+READ = "2026-11-23"  # the day the pages below were read
 # the pages of the price drawer's units: NIST B.8 and EIA were read on 1 December 2026 (the copies saved that day); the handbook's text is the copy of READ;
 # Wikipedia's article on the bushel was read on 2 December 2026 (its date is in the quotation of each bushel entry)
 READ_UNITS_SAVED = "2026-12-01"
@@ -59,7 +59,8 @@ CONSTANTS = {
         also=["https://en.wikipedia.org/wiki/Troy_ounce"]),
     "GRAINS_PER_TROY_OZ": _c(
         480, "grains per troy ounce", "the troy ounce", "https://en.wikipedia.org/wiki/Troy_ounce",
-        'Wikipedia, Troy ounce: "based on a grain of 0.06479891 gram (exact, by definition)", "480 grains to a troy ounce"'),
+        'Wikipedia, Troy weight (the article that the address of the troy ounce opens): "the troy ounce (oz t)", "it equals 31.1034768 grams", '
+        '"based on a grain of 0.06479891 gram (exact, by definition)", "480 grains to a troy ounce"'),
     "FOOT_M": _c(
         0.3048, "m per foot", "the international foot, exact", _NIST_B8,
         'NIST SP 811 appendix B.8: "foot (ft)" = 3.048 E-01 m, printed in boldface (exact)', also=[_NIST_B9]),

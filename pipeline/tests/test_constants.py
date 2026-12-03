@@ -231,6 +231,24 @@ class UnitFactors(unittest.TestCase):
         self.assertAlmostEqual(float(r["multiply_by"].replace(" ", "")) * 10 ** int(r["power"][1:]), round(CN.KG_PER_LB, 7), places=12)
         self.assertFalse(r["boldface"])
         self.assertIn(f"{r['multiply_by']} {r['power']} kg (seven digits)", CN.CONSTANTS["KG_PER_LB"]["quote"])
+        # the short ton: NIST's row names its 2,000 pounds and prints its kilograms to seven digits (907.1847, the pounds times the pound, rounded);
+        # Wikipedia's article says that it is equal to 2,000 pounds
+        r = self.fixture["pages"]["nist_b8"]["rows"]["short_ton"]
+        self.assertEqual(r["from"], f"ton, short ({CN.LB_PER_SHORT_TON} lb)")
+        self.assertAlmostEqual(float(r["multiply_by"].replace(" ", "")) * 10 ** int(r["power"][1:]), round(CN.LB_PER_SHORT_TON * CN.KG_PER_LB, 4), places=9)
+        self.assertFalse(r["boldface"])
+        self.assertIn(f'"{r["from"]}" = {r["multiply_by"]} {r["power"]} kg', CN.CONSTANTS["LB_PER_SHORT_TON"]["quote"])
+        short = self.fixture["pages"]["wikipedia_short_ton"]
+        self.assertEqual(CN.CONSTANTS["LB_PER_SHORT_TON"]["url"], short["url"])
+        self.assertIn(f"is a measurement unit equal to {CN.LB_PER_SHORT_TON:,} pounds", short["quotations"]["equal"])
+        # the troy ounce: Wikipedia's article prints its grams to the nine digits that the Units window shows, and the grain and the 480 grains that
+        # give them (480 x 0.06479891 = 31.1034768)
+        troy = self.fixture["pages"]["wikipedia_troy"]
+        self.assertEqual(CN.CONSTANTS["GRAINS_PER_TROY_OZ"]["url"], troy["url"])
+        self.assertIn(f"it equals {CN.GRAMS_PER_TROY_OZ} grams", troy["quotations"]["equals"])
+        self.assertIn(f"a grain of {CN.GRAIN_G} gram (exact, by definition), with {CN.CONSTANTS['GRAINS_PER_TROY_OZ']['value']} grains to a troy ounce",
+                      troy["quotations"]["grains"])
+        self.assertEqual(CN.GRAMS_PER_TROY_OZ, round(CN.CONSTANTS["GRAINS_PER_TROY_OZ"]["value"] * CN.GRAIN_G, 7))
         # Wikipedia's article gives the same weights for the grains it names (it names no sorghum)
         wp = self.fixture["pages"]["wikipedia_bushel"]["quotations"]
         for word, k in (("wheat", 60), ("soybeans", 60), ("maize", 56), ("barley", 48)):

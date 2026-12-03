@@ -181,7 +181,9 @@ class Factors(unittest.TestCase):
                     self.assertIn("Atlas conversion, assumption: ", alt["text"], (g, a))
         lb = DOC["factors"]["kg_per_lb"]["v"]
         self.assertIn(str(lb), ALTS[("metals-t", "lb")]["text"])
-        self.assertIn(f"{CN.MMBTU_PER_MWH:.4f}", ALTS[("gas", "mwh")]["text"])
+        # the megawatt hour prints NIST's two rows, not the atlas's quotient of them
+        self.assertIn(f"1 kWh = {CN.J_PER_KWH:,.0f} J (NIST SP 811)", ALTS[("gas", "mwh")]["text"])
+        self.assertIn(f"1 Btu (international table) = {CN.BTU_IT_J:,.3f} J (NIST SP 811)", ALTS[("gas", "mwh")]["text"])
         # an assumption says whose figure it is and what it is a figure of; a definition and a convention carry no such words
         for (g, a), alt in ALTS.items():
             self.assertEqual("assumption" in alt["text"], alt["kind"] == "assumption", (g, a))
@@ -199,7 +201,7 @@ class Factors(unittest.TestCase):
             named = [w for w in hosts if f"({w})" in alt["text"] or f"({w};" in alt["text"]]
             self.assertTrue(named, f"{g}/{a}: the sentence names no source: {alt['text']}")
             # each source named is a page the file holds for one of the factors of the alternative (the short ton and the bushels name two:
-            # the page of their own factor, and Wikipedia for the pound)
+            # the page of their own factor, and Wikipedia for the pound; the megawatt hour names NIST for each of its two rows)
             pages = [u for n in alt["by"] for u in [DOC["factors"][n]["page"], *DOC["factors"][n].get("also", [])]]
             for w in named:
                 self.assertTrue(any(hosts[w] in u for u in pages), f"{g}/{a}: {w} is not a page of its factors")
@@ -229,16 +231,48 @@ class Factors(unittest.TestCase):
         self.assertGreaterEqual(len(seen), 8)
 
     def test_a_sentence_prints_the_factors_of_the_pages_and_no_product_of_two(self):
-        # 2,000 lb to the short ton is NIST's row and the pounds of a bushel are the handbook's; the tonnes of a short ton (0.90718474) and the kilograms
-        # of a bushel (27.2155422, 25.40117272, 21.77243376) are products that no page prints to those digits, so no sentence shows them
+        # 2,000 lb to the short ton is NIST's row (kept in the fixture) and the pounds of a bushel are the handbook's; the tonnes of a short ton
+        # (0.90718474), the kilograms of a bushel (27.2155422, 25.40117272, 21.77243376) and the million Btu of a megawatt hour (3.412141156) are
+        # products or quotients that no page prints to those digits, so no sentence shows them
+        self.assertEqual(load(FIXTURE)["pages"]["nist_b8"]["rows"]["short_ton"]["from"], f"ton, short ({CN.LB_PER_SHORT_TON} lb)")
         self.assertEqual(ALTS[("ammonia", "t")]["text"], f"1 short ton = 2,000 lb (NIST SP 811); 1 lb = {CN.KG_PER_LB} kg (Wikipedia)")
         for k, lb in CN.BUSHEL_LB.items():
             self.assertEqual(ALTS[(f"grain-{k}", "bu")]["text"],
                              f"1 bu = {lb} lb, a weight by convention (USDA ERS Handbook 697); 1 lb = {CN.KG_PER_LB} kg (Wikipedia)")
-        products = [CN.TONNES_PER_SHORT_TON, *CN.BUSHEL_KG.values()]
+        self.assertEqual(ALTS[("gas", "mwh")]["text"],
+                         "1 kWh = 3,600,000 J (NIST SP 811); 1 Btu (international table) = 1,055.056 J (NIST SP 811); "
+                         "no conversion between gross and net heating value")
+        products = [CN.TONNES_PER_SHORT_TON, *CN.BUSHEL_KG.values(), CN.MMBTU_PER_MWH]
         for (g, a), alt in ALTS.items():
             for p in products:
                 self.assertNotIn(repr(p)[:6], alt["text"], f"{g}/{a}: {alt['text']}")
+
+    def test_the_sentence_of_every_definition_and_convention_is_exactly_its_factors_and_their_pages(self):
+        # every sentence that is not an assumption, word for word: a figure, a unit or a source added to one of them fails here (a second source
+        # after the pound, for instance, which the test of the sources named would let pass because it is a page of another factor)
+        lb = f"1 lb = {CN.KG_PER_LB} kg (Wikipedia)"
+        cents = f"{lb}; 1 USD = 100 US cents"
+        gallons = f"1 bbl = {CN.US_GALLONS_PER_BARREL} US gal (EIA)"
+        expected = {
+            ("metals-t", "lb"): lb, ("lb-metals", "t"): lb,
+            ("softs-kg", "t"): f"1 t = {CN.KG_PER_TONNE:,} kg (NIST SP 811)",
+            ("softs-kg", "clb"): cents, ("soyoil", "clb"): cents, ("cents-lb", "t"): cents,
+            ("precious", "g"): f"1 troy oz = {CN.GRAMS_PER_TROY_OZ} g (Wikipedia)",
+            ("products", "bbl"): gallons, ("propane", "bbl"): gallons,
+            ("gas", "mwh"): f"1 kWh = {CN.J_PER_KWH:,.0f} J (NIST SP 811); 1 Btu (international table) = {CN.BTU_IT_J:,.3f} J (NIST SP 811); "
+                            "no conversion between gross and net heating value",
+            ("ammonia", "t"): f"1 short ton = {CN.LB_PER_SHORT_TON:,} lb (NIST SP 811); {lb}",
+            **{(f"grain-{k}", "bu"): f"1 bu = {w} lb, a weight by convention (USDA ERS Handbook 697); {lb}" for k, w in CN.BUSHEL_LB.items()},
+        }
+        self.assertEqual({k: alt["text"] for k, alt in ALTS.items() if alt["kind"] != "assumption"}, expected)
+        self.assertEqual(sorted(k for k, alt in ALTS.items() if alt["kind"] == "assumption"), [("crude", "t"), ("propane", "t")])
+        # the page that prints each figure is kept, word for word, in the fixture: the troy ounce's grams and the short ton's pounds among them
+        pages = load(FIXTURE)["pages"]
+        self.assertIn(f"it equals {CN.GRAMS_PER_TROY_OZ} grams", pages["wikipedia_troy"]["quotations"]["equals"])
+        self.assertIn("42 U.S. gallons", pages["eia_units"]["quotations"]["barrel_equivalents"])
+        self.assertEqual((pages["nist_b8"]["rows"]["kilowatt_hour"]["multiply_by"], pages["nist_b8"]["rows"]["kilowatt_hour"]["power"]), ("3.6", "E+06"))
+        self.assertEqual((pages["nist_b8"]["rows"]["btu_it"]["multiply_by"], pages["nist_b8"]["rows"]["btu_it"]["power"]), ("1.055 056", "E+03"))
+        self.assertIn("(Btu IT)", pages["nist_b8"]["rows"]["btu_it"]["from"])
 
     def test_the_megawatt_hour_says_its_heating_value_basis_and_stays_a_definition(self):
         alt = ALTS[("gas", "mwh")]
@@ -400,6 +434,30 @@ class Documents(unittest.TestCase):
         self.assertIn("read on 1 December 2026", notice.group(1))
         # a table is not copied: no row of a page is written out in the notice
         self.assertNotIn("1.055 056", notice.group(1))
+
+    def test_the_notice_and_the_methodology_name_the_page_of_every_definition_and_convention(self):
+        # A page is named by its address when it is an article of Wikipedia (the methodology gives the title of the article) and by the words
+        # of its title otherwise. The address of the troy ounce opens the article "Troy weight", which is the title both documents give.
+        notice = re.search(r"- \*\*Unit definitions\*\*(.*?)(?= - \*\*|## )", self.notice).group(1)
+        bullet = self.units_bullet()
+        named = {
+            "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8": ("appendix B.8", "NIST B.8"),
+            "https://www.eia.gov/energyexplained/units-and-calculators/": ("Units and calculators explained", "Units and calculators"),
+            "https://ers.usda.gov/sites/default/files/_laserfiche/publications/41880/33132_ah697_002.pdf": ("Agricultural Handbook 697", "Agricultural Handbook 697"),
+            "https://en.wikipedia.org/wiki/Bushel": ("https://en.wikipedia.org/wiki/Bushel", '"Bushel"'),
+            "https://en.wikipedia.org/wiki/International_yard_and_pound": ("https://en.wikipedia.org/wiki/International_yard_and_pound", '"International yard and pound"'),
+            "https://en.wikipedia.org/wiki/Short_ton": ("https://en.wikipedia.org/wiki/Short_ton", '"Short ton"'),
+            "https://en.wikipedia.org/wiki/Troy_ounce": ("https://en.wikipedia.org/wiki/Troy_ounce", '"Troy weight"'),
+        }
+        pages = set()
+        for factor in DOC["factors"].values():
+            if factor["kind"] in ("definition", "convention"):
+                pages.update([factor["page"], *factor.get("also", [])])
+        self.assertEqual(pages, set(named), "a page of a definition or a convention that this test does not know, or one that no factor names any more")
+        for page, (in_notice, in_methodology) in named.items():
+            self.assertIn(in_notice, notice, f"NOTICE.md, Unit definitions: {page}")
+            self.assertIn(in_methodology, bullet, f"METHODOLOGY section 7, Units: {page}")
+        self.assertIn('"Troy weight" (the article that https://en.wikipedia.org/wiki/Troy_ounce opens)', notice)
 
     def test_section_10_names_the_new_constants_the_file_and_the_two_digit_rules(self):
         m = re.search(r"## 10\. Commodity pages: units, conversions and estimates(.*?)## 11\.", self.methodology)

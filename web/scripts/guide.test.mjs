@@ -341,9 +341,14 @@ const firstWord = (s) => capital(/^[A-Za-z]+/.exec(s)?.[0]);
  * A text of two words or more that starts in lower case with another word is kept too when the rule finds something further in it: it is the end
  * of a sentence that a value or a tag cuts off from its start ("{n} series max. Remove one of the series shown to add another." is read as
  * "series max. Remove one ...", and the thirteenth release printed that sentence), or a piece of one that holds a second person.
+ * The text of an element is also read as one text when all that the element holds is text, values and inline tags (b, i, em, strong, code, span, a,
+ * sub, sup) with at least one text and one tag: the pieces alone would hide a verb that sits in a tag of its own ("{n} series at most; <b>remove</b>
+ * one" is three pieces, none of which starts a statement with a verb, and one text "X series at most; remove one"). A value is read as X there too.
+ * An element that holds another kind of child (a block, a component, a tag that closes itself) is not joined: its pieces are read one by one.
  * A control's own label is a name, not a sentence: the allowance names the exact names of buttons and fields, and every other text is read by the
  * rules of the Guide.
  */
+const INLINE_TAGS = new Set(['b', 'i', 'em', 'strong', 'code', 'span', 'a', 'sub', 'sup']);
 function printedLiterals(src, file = 'component.tsx') {
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const out = new Set();
@@ -353,6 +358,10 @@ function printedLiterals(src, file = 'component.tsx') {
     const cutOff = /\S \S/.test(s) && (statementsOf(s).some((p) => VERBS.has(firstWord(p))) || breaks(s, { digits: true }).length > 0);
     if (starts || cutOff) out.add(s);
   };
+  // the text of an element made of texts, values and inline tags only, or null when it holds anything else
+  const flat = (e) => (e.children.every((c) => ts.isJsxText(c) || ts.isJsxExpression(c) || (ts.isJsxElement(c) && INLINE_TAGS.has(c.openingElement.tagName.getText(sf)) && flat(c) !== null))
+    ? e.children.map((c) => (ts.isJsxText(c) ? c.text : ts.isJsxExpression(c) ? ' X ' : flat(c))).join('')
+    : null);
   const namesAKey = (n) => {
     const p = n.parent;
     if (ts.isCaseClause(p)) return true;
@@ -364,6 +373,10 @@ function printedLiterals(src, file = 'component.tsx') {
       if (!namesAKey(n) && !(ts.isPropertyAssignment(n.parent) && n.parent.name === n && !/\s/.test(n.text))) add(n.text);
     } else if (ts.isTemplateExpression(n)) add(n.head.text + n.templateSpans.map((s) => `X${s.literal.text}`).join(''));
     else if (ts.isJsxText(n)) add(n.text);
+    else if (ts.isJsxElement(n)) {
+      const j = flat(n);
+      if (j !== null && n.children.some((c) => ts.isJsxText(c) && c.text.trim()) && n.children.some((c) => ts.isJsxElement(c))) add(j);
+    }
     ts.forEachChild(n, walk);
   };
   walk(sf);
@@ -372,12 +385,23 @@ function printedLiterals(src, file = 'component.tsx') {
 /**
  * The parts of a text that each start a statement: its sentences (also one that starts in lower case after a full stop, a question mark or an
  * exclamation mark: "Shown now. click to remove"), and inside one what follows a middle dot ("Shown now · click to remove"), a
- * colon or a semicolon ("... months the source estimates: hover them."), a dash with a space on each side ("Zoomed - drag to move") or a comma
- * ("The chart is empty, add a series"); a sign before the first word of a part is not its first word. A part after a comma that starts with a verb
- * of the lists is read as an instruction, so a noun spelled like a verb after a comma ("... the range, close to the end") would be flagged
- * wrongly; none of the explorer's texts has one, and the day one does, the split at commas is the line to drop.
+ * colon or a semicolon ("... months the source estimates: hover them."), a dash or a slash with a space on each side ("Zoomed - drag to move",
+ * "Three series / remove one"), a comma ("The chart is empty, add a series"), a closing bracket or an ellipsis ("Shown (three at most) remove
+ * one"), or one of the words "and", "then", "so", "but", "or", "now" ("Three series shown then remove one"), which is not the first word of the
+ * part it opens; a sign before the first word of a part is not its first word either ("so “remove one”" is read as "remove one").
+ * What the split does not see, and the rule therefore lets pass: an instruction in the middle of a statement, after a plain word ("three series
+ * shown remove one first"), after an opening bracket, after a hyphen with no space before the verb, and one worded as a possibility ("one can
+ * remove a series").
+ * The price of the split is a false alarm: a noun spelled like a verb of the lists at the start of a part ("Share of the total", "Review of the
+ * month", "... the range, close to the end") or after an abbreviation ("approx. set by the source") is read as an instruction. None of the
+ * explorer's texts has one. The day a true text is refused, it is reworded so that the part starts with another word; if it cannot be, that exact
+ * text joins the allowance of instructionsIn with its reason, as the names of the controls do. The split is not loosened for it.
  */
-const statementsOf = (text) => sentencesOf(text).flatMap((s) => s.split(/ · |[:;,] | [-–—] |(?<=[.?!])\s+/)).map((s) => s.replace(/^[^A-Za-z]+/, '').trim()).filter(Boolean);
+const JOINING_WORDS = 'and|then|so|but|or|now';
+const statementsOf = (text) => sentencesOf(text)
+  .flatMap((s) => s.split(new RegExp(` · |[:;,] | [-–—] | / |(?<=[.?!)…])\\s+|\\s(?=(?:${JOINING_WORDS}) )`)))
+  .map((s) => s.replace(/^[^A-Za-z]+/, '').replace(new RegExp(`^(?:${JOINING_WORDS}) `, 'i'), '').replace(/^[^A-Za-z]+/, '').trim())
+  .filter(Boolean);
 /**
  * The names of controls, each allowed for its exact text: the label of a button or of a field says what the control does. The name of the sort button
  * of the price board ('Ascending order', 'Descending order') says the order of the list: it is read by the scan like any other text and is not in this set.
@@ -397,18 +421,17 @@ const CHART_LINES = new Set(['Touch the chart to read values · the range button
  * The one rule of the explorer's texts, used by the test of the four files and by the test of the scan: the texts of a source that tell the
  * visitor what to do, each with its reason. A text breaks the rule when `breaks` of the shared rules finds something in it (a sentence that starts
  * with a verb of the shared list, a second person, a forbidden phrase), or when a statement of it starts with a verb of NAME_VERBS, MORE_VERBS or
- * the shared list; the statements are the sentences and the parts after a middle dot, a colon, a semicolon, a dash or a comma (see statementsOf).
+ * the shared list; the statements are the sentences and the parts after a middle dot, a colon, a semicolon, a dash, a slash, a comma, a closing
+ * bracket, an ellipsis or a joining word (see statementsOf, which also says what the split does not see).
  * `allowed` is the set of texts that pass unread: the names of controls, and in the price drawer the lines under its chart.
  */
+/** The reasons for which the rule refuses one text: what `breaks` finds in it, then each statement of it that starts with a verb of the lists. */
+const reasonsIn = (t) => [...breaks(t, { digits: true }), ...statementsOf(t).filter((s) => VERBS.has(firstWord(s))).map((s) => `a statement starting with the verb ${firstWord(s)}: ${s}`)];
 function instructionsIn(src, file, allowed = new Set()) {
   const found = [];
   for (const t of printedLiterals(src, file)) {
     if (allowed.has(t)) continue;
-    for (const b of breaks(t, { digits: true })) found.push({ text: t, reason: b });
-    for (const s of statementsOf(t)) {
-      const first = firstWord(s);
-      if (VERBS.has(first)) found.push({ text: t, reason: `a statement starting with the verb ${first}: ${s}` });
-    }
+    for (const reason of reasonsIn(t)) found.push({ text: t, reason });
   }
   return found;
 }
@@ -471,7 +494,7 @@ test('the scan of the explorer\'s texts sees a template string, the second sente
   // an instruction after a colon or a semicolon inside a sentence, and the statement that took its place
   once('const a = <div>Amber bands mark months the source estimates: hover them.</div>;', 'Amber bands mark months the source estimates: hover them.');
   once('const a = <div>Grey bands mark the years; hover one to read it.</div>;', 'Grey bands mark the years; hover one to read it.');
-  none('const a = <div>Amber bands mark months the source estimates; a label at the top of the chart names the one under the pointer.</div>;');
+  none('const a = <div>Amber bands mark months the source estimates; a label at the top of the chart names the one at the point being read.</div>;');
   // an instruction after a dash with a space on each side: a hyphen, an en dash, an em dash
   once("const m = 'Zoomed - drag to move';", 'Zoomed - drag to move');
   once("const m = 'Zoomed – drag to move';", 'Zoomed – drag to move');
@@ -496,9 +519,35 @@ test('the scan of the explorer\'s texts sees a template string, the second sente
   once('const a = <div>{n} series max. Remove one of the series shown to add another.</div>;', 'series max. Remove one of the series shown to add another.');
   once('const a = <div>{n} series: remove one.</div>;', 'series: remove one.');
   once("const m = n + ' series max. Remove one';", 'series max. Remove one');
-  once('const a = <p>The limit is <b>three</b> series. Remove one first.</p>;', 'series. Remove one first.');
+  // a text with an inline tag in it is read twice: as the whole text of its element, and piece by piece
+  assert.deepEqual(flagged('const a = <p>The limit is <b>three</b> series. Remove one first.</p>;'), ['The limit is three series. Remove one first.', 'series. Remove one first.']);
+  // a verb in a tag of its own is no piece that starts a statement: the text of the element is what shows it
+  once('const a = <div>{n} series at most; <b>remove</b> one of the series shown.</div>;', 'X series at most; remove one of the series shown.');
+  once('const a = <div>{n} series at most, <b>remove</b> one</div>;', 'X series at most, remove one');
+  once('const a = <p>The chart is full: <a href="#list"><b>pick</b></a> another from the list</p>;', 'The chart is full: pick another from the list');
+  none('const a = <p>The limit is <b>three</b> series; another is added once one is <i>removed</i>.</p>;');
+  // an element that holds a block or a component is not joined, and its pieces are still read
+  once('const a = <div>Full.<p>remove one first</p></div>;', 'remove one first');
+  none('const a = <div>Three series<Chip />remove</div>;');
   once('const a = <div>{n} of your series</div>;', 'of your series');
   none('const a = <div>{n} series at most; another is added once one is removed.</div>;');
+  // an instruction after a closing bracket, an ellipsis, a slash or a joining word, in lower case or after a capital
+  once("const m = 'Shown (three at most) remove one';", 'Shown (three at most) remove one');
+  once("const m = 'The chart holds three series (the limit) Remove one to add another';", 'The chart holds three series (the limit) Remove one to add another');
+  once("const m = 'Full… remove one first';", 'Full… remove one first');
+  once("const m = 'Three series / remove one first';", 'Three series / remove one first');
+  once("const m = 'Three series shown then remove one first';", 'Three series shown then remove one first');
+  once("const m = 'Three series at most, and remove one first.';", 'Three series at most, and remove one first.');
+  once("const m = 'Full. Then remove one first.';", 'Full. Then remove one first.');
+  once("const m = 'Full, so “remove one first”';", 'Full, so “remove one first”');
+  none("const m = 'A year, a quarter, a month or a day';");
+  none("const m = 'Monthly and annual series (the IMF) shown in dollars / tonne';");
+  // what the split does not see passes: an instruction after a plain word, after an opening bracket, worded as a possibility
+  none("const m = 'Three series shown remove one first';");
+  none("const m = 'Full (remove one first)';");
+  none("const m = 'Three series; one can remove a series first.';");
+  // the second person in its other forms
+  once("const m = 'Three series, yours to choose';", 'Three series, yours to choose');
   // a statement that starts in lower case after a full stop is read as one
   once("const m = 'Shown now. click to remove';", 'Shown now. click to remove');
   none("const m = 'Shown now. a click removes the series';");
@@ -528,6 +577,48 @@ test('the scan of the explorer\'s texts sees a template string, the second sente
   assert.deepEqual(flagged("const m = 'Clear the field';", new Set(['Clear'])), ['Clear the field']);
   assert.deepEqual(flagged("const m = 'Add Series';", new Set(['Add series'])), ['Add Series']);
   assert.deepEqual(flagged(line), ['· click a marker to open the event']);
+});
+
+test('the names and units of the price series and the sentences of the table of units, which the explorer prints from the data files, tell the visitor nothing to do', () => {
+  // The four files of the explorer print texts that are not in them: the name and the unit of each series and the name of the place where its price
+  // is quoted (data/prices/index.json), and the unit and the sentence of each alternative of the table of units (data/price-tools/units.json). The
+  // pipeline's own code writes them (a name and a unit are typed in the builder or made from a typed one, a place is a port or a storage site of
+  // the atlas, a sentence is written by units.py), so a scheduled update cannot change their words, and the rule of the explorer's texts reads
+  // them here.
+  // Not read, here or anywhere: the note of a series, the description of what its price is and the texts of its changes of basis. They are the
+  // sources' own words (the World Bank's description of a price and the "Updated on ..." line of its workbook, the notes that the EIA prints, in
+  // quotation marks) with the builders' words around them, and an update brings new ones: a test that judged the wording of a source would turn
+  // an update red for a word of the source ("export price delivered at the US Gulf port" starts a part with "export", and the EIA's own note
+  // starts "Note that").
+  assert.ok(reasonsIn('Wheat, click to open').length > 0 && reasonsIn('1 bu = 60 lb; see the handbook').length > 0 && reasonsIn('Port of your choice').length > 0, 'the rule reads a text given as data');
+  const index = JSON.parse(read('../../data/prices/index.json'));
+  assert.ok(index.length > 150, `${index.length} series`);
+  let seen = 0;
+  for (const m of index) {
+    for (const [what, t] of [['name', m.name], ['unit', m.unit], ...(m.at ?? []).map((a) => ['place', a.n])]) {
+      assert.equal(typeof t, 'string', `${m.id}: ${what}`);
+      assert.deepEqual(reasonsIn(t), [], `${m.id}: the ${what} "${t}"`);
+      seen += 1;
+    }
+  }
+  const units = JSON.parse(read('../../data/price-tools/units.json'));
+  for (const g of units.groups) {
+    for (const a of g.alts) {
+      for (const [what, t] of [['unit', a.u], ['sentence', a.text]]) {
+        assert.deepEqual(reasonsIn(t), [], `${g.id}/${a.id}: the ${what} "${t}"`);
+        seen += 1;
+      }
+    }
+  }
+  assert.ok(seen > 350, `${seen} texts read`);
+  // the fields that are left unread are the ones named above, and no other field of a series is a sentence: a new one fails here until it is
+  // either read or named
+  const READ = ['name', 'unit', 'at'];
+  const NOT_READ = ['note', 'basis', 'breaks'];
+  const NO_SENTENCE = ['id', 'k', 'freq', 's', 'start', 'end', 'dp', 'stats', 'real', 'hidden', 'realOf', 'est', 'fam', 'annual', 'kind', 'closed', 'monthly'];
+  const fields = new Set(index.flatMap((m) => Object.keys(m)));
+  assert.deepEqual([...fields].filter((k) => ![...READ, ...NOT_READ, ...NO_SENTENCE].includes(k)), [], 'every field of a series is read, named as not read, or holds no sentence');
+  for (const m of index) for (const k of NO_SENTENCE) assert.ok(typeof m[k] !== 'string' || !/\s/.test(m[k]), `${m.id}.${k} is one word, not a text: ${m[k]}`);
 });
 
 test('the 12-month average is described as the line is drawn: twelve calendar months for a monthly series, 365 days for a daily one', () => {

@@ -97,7 +97,7 @@
   "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
   "licence": "ECB Disclaimer & copyright (https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html, read 1 December 2026): \"Subject to the exception below, users of this website may make free use of the information obtained directly from it subject to the following conditions:\" \"When such information is distributed or reproduced, it must appear accurately and the ECB must be cited as the source.\" \"If the information is modified by the user (e.g. by seasonal adjustment of statistical data or calculation of growth rates) this must be stated explicitly.\" The rates page (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html, read 1 December 2026) adds: \"The reference rates are published for information purposes only. Using the rates for transaction purposes is strongly discouraged.\" The atlas modifies the rates (a monthly average of the daily rates and, for a currency other than the euro, the quotient of two monthly averages) and says so on each converted line",
   "update": "every TARGET working day; read monthly by the weekly prices job",
-  "access": "eurofxref-hist.zip, once a month (the first weekly run after a month ends), pipeline/prices/fx.py",
+  "access": "eurofxref-hist.zip, once a month when the month comes on time (the first weekly run after a month ends whose file holds a rate of the new month; after a run that comes before that rate, whose download fails or whose file the script refuses, the next run asks again), pipeline/prices/fx.py",
   "use": "Monthly average rates for the currency switch of the price drawer"
  },
  {

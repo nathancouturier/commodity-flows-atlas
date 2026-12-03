@@ -501,7 +501,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
 - **Unit definitions** (the units the price drawer shows a price in: US dollars per pound, US cents per pound, per bushel, per gram, per
   megawatt hour, per tonne): each factor is the definition of a unit, written in `pipeline/common/constants.py` with its page and the day it was
   read, and from there in `data/price-tools/units.json`; no table of any of these pages is copied. NIST, Guide to the SI (SP 811), appendix B.8
-  (the metric ton, the pound, the British thermal unit IT, the kilowatt hour, the barrel and the US gallon; the page reads "Created February 1,
+  (the metric ton, the short ton, the pound, the British thermal unit IT, the kilowatt hour, the barrel and the US gallon; the page reads "Created February 1,
   2016, Updated August 18, 2025"), read on 1 December 2026; NIST's terms page, https://www.nist.gov/copyrights-disclaimers, read on 1 December
   2026, says: "With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may
   be distributed or copied. Use of appropriate byline/photo/image credits is requested." (NIST's own words: the atlas does not write that the
@@ -515,7 +515,11 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   read on 2 December 2026, CC BY-SA 4.0 like the other material of that site, see above) gives the same weights for wheat, soybeans, maize and barley
   and names no sorghum. Wikipedia, "International yard and pound" (https://en.wikipedia.org/wiki/International_yard_and_pound, read on 23 November
   2026 and again on 3 December 2026, under the same licence) gives the pound as exactly 0.45359237 kilogram, by the agreement signed on 1 July
-  1959: the eight digits that the Units window credits to it, where NIST's page prints seven. The few sentences of these pages that the tests
+  1959: the eight digits that the Units window credits to it, where NIST's page prints seven. Wikipedia, "Short ton"
+  (https://en.wikipedia.org/wiki/Short_ton) and "Troy weight" (the article that https://en.wikipedia.org/wiki/Troy_ounce opens), both read on 23
+  November 2026 and again on 3 December 2026, under the same licence, give the short ton as 2,000 pounds and the troy ounce as 480 grains, that is
+  31.1034768 grams: the Units window credits the grams of the troy ounce to Wikipedia (NIST's page prints the troy ounce to seven digits) and the
+  pounds of the short ton to NIST SP 811, whose appendix B.8 lists the "ton, short (2000 lb)". The few sentences of these pages that the tests
   compare with the constants are in `pipeline/tests/fixtures/unit_factors_quotations.json`.
 - **World Port Index (Pub. 150), US National Geospatial-Intelligence Agency (NGA)** (the "World Port Index" block of the port
   pages): depths, maximum vessel size, harbour size and type, tidal range and pilotage of the entry that matches a port, shown

@@ -14,7 +14,8 @@
     "kilowatt_hour": {"from": "kilowatt hour (kW · h)", "to": "joule (J)", "multiply_by": "3.6", "power": "E+06", "boldface": true},
     "pound": {"from": "pound (avoirdupois) (lb)", "to": "kilogram (kg)", "multiply_by": "4.535 924", "power": "E-01", "boldface": false},
     "barrel_petroleum": {"from": "barrel [for petroleum, 42 gallons (U.S.)] (bbl)", "to": "liter (L)", "multiply_by": "1.589 873", "power": "E+02", "boldface": false},
-    "gallon_us": {"from": "gallon (U.S.) (gal)", "to": "liter (L)", "multiply_by": "3.785 412", "power": "E+00", "boldface": false}
+    "gallon_us": {"from": "gallon (U.S.) (gal)", "to": "liter (L)", "multiply_by": "3.785 412", "power": "E+00", "boldface": false},
+    "short_ton": {"from": "ton, short (2000 lb)", "to": "kilogram (kg)", "multiply_by": "9.071 847", "power": "E+02", "boldface": false}
    }
   },
   "nist_terms": {
@@ -69,6 +70,26 @@
    },
    "note": "the entry of constants.py dates its reading of the article 23 November 2026; the article was read again on 3 December 2026 for these quotations, and the words that the entry quotes are in it"
   },
+  "wikipedia_short_ton": {
+   "title": "Short ton, Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Short_ton",
+   "read": "2026-12-03",
+   "quotations": {
+    "equal": "The short ton (abbreviation: tn or st), also known as the US ton, is a measurement unit equal to 2,000 pounds (907.18 kg)."
+   },
+   "note": "the entry of constants.py dates its reading of the article 23 November 2026; the article was read again on 3 December 2026 for this quotation, and the words that the entry quotes are in it"
+  },
+  "wikipedia_troy": {
+   "title": "Troy weight, Wikipedia (the article that the address of the troy ounce opens)",
+   "url": "https://en.wikipedia.org/wiki/Troy_ounce",
+   "read": "2026-12-03",
+   "quotations": {
+    "equals": "By far the most common troy unit is the troy ounce (oz t), the standard mass unit for precious metals in industry and in trade; it equals 31.1034768 grams.",
+    "grains": "Both are based on a grain of 0.06479891 gram (exact, by definition), with 480 grains to a troy ounce (compared with 437+1⁄2 grains for an ounce avoirdupois).",
+    "product": "Thus one troy ounce = 480 grains × 0.06479891 grams/grain = 31.10347680 grams."
+   },
+   "note": "the entry of constants.py dates its reading of the article 23 November 2026; the article was read again on 3 December 2026 for these quotations, and the words that the entry quotes are in it"
+  },
   "wikipedia_bushel": {
    "title": "Bushel, Wikipedia",
    "url": "https://en.wikipedia.org/wiki/Bushel",
@@ -108,6 +129,8 @@
  "entries": {
   "KG_PER_LB": ["wikipedia_pound.quotations.agreement", "wikipedia_pound.quotations.equals"],
   "KG_PER_TONNE": ["nist_b8.rows.metric_ton"],
+  "LB_PER_SHORT_TON": ["wikipedia_short_ton.quotations.equal", "nist_b8.rows.short_ton"],
+  "GRAINS_PER_TROY_OZ": ["wikipedia_troy.quotations.equals", "wikipedia_troy.quotations.grains"],
   "BTU_IT_J": ["nist_b8.rows.btu_it", "eia_units.quotations.kilowatthour"],
   "J_PER_KWH": ["nist_b8.rows.kilowatt_hour", "nist_b8.rule"],
   "BUSHEL_LB_60": ["ers_ah697.quotations.bushel_60", "wikipedia_bushel.quotations.wheat", "wikipedia_bushel.quotations.soybeans"],
