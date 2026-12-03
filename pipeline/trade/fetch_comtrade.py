@@ -28,11 +28,13 @@ four-digit heading where monthly_codes.heading_retry allows it) or was refused k
 fit in what is left of the sitting.
 
 What is kept: the net weight (netWgt, in kilograms; never qty, whose unit varies, and nothing of the values in dollars), by month, group and partner (the
-partner's ISO3 code, read from the answer's `partnerCode` (the number) through the tracked table of CEPII BACI, because an answer with no partner filter leaves `partnerISO` empty: the world and the areas that no country of the atlas names are dropped, listed in the meta with their weight), summed over the
-codes of the group: whole kilograms. A row whose net weight is zero or absent is no figure and is counted; a row whose net weight Comtrade estimated
-(isNetWgtEstimated) is kept and counted in the meta. The answers as received stay under raw/comtrade-monthly/ (git ignores raw/) and are never committed.
+partner's ISO3 code, read from the answer's `partnerCode` (the number) through the tracked table of CEPII BACI, because an answer with no partner filter leaves `partnerISO` empty: the world and the areas that no country of the atlas names are dropped, listed in the meta with their weight; UN Comtrade's code 490 ("Other Asia, nes") is the BACI code S19, which the atlas reads as Taiwan everywhere, so it is read as TWN), summed over the
+codes of the group: whole kilograms. A row whose net weight is zero or absent is no figure and is counted; a row whose net weight UN Comtrade estimated
+(isNetWgtEstimated) is kept in the sum, counted in the meta, and its kilograms are kept beside the sum (the cache's column `est`): a sum is the net weight
+of India's declarations as UN Comtrade gives it, and part of it may be UN Comtrade's own estimate. The answers as received stay under raw/comtrade-monthly/ (git ignores raw/) and are never committed.
 
-The cache, pipeline/cache/monthly_comtrade.csv.gz, has the columns m (YYYY-MM), r (IND), f (M), group, p (the partner's ISO3 code) and kg; rows are sorted and written
+The cache, pipeline/cache/monthly_comtrade.csv.gz, has the columns m (YYYY-MM), r (IND), f (M), group, p (the partner's ISO3 code), kg and est (the whole
+kilograms of kg that UN Comtrade estimated: empty when none; a cache written before the column has none and is read as having no estimate); rows are sorted and written
 with no time stamp in the archive and a fixed level, so that an unchanged cache is byte for byte the same file; it never holds more than MAX_CACHE_ROWS rows. Its meta,
 pipeline/cache/monthly_comtrade_meta.json, holds `read` (the codes read on each date), `released` (the date UN Comtrade released each period, from the availability
 list), `by` ("hand"), `window_from`, what the first answer showed of the filters, and for each group its codes, its date, its latest month and its counts.
@@ -74,7 +76,7 @@ REFUSED = (401, 403, 429)      # the service refuses the client (or has no key f
 FLOW = "M"
 REPORTER = MC.COMTRADE_REPORTER
 FILTERS = (("partner2Code", 0), ("motCode", 0), ("customsCode", "C00"))   # the three filters of a request, and what each row must hold
-FIELDS = ["m", "r", "f", "group", "p", "kg"]
+FIELDS = ["m", "r", "f", "group", "p", "kg", "est"]
 PERIOD = re.compile(r"^\d{4}(0[1-9]|1[0-2])$")
 STATUS = re.compile(r"HTTP (\d{3})")
 REQUIRED = ("period", "reporterCode", "flowCode", "cmdCode", "partnerCode", "partnerISO", "partner2Code", "motCode", "customsCode", "netWgt", "isNetWgtEstimated")
@@ -158,6 +160,7 @@ class Parsed:
         self.world = 0            # rows of the world total
         self.no_weight = 0        # rows with no net weight (zero or absent)
         self.estimated = {}       # {YYYY-MM: rows whose net weight Comtrade estimated}
+        self.est_kg = {}          # {(YYYY-MM, partner ISO3): kilograms of the sums that Comtrade estimated} (the partners the atlas names only)
         self.dropped = {}         # {partnerISO or the number: {"desc", "kg"}} of the partners that no country or place of the atlas names
         self.periods = set()      # the periods ("YYYYMM") of any row of the answer
 
@@ -215,6 +218,8 @@ def parse(doc, code, asked, known=None):
             e["kg"] += kg
             continue
         out.kg[(m, partner)] = out.kg.get((m, partner), 0) + kg
+        if r["isNetWgtEstimated"]:
+            out.est_kg[(m, partner)] = out.est_kg.get((m, partner), 0) + kg
     return out
 
 
@@ -300,10 +305,11 @@ class Sitting:
 
 # ------------------------------------------------------------------------------------------------------------------ the cache
 class Cache:
-    """rows {(month, group, partner ISO3): kg} and the meta."""
+    """rows {(month, group, partner ISO3): kg}, ``est`` {(month, group, partner ISO3): kg of the row that UN Comtrade estimated} and the meta."""
 
-    def __init__(self, rows=None, meta=None):
+    def __init__(self, rows=None, meta=None, est=None):
         self.rows = dict(rows or {})
+        self.est = dict(est or {})
         self.meta = meta or {"by": "hand", "window_from": WINDOW_FROM, "reporter": {"code": REPORTER, "iso3": MC.IND}, "read": {}, "released": {}, "groups": {}, "dropped": {}}
 
     def months(self, group=None):
@@ -312,12 +318,16 @@ class Cache:
     def groups(self):
         return sorted({k[1] for k in self.rows})
 
-    def replace_group(self, group, kg, info, dropped):
-        """A group read whole replaces all the rows of the group and no other."""
+    def replace_group(self, group, kg, info, dropped, est=None):
+        """A group read whole replaces all the rows of the group and no other (and their estimated kilograms)."""
         for k in [k for k in self.rows if k[1] == group]:
             del self.rows[k]
+        for k in [k for k in self.est if k[1] == group]:
+            del self.est[k]
         for (m, p), v in kg.items():
             self.rows[(m, group, p)] = v
+        for (m, p), v in (est or {}).items():
+            self.est[(m, group, p)] = v
         self.meta["groups"][group] = info
         if dropped:
             self.meta["dropped"][group] = dict(sorted(dropped.items()))
@@ -336,15 +346,17 @@ class Cache:
 
 
 def read_cache(csv_path=CACHE_CSV, meta_path=CACHE_META):
-    rows, meta = {}, None
+    rows, est, meta = {}, {}, None
     if os.path.exists(csv_path):
         with gzip.open(csv_path, "rt", encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f):
                 rows[(r["m"], r["group"], r["p"])] = int(r["kg"])
+                if r.get("est"):    # a cache written before the column has none
+                    est[(r["m"], r["group"], r["p"])] = int(r["est"])
     if os.path.exists(meta_path):
         with open(meta_path, encoding="utf-8") as f:
             meta = json.load(f)
-    return Cache(rows, meta)
+    return Cache(rows, meta, est)
 
 
 def cache_bytes(cache):
@@ -353,7 +365,7 @@ def cache_bytes(cache):
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(FIELDS)
     for (m, g, p), kg in sorted(cache.rows.items(), key=lambda t: (t[0][1], t[0][0], t[0][2])):
-        w.writerow([m, MC.IND, FLOW, g, p, kg])
+        w.writerow([m, MC.IND, FLOW, g, p, kg, cache.est.get((m, g, p)) or ""])
     raw = io.BytesIO()
     with gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0, compresslevel=9) as z:
         z.write(buf.getvalue().encode("utf-8"))
@@ -393,10 +405,10 @@ def read_group(group, base, wins, ask, known, state, raw_dir=None):
     codes = MC.comtrade_codes_of(group)
     kg, dropped, used = {}, {}, []
     counts = {"records": 0, "unfiltered": 0, "world": 0, "no_weight": 0, "estimated": 0}
-    estimated = {}
+    estimated, est_kg = {}, {}
     for code in codes:
         asked_as = code
-        sums = {}
+        sums, est_sums = {}, {}
         for i, win in enumerate(wins):
             doc = ask(asked_as, win)
             save_raw(raw_dir, asked_as, win, doc)
@@ -419,6 +431,8 @@ def read_group(group, base, wins, ask, known, state, raw_dir=None):
                             "kg": {}, "info": None, "dropped": {}, "codes": used + [asked_as]}
             for k, v in parsed.kg.items():
                 sums[k] = sums.get(k, 0) + v
+            for k, v in parsed.est_kg.items():
+                est_sums[k] = est_sums.get(k, 0) + v
             for iso, e in parsed.dropped.items():
                 d = dropped.setdefault(iso, {"desc": e["desc"], "kg": 0})
                 d["kg"] += e["kg"]
@@ -429,11 +443,13 @@ def read_group(group, base, wins, ask, known, state, raw_dir=None):
         used.append(asked_as)
         for k, v in sums.items():
             kg[k] = kg.get(k, 0) + v
+        for k, v in est_sums.items():
+            est_kg[k] = est_kg.get(k, 0) + v
     counts["estimated"] = sum(estimated.values())
     months = sorted({m for m, _ in kg})
     info = {"codes": used, "asked": codes, "to": months[-1] if months else None, "months": len(months), "rows": len(kg), **counts,
             "estimated_months": dict(sorted(estimated.items()))}
-    return {"ok": True, "why": "", "kg": kg, "info": info, "dropped": dropped, "codes": used}
+    return {"ok": True, "why": "", "kg": kg, "est": est_kg, "info": info, "dropped": dropped, "codes": used}
 
 
 # ------------------------------------------------------------------------------------------------------------------ the sitting's run
@@ -484,7 +500,7 @@ def run(cache, groups, periods, released, ask, *, root=ROOT, raw_dir=None, read_
             out["refused"][g] = res["why"]
             continue
         info = dict(res["info"], read=date)
-        cache.replace_group(g, res["kg"], info, res["dropped"])
+        cache.replace_group(g, res["kg"], info, res["dropped"], res["est"])
         cache.mark_read(date, res["codes"])
         out["read"].append(g)
         if state["checked"] is not None:

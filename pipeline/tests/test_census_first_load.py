@@ -313,7 +313,7 @@ class TheFilesPostedAgain(Base):
     def cache_of_current_files(self, last_modified="Mon, 01 Jan 2026 00:00:00 GMT", months=None):
         cache = CM.Cache()
         for m in months or CM.window(self.latest):
-            cache.meta["files"][CM.file_name(m)] = {"last_modified": last_modified, "rows": 1, "read": "2026-06-01", "units_sha": CM.table_sha(self.table)}
+            cache.meta["files"][CM.file_name(m)] = {"last_modified": last_modified, "rows": 1, "read": "2026-06-01", "units_sha": CM.table_sha(self.table), "domestic": True}
         return cache
 
     def test_a_file_whose_last_modified_changed_is_read_again_at_most_four_in_a_run_newest_first_and_the_others_are_stale(self):
@@ -463,11 +463,12 @@ class TheLanesThatStartInTheUnitedStates(unittest.TestCase):
         cls.files = {g: load(os.path.join(OUT, f"{g}.json")) for g in cls.index["groups"]}
 
     def built(self):
-        return self.census["scope"]["built"]
+        """The groups built from a mass unit: the volume groups the builder converts (test_census_volume.py) are read from other rows."""
+        return [g for g in self.census["scope"]["built"] if g not in MC.VOLUME_GROUPS]
 
     def test_every_group_of_the_scope_is_built_or_dropped_with_its_reason(self):
         scope = MC.census_scope()
-        listed = set(self.built()) | {d["group"] for d in self.census["scope"]["dropped"]}
+        listed = set(self.census["scope"]["built"]) | {d["group"] for d in self.census["scope"]["dropped"]}
         self.assertEqual(listed, set(scope["in"]) | set(scope["out"]))
         for d in self.census["scope"]["dropped"]:
             self.assertTrue(d["reason"])
@@ -582,6 +583,8 @@ class TheComparisonWithTheYearlyFlowsForTheUnitedStates(unittest.TestCase):
         cls.checks = load(CHECKS)["census"]
         text = slurp(CHECKS).split('"census_imports": {')[0]
         cls.records = [json.loads(l.rstrip(",")) for l in text.split('"census": {')[1].split('"records": [')[1].splitlines() if l.startswith("{")]
+        # the groups read in a mass unit: a volume group is converted by the builder and compared in test_census_volume.py
+        cls.records = [r for r in cls.records if r["group"] not in MC.VOLUME_GROUPS]
 
     def test_the_ratio_of_each_group_is_the_base_year_of_the_file_of_december_over_the_raw_baci_sum_recomputed_here(self):
         self.assertTrue(self.records)
@@ -629,7 +632,9 @@ class TheComparisonWithTheYearlyFlowsForTheUnitedStates(unittest.TestCase):
         band = self.checks["band"]
         lo, hi = band["lo"], band["hi"]
         out = [(r["group"]) for r in self.records if r["ratio"] is not None and not lo <= r["ratio"] <= hi]
-        self.assertEqual([x["group"] for x in band["groups_outside"]], out)
+        # a volume group is tested against the band of the mass groups too (test_census_volume.py): the lists here are of the mass groups, the exceptions of all
+        outside = [x for x in band["groups_outside"] if x["group"] not in MC.VOLUME_GROUPS]
+        self.assertEqual([x["group"] for x in outside], out)
         for x in band["groups_outside"]:
             self.assertTrue(MC.EXCEPTIONS.get(("census", "group", x["group"])), f"{x['group']} lies outside the band of the Census with no reason in EXCEPTIONS")
             self.assertEqual(x["reason"], MC.EXCEPTIONS[("census", "group", x["group"])])
@@ -637,7 +642,7 @@ class TheComparisonWithTheYearlyFlowsForTheUnitedStates(unittest.TestCase):
             if key[0] == "census":
                 self.assertIn(key[2], [x["group"] for x in band["groups_outside"]], "an exception that is not outside the band is a stale row")
         want = sorted((r["group"], p["p"]) for r in self.records for p in r["pairs"] if p["ratio"] is not None and not lo <= p["ratio"] <= hi)
-        self.assertEqual(sorted((x["group"], x["p"]) for x in band["pairs_outside"]), want)
+        self.assertEqual(sorted((x["group"], x["p"]) for x in band["pairs_outside"] if x["group"] not in MC.VOLUME_GROUPS), want)
 
     def test_a_reason_claims_no_cause(self):
         for key, reason in MC.EXCEPTIONS.items():
@@ -667,9 +672,11 @@ class TheComparisonWithTheYearlyFlowsForTheUnitedStates(unittest.TestCase):
         for d in named:
             for u in MC.CODES["census"][d["group"]]["left_out"]:
                 self.assertIn(u, d["reason"])
-            self.assertNotIn(d["group"], self.checks["scope"]["built"])
+            if d["group"] not in MC.VOLUME_GROUPS:
+                self.assertNotIn(d["group"], self.checks["scope"]["built"])
         for g in self.checks["scope"]["built"]:
-            self.assertFalse(MC.CODES["census"][g]["left_out"], g)
+            if g not in MC.VOLUME_GROUPS:
+                self.assertFalse(MC.CODES["census"][g]["left_out"], g)
 
     def test_no_group_that_is_read_has_a_record_left_out_for_its_unit(self):
         for name, info in self.cache.meta["files"].items():
@@ -682,7 +689,8 @@ def build_tree(tmp):
     """A tree of the tracked inputs only (links to the real files, no raw/)."""
     for rel in ("pipeline/cache/monthly_comext.csv.gz", "pipeline/cache/monthly_comext_meta.json", "pipeline/cache/monthly_census.csv.gz",
                 "pipeline/cache/monthly_census_meta.json", "pipeline/cache/census_country_iso.csv", "pipeline/cache/baci_flows.csv.gz", "data/countries/index.json",
-                "pipeline/cache/monthly_comtrade.csv.gz", "pipeline/cache/monthly_comtrade_meta.json"):
+                "pipeline/cache/monthly_comtrade.csv.gz", "pipeline/cache/monthly_comtrade_meta.json", "pipeline/cache/eia_barrels_per_tonne.json",
+                "pipeline/cache/us_lpg_volumes.json"):
         os.makedirs(os.path.join(tmp, os.path.dirname(rel)), exist_ok=True)
         os.symlink(os.path.join(ROOT, rel), os.path.join(tmp, rel))
     for d in ("lanes", "pairs"):
@@ -789,7 +797,7 @@ class TheBuilderForTheUnitedStates(unittest.TestCase):
     def test_the_comparison_file_is_valid_json_with_the_part_of_the_census(self):
         doc = load(CHECKS)
         self.assertIn("census", doc)
-        self.assertEqual(sorted(doc["census"]), ["band", "from", "published", "records", "scope"])
+        self.assertEqual(sorted(k for k in doc["census"] if k != "volume"), ["band", "from", "published", "records", "scope"])
         self.assertEqual(sorted(doc["census_imports"]), ["band", "from", "published", "records", "scope"])
         self.assertEqual(doc["census"]["published"], "census" in MC.PUBLISHED_REPORTERS)
         self.assertEqual(doc["census_imports"]["published"], "census" in MC.PUBLISHED_REPORTERS)

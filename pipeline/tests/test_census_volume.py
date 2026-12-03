@@ -13,6 +13,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -37,7 +38,7 @@ VOLUME = {"crude-oil": {"unit": "BBL", "factor": "eia", "codes": {CRUDE: "BBL"}}
 
 
 def row(code, cty, qty_mo, qty_yr=None, district="01", **values):
-    return dict(df="2", commodity=code, cty=cty, district=district, qty_mo=qty_mo, qty_yr=3 * qty_mo if qty_yr is None else qty_yr, **values)
+    return dict(df="1", commodity=code, cty=cty, district=district, qty_mo=qty_mo, qty_yr=3 * qty_mo if qty_yr is None else qty_yr, **values)
 
 
 def vessel(code, cty, qty, weight, district="01"):
@@ -521,12 +522,15 @@ def volume_tree(tmp, drop=None):
     """A tree for the builder with a Census cache that holds made-up volume rows for each group the atlas reads in a volume unit, and the vessel rows of every
     month's file; ``drop`` is a month whose file holds none. Returns (the tree, {group: [(partner, quantity of the first month)]}, the months)."""
     build_tree(tmp)
-    for name in ("eia_barrels_per_tonne.json", "us_lpg_volumes.json"):
-        os.symlink(os.path.join(CACHE, name), os.path.join(tmp, "pipeline", "cache", name))
     csv_p, meta_p = (os.path.join(tmp, "pipeline", "cache", n) for n in ("monthly_census.csv.gz", "monthly_census_meta.json"))
     cache = CM.read_cache(csv_p, meta_p)
     os.remove(csv_p)
     os.remove(meta_p)
+    # the made-up rows stand alone: whatever volume rows and densities the tracked cache holds (it holds none, or those of every month) are cleared first
+    cache.vol.clear()
+    for info in cache.meta["files"].values():
+        info.pop("density", None)
+        info.pop("year_density", None)
     code_of = {}
     for r in CC.read():
         if r["iso3"]:
@@ -678,6 +682,68 @@ class TheFilesBuiltFromVolumeRows(unittest.TestCase):
                 doc = json.loads(built["files"].get(f"{g}.json", '{"reporters": [], "series": []}'))
                 self.assertEqual([r for r in doc["reporters"] if r["r"] == MC.US and r["f"] == "X"], [], g)
                 self.assertEqual([s for s in doc["series"] if s["r"] == MC.US and s["f"] == "X"], [], g)
+
+
+@unittest.skipUnless(HAS_CACHE, "the cache of the Census files is not in this tree")
+class TheSwitchOfTheVolumeGroups(unittest.TestCase):
+    """PUBLISHED_VOLUME_GROUPS: True writes the series of the volume groups, False leaves the three groups out of the builder's scope with a stated reason and
+    changes nothing for the reader."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="census-volume-switch-")
+        cls.partners, cls.months, cls.code_of = volume_tree(cls.tmp)
+        cls.groups = [g for g in cls.partners if cls.partners[g]]
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_the_switch_is_a_boolean_and_the_series_are_written_when_it_is_true(self):
+        self.assertIsInstance(MC.PUBLISHED_VOLUME_GROUPS, bool)
+        with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", True):
+            built = B.build(self.tmp)
+            checks = json.loads(built["checks"])
+            self.assertTrue(self.groups)
+            self.assertEqual(sorted(checks["census"]["volume"]), sorted(g for g in self.groups if g in checks["census"]["scope"]["built"]))
+            for g in self.groups:
+                doc = json.loads(built["files"][f"{g}.json"])
+                self.assertTrue([s for s in doc["series"] if s["r"] == MC.US and s["f"] == "X"], g)
+
+    def test_the_series_are_not_written_when_it_is_false_and_the_comparison_file_says_why(self):
+        with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", False):
+            built = B.build(self.tmp)
+            checks = json.loads(built["checks"])
+            self.assertEqual(checks["census"].get("volume", {}), {})
+            dropped = {d["group"]: d["reason"] for d in checks["census"]["scope"]["dropped"]}
+            for g in self.groups:
+                self.assertNotIn(g, checks["census"]["scope"]["built"])
+                self.assertIn("PUBLISHED_VOLUME_GROUPS", dropped[g])
+                doc = json.loads(built["files"].get(f"{g}.json", '{"reporters": [], "series": []}'))
+                self.assertEqual([r for r in doc["reporters"] if r["r"] == MC.US and r["f"] == "X"], [], g)
+                self.assertEqual([s for s in doc["series"] if s["r"] == MC.US and s["f"] == "X"], [], g)
+
+    def test_the_reader_reads_the_volume_groups_whatever_the_switch_says(self):
+        with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", True):
+            on = MC.census_volume_plan(self.tmp)
+            on_scope = MC.census_volume_scope(self.tmp)
+        with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", False):
+            off = MC.census_volume_plan(self.tmp)
+            off_scope = MC.census_volume_scope(self.tmp)
+            self.assertEqual(MC.census_volume_scope(self.tmp, published=False), on_scope)
+        self.assertEqual(on, off)
+        self.assertTrue(on)
+        self.assertEqual(sorted(on), sorted(on_scope["in"]))
+        self.assertEqual(off_scope["in"], {})
+        self.assertEqual(sorted(off_scope["out"]), sorted(set(on_scope["out"]) | set(on_scope["in"])))
+
+    def test_the_other_groups_of_the_census_are_the_same_in_both_positions(self):
+        files = {}
+        for value in (True, False):
+            with mock.patch.object(MC, "PUBLISHED_VOLUME_GROUPS", value):
+                built = B.build(self.tmp)
+                files[value] = {n: t for n, t in built["files"].items() if n[:-5] not in self.groups and n != "index.json"}
+        self.assertEqual(files[True], files[False])
 
 
 class TheNamesAndTheTexts(unittest.TestCase):
