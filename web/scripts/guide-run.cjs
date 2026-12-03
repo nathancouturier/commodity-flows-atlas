@@ -1623,6 +1623,12 @@ GROUPS.push([
       await p.waitForTimeout(2500);
     };
     const hashNow = (p) => hashOf(p);
+    // The months that the checks below name are read from the index of the prices that the site serves and from the address, never written
+    // here: the series grow every week or month, and a month written here is false at the next update.
+    const priceIndex = await (await fetch(BASE + 'data/prices/index.json')).json();
+    const metaOf = (id) => priceIndex.find((m) => m.id === id);
+    const MONTH_WORDS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthWords = (ym) => `${MONTH_WORDS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
     const switches = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pd-toggle')].map((e) => [e.textContent.trim(), e.getAttribute('aria-checked') + (e.disabled ? ' (greyed)' : '')])));
     const chartName = (p) => p.evaluate(() => document.querySelector('.pd-chart [role=img]')?.getAttribute('aria-label') ?? null);
     const spoken = (p) =>
@@ -1687,7 +1693,7 @@ GROUPS.push([
       'prices:stats',
       'read the statistics of one series, then of two; hovered the chart and looked up Mar 2008; read the fold on opening',
       { single: single?.slice(0, 200), foldClosedOnOpening, twoSeries: rows, hover: hover?.slice(0, 90), looked: looked?.slice(0, 110) },
-      /LAST[\s\S]*CHANGE[\s\S]*LOW[\s\S]*HIGH/i.test(single) && /Oct 2026/.test(single) && /VOLATILITY/i.test(single) && /a year/.test(single) && foldClosedOnOpening && rows.rows === 2 && rows.tiles === 0 && /LAST CHANGE LOW HIGH/i.test(rows.head) && /at cursor/i.test(hover) && /lookup · mar 2008/i.test(looked),
+      /LAST[\s\S]*CHANGE[\s\S]*LOW[\s\S]*HIGH/i.test(single) && new RegExp('LAST[\\s\\S]*' + monthWords(metaOf('copper-m').stats.last.t) + '[\\s\\S]*CHANGE', 'i').test(single) && /VOLATILITY/i.test(single) && /a year/.test(single) && foldClosedOnOpening && rows.rows === 2 && rows.tiles === 0 && /LAST CHANGE LOW HIGH/i.test(rows.head) && /at cursor/i.test(hover) && /lookup · mar 2008/i.test(looked),
     );
     // the reasons the fold and the tile give when they have nothing: an annual series, and a window of too few years
     await go(s, '#p=barley-a', 5000);
@@ -1731,12 +1737,14 @@ GROUPS.push([
     flags.events = await pf();
     flags.eventsOff = (await switches(p)).Events;
     const nameLog = await chartName(p);
+    // the base of the index is the first month of the range in view, which the address held before any switch was pressed
+    const range0 = /pr=(\d{4}-\d{2})-\d{2}_/.exec(h0);
     say(
       'prices:switches',
       'switched Index to 100, Real prices, Log scale, 12-month average and Events one after the other on copper; read the address, the base date line, the greyed controls',
       { before: sw0, hashBefore: h0, flags, chartName: nameLog },
       Object.keys(sw0).join() === 'Index to 100,Events,Real prices,Log scale,12-month average' &&
-        flags.index === 'i' && /start of the visible range/.test(flags.baseLine) && /\(Oct 2006\)/.test(flags.baseLine) && flags.indexOff === '' &&
+        flags.index === 'i' && /start of the visible range/.test(flags.baseLine) && !!range0 && flags.baseLine.includes(`(${monthWords(range0[1])})`) && flags.indexOff === '' &&
         flags.real === 'r' && flags.realSwitches['12-month average'].includes('greyed') && flags.realUnitsButton === true &&
         flags.log === 'l' && flags.avg === 'la' && flags.events === 'la' && flags.eventsOff === 'false' && !/Events/.test(await hashNow(p)),
     );
@@ -2001,7 +2009,12 @@ GROUPS.push([
       /WHAT THE PRICE MEASURES/i.test(basis) && /Quoted at Cushing/.test(basis) && /sel=infra:/.test(quoted.hash) && quoted.page && /daily/.test(src) && /USD\/bbl/.test(src),
     );
     await s.ctx.close();
-    const late = await scene(browser, 1440, 900, '#p=imf-uranium-m', { wait: 5000, date: '2026-12-17T12:00:00Z' });
+    // A monthly series is late once the 15th of the second month after its last month has passed (web/src/lib/prices.ts, isLate): the clock is
+    // set to the 17th of that month, then to its 2nd, counted from the last month that the index gives for the series.
+    const uraniumEnd = metaOf('imf-uranium-m').end;
+    const dueMonth = new Date(Date.UTC(Number(uraniumEnd.slice(0, 4)), Number(uraniumEnd.slice(5, 7)) - 1 + 2, 1));
+    const clockAt = (day) => `${dueMonth.getUTCFullYear()}-${String(dueMonth.getUTCMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T12:00:00Z`;
+    const late = await scene(browser, 1440, 900, '#p=imf-uranium-m', { wait: 5000, date: clockAt(17) });
     await waitOpen(late.p);
     const lateLine = await txt(late.p, '.pd-sources');
     await late.p.click('button:has-text("Price board")');
@@ -2011,13 +2024,13 @@ GROUPS.push([
     await go(late, '#c=uranium&sel=commodity:uranium', 6000);
     await late.p.waitForTimeout(2500);
     const figure = await late.p.evaluate(() => [...document.querySelectorAll('.detail-panel *')].filter((e) => e.children.length === 0 && /\blate\b/.test(e.textContent) && /IMF/.test(e.parentElement?.textContent ?? '')).map((e) => e.parentElement.textContent.replace(/\s+/g, ' ').slice(0, 120)).slice(0, 2));
-    const early = await scene(browser, 1440, 900, '#p=imf-uranium-m', { wait: 5000, date: '2026-12-02T12:00:00Z' });
+    const early = await scene(browser, 1440, 900, '#p=imf-uranium-m', { wait: 5000, date: clockAt(2) });
     await waitOpen(early.p);
     const notLate = await txt(early.p, '.pd-sources');
     say(
       'prices:late',
-      'with the clock at 17 December 2026 opened the IMF uranium price, its row on the Price board and the key figure of the uranium page; with the clock at 2 December opened the series again',
-      { line: lateLine?.slice(0, 160), boardRows: lateRows.slice(0, 3), keyFigure: figure, atTwoDecember: /late/.test(notLate) },
+      `with the clock at ${clockAt(17).slice(0, 10)} opened the IMF uranium price (its last month is ${uraniumEnd}), its row on the Price board and the key figure of the uranium page; with the clock at ${clockAt(2).slice(0, 10)} opened the series again`,
+      { line: lateLine?.slice(0, 160), boardRows: lateRows.slice(0, 3), keyFigure: figure, lateOnTheSecond: /late/.test(notLate) },
       /late: no new value yet/.test(lateLine) && lateRows.some((r) => /Uranium|late/i.test(r)) && figure.length > 0 && !/late/.test(notLate),
     );
     await late.ctx.close();

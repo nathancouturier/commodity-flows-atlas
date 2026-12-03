@@ -20,7 +20,7 @@ reviewer and corrected before it is released. This file is updated at each relea
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, [UNIT TESTS] and [WEB TESTS] at the fourteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026) |
 
 ## Fourteenth release (3 December 2026): what changed
 
@@ -834,17 +834,18 @@ request carried no key), and the series is not shown.
 
 ### Checks
 
-- [UNIT TESTS] unit tests (2,488 at the thirteenth release; [SKIPPED] skip without the raw downloads) and [WEB
-  TESTS] web tests (933 at the thirteenth release; [N] pass and [N] skipped), all passing without the raw
-  downloads and with the variables a GitHub machine sets. The script of the site stands at [OTHER SCRIPTS kB] of its
-  700 kB (the map library apart: [MAP kB]), the styles at [CSS kB], the pages at [PAGES kB] of [PAGES BUDGET] kB with
-  the largest file at [LARGEST kB] of [LARGEST BUDGET] kB, the data at [DATA kB] of 42,400 kB. The price explorer's
-  tools cost the scripts about 23 kB at their closing check, against 12.1 kB estimated, and the series and the words
-  about 3.1 kB (622 kB at the end of that work); after the merge with the thirteenth release the scripts stood at 653
-  kB, after the join at 662 kB, after the corrections of the sentences and the keyboard at 664 kB, and at [FINAL kB]
-  kB at the end.
-- The validators of the data (data, freight and infrastructure), the data guard and the validator of the static pages
-  pass as they are and with the variables a GitHub machine sets: [DATA FILES] data files; [PAGE CHECKS].
+- 2,874 unit tests (2,488 at the thirteenth release; 123 skip without the raw downloads) and 1,134 web tests (933 at
+  the thirteenth release; 1,133 pass and 1 skipped), all passing without the raw downloads and with the variables a
+  GitHub machine sets. The script of the site stands at 665 kB of its 700 kB (the map library apart: 1,054 kB), the
+  styles at 181 kB, the pages at 3,808 of 4,300 kB with the largest file at 32 of 40 kB, the data at 38,666 of 42,400
+  kB. The price explorer's tools cost the scripts about 23 kB at their closing check, against 12.1 kB estimated, and
+  the series and the words about 3.1 kB (622 kB at the end of that work); after the merge with the thirteenth release
+  the scripts stood at 653 kB, after the join at 662 kB, after the corrections of the sentences and the keyboard at
+  664 kB, and at 665 kB at the end.
+- The validators of the data (data, freight and infrastructure), the data guard (the data of this release compared
+  with the public data of 3 December 2026: 21 files differ, 12 of them new) and the validator of the static pages pass
+  as they are and with the variables a GitHub machine sets: 910 data files; 652 static pages, the 653 addresses of the
+  sitemap and 10,159 relative links.
 - The tools and the new series were tried in a browser at each step of the work and by two closing checks. The first,
   before the new series joined, opened the 14 groups of units in every alternative of a sample (24 series opened, 26
   alternatives chosen, 50 states read, none failing), 50 monthly dollar series in euros and six series in each of the
@@ -856,11 +857,29 @@ request carried no key), and the series is not shown.
   flake and sulphur) run to four lines at 390 px, where three were asked. No screen reader, Firefox or Safari was
   used.
 - On the assembled state, built once and served as GitHub Pages serves it (a missing file answers 404): the four check
-  scripts of a release [pass ([CHECKS COUNTS])], and so do the five browser suites and the browser check of sources
-  and years ([PAGES] pages at two widths). The hand run of the Guide ([GUIDE ENTRIES] entries, [GUIDE LINES] lines;
-  the Escape cases [ESCAPE CASES]) shows no line marked as false.
-- [PAGES READ] pages were read, one in [N] of each kind, none with an error or a missing value, and compared with the
-  reading of the thirteenth release: [SAME] read the same; [DIFFER] differ by what this release adds or corrects.
+  scripts of a release pass (22, 50, 25 and 29 checks, at the root address and under the path of the public site; one
+  check of the third expected the BLS index with two decimals and was brought to the decimals of the series, which
+  this release prints: 572.968), and so do the five browser suites and the browser check of sources and years (193
+  pages at two widths, every excused line matched). The hand run of the Guide (57 entries, 178 lines; the Escape cases
+  39 of 39) marked one line as false, and the fault was in its script, not in the application: the script expected the
+  index of copper to start in October 2006, the month in which the 20-year window started while the series ended in
+  October 2026, and the World Bank's month of November had moved the window by one month. Two more of its checks held
+  a month of the data: the month of copper's last value, which the run found only because the high of the window is in
+  October 2026, and the two clock dates of the late-series check, right for a series that ends in October 2026. The
+  script now reads these months from the index of the prices that the site serves and from the address. The group of
+  the price explorer was run again with it (26 lines, none marked as false), and a copy of the script with the months
+  moved back by one and the second clock moved forward marked the three lines, as it should. This change of the script
+  was read by no reviewer.
+- 345 pages were read, one in four of each kind, none with an error or a missing value, and compared with the reading
+  of the thirteenth release: 248 read the same; 97 differ. 82 of them differ by figures of the week alone, the reading
+  of the thirteenth release having been made before the weekly updates of 3 December 2026: the PortWatch figures of 8
+  passage pages and 41 port pages, the alerts that those figures feed on 9 country pages, 15 route pages and 4
+  commodity pages, and the latest price of 8 commodity pages (the month of November, the day of 1 December). 15 differ
+  by what this release adds or corrects: on 12 event pages the prices around the date are written with the decimals of
+  their series (1,683 and not 1,683.00; 3.276 and not 3.28), and one of them gains a block of prices, the IMF's
+  cobalt; the cobalt page's latest price is the IMF's monthly price where it was an annual average of the USGS; the
+  metallurgical coal page shows the EIA's annual unit value where it had no series; the silver page writes its price
+  with the one decimal of its series.
 - The corrections were read by two independent reviewers, and what they found was corrected (see the account above).
   The corrected state was then read by five more, each with one task: 57 points, 17 of them important, none a value of
   a published series that differs from its source; they are corrected or listed (the same account). The corrections of
@@ -4014,8 +4033,8 @@ These were needed to finish the work; each is reversible.
      the Guide still has to be made before a release.
    - **What the release adds to the scripts, under the 700 kB budget of entry 18.** A measurement and not a new
      choice: the price explorer's tools cost about 23 kB (12.1 kB estimated), the series and words about 3.1 kB, and
-     the Guide and the join the rest; the scripts stand at [FINAL kB] kB. If the budget were lowered, the seasonal
-     fold, the volatility tile and the 12-month average would be the first to go (about 3.7, 1.5 and 2.5 kB).
+     the Guide and the join the rest; the scripts stand at 665 kB. If the budget were lowered, the seasonal fold, the
+     volatility tile and the 12-month average would be the first to go (about 3.7, 1.5 and 2.5 kB).
    - **Four key-figure labels run to four lines at 390 px** (molybdenum, steel, graphite flake, sulphur; the tile is
      173 px wide), where three were asked, because the names are the cause and the decisions kept them. A "no"
      shortens the names.
@@ -4321,7 +4340,7 @@ These were needed to finish the work; each is reversible.
   forms its patterns know (keydown, keyup and keypress listeners, `onKey` props, `key` comparisons, `switch` and
   `includes` on the key), and a handler written another way would pass it. The order of Escape, with the Units window,
   the series picker and a page and an explorer that are both in the address, was tried again on the assembled
-  application in [ESCAPE CASES] cases after the last correction.
+  application in 39 cases after the last correction.
 - **The Guide describes the interface as it stands.** A test shows that every control, dropdown, legend word, unit and
   key handler of the code has an entry, not that a sentence is still true; a later change to a control must update its
   entry, and `web/scripts/guide-run.cjs`, run by hand against a dev server before a release (a full run took 52
