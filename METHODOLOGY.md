@@ -428,12 +428,13 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   non-European country is only the partner, and the atlas reads the exception as concerning those countries' own statistics. The page's Austrian
   exception ("it is not allowed to sell export/import declared by Austria (concerning the above named commodity classifications)") concerns the
   Combined Nomenclature at eight digits and selling: the atlas reads six-digit codes and sells nothing. The repository keeps Eurostat's answers by
-  month, reporter, product code and partner as received, in hundreds of kilograms, as the working file of the monthly reading
-  (pipeline/cache/monthly_comext.csv.gz, with the source written in pipeline/cache/monthly_comext_meta.json), with the source acknowledged, and the
-  lane files that the pages read (data/freight/lanes-monthly, the atlas's own sums in thousands of tonnes). The working file leaves out the aggregates
-  of Eurostat's partner dimension, the partners the atlas cannot name and the series under a small floor (MIN_KT_KEPT in
-  pipeline/trade/monthly_codes.py) that no lane of the atlas uses. The site offers no download, CSV or static page of these answers. The source is
-  written beside the file, in the field `source` of `pipeline/cache/monthly_comext_meta.json`, in the form the notice gives, and the dates of access
+  month, reporter, product code and partner as received, in hundreds of kilograms, as the working file of the monthly reading (a description file
+  beside it names the source), with the source acknowledged, and the lane files that the pages read (the atlas's own sums in thousands of tonnes).
+  The working file leaves out the aggregates of Eurostat's partner dimension, the partners the atlas cannot name and the series under a small floor
+  that no lane of the atlas uses. The site offers no download, CSV or static page of these answers. The working file is
+  `pipeline/cache/monthly_comext.csv.gz`, the lane files are under `data/freight/lanes-monthly`, and the floor is `MIN_KT_KEPT` of
+  `pipeline/trade/monthly_codes.py`. The source is written beside the file, in the field `source` of
+  `pipeline/cache/monthly_comext_meta.json`, in the form the notice gives, and the dates of access
   are in the field `read` of the same file. The owner decided on 3 December 2026 that the repository keeps Eurostat's answers as received, with the
   source acknowledged. That the page's exceptions do not concern these series (the data of other countries, because a non-European country is only the
   partner in these declarations of member states; Austria's data at the eight digits of the Combined Nomenclature, because the atlas reads six-digit
