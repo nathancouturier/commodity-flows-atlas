@@ -158,6 +158,9 @@ export function noneText(est = false): string {
 /** "9 of 12 months": how many of the twelve months of a window have a figure. */
 export const monthCount = (n: number) => `${n} of 12 months`;
 
+/** The count a table row prints under a sum of fewer than twelve months, without the word the column's header supplies ("9 of 12"): the word is read aloud only. */
+export const monthCountShort = (n: number) => `${n} of 12`;
+
 /**
  * The line under the sum of the last twelve months: the months it covers when all twelve have a figure ("Oct 2025 to Sep 2026"), else how many have
  * ("9 of 12 months to Sep 2026"). A converted volume says it is an estimate first.
@@ -178,7 +181,7 @@ export function baseLine(w: WindowSum, base: number | string, est = false): stri
  * (no figure, for an estimate) and that no sum is shown. `fig` is the sum as printed, `who` the reporter, `span` the window ("the 12 months to Sep 2026").
  */
 export function sumTitle(w: WindowSum, line: string, fig: string, who: string, span: string, calc: string, est = false): string {
-  return w.n > 0 ? `${fig}, ${line}. ${calc}` : `${who} has ${est ? 'no figure' : 'no quantity recorded'} for ${span}, so no sum is shown`;
+  return w.n > 0 ? `${fig}, ${line}. ${calc}` : `${who} has ${est ? 'no figure' : 'no quantity recorded'} for ${span} (${monthCount(0)}), so no sum is shown`;
 }
 
 /**
@@ -186,7 +189,7 @@ export function sumTitle(w: WindowSum, line: string, fig: string, who: string, s
  * quantity is recorded (no figure, for an estimate) and no sum is shown.
  */
 export function declaredBase(w: WindowSum, base: number | string, fig: string, who: string, est = false): string {
-  if (w.n === 0) return `${base} as declared: ${who} has ${est ? 'no figure' : 'no quantity recorded'} for the 12 months of ${base}, so no sum is shown`;
+  if (w.n === 0) return `${base} as declared: ${who} has ${est ? 'no figure' : 'no quantity recorded'} for the 12 months of ${base} (${monthCount(0)}), so no sum is shown`;
   return `${base} as declared ${fig}${w.n < 12 ? `, ${monthCount(w.n)}` : ''}`;
 }
 
@@ -246,11 +249,11 @@ export function estimatedWeights(e12: number | undefined, eb: number | undefined
 
 /**
  * The words UN Comtrade asks for under its figures, then the name of the dataset as the registry gives it: "UN Comtrade. Monthly merchandise trade of
- * India (HS, imports by partner)". The registry's leading "UN Comtrade, " is the first of the two, and a trailing clause on how the atlas read the
- * dataset is not a name of it. Only the credit when the registry has no name that starts so.
+ * India (HS, imports by partner)". The registry's leading "UN Comtrade, " is the first of the two; the rest of the name is printed as the registry has it.
+ * Only the credit when the registry has no name that starts so.
  */
 export function comtradeCredit(name: string | undefined): string {
-  const rest = (name ?? '').replace(/^UN Comtrade,\s*/, '').replace(/,\s*read with the atlas's own key\s*$/, '').trim();
+  const rest = (name ?? '').replace(/^UN Comtrade,\s*/, '').trim();
   return name?.startsWith('UN Comtrade, ') && rest ? `UN Comtrade. ${rest[0].toUpperCase()}${rest.slice(1)}` : 'UN Comtrade.';
 }
 
@@ -353,15 +356,16 @@ export function nullGaps(values: (number | null)[], x: number[]): [number, numbe
 }
 
 /**
- * The line under the strip of a series whose base-year sum lies outside the band of the comparison with the yearly flows (`x`: the declared sum over
- * the raw CEPII BACI sum of the pair, as the file gives it). It claims no cause. `ref` is the CEPII BACI figure of the pair as printed, with its unit (`xk` of
- * the series): the sentence names it when the file gives it, and says "the CEPII BACI figure of the pair" when it does not.
+ * The sentence of a series whose base-year sum lies outside the band of the comparison with the yearly flows (`x`: the declared sum over the raw CEPII
+ * BACI sum of the pair; `xk`: that CEPII BACI sum, in thousand tonnes, `ref` as printed with its unit). The file carries both or neither. It claims no cause.
  */
-export function xLine(base: number, reporter: string, x: number, estimate = false, ref?: string): string {
+export function xLine(base: number, reporter: string, x: number, estimate: boolean, ref: string): string {
   const who = estimate ? 'that the atlas estimates from the volume declared by' : 'declared by';
-  const against = ref ? `the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes)` : 'the CEPII BACI figure of the pair (raw extract, all modes)';
-  return `The ${base} figure ${who} ${reporter} is ${x} times ${against}; the atlas does not establish why.`;
+  return `The ${base} figure ${who} ${reporter} is ${x} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.`;
 }
+
+/** The footnote of the table's mark for such a series: the fact, without the figures of the row (they are the mark's hover text and accessible text). */
+export const BAND_FOOTNOTE = 'The figure declared for the base year lies outside the usual range around the CEPII BACI figure of the pair; the atlas does not establish why.';
 
 // ---------------------------------------------------------------- the commodity page's table
 

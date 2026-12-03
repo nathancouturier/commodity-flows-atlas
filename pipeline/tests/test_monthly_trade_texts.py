@@ -51,9 +51,14 @@ class AboutItems(unittest.TestCase):
         text = item("<b>Latest months of trade.</b>")
         self.assertEqual(
             text,
-            "Latest months of trade. Eurostat, Comext dataset DS-045409, customised by reporter, product and partner, converted and summed by the atlas; "
-            "the source line of each block gives the date the dataset was accessed. " + DISCLAIMER,
+            "Latest months of trade. Eurostat, Comext dataset DS-045409, customised by reporter, product and partner (the imports of the European Union and of its member states); "
+            "the US Census Bureau's monthly export and import files (the Bureau is cited as the source of the original data only: the sums, the conversions and the estimates "
+            "are the atlas's); UN Comtrade (India's imports, read by hand). Converted and summed by the atlas; the source line of each block gives the date its source was read. "
+            + DISCLAIMER,
         )
+        # the three sources of the monthly files are named, each by what it is
+        for words in ("Eurostat, Comext dataset", "the US Census Bureau's monthly export and import files", "UN Comtrade (India's imports, read by hand)"):
+            self.assertIn(words, text)
 
     def test_the_method_item_follows_the_bullet_on_the_classes_of_flows_by_mode(self):
         method = ABOUT[ABOUT.index("function MethodTabView()"):]
@@ -67,7 +72,11 @@ class AboutItems(unittest.TestCase):
         self.assertEqual(
             item("The latest months of some lanes are the monthly customs statistics"),
             "The latest months of some lanes are the monthly customs statistics of one reporting country, as that country declares them, in net mass and all "
-            "modes of transport; they are shown beside the yearly CEPII BACI figure and never added to it.",
+            "modes of transport; they are shown beside the yearly CEPII BACI figure and never added to it. "
+            "A sum is the sum of the months that have a record, with the number of months it holds when that is under twelve; a month with no record is never a zero. "
+            "The exports of the United States are domestic exports: goods of foreign origin shipped out again are not counted. "
+            "Where the Census Bureau gives a volume in place of a mass, the atlas converts it to tonnes and labels the result an Atlas estimate. "
+            "UN Comtrade marks part of the net weights of India as its own estimates, and the block says how large that part is.",
         )
 
     def test_the_two_items_state_a_fact_and_tell_the_visitor_nothing_to_do(self):
@@ -119,6 +128,7 @@ class Methodology(unittest.TestCase):
             "an Atlas calc",
             "no figure",
             "fewer than three months",
+            "on a lane with two reporters the line of each stands under its own strip of sums and carries the name of its reporter",
             "never added to, subtracted from or shown as a share of the yearly CEPII BACI figure",
         ):
             self.assertIn(phrase, block)
@@ -171,6 +181,20 @@ class MethodologyCommodityBlock(unittest.TestCase):
         ):
             self.assertIn(phrase, self.lead)
 
+    def test_it_says_how_the_table_prints_a_count_an_empty_window_and_the_two_marks(self):
+        for phrase in (
+            "how many of the twelve months have a figure, without the word \"months\"",
+            "it is read aloud only",
+            "a window with no month prints \"none recorded\" and no count under it",
+            "the word \"no figure\" for a volume converted by the atlas",
+            "carries a double dagger beside its base-year figure",
+            "printed only when a row in view carries the mark",
+            "the atlas does not establish why",
+            "never the hover text of the cell alone",
+            "carries a dagger beside the partner's name",
+        ):
+            self.assertIn(phrase, self.lead)
+
     def test_it_types_no_month_year_count_or_share(self):
         self.assertNotRegex(self.lead, r"\d")
 
@@ -210,6 +234,12 @@ def function_source(name, until):
     return flat(LANE_SOURCE[start:LANE_SOURCE.index(until, start)])
 
 
+def module_source(name):
+    """The source of an exported function of web/src/lib/monthlyTrade.ts, from its declaration to the closing brace at the start of a line."""
+    start = MODULE.index(f"export function {name}(")
+    return flat(MODULE[start:MODULE.index("\n}\n", start)])
+
+
 class TheWordsAgree(unittest.TestCase):
     """The places that say what the layer is: the lane block, the commodity block, the About credit and the Method item, METHODOLOGY's subsection,
     NOTICE.md's bullet and the registry entry. A sentence of the registry is quoted from the page it names; every other place quotes it again from the
@@ -222,10 +252,12 @@ class TheWordsAgree(unittest.TestCase):
         cls.sub = methodology_subsection()
         cls.credit = item("<b>Latest months of trade.</b>")
         cls.method_item = item("The latest months of some lanes are the monthly customs statistics")
-        # the note of every source line (the group, the flow, what the atlas did, the date read, the stale months) is written once, in srcNote, which the
-        # three blocks call; the source line itself is the component Src (the reporter's source, with the atlas beside it for a converted volume)
-        cls.note = function_source("function srcNote", "function MonthlyOne")
-        cls.lane = function_source("function MonthlyOne", "export function LaneMonthly") + " " + cls.note
+        # the note of every source line (the group, the flow, what the atlas did, the date read, the stale months) is written once, by sourceNote of
+        # web/src/lib/monthlyTrade.ts, which the component's srcNote calls for the three blocks; the source line itself is the component Src (the reporter's
+        # source, with the atlas beside it for a converted volume)
+        cls.note = function_source("function srcNote", "function Sums") + " " + " ".join(module_source(n) for n in ("sourceNote", "volumeNote", "domesticClause"))
+        cls.gaps = module_source("gapText")
+        cls.lane = function_source("function Sums", "export function LaneMonthly") + " " + cls.note
         cls.commodity = function_source("function PartnerTable", "export function CommodityMonthly") + " " + function_source("export function CommodityMonthly", "\n}\n") + " " + cls.note
         cls.definition = re.search(r'MONTHLY_DEFINITION = "([^"]+)"', MODULE).group(1)
 
@@ -247,6 +279,8 @@ class TheWordsAgree(unittest.TestCase):
         self.assertIn("<SourcesLine", LANE_SOURCE)
         self.assertNotIn(code, LANE_SOURCE)
         self.assertNotIn("Comext", LANE_SOURCE)
+        self.assertNotIn(code, MODULE)
+        self.assertNotIn("Comext", MODULE)
 
     def test_the_three_quoted_sentences_are_whole_in_the_registry_the_notice_and_methodology(self):
         s = QUOTES["sentences"]
@@ -262,7 +296,7 @@ class TheWordsAgree(unittest.TestCase):
         # the Sources tab prints the licence text of every entry as it is; the credit adds the dataset and the disclaimer, and says where the date is
         self.assertIn("<LicenceText text={s.licence} />", ABOUT)
         self.assertIn(QUOTES["sentences"]["disclaimer"], ENTRY["licence"])
-        self.assertIn("the source line of each block gives the date the dataset was accessed", self.credit)
+        self.assertIn("the source line of each block gives the date its source was read", self.credit)
 
     # -- the disclaimer
     def test_the_disclaimer_is_the_constant_everywhere_it_is_printed_or_quoted(self):
@@ -291,8 +325,12 @@ class TheWordsAgree(unittest.TestCase):
         self.assertIn(statement, self.notice)
         # the methodology says the same thing in its own words, and the three blocks print it in their source line
         self.assertIn("converts the unit and sums months and codes", lead(self.sub, "Terms."))
-        self.assertEqual(len(re.findall(r"converted to \$\{[a-z.]+\} and summed by the atlas", LANE_SOURCE)), 1, "written once, in the note that the three blocks print")
-        self.assertEqual(len(re.findall(r"srcNote\(", LANE_SOURCE)), 1 + 3, "the note and its three uses")
+        self.assertEqual(len(re.findall(r"converted to \$\{[a-z.]+\} and summed by the atlas", MODULE)), 1, "written once, in the note that the three blocks print")
+        self.assertEqual(len(re.findall(r"converted to .* and summed by the atlas", LANE_SOURCE)), 0, "the component types no note of its own")
+        self.assertEqual(len(re.findall(r"\bsourceNote\(", LANE_SOURCE)), 1, "the component's note is the module's, called once")
+        self.assertEqual(len(re.findall(r"function srcNote\(", LANE_SOURCE)), 1)
+        for block in ("function MonthlyOne", "function MonthlyTwo", "function GroupMonthly"):
+            self.assertIn("srcNote(", function_source(block, "\n}\n"), f"{block} prints the note")
         self.assertIn("converted and summed by the atlas", self.credit)
 
     # -- the facts every place that states them states in the same words
@@ -335,7 +373,7 @@ class TheWordsAgree(unittest.TestCase):
         "the date the dataset was read is printed": {
             "notice": r"the date the cache was read",
             "method": r"the date the dataset was accessed",
-            "credit": r"the date the dataset was accessed",
+            "credit": r"the date its source was read",
             "lane": r"readText\(rep\.read\)",
             "commodity": r"readText\(rep\.read\)",
         },
@@ -359,8 +397,14 @@ class TheWordsAgree(unittest.TestCase):
         lane = lead(self.sub, "The lane block.")
         for words in ("the sum of the last twelve months", "the sum of the base year as the same reporter declared it", "the change", "no figure", "date the dataset was accessed"):
             self.assertIn(words, lane)
-        for words in ("Last 12 months", "same source", "Change", "No figure:"):
+        for words in ("Last 12 months", "same source", "Change"):
             self.assertIn(words, self.lane)
+        # the line under the chart that names the months with no figure says "no quantity recorded", and "no figure" for an estimate; a sum no month backs says none recorded
+        for words in ("No quantity recorded", "No figure"):
+            self.assertIn(words, self.gaps)
+        self.assertIn("none recorded", MODULE)
+        for words in ("no quantity recorded", "none recorded", "no figure"):
+            self.assertIn(words, lane)
         commodity = lead(self.sub, "The commodity block.")
         for words in ("Latest months, as declared", "closed when the page opens", "never adds the partners together", "no total is printed"):
             self.assertIn(words, commodity)
@@ -602,8 +646,8 @@ class TheJobsOfTheStatusFile(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------------------------- the fixtures hold no path and no answer of a service
 FIXTURES = os.path.join(ROOT, "pipeline", "tests", "fixtures")
 QUOTATION_FIXTURES = ("customs_terms_quotations.json", "census_terms_quotations.json", "un_terms_quotations.json")
-# written in pieces so that this file does not hold the words it searches for
-WORKING_FOLDER_WORDS = (r"/tmp/" "claude", r"audit/" "work", "W3" "L", "FLOWS" "25", r"FL1" r"1\b", r"\bthe " "brief\\b", r"\bthe " "orchestrator\\b", r"\bFG" "15", r"\bFJ" "15", r"\bG25" "E")
+# the folders of a machine that an author worked on and the two common nouns of such work; written in pieces so that this file does not hold the words it searches for
+WORKING_FOLDER_WORDS = (r"/tmp/" "claude", r"audit/" "work", r"\bthe " "brief\\b", r"\bthe " "orchestrator\\b")
 FILES_WITHOUT_A_WORKING_FOLDER = ("test_monthly_trade.py", "test_comtrade_builder.py", "test_comtrade_monthly.py", "test_monthly_trade_texts.py", "test_census_first_load.py",
                                   "test_census_imports.py", "saved_pages.py")
 

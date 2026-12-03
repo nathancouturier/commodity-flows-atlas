@@ -947,9 +947,9 @@ enter or leave a scope at the same time (see "the cache of the monthly reading" 
 A group that the new base year puts outside the band of the comparison with the yearly flows is not a failure: see "The band and the groups outside it" above.
 
 **What the pages show when a month is revised or missing.** A revised month replaces the earlier figure with no trace (the guard does not refuse a revised value). A month with no
-figure is `null` in the series; it adds nothing to a sum and is never a zero. The page prints the sum of the months that have a figure with the number of months it
-holds under it, and "none recorded" where no month has one (a volume that the atlas converts says "no figure" there, because a month can lack a density while the
-Bureau recorded a quantity). A reporter's `to` is the latest month it reported (see METHODOLOGY, "The latest month of a reporter"), so a series can end before it and
+figure is `null` in the series; it adds nothing to a sum and is never a zero. The page prints the sum of the months that have a figure with the number of its twelve
+months that have a figure under it where fewer than twelve do (in the table of a commodity page without the word "months"), and "none recorded" where no month has one, with no
+count under it in that table (a volume that the atlas converts says "no figure" there, because a month can lack a density while the Bureau recorded a quantity). A reporter's `to` is the latest month it reported (see METHODOLOGY, "The latest month of a reporter"), so a series can end before it and
 the months after its end are months with no figure; the validator accepts a series shorter than the window of its reporter and refuses one that is longer.
 
 **When the source is late.** `pipeline/common/staleness.py` and `web/src/lib/status.ts` date the source by the kind `month-lag4`: the row is

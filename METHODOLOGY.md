@@ -330,7 +330,7 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   below twelve. The words "no figure" stay where a figure is truly absent for a reason other than no record: the months of a volume that the atlas converts (a month
   can lack a density while the Bureau recorded a quantity, so a window of such a reporter with no month reads "no figure", never "none recorded"), and the change when
   it cannot be computed. A line under the chart names the months with no quantity recorded, consecutive months as a range with their count when there are three or
-  more, and for a reporter whose figures are an estimate of the atlas the months with no figure; on a lane with two reporters each line carries the name of its
+  more, and for a reporter whose figures are an estimate of the atlas the months with no figure; on a lane with two reporters the line of each stands under its own strip of sums and carries the name of its
   reporter. Nothing is printed for a lane that has no series, or whose series has fewer than three months with a figure. The base year is that of the lane file the
   page reads: a monthly file built for another year prints the last twelve months alone, with no base year and no change. A series whose pair lies outside the band of
   the comparison (see **The band and the exceptions**) is followed by one sentence that compares the base-year figure of the reporter with the CEPII BACI figure of the
@@ -342,11 +342,14 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   the bloc, ordered by the sum of their last twelve months, the largest first (a tie is ordered by the partner's code). A partner with no month in those twelve has no
   sum and comes after the others, ordered by the sum of its base year. Each row prints a line of the last two years of the series, the sum of the last twelve months, the
   sum of the base year as the same reporter declared it and the change of the first against the second, an Atlas calc on the reporter's own figures; a sum is the sum of
-  the months that have a figure, with the number of months under it when a month is missing, and the words "none recorded" when none is, under the same rules as the lane
-  block (the word "no figure" for a volume converted by the atlas and for a change that cannot be computed). A row whose pair lies outside the band of the comparison
-  carries a mark beside its base-year figure, and the table's footnote says that the figure declared for the base year lies outside the usual range around the CEPII
-  BACI figure of the pair and that the atlas does not establish why; the sentence with the figures of the row is the mark's hover text and its accessible text. A row of
-  India whose net weights UN Comtrade estimated in part carries a mark of its own, with the shares in its hover text and its accessible text. The
+  the months that have a figure. Under a sum of fewer months than a whole year, and of at least one, the row prints how many of the twelve months have a figure, without the word
+  "months" (it is read aloud only, because the header of the column says what the twelve are), and a window with no month prints "none recorded" and no count under it, under the same rules as
+  the lane block (the word "no figure" for a volume converted by the atlas and for a change that cannot be computed); the hover text of a sum and the row's accessible text
+  hold the count with its word, a count of none included. A row whose pair lies outside the band of the comparison
+  carries a double dagger beside its base-year figure, and the table's footnote, printed only when a row in view carries the mark, says that the figure declared for the base
+  year lies outside the usual range around the CEPII BACI figure of the pair and that the atlas does not establish why; the sentence of the lane page, which names the CEPII BACI
+  figure of the pair, is the mark's hover text and its accessible text, never the hover text of the cell alone. A phone's width leaves out the base-year column, with its mark and
+  the footnote. A row of India whose net weights UN Comtrade estimated in part carries a dagger beside the partner's name, with the shares in its hover text and its accessible text. The
   page never adds the partners together: the series of a partner can lack a flow that the reporter keeps confidential, so the rows can add up to less
   than the reporter declares in all, and no total is printed. Under the table, the coverage line is an Atlas calc on the `cover` of the reporter:
   the share of the group's yearly tonnes in CEPII BACI whose importer is a member state and whose exporter is outside the Union, with the group's
@@ -475,8 +478,8 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   robots file of the host first, the listing page once, a HEAD of each file, then the files the cache lacks, one file at a time and at least 3 seconds apart, each ZIP
   streamed into a temporary folder outside the repository, read member by member and deleted as soon as it was read; the free disk is checked before each file.
   The cache and its meta are written after each file, so a load that stops is started again and asks for nothing it already has. The window starts at the first
-  month of the year after the base year of the lane files (a constant of the reader, an assumption of the atlas chosen after the speed of one file was measured
-  through the egress proxy) and runs to the latest month the listing page names; the file of December of the base year is read as well, for its year-to-date
+  month of the year after the base year of the lane files (a constant of the reader, an assumption of the atlas chosen after the time that one file takes to download was
+  measured) and runs to the latest month the listing page names; the file of December of the base year is read as well, for its year-to-date
   fields, and none of its months is kept. The groups read are the output of a rule on the lane files (at least a stated number of main lanes that start in the
   United States, and a code of the group in kilograms or tonnes); a group with a code in another unit is not read, because the
   kilograms and tonnes read would be a part of the group that the atlas cannot measure. For each lane that starts in the United States, and for the twelve
@@ -3861,7 +3864,8 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
 - **The folded table "Latest months, as declared" of a commodity page.** The title is a button that carries `aria-expanded` and
   shows or hides the table; the chips of the reporters are a `role="group"` named "Reporter", each a button with `aria-pressed`;
   the table is a `role="table"` named by the group and the reporter, with a header row and a row of cells for each partner; the
-  line of 24 months and its column header are `aria-hidden`; the change of a row is read with its hidden words; the button that
+  line of 24 months and its column header are `aria-hidden`; the change of a row is read with its hidden words, a count of months with the word "months", a window
+  with no month with its count of none, and a mark with its sentence; the button that
   shows all rows or fewer follows the table, outside it, and carries `aria-expanded`; the name of a partner that is a country is
   a button that opens that country's page, which takes the place of the page that was open, and the browser's Back button
   returns to it with the fold closed.

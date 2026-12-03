@@ -15,6 +15,7 @@ import {
   ESTIMATE,
   EXPORT_DASH,
   MONTHLY_DEFINITION,
+  BAND_FOOTNOTE,
   ROWS_SHOWN,
   arrangeReadings,
   asMonthlyFile,
@@ -42,6 +43,7 @@ import {
   leadOf,
   monthAt,
   monthCount,
+  monthCountShort,
   monthLabel,
   monthNumber,
   noneText,
@@ -65,6 +67,16 @@ import { TimeChart } from './charts/TimeChart';
 import '../styles/monthly-trade.css';
 
 const FOLDER = 'freight/lanes-monthly';
+
+/** The count a row of the table prints under a sum of fewer than twelve months ("7 of 12"); the word "months" is read aloud only, the column's header says what the twelve are. */
+function Count({ n }: { n: number }) {
+  return (
+    <small>
+      {monthCountShort(n)}
+      <span class="sr-only"> months</span>
+    </small>
+  );
+}
 
 /** One figure of the strip with its label above and a line under it; `none` takes the place of a missing figure. */
 function Cell(props: { label: string; value: string | null; sub: string; title?: string; none?: string }) {
@@ -146,7 +158,7 @@ function Sums(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: MonthlyReport
         )}
       </div>
       {weights && <div class="mt-weights muted small">{weights}</div>}
-      {same && s.x != null && <div class="mt-x muted small">{xLine(m.base, name, s.x, est, s.xk != null ? `${fmtFlow(inUnit(s.xk, unit), unit)} ${unit}` : undefined)}</div>}
+      {same && s.x != null && s.xk != null && <div class="mt-x muted small">{xLine(m.base, name, s.x, est, `${fmtFlow(inUnit(s.xk, unit), unit)} ${unit}`)}</div>}
     </>
   );
 }
@@ -343,6 +355,7 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
   const toLabel = monthLabel(rep.to);
   const staleIn12 = staleText(rep.stale, (mo) => monthNumber(mo) > monthNumber(rep.to) - 12 && monthNumber(mo) <= monthNumber(rep.to));
   const marked = shown.some((r) => r.e12 != null || r.eb != null);
+  const compared = shown.some((r) => r.x != null && r.xk != null);
   return (
     <>
       <div class="mt-table" role="table" aria-label={`${label}, ${reporterLabel(rep)}`} style={{ '--bar-color': color }}>
@@ -360,7 +373,8 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
           const baseText = declaredBase(r.base, m.base, r.base.sum == null ? '' : fig(r.base.sum), who, est);
           const weights = estimatedWeights(r.e12, r.eb, m.base);
           const lastTitle = sumTitle(r.last, lastLine(r.last), r.last.sum == null ? '' : fig(r.last.sum), who, `the 12 months to ${toLabel}`, calc, est);
-          const ref = r.xk != null ? `${fmtFlow(inUnit(r.xk, unit), unit)} ${unit}` : undefined;
+          // the comparison with the yearly flows: the series carries both of its figures or neither
+          const compared = r.x != null && r.xk != null ? xLine(m.base, who, r.x, est, `${fmtFlow(inUnit(r.xk, unit), unit)} ${unit}`) : '';
           return (
             <div class="mt-row" role="row" key={`${r.p}`} title={`${name}: ${baseText}`}>
               <span role="cell" class="mt-pn">
@@ -382,12 +396,34 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
                 <TrendLine vals={r.trend} at={r.trend.length - 1} w={56} title={trendTitle(r, unit, est)} />
               </span>
               <span role="cell" class="mt-fig" title={`${lastTitle}${r.last.n > 0 && staleIn12 ? `. ${staleIn12}` : ''}`}>
-                {r.last.sum != null ? fmtFlow(inUnit(r.last.sum, unit), unit, est) : <span class="mt-none">{noneText(est)}</span>}
-                {r.last.n < 12 && <small>{monthCount(r.last.n)}</small>}
+                {r.last.sum != null ? (
+                  fmtFlow(inUnit(r.last.sum, unit), unit, est)
+                ) : (
+                  <span class="mt-none">
+                    {noneText(est)}
+                    <span class="sr-only"> {monthCount(0)}</span>
+                  </span>
+                )}
+                {r.last.n > 0 && r.last.n < 12 && <Count n={r.last.n} />}
               </span>
-              <span role="cell" class="mt-fig mt-c-base" title={`${baseText}${r.x != null ? `. ${xLine(m.base, who, r.x, est, ref)}` : ''}`}>
-                {r.base.sum != null ? fmtFlow(inUnit(r.base.sum, unit), unit, est) : <span class="mt-none">{noneText(est)}</span>}
-                {r.base.n < 12 && <small>{monthCount(r.base.n)}</small>}
+              <span role="cell" class="mt-fig mt-c-base" title={baseText}>
+                <span>
+                  {r.base.sum != null ? (
+                    fmtFlow(inUnit(r.base.sum, unit), unit, est)
+                  ) : (
+                    <span class="mt-none">
+                      {noneText(est)}
+                      <span class="sr-only"> {monthCount(0)}</span>
+                    </span>
+                  )}
+                  {compared && (
+                    <span class="mt-mark" title={compared}>
+                      <span aria-hidden="true">‡</span>
+                      <span class="sr-only">{compared}</span>
+                    </span>
+                  )}
+                </span>
+                {r.base.n > 0 && r.base.n < 12 && <Count n={r.base.n} />}
               </span>
               <span role="cell" class="mt-pct" title={changeTitle(r.last, r.base, `${m.base} as declared`, who)}>
                 {r.change != null ? (
@@ -404,6 +440,7 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
         })}
       </div>
       {marked && <div class="mt-note muted small">† UN Comtrade estimated part of the net weight of the partners marked.</div>}
+      {compared && <div class="mt-note mt-note-band muted small">‡ {BAND_FOOTNOTE}</div>}
       {rows.length > ROWS_SHOWN && (
         // the button sat inside the table, which is 2px wider on each side: the same offset keeps it where it was now that it follows the table
         <div class="lt-foot" style={{ marginTop: '10px', marginInline: '-2px' }}>

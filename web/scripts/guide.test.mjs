@@ -1218,3 +1218,21 @@ test('the check of the monthly blocks fails when a control has no entry: a butto
   // and it passes for the file as it is, with the entry texts replaced by a made text only where a word is the component's own
   assert.deepEqual(monthlyUnnamed(src), []);
 });
+
+test('the Guide says where the line of the months with no quantity and the marks of the table stand, as the component places them', () => {
+  const src = read('../src/components/MonthlyTrade.tsx');
+  const body = (name) => src.slice(src.indexOf(`function ${name}(`), src.indexOf('\n}\n', src.indexOf(`function ${name}(`)));
+  const one = body('MonthlyOne');
+  const two = body('ReadingRow');
+  // one reporter: the line is under the chart and before the strip; two reporters: the line follows the strip of each reporter
+  assert.ok(one.indexOf('<TimeChart') < one.indexOf('mt-gaps') && one.indexOf('mt-gaps') < one.indexOf('<Sums'), 'under the chart, before the strip');
+  assert.ok(two.indexOf('<Sums') < two.indexOf('mt-gaps'), 'under the strip of each reporter');
+  const lane = textOf('page:monthly-lane');
+  assert.match(lane, /named by a line under the chart on a lane declared from one side, and on a lane declared from both sides by a line under the strip of each, which carries the reporter’s name/);
+  // the dagger is beside the partner's name, the double dagger beside the base-year figure
+  const table = textOf('page:monthly-table');
+  assert.match(table, /A dagger beside a partner’s name marks a partner whose net weights UN Comtrade estimated in part/);
+  assert.match(table, /A double dagger beside the base-year figure marks a partner whose base-year figure lies outside the usual range around the CEPII BACI figure of the pair/);
+  const row = src.slice(src.indexOf('<div class="mt-row" role="row"'));
+  assert.ok(row.indexOf('mt-pn') < row.indexOf('>†<') && row.indexOf('>†<') < row.indexOf('mt-c-base') && row.indexOf('mt-c-base') < row.indexOf('>‡<'), 'the dagger in the name cell, the double dagger in the base-year cell');
+});

@@ -3688,11 +3688,21 @@ class TheCensusRun(unittest.TestCase):
 
     def test_the_default_working_folder_is_a_temporary_one_removed_after_the_run(self):
         host = Hosted(self.tmp)
-        before = set(os.listdir(tempfile.gettempdir()))
-        CM.run_live(CM.Cache(), get_text=host.get_text, head=host.head, download=host.download, free=self.free, table=self.table, limit=1, read="2026-12-02")
+        # the folder that the run makes itself is the one looked at: other processes of the machine make folders of the same name in the same place
+        made = []
+        real = tempfile.mkdtemp
+
+        def recording(*args, **kwargs):
+            made.append(real(*args, **kwargs))
+            return made[-1]
+        with mock.patch.object(tempfile, "mkdtemp", recording):
+            CM.run_live(CM.Cache(), get_text=host.get_text, head=host.head, download=host.download, free=self.free, table=self.table, limit=1, read="2026-12-02")
         self.assertTrue(host.zips_seen)
         self.assertTrue(all(not os.path.exists(p) for p in host.zips_seen))
-        self.assertEqual({n for n in os.listdir(tempfile.gettempdir()) if n.startswith("census-")} - before, set())
+        self.assertEqual(len(made), 1, "one working folder, made by the run")
+        self.assertTrue(os.path.basename(made[0]).startswith("census-"))
+        self.assertFalse(os.path.exists(made[0]), "the working folder is gone after the run")
+        self.assertFalse(os.path.realpath(made[0]).startswith(ROOT + os.sep), "the working folder lay outside the repository")
 
     # ----- robots
     def test_the_saved_robots_file_allows_every_planned_request(self):

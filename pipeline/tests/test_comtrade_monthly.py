@@ -401,8 +401,10 @@ class TheSittingKeepsItsPace(unittest.TestCase):
         with self.assertRaises(T.Refused) as cm:
             s.get("270900", ["202401"])
         text = str(cm.exception)
-        self.assertIn("network secret of the owner's cloud environment", text)
+        self.assertIn("the network adds the key of a free account", text)
+        self.assertIn("The script sets no header", text)
         self.assertIn("Nothing more is asked", text)
+        self.assertNotRegex(text, r"(?i)\bowner\b|proxy|secret|cloud|environment", "what the script needs is said as a fact that holds on any machine")
 
     def test_an_answer_that_is_not_json_stops_the_sitting(self):
         s, net = sitting(lambda n, p: Resp(bad_json=True))
@@ -758,7 +760,7 @@ class TheReadingIsByHand(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertEqual(len(net.calls), 1)
         self.assertIn("stopped:", out.getvalue())
-        self.assertIn("network secret", out.getvalue())
+        self.assertIn("the network adds the key of a free account", out.getvalue())
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "c.csv.gz")), "nothing is written when nothing was read")
 
     def test_run_as_a_script_without_by_hand_exits_2_and_without_a_request(self):

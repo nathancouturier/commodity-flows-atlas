@@ -608,8 +608,8 @@ def lpg_density(path=LPG_DENSITY_FILE):
 
 
 # ------------------------------------------------------------------------------------------------------------------ UN Comtrade, India
-# Reporter read: India's imports as UN Comtrade has them (reporter code 699, HS, monthly, by partner), read by hand with the owner's own key
-# (fetch_comtrade.py). Nothing is scheduled; the cache is pipeline/cache/monthly_comtrade.csv.gz.
+# Reporter read: India's imports as UN Comtrade has them (reporter code 699, HS, monthly, by partner), read by hand; a free UN Comtrade account
+# is needed, and its key is kept outside the repository and written in no file (fetch_comtrade.py). Nothing is scheduled; the cache is pipeline/cache/monthly_comtrade.csv.gz.
 #
 #   * comtrade_scope(root): {"in": {group: main lanes that end in India}, "out": {group: reason}, "first": [the groups of "in" whose commodity is in the
 #     energy family, the groups of the fewest codes first]}: the output of a rule on the lane files, not a list. The groups of "first" are read in the first

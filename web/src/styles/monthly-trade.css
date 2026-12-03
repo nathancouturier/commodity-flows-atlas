@@ -75,6 +75,10 @@ button.mt-name:hover {
 .mt-note {
   margin-top: 8px;
 }
+/* the two footnotes of a table follow each other closely */
+.mt-note + .mt-note {
+  margin-top: 4px;
+}
 .mt-disclaimer {
   margin-top: 4px;
 }
@@ -131,7 +135,7 @@ button.mt-name:hover {
   overflow-wrap: anywhere;
   line-height: 1.2;
 }
-/* the dagger of a partner whose weights UN Comtrade estimated in part */
+/* the dagger of a partner whose weights UN Comtrade estimated in part, and the double dagger of a base-year figure outside the band of the comparison */
 .mt-mark {
   margin-left: 3px;
   color: var(--ink-2);
@@ -184,6 +188,10 @@ button.mt-pb:hover {
     grid-template-columns: minmax(0, 1fr) 56px 56px 62px;
   }
   .mt-c-base {
+    display: none;
+  }
+  /* the double dagger stands in the base-year column: without the column the footnote has no mark to explain */
+  .mt-note-band {
     display: none;
   }
 }

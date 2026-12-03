@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { asMonthlyFile, EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, NONE_RECORDED, ROWS_SHOWN, baseLine, baseYear, blocReporters, changePct, changeTitle, comtradeCredit, coverText, coverTitle, declaredBase, domesticClause, enough, estimatedWeights, gapRanges, gapText, inUnit, last12, lastLine, laneSeries, arrangeReadings, chartSpan, declaredBy, monthCount, noneText, nullGaps, orderRows, sumTitle, twoNote, windowChange, windowSum, monthAt, monthLabel, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
+import { BAND_FOOTNOTE, asMonthlyFile, EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, NONE_RECORDED, ROWS_SHOWN, baseLine, baseYear, blocReporters, changePct, changeTitle, comtradeCredit, coverText, coverTitle, declaredBase, domesticClause, enough, estimatedWeights, gapRanges, gapText, inUnit, last12, lastLine, laneSeries, arrangeReadings, chartSpan, declaredBy, monthCount, monthCountShort, noneText, nullGaps, orderRows, sumTitle, twoNote, windowChange, windowSum, monthAt, monthLabel, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
 import { ESTIMATE, readByHand, sourceNote, volumeLine, volumeNote, volumeTitle } from '../src/lib/monthlyTrade.ts';
 import { fmtFlow, sig2 } from '../src/lib/figureText.ts';
@@ -193,7 +193,7 @@ test('the change is the last twelve months against the base year, each the sum o
   assert.equal(windowChange(w(12, 100), w(0, null)), null);
   assert.equal(windowChange(w(12, 100), w(12, 0)), null);
   assert.equal(windowChange(w(12, 0), w(12, 100)), -100);
-  // the old rule printed no change below twelve months of the last twelve: this one does
+  // a change is printed when the last twelve months hold fewer than twelve months of figures
   assert.notEqual(windowChange(w(11, 99), w(12, 100)), null);
 });
 
@@ -474,43 +474,68 @@ test('the stylesheet uses the site\'s tokens: no font size or colour of its own 
 const EU27 = ['AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE'];
 
 test('the line of a ratio to the yearly flow says what it is, prints x as the file gives it and claims no cause', () => {
-  const line = xLine(2031, 'Netherlands', 1.5);
-  assert.equal(line, 'The 2031 figure declared by Netherlands is 1.5 times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.');
-  assert.equal(xLine(2031, 'Spain', 0.62), 'The 2031 figure declared by Spain is 0.62 times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.');
-  assert.deepEqual(breaks(xLine('base', 'Spain', 'ratio')), [], 'the words, with the figures of the file put aside');
+  const line = xLine(2031, 'Netherlands', 1.5, false, '3.1 Mt');
+  assert.equal(line, "The 2031 figure declared by Netherlands is 1.5 times the 3.1 Mt that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.");
+  assert.equal(xLine(2031, 'Spain', 0.62, false, '40 kt'), "The 2031 figure declared by Spain is 0.62 times the 40 kt that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.");
+  assert.deepEqual(breaks(xLine('base', 'Spain', 'ratio', false, 'figure'), { digits: false }), [], 'the words, with the figures of the file put aside');
   // the figure of a volume that the atlas converted is not a figure the reporter declared: the line says what the reporter declared (the volume)
-  assert.equal(xLine(2031, 'United States', 5.5, true), 'The 2031 figure that the atlas estimates from the volume declared by United States is 5.5 times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.');
-  assert.equal(xLine(2031, 'Spain', 0.62, false), xLine(2031, 'Spain', 0.62));
-  assert.deepEqual(breaks(xLine('base', 'United States', 'ratio', true)), [], 'the words of the estimate, with the figures of the file put aside');
-  assert.equal((component.match(/xLine\(m\.base, \w+, \w+\.x, est, /g) ?? []).length, 2, 'the two places that print the line (the strip, the title of a table row) pass est and the figure of the pair');
+  assert.equal(xLine(2031, 'United States', 5.5, true, '0.7 Mt'), "The 2031 figure that the atlas estimates from the volume declared by United States is 5.5 times the 0.7 Mt that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.");
+  assert.deepEqual(breaks(xLine('base', 'United States', 'ratio', true, 'figure'), { digits: false }), [], 'the words of the estimate, with the figures of the file put aside');
+  assert.equal((component.match(/xLine\(m\.base, \w+, \w+\.x, est, /g) ?? []).length, 2, 'the two places that print the line (the strip, the mark of a table row) pass est and the figure of the pair');
   assert.ok(!/because|due to|caused|reflects|re-export|transship|mirror/i.test(line), 'no cause is claimed');
   assert.ok(!/\b(see|click|choose|note)\b/i.test(line), 'nothing to do');
   const xFn = lib.slice(lib.indexOf('export function xLine'));
   assert.ok(!/toFixed|toLocaleString|Math\.round/.test(xFn.slice(0, xFn.indexOf('\n}\n'))), 'x is not reformatted');
 });
 
-test('the line names the CEPII BACI figure of the pair when the file gives it (xk), says what it said before when it does not, and a figure alone prints no line', () => {
+test('the line names the CEPII BACI figure of the pair (xk) in one sentence; a series prints it only with both x and xk, and a figure alone prints no line', () => {
   // x and xk arrive together: the sentence names the figure, in the unit of the page, and says "the atlas's extract"
   assert.equal(xLine(2024, 'France', 4.32, false, '728 kt'), "The 2024 figure declared by France is 4.32 times the 728 kt that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.");
   assert.equal(xLine(2024, 'United States', 4.32, true, '0.7 Mt'), "The 2024 figure that the atlas estimates from the volume declared by United States is 4.32 times the 0.7 Mt that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.");
   assert.deepEqual(breaks(xLine('base', 'France', 'ratio', false, 'figure'), { digits: false }), []);
-  // x without xk (the files of today): the sentence of before, with no figure of the pair
-  assert.equal(xLine(2024, 'France', 4.32, false, undefined), xLine(2024, 'France', 4.32));
-  assert.ok(!/ that CEPII BACI has /.test(xLine(2024, 'France', 4.32)));
-  // xk without x: the line is printed only for a series with x, and xk is read only inside that line
-  assert.match(component, /\{same && s\.x != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x, est, s\.xk != null \? `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}` : undefined\)\}<\/div>\}/);
-  assert.equal([...component.matchAll(/\bs\.xk\b/g)].length, 2, 'xk is read twice, in the guard and in the figure, both inside the line of x');
+  // the module has one sentence: no other wording of the comparison, and no figure of the pair left out of it
+  assert.ok(!/raw extract/.test(lib), 'one comparison sentence');
+  assert.equal([...lib.matchAll(/the atlas's extract, all modes/g)].length, 1, 'one comparison sentence');
+  assert.match(lib, /export function xLine\(base: number, reporter: string, x: number, estimate: boolean, ref: string\): string/, 'the figure of the pair is not optional');
+  // x or xk alone: the strip prints the line only for a series with both, and the table marks a row only for a series with both
+  assert.match(component, /\{same && s\.x != null && s\.xk != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x, est, `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}`\)\}<\/div>\}/);
+  assert.match(component, /const compared = r\.x != null && r\.xk != null \? xLine\(m\.base, who, r\.x, est, `\$\{fmtFlow\(inUnit\(r\.xk, unit\), unit\)\} \$\{unit\}`\) : '';/);
+  assert.equal([...component.matchAll(/\b[rs]\.xk\b/g)].length, 5, 'xk is read in the guard and in the figure, in the strip and in the row, and where the table decides on its footnote, nowhere else');
+  assert.match(component, /const compared = shown\.some\(\(r\) => r\.x != null && r\.xk != null\);/);
   // the figure of the pair is printed as a figure of the page's unit, never as an estimate (it is the extract's, not the atlas's)
   assert.ok(!/fmtFlow\(inUnit\([rs]\.xk, unit\), unit, est\)/.test(component));
 });
 
 test('the block prints the line for a series that carries x, after the strip and before the note, and for no other', () => {
-  assert.match(component, /\{same && s\.x != null && <div class="mt-x muted small">/);
+  assert.match(component, /\{same && s\.x != null && s\.xk != null && <div class="mt-x muted small">/);
   assert.ok(component.indexOf('mt-strip') < component.indexOf('mt-x') && component.indexOf('mt-x') < component.indexOf('mt-note'), 'the order');
   assert.match(stylesheet, /\.mt-x\b/);
-  // no other place of the block mentions the ratio, and it is read from the series only: the block of one reporter and the row of each reporter of a lane of two (twice each: the guard and the line)
+  // no other place of the block mentions the ratio, and it is read from the series only: the block of one reporter and the row of each reporter of a lane of two (twice: the guard and the line)
   assert.equal([...component.matchAll(/\bs\.x\b/g)].length, 2, 'the guard and the ratio, once, in the strip that the block of one reporter and each row of a lane of two share');
   assert.ok(!/lane\.flow\.v|lane\.hist/.test(component), 'the BACI figure of the lane is not read to make the ratio');
+});
+
+test('a row of the table whose series has x and xk carries a visible double dagger beside its base-year figure, with the whole sentence as the mark\'s title and screen-reader text, and the table has one footnote that states the fact without the row\'s figures', () => {
+  assert.equal(BAND_FOOTNOTE, 'The figure declared for the base year lies outside the usual range around the CEPII BACI figure of the pair; the atlas does not establish why.');
+  assert.deepEqual(breaks(BAND_FOOTNOTE, { digits: false }), []);
+  assert.ok(!/\d/.test(BAND_FOOTNOTE), 'the footnote holds none of the row\'s figures');
+  assert.ok(!/because|due to|caused|reflects|re-export|transship|mirror/i.test(BAND_FOOTNOTE), 'no cause is claimed');
+  // the footnote is the module's constant, printed once, after the mark it explains and only when a shown row has the mark
+  assert.equal((component.match(/BAND_FOOTNOTE/g) ?? []).length, 2, 'the import and the one place that prints it');
+  assert.match(component, /const compared = shown\.some\(\(r\) => r\.x != null && r\.xk != null\);/);
+  assert.match(component, /\{compared && <div class="mt-note mt-note-band muted small">‡ \{BAND_FOOTNOTE\}<\/div>\}/);
+  assert.ok(component.indexOf('† UN Comtrade estimated part') < component.indexOf('‡ {BAND_FOOTNOTE}'), 'the two footnotes in the order of their marks');
+  // the mark: visible, beside the figure of the base year, with the sentence as its title and as text for a screen reader; the title of the cell does not hold the sentence
+  assert.match(component, /<span class="mt-mark" title=\{compared\}>\s*<span aria-hidden="true">‡<\/span>\s*<span class="sr-only">\{compared\}<\/span>/);
+  assert.match(component, /<span role="cell" class="mt-fig mt-c-base" title=\{baseText\}>/);
+  // the real files: rows with the mark exist, in the table of a bloc, and each has the figure of the pair the sentence names
+  const marked = rows.filter(({ s, rep }) => s.x !== undefined && rep.name != null && rep.cover != null);
+  assert.ok(marked.length > 0, 'the real files hold a row of a bloc with x');
+  for (const { g, s } of marked) assert.ok(isNum(s.xk), `${g} ${s.r} ${s.p}: x comes with xk`);
+  // the sentence of a row, as the table prints it, is the one of the lane block
+  assert.equal(xLine(2024, 'India', 0.96, false, '21.4 Mt'), "The 2024 figure declared by India is 0.96 times the 21.4 Mt that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.");
+  // the stylesheet: the footnote goes with the column of the mark below a phone's width
+  assert.match(stylesheet, /@media \(max-width: 480px\)\s*\{[^@]*\.mt-c-base\s*\{\s*display: none;\s*\}\s*[^@]*\.mt-note-band\s*\{\s*display: none;/);
 });
 
 test('every x of the real files is a number above zero with two decimals, on a series with each month of the base year', () => {
@@ -526,32 +551,59 @@ test('every x of the real files is a number above zero with two decimals, on a s
   }
 });
 
-test('the x of a series is the declared base-year sum over the raw CEPII BACI sum of its pair, read here from the extract', () => {
+test('the x of a series is the declared base-year sum over the raw CEPII BACI sum of its pair, read here from the extract; a pair is tested when its larger side reaches 500 kt and x is written where the ratio lies outside the band', () => {
   const withX = rows.filter(({ s }) => s.x !== undefined);
   const want = new Set(withX.map(({ g }) => g));
+  // the code that the extract gives to Taiwan is read as Taiwan, and the destination of the pairs of S19_UNSPECIFIED as "Asia, not specified": both tables are read from clean.py
+  const clean = read(repo, 'pipeline', 'trade', 'clean.py');
+  const fix = Object.fromEntries([...clean.match(/^CODE_FIX = \{([^}]*)\}/m)[1].matchAll(/"(\w+)": "(\w+)"/g)].map((m) => [m[1], m[2]]));
+  const unspecified = new Map([...clean.match(/^S19_UNSPECIFIED = \{([^}]*)\}/m)[1].matchAll(/\("([\w-]+)", "(\w+)"\): (\d+)/g)].map((m) => [`${m[1]}|${m[2]}`, Number(m[3])]));
+  assert.ok(Object.keys(fix).length > 0 && unspecified.size > 0, 'the two tables of clean.py are read');
   const lines = zlib.gunzipSync(fs.readFileSync(path.join(repo, 'pipeline', 'cache', 'baci_flows.csv.gz'))).toString('utf8').split('\n');
   const col = Object.fromEntries(lines[0].split(',').map((n, i) => [n, i]));
   const yearly = new Map();
   for (const line of lines.slice(1)) {
     const c = line.split(',');
     if (!want.has(c[col.group]) || !c[col.t]) continue;
-    const k = `${c[col.group]}|${c[col.year]}|${c[col.o]}|${c[col.d]}`;
+    const from = unspecified.get(`${c[col.group]}|${c[col.o]}`);
+    const to = c[col.d] in fix && from !== undefined && Number(c[col.year]) >= from ? 'XAS' : (fix[c[col.d]] ?? c[col.d]);
+    const k = `${c[col.group]}|${c[col.year]}|${fix[c[col.o]] ?? c[col.o]}|${to}`;
     yearly.set(k, (yearly.get(k) ?? 0) + Number(c[col.t]) / 1000);
   }
+  // the band of each source and the pairs outside it, as the builder's comparison file holds them: the Bureau's two flows share one band
+  const checks = json(repo, 'pipeline', 'cache', 'monthly_trade_checks.json');
+  const bandOf = (rep) => (rep.s === 'comtrade-monthly' ? checks.comtrade : rep.s === 'census-trade-monthly' ? (rep.f === 'X' ? checks.census : checks.census_imports) : checks).band;
   let checked = 0;
-  for (const { g, f, s } of withX) {
+  for (const { g, f, s, rep } of withX) {
     const dest = s.r === 'EU27' ? EU27 : [s.r];
     // an import is the reporter's as destination, an export as origin
     const raw = s.f === 'X' ? yearly.get(`${g}|${f.base}|${s.r}|${s.p}`) ?? 0 : sum(dest.map((d) => yearly.get(`${g}|${f.base}|${s.p}|${d}`) ?? 0));
     const declared = baseYear(s, f.from, f.base).sum;
-    // a ratio is written where the larger of the two sides is 500 kt or more (before, where the CEPII BACI side was); xk, when there, is that side
-    assert.ok(s.xk === undefined ? raw >= 500 : Math.max(raw, declared) >= 500, `${g} ${s.r} ${s.p}: the pairs of the comparison are those of 500 kt or more`);
-    if (s.xk !== undefined) assert.ok(Math.abs(s.xk - raw) <= 0.05 + 1e-9, `${g} ${s.r} ${s.p}: xk ${s.xk} against ${raw}`);
+    // a ratio is written where the larger of the two sides reaches 500 kt; xk is the CEPII BACI side, in thousand tonnes with one decimal
+    assert.ok(Math.max(raw, declared) >= 500, `${g} ${s.r} ${s.p}: the pairs of the comparison are those whose larger side is 500 kt or more`);
+    assert.ok(isNum(s.xk) && Math.abs(s.xk - raw) <= 0.05 + 1e-9, `${g} ${s.r} ${s.p}: xk ${s.xk} against ${raw}`);
+    // the pair is one that the builder lists outside the band of its source, with the same ratio and the same CEPII BACI figure
+    const band = bandOf(rep);
+    const listed = band.pairs_outside.find((p) => p.group === g && p.r === s.r && p.p === s.p);
+    assert.ok(listed, `${g} ${s.r} ${s.p}: listed outside the band of its source`);
+    assert.ok(listed.ratio < band.lo || listed.ratio > band.hi, `${g} ${s.r} ${s.p}: the ratio ${listed.ratio} lies outside ${band.lo} to ${band.hi}`);
+    assert.ok(Math.abs(s.x - listed.ratio) <= 0.005 + 1e-9 && Math.abs(s.xk - listed.baci_kt) <= 0.05 + 1e-9, `${g} ${s.r} ${s.p}: x and xk are the listed ratio and figure`);
     // the months of the file are rounded to the decimals of the file: twelve months, half a unit each (the sum of a year the file gives is one rounding)
     assert.ok(Math.abs(s.x - declared / raw) <= 0.005 + ((s.b === undefined ? 12 : 1) * 0.5 * 10 ** -f.dec) / raw, `${g} ${s.r} ${s.p}: x ${s.x} against ${declared / raw}`);
     checked++;
   }
   assert.ok(checked > 0);
+  // and the other way: a pair that the builder lists outside its band and that has a series in the files carries x
+  let listedWithSeries = 0;
+  for (const [band, flow] of [[checks.band, 'M'], [checks.census.band, 'X'], [checks.census_imports.band, 'M'], [checks.comtrade.band, 'M']]) {
+    for (const p of band.pairs_outside) {
+      const hit = rows.find(({ g, s }) => g === p.group && s.r === p.r && s.f === flow && s.p === p.p);
+      if (!hit) continue;
+      listedWithSeries++;
+      assert.ok(hit.s.x !== undefined, `${p.group} ${p.r} ${p.p}: outside the band, and no x`);
+    }
+  }
+  assert.ok(listedWithSeries > 0 && listedWithSeries >= withX.length - 5, 'most pairs outside the band have a series');
 });
 
 // ---- the commodity page's folded table "Latest months, as declared"
@@ -727,7 +779,7 @@ test('the coverage line prints the file\'s cover as a percentage with one decima
     coverText({ name: 'European Union (27)', r: 'EU27', f: 'M', cover: { v: 0.206, y: 2031, tot: 2263.5 } }, 'crude oil', 'Mt'),
     "Pairs whose importer is a member state of the European Union and whose exporter is outside it are 20.6 % of the 2,263.5 Mt of the atlas's yearly flows for crude oil in 2031 (CEPII BACI with the atlas's corrections and estimates). The table gives the declarations of the importers; it covers no other pair.",
   );
-  // the total is the atlas's own yearly flows, which are not what CEPII BACI records: the sentence no longer says that CEPII BACI records it
+  // the total is the atlas's own yearly flows, which are not what CEPII BACI records: the sentence does not say that CEPII BACI records it
   assert.ok(!/that CEPII BACI records/.test(coverText({ r: 'EU27', f: 'M', cover: { v: 0.2, y: 2031, tot: 5 } }, 'x', 'Mt')));
 });
 
@@ -742,7 +794,7 @@ test('the title of the coverage line says the share the line says, as a calculat
   }
   // the component gives the line the title of the function, not a sentence of its own
   assert.match(component, /title=\{coverTitle\(\{ \.\.\.rep, cover \}, lowerName\(name\), m\.unit\)\}/);
-  assert.ok(!/the share of the tonnes of the group in CEPII BACI/.test(component), 'the old title is gone');
+  assert.ok(!/the share of the tonnes of the group in CEPII BACI/.test(component), 'the title of the line is the function\'s, not a sentence of the share of the tonnes in CEPII BACI');
 });
 
 test('the table prints ten rows at first and "Show all (n)" for the rest, as the other monthly tables do', () => {
@@ -1201,7 +1253,7 @@ test('the strip, the readout, the table and the source line of an estimate are d
   assert.equal([...component.matchAll(/none=\{noneText\(est\)\}/g)].length, 2, 'a sum that no month backs says "no figure" for an estimate, in the two cells');
   assert.match(component, /\{\.\.\.\(est \? \{ estimated: x\.map\(\(\) => true\) \} : \{\}\)\}/, 'the readout of the chart is told that every point is an estimate');
   assert.match(component, /readoutFormat=\{\(v\) => fmtFlow\(v, unit, est\)\}/);
-  assert.equal((component.match(/fmtFlow\(inUnit\([^)]*\), unit, est\)/g) ?? []).length >= 4, true, 'every figure printed through fmtFlow carries est');
+  assert.equal((component.match(/fmtFlow\(inUnit\([^)]*\), unit, est\)/g) ?? []).length, 5, 'every figure printed through fmtFlow carries est: the figure helper of the strip and the one of the table, the title of the 24-month line, the two sums of a row');
   // the CEPII BACI figure of a pair (xk) is the extract's, not the reporter's: it is the one figure printed without est
   assert.ok(!/fmtFlow\(inUnit\((?:[^()]|\([^()]*\))*\), unit\)/.test(component.replace(/fmtFlow\(inUnit\([rs]\.xk, unit\), unit\)/g, '')), 'no figure of a reporter is printed without est');
   assert.match(component, /return rep\.est \? <SourcesLine items=\{\[\{ s: 'atlas', y: props\.y \}, \{ s: rep\.s, y: props\.y \}\]\} n=\{props\.n\} \/> : <SourceLine s=\{rep\.s\}/, 'the atlas and the Bureau are credited in the same line');
@@ -1237,7 +1289,7 @@ test('the note of a block never says net mass of a figure that is a volume conve
   assert.ok(!/net mass/.test(estNote[1]), 'the estimate\'s note does not say net mass');
   assert.match(estNote[1], /Not reconciled with the other side's declaration and not added to the CEPII BACI figure of \{lane\.flow\.y\}\./);
   assert.deepEqual(breaks(estNote[1].replace('{lane.flow.y}', 'YEAR').replace(/\s+/g, ' ').trim(), { digits: false }), []);
-  // two readings: the note says so when one of them is an estimate, and is the same sentence as before when none is
+  // two readings: the note says so when one of them is an estimate, and the sentence is the same with the flag off as with no flag
   assert.equal(twoNote(2024, false), twoNote(2024));
   assert.match(twoNote(2024, true), /^Customs statistics of each country, in net mass, except where marked Atlas estimate \(a volume\), and all modes of transport\. Each country declares/);
   assert.deepEqual(breaks(twoNote('base', true), { digits: true }), []);
@@ -1353,18 +1405,19 @@ test('the source note of the United States\' exports says they are domestic expo
   assert.ok(seen > 0, 'the real files hold exports of the United States');
 });
 
-test('the source line of UN Comtrade begins with the words it asks for, then the dataset\'s name as the registry gives it, whether the name carries the clause on the key or not', () => {
-  const now = "UN Comtrade, monthly merchandise trade of India (HS, imports by partner), read with the atlas's own key";
-  const later = 'UN Comtrade, monthly merchandise trade of India (HS, imports by partner)';
-  assert.equal(comtradeCredit(now), 'UN Comtrade. Monthly merchandise trade of India (HS, imports by partner)');
-  assert.equal(comtradeCredit(later), 'UN Comtrade. Monthly merchandise trade of India (HS, imports by partner)');
-  assert.equal(comtradeCredit(now), comtradeCredit(later));
+test('the source line of UN Comtrade begins with the words it asks for, then the dataset\'s name as the registry gives it, all of it', () => {
+  const name = 'UN Comtrade, monthly merchandise trade of India (HS, imports by partner)';
+  assert.equal(comtradeCredit(name), 'UN Comtrade. Monthly merchandise trade of India (HS, imports by partner)');
+  // every word of the registry's name after the credit is printed: nothing of it is cut
+  assert.equal(comtradeCredit(`${name}, with a second clause`), 'UN Comtrade. Monthly merchandise trade of India (HS, imports by partner), with a second clause');
   // the credit alone where the registry has no name that starts so
   for (const name of [undefined, '', 'UN Comtrade', 'Comtrade, monthly trade', 'UN Comtrade, ', 'UN Comtrade,   ']) assert.equal(comtradeCredit(name), 'UN Comtrade.', String(name));
-  // the registry's name as it is in this tree
+  // the registry's name
   const registry = json(repo, 'data', 'sources.json').find((x) => x.id === 'comtrade-monthly');
-  assert.ok(comtradeCredit(registry.name).startsWith('UN Comtrade. Monthly merchandise trade of India (HS, imports by partner)'));
-  assert.ok(!/atlas's own key/.test(comtradeCredit(registry.name)), 'a clause on how the atlas read the dataset is not its name');
+  assert.ok(registry.name.startsWith('UN Comtrade, '), 'the registry\'s name starts with the credit and a comma');
+  assert.equal(comtradeCredit(registry.name), `UN Comtrade. ${registry.name.slice('UN Comtrade, '.length).replace(/^./, (c) => c.toUpperCase())}`);
+  const credit = lib.slice(lib.indexOf('export function comtradeCredit'));
+  assert.equal((credit.slice(0, credit.indexOf('\n}\n')).match(/\.replace\(/g) ?? []).length, 1, 'the module cuts the leading credit only, no clause of the registry\'s name');
   // both blocks end up here for a source of that id: the line is "Source: UN Comtrade." and the rest, linked at the registry's address
   assert.equal((component.match(/<ComtradeLine /g) ?? []).length, 2, 'the block of a lane and the table of a commodity page');
   assert.match(component, /if \(rep\.s === COMTRADE\) return <ComtradeLine rep=\{rep\} y=\{props\.y\} n=\{props\.n\} \/>;/);
@@ -1383,10 +1436,12 @@ test('the words under and in the cells of a sum: twelve months, nine of twelve, 
   const w = (n, last = '2026-09') => ({ n, sum: n ? 1 : null, first: monthAt(last, -11), last });
   assert.equal(lastLine(w(12)), 'Oct 2025 to Sep 2026');
   assert.equal(lastLine(w(9)), '9 of 12 months to Sep 2026');
+  assert.equal(lastLine(w(11)), '11 of 12 months to Sep 2026', 'eleven months are not a whole year');
   assert.equal(lastLine(w(1)), '1 of 12 months to Sep 2026');
   assert.equal(lastLine(w(0)), '0 of 12 months to Sep 2026');
   assert.equal(baseLine(w(12, '2024-12'), 2024), 'Jan to Dec 2024');
   assert.equal(baseLine(w(7, '2024-12'), 2024), '7 of 12 months of 2024');
+  assert.equal(baseLine(w(11, '2024-12'), 2024), '11 of 12 months of 2024', 'eleven months are not a whole year');
   assert.equal(baseLine(w(0, '2024-12'), 2024), '0 of 12 months of 2024');
   // an estimate (a converted volume): the line says so; a partial window says how many months, too
   assert.equal(lastLine(w(12), true), ESTIMATE);
@@ -1399,20 +1454,27 @@ test('the words under and in the cells of a sum: twelve months, nine of twelve, 
   assert.equal(noneText(false), 'none recorded');
   assert.equal(noneText(true), 'no figure', 'a month of an estimate can lack a density: it is not said to be unrecorded');
   assert.equal(monthCount(9), '9 of 12 months');
+  assert.equal(monthCountShort(9), '9 of 12', 'the table prints the count without the word the header supplies');
   // the title of a cell: the figure and the line, then what the atlas did; none recorded says that no sum is shown
   const calc = 'Atlas calc: sum of the monthly figures of France';
   assert.equal(sumTitle(w(12), lastLine(w(12)), '5.1 Mt', 'France', 'the 12 months to Sep 2026', calc), `5.1 Mt, Oct 2025 to Sep 2026. ${calc}`);
   assert.equal(sumTitle(w(9), lastLine(w(9)), '3.8 Mt', 'France', 'the 12 months to Sep 2026', calc), `3.8 Mt, 9 of 12 months to Sep 2026. ${calc}`);
-  assert.equal(sumTitle(w(0), lastLine(w(0)), '', 'France', 'the 12 months to Sep 2026', calc), 'France has no quantity recorded for the 12 months to Sep 2026, so no sum is shown');
-  assert.equal(sumTitle(w(0), lastLine(w(0)), '', 'United States', 'the 12 months of 2024', calc, true), 'United States has no figure for the 12 months of 2024, so no sum is shown');
+  assert.equal(sumTitle(w(11), lastLine(w(11)), '4.9 Mt', 'France', 'the 12 months to Sep 2026', calc), `4.9 Mt, 11 of 12 months to Sep 2026. ${calc}`, 'eleven months are not a whole year');
+  // a window with no month: the count stays in the title (the table prints no count under "none recorded")
+  assert.equal(sumTitle(w(0), lastLine(w(0)), '', 'France', 'the 12 months to Sep 2026', calc), 'France has no quantity recorded for the 12 months to Sep 2026 (0 of 12 months), so no sum is shown');
+  assert.equal(sumTitle(w(0), lastLine(w(0)), '', 'United States', 'the 12 months of 2024', calc, true), 'United States has no figure for the 12 months of 2024 (0 of 12 months), so no sum is shown');
   // the title of the change: both are sums of the months with a quantity recorded; the counts when either is under twelve
   assert.equal(changeTitle(w(12), w(12), '2024', 'France'), 'Atlas calc: the last 12 months against 2024, both sums of the months with a quantity recorded in the monthly figures of France');
   assert.equal(changeTitle(w(9), w(12), '2024', 'France'), 'Atlas calc: the last 12 months against 2024, both sums of the months with a quantity recorded in the monthly figures of France; 9 of 12 months against 12 of 12 months');
+  assert.equal(changeTitle(w(11), w(12), '2024', 'France'), 'Atlas calc: the last 12 months against 2024, both sums of the months with a quantity recorded in the monthly figures of France; 11 of 12 months against 12 of 12 months');
+  assert.equal(changeTitle(w(12), w(11), '2024', 'France'), 'Atlas calc: the last 12 months against 2024, both sums of the months with a quantity recorded in the monthly figures of France; 12 of 12 months against 11 of 12 months');
   assert.equal(changeTitle(w(12), w(7), '2024 as declared', 'France'), 'Atlas calc: the last 12 months against 2024 as declared, both sums of the months with a quantity recorded in the monthly figures of France; 12 of 12 months against 7 of 12 months');
   // the base year of a row, where its column is not in view
   assert.equal(declaredBase(w(12), 2024, '3.2 Mt', 'France'), '2024 as declared 3.2 Mt');
   assert.equal(declaredBase(w(7), 2024, '1.9 Mt', 'France'), '2024 as declared 1.9 Mt, 7 of 12 months');
-  assert.equal(declaredBase(w(0), 2024, '', 'France'), '2024 as declared: France has no quantity recorded for the 12 months of 2024, so no sum is shown');
+  assert.equal(declaredBase(w(11), 2024, '3.0 Mt', 'France'), '2024 as declared 3.0 Mt, 11 of 12 months', 'eleven months are not a whole year');
+  assert.equal(declaredBase(w(0), 2024, '', 'France'), '2024 as declared: France has no quantity recorded for the 12 months of 2024 (0 of 12 months), so no sum is shown');
+  assert.equal(declaredBase(w(0), 2024, '', 'United States', true), '2024 as declared: United States has no figure for the 12 months of 2024 (0 of 12 months), so no sum is shown');
 });
 
 test('the cells of the two blocks are written by the module\'s words, and the cell says "none recorded" with its count where no month backs the sum', () => {
@@ -1420,12 +1482,16 @@ test('the cells of the two blocks are written by the module\'s words, and the ce
   assert.match(component, /value=\{last\.sum == null \? null : fig\(last\.sum\)\} none=\{noneText\(est\)\} sub=\{lastLine\(last, est\)\}/);
   assert.match(component, /value=\{base\.sum == null \? null : fig\(base\.sum\)\} none=\{noneText\(est\)\} sub=\{baseLine\(base, m\.base, est\)\}/);
   assert.match(component, /title=\{changeTitle\(last, base, String\(m\.base\), name\)\}/);
-  // the table: the count of months is visible text under the figure whenever it is under twelve, in both columns
-  assert.match(component, /\{r\.last\.n < 12 && <small>\{monthCount\(r\.last\.n\)\}<\/small>\}/);
-  assert.match(component, /\{r\.base\.n < 12 && <small>\{monthCount\(r\.base\.n\)\}<\/small>\}/);
-  assert.match(component, /<span class="mt-none">\{noneText\(est\)\}<\/span>/);
-  // no sentence of the old rule is left: no sum is withheld for a month with no record
-  assert.ok(!component.includes('gives a figure for'), 'the old words are gone from the block');
+  // the table: from one to eleven months the count is visible text under the figure ("7 of 12", the word "months" read aloud only), in both columns
+  assert.match(component, /\{r\.last\.n > 0 && r\.last\.n < 12 && <Count n=\{r\.last\.n\} \/>\}/);
+  assert.match(component, /\{r\.base\.n > 0 && r\.base\.n < 12 && <Count n=\{r\.base\.n\} \/>\}/);
+  const count = component.slice(component.indexOf('function Count'), component.indexOf('/** One figure of the strip'));
+  assert.match(count, /<small>\s*\{monthCountShort\(n\)\}\s*<span class="sr-only"> months<\/span>\s*<\/small>/);
+  // no month: "none recorded" (or "no figure") with no count line under it; the count is accessible text, and the cell's title holds it as well
+  assert.equal((component.match(/<span class="mt-none">\s*\{noneText\(est\)\}\s*<span class="sr-only"> \{monthCount\(0\)\}<\/span>\s*<\/span>/g) ?? []).length, 2, 'both columns');
+  assert.ok(!/<small>\{monthCount\(/.test(component), 'no visible "of 12 months" under a figure of the table');
+  // no sum is withheld for a month with no record, and no sentence says so
+  assert.ok(!component.includes('gives a figure for'), 'no sentence withholds a sum');
   assert.ok(!lib.includes('gives a figure for'));
   assert.ok(!/\bfigures\(s\.v/.test(component) && !/const figures =/.test(component), 'the local count of figures is gone: the module counts');
   // the months with no figure are told as ranges, by the module, in both blocks

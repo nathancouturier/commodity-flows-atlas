@@ -502,10 +502,14 @@ test('in the two monthly blocks a title is never the only carrier of a figure or
   const [name, trend, last, base, change] = spans;
   assert.match(trend.tag, /aria-hidden="true"/);
   assert.match(name.inner, /\{name\}[^]*<\/button>/);
-  assert.match(last.inner, /\{r\.last\.sum != null \? fmtFlow\(inUnit\(r\.last\.sum, unit\), unit, est\) : <span class="mt-none">\{noneText\(est\)\}<\/span>\}/);
-  assert.match(last.inner, /\{r\.last\.n < 12 && <small>\{monthCount\(r\.last\.n\)\}<\/small>\}/);
-  assert.match(base.inner, /\{r\.base\.sum != null \? fmtFlow\(inUnit\(r\.base\.sum, unit\), unit, est\) : <span class="mt-none">\{noneText\(est\)\}<\/span>\}/);
-  assert.match(base.inner, /\{r\.base\.n < 12 && <small>\{monthCount\(r\.base\.n\)\}<\/small>\}/);
+  // a sum prints its figure; with no month it prints "none recorded" (no figure, for an estimate) and the count "0 of 12 months" for a screen reader; from one to eleven months it prints the count, "7 of 12", with the word "months" for a screen reader
+  const sumText = (w) => new RegExp(`\\{r\\.${w}\\.sum != null \\? \\(\\s*fmtFlow\\(inUnit\\(r\\.${w}\\.sum, unit\\), unit, est\\)\\s*\\) : \\(\\s*<span class="mt-none">\\s*\\{noneText\\(est\\)\\}\\s*<span class="sr-only"> \\{monthCount\\(0\\)\\}</span>\\s*</span>\\s*\\)\\}`);
+  assert.match(last.inner, sumText('last'));
+  assert.match(last.inner, /\{r\.last\.n > 0 && r\.last\.n < 12 && <Count n=\{r\.last\.n\} \/>\}/);
+  assert.match(base.inner, sumText('base'));
+  assert.match(base.inner, /\{r\.base\.n > 0 && r\.base\.n < 12 && <Count n=\{r\.base\.n\} \/>\}/);
+  const count = bodyOf('Count');
+  assert.match(count, /<small>\s*\{monthCountShort\(n\)\}\s*<span class="sr-only"> months<\/span>\s*<\/small>/);
   assert.match(change.inner, /\{signedPct\(r\.change\)\}/);
   assert.match(change.inner, /<span class="mt-none">no figure<\/span>/);
   // no cell that is read has its text only in an attribute: strip the attributes of every tag inside it and some text or expression is left
@@ -516,6 +520,12 @@ test('in the two monthly blocks a title is never the only carrier of a figure or
   // the dagger of a row and the sentence for a screen reader are the same sentence, and the footnote that says what the dagger is is text
   assert.match(table, /<span class="sr-only">\{weights\}<\/span>/);
   assert.match(table, /\{marked && <div class="mt-note muted small">† UN Comtrade estimated part of the net weight of the partners marked\.<\/div>\}/);
+  // the double dagger beside the base-year figure of a row whose pair lies outside the band: the sentence is the mark's title and its screen-reader text, not the title of the cell alone, and the footnote that says what the mark is is text
+  assert.match(base.inner, /\{compared && \(\s*<span class="mt-mark" title=\{compared\}>\s*<span aria-hidden="true">‡<\/span>\s*<span class="sr-only">\{compared\}<\/span>\s*<\/span>\s*\)\}/);
+  assert.match(base.tag, /title=\{baseText\}/, 'the title of the cell holds the base year as declared; the comparison is carried by the mark');
+  assert.doesNotMatch(base.tag, /compared|xLine/, 'the comparison is not the title of the cell');
+  assert.match(table, /\{compared && <div class="mt-note mt-note-band muted small">‡ \{BAND_FOOTNOTE\}<\/div>\}/);
+  assert.match(src('styles/monthly-trade.css'), /@media \(max-width: 480px\)\s*\{[^@]*\.mt-note-band\s*\{\s*display: none;/, 'the footnote goes with the column that holds its mark');
   // the header says the month the window ends in, as text for a screen reader beside its title
   assert.match(table, /<span role="columnheader" title=\{`The 12 months to \$\{toLabel\}`\}>\s*Last 12 months<span class="sr-only"> to \{toLabel\}<\/span>/);
 });

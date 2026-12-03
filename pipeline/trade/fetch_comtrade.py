@@ -2,13 +2,12 @@
 UN Comtrade's monthly imports of India by partner (the Harmonized System, net weight), read by hand into a tracked cache of the atlas's own sums.
 
     .venv/bin/python -I pipeline/trade/fetch_comtrade.py --dry-run [--groups energy|all|GROUP,GROUP]     # the plan: the requests, the pause (asks for nothing)
-    .venv/bin/python -I pipeline/trade/fetch_comtrade.py --by-hand [--groups ...] [--max-requests N]      # a reading, by hand, from the cloud environment
+    .venv/bin/python -I pipeline/trade/fetch_comtrade.py --by-hand [--groups ...] [--max-requests N]      # a reading, by hand, on a machine whose network adds the key
     .venv/bin/python -I pipeline/trade/fetch_comtrade.py --from-file DIR [--read-date YYYY-MM-DD]          # answers already on disk (a test, a rebuild)
 
-Nothing is scheduled and no workflow runs this script. The service needs a key, which is a network secret of the owner's cloud environment: the proxy
-of that environment adds it to every request to comtradeapi.un.org. This script never holds, reads, sets or prints a key (no header of any kind is set,
-and no request header is ever printed), and a run on a machine whose network adds none is refused by the service at the first request (HTTP 401): the
-run stops there, with that message, after that one request. It refuses to run without --by-hand and whenever GITHUB_ACTIONS is set (a job on GitHub
+Nothing is scheduled and no workflow runs this script. The service answers only when the network between the script and the service adds the key of a
+free account to the request. This script never holds, reads, sets or prints a key (no header of any kind is set, and no request header is ever printed),
+and where the network adds none the first request is refused with HTTP 401: the run stops there, with that message, after that one request. It refuses to run without --by-hand and whenever GITHUB_ACTIONS is set (a job on GitHub
 has no key). Every request goes through pipeline/common/fetch.py, which this script never bypasses.
 
 What a sitting asks, one request at a time, MIN_INTERVAL seconds apart, at most MAX_REQUESTS requests in all (the retries count), with the helper's
@@ -136,7 +135,7 @@ def plan(groups, periods, codes_of=MC.comtrade_codes_of, size=PERIODS_PER_REQUES
 
 
 def params_of(code, periods):
-    """The query of one request, in the order the address prints it. No key and no header: the proxy of the environment adds what the service needs."""
+    """The query of one request, in the order the address prints it. No key and no header: the network adds the key that the service needs."""
     return [("reporterCode", REPORTER), ("period", ",".join(periods)), ("cmdCode", code), ("flowCode", FLOW)] + [(k, v) for k, v in FILTERS]
 
 
@@ -298,8 +297,8 @@ class Sitting:
     @staticmethod
     def refusal(status):
         if status == 401:
-            return ("HTTP 401: the service has no key for this request. The key is a network secret of the owner's cloud environment and is added by its proxy; "
-                    "a machine whose network adds none is refused here. Nothing more is asked")
+            return ("HTTP 401: the service has no key for this request. The script sets no header; the service answers only where the network adds the key of a free account, "
+                    "and where none is added the first request is refused. Nothing more is asked")
         return f"HTTP {status}: the service refuses the client; nothing more is asked and nothing is worked around"
 
 
@@ -575,7 +574,7 @@ def main(argv=None):
     ap.add_argument("--raw", default=None)
     args = ap.parse_args(argv)
     if os.environ.get("GITHUB_ACTIONS"):
-        print("refused: this script reads by hand, from the owner's cloud environment; a job on GitHub has no key and never runs it")
+        print("refused: this script reads by hand, on a machine whose network adds the key; a job on GitHub has no key and never runs it")
         return 2
     live = not (args.dry_run or args.from_file)
     if live and not args.by_hand:
