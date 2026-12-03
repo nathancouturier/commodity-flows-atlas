@@ -352,13 +352,15 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   puts their names in the note of the success of `build-customs-monthly`. For a series whose pair lies outside the band, the file
   carries `x`, the declared base-year sum divided by the raw yearly sum of the pair, to two decimals, and the page of the lane prints one line saying
   so, beside the yearly flow and the sum of the same reporter that it already shows.
-- **Revisions and lag.** Eurostat's metadata say that the monthly release is published "around 46 days after the reference month", that "monthly
-  data are generally considered final in October following the reference year" and that "previously published data and estimations are revised
-  accordingly". The reader therefore asks for the whole window each time, and a code read again replaces all its rows: a revised figure replaces
-  the earlier one and is not refused. It refuses an answer of another shape, an empty answer for a code that had rows, a latest month earlier than
-  the cache's, fewer series than the cache holds, and a total that changed by a factor of two or more over the months both readings share (a unit
-  read wrong is a factor of ten or more); a refused code keeps its earlier rows. These thresholds are assumptions of the atlas, not Eurostat's.
-  Each file names the date its cache was read and the dataset's own update date.
+- **Revisions and lag.** Eurostat's metadata page says of the monthly news release on international trade in goods, not of the dataset, that it is
+  published "around 46 days after the reference month"; the atlas's reading of the dataset on 2 December 2026 held September 2026 as its latest month
+  (August 2026 for some codes) and gave 13 November 2026 as the dataset's own update date. The same page says that "monthly data are generally
+  considered final in October following the reference year" and that "previously published data and estimations are revised accordingly". The reader
+  therefore asks for the whole window each time, and a code read again replaces all its rows: a revised figure replaces the earlier one and is not
+  refused. It refuses an answer of another shape, an empty answer for a code that had rows, a latest month earlier than the cache's, fewer series than
+  the cache holds, and a total that changed by a factor of two or more over the months both readings share (a unit read wrong is a factor of ten or
+  more); a refused code keeps its earlier rows. These thresholds are assumptions of the atlas, not Eurostat's. Each file names the date its cache was
+  read and the dataset's own update date.
 - **Schedule and checks.** The reading is a step of the monthly job of the annual sources, which runs on the 15th of each month; a month that
   Eurostat publishes after the run is read at the next one, so the latest month on the site is behind the publisher's by a month or two. The step
   asks for each code once, slowly, and checks each answer before it replaces the rows of its code: the shape of the answer, that a code that had
@@ -376,14 +378,25 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is
   authorised provided the source is acknowledged." and "When reuse involves translations of publications or modifications to the data or text, this
   must be stated clearly to the end user of the information. A disclaimer regarding the non-responsibility of Eurostat shall be included." The atlas
-  converts the unit and sums months and codes, which is a modification: "Eurostat is not responsible for the figures as converted and summed by
-  the atlas." A customised version of a dataset is cited in the form the page gives, "Source: [Eurostat dataset datacode link], [access date]". The
-  page excludes from commercial reuse data for countries other than the member states of the Union and of the European Free Trade Association and
-  the acceding and candidate countries ("Examples are data for the United States of America, Japan or China."): the series here are declarations
-  of member states in which a non-European country is only the partner, and the atlas reads the exception as concerning those countries' own
-  statistics. The page's Austrian exception ("it is not allowed to sell export/import declared by Austria") concerns the Combined Nomenclature at
-  eight digits and selling: the atlas reads six-digit codes and sells nothing. No page read settles the terms for a table by partner as a whole, so no
-  file of these series is offered. This reading is a choice made without the owner, listed in PROGRESS.md.
+  converts the unit and sums months and codes, which is a modification: "Eurostat is not responsible for the figures as converted and summed by the
+  atlas." A customised version of a dataset is cited in the form the page gives, "Source: [Eurostat dataset datacode link], [access date]"; the
+  address of the source line is the metadata page of the dataset, because the dataset's own page could not be read. The page excludes from commercial
+  reuse data for countries other than the member states of the Union and of the European Free Trade Association and the acceding and candidate
+  countries ("Examples are data for the United States of America, Japan or China."): the series here are declarations of member states in which a
+  non-European country is only the partner, and the atlas reads the exception as concerning those countries' own statistics. The page's Austrian
+  exception ("it is not allowed to sell export/import declared by Austria (concerning the above named commodity classifications)") concerns the
+  Combined Nomenclature at eight digits and selling: the atlas reads six-digit codes and sells nothing. The repository keeps Eurostat's answers by
+  month, reporter, product code and partner as received, in hundreds of kilograms, as the working file of the monthly reading
+  (pipeline/cache/monthly_comext.csv.gz, with the source written in pipeline/cache/monthly_comext_meta.json), with the source acknowledged, and the
+  lane files that the pages read (data/freight/lanes-monthly, the atlas's own sums in thousands of tonnes). The working file leaves out the aggregates
+  of Eurostat's partner dimension, the partners the atlas cannot name and the series under a small floor (MIN_KT_KEPT in
+  pipeline/trade/monthly_codes.py) that no lane of the atlas uses. The site offers no download, CSV or static page of these answers. The source is
+  written beside the file, in the field `source` of `pipeline/cache/monthly_comext_meta.json`, in the form the notice gives, and the dates of access
+  are in the field `read` of the same file. The owner decided on 3 December 2026 that the repository keeps Eurostat's answers as received, with the
+  source acknowledged. That the page's exceptions do not concern these series (the data of other countries, because a non-European country is only the
+  partner in these declarations of member states; Austria's data at the eight digits of the Combined Nomenclature, because the atlas reads six-digit
+  codes and sells nothing) is the atlas's own reading of the notice, not Eurostat's. Whether a table by partner as a whole may be offered as a file is
+  not settled by the page. Terms to be confirmed. The reading of the exceptions is a choice made without the owner, listed in PROGRESS.md.
 - **US Census Bureau, monthly files.** The exports of the United States are read from the Bureau's monthly files of merchandise exports, one ZIP for
   each month, which need no key: a record is a Schedule B code of ten digits, a country of destination, a customs district and a month, with a
   quantity in the unit of the code. It is a second reporter of the layer, beside the member states of the Union: a series is what the United States
@@ -418,8 +431,7 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   sentence of its data products page. No page of the foreign-trade section that was read names a licence for the trade files, and the Bureau's
   question-and-answer site could not be reached, so the terms are not settled: the atlas reads the statement as concerning estimates made from the data,
   which its monthly sums are, cites the Bureau as the source of the original data, says that the sums and the conversions are its own, and offers
-  no download of the values, which are served to draw the charts; the repository keeps a cache of the monthly sums by group, country and month, never
-  the rows of the files. Not endorsed or certified by the Census Bureau. This reading is a choice made without the owner, listed in PROGRESS.md.
+  no download of the values, which are served to draw the charts. The cache that the repository keeps holds the atlas's own sums of the Bureau's files and no record of them: kilograms by group, country and month, and by group and country for the base year (from the file of December); for crude oil, liquefied natural gas and liquefied petroleum gas, which the Bureau gives in barrels and cubic metres, the quantity in the file's own unit by group, ten-digit code, country and month, with the weight and quantity of the vessel rows by code in the meta of each file; the atlas adds the records over the customs districts, and no value in dollars is kept. Not endorsed or certified by the Census Bureau. This reading is a choice made without the owner, listed in PROGRESS.md.
 - **The first load and the window.** The exports are read for the first time by hand, in sittings, with `pipeline/trade/fetch_census_monthly.py --load`: the
   robots file of the host first, the listing page once, a HEAD of each file, then the files the cache lacks, one file at a time and at least 3 seconds apart, each ZIP
   streamed into a temporary folder outside the repository, read member by member and deleted as soon as it was read; the free disk is checked before each file.
@@ -501,11 +513,10 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   ends where its own file does, and the job names the older of the two latest months as the latest month of the source. This reading is a choice made without the
   owner, listed in PROGRESS.md.
 - **UN Comtrade, India.** India is a reporter of the layer as the importer, read from UN Comtrade (monthly, HS, reporter 699, imports) and not from a file that
-  anything refreshes: the owner created a free UN Comtrade account, its key is a network secret of the owner's cloud environment that the environment's proxy adds
-  to the requests, and no script, file, log or command of the repository holds, reads or prints it (a test searches the repository and the caches for it). A job on
-  GitHub has no such key, so **nothing is scheduled**: `pipeline/trade/fetch_comtrade.py` refuses to run without `--by-hand` and refuses to run when `GITHUB_ACTIONS`
+  anything refreshes: a free UN Comtrade account is needed for a reading by hand; the key is kept outside the repository and written in no file (a test searches
+  the repository and the caches for it). A job on GitHub has no such key, so **nothing is scheduled**: `pipeline/trade/fetch_comtrade.py` refuses to run without `--by-hand` and refuses to run when `GITHUB_ACTIONS`
   is set, makes a capped number of requests in a sitting (`MAX_REQUESTS` in the reader, which `--max-requests` can lower and never raise), one at a time and at least ten seconds apart, and stops at the first refusal (401, 403, 429) or answer that is not
-  JSON. A run on a machine whose network adds no key is refused by the service at its first request and stops there with a message. The page says so on every
+  JSON. A run with no key is refused by the service at its first request and stops there with a message. The page says so on every
   India block: the source line reads "read by hand on" and the day of the reading, and the About window's Data freshness tab shows nothing for it. **What is
   read.** The address asks for India's monthly imports of one code, all partners, twelve months at a time, with `partner2Code=0`, `motCode=0` and `customsCode=C00`
   (the total over countries of consignment, over every mode of transport and over every customs procedure); the first answer of a sitting shows whether the
@@ -529,16 +540,51 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   twelve months has a figure, is compared with the raw yearly CEPII BACI sum of the same side, with a band of its own derived from the ratios of India's own pairs,
   never the bands of Eurostat or of the Census; a group outside it carries the reason of its row in `monthly_codes.EXCEPTIONS` under the source `comtrade`, or the general statement for its side of the band, which states what
   was read and does not establish why. Many pairs sit at a ratio of one; the atlas does not establish why. The comparison file `pipeline/cache/monthly_trade_checks.json`
-  holds the figures under `comtrade`; none is typed here. **What it does not cover.** China publishes no month after the end of the base year in UN Comtrade (the availability list of
-  reporter 156 ends there), so no lane to China has a block; Japan, Korea, Canada, Australia and the other importers are not read. **The lag.** The latest month on
-  the site is the one of the last reading by hand, and the list of availability gives the day each month was released (the release comes about two months after the month). The block draws India's imports as one declaration, as a lane that ends in
+  holds the figures under `comtrade`; none is typed here. **What it does not cover.** The atlas reads India alone: it holds no availability list for China, Japan, Korea, Canada, Australia or any other
+  importer and reads none, so no lane to those countries has a block. **The lag.** The latest month on the site is the one of the last reading by hand, and the list of
+  availability saved at that reading gives the day each month was released (`released` in `pipeline/cache/monthly_comtrade_meta.json`): the list read on 3 December 2026 gives
+  28 July 2026 for April 2026, 20 August 2026 for May and June, 18 September 2026 for July and 30 October 2026 for August, so the latest months were released between 18 September
+  and 30 October 2026, and the list shows that the earlier months came in no fixed order (the months of July and August 2025 were released on 10 February 2026). The block draws India's imports as one declaration, as a lane that ends in
   the United States does, with the source line "Source: UN Comtrade", the month, the day it was read by hand and "net weight of the declarations of India, summed by
-  the atlas"; Eurostat's disclaimer stands under Eurostat's figures only. **Terms.** The registry entry `comtrade-monthly` quotes the pages of UN Comtrade (the page on
-  re-dissemination and the page "Read me first") with the day they were read, says that the licence agreement itself was not read (it answered 403) and that the pages
-  on the subscription plans answered 500, and is "not settled" (terms to be confirmed): no file, no download and no CSV of these figures is offered. The atlas reads the page's
-  sentence on "limited amounts of UN Comtrade data in a few tables, graphs, visualization" as covering a chart and a short table on a lane page; that reading is the atlas's,
-  not UN Comtrade's, and the page gives an address for inquiries about re-dissemination, to which the owner may write for an answer in writing. This reading is a choice made
-  without the owner, listed in PROGRESS.md.
+  the atlas"; Eurostat's disclaimer stands under Eurostat's figures only. **Terms.** The registry entry `comtrade-monthly` holds the statement below, as `NOTICE.md` does. UN Comtrade's licence agreement
+  (https://comtrade.un.org/en/license-agreement) was read on 3 December 2026 by a person logged in with a free account; the atlas's own requests to
+  its page had been refused, and the page prints no date of revision. Section 5 of the agreement says: "Except as may otherwise be expressly permitted
+  by applicable law, any copying, automated browsing or downloading, redistribution, publication, or commercial exploitation of any material contained
+  on or otherwise made available to you on United Nations COMTRADE is strictly prohibited without the prior written permission of the United
+  Nations."; the page directs requests for permission to "The Director of the United Nations Statistics Division". Section 11 counts the United
+  Nations' policies on the use of UN Comtrade as part of the agreement: "This Usage Agreement, the standard Terms of Use for United Nations Web Sites,
+  and any United Nations policies, including those of the United Nations Department of Economic and Social Affairs and United Nations Publications,
+  relating to your operation of United Nations COMTRADE constitute the entire agreement and understanding between the United Nations and you with
+  respect to the subject matter hereof, and supersede all previous written or oral agreements with respect to such subject matter." UN Comtrade's page
+  "Read me first" says that the data may not be re-disseminated without prior written consent "subject to the clarification at Policy on use and
+  re-dissemination", and its page on re-dissemination says for which uses "permission is not required" (both are quoted below). The page on
+  re-dissemination (https://uncomtrade.org/docs/re-dissemination-of-data/, read in full on 1 December 2026) says "The license to distribute is not
+  applied, and permission is not required for the following use cases: Publication of limited amounts of UN Comtrade data in a few tables, graphs,
+  visualization in printed or digital platform, regardless for profit or not-for-profit purposes"; the page "Read me first"
+  (https://uncomtrade.org/docs/read-me-first-disclaimer/) says that the data "may not be re-disseminated in any form without prior written consent of
+  the United Nations Statistics Division subject to the clarification at Policy on use and re-dissemination". The United Nations' general terms of use
+  (https://www.un.org/en/about-us/terms-of-use), which the agreement says apply in addition, were read on 3 December 2026 by a person, and the page
+  prints no date; clause (a) says: "The United Nations grants permission to Users to visit the Site and to download and copy the information,
+  documents and materials (collectively, “Materials”) from the Site for the User’s personal, non-commercial use, without any right to resell or
+  redistribute them or to compile or create derivative works therefrom, subject to the terms and conditions outlined below, and also subject to more
+  specific restrictions that may apply to specific Material within this Site." Neither the licence agreement nor the United Nations' general terms of
+  use permits a publication; the only text read that says a use like the atlas's needs no permission is UN Comtrade's page on use and
+  re-dissemination, and that this policy governs UN Comtrade's data (through section 11 of the agreement) is the atlas's reading, not UN Comtrade's.
+  The atlas reads the page on re-dissemination as covering a chart and a short table on a lane page of figures that it summed itself. The atlas shows
+  these figures as a free, not-for-profit visualisation credited "Source: UN Comtrade.", relying on that policy page; it has neither asked for nor
+  received a written permission of the United Nations, and the owner decided on 3 December 2026 not to ask for one. The agreement names "automated
+  browsing or downloading" among what needs permission: the atlas reads UN Comtrade only through the interface (the API) that UN Comtrade gives to the
+  holders of a key, with the key of a free account, by hand, one request at a time, at least ten seconds apart and at most forty requests in a
+  sitting, and no job is scheduled; that this use of the key's own interface is within the licence is the atlas's reading, not a statement of UN
+  Comtrade. The licence agreement and the general terms of use were read by a person in a browser on 3 December 2026 (the agreement logged in with a
+  free account); the atlas's own requests had been refused (the agreement's page twice, on 1 and 2 December 2026; the robots file of the United
+  Nations' site twice on 3 December 2026, so the atlas asked for no page of that site); UN Comtrade's pages on its subscription plans could not be
+  read on 1 December 2026 and have not been read since. The repository keeps the atlas's sums by group, month and partner (for a group of one code,
+  the net weight of that code), with the part of each figure that UN Comtrade marks as estimated kept apart, in a cache that a test holds under 20,000
+  rows; the records as received stay in a folder that git ignores. No file, no download, no CSV and no stream of these figures is offered. That the
+  monthly series of the lanes are "limited amounts" in the sense of the policy page, and the atlas such an application, remains the atlas's own
+  reading, which only a written answer of UN Comtrade would settle. Terms to be confirmed. This reading is a choice made without the owner, listed in
+  PROGRESS.md.
 
 ## 2. Seaborne or overland
 

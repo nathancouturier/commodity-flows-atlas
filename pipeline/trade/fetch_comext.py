@@ -44,7 +44,8 @@ not asked keep their rows.
 The cache, pipeline/cache/monthly_comext.csv.gz, has the columns m, r, f, code, p, hkg: m the month (YYYY-MM), r and p Comext's two-letter
 codes as given (the bloc is EU27_2020), f the flow (M: import), code the HS code, hkg the quantity in units of 100 kg. Rows are sorted by
 code, r, p, m and written with no time stamp in the archive and a fixed level, so that an unchanged cache is byte for byte the same file.
-pipeline/cache/monthly_comext_meta.json holds the window's first month, the dataset, and for each code the dataset's own `updated`, the
+pipeline/cache/monthly_comext_meta.json holds the window's first month, the dataset, the source (a sentence naming Eurostat and the dataset, written at
+every writing of the cache), and for each code the dataset's own `updated`, the
 date it was read, its latest month, its reporters and what was dropped.
 """
 import argparse
@@ -74,6 +75,11 @@ LANES_DIR = os.path.join(ROOT, "data", "freight", "lanes")
 
 SOURCE = "eurostat"
 DATASET = MC.DATASET
+# The source written beside the cache, in the citation form Eurostat's copyright notice gives for a customised dataset ("Source: [Eurostat dataset
+# datacode link], [access date]"): the publisher, the dataset, the address of the registry entry `eurostat-comext`, and where the dates of access are.
+META_SOURCE = (f"Source: Eurostat, European Commission, Comext dataset {DATASET} (EU trade since 1988 by HS2-4-6 and CN8), customised by reporter, product and partner, "
+               "https://ec.europa.eu/eurostat/cache/metadata/en/ext_go_detail_sims.htm. The values are Eurostat's as received, in hundreds of kilograms "
+               "(units of 100 kg); the dates of access are in the field \"read\" of this file.")
 ENDPOINT = f"https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/{DATASET}"
 ROBOTS = "https://ec.europa.eu/robots.txt"
 WINDOW_FROM = "2024-01"        # the first month asked for: a constant of this module, never derived from the base year of the lane files
@@ -335,7 +341,7 @@ class Cache:
 
     def __init__(self, rows=None, meta=None):
         self.rows = rows or {}
-        self.meta = meta or {"window_from": WINDOW_FROM, "dataset": DATASET, "updated": {}, "read": {}, "to": {}, "years": {}, "reporters": {}, "dropped": {}, "unnamed": {}}
+        self.meta = meta or {"window_from": WINDOW_FROM, "dataset": DATASET, "source": META_SOURCE, "updated": {}, "read": {}, "to": {}, "years": {}, "reporters": {}, "dropped": {}, "unnamed": {}}
 
     def years_of(self, code):
         """The years in which the answer for a code held a value (from the meta; for a code read before the meta had them, the years of its rows)."""
@@ -393,7 +399,8 @@ def cache_bytes(cache):
 
 
 def write_cache(cache, csv_path=CACHE_CSV, meta_path=CACHE_META):
-    """Write both files, each through a temporary file and os.replace (the meta last)."""
+    """Write both files, each through a temporary file and os.replace (the meta last). The meta always names the source of the rows."""
+    cache.meta["source"] = META_SOURCE
     os.makedirs(os.path.dirname(csv_path), exist_ok=True)
     for path, data in ((csv_path, cache_bytes(cache)), (meta_path, (json.dumps(cache.meta, indent=1, sort_keys=True) + "\n").encode("utf-8"))):
         tmp = path + ".tmp"

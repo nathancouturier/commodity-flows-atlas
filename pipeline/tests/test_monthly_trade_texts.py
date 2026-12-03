@@ -15,6 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
 
 import test_borders as TB  # noqa: E402
+from dated import MONTH_NAMES, undated  # noqa: E402
 
 
 def read(*parts):
@@ -124,9 +125,8 @@ class Methodology(unittest.TestCase):
 
     def test_the_whole_subsection_types_no_month_no_count_and_no_ratio(self):
         """The subsection says "the latest month of the file", never a month; a number of series, lanes or groups is read from the files."""
-        text = re.sub(r"https?://\S+", "", self.sub.replace("1 December 2026", "").replace("DS-045409", ""))
-        months = r"January|February|March|April|May|June|July|August|September|October|November|December"
-        self.assertIsNone(re.search(rf"\b({months}) \d{{4}}\b", text), "a month typed")
+        text = re.sub(r"https?://\S+", "", undated(self.sub).replace("DS-045409", ""))
+        self.assertIsNone(re.search(rf"\b({MONTH_NAMES}) \d{{4}}\b", text), "a month typed")
         self.assertIsNone(re.search(r"\b20\d\d-\d\d\b", text), "an ISO month typed")
         self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", text), "a year typed")
         self.assertIsNone(re.search(r"\b\d[\d,.]*\s+(?:lanes?|groups?|series|requests?|codes?|partners?|reporters?|files?|months?|countries|pairs?)\b", text), "a count typed")
@@ -364,6 +364,334 @@ class TheWordsAgree(unittest.TestCase):
         for words in ("Latest months, as declared", "closed when the page opens", "never adds the partners together", "no total is printed"):
             self.assertIn(words, commodity)
         self.assertIn("Latest months, as declared", self.commodity)
+
+
+# ---------------------------------------------------------------------------------------------------------------- what the repository keeps, said three times
+REGISTRY = {e["id"]: e for e in json.loads(read("data", "sources.json"))}
+MONTHLY_FILE = {e["id"]: e for e in json.loads(read("pipeline", "freight", "sources_monthly_trade.json"))}
+
+
+def piece(text, start, end):
+    """The text of ``text`` from the one place that ``start`` occurs to the end of ``end`` after it: an anchor, never a number of characters."""
+    assert text.count(start) == 1, f"{start!r} must occur once"
+    i = text.index(start)
+    return text[i: text.index(end, i) + len(end)]
+
+
+class TheStatementOfWhatTheRepositoryKeeps(unittest.TestCase):
+    """For each of the three customs sources the registry entry, NOTICE.md and METHODOLOGY.md say the same thing of what the repository keeps of the
+    source's answers. The statement is read from the registry and each other place must hold it word for word: an edit of one of the three alone fails."""
+
+    # (the entry, the first words of the statement, its last words)
+    STATEMENTS = [
+        ("eurostat-comext", "The repository keeps Eurostat's answers", "of these answers."),
+        ("eurostat-comext", "The owner decided on 3 December 2026", "with the source acknowledged."),
+        ("census-trade-monthly", "The cache that the repository keeps holds", "no value in dollars is kept."),
+        ("comtrade-monthly", "The repository keeps the atlas's sums", "a folder that git ignores."),
+        ("comtrade-monthly", "No file, no download, no CSV", "of these figures is offered."),
+        ("comtrade-monthly", "The atlas shows these figures as a free", "not to ask for one."),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.notice = flat(read("NOTICE.md"))
+        cls.method = methodology_subsection()
+
+    def test_each_statement_is_in_the_registry_in_notice_and_in_methodology_word_for_word(self):
+        for entry, start, end in self.STATEMENTS:
+            said = flat(piece(REGISTRY[entry]["licence"], start, end))
+            self.assertGreater(len(said), 60, entry)
+            self.assertIn(said, self.notice, f"NOTICE.md lacks the statement of {entry} that begins {start!r}")
+            self.assertIn(said, self.method, f"METHODOLOGY.md lacks the statement of {entry} that begins {start!r}")
+
+    def test_the_statements_say_what_is_kept_and_what_is_not_offered(self):
+        eurostat = flat(piece(REGISTRY["eurostat-comext"]["licence"], *self.STATEMENTS[0][1:]))
+        for words in ("as received", "pipeline/cache/monthly_comext.csv.gz", "monthly_comext_meta.json", "with the source acknowledged", "data/freight/lanes-monthly",
+                      "leaves out", "MIN_KT_KEPT", "offers no download, CSV or static page"):
+            self.assertIn(words, eurostat)
+        census = flat(piece(REGISTRY["census-trade-monthly"]["licence"], *self.STATEMENTS[2][1:]))
+        for words in ("no record of them", "ten-digit code", "no value in dollars is kept"):
+            self.assertIn(words, census)
+        comtrade = flat(piece(REGISTRY["comtrade-monthly"]["licence"], *self.STATEMENTS[3][1:]))
+        for words in ("atlas's sums", "kept apart", "20,000 rows", "git ignores"):
+            self.assertIn(words, comtrade)
+
+    def test_the_owner_decisions_are_the_two_of_3_december_2026_and_no_other(self):
+        text = " ".join(REGISTRY[i]["licence"] for i in ("eurostat-comext", "census-trade-monthly", "comtrade-monthly"))
+        decisions = re.findall(r"[Tt]he owner decided on ([^,.]*?\d{4})[^.]*\.", text)
+        self.assertEqual(sorted(set(decisions)), ["3 December 2026"])
+        self.assertEqual(len(decisions), 2, "one decision about Eurostat's answers, one about asking the United Nations")
+
+    def test_the_two_places_of_the_registry_agree(self):
+        for i in ("eurostat-comext", "census-trade-monthly", "comtrade-monthly"):
+            self.assertEqual(MONTHLY_FILE[i], REGISTRY[i], i)
+
+    def test_the_marker_of_the_terms_stays_at_the_end_of_both_licence_texts_and_no_permission_is_named(self):
+        for i in ("eurostat-comext", "comtrade-monthly"):
+            self.assertTrue(REGISTRY[i]["licence"].rstrip().endswith("(terms to be confirmed)"), i)
+        licence = read("web", "src", "lib", "licence.ts")
+        for i in ("eurostat-comext", "census-trade-monthly", "comtrade-monthly", "comtrade"):
+            self.assertNotRegex(REGISTRY[i]["licence"], r"(?i)public" + r"\s+domain|CC BY|CC0|Etalab|ODbL|open licen[cs]e", i)
+        self.assertIn("terms to be confirmed", licence.lower())
+
+
+class TheKeyParagraph(unittest.TestCase):
+    """What the documents say of the key of UN Comtrade's free account: the same sentence in the four places, with no date, no owner, no proxy and no secret."""
+
+    SENTENCE = "A free UN Comtrade account is needed for a reading by hand; the key is kept outside the repository and written in no file"
+    FORBIDDEN = re.compile(r"(?i)\bowner\b|proxy|secret|network|environment|\b(?:19|20)\d\d\b|" + MONTH_NAMES)
+
+    def places(self):
+        """(place, the sentence as that place prints it, its first letter folded)."""
+        out = [("the registry", REGISTRY["comtrade-monthly"]["key"]),
+               ("the table of sources", next(l for l in read("DATA_SOURCES.md").splitlines() if l.startswith("- `comtrade-monthly`:")).split(": ", 1)[1].rstrip("."))]
+        for name, text in (("NOTICE.md", read("NOTICE.md")), ("METHODOLOGY.md", read("METHODOLOGY.md")), ("docs/UPDATING.md", read("docs", "UPDATING.md"))):
+            hit = re.search(r"(?i)a free UN Comtrade account is needed[^.]*?written in no file", flat(text))
+            self.assertIsNotNone(hit, name)
+            out.append((name, hit.group(0)))
+        return out
+
+    def test_the_sentence_is_the_same_in_every_place(self):
+        for place, text in self.places():
+            self.assertEqual(text[0].upper() + text[1:], self.SENTENCE, place)
+
+    def test_the_sentence_carries_no_date_no_owner_no_proxy_and_no_secret(self):
+        for place, text in self.places():
+            self.assertIsNone(self.FORBIDDEN.search(text), f"{place}: {text}")
+
+    def test_the_lead_of_the_updating_section_does_not_say_where_the_key_lives_beyond_the_sentence(self):
+        raw = read("docs", "UPDATING.md")
+        lead_text = piece(raw, "No workflow, cron line, status source or staleness rule exists for it.", "on a machine that holds the key:")
+        self.assertIn("A free UN Comtrade account is needed", lead_text)
+        self.assertIsNone(re.search(r"(?i)\bowner\b|proxy|secret|cloud|environment", lead_text), lead_text)
+
+    def test_no_text_about_un_comtrade_holds_a_key(self):
+        # the shape of a key of the service: 32 hexadecimal characters; looked for in each text that speaks of UN Comtrade (a document holds other identifiers of that shape)
+        bullets = lambda text: [b for b in re.split(r"\n(?=- \*\*)", text) if b.startswith("- **UN Comtrade")]
+        texts = {
+            "the registry": json.dumps([REGISTRY["comtrade-monthly"], REGISTRY["comtrade"]]),
+            "the table of sources": "\n".join(l for l in read("DATA_SOURCES.md").splitlines() if "comtrade" in l.lower()),
+            "NOTICE.md": "\n".join(bullets(read("NOTICE.md"))),
+            "METHODOLOGY.md": "\n".join(bullets(read("METHODOLOGY.md"))),
+            "docs/UPDATING.md": piece(read("docs", "UPDATING.md"), "### Latest months of trade: UN Comtrade, India", "\n## "),
+            "the meta of the cache": read("pipeline", "cache", "monthly_comtrade_meta.json"),
+            "the figures of the tin page": read("pipeline", "cache", "comtrade_tin_china.json"),
+        }
+        for place, text in texts.items():
+            self.assertTrue(text.strip(), place)
+            self.assertIsNone(re.search(r"\b[0-9a-f]{32}\b", text), place)
+
+
+class TheWordsAboutTheUnitedNationsAreTheirsAndNotAnAddress(unittest.TestCase):
+    """The sentences of the United Nations' pages that the registry, NOTICE.md and METHODOLOGY.md quote are typed once in a fixture and are in each of them;
+    when SAVED_PAGES names the folder that holds the saved copies of the two pages, each is compared with its page."""
+
+    UN = json.loads(read("pipeline", "tests", "fixtures", "un_terms_quotations.json"))
+
+    @classmethod
+    def setUpClass(cls):
+        cls.places = {"registry": flat(REGISTRY["comtrade-monthly"]["licence"]), "NOTICE.md": flat(read("NOTICE.md")), "METHODOLOGY.md": methodology_subsection()}
+
+    @staticmethod
+    def folded(text):
+        return " ".join(text.replace("“", '"').replace("”", '"').replace("’", "'").replace("‘", "'").split())
+
+    def test_the_quoted_sentences_are_in_the_registry_in_notice_and_in_methodology(self):
+        agreement = self.UN["agreement"]["sentences"]
+        terms = self.UN["terms_of_use"]["sentences"]
+        # the registry quotes the passage of section 5 that forbids and the passage of section 11, whole; the sentence of clause (a) of the terms of use, whole
+        wanted = {"the agreement's section 5": agreement["usage_prohibited"], "the agreement's section 11": agreement["entire_agreement"], "clause (a)": terms["clause_a"]}
+        for place, text in self.places.items():
+            for what, sentence in wanted.items():
+                self.assertIn(sentence, text, f"{place}: {what}")
+            self.assertIn(self.UN["agreement"]["page"], text, f"{place}: the address of the agreement")
+            self.assertIn(self.UN["terms_of_use"]["page"], text, f"{place}: the address of the terms of use")
+            director = agreement["usage_requests"].split("directed to ", 1)[1].rstrip(":")
+            self.assertIn(f'"{director}"', text, f"{place}: the office that receives requests, named and never an address")
+
+    def test_no_file_prints_an_address_for_requests_for_permission(self):
+        for rel in (("NOTICE.md",), ("METHODOLOGY.md",), ("DATA_SOURCES.md",), ("data", "sources.json"), ("pipeline", "tests", "fixtures", "un_terms_quotations.json"),
+                    ("docs", "UPDATING.md"), ("README.md",)):
+            self.assertIsNone(re.search(r"[\w.+-]+@[\w.-]*\bun\.org\b", read(*rel), re.I), "/".join(rel))
+
+    def test_each_sentence_is_on_the_saved_copy_of_its_page(self):
+        import saved_pages as SP
+        names = [self.UN["agreement"]["saved"], self.UN["terms_of_use"]["saved"]]
+        for name in names:
+            self.assertEqual(os.path.basename(name), name, "a bare file name, never a path")
+        paths = SP.require(self, *names)
+        checked = 0
+        for key, path in zip(("agreement", "terms_of_use"), paths):
+            with open(path, encoding="utf-8") as fh:
+                page = self.folded(fh.read())
+            for name, sentence in self.UN[key]["sentences"].items():
+                self.assertIn(self.folded(sentence), page, f"{key}: {name}")
+                checked += 1
+        self.assertEqual(checked, len(self.UN["agreement"]["sentences"]) + len(self.UN["terms_of_use"]["sentences"]))
+
+
+# ---------------------------------------------------------------------------------------------------------------- the cache names its source, the status file its jobs
+sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+import fetch_comext as FC  # noqa: E402
+from common import changes as CHANGES  # noqa: E402
+
+
+class TheMetaOfTheEurostatCache(unittest.TestCase):
+    def test_the_committed_meta_names_the_source_the_reader_writes(self):
+        meta = json.loads(read("pipeline", "cache", "monthly_comext_meta.json"))
+        self.assertEqual(meta["source"], FC.META_SOURCE)
+        for words in ("Eurostat", FC.DATASET, "customised by reporter, product and partner", "as received", "hundreds of kilograms", '"read"'):
+            self.assertIn(words, meta["source"])
+
+    def test_every_writing_of_the_cache_puts_the_source_in_the_meta(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            for meta in ({}, {"window_from": FC.WINDOW_FROM, "source": "another words"}, {"window_from": FC.WINDOW_FROM}):
+                cache = FC.Cache({}, dict(meta) if meta else None)
+                cache.meta.pop("source", None)
+                csv_path, meta_path = os.path.join(tmp, "c.csv.gz"), os.path.join(tmp, "m.json")
+                FC.write_cache(cache, csv_path, meta_path)
+                with open(meta_path, encoding="utf-8") as fh:
+                    self.assertEqual(json.load(fh)["source"], FC.META_SOURCE)
+
+    def test_a_new_cache_has_the_source_before_anything_is_written(self):
+        self.assertEqual(FC.Cache().meta["source"], FC.META_SOURCE)
+
+
+class TheJobsOfTheStatusFile(unittest.TestCase):
+    def test_the_committed_jobs_are_what_the_workflow_files_give(self):
+        doc = json.loads(read("data", "_status", "changes.json"))
+        self.assertEqual(doc["jobs"], CHANGES.jobs())
+
+    def test_the_annual_job_names_the_two_customs_sources_it_reads_and_the_weekly_ones_do_not(self):
+        by_id = {j["id"]: j for j in json.loads(read("data", "_status", "changes.json"))["jobs"]}
+        self.assertIn("eurostat-comext", by_id["update-annual"]["sources"])
+        self.assertIn("census-trade-monthly", by_id["update-annual"]["sources"])
+        for sid in ("update-prices", "update-portwatch"):
+            self.assertNotIn("eurostat-comext", by_id[sid]["sources"])
+            self.assertNotIn("census-trade-monthly", by_id[sid]["sources"])
+        self.assertNotIn("comtrade-monthly", json.dumps(by_id), "UN Comtrade is read by hand: no job names it")
+
+    def test_the_readme_row_of_the_annual_workflow_names_the_monthly_customs_step(self):
+        row = next(l for l in read("README.md").splitlines() if l.startswith("| `update-annual.yml`"))
+        workflow = read(".github", "workflows", "update-annual.yml")
+        step = re.search(r"- name: (Read the monthly customs statistics)\n", workflow).group(1)
+        self.assertIn(f'"{step}"', row)
+        self.assertIn("update_monthly_trade.py", row)
+        self.assertIn("by hand and by no workflow", row)
+
+
+# ---------------------------------------------------------------------------------------------------------------- the fixtures hold no path and no answer of a service
+FIXTURES = os.path.join(ROOT, "pipeline", "tests", "fixtures")
+QUOTATION_FIXTURES = ("customs_terms_quotations.json", "census_terms_quotations.json", "un_terms_quotations.json")
+# written in pieces so that this file does not hold the words it searches for
+WORKING_FOLDER_WORDS = (r"/tmp/" "claude", r"audit/" "work", "W3" "L", "FLOWS" "25", r"FL1" r"1\b", r"\bthe " "brief\\b", r"\bthe " "orchestrator\\b", r"\bFG" "15", r"\bFJ" "15", r"\bG25" "E")
+FILES_WITHOUT_A_WORKING_FOLDER = ("test_monthly_trade.py", "test_comtrade_builder.py", "test_comtrade_monthly.py", "test_monthly_trade_texts.py", "test_census_first_load.py",
+                                  "test_census_imports.py", "saved_pages.py")
+
+
+def strings(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            yield k
+            yield from strings(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from strings(v)
+
+
+class TheFixturesAndTheTestsNameNoWorkingFolder(unittest.TestCase):
+    def test_a_fixture_of_quotations_names_its_saved_copies_by_bare_file_names(self):
+        for name in QUOTATION_FIXTURES:
+            doc = json.loads(read("pipeline", "tests", "fixtures", name))
+            found = 0
+
+            def walk(node):
+                nonlocal found
+                if isinstance(node, dict):
+                    for k, v in node.items():
+                        if k == "saved" or k == "saved_pages":
+                            for copy_name in ([v] if isinstance(v, str) else v.values()):
+                                found += 1
+                                self.assertEqual(os.path.basename(copy_name), copy_name, f"{name}: {copy_name}")
+                                self.assertNotIn("\\", copy_name)
+                        walk(v)
+                elif isinstance(node, list):
+                    for v in node:
+                        walk(v)
+            walk(doc)
+            self.assertGreater(found, 0, name)
+            for text in strings(doc):
+                self.assertNotRegex(text, r"(?<![\w.:])/(?:tmp|home|root|Users|var|mnt)/", f"{name}: a path of a machine")
+
+    def test_no_test_file_of_the_customs_sources_names_a_working_folder_or_the_work_that_made_it(self):
+        for name in FILES_WITHOUT_A_WORKING_FOLDER:
+            text = read("pipeline", "tests", name)
+            # the paths of the temporary folders that the tests make themselves are made with tempfile, never typed
+            self.assertNotRegex(text, "|".join(WORKING_FOLDER_WORDS), name)
+
+    def test_the_saved_pages_are_found_through_one_variable_with_no_default_and_a_skip_that_says_what_to_set(self):
+        import saved_pages as SP
+        text = read("pipeline", "tests", "saved_pages.py")
+        self.assertEqual(SP.VARIABLE, "SAVED_PAGES")
+        self.assertIsNone(re.search(r"environ\.get\(VARIABLE,\s*[\"'][^\"']", text), "a default that names a folder")
+        old = os.environ.pop(SP.VARIABLE, None)
+        try:
+            self.assertEqual(SP.folders(), [])
+            self.assertIsNone(SP.find("a.txt"))
+            self.assertIn(SP.VARIABLE, SP.message("a.txt"))
+
+            class Case:
+                skipped = None
+
+                def skipTest(self, why):
+                    self.skipped = why
+                    raise unittest.SkipTest(why)
+            case = Case()
+            with self.assertRaises(unittest.SkipTest):
+                SP.require(case, "a.txt")
+            self.assertIn("a.txt", case.skipped)
+            import tempfile
+            with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+                with open(os.path.join(two, "a.txt"), "w", encoding="utf-8") as fh:
+                    fh.write("x")
+                os.environ[SP.VARIABLE] = one + os.pathsep + two
+                self.assertEqual(SP.find("a.txt"), os.path.join(two, "a.txt"))
+                self.assertEqual(SP.require(case, "a.txt"), [os.path.join(two, "a.txt")])
+        finally:
+            if old is None:
+                os.environ.pop(SP.VARIABLE, None)
+            else:
+                os.environ[SP.VARIABLE] = old
+
+
+class NoFixtureHoldsARowOfAnAnswerOfUnComtrade(unittest.TestCase):
+    """The atlas commits no row of an answer of UN Comtrade, whatever its size: the one fixture with the shape of the answers is made of values written for the test."""
+
+    def test_a_fixture_with_comtrade_in_its_name_says_its_rows_are_made_up_and_names_no_sitting(self):
+        names = [n for n in os.listdir(FIXTURES) if "comtrade" in n.lower()]
+        self.assertTrue(names, "the test of the reader needs a fixture of the shape")
+        for name in names:
+            doc = json.loads(read("pipeline", "tests", "fixtures", name))
+            self.assertIn("made up", doc.get("about", ""), name)
+            self.assertNotIn("read", doc, f"{name}: a date read is the date of a sitting")
+            self.assertNotIn("request", doc, f"{name}: an address asked is the address of a sitting")
+            self.assertNotIn("request", json.dumps(doc).lower().replace("requested", ""), f"{name}: no address of a request")
+
+    def test_the_old_fixture_made_of_a_real_answer_is_gone(self):
+        self.assertFalse(os.path.exists(os.path.join(FIXTURES, "comtrade_answer_excerpt.json")))
+        self.assertNotIn("comtrade_answer_excerpt", read("pipeline", "tests", "test_comtrade_monthly.py"))
+
+    def test_no_tracked_file_other_than_the_reader_the_tests_and_the_shape_holds_a_field_of_an_answer(self):
+        import subprocess
+        out = subprocess.run(["git", "grep", "-l", "-e", "isNetWgtEstimated", "-e", "refPeriodId", "-e", "partner2Code"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        allowed = {"pipeline/trade/fetch_comtrade.py", "pipeline/trade/comtrade_tin.py", "pipeline/cache/monthly_comtrade_meta.json",
+                   "pipeline/tests/test_comtrade_monthly.py", "pipeline/tests/test_comtrade_builder.py", "pipeline/tests/test_monthly_trade_texts.py",
+                   "pipeline/tests/fixtures/comtrade_answer_shape.json", "pipeline/trade/monthly_codes.py", "docs/UPDATING.md", "METHODOLOGY.md", "NOTICE.md"}
+        self.assertEqual([f for f in out if f not in allowed and not f.startswith("pipeline/tests/__pycache__")], [])
 
 
 class PinnedBullets(unittest.TestCase):

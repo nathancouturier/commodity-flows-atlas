@@ -762,6 +762,7 @@
    "NL"
   ]
  },
+ "source": "Source: Eurostat, European Commission, Comext dataset DS-045409 (EU trade since 1988 by HS2-4-6 and CN8), customised by reporter, product and partner, https://ec.europa.eu/eurostat/cache/metadata/en/ext_go_detail_sims.htm. The values are Eurostat's as received, in hundreds of kilograms (units of 100 kg); the dates of access are in the field \"read\" of this file.",
  "to": {
   "090111": "2026-09",
   "090112": "2026-09",

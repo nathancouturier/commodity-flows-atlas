@@ -1,15 +1,15 @@
 {
- "about": "Sentences of Eurostat's pages that the registry entry eurostat-comext, NOTICE.md and METHODOLOGY.md quote, each typed here once and compared with those texts. The copyright notice was read on 1 December 2026 (a saved copy of the page's text is kept outside the repository: the test compares each sentence with it when it is on the machine). The metadata page was read on 1 December 2026 the same way.",
+ "about": "Sentences of Eurostat's pages that the registry entry eurostat-comext, NOTICE.md and METHODOLOGY.md quote, each typed here once and compared with those texts. The copyright notice was read on 1 December 2026 (a copy of the page's text was saved outside the repository: the test compares each sentence with it when SAVED_PAGES names the folder that holds it). The metadata page was read on 1 December 2026 the same way.",
  "page": "https://ec.europa.eu/eurostat/web/main/help/copyright-notice",
  "read": "2026-12-01",
- "saved": "/tmp/claude-0/audit/work/8A/FLOWS25/critic/dl/eu_copyright.txt",
+ "saved": "eu_copyright.txt",
  "sentences": {
   "reuse": "Reuse of statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is authorised provided the source is acknowledged.",
   "modification": "When reuse involves translations of publications or modifications to the data or text, this must be stated clearly to the end user of the information.",
   "disclaimer": "A disclaimer regarding the non-responsibility of Eurostat shall be included.",
   "citation": "Source: [Eurostat dataset datacode link], [access date]",
   "other_countries": "Examples are data for the United States of America, Japan or China.",
-  "austria": "it is not allowed to sell export/import declared by Austria"
+  "austria": "it is not allowed to sell export/import declared by Austria (concerning the above named commodity classifications)"
  },
  "atlas": {
   "statement": "The figures of the atlas are converted from hundreds of kilograms to thousands of tonnes and summed over months by the atlas.",
@@ -18,9 +18,9 @@
  "metadata": {
   "page": "https://ec.europa.eu/eurostat/cache/metadata/en/ext_go_detail_sims.htm",
   "read": "2026-12-01",
-  "saved": "/tmp/claude-0/audit/work/8A/FLOWS25/critic/dl/esms.txt",
+  "saved": "esms.txt",
   "sentences": {
-   "lag": "around 46 days after the reference month",
+   "lag": "The monthly news release is published online around 46 days after the reference month.",
    "final": "monthly data are generally considered final in October following the reference year",
    "revised": "previously published data and estimations are revised accordingly",
    "partner": "the country of origin for extra-EU imports and the country of consignment for intra-EU imports",

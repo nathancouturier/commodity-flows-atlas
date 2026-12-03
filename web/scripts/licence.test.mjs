@@ -105,8 +105,9 @@ assert.ok(!/publishes no row/.test(censusMonthly.licence), 'census-trade-monthly
 
 // UN Comtrade's monthly figures of India (the atlas's own sums by group, partner and month, read by hand): the page on re-dissemination (read in full on 1 December 2026
 // at 16:26 UTC) says that permission is not required for the publication of limited amounts in a few tables, graphs, visualization, and a page "Read me first" says that the
-// data may not be re-disseminated in any form without written consent; the licence agreement itself was not read (403) and the plans' pages answered 500. The registry says
-// "Not settled" and "terms to be confirmed", quotes the sentences (typed here once, compared with the registry text), and no file of these figures is offered.
+// data may not be re-disseminated in any form without written consent; the licence agreement and the general terms of use of the United Nations were read by a person on
+// 3 December 2026, and the plans' pages could not be read. The registry says "Not settled" and "terms to be confirmed", quotes the sentences (typed here once, compared with
+// the registry text), and no file of these figures is offered.
 const comtradeMonthly = registry.find((s) => s.id === 'comtrade-monthly');
 assert.ok(comtradeMonthly, 'comtrade-monthly is in the registry');
 assert.ok(!allowed.has('comtrade-monthly') && refused.includes('comtrade-monthly'), 'comtrade-monthly: no permission, so no file');
@@ -123,13 +124,14 @@ for (const q of [
   '"A not-for-profit data visualization system can present actual figures of UN Comtrade. The restriction applies to systems that would disseminate a large amount of UN Comtrade data, such as streaming via API, file downloads, etc."',
   '"Use "Source: UN Comtrade.""',
   '"The License Agreement specifies that the UN Comtrade data are copyrighted by the United Nations and are made available for your internal use only. They may not be re-disseminated in any form without prior written consent of the United Nations Statistics Division subject to the clarification at Policy on use and re-dissemination."',
-  'answered 403 twice',
-  'answered 500',
-  'fewer than 20,000 rows in all',
-  'no file, no download, no CSV and no streaming of these figures is offered',
+  'read on 3 December 2026 by a person logged in with a free account',
+  'The Director of the United Nations Statistics Division',
+  'could not be read on 1 December 2026',
+  'a cache that a test holds under 20,000 rows',
+  'No file, no download, no CSV and no stream of these figures is offered',
 ]) assert.ok(comtradeMonthly.licence.includes(q), `comtrade-monthly: the registry text carries ${q.slice(0, 60)}`);
 assert.ok(!/CC BY|CC0|Etalab|ODbL|public domain/i.test(comtradeMonthly.licence), 'comtrade-monthly: the text names none of the licences of the rule');
-assert.ok(/network secret/.test(comtradeMonthly.key ?? '') && !/\b[0-9a-f]{32}\b/i.test(JSON.stringify(comtradeMonthly)), 'comtrade-monthly: the key is described and its value is nowhere');
+assert.ok((comtradeMonthly.key ?? '').includes('the key is kept outside the repository and written in no file') && !/\b[0-9a-f]{32}\b/i.test(JSON.stringify(comtradeMonthly)), 'comtrade-monthly: the key is described and its value is nowhere');
 assert.ok(comtradeMonthly.update.includes('nothing is scheduled'), 'comtrade-monthly: nothing is scheduled');
 
 // The EIA's daily spot prices: the EIA's pages give Refinitiv as their source and no page read says whether they may be redistributed, so the

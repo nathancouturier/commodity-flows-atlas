@@ -56,6 +56,7 @@ an issue with the label `data-update` when it repeats:
 |---|---|---|
 | a source fails (download refused, file malformed, a column, commodity or series missing) | a failure of that source; the previous files are kept | "Data update failing: <source>" after 3 runs in a row for a weekly source, 2 for a monthly one |
 | the monthly customs step: a code is refused by one of its checks, the host refuses or stops, or the time is up | a failure of `customs-comext` that names the first code and its check; the codes that passed are written, the others keep their rows | "Data update failing: customs-comext" after 2 runs in a row |
+| the monthly Census step: the host refuses the robots file, the listing page, a head or a file, a file fails a check of the reader (a layout, a unit, a mark, a month), three requests in a row fail, or the time is up | a failure of `customs-census` whose message gives why the run stopped and the first files refused, each with its month, its status and its reason; the files already read are written, the others keep their rows, and a file the Bureau posted again and that was not read yet is listed as `stale` in the meta of the cache and read at the next run | "Data update failing: customs-census" after 2 runs in a row |
 | the monthly files fail their own validation, or the builder fails | the previous files are put back, and so is the reading they were built from (the two caches); `customs-comext` and `customs-census` are recorded as sources that answered, with the mark `set_aside` in their state; a failure of `build-customs-monthly` | "Data update failing: build-customs-monthly" at once |
 | a build step fails (`build-freight`, `build-commodities`, `build-coverage`, ...) | a failure of the step; its previous outputs are restored (for `build-coverage`: the previous `data/coverage.json`; the other steps still run). `build-freight` also stops, with a message that names the passage and the year, when a passage that carries estimates and a PortWatch counter of its own has no full year for the year of the estimates (a revised PortWatch table with fewer than 365 days of that year): the previous files are kept, and a CEPII BACI refresh made in the same run is taken back (its previous caches put back, the steps after `build-freight` recorded as not run) and waits until PortWatch's table is whole. The step also stops, with a message that names the passage, the share and the quarter (`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), when the cache of the EIA's table (`pipeline/cache/eia_steo_security.json`) no longer holds a quarter that a row of `pipeline/freight/chokepoints.json` names: the previous files are kept, and the row is changed or removed by hand (see "Pages read by hand") | at the first failure (`build-market-now`: after 3 runs in a row, see "Freight market digest") |
 | a step times out, crashes (an import error after a failed `pip install`) or is cancelled | the finish action records a failure for each source the step had begun and not recorded (`status.py interrupted`); when it had begun none, for each source it always runs | as above |
@@ -244,9 +245,9 @@ yearly flows with it (it is derived again from the pairs of the new year); a gro
 comparison file and the build goes on, and a row of `EXCEPTIONS` of `pipeline/trade/monthly_codes.py` says more when there is a fact to state (see
 "The band and the groups outside it" below).
 
-The cache of the monthly reading (`pipeline/cache/monthly_comext.csv.gz`) holds the codes of every group that the scope rule gives
+The cache of the monthly reading (`pipeline/cache/monthly_comext.csv.gz`) holds the rows of every code that the scope names
 (`pipeline/trade/monthly_codes.py`, `scope()`: a minimum number of main lanes into a member state of the Union from outside it, and codes that can
-be written down). When a group enters the scope (a lane file gained lanes), run
+be written down); a code that answers with no record has no row. When a group enters the scope (a lane file gained lanes), run
 `.venv/bin/python -I pipeline/trade/fetch_comext.py --dry-run --only-missing` to see the plan, then the same command with `--live` in place of
 `--dry-run`: it asks for the robots file and the codes the cache lacks, one at a time. A code that answers with no value in the base year is asked for
 once more as its heading where the heading holds no code outside the group; write what its report says into `OVERRIDES` of `monthly_codes.py`, run
@@ -910,6 +911,35 @@ hand"). When the ratios are of the order of the others, nothing is wrong with th
 sentence that names the fact read and claims no cause) only to say more than the general statement does, and rebuild with `build_lanes_monthly.py`. A row
 of the table must name a group of the scope of its source, and the checks hold nothing more than that about the table.
 
+**When the base year moves.** The base year is the `y` of each lane file, and no reader holds it: `fetch_comext.base_years`, `monthly_codes.census_base_years` and
+`fetch_comtrade.base_year` read it from the lane files, so a refresh of CEPII BACI that moves it changes nothing in a reader. What each reader holds as a constant is
+the first month of its window, `WINDOW_FROM` in `fetch_comext.py`, in `fetch_census_monthly.py` and in `fetch_comtrade.py`, never derived from the base year; a new base year
+needs no edit while each window begins no later than the first month of the new year, and a base year that fell before the first month of a window needs that window moved
+first and its codes read again (`fetch_comext.py --live --groups <group>`, a sitting of `fetch_comtrade.py --by-hand`, `fetch_census_monthly.py --load`). The thresholds
+that decide which groups are read (`MIN_LANES`, `MIN_LANES_US`, `MIN_LANES_IND` in `pipeline/trade/monthly_codes.py`) are applied again to the new lane files, so a group can
+enter or leave a scope at the same time (see "the cache of the monthly reading" above for the first load of a group that enters). The steps, in order:
+
+1. `.venv/bin/python pipeline/annual/update_annual.py --only baci` rebuilds the lane files and then `build-customs-monthly` (`build_lanes_monthly.py`) from the caches as they
+   are, and puts the previous monthly files back if the step fails. Eurostat's and UN Comtrade's base-year figures are the twelve months of the new year in their caches, so those
+   series are rebuilt with no new reading. The Bureau's base-year figures are those of the file of December of the new base year, whose year-to-date fields give the
+   calendar year as the Bureau declares it.
+2. That file is read as a month of the window long before it is a base year, without the base-year sums, and the reader finds it current and does not ask for it again. Until it
+   is read for the base year, the builder leaves the groups that only the Bureau's files speak for out of the monthly files, and the build goes on: `census` and
+   `census_imports` in `pipeline/cache/monthly_trade_checks.json` give each such group with the reason "the cache holds no figure of the file of December for the base year" and
+   the year, and `git status` shows its monthly file deleted. Read that list before committing.
+3. To bring them back, download `EXDB<yy>12.ZIP` and `IMDB<yy>12.ZIP` of the new base year by hand (the addresses are in the reader: `FILE_URL` and `IMPORT_FILE_URL`) into a
+   folder outside the repository, note the `Last-Modified` header of each, and read each with
+   `.venv/bin/python -I pipeline/trade/fetch_census_monthly.py --from-zip <folder>/EXDB<yy>12.ZIP --last-modified "<the header>"` (and the same for `IMDB<yy>12.ZIP`): the
+   reader marks the file as a base file and keeps the year's sums. A scheduled run reads that file again by itself only when the Bureau posts it again, as it does after its
+   annual revision.
+4. Nothing is scheduled for UN Comtrade: the series of India are rebuilt in step 5 from the months of the new year that the cache holds, a month the cache lacks is "no figure",
+   and the next sitting by hand reads each group against the new base year (a group is replaced only when each of its codes has a value in that year).
+5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs data`, then `git add pipeline/cache data`. The test
+   `test_a_rebuild_for_a_new_base_year_of_the_lane_files_passes_the_guard` holds that the guard lets `base` move; `validate-freight.mjs` fails a commit whose monthly files
+   keep the old `base`.
+
+A group that the new base year puts outside the band of the comparison with the yearly flows is not a failure: see "The band and the groups outside it" above.
+
 **What the pages show when a month is revised or missing.** A revised month replaces the earlier figure with no trace (the guard does not refuse a revised value). A month with no
 figure is `null` in the series and "no figure" on the page; a sum over twelve months is printed only when each of the twelve has a figure.
 
@@ -1010,8 +1040,8 @@ with no new workflow and no new cron line.
 
 `pipeline/trade/fetch_comtrade.py` reads India's monthly imports from UN Comtrade (reporter 699, HS, all partners, `partner2Code=0`, `motCode=0`, `customsCode=C00`, twelve months in one
 request) into `pipeline/cache/monthly_comtrade.csv.gz` (the atlas's sums: kilograms of net weight by group, month and partner, and, in a seventh column `est`, the kilograms of them that Comtrade marks as estimated; under 20,000 rows) and `monthly_comtrade_meta.json`.
-No workflow, cron line, status source or staleness rule exists for it: the key of the free account is a network secret of the owner's cloud environment, added to the requests by that
-environment's proxy, and it is never written down, read or printed by a script, a file, a log or a command; a job on GitHub has none. A reading is done by hand, from that environment:
+No workflow, cron line, status source or staleness rule exists for it. A free UN Comtrade account is needed for a reading by hand; the key is kept outside the repository and written in no file,
+and no script, log or command prints it; a job on GitHub has none. A reading is done by hand, on a machine that holds the key:
 
 - **Before.** Save the availability list (`https://comtradeapi.un.org/data/v1/getDa/C/M/HS?reporterCode=699`) as `raw/comtrade-monthly/availability_699.json` (the reader asks for it
   never; the periods to read are those of the saved copy from the first month of the base year to its last month). `--dry-run` prints the plan, the pace and the earliest end, asks for nothing and writes nothing.
@@ -1019,14 +1049,17 @@ environment's proxy, and it is never written down, read or printed by a script, 
   ones named). It refuses to run without `--by-hand` and refuses when `GITHUB_ACTIONS` is set. It prints a table of its requests (address, status, rows, seconds, never a header) and the
   number made.
 - **The pace.** One request at a time, at least ten seconds apart, two attempts at most for each, **a capped number of requests in a sitting** (`MAX_REQUESTS` in the reader; `--max-requests` can lower it, never raise it;
-  `--dry-run` prints the number the plan needs). A refusal (401, 403, 429) or an answer that is not JSON ends the sitting at once; nothing is asked again and nothing is worked around. A machine
-  whose network adds no key gets a 401 at the first request and stops there.
+  `--dry-run` prints the number the plan needs). A refusal (401, 403, 429) or an answer that is not JSON ends the sitting at once; nothing is asked again and nothing is worked around. A run with no key
+  is refused by the service (401) at its first request and stops there.
 - **What is written.** A group is replaced in the cache only when each of its codes was read and has a value in the base year; the cache is written after each group, deterministically
   (sorted, no time stamp). A partner Comtrade numbers 490 ("Other Asia, nes") is Taiwan, as CEPII BACI's S19 is for the atlas (`clean.CODE_FIX`). A cache of six columns, from before the column `est`, is still read, and a group read again gets the column. The answers as received are kept under `raw/comtrade-monthly/` (git ignores it) and never committed.
 - **After.** `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` writes the lanes' monthly files and the comparison file from the cache (it reads no `raw/`);
   `--check` confirms the tracked files are what a rebuild gives. The site's source line says "read by hand on" and the date of the reading.
 - **The next sitting.** The groups of the scope that are not read yet are listed in `monthly_trade_checks.json` under `comtrade`, with the reason ("not read yet"); a later sitting
-  reads them with `--groups` after the owner asks for them. China has no month after the end of the base year in UN Comtrade and is not read.
+  reads them with `--groups`. The atlas reads India alone: it holds no availability list for any other importer. UN Comtrade releases the months of a reporter in no fixed order:
+  the list read on 3 December 2026 gives 18 September 2026 for July 2026 and 30 October 2026 for August 2026, and 10 February 2026 for the months of July and August 2025
+  (`released` in `pipeline/cache/monthly_comtrade_meta.json` keeps the dates of the list that the last sitting saved), so a sitting is worth making when the saved list
+  gives a month that the cache lacks.
 
 ## Releasing
 

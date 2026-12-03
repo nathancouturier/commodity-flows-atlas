@@ -3,7 +3,8 @@ India's imports in the monthly files of the lanes: the tracked cache of UN Comtr
 
 The reader and its rules (the pace, the stops, the key that is nowhere) are tested in test_comtrade_monthly.py. Here nothing makes a request and the builder reads
 tracked files only; the expected values are worked out in this file from the cache, the lane files and the extract of CEPII BACI with its own code, so that no
-month, count or ratio is typed. A test that reads a page or a set of answers saved under /tmp/claude-0/audit/work/ skips when it is absent.
+month, count or ratio is typed. A test that reads a page or a set of answers saved outside the repository finds it through the variable SAVED_PAGES (saved_pages.py)
+and skips, with a message that says what to set, when the variable does not name a folder that holds it.
 """
 import copy
 import csv
@@ -26,6 +27,7 @@ import build_lanes_monthly as B  # noqa: E402
 import fetch_comtrade as T  # noqa: E402
 import monthly_codes as MC  # noqa: E402
 from common import fetch  # noqa: E402
+import saved_pages as SP  # noqa: E402
 from test_census_first_load import kt  # noqa: E402
 from test_monthly_trade import build_tree  # noqa: E402
 
@@ -34,8 +36,16 @@ OUT = os.path.join(ROOT, "data", "freight", "lanes-monthly")
 CHECKS = os.path.join(CACHE, "monthly_trade_checks.json")
 CSV = os.path.join(CACHE, "monthly_comtrade.csv.gz")
 META = os.path.join(CACHE, "monthly_comtrade_meta.json")
-SAVED_ANSWERS = "/tmp/claude-0/audit/work/FL11/raw-answers"          # the answers as received on the day of the reading, kept outside the repository
-SAVED_PAGES = "/tmp/claude-0/audit/work/W3L/U2T/fetched"             # the pages of UN Comtrade read on 1 December 2026
+AVAILABILITY = "availability_699.json"    # the answers as received on the day of the reading are kept outside the repository, in the folder that holds this file
+
+
+def saved_answers():
+    """The folder of the answers as received (the folder of SAVED_PAGES that holds the availability list), or None."""
+    path = SP.find(AVAILABILITY)
+    return os.path.dirname(path) if path else None
+
+
+SAVED_ANSWERS = saved_answers()
 HAS_CACHE = os.path.exists(CSV) and os.path.exists(META)
 
 
@@ -153,7 +163,7 @@ class TheTrackedCache(unittest.TestCase):
                 self.assertGreater(e["kg"], 0, (g, iso))
                 self.assertFalse(any(k[1] == g and k[2] == iso for k in self.cache.rows), (g, iso))
 
-    @unittest.skipUnless(os.path.isdir(SAVED_ANSWERS), "the saved answers of the reading are not here")
+    @unittest.skipUnless(SAVED_ANSWERS, SP.message(AVAILABILITY))
     def test_the_cache_is_what_the_readers_own_logic_gives_from_the_answers_as_received_and_no_request_is_made(self):
         avail = load(os.path.join(SAVED_ANSWERS, "availability_699.json"))
         periods, released = T.availability_periods(avail)
@@ -170,7 +180,7 @@ class TheTrackedCache(unittest.TestCase):
         self.assertEqual(T.cache_bytes(fresh), T.cache_bytes(self.cache))
         refused.assert_not_called()
 
-    @unittest.skipUnless(os.path.isdir(SAVED_ANSWERS), "the saved answers of the reading are not here")
+    @unittest.skipUnless(SAVED_ANSWERS, SP.message(AVAILABILITY))
     def test_the_sums_are_recomputed_from_the_answers_as_received_with_a_second_reading_of_them(self):
         # worked out here, not with the reader: the rows of partner2 World, every mode of transport and customs procedure C00, summed over the codes of the group
         by_code = {}
@@ -454,11 +464,11 @@ class TheRegistryEntryAndTheSavedPages(unittest.TestCase):
         e = self.entry
         self.assertIn("by hand", e["update"])
         self.assertIn("nothing is scheduled", e["update"])
-        self.assertIn("network proxy", e["access"])
+        self.assertIn("kept outside the repository", e["access"])
         self.assertRegex(e["access"], r"no script, file or command holds the key")
         self.assertIn("at least ten seconds apart", e["access"])
         self.assertIn("the answers are not published", e["use"])
-        self.assertIn("network secret", e["key"])
+        self.assertEqual(e["key"], "A free UN Comtrade account is needed for a reading by hand; the key is kept outside the repository and written in no file")
         self.assertFalse(re.search(r"\b[0-9a-f]{32}\b", json.dumps(e)), "no key value")
 
     def test_the_quoted_sentences_are_on_the_pages_that_were_read_when_those_are_here(self):
@@ -478,12 +488,13 @@ class TheRegistryEntryAndTheSavedPages(unittest.TestCase):
                 "and re-dissemination.",
             ],
         }
-        checked = 0
+        checked, missing = 0, []
         for name, sentences in quotes.items():
-            path = os.path.join(SAVED_PAGES, name)
+            path = SP.find(name)
             for s in sentences:
                 self.assertIn(f'"{s}"', self.entry["licence"], s[:60])
-            if not os.path.exists(path):
+            if path is None:
+                missing.append(name)
                 continue
             with open(path, encoding="utf-8") as f:
                 page = re.sub(r"\s+", " ", f.read().replace("“", '"').replace("”", '"').replace("’", "'"))
@@ -491,9 +502,9 @@ class TheRegistryEntryAndTheSavedPages(unittest.TestCase):
             for s in sentences:
                 self.assertIn(s, page, f"{name}: {s[:60]}")
                 checked += 1
-        if not os.path.isdir(SAVED_PAGES):
-            self.skipTest("the saved pages are not here (the sentences were compared with the registry text)")
-        self.assertGreater(checked, 0)
+        if missing:
+            self.skipTest(SP.message(*missing) + " (the sentences were compared with the registry text)")
+        self.assertEqual(checked, sum(len(v) for v in quotes.values()), "every sentence was compared with its page")
 
 
 class NothingIsScheduled(unittest.TestCase):

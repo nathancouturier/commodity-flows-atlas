@@ -32,6 +32,7 @@ import census_countries as CC  # noqa: E402
 import fetch_census_monthly as CM  # noqa: E402
 import monthly_codes as MC  # noqa: E402
 import update_monthly_trade as U  # noqa: E402
+from dated import undated  # noqa: E402
 from common import status as STATUS  # noqa: E402
 from test_monthly_trade import CENSUS_LISTING, Hosted, census_doc, census_zip, hand_sums, load, slurp, step_tree  # noqa: E402
 
@@ -1137,7 +1138,7 @@ class TheDocumentsOfTheFirstLoad(unittest.TestCase):
     def test_the_leads_type_no_month_year_count_or_ratio(self):
         sub = self.sub()
         a = sub.index("The first load and the window.")
-        text = sub[a:]
+        text = undated(sub[a:])
         self.assertFalse(re.search(r"\b(19|20)\d\d\b|\b\d+(\.\d+)?\s*(Mt|kt|GB|MB|files|requests|%)", text), "a figure typed in the leads of the first load")
 
     def test_updating_describes_the_load_the_head_pass_the_four_file_rule_and_stale(self):

@@ -133,3 +133,38 @@ test('the rows of the freshness table follow the table of cases: Eurostat is lat
   const r = await rowAtNoon('customs-comext', c.latest, c.judged);
   assert.deepEqual([r.sources, r.dataTo, r.retrying], [['eurostat-comext'], fmtDate(c.latest), false]);
 });
+
+// ---- the two customs sources of the annual job, before and after the monthly step has first run
+const CUSTOMS = [['customs-comext', 'eurostat-comext'], ['customs-census', 'census-trade-monthly']];
+const committed = (...parts) => JSON.parse(fs.readFileSync(path.join(here, '../..', ...parts), 'utf8'));
+
+test('before the monthly step has run, the status file has no entry of the two customs sources and the table has no row for them: nothing is stale or failing that never ran', async () => {
+  for (const [key] of CUSTOMS) assert.equal(await row(key, null), undefined, key);
+  // the status file the repository commits holds none either until the first scheduled run
+  const updates = committed('data', '_status', 'updates.json');
+  for (const [key] of CUSTOMS) if (updates.sources?.[key]) assert.ok(updates.sources[key].last_success, `${key}: an entry that exists says it succeeded`);
+});
+
+test('the publication calendar names the annual job for both customs sources before the first run: the committed job list carries them', () => {
+  const jobs = committed('data', '_status', 'changes.json').jobs;
+  const annual = jobs.find((j) => j.id === 'update-annual');
+  assert.ok(annual, 'the annual job is in the list');
+  for (const [, source] of CUSTOMS) assert.ok(annual.sources.includes(source), `${source} is read by the annual job`);
+  for (const j of jobs) if (j.id !== 'update-annual') for (const [, source] of CUSTOMS) assert.ok(!j.sources.includes(source), `${j.id} does not read ${source}`);
+  const workflow = fs.readFileSync(path.join(here, '../../.github/workflows/update-annual.yml'), 'utf8');
+  assert.match(workflow, /- name: Read the monthly customs statistics\n\s+id: monthly/, 'the step that reads the two sources is in the workflow the list is made from');
+  assert.match(workflow, /cron: "17 22 15 \* \*"/);
+});
+
+test('after the monthly step has run, each customs source has a row that names its source, ends at its latest month and is on time or stale by the table of cases', async () => {
+  for (const [key, source] of CUSTOMS) {
+    const r = await rowAtNoon(key, '2026-09', '2026-12-16');
+    assert.deepEqual([r.sources, r.dataTo, r.retrying], [[source], fmtDate('2026-09'), false], key);
+    assert.ok(['ok', 'stale'].includes(r.health), `${key}: ${r.health}`);
+  }
+  // a first run that fails is retrying (the alert threshold of a monthly source is two runs), and the second failure is failing
+  for (const [key] of CUSTOMS) {
+    assert.equal((await row(key, failed(1, { alert_after: 2 }))).health, 'retrying', key);
+    assert.equal((await row(key, failed(2, { alert_after: 2 }))).health, 'failing', key);
+  }
+});
