@@ -8,7 +8,7 @@ import { FAMILY_COLOR, FAMILY_LABEL } from '../../lib/format';
 import { loadChokepoints } from '../../lib/freight';
 import { INDICATORS, LINK_ONLY, indicatorLines, indicatorOf, indicatorSourceNote, type Indicator, type IndicatorLine, type LinkOnly } from '../../lib/freightIndicators';
 import { MARKET_TYPES, classesNote, leadText, readMarketNow, rowLines } from '../../lib/marketNow';
-import { fmtPct, fmtPrice, isLate, loadSeries, openPrices, type PriceMeta } from '../../lib/prices';
+import { fmtPct, fmtSeriesValue, isLate, loadSeries, openPrices, type PriceMeta } from '../../lib/prices';
 import { fmtDate } from '../../lib/status';
 import { select } from '../../lib/store';
 import { Section, SourceLine, Skeleton } from '../ui';
@@ -73,7 +73,7 @@ const part = (p: IndicatorLine['parts'][number], i: number): ComponentChildren =
 function IndicatorRow({ ind }: { ind: Indicator<PriceMeta> }) {
   const m = ind.meta;
   const last = m.stats!.last;
-  const lines = indicatorLines(ind, { price: fmtPrice, date: fmtDate, pct: fmtPct, isLate: (now) => isLate(m, now) }, Date.now());
+  const lines = indicatorLines(ind, { price: (v) => fmtSeriesValue(m, v), date: fmtDate, pct: fmtPct, isLate: (now) => isLate(m, now) }, Date.now());
   return (
     <div class="fn-ind" data-src={m.s} data-y={last.t}>
       <button class="list-btn fn-row" onClick={() => openPrices({ series: [m.id] })} title={`Open ${m.name} in the price explorer · ${sourceLabel(m.s)}${basisSuffix(m.basis, sources.value[m.s])}`}>

@@ -11,7 +11,7 @@ import { Timeline } from './components/Timeline';
 import { AboutHost } from './components/AboutHost';
 import { Status } from './components/Status';
 import * as prices from './lib/prices';
-import { forgetOpener, rememberOpener, skipsOpener } from './lib/focusOpeners';
+import { forgetOpener, rememberOpener, restoreFocus, skipsOpener } from './lib/focusOpeners';
 import { detailOpen, writeHash, family, commodity, metric, year, selection, select, historyOpen, priceDrawer, panelCollapsed, vesselClasses } from './lib/store';
 
 /**
@@ -53,11 +53,6 @@ function useFocusReturn() {
     (window as any).__focusOpeners = openers;
     return stop;
   }, []);
-}
-
-function restoreFocus(key: string) {
-  const el = ((window as any).__focusOpeners as Map<string, HTMLElement> | undefined)?.get(key);
-  if (el && el.isConnected) requestAnimationFrame(() => el.focus());
 }
 
 /** Escape closes the topmost layer: popover/menu, price drawer, detail panel, history timeline. */

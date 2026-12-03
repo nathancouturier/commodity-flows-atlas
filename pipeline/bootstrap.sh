@@ -37,7 +37,7 @@ step "versions" node --version
 step "Python packages" "$PY" -m pip install -q -r pipeline/requirements-lock.txt
 step "site packages" npm ci --prefix web
 # 1. weekly sources
-step "prices (World Bank, EIA, freight indicators)" "$PY" pipeline/prices/fetch_prices.py
+step "prices (World Bank, EIA, freight indicators, ECB exchange rates)" "$PY" pipeline/prices/fetch_prices.py
 step "PortWatch chokepoint transits (the whole table on a fresh clone)" "$PY" pipeline/freight/fetch_portwatch.py
 # 2. yearly sources, then what depends on them when they changed
 step "yearly sources and their rebuilds" "$PY" pipeline/annual/update_annual.py $baci

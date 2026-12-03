@@ -113,6 +113,8 @@ const SHORT_SOURCE: Record<string, string> = {
   'eia-steo-security': 'EIA',
   'eia-chokepoints': 'EIA',
   'wb-pink': 'World Bank',
+  'ecb-fx': 'ECB',
+  'imf-pcps': 'IMF',
   faostat: 'FAOSTAT',
   wna: 'World Nuclear Association',
   portwatch: 'IMF PortWatch',

@@ -314,11 +314,12 @@ class WeeklyJob(unittest.TestCase):
             def record_failure(self, source, error, **kw):
                 calls.append(("fail", source, str(error)))
 
-        saved = {k: getattr(F, k) for k in ("status", "fetch_pink", "fetch_eia", "fetch_freight", "rebuild", "late_series", "closed_series")}
+        saved = {k: getattr(F, k) for k in ("status", "fetch_pink", "fetch_eia", "fetch_fx", "fetch_freight", "rebuild", "late_series", "closed_series")}
         try:
             F.status = Status()
             F.fetch_pink = lambda stage: (None, "not tested here")
             F.fetch_eia = lambda stage: (None, "not tested here", 0)
+            F.fetch_fx = lambda stage: (None, "not tested here", False)  # the rates would be downloaded: test_fx_ecb.py
             F.fetch_freight = lambda stage: {"bls": (None, "2024-2026: BLS did not process the request: daily threshold", False),
                                              "dallasfed": ({"records": 706, "data_to": "2026-10"}, None, True),
                                              "nyfed": ({"records": 346, "data_to": "2026-10"}, None, True)}

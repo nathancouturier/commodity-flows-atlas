@@ -8,7 +8,7 @@ one GitHub issue.
 
 | Workflow | When (UTC) | What |
 |---|---|---|
-| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices, freight indicators -> `data/prices` |
+| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve files), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
 | `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL, FAOSTAT and WNA (every 80 days), a check of the CEPII BACI version, then the rebuilds that depend on them |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
@@ -74,7 +74,8 @@ repository, and the owner must watch it to be notified.
 - a table (any list of 10 or more entries) that lost more than a tenth of its rows, a file of 1 kB or more that shrank
   to less than half, a folder of 10 or more files that lost more than a tenth of them;
 - a price series whose shape broke: its frequency changed, its days are not one per value in increasing order, or a
-  value of the last commit is gone (a hole, or a series that now ends earlier). This is the only test of the two
+  value of the last commit is gone (a hole, or a series that now ends earlier; a 0 of a price series is not a value: the World Bank's sheet writes 0 where it has no
+  quotation and the builder reads it as a missing value, so a 0 that becomes a hole is not refused, unless the series is a deviation or the 0 stands after the last value of the series that is not 0: the end of a series is never given up by this rule. The rule rests on the fact that no price series of the atlas holds a true zero: a series that can be 0 without being a deviation, such as a share or a spread, has to be added to the exception when it is added to the atlas). This is the only test of the two
   series whose unit is a deviation (`igrea-m`, % deviation from trend; `gscpi-m`, standard deviations from average:
   the unit is read in `data/prices/index.json`): they cross zero, so a move is not proportional to their level, and
   their past months can be revised;
@@ -88,8 +89,7 @@ repository, and the owner must watch it to be notified.
   half, and, for a daily or monthly series, a new value that moves in one step further than the series itself has
   ever moved in one step: the range is ×0.5 to ×1.5 for a quiet series, widened to the largest one-step move of its
   history raised to the third power, and never wider than ×0.2 to ×5, so a value ten times too large or too small is
-  always refused. Only steps between strictly positive values are tested (WTI's negative day of April 2020 and the
-  zeros of one Pink Sheet rice series in 2008 are left out, not the whole series). Annual series are tested on
+  always refused. Only steps between strictly positive values are tested (WTI's negative day of April 2020 is left out, not the whole series; a month without a value is skipped, and the step is measured between the values on each side of it). Annual series are tested on
   revisions only: a yearly price can halve.
 
 Replayed over the whole published history of the 138 series (every month, every week of the 8 daily series, every
@@ -350,6 +350,90 @@ constant with the modules' statements and with every lane file, and fails on a c
 were read in a month later than the constant, so that the constant cannot be forgotten. It proves what the modules state, not the date of each row: a row whose page was read
 at another date would have to carry its own.
 
+### Adding a price series without rebuilding the others (the add-only mode)
+
+`pipeline/prices/build_prices.py` run in full rebuilds every price series from `raw/`. The copy of `raw/` on a machine can be older than what the weekly job has
+published (the Pink Sheet kept there is the one that was downloaded last on that machine, and the job downloads a newer one every week), so a full local run would write
+older values over published ones. A series that is added by hand, or read again from a file kept by hand, is therefore built with the add-only mode, which builds the
+series that are named from their own inputs and touches nothing else:
+
+    .venv/bin/python -I pipeline/prices/build_prices.py --only <series id> [<series id> ...]
+
+- **What it reads**, per source of the ids named (`ONLY_READERS` in the builder, one line a source): `eia-spot`, the files `raw/eia-spot/<file>.xls` of those ids;
+  `usgs-mcs`, the rows of those ids in the newest `raw/usgs/MCS<year>_Commodities_Data.csv`; `bls`, the cache `pipeline/cache/bls/`; `imf-pcps`, the cache
+  `pipeline/cache/imf/pcps.json`; `eia-coal`, the cache `pipeline/cache/metcoal_price.json`; `wb-pink`, the monthly workbook `raw/worldbank/CMO-Historical-Data-Monthly.xlsx`, for
+  the series of its sheets "Monthly Prices" and "Monthly Indices" (not the real prices, which come from the annual workbook). Nothing else is opened: not the input of any series
+  that was not named.
+- **What it writes**: the series files of the ids named, then `data/prices/index.json` (an entry with the id of a series built is replaced, a new one is added; the list is
+  sorted again, the `closed` flags and the pairing of each series with its real-price twin are worked out again over the whole list, and `kind` is set) and
+  `data/prices/figures.json`. It prints one line a series and one line with the files that changed. No other file of `data/prices/` is written, and
+  `data/_status/` is not touched.
+- **What it refuses**, with nothing written and the reason named: an id that no reader builds; an input that is missing or has no row for the id; a series that fails
+  the validation of the builder; a series whose input ends before the entry that the index holds (the workbook kept on a machine is older than what the weekly job has
+  published: run the weekly job instead, or take a workbook that reaches the same month); a merge that would change, in any way but its `kind` or its `at`, an entry that was not
+  named (a `closed` flag that moves, a changed pairing: the message names the entry and the field).
+- **With no id** (`--only` alone) it rewrites `index.json` and `figures.json` from the entries they hold, with `kind` and `at` worked out again, and nothing else. A second run
+  changes no byte.
+- The weekly job keeps the full mode: it starts from an empty `raw/` and downloads every input first. `--dp-only` is the other mode that reads no download: it refreshes
+  `dp` in the two index files from the series files.
+- `kind` is `unit-value` for a USGS series whose own text begins "Price, average unit value" and for the ids of `KIND_OF_ID` in the builder, `index` for the ids of that table
+  that say so; it is never set on a real-price twin or on an index of the atlas.
+- `at` (the places where a series is quoted, shown in the price drawer as "Quoted at") is derived at every build, in the full mode as in this one, from the `prices` lists of the
+  assets in `data/infrastructure/*.geojson` (`assets_prices` in the builder): the type, id and name of each asset that lists the series, in the order of the files and of the
+  features in them. It is never typed in the index and is not copied into `figures.json`. After a list of an asset changes, run `--only` with no id; `validate-infra.mjs`
+  checks the lists and the index against each other both ways.
+
+`index.json` and `figures.json` are rewritten by the weekly job every Wednesday (their statistics), so they are never merged by hand: whoever adds a series records the exact
+command and where its inputs are kept, and the merge runs the commands again, in order, on the files of the branch it merges into, then `--only` with no id. When several
+series are added in one change the order is that of the changes: the four IMF series (`--only imf-uranium-m imf-cobalt-m imf-palladium-m imf-molybdenum-m`, from the tracked cache),
+the USGS steel index (`--only usgs-steel-mill-ppi-a`, from the newest `raw/usgs/MCS<year>_Commodities_Data.csv`), the metallurgical coal export unit value (`--only eia-metcoal-export-a`,
+from the tracked cache), the four EIA daily series (`--only usgc-gasoline-d la-rbob-d usgc-ulsd-d la-carb-d`, from their four files in `raw/eia-spot`, which the weekly job
+downloads: a tree that has not had that run takes the files saved when the series were built), the World Bank's Thai 25% rice (`--only rice-thai25-m`, from
+`raw/worldbank/CMO-Historical-Data-Monthly.xlsx`, which must reach the month the index holds, else the call refuses and writes nothing: the weekly job rebuilds the series itself with
+the same reader), then `--only` with no id, which writes `kind` and `at` again and changes nothing else.
+After it, `.venv/bin/python -I pipeline/prices/units.py` (a series that has another unit is listed by id in a group table of that script, which refuses an id that is not in the
+index, is hidden or has another unit than its group; it is run by hand, is never part of a workflow, and `--check` says whether `data/price-tools/units.json` is current), then
+`build_coverage.py` with `--raise-floor`, `sources_table.py` and `notice_lists.py --check`, and `build_commodities.py` where a page note or the text of a registry entry that it
+writes has changed (it reads `raw/`).
+
+### IMF Primary Commodity Prices (by hand, when a newer answer is wanted)
+
+Four monthly series of the IMF (uranium `PURAN`, cobalt `PCOBA`, palladium `PPALLA`, molybdenum `PLMMODY`; source `imf-pcps`) are read from an answer of the IMF's SDMX data
+service that **a person** asked for and saved. No script of the repository makes a request to the IMF's data service or to any host of imf.org, and no workflow reads these series (IMF PortWatch, a different service of the IMF, has its own weekly job: see "Port traffic" below): the IMF's terms of use "prohibit bulk
+download of information by automated technology without explicit permission" and list "Copying or downloading IMF Content in any systematic way" among the uses that need
+written permission, no page read says what the two words mean, and the owner has not said whether a scheduled monthly request is acceptable. A scheduled job is not built
+until he does (the choice is listed in `PROGRESS.md`).
+
+1. **Ask once.** One request for the four codes, made by a person, from three months before the last month of the cache (`pipeline/cache/imf/pcps.json`: its `obs` hold each
+   code's months), so that the months the IMF revises come with it:
+   `https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/PCPS/+/G001.PURAN+PCOBA+PPALLA+PLMMODY.USD.M?c%5BTIME_PERIOD%5D=ge:YYYY-MM` with the header
+   `Accept: application/json` (the brackets of the time filter are percent-encoded: with plain brackets the service answers HTTP 400). The answer is a few kilobytes. Without
+   the time filter it is the whole history of the four codes, about 85 kilobytes, which is what seeded the cache. Save the answer as it comes, in a file of your own.
+2. **Read it.** From the repository root:
+
+   ```bash
+   .venv/bin/python -I pipeline/prices/imf_pcps.py --from-file <answer.json> [<answer.json> ...] --read YYYY-MM-DD
+   ```
+
+   `--read` is the day the answer was saved (never the clock). The command makes no request. It reads the code of each series and the month of each value from the answer's own
+   dimensions, merges the months into the cache and writes the cache only when a value or a month changed. It **refuses and writes nothing** (naming the cause) for: a dimension
+   that is missing, a country other than `G001`, a transformation other than `USD`, a frequency other than `M`, a code that is not one of the four, a time that is not
+   `YYYY-Mnn`, a value that is not a finite positive number, an answer of another dataflow, a code of the four that the answer lacks, months missing inside the answer, an answer
+   that starts later than the third month before the cache's last (the months in between would be missing) or ends before the cache's last month, fewer than 12 months of a
+   series, and a month already in the cache that moves by more than half. A smaller revision is accepted and printed ("revised: ..."), and a new version of the dataflow is
+   printed and kept in the cache.
+3. **Build the series.** `.venv/bin/python -I pipeline/prices/build_prices.py --only imf-uranium-m imf-cobalt-m imf-palladium-m imf-molybdenum-m` (the add-only mode above:
+   it reads the cache and nothing else), then `node web/scripts/validate-data.mjs` and `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_imf_pcps.py"`.
+   Commit the cache, the four series files, `index.json` and `figures.json` together. The values are the IMF's, kept as it gives them: nothing is rounded.
+4. **What a refresh still makes a person write.** Nothing in the texts names a month; the unit tests compare the unit of cobalt and of palladium with the USGS annual prices
+   of the same years and hold the reading of the cobalt unit (the IMF's code says dollars per pound, its description dollars per ton: the values can only be dollars per
+   tonne). If the IMF changes a description or a unit, the fixtures of `pipeline/tests/fixtures/imf_*` and the table `IMF_SERIES` in `pipeline/prices/imf_pcps.py` are read again
+   against the IMF's code list before anything is rebuilt.
+
+Until a person reads a newer answer the four series stop at the month of the last one, and the site marks each of them late from the 15th of the second month after its last
+month (as it does any monthly series); nothing is recorded in the status file, no issue opens and no e-mail is sent. No download (CSV) of these series is offered: the terms
+of the sources the IMF names for them are not confirmed.
+
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 
 The Main flows block of the Metallurgical coal page reads `pipeline/cache/metcoal_pairs.csv`, `metcoal_ports.csv` and
@@ -383,12 +467,18 @@ files do not have. From the repository root, with `raw/` on disk:
      the page. Australia's own figure for thermal coal to India (3.78 Mt, table 41 of the Resources and Energy Quarterly) is read from the workbook in `raw/`
      when it is there; the test skips itself without it;
    - `EIA_FILE_DATE` and, when the workbook is renamed, `RAW_QLD` in `pipeline/trade/extract_metcoal.py` (steps 1 and 2), and `GUARD_2024` when the extractor stops beyond 2%.
-   The registry's `update`, `access` and `use` text of the two sources (`DATA_SOURCES.md`, the file name, the dates) is built from the meta file by
+   The cache of the export unit value carries its own dates (`file`, `last_updated`, the year range) and no text types them. The registry's `update`, `access` and `use` text of the two sources (`DATA_SOURCES.md`, the file name, the dates) is built from the meta file by
    `build_commodities.py` and replaces the text already in `data/sources.json`.
 5. **Rebuild and check.** `.venv/bin/python -I pipeline/commodities/build_commodities.py`, then `pipeline/common/sources_table.py` and
    `pipeline/common/notice_lists.py` (they rewrite `DATA_SOURCES.md` and the lists of `NOTICE.md`), `node web/scripts/validate-data.mjs`, and the unit suite.
    The words that describe each source under the block ("by destination as the file gives it", "by destination country") come from the definition in
    the meta file, and the test of the definitions reads it there.
+6. **Export unit value.** After step 2, `.venv/bin/python -I pipeline/trade/extract_metcoal.py --price` (with `--zip <path>` for a zip kept elsewhere), then
+   `.venv/bin/python -I pipeline/prices/build_prices.py --only eia-metcoal-export-a`. The first writes only `pipeline/cache/metcoal_price.json`, the annual export unit value of metallurgical coal (series `COAL.EXPORT_PRICE.MET-TOT-TOT.A`, which the EIA titles an export price), and never the three files of step 3; the second writes the series file and the two
+   index files. The EIA's definition of the average price, a note under Table 12 of the Quarterly Coal Report (the page that report links, and the address that
+   `PRICE_DEFINITION` holds), is read again at each download (the report's page first, robots file read before, one request each) and `PRICE_DEFINITION` is rewritten if the
+   EIA changed it. The last year is shown as estimated, because the EIA says that the most current periods are preliminary. The extractor stops when the series is
+   missing, its units are not "$/short ton", its years are not consecutive or a value is not a positive number.
 
 ### World Port Index (by hand, when a newer file is downloaded)
 
@@ -661,6 +751,65 @@ refused (the failure above, with the same sentence in its error). What to look a
 in `data/freight/portwatch`: its last `y`, and whether the weekly PortWatch download of that passage was short. The digest has no source of its own in the staleness check: it follows `portwatch`, whose last day
 it carries as `to`.
 
+### Exchange rates: the weekly prices job reads the ECB once a month
+
+`pipeline/prices/fx.py` keeps the monthly means of the European Central Bank's euro reference rates for six currencies (USD, JPY, CNY, INR, AUD, BRL) in
+`pipeline/cache/fx/ecb-monthly.json` (full precision, with the number of rates behind each month) and writes `data/price-tools/fx-monthly.json` from it (five
+significant digits; the price drawer reads that file when a currency is chosen). The module downloads nothing. The weekly job (`fetch_fx` in
+`pipeline/prices/fetch_prices.py`) downloads `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip` through `common/fetch.py` (the same plain
+identification as every other source, a pause of 5 seconds between requests to the ECB, which is the Crawl-delay of its robots file, and a limit of two minutes for
+each of two attempts) and hands the file to `fx.update_from_zip`, which writes the cache; the data file is built from it in the same block, and the job records the Last-Modified
+header of the file in the cache, as the by-hand route does. The limit is read when a block of 16 KiB has arrived (`ECB_CHUNK`): a server that sends a few kB a second is stopped
+a few seconds after the two minutes; one that sends a byte every few seconds is stopped only by the time limit of the step, 25 minutes, and costs `ecb-fx` alone because the rates are
+read last (see "The rates come last" below). The source is `ecb-fx` in `data/sources.json` and in the freshness table of the About window ("Prices").
+
+**When it asks.** The job computes the month the cache should hold: the month before the current UTC month. When the cache already ends at that month it records a
+success, "up to date", with no request. Otherwise it downloads the file once. The ECB publishes the rates of a working day in the afternoon, and a month is complete in
+the file only once a rate dated in the next month is there: the first Wednesday run of a month usually has one (and completes the month before). A run that comes before
+the first rate of the new month (the 1st is a Thursday, or the ECB was closed on the 1st, as on 1 January) finds none: that is a success too, "not yet", with the cache as it
+was, and the next run asks again (the Thursday run, then each Wednesday). So a month that comes on time costs one request and a slow one costs a request at each run until
+it comes. A run that records "up to date" or "not yet" writes no rate file: the weekly commit does not change them.
+
+**What it refuses** (`fx.check`), keeping the cache and the data file and recording one failure of `ecb-fx` only: a file that is not a zip with `eurofxref-hist.csv`, a
+header that lacks `Date`, `USD` or one of the five other currencies, fewer than 6,500 rows, a last row (the file is newest first) that is not dated 4 January 1999, a date
+twice, a value that is not a positive number, a newest rate older than the one the cache was made from, a currency with no rate in a month after its first, a month already
+in the cache that has gone or has moved by more than 0.5% (an assumption: no page read says that the ECB never revises a rate). A download that is refused or times out is a
+failure of `ecb-fx` as well, with the downloader's words. Whatever the rates do, the other sources of the job are recorded as they would have been: the rates are read apart from the prices, after them and in the same step of the workflow (not in `rebuild()`, which restores `data/prices`), the data file is built from the cache in the same `try` that wrote the cache (when that fails, the cache and
+the data file are put back as they were), and the record of `ecb-fx` is written last. The converted series of the drawer end at the last month that has a rate. After three failed
+runs in a row (the Wednesday run, the Thursday run and the next Wednesday's: each run counts, so about seven days after the first) "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
+check says nothing about it and the About window has no row for it until it has a record.
+
+**The rates come last, and the data file heals.** `main()` fetches the Pink Sheet, the EIA files and the three freight sources, rebuilds `data/prices`, checks the late series and
+records those sources first; only then does it read the rates, and `ecb-fx` is the last record before the job ends. A step stopped by its time limit (or a runner lost) while the rates
+are read therefore leaves every other source recorded as it was; the finish action records `ecb-fx` alone as failed (`status.py interrupted` leaves a source recorded since the start
+as it is). A step stopped earlier, in the freight fetch, leaves the cache and the data file of the rates as they were, and the finish action records every source not yet recorded,
+`ecb-fx` included (a failure of the step, not of the ECB). The two files of the rates are written one right after the other, and put back together when the second write fails or the step
+is cut there; a runner lost between the two writes (a few milliseconds) would leave the cache ahead of the data file, and the Python tests then fail (the file is no longer what the
+cache gives), so the site is not republished for that run. The next run heals it, whatever the ECB answers ("up to date", "not yet", a refusal and a failed download included): when the data
+file is missing, cannot be read or is not, byte for byte, what the cache gives (`fx.data_is_current()`), the job builds it again from the cache, with no request.
+
+**The ECB may refuse GitHub's runners.** Its front is a distribution-protection service. As for the CEPII refusal (see "A site that refuses the downloader"), this is not
+worked around: the source fails and, after three runs, the issue opens. The update then becomes a step done by hand: download `eurofxref-hist.zip` in a browser, then, from
+the repository root,
+
+```bash
+.venv/bin/python -I pipeline/prices/fx.py --from-zip <the downloaded file> --last-modified "<the Last-Modified header, if the browser shows it>"
+node web/scripts/validate-data.mjs
+git add pipeline/cache/fx data/price-tools
+git commit -m "data: ECB exchange rates"
+git push
+```
+
+(`--read YYYY-MM-DD` gives the day the file was downloaded, the UTC day by default.) The command checks the file as the job does, writes the cache and then the data file, and
+says "not yet" when the file holds no complete month after the cache's own. `fx.py --build` rebuilds the data file from the cache alone, with no file and no request. Until a
+person does it, the status row of `ecb-fx` stays failing and the site keeps its last rates. The two files are committed together: the validator and a test compare the data file
+with what the cache gives.
+
+**First dates.** The cache was seeded from the file of 30 November 2026 and ends at October 2026. The first request is the first weekly run after the job that reads the ECB
+is published: it finds the cache a month short, downloads the file and, when the file holds a rate of December (from 1 December on), adds November; the first Wednesday run of
+January 2027 (the 6th: the 1st is a closed day) adds December. After a run, `data/_status/updates.json` holds `ecb-fx` with `data_to` the last complete month, or a failure
+with the downloader's words. That first request is the one thing only a real run answers (see "Only confirmed by a real run on GitHub").
+
 ## Releasing
 
 A release is a state of the code and of the hand-made layers that the owner decides to number. The weekly and monthly
@@ -859,4 +1008,11 @@ results under `!cancelled()`, the concurrency group across three workflows), the
 `raw-annual` artifact (its size, about 350 MB before compression), the nested call deploy -> ci with `soft` and the
 `issues: write` permission it is granted, the issue calls with the real API and permissions, the runner's Python with
 `setup-python` in the watchers, whether commits made with the workflow token keep the schedules alive, and the
-downloads from GitHub's runners with the new identification (checked from a development machine only).
+downloads from GitHub's runners with the new identification (checked from a development machine only), and the first request to the ECB for the exchange rates (the first
+weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates"). Also only confirmed by a real run: the first weekly
+prices run after the release that adds them downloads the four additional EIA spot files (Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB diesel)
+from GitHub's runners for the first time, so that the weekly job reads twelve files; they were downloaded once, from a development machine, on 2 December 2026. A file of the twelve
+that is refused is a failure of the source `eia-spot` like any other file of it, and its error names every file refused ("4 of 12 files refused: <the file codes, comma separated> (<the first reason>)";
+the status file keeps 300 characters of an error, enough for the twelve codes). No run reads the IMF: the four IMF series stand at the month of the answer that a person last read and
+are marked late by the page from the 15th of the second month after it (see "IMF Primary Commodity Prices"). The BLS series of steel mill products (WPU1017) was asked for once, on
+2 December 2026, and the service refused the request for the quota of its address; it is not read by any job, and the weekly job reads the one BLS series of the freight indicators.

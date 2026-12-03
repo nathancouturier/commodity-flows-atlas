@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { BALTIC_EVERY, GENERATED, LANE_EVERY, YEAR, buildPages, entryProblems, excuses, hashDiff, judge } from './check-provenance.mjs';
+import { BALTIC_EVERY, GENERATED, HASH_KEYS, LANE_EVERY, YEAR, buildPages, entryProblems, excuses, hashDiff, judge } from './check-provenance.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const data = path.join(here, '../../data');
@@ -191,4 +191,15 @@ test('the pages are read from the data and chosen by a rule: the same twice, eve
   for (const p of quick) assert.ok(full.some((x) => x.h === p.h));
   for (const k of kinds) assert.ok(quick.some((p) => p.kind === k), `quick mode keeps a page of ${k}`);
   assert.equal(new Set(full.map((p) => `${p.kind}|${p.h}`)).size, full.length, 'no page twice');
+});
+
+test('the keys the check lets the site write into the address are the keys the site writes: the store\'s and the price explorer\'s', () => {
+  const read = (rel) => fs.readFileSync(path.join(here, rel), 'utf8');
+  const store = read('../src/lib/store.ts');
+  const own = [...store.slice(store.indexOf('function currentHash'), store.indexOf('/** Page (selection) shown by the history entry')).matchAll(/p\.set\('([a-z]+)'/g)].map((m) => m[1]);
+  const prices = read('../src/lib/priceHash.ts');
+  const theirs = [...prices.slice(prices.indexOf('export function writePriceParams')).matchAll(/p\.set\('([a-z]+)'/g)].map((m) => m[1]);
+  assert.ok(own.length >= 7 && theirs.length >= 6, 'both writers were read');
+  assert.deepEqual([...new Set([...own, ...theirs])].sort(), [...HASH_KEYS].sort(), 'a key a writer sets is in HASH_KEYS, and none is there that no writer sets');
+  assert.deepEqual(hashDiff('#p=copper-m', '#p=copper-m&pr=2006-10-01_2026-10-01&pf=l&pu=copper-m.lb&pc=EUR').added, [], 'the price explorer\'s parameters are not reported as added');
 });

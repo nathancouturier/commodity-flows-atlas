@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { basisSuffix } from '../lib/credit';
 import { sourceLabel, sources } from '../lib/data';
-import { GROUP_LABEL, GROUP_ORDER, FREQ_WORD, fmtPct, fmtPrice, groupOf, isLate, priceIndex, type PriceGroup, type PriceMeta } from '../lib/prices';
+import { GROUP_LABEL, GROUP_ORDER, FREQ_WORD, fmtPct, fmtSeriesValue, groupOf, isLate, priceIndex, type PriceGroup, type PriceMeta } from '../lib/prices';
 import { fmtDate, loadStatus, type Freshness } from '../lib/status';
 import { FAMILY_COLOR } from '../lib/format';
 import { CloseIcon } from './ui';
@@ -31,6 +31,7 @@ const SOURCE_WORDS: Record<string, { by: string; values: string }> = {
   bls: { by: 'BLS', values: 'BLS monthly producer price index' },
   dallasfed: { by: 'Dallas Fed', values: 'Dallas Fed monthly index' },
   nyfed: { by: 'New York Fed', values: 'New York Fed monthly index' },
+  'imf-pcps': { by: 'IMF', values: 'IMF monthly averages' },
 };
 const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
@@ -148,7 +149,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
               </option>
             ))}
           </select>
-          <button class="tc-btn" onClick={() => setSort({ ...sort, dir: sort.dir === 1 ? -1 : 1 })} aria-label={sort.dir === 1 ? 'Ascending: switch to descending' : 'Descending: switch to ascending'}>
+          <button class="tc-btn" onClick={() => setSort({ ...sort, dir: sort.dir === 1 ? -1 : 1 })} aria-label={sort.dir === 1 ? 'Ascending order' : 'Descending order'}>
             {sort.dir === 1 ? '↑' : '↓'}
           </button>
         </label>
@@ -191,7 +192,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
                   return (
                     <tr key={m.id} class={late ? 'pb-late' : ''}>
                       <th scope="row">
-                        <button class="pb-name" onClick={() => props.onOpen(m.id)} title={`Open ${m.name} on the chart · ${sourceLabel(m.s)}${basisSuffix(m.basis, sources.value[m.s])}`}>
+                        <button class="pb-name" onClick={() => props.onOpen(m.id)} title={`Opens ${m.name} on the chart · ${sourceLabel(m.s)}${basisSuffix(m.basis, sources.value[m.s])}`}>
                           {m.name}
                         </button>
                         <small class="pb-unit">
@@ -199,7 +200,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
                         </small>
                       </th>
                       <td class="pb-last num" title={late ? `No value since ${fmtDate(st.last.t)}: this series is late` : undefined}>
-                        {fmtPrice(st.last.v)}
+                        {fmtSeriesValue(m, st.last.v)}
                         <small>
                           {fmtDate(st.last.t)}
                           {late ? ' · late' : ''}
@@ -210,7 +211,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
                           <Change v={st.chg?.[c.key as 'w' | 'm' | 'q' | 'ytd' | 'y']} />
                         </td>
                       ))}
-                      <td class="pb-num pb-c-rng" title={st.rng ? `52-week range ${fmtPrice(st.rng.lo)} to ${fmtPrice(st.rng.hi)}` : undefined}>
+                      <td class="pb-num pb-c-rng" title={st.rng ? `52-week range ${fmtSeriesValue(m, st.rng.lo)} to ${fmtSeriesValue(m, st.rng.hi)}` : undefined}>
                         {st.rng?.pos == null ? (
                           <span class="pb-none">—</span>
                         ) : (

@@ -190,6 +190,7 @@ export async function validateInfra(root, errors, warnings, opts = {}) {
   const seen = new Map();
   const portwatchRows = portwatchPorts(opts.portwatchPorts ?? path.join(root, '../pipeline/cache/portwatch_ports.csv'));
   const portwatchUsed = new Map();
+  const priced = []; // the assets that list price series, for the two-way check of `at` below
   let portwatchUnchecked = false;
   let skipped = new Set();
   let legacyFiles = 0;
@@ -352,7 +353,10 @@ export async function validateInfra(root, errors, warnings, opts = {}) {
       }
       if (p.prices !== undefined) {
         if (!Array.isArray(p.prices) || !p.prices.length) shape(`${at}: "prices" must be a non-empty list of price series ids`);
-        else for (const id of p.prices) if (prices.size && !prices.has(id)) shape(`${at}: price series "${id}" is not in prices/index.json`);
+        else {
+          for (const id of p.prices) if (prices.size && !prices.has(id)) shape(`${at}: price series "${id}" is not in prices/index.json`);
+          priced.push({ t: p.type, id: p.id, n: p.name, prices: p.prices });
+        }
       }
 
       // coordinates
@@ -382,6 +386,30 @@ export async function validateInfra(root, errors, warnings, opts = {}) {
             if (nearer) shape(`${at}: the point lies ${Math.round(km)} km from ${p.c} and nearer to ${nearer[0]}: the country may be wrong`);
           }
         }
+      }
+    }
+  }
+  // `at` of a price series (pipeline/prices/build_prices.py assets_prices) and the assets' `prices` lists say the same, both ways: each `at` names an
+  // asset of these files, by type, id and name, whose list names the series; each series of an asset's list has an `at` that names that asset
+  const index = readJson('prices/index.json');
+  if (Array.isArray(index)) {
+    const assets = new Map(priced.map((a) => [`${a.t}:${a.id}`, a]));
+    const byId = new Map(index.map((m) => [m?.id, m]));
+    for (const m of index) {
+      if (m?.at === undefined) continue;
+      if (!Array.isArray(m.at)) continue; // its shape is the price check's
+      for (const a of m.at) {
+        const asset = assets.get(`${a?.t}:${a?.id}`);
+        if (!asset) errors.push(`prices/${m.id}: at names ${a?.t}:${a?.id}, which is not an asset with a "prices" list in the infrastructure files`);
+        else if (asset.n !== a.n) errors.push(`prices/${m.id}: at names "${a.n}", the asset ${a.id} is called "${asset.n}"`);
+        else if (!asset.prices.includes(m.id)) errors.push(`prices/${m.id}: at names ${a.id}, whose "prices" list does not name the series`);
+      }
+    }
+    for (const a of priced) {
+      for (const sid of a.prices) {
+        const m = byId.get(sid);
+        if (m && !(Array.isArray(m.at) && m.at.some((x) => x?.t === a.t && x?.id === a.id)))
+          errors.push(`infrastructure: ${a.id} lists the price series "${sid}", which has no "at" naming it in prices/index.json (build_prices.py --only writes it)`);
       }
     }
   }

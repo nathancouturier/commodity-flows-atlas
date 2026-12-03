@@ -8,7 +8,7 @@ import '../styles/changes.css';
 
 /** The families of data, each with the update jobs (keys of updates.json) that feed it. */
 const FAMILIES: { name: string; keys: string[]; byHand?: { what: string; ids: string[] } }[] = [
-  { name: 'Prices', keys: ['eia-spot', 'wb-pink', 'bls', 'dallasfed', 'nyfed'] },
+  { name: 'Prices', keys: ['eia-spot', 'wb-pink', 'bls', 'dallasfed', 'nyfed', 'ecb-fx'] },
   { name: 'Chokepoint traffic', keys: ['portwatch'] },
   { name: 'Port traffic', keys: ['portwatch-port-traffic'] },
   // the flows of metallurgical coal are the statistics of the exporters (the Metallurgical coal page), read by hand: no job, so no date here

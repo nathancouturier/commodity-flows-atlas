@@ -1,0 +1,167 @@
+{
+ "what": "Sentences of pages read on 1 December 2026 that METHODOLOGY.md (section 7, \"References looked at and not used\") and NOTICE.md quote, each with its address, the day it was read and the name of the saved copy it was compared with. A test checks that the two documents quote nothing that is not here and that every sentence here is in them.",
+ "quotations": [
+  {
+   "sentence": "Spot LNG Price Statistics",
+   "address": "https://www.e-stat.go.jp/en/statistics/00550710",
+   "read": "2026-12-01",
+   "saved": "estat_files.html"
+  },
+  {
+   "sentence": "Update date 2021-05-14",
+   "address": "https://www.e-stat.go.jp/en/statistics/00550710",
+   "read": "2026-12-01",
+   "saved": "estat_files.html"
+  },
+  {
+   "sentence": "may be freely used, copied, publicly transmitted, translated or otherwise modified on condition that the user complies with provisions 1) to 6) below. Commercial use of Content is also permitted.",
+   "address": "https://www.e-stat.go.jp/en/terms-of-use",
+   "read": "2026-12-01",
+   "saved": "estat_terms.html"
+  },
+  {
+   "sentence": "著作権法等で認められている非営利目的の個人的な使用、引用の範囲を超え、当サイトの一部又は全部について既存のままあるいは改変して転用、複製を禁止いたします。",
+   "address": "https://www.jogmec.go.jp/about/policy/sitepolicy.html",
+   "read": "2026-12-01",
+   "saved": "jogmec_sitepolicy.html"
+  },
+  {
+   "sentence": "We can publish the price of the spot LNG only in the cases where there are two or more companies that imported spot LNG.",
+   "address": "https://journal.jogmec.go.jp/oilgas/nglng-en/spotprice/index.html",
+   "read": "2026-12-01",
+   "saved": "jogmec_202602.html"
+  },
+  {
+   "sentence": "Downloading of this Licensed Material other than for personal use is prohibited. The republication, retransmission, reproduction or other use of this Licensed Material is prohibited.",
+   "address": "https://www.acer.europa.eu/legal-notice",
+   "read": "2026-12-01",
+   "saved": "acer_legal.html"
+  },
+  {
+   "sentence": "Information and documents made available on the Agency's webpages are public and may be reproduced and/or distributed, totally or in part, irrespective of the means and/or the formats used, for non-commercial and commercial purposes, provided that the Agency is always acknowledged as the source of the material.",
+   "address": "https://www.acer.europa.eu/legal-notice",
+   "read": "2026-12-01",
+   "saved": "acer_legal.html"
+  },
+  {
+   "sentence": "SISTEM SEDANG DALAM PERBAIKAN",
+   "address": "https://www.minerba.esdm.go.id/harga_acuan",
+   "read": "2026-12-01",
+   "saved": "esdm_hba.html"
+  },
+  {
+   "sentence": "Hak Cipta © 2026 Kementerian Energi dan Sumber Daya Mineral",
+   "address": "https://www.esdm.go.id (news item of the first period of August 2026)",
+   "read": "2026-12-01",
+   "saved": "esdm_aug.html"
+  },
+  {
+   "sentence": "NYMEX Futures Prices (Futures prices after April 5, 2024, are not available)",
+   "address": "https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm",
+   "read": "2026-12-01",
+   "saved": "eia_fut.html"
+  },
+  {
+   "sentence": "the European Commission's Oil Bulletin presents weekly consumer prices for petroleum products in EU countries.",
+   "address": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
+   "read": "2026-12-01",
+   "saved": "ec_wob.html"
+  },
+  {
+   "sentence": "Price developments 2005 onwards (xlsx)",
+   "address": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
+   "read": "2026-12-01",
+   "saved": "ec_wob.html"
+  },
+  {
+   "sentence": "Unless otherwise indicated (e.g. in individual copyright notices), content owned by the EU on this website is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence. This means that reuse is allowed, provided appropriate credit is given and changes are indicated.",
+   "address": "https://commission.europa.eu/legal-notice_en",
+   "read": "2026-12-01",
+   "saved": "ec_legal.html"
+  },
+  {
+   "sentence": "To use or reproduce content that is not owned by the EU, you may need to seek permission directly from the rightholders.",
+   "address": "https://commission.europa.eu/legal-notice_en",
+   "read": "2026-12-01",
+   "saved": "ec_legal.html"
+  },
+  {
+   "sentence": "Daily Bunker Fuel Prices",
+   "address": "https://agtransport.usda.gov/api/views/4v3x-mj86.json",
+   "read": "2026-12-01",
+   "saved": "agt_meta.json"
+  },
+  {
+   "sentence": "Big Ranch retains all rights to the Content and the Content may not be reproduced, transmitted or distributed without the prior written consent of Big Ranch.",
+   "address": "https://shipandbunker.com/terms",
+   "read": "2026-12-01",
+   "saved": "sb_terms.html"
+  },
+  {
+   "sentence": "Attention Required!",
+   "address": "https://www.opec.org/basket-price.html",
+   "read": "2026-12-01",
+   "saved": "opec_basket.html"
+  },
+  {
+   "sentence": "Download Historical Report",
+   "address": "https://ppac.gov.in/prices/international-prices-of-crude-oil",
+   "read": "2026-12-01",
+   "saved": "ppac_intl.html"
+  },
+  {
+   "sentence": "Material featured on this website may be reproduced free of charge.",
+   "address": "https://ppac.gov.in/terms-conditions",
+   "read": "2026-12-01",
+   "saved": "ppac_terms.html"
+  },
+  {
+   "sentence": "Unless indicated otherwise, this website (and materials on it) may be copied and distributed for non-commercial use without charge or further permission",
+   "address": "https://www.alberta.ca/disclaimer/",
+   "read": "2026-12-01",
+   "saved": "ab_disc.html"
+  },
+  {
+   "sentence": "This website (and materials on it) may not be copied and/or distributed for commercial purposes without prior written permission",
+   "address": "https://www.alberta.ca/disclaimer/",
+   "read": "2026-12-01",
+   "saved": "ab_disc.html"
+  },
+  {
+   "sentence": "grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes",
+   "address": "https://open.alberta.ca/licence",
+   "read": "2026-12-01",
+   "saved": "ab_ogl.html"
+  },
+  {
+   "sentence": "Historical statistics for mineral and material commodities in the United States",
+   "address": "https://pubs.usgs.gov/pubs-services/publication/ds140",
+   "read": "2026-12-01",
+   "saved": "ds140_pub.json"
+  },
+  {
+   "sentence": "The database contains information on approximately 90 mineral commodities, including production, imports, exports, and stocks; reported and apparent consumption; and unit value (the real and nominal price in U.S. dollars of a metric ton of apparent consumption). For many of the commodities, data are reported as far back as 1900.",
+   "address": "https://pubs.usgs.gov/pubs-services/publication/ds140",
+   "read": "2026-12-01",
+   "saved": "ds140_pub.json"
+  },
+  {
+   "sentence": "Item not found",
+   "address": "https://www.sciencebase.gov/catalog/item/4f4e4a54e4b07f02db62c62c (an address given by a search engine)",
+   "read": "2026-12-01",
+   "saved": "sb_item_ds140.json"
+  },
+  {
+   "sentence": "To use the Quick Stats API, you must first agree to the NASS Terms of Service and obtain an API key",
+   "address": "https://quickstats.nass.usda.gov/api",
+   "read": "2026-12-01",
+   "saved": "nass_api.html"
+  },
+  {
+   "sentence": "Where our information is quoted or referenced you agree to quote Ship & Bunker (or other website as appropriate) with a link to the source being quoted.",
+   "address": "https://shipandbunker.com/terms",
+   "read": "2026-12-01",
+   "saved": "sb_terms.html"
+  }
+ ]
+}

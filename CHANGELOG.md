@@ -4,6 +4,88 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 14 (2026-12-03)
+
+### Added
+- The price explorer has a "Log scale" switch (it is not available for a chart that holds a value at or below zero)
+  and a "12-month average" switch that draws a dashed line in the colour of each series. Each vertical axis carries
+  the unit of its series ("index (start = 100)" when the lines are indexed), and the "Index to 100" line gives the
+  base date or dates.
+- The price explorer has a "Units" button after "CSV". For 54 series it offers the unit of their market next to the
+  published one (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound), with the sentence of
+  the factor, its source and its kind (a definition, a convention or an assumption); the two conversions of crude oil
+  and propane to tonnes are labelled "Atlas conversion, assumption". For 54 monthly series in dollars it offers a
+  currency (euro, yuan, yen, rupee, Australian dollar or real) at the European Central Bank's monthly average rates,
+  with the ECB cited, the modification stated on each converted line and the month's rate in the readout. The CSV
+  stays as published and says so. The unit and the currency are in the address.
+- The statistics of a single series have a "Volatility" tile (the standard deviation of the log returns of the visible
+  window, as a percent a year), and a closed fold "Seasonal pattern" in the side column draws the index of each
+  calendar month against the year's level, and says why it has nothing for an annual series, a deviation series, a
+  series with a month at or below zero near the window, a window under three years or a calendar month with too few
+  values.
+- Four monthly series of the IMF: uranium (the Nuexco restricted price), cobalt, palladium and molybdenum (LME spot
+  prices), from January 1992 to October 2026 (molybdenum from May 2010), credited to the IMF, with no download.
+  Uranium has a price on its page for the first time; the cobalt and molybdenum pages open on these series; the four
+  are marked "late" from 15 December 2026 until a newer reading is added.
+- Four more daily prices of the EIA join the refined products: gasoline and ultra-low sulphur diesel at the US Gulf
+  Coast, reformulated gasoline and CARB diesel at Los Angeles, with the credit "EIA (source: Refinitiv)" and no
+  download.
+- Steel has a value: the USGS's annual index of steel mill products (2021 to 2025; its table calls it a "producer
+  price index"), labelled "not a price in dollars". Metallurgical coal has a value: the EIA's annual export unit value
+  (2000 to 2025, the last year estimated), with the EIA's own definition quoted, labelled "not a market price".
+- The explorer says where a price is quoted ("Quoted at Cushing") under what the series measures, with a link to the
+  asset page, for 11 series: WTI, Mont Belvieu propane, the New York Harbor products, Australian and South African
+  thermal coal and four Rotterdam prices.
+- The price board has eight more rows and the weekly "What changed" digest and its feed can name the new series when
+  they move.
+- The Guide describes the price explorer: its chips and date lookup, statistics, switches, the Units window with units
+  and currencies, the price board, the CSV, where a price is quoted, a series marked late, and the units of a price
+  (barrel, bushel, megawatt hour and the others). The price chart has a name for a screen reader that says its series,
+  units and currency, and whether the lines are indexed, real or on a log scale or carry the average.
+- The Sources tab credits the European Central Bank for the exchange rates and has an item for the IMF's monthly
+  series and one for the metallurgical coal series. Once the weekly job has read the ECB's rates, the Data freshness
+  tab lists them.
+- The notes under "Price history" of the uranium, cobalt, steel and metallurgical coal pages say what each figure is.
+
+### Changed
+- Prices are printed with the decimals their source publishes (aluminium 3,061, not 3,061.00; propane 1.019, not 1.02;
+  sugar 0.43, not 0.430) in the price explorer, the price board, the event pages and Freight market now; a negative
+  price uses a true minus sign. A monthly series whose source drops trailing zeros shows the largest count of decimals
+  of its file, and the IMF's four series and the two deviation indices are printed by magnitude.
+- The key figure of a commodity page and the price explorer say what a value is. The USGS's import and mine unit
+  values of bauxite, alumina, graphite and sulphur read "Annual value" and "not a market price" in place of "annual
+  average"; an index reads "not a price in dollars". The explorer's block reads "What the series measures" when a
+  charted series is a unit value or an index. The notes of the sulphur and graphite pages call the USGS figures
+  "values" and not "prices".
+- The "Price history" notes of the platinum-group metals, molybdenum and sulphur pages name the series the page now
+  holds: the IMF's monthly palladium and molybdenum, the USGS's annual rhodium, and sulphur as an annual unit value. The
+  note of the molybdenum page also says that it has two prices, the IMF's monthly one and the USGS's annual one.
+- The note of the platinum-group metals page says that the flows are valued at the platinum price only; palladium,
+  rhodium and the other metals have prices of their own that the valuation does not use.
+- A price series chosen with Enter in the Search, and a row of the price board chosen with Enter, take the focus to
+  the price explorer.
+- At a deep zoom the price axis labels each tick with its own value (13.5k, 14k, 14.5k where it read 14k, 14k, 15k).
+- Other sentences of the price explorer and the price board that told the visitor what to do ("Show statistics for
+  this series", "Look up a date", "Rebase every series" and others) are statements.
+- The About window says that the weekly job reads the daily and monthly price series except the IMF's, which are read
+  by hand, in place of "Price series are daily or monthly and are checked every week".
+
+### Corrected
+- The chart of Thai 25% rice drew a price of zero for March to June 2008, months for which the World Bank's workbook
+  gives no quotation. Those four months are shown as no value, like February 2008 and the three other months for which
+  the sheet gives none (August 1988, June 1989, June 1990); the series' basis names the eight months, and the Low tile
+  of a window that holds them no longer reads zero.
+- A monthly series was joined by a straight line across a month with no value; it is drawn with a gap, as a daily
+  series is over more than seven days (Thai 25% rice, Vietnamese 5% rice, sunflower oil).
+- One Escape closed the page and the price explorer together when both came from the address; it closes one of them.
+- Three sentences of the price explorer told the visitor what to do ("Use "Add series" to chart another commodity.",
+  "Not a date. Try 2008, Q3 2008, Mar 2008 or 14 Mar 2008", "Hover the chart, or type a year ... to read the exact
+  value."); they are statements.
+- The title of the port links of the route pages said "Open the asset page of ..."; it says "Opens the asset page of
+  ...".
+- When a price series cannot be loaded, the explorer says "The price series could not be loaded." and prints no file
+  name.
+
 ## Release 13 (2026-12-02)
 
 ### Added

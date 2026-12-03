@@ -107,7 +107,7 @@ function AboutTabView(props: { changes: Changes | null | undefined }) {
       <ul>
         <li>No live vessel positions and no AIS tracking.</li>
         <li>No Baltic Exchange index values and no other paid data: the atlas uses free, public sources only.</li>
-        <li>No real-time prices. Price series are daily or monthly and are checked every week. Trade statistics are annual and are published a year or more after the fact.</li>
+        <li>No real-time prices. Price series are daily, monthly or annual; the weekly job reads the daily and monthly ones except the IMF&apos;s, which are read by hand. Trade statistics are annual and are published a year or more after the fact.</li>
         <li>No freight rates: the atlas prints no market rate per tonne or per day. The voyage calculator of a route page is a calculation on figures the visitor types.</li>
       </ul>
       {RELEASE.number && /^\d{4}-\d{2}-\d{2}$/.test(RELEASE.date) && (
@@ -255,6 +255,25 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
           <Ext href={sources.value['eia-spot']?.url ?? 'https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm'}>U.S. Energy Information Administration</Ext>, which gives
           Refinitiv as their source. No page read says whether they may be redistributed (terms to be confirmed): the atlas shows them with that credit and
           offers no download of them; the values are served to draw the charts (see the table above).
+        </li>
+        <li>
+          <b>Monthly prices (IMF).</b> Source: International Monetary Fund, Primary Commodity Price System (PCPS),{' '}
+          <Ext href={sources.value['imf-pcps']?.url ?? 'https://data.imf.org/en/datasets/IMF.RES:PCPS'}>{sources.value['imf-pcps']?.url ?? 'https://data.imf.org/en/datasets/IMF.RES:PCPS'}</Ext>.
+          Uranium, cobalt, palladium and molybdenum, monthly averages as the IMF publishes them; the atlas packs them into a file and changes no value, and reads
+          the unit of cobalt as US dollars per tonne (the IMF's code says per pound, its description says USD/ton). The series are read by hand from the IMF's
+          data service; the IMF's terms of use apply and the atlas offers no download of these series (terms to be confirmed): see the table above.
+        </li>
+        <li>
+          <b>Exchange rates.</b> European Central Bank, euro foreign exchange reference rates,{' '}
+          <Ext href={sources.value['ecb-fx']?.url ?? 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html'}>ecb.europa.eu</Ext>
+. The ECB allows free use of the information on its website, with the ECB cited as the source and any modification stated. The currency choice of the price
+          explorer converts monthly prices in US dollars at the monthly average of the ECB&apos;s daily rates (for a currency other than the euro, the quotient of two
+          monthly averages). The atlas modified the rates, and each converted line says so.
+        </li>
+        <li>
+          <b>Metallurgical coal unit value.</b> The annual export unit value of metallurgical coal of the United States, from the U.S. Energy Information
+          Administration's coal data (series COAL.EXPORT_PRICE.MET-TOT-TOT.A, which the EIA titles an export price; exports declared to the U.S. Census Bureau), all
+          destinations and terminals together. It is not a market price: the sources the atlas reads give no benchmark quotation of metallurgical coal.
         </li>
         <li>
           <b>Chokepoint traffic.</b> IMF PortWatch, <Ext href="https://portwatch.imf.org/">portwatch.imf.org</Ext>

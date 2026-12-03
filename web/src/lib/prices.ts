@@ -7,6 +7,11 @@ import { signal } from '@preact/signals';
 import type { Family, PriceSeries, PriceSeriesMeta } from '../types';
 import { commodityMeta, load } from './data';
 import { FAMILY_LABEL } from './format';
+import { fmtPrice, fmtSeriesValue } from './priceFormat';
+import { firstAtOrAfter, fmtObsDate, lowerBound } from './priceBase';
+import { monthGapsOf } from './priceAnalysis';
+import { priceWords, type PriceKind } from './priceWords';
+import type { ConvInfo } from './priceUnits';
 import { historyOpen, priceDrawer, commodity } from './store';
 
 /** A spread or ratio is built in the browser from two series of the same frequency: `spread` names the legs. */
@@ -15,14 +20,15 @@ export interface SpreadLegs {
   b: string;
   kind: 'diff' | 'ratio';
 }
-export type PriceMeta = PriceSeriesMeta & { note?: string; spread?: SpreadLegs };
+/** `conv`: the series was converted to another unit in the browser (lib/priceUnits.ts); the published files never carry it. */
+export type PriceMeta = PriceSeriesMeta & { note?: string; spread?: SpreadLegs; conv?: ConvInfo };
 
 export interface LoadedSeries {
   meta: PriceMeta;
   /** seconds since epoch (UTC), ascending */
   x: number[];
   v: (number | null)[];
-  /** daily series: [last day before, first day after] of every stretch longer than GAP_DAYS without an observation */
+  /** daily series: [last day before, first day after] of every stretch longer than GAP_DAYS without an observation; monthly series: of every month without a value between two observations */
   gaps?: [number, number][];
 }
 
@@ -47,11 +53,11 @@ export const FREQ_WORD = { D: 'daily', M: 'monthly', A: 'annual' } as const;
 export const isAnnualSeries = (m: { freq: string }): boolean => m.freq === 'A';
 
 /**
- * What an annual value of a series is called. Only the iron ore row of the World Bank Description sheet says that its
- * early prices are "annual contract prices"; the others are the annual averages their sources publish.
+ * What an annual value of a series is called ("annual average", "annual unit value"): the word of lib/priceWords.ts, which also
+ * says what the series is, so a series is given whole (its id and its `kind`).
  */
-export function annualWord(m: { id: string }): string {
-  return m.id === 'iron-ore-contract-a' ? 'annual contract price' : 'annual average';
+export function annualWord(m: { id: string; kind?: PriceKind }): string {
+  return priceWords({ id: m.id, kind: m.kind, freq: 'A', unit: '' }).annual;
 }
 
 export const DAY_S = 86400;
@@ -131,7 +137,7 @@ export function unpack(meta: PriceMeta, raw: PriceSeries): LoadedSeries {
     const [sy, sm] = (raw.start ?? meta.start).split('-').map(Number);
     for (let i = 0; i < n; i++) x[i] = Date.UTC(sy, sm - 1 + i, 1) / 1000;
   }
-  return { meta, x, v: raw.v, gaps: raw.freq === 'D' ? gapsOf(x, raw.v) : undefined };
+  return { meta, x, v: raw.v, gaps: raw.freq === 'D' ? gapsOf(x, raw.v) : raw.freq === 'M' ? monthGapsOf(x, raw.v) : undefined };
 }
 
 /** Stretches of a daily series longer than GAP_DAYS between two observations (nothing is interpolated over them). */
@@ -236,24 +242,6 @@ export function periodStats(s: { x: number[]; v: (number | null)[] }, t0: number
   return n ? { n, avg: sum / n, min: { v: s.v[mn]!, i: mn }, max: { v: s.v[mx]!, i: mx } } : null;
 }
 
-/** Index of the first non-null observation with x >= t (-1 when none). */
-export function firstAtOrAfter(s: { x: number[]; v: (number | null)[] }, t: number): number {
-  for (let i = lowerBound(s.x, t); i < s.x.length; i++) if (s.v[i] != null && s.v[i] !== 0) return i;
-  return -1;
-}
-
-/** First index with x >= t. */
-export function lowerBound(x: number[], t: number): number {
-  let lo = 0;
-  let hi = x.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (x[mid] < t) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo;
-}
-
 // ---------------------------------------------------------------- date lookup
 
 export type Precision = 'year' | 'quarter' | 'month' | 'day';
@@ -333,37 +321,10 @@ export function parseLookup(input: string): ParsedDate | null {
 
 // ---------------------------------------------------------------- formatting
 
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-export function fmtObsDate(t: number, freq: 'D' | 'M' | 'A'): string {
-  const d = new Date(t * 1000);
-  const y = d.getUTCFullYear();
-  if (freq === 'A') return String(y);
-  return freq === 'M' ? `${MON[d.getUTCMonth()]} ${y}` : `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${y}`;
-}
-
-const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-const nf3 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-
-/** Price formatting: 2 decimals (3 below 1), no decimals from 10,000. */
-export function fmtPrice(v: number | null | undefined): string {
-  if (v == null || Number.isNaN(v)) return '—';
-  const a = Math.abs(v);
-  if (a >= 10000) return nf0.format(v);
-  if (a < 1) return nf3.format(v);
-  return nf2.format(v);
-}
-
-/**
- * A value as its series gives it. An annual series is shown with the decimals of the published number (USGS gives 9,000,
- * not 9,000.00, and 4.5, not 4.50); the other series use the usual price format.
- */
-export function fmtSeriesValue(m: { freq: string }, v: number | null | undefined): string {
-  if (v == null || Number.isNaN(v) || !isAnnualSeries(m)) return fmtPrice(v);
-  const dec = Math.min(6, (String(v).split('.')[1] ?? '').length);
-  return new Intl.NumberFormat('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v);
-}
+// the price format is in priceFormat.ts (pure, so that a test loads it); every importer of this file keeps its import
+export { fmtPrice, fmtSeriesValue };
+// the base of the index and the date format are in priceBase.ts (pure, so that a test loads it); every importer of this file keeps its import
+export { firstAtOrAfter, fmtObsDate, lowerBound };
 
 export function fmtPct(p: number): string {
   return `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p).toFixed(Math.abs(p) >= 100 ? 0 : 1)}%`;
@@ -391,24 +352,7 @@ export function defaultSeriesIds(k: string | null | undefined): string[] {
   return next ? [l[0].id, next.id] : [l[0].id];
 }
 
-/** Commodities whose price series cover only part of what the page describes. */
-export const PRICE_COVERAGE_NOTE: Record<string, string> = {
-  pgm: 'Platinum monthly (World Bank). Palladium and rhodium: annual average prices only (USGS).',
-  // the metals pages of the third commodity package (review GNC3.5): USGS annual averages, each one product of a page that holds more
-  chromium: 'Annual average price of chromite ore (USGS, United States salient statistics). No monthly series.',
-  'ferro-alloys': 'Annual average prices (USGS, United States salient statistics): ferro-chromium, per pound of chromium content, and 75% ferrosilicon, in US cents per pound of silicon. No free series for the other alloys.',
-  'ferrous-scrap': 'Annual average price of No. 1 heavy melting scrap only, one grade of the scrap the tables count (USGS, United States). No monthly series.',
-  molybdenum: 'Annual average price of molybdic oxide (57% molybdenum content), in dollars per kilogram: USGS does not say whether the kilogram is of the oxide or of the molybdenum in it (United States). The oxide is a product made from the concentrates the tables count. No price series for the concentrates.',
-  graphite: 'Annual average import unit values of three kinds of natural graphite (USGS, United States): flake, lump and chip, and amorphous. No monthly series.',
-  // the fertiliser pages hold more products than the Pink Sheet prices (M-022): the note says which ones have a free series
-  phosphate: 'Monthly prices (World Bank): phosphate rock, DAP and TSP (triple superphosphate only; the superphosphate tables hold single and triple together, HS 310310). No free series for MAP or phosphoric acid.',
-  urea: 'Monthly price (World Bank): urea. Annual average price of ammonia, free on board Gulf Coast, in US dollars per short ton (USGS, United States). No free series for ammonium nitrate, UAN or ammonium sulphate.',
-  sulphur: 'Annual average price of elemental sulphur, free on board mine or plant (USGS, United States). No monthly series.',
-  potash: 'Monthly price (World Bank): potassium chloride only. No free series for potassium sulphate.',
-  // the oilseed pages hold the seed, the oil and the meal (M-023): the price is the oil's
-  rapeseed: 'Monthly price (World Bank): rapeseed oil only, the price of the oil and not of the seed. No free series for rapeseed seed or meal.',
-  sunflower: 'Monthly price (World Bank): sunflower oil only, the price of the oil and not of the seed. No free series for sunflower seed or meal.',
-};
+export { PRICE_COVERAGE_NOTE } from './priceNotes';
 
 /** "uranium", "rare earths": a catalogue name inside a sentence (acronyms such as LNG keep their capitals). */
 export function lowerName(name: string): string {
@@ -536,6 +480,8 @@ export function spreadMetas(idx = priceIndex.value): PriceMeta[] {
       basis: `Arithmetic on two published series, computed here wherever both have a value: ${a.name} ${d.kind === 'diff' ? 'minus' : 'divided by'} ${b.name}. ${a.name}: ${a.basis ?? 'see the series'} ${b.name}: ${b.basis ?? 'see the series'}`,
       breaks: brk.length ? brk : undefined,
       annual: mergeRuns(a.annual, b.annual),
+      // a difference has the decimals of the finer leg; a ratio has none, so it prints as a price does
+      dp: d.kind === 'diff' && a.dp != null && b.dp != null ? Math.max(a.dp, b.dp) : undefined,
       spread: { a: a.id, b: b.id, kind: d.kind },
     });
   }
@@ -564,7 +510,7 @@ async function loadSpread(id: string): Promise<LoadedSeries> {
     x.push(a.x[i]);
     v.push(meta.spread.kind === 'diff' ? av - bb : av / bb);
   }
-  return { meta, x, v, gaps: meta.freq === 'D' ? gapsOf(x, v) : undefined };
+  return { meta, x, v, gaps: meta.freq === 'D' ? gapsOf(x, v) : meta.freq === 'M' ? monthGapsOf(x, v) : undefined };
 }
 
 let nonce = 0;

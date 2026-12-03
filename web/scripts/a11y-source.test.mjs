@@ -325,7 +325,8 @@ test('Prices and History take the focus when a key opens them: the region is foc
     assert.equal(sections.length, 1, `${file}: the section named "${label}"`);
     assert.match(sections[0].tag, /tabIndex=\{-1\}/, `${file}: the region cannot take the focus`);
     assert.match(sections[0].tag, /aria-hidden=\{!open\}/, `${file}: the closed region is hidden from assistive technology`);
-    assert.match(text, /opened && el && keyboardActivated\(\)/, `${file}: the focus moves on a key only, and only when the drawer opens`);
+    // the explorer also takes the focus when a price series is chosen with Enter in the Search (the wish of the Search, taken in the task of the request), open or not
+    assert.match(text, file.includes('PriceDrawer') ? /if \(opened && keyboardActivated\(\)\) return focusWhenVisible\(el\);/ : /opened && el && keyboardActivated\(\)/, `${file}: the focus moves on a key only, and only when the drawer opens`);
     assert.match(text, /const wasOpen = useRef\(open\)/, `${file}: a drawer that is open at load does not take the focus`);
     assert.ok(css);
   }
@@ -358,7 +359,10 @@ test('a failure to load a block is said: the message is a status', () => {
   assert.match(regions[0].inner, /<h3 class="section-title" aria-hidden="true">/, 'the title is drawn as the section draws it and is not read twice');
   assert.match(regions[0].inner, /Weekly port traffic is not available\./);
   assert.doesNotMatch(port, /return null;/, 'the component always renders its region');
-  assert.match(src('components/PriceDrawer.tsx'), /<div class="pd-msg" role="status">Could not load the price series/);
+  // the explorer's own statement: in the application's words, in a region that is in the page before any file fails, with no file name in it
+  const drawer = src('components/PriceDrawer.tsx');
+  assert.match(drawer, /<div role="status" class=\{error \? 'pd-msg' : undefined\}>\s+\{error \? 'The price series could not be loaded\.' : null\}\s+<\/div>/);
+  assert.doesNotMatch(drawer, /Could not load the price series/);
 });
 
 test('the sparkline of a board row is decoration: the row\'s button already says the transits and the gap', () => {

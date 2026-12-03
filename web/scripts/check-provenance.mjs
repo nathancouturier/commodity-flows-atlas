@@ -218,7 +218,7 @@ export function judge(page, dom, allow, used = new Set()) {
 }
 
 /** The keys the site's own state writes into the address (lib/store.ts `currentHash`). */
-export const HASH_KEYS = ['f', 'c', 'm', 'v', 'y', 'sel', 'co', 'rf', 'p', 'pr', 'pd', 'pf'];
+export const HASH_KEYS = ['f', 'c', 'm', 'v', 'y', 'sel', 'co', 'rf', 'p', 'pr', 'pd', 'pf', 'pu', 'pc'];
 
 /**
  * The address a page was left at, against the one the check set. The site writes its own state back into the address (it

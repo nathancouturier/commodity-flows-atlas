@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { TOUCH } from '../lib/format';
-import { wantPageFocus } from '../lib/pageFocus';
+import { focusIdle, wantPageFocus } from '../lib/pageFocus';
 import { tokens } from '../lib/searchMatch';
 import '../styles/search.css';
 
@@ -250,8 +250,7 @@ export function Search() {
     enterWhenReady.current = false;
     if (opts.length) {
       // the Enter came before the index: if the focus has left the Search since (a Tab), the page it opens does not take it back
-      const a = document.activeElement;
-      if (opts[0].page && (!a || a === document.body || root.current?.contains(a))) wantPageFocus();
+      if (opts[0].page && focusIdle(true)) wantPageFocus();
       opts[0].run();
     }
   }, [opts, items]);

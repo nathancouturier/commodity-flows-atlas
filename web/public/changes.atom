@@ -5,9 +5,53 @@
   <link rel="self" type="application/atom+xml" href="https://nathancouturier.github.io/commodity-flows-atlas/changes.atom"/>
   <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
   <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:feed</id>
-  <updated>2026-11-26T02:20:03Z</updated>
+  <updated>2026-12-03T11:02:36Z</updated>
   <author><name>Commodity Flows Atlas</name></author>
   <rights>Figures: see the sources and licences in the About window of the atlas.</rights>
+  <entry>
+    <title>Sources that published new data</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-03-sources</id>
+    <updated>2026-12-03T11:02:36Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Euro foreign exchange reference rates (ECB): data to Nov 2026, checked on 3 Dec 2026
+IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 29 Nov 2026, checked on 3 Dec 2026
+IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures): data to 27 Nov 2026, checked on 3 Dec 2026
+EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 1 Dec 2026, checked on 3 Dec 2026
+World Bank Commodity Price Data (Pink Sheet): data to Nov 2026, checked on 3 Dec 2026</content>
+  </entry>
+  <entry>
+    <title>Chokepoint traffic to 29 Nov 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-03-passages</id>
+    <updated>2026-12-03T08:31:28Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Strait of Hormuz: 1.7 vessels a day in the last week, −48% on the 4 weeks before and −92% on the 365 days before (IMF PortWatch, to 29 Nov 2026)
+Tsugaru Strait: 25.7 vessels a day in the last week, −24% on the 4 weeks before and −45% on the 365 days before (IMF PortWatch, to 29 Nov 2026)
+Turkish Straits: 43.4 vessels a day in the last week, −7% on the 4 weeks before and −42% on the 365 days before (IMF PortWatch, to 29 Nov 2026)
+Bab el-Mandeb: 25.4 vessels a day in the last week, −4% on the 4 weeks before and −22% on the 365 days before (IMF PortWatch, to 29 Nov 2026)
+Torres Strait: 7.3 vessels a day in the last week, −21% on the 4 weeks before and −18% on the 365 days before (IMF PortWatch, to 29 Nov 2026)</content>
+  </entry>
+  <entry>
+    <title>Price moves, week to 1 Dec 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-03-prices</id>
+    <updated>2026-12-03T07:38:31Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Brent crude, daily spot (FOB): +7.1% in the week to 1 Dec 2026 (91.80 to 98.28 USD/bbl; EIA, source: Refinitiv)
+WTI crude, daily spot (Cushing): +5.4% in the week to 1 Dec 2026 (82.24 to 86.72 USD/bbl; EIA, source: Refinitiv)
+Propane, Mont Belvieu, daily spot: +5.0% in the week to 1 Dec 2026 (0.97 to 1.02 USD/gal; EIA, source: Refinitiv)
+Gasoline, New York Harbor, daily spot: +4.9% in the week to 1 Dec 2026 (2.24 to 2.35 USD/gal; EIA, source: Refinitiv)
+Henry Hub natural gas, daily spot: −4.8% in the week to 1 Dec 2026 (3.30 to 3.14 USD/MMBtu; EIA, source: Refinitiv)</content>
+  </entry>
+  <entry>
+    <title>Monthly prices for Nov 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-03-monthly</id>
+    <updated>2026-12-03T07:38:31Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Brent crude: −23.8% in Nov 2026 (125.0 to 95.30 USD/bbl; World Bank)
+Phosphate rock: −23.5% in Nov 2026 (170.0 to 130.0 USD/t; World Bank)
+World Bank energy price index: −20.0% in Nov 2026 (159.6 to 127.7 index (2010 = 100); World Bank)
+Silver: −16.8% in Nov 2026 (57.00 to 47.40 USD/troy oz; World Bank)
+Crude oil, average of Brent, Dubai and WTI: −16.3% in Nov 2026 (108.5 to 90.80 USD/bbl; World Bank)</content>
+  </entry>
   <entry>
     <title>Sources that published new data</title>
     <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-11-26-sources</id>

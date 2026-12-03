@@ -1,0 +1,51 @@
+{
+ "copyright": "None",
+ "definition": {
+  "in": "Note under Table 12, \"Average price of U.S. metallurgical coal exports\", Quarterly Coal Report, April-June 2026",
+  "page": "https://www.eia.gov/coal/production/quarterly/pdf/t12p01p1.pdf",
+  "read": "2026-12-02",
+  "text": "Average price is based on the free alongside ship (f.a.s) value, including value for shipments of specialty coal not used as a fuel source (about 0.05 percent of all shipments)."
+ },
+ "end": "2025",
+ "file": {
+  "date": "2026-10-01",
+  "name": "COAL.zip"
+ },
+ "final_by": "Normally all data are final by the fall following the data collection year (e.g., data for 2012 should be final by the fall of 2013).",
+ "last_updated": "2026-09-28T16:28:08-04:00",
+ "name": "Export price : metallurgical : total world : all terminals : annual",
+ "preliminary": "Note that data for the most current time periods typically represent preliminary estimates based on samples collected by the surveys.",
+ "report": "Monthly Report 545",
+ "series": "COAL.EXPORT_PRICE.MET-TOT-TOT.A",
+ "source": "eia-coal",
+ "start": "2000",
+ "units": "$/short ton",
+ "years": {
+  "2000": 38.99,
+  "2001": 41.63,
+  "2002": 45.41,
+  "2003": 44.55,
+  "2004": 63.63,
+  "2005": 81.56,
+  "2006": 90.81,
+  "2007": 88.99,
+  "2008": 134.62,
+  "2009": 117.73,
+  "2010": 145.44,
+  "2011": 185.99,
+  "2012": 152.23,
+  "2013": 115.5,
+  "2014": 99.49,
+  "2015": 89.31,
+  "2016": 84.48,
+  "2017": 137.32,
+  "2018": 140.55,
+  "2019": 137.44,
+  "2020": 104.55,
+  "2021": 159.28,
+  "2022": 284.49,
+  "2023": 207.22,
+  "2024": 169.64,
+  "2025": 132.3
+ }
+}

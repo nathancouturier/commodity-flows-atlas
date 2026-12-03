@@ -47,3 +47,21 @@
 {"t":"2026-11-26T19:16:34Z","source":"dallasfed","outcome":"ok","note":"updated","records":706,"data_to":"2026-10","consecutive_failures":0}
 {"t":"2026-11-26T19:16:34Z","source":"nyfed","outcome":"ok","note":"updated","records":346,"data_to":"2026-10","consecutive_failures":0}
 {"t":"2026-11-26T19:16:35Z","source":"build-changes","outcome":"ok","note":"updated","records":7,"data_to":"2026-11-26","consecutive_failures":0}
+{"t":"2026-12-03T07:38:31Z","source":"wb-pink","outcome":"ok","note":"updated","records":803,"data_to":"2026-11","consecutive_failures":0}
+{"t":"2026-12-03T07:38:31Z","source":"eia-spot","outcome":"ok","note":"updated","records":63858,"data_to":"2026-12-01","consecutive_failures":0}
+{"t":"2026-12-03T07:38:31Z","source":"bls","outcome":"ok","note":"updated; older years still to fetch: 1988-1997, 1998-2007, 2008-2017, 2018-2023; refused: 1988-1997: asked for 1988-1997, got 2024-2026: the years were not taken into account; 1998-2007: asked for 1998-2007,","records":461,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-03T07:38:31Z","source":"dallasfed","outcome":"ok","note":"updated","records":706,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-03T07:38:31Z","source":"nyfed","outcome":"ok","note":"updated","records":346,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-03T07:38:31Z","source":"build-changes","outcome":"ok","note":"updated","records":10,"data_to":"2026-12-03","consecutive_failures":0}
+{"t":"2026-12-03T08:24:36Z","source":"portwatch","outcome":"ok","note":"updated","records":80920,"data_to":"2026-11-29","consecutive_failures":0}
+{"t":"2026-12-03T08:31:27Z","source":"portwatch-port-traffic","outcome":"ok","note":"updated","records":163,"data_to":"2026-11-27","consecutive_failures":0}
+{"t":"2026-12-03T08:31:28Z","source":"build-alerts","outcome":"ok","note":"updated","records":3,"data_to":"2026-11-29","consecutive_failures":0}
+{"t":"2026-12-03T08:31:28Z","source":"build-market-now","outcome":"ok","note":"updated","records":10,"data_to":"2026-11-29","consecutive_failures":0}
+{"t":"2026-12-03T08:31:28Z","source":"build-changes","outcome":"ok","note":"updated","records":11,"data_to":"2026-12-03","consecutive_failures":0}
+{"t":"2026-12-03T11:02:34Z","source":"wb-pink","outcome":"ok","note":"updated","records":803,"data_to":"2026-11","consecutive_failures":0}
+{"t":"2026-12-03T11:02:34Z","source":"eia-spot","outcome":"ok","note":"updated","records":90652,"data_to":"2026-12-01","consecutive_failures":0}
+{"t":"2026-12-03T11:02:34Z","source":"bls","outcome":"ok","note":"updated; older years still to fetch: 1988-1997, 1998-2007, 2008-2017, 2018-2023; refused: 1988-1997: asked for 1988-1997, got 2024-2026: the years were not taken into account; 1998-2007: asked for 1998-2007,","records":461,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-03T11:02:34Z","source":"dallasfed","outcome":"ok","note":"updated","records":706,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-03T11:02:34Z","source":"nyfed","outcome":"ok","note":"updated","records":346,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-03T11:02:36Z","source":"ecb-fx","outcome":"ok","note":"updated","records":335,"data_to":"2026-11","consecutive_failures":0}
+{"t":"2026-12-03T11:02:36Z","source":"build-changes","outcome":"ok","note":"updated","records":11,"data_to":"2026-12-03","consecutive_failures":0}

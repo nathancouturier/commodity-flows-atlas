@@ -67,6 +67,10 @@ EIA_FILES = {
     "nyh-heatingoil-d": ("EER_EPD2F_PF4_Y35NY_DPGd", "Dollars per Gallon", "USD/gal"),
     "usgc-jet-d": ("EER_EPJK_PF4_RGC_DPGd", "Dollars per Gallon", "USD/gal"),
     "propane-mb-d": ("EER_EPLLPA_PF4_Y44MB_DPGd", "Dollars per Gallon", "USD/gal"),
+    "usgc-gasoline-d": ("EER_EPMRU_PF4_RGC_DPGd", "Dollars per Gallon", "USD/gal"),
+    "la-rbob-d": ("EER_EPMRR_PF4_Y05LA_DPGd", "Dollars per Gallon", "USD/gal"),
+    "usgc-ulsd-d": ("EER_EPD2DXL0_PF4_RGC_DPGd", "Dollars per Gallon", "USD/gal"),
+    "la-carb-d": ("EER_EPD2DC_PF4_Y05LA_DPGd", "Dollars per Gallon", "USD/gal"),
 }
 # series id -> (USGS commodity, text its Statistics_detail holds, the unit of the atlas); Statistics = "Price"
 USGS_ROWS = {
@@ -96,9 +100,13 @@ USGS_ROWS = {
     "usgs-sulphur-a": ("Sulfur", "free on board, mine and (or) plant", "USD/t"),
     "usgs-ammonia-a": ("Nitrogen (Fixed)\u2014Ammonia", "free on board Gulf Coast", "USD/short ton"),
     "usgs-ferrosilicon-75-a": ("Silicon", "Ferrosilicon, 75% silicon", "US cents/lb"),
+    # steel: an index with a base, in the file's own words ("(1982=100)")
+    "usgs-steel-mill-ppi-a": ("Iron And Steel", "Producer price index, steel mill products", "index (1982 = 100)"),
 }
 # the Freight family (BLS cache, Dallas Fed, New York Fed) is proved by test_freight_indicators.py
-NOT_ON_DISK = {"freight-ppi-m", "igrea-m", "gscpi-m"}
+# the IMF's four monthly series (imf-pcps) are built from the cache a person fills by hand, pipeline/cache/imf/pcps.json, which test_imf_pcps.py proves from the tracked cache
+# the EIA's annual export price of metallurgical coal is built from the cache pipeline/cache/metcoal_price.json, which test_metcoal.py proves against the bulk file when it is on the machine
+NOT_ON_DISK = {"freight-ppi-m", "igrea-m", "gscpi-m", "imf-uranium-m", "imf-cobalt-m", "imf-palladium-m", "imf-molybdenum-m", "eia-metcoal-export-a"}
 
 MONTH_ID = re.compile(r"\d{4}M\d{2}")
 
@@ -169,8 +177,10 @@ def annual_table(rows):
     return cols, units, data
 
 
-def column_of(data, j, first_col=0):
-    return trim([(r[first_col].strip().replace("M", "-") if isinstance(r[first_col], str) else r[first_col], number(r[j])) for r in data])
+def column_of(data, j, first_col=0, zero_is_gap=False):
+    """The column as [(month, value or None)]; `zero_is_gap`: in the sheet of prices a 0 is a month without a quotation (an error value and "..." are too)."""
+    return trim([(r[first_col].strip().replace("M", "-") if isinstance(r[first_col], str) else r[first_col],
+                  None if zero_is_gap and number(r[j]) == 0 else number(r[j])) for r in data])
 
 
 @unittest.skipUnless(os.path.exists(MONTHLY), "raw/ is not tracked in git: the World Bank monthly workbook is not on this machine, so the series are not proved against it")
@@ -202,7 +212,7 @@ class PinkSheetMonthly(unittest.TestCase):
             with self.subTest(sid):
                 self.assertIn(header, self.cols, f"no column '{header}' in Monthly Prices")
                 j = self.cols[header]
-                expected = column_of(self.data, j)
+                expected = column_of(self.data, j, zero_is_gap=True)
                 if sid == "iron-ore-m":
                     self.assertTrue(any("spot in US dollar/dry ton and contract in US cents/dmtu" in d for d in self.desc))
                     self.assertEqual(self.idx[sid]["unit"], IRON_ORE_UNITS[0])
@@ -210,6 +220,27 @@ class PinkSheetMonthly(unittest.TestCase):
                 else:
                     self.assertEqual(self.idx[sid]["unit"], SHEET_UNIT[self.units[j]], f"{sid}: the sheet's unit is {self.units[j]}")
                 self.same(sid, expected)
+
+    def test_a_month_the_sheet_gives_no_price_for_is_empty_in_the_file_and_the_basis_says_which(self):
+        """A zero or an error value inside a price column is a missing value; the basis names those months (this proof reads the cells itself)."""
+        said = 0
+        for sid, header in PINK_HEADER.items():
+            if sid == "iron-ore-m":
+                continue  # its column also holds the contract years: proved by the test above
+            with self.subTest(sid):
+                j = self.cols[header]
+                col = column_of(self.data, j, zero_is_gap=True)
+                cells = {r[0].strip().replace("M", "-"): r[j] for r in self.data}
+                holes = [m for m, v in col if v is None and (cells[m] == 0 or (isinstance(cells[m], str) and cells[m].strip().startswith("#")))]
+                doc = jload(sid + ".json")
+                for m in holes:
+                    self.assertIsNone(doc["v"][(int(m[:4]) - int(doc["start"][:4])) * 12 + int(m[5:7]) - int(doc["start"][5:7])], f"{sid} {m}")
+                basis = self.idx[sid]["basis"]
+                self.assertEqual("gives no price for" in basis, bool(holes), f"{sid}: the basis says it when the sheet has such a month")
+                if holes:
+                    said += 1
+                    self.assertTrue(basis.endswith("in its sheet): shown as no value."), sid)
+        self.assertGreaterEqual(said, 1, "the series of Thai 25% rice has such months")
 
     def test_iron_ore_contract_years_are_the_annual_price_the_months_repeat(self):
         j = self.cols["Iron ore, cfr spot"]
@@ -392,8 +423,30 @@ def index_table_annual(rows):
     return cols, data
 
 
-@unittest.skipUnless(os.path.isdir(EIA_DIR) and glob.glob(os.path.join(EIA_DIR, "*.xls")), "raw/ is not tracked in git: the EIA spot files are not on this machine")
+@unittest.skipUnless(all(os.path.exists(os.path.join(EIA_DIR, f + ".xls")) for f, _, _ in EIA_FILES.values()), "raw/ is not tracked in git: the EIA spot files are not all on this machine")
 class EiaDaily(unittest.TestCase):
+    def test_the_registry_counts_the_source_cells_of_the_contents_sheets(self):
+        """The licence text of `eia-spot` says how many of the spot files give a source in their "Contents" sheet and how many leave the cell empty:
+        both counts, and the number of files, are read here from the files themselves."""
+        import xlrd
+
+        words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"]
+        given = empty = 0
+        for fname, _, _ in EIA_FILES.values():
+            sheet = xlrd.open_workbook(os.path.join(EIA_DIR, fname + ".xls")).sheet_by_name("Contents")
+            cells = [str(r[2]).strip() for r in (sheet.row_values(i) for i in range(sheet.nrows)) if len(r) > 2 and str(r[1]).strip() == "Source:"]
+            self.assertEqual(len(cells), 1, f"{fname}: one Source row in the Contents sheet")
+            if cells[0] == "":
+                empty += 1
+            else:
+                self.assertEqual(cells[0], "U.S. Energy Information Administration", f"{fname}: the only source a cell gives")
+                given += 1
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
+            entry = next(e for e in json.load(f) if e["id"] == "eia-spot")
+        sentence = (f'Of the {words[len(EIA_FILES)]} spot files the atlas downloads (sheet "Contents"), {words[given]} give "Source: U.S. Energy Information Administration" '
+                    f"and {words[empty]} leave the source cell empty.")
+        self.assertIn(sentence, entry["licence"])
+
     def test_every_daily_series_is_its_file(self):
         import xlrd
 
@@ -441,7 +494,8 @@ class UsgsAnnual(unittest.TestCase):
                 # the unit written in the file's own words
                 words = mine[0]["Unit"] + " " + mine[0]["Statistics_detail"]
                 self.assertIn({"USD/t": "per metric ton", "USD/mtu": "per metric ton unit", "USD/kg": "per kilogram", "USD/lb": "per pound",
-                               "USD/troy oz": "per troy ounce", "USD/short ton": "per short ton", "US cents/lb": "cents per pound"}[unit], words)
+                               "USD/troy oz": "per troy ounce", "USD/short ton": "per short ton", "US cents/lb": "cents per pound",
+                               "index (1982 = 100)": "(1982=100)"}[unit], words)
 
 
 if __name__ == "__main__":

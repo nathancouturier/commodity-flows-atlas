@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import '../styles/views.css';
 import { selection, select, type SheetSnap } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
-import { keyboardActivated, takePageFocus } from '../lib/pageFocus';
+import { focusIdle, keyboardActivated, takePageFocus } from '../lib/pageFocus';
 import { titleIsId } from '../lib/announce';
 import { CloseIcon, Placeholder, Skeleton, WayBack } from './ui';
 import { DetailActions } from './DetailActions';
@@ -140,10 +140,7 @@ export function DetailPanel() {
     const el = ref.current;
     if (!el) return;
     /** nothing holds the focus, or (for a page the Search asked) the Search still does: a result closes the field and the phone's overlay, and puts the focus nowhere */
-    const idle = () => {
-      const a = document.activeElement;
-      return !a || a === document.body || (fromSearch.current && !!a.closest('.search'));
-    };
+    const idle = () => focusIdle(fromSearch.current);
     const read = () => {
       detailTitle.value = readTitle(el);
       const h = focusHeading.current && el.querySelector<HTMLElement>('.detail-title');

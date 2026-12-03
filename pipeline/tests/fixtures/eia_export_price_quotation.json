@@ -1,0 +1,27 @@
+{
+ "about": "The sentences of the EIA that the series eia-metcoal-export-a, its cache pipeline/cache/metcoal_price.json, NOTICE.md and METHODOLOGY.md quote about the annual export price of metallurgical coal. The two EIA pages were read on 2 December 2026 (one request each, robots file read first) and a copy was saved on the machine of the person who read them (the paths below); test_metcoal.py compares the quotations with the extractor, the cache and, when a saved copy is on the machine, with the page. The PDF is compared by its text as pdftotext gives it, the line breaks of the page joined by a space.",
+ "pages": {
+  "table12": {
+   "address": "https://www.eia.gov/coal/production/quarterly/pdf/t12p01p1.pdf",
+   "read": "2026-12-02",
+   "saved": "/tmp/claude-0/audit/work/PR5/dl/t12p01p1.pdf",
+   "linked_from": "https://www.eia.gov/coal/production/quarterly/ (the entry \"12. Average Price of U.S. Metallurgical Coal Exports\")",
+   "title": "Table 12. Average price of U.S. metallurgical coal exports",
+   "unit_line": "(dollars per short ton)",
+   "footer": "U.S. Energy Information Administration | Quarterly Coal Report, April-June 2026",
+   "definition": "Average price is based on the free alongside ship (f.a.s) value, including value for shipments of specialty coal not used as a fuel source (about 0.05 percent of all shipments).",
+   "source_line": "Source: U.S. Department of Commerce, Bureau of the Census, 'Monthly Report EM 545.'"
+  },
+  "quarterly_coal_report": {
+   "address": "https://www.eia.gov/coal/production/quarterly/",
+   "read": "2026-12-02",
+   "saved": "/tmp/claude-0/audit/work/PR5/dl/quarterly_coal_report.html",
+   "sentences": {
+    "final_and_preliminary": "All data for 2024 and previous years are final. All data for 2025 and 2026 are preliminary.",
+    "average_price_of_exports": "The average price of U.S. coal exports during the second quarter of 2026 was $110.68 per short ton."
+   },
+   "not_on_the_page": "No sentence of this page says that the average price is a value divided by a quantity, or how it is calculated: the page names the table (\"12. Average Price of U.S. Metallurgical Coal Exports\") and gives an average price of all coal exports for one quarter. The sentence of table12 is the only statement of what the average price is that the atlas found."
+  }
+ },
+ "series_description": "The sentences about the most current periods are the file's own (the description field of the series in COAL.txt) and are held in the cache, field preliminary: the test compares the cache with COAL.txt when the zip is on the machine."
+}

@@ -74,7 +74,7 @@ class C3PortsChosenByARule(unittest.TestCase):
 class C4AnnualPriceYear(unittest.TestCase):
     def test_the_source_line_of_an_annual_key_figure_has_the_year_of_the_series(self):
         src = read("web", "src", "components", "PriceFigure.tsx")
-        self.assertIn("{shortSource(m.s)} · {when} · calendar-year average", src)
+        self.assertIn("{shortSource(m.s)} · {when} · {w.source}", src)  # the words after the year are the module's (lib/priceWords.ts: "calendar-year average" for an average of quotes)
         self.assertIn("const when = annual ? st.last.t.slice(0, 4) : fmtDate(st.last.t);", src)  # `when`: the last period of the series itself
 
 

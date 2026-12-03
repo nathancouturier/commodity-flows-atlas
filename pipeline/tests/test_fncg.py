@@ -246,7 +246,7 @@ class G7UsgsLabels(unittest.TestCase):
         self.assertIn("U.S. molybdic oxide (MoO3) price, 57% molybdenum content", m["basis"])
         page = " ".join(load(DATA, "commodities", "molybdenum.json")["notes"])
         self.assertIn("the file does not say whether the kilogram is of the oxide or of the molybdenum in it", page)
-        with open(os.path.join(ROOT, "web", "src", "lib", "prices.ts"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "web", "src", "lib", "priceNotes.ts"), encoding="utf-8") as f:
             self.assertIn("USGS does not say whether the kilogram is of the oxide or of the molybdenum in it", f.read())
         # no other series claims a basis that its row does not give
         others = [x for x in load(DATA, "prices", "index.json") if x["s"] == "usgs-mcs" and x["id"] != "usgs-molybdenum-a"]

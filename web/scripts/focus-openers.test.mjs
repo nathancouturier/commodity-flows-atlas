@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { forgetOpener, rememberOpener, skipsOpener } from '../src/lib/focusOpeners.ts';
+import { forgetOpener, holdsOwnEscape, rememberOpener, skipsOpener } from '../src/lib/focusOpeners.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, rel), 'utf8');
@@ -64,8 +64,8 @@ test('a closed panel\'s opener is forgotten only if it is still the one that was
 
 test('the hook of App.tsx uses the rule: it records through rememberOpener and drops a closed panel at the end of the task', () => {
   const app = read('../src/App.tsx');
-  const hook = app.slice(app.indexOf('function useFocusReturn()'), app.indexOf('function restoreFocus('));
-  assert.match(app, /import \{ forgetOpener, rememberOpener, skipsOpener \} from '\.\/lib\/focusOpeners';/);
+  const hook = app.slice(app.indexOf('function useFocusReturn()'), app.indexOf('function useEscape('));
+  assert.match(app, /import \{ forgetOpener, rememberOpener, restoreFocus, skipsOpener \} from '\.\/lib\/focusOpeners';/);
   assert.match(hook, /rememberOpener\(openers, key, el, skipsOpener\(el, document\.body\)\);/);
   assert.doesNotMatch(hook, /openers\.set\(/, 'no entry is written except through the rule');
   // Escape closes the panel and reads its opener in the same task: the drop is a microtask
@@ -78,4 +78,21 @@ test('the hook of App.tsx uses the rule: it records through rememberOpener and d
   }
   // the readers are unchanged: Escape reads the entry after it closed the panel
   assert.match(app, /select\(null\);\n\s+restoreFocus\('detail'\);/);
+});
+
+test('holdsOwnEscape: the Search, the About window and an open Controls dropdown keep their Escape; the explorer and the page do not', () => {
+  // a made element that answers `closest` for the selector the module asks, with the classes of the places it is in
+  const inside = (...places) => ({ closest: (sel) => (sel.split(',').map((x) => x.trim()).some((x) => places.includes(x)) ? {} : null) });
+  assert.equal(holdsOwnEscape(inside('.search')), true);
+  assert.equal(holdsOwnEscape(inside('dialog.about')), true);
+  assert.equal(holdsOwnEscape(inside('details.dd[open]')), true);
+  assert.equal(holdsOwnEscape(inside('.pd')), false, 'the explorer itself');
+  assert.equal(holdsOwnEscape(inside()), false, 'the body');
+  assert.equal(holdsOwnEscape(null), false);
+  assert.equal(holdsOwnEscape(undefined), false);
+  // the two popovers of the explorer ask it before they take the press, and the Units window also leaves it to the series picker when that is open
+  const units = read('../src/components/PriceUnits.tsx');
+  assert.match(units, /holdsOwnEscape\(e\.target as Element\)/);
+  assert.match(units, /document\.querySelector\('\.pd-pop:not\(\.pdu-pop\)'\)/);
+  assert.match(read('../src/components/PriceDrawer.tsx'), /holdsOwnEscape\(e\.target as Element\)/);
 });

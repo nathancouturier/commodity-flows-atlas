@@ -170,7 +170,8 @@ test('a view that arrives after the focus has moved elsewhere is not given the f
 
 test('the callers ask the one clock: pages and drawers by keyboardActivated, the heading follows the focus it was asked at', () => {
   const read = (rel) => fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), rel), 'utf8');
-  for (const f of ['../src/components/PriceDrawer.tsx', '../src/components/Timeline.tsx']) assert.match(read(f), /opened && el && keyboardActivated\(\)/, f);
+  assert.match(read('../src/components/Timeline.tsx'), /opened && el && keyboardActivated\(\)/);
+  assert.match(read('../src/components/PriceDrawer.tsx'), /if \(opened && keyboardActivated\(\)\) return focusWhenVisible\(el\);/);
   const panel = read('../src/components/DetailPanel.tsx');
   assert.match(panel, /focusHeading\.current = !!selKey && !stepping && \(asked \|\| keyboardActivated\(\)\);\n\s+keyHeld\.current = document\.activeElement;\n\s+fromSearch\.current = asked;/);
   assert.match(panel, /if \(!keyHeld\.current \|\| document\.activeElement === keyHeld\.current \|\| \(fromSearch\.current && idle\(\)\)\) \{\n\s+h\.tabIndex = -1;/);
@@ -186,7 +187,7 @@ test('the Search\'s page is held back like the others: the focus is recorded for
   assert.match(panel, /keyHeld\.current = document\.activeElement;/);
   // what counts as "the visitor has not moved the focus": nothing focused, the body, and for the Search's page the Search itself (not the phone's Search button:
   // a result closes the overlay and leaves the focus on the body, so a focus on that button is a Tab of the visitor)
-  assert.match(panel, /const idle = \(\) => \{\n\s+const a = document\.activeElement;\n\s+return !a \|\| a === document\.body \|\| \(fromSearch\.current && !!a\.closest\('\.search'\)\);\n\s+\};/);
+  assert.match(panel, /const idle = \(\) => focusIdle\(fromSearch\.current\);/);
   // the loading heading replaced by the page's own: the same rule
   assert.match(panel, /if \(next && idle\(\)\) \{\n\s+next\.tabIndex = -1;/);
   // the classes it names are the Search's own
@@ -194,7 +195,47 @@ test('the Search\'s page is held back like the others: the focus is recorded for
   assert.match(search, /<div class=\{`search\$\{over \? ' over' : ''\}`\}/);
   assert.doesNotMatch(panel, /search-tool/, 'the phone\'s Search button is not "still in the Search": a Tab from the body lands on it');
   // an Enter that waited for the index: the wish is made only if the focus is still in the Search or on nothing when the result comes
-  assert.match(search, /const a = document\.activeElement;\n\s+if \(opts\[0\]\.page && \(!a \|\| a === document\.body \|\| root\.current\?\.contains\(a\)\)\) wantPageFocus\(\);\n\s+opts\[0\]\.run\(\);/);
+  assert.match(search, /if \(opts\[0\]\.page && focusIdle\(true\)\) wantPageFocus\(\);\n\s+opts\[0\]\.run\(\);/);
   // an Enter on a result of the list makes the wish at once, with the focus in the field
   assert.match(search, /if \(opts\[active\]\.page\) wantPageFocus\(\);\n\s+opts\[active\]\.run\(\);/);
+});
+
+test('focusIdle: nothing or the body is free; the Search is free only for a view the Search asked for; anything else is the visitor\'s', async () => {
+  const [, doc, restoreWindow] = fakeWindow();
+  globalThis.document.body = 'body';
+  try {
+    const m = await import('../src/lib/pageFocus.ts?idle');
+    const inside = (cls) => ({ closest: (sel) => (sel === '.search' ? (cls === 'search' ? {} : null) : null) });
+    doc.activeElement = null;
+    assert.equal(m.focusIdle(), true, 'nothing holds the focus');
+    doc.activeElement = 'body';
+    assert.equal(m.focusIdle(), true, 'the body does');
+    doc.activeElement = inside('search');
+    assert.equal(m.focusIdle(), false, 'the Search holds it and nothing asked for a view');
+    assert.equal(m.focusIdle(true), true, 'the Search holds it and the Search asked: the field is closing');
+    doc.activeElement = inside('skip-link');
+    assert.equal(m.focusIdle(true), false, 'a Tab has moved it to a control of the page');
+  } finally {
+    restoreWindow();
+  }
+});
+
+test('focusWhenVisible gives up when the focus is no longer free, and does not give up when no guard is passed', () => {
+  const read = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/lib/pageFocus.ts'), 'utf8');
+  assert.match(read, /export function focusWhenVisible\(el: HTMLElement, ms = 1000, still\?: \(\) => boolean\)/);
+  assert.match(read, /if \(still && !still\(\)\) return;/);
+});
+
+test('a price series chosen with Enter in the Search asks for the explorer\'s focus with the same wish as a page: the explorer takes it in the task of the request, open or not', () => {
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src');
+  const drawer = fs.readFileSync(path.join(dir, 'components/PriceDrawer.tsx'), 'utf8');
+  assert.match(drawer, /useLayoutEffect\(\(\) => \{\n\s+askedBySearch\.current = !!req && takePageFocus\(\);\n\s+\}, \[reqKey\]\);/, 'the wish is taken when the request arrives');
+  assert.match(drawer, /if \(askedBySearch\.current\) \{\n\s+askedBySearch\.current = false;\n\s+return focusWhenVisible\(el, 1000, \(\) => focusIdle\(true\)\);\n\s+\}/, 'and gives the focus only while it is free');
+  assert.match(drawer, /\}, \[open, reqKey\]\);/, 'also when the explorer is already open');
+  // the Search makes the wish for every result that opens a page, a price series included (its item has no `page` flag of its own)
+  const search = fs.readFileSync(path.join(dir, 'components/Search.tsx'), 'utf8');
+  assert.match(search, /!it\.key\.startsWith\('route:finder-'\),\n\s+\);/, 'every result but a Route finder question asks');
+  assert.match(search, /if \(opts\[active\]\.page\) wantPageFocus\(\);/);
+  // a click makes no wish: the click handler of a row never calls wantPageFocus
+  assert.doesNotMatch(search, /onClick=\{[^}]*wantPageFocus/);
 });

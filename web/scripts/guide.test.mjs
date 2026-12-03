@@ -13,7 +13,9 @@ import { test } from 'node:test';
 import { GUIDE, UNIT_BASE, UNIT_SYMBOL, splitUnit } from '../src/lib/guide.ts';
 import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../src/lib/legendText.ts';
 import { FAMILY_LABEL, SEGMENT_LABEL } from '../src/lib/figureText.ts';
-import { breaks, sentencesOf } from './text-rules.mjs';
+import { AVG_DAYS, AVG_MIN_QUOTES, AVG_MONTHS, movingAverage12 } from '../src/lib/priceAnalysis.ts';
+import ts from 'typescript';
+import { IMPERATIVE_STARTS, breaks, sentencesOf } from './text-rules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, rel), 'utf8');
@@ -298,11 +300,361 @@ test('the tables hold the words of the units, in one line each, and say nothing 
 /** The words the JSX of a function prints: expressions and tags taken out, white space folded. */
 const words = (jsx) => jsx.replace(/\{[^{}]*\}/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
+/**
+ * Two controls of the price explorer carry a number in their label. The Guide names a control by its label, so the label is not a figure the entry types:
+ * the helper reads the text with those labels set aside (the labels are asserted to be the controls' own, below).
+ */
+const CONTROL_LABELS = ['Index to 100', '12-month average'];
+/**
+ * The definition of the 12-month average, which carries its two counts: a monthly series over the twelve months ending at each date, a daily one over the 365 days ending
+ * there. The test below holds the words to the constants and to the function the line is drawn with, so that the counts cannot go stale.
+ */
+const AVERAGE_WORDS = 'the twelve months ending at each date (for a daily series, over the 365 days ending there)';
+const plain = (text) => [...CONTROL_LABELS, AVERAGE_WORDS].reduce((t, l) => t.split(l).join('X'), text);
+
+// ------------------------------------------------------------------ the sentences of the price explorer's own files
+
+/** The verbs that start the name of a control, and may start no sentence: the list of the shared rules does not hold them. */
+const NAME_VERBS = ['Add', 'Back', 'Clear', 'Close', 'Remove', 'Search', 'Sort', 'Rebase', 'Skip', 'Pick', 'Choose', 'Click', 'Hover', 'Touch', 'Drag', 'Use', 'Try', 'Show', 'Open', 'Look'];
+/**
+ * More verbs an interface plausibly uses to give an instruction, which neither list above holds. The rule knows the verbs of its lists and no
+ * others: a text that starts with a verb that is in none of them passes, so a verb that turns up in a sentence is added here. Not every verb can be
+ * on the list: one that is also the name of a control or a plain noun in a true statement would flag the explorer's own words ("Change" is
+ * the label of a tile of the explorer and is not on it).
+ */
+const MORE_VERBS = ['Wait', 'Move', 'Navigate', 'Retry', 'Refresh', 'Expand', 'Collapse', 'Apply', 'Enable', 'Disable', 'Keep', 'Let',
+  'Reload', 'Review', 'Reset', 'Save', 'Share', 'Compare', 'Cancel', 'Export', 'Adjust', 'Bookmark', 'Ensure', 'Remember', 'Set', 'Resize'];
+const VERBS = new Set([...NAME_VERBS, ...MORE_VERBS, ...IMPERATIVE_STARTS]);
+const capital = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
+const firstWord = (s) => capital(/^[A-Za-z]+/.exec(s)?.[0]);
+
+/**
+ * The texts a component can print: its string literals, its template strings (an expression inside a template is read as X) and the text between
+ * JSX tags, found with the TypeScript parser that the project type checks with, so that an apostrophe inside a sentence, a template inside a
+ * template or a `>` of an expression does not put the scan out of step (a scan by regular expression lost the title of the price board's rows
+ * that way). A string that only names something for the code is left out: an import path, the key of a property that holds no space (a key that
+ * reads as words is printed when the object is listed, so it is read), a key of the keyboard compared with `e.key` by `===`, `!==`, `==` or `!=`
+ * or named in a `case` (an expression such as `'Choose ' + e.key` is a sentence). A text is kept when it starts with a capital word (followed by a
+ * space, a comma, a colon, a semicolon, a full stop, a question or exclamation mark, or the end), or with a sign before its first word
+ * ("· click a marker to open the event"), or when it is in lower case, has at least two words and its first word, capitalised, is a verb of the
+ * lists: a class name, an id or a unit in lower case is not a sentence, and none of the explorer's class lists or ids starts with such a verb.
+ * A text of two words or more that starts in lower case with another word is kept too when the rule finds something further in it: it is the end
+ * of a sentence that a value or a tag cuts off from its start ("{n} series max. Remove one of the series shown to add another." is read as
+ * "series max. Remove one ...", and the thirteenth release printed that sentence), or a piece of one that holds a second person.
+ * The text of an element that holds at least one text and one tag is also read as one text: the pieces alone would hide a verb that sits in a tag
+ * of its own ("{n} series at most; <b>remove</b> one" is three pieces, none of which starts a statement with a verb, and one text "X series at
+ * most; remove one"). A value is read as X there too. The words of an inline tag (b, i, em, strong, code, span, a, sub, sup) are read in their
+ * place. Any other child (a block, a component, a tag that closes itself, a tag outside that list) is a break, as a middle dot is, with its own
+ * words between two breaks: "{n} series at most; <small>remove</small> one" is read as "X series at most; · remove · one", and its pieces are
+ * still read one by one. Not seen: a verb that is a value of its own ("{'remove'}" is read as X) or that is written with a character entity.
+ * A control's own label is a name, not a sentence: the allowance names the exact names of buttons and fields, and every other text is read by the
+ * rules of the Guide.
+ */
+const INLINE_TAGS = new Set(['b', 'i', 'em', 'strong', 'code', 'span', 'a', 'sub', 'sup']);
+function printedLiterals(src, file = 'component.tsx') {
+  const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const out = new Set();
+  const add = (text) => {
+    const s = text.replace(/\s+/g, ' ').trim();
+    const starts = /^[A-Z][A-Za-z]*([ ,:;.?!]|$)/.test(s) || /^[^\w\s]+\s*[A-Za-z]+ /.test(s) || (/^[a-z]+ \S/.test(s) && VERBS.has(firstWord(s)));
+    const cutOff = /\S \S/.test(s) && (statementsOf(s).some((p) => VERBS.has(firstWord(p))) || breaks(s, { digits: true }).length > 0);
+    if (starts || cutOff) out.add(s);
+  };
+  // the words of an element as one text: a value is X, an inline tag gives its own words in their place, and any other child (a block, a
+  // component, a tag that closes itself, a tag outside the list) is a break, with its own words between two breaks when it has some
+  const flat = (e) => e.children.map((c) => (ts.isJsxText(c) ? c.text : ts.isJsxExpression(c) ? ' X '
+    : ts.isJsxElement(c) ? (INLINE_TAGS.has(c.openingElement.tagName.getText(sf)) ? flat(c) : ` · ${flat(c)} · `) : ' · ')).join('');
+  const namesAKey = (n) => {
+    const p = n.parent;
+    if (ts.isCaseClause(p)) return true;
+    return ts.isBinaryExpression(p) && ['===', '!==', '==', '!='].includes(p.operatorToken.getText(sf)) && /\.key$/.test((p.left === n ? p.right : p.left).getText(sf));
+  };
+  const walk = (n) => {
+    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) return;
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+      if (!namesAKey(n) && !(ts.isPropertyAssignment(n.parent) && n.parent.name === n && !/\s/.test(n.text))) add(n.text);
+    } else if (ts.isTemplateExpression(n)) add(n.head.text + n.templateSpans.map((s) => `X${s.literal.text}`).join(''));
+    else if (ts.isJsxText(n)) add(n.text);
+    else if (ts.isJsxElement(n)) {
+      if (n.children.some((c) => ts.isJsxText(c) && c.text.trim()) && n.children.some((c) => ts.isJsxElement(c) || ts.isJsxSelfClosingElement(c))) add(flat(n));
+    }
+    ts.forEachChild(n, walk);
+  };
+  walk(sf);
+  return [...out];
+}
+/**
+ * The parts of a text that each start a statement: its sentences (also one that starts in lower case after a full stop, a question mark or an
+ * exclamation mark: "Shown now. click to remove"), and inside one what follows a middle dot ("Shown now · click to remove"), a
+ * colon or a semicolon ("... months the source estimates: hover them."), a dash or a slash with a space on each side ("Zoomed - drag to move",
+ * "Three series / remove one"), a comma ("The chart is empty, add a series"), a closing bracket or an ellipsis ("Shown (three at most) remove
+ * one"), or one of the words "and", "then", "so", "but", "or", "now" ("Three series shown then remove one"), which is not the first word of the
+ * part it opens; a sign before the first word of a part is not its first word either ("so “remove one”" is read as "remove one").
+ * What the split does not see, and the rule therefore lets pass: an instruction in the middle of a statement, after a plain word ("three series
+ * shown remove one first"), after an opening bracket, after a hyphen with no space before the verb, and one worded as a possibility ("one can
+ * remove a series").
+ * The price of the split is a false alarm: a noun spelled like a verb of the lists at the start of a part ("Share of the total", "Review of the
+ * month", "... the range, close to the end") or after an abbreviation ("approx. set by the source") is read as an instruction. None of the
+ * explorer's texts has one. The day a true text is refused, it is reworded so that the part starts with another word; if it cannot be, that exact
+ * text joins the allowance of instructionsIn with its reason, as the names of the controls do. The split is not loosened for it.
+ */
+const JOINING_WORDS = 'and|then|so|but|or|now';
+const statementsOf = (text) => sentencesOf(text)
+  .flatMap((s) => s.split(new RegExp(` · |[:;,] | [-–—] | / |(?<=[.?!)…])\\s+|\\s(?=(?:${JOINING_WORDS}) )`)))
+  .map((s) => s.replace(/^[^A-Za-z]+/, '').replace(new RegExp(`^(?:${JOINING_WORDS}) `, 'i'), '').replace(/^[^A-Za-z]+/, '').trim())
+  .filter(Boolean);
+/**
+ * The names of controls, each allowed for its exact text: the label of a button or of a field says what the control does. The name of the sort button
+ * of the price board ('Ascending order', 'Descending order') says the order of the list: it is read by the scan like any other text and is not in this set.
+ */
+const CONTROL_NAMES = new Set(['Go', 'Clear', 'Add series', 'Back to chart', 'Sort by', 'Close price explorer', 'Close the price board', 'Remove X', 'Search price series']);
+/**
+ * The lines under the explorer's chart: the line of the chart in its two forms (a touch screen, a mouse), and the end of the line above it,
+ * which lists the kinds of events drawn on the chart. The owner decided that the lines under the charts stay as they are, under the charts
+ * of the passage pages and of the price drawer (PROGRESS.md, "Decisions of the owner", "Lines under the charts"): the rule against a
+ * sentence that tells the visitor what to do does not cover these three, and only these three. All three are as the thirteenth release
+ * shows them.
+ */
+const EVENTS_LINE = '· click a marker to open the event';
+const CHART_LINES = new Set(['Touch the chart to read values · the range buttons zoom', 'Drag to zoom · double-click resets · Esc closes', EVENTS_LINE]);
+
+/**
+ * The one rule of the explorer's texts, used by the test of the four files and by the test of the scan: the texts of a source that tell the
+ * visitor what to do, each with its reason. A text breaks the rule when `breaks` of the shared rules finds something in it (a sentence that starts
+ * with a verb of the shared list, a second person, a forbidden phrase), or when a statement of it starts with a verb of NAME_VERBS, MORE_VERBS or
+ * the shared list; the statements are the sentences and the parts after a middle dot, a colon, a semicolon, a dash, a slash, a comma, a closing
+ * bracket, an ellipsis or a joining word (see statementsOf, which also says what the split does not see).
+ * `allowed` is the set of texts that pass unread: the names of controls, and in the price drawer the lines under its chart.
+ */
+/** The reasons for which the rule refuses one text: what `breaks` finds in it, then each statement of it that starts with a verb of the lists. */
+const reasonsIn = (t) => [...breaks(t, { digits: true }), ...statementsOf(t).filter((s) => VERBS.has(firstWord(s))).map((s) => `a statement starting with the verb ${firstWord(s)}: ${s}`)];
+function instructionsIn(src, file, allowed = new Set()) {
+  const found = [];
+  for (const t of printedLiterals(src, file)) {
+    if (allowed.has(t)) continue;
+    for (const reason of reasonsIn(t)) found.push({ text: t, reason });
+  }
+  return found;
+}
+
+test('no sentence that the price explorer prints, in a label, a title, a message or a line of text, tells the visitor what to do', () => {
+  const files = ['PriceDrawer.tsx', 'PriceBoard.tsx', 'PriceUnits.tsx', 'SeasonalFold.tsx'];
+  // the four are the components of the explorer: a component added to it is named Price... or Seasonal... and joins the list (PriceFigure.tsx is the
+  // key figure of a commodity page, outside the explorer)
+  const inFolder = fs.readdirSync(new URL('../src/components/', import.meta.url)).filter((n) => /^(Price|Seasonal).*\.tsx$/.test(n) && n !== 'PriceFigure.tsx');
+  assert.deepEqual([...files].sort(), inFolder.sort(), 'every component of the explorer is read');
+  let seen = 0;
+  for (const f of files) {
+    const src = read(`../src/components/${f}`);
+    seen += printedLiterals(src, f).length;
+    const allowed = new Set([...CONTROL_NAMES, ...(f === 'PriceDrawer.tsx' ? CHART_LINES : [])]);
+    assert.deepEqual(instructionsIn(src, f, allowed), [], `${f} prints a text that tells the visitor what to do`);
+  }
+  assert.ok(seen > 150, `${seen} literals read`);
+  // the names that the allowance holds are printed as the names of controls
+  const drawer = read('../src/components/PriceDrawer.tsx');
+  for (const n of ['Add series', 'Close price explorer', 'Remove ${d.meta.name}', 'Search price series']) assert.ok(drawer.includes(n), `${n} is a name in PriceDrawer.tsx`);
+  assert.ok(read('../src/components/PriceBoard.tsx').includes('Back to chart'));
+  // the lines under the chart are printed once, in the two elements under the chart, and nowhere else in the four files
+  for (const line of CHART_LINES) {
+    assert.equal(drawer.split(line).length - 1, 1, `"${line}" is in PriceDrawer.tsx once, whatever the quotes or the tags around it`);
+    assert.equal(drawer.split(line === EVENTS_LINE ? `<span>${line}</span>` : `'${line}'`).length - 1, 1, `"${line}" is printed in its element under the chart`);
+    for (const f of files.slice(1)) assert.ok(!read(`../src/components/${f}`).includes(line), `${f} does not print "${line}"`);
+  }
+  assert.match(drawer, /<div class="pd-hint">\{TOUCH \? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'\}<\/div>/, 'the line under the chart, as the thirteenth release shows it');
+  assert.match(drawer, /<div class="pd-hint pd-kinds">\s*<span>Events:<\/span>[\s\S]{0,400}?<span>· click a marker to open the event<\/span>\s*<\/div>/, 'the line of the kinds of events, under the chart');
+  // the sentences the explorer used to print, and the rule that finds them
+  for (const old of ['Use "Add series" to chart another commodity.', 'Not a date. Try 2008, Q3 2008, Mar 2008 or 14 Mar 2008', 'Hover the chart, or type a year, a quarter, a month or a day to read the exact value.', 'Pick a price series to begin.', 'Click to remove from the chart', 'Show statistics for this series']) {
+    assert.ok(breaks(old, { digits: true }).length > 0, `the rule sees: ${old}`);
+  }
+  for (const f of files) for (const old of ['Use "Add series"', 'Try 2008', 'Hover the chart, or type', 'series max: remove one', 'series max. Remove one', 'Click to remove', 'estimates: hover them', 'the row under the chart names']) assert.ok(!read(`../src/components/${f}`).includes(old), `${f} no longer prints "${old}"`);
+});
+
+test('the scan of the explorer\'s texts sees a template string, the second sentence of a text, what follows a sign or a dash, a lower-case text and a verb of every list', () => {
+  const flagged = (src, allowed) => [...new Set(instructionsIn(src, 'sample.tsx', allowed).map((f) => f.text))];
+  const once = (src, text) => assert.deepEqual(flagged(src), [text], src);
+  const none = (src) => assert.deepEqual(flagged(src), [], src);
+  // the title of the price board's rows as it was: a template string after another one on the same line, which a scan by regular expression lost
+  const row = 'const a = <th class={`pb-num ${c.cls}`}><button title={`Open ${m.name} on the chart · ${sourceLabel(m.s)}`}>{m.name}</button></th>;';
+  assert.deepEqual(flagged(row), ['Open X on the chart · X']);
+  assert.deepEqual(flagged(row.replace('`Open ', '`Opens ')), []);
+  // a string literal and a text between tags
+  once("const m = { title: 'Pick a series' };", 'Pick a series');
+  // a template string with nothing to fill in
+  once('const m = `Pick a series`;', 'Pick a series');
+  once('const a = <p>Pick a series</p>;', 'Pick a series');
+  // an instruction that is not the first sentence of its text, with a verb that only the list of control names holds
+  once("const m = 'The chart holds no series. Add one from the list.';", 'The chart holds no series. Add one from the list.');
+  none("const m = 'The chart holds no series: one is added from the list.';");
+  // the reason names the verb
+  assert.match(instructionsIn("const m = 'The chart holds no series. Add one from the list.';", 'sample.tsx')[0].reason, /verb Add/);
+  // an instruction after a middle dot, in lower case: one with a verb of the list of control names, one with a verb that only the shared list holds
+  once('const a = <div>Shown now · click to remove</div>;', 'Shown now · click to remove');
+  once('const a = <div>Shown now · remove it</div>;', 'Shown now · remove it');
+  once('const a = <div>Shown now · scroll to read</div>;', 'Shown now · scroll to read');
+  // an instruction after a colon or a semicolon inside a sentence, and the statement that took its place
+  once('const a = <div>Amber bands mark months the source estimates: hover them.</div>;', 'Amber bands mark months the source estimates: hover them.');
+  once('const a = <div>Grey bands mark the years; hover one to read it.</div>;', 'Grey bands mark the years; hover one to read it.');
+  none('const a = <div>Amber bands mark months the source estimates; a label at the top of the chart names the one at the point being read.</div>;');
+  // an instruction after a dash with a space on each side: a hyphen, an en dash, an em dash
+  once("const m = 'Zoomed - drag to move';", 'Zoomed - drag to move');
+  once("const m = 'Zoomed – drag to move';", 'Zoomed – drag to move');
+  once("const m = 'Zoomed — drag to move';", 'Zoomed — drag to move');
+  none("const m = 'Zoomed in, 12-month average';");
+  // a second person is a break of the shared rules, whatever its place in the text
+  once("const m = 'The chart lets you zoom';", 'The chart lets you zoom');
+  // an instruction after a comma
+  once("const m = 'The chart is empty, add a series';", 'The chart is empty, add a series');
+  // a capital first word followed by a comma, a colon, a full stop or the end
+  once("const m = 'Click, then drag';", 'Click, then drag');
+  once("const m = 'Click: then drag';", 'Click: then drag');
+  once("const m = 'Click.';", 'Click.');
+  once("const m = 'Click';", 'Click');
+  once("const m = 'Ascending: switch to descending';", 'Ascending: switch to descending');
+  none("const m = 'Direction: ascending';");
+  // a lower-case text of at least two words that starts with a verb is read; a class list, an id, a lone word and a text that starts with another word are not
+  once('const a = <span>click a marker to open it</span>;', 'click a marker to open it');
+  none("const a = <span class=\"pd-hint pd-kinds\">a marker opens its event</span>; const b = 'open'; const c = 'pb-open x'; const d = 'opening a marker';");
+  // the end of a sentence that a value or a tag cuts off from its start is a text of its own, in lower case, whose first word is no verb: it is read when a later
+  // statement of it starts with a verb of the lists or when the shared rules find something in it (the first is a message of the thirteenth release)
+  once('const a = <div>{n} series max. Remove one of the series shown to add another.</div>;', 'series max. Remove one of the series shown to add another.');
+  once('const a = <div>{n} series: remove one.</div>;', 'series: remove one.');
+  once("const m = n + ' series max. Remove one';", 'series max. Remove one');
+  // a text with an inline tag in it is read twice: as the whole text of its element, and piece by piece
+  assert.deepEqual(flagged('const a = <p>The limit is <b>three</b> series. Remove one first.</p>;'), ['The limit is three series. Remove one first.', 'series. Remove one first.']);
+  // a verb in a tag of its own is no piece that starts a statement: the text of the element is what shows it
+  once('const a = <div>{n} series at most; <b>remove</b> one of the series shown.</div>;', 'X series at most; remove one of the series shown.');
+  once('const a = <div>{n} series at most, <b>remove</b> one</div>;', 'X series at most, remove one');
+  once('const a = <p>The chart is full: <a href="#list"><b>pick</b></a> another from the list</p>;', 'The chart is full: pick another from the list');
+  none('const a = <p>The limit is <b>three</b> series; another is added once one is <i>removed</i>.</p>;');
+  // a block, a component, a tag that closes itself or a tag outside the inline list is a break inside the text of its element: a verb alone
+  // in one of them, or between two of them, starts a part; the pieces of the element are still read one by one
+  assert.deepEqual(flagged('const a = <div>Full.<p>remove one first</p></div>;'), ['Full. · remove one first ·', 'remove one first']);
+  once('const a = <div>Three series<Chip />remove</div>;', 'Three series · remove');
+  once('const a = <div>{n} series at most; <div>remove</div> one first.</div>;', 'X series at most; · remove · one first.');
+  once('const a = <div>{n} series at most; <Chip />remove<Chip /> one first.</div>;', 'X series at most; · remove · one first.');
+  assert.deepEqual(flagged('const a = <div>{n} series at most, <b>remove<br /></b> one first.</div>;'), ['X series at most, remove · one first.', 'remove ·']);
+  once('const a = <div>{n} series at most; <small>remove</small> one first.</div>;', 'X series at most; · remove · one first.');
+  once('const a = <div>{n} series at most; <em>remove</em><u>one</u> first.</div>;', 'X series at most; remove · one · first.');
+  none('const a = <div>Three series<Chip />shown</div>;');
+  none('const a = <div>{n} series at most; <small>another</small> is added once one is <div>removed</div>.</div>;');
+  // a verb that is a value of its own is read as X: not seen (the comment of the scan says so)
+  none("const a = <div>{n} series at most; {'remove'} one first.</div>;");
+  once('const a = <div>{n} of your series</div>;', 'of your series');
+  none('const a = <div>{n} series at most; another is added once one is removed.</div>;');
+  // an instruction after a closing bracket, an ellipsis, a slash or a joining word, in lower case or after a capital
+  once("const m = 'Shown (three at most) remove one';", 'Shown (three at most) remove one');
+  once("const m = 'The chart holds three series (the limit) Remove one to add another';", 'The chart holds three series (the limit) Remove one to add another');
+  once("const m = 'Full… remove one first';", 'Full… remove one first');
+  once("const m = 'Three series / remove one first';", 'Three series / remove one first');
+  once("const m = 'Three series shown then remove one first';", 'Three series shown then remove one first');
+  once("const m = 'Three series at most, and remove one first.';", 'Three series at most, and remove one first.');
+  once("const m = 'Full. Then remove one first.';", 'Full. Then remove one first.');
+  once("const m = 'Full, so “remove one first”';", 'Full, so “remove one first”');
+  none("const m = 'A year, a quarter, a month or a day';");
+  none("const m = 'Monthly and annual series (the IMF) shown in dollars / tonne';");
+  // what the split does not see passes: an instruction after a plain word, after an opening bracket, worded as a possibility
+  none("const m = 'Three series shown remove one first';");
+  none("const m = 'Full (remove one first)';");
+  none("const m = 'Three series; one can remove a series first.';");
+  // the second person in its other forms
+  once("const m = 'Three series, yours to choose';", 'Three series, yours to choose');
+  // a statement that starts in lower case after a full stop is read as one
+  once("const m = 'Shown now. click to remove';", 'Shown now. click to remove');
+  none("const m = 'Shown now. a click removes the series';");
+  // a text that starts with a sign and not with a capital letter is read too: the one such line of the explorer passes by its allowance, not unseen
+  once('const a = <span>· click a marker to open the event</span>;', '· click a marker to open the event');
+  none('const a = <span class="pd-hint pd-kinds">· a marker opens its event</span>;');
+  // an apostrophe in a text between tags does not hide the string that follows it
+  once("const a = <p>The World Bank's sheet<b title={'Pick a series'}>x</b></p>;", 'Pick a series');
+  // a verb that neither the control names nor the shared list hold is read through the third list, and a verb that no list holds passes
+  once("const m = 'Wait for the chart to load';", 'Wait for the chart to load');
+  once("const m = 'Reload the page';", 'Reload the page');
+  once("const m = cond ? 'The file is missing' : 'review the address';", 'review the address');
+  once("const m = 'switch to descending';", 'switch to descending');
+  none("const m = 'Await the chart';");
+  // what only names something for the code is not a text: a key of the keyboard compared with ===, !==, == or !=, a case label, the key of a property that holds no space, an import
+  none("import x from 'Open this/file';\nexport { y } from 'Open this/file';\nconst o = { Open: 1, 'Pick': 2 };\nif (e.key === 'Enter') go();\nif (e.key !== 'Enter' || 'Escape' == e.key || e.key != 'Press') go();\nswitch (e.key) { case 'Enter': break; }");
+  none("const o = { 'Open': 1, 'Pick': 2 };");
+  // what is printed by an expression, or by a key that reads as words, is a text
+  once("const m = 'Choose a ' + e.key;", 'Choose a');
+  once("const o = { 'Pick a series': 1 };", 'Pick a series');
+  // the allowance: a text passes unread only when it is named
+  const line = 'const a = <span>· click a marker to open the event</span>;';
+  assert.deepEqual(flagged(line, new Set(['· click a marker to open the event'])), []);
+  assert.deepEqual(flagged(line, new Set()), ['· click a marker to open the event']);
+  // the allowance is the exact text: a longer text that holds an allowed one, or the same words in another case, is read
+  assert.deepEqual(flagged('const a = <span>· click a marker to open the event now</span>;', new Set(['· click a marker to open the event'])), ['· click a marker to open the event now']);
+  assert.deepEqual(flagged("const m = 'Clear the field';", new Set(['Clear'])), ['Clear the field']);
+  assert.deepEqual(flagged("const m = 'Add Series';", new Set(['Add series'])), ['Add Series']);
+  assert.deepEqual(flagged(line), ['· click a marker to open the event']);
+});
+
+test('the names and units of the price series and the sentences of the table of units, which the explorer prints from the data files, tell the visitor nothing to do', () => {
+  // The four files of the explorer print texts that are not in them: the name and the unit of each series and the name of the place where its price
+  // is quoted (data/prices/index.json), and the unit and the sentence of each alternative of the table of units (data/price-tools/units.json). The
+  // pipeline's own code writes them (a name and a unit are typed in the builder or made from a typed one, a place is a port or a storage site of
+  // the atlas, a sentence is written by units.py), so a scheduled update cannot change their words, and the rule of the explorer's texts reads
+  // them here.
+  // Not read, here or anywhere: the note of a series, the description of what its price is and the texts of its changes of basis. They are the
+  // sources' own words (the World Bank's description of a price and the "Updated on ..." line of its workbook, the notes that the EIA prints, in
+  // quotation marks) with the builders' words around them, and an update brings new ones: a test that judged the wording of a source would turn
+  // an update red for a word of the source ("export price delivered at the US Gulf port" starts a part with "export", and the EIA's own note
+  // starts "Note that").
+  assert.ok(reasonsIn('Wheat, click to open').length > 0 && reasonsIn('1 bu = 60 lb; see the handbook').length > 0 && reasonsIn('Port of your choice').length > 0, 'the rule reads a text given as data');
+  const index = JSON.parse(read('../../data/prices/index.json'));
+  assert.ok(index.length > 150, `${index.length} series`);
+  let seen = 0;
+  for (const m of index) {
+    for (const [what, t] of [['name', m.name], ['unit', m.unit], ...(m.at ?? []).map((a) => ['place', a.n])]) {
+      assert.equal(typeof t, 'string', `${m.id}: ${what}`);
+      assert.deepEqual(reasonsIn(t), [], `${m.id}: the ${what} "${t}"`);
+      seen += 1;
+    }
+  }
+  const units = JSON.parse(read('../../data/price-tools/units.json'));
+  for (const g of units.groups) {
+    for (const a of g.alts) {
+      for (const [what, t] of [['unit', a.u], ['sentence', a.text]]) {
+        assert.deepEqual(reasonsIn(t), [], `${g.id}/${a.id}: the ${what} "${t}"`);
+        seen += 1;
+      }
+    }
+  }
+  assert.ok(seen > 350, `${seen} texts read`);
+  // the fields that are left unread are the ones named above, and no other field of a series is a sentence: a new one fails here until it is
+  // either read or named
+  const READ = ['name', 'unit', 'at'];
+  const NOT_READ = ['note', 'basis', 'breaks'];
+  const NO_SENTENCE = ['id', 'k', 'freq', 's', 'start', 'end', 'dp', 'stats', 'real', 'hidden', 'realOf', 'est', 'fam', 'annual', 'kind', 'closed', 'monthly'];
+  const fields = new Set(index.flatMap((m) => Object.keys(m)));
+  assert.deepEqual([...fields].filter((k) => ![...READ, ...NOT_READ, ...NO_SENTENCE].includes(k)), [], 'every field of a series is read, named as not read, or holds no sentence');
+  for (const m of index) for (const k of NO_SENTENCE) assert.ok(typeof m[k] !== 'string' || !/\s/.test(m[k]), `${m.id}.${k} is one word, not a text: ${m[k]}`);
+});
+
+test('the 12-month average is described as the line is drawn: twelve calendar months for a monthly series, 365 days for a daily one', () => {
+  assert.equal(AVG_MONTHS, 12);
+  assert.equal(AVG_DAYS, 365);
+  assert.ok(entries.find((e) => e.id === 'prices:switches').text.includes(`draws, as a dashed line for each series, the mean of its values over ${AVERAGE_WORDS}`));
+  // the first average of a monthly series is the twelfth month; a daily one is the mean of the quotes of the 365 days ending at the date, once there are enough: the line is of the window the words say
+  const month = (i) => Date.UTC(2020, i, 1) / 1000;
+  const m = movingAverage12(Array.from({ length: 13 }, (_, i) => month(i)), Array.from({ length: 13 }, (_, i) => i + 1), 'M');
+  assert.deepEqual(m.slice(0, 11), Array(11).fill(null));
+  assert.equal(m[11], 6.5, 'the twelve months ending at December');
+  assert.equal(m[12], 7.5, 'and at the next month, a window that moves');
+  const day = (i) => Date.UTC(2020, 0, 1) / 1000 + i * 86400;
+  const x = Array.from({ length: 400 }, (_, i) => day(i));
+  const d = movingAverage12(x, x.map((_, i) => i), 'D');
+  assert.equal(d[AVG_MIN_QUOTES - 2], null, 'too few quotes in the year behind it');
+  assert.equal(d[AVG_MIN_QUOTES - 1], Array.from({ length: AVG_MIN_QUOTES }, (_, k) => k).reduce((a, b) => a + b, 0) / AVG_MIN_QUOTES, 'the days of the year so far');
+  assert.equal(d[399], Array.from({ length: 365 }, (_, k) => 399 - k).reduce((a, b) => a + b, 0) / 365, 'the 365 days ending there');
+});
+
 test('no sentence of the Guide tells the visitor what to do, and none holds a number, a second person or a phrase about terms', () => {
   for (const e of entries) {
     assert.deepEqual(breaks(e.term), [], `${e.id}: term`);
-    assert.deepEqual(breaks(e.text), [], `${e.id}: ${e.text}`);
-    assert.ok(!/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(e.text), `${e.id}: a count typed as a word goes stale with the list it counts`);
+    assert.deepEqual(breaks(plain(e.text)), [], `${e.id}: ${e.text}`);
+    assert.ok(!/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(plain(e.text)), `${e.id}: a count typed as a word goes stale with the list it counts`);
   }
   const printed = words(fn(aboutGuide, 'LegendSection'));
   assert.ok(printed.length > 200, 'the sentences of the legend section were read');
@@ -422,7 +774,7 @@ const names = (text, labels, what) => {
 const SECTIONS = {
   map: ['map:pan', 'map:zoom', 'map:reset', 'map:scale', 'map:rotation', 'map:country', 'map:click', 'map:hover'],
   pages: ['page:actions', 'page:link', 'page:source'],
-  'prices-history': ['prices:drawer', 'history:controls', 'history:year'],
+  'prices-history': ['prices:drawer', 'prices:stats', 'prices:switches', 'prices:units', 'prices:currency', 'prices:board', 'prices:csv', 'prices:basis', 'prices:late', 'history:controls', 'history:year'],
   devices: ['phone:sheets', 'phone:charts', 'tablet:columns'],
 };
 
@@ -480,8 +832,25 @@ test('the three heights of a sheet are the words of the handle, on the Controls 
 
 test('the address holds what the entry says it holds, and not the layer switches or the About window', () => {
   const hash = fn(storeSource, 'currentHash');
-  for (const key of ['f', 'c', 'm', 'v', 'y', 'sel', 'rf', 'p']) assert.match(hash, new RegExp(`p\\.set\\('${key}'`), `the address carries ${key}`);
+  for (const key of ['f', 'c', 'm', 'v', 'y', 'sel', 'rf']) assert.match(hash, new RegExp(`p\\.set\\('${key}'`), `the address carries ${key}`);
   assert.ok(!/layer|about/i.test(hash), 'the address names no layer switch and no window');
+  // the price explorer's part is written by priceHash.ts: every parameter it sets is named by the entry, in the words of the thing it holds
+  assert.match(hash, /writePriceParams\(p, priceSeries\.value, priceView\.value\)/, 'the store writes the explorer\'s part with the module that holds it');
+  const written = [...fn(stripComments(read('../src/lib/priceHash.ts')), 'writePriceParams').matchAll(/p\.set\('([a-z]+)'/g)].map((m) => m[1]);
+  const WORDS = {
+    p: 'the series charted',
+    pr: 'the period in view',
+    pd: 'the date looked up',
+    pf: ['Index to 100', 'Real prices', 'Log scale', '12-month average'],
+    pu: 'the unit chosen for a series',
+    pc: 'the currency',
+  };
+  assert.deepEqual([...written].sort(), Object.keys(WORDS).sort(), 'a parameter that the explorer writes has its words here, then in the entry on the address');
+  const link = textOf('page:link');
+  for (const k of written) for (const w of [WORDS[k]].flat()) assert.ok(link.includes(w), `the entry on the address names ${k}: ${w}`);
+  assert.ok(!/Events/.test(link), 'the Events switch is not in the address');
+  const flags = fn(stripComments(read('../src/lib/priceHash.ts')), 'writePriceParams');
+  assert.match(flags, /v\?\.index \? 'i'[\s\S]*v\?\.real \? 'r'[\s\S]*v\?\.log \? 'l'[\s\S]*v\?\.avg \? 'a'/, 'the four flags are the four switches the entry names, in that order');
   // the width of a lane keeps one scale for every year, and the hover text of the width key says so
   assert.match(laneScaleTitle('MAX', 'unit'), /same for every year/);
   assert.match(legendSource, /title=\{laneScaleTitle\(/, 'the width key carries that text');
@@ -554,7 +923,136 @@ test('the entry on the status line says what the line says, after which acts, th
   // and no sentence for the year, a hover or the closing of a page (a country's release of its isolation is the one close that speaks); a page opened with Enter or Space is left to its heading
   assert.ok(!kinds.includes('year') && !kinds.includes('hover') && !kinds.includes('closed'));
   assert.match(status, /p\.kind === 'opened' && pageByKey/);
-  assert.ok(e.text.includes('nothing for the year, a hover, the closing of a page other than a country’s, or a page opened with Enter or Space'));
+  assert.ok(e.text.includes('nothing for the year, a hover, the closing of a page other than a country’s, a choice made in the price explorer, or a page opened with Enter or Space'));
+  // a choice made in the price explorer (a series, a unit, a currency, a switch) changes none of the signals the line reads
+  for (const src of [status, announce]) assert.doesNotMatch(src, /priceDrawer|priceSeries|priceView/, 'the status line reads no signal of the price explorer');
   assert.ok(!/nothing for[^.]*browser’s history/.test(e.text), 'a move through the history is not among the silences');
   assert.ok(e.text.includes('a page opened with Enter or Space'));
+});
+
+// ------------------------------------------------------------------ the price explorer
+
+const priceUnitsSource = stripComments(read('../src/components/PriceUnits.tsx'));
+const priceBoardSource = stripComments(read('../src/components/PriceBoard.tsx'));
+const priceAnalysisSource = stripComments(read('../src/lib/priceAnalysis.ts'));
+const csvActionSource = stripComments(read('../src/components/CsvAction.tsx'));
+const priceHashSource = stripComments(read('../src/lib/priceHash.ts'));
+const priceText = Object.fromEntries(entries.filter((e) => e.id.startsWith('prices:')).map((e) => [e.id, e.text]));
+const allPriceText = Object.values(priceText).join(' ');
+
+test('the price explorer has an entry for each of its parts, and each entry covers itself', () => {
+  const ids = entries.filter((e) => e.id.startsWith('prices:')).map((e) => e.id);
+  assert.deepEqual(ids, ['prices:drawer', 'prices:stats', 'prices:switches', 'prices:units', 'prices:currency', 'prices:board', 'prices:csv', 'prices:basis', 'prices:late']);
+  for (const e of entries.filter((x) => x.id.startsWith('prices:'))) assert.equal(e.covers, e.id);
+});
+
+test('every switch of the price explorer is named by the entry on the switches, in the order of the drawer, and the labels with a number are the controls\' own', () => {
+  const labels = [...priceDrawer.matchAll(/<span class="switch" aria-hidden="true" \/>\s*([^<{]+?)\s*</g)].map((m) => m[1]);
+  assert.ok(labels.length >= 4, 'the switches were read');
+  assert.match(priceDrawer, /<span class="switch" aria-hidden="true" \/>\s*\{AVG_LABEL\}/, 'the last switch is the average, labelled by AVG_LABEL');
+  assert.match(priceAnalysisSource, /export const AVG_MONTHS = 12;/);
+  assert.match(priceAnalysisSource, /export const AVG_LABEL = `\$\{AVG_MONTHS\}-month average`;/);
+  const all = [...labels, '12-month average'];
+  for (const l of all) assert.ok(priceText['prices:switches'].includes(l), `the entry names the switch "${l}"`);
+  for (const l of CONTROL_LABELS) assert.ok(all.includes(l), `${l} is a label of the drawer`);
+});
+
+test('every button, field and block of the price explorer that has a name is named by an entry', () => {
+  const tools = priceDrawer.slice(priceDrawer.indexOf('<div class="pd-tools">'), priceDrawer.indexOf('{!noSeries && openedFor'));
+  const buttons = [...tools.matchAll(/>\s*(Price board|Go)\s*<\/button>/g)].map((m) => m[1]);
+  assert.deepEqual(buttons, ['Price board', 'Go']);
+  for (const w of ['Add series', 'Price board', 'CSV', 'Units', 'Date', 'Go', 'Close price explorer', 'Seasonal pattern', 'Volatility', 'Quoted at', 'What the price measures']) assert.ok(allPriceText.includes(w), `an entry names "${w}"`);
+  for (const w of ['last value', 'change', 'low', 'high']) assert.ok(priceText['prices:stats'].includes(w), `the entry on the statistics names the tile "${w}"`);
+  assert.match(priceDrawer, /aria-label="Close price explorer"/);
+  assert.match(priceDrawer, /Quoted at\{' '\}/);
+  assert.match(priceDrawer, /<span>\{`What the \$\{word\} measures`\}<\/span>/);
+  assert.match(priceDrawer, /const word = data\.some\(\(d\) => d\.meta\.kind\) \? 'series' : 'price';/);
+  assert.match(priceAnalysisSource, /export const VOL_LABEL = 'Volatility';/);
+  assert.match(priceAnalysisSource, /export const SEASON_LABEL = 'Seasonal pattern';/);
+  assert.match(priceDrawer, /<Tile label="Last"/);
+  assert.match(priceDrawer, /label="Change"/);
+  assert.match(priceDrawer, /label="Low"/);
+  assert.match(priceDrawer, /label="High"/);
+  assert.match(priceDrawer, /<span>Readout<\/span>|'Readout'/, 'the readout has its name');
+  assert.match(priceDrawer, / · R'|' · R'/, 'the chip of a series on the right axis carries an R');
+  assert.ok(priceText['prices:drawer'].includes('R'), 'and the entry says so');
+});
+
+test('the Units window: its sections, its "as published" and its button are the words of the entry; the button is greyed as the entry says', () => {
+  assert.match(priceUnitsSource, /<div class="pdu-h">Unit<\/div>/);
+  assert.match(priceUnitsSource, /<div class="pdu-h">Currency<\/div>/);
+  assert.match(priceUnitsSource, /\{r\.from\}, as published/);
+  assert.match(priceUnitsSource, /USD, as published/);
+  for (const w of ['Unit section', 'Currency section', 'as published', 'As published', 'Units button']) assert.ok((priceText['prices:units'] + priceText['prices:currency']).includes(w), `the entries name "${w}"`);
+  assert.match(priceDrawer, /const unitsDisabled = realOn \|\| \(!unitsOffered && !ccyAny\);/, 'greyed while Real prices is on (and, once the unit table is read, while nothing has another unit or currency: the entry says the first only)');
+  assert.ok(priceText['prices:units'].includes('The button is greyed while Real prices is on.'));
+  // the three kinds of a factor, and the sentence that an assumption carries
+  const kinds = /KIND_WORD: Record<FactorKind, string> = \{([^}]*)\}/.exec(stripComments(read('../src/lib/priceUnits.ts')))?.[1] ?? '';
+  assert.match(kinds, /definition: 'definition'/);
+  assert.match(kinds, /convention: 'convention'/);
+  assert.match(kinds, /assumption: ''/);
+  assert.ok(/a definition or a convention, or for an assumption the sentence that says so/.test(priceText['prices:units']));
+});
+
+test('the currencies the Guide names are the six of the module, and the entry on the currency says what the module does and does not convert', () => {
+  const codes = /CURRENCIES = \[([^\]]*)\] as const/.exec(priceHashSource)?.[1].match(/'([A-Z]{3})'/g)?.map((c) => c.slice(1, -1)) ?? [];
+  assert.ok(codes.length >= 5, 'the codes were read');
+  for (const c of codes) assert.ok(priceText['prices:currency'].includes(c), `the entry names ${c}`);
+  const named = priceText['prices:currency'].match(/\b[A-Z]{3}\b/g).filter((c) => c !== 'USD');
+  assert.deepEqual(named.sort(), [...codes].sort(), 'and no other code');
+  const units = stripComments(read('../src/lib/priceUnits.ts'));
+  assert.match(priceUnitsSource, /Monthly prices in USD are converted; daily and annual series stay in USD\./);
+  assert.match(priceUnitsSource, /Not converted: /);
+  assert.match(units, /Exchange rates: \$\{FX_CREDIT\}[^`]*modified by the Atlas/);
+  assert.match(units, /European Central Bank, euro foreign exchange reference rates/);
+});
+
+test('the Price board: its buttons, its field and its columns are the entry\'s words', () => {
+  for (const w of ['Back to chart', 'Close the price board', 'Sort by']) {
+    assert.ok(priceText['prices:board'].includes(w), `the entry names "${w}"`);
+    assert.ok(priceBoardSource.includes(w), `the board carries "${w}"`);
+  }
+  assert.match(priceBoardSource, /!m\.hidden && !m\.closed && m\.stats && m\.freq !== 'A'/, 'annual series and stopped series are left out');
+  assert.match(priceBoardSource, /1 week[\s\S]*1 month[\s\S]*3 months[\s\S]*Year to date[\s\S]*1 year[\s\S]*52 weeks/, 'the columns are the ones the entry lists, in its order');
+  assert.ok(/over a week for a daily series, a month, a quarter, the year to date and a year/.test(priceText['prices:board']));
+  assert.match(priceBoardSource, /not listed here: they open from the search/, 'the line under the table says where the left-out series open');
+});
+
+test('the CSV button and the line that takes its place, and the word late, are the words of the entries', () => {
+  assert.match(csvActionSource, /No download: terms of/);
+  assert.match(priceDrawer, /`CSV · \$\{fileOf\.offered\.length\} of \$\{data\.length\}`/);
+  assert.ok(priceText['prices:csv'].includes('No download') && priceText['prices:csv'].includes('CSV with the number offered and the number charted'));
+  assert.match(priceDrawer, /late: no new value yet/);
+  assert.match(priceBoardSource, /late \? ' · late'/);
+  assert.match(stripComments(read('../src/components/PriceFigure.tsx')), /late \? ' · late'/);
+  assert.ok(priceText['prices:late'].includes('late: no new value yet'));
+});
+
+test('a unit of the price explorer is a currency, a slash and a quantity the Guide explains, or an index or a deviation that carries none', async () => {
+  const { PRICE_PER, splitPriceUnit } = await import('../src/lib/guide.ts');
+  const index = JSON.parse(read('../../data/prices/index.json'));
+  const table = JSON.parse(read('../../data/price-tools/units.json'));
+  const units = new Set([...index.map((m) => m.unit), ...table.groups.flatMap((g) => [g.from, ...g.alts.map((a) => a.u)])]);
+  assert.ok(units.size > 15, 'the units were read from the files');
+  const lacks = [];
+  const used = new Set();
+  for (const u of units) {
+    const p = splitPriceUnit(u);
+    if (p) {
+      used.add(p.per);
+      if (!(p.per in PRICE_PER)) lacks.push(`${u}: "${p.per}" is not in PRICE_PER`);
+    } else if (!/^(index \(|% deviation|standard deviations)/.test(u)) lacks.push(`${u}: neither a price unit nor an index or a deviation`);
+  }
+  assert.deepEqual(lacks, [], 'every unit of the price series and of the units table is read by the Guide; add its quantity to PRICE_PER in web/src/lib/guide.ts');
+  assert.deepEqual(Object.keys(PRICE_PER).filter((k) => !used.has(k)), [], 'and the table holds no quantity that no unit uses');
+  for (const [k, v] of Object.entries(PRICE_PER)) assert.deepEqual(breaks(v), [], `${k}: ${v}`);
+  assert.deepEqual(splitPriceUnit('USD/bbl'), { money: 'USD', per: 'bbl' });
+  assert.deepEqual(splitPriceUnit('US cents/lb'), { money: 'US cents', per: 'lb' });
+  assert.deepEqual(splitPriceUnit('USD/t (2010 dollars)'), { money: 'USD', per: 't' });
+  assert.equal(splitPriceUnit('index (1982 = 100)'), null);
+  assert.ok(aboutGuide.includes('<UnitList label="Prices per" units={PRICE_PER} />'), 'AboutGuide prints the table');
+  const e = textOf('units-prices');
+  assert.ok(e.includes('“USD/bbl” is US dollars per barrel') && e.includes('“US cents/lb” is US cents per pound'));
+  assert.equal(PRICE_PER.bbl, 'barrel');
+  assert.equal(PRICE_PER.lb, 'pound');
 });

@@ -16,7 +16,7 @@ export const IMPERATIVE_STARTS = [
 
 export const FORBIDDEN = [
   /\byou\b/i,
-  /\byour\b/i,
+  /\byour(s|self|selves)?\b/i,
   /\bplease/i,
   /\bshould/i,
   /\btry\b/i,

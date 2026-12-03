@@ -740,7 +740,7 @@ test('the change on the year is the price board\'s figure; a deviation from a tr
   assert.match(src('components/PriceBoard.tsx'), /\/deviation\/i\.test\(m\.unit\)/);
   // the page prints a per cent only through that rule, in the lines of the library: the view reads no change itself
   const view = src('components/views/FreightNowView.tsx');
-  assert.match(view, /indicatorLines\(ind, \{ price: fmtPrice, date: fmtDate, pct: fmtPct, isLate: \(now\) => isLate\(m, now\) \}, Date\.now\(\)\)/);
+  assert.match(view, /indicatorLines\(ind, \{ price: \(v\) => fmtSeriesValue\(m, v\), date: fmtDate, pct: fmtPct, isLate: \(now\) => isLate\(m, now\) \}, Date\.now\(\)\)/);
   assert.doesNotMatch(view, /chg\??\.|stats\??\.chg|percentOnYear|fmtPct\(/, 'the view does not read the change itself');
   const lib = src('lib/freightIndicators.ts');
   assert.equal((lib.match(/percentOnYear\(m\)/g) ?? []).length, 1);

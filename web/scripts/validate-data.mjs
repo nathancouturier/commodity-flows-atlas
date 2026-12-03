@@ -13,7 +13,13 @@
  *    shape, every PortWatch id of the port assets has a file, an entry of `none` (no rows at the last check) or, while the
  *    first load is made in sittings, an entry of `pending` in index.json, and nothing else is in the folder,
  *  - the price files agree with prices/index.json: ordered dates, range, frequency, source id, breaks and estimate
- *    ranges inside the series, real-price pairs, board statistics equal to the last observation, no orphan file,
+ *    ranges inside the series, real-price pairs, board statistics equal to the last observation, `dp` (when present) equal to
+ *    the decimals of the file, `at` (when present) a short list of places that the assets' price lists give, no orphan file,
+ *  - price-tools/units.json (when it exists): every group names series that are in the price index, not hidden and in the unit
+ *    the group converts from; `k` positive and finite; alternative ids unique in a group; every factor named is there with its
+ *    page and the day it was read,
+ *  - price-tools/fx-monthly.json (when it exists): source `ecb-fx`, base EUR, first month 1999-01; the six arrays have one entry for each
+ *    month from `start` to `to`, positive numbers or `null`, the US dollar without a `null`, `asof` in a later month than `to`,
  *  - the commodity tables list every country once, largest first, within the world total, and the series by year of
  *    data/commodities/history have one entry per year and end on the table of the page (3.9 MB budget for them all),
  *  - every country of the index has a profile file (data/countries/profiles/<ISO3>.json), and no other file is there,
@@ -213,6 +219,17 @@ function checkPortTraffic() {
   if (Array.isArray(index?.pending) && index.pending.length) console.warn(`port traffic: ${index.pending.length} of ${ids.length} ports not read yet (index.json, pending)`);
 }
 
+/** The largest number of decimals among the numbers (after rounding to 9, so that 0.30000000000000004 counts 1); null when it is above 3 or there is no number. */
+function decimalsOf(values) {
+  let top = null;
+  for (const x of values) {
+    if (x === null) continue;
+    const [, frac = '', exp = '0'] = /^-?\d+(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(Number(x.toFixed(9)))) ?? [];
+    top = Math.max(top ?? 0, frac.length - Number(exp), 0);
+  }
+  return top !== null && top <= 3 ? top : null;
+}
+
 /** Price series: index.json and the series files must agree (the site trusts both without looking). */
 function checkPrices() {
   const dir = path.join(root, 'prices');
@@ -231,6 +248,18 @@ function checkPrices() {
   const ymd = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
   const ids = new Set();
   const byId = new Map(idx.map((m) => [m.id, m]));
+  // how many assets list each series in their `prices` (the places `at` may name; validate-infra.mjs checks the two against each other)
+  const listedBy = new Map();
+  try {
+    const infra = path.join(root, 'infrastructure');
+    for (const name of fs.readdirSync(infra).filter((n) => n.endsWith('.geojson'))) {
+      for (const f of JSON.parse(fs.readFileSync(path.join(infra, name), 'utf8')).features ?? []) {
+        for (const sid of f.properties?.prices ?? []) listedBy.set(sid, (listedBy.get(sid) ?? 0) + 1);
+      }
+    }
+  } catch {
+    // no infrastructure files: an `at` then names an asset that is not there, which is reported below
+  }
   for (const m of idx) {
     const at = `prices/${m?.id}`;
     if (!m || typeof m.id !== 'string' || !/^[a-z0-9-]+$/.test(m.id)) {
@@ -254,6 +283,30 @@ function checkPrices() {
     if (!Array.isArray(v) || v.some((x) => x !== null && (typeof x !== 'number' || !Number.isFinite(x)))) {
       errors.push(`${at}: values are not numbers`);
       continue;
+    }
+    // `dp`, when present, is what the builder counts in the file (pipeline/prices/build_prices.py decimals_of): the largest number of decimals,
+    // 0 to 3; a series with more has none. A series without one is allowed: the site then prints it as it prints a price.
+    if ('dp' in m) {
+      const found = decimalsOf(v);
+      if (!Number.isInteger(m.dp) || m.dp < 0 || m.dp > 3) errors.push(`${at}: dp ${JSON.stringify(m.dp)} is not an integer from 0 to 3`);
+      else if (m.dp !== found) errors.push(`${at}: dp is ${m.dp}, the file holds ${found === null ? 'more than 3' : found} decimals`);
+    }
+    // `kind` (pipeline/prices/build_prices.py kind_of): what a price is when it is not a quote. Two values; never on a real-price twin or on an index
+    // of the atlas's families (the World Bank's, muv-a, the freight indicators), whose words are their units'; a USGS unit value always has it.
+    if ('kind' in m && !['unit-value', 'index'].includes(m.kind)) errors.push(`${at}: kind ${JSON.stringify(m.kind)} is neither "unit-value" nor "index"`);
+    if ('kind' in m && (m.realOf || m.hidden || m.k === 'index' || m.k === 'freight')) errors.push(`${at}: a real-price twin, an atlas index or a freight indicator has no kind`);
+    if (m.s === 'usgs-mcs' && typeof m.basis === 'string' && m.basis.startsWith('Price, average unit value') && !m.realOf && m.kind !== 'unit-value') {
+      errors.push(`${at}: a USGS average unit value has kind "unit-value"`);
+    }
+    // `at` (pipeline/prices/build_prices.py assets_prices): the places where the series is quoted, copied from the assets' `prices` lists: a non-empty list of
+    // {t, id, n} texts, at most as long as the number of assets that list the series; none on a real-price twin or a hidden series
+    if ('at' in m) {
+      if (!Array.isArray(m.at) || !m.at.length || m.at.some((a) => !a || typeof a !== 'object' || ['t', 'id', 'n'].some((k) => typeof a[k] !== 'string' || !a[k]))) {
+        errors.push(`${at}: at must be a non-empty list of places {t, id, n}, each a text`);
+      } else if (m.at.length > (listedBy.get(m.id) ?? 0)) {
+        errors.push(`${at}: at names ${m.at.length} place(s), the assets list the series ${listedBy.get(m.id) ?? 0} time(s)`);
+      }
+      if (m.realOf || m.hidden) errors.push(`${at}: a real-price twin or a hidden series has no place`);
     }
     const last = v.length - 1 - [...v].reverse().findIndex((x) => x !== null);
     if (v.every((x) => x === null)) errors.push(`${at}: no value`);
@@ -358,6 +411,129 @@ function checkPriceFigures(dir, idx) {
     else if (f.id !== m.id || Object.entries(f).some(([a, b]) => JSON.stringify(b) !== JSON.stringify(m[a]))) errors.push(`prices/figures.json: the figure of ${k} is not the first series of the index (${m.id})`);
   }
   for (const k of Object.keys(figures)) if (!live.has(k)) errors.push(`prices/figures.json: ${k} has no series in the index`);
+}
+
+/** price-tools/units.json (pipeline/prices/units.py, run by hand): the units the price drawer offers. Checked when the file exists, against the price index:
+ * every group names series that exist, are not hidden and are in the unit the group converts from; an alternative has an id that is unique in its group, a label,
+ * a positive finite `k` and factors that the file holds, each with its page and the day it was read. A weekly build that changed a unit would fail here. */
+function checkPriceTools() {
+  const file = path.join(root, 'price-tools', 'units.json');
+  if (!fs.existsSync(file)) return;
+  let doc;
+  let idx;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return; // reported by walk()
+  }
+  try {
+    idx = new Map(JSON.parse(fs.readFileSync(path.join(root, 'prices', 'index.json'), 'utf8')).map((m) => [m.id, m]));
+  } catch {
+    return; // reported by checkPrices()
+  }
+  const at = 'price-tools/units.json';
+  if (doc.format !== 1) errors.push(`${at}: format ${JSON.stringify(doc.format)}, expected 1`);
+  const factors = doc.factors && typeof doc.factors === 'object' && !Array.isArray(doc.factors) ? doc.factors : null;
+  if (!factors) errors.push(`${at}: no factors`);
+  for (const [name, f] of Object.entries(factors ?? {})) {
+    if (!(typeof f?.v === 'number' && Number.isFinite(f.v) && f.v > 0)) errors.push(`${at}: factor ${name} has no positive value`);
+    if (!filled(f?.page) || !/^https:\/\//.test(f.page)) errors.push(`${at}: factor ${name} has no page`);
+    if (!isoDay(f?.read)) errors.push(`${at}: factor ${name} has no day read (YYYY-MM-DD)`);
+    if (!['definition', 'convention', 'assumption'].includes(f?.kind)) errors.push(`${at}: factor ${name} has the kind ${JSON.stringify(f?.kind)}`);
+  }
+  if (!Array.isArray(doc.groups) || !doc.groups.length) {
+    errors.push(`${at}: no groups`);
+    return;
+  }
+  const seen = new Map();
+  const groupIds = new Set();
+  for (const g of doc.groups) {
+    const where = `${at}: group ${g?.id}`;
+    if (!filled(g?.id) || groupIds.has(g.id)) errors.push(`${at}: a group without an id, or an id used twice (${JSON.stringify(g?.id)})`);
+    groupIds.add(g?.id);
+    if (!filled(g?.from) || !Array.isArray(g?.ids) || !g.ids.length) {
+      errors.push(`${where}: no unit to convert from, or no series`);
+      continue;
+    }
+    for (const sid of g.ids) {
+      const m = idx.get(sid);
+      if (!m) errors.push(`${where}: the series ${sid} is not in prices/index.json`);
+      else if (m.hidden) errors.push(`${where}: the series ${sid} is hidden`);
+      else if (m.unit !== g.from) errors.push(`${where}: the series ${sid} is in ${m.unit}, the group converts from ${g.from}`);
+      if (seen.has(sid)) errors.push(`${where}: the series ${sid} is also in the group ${seen.get(sid)}`);
+      seen.set(sid, g.id);
+    }
+    if (!Array.isArray(g.alts) || !g.alts.length) errors.push(`${where}: no alternative`);
+    const altIds = new Set();
+    for (const a of g.alts ?? []) {
+      const w = `${where}, alternative ${a?.id}`;
+      if (!filled(a?.id) || altIds.has(a.id)) errors.push(`${where}: an alternative without an id, or an id used twice (${JSON.stringify(a?.id)})`);
+      altIds.add(a?.id);
+      if (!filled(a?.u) || a.u === g.from) errors.push(`${w}: no label, or the label of the unit it converts from`);
+      if (!(typeof a?.k === 'number' && Number.isFinite(a.k) && a.k > 0)) errors.push(`${w}: k ${JSON.stringify(a?.k)} is not a positive finite number`);
+      if (!['definition', 'convention', 'assumption'].includes(a?.kind)) errors.push(`${w}: kind ${JSON.stringify(a?.kind)}`);
+      if (!filled(a?.text)) errors.push(`${w}: no text`);
+      if (!Array.isArray(a?.by) || !a.by.length) errors.push(`${w}: no factor named`);
+      for (const n of a?.by ?? []) if (!factors || !(n in factors)) errors.push(`${w}: the factor ${n} is not in factors`);
+    }
+  }
+}
+
+/** price-tools/fx-monthly.json (pipeline/prices/fx.py): the monthly mean rates of the ECB's reference rates, in units of a currency per euro. Checked when the file
+ * exists: its source is the registry's `ecb-fx`, its base the euro, its first month 1999-01; each of the six currencies has one entry for every month from `start` to
+ * `to`, a positive number or `null`; the US dollar, in which every price is, has no `null`; a currency has no `null` after its first rate; `asof` is a day in a later
+ * month than `to` (a month is published only when the file holds a rate of a later one). */
+function checkFxRates() {
+  const file = path.join(root, 'price-tools', 'fx-monthly.json');
+  if (!fs.existsSync(file)) return;
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return; // reported by walk()
+  }
+  const at = 'price-tools/fx-monthly.json';
+  if (doc.s !== 'ecb-fx') errors.push(`${at}: s is ${JSON.stringify(doc.s)}, expected "ecb-fx"`);
+  if (doc.base !== 'EUR') errors.push(`${at}: base is ${JSON.stringify(doc.base)}, expected "EUR"`);
+  if (doc.start !== '1999-01') errors.push(`${at}: start is ${JSON.stringify(doc.start)}, expected "1999-01"`);
+  const monthIndex = (m) => (/^\d{4}-(0[1-9]|1[0-2])$/.test(m ?? '') ? Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1 : null);
+  const first = monthIndex(doc.start);
+  const last = monthIndex(doc.to);
+  if (last === null || first === null || last < first) {
+    errors.push(`${at}: to is ${JSON.stringify(doc.to)}, not a month from start on (YYYY-MM)`);
+    return;
+  }
+  const months = last - first + 1;
+  if (!isoDay(doc.asof) || monthIndex(doc.asof.slice(0, 7)) <= last) {
+    errors.push(`${at}: asof ${JSON.stringify(doc.asof)} is not a day in a month after to (${doc.to})`);
+  }
+  const ccy = doc.ccy && typeof doc.ccy === 'object' && !Array.isArray(doc.ccy) ? doc.ccy : null;
+  if (!ccy) {
+    errors.push(`${at}: no ccy`);
+    return;
+  }
+  const want = ['USD', 'JPY', 'CNY', 'INR', 'AUD', 'BRL'];
+  for (const c of Object.keys(ccy)) if (!want.includes(c)) errors.push(`${at}: the currency ${c} is not one of the six`);
+  for (const c of want) {
+    const a = ccy[c];
+    if (!Array.isArray(a)) {
+      errors.push(`${at}: no array for ${c}`);
+      continue;
+    }
+    if (a.length !== months) errors.push(`${at}: ${c} has ${a.length} entries, ${months} months from ${doc.start} to ${doc.to}`);
+    let seen = false;
+    a.forEach((v, i) => {
+      if (v === null) {
+        if (c === 'USD') errors.push(`${at}: USD has no rate in month ${i} (a null)`);
+        else if (seen) errors.push(`${at}: ${c} has no rate in month ${i}, after its first rate`);
+      } else if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+        seen = true;
+      } else {
+        errors.push(`${at}: ${c} month ${i} is ${JSON.stringify(v)}, not a positive number or null`);
+      }
+    });
+    if (a.length && !seen) errors.push(`${at}: ${c} has no rate at all`);
+  }
 }
 
 /** The commodity tables list every country (largest first, each once, lines within the world total) and the series by
@@ -717,6 +893,8 @@ checkPortTraffic();
 checkCommodityTables();
 checkCommodityMonthly();
 checkPrices();
+checkPriceTools();
+checkFxRates();
 validateFreight(root, errors);
 validatePorts(root, errors);
 validateCoverage(root, errors);

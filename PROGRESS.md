@@ -1,16 +1,15 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-02, after the thirteenth release of audit fixes_
+_Last updated: 2026-12-03, after the fourteenth release of audit fixes_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
 ## Where the project stands
 
-The atlas was built, reviewed with the owner (interface), then audited in full on 22 November 2026.
-The audit lists 344 points: 144 corrections, 122 completions and 78 additions. They are being
-fixed in waves, the most important and most visible first. Every package of work is implemented,
-checked by its implementer, reviewed by an independent reviewer and corrected before it is
-released. This file is updated at each release.
+The atlas was built, reviewed with the owner (interface), then audited in full on 22 November 2026. The audit lists
+344 points: 144 corrections, 122 completions and 78 additions. They are being fixed in waves, the most important and
+most visible first. Every package of work is implemented, checked by its implementer, reviewed by an independent
+reviewer and corrected before it is released. This file is updated at each release.
 
 | Wave | Scope | Status |
 |---|---|---|
@@ -19,9 +18,893 @@ released. This file is updated at each release.
 | 3 | Wrong figures per commodity (gas, LNG, copper, precious metals, lithium, nickel, steel, fertilisers, cocoa) | corrections done, released on 23 November; the points that needed a new source (LPG from the United States to Mexico, tin ores from Myanmar, the steel and LNG cross-checks, metallurgical coal by pair of countries) in the seventh release, on 25 November. Left: the lanes and route shares of metallurgical coal, thermal coal by destination |
 | 4 | Data already downloaded and unused | done, released on 23 November in the third and fourth releases. Left: cocoa and coffee product tables (the customs groups exist now), proved oil and gas reserves and refining capacity (not in the EIA file on disk), metals history before 2024 |
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
-| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals) |
+| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026) |
+
+## Fourteenth release (3 December 2026): what changed
+
+Nine points of the audit, in two groups. The first is the price explorer: A-057 (no conversion of units or currencies:
+cents per pound, per bushel, per barrel, euros and other currencies) and A-058 (no log scale, seasonal view,
+volatility or moving average, an axis with no unit, and a rounding that cut the third decimal of a price in dollars
+per gallon). The second is the price series the atlas lacked and what a price is called: M-063 (eight commodities with
+no price, and the IMF's monthly series), M-065 (metallurgical coal and steel, for which only labelled substitutes can
+exist), M-072 (references for gas, LNG and coal), M-073 (refined products, LPG and bunker fuel), M-074 (references for
+crude oil), A-048 (the places where prices are quoted) and A-059 (a longer annual history). A design was written for
+each group and read by a critic before anything was built; the critics named six and four points that had to change,
+and eleven more in each design that should. A scouting of sources on 1 December 2026 had read or saved the pages and
+files that the new series come from. The explorer's tools were then built in eleven steps, one after the other, and
+the series and the words for them in eight, on top of the assistive-technology work of the thirteenth release, while
+that release was being finished. The last step of each group was a closing check in a browser; the last step of the
+second group also wrote the unit groups of the new series and the documents.
+
+The result was merged with the thirteenth release as it was published. The merge conflicted in three places (the
+imports of the store, the registry of sources and the table generated from it), and when the two were assembled five
+web tests and two unit tests failed: among them the Guide's check that every control has an entry, its entry on the
+address, which did not name the new keys, and the rule that keeps held-back sources off the static pages, which did
+not name the IMF; one test of the registry's writer ran without the facts of the citations, and one unit test waited
+for a page note that only a rebuild of the commodity pages writes. One more step of work joined the two parts: it
+wrote the Guide's account of the price explorer, fitted Escape, the keyboard focus and the status line to it, and
+applied the licence rule of the static pages to the two new sources. The rebuild of the commodity pages, which reads
+the raw downloads, was run by hand where those downloads are kept; it changed one note (molybdenum's).
+
+The assembled release was then read by five independent reviewers, each on a part of it: units and currencies; what
+the explorer computes and its interface; the ten new series against their sources and the words for what a price is;
+the scheduled jobs; the join. None found a value of a published series that differs from its source. Every value of
+the ten new series matched its publisher's file, and every factor, converted price, exchange rate and decimal count
+that the first reviewer recomputed with code of his own agreed with its source or its data file, and every average,
+seasonal index, volatility figure and window statistic that the second recomputed agreed with its stated method; one
+figure that the atlas computes had no meaning, the seasonal index that the fold drew for the two deviation series (the
+first point of the second bullet below). They found twelve important points, twenty-four minor ones and one older one.
+
+- On units and currencies (four minor points): the Units window called the factor between a million Btu and a megawatt
+  hour a "definition" and the bushel weights a "convention", while the methodology listed the common heating-value
+  basis and the bushel among the atlas's assumptions; it named a page for the bushel and the two barrels-per-tonne
+  ratios and for no definition (pound, tonne, troy ounce, barrel, short ton, megawatt hour); some tests asserted the
+  published decimals of live series, which the weekly jobs rewrite; and one test file read a saved file at a path
+  outside the repository.
+- On what the explorer computes and its interface (two important points, two minor, one older): the Seasonal pattern
+  fold was offered for the two deviation series (the Dallas Fed's global real economic activity index and the New York
+  Fed's supply chain pressure index, which cross zero) and drew an index from a ratio to a moving average of a series
+  that is mostly at or below zero, from the positive stretches only (on the first, 408 of 706 values are at or below
+  zero); and the only sentence the fold had for an empty state, "Fewer than 3 years in view", was false whenever a
+  calendar month lacked three usable values for another reason (5 years in view for phosphate rock, 5 and 20 years for
+  the first deviation series, 28.7 years for the second). The minor points were that at a deep zoom on a log axis the
+  labels were not the ticks (ticks 13,500 to 15,500 on copper read "14k 14k 15k 15k 16k"), and that nothing tested the
+  base date of "Index to 100" or the sentence that names it. The older point is three sentences of the explorer that
+  tell the visitor what to do ("Use "Add series" to chart another commodity.", "Not a date. Try 2008, Q3 2008, Mar
+  2008 or 14 Mar 2008" and "Hover the chart, or type a year ... to read the exact value."), the same in the thirteenth
+  release.
+- On the new series and their words (three important points, six minor): the platinum-group page said that platinum is
+  the only platinum-group price in the loaded sources, while the same page now draws the IMF's palladium series; the
+  sulphur note, on the page and in the commodity file, called a unit value a price; and the registry, the notice and
+  the methodology said that a choice is "listed in PROGRESS.md" when this file did not hold it yet. The minor points
+  were that "Quoted at Los Angeles / Long Beach" names a place the EIA's own definition (any port city of southern
+  California) does not name; that the IMF's credit line, said to be on every chart's source line, is only in the About
+  window; that the heading "What the price measures" is the same for the steel index and the unit values; that the
+  existing indices and deviation series carry no kind and read "monthly value", not "not a price in dollars"; that the
+  London Metal Exchange's and Nuexco's rights over the values the IMF republishes are open; and that the status line
+  under an open IMF series gives the dates of the Pink Sheet and the EIA only.
+- On the scheduled jobs (four important points, six minor): the cache of the ECB's rates was written inside the step
+  that fetches them and the data file only after the freight sources, so a step stopped between the two, by its
+  25-minute limit or a killed runner, left the cache ahead of the data file, and the next run answered "up to date"
+  and never built the file; a web test asserted that the converted copper series ends in the ECB's last month, which
+  holds only while the ECB is not ahead of the Pink Sheet; and two unit test files asserted the state of the committed
+  index (copper with exactly 802 values and the estimated months of the Japanese LNG price in one, a check of the
+  digest that needs a deviation series in the newest month in the other), which break at the first new month of the
+  Pink Sheet. The minor points were that the time limit of the ECB download could not work on a file of 0.6 MB (the
+  clock is read once per megabyte), that the error text of the EIA step is cut at 200 characters and names two and a
+  half of twelve refused files, that the methodology's paragraph on freshness said that every series whose last
+  observation did not advance is recorded, which is false for the IMF's four, that the documents said "three failed
+  weekly runs" for a job that runs twice a week, that the file's Last-Modified header was lost at the first update,
+  and that a docstring carried an internal name of the work and tests held paths of the folders it was done in.
+- On the join (three important points, six minor): the Units window took the keyboard focus when its tables arrived,
+  also from a visitor who was typing in the Search; with the price board opened by a key, the Units window stayed open
+  over the map, detached from any control; and one Escape closed the price explorer and the page together when both
+  came from the address, where the Guide says one layer for each press (the same in the thirteenth release). The minor
+  points were a README that still counted eight EIA files and did not list the ECB step, a Units button that looked
+  enabled for a series with nothing to convert and greyed under the finger, Enter on a row of the price board closing
+  the board and losing the focus, a Guide sentence that read as one flat mean for the 12-month average, two controls
+  the Guide did not describe (the list of the series picker and its group "Spreads and ratios", and the readout of the
+  seasonal fold), and the date "1 December 2026" of the question on the IMF, which the reviewer could not find in a
+  file of the repository. The question has had no answer.
+
+They were corrected in four steps. The first corrected the words of pages and the registry; the second the weekly
+prices job; the third the Seasonal pattern fold, the Units window, the keyboard and the sentences; the fourth two
+series that say something that is not so.
+
+- The words of pages, the Units window and the tests: the platinum-group page now says that the flows are valued at
+  the platinum price, which is the one price the atlas applies to every flow, and that palladium, rhodium and the
+  other metals have prices of their own that the valuation does not use; the notes of sulphur, graphite, steel and
+  metallurgical coal, on the pages and in the commodity files, say "unit value" or "index" where they said "price", a
+  test refuses the word in the notes of every commodity whose series has a kind, and the explorer's block reads "What
+  the series measures" when a charted series is a unit value or an index; the two Los Angeles series of the EIA no
+  longer print "Quoted at Los Angeles / Long Beach" and the port page lists no price series; the Units window names
+  the source of each factor (NIST, the EIA, Wikipedia, the USDA's handbook), prints the kind of the factor once, and
+  says that the conversion to megawatt hours does not turn a gross heating value into a net one; the methodology's
+  account of assumptions says that the two barrels-per-tonne ratios are the atlas's assumptions, the bushel weights
+  conventions and the Btu a definition; the About window's paragraph on metallurgical coal calls the series a unit
+  value; the tests that start from committed data pick their examples by property and no longer type a series, a
+  decimal count or the last month, and the tests of the ECB's rates read a file of the repository instead of a path
+  outside it; the methodology's paragraph on freshness is limited to the Pink Sheet, the EIA and the freight
+  indicators and says that the IMF's four series are read by hand and that no job records them.
+- The weekly prices job: the ECB's rates are read last, after the Pink Sheet, the EIA files and the freight sources
+  have been fetched, rebuilt and recorded, so that a slow, silent or refusing ECB can cost the source `ecb-fx` only;
+  the cache of the rates and their data file are written one right after the other, put back together if the second
+  write fails or the step is cut there, and at every run the data file is made to match the cache again, whatever the
+  ECB answered; the download is read in blocks of 16 KiB and stopped two minutes after it began, for each of two
+  attempts, and the file's Last-Modified header is recorded in the cache; when EIA files are refused the error says
+  how many and which ("4 of 12 files refused: ..."), and the status file keeps 300 characters of an error instead of
+  200 for every source; the documents say that the prices job runs twice a week, so that a source of that job opens
+  its issue at the third failed run, about seven days after the first.
+- The Seasonal pattern fold, the Units window, the keyboard and the sentences: the fold draws nothing for a deviation
+  series ("Not for a deviation from a trend or an average, which crosses zero"), for a window that holds a month at or
+  below zero or lies within six months of one ("A monthly value in view or within six months of it is at or below
+  zero"), or for a calendar month with fewer than three usable values ("A calendar month has fewer than 3 usable
+  values in view"), and prints "Fewer than 3 years in view" only for a window shorter than three years; the Units
+  window takes the focus only where nothing else holds it, closes when the price board opens or the explorer closes,
+  and the tables of units and rates are asked for when the explorer opens, so that the Units button is grey from the
+  start for a series with nothing to convert; Enter on a row of the price board gives the focus to the explorer; one
+  Escape closes one layer when a page and the explorer are both in the address; the axis labels of the log and the
+  linear scale are written with as many decimals as each label needs to be its own tick; the choice of the base of
+  "Index to 100" and its sentence are one tested function; seventeen sentences of the explorer that told the visitor
+  what to do (the three above and fourteen like them) are statements; the Guide describes the series picker, the group
+  "Spreads and ratios", the readout of the fold and the 12-month average as it is drawn; the README names the twelve
+  EIA files and the ECB's rates. The title of the port links of the route pages, which had the same fault, was
+  corrected afterwards.
+- Two series that say something that is not so, and the gaps of monthly charts: in a price column of the World Bank's
+  workbook a zero is now a month without a quotation. Thai 25% rice, for which the workbook gives an error value for
+  February 2008 and zero for March to June (then 700 in July), is stored with no value for those months and says so in
+  its basis; the chart had shown a price of zero from March to June 2008 since the series was added, on 23 November
+  2026. The basis now names every month the sheet leaves empty (August 1988, June 1989, June 1990 and February to June
+  2008: four error values and four zeros), where the three earlier gaps had been unexplained; the Low, the volatility,
+  the 12-month average and the log scale no longer meet a zero (the Low tile of 2007 to 2009 reads 286.6, January
+  2007, where it read 0.0, March 2008); the index statistics of the series do not change. The rule is narrow: the
+  World Bank's price columns only. A monthly series is now drawn with a gap over a month without a value, as a daily
+  one is over more than seven days: the chart joined the two sides with a straight line, which for rice was a diagonal
+  from January to July 2008 over five months with nothing; the Vietnamese 5% rice (11 months without a value) and
+  sunflower oil (5) are drawn with gaps too. The data guard of the weekly job no longer counts a zero of a price
+  series, other than a deviation series, that becomes a missing value as a lost value, so that the first weekly run on
+  this code corrects the file even if the public one still holds the zeros. The metallurgical coal series is named
+  "Metallurgical coal, US export unit value"; its basis quotes the EIA's own title, "Export price : metallurgical :
+  total world : all terminals : annual", in quotation marks. The builder's mode that adds named series now reads the
+  World Bank's monthly workbook too, and refuses a daily or monthly series whose input ends before the index's entry,
+  so that a lagging workbook cannot overwrite published months.
+
+The corrections were read by two more independent reviewers: one took the words, the data, the units and the weekly
+job, the other the interface, the keyboard and the Guide. Each ran the first readers' scripts again, finding by
+finding. Thirty-two of the thirty-seven points were closed at their cause. Four were left as they were, which the two
+reviewers accepted: the existing indices and deviation series carry no word for their kind, the status line under an
+open IMF series gives the dates of the Pink Sheet and of the EIA only (both under "Known limits"), the rights of the
+London Metal Exchange and of Nuexco over the values that the IMF republishes are a question for the owner (question
+48), and the date of the question put to him about the IMF is right. The thirty-seventh, the sentences that tell the
+visitor what to do, was closed in part: the title of a row of the price board still said "Open <series> on the chart",
+and the test written to hold the rule could not see it, because it read the files by regular expression and lost its
+place after a template string. The title now says "Opens <series> on the chart"; the test reads the four files with
+the TypeScript parser, checks the sentences of the texts that it keeps and what follows a middle dot, and has a test
+of its own (two later readings found texts that it did not keep or did not split; what it reads now is under
+"Sentences that told the visitor what to do" below). Three smaller points that the two reviewers found were corrected
+with it. No test held the half percent that a label of the axis may stand from its tick (a change of the limit to
+fifty percent passed every test; a test was added). The new rule of the data guard, which accepts a zero of a price
+series that becomes a missing value, would also have let a series lose its last months had they been zeros, which no
+series holds today: the rule now covers a zero only before the last value of the series that is not zero, and a test
+holds it. Three tests of the published decimals and one of the validator named the series they read, where the weekly
+job can change what a series holds: they choose their series by what the files hold. Two points were left, with the
+reason written in the test files: a test of the cache of the ECB's rates asserts a file above 100,000 bytes, which the
+real file exceeds several times over, and a few tests name folders of the machine the atlas is built on, where pages
+were saved when they were read, and skip those comparisons where the folders are absent, as on GitHub's machines (see
+"Known limits"). One more text was corrected that neither reviewer had named: the registry's text on the EIA's coal
+file still said "export price" in the atlas's own words; it says "export unit value" and quotes the EIA's title. The
+line under the explorer's chart, which had been reworded with the other sentences, was put back as the thirteenth
+release shows it, since the owner's decision of 24 November keeps it. Neither reviewer found a wrong value. The first
+read the Thai rice series again against the World Bank's workbook over its 490 months, compared the series files, the
+commodity files, the table of units and the index with the state before the corrections, entry by entry, simulated the
+weekly job in four states of its sources and in six faults (a cut in the freight sources, a cut in the ECB's download,
+a kill between the two writes of the rates, an answer that is not a zip, a month not finished, four EIA files refused)
+and ran the data guard on ten cases, six damaged files and four controls. The second recomputed the seasonal indices
+of every monthly and daily series over four windows with code of his own, tried Escape in thirteen cases at two sizes
+and five keyboard cases outside the explorer against the thirteenth release, and swept the axis labels of every series
+(242 labels wrong with a plain formatter, none with the atlas's).
+
+Five more independent reviewers then read the corrected state, each with one task. One read the corrections of the
+code and of the tests and tried a monthly series with missing months in a browser; two read this record against the
+files, half each; one read the choices made without the owner against the code, the workflows and the owner's
+decisions; one read the table of what is done, "What the atlas contains today", the known limits, the questions, the
+update jobs, the changelog and the counts. They found 57 points: 17 important, 38 minor and 2 older than this release.
+None is a value of a published series that differs from its source. Nearly all are sentences of this record, of the
+changelog, of the methodology or of the updating guide that said more than the files show, or something else; they are
+corrected where they stood. Six are told here because they changed what the texts say of a third party or ask the
+owner, something that the visitor reads, or what a test proves (the reviewers ranked the first three important and the
+last three minor). Together the first three cover five of the seventeen important points: one on the IMF, two on the
+ECB and two on the sentences.
+
+- The record, the methodology, the updating guide and the registry said that no job asks the IMF for anything and that
+  no script makes a request to an IMF host. That is true of the IMF's data service and of the four price series, and
+  the texts now say it of them only: IMF PortWatch, a different service of the IMF, is read every week under the
+  owner's decision of 25 November 2026.
+- The weekly job's reading of the ECB's file, about once a month, is a request to a third party on a schedule that the
+  owner had not been asked about. It was described as a detail of the conversion; it is now a choice of entry 19 with
+  a question of its own (question 48 (q)). The record also said that the rates are read in a step of their own; they
+  are read last, in the same step as the other prices.
+- Two sentences of the explorer still told the visitor what to do, the nineteenth and the twentieth of the bullet
+  below, and the test that holds the rule had blind spots that were reproduced: its rule was written twice, so that
+  the test of the four files could be weakened with nothing failing, and it did not read a text in lower case, a part
+  after a dash, or a first word followed by a comma. The rule was made one function: eighteen faults put into a copy
+  of the rule of that time, one at a time, each made the test of the scan fail, and six texts of that kind put into a
+  copy of a file of the explorer each made the test of the four files fail (the two readings that followed changed the
+  rule again; the bullet below says what it reads now).
+- The Units window credited the pound's 0.45359237 kg to NIST SP 811, which prints the pound to seven digits; the
+  sentence now names the page that prints the eight, Wikipedia's article on the international yard and pound.
+- The test of the label tolerance of the axis passed with the half percent changed to 0.4 percent, and with the rule
+  that no two ticks share a label removed; it now has a case just inside and one just outside the tolerance on each
+  side of a tick, and two ticks that would share a short label. Two contrived faults still pass it and are left: an
+  inclusive comparison made strict (no case sits exactly on the limit), and a label compared with the one before it
+  only.
+- The four tests of the builder's mode that writes the decimals were skipped together when the published index lacked
+  one of three kinds of series, so that a scheduled job could have published on a green suite with none of them run.
+  Each rule is now tested on a series that the test writes itself, and on the published one of its kind when there is
+  one; the class, which holds six tests now (two were added), fails when the index holds no visible series at all.
+
+The twelve other important points were statements of the documents that were false of the files, corrected where they
+stood: 6.5 barrels a tonne was said, in two places (two points), to be 12.8% below 7.33 (it is 11.3% below; 7.33 is
+12.8% above 6.5); the count of the Quality tab in "What the atlas contains today" was the thirteenth release's (362 of
+448; it is 365); the changelog listed seven empty months of Thai 25% rice where the series has eight; the
+methodology's paragraph on volatility still said that the file of that series records months as zero; the list of the
+series that refuse the log scale left out the ten differences of the group "Spreads and ratios"; the third failed run
+of the weekly job was said to come about eight days after the first (it is seven); the closing line under a converted
+chart was quoted with the words of the Units window; the size given for the table of units was its size before its
+sentences were corrected; thirty-six of the thirty-seven points of the verification were said to be closed at their
+cause (thirty-two were, four were left on purpose and one was closed in part); the Guide's entry on the address was
+said to name the keys of the address, which it describes in words; and a known limit said that daily and annual series
+have no choice of unit, when 22 of the 54 series with one are daily or annual.
+
+What the reviewers named and the release leaves is under "Known limits" ("Smaller behaviours of the explorer that were
+left as they are", among them the titles of the rows that open a page elsewhere in the atlas, which still begin with
+the verb "Open") and in entry 19 of the choices (the thresholds of the tools).
+
+The corrections of this last reading were then read by three more independent reviewers, each with one task: the code,
+the tests and the explorer in a browser; the first part of this record; and the choices made without the owner, the
+known limits, the questions, the methodology and the updating guide. They found 27 points: 9 important, 16 minor and 2
+older than this release. None is a value of a published series that differs from its source. They are corrected where
+they stood, or left with the reason; five are told here.
+
+- The sentence that had replaced the nineteenth instruction was false: it said that the row under the chart names the
+  band or the change of basis under the pointer. A label at the top of the chart does (read in a browser at two sizes,
+  for an amber band, a grey band and the line of a change of basis; the readout names the two kinds of bands and no
+  change of basis). The sentence was changed to end "a label at the top of the chart names the one under the pointer";
+  since the check told below it ends "... names the one at the point being read".
+- The test of the explorer's sentences did not read the end of a sentence that a value or a tag cuts off from its
+  start: a message of the thirteenth release, "3 series max. Remove one of the series shown to add another.", put back
+  after the number, passed. The test now reads such a text, and a sentence that begins in lower case after a full
+  stop; fourteen verbs joined its lists; and a line under the chart that it lets pass is counted in the file whatever
+  the quotes or the tags around it. Eighteen faults, a trial other than the one of the reading before, were put into
+  the four files of the explorer, one at a time: the test as it stood let fifteen pass and now refuses the eighteen,
+  and three true statements of the same shapes pass. This record said that the test reads every text and every
+  sentence; it now says what the test reads.
+- A sentence of the Units window printed a figure that no page prints: "1 short ton = 2,000 lb (NIST SP 811) =
+  0.90718474 t", where the tonnes are the atlas's product of two factors. A sentence of the short ton and of the
+  bushels now prints the factors that the pages give, each followed by its page, and no product of two (the megawatt
+  hour's still printed a quotient: the check told below): "1 short ton = 2,000 lb (NIST SP 811); 1 lb = 0.45359237 kg
+  (Wikipedia)", and the same for the three bushels, whose kilograms are no longer printed. No test held the credit of
+  the pound to Wikipedia (returned to NIST in the script and in the file together, it passed every check); a test now
+  holds it, and the sentences of Wikipedia's article, read again on 3 December 2026, are kept with the other
+  quotations that the tests compare.
+- Entry 19 said that a "no" to the opening of cobalt and molybdenum on the IMF's series is two entries of the table of
+  opening series. It is not: a commodity that has a monthly series never opens on an annual one, whatever the table
+  says. The entry now says what a "no" takes.
+- Two known limits described a behaviour that is not the explorer's. A date looked up before the first month of a
+  currency moves the window to the start of the converted series at every width, not on a narrow screen only. The 26
+  stretches without a quote of Los Angeles CARB diesel are those of the thirty years of its file; the twenty years
+  that the chart opens on hold one of them, and held the end of a second while the series ended on 24 November 2026:
+  the line under the chart counts the whole series whatever the window.
+
+The other points were, as before, sentences that said more than the files show, or something else, corrected where
+they stood. The methodology still gave the uranium gap as 17 to 22 percent, which is the bound of the test, where the
+four years measured stand between 18 and 21. This record said "package", "working tree" and "frozen copy" of the work
+of this release, counted six tests of the decimals mode where the class held four when the reviewers read it, said
+that seven points of the reading before mattered beyond their wording where the reviewers had ranked seventeen
+important, named three lines as what the test of the sentences lets pass where it also lets pass nine names of
+controls, and guessed at the reason of the BLS's refusal. A known limit said that the Units button stays greyed after
+a table could not be loaded, which is true only of a chart with no series that has a currency alternative; the example
+of gold on the axis gave figures that the chart does not show; and the list of the titles that still begin with "Open"
+left out two. Question 48 (a) spoke of a package, and the header of the weekly workflow said that every run but one a
+month makes no request to the ECB, where a run that finds no complete new month, or whose download fails, is followed
+by a request at the next run. The cost given for the seasonal chart was 3.6 kB for 3.7; the sentence on the seeded
+rates did not say why a file whose last rate is dated 30 November holds no complete November; the methodology's list
+of the series that refuse the log scale had not been corrected with the record's; and an older question printed the
+address of an agency's mailbox, which is removed. Two things are left as they are: the rule of the test knows the
+verbs of its lists and no others ("Change", the label of a tile, is not one of them), and the sections of the earlier
+releases keep the word "package", which the head of this record defines.
+
+These corrections were read in their turn by two more independent reviewers, each with one task: the code, the tests
+and the explorer in a browser; and this record with the other documents. They found 19 points: 2 important, 14 minor
+and 3 older than this release (two were found by both). None is a value of a published series that differs from its
+source. They are corrected where they stood; four are told here.
+
+- A sentence of the Units window still printed a figure that no page prints, under the name of a page: "1 MWh = 3.4121
+  million Btu (NIST SP 811)", where the 3.4121 is the atlas's quotient of two rows of NIST's table. The sentence now
+  prints the two rows, "1 kWh = 3,600,000 J (NIST SP 811); 1 Btu (international table) = 1,055.056 J (NIST SP 811)",
+  before its words on the heating value. Nothing held the source named in the other sentences either: a test now holds
+  the exact text of each of the fourteen sentences of a definition or of a convention, written from the constants (the
+  table holds sixteen; the two others are of an assumption). Eight faults were put into a copy of the script, one at a
+  time (a second source after a factor, a factor credited to another page, the quotient or the tonnes printed again):
+  each is refused, two of them by the new test alone. NIST's row for the short ton, "ton, short (2000 lb)", and the
+  sentences of Wikipedia's articles on the short ton and on the troy ounce, read again on 3 December 2026, joined the
+  quotations that the tests compare (the address of the troy ounce opens the article "Troy weight").
+- No test read the texts that the explorer prints from the data files and that no code of the site holds. A test now
+  reads the names and the units of the series, the names of the places and the sentences of the table of units against
+  the rule of the explorer's sentences; the bullet below says what it leaves and why. A run of the rule by hand over
+  every such text of the two files (896 texts: 371 that the test reads, none refused, and 525 that it leaves, four
+  refused) found no instruction of the atlas: the four are the World Bank's "export price delivered at the US Gulf
+  port" in the description of one wheat series and in a change of basis of another, a note that the EIA prints in its
+  own words, and the words "read 2026-12-02" after a description.
+- The sentence of the block that says what a series measures ended "a label at the top of the chart names the one
+  under the pointer". That is true of a mouse and of a finger held on the chart; after a tap on a touch screen the
+  label and the readout are gone within a tenth of a second. It now ends "names the one at the point being read", and
+  the behaviour is under "Known limits".
+- The test of the explorer's sentences did not read a verb that sits in a tag of its own ("3 series at most;
+  <b>remove</b> one"), nor what follows a closing bracket, an ellipsis, a slash or one of the words "and", "then",
+  "so", "but", "or" and "now". It now does. Of forty-two faults that a reviewer had put into the four files, one at a
+  time, it refuses thirty-six; the six that pass are of the kinds that the bullet below names as not seen (two verbs
+  on no list, an instruction after plain words, one after an opening bracket, one after a hyphen with no space, and
+  "one can click"). The other way round, a part that begins with a noun spelled like a verb of the lists ("Share of
+  the total") is refused though it tells the visitor nothing to do: no text of the explorer has one, and the bullet
+  below says what is done the day one does.
+
+The other points were sentences, corrected where they stood. The registry said that the ECB's file is read once a
+month and left out the run that comes before the first rate of a new month, whose download fails or whose file the
+script refuses, after which the next run asks again (the header of the workflow and the updating guide said it). The
+account of the reading by five reviewers did not add up to its seventeen important points, and it called two different
+trials "eighteen faults" without telling them apart. This record said "a copy" of the assembled state that the checks
+read, which is the state itself, and gave the count of the tests of the decimals mode as of "the state read" where two
+states had been read. Entry 19 called the removal of the IMF's two series "the no of the sub-point above", which takes
+out four. The notice did not name Wikipedia's articles on the short ton and on the troy ounce, though entry 19 said
+that it names every page: it names them now, the methodology gives the article of the troy ounce its title, and a test
+holds that both documents name the page of every definition and convention of the table. A comment of the constants
+named a package. The known limit on Los Angeles CARB diesel counted one stretch in the twenty years that the chart
+opens on, where the end of a second, of November 2006, was inside that window while the series ended on 24 November
+2026.
+
+These corrections were read a last time by two independent reviewers, one for the code, the tests and the browser and
+one for the documents. They found eight points, one of them important (both found it) and seven minor: none is a value
+of a published series that differs from its source, and none is a text or a figure of the site. The important one was
+a count of the account above, which said that the new test holds fifteen sentences of a definition or of a convention:
+the table of units has fourteen (eleven of a definition, three of a convention) and two of an assumption. The count is
+corrected. The two sentences of an assumption were held word for word by no test (a source renamed in one of them, or
+its reservation dropped, passed every check): a test of their own now holds them. The test of the explorer's sentences
+read a verb in a tag of its own only where the tag was one of nine inline tags, so that a verb alone in a block, in
+another tag or between two components passed. The words of an element are now read as one text whatever the element
+holds, a child that is not one of the nine tags being a break. Of twenty-eight texts that the reviewer had tried on
+the four files, the test refused sixteen and now refuses twenty-one; the seven that pass are an instruction after a
+plain word (five) and a verb written as a value of its own or with a character entity (two), which the bullet below
+names. The forty-two faults of the reading before give the same thirty-six and six, and the eighteen faults and three
+true statements of the reading before that are all judged as they should be. The five other points were sentences,
+corrected where they stood: the words "the state read" in two sentences on Los Angeles CARB diesel, now dated; the
+false alarm of a noun spelled like a verb, which the account above did not tell; the two wheat texts, of which one is
+a description and one a change of basis; the inline tags, which this record called "tags of emphasis or links"; and
+the methodology's sentence on what every sentence of the Units window prints, which left out the 100 US cents of the
+dollar, credited to no page, and the two assumptions. The README and the methodology also said of the ECB's file "read
+once a month" without the runs that ask again; they say it now. The corrections of this last check, and the sentences
+of this record that were adapted to the data the release is published with, were read by no reviewer: the tests, the
+fault trials told here and the checks below hold them.
+
+### The price explorer: axes, decimals and the log scale
+
+- **A log scale.** A switch "Log scale", the fourth of the switch row after "Index to 100", "Events" and "Real
+  prices", draws the value axes in base 10, with ticks at 1, 2 and 5 times a power of ten (finer sets when fewer than
+  four fall in the window, and evenly spaced ticks on a step of 1, 2 or 5 when a close zoom leaves fewer than two, so
+  that the axis is never blank), padded by a factor of 1.08 each way. The switch is not available while a charted
+  value is zero or negative: the rule reads the whole series, a series that is not drawn (the second deviation series
+  of an indexed chart) is not counted, and the title of the disabled switch says why. Bars and stacked areas stay
+  linear. The switch keeps the window in view when it is pressed. It works with "Index to 100", and the address
+  carries it as `pf=l`. The series that it refuses today are the daily WTI spot series, which holds one negative price
+  (20 April 2020), the two deviation series, which cross zero, and the ten differences of the picker's group "Spreads
+  and ratios", which the atlas computes from two published series and which are each at or below zero in some period
+  (the four ratios of that group take the log scale). It is offered again for Thai 25% rice, which held four months at
+  zero (see "Corrections of older defects").
+- **The unit on each axis.** Each vertical axis carries the unit of the series drawn against it, written along it
+  (rotated, in the chart's 11 px monospace type, muted, in a strip 14 px wide); an indexed chart says "index (start =
+  100)", and a deviation series kept on the right axis keeps its unit. It is drawn on the canvas, so assistive
+  technology does not read it; the chart's name and the chips and tiles say the unit as before. The line of "Index to
+  100" gives the base date or dates: one date when every rebased series starts on the same observation, else one date
+  for each series, each at its own first observation on or after the start of the window.
+- **Axis labels.** At a deep zoom each tick is labelled with as many decimals as it needs for every label to differ
+  and to lie within 0.5% of its tick ("13.5k, 14k, 14.5k" where the numbers were rounded to "14k, 14k, 15k"); the
+  linear axis uses the same writer.
+- **Decimals.** A monthly or daily series is printed with the decimals its own file publishes: a new field `dp`,
+  written by the builder as the largest number of decimals found in the series' file (counted after rounding to nine
+  places; none when there are more than three), is read by the drawer, the price board with its 52-week range, the
+  event pages' "Prices around this date" and the Freight market now page (aluminium 3,061 and not 3,061.00; propane
+  1.019 and not 1.02; sugar 0.43 and not 0.430). An annual series keeps the decimals of each value. 158 of the 164
+  entries of the index carry `dp`; the six without it are the two deviation indices, which publish six decimals, and
+  the four IMF series, which keep the IMF's digits and are printed by magnitude (palladium 1,104.79, uranium 72.89,
+  cobalt 36,288). A negative price is written with a true minus sign. A monthly series whose source drops trailing
+  zeros prints the largest count of its file (Brent monthly reads 125.0 where the World Bank shows 125.00); the data
+  cannot tell the two apart. The validator checks `dp` where it is present, and the weekly build writes it for every
+  entry.
+
+### Units and factors
+
+- **The window.** A button "Units", after "CSV", opens one window with a section "Unit" for each charted series that
+  has other units: the published unit first ("USD/t, as published"), then the alternatives (pounds, bushels, grams,
+  barrels, tonnes, megawatt hours, US cents per pound). 54 series of the index in 14 groups have an alternative (47
+  when the table was first written; the seven series of this release that joined a group brought it to 54): the base
+  metals and the IMF's cobalt per pound, grains per bushel, the softs and soybean oil per tonne or in US cents per
+  pound, the precious metals, the IMF's palladium and the USGS's annual palladium and rhodium per gram, crude oil per tonne, the eight refined-product prices
+  and propane per barrel, propane per tonne, the gas prices per megawatt hour, and the USGS's ammonia and the EIA's
+  metallurgical coal unit value from short tons to tonnes, the USGS's cobalt and ferrochromium from pounds to tonnes, and
+  its 75% ferrosilicon from US cents per pound to tonnes. Under the unit chosen the window prints the sentence of the
+  factor, the name of its source and its kind.
+- **The factors, with their sources and their kinds.** Twelve constants of `pipeline/common/constants.py`, each with a
+  page and the day it was read; no digit of a factor is typed in the site's code. Definitions: the international
+  pound, 0.45359237 kg (Wikipedia's article on the international yard and pound, which the window credits; NIST SP
+  811, the second page, prints the pound to seven digits), the tonne, the kilowatt hour and the Btu (NIST SP 811,
+  Appendix B.8, read on 1 December 2026), the short ton (Wikipedia, NIST), the troy ounce (Wikipedia) and the barrel
+  of 42 US gallons (the EIA's units page, NIST). NIST's page says "public information", never public domain, and its
+  cell for the Btu is not in bold; the Btu is taken to the seven digits NIST prints and the EIA's 3,412 Btu per
+  kilowatt hour agrees with it to 0.004%. Conventions: the bushel of 60 pounds for wheat and soybeans, 56 for maize
+  and sorghum and 48 for barley (USDA Economic Research Service, Agricultural Handbook 697, read on 23 November 2026,
+  and Wikipedia's article "Bushel", read on 2 December 2026; Wikipedia names no weight for sorghum, which rests on the
+  handbook alone). Assumptions: 7.33 barrels per tonne for Brent, WTI, Dubai and the crude average (the EIA's data for
+  United States crude oil, 1980 to 1999) and 11.60 barrels per tonne for Mont Belvieu propane (the EIA's data for
+  United States LPG, 1980 to 2019), each labelled "Atlas conversion, assumption" with the data it rests on, and with
+  "other crudes differ" for crude oil and "propane is one part of that mix" for propane. A search of 2 December 2026
+  (the EIA, Wikipedia's articles "Barrel (unit)" and "Barrel of oil equivalent") found no ratio for a named crude or
+  for propane with a source of its own.
+- **What a conversion does.** A converted price is the published price times a constant, made in the browser; the
+  chip, axis label, tiles, readout, lookup, statistics, source line and the chart's name follow it ("converted by the
+  Atlas from USD/t (1 lb = 0.45359237 kg (Wikipedia))"). It is printed with at most four significant digits (two for
+  an assumption) and no more decimals than the source's own last decimal allows once scaled, rounded once, at the
+  decimals printed. It changes neither the percentage change, nor the index, nor the log scale, nor the volatility.
+  The CSV keeps the published values and says so ("values as published, not indexed and not converted"). The choice is
+  in the address as `pu=<series>.<unit>`, at most three pairs. The window is not available while "Real prices" is on,
+  and its button is grey from the start for a series with no other unit or currency.
+- **What has no unit alternative.** The IMF's uranium (its pound is not said to be of the oxide or of the uranium) and
+  molybdenum (no page read quotes a roasted concentrate per pound), the steel index, refined products and LNG per
+  tonne, iron ore per tonne of iron, manganese, the World Bank's fertilisers and coals (already per tonne), rice, the
+  other vegetable oils, rare earths, bauxite, alumina, graphite and sulphur. Cents per bushel, a default unit per
+  commodity and a download of converted values are not built.
+
+### Currencies and the ECB's rates
+
+- **The rates.** The European Central Bank's euro foreign exchange reference rates, as a monthly average of the daily
+  rates (arithmetic mean, days with no rate left out, five significant digits in the data file) for six currencies:
+  the US dollar, the Japanese yen, the Chinese yuan, the Indian rupee, the Australian dollar and the Brazilian real,
+  from January 1999 (the yuan from April 2005, the real from January 2008, the rupee from January 2009). The six were
+  chosen from the atlas's own commodity tables (counted on 1 December 2026: importers China 38, United States 17,
+  India 14, Japan 13, EU 8, Korea 8; exporters Russia 14, United States 14, Australia 13, Brazil 11, Canada 9, China
+  7); the Canadian dollar (9), the Korean won (8) and the Indonesian rupiah (7) come next, the pound sterling is among
+  the three largest twice as importer and twice as exporter, and the ECB has published no rouble rate since 1 March
+  2022, when it suspended the publication. The ECB's rates were taken and not the Federal Reserve's H.10: the page of
+  its Data Download Program is to be removed on 1 July 2027, and its weekly release was not published from 22 May 2006
+  to January 2009. The registry quotes the ECB's three sentences (read on 1 December 2026): the information may be
+  freely used; the ECB must be cited as the source; a modification must be stated; and the rates page's sentence that
+  the rates are for information only. The atlas cites the ECB and states its modification on every converted line, and
+  offers no file of the rates.
+- **The window.** A section "Currency" of the Units window (USD as published, EUR, CNY, JPY, INR, AUD, BRL) applies to
+  a monthly series whose unit starts with USD/, after any unit chosen: 54 listed series (50 when the window was first
+  checked, before the IMF's four monthly series joined the index). A price in euros is the price divided by the
+  month's dollar rate; in another currency it is the price times the quotient of that currency's monthly mean over the
+  dollar's monthly mean. That quotient of two monthly means is not the mean of the daily quotients, and differs from
+  it by at most 0.21% on the file of 30 November 2026 (the Australian dollar in October 2008); it is an assumption,
+  named as such. A month with no rate (before a currency's first month, or after the last month of the file) is not
+  converted and nothing is carried forward; a series that ends up with no month is left out of the chart and keeps its
+  chip, which reads "no rate" with the reason. Daily and annual series, series in US cents, indices, and series of
+  another unit stay in dollars, and the window names each ("Not converted: ..."); a chart can hold dollars and euros
+  on two axes. A closing line under the chart names the ECB, says that the rates are monthly averages of the daily
+  rates, "modified by the Atlas", and gives the file's span; the Currency section of the window ends with the same
+  span and "calculated by the Atlas"; the readout and the lookup give the month's rate or rates. The address carries
+  `pc=` (one of the six codes); "Real prices" turns the currency off. The sheet is taller by 30 to 52 px at desktop
+  width while the ECB line shows.
+- **The rates' file.** `data/price-tools/fx-monthly.json` is built from a cache of the full-precision monthly means
+  with the count of days behind each (`pipeline/cache/fx/ecb-monthly.json`); a test holds the file equal to what the
+  build gives from the cache. The cache was seeded from the ECB's file of 30 November 2026, downloaded once on 1
+  December 2026 when the ECB's pages were read; the weekly job has made no request yet, so the rates end in October
+  2026 until it has read the file; the converted series end at the last month that has a rate. The job refuses a file
+  in which a month of the cache is gone or has moved by more than 0.5%; that rests on the assumption that the ECB does
+  not revise a published rate, which no page read says. The file is read when the price explorer opens, not at the
+  first display of the atlas (the two tables are 7.7 kB and 13.4 kB, 2.0 kB and 5.0 kB compressed).
+
+### What the explorer computes
+
+- **A 12-month average.** The fifth switch of the row, "12-month average", draws a dashed line in each series' colour
+  on its own axis: for a monthly series the mean of the twelve calendar months ending at each month, for a daily
+  series the mean of the quotes of the 365 days ending at each date, where there are at least 200. It is not drawn
+  where a month is missing (so there is none for the first eleven months, nor for any month whose twelve include a
+  gap) and nothing is interpolated; an annual series has none. It is computed on the series as shown (converted,
+  rebased when indexed), has no chip, tile, statistic, source line or CSV column, and gives a second row in the hover
+  readout ("<series>, 12-month average · <date> <value> · computed by the Atlas from <source>"). One window was chosen
+  for monthly and daily series in place of the audit's 50 and 200 days. The address carries `pf=a`; the flags of `pf`
+  are written in the order i, r, l, a.
+- **A seasonal pattern.** A closed fold "Seasonal pattern", in the side column after the statistics, draws 12 points
+  (J to D) of the index of each calendar month against the year's level, with a dashed line at 100, for the focused
+  chip's series as shown over the window in view. The method: a daily series is first reduced to monthly means over
+  the months with at least 10 quotes; each month's value is divided by the centred average of the months around it
+  (the months six before and six after at half weight and the eleven between at full weight: a 2 x 12-month average),
+  read from the whole series even outside the window; a month is left out when one of its 13 values is missing or its year
+  is one of the runs of identical values that the index marks as annual, and there is no pattern at all when a monthly
+  value in the window, or within six months on either side of it, is at or below zero; the ratios of each
+  calendar month are averaged and the twelve results scaled so that their mean is 100; at least three values are
+  needed for every calendar month. The method assumes that the seasonal effect is stable over the window, and a
+  pattern is not a forecast. The caption gives the series, the years, the first and last, and "computed by the Atlas
+  from <source>"; pointer or touch reads one month. The fold's body is read only when the fold opens, its state is not
+  stored and not in the address, and it says why it has nothing: an annual series, a deviation series, a month at or
+  below zero near the window, a window under three years, or a calendar month with fewer than three usable values.
+- **Volatility.** A fifth tile, "Volatility", after "High" in the statistics of a single series, gives the sample
+  standard deviation of the log returns between consecutive observations in the visible window, times the square root
+  of 12 for a monthly series or of 252 for a daily series (252 is a convention of the atlas), as a percent a year
+  ("22% a year", under "monthly returns, Oct 2006 to Oct 2026"). A return is made only between consecutive calendar
+  months, or between daily quotes at most seven days apart. There is no figure, and the tile says why, for an annual
+  series, a deviation series, a window that holds a price at or below zero, or fewer than 12 returns. A monthly and a
+  daily figure of one benchmark are not the same measure, since monthly averages are smoother; a unit conversion does
+  not change the returns and a currency conversion does. The audit's 30-day volatility, a rolling line and a second
+  percentage axis are not built.
+- **Where they apply.** The average, the seasonal pattern, the volatility and the units are also given for the twelve
+  daily EIA series, on screen only, and never exported. The CSV of those series is still withheld.
+
+### New price series
+
+Ten series are new, which brings the index to 164 entries (154 before): 116 listed and 48 hidden real-price twins.
+They are built by the same builder, which has a mode that adds or refreshes named series from their own inputs and
+changes nothing of any other entry but the two fields that the builder derives for every entry from its own tables
+(the kind of a series and the place where it is quoted), so that the stale raw downloads of a machine cannot rewrite
+what is published.
+
+- **The IMF's monthly uranium, cobalt, palladium and molybdenum.** Publisher: the International Monetary Fund, Primary
+  Commodity Price System (PCPS), world, US dollars, monthly, taken from four answers of the IMF's data service that a
+  person saved on 1 December 2026 and read by `pipeline/prices/imf_pcps.py` into `pipeline/cache/imf/pcps.json`.
+  "Uranium, NUEXCO restricted price", USD/lb; "Cobalt, LME spot price", USD/t; "Palladium, LME spot price", USD/troy
+  oz; "Molybdenum, roasted concentrate, LME spot price", USD/t. Each runs from January 1992 to October 2026 (418
+  months), molybdenum from May 2010 (198 months). They are market quotes, as the IMF describes them (the IMF's own
+  words are quoted in the series' basis): a monthly average of weekly or daily values. The IMF's code for cobalt says
+  dollars per pound and its description dollars per ton; the atlas reads US dollars per tonne, and a test holds that
+  reading against the USGS's annual price of cobalt (the two agree to within 0.3% to 0.9% over 2021 to 2024).
+  Molybdenum's last two months carry the same value in the IMF's answer, which the series' note says for as long as it
+  is so. The uranium series is the Nuexco restricted price; against another published industry spot price it runs 18
+  to 21% lower in 2022 to 2025 (18.1, 21.3, 18.1 and 19.8%), as the methodology records; a test holds the gap between
+  17 and 22%. Credit: "Source: International Monetary Fund, Primary Commodity Price System (PCPS),
+  https://data.imf.org/en/datasets/IMF.RES:PCPS", full in the About window, and the dataset's name on a chart's source
+  line. Terms as the registry states them (read on 1 December 2026): the IMF allows the use of "Primary Commodity
+  Prices" with attribution and a stated transformation, "prohibits bulk download of information by automated
+  technology without explicit permission" and requires written permission for "copying or downloading IMF Content in
+  any systematic way", does not define either phrase, and says that for material not attributed to the IMF the
+  third-party holder's permission must be obtained; its documentation names the London Metal Exchange and Nuexco among
+  its sources. No download is offered ("terms to be confirmed"). Uranium has a price on its page for the first time;
+  cobalt and molybdenum open on these series, and palladium follows platinum.
+- **The USGS's index of steel mill products.** "US steel mill products, producer price index (USGS table)", index
+  (1982 = 100), annual, 2021 to 2025 (five values, the last estimated), from the USGS Mineral Commodity Summaries,
+  whose table names the Bureau of Labor Statistics and the NAICS codes 331100 and 332100. Steel's page now shows
+  "Annual value 2025", 290 index points, "not a price in dollars", change −0.3% on 2024. The CSV is offered, as for
+  the USGS's other series. The sources the atlas reads give no price of steel in dollars, and the note under "Price
+  history" says so.
+- **The EIA's annual export unit value of metallurgical coal.** "Metallurgical coal, US export unit value" (the EIA's
+  own title for the series is "Export price : metallurgical : total world : all terminals : annual", quoted in the
+  basis), USD per short ton, annual, 2000 to 2025 (26 values, the last estimated because the EIA says the most recent
+  periods are preliminary), from the EIA's bulk file COAL.zip, read by `pipeline/trade/extract_metcoal.py` into a
+  tracked cache. The page shows "Annual value 2025 · Metallurgical coal, US export unit value", 132.3 USD/short ton,
+  "not a market price", −22.0% on 2024. The EIA's one sentence on what the average price is, from the note under Table
+  12 of its Quarterly Coal Report (read on 2 December 2026), is quoted in the series' basis: "Average price is based
+  on the free alongside ship (f.a.s) value, including value for shipments of specialty coal not used as a fuel source
+  (about 0.05 percent of all shipments)." It does not say "divided by a quantity"; that this is a unit value is the
+  atlas's reading, and the methodology says so. It covers all destinations and terminals together, with no grade and
+  no contract. Credit: "Source: U.S. Energy Information Administration (Oct 2026)"; terms: public domain (US
+  Government), as the registry states for the EIA's coal file. The CSV is offered. The EIA's quarterly series and the
+  Australian Resources and Energy Quarterly's premium hard coking coal series (monthly, ending in November 2023,
+  third-party content) are not shown.
+- **Four daily product prices of the EIA.** US Gulf Coast gasoline (from 2 June 1986) and ultra-low sulphur diesel
+  (from 14 June 2006), Los Angeles reformulated RBOB gasoline (from 17 March 2003) and CARB diesel (from 17 April
+  1996), USD/gal, daily to 1 December 2026 (9,251, 5,133, 5,659 and 6,751 values), from the EIA's spot price files,
+  read for the first time on 2 December 2026 and again on 3 December 2026, when the release was built on the public
+  data of that morning (four requests each time, all answered, none refused). They carry the credit and the
+  reservation of the first eight: "EIA (source: Refinitiv)", no download, "terms to be confirmed". The owner decided
+  on 25 November 2026 to keep the first eight series, saying where they come from; the four read since carry the same
+  credit and reservation by a choice made without him (see "Choices made without the owner").
+- **What a series row says.** Every new series has its source, unit, frequency and span on its source line and a basis
+  that quotes its publisher's own definition. The page marks a monthly series that its source has not closed "late"
+  from the 15th of the second month after its last value: the four IMF series, which end in October 2026, read "IMF ·
+  Oct 2026 · monthly average · late" from 15 December 2026, until a person reads a newer answer. Nothing is recorded
+  for them in the status file and no issue can open.
+- **In the digest and on the board.** The price board gains eight rows (the four IMF series and the four new EIA
+  series), and the weekly "What changed" digest names a new series when its move is among the five largest of the
+  series that run to the latest day or month. Run read-only on the data of 24 November 2026, the weekly list held the
+  Los Angeles gasoline (−8.6%) and the Gulf Coast diesel (−7.8%) among its five, and the monthly list to October held
+  the IMF's palladium (−15.6%, first) and cobalt (−13.7%, second), printed with the word "IMF". Run again on the data
+  that the release is published with (the EIA's days to 1 December 2026 and the World Bank's month of November), the
+  weekly list holds the Los Angeles gasoline (+7.5%, first) and the Gulf Coast gasoline (+5.1%, fourth); the monthly
+  list is of November and holds none of the IMF's four, which end in October and are read by hand: they are in it only
+  while they run to the latest month of the monthly series. The digest that the weekly job writes after publication
+  depends on the data it then reads.
+
+### What a price is called
+
+- **Three cases.** A quote, or an average of quotes, is a price. A unit value, a customs or survey value divided by a
+  quantity, is not a quote and is called a value. An index with a base is not a price in dollars. The field `kind` of
+  an index entry and of a figure (`unit-value` or `index`, absent for a quote, never null) carries it; the builder
+  sets it by a rule (every USGS series whose statistic is an "average unit value", and the ids of a short table for
+  the others) and the validator refuses it on a real-price twin, a hidden series and an atlas or freight index. Today
+  seven series are unit values (the USGS's bauxite, alumina, three graphites and sulphur, and the EIA's metallurgical
+  coal) and one is an index (the USGS's steel). The classification is the atlas's reading of what each source says its
+  series is, not a statement about the quality of the source.
+- **The words.** The key figure of a unit value reads "Annual value <year> · <name>" with the source line "<source> ·
+  <year> · unit value, not a market price" (where the name already says "unit value", as the six USGS series' and the
+  metallurgical coal series' do, "not a market price"); an index reads "Annual value" or "Latest value" and "not a
+  price in dollars" (or "price index, not a price in dollars" where the name does not say it); the drawer calls a unit
+  value "annual unit value". A quote reads as before. Nothing else on the pages changes, and the six USGS series keep
+  their names. The existing indices (the World Bank's, the freight indicators, the two deviation series) carry no kind
+  and read "monthly value". The explorer's block reads "What the series measures" when a charted series is a unit
+  value or an index, "What the price measures" otherwise.
+- **The notes under "Price history".** Four pages gain a note that states what the figure is: uranium ("Monthly price
+  of uranium (IMF): the Nuexco restricted price."), cobalt, steel and metallurgical coal. The notes of three pages that
+  had one are reworded for the series they now hold: the platinum-group metals (palladium monthly from the IMF,
+  rhodium annual from the USGS), molybdenum (the IMF's monthly concentrate price and the USGS's annual oxide price)
+  and sulphur (an annual unit value, not an annual average price). None says what the visitor should do, and none says
+  that no other reference exists. The Sources tab of the About window gains the items "Monthly prices (IMF)." and the
+  one on the metallurgical coal series, and the About tab's line on prices says that the weekly job reads the daily and
+  monthly series except the IMF's, which are read by hand.
+
+### Where a price is quoted
+
+- **A line under the definition.** Under what a series measures, the explorer says "Quoted at <place>" and links the
+  place to its asset page, where the series' own definition names a place and an asset of that name exists. The places
+  are those that the hand-written `prices` lists of the assets name; the builder copies them into the field `at` at
+  every build, at most two are printed, and a check reads the index and the lists against each other both ways. 11
+  series have a place: the daily WTI (Cushing), Mont Belvieu propane, three New York Harbor products (New York / New
+  Jersey), Australian thermal coal (Newcastle), South African thermal coal (Richards Bay Coal Terminal) and four
+  Rotterdam series (rapeseed oil, soybean meal, sunflower oil, palm kernel oil). The two Los Angeles series do not,
+  since the EIA defines Los Angeles as the delivery point in "any port city in southern California". Henry Hub, the
+  Bangkok and Hanoi rice series, the Title Transfer Facility, the Gulf Coast series, Brent, Dubai, iron ore, silver,
+  gold, potash, palm oil and the IMF, USGS and EIA coal series have none: their definition names no asset the atlas
+  holds. The audit's forty places were not added, no asset type for pricing points was built, and the LME's warehouse
+  list was not read.
+- **What a click does.** The link opens the asset's page and leaves the explorer open; at 390 px the page opens under
+  the explorer, so that the change shows after the explorer is closed. The link has the look of the route pages' port
+  links, with its own rules, and its title states what it does ("Opens the asset page of <place>").
+
+### The weekly prices job
+
+- **What it reads now.** On Wednesdays at 21:43 UTC, with a retry on Thursdays at 09:43 UTC: the World Bank's Pink
+  Sheet, twelve EIA spot files (eight before; the four new ones are read from GitHub's machines for the first time at
+  the first run after publication), the Dallas Fed's and the New York Fed's indices and one BLS series (the deep-sea
+  freight index, series PCU483111483111; no other BLS series is read), and, last, the ECB's file of reference rates,
+  when a new month is due. It asks the ECB only when the cache lacks the month before the current one; otherwise it
+  records "up to date" with no request. A file that holds no complete new month yet is "not yet" and a success, and
+  the job asks again at its next run until the month's rates are in the file. The job
+  writes `data/price-tools` and `pipeline/cache/fx` with the rest, and the About window's Data freshness table shows a
+  row "Euro foreign exchange reference rates (ECB)" after the first record.
+- **What a fault does.** A fault in the rates (a refusal, a file of another shape, a data file that cannot be built, a
+  step cut or timed out) is recorded for `ecb-fx` only and never marks the Pink Sheet or any price source red; the
+  rates are read after those are fetched, rebuilt and recorded. The cache and the data file are put back together or
+  built again from the cache, so that the two never stay out of step. After three failed runs in a row, which at two
+  runs a week is about seven days after the first, the job opens the issue "Data update failing: ecb-fx". The ECB's
+  front is a protection service and may refuse GitHub's machines, as CEPII's does; if it does, nothing works around
+  it: the update becomes `fx.py --from-zip <file>` by hand, as `docs/UPDATING.md` describes under "Exchange rates". A
+  step cut before the ECB block still counts a failure for `ecb-fx`, which only a change to the workflow file could
+  avoid.
+- **What no job reads.** The IMF's four series (read by hand from a saved answer; no script makes a request to the
+  IMF's data service or to any host of imf.org; no line in a workflow file, no status entry and no staleness entry, so
+  nothing marks them stale or opens an issue), the BLS's monthly steel index (never built), the USGS's steel index and
+  the EIA's metallurgical coal unit value (read by hand from the USGS file and the EIA's bulk file), and the table of
+  units (written by `units.py` by hand when a constant or a unit changes). IMF PortWatch is not among them: it is a
+  different service of the IMF, its data sit on the host of its map provider, and its own weekly job reads it under
+  the owner's decision of 25 November 2026. The full mode of the weekly builder keeps `kind` and `at`.
+- **The weekly job on a new month.** The job's own code was run against a simulated server in seven states (the Pink
+  Sheet at November with the freight indicators at October, the indicators at November, five more days of the EIA's
+  files, two more months, a new week of PortWatch, the yearly job's rows moved, and a second run; the new week of
+  PortWatch was made by a script from the weekly files, since the service's daily table is not kept and may not be
+  asked for again) and held in every one, with validate-data and the data guard at zero failures; the build and the
+  page check were run in two of the seven states (the indicators at November, and two months more), at zero failures
+  in both. Three tests of the published release that asserted the month in which the price series ended were corrected
+  on the public branch on the evening of the thirteenth release (see its Checks); the three corrected tests pass in
+  every one of the seven states.
+
+### The join with the thirteenth release
+
+- **The Guide.** The Guide describes the price explorer: its chips and the date lookup, the statistics and the
+  readout, the switches (Index to 100 and its base date, Log scale, Real prices, 12-month average, Events), the Units
+  window with units and currencies, the price board, the CSV and the states "CSV n of m" and "No download", what a
+  series measures and where it is quoted, and a series marked late. Its entry on units explains the price units in a
+  table "Prices per" (a barrel, a bushel, a megawatt hour and the others), and its entry on the address says in words
+  what the address holds for the explorer: the series charted, the period in view, the date looked up, the four
+  switches, the unit chosen for a series and the currency (the keys `p`, `pr`, `pd`, `pf`, `pu` and `pc`, which the
+  entry does not print). A test reads the keys that the address writes and requires the entry to name what each of
+  them holds.
+- **Escape.** One press closes one layer, in the order: a Controls menu, the series picker, the Units window, the
+  price board, the explorer, the page, History. The Units window and the picker leave the key to a Controls menu, to
+  the Search or to the About window when the focus is in one of them: before, the Units window took the key in a menu
+  or in the Search and closed with the picker in one press. When a page and the explorer are both in the address, one
+  Escape closes one of them. Where Escape closes a layer, the focus goes back to the control that opened it.
+- **The focus.** A price result chosen with Enter in the Search gives the focus to the explorer (the region named
+  "Price explorer"), closed or already open on another series, under the rule of the pages; so does Enter on a row of
+  the price board. A click on a row leaves the focus on the page body. The Units window takes the focus only where
+  nothing else holds it. A price result no longer leaves the Search's wish for the focus pending for twenty seconds.
+- **The status line and the live regions.** The status line says nothing of a choice made in the explorer (a series, a
+  unit, a currency, a switch, a range, the board), and a test holds it. The explorer's live regions are the readout
+  (polite: the hover or the date typed), the coverage note and the picker's message and the new message of a series
+  that cannot be loaded (status), and the error of a date (alert).
+- **The chart's name and its failure.** The price chart's accessible name says the series with their unit and currency
+  as shown, "indexed" for a rebased series, and, only when they are on, the rebasing to 100, real prices, the log
+  scale and the 12-month average, then the period. A series file that cannot be loaded gives "The price series could
+  not be loaded." in a status region that is in the page, empty, before any failure, with no file path in it.
+- **The static pages.** The IMF's source is held back from the pages by the licence rule (its registry text ends
+  "terms to be confirmed", and the pattern of names that the rule holds back covers IMF, International Monetary Fund
+  and PCPS); the ECB's is printable (its sentence allows free use with the ECB cited and the modification stated), but
+  no static page prints a converted price. The pages of cobalt, molybdenum, uranium and the platinum-group metals
+  print no IMF figure and no price.
+- **The Sources tab and the About window.** The Sources tab credits the European Central Bank for the exchange rates,
+  with the modification stated, and has the items on the IMF's series and the metallurgical coal series; the About
+  tab's line on weekly checks is worded as above. Nothing is stored in the browser; the code of the site holds no
+  call to a storage, a cookie or a cache.
+
+### Corrections of older defects
+
+- **A price of zero for Thai rice in 2008.** The World Bank's workbook holds an error value for Thai 25% rice in
+  February 2008 and zero for March to June 2008, then 700 in July; the series file held a missing value for February
+  and four zeros, which the thirteenth release draws as a fall to zero, counts as the low of the window and takes into
+  the 12-month average and the volatility, and which disabled the log scale for the series. The rule is now that in a
+  price column of the World Bank's workbook a zero is a month without a quotation, stored as a missing value and said
+  in the basis of the series ("The World Bank's workbook gives no price for August 1988, June 1989, June 1990 and
+  February to June 2008 (four error values and four zeros in its sheet): shown as no value.", written by the builder
+  from what the sheet holds, the months being computed and not typed). It is narrow: no other series changes (the two
+  deviation indices and the daily WTI price of 20 April 2020 are real values at or below zero), and a test of the real
+  series holds that no World Bank price series holds a value at or below zero. The statistics of the series in the
+  index do not change (on the data that the release is published with: last value 496.0 in November 2026, low 379,
+  high 496 over the last 12 months, in the public file and in the corrected one), and no figure of a commodity page
+  quotes the series.
+- **A monthly series joined across a month with no value.** The chart drew a straight segment across a missing month;
+  for Thai 25% rice that was a diagonal over five months with no value. A monthly series now breaks over a month
+  without a value, as a daily one does over more than seven days (the Vietnamese 5% rice and sunflower oil too). The
+  CSV of a series with missing months has no row for such a month and no column of notes, for any series, as before.
+- **Escape with a page and the explorer in the address.** One Escape closed both together when both came from the
+  address, because an explorer open at load registers its listener before the application's, which found the explorer
+  already closed; the explorer's handler now closes it and the focus goes back, and the application closes the page
+  with the next press. The thirteenth release's Guide and changelog said one layer for each press.
+- **Sentences that told the visitor what to do.** Twenty sentences of the explorer are statements. Seventeen were
+  corrected after the first reading: twelve that began with a verb addressed to the visitor (the three that the first
+  reading named and nine like them, among them "Show statistics for this series", "Look up a date", "Rebase every
+  series", "Pick a price series to begin." and "Click to remove from the chart"), four messages on the limit of three
+  series ("3 series max: remove one first") and the heading "Shown now · click to remove". The verification found the
+  eighteenth, the title of a row of the price board ("Open <series> on the chart", now "Opens ..."), and the last
+  reading two more: the nineteenth, inside a sentence of the block that says what a series measures ("... amber bands
+  months the source estimates: hover them", which now ends "a label at the top of the chart names the one at the point
+  being read"), and the twentieth, the name that the sort button of the price board gives a screen reader, a state
+  followed by an instruction ("Ascending: switch to descending" and "Descending: switch to ascending", now "Ascending
+  order" and "Descending order"). A test reads the texts that the four files of the explorer print against the rule
+  (their strings, their template strings, the text between their tags and, as one text, the words of an element that
+  holds a text and a tag, so that a verb in a tag of its own is read with the words around it; in that text the words
+  of the inline tags `b`, `i`, `em`, `strong`, `code`, `span`, `a`, `sub` and `sup` stand in their place, a value is
+  one word, and any other child, a block, a component, a tag that closes itself or another tag, is a break, as a
+  middle dot is): sentence by sentence, a sentence that begins in lower case after a full stop included, and inside a
+  sentence part by part after a middle dot, a colon, a semicolon, a dash, a slash, a comma, a closing bracket or an
+  ellipsis, and before the words "and", "then", "so", "but", "or" and "now". A text that begins with a capital word or
+  with a sign is read whole. A text in lower case of two words or more is read when it begins with a verb of the
+  test's lists and also, since it may be the end of a sentence that a value or a tag cuts off from its start ("3
+  series max. Remove one ..." after the number), when one of its parts begins with such a verb or when it holds a
+  second person or a phrase that the shared rules forbid; another text in lower case (a class name, an id, a unit) is
+  not read. The rule is one function, which the test of the four files, the test of the scan itself and the test of
+  the data texts all call, so that the rule cannot be weakened for the four files without the test of the scan
+  failing; the test of the four files fails when a component of the explorer is not among those it reads. The rule
+  knows the verbs of its lists and no others: a sentence that begins with another verb passes, and so does an
+  instruction in the middle of a part (after a plain word, after an opening bracket, after a hyphen with no space) or
+  one worded as a possibility ("one can remove a series"); a verb that the code holds as a value of its own, or writes
+  with a character entity, is not read either. The other way round, a part that begins with a noun spelled like a verb
+  of the lists ("Share of the total") is refused though it tells the visitor nothing to do: no text of the explorer
+  has one, and the day one does it is reworded, or its exact text joins what the test lets pass. A second test reads
+  against the same rule what the explorer prints from two data files and no code of the site holds: the name and the
+  unit of every series, the names of the places where a price is quoted, and the units and the sentences of the table
+  of units. It leaves the note of a series, the description of what its price is and its changes of basis, which are
+  the sources' own words with the builder's around them and change with an update (read by hand, they hold no
+  instruction of the atlas: the account above), and it reads no other data file (the titles of the events marked on
+  the chart, for one). Three lines under the explorer's own chart are not among the twenty and read as in the
+  thirteenth release: the line of the chart in its two forms ("Touch the chart to read values · the range buttons
+  zoom", "Drag to zoom · double-click resets · Esc closes") and the end of the line that lists the kinds of events
+  drawn on the chart ("click a marker to open the event"). The owner's decision of 24 November keeps the lines under
+  the charts of the passage pages and of the price drawer, and the test lets these three pass, each for its exact
+  text. It lets pass in the same way nine names of controls, which say what a control does and are not sentences:
+  "Go", "Clear", "Add series", "Back to chart", "Sort by", "Close price explorer", "Close the price board", "Remove
+  <series>" and "Search price series". The footers that the chart component prints under the other charts were not
+  changed either, nor the words "· click to open" that it prints beside the name of the event under the pointer.
+- **The title of the port links of the route pages.** It said "Open the asset page of <port>", a sentence that tells
+  the visitor what to do; it says "Opens the asset page of <port>", as the link of the place where a price is quoted
+  does.
+- **What the About window said of the checks.** "Price series are daily or monthly and are checked every week" was not
+  true of the annual series nor of the IMF's four, which a person reads; it is corrected as above.
+- **The price chart's name and failure message,** left to this release by the thirteenth, are done (see the join).
+
+### What was looked at and not built
+
+The methodology records, with address, day and what each page said, the references that were read to find a free price
+and are not shown: Japan's METI spot LNG statistics (its site refused a script; its copy in e-Stat ends in March
+2021), JOGMEC's monthly spot LNG (its site policy forbids reuse beyond personal use), ACER's EU LNG assessment (its
+legal notice both forbids and allows republication), Indonesia's coal reference price, the EIA's NYMEX futures
+(stopped on 5 April 2024), the European Commission's Weekly Oil Bulletin (consumer prices, history file never read),
+the USDA's daily bunker fuel prices (credited to Ship & Bunker, whose terms forbid reproduction: no value is stored),
+the OPEC basket and Urals (their sites refused or restricted a script), the Indian basket (its history is behind a
+sign-in), Alberta's Western Canadian Select (non-commercial copying), and the third-party series of the Resources and
+Energy Quarterly. The atlas has looked at these references and has not looked at the world: no sentence says that no
+other reference exists. Three long histories of annual unit values (USGS Data Series 140, a dataset of long commodity
+price series, the USDA's NASS Quick Stats) could not be read by a script, and the methodology says what a hand
+download would give. Not built, by a choice of this release and not of the owner: the audit's 50-day and 200-day
+averages and 30-day volatility, a folded section "Other published references", an asset type for pricing hubs, a daily
+or annual currency conversion, the Canadian dollar, the Korean won and the pound sterling, the IMF's lithium,
+rare-earth carbonate and electrolytic manganese (the descriptions of the first two name no unit of quantity), the
+IMF's barley and sorghum codes (not read), and the BLS's monthly index of steel mill products (series WPU1017): the
+one request that was allowed, made on 2 December 2026 at 09:37 UTC, was answered "Request could not be serviced, as
+the daily threshold for total number of requests allocated to the user with registration key has been reached" (the
+request carried no key), and the series is not shown.
+
+### Checks
+
+- 2,874 unit tests (2,488 at the thirteenth release; 123 skip without the raw downloads) and 1,134 web tests (933 at
+  the thirteenth release; 1,133 pass and 1 skipped), all passing without the raw downloads and with the variables a
+  GitHub machine sets. The script of the site stands at 665 kB of its 700 kB (the map library apart: 1,054 kB), the
+  styles at 181 kB, the pages at 3,808 of 4,300 kB with the largest file at 32 of 40 kB, the data at 38,666 of 42,400
+  kB. The price explorer's tools cost the scripts about 23 kB at their closing check, against 12.1 kB estimated, and
+  the series and the words about 3.1 kB (622 kB at the end of that work); after the merge with the thirteenth release
+  the scripts stood at 653 kB, after the join at 662 kB, after the corrections of the sentences and the keyboard at
+  664 kB, and at 665 kB at the end.
+- The validators of the data (data, freight and infrastructure), the data guard (the data of this release compared
+  with the public data of 3 December 2026: 21 files differ, 12 of them new) and the validator of the static pages pass
+  as they are and with the variables a GitHub machine sets: 910 data files; 652 static pages, the 653 addresses of the
+  sitemap and 10,159 relative links.
+- The tools and the new series were tried in a browser at each step of the work and by two closing checks. The first,
+  before the new series joined, opened the 14 groups of units in every alternative of a sample (24 series opened, 26
+  alternatives chosen, 50 states read, none failing), 50 monthly dollar series in euros and six series in each of the
+  other five currencies, all 106 series then listed alone at 390 px for the axis label, the eight daily EIA series
+  then in the index for the log scale, the average, the units and the volatility, and 16 valid addresses and 12
+  invalid ones reloaded. The second opened the 16 series of this release alone at 1440 and 390 px (32 loads), all 116
+  listed series of the final index, twelve commodity pages at three widths, and the new series in euros, yen and the
+  other currencies. All passed but one requirement of the second: four key-figure labels (molybdenum, steel, graphite
+  flake and sulphur) run to four lines at 390 px, where three were asked. No screen reader, Firefox or Safari was
+  used.
+- On the assembled state, built once and served as GitHub Pages serves it (a missing file answers 404): the four check
+  scripts of a release pass (22, 50, 25 and 29 checks, at the root address and under the path of the public site; one
+  check of the third expected the BLS index with two decimals and was brought to the decimals of the series, which
+  this release prints: 572.968), and so do the five browser suites and the browser check of sources and years (193
+  pages at two widths, every excused line matched). The hand run of the Guide (57 entries, 178 lines; the Escape cases
+  39 of 39) marked one line as false, and the fault was in its script, not in the application: the script expected the
+  index of copper to start in October 2006, the month in which the 20-year window started while the series ended in
+  October 2026, and the World Bank's month of November had moved the window by one month. Two more of its checks held
+  a month of the data: the month of copper's last value, which the run found only because the high of the window is in
+  October 2026, and the two clock dates of the late-series check, right for a series that ends in October 2026. The
+  script now reads these months from the index of the prices that the site serves and from the address. The group of
+  the price explorer was run again with it (26 lines, none marked as false), and a copy of the script with the months
+  moved back by one and the second clock moved forward marked the three lines, as it should. This change of the script
+  was read by no reviewer.
+- 345 pages were read, one in four of each kind, none with an error or a missing value, and compared with the reading
+  of the thirteenth release: 248 read the same; 97 differ. 82 of them differ by figures of the week alone, the reading
+  of the thirteenth release having been made before the weekly updates of 3 December 2026: the PortWatch figures of 8
+  passage pages and 41 port pages, the alerts that those figures feed on 9 country pages, 15 route pages and 4
+  commodity pages, and the latest price of 8 commodity pages (the month of November, the day of 1 December). 15 differ
+  by what this release adds or corrects: on 12 event pages the prices around the date are written with the decimals of
+  their series (1,683 and not 1,683.00; 3.276 and not 3.28), and one of them gains a block of prices, the IMF's
+  cobalt; the cobalt page's latest price is the IMF's monthly price where it was an annual average of the USGS; the
+  metallurgical coal page shows the EIA's annual unit value where it had no series; the silver page writes its price
+  with the one decimal of its series.
+- The corrections were read by two independent reviewers, and what they found was corrected (see the account above).
+  The corrected state was then read by five more, each with one task: 57 points, 17 of them important, none a value of
+  a published series that differs from its source; they are corrected or listed (the same account). The corrections of
+  that reading were read by three more: 27 points, 9 of them important, none a value of a published series that
+  differs from its source; they are corrected or left with the reason (the same account). Those corrections were read
+  by two more: 19 points, 2 of them important, none a value of a published series that differs from its source; they
+  are corrected (the same account). These were read a last time by two more: eight points, one of them important (a
+  count of this record), none a value of a published series that differs from its source and none a text of the site;
+  they are corrected, and those corrections were read by no reviewer (the same account).
+- **Published on 3 December 2026 at 10:44 UTC** (commit `41f3a29`; GitHub's checks and deployment green in eleven
+  minutes). The published commit differs from the state on which the browser checks above ran by this record and by
+  the script of the Guide's hand run alone: built in the same way, it gives the same 1,637 files but for the time of
+  the build, which one script holds, and for the names of the script files that follow from it; the checks of GitHub
+  were rehearsed on a fresh clone of it before the push. On the public site the four scripts pass (126 checks), and
+  what only the public site can show was read (52 checks). The list of released route and lane ids was renewed from
+  that commit (the same 168 generated routes and 3,792 main lanes of 71 groups). The first weekly run after
+  publication is the first to read the ECB's file and the four new EIA files from GitHub's machines, and the first
+  with the new series in its digest: it was started by hand the same day at 11:01 UTC, GitHub not having started the
+  scheduled run of the morning, and ended green (the update in 79 seconds, the checks and the deployment that follow
+  it in 13 minutes; commit `15eca3d`). The ECB's file answered, and the rates now run to November 2026 (335 months, as
+  of 2 December 2026); the twelve EIA files were read, each to 1 December 2026; no price file changed, the release
+  already holding these values. The digest names the ECB's rates among the sources that published new data, and two of
+  the four new daily series are among the five moves of the week (Los Angeles RBOB gasoline, +7.5%, and US Gulf Coast
+  gasoline, +5.1%). On the public site a dollar series shown in euros then ends in November 2026, and the lookup of
+  that month gives a value.
 
 ## Thirteenth release (2 December 2026): what changed
 
@@ -2142,16 +3025,20 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
   maximum vessel, harbour, tide, pilotage) beside the limits of the page they cite, and 163 ports their weekly
   traffic as IMF PortWatch counts it (port calls and estimated tonnes by ship type since 2019, read each week).
 - **Country pages** for 239 countries and territories and for the European Union (227 with figures).
-- **Prices**: 154 series (World Bank monthly since 1960, annual averages and annual real prices, World
-  Bank price indices, EIA daily, USGS annual, three freight indicators), a price board, lookup by date.
+- **Prices**: 164 series, 116 of them listed (World Bank monthly since 1960, annual averages and annual
+  real prices, World Bank price indices, EIA daily (twelve series), the IMF's monthly uranium, cobalt,
+  palladium and molybdenum, USGS annual (among them an index of steel mill products), the EIA's annual
+  export unit value of metallurgical coal, three freight indicators), a price board of 84 series, lookup
+  by date; an explorer with a log scale, units for 54 series, a currency for 54 monthly series, a 12-month
+  average, a seasonal pattern and a volatility tile, and a place where a price is quoted for 11 series.
 - **Search** over every kind of page, companies included, with trade names and abbreviations; CSV
   downloads with source and licence on each row, copy link and copy citation.
 - **History**: a 2005 to 2024 timeline of flows, with events to 2026.
-- **65 registered third-party sources**: every figure shown comes from one that is free to read, and two of
+- **67 registered third-party sources**: every figure shown comes from one that is free to read, and two of
   them (the Shanghai Shipping Exchange, the USDA Agricultural Marketing Service) are only linked, with no value
   shown; plus the atlas's own entry for its estimates and conversions.
-- **A release number and release notes** in the About window, a "Report an error" button on every page, and
-  a "Quality" tab that shows which blocks each commodity page holds (362 of the 448 that apply).
+- **A release number and release notes** in the About window, a "Report an error" button on every page, and a
+  "Quality" tab that shows which blocks each commodity page holds (365 of the 448 that apply).
 - **The map**: names of 239 countries, of 68 oceans, seas, bays and gulfs and, from zoom 4.2, of the 626 point
   assets; a "Reset view" button; a scale bar in nautical miles from zoom 4; particles on every copy of the
   world in view; three layouts (phone, tablet from 761 to 1,024 px wide, desktop); a notice on the boundaries
@@ -2271,7 +3158,7 @@ These were needed to finish the work; each is reversible.
    - History: a figure far out of line with both neighbouring years is not ranked and is quoted in the note; in
      that year the shares are computed on the world total without it.
    - Prices: the two remarks that no page of the source supports (Brent before the mid-1980s, Japanese LNG
-     indexation) were removed; cobalt opens on the United States spot price of the USGS; a series the publisher
+     indexation) were removed; cobalt opens on the IMF's monthly series (see entry 19); a series the publisher
      stopped is closed without an alert; overlapping dates in the source's description (Richards Bay coal) are
      quoted, not resolved.
    - Infrastructure: capacities of the USGS Minerals Yearbook are labelled "basis not stated" (the reports do not
@@ -2908,6 +3795,286 @@ These were needed to finish the work; each is reversible.
      map (43 of the 50 of the default view). A "no" to the second is a thinner hit area for the route or a priority for
      the lane where they overlap.
 
+19. Fourteenth release, each reversible:
+   - **No scheduled request to the IMF's data service for the four price series, and no script that makes one.** The
+     owner was asked on 1 December 2026 whether one request a month to the IMF's data service, credited, is acceptable
+     and has not answered. The IMF's terms of use "prohibit bulk download of information by automated technology
+     without explicit permission" and require written permission for "copying or downloading IMF Content in any
+     systematic way", and no page read defines either phrase. Until his answer is in "Decisions of the owner", no job
+     asks the IMF's data service for these series: there is no workflow line, no status entry and no staleness entry
+     for the four series, and no script of the repository makes a request to an IMF host (a host of imf.org). IMF
+     PortWatch is another matter: it is a different service of the IMF, its data sit on the host of its map provider,
+     and the weekly job reads it as the owner decided on 25 November 2026; that decision names PortWatch and no other
+     service of the IMF. This is the choice that three texts call "listed in PROGRESS.md": the registry entry
+     `imf-pcps` and the generated table of sources ("no scheduled job and no request by a script (a choice made
+     without the owner, listed in PROGRESS.md)"), the methodology's paragraph on the IMF's monthly series ("a choice
+     made without the owner, listed in `PROGRESS.md`, is that no job asks the IMF's data service for these series (no
+     script of the repository makes a request to an IMF host; ...)") and the section of `docs/UPDATING.md` on the IMF
+     ("A scheduled job is not built until he does (the choice is listed in `PROGRESS.md`)."). A "no" to this choice,
+     which is a yes to the monthly request, is written in "Decisions of the owner", and the job is then built (a fetch
+     step, a rule that asks at most when the cache lacks the month before the current one, its registration in the
+     status, staleness and freshness tables and in the workflow, and the registry text); a test that fails when any of
+     those is added without his answer is changed then.
+   - **The four more EIA daily series carry the credit and the reservation of the first eight.** US Gulf Coast
+     gasoline and ultra-low sulphur diesel, Los Angeles reformulated RBOB gasoline and CARB diesel, read for the first
+     time on 2 December 2026, are shown with "EIA (source: Refinitiv)", with no download and with the registry text
+     "terms to be confirmed". The owner's decision of 25 November 2026 names "the eight daily series"; no page read
+     says that the four differ. This is the choice that two texts call "listed in PROGRESS.md": the notice's paragraph
+     on the EIA's spot prices ("the four read since (US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles
+     reformulated RBOB gasoline and CARB diesel) carry the same credit and the same reservation, a choice made without
+     the owner, listed in PROGRESS.md") and the methodology's paragraph on the daily series ("carry the same credit
+     and the same reservation: a choice made without the owner, listed in PROGRESS.md"). Of the twelve spot files,
+     three give "Source: U.S. Energy Information Administration" in their Contents sheet and nine leave the cell
+     empty; the registry counts them, and that changes nothing about the reservation. A "no" removes four entries of
+     the EIA table of `build_prices.py` and their files (their rows on the board, in the picker and in the digest go
+     with them) and the two lines in the registry, the notice and the methodology that name the four.
+   - **The new visible controls of the price explorer.** A "Log scale" switch and a "12-month average" switch in the
+     switch row, the unit written along each vertical axis (rotated, in the chart's 11 px monospace type, muted, in a
+     strip 14 px wide, drawn on the canvas), the base date or dates on the "Index to 100" line, and a "Units" button
+     after "CSV" with one window, a "Unit" section and a "Currency" section. The titles are statements, nothing tells
+     the visitor what to do, nothing is stored (the state is in the address: `pf=l`, `pf=a`, `pu=`, `pc=`), and no
+     page opens on load. A "no" removes each control (a switch is one line of the switch row and its title; the window
+     is one file, `PriceUnits.tsx`, with its part of the drawer; the axis label is one option of the chart).
+   - **The seasonal fold and the volatility tile are the first to drop.** A closed fold "Seasonal pattern" in the side
+     column and a tile "Volatility" after "High" in the statistics of a single series were built last because the
+     audit names both. A "no" deletes `SeasonalFold.tsx` and the block in `PriceDrawer.tsx` for the fold, and the tile
+     with its `wide` and `title` options and its rule in `drawers.css` for the volatility, with their paragraphs of
+     the methodology and their tests; the pure functions can stay. They are also given for the twelve daily EIA
+     series, on screen only and never exported (as the units and the 12-month average are); a "no" to that part stops
+     the explorer from offering them for those series.
+   - **The switch row wraps.** With five switches the row wraps to a second row at 390 px (the tools block grows from
+     120 to 149 px, the plot keeps its height) and its fifth switch has a row of its own at 820 px (+29 px of toolbar,
+     the plot keeps its height); at 1440 px nothing moves. With the Units button, the toolbar of the daily EIA series
+     gains a third row at 1440 px and the plot loses 18 of 90 px (measured on the eight series then in the index). A
+     "no" moves the Units button into the switch row, which needs the visual order to differ from the tab order or the
+     order of the page to change.
+   - **The Units button is grey while "Real prices" is on,** with one title ("Real prices are in constant 2010
+     dollars; units and currencies apply to nominal series"), where the first plan had the window open with both
+     sections disabled. A "no" opens the window with its sections disabled.
+   - **The rules of the log scale.** It is refused for a series that holds a value at or below zero anywhere (the rule
+     reads the whole series, not the window), a series that is not drawn is not counted, the switch keeps the window
+     in view when pressed, a close zoom gets evenly spaced ticks so that the axis is never blank, the range is padded
+     by 1.08 each way, and a label is written with as few decimals as it takes for no two ticks to carry the same
+     label and for none to stand more than half a percent from its tick. A "no" changes one rule each; the refusal is
+     `canLog` in `web/src/lib/logAxis.ts`.
+   - **Decimals.** A monthly or daily series prints exactly the decimals its file publishes (`dp`, the largest count
+     in the file, none above three); an annual series keeps the decimals of each value; a series with no `dp` (the two
+     deviation indices and the four IMF series) is printed by magnitude; a negative price uses a true minus sign. A
+     monthly series whose source drops trailing zeros prints the file's largest count (Brent monthly reads 125.0 where
+     the World Bank shows 125.00). A "no" returns the two or three decimals of the earlier format (`fmtPrice`) and
+     removes `dp` from the two index files.
+   - **The 12-month average.** One window for monthly and daily series (12 calendar months; the quotes of 365 days
+     where there are at least 200), where the audit asked for 50 and 200 days; it is not drawn where a month is
+     missing, and it is computed on the series as shown. The audit's 30-day volatility is not built either: one figure
+     of the visible window. A "no" is one constant each (`AVG_MONTHS`, `AVG_DAYS`).
+   - **The volatility convention.** A daily series is annualised by the square root of 252 and a monthly one by the
+     square root of 12; 252 is the atlas's convention. A return is not made across more than seven days without a
+     quote, and a window that holds a price at or below zero has no figure. A "no" changes `VOL_DAILY_PERIODS` and the
+     breaks.
+   - **The seasonal method.** The ratio of each month to a centred 2 x 12-month average, read from the whole series,
+     with the window choosing which months are averaged, a month left out when one of its 13 values is missing or its
+     year is an annual run, no pattern at all when a monthly value in the window or within six months of it is at or
+     below zero, no pattern with fewer than three values for a calendar month, and a message that says which of the
+     five reasons applies. The simple ratio to the calendar year's mean was not used because it mixes the year's trend
+     into the pattern; the cost is six months of margin on each side. A "no" to the method is a new definition in
+     `priceAnalysis.ts`.
+   - **The thresholds of the tools.** A month of a daily series counts in the seasonal pattern when it holds at least
+     10 quotes; a pattern needs the first day of 36 months in view and three usable values for every calendar month; a
+     volatility needs 12 returns; "Index to 100" sets each series to 100 at its first observation in view that is
+     neither missing nor zero. A "no" changes one constant each (`SEASON_MIN_QUOTES`, `SEASON_MIN_YEARS` and
+     `VOL_MIN_RETURNS` in `web/src/lib/priceAnalysis.ts`) or the rule of `firstAtOrAfter` in
+     `web/src/lib/priceBase.ts`.
+   - **The unit definitions are credited inline.** The tonne, the short ton, the kilowatt hour and the Btu are
+     credited in the window to NIST SP 811 Appendix B.8 (the terms page read on 1 December 2026 says "public
+     information", never public domain), the barrel of 42 gallons to the EIA's units page, and the pound and the troy
+     ounce to Wikipedia: NIST prints the pound to seven digits (4.535 924 E-01), and the eight digits the atlas uses,
+     exact by the agreement of 1959, are on Wikipedia's page. The notice and the methodology name every page (a test
+     holds it for every definition and convention of the table); no table is copied. The terms of the USDA's
+     Agricultural Handbook 697 were not read (the Economic Research Service's page defers to usda.gov, whose robots
+     file answered 403); the bushel weights (60, 56 and 48 pounds) rest on the handbook and on Wikipedia's article
+     "Bushel", which names no weight for sorghum. The notice's line that USDA publications are public domain stays as
+     it was. A "no" removes the three USD/bushel alternatives and leaves the others.
+   - **The two barrels-per-tonne conversions.** 7.33 barrels per tonne for Brent, WTI, Dubai and the crude average,
+     and 11.60 for Mont Belvieu propane, are ratios of United States data applied to other grades and to a part of a
+     mix; they are labelled "Atlas conversion, assumption" (the word the commodity pages already use, not "Atlas
+     estimate") and printed with two significant digits, where every other conversion has four. The search of 2
+     December 2026 found no ratio for a named crude or for propane with a source of its own; Wikipedia's article
+     "Barrel (unit)" says one tonne of crude "might occupy 6.5 barrels", which names no crude and is 11.3% below 7.33
+     (7.33 is 12.8% above 6.5). A "no" removes the two alternatives, or replaces 7.33 by 6.5 (one constant) or the
+     label by "Atlas estimate" (one word of `units.py`).
+   - **Digits of a converted value.** At most four significant digits (two for an assumption) and no more decimals
+     than the source's last decimal allows once scaled, rounded once at the decimals printed. The rule limits decimals
+     and never integer digits, so a converted annual series from a whole-number source can show more integer digits
+     than its source resolves (cobalt at 21 USD/lb reads 46,300 USD/t while the source's step is 1 USD/lb, about 2,200
+     USD/t). A "no" is one function (`fmtSeriesValue`).
+   - **Which series have a unit alternative.** 54 series in 14 groups, written by hand by `pipeline/prices/units.py`
+     and never by a job: the IMF's cobalt per pound, the IMF's palladium per gram, the eight refined-product prices
+     per barrel and the EIA's metallurgical coal unit value per tonne joined groups in this release; the IMF's uranium
+     and molybdenum and the steel index have none, each for the reason the methodology gives. The group of the USGS's
+     ammonia series, which now also holds the coal unit value, keeps its id `ammonia`. A "no" removes a series from a
+     group (one id) and leaves a failing-id check in `units.py`.
+   - **Six currencies.** The euro, yuan, yen, rupee, Australian dollar and real, chosen from the atlas's own commodity
+     tables (counted on 1 December 2026), from the ECB's monthly average rates, not the Federal Reserve's H.10 (the
+     page of its Data Download Program is to be removed on 1 July 2027, and its weekly release was not published from
+     22 May 2006 to January 2009). The pound sterling is among the three largest twice as importer and twice as
+     exporter, where the first count had found none. A "no" adds or removes a currency (about 2 kB of data each) or
+     changes the source.
+   - **How a currency is applied.** To monthly series whose unit starts with USD/ only, after any unit chosen; a price
+     in a currency other than the euro is the price times the quotient of two monthly means, which differs from the
+     mean of the daily quotients by at most 0.21% (an assumption, named as such); nothing is carried forward for a
+     month with no rate and a currency is cut to its first month (the yuan April 2005, the real January 2008, the
+     rupee January 2009); daily and annual series stay in dollars; the rates are never offered as a download; the
+     ECB's own sentence that its rates are for information only means that a converted price is an indication and not
+     a quotation. A "no" to the quotient is a daily rate file (about 50 kB a currency and a new weekly request); a
+     "no" to the exclusion of daily series is that conversion.
+   - **The rates are seeded from the ECB's file of 30 November 2026, downloaded once by hand on 1 December 2026.** The
+     cache ends at October 2026: a month is kept only once the file holds a rate dated in a later month, and the last
+     rate of that file is dated 30 November. So the converted series end at the last month that has a rate, up to a
+     month before the prices, until the weekly job has read the file for the first time. The job refuses a file in
+     which a month of the cache is gone or has moved by more than 0.5%; that rests on the assumption that the ECB does
+     not revise a published rate. A "no" is one request to the ECB by hand (`fx.py --from-zip`).
+   - **The IMF's four monthly series are read by hand from four saved answers,** with no CSV (the registry text ends
+     "(terms to be confirmed)"): the IMF's page says that for material not attributed to the IMF permission must be
+     obtained from the third-party holder, and its documentation names the London Metal Exchange and Nuexco among its
+     sources. They end in October 2026 and read "late" from 15 December 2026 (the 15th of the second month after the
+     last, the rule of the page) until a person reads a newer answer, with no status entry, no issue and no digest
+     line for the lateness; a move of the series is in the monthly list of the digest, with the word "IMF", only while
+     the series run to the latest month of the monthly series (palladium −15.6% and cobalt −13.7% in October, on the
+     data of 24 November 2026), and it enters the feed only if it is there when the list of a new month is first
+     written; the release is published with the World Bank's month of November, so the list can hold none of the four
+     until a person reads the IMF's values of November. The unit of cobalt is read as US dollars per tonne (the IMF's
+     code says per pound, its description says USD/ton; a test holds the reading against the USGS's annual LME cash
+     price, +0.3% to +0.9% over 2021 to 2024). A "no" removes the four series, their notes, their About item and their
+     registry entry; to bring the lateness forward, a person reads a newer answer (`docs/UPDATING.md`).
+   - **Cobalt and molybdenum open on the IMF's monthly series,** which replaces the line of entry 8 (third release)
+     "cobalt opens on the United States spot price of the USGS". The two USGS cobalt series follow, the London Metal
+     Exchange cash one now before the cathode one (by id); molybdenum's page opens on the IMF's roasted concentrate, a
+     different product from the USGS's molybdic oxide, which stays as the annual series. A "no" cannot be made in the
+     table of opening series (`OPENS_ON`) alone: the table decides between series of the same frequency, and a
+     commodity that has a monthly series never opens on an annual one (the order of the builder, which a test holds).
+     Either the IMF's two series are taken out (as part of the "no" of the sub-point above, which takes out all four
+     IMF series; cobalt's entry of the table then names the USGS's spot series again and molybdenum's entry is
+     removed, a commodity with one series having none), or the order gets an exception for these two commodities, with
+     its test.
+   - **The words for what a value is.** "Annual value <year>", "unit value, not a market price" (the six USGS unit
+     values print "not a market price" since their names say "unit value"), "annual unit value" in the drawer, "price
+     index, not a price in dollars" and "What the series measures"; the six USGS series keep their names (their
+     tooltips read ", annual average" beside "annual unit value"); the existing indices and deviation series are not
+     tagged and keep "monthly value". The classification is the atlas's reading of what each source says its series
+     is. A "no" is `priceWords.ts` and one rule of the builder; renaming the six series would also bring their
+     key-figure labels from four lines to three at 390 px.
+   - **The notes and the About items that state what a figure is.** Four new notes under "Price history" (uranium,
+     cobalt, steel, metallurgical coal) and three reworded (the platinum-group metals, molybdenum, sulphur), the Sources
+     tab's items for the IMF's monthly series and for the metallurgical coal series and its "Exchange rates." entry,
+     and the About tab's sentence on the weekly checks. None tells the visitor what to do. A "no" removes a note or an item (one string or one list
+     item each).
+   - **Steel shows one series, the USGS's annual index of steel mill products** (its table calls it a "producer price
+     index"), labelled "not a price in dollars"; the sources the atlas reads give no steel series in dollars, and the
+     note says so. The BLS monthly index was asked for once on 2 December 2026, without a key, and refused (the BLS
+     answered that the daily threshold of requests had been reached), so it is not shown and no About item for steel
+     exists. A "no" to the index removes one series.
+   - **Metallurgical coal shows the EIA's annual export value as a unit value.** The EIA's sentence found says the
+     average price "is based on the free alongside ship (f.a.s) value" and does not say "divided by a quantity";
+     calling it a unit value is the atlas's reading, said so in the methodology, and its last year is marked estimated
+     because the EIA says the most recent periods are preliminary. The series is named "Metallurgical coal, US export
+     unit value" and its basis quotes the EIA's own title, "Export price : metallurgical : total world : all terminals
+     : annual", in quotation marks, and so does the registry's text for the EIA's coal file. A "no" shows the series with the EIA's words only (the change of one row of `priceWords.ts` and of its
+     kind).
+   - **"Quoted at <place>" for 11 series,** from the hand-typed `prices` lists of the assets, a fact about a figure
+     and not an instruction. The two Los Angeles series have no place because the EIA defines Los Angeles as the
+     delivery point in "any port city in southern California", narrower than the port the atlas holds; Henry Hub,
+     Bangkok and Hanoi rice and the series whose definition names no asset have none; no asset type for pricing points
+     and none of the audit's forty places were added. A click on a place opens the asset page and leaves the explorer
+     open, so that at 390 px the page opens under the explorer. A "no" removes the line (one block of the drawer and
+     the field `at`) or adds an asset type; closing the explorer first on a click is one handler.
+   - **The weekly job reads the ECB's rates last, in the same step as the other prices** (a step of its own would be a
+     new line of the workflow). This makes the European Central Bank a third party that a script of the atlas reads on
+     a schedule: one file, `eurofxref-hist.zip` on www.ecb.europa.eu (644 kB on 1 December 2026), asked for at the
+     first run after a month ends and again at each later run while the file holds no rate of the new month, so once a
+     month as a rule; at least five seconds after another request to that host (the crawl delay of its robots file,
+     which does not close the path); two attempts of at most two minutes each, checked every 16 KiB. The ECB's
+     copyright page allows free use with the ECB cited and a modification stated (the registry quotes it); whether a
+     scheduled job may read the file is the owner's to say (question 48 (q)). A run before the first rate of a month
+     asks again at the next run (a file cannot be known to hold the month without being downloaded), the file's
+     Last-Modified header is recorded, a fault counts only for the source `ecb-fx`, and the data file is made to match
+     the cache at every run. A source of the prices job alerts at its third failed run, about seven days after the
+     first. The error of the EIA step names how many and which files were refused, and the status file keeps 300
+     characters of an error for every source. A "no" to the scheduled reading removes the ECB block of
+     `fetch_prices.py` and its paragraph of `docs/UPDATING.md`; the rates are then read by hand (`fx.py --from-zip`)
+     and a currency ends at the last month read.
+   - **Escape and the focus in the price explorer.** The order is a Controls menu, the series picker, the Units
+     window, the price board, the explorer, the page, History; the Units window and the picker leave the key to a
+     Controls menu, the Search or the About window; one Escape closes one of a page and an explorer that are both in
+     the address (the thirteenth release closed both, and its Guide said one layer for each press). A price result
+     chosen with Enter in the Search gives the focus to the explorer, closed or open on another series, and so does
+     Enter on a row of the price board; the Units window does not take the focus from a visitor who moved it and
+     closes with the price board. These are choices made without the owner, since the earlier behaviour was read as a
+     defect. A "no" puts the earlier behaviour back (the handlers of `PriceDrawer.tsx` and `PriceUnits.tsx`,
+     `holdsOwnEscape` in `web/src/lib/focusOpeners.ts`) and the Guide's sentences with it.
+   - **Twenty sentences of the explorer are statements.** The rule against hint text was read to cover them: twelve
+     that began with a verb addressed to the visitor ("Use "Add series" ...", "Not a date. Try ...", "Hover the chart
+     ...", "Show statistics for this series", "Look up a date", "Rebase every series", "Pick a price series to begin",
+     "Add this series to the chart", "Click to remove from the chart", "Choose price series", the placeholder "Search
+     series" and the title of the link of the place where a price is quoted), four messages on the limit of three
+     series, the heading "Shown now · click to remove", the title of a row of the price board ("Open <series> on the
+     chart"), the end of the sentence on the bands of the chart ("hover them") and the name that the sort button of
+     the price board gives a screen reader ("Ascending: switch to descending", now "Ascending order"). Question 24
+     asked whether two of them stay ("Hover the chart ..." and "click to remove"); they were reworded before his
+     answer. Three lines under the explorer's own chart ("Touch the chart to read values · the range buttons zoom",
+     "Drag to zoom · double-click resets · Esc closes" and, at the end of the line that lists the kinds of events,
+     "click a marker to open the event") were left as they are, since the owner's decision of 24 November keeps the
+     lines under the charts of the passage pages and of the price drawer; so were the footers that the chart component
+     prints under the other charts and the words "· click to open" that it prints beside the name of the event under
+     the pointer. A "no" returns the earlier sentences (21 strings: the name of the sort button has two forms).
+   - **The chart's name, its failure message and the status line.** The price chart's name says the series, units and
+     currency and the rebasing, real prices, log scale and average when they are on; a series file that cannot be
+     loaded gives "The price series could not be loaded." in a status region, with no file path; the status line says
+     nothing of a choice made in the explorer. The price chart still has no paragraph and no table. A "no" returns the
+     name that carried the window only and the earlier message.
+   - **The static pages and the new sources.** The IMF's source is held back from the pages by the licence rule (the
+     registry text states no permission), and the pattern of held-back names covers IMF, International Monetary Fund
+     and PCPS; the ECB's source is printable, and no page prints a converted price. The pages of cobalt, molybdenum,
+     uranium and the platinum-group metals print no IMF figure. A "no" is one entry of the list of held-back sources
+     or one line of the pattern.
+   - **The platinum-group page's note.** It says that the flows are valued at the platinum price, the only one the
+     atlas applies to every flow, and that palladium, rhodium and the other metals have prices of their own that the
+     valuation does not use. A "no" is the builder's literal.
+   - **The Guide's account of the price explorer.** Nine entries (the explorer, statistics, switches, Units, currency,
+     board, CSV, what a series measures and where it is quoted, late series) and a table "Prices per" in the units
+     section. A "no" removes an entry (one object of `web/src/lib/guide.ts` and one test row each); the hand run of
+     the Guide still has to be made before a release.
+   - **What the release adds to the scripts, under the 700 kB budget of entry 18.** A measurement and not a new
+     choice: the price explorer's tools cost about 23 kB (12.1 kB estimated), the series and words about 3.1 kB, and
+     the Guide and the join the rest; the scripts stand at 665 kB. If the budget were lowered, the seasonal fold, the
+     volatility tile and the 12-month average would be the first to go (about 3.7, 1.5 and 2.5 kB).
+   - **Four key-figure labels run to four lines at 390 px** (molybdenum, steel, graphite flake, sulphur; the tile is
+     173 px wide), where three were asked, because the names are the cause and the decisions kept them. A "no"
+     shortens the names.
+   - **Thai 25% rice has no value for February to June 2008, and its basis names every empty month.** In a price
+     column of the World Bank's workbook a zero is read as a month without a quotation (the workbook gives an error
+     value for February 2008 and zero for March to June, then 700 in July), stored as a missing value and said in the
+     basis ("The World Bank's workbook gives no price for August 1988, June 1989, June 1990 and February to June 2008
+     (four error values and four zeros in its sheet): shown as no value."). The rule is narrow (the World Bank's price
+     columns only; the two deviation indices and the daily WTI price of 20 April 2020 are real values at or below zero
+     and are not touched). The data guard of the weekly job accepts a zero of a non-deviation price series that
+     becomes a missing value, and still refuses a real value that goes missing and a deviation series' zero. A "no"
+     puts the four zeros back as values, which disable the log scale and the volatility for every window that holds
+     them, and the guard rule goes with it.
+   - **A monthly series is drawn with a gap over a month without a value.** The chart used to join the two sides with
+     a straight line; for Thai 25% rice that was a diagonal over five months with no value, which hid the gap the
+     correction is about. The change also gives gaps to the Vietnamese 5% rice (11 months) and sunflower oil (5). The
+     CSV of a series with missing months has no row for such a month and no note column, for any series, and was not
+     changed. A "no" keeps the line joined and relies on the basis note (one option of the chart's gap rule for
+     monthly series).
+   - **The mode of the builder that adds named series reads the World Bank's workbook** and refuses a daily or monthly
+     series whose input ends before the index's entry, so that a lagging workbook cannot overwrite published months;
+     the public index's rice entry ended at November 2026 when the release was built, on 3 December 2026 (the weekly
+     job of the public branch, started by hand that morning because GitHub had not started the scheduled run of the
+     evening before, had read the World Bank's new workbook), and the call for rice would have refused the workbook of
+     the building machine, which ended at October: the current workbook (803 months, to November 2026) was downloaded
+     once, with the job's own function, and the series was rebuilt from it without its zeros. A "no" is the reader and
+     its refusal in `build_prices.py`.
+
 ## Known limits
 
 - Baltic Exchange index values are proprietary and are not shown.
@@ -3158,8 +4325,7 @@ These were needed to finish the work; each is reversible.
 - **Charts without a text equivalent.** The price chart has a name and a statistics block and no paragraph or table; the
   weekly charts have a paragraph and no table; the shape of the small line charts has no text. The table of an annual
   chart is refused above 160 rows without a word (no history has more than 20 years today; a test fails if one ever
-  passes the guard). The price chart's name does not say that a series is indexed or real, and its failure message is a
-  node created with its text in that prints a file path: both are left to the release that rebuilds the drawer.
+  passes the guard).
 - **The first view at 1440 px differs from the twelfth release's by 137 pixels** at the corners of the Controls rows (at
   most 12 of 255 levels). It comes from the hidden paragraph that describes the map and is not visible; setting that
   paragraph to display: none removes it, and was not done.
@@ -3170,10 +4336,9 @@ These were needed to finish the work; each is reversible.
   release too).
 - **A few small defects of the interface, seen and not changed.** An address with a price series and a date lookup
   restores the same series and date but a range that starts one month earlier than the range shown when the link was
-  made (-10.4% since October 2021 against -9.5% since November 2021 for a five-year range ending April 2023); the
-  Guide lists the price series, and not the range, among what the address holds. A double-click on the price chart near an event marker
-  opens that event's page; away from the markers, or with the Events switch off, it shows the whole series. A
-  double-click over a country opens its page as well as zooming.
+  made (-10.4% since October 2021 against -9.5% since November 2021 for a five-year range ending April 2023). A
+  double-click on the price chart near an event marker opens that event's page; away from the markers, or with the
+  Events switch off, it shows the whole series. A double-click over a country opens its page as well as zooming.
 - **The map can be rotated and tilted.** Shift with the arrow keys rotates it by 15 degrees and tilts it by 10, two
   fingers dragged vertically tilt it (50 degrees seen, 60 at most), and "Reset view" returns the bearing to 0 on every layout (a tablet's, too) and
   leaves the tilt; two quick presses on the focused map moved it less than expected, which is the map library's
@@ -3185,8 +4350,9 @@ These were needed to finish the work; each is reversible.
   Shift with the arrows) and for the controls that the browser handles (the Year slider) are the map library's and the
   browser's own and are not checked against them: the test of the keys reads the application's own handlers, in the
   forms its patterns know (keydown, keyup and keypress listeners, `onKey` props, `key` comparisons, `switch` and
-  `includes` on the key), and a handler written another way would pass it. The order of Escape was tried again on the
-  assembled application in 31 cases after the last correction.
+  `includes` on the key), and a handler written another way would pass it. The order of Escape, with the Units window,
+  the series picker and a page and an explorer that are both in the address, was tried again on the assembled
+  application in 39 cases after the last correction.
 - **The Guide describes the interface as it stands.** A test shows that every control, dropdown, legend word, unit and
   key handler of the code has an entry, not that a sentence is still true; a later change to a control must update its
   entry, and `web/scripts/guide-run.cjs`, run by hand against a dev server before a release (a full run took 52
@@ -3275,20 +4441,121 @@ These were needed to finish the work; each is reversible.
   every count.
 - **A click on an empty part of the page after Enter in the Search does not cancel the Search's wish for the focus.**
   The heading of the page then takes the focus when it arrives; a Tab cancels it.
-- **A price result chosen with Enter in the Search does not take the focus into the price explorer.** The explorer
-  opens and the focus is left on the page body, where a page chosen the same way takes the focus to its heading and
-  the "Price history" button of a page takes it into the explorer. Found by the last reading of this release, in the
-  record, which said the opposite; left for the release that rebuilds the price explorer.
+- **The ECB's rates may not arrive from GitHub's machines, and they lag the prices.** The ECB's front is a protection
+  service, as CEPII's is, and may refuse GitHub's runners; nothing works around it. At the first weekly run after
+  publication, on 3 December 2026, it answered (the rates then ran to November 2026); whether it answers each month is
+  not known. If it refuses, three failed runs (about seven days) open the issue "Data update failing: ecb-fx" and the
+  update becomes `fx.py --from-zip <file>` by hand (`docs/UPDATING.md`, "Exchange rates"). The cache was seeded from
+  the file of 30 November 2026 and ends at October 2026; a currency applies to the months that have a rate, so a
+  converted series ends up to a month before its published series, and the words "no exchange rate after ..., the
+  latest month of the ECB's average" appear where a date is later. A step cut before the ECB block still counts a
+  failure for `ecb-fx` (only a line of the workflow could avoid it), a runner killed between the two writes of the
+  rates leaves the cache ahead of the data file until the next run (the commit of that run then fails a test and the
+  site is not republished), and a server that sends a byte every few seconds is stopped only by the step's 25 minutes,
+  which costs `ecb-fx` alone because the rates are read last.
+- **The IMF's four monthly series are read by hand.** They end in October 2026 and the page marks them "late" from 15
+  December 2026 (the 15th of the second month after the last), until a person reads a newer answer of the IMF's data
+  service (`docs/UPDATING.md`); nothing is recorded for them in the status file, no issue opens and the freshness
+  table has no row. No download is offered: the IMF's page says that for material not attributed to the IMF permission
+  must be obtained from the third-party holder, and its documentation names the London Metal Exchange and Nuexco among
+  its sources, whose rights over the values are open. The chart's source line names the dataset ("IMF Primary
+  Commodity Price System (PCPS)") and not "International Monetary Fund"; the full credit line is in the About window.
+  The status line under an open IMF series gives the dates of the Pink Sheet and the EIA only. The uranium series is
+  the Nuexco restricted price and runs 18 to 21% below another published industry spot price in 2022 to 2025 (18.1,
+  21.3, 18.1 and 19.8%; the methodology records the comparison); the unit of cobalt is the atlas's reading (dollars
+  per tonne where the IMF's code says per pound); molybdenum's last two months carry the same value; the four series
+  have no `dp` and are printed by magnitude.
+- **Steel has five annual values and no monthly series.** The BLS monthly index of steel mill products was asked for
+  once, on 2 December 2026 at 09:37 UTC, and refused (the BLS answered that the daily threshold of requests had been
+  reached; the request carried no key), so it is not built; the keyless service gives the last three years only, and
+  whether a free key gives more has not been tested. The USGS's index runs from 2021 to 2025, the last value
+  estimated. The sources the atlas reads give no price of steel in dollars, and there is no About item for steel.
+- **The coal export series is a unit value by the atlas's reading.** The EIA's sentence says only that the average
+  price "is based on the free alongside ship (f.a.s) value"; the series is annual, 2000 to 2025, its last year
+  estimated, read by hand from the EIA's bulk file and not watched for lateness; the EIA's quarterly series (to a
+  later quarter) is not shown because the atlas has no quarterly frequency, and the premium hard coking coal series of
+  the Resources and Energy Quarterly (monthly, ending in November 2023) is third-party content and is not shown.
+- **The four new EIA daily series have run once on GitHub's machines.** The weekly job downloads twelve files; the
+  four new ones were read by hand on 2 December 2026 and by the job at the first run after publication, on 3 December
+  2026 (each of the twelve to 1 December 2026); while one of the twelve has no recorded last day the source's
+  `data_to` stays unset. They carry the credit and the reservation of the first eight, and no CSV.
+- **What has a unit or a currency.** 54 series have a unit alternative and 54 monthly series in dollars a currency. A
+  currency is not offered for a daily or an annual series, a series in US cents, an index or a deviation; a unit
+  alternative is offered for the 54 series that the table of units lists, daily and annual ones among them, and for no
+  index and no series without a sound factor (see the choices); refined products and LNG have no price per tonne;
+  cents per bushel is not offered; no download of converted values exists. A converted annual series from a
+  whole-number source can show more integer digits than its source resolves (cobalt at 21 USD/lb reads 46,300 USD/t).
+  The Method tab of the About window does not describe the conversions (the methodology does). The two
+  barrels-per-tonne ratios are United States data applied to other crudes and to propane, and are printed with two
+  digits.
+- **The explorer's tools are checked in Chromium only.** No screen reader, no Firefox and no Safari was used, and the
+  axis label with the unit and the dashed line of the average are drawn on the canvas, which assistive technology does
+  not read (the chart's name, the chips and the tiles say the unit). Widths from 1025 to 1100 px were not checked for
+  the toolbar.
+- **The Seasonal pattern assumes a stable seasonal effect.** It needs three usable values for every calendar month, so
+  a window of under three years, a series that runs through zero and a window within six months of a month at or below
+  zero have no pattern; it is a description of the window and not a forecast; its centred average uses six months on
+  each side, and the fold's open height is 123 to 166 px, not the 110 that was planned. The 12-month average has no
+  value where a month is missing and none for a daily series with fewer than 200 quotes in 365 days, and its hover row
+  appears only where the series itself has a quote at that date. The volatility of a monthly series and that of a
+  daily series of the same benchmark are not the same measure. The audit's 50-day and 200-day averages and 30-day
+  volatility are not built.
+- **The price explorer is taller in places.** The toolbar of the daily EIA series has a third row at 1440 px (the plot
+  loses 18 of 90 px), the fifth switch has a row of its own at 820 px (+29 px), the sheet is taller by 30 to 52 px
+  while the ECB line shows, the Volatility tile adds 71 to 73 px to the statistics and the open fold 123 to 166 px; a
+  press of "Units" in the instant after the explorer opens, before the two tables have arrived, can still see the
+  button grey under the finger. A series file that fails to load empties the whole chart, as in the twelfth release,
+  so the failing series cannot be removed from the drawer.
+- **Where a price is quoted.** 11 series have a place; the others have none because their definition names no asset
+  the atlas holds (Henry Hub, Bangkok and Hanoi, the Title Transfer Facility, the Gulf Coast, Brent, Dubai and the
+  rest), and the two Los Angeles series have none because the EIA's Los Angeles is any port city of southern
+  California. At 390 px a click on a place opens the asset page under the explorer, which stays open.
+- **Four key-figure labels run to four lines at 390 px** (molybdenum, steel, graphite flake and sulphur; the tile is
+  173 px wide). The six USGS unit values keep their names, so a tooltip reads ", annual average" beside "annual unit
+  value", and the key figure of the existing indices and deviation series does not say "not a price in dollars" (they
+  read "monthly value").
+- **The CSV of a series with missing months** has no row for such a month and no column of notes, for any series (Thai
+  25% rice has eight such months).
+- **Smaller behaviours of the explorer that were left as they are.** A date looked up before the first month of a
+  currency (the yuan starts in April 2005, the real in January 2008, the rupee in January 2009) moves the window to
+  the start of the converted series, at every width (copper in yuan with 2002 looked up shows April 2005 to September
+  2006). The Seasonal pattern fold describes the series of the chip pressed only, and stays open or closed when
+  another chip is pressed. A table of units or of rates that could not be loaded is not asked for again until the page
+  is reloaded: the Units button stays greyed when the chart holds no series with a currency alternative, and otherwise
+  the window opens and says what could not be loaded. A daily series with many stretches of more than seven days
+  without a quote says so under the chart, with the count of the whole series whatever the window shown: 26 such
+  stretches for Los Angeles CARB diesel in the thirty years of its file (from April 1996); the two latest are those of
+  20 to 28 November 2006 and of 13 to 23 September 2024, so that the twenty years that the chart opens on hold one of
+  them, and the end of a second for as long as that window starts before 28 November 2006; the data are the EIA's. On
+  a touch screen the readout of the chart and the label of a band or of a change of basis show while a finger is held
+  on the chart, and are gone within a tenth of a second after a tap. The label of a change of basis is one line, cut
+  with an ellipsis at the width of the chart: the one of aluminium in January 2005 needs 900 px and has 806 at 1440 px
+  and 350 at 390 px. The word "coking" finds the commodity page of metallurgical coal in the Search and no series in
+  the "Add series" list, since no series name says it. On the axis a value above a thousand has no separator where a
+  tile has one (gold's axis reads 4000 where a tile would read 4,000; the axis keeps an older number format). Titles
+  outside the explorer still begin with the verb "Open": those of the rows that open a page elsewhere in the atlas (a
+  country, a lane, a passage, a page of the Quality tab), the title of a price row of the freight market page ("Open
+  <series> in the price explorer") and the title of the link to the page read for an asset ("Open the page read"); the
+  rule against a sentence that tells the visitor what to do was applied to the price explorer in this release.
+- **The BLS reminder test warns, and does not fail, in a scheduled update.** When the BLS returns every older year of
+  the freight index, five texts that say the older years came through FRED (the notice, the methodology, the table of
+  sources, the About window and the registry entry of the BLS) must be rewritten; the test fails in every other run
+  until then. Nothing of this changes what the site shows.
+- **Five test files read pages or answers saved on the machine where the work was done** (the chokepoint sources, the
+  IMF's answers, the references looked at, the route notes, the vessel classes) and skip where the files are absent;
+  they could be given fixtures. The site is not affected: these tests hold texts against the pages they quote.
 
 ## Open questions for the owner
 
 Decisions that weigh most, first. (The questions on the Baltic Exchange's terms, on GitHub issues, on the BLS
 copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decisions of the owner".)
 
-1. **The BLS key.** Answered by the run of 25 November 2026: the BLS answered the job without a key and the
-   series advances, so no key is needed for the weekly update. Open: the years 1988 to 2023 still come through
-   FRED (the keyless request for older years was not honoured); a free BLS registration key, which only the
-   owner can create, may bring them from the BLS itself. Worth it?
+1. **The BLS key.** Answered by the run of 25 November 2026: the BLS answered the job without a key and the series
+   advances, so no key is needed for the weekly update. Open: the years 1988 to 2023 still come through FRED (the
+   keyless request for older years was not honoured); a free BLS registration key, which only the owner can create,
+   may bring them from the BLS itself. Worth it? On 2 December 2026 a keyless request for the BLS's monthly index of
+   steel mill products was refused, the BLS answering that the daily threshold of requests had been reached (question
+   48 (c)).
 2. **Russian fertilisers leave from the Baltic for every destination.** Russian urea, DAP and potash of the
    earlier releases, and now ammonia, UAN, phosphoric acid and sulphur, load at Ust-Luga whatever the buyer
    (Russian sulphur to China is drawn round Europe and through Suez, 12,300 nm). A coast rule (Black Sea ports
@@ -3310,11 +4577,11 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
 7. **Identification of the scheduled downloads.** The downloader sends a plain client name. The audit (C-140)
    suggests naming the project with the repository address as a contact, which puts the owner's account name in
    every request: one line to change if wanted.
-8. **Freight rates.** (a) USDA's grain ocean rates credit private firms (O'Neil Commodity Consulting; ESALQ/USP
-   for Brazil; CFTS Kyiv for Ukraine) and carry no licence: ask USDA (GTRContactUs@usda.gov) whether they may be
-   republished? (b) The Bank of Japan asks to be notified by e-mail of a service that uses its series: would the
-   owner send that notice? (c) Realised time-charter earnings per day, published each quarter by listed
-   shipowners, would give a rate history by class without any Baltic value, but only by hand: is a quarterly
+8. **Freight rates.** (a) USDA's grain ocean rates credit private firms (O'Neil Commodity Consulting; ESALQ/USP for
+   Brazil; CFTS Kyiv for Ukraine) and carry no licence: ask USDA, at the contact address that its report gives,
+   whether they may be republished? (b) The Bank of Japan asks to be notified by e-mail of a service that uses its
+   series: would the owner send that notice? (c) Realised time-charter earnings per day, published each quarter by
+   listed shipowners, would give a rate history by class without any Baltic value, but only by hand: is a quarterly
    manual entry acceptable?
 9. **Tables that need a publisher's written consent.** worldsteel (crude steel, pig iron and direct-reduced iron
    by country), GIIGNL and the IGU (LNG by country) publish tables that are free to read and that their terms
@@ -3356,9 +4623,12 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     few calls a minute and refused 2015 twice.
 24. **Sentences that tell the visitor what to do**, other than the lines under the charts, which stay: "Select a
     commodity to list its pairs" on the passage pages, "All types shown. Click a type to hide it." in the layer
-    switches, "Hover the chart, or type a year ... to read the exact value" and "click to remove" in the price
-    drawer, "Arrow keys step the year · ticks mark events" (hidden on a touch screen) and "choose All commodities to
-    see them all" in the timeline. Keep them, or remove them as hint text? The Guide quotes none of them.
+    switches, "Arrow keys step the year · ticks mark events" (hidden on a touch screen) and "choose All commodities to
+    see them all" in the timeline. Keep them, or remove them as hint text? The Guide quotes none of them. The price
+    explorer's own sentences of this kind (twenty) were reworded as statements in the fourteenth release, a choice
+    made without the owner (entry 19 of the choices); the three lines under its chart, which the decision of 24
+    November keeps, the footers of the other charts and the words "· click to open" beside the event under the pointer
+    of a chart were not changed.
 25. **Coal from the United States to Canada** is drawn as an overland flow, although part of it leaves by ports
     of the Great Lakes (Cleveland, Detroit, Buffalo); the EIA's file does not say by which mode. Leave the arc
     as it is, or look for a source?
@@ -3373,8 +4643,9 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     be withheld (the figures and their sources would stay on the page)?
 28. **EIA daily spot prices** (answered on 25 November 2026: kept, with Refinitiv named as the source the EIA
     gives, and without download; see "Decisions of the owner"). Left open: asking the EIA whether its tables of
-    spot prices may be redistributed, which is the only thing that would bring the CSV of these eight series
-    back.
+    spot prices may be redistributed, which is the only thing that would bring the CSV of these twelve series
+    back (the first eight by the decision of 25 November 2026, the four read since by a choice made without him:
+    question 48 (e)).
 29. **The World Port Index.** The file is the Internet Archive's copy of 29 September 2026. The publisher's
     page was still in maintenance on 25 November 2026 and offers a link "World Port Index CSV" without terms of
     use or edition: would the owner download the file from that link, so that the publisher's own file replaces
@@ -3494,9 +4765,9 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     (it would be a new control)? Default: not built; the hidden table stays. (c) The sentence added to "Known limits"
     of the About window ("The lanes, routes, assets and country fills are drawn on a canvas and cannot be reached one
     by one ..."): keep? Default: added. (d) A page chosen with Enter in the Search takes the focus to its heading: should the Search keep
-    the focus in its own field? A price result chosen the same way opens the price explorer and leaves the focus on the
-    page body: should it take the focus into the explorer, as the "Price history" button of a page does (it would come
-    with the rebuilt price explorer of the next release)? Should the status line say something for a page
+    the focus in its own field? A price result chosen the same way now takes the focus into the price explorer, as the
+    "Price history" button of a page does, whether the explorer was closed or open on another series (a choice made
+    without the owner in the fourteenth release): keep? Should the status line say something for a page
     opened with the keyboard whose heading did not take the focus (the focus is taken when the page arrives, within
     twenty seconds, unless it has moved), which today is silent? Is the colouring that follows a commodity choice allowed to stay silent (the
     alternative is one longer sentence that adds the colouring, its year and its source)? Default: the heading takes the focus, and the
@@ -3573,8 +4844,11 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     explorer, and one Escape with the price board open closed the board and the explorer together; the Guide had stated
     both as they were, and a reviewer read them as defects. They were changed without the owner: the dropdown folds and
     the explorer stays, the board closes first and the focus returns to the "Price board" button. Keep? Default: as built;
-    a "no" puts the earlier behaviour back (a small change in `web/src/App.tsx` and in the drawer's Escape handler) and
-    the Guide's two sentences with it. Should the first stop of the Tab order be both skip links or only "Skip to
+    a "no" puts the earlier behaviour back (a small change in `web/src/App.tsx` and in the drawer's Escape handler)
+    and the Guide's two sentences with it. In the fourteenth release the order became a Controls menu, the series
+    picker, the Units window, the price board, the explorer, the page, History, and one Escape closes one of a page
+    and an explorer that are both in the address (it closed both): keep? Default: as built. Should the first stop of
+    the Tab order be both skip links or only "Skip to
     controls" as today? Default: as it is, and the Guide says so. (r) **The share cards.** The descriptions of the share cards say "An interactive map of
     who produces, ships and buys ..." while the page's description says "Raw-material trade and freight on one map ...":
     should they agree? Default: left as they are. (s) A row note of a country or commodity page that points to a
@@ -3610,14 +4884,95 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     because the browser keeps a failed import for the document. Should such a view retry its load (a hand-written loader
     with a fresh address)? Default: no, the statement tells the truth.
 
-48. The choices listed above, each reversible.
+48. **The fourteenth release.** (a) **A scheduled monthly request to the IMF's data service for the four price
+    series.** The IMF's terms of use "prohibit bulk download of information by automated technology without explicit
+    permission" and require written permission for "copying or downloading IMF Content in any systematic way", and no
+    page read defines either phrase. The owner was asked on 1 December 2026 whether one request a month, credited, is
+    acceptable and has not answered; his decision of 25 November 2026 on IMF PortWatch names that service and no
+    other. Default: no scheduled request, no workflow line, no status or staleness entry; the four series (uranium,
+    cobalt, palladium, molybdenum) are read by hand from a saved answer and read "late" from 15 December 2026 until a
+    person reads a newer one. It holds back only the building of that job. A "yes" is written in "Decisions of the
+    owner" and the job is built; if the answer is to ask the IMF first, the e-mail could also ask the unit of lithium
+    metal and of rare-earth carbonate, whose descriptions in the IMF's code list name none. (b) **The prices that the
+    IMF republishes.** The IMF's page says that for material not attributed to the IMF permission must be obtained
+    from the third-party holder, and its documentation names the London Metal Exchange (cobalt, palladium, molybdenum)
+    and Nuexco (uranium) among its sources. May the series stay drawn with the IMF's credit alone, and would a
+    download ever be allowed? Default: drawn, with no file offered ("terms to be confirmed"); if the IMF's terms
+    suffice, one sentence of the registry text goes and the CSV buttons come back. Should the source line of a chart
+    carry the IMF's full credit line ("Source: International Monetary Fund, Primary Commodity Price System (PCPS),
+    <link>") where it now names the dataset only (the full line is in the About window)? Default: as it is. (c) **The
+    free BLS key, and the refused steel index.** The one keyless request for the BLS's monthly index of steel mill
+    products, made on 2 December 2026 at 09:37 UTC, was refused (the BLS answered that the daily threshold of requests
+    had been reached; the request carried no key), so steel has five annual values and no monthly series. A free key,
+    which only the owner can create, may bring more years for this index and for the freight index (question 1);
+    whether it does has not been tested. Default: no key; the keyless service is asked once more at a later hour. (d)
+    **The name and the kind of the metallurgical coal series.** It is "Metallurgical coal, US export unit value" and
+    the atlas calls it a unit value ("not a market price") by its own reading, because the one sentence the EIA gives
+    says that its average price "is based on the free alongside ship (f.a.s) value" and does not say "divided by a
+    quantity". Accept, or show it with the EIA's words only ("average price", "Export price")? Default: unit value,
+    with the EIA's title quoted in the basis; a "no" changes the kind in the builder's table, one row of the words and
+    the name. (e) **The four more EIA daily series** (US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles
+    RBOB gasoline and CARB diesel): does the decision of 25 November (keep the eight series, credited to the EIA with
+    Refinitiv named, no download) extend to them? Default: yes, built as such. If not, four entries and their files
+    go. (f) **The new visible controls of the price explorer** (a "Units" button and its window with a "Unit" and a
+    "Currency" section, the "Log scale" and "12-month average" switches, the unit written on each axis, the base date
+    on the "Index to 100" line), **the closed fold "Seasonal pattern" and the tile "Volatility".** Default: built,
+    with titles that are statements; the fold and the tile are the first to drop (each is one file or block, listed in
+    the choices). (g) **The third toolbar row of the daily EIA series at 1440 px** (the plot is 18 of 90 px shorter
+    because the Units button takes the room the range buttons had): accept, or put the Units button in the switch row,
+    which needs the visual order to differ from the tab order or the page order to change? Default: as built. (h)
+    **The Units button while "Real prices" is on:** grey, with one title, as built, or open with both sections
+    disabled? Default: grey. (i) **The barrels per tonne.** 7.33 for Brent, WTI, Dubai and the crude average and 11.60
+    for propane are ratios of United States data, labelled "Atlas conversion, assumption" and printed with two digits.
+    Wikipedia's article "Barrel (unit)" says one tonne of crude oil "might occupy 6.5 barrels", which names no crude
+    and is 11.3% below 7.33: should 6.5 replace 7.33 for Brent, WTI and Dubai (your rule of 22 November prefers a
+    sourced figure to an estimate)? Is "Atlas conversion" the right word, or "Atlas estimate"? Default: keep 7.33;
+    "Atlas conversion". (j) **The USDA's terms for the bushel weights.** The terms of the Economic Research Service's
+    handbook were not read (its page defers to usda.gov, whose robots file answered 403) and `NOTICE.md` says that the
+    USDA's publications are public domain: should that line be reworded, and should the Units window print the second
+    page of the bushel convention (Wikipedia, "Bushel")? Default: neither. (k) **More currencies, or a daily
+    conversion.** The Canadian dollar, the Korean won and the Indonesian rupiah come after the six in the count of the
+    atlas's own commodity tables (9, 8 and 7, counted on 1 December 2026); the pound sterling is among the three
+    largest twice as importer and twice as exporter. Each is about 2 kB of data. A daily or annual series is not
+    converted, because a monthly average rate applied to a daily price is wrong by the day's move; a daily rate would
+    be about 50 kB a currency and a new weekly request. Default: none of them. (l) **Names and labels.** Four
+    key-figure labels run to four lines at 390 px (molybdenum, the steel index, graphite flake, sulphur): shorten the
+    four names? The group of the USGS's ammonia series, which also holds the coal unit value, keeps its id `ammonia`:
+    give it a neutral id? Should the About window get an item for the steel index? Defaults: no, no, no. (m) **Where a
+    price is quoted.** At 390 px a click on "Quoted at <place>" opens the asset page under the explorer, which stays
+    open and covers it: close the explorer first? Should a new asset type hold the pricing points (Henry Hub,
+    Bangkok), which the series' definitions name and the atlas has no asset for? Defaults: no, no. (n) **A monthly
+    series drawn with a gap.** The chart used to join a monthly series across a missing month with a straight line (a
+    diagonal from January to July 2008 for Thai 25% rice); it now breaks, as a daily series does, which also changes
+    the Vietnamese 5% rice and sunflower oil. Accept? Should the CSV of a series with missing months list them as
+    empty cells, or carry a column with the series' basis (today it has neither, for any series)? Defaults: accepted;
+    the CSV as it is. (o) **References that no page settled.** ACER's EU LNG assessment (its legal notice both forbids
+    and allows republication), Alberta's Western Canadian Select (its disclaimer allows copying for non-commercial
+    use, against the atlas's CC BY 4.0 for its own derived figures) and the third-party series of the Resources and
+    Energy Quarterly (premium hard coking coal, uranium industry spot, lithium): none is shown, and the methodology
+    says what each page said. Should the owner write to any of them? Not built, with no default needed: a folded
+    section "Other published references"; a century of annual unit values (the datasets could not be read by a script;
+    the methodology says what a hand download would give). (p) **The reminder on the BLS's older years.** The test
+    that fails once the BLS has returned every older year of the freight index (five texts then have to be rewritten)
+    now only warns in the checks of a scheduled update and fails everywhere else. Should it stay so, or warn
+    everywhere? Default: as it is. (q) **The monthly reading of the ECB's file by the weekly job.** The weekly prices
+    job now reads one file of the European Central Bank, `eurofxref-hist.zip` (644 kB), once a month as a rule: at the
+    first run after a month ends, and again at each later run while the file holds no rate of the new month, at least
+    five seconds after another request to that host (the crawl delay of its robots file, which does not close the
+    path), in two attempts of at most two minutes. The ECB's copyright page allows free use with the ECB cited and a
+    modification stated. May the job read it on a schedule? Default: yes, as built; a "no" makes the reading a task
+    done by hand (`fx.py --from-zip`), and a currency then ends at the last month read.
+
+49. The choices listed above, each reversible.
 
 ## Update jobs
 
-- Prices (World Bank, EIA, the three freight indicators): Wednesdays at 21:43 UTC, after the EIA's weekly
-  release, with a retry on Thursdays at 09:43 UTC. PortWatch: Wednesdays at 19:17 UTC. Yearly sources and the
-  check of the CEPII BACI version: the 15th of each month at 22:17 UTC. Each job also writes the "What changed"
-  digest and its Atom feed.
+- Prices (World Bank, twelve EIA files, the three freight indicators, and, when a new month is due, the ECB's
+  reference rates, read last): Wednesdays at 21:43 UTC, after the EIA's weekly release, with a retry on
+  Thursdays at 09:43 UTC. The IMF's four series, the USGS's steel index, the EIA's metallurgical coal unit value
+  and the table of units are read by hand: no job reads them. PortWatch: Wednesdays at 19:17 UTC. Yearly sources
+  and the check of the CEPII BACI version: the 15th of each month at 22:17 UTC. Each job also writes the "What
+  changed" digest and its Atom feed.
 - Data freshness check: Mondays at 13:37 UTC. Watcher of the yearly pages read by hand: the 3rd of each month.
 - The three update jobs share one queue and commit only the paths they write; the checks run before each
   publication; a data job always ends green.
