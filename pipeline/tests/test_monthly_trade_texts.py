@@ -407,9 +407,16 @@ class TheStatementOfWhatTheRepositoryKeeps(unittest.TestCase):
 
     def test_the_statements_say_what_is_kept_and_what_is_not_offered(self):
         eurostat = flat(piece(REGISTRY["eurostat-comext"]["licence"], *self.STATEMENTS[0][1:]))
-        for words in ("as received", "pipeline/cache/monthly_comext.csv.gz", "monthly_comext_meta.json", "with the source acknowledged", "data/freight/lanes-monthly",
-                      "leaves out", "MIN_KT_KEPT", "offers no download, CSV or static page"):
+        for words in ("as received", "a description file beside it names the source", "with the source acknowledged", "the lane files that the pages read",
+                      "leaves out", "under a small floor", "offers no download, CSV or static page"):
             self.assertIn(words, eurostat)
+        # the site prints the licence text of the registry: it names no file of the repository and no name of the code; they are in the entry's
+        # `access`, which the site does not print, and in the two documents, after the statement
+        self.assertIsNone(re.search(r"pipeline/|data/|[A-Z]{3,}_[A-Z_]+|\.json\b|\.gz\b|\.py\b", REGISTRY["eurostat-comext"]["licence"]))
+        for words in ("pipeline/cache/monthly_comext.csv.gz", "pipeline/cache/monthly_comext_meta.json", "data/freight/lanes-monthly", "MIN_KT_KEPT"):
+            self.assertIn(words, REGISTRY["eurostat-comext"]["access"])
+            self.assertIn(words, self.notice)
+            self.assertIn(words, self.method)
         census = flat(piece(REGISTRY["census-trade-monthly"]["licence"], *self.STATEMENTS[2][1:]))
         for words in ("no record of them", "ten-digit code", "no value in dollars is kept"):
             self.assertIn(words, census)

@@ -401,11 +401,12 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   release on international trade in goods, not of the dataset, that it is published "around 46 days after the reference month"; the atlas's reading of
   the dataset on 2 December 2026 held September 2026 as its latest month (August 2026 for some codes) and gave 13 November 2026 as the dataset's own
   update date. The repository keeps Eurostat's answers by month, reporter, product code and partner as received, in hundreds of kilograms, as the
-  working file of the monthly reading (pipeline/cache/monthly_comext.csv.gz, with the source written in pipeline/cache/monthly_comext_meta.json), with
-  the source acknowledged, and the lane files that the pages read (data/freight/lanes-monthly, the atlas's own sums in thousands of tonnes). The
-  working file leaves out the aggregates of Eurostat's partner dimension, the partners the atlas cannot name and the series under a small floor
-  (MIN_KT_KEPT in pipeline/trade/monthly_codes.py) that no lane of the atlas uses. The site offers no download, CSV or static page of these answers.
-  The source is written beside the file, in the field `source` of `pipeline/cache/monthly_comext_meta.json`, in the form the notice gives, and the
+  working file of the monthly reading (a description file beside it names the source), with the source acknowledged, and the lane files that the
+  pages read (the atlas's own sums in thousands of tonnes). The working file leaves out the aggregates of Eurostat's partner dimension, the partners
+  the atlas cannot name and the series under a small floor that no lane of the atlas uses. The site offers no download, CSV or static page of these
+  answers. The working file is `pipeline/cache/monthly_comext.csv.gz`, the lane files are under `data/freight/lanes-monthly`, and the floor is
+  `MIN_KT_KEPT` of `pipeline/trade/monthly_codes.py`. The source is written beside the file, in the field `source` of
+  `pipeline/cache/monthly_comext_meta.json`, in the form the notice gives, and the
   dates of access are in the field `read` of the same file. The owner decided on 3 December 2026 that the repository keeps Eurostat's answers as
   received, with the source acknowledged. The same page excludes from commercial reuse "Data for countries other than" the member states of the
   European Union and of the European Free Trade Association and the acceding and candidate countries, and adds: "Examples are data for the United
