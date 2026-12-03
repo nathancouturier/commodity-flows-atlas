@@ -29,8 +29,10 @@ origin and month, in thousand tonnes (net mass, all modes of transport), beside 
     latest month of the group's codes in the cache's meta and not earlier than the reporter's last figure; for the Census Bureau the latest month whose file of the flow
     was read; for India the latest month the reading holds for the group. The `to` of the file is the latest of its reporters'.
   * a lane series {r: the importer, f: M, p: the origin} exists for a lane (main or history) whose origin is outside the EU and whose
-    destination is a member state; a bloc series {r: EU27, ...} for the twelve origins with the largest total over the twelve months that end with
-    the bloc's `to` (used by the commodity page only). A series with fewer than 3 months with a figure is not written.
+    destination is a member state; a bloc series {r: EU27, ...} for the origins whose total over the whole window of the cache, all the codes of the
+    group together, reaches BLOC_MIN_KT (an Atlas assumption), at most twelve of them, the ones with the largest total over the twelve months that end
+    with the bloc's `to` (used by the commodity page only). A smaller origin is in the cache and counts in every sum and in the comparison with the
+    yearly flows; it is not listed. A series with fewer than 3 months with a figure is not written.
   * a reporter's `codes` are the HS codes it was asked for, `upd` the dataset's own `updated` date and `read` the date the cache was read
     (the oldest of its codes: a page never says it was read later than every code was); both come from the cache's meta, never from today.
   * `cover` (on the bloc): the share of the group's tonnes of the base year in the pairs file whose importer is a member state and whose
@@ -109,7 +111,9 @@ COMTRADE = "comtrade"                  # the source of India's imports in monthl
 COMTRADE_SOURCE_ID = "comtrade-monthly"
 COMTRADE_NAME = "India"
 MIN_FIGURES = 3        # a series with fewer months with a figure is not written
-BLOC_PARTNERS = 12     # origins kept for the bloc, by their last-twelve-months total
+BLOC_PARTNERS = 12     # the most origins listed for the bloc, ranked by their last-twelve-months total among those that reach BLOC_MIN_KT (the tables of the Census Bureau and of UN Comtrade take the same number, with no least total)
+BLOC_MIN_KT = 1        # the least total, in kt over the whole window of the cache and all the codes of the group together, of the bloc's imports from an origin for the origin
+                       # to be listed (an Atlas assumption, so that an origin of a few hundred kilograms takes no place among the twelve); it decides what is listed, never what is counted
 PAIR_KT = 500          # the pairs of the comparison with CEPII BACI: those of which the larger side (declared or CEPII BACI) is at least this many kt a year
 MONTHS = 12
 DEC = 3                # decimals of every value: thousand tonnes to the tonne (the sources give kilograms, or hundredths of 100 kg)
@@ -253,6 +257,11 @@ def group_latest(cache, codes):
     return max(got) if got else None
 
 
+def bloc_floor_hundredths():
+    """BLOC_MIN_KT in the unit of the declared matrix (hundredths of units of 100 kg), exact: a total is compared with it as integers, never as floats."""
+    return Decimal(str(BLOC_MIN_KT)) * 100 / Decimal(str(MC.KT_PER_UNIT))
+
+
 def build_group(g, lane_doc, pairs_doc, cache, a2, xs=None, latest=None):
     """The file of one group (a dict), and the declared matrix {reporter: {partner: {month index: hundredths}}} for the checks. ``xs`` is
     {(reporter, partner): {"x", "xk"}} for the series that carry them. A reporter's ``to`` is the latest month it reported (``latest``: latest_reported(cache),
@@ -297,7 +306,9 @@ def build_group(g, lane_doc, pairs_doc, cache, a2, xs=None, latest=None):
     bloc = vals.get(MC.BLOC, {})
     last = window_end(MC.BLOC)
     lo = max(0, last - MONTHS + 1)
-    ranked = sorted(bloc, key=lambda p: (-sum(h for i, h in bloc[p].items() if lo <= i <= last), p))[:BLOC_PARTNERS]
+    floor = bloc_floor_hundredths()
+    listed = [p for p in bloc if sum(bloc[p].values()) >= floor]
+    ranked = sorted(listed, key=lambda p: (-sum(h for i, h in bloc[p].items() if lo <= i <= last), p))[:BLOC_PARTNERS]
     for p in ranked:
         s = written(MC.BLOC, p, bloc[p])
         if s:
