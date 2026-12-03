@@ -422,6 +422,10 @@ export function validateLanesMonthly(root, errors) {
       if (sourceIds && !sourceIds.has(r?.s)) bad(file, `${at}: source id "${r?.s}" is not in sources.json`);
       // the statistics of the United States, as the exporter or as the importer, are the Census Bureau's, and no other reporter's are
       if ((r?.r === 'USA') !== (r?.s === 'census-trade-monthly')) bad(file, `${at}: source "${r?.s}" is not the source of this reporter (the United States' own statistics are the Census Bureau's and no other country's are)`);
+      // India's statistics are UN Comtrade's, read by hand (nothing is scheduled), and say on which day: `hand` is true and `read` is a day
+      if ((r?.r === 'IND') !== (r?.s === 'comtrade-monthly')) bad(file, `${at}: source "${r?.s}" is not the source of this reporter (India's own statistics are UN Comtrade's and no other country's are)`);
+      if ((r?.hand === true) !== (r?.s === 'comtrade-monthly')) bad(file, `${at}: hand ${JSON.stringify(r?.hand)}: a reporter read by hand (UN Comtrade's India) says so with hand true, and no other reporter does`);
+      if (r?.hand === true && !isCalendarDay(r?.read)) bad(file, `${at}: a reporter read by hand names the day it was read (read "${r?.read}")`);
       if (typeof r?.to !== 'string' || !MONTH.test(r.to)) bad(file, `${at}: to "${r?.to}" is not a month`);
       else if (monthsOk && monthNumber(r.to) > monthNumber(doc.to)) bad(file, `${at}: to ${r.to} is after the file's ${doc.to}`);
       // from: the first month a reporter has (a reporter whose reading starts after the file's `from` has nulls before it); stale: the months whose

@@ -484,6 +484,17 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   country and month and, for the base year, by group and country from the file of December (never a row of the files, and no value field), and a fixture of twenty synthetic rows of the layout of the file, with made-up codes, countries and quantities,
   none of them a row of a file of the Bureau. The monthly import files (IMDB, one ZIP for each month) are read the same way and on the same terms: the imports of the United States by country of origin, summed by the atlas into the same cache, with the same citation and the same limits, and a second fixture of synthetic rows, of the layout of the import file, with made-up codes, countries and quantities, none of them a row of a file of the Bureau. Not endorsed or certified by the Census Bureau.
   This reading is a choice made without the owner, listed in PROGRESS.md.
+- **UN Comtrade, monthly imports of India** (the API of UN Comtrade, HS, by partner, read by hand with the key of a free account that the owner created; the key is a network
+  secret of his cloud environment and is written nowhere in the repository): India's imports by country of origin, in net weight, summed by the atlas by group, month and partner
+  and shown on the lanes that end in India, beside the yearly CEPII BACI flows, never added to them. Credit: "Source: UN Comtrade." The page of UN Comtrade on the
+  re-dissemination of data (https://uncomtrade.org/docs/re-dissemination-of-data/, read in full on 1 December 2026) says: "The license to distribute is not applied, and permission is not
+  required for the following use cases: Publication of limited amounts of UN Comtrade data in a few tables, graphs, visualization in printed or digital platform, regardless for
+  profit or not-for-profit purposes"; its page "Read me first" (https://uncomtrade.org/docs/read-me-first-disclaimer/) says that the data "may not be re-disseminated in any form
+  without prior written consent of the United Nations Statistics Division subject to the clarification at Policy on use and re-dissemination". The licence agreement itself
+  answered 403 and was not read, and the pages on the subscription plans answered 500, so the terms are not settled: the registry entry `comtrade-monthly` says so. The atlas reads
+  the first sentence as covering a chart and a short table on a lane page of figures that it summed itself; the repository keeps the sums only (under 20,000 rows in all, never a record
+  as received), and no file, download or CSV of these figures is offered. The figures are the atlas's own sums, read on the day the page gives ("read by hand on"), and are not
+  endorsed or certified by the United Nations. This reading is a choice made without the owner, listed in PROGRESS.md.
 - **Wikidata** (points of a few assets): CC0 1.0, no credit required.
 - **Australian Bureau of Statistics** (the article on Australian lithium exports cited on the lithium page): CC BY 4.0.
 - **U.S. Bureau of Labor Statistics**: the deep-sea freight producer price index (series PCU483111483111), public domain

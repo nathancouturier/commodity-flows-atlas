@@ -804,6 +804,28 @@ with no new workflow and no new cron line.
   `census_countries.py` on that file's `COUNTRY.txt`, which stops on a name it cannot place (add the name to its tables of exceptions or of codes that name no country by hand).
 - **Reading a ZIP already on disk.** `--from-zip FILE` reads it (the file is not deleted) and writes the cache given by `--cache` and `--meta`: use a temporary copy.
 
+### Latest months of trade: UN Comtrade, India (by hand, nothing scheduled)
+
+`pipeline/trade/fetch_comtrade.py` reads India's monthly imports from UN Comtrade (reporter 699, HS, all partners, `partner2Code=0`, `motCode=0`, `customsCode=C00`, twelve months in one
+request) into `pipeline/cache/monthly_comtrade.csv.gz` (the atlas's sums: kilograms of net weight by group, month and partner, under 20,000 rows) and `monthly_comtrade_meta.json`.
+No workflow, cron line, status source or staleness rule exists for it: the key of the free account is a network secret of the owner's cloud environment, added to the requests by that
+environment's proxy, and it is never written down, read or printed by a script, a file, a log or a command; a job on GitHub has none. A reading is done by hand, from that environment:
+
+- **Before.** Save the availability list (`https://comtradeapi.un.org/data/v1/getDa/C/M/HS?reporterCode=699`) as `raw/comtrade-monthly/availability_699.json` (the reader asks for it
+  never; the periods to read are those of the saved copy from the first month of the base year to its last month). `--dry-run` prints the plan, the pace and the earliest end, asks for nothing and writes nothing.
+- **The command.** `.venv/bin/python -I pipeline/trade/fetch_comtrade.py --by-hand` reads the energy groups (`--groups all` reads every group of the scope, `--groups crude-oil,coal` the
+  ones named). It refuses to run without `--by-hand` and refuses when `GITHUB_ACTIONS` is set. It prints a table of its requests (address, status, rows, seconds, never a header) and the
+  number made.
+- **The pace.** One request at a time, at least ten seconds apart, two attempts at most for each, **a capped number of requests in a sitting** (`MAX_REQUESTS` in the reader; `--max-requests` can lower it, never raise it;
+  `--dry-run` prints the number the plan needs). A refusal (401, 403, 429) or an answer that is not JSON ends the sitting at once; nothing is asked again and nothing is worked around. A machine
+  whose network adds no key gets a 401 at the first request and stops there.
+- **What is written.** A group is replaced in the cache only when each of its codes was read and has a value in the base year; the cache is written after each group, deterministically
+  (sorted, no time stamp). The answers as received are kept under `raw/comtrade-monthly/` (git ignores it) and never committed.
+- **After.** `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` writes the lanes' monthly files and the comparison file from the cache (it reads no `raw/`);
+  `--check` confirms the tracked files are what a rebuild gives. The site's source line says "read by hand on" and the date of the reading.
+- **The next sitting.** The groups of the scope that are not read yet are listed in `monthly_trade_checks.json` under `comtrade`, with the reason ("not read yet"); a later sitting
+  reads them with `--groups` after the owner asks for them. China has no month after the end of the base year in UN Comtrade and is not read.
+
 ## Releasing
 
 A release is a state of the code and of the hand-made layers that the owner decides to number. The weekly and monthly

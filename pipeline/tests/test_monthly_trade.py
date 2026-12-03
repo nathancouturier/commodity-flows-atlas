@@ -733,7 +733,8 @@ class TheCache(unittest.TestCase):
 def build_tree(tmp, lane_year=None):
     """A tree of tracked inputs only (symbolic links to the real files, no raw/), so that the builder is run as GitHub's checks run it."""
     for rel in ("pipeline/cache/monthly_comext.csv.gz", "pipeline/cache/monthly_comext_meta.json", "pipeline/cache/baci_flows.csv.gz", "data/countries/index.json",
-                "pipeline/cache/monthly_census.csv.gz", "pipeline/cache/monthly_census_meta.json", "pipeline/cache/census_country_iso.csv"):
+                "pipeline/cache/monthly_census.csv.gz", "pipeline/cache/monthly_census_meta.json", "pipeline/cache/census_country_iso.csv",
+                "pipeline/cache/monthly_comtrade.csv.gz", "pipeline/cache/monthly_comtrade_meta.json"):
         os.makedirs(os.path.join(tmp, os.path.dirname(rel)), exist_ok=True)
         os.symlink(os.path.join(ROOT, rel), os.path.join(tmp, rel))
     for d in ("lanes", "pairs"):
@@ -752,13 +753,13 @@ def build_tree(tmp, lane_year=None):
 
 
 def eurostat_part(text):
-    """The part of a group file that the importers of Eurostat wrote: the file without the exports of the United States, or None for a group that only
-    the United States speaks for (the Census part is tested in test_census_first_load.py)."""
+    """The part of a group file that the importers of Eurostat wrote: the file without the readings of the United States and of India, or None for a group
+    that only they speak for (the Census part is tested in test_census_first_load.py, India's in test_comtrade_builder.py)."""
     doc = json.loads(text)
     if not any(r["r"] == "EU27" for r in doc["reporters"]):
         return None
-    doc["reporters"] = [r for r in doc["reporters"] if r["r"] != "USA"]
-    doc["series"] = [s for s in doc["series"] if s["r"] != "USA"]
+    doc["reporters"] = [r for r in doc["reporters"] if r["r"] not in ("USA", "IND")]
+    doc["series"] = [s for s in doc["series"] if s["r"] not in ("USA", "IND")]
     return doc
 
 
@@ -1007,7 +1008,7 @@ class TheComparisonWithTheYearlyFlows(unittest.TestCase):
                 continue   # a group that only the United States speaks for
             asked = {MC.reporter_atlas(r) for c in MC.CODES["eurostat"][g]["codes"] for r in meta["reporters"][c]}
             self.assertEqual([r["r"] for r in self.checks["records"] if r["group"] == g], sorted(asked, key=lambda x: (x != "EU27", x)))
-            written = {r["r"] for r in load(os.path.join(OUT, f"{g}.json"))["reporters"] if r["r"] != "USA"}
+            written = {r["r"] for r in load(os.path.join(OUT, f"{g}.json"))["reporters"] if r["r"] not in ("USA", "IND")}
             self.assertLessEqual(written, asked)
 
     def test_a_ratio_is_a_number_or_null_never_missing(self):
@@ -1378,11 +1379,11 @@ class TheBand(unittest.TestCase):
         pairs = {f"{g}:{r}:{p['p']}" for rec in checks_records() for g in (rec["group"],) for r in (rec["r"],) for p in rec["pairs"]}
         for key, reason in MC.EXCEPTIONS.items():
             source, kind, name = key
-            self.assertIn(source, ("eurostat", "census", "census-imports"))
+            self.assertIn(source, ("eurostat", "census", "census-imports", "comtrade"))
             self.assertIn(kind, ("group", "pair"))
-            if source in ("census", "census-imports"):
+            if source in ("census", "census-imports", "comtrade"):
                 self.assertTrue(reason and not re.search(r"\d", reason) and re.search(r"does not establish|not established", reason), key)
-                continue   # the rows of the Census are read against its own comparison in test_census_first_load.py
+                continue   # the rows of the Census are read against its own comparison in test_census_first_load.py, those of India in test_comtrade_monthly.py
             self.assertIn(name, groups if kind == "group" else pairs)
             self.assertTrue(reason and not re.search(r"\d", reason), "a reason names a fact that was read, and types no figure")
             self.assertRegex(reason, r"does not establish|not established", "no cause is claimed")
@@ -1417,7 +1418,7 @@ class TheBand(unittest.TestCase):
             base = doc["base"]
             for s in doc["series"]:
                 key = (g, s["r"], s["p"])
-                if "x" not in s or s["r"] == "USA":   # the exports of the United States have their own band (test_census_first_load.py)
+                if "x" not in s or s["r"] in ("USA", "IND"):   # the United States and India have their own bands (test_census_first_load.py, test_comtrade_monthly.py)
                     continue
                 seen += 1
                 self.assertIn(key, outside, f"{key}: x on a series whose pair is inside the band")
@@ -1444,7 +1445,7 @@ class TheBand(unittest.TestCase):
             doc = load(os.path.join(OUT, f"{g}.json"))
             rec = {r["r"]: r for r in checks_records() if r["group"] == g}
             for s in doc["series"]:
-                if s["r"] == "USA":
+                if s["r"] in ("USA", "IND"):
                     continue
                 pair = next((p for p in rec[s["r"]]["pairs"] if p["p"] == s["p"]), None)
                 if pair is None or pair["ratio"] is None or lo <= pair["ratio"] <= hi:
@@ -1514,7 +1515,7 @@ class TheRegistry(unittest.TestCase):
 
     def test_the_entry_of_the_file_is_in_the_registry_identical(self):
         # one entry for each reporter: Eurostat's first, the Census Bureau's after it (its own tests are in TheCensusRegistry)
-        self.assertEqual([x["id"] for x in self.entry], [MC.SOURCE_ID, "census-trade-monthly"])
+        self.assertEqual([x["id"] for x in self.entry], [MC.SOURCE_ID, "census-trade-monthly", MC.COMTRADE_SOURCE_ID])
         for x in self.entry:
             self.assertEqual([r for r in self.registry if r["id"] == x["id"]], [x])
         e = self.entry[0]
@@ -2570,7 +2571,7 @@ class TheCensusCodesAndUnits(unittest.TestCase):
 
     def test_the_reporters_published_are_a_choice_of_one_constant(self):
         self.assertIsInstance(MC.PUBLISHED_REPORTERS, tuple)
-        self.assertEqual(set(MC.PUBLISHED_REPORTERS), {"eurostat", "census"})
+        self.assertEqual(set(MC.PUBLISHED_REPORTERS), {"eurostat", "census", "comtrade"})
         for s in MC.PUBLISHED_REPORTERS:
             self.assertIn(s, MC.CODES)
 
@@ -3302,7 +3303,7 @@ class TheCensusDocuments(unittest.TestCase):
         i = leads.index("US Census Bureau, monthly files.")
         self.assertEqual(leads[i - 1], "Terms.")
         self.assertEqual(leads[i + 1:], ["The first load and the window.", "Revisions of the Census files.", "Volume units.", "Corn from the United States to Mexico.",
-                                         "The imports of the United States, and the lane with two reporters."])
+                                         "The imports of the United States, and the lane with two reporters.", "UN Comtrade, India."])
 
     def test_the_lead_says_the_fields_the_units_the_base_year_the_revision_the_table_and_the_terms(self):
         t = self.lead

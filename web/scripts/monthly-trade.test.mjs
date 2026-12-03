@@ -13,7 +13,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, ROWS_SHOWN, baseSum, blocReporters, changePct, coverText, enough, inUnit, last12, laneSeries, arrangeReadings, chartSpan, declaredBy, nullGaps, twoNote, monthAt, monthLabel, monthsWithout, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
-import { ESTIMATE, volumeLine, volumeNote, volumeTitle } from '../src/lib/monthlyTrade.ts';
+import { ESTIMATE, readByHand, volumeLine, volumeNote, volumeTitle } from '../src/lib/monthlyTrade.ts';
 import { fmtFlow, sig2 } from '../src/lib/figureText.ts';
 import { breaks } from './text-rules.mjs';
 
@@ -381,10 +381,10 @@ test('the lane page holds the block once, directly after the tiles, and imports 
 test('the source-line scan covers the block, and the block is in the registry\'s terms', () => {
   assert.match(read(here, 'source-lines.test.mjs'), /MonthlyTrade/);
   const registry = json(repo, 'data', 'sources.json');
-  const known = ['eurostat-comext', 'census-trade-monthly'];
+  const known = ['eurostat-comext', 'census-trade-monthly', 'comtrade-monthly'];
   for (const id of known) assert.ok(registry.find((s) => s.id === id), id);
   for (const g of index.groups) for (const r of files[g].reporters) assert.ok(known.includes(r.s), `${g} ${r.r}: ${r.s}`);
-  for (const g of index.groups) for (const r of files[g].reporters) assert.equal(r.s, r.r === 'USA' ? 'census-trade-monthly' : 'eurostat-comext', `${g} ${r.r}: the source follows the reporter`);
+  for (const g of index.groups) for (const r of files[g].reporters) assert.equal(r.s, r.r === 'USA' ? 'census-trade-monthly' : r.r === 'IND' ? 'comtrade-monthly' : 'eurostat-comext', `${g} ${r.r}: the source follows the reporter`);
 });
 
 test('the stylesheet uses the site\'s tokens: no font size or colour of its own but the tokens and the small print size of the other monthly blocks', () => {
@@ -580,12 +580,13 @@ test('the coverage line prints the file\'s cover as a percentage with one decima
     const c = rep.cover;
     const label = `the ${g} label`;
     const text = coverText(rep, label, f.unit);
-    const us = rep.r === 'USA';
+    const own = rep.r === 'USA' || rep.r === 'IND' ? rep.r : null;
+    const us = own !== null;
     const who = rep.f === 'M' ? 'importer' : 'exporter';
     assert.equal(
       text,
       us
-        ? `Pairs whose ${who} is the United States are ${(c.v * 100).toFixed(1)} % of the ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(c.tot)} ${f.unit} that CEPII BACI records for ${label} in ${c.y}. The table gives the declarations of the ${who}; it covers no other pair.`
+        ? `Pairs whose ${who} is ${own === 'IND' ? 'India' : 'the United States'} are ${(c.v * 100).toFixed(1)} % of the ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(c.tot)} ${f.unit} that CEPII BACI records for ${label} in ${c.y}. The table gives the declarations of the ${who}; it covers no other pair.`
         : `Pairs whose importer is a member state of the European Union and whose exporter is outside it are ${(c.v * 100).toFixed(1)} % of the ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(c.tot)} ${f.unit} that CEPII BACI records for ${label} in ${c.y}. The table gives the declarations of the importers; it covers no other pair.`,
       g,
     );
@@ -600,7 +601,7 @@ test('the coverage line prints the file\'s cover as a percentage with one decima
     let eu = 0;
     for (const row of pairs.rows) {
       total += row[at.kt];
-      if (us ? row[rep.f === 'M' ? at.d : at.o] === 'USA' : EU.has(row[at.d]) && !EU.has(row[at.o])) eu += row[at.kt];
+      if (us ? row[rep.f === 'M' ? at.d : at.o] === own : EU.has(row[at.d]) && !EU.has(row[at.o])) eu += row[at.kt];
     }
     assert.equal(c.y, pairs.y, `${g}: the year of the cover is the pairs file's`);
     assert.ok(Math.abs(c.v - eu / total) <= 0.0005 + 1e-9, `${g}: cover ${c.v} against ${eu / total}`);
@@ -899,9 +900,9 @@ for (const flow of ['X', 'M']) {
       const rep = usRep(f, flow);
       assert.deepEqual([rep.f, rep.s, rep.name], [flow, 'census-trade-monthly', 'United States']);
       for (const s of f.series.filter((x) => x.r === 'USA' && x.f === flow)) assert.equal(s.f, flow, `${g} ${s.p}`);
-      // the builder's order: the importers of Eurostat, then the exports of the United States, then its imports
-      const order = f.reporters.map((r) => (r.r === 'USA' ? `USA${r.f}` : 'EU'));
-      assert.deepEqual(order, [...order].sort((a, b) => ['EU', 'USAX', 'USAM'].indexOf(a) - ['EU', 'USAX', 'USAM'].indexOf(b)), `${g}: the order of the reporters`);
+      // the builder's order: the importers of Eurostat, then the exports of the United States, then its imports, then India's imports (UN Comtrade)
+      const order = f.reporters.map((r) => (r.r === 'USA' ? `USA${r.f}` : r.r === 'IND' ? 'IND' : 'EU'));
+      assert.deepEqual(order, [...order].sort((a, b) => ['EU', 'USAX', 'USAM', 'IND'].indexOf(a) - ['EU', 'USAX', 'USAM', 'IND'].indexOf(b)), `${g}: the order of the reporters`);
     }
   });
 
@@ -1015,8 +1016,8 @@ test('the block of a lane prints the disclaimer of Eurostat only under Eurostat\
 test('the chips of a commodity page are state of the component and the reporters of a group are the importers\' bloc and the exporter', () => {
   const both = index.groups.filter((g) => blocReporters(files[g]).length > 1);
   assert.ok(both.length > 0, 'a group has two reporters with a table');
-  // the order of the reporters: the bloc's imports, then the exports of the United States, then its imports
-  const order = ['European Union (27), imports', 'United States, exports', 'United States, imports'];
+  // the order of the reporters: the bloc's imports, then the exports of the United States, then its imports, then India's imports
+  const order = ['European Union (27), imports', 'United States, exports', 'United States, imports', 'India, imports'];
   for (const g of both) {
     const labels = blocReporters(files[g]).map(reporterLabel);
     assert.deepEqual(labels, order.filter((l) => labels.includes(l)), g);
@@ -1098,3 +1099,110 @@ test('the note of a block never says net mass of a figure that is a volume conve
   assert.match(twoNote(2024, true), /^Customs statistics of each country, in net mass, except where marked Atlas estimate \(a volume\), and all modes of transport\. Each country declares/);
   assert.deepEqual(breaks(twoNote('base', true), { digits: true }), []);
 });
+
+// ---------------------------------------------------------------- UN Comtrade, India: read by hand, the atlas's own sums
+// The cache of the reading (pipeline/cache/monthly_comtrade.csv.gz: whole kilograms of net weight by group, month and partner) gives every series of India again, and nothing
+// here counts a group, a partner or a month: they come from the files.
+const comtradeCache = (() => {
+  const out = {};
+  const lines = zlib.gunzipSync(fs.readFileSync(path.join(repo, 'pipeline', 'cache', 'monthly_comtrade.csv.gz'))).toString('utf8').split('\n').filter(Boolean);
+  assert.equal(lines[0], 'm,r,f,group,p,kg');
+  for (const l of lines.slice(1)) {
+    const [m, r, f, group, p, kg] = l.split(',');
+    assert.equal(r, 'IND');
+    assert.equal(f, 'M');
+    ((out[group] ??= {})[p] ??= {})[m] = Number(kg);
+  }
+  return out;
+})();
+const comtradeMeta = json(repo, 'pipeline', 'cache', 'monthly_comtrade_meta.json');
+const indFiles = index.groups.filter((g) => files[g].reporters.some((r) => r.r === 'IND'));
+const indRep = (f) => f.reporters.find((r) => r.r === 'IND');
+
+test('India is the importer of some group files: UN Comtrade is its source, it was read by hand on a day the file gives, and Eurostat\'s disclaimer is not printed under it', () => {
+  assert.ok(indFiles.length > 0);
+  for (const g of indFiles) {
+    const rep = indRep(files[g]);
+    assert.deepEqual([rep.f, rep.s, rep.name, rep.hand], ['M', 'comtrade-monthly', 'India', true], g);
+    assert.match(rep.read, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(rep.read, comtradeMeta.groups[g].read, `${g}: the day is the cache's`);
+    assert.deepEqual(rep.codes, comtradeMeta.groups[g].codes, `${g}: the codes asked for are the cache's`);
+    assert.equal(rep.cover.y, files[g].base);
+    assert.equal(disclaimerFor(rep.s), null, 'the disclaimer belongs to Eurostat');
+    // nothing but India's reporter says it was read by hand, and nothing is scheduled
+    for (const o of files[g].reporters.filter((r) => r.r !== 'IND')) assert.equal(o.hand, undefined, `${g} ${o.r}`);
+  }
+  assert.deepEqual([...indFiles].sort(), Object.keys(comtradeMeta.groups).filter((g) => files[g]?.reporters.some((r) => r.r === 'IND')).sort());
+});
+
+test('every series of India is recomputed from the cache in thousand tonnes with the decimals of the file, and is a lane that ends in India or a partner of its table', () => {
+  let checked = 0;
+  for (const g of indFiles) {
+    const f = files[g];
+    const rep = indRep(f);
+    const lane = laneFiles[g];
+    const ends = new Set(lane.lanes.filter((l) => (l.set === 'main' || l.set === 'history') && l.d === 'IND' && l.o !== 'IND').map((l) => l.o));
+    const mine = f.series.filter((x) => x.r === 'IND');
+    assert.ok(mine.length > 0, g);
+    for (const s of mine) {
+      assert.equal(s.f, 'M', `${g} ${s.p}: India's series are imports`);
+      const by = comtradeCache[g]?.[s.p] ?? {};
+      const months = monthsFrom(f.from, s.v.length);
+      const unit = 10 ** (6 - f.dec);
+      months.forEach((m, i) => {
+        const want = by[m] > 0 ? Math.floor((by[m] + unit / 2) / unit) / 10 ** f.dec : null;
+        assert.equal(s.v[i], want, `${g} ${s.p} ${m}`);
+      });
+      assert.ok(isNum(s.v[s.v.length - 1]), `${g} ${s.p}: trailing months with no figure are cut`);
+      assert.ok(s.v.filter(isNum).length >= 3, `${g} ${s.p}: a series with fewer than three months is not written`);
+      assert.equal(monthsFrom(f.from, s.v.length).at(-1) <= rep.to, true, `${g} ${s.p}: no month past the reporter's own`);
+      checked++;
+    }
+    // every lane that ends in India with a series in the cache of three months has one in the file
+    for (const o of ends) if (Object.keys(comtradeCache[g]?.[o] ?? {}).length >= 3) assert.ok(mine.some((x) => x.p === o), `${g}: the lane ${o} to India has a series`);
+    // a partner that is no lane is one of the twelve largest of the last twelve months
+    assert.ok(mine.filter((x) => !ends.has(x.p)).length <= 12, g);
+  }
+  assert.ok(checked > 0);
+});
+
+test('the source line of a reading by hand says when it was read and what the figures are, and the other readings keep their line', () => {
+  assert.equal(readByHand('2026-12-03'), 'read by hand on 3 Dec 2026');
+  assert.equal(readByHand(undefined), 'read by hand');
+  assert.equal(readByHand('soon'), 'read by hand');
+  assert.match(component, /if \(rep\.hand\) return \[`\$\{label\}, imports by country of origin`, readByHand\(rep\.read\), `net weight of the declarations of \$\{rep\.name \?\? countryName\(rep\.r\)\}, summed by the atlas`, stale\]/);
+  // the line of a reading that nobody refreshes never says "accessed": it says by whom and on which day
+  assert.match(component, /readText\(rep\.read\), stale\]\.filter\(Boolean\)/, 'the other readings keep "accessed"');
+  assert.match(read(web, 'src', 'components', 'ui.tsx'), /'comtrade-monthly': 'UN Comtrade',/);
+});
+
+test('the coverage line names India and its declarations, and the pairs file gives the same cover', () => {
+  for (const g of indFiles) {
+    const rep = indRep(files[g]);
+    const text = coverText(rep, `the ${g} label`, files[g].unit);
+    assert.match(text, /^Pairs whose importer is India are \d+\.\d %/);
+    assert.match(text, /The table gives the declarations of the importer; it covers no other pair\.$/);
+    const pairs = json(repo, 'data', 'freight', 'pairs', `${g}.json`);
+    const at = Object.fromEntries(pairs.cols.map((n, i) => [n, i]));
+    let total = 0;
+    let ind = 0;
+    for (const r of pairs.rows) {
+      total += r[at.kt];
+      if (r[at.d] === 'IND') ind += r[at.kt];
+    }
+    assert.ok(Math.abs(rep.cover.v - ind / total) <= 0.0005 + 1e-9, `${g}: cover ${rep.cover.v} against ${ind / total}`);
+  }
+});
+
+test('the cache of the reading is the atlas\'s own sums: under 20,000 rows, no record as received, no value in dollars, and the meta says it was read by hand', () => {
+  const n = Object.values(comtradeCache).reduce((a, g) => a + Object.values(g).reduce((b, p) => b + Object.keys(p).length, 0), 0);
+  assert.ok(n > 0 && n < 20000, `${n} rows`);
+  const head = zlib.gunzipSync(fs.readFileSync(path.join(repo, 'pipeline', 'cache', 'monthly_comtrade.csv.gz'))).toString('utf8').split('\n')[0];
+  assert.ok(!/usd|value|cif|fob|qty/i.test(head), head);
+  assert.equal(comtradeMeta.by, 'hand');
+  assert.equal(comtradeMeta.reporter.iso3, 'IND');
+  assert.match(comtradeMeta.window_from, /^\d{4}-01$/, 'the window opens in January');
+  for (const g of indFiles) assert.equal(files[g].from, comtradeMeta.window_from, `${g}: the file starts where the reading starts`);
+  assert.equal(comtradeMeta.filters.honoured, true);
+});
+

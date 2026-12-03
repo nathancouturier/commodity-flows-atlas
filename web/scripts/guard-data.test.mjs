@@ -422,9 +422,9 @@ ok('every series of the tracked monthly files that is not a bloc series is a lan
     const mine = JSON.parse(text).series.filter((x) => x.r !== 'EU27');
     assert.ok(mine.length > 0, g);
     assert.ok(mine.some((x) => lanes.has(key(x))), g);
-    // a member state's series is a lane; the United States also has the twelve largest destinations of its table, which need not be a lane and are not held
-    assert.ok(mine.filter((x) => x.r !== 'USA').every((x) => lanes.has(key(x))), `${g}: a series that no lane of the lane file stands behind`);
-    tableOnly += mine.filter((x) => x.r === 'USA' && !lanes.has(key(x))).length;
+    // a member state's series is a lane; the United States and India also have the twelve largest partners of their tables, which need not be a lane and are not held
+    assert.ok(mine.filter((x) => x.r !== 'USA' && x.r !== 'IND').every((x) => lanes.has(key(x))), `${g}: a series that no lane of the lane file stands behind`);
+    tableOnly += mine.filter((x) => (x.r === 'USA' || x.r === 'IND') && !lanes.has(key(x))).length;
     assert.deepEqual(compareFile(`freight/lanes-monthly/${g}.json`, text, text, new Map(), lanes), [], g);
   }
   assert.ok(tableOnly > 0, 'some destination of the table of the United States is not a lane');

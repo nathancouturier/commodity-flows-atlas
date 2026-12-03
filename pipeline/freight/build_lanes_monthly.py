@@ -50,6 +50,12 @@ the group has no density has no figure for the group, and is counted in the comp
 reporter `est: true` and `how` (the factor in words): the figure is an estimate of the atlas, not a conversion. The band of the Census is the one of the
 groups read in a mass unit; a converted group is tested against it and, outside it, must carry a reason in monthly_codes.EXCEPTIONS.
 
+India's imports are read from UN Comtrade by hand (pipeline/trade/fetch_comtrade.py; nothing is scheduled): the cache pipeline/cache/monthly_comtrade.csv.gz holds the
+atlas's own sums (whole kilograms by group, month and partner). A lane that ends in India gets a series {r: IND, f: M, p: the origin}, and the reporter carries `hand: true` and
+`read`, the day of the reading. Its window starts in the base year, so the base-year sum is the twelve months of the series (each must have a figure); the comparison with the raw
+CEPII BACI sum of the same side has a band of its own, derived from India's own pairs, under "comtrade" in monthly_trade_checks.json; the groups of the scope not read yet are listed there.
+monthly_codes.PUBLISHED_REPORTERS decides whether India's series are written into the files.
+
 The base year of the files is the lane file's: this builder runs in the same sitting as build_lanes.py when CEPII BACI moves
 (docs/UPDATING.md), and web/scripts/validate-freight.mjs fails a commit that forgets it.
 """
@@ -69,6 +75,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import census_countries as CC  # noqa: E402
 import fetch_census_monthly as FM  # noqa: E402  (only read_cache: no request is made here)
 import fetch_comext as FC  # noqa: E402  (only read_cache: no request is made here)
+import fetch_comtrade as FT  # noqa: E402  (only read_cache: no request is made here)
 import monthly_codes as MC  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -77,6 +84,9 @@ CENSUS = "census"                      # the source of the exports of the United
 CENSUS_IMPORTS = "census-imports"      # the source of the imports of the United States in monthly_codes.EXCEPTIONS (its band is its own)
 CENSUS_SOURCE_ID = "census-trade-monthly"
 CENSUS_NAME = "United States"
+COMTRADE = "comtrade"                  # the source of India's imports in monthly_codes (CODES, EXCEPTIONS, PUBLISHED_REPORTERS)
+COMTRADE_SOURCE_ID = "comtrade-monthly"
+COMTRADE_NAME = "India"
 MIN_FIGURES = 3        # a series with fewer months with a figure is not written
 BLOC_PARTNERS = 12     # origins kept for the bloc, by their last-twelve-months total
 PAIR_KT = 500          # the pairs of the comparison with CEPII BACI: those of at least this many kt a year
@@ -393,16 +403,16 @@ def census_not_ready(cache, rows, g, base, flow="X", volume=False):
     return None
 
 
-def census_cover(pairs_doc, lane_doc, flow="X"):
-    """The share of the group's recorded tonnes of the base year whose exporter (flow X) or importer (flow M) is the United States, and the group's
-    total in the lane file's unit."""
+def census_cover(pairs_doc, lane_doc, flow="X", country=MC.US):
+    """The share of the group's recorded tonnes of the base year whose exporter (flow X) or importer (flow M) is the United States (``country``: or
+    India), and the group's total in the lane file's unit."""
     ix = {c: i for i, c in enumerate(pairs_doc["cols"])}
     total = us = 0
     end = "o" if flow == "X" else "d"
     for row in pairs_doc["rows"]:
         kt = row[ix["kt"]]
         total += kt
-        if row[ix[end]] == MC.US:
+        if row[ix[end]] == country:
             us += kt
     tot = round(total / 1000, 1) if lane_doc["unit"] == "Mt" else int(round(total))
     return {"v": round(us / total, 3) if total else None, "y": lane_doc["y"], "tot": tot}
@@ -555,6 +565,110 @@ def census_skeleton(g, lane_doc, cfrom):
             "base": lane_doc["y"], "to": cfrom, "reporters": [], "series": []}
 
 
+# ------------------------------------------------------------------------------------------------------------------ India
+# India's imports as UN Comtrade has them (pipeline/cache/monthly_comtrade.csv.gz: whole kilograms of net weight by group, month and partner, summed over
+# the group's codes by the reader, which is run by hand). A lane that ends in India gets a series {r: IND, f: M, p: the origin}; the window starts in the
+# base year, so the base-year sum is the twelve months of the series themselves (no `b`). The reporter carries `hand: true` and the date of the reading.
+def comtrade_rows_by_group(cache):
+    """{group: [(month, partner ISO3, kg)]} of the cache, read once."""
+    out = {}
+    for (m, g, p), kg in cache.rows.items():
+        out.setdefault(g, []).append((m, p, kg))
+    return out
+
+
+def comtrade_matrix(rows, first):
+    """For one group: ({partner ISO3: {month index from ``first``: kg}}, the index of the latest month)."""
+    vals, last = {}, -1
+    for m, p, kg in rows:
+        i = month_index(m, first)
+        if i < 0 or kg <= 0:
+            continue
+        d = vals.setdefault(p, {})
+        d[i] = d.get(i, 0) + kg
+        last = max(last, i)
+    return vals, last
+
+
+def comtrade_not_ready(cache, rows, g, base):
+    """Why a group of the scope cannot be built from the cache, or None: no row at all (not read yet), or no month of the base year."""
+    if not rows:
+        return "not read yet: the cache of the reading by hand holds none of its codes"
+    if not any(m.startswith(str(base)) for m, _, _ in rows):
+        return f"the cache holds no month of the base year {base}"
+    return None
+
+
+def comtrade_checks_for(g, vals, baci, first, base):
+    """The record of monthly_trade_checks.json for India as the importer of one group, and {partner: the ratio of that pair, unrounded}: the base year as
+    India declared it (the twelve months, each with a figure) over the raw CEPII BACI sum of the same side."""
+    side = {}
+    for (grp, o, d), t in baci.items():
+        if grp == g and d == MC.IND and o != MC.IND:
+            side[o] = side.get(o, 0.0) + t / 1000.0
+    declared = base_sum(vals, sorted(vals), first, base)
+    declared_kt = None if declared is None else declared / 1e6
+    baci_kt = sum(side.values())
+    rec = {"group": g, "r": MC.IND, "f": "M", "base": base, "declared_kt": None if declared_kt is None else round(declared_kt, 1),
+           "baci_kt": round(baci_kt, 1), "ratio": None if declared_kt is None or not baci_kt else round(declared_kt / baci_kt, 3), "pairs": []}
+    exact = {}
+    for o in sorted(side, key=lambda k: (-side[k], k)):
+        if side[o] < PAIR_KT:
+            break
+        dp = base_sum(vals, [o], first, base)
+        dk = None if dp is None else dp / 1e6
+        rec["pairs"].append({"p": o, "declared_kt": None if dk is None else round(dk, 1), "baci_kt": round(side[o], 1),
+                             "ratio": None if dk is None else round(dk / side[o], 3)})
+        if dk is not None:
+            exact[o] = dk / side[o]
+    return rec, exact
+
+
+def add_comtrade(doc, g, lane_doc, pairs_doc, cache, rows, xs):
+    """Add India as the importer of a group to its file (``doc``: the file of the other reporters, or the skeleton of a group that has none): the reporter, and
+    a series for each origin of a lane (main or history) that ends in India and for each of the twelve largest by the last twelve months. ``xs`` is
+    {origin: x} for the pairs outside the band of India's own pairs."""
+    first = doc["from"]
+    cfrom = cache.meta["window_from"]
+    dec = doc["dec"]
+    vals, last = comtrade_matrix(rows, first)
+    lanes = sorted({l["o"] for l in lane_doc["lanes"] if l.get("set") in ("main", "history") and l["d"] == MC.IND and l["o"] != MC.IND})
+    lo = max(0, last - MONTHS + 1)
+    ranked = sorted(vals, key=lambda p: (-sum(kg for i, kg in vals[p].items() if lo <= i <= last), p))[:BLOC_PARTNERS]
+    series, reporter_to = [], -1
+    for p in lanes + [p for p in ranked if p not in lanes]:
+        by_month = vals.get(p)
+        if not by_month or len(by_month) < MIN_FIGURES:
+            continue
+        v = [None] * (max(by_month) + 1)
+        for i, kg in by_month.items():
+            v[i] = kg_value(kg, dec)
+        s = {"r": MC.IND, "f": "M", "p": p, "v": v}
+        if p in xs:
+            s["x"] = xs[p]
+        series.append(s)
+        reporter_to = max(reporter_to, max(by_month))
+    if not series:
+        return doc
+    to = month_name(first, reporter_to)
+    info = cache.meta["groups"][g]
+    rep = {"r": MC.IND, "f": "M", "s": COMTRADE_SOURCE_ID, "name": COMTRADE_NAME}
+    if cfrom != first:
+        rep["from"] = cfrom
+    rep["to"] = to
+    rep["codes"] = list(info["codes"])
+    rep["hand"] = True
+    released = (cache.meta.get("released") or {}).get(to.replace("-", ""))
+    if released:
+        rep["upd"] = released[:10]
+    rep["read"] = info["read"]
+    rep["cover"] = census_cover(pairs_doc, lane_doc, "M", MC.IND)
+    doc["reporters"].append(rep)
+    doc["series"].extend(series)
+    doc["to"] = max(doc["to"], to)
+    return doc
+
+
 def build(root=ROOT):
     """{"files": {name: text}, "checks": text} for the tree under ``root``."""
     cache = FC.read_cache(rel(root, "pipeline", "cache", "monthly_comext.csv.gz"), rel(root, "pipeline", "cache", "monthly_comext_meta.json"))
@@ -565,7 +679,10 @@ def build(root=ROOT):
     vscope = MC.census_volume_scope(root) if ccache.vol else {"in": {}, "out": {}}
     cscope = {"in": {**cscope["in"], **vscope["in"]}, "out": {g: why for g, why in {**cscope["out"], **vscope["out"]}.items() if g not in vscope["in"]}}
     iscope = MC.census_scope(root, "M") if ccache.imports else {"in": {}, "out": {}}
-    lane_docs = {g: load_json(rel(root, "data", "freight", "lanes", f"{g}.json")) for g in sorted(set(scope["in"]) | set(cscope["in"]) | set(iscope["in"]))}
+    tcache = FT.read_cache(rel(root, "pipeline", "cache", "monthly_comtrade.csv.gz"), rel(root, "pipeline", "cache", "monthly_comtrade_meta.json"))
+    tscope = MC.comtrade_scope(root, energy_first=False) if tcache.rows else {"in": {}, "out": {}, "first": []}
+    lane_docs = {g: load_json(rel(root, "data", "freight", "lanes", f"{g}.json"))
+                 for g in sorted(set(scope["in"]) | set(cscope["in"]) | set(iscope["in"]) | set(tscope["in"]))}
     dropped = dict(scope["out"])
     groups = []
     for g in sorted(scope["in"]):
@@ -591,7 +708,18 @@ def build(root=ROOT):
             else:
                 built.append(g)
         flows[flow] = {"rows": rows_by, "dropped": dropped_f, "groups": built, "converted": converted}
-    base = {g: lane_docs[g]["y"] for g in set(groups) | set(flows["X"]["groups"]) | set(flows["M"]["groups"])}
+    trows = comtrade_rows_by_group(tcache)
+    tdropped = dict(tscope["out"])
+    tgroups = []
+    for g in sorted(tscope["in"]):
+        why = comtrade_not_ready(tcache, trows.get(g, []), g, lane_docs[g]["y"])
+        if why:
+            tdropped[g] = why
+        else:
+            tgroups.append(g)
+    for g in sorted(set(trows) - set(tscope["in"])):
+        tdropped.setdefault(g, "the cache holds the group, which is outside the scope")
+    base = {g: lane_docs[g]["y"] for g in set(groups) | set(flows["X"]["groups"]) | set(flows["M"]["groups"]) | set(tgroups)}
     baci = baci_sums(rel(root, "pipeline", "cache", "baci_flows.csv.gz"), set(base), base) if base else {}
     records, exact = [], {}
     for g in groups:
@@ -613,9 +741,20 @@ def build(root=ROOT):
             f["exact"].update({(g, p): v for p, v in ex.items()})
         f["band"] = band_of(f["records"], source, MC.US, basis=[r for r in f["records"] if r["group"] not in f["converted"]])
         f["outside"] = {(p["group"], p["p"]) for p in f["band"]["pairs_outside"]}
+    trecords, texact = [], {}
+    for g in tgroups:
+        vals, _ = comtrade_matrix(trows[g], tcache.meta["window_from"])
+        rec, ex = comtrade_checks_for(g, vals, baci, tcache.meta["window_from"], base[g])
+        trecords.append(rec)
+        texact.update({(g, p): v for p, v in ex.items()})
+    tband = band_of(trecords, COMTRADE, MC.IND)
+    toutside = {(p["group"], p["p"]) for p in tband["pairs_outside"]}
     published = CENSUS in MC.PUBLISHED_REPORTERS
+    tpublished = COMTRADE in MC.PUBLISHED_REPORTERS
     files = {}
     on = (set(flows["X"]["groups"]) | set(flows["M"]["groups"])) if published else set()
+    if tpublished:
+        on |= set(tgroups)
     for g in sorted(set(groups) | on):
         pairs_doc = load_json(rel(root, "data", "freight", "pairs", f"{g}.json"))
         if g in groups:
@@ -628,6 +767,9 @@ def build(root=ROOT):
             if published and g in f["groups"]:
                 cxs = {p: round(v, 2) for (grp, p), v in f["exact"].items() if grp == g and (grp, p) in f["outside"] and v > 0}
                 doc = add_census(doc, g, lane_docs[g], pairs_doc, ccache, f["rows"][g], iso, cxs, flow, volume=f["converted"].get(g))
+        if tpublished and g in tgroups:
+            txs = {p: round(v, 2) for (grp, p), v in texact.items() if grp == g and (grp, p) in toutside and v > 0}
+            doc = add_comtrade(doc, g, lane_docs[g], pairs_doc, tcache, trows[g], txs)
         if doc["series"]:
             files[f"{g}.json"] = dump(doc)
     names = sorted(n[:-5] for n in files)
@@ -644,20 +786,26 @@ def build(root=ROOT):
             part["volume"] = {g: f["converted"][g] for g in sorted(f["converted"])}
         return part if rows else None
 
+    comtrade = None
+    if tcache.rows:
+        comtrade = {"from": tcache.meta["window_from"], "published": tpublished, "by": tcache.meta.get("by"),
+                    "scope": {"min_lanes": MC.MIN_LANES_IND, "built": tgroups, "dropped": [{"group": g, "reason": tdropped[g]} for g in sorted(tdropped)]},
+                    "band": tband}
     return {"files": files, "checks": dump_checks(checks, records, census_part("X", ccache.rows), flows["X"]["records"],
-                                                  census_part("M", ccache.imports), flows["M"]["records"])}
+                                                  census_part("M", ccache.imports), flows["M"]["records"], comtrade, trecords)}
 
 
-def dump_checks(head, records, census=None, census_records=(), imports=None, import_records=()):
+def dump_checks(head, records, census=None, census_records=(), imports=None, import_records=(), comtrade=None, comtrade_records=()):
     """The comparison file: the head as compact JSON, one line for each record (the file is read by people and by git). The Census part, when
-    there is one, follows with its own head and records (the exports of the United States under "census", its imports under "census_imports")."""
+    there is one, follows with its own head and records (the exports of the United States under "census", its imports under "census_imports"), then India's
+    under "comtrade"."""
     lines = ["{"]
     for k, v in head.items():
         lines.append(f'{json.dumps(k)}: {dump(v)},')
     lines.append('"records": [')
     lines.append(",\n".join(dump(r) for r in records))
     lines.append("]")
-    for key, part, recs in (("census", census, census_records), ("census_imports", imports, import_records)):
+    for key, part, recs in (("census", census, census_records), ("census_imports", imports, import_records), ("comtrade", comtrade, comtrade_records)):
         if part is None:
             continue
         lines[-1] += ","

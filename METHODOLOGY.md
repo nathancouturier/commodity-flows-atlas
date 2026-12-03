@@ -487,6 +487,43 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   declaration, the United States' as the importer, and is drawn as one-reporter lanes are. The files of the two flows can stop at different months; each series
   ends where its own file does, and the job names the older of the two latest months as the latest month of the source. This reading is a choice made without the
   owner, listed in PROGRESS.md.
+- **UN Comtrade, India.** India is a reporter of the layer as the importer, read from UN Comtrade (monthly, HS, reporter 699, imports) and not from a file that
+  anything refreshes: the owner created a free UN Comtrade account, its key is a network secret of the owner's cloud environment that the environment's proxy adds
+  to the requests, and no script, file, log or command of the repository holds, reads or prints it (a test searches the repository and the caches for it). A job on
+  GitHub has no such key, so **nothing is scheduled**: `pipeline/trade/fetch_comtrade.py` refuses to run without `--by-hand` and refuses to run when `GITHUB_ACTIONS`
+  is set, makes a capped number of requests in a sitting (`MAX_REQUESTS` in the reader, which `--max-requests` can lower and never raise), one at a time and at least ten seconds apart, and stops at the first refusal (401, 403, 429) or answer that is not
+  JSON. A run on a machine whose network adds no key is refused by the service at its first request and stops there with a message. The page says so on every
+  India block: the source line reads "read by hand on" and the day of the reading, and the About window's Data freshness tab shows nothing for it. **What is
+  read.** The address asks for India's monthly imports of one code, all partners, twelve months at a time, with `partner2Code=0`, `motCode=0` and `customsCode=C00`
+  (the total over countries of consignment, over every mode of transport and over every customs procedure); the first answer of a sitting shows whether the
+  three filters and the window of twelve months are honoured, the reader keeps only the rows that pass the three filters whatever the service did, and the
+  answer's own fields are the definition of a partner: `partnerCode` is the number of the partner, which the atlas turns into an ISO3 code through the table of
+  CEPII BACI (`pipeline/cache/baci_country_codes.csv`) because the answer leaves `partnerISO` empty when no partner is asked for. The sample answer of one
+  request that named a partner showed `partner2` giving countries of consignment: the atlas keeps the row whose `partner2Code` is 0, the World total, and never adds
+  the rows of the countries of consignment to it. What is kept is the net weight (`netWgt`, in kilograms: never `qty`, whose unit varies, and nothing of the values
+  in dollars), summed over the codes of a group by month and partner; a row whose net weight Comtrade marks as estimated (`isNetWgtEstimated`) is kept and counted by
+  month in the meta of the cache, and a row with no net weight is no figure. An area that no country or place of the atlas carries ("Other Asia, nes"), India as its own
+  partner and the World are dropped and listed with their weight in the meta. The codes are those of the Eurostat reading (the four-digit heading, asked once more, where a six-digit
+  code answers with no value in the base year and the heading holds nothing outside the group), a group is written only when each of its codes was read and has a value in the base year, and the cache,
+  `pipeline/cache/monthly_comtrade.csv.gz` with its `monthly_comtrade_meta.json`, holds the atlas's own sums only (whole kilograms by group, month and partner,
+  fewer than 20,000 rows in all, a test fails above that), never a record as received; the answers as received stay under `raw/comtrade-monthly/`, which git ignores.
+  **The series.** A lane that ends in India has a series {India, imports, origin} in thousand tonnes (kilograms over a million), and so do the twelve largest origins
+  of the group by the last twelve months; the window starts with the first month of the base year, so the base year of a series is its own twelve months. The groups read are the
+  output of a rule on the lane files: at least three main lanes that end in India, the energy groups first (the groups of one code first, so that a filter or a window that
+  the service does not honour shows after three requests); the others only in a later sitting. **The comparison.** The base year as India declared it, when each of its
+  twelve months has a figure, is compared with the raw yearly CEPII BACI sum of the same side, with a band of its own derived from the ratios of India's own pairs,
+  never the bands of Eurostat or of the Census; a group outside it carries a named reason in `monthly_codes.EXCEPTIONS` under the source `comtrade`, which states what
+  was read and does not establish why. Many pairs sit at a ratio of one; the atlas does not establish why. The comparison file `pipeline/cache/monthly_trade_checks.json`
+  holds the figures under `comtrade`; none is typed here. **What it does not cover.** China publishes no month after the end of the base year in UN Comtrade (the availability list of
+  reporter 156 ends there), so no lane to China has a block; Japan, Korea, Canada, Australia and the other importers are not read. **The lag.** The latest month on
+  the site is the one of the last reading by hand, and the list of availability gives the day each month was released (the release comes about two months after the month). The block draws India's imports as one declaration, as a lane that ends in
+  the United States does, with the source line "Source: UN Comtrade", the month, the day it was read by hand and "net weight of the declarations of India, summed by
+  the atlas"; Eurostat's disclaimer stands under Eurostat's figures only. **Terms.** The registry entry `comtrade-monthly` quotes the pages of UN Comtrade (the page on
+  re-dissemination and the page "Read me first") with the day they were read, says that the licence agreement itself was not read (it answered 403) and that the pages
+  on the subscription plans answered 500, and is "not settled" (terms to be confirmed): no file, no download and no CSV of these figures is offered. The atlas reads the page's
+  sentence on "limited amounts of UN Comtrade data in a few tables, graphs, visualization" as covering a chart and a short table on a lane page; that reading is the atlas's,
+  not UN Comtrade's, and the page gives an address for inquiries about re-dissemination, to which the owner may write for an answer in writing. This reading is a choice made
+  without the owner, listed in PROGRESS.md.
 
 ## 2. Seaborne or overland
 

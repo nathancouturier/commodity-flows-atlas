@@ -666,10 +666,10 @@ class TheSeriesThatEndInTheUnitedStates(unittest.TestCase):
                 self.assertEqual(rep["from"], self.cache.meta["window_from"])
 
     def test_the_reporters_of_a_file_come_in_the_order_of_eurostat_then_the_exports_then_the_imports_of_the_united_states(self):
-        rank = {"EU": 0, "USAX": 1, "USAM": 2}
+        rank = {"EU": 0, "USAX": 1, "USAM": 2, "IND": 3}   # India, read from UN Comtrade, comes after the United States
         both = 0
         for g, doc in self.files.items():
-            order = [rank["USA" + r["f"]] if r["r"] == "USA" else rank["EU"] for r in doc["reporters"]]
+            order = [rank["USA" + r["f"]] if r["r"] == "USA" else rank["IND"] if r["r"] == "IND" else rank["EU"] for r in doc["reporters"]]
             self.assertEqual(order, sorted(order), g)
             both += len({r["f"] for r in doc["reporters"] if r["r"] == "USA"}) == 2
         self.assertGreater(both, 0, "some group has the United States as exporter and as importer")
@@ -851,7 +851,7 @@ class TheBuilderForTheImports(unittest.TestCase):
             self.assertEqual([s for s in doc["series"] if s["r"] == "USA"], [], name)
             self.assertEqual([r for r in doc["reporters"] if r["r"] == "USA"], [], name)
             published = load(os.path.join(OUT, name))
-            self.assertEqual(doc["series"], [s for s in published["series"] if s["r"] != "USA"], name)
+            self.assertEqual(doc["series"], [s for s in published["series"] if s["r"] not in ("USA", "IND")], name)
         self.assertFalse(json.loads(built["checks"])["census_imports"]["published"])
 
     def test_the_part_of_the_imports_in_the_comparison_file_follows_the_part_of_the_exports_and_is_valid_json(self):

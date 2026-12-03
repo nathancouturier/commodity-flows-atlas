@@ -1545,6 +1545,8 @@ export interface MonthlyReporter {
   read?: string;
   /** the share (0..1) of the group's base-year tonnes of CEPII BACI that the reporter covers, and the total (`tot`, in the file's unit) */
   cover?: { v: number; y: number; tot: number };
+  /** the reporter's figures were read by hand (nothing is scheduled), on the date `read`: UN Comtrade's India */
+  hand?: boolean;
   /** the reporter's figures are volumes converted to tonnes by the atlas (an Atlas estimate), and `how`: the factor in words */
   est?: boolean;
   how?: string;

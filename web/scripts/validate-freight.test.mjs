@@ -804,6 +804,28 @@ rejects('a stale month after the reporter\'s last', withUnitedStates((m) => (m.r
 rejects('a stale date that is not a day', withUnitedStates((m) => (m.reporters[2].stale = { '2024-04': 'July' })), 'stale 2024-04 date "July" is not an ISO date');
 rejects('an exporter whose series says an import', withUnitedStates((m) => (m.series[m.series.length - 1].f = 'M')), 'f "M" is not the flow of its reporter');
 
+// the imports of India: UN Comtrade's figures, read by hand (nothing is scheduled), so the reporter says it was read by hand and on which day
+const withIndia = (mutate) =>
+  withMonthly((m) => {
+    m.reporters.push({ r: 'IND', f: 'M', s: 'comtrade-monthly', name: 'India', to: '2024-05', codes: ['270900'], hand: true, upd: '2024-04-30', read: '2024-06-15', cover: { v: 0.1, y: 2024, tot: 1.2 } });
+    m.series.push({ r: 'IND', f: 'M', p: 'AUS', v: [4, 5, 5, 6.5, 7] });
+    mutate?.(m);
+  }, (d) => {
+    d.sources.push({ id: 'comtrade-monthly' });
+    d.countries.push({ c: 'IND' });
+  });
+test('India as the importer, read by hand from UN Comtrade, passes', () => {
+  assert.deepEqual(run(withIndia()).errors, []);
+});
+rejects('India read from Eurostat', withIndia((m) => (m.reporters[2].s = 'eurostat-comext')), 'is not the source of this reporter');
+rejects('a member state read from UN Comtrade', withIndia((m) => (m.reporters[1].s = 'comtrade-monthly')), 'is not the source of this reporter');
+rejects('India that does not say it was read by hand', withIndia((m) => delete m.reporters[2].hand), 'says so with hand true');
+rejects('a member state that says it was read by hand', withIndia((m) => (m.reporters[1].hand = true)), 'says so with hand true');
+rejects('a reading by hand with no day', withIndia((m) => delete m.reporters[2].read), 'names the day it was read');
+rejects('a reading by hand with a day that is not one', withIndia((m) => (m.reporters[2].read = '2024-13-45')), 'names the day it was read');
+rejects('India as its own partner', withIndia((m) => (m.series[m.series.length - 1].p = 'IND')), 'a country is not its own partner');
+rejects('India with no series', withIndia((m) => m.series.pop()), 'IND: no series');
+
 // a volume converted to tonnes by the atlas: the reporter says so (est, how) and each of its series says the unit it was converted from (conv)
 const estimated = (mutate) => withUnitedStates((m) => {
   m.reporters[2].est = true;

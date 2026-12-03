@@ -162,6 +162,10 @@ _ABOVE = ("the exporter's declarations of the group sum to more than the upper l
           "the atlas does not establish why")
 _ABOVE_M = ("the United States' declarations as importer of the group sum to more than the upper limit of the band times the yearly CEPII BACI figure of the same "
             "pairs; the atlas does not establish why")
+_BELOW_IND = ("India's declarations as importer of the group sum to less than the lower limit of the band times the yearly CEPII BACI figure of the same "
+              "pairs; the atlas does not establish why")
+_ABOVE_IND = ("India's declarations as importer of the group sum to more than the upper limit of the band times the yearly CEPII BACI figure of the same "
+              "pairs; the atlas does not establish why")
 EXCEPTIONS = {
     ("eurostat", "group", "lng"): _BELOW + ". Some of the importers asked for declare no net mass for any month of the base year (their records in monthly_trade_checks.json have no sum)",
     ("eurostat", "group", "coke"): _BELOW,
@@ -174,6 +178,9 @@ EXCEPTIONS = {
     ("census-imports", "group", "silico-manganese"): _ABOVE_M,
     ("census-imports", "group", "tin-metal"): _ABOVE_M,
     ("census-imports", "group", "zinc-metal"): _ABOVE_M,
+    ("comtrade", "group", "coal"): _BELOW_IND,
+    ("comtrade", "group", "lng"): _ABOVE_IND,
+    ("comtrade", "group", "refined-products"): _BELOW_IND,
 }
 
 # ------------------------------------------------------------------------------------------------------------------ reporters
@@ -293,7 +300,7 @@ def partner_codes(iso3, a2=None):
 #     is pipeline/cache/census_schedule_b.csv, written by `fetch_census_monthly.py --write-reference` from the file CONCORD.txt of a monthly
 #     ZIP, with the file it came from in pipeline/cache/census_reference_meta.json: nothing of it is typed here.
 #   * UNIT["census"]: kilograms in one unit of each unit read (KG, T); every other unit is left out.
-PUBLISHED_REPORTERS = ("eurostat", "census")
+PUBLISHED_REPORTERS = ("eurostat", "census", "comtrade")
 
 CENSUS_TABLE = os.path.join(ROOT, "pipeline", "cache", "census_schedule_b.csv")
 CENSUS_META = os.path.join(ROOT, "pipeline", "cache", "census_reference_meta.json")
@@ -554,3 +561,104 @@ def lpg_density(path=LPG_DENSITY_FILE):
         return dict(c["density_kg_m3"]), int(c["year"])
     except (OSError, ValueError, KeyError):
         return {}, None
+
+
+# ------------------------------------------------------------------------------------------------------------------ UN Comtrade, India
+# Reporter read: India's imports as UN Comtrade has them (reporter code 699, HS, monthly, by partner), read by hand with the owner's own key
+# (fetch_comtrade.py). Nothing is scheduled; the cache is pipeline/cache/monthly_comtrade.csv.gz.
+#
+#   * comtrade_scope(root): {"in": {group: main lanes that end in India}, "out": {group: reason}, "first": [the groups of "in" whose commodity is in the
+#     energy family, the groups of the fewest codes first]}: the output of a rule on the lane files, not a list. The groups of "first" are read in the first
+#     sitting; the others only when a later sitting asks for them.
+#   * comtrade_codes_of(group): the codes asked for, those of the Eurostat reading (the splits that OVERRIDES knows, else hs_map).
+#   * CODES["comtrade"][group]: the same, with the note of the override.
+#   * atlas_iso3(root) and comtrade_partner(iso3, known): the atlas's own code of a partner named by its ISO3 code (Comtrade gives `partnerISO`), or None.
+COMTRADE_SOURCE_ID = "comtrade-monthly"
+COMTRADE_REPORTER = 699   # UN Comtrade's code of India as a reporter
+IND = "IND"
+MIN_LANES_IND = 3         # Atlas assumption: the number of main lanes that end in India below which a group is not read
+COMTRADE_FIRST_FAMILY = "energy"
+
+
+def commodity_families(root=ROOT):
+    """{commodity id: family} of data/commodities/index.json under ``root``."""
+    with open(os.path.join(root, "data", "commodities", "index.json"), encoding="utf-8") as f:
+        return {c["id"]: c["family"] for c in json.load(f)}
+
+
+def comtrade_codes_of(group):
+    """The codes asked for a group of the Comtrade reading: those of the Eurostat reading."""
+    return codes_for("eurostat", group)
+
+
+def comtrade_scope(root=ROOT, energy_first=True):
+    """{"in": {group: main lanes that end in India (from outside it)}, "out": {group: reason}, "first": [groups of "in" of the energy family]} for the lane files
+    under ``root``. Every group that has a lane file is in "in" or in "out". The builder of the lane files asks for ``energy_first=False``: it needs the
+    groups and not the order of a sitting, so "first" is empty and the commodity index is not read."""
+    lanes_dir = os.path.join(root, "data", "freight", "lanes")
+    family = commodity_families(root) if energy_first else {}
+    n, fam = {}, {}
+    for name in sorted(os.listdir(lanes_dir)):
+        if name.endswith(".json"):
+            with open(os.path.join(lanes_dir, name), encoding="utf-8") as f:
+                doc = json.load(f)
+            n[doc["group"]] = sum(1 for l in doc["lanes"] if l.get("set") == "main" and l["d"] == IND and l["o"] != IND)
+            fam[doc["group"]] = family.get(doc.get("k"))
+    inside, outside = {}, {}
+    for g, k in sorted(n.items()):
+        if g not in HS:
+            outside[g] = "the group has no codes in hs_map"
+        elif any(c.endswith("*") for c in HS[g]):
+            outside[g] = "its codes are a prefix of the nomenclature, not codes that can be written down"
+        elif k < MIN_LANES_IND:
+            outside[g] = f"fewer than {MIN_LANES_IND} main lanes end in India ({k})"
+        else:
+            inside[g] = k
+    # the groups of one code first (the cheapest to read, so that a window or a filter that the service does not honour shows after three requests, not after
+    # fifteen), then the others, each by name
+    first = sorted((g for g in inside if fam.get(g) == COMTRADE_FIRST_FAMILY), key=lambda g: (len(comtrade_codes_of(g)), g))
+    return {"in": inside, "out": outside, "first": first}
+
+
+CODES["comtrade"] = {g: {"codes": comtrade_codes_of(g), "note": OVERRIDES["eurostat"].get(g, {}).get("reason", "")} for g in sorted(HS) if not any(c.endswith("*") for c in HS[g])}
+
+_ISO3 = {}
+
+
+def atlas_iso3(root=ROOT):
+    """The set of the ISO3 codes of the atlas's countries and places (data/countries/index.json and places.json) under ``root``, read once for each root."""
+    if root not in _ISO3:
+        names = set()
+        for name in ("index.json", "places.json"):
+            with open(os.path.join(root, "data", "countries", name), encoding="utf-8") as f:
+                names |= {c["c"] for c in json.load(f)}
+        _ISO3[root] = names
+    return _ISO3[root]
+
+
+BACI_CODES_FILE = os.path.join(ROOT, "pipeline", "cache", "baci_country_codes.csv")
+_NUMERIC = {}
+
+
+def partner_numeric(root=ROOT):
+    """{UN numeric code of an area: (ISO3 or the area's own code, name)} of the tracked table of CEPII BACI (pipeline/cache/baci_country_codes.csv, whose
+    numeric codes are UN Comtrade's), read once for each root. UN Comtrade's answer for a request with no partner filter gives `partnerCode` (the number)
+    and leaves `partnerISO` and `partnerDesc` empty, so the code is read through this table."""
+    if root not in _NUMERIC:
+        with open(os.path.join(root, "pipeline", "cache", "baci_country_codes.csv"), encoding="utf-8", newline="") as f:
+            _NUMERIC[root] = {int(r["country_code"]): (r["country_iso3"], r["country_name"]) for r in csv.DictReader(f) if r["country_code"].isdigit()}
+    return _NUMERIC[root]
+
+
+def comtrade_partner(code, iso3, known, numeric=None):
+    """The atlas's code of a partner of UN Comtrade's answer, or None. ``code`` is the answer's `partnerCode`, ``iso3`` its `partnerISO` (empty when the
+    request names no partner). The number is read through the table of CEPII BACI and kept only where the atlas carries the ISO3 code it gives; where the number
+    is not in the table, a `partnerISO` that the atlas carries is used. India is not its own partner, and an area that no country or place of the atlas
+    carries ("Other Asia, nes") is None: the reader drops it and lists it with its weight."""
+    numeric = partner_numeric() if numeric is None else numeric
+    if code == COMTRADE_REPORTER or iso3 == IND:
+        return None
+    named = numeric.get(code, (None, None))[0]
+    if named in known:
+        return None if named == IND else named
+    return iso3 if iso3 in known and iso3 != IND else None

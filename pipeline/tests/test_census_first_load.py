@@ -681,7 +681,8 @@ class TheComparisonWithTheYearlyFlowsForTheUnitedStates(unittest.TestCase):
 def build_tree(tmp):
     """A tree of the tracked inputs only (links to the real files, no raw/)."""
     for rel in ("pipeline/cache/monthly_comext.csv.gz", "pipeline/cache/monthly_comext_meta.json", "pipeline/cache/monthly_census.csv.gz",
-                "pipeline/cache/monthly_census_meta.json", "pipeline/cache/census_country_iso.csv", "pipeline/cache/baci_flows.csv.gz", "data/countries/index.json"):
+                "pipeline/cache/monthly_census_meta.json", "pipeline/cache/census_country_iso.csv", "pipeline/cache/baci_flows.csv.gz", "data/countries/index.json",
+                "pipeline/cache/monthly_comtrade.csv.gz", "pipeline/cache/monthly_comtrade_meta.json"):
         os.makedirs(os.path.join(tmp, os.path.dirname(rel)), exist_ok=True)
         os.symlink(os.path.join(ROOT, rel), os.path.join(tmp, rel))
     for d in ("lanes", "pairs"):
@@ -750,8 +751,8 @@ class TheBuilderForTheUnitedStates(unittest.TestCase):
                 continue
             published = load(os.path.join(OUT, name))
             doc = json.loads(text)
-            self.assertEqual(doc["series"], [s for s in published["series"] if s["r"] != "USA"], name)
-            self.assertEqual(doc["reporters"], [r for r in published["reporters"] if r["r"] != "USA"], name)
+            self.assertEqual(doc["series"], [s for s in published["series"] if s["r"] not in ("USA", "IND")], name)
+            self.assertEqual(doc["reporters"], [r for r in published["reporters"] if r["r"] not in ("USA", "IND")], name)
 
     def test_a_file_posted_again_and_not_read_again_gives_its_month_to_the_reporter_with_the_date_of_the_file_that_was_read(self):
         with tempfile.TemporaryDirectory() as tmp:

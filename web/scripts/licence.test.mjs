@@ -94,6 +94,35 @@ assert.ok(!/public domain|CC BY|CC0|Etalab|ODbL|open licen[cs]e|free to reuse|Pu
 assert.ok(censusMonthly.licence.includes('Not endorsed or certified by the Census Bureau'), 'census-trade-monthly: not endorsed');
 assert.ok(!/publishes no row/.test(censusMonthly.licence), 'census-trade-monthly: the sentence of census-exports ("publishes no row ... offers none") would be false for the cache and the served files');
 
+// UN Comtrade's monthly figures of India (the atlas's own sums by group, partner and month, read by hand): the page on re-dissemination (read in full on 1 December 2026
+// at 16:26 UTC) says that permission is not required for the publication of limited amounts in a few tables, graphs, visualization, and a page "Read me first" says that the
+// data may not be re-disseminated in any form without written consent; the licence agreement itself was not read (403) and the plans' pages answered 500. The registry says
+// "Not settled" and "terms to be confirmed", quotes the sentences (typed here once, compared with the registry text), and no file of these figures is offered.
+const comtradeMonthly = registry.find((s) => s.id === 'comtrade-monthly');
+assert.ok(comtradeMonthly, 'comtrade-monthly is in the registry');
+assert.ok(!allowed.has('comtrade-monthly') && refused.includes('comtrade-monthly'), 'comtrade-monthly: no permission, so no file');
+assert.equal(licenceAllows(comtradeMonthly.licence), false);
+assert.equal(licenceAllows(comtradeMonthly.licence.replace(/\(terms to be confirmed\)|\bnot read\b/gi, '')), false, 'comtrade-monthly: the text names no permission pattern');
+assert.ok(comtradeMonthly.licence.trimEnd().endsWith('(terms to be confirmed)') && /^Not settled/.test(comtradeMonthly.licence), 'comtrade-monthly: "Not settled" and "terms to be confirmed"');
+for (const q of [
+  'https://uncomtrade.org/docs/re-dissemination-of-data/',
+  'https://uncomtrade.org/docs/read-me-first-disclaimer/',
+  'https://comtrade.un.org/en/license-agreement',
+  'Read on 1 December 2026 at 16:26 UTC',
+  '"The license to distribute is not applied, and permission is not required for the following use cases: Publication of limited amounts of UN Comtrade data in a few tables, graphs, visualization in printed or digital platform, regardless for profit or not-for-profit purposes"',
+  '"Free-of-charge data visualization and/or data analytics application"',
+  '"A not-for-profit data visualization system can present actual figures of UN Comtrade. The restriction applies to systems that would disseminate a large amount of UN Comtrade data, such as streaming via API, file downloads, etc."',
+  '"Use "Source: UN Comtrade.""',
+  '"The License Agreement specifies that the UN Comtrade data are copyrighted by the United Nations and are made available for your internal use only. They may not be re-disseminated in any form without prior written consent of the United Nations Statistics Division subject to the clarification at Policy on use and re-dissemination."',
+  'answered 403 twice',
+  'answered 500',
+  'fewer than 20,000 rows in all',
+  'no file, no download, no CSV and no streaming of these figures is offered',
+]) assert.ok(comtradeMonthly.licence.includes(q), `comtrade-monthly: the registry text carries ${q.slice(0, 60)}`);
+assert.ok(!/CC BY|CC0|Etalab|ODbL|public domain/i.test(comtradeMonthly.licence), 'comtrade-monthly: the text names none of the licences of the rule');
+assert.ok(/network secret/.test(comtradeMonthly.key ?? '') && !/\b[0-9a-f]{32}\b/i.test(JSON.stringify(comtradeMonthly)), 'comtrade-monthly: the key is described and its value is nowhere');
+assert.ok(comtradeMonthly.update.includes('nothing is scheduled'), 'comtrade-monthly: nothing is scheduled');
+
 // The EIA's daily spot prices: the EIA's pages give Refinitiv as their source and no page read says whether they may be redistributed, so the
 // registry says what was read and "terms to be confirmed", no text calls them public domain and no file of them is offered. The quotations are
 // those of the pages read on 25 November 2026, each typed here once and compared with the registry text.

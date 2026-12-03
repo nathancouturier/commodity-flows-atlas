@@ -149,6 +149,12 @@ export function readText(read: string | null | undefined): string {
   return d ? `accessed ${d}` : '';
 }
 
+/** "read by hand on 3 Dec 2026": a reporter whose figures nothing refreshes (UN Comtrade's India) says when a person read them; "read by hand" alone when the date is not one. */
+export function readByHand(read: string | null | undefined): string {
+  const d = dayText(read);
+  return d ? `read by hand on ${d}` : 'read by hand';
+}
+
 /**
  * The months the source posted again that the atlas has not read again yet, with the date of the file whose figures the page shows
  * ("Mar 2025, Apr 2025: figures of the file read on 5 Dec 2026"); empty when there is none. Months of one reading are named together.
@@ -317,8 +323,9 @@ export function sharePct(v: number): string {
  * that the table covers no other pair. Said even when the share is small: silence would suggest that the table covers the commodity.
  */
 export function coverText(rep: { name?: string; r: string; f: string; cover: { v: number; y: number; tot: number } }, label: string, unit: string): string {
-  const us = rep.r === 'USA';
-  const who = rep.r === 'EU27' && rep.f === 'M' ? 'importer is a member state of the European Union and whose exporter is outside it' : us ? `${rep.f === 'M' ? 'importer' : 'exporter'} is the United States` : null;
+  const us = rep.r === 'USA' || rep.r === 'IND';
+  const country = rep.r === 'IND' ? 'India' : 'the United States';
+  const who = rep.r === 'EU27' && rep.f === 'M' ? 'importer is a member state of the European Union and whose exporter is outside it' : us ? `${rep.f === 'M' ? 'importer' : 'exporter'} is ${country}` : null;
   const lead = who ? `Pairs whose ${who}` : `Pairs with ${rep.name ?? rep.r} as ${rep.f === 'M' ? 'importer' : 'exporter'}`;
   const decl = us ? `the declarations of the ${rep.f === 'M' ? 'importer' : 'exporter'}` : rep.f === 'M' ? 'the declarations of the importers' : 'the declarations of the exporters';
   return `${lead} are ${sharePct(rep.cover.v)} % of the ${totalText(rep.cover.tot)} ${unit} that CEPII BACI records for ${label} in ${rep.cover.y}. The table gives ${decl}; it covers no other pair.`;

@@ -38,6 +38,7 @@ import {
   monthsWithout,
   nullGaps,
   partnerRows,
+  readByHand,
   readText,
   reporterLabel,
   shownGroups,
@@ -81,6 +82,8 @@ function Src(props: { rep: MonthlyReporter; y: string; n: string }) {
 
 /** The note of the source line: the group, the flow, and what the atlas did to the figures. */
 function srcNote(label: string, rep: MonthlyReporter, flow: 'M' | 'X', unit: string, stale: string): string {
+  // a reading by hand (UN Comtrade's India): the date a person read it, and what the figures are
+  if (rep.hand) return [`${label}, imports by country of origin`, readByHand(rep.read), `net weight of the declarations of ${rep.name ?? countryName(rep.r)}, summed by the atlas`, stale].filter(Boolean).join('; ');
   const what = rep.est
     ? volumeNote(label, flow, rep.how)
     : `${label}, ${flow === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${unit} and summed by the atlas`;
