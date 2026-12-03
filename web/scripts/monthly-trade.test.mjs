@@ -876,7 +876,8 @@ const csvLine = (l) => [...l.matchAll(/("([^"]*)"|[^,]*)(,|$)/g)].slice(0, 4).ma
 const countryIso = new Map(read(cacheDir, 'census_country_iso.csv').trim().split('\n').slice(1).map(csvLine).filter((c) => c[2]).map((c) => [c[0], c[2]]));
 /** {flow: {group: {iso3: {month or year: kg}}}}: X the exports of the United States, M its imports. */
 const censusBy = { X: {}, M: {} };
-for (const [m, f, group, cty, kg] of censusRows) {
+for (const [m, f, group, cty, kg, , unit] of censusRows) {
+  if (unit) continue; // a row in a volume unit (barrels, cubic metres): the builder converts it, and it has no kilograms here
   const iso = countryIso.get(cty);
   if (!iso) continue;
   const d = ((censusBy[f][group] ??= {})[iso] ??= {});
@@ -886,6 +887,8 @@ const ktRounded = (kg, dec) => Math.round((kg / 1e6) * 10 ** dec + 1e-9) / 10 **
 /** The groups whose file has the United States as a reporter of a flow. */
 const usFiles = (flow) => index.groups.filter((g) => files[g].reporters.some((r) => r.r === 'USA' && r.f === flow));
 const usRep = (f, flow) => f.reporters.find((r) => r.r === 'USA' && r.f === flow);
+/** The groups whose United States figures are sums of kilograms of the cache: not the groups the builder converts from a volume (their reporter says `est`). */
+const usMassFiles = (flow) => usFiles(flow).filter((g) => usRep(files[g], flow).est !== true);
 /** The lane's end that the United States is on: the origin of an export, the destination of an import. */
 const usLanes = (g, flow) => laneFiles[g].lanes.filter((l) => (flow === 'X' ? l.o === 'USA' : l.d === 'USA' && l.o !== 'USA') && (l.set === 'main' || l.set === 'history'));
 const partnerOf = (l, flow) => (flow === 'X' ? l.d : l.o);
@@ -908,7 +911,7 @@ for (const flow of ['X', 'M']) {
 
   test(`every series of the United States as ${what} is recomputed from the cache and the country table, in thousand tonnes with the decimals of the file, and its base year is the sum of the file of December`, () => {
     let checked = 0;
-    for (const g of usFiles(flow)) {
+    for (const g of usMassFiles(flow)) {
       const f = files[g];
       const rep = usRep(f, flow);
       for (const s of f.series.filter((x) => x.r === 'USA' && x.f === flow)) {
@@ -946,7 +949,7 @@ for (const flow of ['X', 'M']) {
 
   test(`a lane that ${flow === 'X' ? 'starts' : 'ends'} in the United States has its series when the cache holds three months of figures for it`, () => {
     let one = 0;
-    for (const g of usFiles(flow)) {
+    for (const g of usMassFiles(flow)) {
       const f = files[g];
       for (const lane of usLanes(g, flow)) {
         const by = censusBy[flow][g]?.[partnerOf(lane, flow)] ?? {};
@@ -1106,7 +1109,7 @@ test('the note of a block never says net mass of a figure that is a volume conve
 const comtradeCache = (() => {
   const out = {};
   const lines = zlib.gunzipSync(fs.readFileSync(path.join(repo, 'pipeline', 'cache', 'monthly_comtrade.csv.gz'))).toString('utf8').split('\n').filter(Boolean);
-  assert.equal(lines[0], 'm,r,f,group,p,kg');
+  assert.ok(['m,r,f,group,p,kg', 'm,r,f,group,p,kg,est'].includes(lines[0]), 'the cache of six columns, or of seven with the estimated kilograms');
   for (const l of lines.slice(1)) {
     const [m, r, f, group, p, kg] = l.split(',');
     assert.equal(r, 'IND');

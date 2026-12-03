@@ -1,5 +1,5 @@
 {
- "about": "Synthetic rows of the layout of EXP_DETL.txt, with made-up codes, countries and quantities: none of them is a row of a file of the Census Bureau. The layout lines are those of EXP_DETL.STR.",
+ "about": "Synthetic rows of the layout of EXP_DETL.txt, with made-up codes, countries and quantities: none of them is a row of a file of the Census Bureau. Every row is a domestic export (DF 1); the tests that need foreign exports (DF 2) add rows of their own. The layout lines are those of EXP_DETL.STR.",
  "month": "2025-01",
  "layout": [
   "DF        C  1  0N",
@@ -44,7 +44,7 @@
  ],
  "rows": [
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1005909901",
    "cty": "9991",
    "district": "01",
@@ -52,7 +52,7 @@
    "qty_yr": 3000
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1005909901",
    "cty": "9991",
    "district": "02",
@@ -60,7 +60,7 @@
    "qty_yr": 6000
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1005909901",
    "cty": "9991",
    "district": "03",
@@ -68,7 +68,7 @@
    "qty_yr": 9000
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1005909902",
    "cty": "9991",
    "district": "01",
@@ -76,7 +76,7 @@
    "qty_yr": 15
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1005909902",
    "cty": "9992",
    "district": "01",
@@ -84,7 +84,7 @@
    "qty_yr": 21
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1005909901",
    "cty": "9992",
    "district": "02",
@@ -92,7 +92,7 @@
    "qty_yr": 1500
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1005909902",
    "cty": "9993",
    "district": "01",
@@ -100,7 +100,7 @@
    "qty_yr": 0
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1001999901",
    "cty": "9991",
    "district": "01",
@@ -116,7 +116,7 @@
    "qty_yr": 180
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1001999901",
    "cty": "9994",
    "district": "01",
@@ -124,7 +124,7 @@
    "qty_yr": 36
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "1001999901",
    "cty": "9991",
    "district": "05",
@@ -132,7 +132,7 @@
    "qty_yr": 3
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "2709009901",
    "cty": "9991",
    "district": "01",
@@ -140,7 +140,7 @@
    "qty_yr": 2400
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "2709009901",
    "cty": "9991",
    "district": "02",
@@ -148,7 +148,7 @@
    "qty_yr": 2700
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "2709009901",
    "cty": "9992",
    "district": "01",
@@ -156,7 +156,7 @@
    "qty_yr": 150
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "7108129901",
    "cty": "9991",
    "district": "01",
@@ -164,7 +164,7 @@
    "qty_yr": 2331
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "7108129901",
    "cty": "9993",
    "district": "01",
@@ -172,7 +172,7 @@
    "qty_yr": 3
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "0101019901",
    "cty": "9991",
    "district": "01",
@@ -180,7 +180,7 @@
    "qty_yr": 3
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "0101019901",
    "cty": "9992",
    "district": "01",
@@ -188,7 +188,7 @@
    "qty_yr": 6
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "0101019901",
    "cty": "9993",
    "district": "01",
@@ -196,7 +196,7 @@
    "qty_yr": 9
   },
   {
-   "df": "2",
+   "df": "1",
    "commodity": "0101019901",
    "cty": "9994",
    "district": "01",

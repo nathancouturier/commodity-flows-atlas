@@ -388,13 +388,18 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   each month, which need no key: a record is a Schedule B code of ten digits, a country of destination, a customs district and a month, with a
   quantity in the unit of the code. It is a second reporter of the layer, beside the member states of the Union: a series is what the United States
   declared as its exports to one country of destination, in net mass, and the same rules apply (a month with no figure is "no figure", never zero, and
-  the series is never added to the yearly CEPII BACI figure). The fields read are the code, the country, the month and the quantity of the month, and,
+  the series is never added to the yearly CEPII BACI figure). The fields read are the code, the country, the mark of domestic or foreign export, the month and the quantity of the month, and,
   for the base year, the quantity from January to the month; the value fields of the file are not read and nothing of them is kept (the one exception, the vessel rows that give a density to a volume group, is under **Volume units**). The layout is read
-  from the file itself at each reading and checked against the positions the reader uses: a layout that differs refuses the file. **Units of the Bureau's files.** The unit
+  from the file itself at each reading and checked against the positions the reader uses: a layout that differs refuses the file. **Domestic and foreign exports.**
+  The Bureau marks each record of its export file as a domestic export (goods grown, produced or manufactured in the United States) or as a foreign export (goods of
+  foreign origin that leave the United States again). A lane of the atlas starts in the country of origin, so only the domestic exports are added: to the sums of the months, to the sum of the base year, to the volume
+  groups and to their vessel rows alike. What the foreign exports hold is totalled apart, by group, and kept in the meta of each file (`foreign`, in kilograms, for a group in mass; `foreign_volume`,
+  in the file's own unit, for a volume group; the file of December also holds the year's, `year_foreign` and `year_foreign_volume`), so that the share left out can be said for each group and month (it is the largest for a fertiliser the United States re-exports, and the reason is in the exceptions of the band). A mark that is neither of the two refuses the file. The meta of a file read this way says `domestic`; a file
+  of exports that the cache holds without it was read when both kinds were added, and a reading by hand reads it again. The imports have no such mark: an import record is of the country of origin. **Units of the Bureau's files.** The unit
   of a ten-digit code is the one the Bureau's concordance file gives, kept in `pipeline/cache/census_schedule_b.csv` with the file it was read from
   named in `pipeline/cache/census_reference_meta.json`; a six-digit code can hold both KG and T, so the unit is read for each ten-digit code and
   never for the six digits. KG is kilograms and T is tonnes: the atlas converts both to whole kilograms (a tonne is a thousand kilograms) and sums
-  over districts and over domestic and foreign exports, as the page of LPG already does. Every other unit (a number, a dozen, a gram, a content
+  them over districts, for the domestic exports only. Every other unit (a number, a dozen, a gram, a content
   kilogram, a cubic metre, a barrel) is left out of the net mass and counted by group, by code in the tracked table and by record in the report of
   each reading; barrels and cubic metres are a volume and another reading (**Volume units**). A record that gives no quantity is no figure. A group is complete only if
   each of its codes has a code of the file that starts with it: where the nomenclature of the file split a code of the older one, `monthly_codes.py`
@@ -458,8 +463,10 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   Census is the one of the groups read in a mass unit: a converted group is tested against it and, outside it, carries a reason as the other groups do (a row of `monthly_codes.EXCEPTIONS`, or the general statement). **Left
   out**: the refined products, for which the atlas holds no factor (`eia_barrels_per_tonne.json` has one for crude oil only); the groups with a code in a unit other than
   the one of their group; and the imports (their file has its own layout, and the denominator of "wholly by vessel" is not settled). A file read before these groups were
-  asked for is read again for them by a reading by hand (`--live` or `--load`, status `volume`), never by the monthly step of the job, which reads the volume groups in
-  the files it reads anyway and asks for no file because of them. This reading of the owner's decision on estimates, for a volume converted by a density, is a choice made without
+  asked for is read again for them by a reading by hand (`--live` or `--load`, status `volume`), and so is a file of exports read before only the domestic exports were kept
+  (status `domestic`, see above; the volume groups are read again with it), never by the monthly step of the job, which reads the volume groups in
+  the files it reads anyway and asks for no file because of them. The quantity and the vessel rows of a volume group are those of the domestic exports; the foreign
+  exports of the group are totalled apart in the meta of the file, in the file's own unit. A switch beside the list of published reporters (`PUBLISHED_VOLUME_GROUPS` in `pipeline/trade/monthly_codes.py`) says whether the builder writes the series of these groups into the files; set to false it leaves the three groups out, with the reason in the comparison file, and the reader goes on reading them, so that setting it back needs no new reading of any file. This reading of the owner's decision on estimates, for a volume converted by a density, is a choice made without
   the owner, listed in PROGRESS.md.
 - **Corn from the United States to Mexico.** The pair is the one that the audit and the lane's own note name. The lane page keeps the yearly CEPII BACI figure as it
   is (a figure of CEPII BACI is not touched; whether this pair should be corrected is the owner's question) and, in its block, prints the months the United States declares
@@ -474,11 +481,11 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   against the positions it reads for imports and refuses a file whose layout differs; it never assumes that the import layout is the export one. A record is a code
   of the Harmonized Tariff Schedule of the United States, not of Schedule B (the two tables of codes and units are not the same, and the table of the imports is
   `pipeline/cache/census_hts.csv`, written from the import file's own concordance; the Tariff Schedule gains and loses statistical suffixes from one edition and one revision to the next, so each file is read with its own concordance, the codes gained and lost are counted in the cache's meta, and only a code that both tables have with another unit is refused), a country of origin (the wording of the Bureau's listing page), a pair of
-  districts and a rate provision, and the reader sums the records by group and country. **The quantity.** The file holds two first quantities for each record, that
+  districts and a rate provision, and the reader sums the records by group and country. The list of codes that the entry of a reporter names for the imports is the tracked table's, written from the concordance of one file: a file of another month can hold ten-digit codes that table lacks (a statistical suffix added under a code of the table), the reader takes such a file with its own table, and its sums include those codes while the list does not name them. **The quantity.** The file holds two first quantities for each record, that
   of general imports and that of imports for consumption, and they differ for some groups: the atlas reads the first quantity of general imports, an assumption
   that the owner can reverse; KG and T are the only units read, every other unit is left out and counted, and the value fields, the charges and the second
   quantities are not read. The Bureau's country codes of the two files are not the same list, so the table of countries is the union of both, with every code that
-  names no country of the atlas counted. The base year is read from the year-to-date fields of the file of December, as for the exports. **The series.** A lane that
+  names no country of the atlas counted. The import file has no mark of domestic or foreign: an import record is of its country of origin, and all are read. The base year is read from the year-to-date fields of the file of December, as for the exports. **The series.** A lane that
   ends in the United States has a series {United States, imports, origin} when the cache has the months of figures that every series needs, and so do the twelve
   largest origins of the group by the last twelve months; the groups read are the output of the same rule as the exports', with the United States as the destination
   of the main lanes. **The comparison.** The base year as the Bureau declares it is compared with the raw yearly CEPII BACI sum of the same side (the importer
@@ -508,7 +515,9 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   request that named a partner showed `partner2` giving countries of consignment: the atlas keeps the row whose `partner2Code` is 0, the World total, and never adds
   the rows of the countries of consignment to it. What is kept is the net weight (`netWgt`, in kilograms: never `qty`, whose unit varies, and nothing of the values
   in dollars), summed over the codes of a group by month and partner; a row whose net weight Comtrade marks as estimated (`isNetWgtEstimated`) is kept and counted by
-  month in the meta of the cache, and a row with no net weight is no figure. An area that no country or place of the atlas carries ("Other Asia, nes"), India as its own
+  month in the meta of the cache, and its kilograms are kept apart as well, by group, month and partner, in the seventh column of the cache, `est` (the part of the figure that Comtrade
+  estimated; the column is empty for a row that has none, and a cache of six columns is still read), so that the share of a figure that is an estimate of the reporter can be said. A row with no net weight is no figure. Comtrade's code 490, "Other Asia,
+  nes", is the area that CEPII BACI names S19 and that the atlas reads as Taiwan (`clean.CODE_FIX`); the reader turns it into TWN the same way, and what Comtrade reports under it is Taiwan's. Any other area that no country or place of the atlas carries, India as its own
   partner and the World are dropped and listed with their weight in the meta. The codes are those of the Eurostat reading (the four-digit heading, asked once more, where a six-digit
   code answers with no value in the base year and the heading holds nothing outside the group), a group is written only when each of its codes was read and has a value in the base year, and the cache,
   `pipeline/cache/monthly_comtrade.csv.gz` with its `monthly_comtrade_meta.json`, holds the atlas's own sums only (whole kilograms by group, month and partner,

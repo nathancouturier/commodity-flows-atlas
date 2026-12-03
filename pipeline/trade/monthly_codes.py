@@ -192,6 +192,7 @@ def unnamed_text(unnamed):
 
 _BELOW = general_reason("eurostat", "below")
 _ABOVE = general_reason("census", "above")
+_BELOW_X = general_reason("census", "below").rsplit("; the atlas does not establish why", 1)[0]
 _ABOVE_M = general_reason("census-imports", "above")
 _BELOW_IND = general_reason("comtrade", "below")
 _ABOVE_IND = general_reason("comtrade", "above")
@@ -202,14 +203,15 @@ EXCEPTIONS = {
     ("eurostat", "group", "phosphate-rock"): _BELOW,
     ("eurostat", "group", "tin-metal"): _BELOW,
     ("census", "group", "corn"): _ABOVE,
-    ("census", "group", "potash"): _ABOVE,
+    ("census", "group", "potash"): _BELOW_X + ". The Bureau's file of December 2024 holds 4,330 kt of foreign exports of the group (goods of foreign origin that leave the "
+                                              "United States again), which the atlas does not add, beside 104 kt of domestic exports, which it adds; the yearly CEPII BACI "
+                                              "figure of the pairs is several times the domestic exports; the atlas does not establish why",
     ("census-imports", "group", "ammonium-sulphate"): _ABOVE_M,
     ("census-imports", "group", "silico-manganese"): _ABOVE_M,
     ("census-imports", "group", "tin-metal"): _ABOVE_M,
     ("census-imports", "group", "zinc-metal"): _ABOVE_M,
     ("comtrade", "group", "coal"): _BELOW_IND,
     ("comtrade", "group", "lng"): _ABOVE_IND,
-    ("comtrade", "group", "refined-products"): _BELOW_IND,
 }
 
 # ------------------------------------------------------------------------------------------------------------------ reporters
@@ -509,6 +511,10 @@ VOLUME_GROUPS = {
     "lng": {"unit": "M3", "conv": "m3", "factor": "vessel"},
     "lpg": {"unit": "M3", "conv": "m3", "factor": "vessel"},
 }
+# PUBLISHED_VOLUME_GROUPS: whether the builder writes the series of the volume groups into data/ (the way PUBLISHED_REPORTERS does for a reporter). False
+# leaves the three groups out of the builder's scope with a stated reason and changes nothing for the reader: the cache keeps reading the volume groups
+# (census_volume_plan asks for the scope without the switch), so a later True needs no new reading of any file.
+PUBLISHED_VOLUME_GROUPS = True
 MIN_VESSEL_ROWS = 10   # Atlas assumption: the rows wholly by vessel (and with a quantity) under which a density is not taken for one
 
 
@@ -536,10 +542,11 @@ def census_volume_unbuilt(group, table=None):
     return ""
 
 
-def census_volume_scope(root=ROOT, flow="X", table=None):
+def census_volume_scope(root=ROOT, flow="X", table=None, published=True):
     """{"in": {group: main lanes that start in the United States}, "out": {group: reason}} for the groups that have a code in barrels or cubic metres:
     the groups of VOLUME_GROUPS with at least MIN_LANES_US main lanes from the United States and a complete set of codes. Only the exports are read in
-    a volume unit (the imports are another file with its own layout)."""
+    a volume unit (the imports are another file with its own layout). With ``published`` (the builder's question) and PUBLISHED_VOLUME_GROUPS False, every
+    group is out with the reason that the series of the volume groups are not published; the reader asks with ``published=False`` and reads them anyway."""
     table = read_census_table() if table is None else table
     inside, outside = {}, {}
     if flow != "X":
@@ -564,13 +571,16 @@ def census_volume_scope(root=ROOT, flow="X", table=None):
             outside[g] = f"fewer than {MIN_LANES_US} main lanes start in the United States ({n[g]})"
         else:
             inside[g] = n[g]
+    if published and not PUBLISHED_VOLUME_GROUPS:
+        outside.update({g: "the series of the volume groups are not published (monthly_codes.PUBLISHED_VOLUME_GROUPS is False)" for g in inside})
+        inside = {}
     return {"in": inside, "out": outside}
 
 
 def census_volume_plan(root=ROOT, table=None):
     """{group: {"unit", "conv", "factor", "codes": {code: unit}}} of the volume groups read for the exports."""
     table = read_census_table() if table is None else table
-    return {g: dict(VOLUME_GROUPS[g], codes=census_volume_codes(g, table)) for g in census_volume_scope(root, "X", table)["in"]}
+    return {g: dict(VOLUME_GROUPS[g], codes=census_volume_codes(g, table)) for g in census_volume_scope(root, "X", table, published=False)["in"]}
 
 
 def eia_barrels_per_tonne(path=EIA_FACTOR_FILE):
@@ -683,11 +693,14 @@ def comtrade_partner(code, iso3, known, numeric=None):
     """The atlas's code of a partner of UN Comtrade's answer, or None. ``code`` is the answer's `partnerCode`, ``iso3`` its `partnerISO` (empty when the
     request names no partner). The number is read through the table of CEPII BACI and kept only where the atlas carries the ISO3 code it gives; where the number
     is not in the table, a `partnerISO` that the atlas carries is used. India is not its own partner, and an area that no country or place of the atlas
-    carries ("Other Asia, nes") is None: the reader drops it and lists it with its weight."""
+    carries ("Europe EFTA, nes") is None: the reader drops it and lists it with its weight. UN Comtrade's code 490 ("Other Asia, nes") is CEPII BACI's
+    S19, which the atlas reads as Taiwan everywhere (clean.CODE_FIX), so it is TWN."""
+    from clean import CODE_FIX   # the one place that says what S19 is; imported here, not at the top: clean needs pandas, which the rest of this module does not
     numeric = partner_numeric() if numeric is None else numeric
     if code == COMTRADE_REPORTER or iso3 == IND:
         return None
     named = numeric.get(code, (None, None))[0]
+    named = CODE_FIX.get(named, named)
     if named in known:
         return None if named == IND else named
     return iso3 if iso3 in known and iso3 != IND else None

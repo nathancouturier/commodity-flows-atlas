@@ -90,6 +90,11 @@ class TheTable(unittest.TestCase):
         for iso, name in (("NLD", "NETHERLANDS"), ("ESP", "SPAIN")):
             self.assertEqual([r["name"] for r in by_iso[iso]], [name], iso)
 
+    def test_the_two_spellings_the_files_give_code_6862_are_one_country(self):
+        for name in ("NAURU", "NAOERO"):
+            self.assertEqual([(r["code"], r["iso3"]) for r in CC.build([("6862", name)])], [("6862", "NRU")], name)
+        self.assertEqual(CC.iso3_of("6862", self.table), "NRU")
+
     def test_two_codes_name_palestine_and_no_other_country_has_two(self):
         by_iso = {}
         for r in self.table:

@@ -8,10 +8,6 @@
    }
   },
   "refined-products": {
-   "490": {
-    "desc": "Other Asia, nes",
-    "kg": 371120880
-   },
    "581": {
     "desc": "",
     "kg": 3266
@@ -175,7 +171,7 @@
    "no_weight": 3,
    "read": "2026-12-03",
    "records": 1939,
-   "rows": 1838,
+   "rows": 1870,
    "to": "2026-08",
    "unfiltered": 0,
    "world": 32

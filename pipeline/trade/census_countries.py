@@ -53,6 +53,7 @@ EXCEPTIONS = {
     "MACAU": "MAC",
     "MARSHALL ISLANDS": "MHL",
     "MAYOTTE": "MYT",
+    "NAOERO": "NRU",   # the name the 2026 files give code 6862 (the files of 2024 and 2025 say NAURU, which the atlas's list matches by name)
     "PITCAIRN ISLANDS": "PCN",
     "SAO TOME AND PRINCIPE": "STP",
     "ST HELENA": "SHN",

@@ -178,6 +178,7 @@ class TheTrackedCache(unittest.TestCase):
             m = re.match(r"^(\d+)_\d{6}-\d{6}\.json$", name)
             if m:
                 by_code.setdefault(m.group(1), []).append(load(os.path.join(SAVED_ANSWERS, name)))
+        from clean import CODE_FIX
         numeric = MC.partner_numeric(ROOT)
         known = MC.atlas_iso3(ROOT)
         for g in self.cache.groups():
@@ -188,6 +189,7 @@ class TheTrackedCache(unittest.TestCase):
                     for r in doc["data"]:
                         if r["partner2Code"] == 0 and r["motCode"] == 0 and r["customsCode"] == "C00" and r["partnerCode"] not in (0, MC.COMTRADE_REPORTER) and int(round(r["netWgt"] or 0)) >= 1:
                             iso = numeric.get(r["partnerCode"], (None,))[0]
+                            iso = CODE_FIX.get(iso, iso)   # Comtrade's 490 is BACI's S19, which the atlas reads as Taiwan
                             if iso in known and iso != MC.IND:
                                 k = (f"{str(r['period'])[:4]}-{str(r['period'])[4:]}", iso)
                                 want[k] = want.get(k, 0) + int(round(r["netWgt"]))
