@@ -15,9 +15,9 @@
   "bls": {
    "consecutive_failures": 0,
    "data_to": "2026-10",
-   "last_attempt": "2026-12-03T11:02:34Z",
+   "last_attempt": "2026-12-03T21:13:05Z",
    "last_error": null,
-   "last_success": "2026-12-03T11:02:34Z",
+   "last_success": "2026-12-03T21:13:05Z",
    "records": 461,
    "state": {}
   },
@@ -33,9 +33,9 @@
   "build-changes": {
    "consecutive_failures": 0,
    "data_to": "2026-12-03",
-   "last_attempt": "2026-12-03T20:17:02Z",
+   "last_attempt": "2026-12-03T21:13:05Z",
    "last_error": null,
-   "last_success": "2026-12-03T20:17:02Z",
+   "last_success": "2026-12-03T21:13:05Z",
    "records": 11,
    "state": {
     "refused": []
@@ -71,18 +71,18 @@
   "dallasfed": {
    "consecutive_failures": 0,
    "data_to": "2026-10",
-   "last_attempt": "2026-12-03T11:02:34Z",
+   "last_attempt": "2026-12-03T21:13:05Z",
    "last_error": null,
-   "last_success": "2026-12-03T11:02:34Z",
+   "last_success": "2026-12-03T21:13:05Z",
    "records": 706,
    "state": {}
   },
   "ecb-fx": {
    "consecutive_failures": 0,
    "data_to": "2026-11",
-   "last_attempt": "2026-12-03T11:02:36Z",
+   "last_attempt": "2026-12-03T21:13:05Z",
    "last_error": null,
-   "last_success": "2026-12-03T11:02:36Z",
+   "last_success": "2026-12-03T21:13:05Z",
    "records": 335,
    "state": {
     "asof": "2026-12-02"
@@ -102,9 +102,9 @@
   "eia-spot": {
    "consecutive_failures": 0,
    "data_to": "2026-12-01",
-   "last_attempt": "2026-12-03T11:02:34Z",
+   "last_attempt": "2026-12-03T21:13:05Z",
    "last_error": null,
-   "last_success": "2026-12-03T11:02:34Z",
+   "last_success": "2026-12-03T21:13:05Z",
    "records": 90652,
    "state": {
     "closed": {},
@@ -145,9 +145,9 @@
   "nyfed": {
    "consecutive_failures": 0,
    "data_to": "2026-10",
-   "last_attempt": "2026-12-03T11:02:34Z",
+   "last_attempt": "2026-12-03T21:13:05Z",
    "last_error": null,
-   "last_success": "2026-12-03T11:02:34Z",
+   "last_success": "2026-12-03T21:13:05Z",
    "records": 346,
    "state": {}
   },
@@ -211,9 +211,9 @@
   "wb-pink": {
    "consecutive_failures": 0,
    "data_to": "2026-11",
-   "last_attempt": "2026-12-03T11:02:34Z",
+   "last_attempt": "2026-12-03T21:13:05Z",
    "last_error": null,
-   "last_success": "2026-12-03T11:02:34Z",
+   "last_success": "2026-12-03T21:13:05Z",
    "records": 803,
    "state": {
     "closed": {
@@ -224,5 +224,5 @@
    }
   }
  },
- "updated": "2026-12-03T20:17:02Z"
+ "updated": "2026-12-03T21:13:05Z"
 }
