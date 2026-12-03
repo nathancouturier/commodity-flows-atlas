@@ -15,9 +15,9 @@
   "bls": {
    "consecutive_failures": 0,
    "data_to": "2026-10",
-   "last_attempt": "2026-11-26T19:16:34Z",
+   "last_attempt": "2026-12-03T07:38:31Z",
    "last_error": null,
-   "last_success": "2026-11-26T19:16:34Z",
+   "last_success": "2026-12-03T07:38:31Z",
    "records": 461,
    "state": {}
   },
@@ -32,11 +32,11 @@
   },
   "build-changes": {
    "consecutive_failures": 0,
-   "data_to": "2026-11-26",
-   "last_attempt": "2026-11-26T19:16:35Z",
+   "data_to": "2026-12-03",
+   "last_attempt": "2026-12-03T07:38:31Z",
    "last_error": null,
-   "last_success": "2026-11-26T19:16:35Z",
-   "records": 7,
+   "last_success": "2026-12-03T07:38:31Z",
+   "records": 10,
    "state": {
     "refused": []
    }
@@ -62,9 +62,9 @@
   "dallasfed": {
    "consecutive_failures": 0,
    "data_to": "2026-10",
-   "last_attempt": "2026-11-26T19:16:34Z",
+   "last_attempt": "2026-12-03T07:38:31Z",
    "last_error": null,
-   "last_success": "2026-11-26T19:16:34Z",
+   "last_success": "2026-12-03T07:38:31Z",
    "records": 706,
    "state": {}
   },
@@ -81,22 +81,22 @@
   },
   "eia-spot": {
    "consecutive_failures": 0,
-   "data_to": "2026-11-24",
-   "last_attempt": "2026-11-26T19:16:34Z",
+   "data_to": "2026-12-01",
+   "last_attempt": "2026-12-03T07:38:31Z",
    "last_error": null,
-   "last_success": "2026-11-26T19:16:34Z",
-   "records": 63825,
+   "last_success": "2026-12-03T07:38:31Z",
+   "records": 63858,
    "state": {
     "closed": {},
     "last": {
-     "EER_EPD2DXL0_PF4_Y35NY_DPGd": "2026-11-24",
-     "EER_EPD2F_PF4_Y35NY_DPGd": "2026-11-24",
-     "EER_EPJK_PF4_RGC_DPGd": "2026-11-24",
-     "EER_EPLLPA_PF4_Y44MB_DPGd": "2026-11-24",
-     "EER_EPMRU_PF4_Y35NY_DPGd": "2026-11-24",
-     "RBRTEd": "2026-11-24",
-     "RNGWHHDd": "2026-11-24",
-     "RWTCd": "2026-11-24"
+     "EER_EPD2DXL0_PF4_Y35NY_DPGd": "2026-12-01",
+     "EER_EPD2F_PF4_Y35NY_DPGd": "2026-12-01",
+     "EER_EPJK_PF4_RGC_DPGd": "2026-12-01",
+     "EER_EPLLPA_PF4_Y44MB_DPGd": "2026-12-01",
+     "EER_EPMRU_PF4_Y35NY_DPGd": "2026-12-01",
+     "RBRTEd": "2026-12-01",
+     "RNGWHHDd": "2026-12-01",
+     "RWTCd": "2026-12-01"
     }
    }
   },
@@ -121,9 +121,9 @@
   "nyfed": {
    "consecutive_failures": 0,
    "data_to": "2026-10",
-   "last_attempt": "2026-11-26T19:16:34Z",
+   "last_attempt": "2026-12-03T07:38:31Z",
    "last_error": null,
-   "last_success": "2026-11-26T19:16:34Z",
+   "last_success": "2026-12-03T07:38:31Z",
    "records": 346,
    "state": {}
   },
@@ -186,11 +186,11 @@
   },
   "wb-pink": {
    "consecutive_failures": 0,
-   "data_to": "2026-10",
-   "last_attempt": "2026-11-26T19:16:34Z",
+   "data_to": "2026-11",
+   "last_attempt": "2026-12-03T07:38:31Z",
    "last_error": null,
-   "last_success": "2026-11-26T19:16:34Z",
-   "records": 802,
+   "last_success": "2026-12-03T07:38:31Z",
+   "records": 803,
    "state": {
     "closed": {
      "barley-m": "2020-08",
@@ -200,5 +200,5 @@
    }
   }
  },
- "updated": "2026-11-26T19:16:35Z"
+ "updated": "2026-12-03T07:38:31Z"
 }
