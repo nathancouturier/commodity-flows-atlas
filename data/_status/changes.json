@@ -283,7 +283,9 @@
     "eia-intl",
     "baci",
     "faostat",
-    "wna"
+    "wna",
+    "eurostat-comext",
+    "census-trade-monthly"
    ]
   }
  ],

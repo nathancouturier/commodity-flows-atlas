@@ -25,10 +25,13 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "freight"))
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
 
 import build_lanes_monthly as B  # noqa: E402
 import fetch_comext as F  # noqa: E402
 import fetch_comtrade as T  # noqa: E402
+import saved_pages as SP  # noqa: E402
+from dated import undated  # noqa: E402
 import monthly_codes as MC  # noqa: E402
 from clean import CODE_FIX  # noqa: E402
 from common import fetch  # noqa: E402
@@ -100,7 +103,7 @@ def lanes_of(group):
 
 
 QUOTES = load(os.path.join(FIX, "customs_terms_quotations.json"))
-SAVED_PAGE = QUOTES["saved"]
+SAVED_PAGE = QUOTES["saved"]               # bare file names: SAVED_PAGES names the folders that hold the copies
 SAVED_METADATA = QUOTES["metadata"]["saved"]
 
 
@@ -1899,7 +1902,8 @@ class TheRegistry(unittest.TestCase):
         e = self.entry[0]
         self.assertEqual(e["publisher"], "Eurostat, European Commission")
         self.assertTrue(e["url"].startswith("https://ec.europa.eu/eurostat/"))
-        self.assertIn(QUOTES["metadata"]["sentences"]["lag"], e["update"])
+        lag = QUOTES["metadata"]["sentences"]["lag"]
+        self.assertIn('"' + lag[lag.index("around"):].rstrip(".") + '"', e["update"], "the words of the page, quoted in the entry")
         self.assertIn("pipeline/trade/fetch_comext.py", e["access"])
         self.assertIn("never added to them", e["use"])
         self.assertIn("3 seconds", e["access"])
@@ -1959,7 +1963,7 @@ class TheDocuments(unittest.TestCase):
     def test_no_group_pair_ratio_or_reason_of_the_exceptions_is_typed_in_the_text(self):
         for (source, kind, key), reason in MC.EXCEPTIONS.items():
             if source != "eurostat":
-                continue   # the exceptions of the Census are read in test_census_first_load.py (the lead on corn names the pair the brief names)
+                continue   # the exceptions of the Census are read in test_census_first_load.py (the lead on corn names the pair that the lane file names)
             for name in key.split(":"):
                 self.assertIsNone(re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", self.sub), f"the exception {key} is named in the text: the table is read from the file")
             self.assertNotIn(reason, self.sub)
@@ -1971,18 +1975,25 @@ class TheDocuments(unittest.TestCase):
         self.assertIsNone(re.search(r"20\d\d-\d\d", self.sub))
         self.assertIsNone(re.search(r"\b\d[\d,.]*\s+(?:lanes?|groups?|series|requests?|codes?|partners?|reporters?|files?|months?)\b", self.sub))
         self.assertIsNone(re.search(r"\b0\.\d+\b|\b\d+(?:\.\d+)?\s*%", self.sub), "no ratio and no share")
-        self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", re.sub(r"https?://\S+", "", self.sub.replace("1 December 2026", ""))), "no year")
+        self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", re.sub(r"https?://\S+", "", undated(self.sub))), "no year outside a dated statement")
 
     def test_the_subsection_says_what_the_layer_is_not(self):
         t = self.method
         for words in ("not a reconciled flow", "never summed with it", "never an estimate", "no figure", "never read as zero", "as declared by the reporter",
                       "a choice made without the owner, listed in PROGRESS.md"):
             self.assertIn(words, t)
-        self.assertNotIn("the owner decided", t)
+        # the owner's two decisions are stated, each with its day; no other decision is
+        for at in [m.start() for m in re.finditer("the owner decided", t, re.I)]:
+            self.assertTrue(t[at:].lower().startswith("the owner decided on 3 december 2026"), t[at: at + 60])
 
     def test_the_sentences_of_the_metadata_page_are_quoted_whole(self):
         for key, sentence in QUOTES["metadata"]["sentences"].items():
             if key in ("quantity",):
+                continue
+            if key == "lag":
+                # the page says it of the monthly news release, not of the dataset: the entry quotes the words and says whose they are
+                self.assertIn('"' + sentence[sentence.index("around"):].rstrip(".") + '"', self.method, key)
+                self.assertIn("monthly news release", self.method)
                 continue
             self.assertIn(sentence, self.method, key)
 
@@ -1998,15 +2009,15 @@ class TheDocuments(unittest.TestCase):
         for option in ("--only-missing", "--prune"):
             self.assertIn(option, slurp(os.path.join(ROOT, "pipeline", "trade", "fetch_comext.py")))
 
-    @unittest.skipUnless(os.path.exists(SAVED_PAGE), "the saved copy of Eurostat's copyright notice is not on this machine")
     def test_the_quoted_sentences_are_on_the_saved_copy_of_the_page(self):
-        page = flat(slurp(SAVED_PAGE))
+        (path,) = SP.require(self, SAVED_PAGE)
+        page = flat(slurp(path))
         for key, sentence in QUOTES["sentences"].items():
             self.assertIn(sentence, page, key)
 
-    @unittest.skipUnless(os.path.exists(SAVED_METADATA), "the saved copy of Eurostat's metadata page is not on this machine")
     def test_the_quoted_sentences_are_on_the_saved_copy_of_the_metadata_page(self):
-        page = flat(slurp(SAVED_METADATA))
+        (path,) = SP.require(self, SAVED_METADATA)
+        page = flat(slurp(path))
         for key, sentence in QUOTES["metadata"]["sentences"].items():
             self.assertIn(sentence, page, key)
 
@@ -2867,7 +2878,7 @@ class TheScheduleInTheDocuments(unittest.TestCase):
         cls.updating = flat(slurp(os.path.join(ROOT, "docs", "UPDATING.md")))
         raw = slurp(os.path.join(ROOT, "docs", "UPDATING.md"))
         i = raw.index("### Latest months of trade: the monthly customs step")
-        cls.section = flat(raw[i: raw.index("\n## Releasing", i)])
+        cls.section = flat(raw[i: raw.index("\n### ", i + 1)])
         meth = slurp(os.path.join(ROOT, "METHODOLOGY.md"))
         j = meth.index("### Latest months, as declared by the reporter")
         cls.sub = meth[j: meth.index("\n## 2. Seaborne or overland", j)]
@@ -3884,7 +3895,7 @@ class TheCensusRegistry(unittest.TestCase):
     def test_the_licence_says_the_values_are_served_for_the_charts_and_that_a_cache_is_kept(self):
         t = self.entry["licence"]
         self.assertIn("The values are served to draw the charts and no download of them is offered", t)
-        self.assertIn("the repository keeps a cache of the monthly sums the atlas made", t)
+        self.assertIn("The cache that the repository keeps holds the atlas's own sums of the Bureau's files and no record of them", t)
         self.assertNotIn("publishes no row", t, "that sentence of census-exports would be false for the cache and the served files")
         self.assertNotIn("offers none for download", t)
 
@@ -3901,9 +3912,8 @@ class TheCensusRegistry(unittest.TestCase):
 
     def test_the_quoted_sentences_are_those_of_the_saved_pages_when_the_pages_are_on_the_machine(self):
         import html as _html
-        for key, path in self.quotes["saved_pages"].items():
-            if not os.path.exists(path):
-                continue
+        paths = SP.require(self, *self.quotes["saved_pages"].values())
+        for key, path in zip(self.quotes["saved_pages"], paths):
             page = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", "", slurp(path), flags=re.S))))
             for s in self.quotes[key]["sentences"]:
                 self.assertIn(s, page, f"{key}: {s}")
@@ -3948,7 +3958,7 @@ class TheCensusDocuments(unittest.TestCase):
             self.assertIn(q["url"], bullet)
             for sentence in q["sentences"]:
                 self.assertIn(sentence, bullet)
-        for words in ("not settled", "could not be reached", "no download of them is offered", "keeps a cache of the monthly sums the atlas made",
+        for words in ("not settled", "could not be reached", "no download of them is offered", "The cache that the repository keeps holds the atlas's own sums of the Bureau's files and no record of them",
                       "twenty synthetic rows", "none of them a row of a file of the Bureau", "Not endorsed or certified by the Census Bureau",
                       "a choice made without the owner, listed in PROGRESS.md", "census-trade-monthly"):
             self.assertIn(words, bullet)
@@ -3970,7 +3980,7 @@ class TheCensusDocuments(unittest.TestCase):
                       "A record that gives no quantity is no figure", "year-to-date fields of the December file", "posts a file again after its annual revision",
                       "the base year is the revised one", "`Last-Modified`", "carry no ISO column", "census_country_iso.csv", "The match is checked, not trusted",
                       "census-trade-monthly", "No page of the foreign-trade section that was read names a licence", "could not be reached", "the terms are not settled",
-                      "never the rows of the files", "Not endorsed or certified by the Census Bureau", "a choice made without the owner, listed in PROGRESS.md"):
+                      "and no record of them", "Not endorsed or certified by the Census Bureau", "a choice made without the owner, listed in PROGRESS.md"):
             self.assertIn(words, t)
         self.assertIsNone(NO_PERMISSION_WORDS.search(t))
         self.assertNotIn("the owner decided", t)

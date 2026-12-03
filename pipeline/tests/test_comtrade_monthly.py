@@ -3,8 +3,8 @@ The reader of UN Comtrade's monthly imports of India (pipeline/trade/fetch_comtr
 sitting, the cache it writes, and the rules of a reading by hand (the key is nowhere, nothing runs without --by-hand or on GitHub).
 
 No test makes a request: the downloader is replaced by a function that answers from a script, and the answers are built from the rows of
-pipeline/tests/fixtures/comtrade_answer_excerpt.json (four rows cut from one saved answer, the values in dollars left out) with made-up partners
-and weights. The tests that read the tracked cache and the builder's output are in test_comtrade_builder.py.
+pipeline/tests/fixtures/comtrade_answer_shape.json (rows written for the test in the shape of UN Comtrade's answers; every value is made up) with
+made-up partners and weights. The tests that read the tracked cache and the builder's output are in test_comtrade_builder.py.
 """
 import contextlib
 import gzip
@@ -28,20 +28,20 @@ import fetch_comtrade as T  # noqa: E402
 import monthly_codes as MC  # noqa: E402
 from common import fetch  # noqa: E402
 
-FIXTURE = os.path.join(HERE, "fixtures", "comtrade_answer_excerpt.json")
+FIXTURE = os.path.join(HERE, "fixtures", "comtrade_answer_shape.json")
 SCRIPT = os.path.join(ROOT, "pipeline", "trade", "fetch_comtrade.py")
 PY = sys.executable
 
 
-def excerpt():
+def shape():
     with open(FIXTURE, encoding="utf-8") as f:
         return json.load(f)
 
 
 def row(code="270900", period="202401", partner=(643, "RUS", "Russian Federation"), kg=1_000_000, est=False, **over):
-    """A row of an answer: the first row of the excerpt with a partner, a month, a code and a weight set. ``qty`` is twice the weight, so that a sum
+    """A row of an answer: the first row of the made-up shape with a partner, a month, a code and a weight set. ``qty`` is twice the weight, so that a sum
     that read it instead of the net weight is wrong."""
-    r = dict(excerpt()["answer"]["data"][0])
+    r = dict(shape()["answer"]["data"][0])
     r.update(period=period, refPeriodId=int(period + "01"), refYear=int(period[:4]), refMonth=int(period[4:]), cmdCode=code, partnerCode=partner[0],
              partnerISO=partner[1], partnerDesc=partner[2], netWgt=float(kg), qty=float(kg) * 2, altQty=float(kg) * 2, isNetWgtEstimated=est)
     r.update(over)
@@ -115,24 +115,25 @@ KNOWN = {"RUS", "SAU", "IRQ", "ARE", "USA", "IND", "IDN", "AUS", "ZAF", "MOZ", "
 
 # ====================================================================================================================== one answer
 class TheAnswerIsRead(unittest.TestCase):
-    def test_the_excerpt_is_the_shape_of_an_answer_and_holds_no_dollar_value(self):
-        e = excerpt()
+    def test_the_fixture_is_the_shape_of_an_answer_with_made_up_values_and_holds_no_dollar_value(self):
+        e = shape()
         self.assertEqual(e["answer"]["count"], len(e["answer"]["data"]))
-        self.assertIn("reporterCode=699", e["request"])
+        self.assertIn("every value made up", e["about"])
+        self.assertEqual({r["reporterCode"] for r in e["answer"]["data"]}, {699})
         for r in e["answer"]["data"]:
             self.assertFalse({"cifvalue", "fobvalue", "primaryValue"} & set(r), "no value in dollars is kept, not even in a fixture")
 
     def test_only_the_rows_of_partner2_world_are_summed_and_nothing_twice(self):
-        # the four rows of the excerpt: the World total and its three parts by country of consignment
-        e = excerpt()["answer"]
+        # the four rows of the fixture: the World total and its three parts by country of consignment
+        e = shape()["answer"]
         parts = [r for r in e["data"] if r["partner2Code"] != 0]
         world = [r for r in e["data"] if r["partner2Code"] == 0]
         self.assertEqual(len(world), 1)
         self.assertGreater(len(parts), 1)
-        p = T.parse(e, "2709", {"202608"}, KNOWN)
-        self.assertEqual(p.kg, {("2026-08", "RUS"): int(round(world[0]["netWgt"]))})
+        p = T.parse(e, "2709", {"202403"}, KNOWN)
+        self.assertEqual(p.kg, {("2024-03", "RUS"): int(round(world[0]["netWgt"]))})
         self.assertEqual(p.unfiltered, len(parts), "the parts are counted as rows a filter should have removed, and dropped")
-        self.assertNotEqual(p.kg[("2026-08", "RUS")], int(round(sum(r["netWgt"] for r in e["data"]))), "the parts are not added to the total")
+        self.assertNotEqual(p.kg[("2024-03", "RUS")], int(round(sum(r["netWgt"] for r in e["data"]))), "the parts are not added to the total")
 
     def test_the_net_weight_is_used_and_not_the_quantity(self):
         p = T.parse(doc_of([row(kg=5_000_000, qty=99_000_000_000.0)]), "270900", {"202401"}, KNOWN)

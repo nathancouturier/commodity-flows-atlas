@@ -1,5 +1,5 @@
 {
- "about": "The sentences of the Census Bureau's pages that the registry entry census-trade-monthly quotes, with their addresses and the dates read; the test compares them with the registry text and, when the saved pages are on the machine, with the pages.",
+ "about": "The sentences of the Census Bureau's pages that the registry entry census-trade-monthly quotes, with their addresses and the dates read; the test compares them with the registry text and, when SAVED_PAGES names the folders that hold the copies of the pages saved outside the repository, with the pages.",
  "citation": {
   "url": "https://www.census.gov/about/policies/citation.html",
   "revised": "24 February 2026",
@@ -27,8 +27,8 @@
   ]
  },
  "saved_pages": {
-  "citation": "/tmp/claude-0/audit/work/8A/FLOWS25/samples/census_citation.html",
-  "open_government": "/tmp/claude-0/audit/work/W3L/U2T/fetched/census_open-gov.html",
-  "data_products": "/tmp/claude-0/audit/work/W3L/U2T/fetched/ft_dataproducts.html"
+  "citation": "census_citation.html",
+  "open_government": "census_open-gov.html",
+  "data_products": "ft_dataproducts.html"
  }
 }

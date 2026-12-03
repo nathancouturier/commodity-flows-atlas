@@ -279,7 +279,7 @@ class TheReadingAgain(Base):
 class TheRealRecords(unittest.TestCase):
     """The records of two ten-digit codes of the Bureau's own file of September 2026, EXDB2609.ZIP (potash, 3104200000, and ferrous scrap, 7204300000),
     cut out line by line into fixtures/census_export_records_2609.zip: the detail file with those two codes only (156 records), the layout file and
-    the country file as they are, the unit table cut to the codes of the tracked table of Schedule B. The Bureau's files are in the public domain.
+    the country file as they are, the unit table cut to the codes of the tracked table of Schedule B. The Bureau's files are read, and no licence for them is stated on the pages read (see NOTICE.md).
     The sums below were typed from a short script that reads the fixed-width records with the positions of the layout file (not this reader), over this
     ZIP and over the same two codes of the full file: they are the same."""
     PATH = os.path.join(FIXTURES, "census_export_records_2609.zip")
