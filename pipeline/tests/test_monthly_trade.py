@@ -31,7 +31,7 @@ import build_lanes_monthly as B  # noqa: E402
 import fetch_comext as F  # noqa: E402
 import fetch_comtrade as T  # noqa: E402
 import saved_pages as SP  # noqa: E402
-from dated import undated  # noqa: E402
+from dated import undated, without_factor_years, without_measurements  # noqa: E402
 import monthly_codes as MC  # noqa: E402
 from clean import CODE_FIX  # noqa: E402
 from common import fetch  # noqa: E402
@@ -2046,8 +2046,8 @@ class TheDocuments(unittest.TestCase):
     def test_the_subsection_types_no_month_no_count_and_no_ratio(self):
         self.assertIsNone(re.search(r"20\d\d-\d\d", self.sub))
         self.assertIsNone(re.search(r"\b\d[\d,.]*\s+(?:lanes?|groups?|series|requests?|codes?|partners?|reporters?|files?|months?)\b", self.sub))
-        self.assertIsNone(re.search(r"\b0\.\d+\b|\b\d+(?:\.\d+)?\s*%", self.sub), "no ratio and no share")
-        self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", re.sub(r"https?://\S+", "", undated(self.sub))), "no year outside a dated statement")
+        self.assertIsNone(re.search(r"\b0\.\d+\b|\b\d+(?:\.\d+)?\s*%", without_measurements(self.sub)), "no ratio and no share")
+        self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", re.sub(r"https?://\S+", "", without_factor_years(undated(self.sub)))), "no year outside a dated statement")
 
     def test_the_subsection_says_what_the_layer_is_not(self):
         t = self.method
@@ -3993,7 +3993,7 @@ class TheCensusModule(unittest.TestCase):
         for dirpath, _, names in os.walk(os.path.join(ROOT, "pipeline")):
             for n in names:
                 # the builder reads the cache with it (no request) and the monthly step of the job runs it; the tests of the first load import it too
-                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py", "test_census_first_load.py", "test_census_imports.py", "build_lanes_monthly.py", "update_monthly_trade.py", "test_census_volume.py", "test_census_domestic.py"):
+                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py", "test_census_first_load.py", "test_census_imports.py", "build_lanes_monthly.py", "update_monthly_trade.py", "test_census_volume.py", "test_census_domestic.py", "test_census_foreign.py", "test_monthly_trade_texts.py"):
                     self.assertNotIn("import fetch_census_monthly", slurp(os.path.join(dirpath, n)), os.path.join(dirpath, n))
 
 

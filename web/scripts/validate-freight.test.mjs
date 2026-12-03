@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateFreight } from './validate-freight.mjs';
+import { FOREIGN_SHARE, validateFreight } from './validate-freight.mjs';
 
 const script = path.join(path.dirname(fileURLToPath(import.meta.url)), 'validate-freight.mjs');
 
@@ -866,8 +866,38 @@ rejects('a negative share', indiaShares((m) => (m.series[m.series.length - 1].eb
 rejects('an e12 on a series of a member state', withIndia((m) => (m.series[0].e12 = 0.5)), 'e12 is written only on a series of a reporter read by hand');
 rejects('an eb on a series of the United States', withUnitedStates((m) => (m.series[m.series.length - 1].eb = 0.5)), 'eb is written only on a series of a reporter read by hand');
 
+// foreign: the Bureau's exports of goods of foreign origin and its domestic exports of the base year, on the exporter that is the United States
+const withForeign = (foreign, mutate) => withUnitedStates((m) => {
+  m.reporters[2].foreign = foreign;
+  mutate?.(m);
+});
+test('the totals of foreign and domestic exports pass from the share on, with the decimals of the file', () => {
+  assert.deepEqual(run(withForeign({ b: 4330.071, d: 104.062 })).errors, []);
+  assert.deepEqual(run(withForeign({ b: 1, d: 99 })).errors, [], 'exactly the share');
+  assert.deepEqual(run(withForeign({ b: 7280.783, d: 197008.004 }, (m) => { m.reporters[2].est = true; m.reporters[2].how = 'a factor'; m.series[m.series.length - 1].conv = 'bbl'; })).errors, [], 'a converted volume');
+});
+rejects('totals under the share of the exports of the base year', withForeign({ b: 0.99, d: 99 }), 'foreign.b 0.99 is under 1 % of the exports of the base year');
+rejects('a share counted on the domestic exports alone', withForeign({ b: 1, d: 100 }), 'foreign.b 1 is under 1 % of the exports of the base year (101)');
+rejects('totals on the imports of the United States', withUnitedStatesImports((m) => (m.reporters[2].foreign = { b: 5, d: 10 })), 'foreign is written only for the exports of the United States');
+rejects('totals on a member state', withUnitedStates((m) => (m.reporters[1].foreign = { b: 5, d: 10 })), 'foreign is written only for the exports of the United States');
+rejects('totals on the exports of a reporter of another source', withUnitedStates((m) => (m.reporters[2].s = 'eurostat-comext', m.reporters[2].foreign = { b: 5, d: 10 })), 'foreign is written only for the exports of the United States');
+rejects('totals that are not b and d', withForeign({ b: 5 }), 'foreign is {b, d}');
+rejects('totals with a third key', withForeign({ b: 5, d: 10, e: 1 }), 'foreign is {b, d}');
+rejects('totals that are a number', withForeign(5), 'foreign is {b, d}');
+rejects('a foreign total of zero', withForeign({ b: 0, d: 10 }), 'foreign.b 0 is not a finite number above zero');
+rejects('a domestic total of zero', withForeign({ b: 5, d: 0 }), 'foreign.d 0 is not a finite number above zero');
+rejects('a negative total', withForeign({ b: -5, d: 10 }), 'foreign.b -5 is not a finite number above zero');
+rejects('a total that is not a number', withForeign({ b: '5', d: 10 }), 'foreign.b "5" is not a finite number above zero');
+rejects('a total with more decimals than the file keeps', withForeign({ b: 5.0005, d: 10 }), 'foreign.b 5.0005 has more than the 3 decimals');
+test('the share of the validator is the builder\'s', () => {
+  const source = fs.readFileSync(path.join(path.dirname(script), '..', '..', 'pipeline', 'freight', 'build_lanes_monthly.py'), 'utf8');
+  const m = /^FOREIGN_SHARE\s*=\s*([0-9.]+)\s/m.exec(source);
+  assert.ok(m, 'the builder names the share');
+  assert.equal(Number(m[1]), FOREIGN_SHARE);
+});
+
 // a volume converted to tonnes by the atlas: the reporter says so (est, how) and each of its series says the unit it was converted from (conv)
-const estimated = (mutate) => withUnitedStates((m) => {
+const estimated =(mutate) => withUnitedStates((m) => {
   m.reporters[2].est = true;
   m.reporters[2].how = 'a factor in words';
   m.series[m.series.length - 1].conv = 'bbl';
