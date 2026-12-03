@@ -3,6 +3,18 @@
   "to": "2026-12-01",
   "moves": [
    {
+    "id": "la-rbob-d",
+    "name": "Reformulated RBOB gasoline, Los Angeles, daily spot",
+    "k": "refined-products",
+    "unit": "USD/gal",
+    "s": "eia-spot",
+    "from": "2026-11-24",
+    "to": "2026-12-01",
+    "v0": 2.769,
+    "v1": 2.977,
+    "pct": 7.5
+   },
+   {
     "id": "brent-d",
     "name": "Brent crude, daily spot (FOB)",
     "k": "crude-oil",
@@ -27,6 +39,18 @@
     "pct": 5.4
    },
    {
+    "id": "usgc-gasoline-d",
+    "name": "Gasoline, US Gulf Coast, daily spot",
+    "k": "refined-products",
+    "unit": "USD/gal",
+    "s": "eia-spot",
+    "from": "2026-11-24",
+    "to": "2026-12-01",
+    "v0": 2.409,
+    "v1": 2.532,
+    "pct": 5.1
+   },
+   {
     "id": "propane-mb-d",
     "name": "Propane, Mont Belvieu, daily spot",
     "k": "lpg",
@@ -37,30 +61,6 @@
     "v0": 0.974,
     "v1": 1.023,
     "pct": 5.0
-   },
-   {
-    "id": "nyh-gasoline-d",
-    "name": "Gasoline, New York Harbor, daily spot",
-    "k": "refined-products",
-    "unit": "USD/gal",
-    "s": "eia-spot",
-    "from": "2026-11-24",
-    "to": "2026-12-01",
-    "v0": 2.237,
-    "v1": 2.347,
-    "pct": 4.9
-   },
-   {
-    "id": "hh-d",
-    "name": "Henry Hub natural gas, daily spot",
-    "k": "natural-gas",
-    "unit": "USD/MMBtu",
-    "s": "eia-spot",
-    "from": "2026-11-24",
-    "to": "2026-12-01",
-    "v0": 3.3,
-    "v1": 3.14,
-    "pct": -4.8
    }
   ],
   "refused": []
@@ -188,6 +188,12 @@
  },
  "sources": [
   {
+   "id": "ecb-fx",
+   "name": "Euro foreign exchange reference rates (ECB)",
+   "data_to": "2026-11",
+   "t": "2026-12-03T11:02:36Z"
+  },
+  {
    "id": "portwatch",
    "name": "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts)",
    "data_to": "2026-11-29",
@@ -238,7 +244,8 @@
     "wb-pink",
     "bls",
     "dallasfed",
-    "nyfed"
+    "nyfed",
+    "ecb-fx"
    ]
   },
   {
@@ -288,6 +295,7 @@
    "baci": "None||V202601|None|None",
    "bls": "2026-10||None|None|None",
    "dallasfed": "2026-10||None|None|None",
+   "ecb-fx": "2026-11||None|None|None",
    "eia-intl": "2026-11-19|2a79be689b8d|None|None|None",
    "eia-spot": "2026-12-01||None|None|None",
    "faostat-wna": "None||None|None|None",
@@ -304,9 +312,10 @@
   {
    "id": "2026-12-03-sources",
    "kind": "sources",
-   "t": "2026-12-03T08:31:28Z",
+   "t": "2026-12-03T11:02:36Z",
    "title": "Sources that published new data",
    "lines": [
+    "Euro foreign exchange reference rates (ECB): data to Nov 2026, checked on 3 Dec 2026",
     "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 29 Nov 2026, checked on 3 Dec 2026",
     "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures): data to 27 Nov 2026, checked on 3 Dec 2026",
     "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 1 Dec 2026, checked on 3 Dec 2026",
@@ -440,5 +449,5 @@
    ]
   }
  ],
- "generated": "2026-12-03T08:31:28Z"
+ "generated": "2026-12-03T11:02:36Z"
 }
