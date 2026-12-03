@@ -8,8 +8,8 @@ Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_monthly
 import copy
 import csv
 import gzip
-import inspect
 import io
+import inspect
 import json
 import os
 import re
@@ -2379,10 +2379,10 @@ class StepSandbox(unittest.TestCase):
         return res, rec
 
     def settled(self):
-        """Starts from the cache that a reading of its own answers leaves, whatever the tracked cache is: a reading keeps no series that is under
-        the floor of the kept series, so a cache that holds one (for instance a cache a month shorter than the tracked one, whose series were
-        kept for the month that is not in it) is written once without it. The builder is not run and the statuses are forgotten, so that a
-        test can then assert that the same reading writes nothing, runs nothing and leaves the status file empty."""
+        """Starts from the cache that a reading of its own answers leaves, whatever the tracked cache is: a cache that is not what a reading of
+        the same answers writes (for instance a cache a month shorter than the tracked one) is written once by such a reading. The builder
+        is not run and the statuses are forgotten, so that a test can then assert that the same reading writes nothing, runs nothing and
+        leaves the status file empty."""
         self.step(self.answers(), read=self.same_day(), cmds=[("builder", [sys.executable, "-c", "pass"])])
         shutil.rmtree(self.status_dir, ignore_errors=True)
         self.cache = F.read_cache(self.paths.csv, self.paths.meta)
