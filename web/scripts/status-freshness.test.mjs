@@ -89,3 +89,47 @@ test('a source that succeeded is judged by its last check and its data, failing 
   assert.equal(HEALTH_LABEL[retry.health], 'On time');
   assert.equal(retry.retrying, true);
 });
+
+// ---- monthly sources: the table of cases that pipeline/common/staleness.py is run over too (pipeline/tests/test_update_jobs.py)
+const { monthLate, MONTH_LAG, fmtDate } = await import(`${out}?lag`);
+const lagCases = JSON.parse(fs.readFileSync(path.join(here, '../../pipeline/tests/fixtures/month_lag_cases.json'), 'utf8')).cases;
+const atNoon = (day) => Date.parse(`${day}T12:00:00Z`);
+/** The row of `key` with an entry that succeeded an hour before `now`, whose data end at `latest`. */
+const rowAtNoon = async (key, latest, judged) => {
+  const now = atNoon(judged);
+  const entry = { consecutive_failures: 0, last_success: new Date(now - 3600e3).toISOString().replace('.000Z', 'Z'), data_to: latest, state: {} };
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ updated: '2026-12-02T00:00:00Z', sources: { [key]: entry } }) });
+  return (await (await loadFresh())(now)).rows.find((r) => r.key === key);
+};
+
+test('the table of cases of the monthly kinds holds the cases that decided the lag of Eurostat, and every kind it names is a kind of the table', () => {
+  const has = (kind, latest, judged, stale) => lagCases.some((c) => c.kind === kind && c.latest === latest && c.judged === judged && c.stale === stale);
+  assert.ok(has('month-lag4', '2026-09', '2026-12-16', false));
+  assert.ok(has('month-lag4', '2026-09', '2027-01-16', true));
+  assert.ok(has('month-lag4', '2026-10', '2027-01-18', false));
+  assert.ok(has('month-lag3', '2026-10', '2026-12-16', false));
+  assert.ok(has('month-lag3', '2026-10', '2027-01-16', true));
+  for (const c of lagCases) assert.ok(c.kind in MONTH_LAG, c.kind);
+  assert.deepEqual({ ...MONTH_LAG }, { month: 2, 'month-lag3': 3, 'month-lag4': 4 });
+});
+
+test('monthLate agrees with every case of the table', () => {
+  for (const c of lagCases) assert.equal(monthLate(c.latest, atNoon(c.judged), MONTH_LAG[c.kind]), c.stale, `${c.kind}: latest ${c.latest}, judged ${c.judged}`);
+  // the lag is two months when none is given: the kind `month` as it was
+  assert.equal(monthLate('2026-10', atNoon('2026-12-16')), true);
+  assert.equal(monthLate('2026-10', atNoon('2026-12-14')), false);
+});
+
+test('the rows of the freshness table follow the table of cases: Eurostat is late from the 15th of the fourth month, a monthly price source from the 15th of the second', async () => {
+  for (const [key, kind] of [['wb-pink', 'month'], ['customs-comext', 'month-lag4'], ['customs-census', 'month-lag3']]) {
+    const cases = lagCases.filter((c) => c.kind === kind);
+    assert.ok(cases.length >= 3, kind);
+    for (const c of cases) {
+      const r = await rowAtNoon(key, c.latest, c.judged);
+      assert.equal(r.health, c.stale ? 'stale' : 'ok', `${key}: latest ${c.latest}, judged ${c.judged}: ${r.why}`);
+    }
+  }
+  const c = lagCases.find((x) => x.kind === 'month-lag4');
+  const r = await rowAtNoon('customs-comext', c.latest, c.judged);
+  assert.deepEqual([r.sources, r.dataTo, r.retrying], [['eurostat-comext'], fmtDate(c.latest), false]);
+});

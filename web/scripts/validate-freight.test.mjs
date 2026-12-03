@@ -76,6 +76,10 @@ function write(root, d) {
     put('freight/chokepoint-lanes.json', { s: 'atlas', y: 2024, unit: 'Mt', groups: {}, chokepoints: d.laneRows });
     for (const c of d.chokepoints) if (!d.noSplit?.includes(c.id)) put(`freight/chokepoint-lanes/${c.id}.json`, { s: 'atlas', y: 2024, unit: 'Mt', groups: {}, chokepoints: { [c.id]: d.splitRows?.[c.id] ?? d.laneRows[c.id] ?? [] } });
   }
+  if (d.monthlyDocs) {
+    for (const [g, doc] of Object.entries(d.monthlyDocs)) put(`freight/lanes-monthly/${g}.json`, doc);
+    if (d.monthlyIndex !== false) put('freight/lanes-monthly/index.json', d.monthlyIndex ?? { groups: Object.keys(d.monthlyDocs).sort(), to: Object.values(d.monthlyDocs).map((x) => x.to).sort().pop() });
+  }
   if (d.assets) put('infrastructure/ports.geojson', { type: 'FeatureCollection', features: d.assets.map((id) => ({ properties: { id } })) });
 }
 
@@ -672,6 +676,190 @@ rejects('a split file that holds rows the table does not', (d) => { withLaneRows
 test('a folder with no table of lanes is not checked for split files', () => {
   const { errors } = run();
   assert.deepEqual(errors, []);
+});
+
+// ---- the monthly series of the lanes (freight/lanes-monthly), beside a lane file of the same group
+const monthly = () => ({
+  group: 'coal', label: 'Coal (all types)', u: 'kt', unit: 'Mt', dec: 1, from: '2024-01', base: 2024, to: '2024-05',
+  reporters: [
+    { r: 'EU27', f: 'M', s: 'eurostat-comext', name: 'European Union (27)', to: '2024-05', codes: ['270111'], upd: '2024-06-14', read: '2024-06-15', cover: { v: 0.2, y: 2024, tot: 1.2 } },
+    { r: 'NLD', f: 'M', s: 'eurostat-comext', to: '2024-04', codes: ['270111'], upd: '2024-06-14', read: '2024-06-15' },
+  ],
+  series: [{ r: 'NLD', f: 'M', p: 'AUS', v: [10.5, null, 12, 11.2] }, { r: 'EU27', f: 'M', p: 'AUS', v: [20, 21.5, 22, 23.1, 24] }],
+});
+const withMonthly = (mutate, top) => (d) => {
+  d.countries.push({ c: 'NLD' });
+  d.sources = [{ id: 'eurostat-comext' }];
+  const m = monthly();
+  mutate?.(m);
+  d.monthlyDocs = { coal: m };
+  top?.(d);
+};
+test('the monthly series of a lane file pass, and so does a tree with no monthly folder', () => {
+  assert.deepEqual(run(withMonthly()).errors, []);
+  assert.deepEqual(run().errors, []);
+});
+rejects('a monthly file whose unit is not kt', withMonthly((m) => (m.u = 'Mt')), 'u is "Mt", not "kt"');
+rejects('a monthly file whose first month is not a month', withMonthly((m) => (m.from = '2024-13')), 'from "2024-13" is not a month');
+rejects('a monthly file whose last month is before the first', withMonthly((m) => { m.to = '2023-12'; m.reporters.forEach((r) => (r.to = '2023-12')); }), 'is before from 2024-01');
+rejects('a monthly file whose base is not the year of the lane file', withMonthly((m) => (m.base = 2025)), 'base 2025 is not the year of the lane file (2024)');
+rejects('a monthly file whose unit is not the lane file\'s', withMonthly((m) => (m.unit = 'kt')), 'unit "kt" is not the unit of the lane file');
+rejects('a monthly file for a group without a lane file', withMonthly(null, (d) => { d.monthlyDocs.rice = { ...d.monthlyDocs.coal, group: 'rice' }; }), 'no lane file lanes/rice.json');
+rejects('a monthly file named for another group', withMonthly((m) => (m.group = 'rice')), 'group "rice" does not match the file name');
+rejects('a reporter with a source id that is not in the registry', withMonthly((m) => (m.reporters[1].s = 'nowhere')), 'source id "nowhere" is not in sources.json');
+rejects('a reporter that is no country of the atlas', withMonthly((m) => { m.reporters[1].r = 'XXX'; m.series[0].r = 'XXX'; }), '"XXX" is not a country');
+rejects('a partner that is no country of the atlas', withMonthly((m) => (m.series[0].p = 'XXX')), 'p "XXX" is not a country');
+rejects('a reporter that reaches later than the file', withMonthly((m) => (m.reporters[1].to = '2024-09')), 'to 2024-09 is after the file\'s 2024-05');
+rejects('a file that no reporter reaches', withMonthly((m) => { m.reporters[0].to = '2024-04'; }), 'no reporter reaches the file\'s to 2024-05');
+rejects('a negative figure', withMonthly((m) => (m.series[0].v[0] = -1)), 'is not a finite figure that is not negative, or null');
+rejects('a figure that is not a number', withMonthly((m) => (m.series[0].v[0] = '10')), 'is not a finite figure');
+rejects('a list longer than the months of the file', withMonthly((m) => m.series[0].v.push(1, 2)), '6 values for 5 months');
+rejects('a figure with more decimals than the file keeps', withMonthly((m) => (m.series[0].v[0] = 10.55)), 'has more than the 1 decimals');
+rejects('a series with fewer than three figures', withMonthly((m) => (m.series[0].v = [10.5, null, null, 11.2].map((v, i) => (i === 3 ? null : v)))), 'fewer than 3 figures');
+rejects('a reporter that has no series', withMonthly((m) => m.reporters.push({ r: 'AUS', f: 'M', s: 'eurostat-comext', to: '2024-05', codes: [], upd: '2024-06-14', read: '2024-06-15' })), 'reporters[2] AUS: no series');
+rejects('a series whose reporter is not named', withMonthly((m) => m.series.push({ r: 'AUS', f: 'M', p: 'CHN', v: [1, 2, 3] })), 'its reporter is not in reporters');
+rejects('thirteen series of the bloc', withMonthly((m) => { for (let i = 0; i < 12; i++) m.series.push({ r: 'EU27', f: 'M', p: 'CHN', v: [1, 2, 3] }); }), '13 series of the bloc: at most 12');
+rejects('a series with a flow that is neither an import nor an export', withMonthly((m) => (m.series[0].f = 'Z')), 'f is "Z", not "M" (an import) or "X" (an export)');
+rejects('a series whose flow is not its reporter\'s', withMonthly((m) => (m.series[0].f = 'X')), 'f "X" is not the flow of its reporter');
+rejects('an index that lists a group the folder does not hold', withMonthly(null, (d) => (d.monthlyIndex = { groups: ['coal', 'rice'], to: '2024-05' })), 'are not the files of the folder');
+rejects('an index whose last month is not the latest of the files', withMonthly(null, (d) => (d.monthlyIndex = { groups: ['coal'], to: '2024-04' })), 'is not the latest to of the files');
+// x: the declared base-year sum over the raw yearly sum of the pair, only on a series with each month of the base year
+const fullYear = (m) => {
+  m.from = '2023-10';
+  m.to = '2024-12';
+  m.reporters.forEach((r) => (r.to = '2024-12'));
+  const year = (a) => Array.from({ length: 15 }, (_, i) => a + i / 10);
+  m.series = [{ r: 'NLD', f: 'M', p: 'AUS', v: year(10) }, { r: 'EU27', f: 'M', p: 'AUS', v: year(20) }];
+};
+test('a series with a ratio to the yearly flow passes when it has each month of the base year', () => {
+  assert.deepEqual(run(withMonthly((m) => { fullYear(m); m.series[0].x = 0.64; })).errors, []);
+});
+rejects('an x that is not a number', withMonthly((m) => { fullYear(m); m.series[0].x = '0.64'; }), 'is not a finite number above zero');
+rejects('an x of zero', withMonthly((m) => { fullYear(m); m.series[0].x = 0; }), 'is not a finite number above zero');
+rejects('a negative x', withMonthly((m) => { fullYear(m); m.series[0].x = -1.2; }), 'is not a finite number above zero');
+rejects('an x with three decimals', withMonthly((m) => { fullYear(m); m.series[0].x = 0.643; }), 'has more than two decimals');
+rejects('an x on a series that lacks a month of the base year', withMonthly((m) => { fullYear(m); m.series[0].v[8] = null; m.series[0].x = 0.64; }), 'x is on a series that has no figure for each month of the base year 2024');
+rejects('an x on a series that starts after the base year began', withMonthly((m) => { fullYear(m); m.series[0].v = [null, null, null, null, null].concat(m.series[0].v.slice(5)); m.series[0].x = 1.1; }), 'x is on a series that has no figure for each month of the base year');
+rejects('an x on a series that ends before the base year does', withMonthly((m) => { fullYear(m); m.series[0].v = m.series[0].v.slice(0, 14); m.series[0].x = 1.1; }), 'x is on a series that has no figure for each month of the base year');
+
+// the exports of the United States: a reporter that starts after the file does, a base year the file of December gives, the months not read again yet
+const withUnitedStates = (mutate) =>
+  withMonthly((m) => {
+    m.reporters.push({ r: 'USA', f: 'X', s: 'census-trade-monthly', name: 'United States', from: '2024-03', to: '2024-05', codes: ['1005909901'], upd: '2024-06-14', read: '2024-06-15', cover: { v: 0.3, y: 2024, tot: 1.2 } });
+    m.series.push({ r: 'USA', f: 'X', p: 'NLD', v: [null, null, 5, 6.5, 7], b: 60.3 });
+    mutate?.(m);
+  }, (d) => {
+    d.sources.push({ id: 'census-trade-monthly' });
+    d.countries.push({ c: 'USA' });
+  });
+test('an exporter that starts after the file, with the sum of its base year, passes', () => {
+  assert.deepEqual(run(withUnitedStates()).errors, []);
+  assert.deepEqual(run(withUnitedStates((m) => { m.series[m.series.length - 1].x = 3.2; })).errors, [], 'x on a series whose base year is the sum the file gives');
+  assert.deepEqual(run(withUnitedStates((m) => { m.reporters[2].stale = { '2024-04': '2024-07-01' }; })).errors, []);
+});
+test('a country can be the reporter of its imports and of its exports, each with its series, and not twice of the same', () => {
+  const both = (mutate) => withUnitedStates((m) => {
+    m.reporters.push({ ...m.reporters[2], f: 'M' });
+    m.series.push({ r: 'USA', f: 'M', p: 'AUS', v: [null, null, 1, 2, 3] });
+    mutate?.(m);
+  });
+  assert.deepEqual(run(both()).errors, []);
+  assert.ok(run(both((m) => m.reporters.push({ ...m.reporters[3] }))).errors.some((e) => e.includes('named twice')));
+  assert.ok(run(both((m) => m.series.pop())).errors.some((e) => e.includes('USA: no series')));
+});
+// the imports of the United States: the same country as the importer, its series ending where a lane ends
+const withUnitedStatesImports = (mutate) =>
+  withMonthly((m) => {
+    m.reporters.push({ r: 'USA', f: 'M', s: 'census-trade-monthly', name: 'United States', from: '2024-03', to: '2024-05', codes: ['2701120000'], upd: '2024-06-14', read: '2024-06-15', cover: { v: 0.2, y: 2024, tot: 1.2 } });
+    m.series.push({ r: 'USA', f: 'M', p: 'AUS', v: [null, null, 5, 6.5, 7], b: 60.3 });
+    mutate?.(m);
+  }, (d) => {
+    d.sources.push({ id: 'census-trade-monthly' });
+    d.countries.push({ c: 'USA' });
+  });
+test('the United States as the importer, with the sum of its base year and its x, passes, and so do its two flows in one file', () => {
+  assert.deepEqual(run(withUnitedStatesImports()).errors, []);
+  assert.deepEqual(run(withUnitedStatesImports((m) => { m.series[m.series.length - 1].x = 3.2; })).errors, []);
+  const both = withUnitedStatesImports((m) => {
+    m.reporters.splice(2, 0, { ...m.reporters[2], f: 'X', codes: ['1005909901'] });
+    m.series.push({ r: 'USA', f: 'X', p: 'NLD', v: [null, null, 1, 2, 3], b: 4.4 });
+  });
+  assert.deepEqual(run(both).errors, []);
+});
+rejects('an importer whose series says an export', withUnitedStatesImports((m) => (m.series[m.series.length - 1].f = 'X')), 'f "X" is not the flow of its reporter');
+rejects('a figure of the importer before its first month', withUnitedStatesImports((m) => (m.series[m.series.length - 1].v[0] = 4)), 'a figure before its reporter\'s from 2024-03');
+rejects('the United States as its own partner', withUnitedStatesImports((m) => (m.series[m.series.length - 1].p = 'USA')), 'a country is not its own partner');
+rejects('the United States read from Eurostat', withUnitedStatesImports((m) => (m.reporters[2].s = 'eurostat-comext')), 'is not the source of this reporter');
+rejects('a member state read from the Census Bureau', withUnitedStatesImports((m) => (m.reporters[1].s = 'census-trade-monthly')), 'is not the source of this reporter');
+rejects('the importer with no series', withUnitedStatesImports((m) => m.series.pop()), 'USA: no series');
+rejects('a reporter whose first month is not after the file\'s', withUnitedStates((m) => (m.reporters[2].from = '2024-01')), 'is not after the file\'s 2024-01');
+rejects('a reporter whose first month is not a month', withUnitedStates((m) => (m.reporters[2].from = '2024-3')), 'from "2024-3" is not a month');
+rejects('a reporter whose first month is after its last', withUnitedStates((m) => (m.reporters[2].from = '2024-05', m.reporters[2].to = '2024-04')), 'is after its to 2024-04');
+rejects('a figure before the first month of its reporter', withUnitedStates((m) => (m.series[m.series.length - 1].v[1] = 4)), 'a figure before its reporter\'s from 2024-03');
+rejects('a base year that is not above zero', withUnitedStates((m) => (m.series[m.series.length - 1].b = 0)), 'b 0 is not a finite number above zero');
+rejects('a base year with more decimals than the file keeps', withUnitedStates((m) => (m.series[m.series.length - 1].b = 60.35)), 'b 60.35 has more than the 1 decimals');
+rejects('an x on a series with neither a full base year nor a sum for it', withUnitedStates((m) => (delete m.series[m.series.length - 1].b, m.series[m.series.length - 1].x = 3.2)), 'x is on a series that has no figure for each month of the base year');
+rejects('stale months that are not an object', withUnitedStates((m) => (m.reporters[2].stale = ['2024-04'])), 'stale is not a non-empty object of month: date');
+rejects('a stale month after the reporter\'s last', withUnitedStates((m) => (m.reporters[2].stale = { '2024-09': '2024-07-01' })), 'stale month "2024-09"');
+rejects('a stale date that is not a day', withUnitedStates((m) => (m.reporters[2].stale = { '2024-04': 'July' })), 'stale 2024-04 date "July" is not an ISO date');
+rejects('an exporter whose series says an import', withUnitedStates((m) => (m.series[m.series.length - 1].f = 'M')), 'f "M" is not the flow of its reporter');
+
+// the imports of India: UN Comtrade's figures, read by hand (nothing is scheduled), so the reporter says it was read by hand and on which day
+const withIndia = (mutate) =>
+  withMonthly((m) => {
+    m.reporters.push({ r: 'IND', f: 'M', s: 'comtrade-monthly', name: 'India', to: '2024-05', codes: ['270900'], hand: true, upd: '2024-04-30', read: '2024-06-15', cover: { v: 0.1, y: 2024, tot: 1.2 } });
+    m.series.push({ r: 'IND', f: 'M', p: 'AUS', v: [4, 5, 5, 6.5, 7] });
+    mutate?.(m);
+  }, (d) => {
+    d.sources.push({ id: 'comtrade-monthly' });
+    d.countries.push({ c: 'IND' });
+  });
+test('India as the importer, read by hand from UN Comtrade, passes', () => {
+  assert.deepEqual(run(withIndia()).errors, []);
+});
+rejects('India read from Eurostat', withIndia((m) => (m.reporters[2].s = 'eurostat-comext')), 'is not the source of this reporter');
+rejects('a member state read from UN Comtrade', withIndia((m) => (m.reporters[1].s = 'comtrade-monthly')), 'is not the source of this reporter');
+rejects('India that does not say it was read by hand', withIndia((m) => delete m.reporters[2].hand), 'says so with hand true');
+rejects('a member state that says it was read by hand', withIndia((m) => (m.reporters[1].hand = true)), 'says so with hand true');
+rejects('a reading by hand with no day', withIndia((m) => delete m.reporters[2].read), 'names the day it was read');
+rejects('a reading by hand with a day that is not one', withIndia((m) => (m.reporters[2].read = '2024-13-45')), 'names the day it was read');
+rejects('India as its own partner', withIndia((m) => (m.series[m.series.length - 1].p = 'IND')), 'a country is not its own partner');
+rejects('India with no series', withIndia((m) => m.series.pop()), 'IND: no series');
+
+// a volume converted to tonnes by the atlas: the reporter says so (est, how) and each of its series says the unit it was converted from (conv)
+const estimated = (mutate) => withUnitedStates((m) => {
+  m.reporters[2].est = true;
+  m.reporters[2].how = 'a factor in words';
+  m.series[m.series.length - 1].conv = 'bbl';
+  mutate?.(m);
+});
+test('a reporter that is an estimate, with how and a conv on each of its series, passes, and so does a series in cubic metres', () => {
+  assert.deepEqual(run(estimated()).errors, []);
+  assert.deepEqual(run(estimated((m) => (m.series[m.series.length - 1].conv = 'm3'))).errors, []);
+});
+rejects('est that is not true', estimated((m) => (m.reporters[2].est = false)), 'est false is not true');
+rejects('an estimate with no way written', estimated((m) => delete m.reporters[2].how), 'says how the volume was converted');
+rejects('an estimate with an empty way', estimated((m) => (m.reporters[2].how = '  ')), 'says how the volume was converted');
+rejects('how without est', withUnitedStates((m) => (m.reporters[2].how = 'a factor')), 'how is written only with est');
+rejects('est on a member state', estimated((m) => (m.reporters[1].est = true, m.reporters[1].how = 'x')), 'est is written only for the exports of the United States');
+rejects('est on the imports of the United States', withUnitedStatesImports((m) => (m.reporters[2].est = true, m.reporters[2].how = 'x', m.series[m.series.length - 1].conv = 'bbl')), 'est is written only for the exports of the United States');
+rejects('a series of an estimate with no conv', estimated((m) => delete m.series[m.series.length - 1].conv), 'a series of an estimate reporter has no conv');
+rejects('a conv that is neither barrels nor cubic metres', estimated((m) => (m.series[m.series.length - 1].conv = 'kg')), 'conv "kg" is not "bbl" or "m3"');
+rejects('a conv on a series whose reporter is not an estimate', withUnitedStates((m) => (m.series[m.series.length - 1].conv = 'bbl')), 'conv on a series whose reporter is not an estimate');
+
+test('the index lists the groups in the order of their names, not of their file names: "coal" comes before "coal-x", whose file name sorts first', () => {
+  const both = (index) => withMonthly(null, (d) => {
+    d.monthlyDocs['coal-x'] = { ...monthly(), group: 'coal-x' };
+    d.monthlyIndex = index;
+  });
+  const order = (r) => r.errors.filter((e) => e.includes('are not the files of the folder'));
+  assert.deepEqual(order(run(both({ groups: ['coal', 'coal-x'], to: '2024-05' }))), []);
+  assert.equal(order(run(both({ groups: ['coal-x', 'coal'], to: '2024-05' }))).length, 1, 'the other order is not the one the builder writes');
+});
+
+test('a tree whose monthly files have no index is refused', () => {
+  const { errors } = run(withMonthly(null, (d) => (d.monthlyIndex = false)));
+  assert.ok(errors.some((e) => e.includes('lanes-monthly/index.json: unreadable') || e.includes('lanes-monthly/index.json: missing')), JSON.stringify(errors));
 });
 
 if (failed) {

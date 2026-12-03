@@ -8,6 +8,7 @@ import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGrou
 import { flyToLine } from '../../map/controller';
 import { select, year } from '../../lib/store';
 import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack } from '../ui';
+import { LaneMonthly } from '../MonthlyTrade';
 import { AltBox, CommodityChips, DistancesNote, HistoryChart, PortSource, PortsRead, RiverNotes, ViaSection, VesselChip, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
 import '../../styles/lane-engine.css';
 
@@ -185,6 +186,7 @@ export default function LaneView({ id }: { id: string }) {
             }
           />
         </div>
+        <LaneMonthly file={file} lane={lane} color={color} />
         {lane.vclass.length > 0 && (
           <Section title="Typical vessels">
             <div class="chips">{lane.vclass.map((v) => <VesselChip key={v} id={v} />)}</div>

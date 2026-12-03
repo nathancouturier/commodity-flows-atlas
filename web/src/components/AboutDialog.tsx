@@ -21,6 +21,7 @@ import { INTRO } from '../lib/intro';
 import { scopeLine } from '../lib/scope';
 import { loadInfra } from '../map/modules/infrastructure';
 import { AboutGuide } from './AboutGuide';
+import { MONTHLY_DISCLAIMER } from '../lib/monthlyTrade';
 
 const TABS: { id: AboutTab; label: string }[] = [
   { id: 'about', label: 'About' },
@@ -243,6 +244,10 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
           International Trade Database at the Product-Level. The 1994-2007 Version. CEPII Working Paper, N°2010-23. Licence: Etalab Open Licence 2.0.
         </li>
         <li>
+          <b>Latest months of trade.</b> Eurostat, Comext dataset DS-045409, customised by reporter, product and partner, converted and summed by the atlas;
+          the source line of each block gives the date the dataset was accessed. {MONTHLY_DISCLAIMER}
+        </li>
+        <li>
           <b>Cocoa production.</b> FAO. FAOSTAT: Crops and livestock products.{st?.faoChecked ? ` Last checked on ${longDate(st.faoChecked)}.` : ''}{' '}
           <Ext href={sources.value.faostat?.url ?? 'https://www.fao.org/faostat/en/data/QCL'}>{sources.value.faostat?.url ?? 'https://www.fao.org/faostat/en/data/QCL'}</Ext>.
           Licence: CC BY 4.0.
@@ -433,6 +438,10 @@ function MethodTabView() {
         <li>
           Each flow is classed from coastlines, land borders and lists of exceptions given in the methodology: by sea, by sea through a foreign port
           (for a landlocked country), by sea and overland when the split is not known, or overland. Only the first two count as seaborne.
+        </li>
+        <li>
+          The latest months of some lanes are the monthly customs statistics of one reporting country, as that country declares them, in net mass and all
+          modes of transport; they are shown beside the yearly CEPII BACI figure and never added to it.
         </li>
         <li>
           Sea lanes and benchmark routes follow the shortest path on Eurostat's SeaRoute network between typical ports, an Atlas assumption, and keep

@@ -619,9 +619,9 @@ test('a vessel class page on made data: the band, the typical size and the canal
 });
 
 test('the names the pattern keeps off a page cover every registry entry that fails the rule or is held back, by its publisher or its name', () => {
-  // an entry owned by a publisher whose name stands for printable sources too (the EIA), or a list of publishers, cannot be named by a pattern
+  // an entry owned by a publisher whose name stands for printable sources too (the EIA, the Census Bureau: its yearly export file is printable), or a list of publishers, cannot be named by a pattern
   const unnamed = registryList
-    .filter((s) => !printable(s) && s.publisher.length < 80 && !/^EIA|U\.S\. Energy Information/.test(s.publisher) && !/^(Each company|Foreign, Commonwealth|U\.S\. Department of the Treasury|U\.S\. Securities|Autoridad|GMK|Eurostat|US National|UN Trade|USDA Agricultural)/.test(s.publisher))
+    .filter((s) => !printable(s) && s.publisher.length < 80 && !/^EIA|U\.S\. Energy Information/.test(s.publisher) && !/^(Each company|Foreign, Commonwealth|U\.S\. Department of the Treasury|U\.S\. Securities|Autoridad|GMK|Eurostat|U\.S\. Census Bureau|US National|UN Trade|USDA Agricultural)/.test(s.publisher))
     .filter((s) => !namesHeldSource(s.publisher) && !namesHeldSource(s.name) && !namesHeldSource(s.id.replace(/-/g, ' ')))
     .map((s) => s.id);
   dataCheck(unnamed.length === 0, `static pages: registry entries that the pattern of namesHeldSource does not name: ${unnamed.join(', ')}`);

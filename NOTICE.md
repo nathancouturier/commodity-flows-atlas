@@ -387,6 +387,22 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
 - **CEPII BACI**: Etalab Open Licence 2.0. Gaulier, G. and Zignago, S. (2010) BACI: International Trade Database at
   the Product-Level. The 1994-2007 Version. CEPII Working Paper N°2010-23. The atlas filters and cleans the data
   (METHODOLOGY.md, section 1); it does not republish the database.
+- **Eurostat Comext** (dataset DS-045409, "EU trade since 1988 by HS2-4-6 and CN8", customised by reporter, product and partner): the monthly
+  imports of the member states of the European Union, and of the Union as a bloc, by country of origin, in net mass and all modes of transport,
+  as those reporters declared them; the atlas shows them beside the yearly CEPII BACI flows and never adds them to those. Eurostat's copyright notice (<https://ec.europa.eu/eurostat/web/main/help/copyright-notice>, read 1 December 2026) says: "Reuse of
+  statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is
+  authorised provided the source is acknowledged." and "When reuse involves translations of publications or modifications to the data or text,
+  this must be stated clearly to the end user of the information. A disclaimer regarding the non-responsibility of Eurostat shall be included."
+  The atlas converts the unit and sums months and codes. The figures of the atlas are converted from hundreds of kilograms to thousands of tonnes
+  and summed over months by the atlas. Eurostat is not responsible for the figures as converted and summed by the atlas. For a customised version
+  of a dataset the page gives the citation form "Source: [Eurostat dataset datacode link], [access date]": the pages of the atlas cite the
+  dataset's address (source id `eurostat-comext`) and the date the cache was read. The same page excludes from commercial reuse "Data for countries
+  other than" the member states of the European Union and of the European Free Trade Association and the acceding and candidate countries, and
+  adds: "Examples are data for the United States of America, Japan or China." The series here are declarations of EU member states in which a
+  non-European country is only the partner: the atlas reads that exception as concerning those countries' own statistics. The page also says that
+  "it is not allowed to sell export/import declared by Austria" for the Combined Nomenclature of 8 digits: the atlas reads six-digit codes and sells
+  nothing. Terms for a table by partner as a whole are not settled by the page, so no file of these series is offered (terms to be confirmed; a choice
+  made without the owner, listed in PROGRESS.md).
 - **Natural Earth** (basemap, country names, and the names of oceans, seas, bays and gulfs): the countries 1:50m and the
   marine areas 1:50m (version 5.1.0, used for the names and positions of oceans, seas, bays and gulfs on the map). Its terms of use
   (<https://www.naturalearthdata.com/about/terms-of-use/>, read 25 November 2026) say: "All versions of Natural Earth raster + vector map data
@@ -459,6 +475,32 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   24 February 2026) says that "Data users who create their own estimates using data from disseminated tables and other data should cite the Census Bureau as the source of the
   original data only." The site publishes no row of the file and offers none for download: it prints an estimate of its own made from the data, citing the Census Bureau as the source of the original data, and a few totals of the file by product and country (quantity, weight by vessel), each credited to the Census Bureau, and the repository keeps a small cache of those totals; the pages
   read state no copyright and no public domain. The figures derived from it are the atlas's and are not endorsed or certified by the Census Bureau. EIA's exports by destination (propane and butanes, public domain) give the volumes of the years before.
+- **US Census Bureau, monthly export files** (USA Trade Online, EXDB, one ZIP for each month): the exports of the United States by country of destination, in net
+  mass (the codes whose unit is the kilogram or the tonne), summed by the atlas by group, country and month and shown beside the yearly CEPII BACI flows, never
+  added to them. The Bureau's page "Citing our Data, Tools, Technical Documents and Research" (https://www.census.gov/about/policies/citation.html, page last revised
+  24 February 2026, read 1 December 2026) says: "Data users who create their own estimates using data from disseminated tables and other data should cite the Census Bureau as the
+  source of the original data only. Conclusions drawn from any analysis of these data are the sole responsibility of the performing party." Its open government page
+  (https://www.census.gov/about/policies/open-gov.html, page last revised 8 July 2026, read 1 December 2026) says: "The U.S. Census Bureau publishes its data as open data, meaning it is
+  freely available for use and re-use by the public. This includes data on a variety of topics, such as population, housing, and economic activity." Its data products page
+  (https://www.census.gov/foreign-trade/data/dataproducts.html, read 2 December 2026) says: "All international trade data products previously available via subscription are now
+  available to the public at no cost and accessible on our site." No page of the foreign-trade section that was read names a licence for the trade files, and the Bureau's
+  question-and-answer site could not be reached, so the terms are not settled: the registry entry `census-trade-monthly` says so and reads the statement as concerning the
+  estimates a user makes from the data. The atlas cites the Census Bureau as the source of the original data only, and says that the sums and the conversion of tonnes to
+  kilograms are its own. The values are served to draw the charts and no download of them is offered; the repository keeps a cache of the monthly sums the atlas made by group,
+  country and month and, for the base year, by group and country from the file of December (never a row of the files, and no value field), and a fixture of twenty synthetic rows of the layout of the file, with made-up codes, countries and quantities,
+  none of them a row of a file of the Bureau. The monthly import files (IMDB, one ZIP for each month) are read the same way and on the same terms: the imports of the United States by country of origin, summed by the atlas into the same cache, with the same citation and the same limits, and a second fixture of synthetic rows, of the layout of the import file, with made-up codes, countries and quantities, none of them a row of a file of the Bureau. Not endorsed or certified by the Census Bureau.
+  This reading is a choice made without the owner, listed in PROGRESS.md.
+- **UN Comtrade, monthly imports of India** (the API of UN Comtrade, HS, by partner, read by hand with the key of a free account that the owner created; the key is a network
+  secret of his cloud environment and is written nowhere in the repository): India's imports by country of origin, in net weight, summed by the atlas by group, month and partner
+  and shown on the lanes that end in India, beside the yearly CEPII BACI flows, never added to them. Credit: "Source: UN Comtrade." The page of UN Comtrade on the
+  re-dissemination of data (https://uncomtrade.org/docs/re-dissemination-of-data/, read in full on 1 December 2026) says: "The license to distribute is not applied, and permission is not
+  required for the following use cases: Publication of limited amounts of UN Comtrade data in a few tables, graphs, visualization in printed or digital platform, regardless for
+  profit or not-for-profit purposes"; its page "Read me first" (https://uncomtrade.org/docs/read-me-first-disclaimer/) says that the data "may not be re-disseminated in any form
+  without prior written consent of the United Nations Statistics Division subject to the clarification at Policy on use and re-dissemination". The licence agreement itself
+  answered 403 and was not read, and the pages on the subscription plans answered 500, so the terms are not settled: the registry entry `comtrade-monthly` says so. The atlas reads
+  the first sentence as covering a chart and a short table on a lane page of figures that it summed itself; the repository keeps the sums only (under 20,000 rows in all, never a record
+  as received), and no file, download or CSV of these figures is offered. The figures are the atlas's own sums, read on the day the page gives ("read by hand on"), and are not
+  endorsed or certified by the United Nations. This reading is a choice made without the owner, listed in PROGRESS.md.
 - **Wikidata** (points of a few assets): CC0 1.0, no credit required.
 - **Australian Bureau of Statistics** (the article on Australian lithium exports cited on the lithium page): CC BY 4.0.
 - **U.S. Bureau of Labor Statistics**: the deep-sea freight producer price index (series PCU483111483111), public domain

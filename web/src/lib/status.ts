@@ -74,7 +74,7 @@ export interface StatusView {
 }
 
 /** How the job dates its source: an end of data (day, month) or a release (the annual sources). */
-type Kind = 'day' | 'month' | 'edition' | 'publisher-update' | 'marketing-year' | 'year' | 'none';
+type Kind = 'day' | 'month' | 'month-lag3' | 'month-lag4' | 'edition' | 'publisher-update' | 'marketing-year' | 'year' | 'none';
 
 interface Tracked {
   key: string;
@@ -106,6 +106,11 @@ const TRACKED: Tracked[] = [
   { key: 'usda-psd', sources: ['usda-psd'], kind: 'marketing-year', maxAge: MONTHLY },
   { key: 'eia-intl', sources: ['eia-intl'], kind: 'publisher-update', maxAge: MONTHLY },
   { key: 'faostat-wna', sources: ['faostat', 'wna'], kind: 'none', maxAge: 80 + MONTHLY },
+  // Eurostat publishes a month about 46 days after it ends and the job reads on the 15th: month M is on the site from the run of the 15th of M+2
+  // or M+3, so the row is late only from the 15th of M+4
+  { key: 'customs-comext', sources: ['eurostat-comext'], kind: 'month-lag4', maxAge: MONTHLY },
+  // the US Census Bureau posts a month about 35 days after it ends: late only from the 15th of M+3
+  { key: 'customs-census', sources: ['census-trade-monthly'], kind: 'month-lag3', maxAge: MONTHLY },
 ];
 
 /** Daily series are fetched weekly: more than three weeks behind means the publisher or the job is late. */
@@ -128,17 +133,21 @@ function ageDays(iso: string, now: number): number {
   return Number.isFinite(t) ? (now - t) / DAY_MS : Infinity;
 }
 
-/** A monthly series ending in month M is late once month M+1 should have been published: mid-month M+2. */
-function monthLate(ym: string, now: number): boolean {
+/** The months after the latest one, to the 15th, that a monthly series may wait before it is late. */
+export const MONTH_LAG: Partial<Record<Kind, number>> = { month: 2, 'month-lag3': 3, 'month-lag4': 4 };
+
+/** A monthly series ending in month M is late once month M+1 should have been published (mid-month M+2), or, for a source read a month
+ *  late by design, once the 15th of M+``lag`` has passed. */
+export function monthLate(ym: string, now: number, lag = 2): boolean {
   const m = /^(\d{4})-(\d{2})$/.exec(ym);
   if (!m) return false;
-  return now > Date.UTC(Number(m[1]), Number(m[2]) - 1 + 2, 15);
+  return now > Date.UTC(Number(m[1]), Number(m[2]) - 1 + lag, 15);
 }
 
 /** End of the data, for the series the status file dates itself (daily and monthly series). */
 function dataToText(t: Tracked, e: RawEntry): string | null {
   const d = str(e.data_to);
-  return d && (t.kind === 'day' || t.kind === 'month') ? fmtDate(d) : null;
+  return d && (t.kind === 'day' || t.kind in MONTH_LAG) ? fmtDate(d) : null;
 }
 
 /** Which release of an annual source is in use, in plain words. */
@@ -194,7 +203,7 @@ function clean(raw: RawStatus, now: number): StatusView {
     } else if (dataTo && t.kind === 'day' && ageDays(dataTo, now) > DAY_LAG) {
       health = 'stale';
       why = `The latest data are more than ${DAY_LAG} days old.`;
-    } else if (dataTo && t.kind === 'month' && monthLate(dataTo, now)) {
+    } else if (dataTo && t.kind in MONTH_LAG && monthLate(dataTo, now, MONTH_LAG[t.kind])) {
       health = 'stale';
       why = 'A newer month should have been published by now.';
     }
