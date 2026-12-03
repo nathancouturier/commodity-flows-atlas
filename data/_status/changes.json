@@ -1,30 +1,18 @@
 {
  "weekly": {
-  "to": "2026-11-24",
+  "to": "2026-12-01",
   "moves": [
    {
-    "id": "usgc-jet-d",
-    "name": "Jet fuel (kerosene), US Gulf Coast, daily spot",
-    "k": "refined-products",
-    "unit": "USD/gal",
+    "id": "brent-d",
+    "name": "Brent crude, daily spot (FOB)",
+    "k": "crude-oil",
+    "unit": "USD/bbl",
     "s": "eia-spot",
-    "from": "2026-11-17",
-    "to": "2026-11-24",
-    "v0": 3.763,
-    "v1": 3.397,
-    "pct": -9.7
-   },
-   {
-    "id": "nyh-heatingoil-d",
-    "name": "No. 2 heating oil, New York Harbor, daily spot",
-    "k": "refined-products",
-    "unit": "USD/gal",
-    "s": "eia-spot",
-    "from": "2026-11-17",
-    "to": "2026-11-24",
-    "v0": 3.96,
-    "v1": 3.603,
-    "pct": -9.0
+    "from": "2026-11-24",
+    "to": "2026-12-01",
+    "v0": 91.8,
+    "v1": 98.28,
+    "pct": 7.1
    },
    {
     "id": "wti-d",
@@ -32,23 +20,35 @@
     "k": "crude-oil",
     "unit": "USD/bbl",
     "s": "eia-spot",
-    "from": "2026-11-17",
-    "to": "2026-11-24",
-    "v0": 89.53,
-    "v1": 82.24,
-    "pct": -8.1
+    "from": "2026-11-24",
+    "to": "2026-12-01",
+    "v0": 82.24,
+    "v1": 86.72,
+    "pct": 5.4
    },
    {
-    "id": "nyh-ulsd-d",
-    "name": "Ultra-low sulphur diesel, New York Harbor, daily spot",
+    "id": "propane-mb-d",
+    "name": "Propane, Mont Belvieu, daily spot",
+    "k": "lpg",
+    "unit": "USD/gal",
+    "s": "eia-spot",
+    "from": "2026-11-24",
+    "to": "2026-12-01",
+    "v0": 0.974,
+    "v1": 1.023,
+    "pct": 5.0
+   },
+   {
+    "id": "nyh-gasoline-d",
+    "name": "Gasoline, New York Harbor, daily spot",
     "k": "refined-products",
     "unit": "USD/gal",
     "s": "eia-spot",
-    "from": "2026-11-17",
-    "to": "2026-11-24",
-    "v0": 4.093,
-    "v1": 3.793,
-    "pct": -7.3
+    "from": "2026-11-24",
+    "to": "2026-12-01",
+    "v0": 2.237,
+    "v1": 2.347,
+    "pct": 4.9
    },
    {
     "id": "hh-d",
@@ -56,29 +56,53 @@
     "k": "natural-gas",
     "unit": "USD/MMBtu",
     "s": "eia-spot",
-    "from": "2026-11-17",
-    "to": "2026-11-24",
-    "v0": 3.1,
-    "v1": 3.3,
-    "pct": 6.5
+    "from": "2026-11-24",
+    "to": "2026-12-01",
+    "v0": 3.3,
+    "v1": 3.14,
+    "pct": -4.8
    }
   ],
   "refused": []
  },
  "monthly": {
-  "to": "2026-10",
+  "to": "2026-11",
   "moves": [
    {
-    "id": "ttf-m",
-    "name": "Natural gas, Europe (World Bank series; Dutch TTF hub basis in recent years)",
-    "k": "natural-gas",
-    "unit": "USD/MMBtu",
+    "id": "brent-m",
+    "name": "Brent crude",
+    "k": "crude-oil",
+    "unit": "USD/bbl",
     "s": "wb-pink",
-    "from": "2026-09",
-    "to": "2026-10",
-    "v0": 25.42,
-    "v1": 28.5,
-    "pct": 12.1
+    "from": "2026-10",
+    "to": "2026-11",
+    "v0": 125.0,
+    "v1": 95.3,
+    "pct": -23.8
+   },
+   {
+    "id": "phosrock-m",
+    "name": "Phosphate rock",
+    "k": "phosphate",
+    "unit": "USD/t",
+    "s": "wb-pink",
+    "from": "2026-10",
+    "to": "2026-11",
+    "v0": 170.0,
+    "v1": 130.0,
+    "pct": -23.5
+   },
+   {
+    "id": "idx-energy-m",
+    "name": "World Bank energy price index",
+    "k": "index",
+    "unit": "index (2010 = 100)",
+    "s": "wb-pink",
+    "from": "2026-10",
+    "to": "2026-11",
+    "v0": 159.6,
+    "v1": 127.7,
+    "pct": -20.0
    },
    {
     "id": "silver-m",
@@ -86,47 +110,23 @@
     "k": "silver",
     "unit": "USD/troy oz",
     "s": "wb-pink",
-    "from": "2026-09",
-    "to": "2026-10",
-    "v0": 64.6,
-    "v1": 57.0,
-    "pct": -11.8
+    "from": "2026-10",
+    "to": "2026-11",
+    "v0": 57.0,
+    "v1": 47.4,
+    "pct": -16.8
    },
    {
-    "id": "dubai-m",
-    "name": "Dubai crude",
+    "id": "crude-avg-m",
+    "name": "Crude oil, average of Brent, Dubai and WTI",
     "k": "crude-oil",
     "unit": "USD/bbl",
     "s": "wb-pink",
-    "from": "2026-09",
-    "to": "2026-10",
-    "v0": 93.3,
-    "v1": 102.7,
-    "pct": 10.1
-   },
-   {
-    "id": "platinum-m",
-    "name": "Platinum",
-    "k": "pgm",
-    "unit": "USD/troy oz",
-    "s": "wb-pink",
-    "from": "2026-09",
-    "to": "2026-10",
-    "v0": 1784.0,
-    "v1": 1621.0,
-    "pct": -9.1
-   },
-   {
-    "id": "ng-index-m",
-    "name": "Natural gas price index (Europe, US, Japan LNG)",
-    "k": "index",
-    "unit": "index (2010 = 100)",
-    "s": "wb-pink",
-    "from": "2026-09",
-    "to": "2026-10",
-    "v0": 167.7,
-    "v1": 182.7,
-    "pct": 8.9
+    "from": "2026-10",
+    "to": "2026-11",
+    "v0": 108.5,
+    "v1": 90.8,
+    "pct": -16.3
    }
   ],
   "refused": []
@@ -188,13 +188,19 @@
  },
  "sources": [
   {
-   "id": "portwatch-port-traffic",
-   "name": "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures)",
-   "data_to": "2026-11-20",
-   "t": "2026-11-26T02:20:02Z"
+   "id": "eia-spot",
+   "name": "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source)",
+   "data_to": "2026-12-01",
+   "t": "2026-12-03T07:38:31Z"
+  },
+  {
+   "id": "wb-pink",
+   "name": "World Bank Commodity Price Data (Pink Sheet)",
+   "data_to": "2026-11",
+   "t": "2026-12-03T07:38:31Z"
   }
  ],
- "sourcesOn": "2026-11-26",
+ "sourcesOn": "2026-12-03",
  "jobs": [
   {
    "id": "update-prices",
@@ -263,15 +269,15 @@
   }
  ],
  "seen": {
-  "weekly": "2026-11-24",
-  "monthly": "2026-10",
+  "weekly": "2026-12-01",
+  "monthly": "2026-11",
   "passages": "2026-11-22",
   "sources": {
    "baci": "None||V202601|None|None",
    "bls": "2026-10||None|None|None",
    "dallasfed": "2026-10||None|None|None",
    "eia-intl": "2026-11-19|2a79be689b8d|None|None|None",
-   "eia-spot": "2026-11-24||None|None|None",
+   "eia-spot": "2026-12-01||None|None|None",
    "faostat-wna": "None||None|None|None",
    "fred": "None||None|None|None",
    "nyfed": "2026-10||None|None|None",
@@ -279,10 +285,46 @@
    "portwatch-port-traffic": "2026-11-20||None|None|None",
    "usda-psd": "2027|a293f2b05b1b|None|None|None",
    "usgs-mcs": "2026|582a0aa231ae|None|696a75d5d4be0228872d3bf8|None",
-   "wb-pink": "2026-10||None|None|https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
+   "wb-pink": "2026-11||None|None|https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
   }
  },
  "entries": [
+  {
+   "id": "2026-12-03-sources",
+   "kind": "sources",
+   "t": "2026-12-03T07:38:31Z",
+   "title": "Sources that published new data",
+   "lines": [
+    "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 1 Dec 2026, checked on 3 Dec 2026",
+    "World Bank Commodity Price Data (Pink Sheet): data to Nov 2026, checked on 3 Dec 2026"
+   ]
+  },
+  {
+   "id": "2026-12-03-prices",
+   "kind": "prices",
+   "t": "2026-12-03T07:38:31Z",
+   "title": "Price moves, week to 1 Dec 2026",
+   "lines": [
+    "Brent crude, daily spot (FOB): +7.1% in the week to 1 Dec 2026 (91.80 to 98.28 USD/bbl; EIA, source: Refinitiv)",
+    "WTI crude, daily spot (Cushing): +5.4% in the week to 1 Dec 2026 (82.24 to 86.72 USD/bbl; EIA, source: Refinitiv)",
+    "Propane, Mont Belvieu, daily spot: +5.0% in the week to 1 Dec 2026 (0.97 to 1.02 USD/gal; EIA, source: Refinitiv)",
+    "Gasoline, New York Harbor, daily spot: +4.9% in the week to 1 Dec 2026 (2.24 to 2.35 USD/gal; EIA, source: Refinitiv)",
+    "Henry Hub natural gas, daily spot: −4.8% in the week to 1 Dec 2026 (3.30 to 3.14 USD/MMBtu; EIA, source: Refinitiv)"
+   ]
+  },
+  {
+   "id": "2026-12-03-monthly",
+   "kind": "monthly",
+   "t": "2026-12-03T07:38:31Z",
+   "title": "Monthly prices for Nov 2026",
+   "lines": [
+    "Brent crude: −23.8% in Nov 2026 (125.0 to 95.30 USD/bbl; World Bank)",
+    "Phosphate rock: −23.5% in Nov 2026 (170.0 to 130.0 USD/t; World Bank)",
+    "World Bank energy price index: −20.0% in Nov 2026 (159.6 to 127.7 index (2010 = 100); World Bank)",
+    "Silver: −16.8% in Nov 2026 (57.00 to 47.40 USD/troy oz; World Bank)",
+    "Crude oil, average of Brent, Dubai and WTI: −16.3% in Nov 2026 (108.5 to 90.80 USD/bbl; World Bank)"
+   ]
+  },
   {
    "id": "2026-11-26-sources",
    "kind": "sources",
@@ -371,5 +413,5 @@
    ]
   }
  ],
- "generated": "2026-11-26T02:20:03Z"
+ "generated": "2026-12-03T07:38:31Z"
 }
