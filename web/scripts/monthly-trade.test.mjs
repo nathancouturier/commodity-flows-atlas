@@ -558,7 +558,8 @@ test('the x of a series is the declared base-year sum over the raw CEPII BACI su
   const clean = read(repo, 'pipeline', 'trade', 'clean.py');
   const fix = Object.fromEntries([...clean.match(/^CODE_FIX = \{([^}]*)\}/m)[1].matchAll(/"(\w+)": "(\w+)"/g)].map((m) => [m[1], m[2]]));
   const unspecified = new Map([...clean.match(/^S19_UNSPECIFIED = \{([^}]*)\}/m)[1].matchAll(/\("([\w-]+)", "(\w+)"\): (\d+)/g)].map((m) => [`${m[1]}|${m[2]}`, Number(m[3])]));
-  assert.ok(Object.keys(fix).length > 0 && unspecified.size > 0, 'the two tables of clean.py are read');
+  const unspecifiedPlace = clean.match(/^XAS = "(\w+)"/m)[1];
+  assert.ok(Object.keys(fix).length > 0 && unspecified.size > 0 && unspecifiedPlace, 'the two tables of clean.py and the code of the unspecified place are read');
   const lines = zlib.gunzipSync(fs.readFileSync(path.join(repo, 'pipeline', 'cache', 'baci_flows.csv.gz'))).toString('utf8').split('\n');
   const col = Object.fromEntries(lines[0].split(',').map((n, i) => [n, i]));
   const yearly = new Map();
@@ -566,7 +567,7 @@ test('the x of a series is the declared base-year sum over the raw CEPII BACI su
     const c = line.split(',');
     if (!want.has(c[col.group]) || !c[col.t]) continue;
     const from = unspecified.get(`${c[col.group]}|${c[col.o]}`);
-    const to = c[col.d] in fix && from !== undefined && Number(c[col.year]) >= from ? 'XAS' : (fix[c[col.d]] ?? c[col.d]);
+    const to = c[col.d] in fix && from !== undefined && Number(c[col.year]) >= from ? unspecifiedPlace : (fix[c[col.d]] ?? c[col.d]);
     const k = `${c[col.group]}|${c[col.year]}|${fix[c[col.o]] ?? c[col.o]}|${to}`;
     yearly.set(k, (yearly.get(k) ?? 0) + Number(c[col.t]) / 1000);
   }
@@ -579,8 +580,10 @@ test('the x of a series is the declared base-year sum over the raw CEPII BACI su
     // an import is the reporter's as destination, an export as origin
     const raw = s.f === 'X' ? yearly.get(`${g}|${f.base}|${s.r}|${s.p}`) ?? 0 : sum(dest.map((d) => yearly.get(`${g}|${f.base}|${s.p}|${d}`) ?? 0));
     const declared = baseYear(s, f.from, f.base).sum;
-    // a ratio is written where the larger of the two sides reaches 500 kt; xk is the CEPII BACI side, in thousand tonnes with one decimal
-    assert.ok(Math.max(raw, declared) >= 500, `${g} ${s.r} ${s.p}: the pairs of the comparison are those whose larger side is 500 kt or more`);
+    assert.ok(raw > 0, `${g} ${s.r} ${s.p}: a pair with a ratio has a figure in the extract`);
+    // a ratio is written where the larger of the two sides reaches 500 kt (the months of the file are rounded to its decimals: twelve units of the last place of
+    // margin on the declared sum); xk is the CEPII BACI side, in thousand tonnes with one decimal
+    assert.ok(Math.max(raw, declared) >= 500 - 12 * 10 ** -f.dec, `${g} ${s.r} ${s.p}: the pairs of the comparison are those whose larger side is 500 kt or more`);
     assert.ok(isNum(s.xk) && Math.abs(s.xk - raw) <= 0.05 + 1e-9, `${g} ${s.r} ${s.p}: xk ${s.xk} against ${raw}`);
     // the pair is one that the builder lists outside the band of its source, with the same ratio and the same CEPII BACI figure
     const band = bandOf(rep);

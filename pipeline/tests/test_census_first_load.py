@@ -674,12 +674,14 @@ class TheComparisonWithTheYearlyFlowsForTheUnitedStates(unittest.TestCase):
     def test_x_is_on_the_series_of_the_pairs_outside_the_band_and_on_no_other(self):
         band = self.checks["band"]
         outside = {(x["group"], x["p"]): x["ratio"] for x in band["pairs_outside"]}
+        yearly = {(x["group"], x["p"]): x["baci_kt"] for x in band["pairs_outside"]}   # recomputed from the extract in the tests of the pairs above
         seen = set()
         for g in load(os.path.join(OUT, "index.json"))["groups"]:
             doc = load(os.path.join(OUT, f"{g}.json"))
             for s in us_series_of(doc):
                 if (g, s["p"]) in outside:
                     self.assertAlmostEqual(s["x"], outside[(g, s["p"])], delta=0.01 + 0.006 * outside[(g, s["p"])])
+                    self.assertEqual(s["xk"], yearly[(g, s["p"])], f"{g} {s['p']}: xk is the CEPII BACI figure of the pair, to one decimal")
                     seen.add((g, s["p"]))
                 else:
                     self.assertNotIn("x", s, (g, s["p"]))
