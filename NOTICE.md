@@ -513,8 +513,10 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   USDA. Visit USDA Policies and Links for more information.", and https://www.usda.gov/policies-and-links was not read, because
   https://www.usda.gov/robots.txt answered 403 to the research client on 1 December 2026. Wikipedia, "Bushel" (https://en.wikipedia.org/wiki/Bushel,
   read on 2 December 2026, CC BY-SA 4.0 like the other material of that site, see above) gives the same weights for wheat, soybeans, maize and barley
-  and names no sorghum; the few sentences of these pages that the tests compare with the constants are in
-  `pipeline/tests/fixtures/unit_factors_quotations.json`.
+  and names no sorghum. Wikipedia, "International yard and pound" (https://en.wikipedia.org/wiki/International_yard_and_pound, read on 23 November
+  2026 and again on 3 December 2026, under the same licence) gives the pound as exactly 0.45359237 kilogram, by the agreement signed on 1 July
+  1959: the eight digits that the Units window credits to it, where NIST's page prints seven. The few sentences of these pages that the tests
+  compare with the constants are in `pipeline/tests/fixtures/unit_factors_quotations.json`.
 - **World Port Index (Pub. 150), US National Geospatial-Intelligence Agency (NGA)** (the "World Port Index" block of the port
   pages): depths, maximum vessel size, harbour size and type, tidal range and pilotage of the entry that matches a port, shown
   with the publication's name, the entry's name and number and a link. A person took the CSV (UpdatedPub150.csv) on 24 November 2026 from the Internet Archive's copy, captured on 29 September 2026,

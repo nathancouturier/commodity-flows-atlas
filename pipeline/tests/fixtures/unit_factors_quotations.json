@@ -1,6 +1,6 @@
 {
  "about": "Quotations of a few cells and sentences, each with its page, from the pages that give the factors of the units the price drawer offers (pipeline/common/constants.py, pipeline/prices/units.py), kept word for word so that the quotations of constants.py can be compared with them on every machine. Nothing else of these pages is copied here, no table: the pages belong to their publishers. Where a page writes a number and its unit with a non-breaking space, or puts a footnote mark after a sentence, the quotation writes a plain space and leaves the mark out.",
- "read": "2026-12-02",
+ "read": "2026-12-03",
  "pages": {
   "nist_b8": {
    "title": "NIST Guide to the SI, Appendix B.8: Factors for Units Listed Alphabetically",
@@ -59,6 +59,16 @@
    },
    "note": "the page it points to, https://www.usda.gov/policies-and-links, was not read: https://www.usda.gov/robots.txt answered 403 (Access Denied) to the research client on 1 December 2026, twice"
   },
+  "wikipedia_pound": {
+   "title": "International yard and pound, Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/International_yard_and_pound",
+   "read": "2026-12-03",
+   "quotations": {
+    "agreement": "The international yard and pound are two units of measurement that were the subject of an agreement among representatives of six nations signed on 1 July 1959: Australia, Canada, New Zealand, South Africa, the United Kingdom and the United States. The agreement defined the yard as exactly 0.9144 meters and the avoirdupois pound as exactly 0.45359237 kilograms.",
+    "equals": "According to that agreement, the international yard equals 0.9144 meters and the international pound equals 0.45359237 kilograms."
+   },
+   "note": "the entry of constants.py dates its reading of the article 23 November 2026; the article was read again on 3 December 2026 for these quotations, and the words that the entry quotes are in it"
+  },
   "wikipedia_bushel": {
    "title": "Bushel, Wikipedia",
    "url": "https://en.wikipedia.org/wiki/Bushel",
@@ -96,6 +106,7 @@
   }
  },
  "entries": {
+  "KG_PER_LB": ["wikipedia_pound.quotations.agreement", "wikipedia_pound.quotations.equals"],
   "KG_PER_TONNE": ["nist_b8.rows.metric_ton"],
   "BTU_IT_J": ["nist_b8.rows.btu_it", "eia_units.quotations.kilowatthour"],
   "J_PER_KWH": ["nist_b8.rows.kilowatt_hour", "nist_b8.rule"],

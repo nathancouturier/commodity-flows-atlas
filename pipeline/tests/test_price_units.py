@@ -197,12 +197,48 @@ class Factors(unittest.TestCase):
             if alt["kind"] == "assumption":
                 continue
             named = [w for w in hosts if f"({w})" in alt["text"] or f"({w};" in alt["text"]]
-            self.assertEqual(len(named), 1, f"{g}/{a}: the sentence names no source, or two: {alt['text']}")
-            # the source named is a page the file holds for one of the factors of the alternative
+            self.assertTrue(named, f"{g}/{a}: the sentence names no source: {alt['text']}")
+            # each source named is a page the file holds for one of the factors of the alternative (the short ton and the bushels name two:
+            # the page of their own factor, and Wikipedia for the pound)
             pages = [u for n in alt["by"] for u in [DOC["factors"][n]["page"], *DOC["factors"][n].get("also", [])]]
-            self.assertTrue(any(hosts[named[0]] in u for u in pages), f"{g}/{a}: {named[0]} is not a page of its factors")
+            for w in named:
+                self.assertTrue(any(hosts[w] in u for u in pages), f"{g}/{a}: {w} is not a page of its factors")
+            # and a factor printed with an equals sign is followed by a page: no sentence ends on a figure that carries none
+            for part in alt["text"].split("; "):
+                if " = " in part and "USD = " not in part:
+                    self.assertRegex(part, r"\((NIST SP 811|EIA|Wikipedia|USDA ERS Handbook 697)\)$", f"{g}/{a}: {part}")
             # the word of the kind is printed once: a convention's own sentence says so, and the window adds the word only to the others
             self.assertLessEqual(alt["text"].count(alt["kind"]), 1, f"{g}/{a}")
+
+    def test_the_eight_digits_of_the_pound_are_credited_to_wikipedia_wherever_a_sentence_prints_them(self):
+        # NIST SP 811 prints the pound to seven digits and does not mark them exact (the row kept in the fixture); the eight digits are on Wikipedia's
+        # article on the agreement of 1959. A sentence that shows 0.45359237 kg names Wikipedia directly after it, whatever else it names.
+        row = load(FIXTURE)["pages"]["nist_b8"]["rows"]["pound"]
+        self.assertEqual(len(re.sub(r"\D", "", row["multiply_by"])), 7)
+        self.assertFalse(row["boldface"])
+        self.assertIn(f"{CN.KG_PER_LB} kilograms", load(FIXTURE)["pages"]["wikipedia_pound"]["quotations"]["equals"])
+        self.assertEqual(U.SOURCE_WORDS["kg_per_lb"], ("Wikipedia", "wikipedia.org"))
+        figure = f"{CN.KG_PER_LB} kg"
+        seen = []
+        for (g, a), alt in ALTS.items():
+            for m in re.finditer(re.escape(figure), alt["text"]):
+                seen.append((g, a))
+                self.assertTrue(alt["text"][m.end():].startswith(" (Wikipedia)"), f"{g}/{a}: {alt['text']}")
+        # every alternative whose factor uses the pound prints it: the metals, the softs in cents, soybean oil, the bushels, the short ton, the pound prices
+        self.assertEqual(sorted(seen), sorted(k for k, alt in ALTS.items() if "kg_per_lb" in alt["by"]))
+        self.assertGreaterEqual(len(seen), 8)
+
+    def test_a_sentence_prints_the_factors_of_the_pages_and_no_product_of_two(self):
+        # 2,000 lb to the short ton is NIST's row and the pounds of a bushel are the handbook's; the tonnes of a short ton (0.90718474) and the kilograms
+        # of a bushel (27.2155422, 25.40117272, 21.77243376) are products that no page prints to those digits, so no sentence shows them
+        self.assertEqual(ALTS[("ammonia", "t")]["text"], f"1 short ton = 2,000 lb (NIST SP 811); 1 lb = {CN.KG_PER_LB} kg (Wikipedia)")
+        for k, lb in CN.BUSHEL_LB.items():
+            self.assertEqual(ALTS[(f"grain-{k}", "bu")]["text"],
+                             f"1 bu = {lb} lb, a weight by convention (USDA ERS Handbook 697); 1 lb = {CN.KG_PER_LB} kg (Wikipedia)")
+        products = [CN.TONNES_PER_SHORT_TON, *CN.BUSHEL_KG.values()]
+        for (g, a), alt in ALTS.items():
+            for p in products:
+                self.assertNotIn(repr(p)[:6], alt["text"], f"{g}/{a}: {alt['text']}")
 
     def test_the_megawatt_hour_says_its_heating_value_basis_and_stays_a_definition(self):
         alt = ALTS[("gas", "mwh")]

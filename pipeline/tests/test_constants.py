@@ -220,6 +220,17 @@ class UnitFactors(unittest.TestCase):
             self.assertEqual(int(re.match(r"(\d+)-pound bushel", ers[f"bushel_{k}"]).group(1)), CN.CONSTANTS[f"BUSHEL_LB_{k}"]["value"], k)
             self.assertEqual(float(re.search(r"= ([\d.]+) bushels", ers[f"bushel_{k}_per_tonne"]).group(1)), CN.ERS_BUSHELS_PER_TONNE[k], k)
             self.assertEqual(CN.CONSTANTS[f"BUSHEL_LB_{k}"]["read"], self.fixture["pages"]["ers_ah697"]["read"], k)
+        # the pound: Wikipedia's article on the agreement of 1959 prints the eight digits, and says that the pound is exactly that; NIST's row prints
+        # seven (4.535 924 E-01, not in boldface), which is the same value rounded
+        pound = self.fixture["pages"]["wikipedia_pound"]
+        self.assertEqual(CN.CONSTANTS["KG_PER_LB"]["url"], pound["url"])
+        self.assertIn(f"the international pound equals {CN.KG_PER_LB} kilograms", pound["quotations"]["equals"])
+        self.assertIn(f"the avoirdupois pound as exactly {CN.KG_PER_LB} kilograms", pound["quotations"]["agreement"])
+        self.assertIn("signed on 1 July 1959", pound["quotations"]["agreement"])
+        r = self.fixture["pages"]["nist_b8"]["rows"]["pound"]
+        self.assertAlmostEqual(float(r["multiply_by"].replace(" ", "")) * 10 ** int(r["power"][1:]), round(CN.KG_PER_LB, 7), places=12)
+        self.assertFalse(r["boldface"])
+        self.assertIn(f"{r['multiply_by']} {r['power']} kg (seven digits)", CN.CONSTANTS["KG_PER_LB"]["quote"])
         # Wikipedia's article gives the same weights for the grains it names (it names no sorghum)
         wp = self.fixture["pages"]["wikipedia_bushel"]["quotations"]
         for word, k in (("wheat", 60), ("soybeans", 60), ("maize", 56), ("barley", 48)):

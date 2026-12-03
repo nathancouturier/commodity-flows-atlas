@@ -59,6 +59,9 @@ FACTORS = {
 # names a source that the file does not hold. The bushels carry the handbook's name in their own sentence (bushel() below).
 # The pound is credited to the page that prints its eight digits (Wikipedia, on the agreement of 1959): NIST SP 811 prints seven
 # (4.535 924 E-01), so a sentence that shows 0.45359237 cannot name NIST as the source of that figure.
+# A sentence prints the factors that a page gives, each followed by its page, and no product of two of them: the tonnes of a short ton
+# (2,000 lb times the pound) and the kilograms of a bushel (its pounds times the pound) have eight digits that no page prints, so the
+# sentence gives the two factors and the atlas's arithmetic stays in the factor k.
 SOURCE_WORDS = {
     "kg_per_lb": ("Wikipedia", "wikipedia.org"),
     "kg_per_tonne": ("NIST SP 811", "nist.gov"),
@@ -114,9 +117,8 @@ def groups():
 
     def bushel(name):
         lb = f(name)
-        kg = round(lb * lb_kg, 8)
         return alt("bu", "USD/bu", lb * lb_kg / t_kg, "convention", ["kg_per_lb", "kg_per_tonne", name],
-                   f"1 bu = {num(lb)} lb = {num(kg, 6)} kg, a weight by convention (USDA ERS Handbook 697)")
+                   f"1 bu = {num(lb)} lb, a weight by convention (USDA ERS Handbook 697); {lb_text}")
 
     return [
         {"id": "metals-t", "from": "USD/t", "ids": ["aluminium-m", "copper-m", "imf-cobalt-m", "lead-m", "nickel-m", "tin-m", "zinc-m"],
@@ -145,7 +147,7 @@ def groups():
                       f"1 MWh = {num(CN.MMBTU_PER_MWH, 5)} million Btu ({SOURCE_WORDS['btu_it_j'][0]}); {MWH_BASIS}")]},
         {"id": "ammonia", "from": "USD/short ton", "ids": ["usgs-ammonia-a", "eia-metcoal-export-a"],
          "alts": [alt("t", "USD/t", t_kg / (f("lb_per_short_ton") * lb_kg), "definition", ["lb_per_short_ton", "kg_per_lb", "kg_per_tonne"],
-                      f"1 short ton = {num(f('lb_per_short_ton'))} lb ({SOURCE_WORDS['lb_per_short_ton'][0]}) = {num(f('lb_per_short_ton') * lb_kg / t_kg)} t")]},
+                      f"1 short ton = {num(f('lb_per_short_ton'))} lb ({SOURCE_WORDS['lb_per_short_ton'][0]}); {lb_text}")]},
         {"id": "lb-metals", "from": "USD/lb", "ids": ["usgs-cobalt-spot-a", "usgs-cobalt-lme-a", "usgs-ferrochromium-a"],
          "alts": [alt("t", "USD/t", t_kg / lb_kg, "definition", ["kg_per_lb", "kg_per_tonne"], lb_text)]},
         {"id": "cents-lb", "from": "US cents/lb", "ids": ["usgs-ferrosilicon-75-a"],

@@ -1589,7 +1589,7 @@ function BasisBlock({ data, colors, avg }: { data: LoadedSeries[]; colors: strin
       <div class="pd-read-head">
         <span>{`What the ${word} measures`}</span>
       </div>
-      {noted && <div class="pd-bs-key">Thin lines on the chart mark a change of basis, grey bands years whose twelve monthly values are identical, amber bands months the source estimates; the row under the chart names the one under the pointer.</div>}
+      {noted && <div class="pd-bs-key">Thin lines on the chart mark a change of basis, grey bands years whose twelve monthly values are identical, amber bands months the source estimates; a label at the top of the chart names the one under the pointer.</div>}
       {avg && <div class="pd-bs-key">The dashed line is the {AVG_DEFINITION}.</div>}
       {noted && data.map((d, i) => {
         const m = d.meta;

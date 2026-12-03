@@ -319,9 +319,11 @@ const NAME_VERBS = ['Add', 'Back', 'Clear', 'Close', 'Remove', 'Search', 'Sort',
 /**
  * More verbs an interface plausibly uses to give an instruction, which neither list above holds. The rule knows the verbs of its lists and no
  * others: a text that starts with a verb that is in none of them passes, so a verb that turns up in a sentence is added here. Not every verb can be
- * on the list: one that is also the name of a control or a plain noun in a true statement would flag the explorer's own words.
+ * on the list: one that is also the name of a control or a plain noun in a true statement would flag the explorer's own words ("Change" is
+ * the label of a tile of the explorer and is not on it).
  */
-const MORE_VERBS = ['Wait', 'Move', 'Navigate', 'Retry', 'Refresh', 'Expand', 'Collapse', 'Apply', 'Enable', 'Disable', 'Keep', 'Let'];
+const MORE_VERBS = ['Wait', 'Move', 'Navigate', 'Retry', 'Refresh', 'Expand', 'Collapse', 'Apply', 'Enable', 'Disable', 'Keep', 'Let',
+  'Reload', 'Review', 'Reset', 'Save', 'Share', 'Compare', 'Cancel', 'Export', 'Adjust', 'Bookmark', 'Ensure', 'Remember', 'Set', 'Resize'];
 const VERBS = new Set([...NAME_VERBS, ...MORE_VERBS, ...IMPERATIVE_STARTS]);
 const capital = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
 const firstWord = (s) => capital(/^[A-Za-z]+/.exec(s)?.[0]);
@@ -336,6 +338,9 @@ const firstWord = (s) => capital(/^[A-Za-z]+/.exec(s)?.[0]);
  * space, a comma, a colon, a semicolon, a full stop, a question or exclamation mark, or the end), or with a sign before its first word
  * ("· click a marker to open the event"), or when it is in lower case, has at least two words and its first word, capitalised, is a verb of the
  * lists: a class name, an id or a unit in lower case is not a sentence, and none of the explorer's class lists or ids starts with such a verb.
+ * A text of two words or more that starts in lower case with another word is kept too when the rule finds something further in it: it is the end
+ * of a sentence that a value or a tag cuts off from its start ("{n} series max. Remove one of the series shown to add another." is read as
+ * "series max. Remove one ...", and the thirteenth release printed that sentence), or a piece of one that holds a second person.
  * A control's own label is a name, not a sentence: the allowance names the exact names of buttons and fields, and every other text is read by the
  * rules of the Guide.
  */
@@ -344,7 +349,9 @@ function printedLiterals(src, file = 'component.tsx') {
   const out = new Set();
   const add = (text) => {
     const s = text.replace(/\s+/g, ' ').trim();
-    if (/^[A-Z][A-Za-z]*([ ,:;.?!]|$)/.test(s) || /^[^\w\s]+\s*[A-Za-z]+ /.test(s) || (/^[a-z]+ \S/.test(s) && VERBS.has(firstWord(s)))) out.add(s);
+    const starts = /^[A-Z][A-Za-z]*([ ,:;.?!]|$)/.test(s) || /^[^\w\s]+\s*[A-Za-z]+ /.test(s) || (/^[a-z]+ \S/.test(s) && VERBS.has(firstWord(s)));
+    const cutOff = /\S \S/.test(s) && (statementsOf(s).some((p) => VERBS.has(firstWord(p))) || breaks(s, { digits: true }).length > 0);
+    if (starts || cutOff) out.add(s);
   };
   const namesAKey = (n) => {
     const p = n.parent;
@@ -363,14 +370,18 @@ function printedLiterals(src, file = 'component.tsx') {
   return [...out];
 }
 /**
- * The parts of a text that each start a statement: its sentences, and inside one what follows a middle dot ("Shown now · click to remove"), a
+ * The parts of a text that each start a statement: its sentences (also one that starts in lower case after a full stop, a question mark or an
+ * exclamation mark: "Shown now. click to remove"), and inside one what follows a middle dot ("Shown now · click to remove"), a
  * colon or a semicolon ("... months the source estimates: hover them."), a dash with a space on each side ("Zoomed - drag to move") or a comma
  * ("The chart is empty, add a series"); a sign before the first word of a part is not its first word. A part after a comma that starts with a verb
  * of the lists is read as an instruction, so a noun spelled like a verb after a comma ("... the range, close to the end") would be flagged
  * wrongly; none of the explorer's texts has one, and the day one does, the split at commas is the line to drop.
  */
-const statementsOf = (text) => sentencesOf(text).flatMap((s) => s.split(/ · |[:;,] | [-–—] /)).map((s) => s.replace(/^[^A-Za-z]+/, '').trim()).filter(Boolean);
-/** The names of controls: the sort button's label starts with the name of the control ("Sort", a verb of the list) and states its direction. */
+const statementsOf = (text) => sentencesOf(text).flatMap((s) => s.split(/ · |[:;,] | [-–—] |(?<=[.?!])\s+/)).map((s) => s.replace(/^[^A-Za-z]+/, '').trim()).filter(Boolean);
+/**
+ * The names of controls, each allowed for its exact text: the label of a button or of a field says what the control does. The name of the sort button
+ * of the price board ('Ascending order', 'Descending order') says the order of the list: it is read by the scan like any other text and is not in this set.
+ */
 const CONTROL_NAMES = new Set(['Go', 'Clear', 'Add series', 'Back to chart', 'Sort by', 'Close price explorer', 'Close the price board', 'Remove X', 'Search price series']);
 /**
  * The lines under the explorer's chart: the line of the chart in its two forms (a touch screen, a mouse), and the end of the line above it,
@@ -422,7 +433,8 @@ test('no sentence that the price explorer prints, in a label, a title, a message
   assert.ok(read('../src/components/PriceBoard.tsx').includes('Back to chart'));
   // the lines under the chart are printed once, in the two elements under the chart, and nowhere else in the four files
   for (const line of CHART_LINES) {
-    assert.equal(drawer.split(line === EVENTS_LINE ? `<span>${line}</span>` : `'${line}'`).length - 1, 1, `"${line}" is printed once in PriceDrawer.tsx`);
+    assert.equal(drawer.split(line).length - 1, 1, `"${line}" is in PriceDrawer.tsx once, whatever the quotes or the tags around it`);
+    assert.equal(drawer.split(line === EVENTS_LINE ? `<span>${line}</span>` : `'${line}'`).length - 1, 1, `"${line}" is printed in its element under the chart`);
     for (const f of files.slice(1)) assert.ok(!read(`../src/components/${f}`).includes(line), `${f} does not print "${line}"`);
   }
   assert.match(drawer, /<div class="pd-hint">\{TOUCH \? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'\}<\/div>/, 'the line under the chart, as the thirteenth release shows it');
@@ -431,7 +443,7 @@ test('no sentence that the price explorer prints, in a label, a title, a message
   for (const old of ['Use "Add series" to chart another commodity.', 'Not a date. Try 2008, Q3 2008, Mar 2008 or 14 Mar 2008', 'Hover the chart, or type a year, a quarter, a month or a day to read the exact value.', 'Pick a price series to begin.', 'Click to remove from the chart', 'Show statistics for this series']) {
     assert.ok(breaks(old, { digits: true }).length > 0, `the rule sees: ${old}`);
   }
-  for (const f of files) for (const old of ['Use "Add series"', 'Try 2008', 'Hover the chart, or type', 'series max: remove one', 'Click to remove', 'estimates: hover them']) assert.ok(!read(`../src/components/${f}`).includes(old), `${f} no longer prints "${old}"`);
+  for (const f of files) for (const old of ['Use "Add series"', 'Try 2008', 'Hover the chart, or type', 'series max: remove one', 'series max. Remove one', 'Click to remove', 'estimates: hover them', 'the row under the chart names']) assert.ok(!read(`../src/components/${f}`).includes(old), `${f} no longer prints "${old}"`);
 });
 
 test('the scan of the explorer\'s texts sees a template string, the second sentence of a text, what follows a sign or a dash, a lower-case text and a verb of every list', () => {
@@ -459,7 +471,7 @@ test('the scan of the explorer\'s texts sees a template string, the second sente
   // an instruction after a colon or a semicolon inside a sentence, and the statement that took its place
   once('const a = <div>Amber bands mark months the source estimates: hover them.</div>;', 'Amber bands mark months the source estimates: hover them.');
   once('const a = <div>Grey bands mark the years; hover one to read it.</div>;', 'Grey bands mark the years; hover one to read it.');
-  none('const a = <div>Amber bands mark months the source estimates; the row under the chart names the one under the pointer.</div>;');
+  none('const a = <div>Amber bands mark months the source estimates; a label at the top of the chart names the one under the pointer.</div>;');
   // an instruction after a dash with a space on each side: a hyphen, an en dash, an em dash
   once("const m = 'Zoomed - drag to move';", 'Zoomed - drag to move');
   once("const m = 'Zoomed – drag to move';", 'Zoomed – drag to move');
@@ -479,6 +491,17 @@ test('the scan of the explorer\'s texts sees a template string, the second sente
   // a lower-case text of at least two words that starts with a verb is read; a class list, an id, a lone word and a text that starts with another word are not
   once('const a = <span>click a marker to open it</span>;', 'click a marker to open it');
   none("const a = <span class=\"pd-hint pd-kinds\">a marker opens its event</span>; const b = 'open'; const c = 'pb-open x'; const d = 'opening a marker';");
+  // the end of a sentence that a value or a tag cuts off from its start is a text of its own, in lower case, whose first word is no verb: it is read when a later
+  // statement of it starts with a verb of the lists or when the shared rules find something in it (the first is a message of the thirteenth release)
+  once('const a = <div>{n} series max. Remove one of the series shown to add another.</div>;', 'series max. Remove one of the series shown to add another.');
+  once('const a = <div>{n} series: remove one.</div>;', 'series: remove one.');
+  once("const m = n + ' series max. Remove one';", 'series max. Remove one');
+  once('const a = <p>The limit is <b>three</b> series. Remove one first.</p>;', 'series. Remove one first.');
+  once('const a = <div>{n} of your series</div>;', 'of your series');
+  none('const a = <div>{n} series at most; another is added once one is removed.</div>;');
+  // a statement that starts in lower case after a full stop is read as one
+  once("const m = 'Shown now. click to remove';", 'Shown now. click to remove');
+  none("const m = 'Shown now. a click removes the series';");
   // a text that starts with a sign and not with a capital letter is read too: the one such line of the explorer passes by its allowance, not unseen
   once('const a = <span>· click a marker to open the event</span>;', '· click a marker to open the event');
   none('const a = <span class="pd-hint pd-kinds">· a marker opens its event</span>;');
@@ -486,6 +509,8 @@ test('the scan of the explorer\'s texts sees a template string, the second sente
   once("const a = <p>The World Bank's sheet<b title={'Pick a series'}>x</b></p>;", 'Pick a series');
   // a verb that neither the control names nor the shared list hold is read through the third list, and a verb that no list holds passes
   once("const m = 'Wait for the chart to load';", 'Wait for the chart to load');
+  once("const m = 'Reload the page';", 'Reload the page');
+  once("const m = cond ? 'The file is missing' : 'review the address';", 'review the address');
   once("const m = 'switch to descending';", 'switch to descending');
   none("const m = 'Await the chart';");
   // what only names something for the code is not a text: a key of the keyboard compared with ===, !==, == or !=, a case label, the key of a property that holds no space, an import

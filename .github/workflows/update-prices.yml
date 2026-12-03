@@ -2,8 +2,10 @@
 # daily spot prices + the three freight indicators (BLS deep-sea freight PPI, Dallas Fed IGREA, New York Fed GSCPI;
 # pipeline/prices/freight_indicators.py) -> data/prices.
 # The same step reads the ECB's euro reference rates (pipeline/prices/fx.py) -> data/price-tools and pipeline/cache/fx: one
-# request a month, made by the first run after a month ends whose file holds a rate of the new month; every other run
-# records "up to date" without a request. A fault in the rates is recorded for `ecb-fx` only, never for a price source.
+# request a month when the month comes on time, made by the first run after a month ends whose file holds a rate of the
+# new month. A run that comes before that rate ("not yet"), or whose download fails, leaves the cache as it was and the
+# next run asks again; a run that finds the cache complete records "up to date" without a request (docs/UPDATING.md,
+# "When it asks"). A fault in the rates is recorded for `ecb-fx` only, never for a price source.
 # Why Wednesday: EIA publishes its spot-price files once a week, on Wednesday, with data to the Tuesday before.
 # Pages read on 23 Nov 2026: https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=RBRTE&f=D and
 # https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm ("Release Date: 11/18/2026, Next Release Date: 11/25/2026", both

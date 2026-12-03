@@ -44,7 +44,8 @@ TRACKED = {
     "bls": ("month", WEEKLY),
     "dallasfed": ("month", WEEKLY),
     "nyfed": ("month", WEEKLY),
-    # the ECB's monthly exchange rates, read by the same job (once a month; every other run records "up to date" without a request)
+    # the ECB's monthly exchange rates, read by the same job: one request a month when the month comes on time (a run that finds the cache
+    # complete records "up to date" without a request; a run that finds no complete new month, or fails, is followed by a request at the next run)
     "ecb-fx": ("month", WEEKLY),
     "usda-psd": ("none", MONTHLY),
     "usgs-mcs": ("edition", MONTHLY),
