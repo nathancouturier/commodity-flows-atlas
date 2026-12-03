@@ -341,10 +341,12 @@ const firstWord = (s) => capital(/^[A-Za-z]+/.exec(s)?.[0]);
  * A text of two words or more that starts in lower case with another word is kept too when the rule finds something further in it: it is the end
  * of a sentence that a value or a tag cuts off from its start ("{n} series max. Remove one of the series shown to add another." is read as
  * "series max. Remove one ...", and the thirteenth release printed that sentence), or a piece of one that holds a second person.
- * The text of an element is also read as one text when all that the element holds is text, values and inline tags (b, i, em, strong, code, span, a,
- * sub, sup) with at least one text and one tag: the pieces alone would hide a verb that sits in a tag of its own ("{n} series at most; <b>remove</b>
- * one" is three pieces, none of which starts a statement with a verb, and one text "X series at most; remove one"). A value is read as X there too.
- * An element that holds another kind of child (a block, a component, a tag that closes itself) is not joined: its pieces are read one by one.
+ * The text of an element that holds at least one text and one tag is also read as one text: the pieces alone would hide a verb that sits in a tag
+ * of its own ("{n} series at most; <b>remove</b> one" is three pieces, none of which starts a statement with a verb, and one text "X series at
+ * most; remove one"). A value is read as X there too. The words of an inline tag (b, i, em, strong, code, span, a, sub, sup) are read in their
+ * place. Any other child (a block, a component, a tag that closes itself, a tag outside that list) is a break, as a middle dot is, with its own
+ * words between two breaks: "{n} series at most; <small>remove</small> one" is read as "X series at most; · remove · one", and its pieces are
+ * still read one by one. Not seen: a verb that is a value of its own ("{'remove'}" is read as X) or that is written with a character entity.
  * A control's own label is a name, not a sentence: the allowance names the exact names of buttons and fields, and every other text is read by the
  * rules of the Guide.
  */
@@ -358,10 +360,10 @@ function printedLiterals(src, file = 'component.tsx') {
     const cutOff = /\S \S/.test(s) && (statementsOf(s).some((p) => VERBS.has(firstWord(p))) || breaks(s, { digits: true }).length > 0);
     if (starts || cutOff) out.add(s);
   };
-  // the text of an element made of texts, values and inline tags only, or null when it holds anything else
-  const flat = (e) => (e.children.every((c) => ts.isJsxText(c) || ts.isJsxExpression(c) || (ts.isJsxElement(c) && INLINE_TAGS.has(c.openingElement.tagName.getText(sf)) && flat(c) !== null))
-    ? e.children.map((c) => (ts.isJsxText(c) ? c.text : ts.isJsxExpression(c) ? ' X ' : flat(c))).join('')
-    : null);
+  // the words of an element as one text: a value is X, an inline tag gives its own words in their place, and any other child (a block, a
+  // component, a tag that closes itself, a tag outside the list) is a break, with its own words between two breaks when it has some
+  const flat = (e) => e.children.map((c) => (ts.isJsxText(c) ? c.text : ts.isJsxExpression(c) ? ' X '
+    : ts.isJsxElement(c) ? (INLINE_TAGS.has(c.openingElement.tagName.getText(sf)) ? flat(c) : ` · ${flat(c)} · `) : ' · ')).join('');
   const namesAKey = (n) => {
     const p = n.parent;
     if (ts.isCaseClause(p)) return true;
@@ -374,8 +376,7 @@ function printedLiterals(src, file = 'component.tsx') {
     } else if (ts.isTemplateExpression(n)) add(n.head.text + n.templateSpans.map((s) => `X${s.literal.text}`).join(''));
     else if (ts.isJsxText(n)) add(n.text);
     else if (ts.isJsxElement(n)) {
-      const j = flat(n);
-      if (j !== null && n.children.some((c) => ts.isJsxText(c) && c.text.trim()) && n.children.some((c) => ts.isJsxElement(c))) add(j);
+      if (n.children.some((c) => ts.isJsxText(c) && c.text.trim()) && n.children.some((c) => ts.isJsxElement(c) || ts.isJsxSelfClosingElement(c))) add(flat(n));
     }
     ts.forEachChild(n, walk);
   };
@@ -526,9 +527,19 @@ test('the scan of the explorer\'s texts sees a template string, the second sente
   once('const a = <div>{n} series at most, <b>remove</b> one</div>;', 'X series at most, remove one');
   once('const a = <p>The chart is full: <a href="#list"><b>pick</b></a> another from the list</p>;', 'The chart is full: pick another from the list');
   none('const a = <p>The limit is <b>three</b> series; another is added once one is <i>removed</i>.</p>;');
-  // an element that holds a block or a component is not joined, and its pieces are still read
-  once('const a = <div>Full.<p>remove one first</p></div>;', 'remove one first');
-  none('const a = <div>Three series<Chip />remove</div>;');
+  // a block, a component, a tag that closes itself or a tag outside the inline list is a break inside the text of its element: a verb alone
+  // in one of them, or between two of them, starts a part; the pieces of the element are still read one by one
+  assert.deepEqual(flagged('const a = <div>Full.<p>remove one first</p></div>;'), ['Full. · remove one first ·', 'remove one first']);
+  once('const a = <div>Three series<Chip />remove</div>;', 'Three series · remove');
+  once('const a = <div>{n} series at most; <div>remove</div> one first.</div>;', 'X series at most; · remove · one first.');
+  once('const a = <div>{n} series at most; <Chip />remove<Chip /> one first.</div>;', 'X series at most; · remove · one first.');
+  assert.deepEqual(flagged('const a = <div>{n} series at most, <b>remove<br /></b> one first.</div>;'), ['X series at most, remove · one first.', 'remove ·']);
+  once('const a = <div>{n} series at most; <small>remove</small> one first.</div>;', 'X series at most; · remove · one first.');
+  once('const a = <div>{n} series at most; <em>remove</em><u>one</u> first.</div>;', 'X series at most; remove · one · first.');
+  none('const a = <div>Three series<Chip />shown</div>;');
+  none('const a = <div>{n} series at most; <small>another</small> is added once one is <div>removed</div>.</div>;');
+  // a verb that is a value of its own is read as X: not seen (the comment of the scan says so)
+  none("const a = <div>{n} series at most; {'remove'} one first.</div>;");
   once('const a = <div>{n} of your series</div>;', 'of your series');
   none('const a = <div>{n} series at most; another is added once one is removed.</div>;');
   // an instruction after a closing bracket, an ellipsis, a slash or a joining word, in lower case or after a capital

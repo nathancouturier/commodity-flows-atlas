@@ -295,8 +295,8 @@ they stood, or left with the reason; five are told here.
 - Two known limits described a behaviour that is not the explorer's. A date looked up before the first month of a
   currency moves the window to the start of the converted series at every width, not on a narrow screen only. The 26
   stretches without a quote of Los Angeles CARB diesel are those of the thirty years of its file; the twenty years
-  that the chart opens on hold one of them, and held the end of a second on the state read: the line under the chart
-  counts the whole series whatever the window.
+  that the chart opens on hold one of them, and held the end of a second while the series ended on 24 November 2026:
+  the line under the chart counts the whole series whatever the window.
 
 The other points were, as before, sentences that said more than the files show, or something else, corrected where
 they stood. The methodology still gave the uranium gap as 17 to 22 percent, which is the bound of the test, where the
@@ -324,20 +324,20 @@ source. They are corrected where they stood; four are told here.
 - A sentence of the Units window still printed a figure that no page prints, under the name of a page: "1 MWh = 3.4121
   million Btu (NIST SP 811)", where the 3.4121 is the atlas's quotient of two rows of NIST's table. The sentence now
   prints the two rows, "1 kWh = 3,600,000 J (NIST SP 811); 1 Btu (international table) = 1,055.056 J (NIST SP 811)",
-  before its words on the heating value. Nothing held the source named in the other sentences either: a test now
-  holds the exact text of each of the fifteen sentences of a definition or of a convention, written from the
-  constants. Eight faults were put into a copy of the script, one at a time (a second source after a factor, a factor
-  credited to another page, the quotient or the tonnes printed again): each is refused, two of them by the new test
-  alone. NIST's row for the short ton, "ton, short (2000 lb)", and the sentences of Wikipedia's articles on the short
-  ton and on the troy ounce, read again on 3 December 2026, joined the quotations that the tests compare (the address
-  of the troy ounce opens the article "Troy weight").
+  before its words on the heating value. Nothing held the source named in the other sentences either: a test now holds
+  the exact text of each of the fourteen sentences of a definition or of a convention, written from the constants (the
+  table holds sixteen; the two others are of an assumption). Eight faults were put into a copy of the script, one at a
+  time (a second source after a factor, a factor credited to another page, the quotient or the tonnes printed again):
+  each is refused, two of them by the new test alone. NIST's row for the short ton, "ton, short (2000 lb)", and the
+  sentences of Wikipedia's articles on the short ton and on the troy ounce, read again on 3 December 2026, joined the
+  quotations that the tests compare (the address of the troy ounce opens the article "Troy weight").
 - No test read the texts that the explorer prints from the data files and that no code of the site holds. A test now
-  reads the names and the units of the series, the names of the places and the sentences of the table of units
-  against the rule of the explorer's sentences; the bullet below says what it leaves and why. A run of the rule by
-  hand over every such text of the two files (896 texts: 371 that the test reads, none refused, and 525 that it
-  leaves, four refused) found no instruction of the atlas: the four are the World Bank's "export price delivered at
-  the US Gulf port" in the descriptions of two wheat series, a note that the EIA prints in its own words, and the
-  words "read 2026-12-02" after a description.
+  reads the names and the units of the series, the names of the places and the sentences of the table of units against
+  the rule of the explorer's sentences; the bullet below says what it leaves and why. A run of the rule by hand over
+  every such text of the two files (896 texts: 371 that the test reads, none refused, and 525 that it leaves, four
+  refused) found no instruction of the atlas: the four are the World Bank's "export price delivered at the US Gulf
+  port" in the description of one wheat series and in a change of basis of another, a note that the EIA prints in its
+  own words, and the words "read 2026-12-02" after a description.
 - The sentence of the block that says what a series measures ended "a label at the top of the chart names the one
   under the pointer". That is true of a mouse and of a finger held on the chart; after a tap on a touch screen the
   label and the readout are gone within a tenth of a second. It now ends "names the one at the point being read", and
@@ -347,7 +347,9 @@ source. They are corrected where they stood; four are told here.
   "so", "but", "or" and "now". It now does. Of forty-two faults that a reviewer had put into the four files, one at a
   time, it refuses thirty-six; the six that pass are of the kinds that the bullet below names as not seen (two verbs
   on no list, an instruction after plain words, one after an opening bracket, one after a hyphen with no space, and
-  "one can click").
+  "one can click"). The other way round, a part that begins with a noun spelled like a verb of the lists ("Share of
+  the total") is refused though it tells the visitor nothing to do: no text of the explorer has one, and the bullet
+  below says what is done the day one does.
 
 The other points were sentences, corrected where they stood. The registry said that the ECB's file is read once a
 month and left out the run that comes before the first rate of a new month, whose download fails or whose file the
@@ -360,7 +362,31 @@ out four. The notice did not name Wikipedia's articles on the short ton and on t
 that it names every page: it names them now, the methodology gives the article of the troy ounce its title, and a test
 holds that both documents name the page of every definition and convention of the table. A comment of the constants
 named a package. The known limit on Los Angeles CARB diesel counted one stretch in the twenty years that the chart
-opens on, where the end of a second, of November 2006, was inside that window on the state read. [LAST CHECK]
+opens on, where the end of a second, of November 2006, was inside that window while the series ended on 24 November
+2026.
+
+These corrections were read a last time by two independent reviewers, one for the code, the tests and the browser and
+one for the documents. They found eight points, one of them important (both found it) and seven minor: none is a value
+of a published series that differs from its source, and none is a text or a figure of the site. The important one was
+a count of the account above, which said that the new test holds fifteen sentences of a definition or of a convention:
+the table of units has fourteen (eleven of a definition, three of a convention) and two of an assumption. The count is
+corrected. The two sentences of an assumption were held word for word by no test (a source renamed in one of them, or
+its reservation dropped, passed every check): a test of their own now holds them. The test of the explorer's sentences
+read a verb in a tag of its own only where the tag was one of nine inline tags, so that a verb alone in a block, in
+another tag or between two components passed. The words of an element are now read as one text whatever the element
+holds, a child that is not one of the nine tags being a break. Of twenty-eight texts that the reviewer had tried on
+the four files, the test refused sixteen and now refuses twenty-one; the seven that pass are an instruction after a
+plain word (five) and a verb written as a value of its own or with a character entity (two), which the bullet below
+names. The forty-two faults of the reading before give the same thirty-six and six, and the eighteen faults and three
+true statements of the reading before that are all judged as they should be. The five other points were sentences,
+corrected where they stood: the words "the state read" in two sentences on Los Angeles CARB diesel, now dated; the
+false alarm of a noun spelled like a verb, which the account above did not tell; the two wheat texts, of which one is
+a description and one a change of basis; the inline tags, which this record called "tags of emphasis or links"; and
+the methodology's sentence on what every sentence of the Units window prints, which left out the 100 US cents of the
+dollar, credited to no page, and the two assumptions. The README and the methodology also said of the ECB's file "read
+once a month" without the runs that ask again; they say it now. The corrections of this last check, and the sentences
+of this record that were adapted to the data the release is published with, were read by no reviewer: the tests, the
+fault trials told here and the checks below hold them.
 
 ### The price explorer: axes, decimals and the log scale
 
@@ -567,21 +593,27 @@ what is published.
   third-party content) are not shown.
 - **Four daily product prices of the EIA.** US Gulf Coast gasoline (from 2 June 1986) and ultra-low sulphur diesel
   (from 14 June 2006), Los Angeles reformulated RBOB gasoline (from 17 March 2003) and CARB diesel (from 17 April
-  1996), USD/gal, daily to 24 November 2026 (9,247, 5,129, 5,655 and 6,747 values), from the EIA's spot price files,
-  read for the first time on 2 December 2026 (four requests, all answered, none refused). They carry the credit and
-  the reservation of the first eight: "EIA (source: Refinitiv)", no download, "terms to be confirmed". The owner
-  decided on 25 November 2026 to keep the first eight series, saying where they come from; the four read since carry
-  the same credit and reservation by a choice made without him (see "Choices made without the owner").
+  1996), USD/gal, daily to 1 December 2026 (9,251, 5,133, 5,659 and 6,751 values), from the EIA's spot price files,
+  read for the first time on 2 December 2026 and again on 3 December 2026, when the release was built on the public
+  data of that morning (four requests each time, all answered, none refused). They carry the credit and the
+  reservation of the first eight: "EIA (source: Refinitiv)", no download, "terms to be confirmed". The owner decided
+  on 25 November 2026 to keep the first eight series, saying where they come from; the four read since carry the same
+  credit and reservation by a choice made without him (see "Choices made without the owner").
 - **What a series row says.** Every new series has its source, unit, frequency and span on its source line and a basis
   that quotes its publisher's own definition. The page marks a monthly series that its source has not closed "late"
   from the 15th of the second month after its last value: the four IMF series, which end in October 2026, read "IMF ·
   Oct 2026 · monthly average · late" from 15 December 2026, until a person reads a newer answer. Nothing is recorded
   for them in the status file and no issue can open.
 - **In the digest and on the board.** The price board gains eight rows (the four IMF series and the four new EIA
-  series), and the weekly "What changed" digest names the new series when they move. Run read-only on the data of
-  24 November 2026, the weekly list holds the Los Angeles gasoline (−8.6%) and the Gulf Coast diesel (−7.8%) among its
-  five, and the monthly list to October holds the IMF's palladium (−15.6%, first) and cobalt (−13.7%, second), printed
-  with the word "IMF". The digest that the weekly job writes after publication depends on the data it then reads.
+  series), and the weekly "What changed" digest names a new series when its move is among the five largest of the
+  series that run to the latest day or month. Run read-only on the data of 24 November 2026, the weekly list held the
+  Los Angeles gasoline (−8.6%) and the Gulf Coast diesel (−7.8%) among its five, and the monthly list to October held
+  the IMF's palladium (−15.6%, first) and cobalt (−13.7%, second), printed with the word "IMF". Run again on the data
+  that the release is published with (the EIA's days to 1 December 2026 and the World Bank's month of November), the
+  weekly list holds the Los Angeles gasoline (+7.5%, first) and the Gulf Coast gasoline (+5.1%, fourth); the monthly
+  list is of November and holds none of the IMF's four, which end in October and are read by hand: they are in it only
+  while they run to the latest month of the monthly series. The digest that the weekly job writes after publication
+  depends on the data it then reads.
 
 ### What a price is called
 
@@ -715,8 +747,9 @@ what is published.
   from what the sheet holds, the months being computed and not typed). It is narrow: no other series changes (the two
   deviation indices and the daily WTI price of 20 April 2020 are real values at or below zero), and a test of the real
   series holds that no World Bank price series holds a value at or below zero. The statistics of the series in the
-  index do not change (last value 472.0 in October 2026, low 362, high 479 over the last 12 months), and no figure of
-  a commodity page quotes the series.
+  index do not change (on the data that the release is published with: last value 496.0 in November 2026, low 379,
+  high 496 over the last 12 months, in the public file and in the corrected one), and no figure of a commodity page
+  quotes the series.
 - **A monthly series joined across a month with no value.** The chart drew a straight segment across a missing month;
   for Thai 25% rice that was a diagonal over five months with no value. A monthly series now breaks over a month
   without a value, as a daily one does over more than seven days (the Vietnamese 5% rice and sunflower oil too). The
@@ -737,8 +770,10 @@ what is published.
   followed by an instruction ("Ascending: switch to descending" and "Descending: switch to ascending", now "Ascending
   order" and "Descending order"). A test reads the texts that the four files of the explorer print against the rule
   (their strings, their template strings, the text between their tags and, as one text, the words of an element that
-  holds only text, values and tags of emphasis or links, so that a verb in a tag of its own is read with the words
-  around it): sentence by sentence, a sentence that begins in lower case after a full stop included, and inside a
+  holds a text and a tag, so that a verb in a tag of its own is read with the words around it; in that text the words
+  of the inline tags `b`, `i`, `em`, `strong`, `code`, `span`, `a`, `sub` and `sup` stand in their place, a value is
+  one word, and any other child, a block, a component, a tag that closes itself or another tag, is a break, as a
+  middle dot is): sentence by sentence, a sentence that begins in lower case after a full stop included, and inside a
   sentence part by part after a middle dot, a colon, a semicolon, a dash, a slash, a comma, a closing bracket or an
   ellipsis, and before the words "and", "then", "so", "but", "or" and "now". A text that begins with a capital word or
   with a sign is read whole. A text in lower case of two words or more is read when it begins with a verb of the
@@ -750,16 +785,17 @@ what is published.
   failing; the test of the four files fails when a component of the explorer is not among those it reads. The rule
   knows the verbs of its lists and no others: a sentence that begins with another verb passes, and so does an
   instruction in the middle of a part (after a plain word, after an opening bracket, after a hyphen with no space) or
-  one worded as a possibility ("one can remove a series"). The other way round, a part that begins with a noun spelled
-  like a verb of the lists ("Share of the total") is refused though it tells the visitor nothing to do: no text of the
-  explorer has one, and the day one does it is reworded, or its exact text joins what the test lets pass. A second
-  test reads against the same rule what the explorer prints from two data files and no code of the site holds: the
-  name and the unit of every series, the names of the places where a price is quoted, and the units and the sentences
-  of the table of units. It leaves the note of a series, the description of what its price is and its changes of
-  basis, which are the sources' own words with the builder's around them and change with an update (read by hand, they
-  hold no instruction of the atlas: the account above), and it reads no other data file (the titles of the events
-  marked on the chart, for one). Three lines under the explorer's own chart are not among the twenty and read as in
-  the thirteenth release: the line of the chart in its two forms ("Touch the chart to read values · the range buttons
+  one worded as a possibility ("one can remove a series"); a verb that the code holds as a value of its own, or writes
+  with a character entity, is not read either. The other way round, a part that begins with a noun spelled like a verb
+  of the lists ("Share of the total") is refused though it tells the visitor nothing to do: no text of the explorer
+  has one, and the day one does it is reworded, or its exact text joins what the test lets pass. A second test reads
+  against the same rule what the explorer prints from two data files and no code of the site holds: the name and the
+  unit of every series, the names of the places where a price is quoted, and the units and the sentences of the table
+  of units. It leaves the note of a series, the description of what its price is and its changes of basis, which are
+  the sources' own words with the builder's around them and change with an update (read by hand, they hold no
+  instruction of the atlas: the account above), and it reads no other data file (the titles of the events marked on
+  the chart, for one). Three lines under the explorer's own chart are not among the twenty and read as in the
+  thirteenth release: the line of the chart in its two forms ("Touch the chart to read values · the range buttons
   zoom", "Drag to zoom · double-click resets · Esc closes") and the end of the line that lists the kinds of events
   drawn on the chart ("click a marker to open the event"). The owner's decision of 24 November keeps the lines under
   the charts of the passage pages and of the price drawer, and the test lets these three pass, each for its exact
@@ -831,7 +867,9 @@ request carried no key), and the series is not shown.
   that reading were read by three more: 27 points, 9 of them important, none a value of a published series that
   differs from its source; they are corrected or left with the reason (the same account). Those corrections were read
   by two more: 19 points, 2 of them important, none a value of a published series that differs from its source; they
-  are corrected (the same account). [LAST CHECK BULLET]
+  are corrected (the same account). These were read a last time by two more: eight points, one of them important (a
+  count of this record), none a value of a published series that differs from its source and none a text of the site;
+  they are corrected, and those corrections were read by no reviewer (the same account).
 - **Published on [DATE] at [TIME] UTC** (commit `[HASH]`; GitHub's checks and deployment [RESULT] in [N] minutes). On
   the public site the four scripts pass ([N] checks), and what only the public site can show was read ([N] checks).
   The first weekly run after publication is the first to read the ECB's file and the four new EIA files from GitHub's
@@ -3869,11 +3907,14 @@ These were needed to finish the work; each is reversible.
      obtained from the third-party holder, and its documentation names the London Metal Exchange and Nuexco among its
      sources. They end in October 2026 and read "late" from 15 December 2026 (the 15th of the second month after the
      last, the rule of the page) until a person reads a newer answer, with no status entry, no issue and no digest
-     line for the lateness; a move of the series enters the digest and its feed with the word "IMF" (palladium −15.6%
-     and cobalt −13.7% in October). The unit of cobalt is read as US dollars per tonne (the IMF's code says per pound,
-     its description says USD/ton; a test holds the reading against the USGS's annual LME cash price, +0.3% to +0.9%
-     over 2021 to 2024). A "no" removes the four series, their notes, their About item and their registry entry; to
-     bring the lateness forward, a person reads a newer answer (`docs/UPDATING.md`).
+     line for the lateness; a move of the series is in the monthly list of the digest, with the word "IMF", only while
+     the series run to the latest month of the monthly series (palladium −15.6% and cobalt −13.7% in October, on the
+     data of 24 November 2026), and it enters the feed only if it is there when the list of a new month is first
+     written; the release is published with the World Bank's month of November, so the list can hold none of the four
+     until a person reads the IMF's values of November. The unit of cobalt is read as US dollars per tonne (the IMF's
+     code says per pound, its description says USD/ton; a test holds the reading against the USGS's annual LME cash
+     price, +0.3% to +0.9% over 2021 to 2024). A "no" removes the four series, their notes, their About item and their
+     registry entry; to bring the lateness forward, a person reads a newer answer (`docs/UPDATING.md`).
    - **Cobalt and molybdenum open on the IMF's monthly series,** which replaces the line of entry 8 (third release)
      "cobalt opens on the United States spot price of the USGS". The two USGS cobalt series follow, the London Metal
      Exchange cash one now before the cathode one (by id); molybdenum's page opens on the IMF's roasted concentrate, a
@@ -3996,9 +4037,12 @@ These were needed to finish the work; each is reversible.
      monthly series).
    - **The mode of the builder that adds named series reads the World Bank's workbook** and refuses a daily or monthly
      series whose input ends before the index's entry, so that a lagging workbook cannot overwrite published months;
-     if the public index's rice entry ends later than October 2026 when the release is built, the call for rice
-     refuses, and either the current workbook is put in the raw downloads first or the first weekly run on the merged
-     code removes the zeros. A "no" is the reader and its refusal in `build_prices.py`.
+     the public index's rice entry ended at November 2026 when the release was built, on 3 December 2026 (the weekly
+     job of the public branch, started by hand that morning because GitHub had not started the scheduled run of the
+     evening before, had read the World Bank's new workbook), and the call for rice would have refused the workbook of
+     the building machine, which ended at October: the current workbook (803 months, to November 2026) was downloaded
+     once, with the job's own function, and the series was rebuilt from it without its zeros. A "no" is the reader and
+     its refusal in `build_prices.py`.
 
 ## Known limits
 
@@ -4468,9 +4512,6 @@ These were needed to finish the work; each is reversible.
 - **Five test files read pages or answers saved on the machine where the work was done** (the chokepoint sources, the
   IMF's answers, the references looked at, the route notes, the vessel classes) and skip where the files are absent;
   they could be given fixtures. The site is not affected: these tests hold texts against the pages they quote.
-- **The first weekly run on this code.** If the public price file still holds the zeros of Thai 25% rice when the
-  release is built, the call that rebuilds the series refuses and the first weekly run corrects the file (the data
-  guard accepts a zero that becomes a missing value).
 
 ## Open questions for the owner
 

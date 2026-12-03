@@ -274,6 +274,21 @@ class Factors(unittest.TestCase):
         self.assertEqual((pages["nist_b8"]["rows"]["btu_it"]["multiply_by"], pages["nist_b8"]["rows"]["btu_it"]["power"]), ("1.055 056", "E+03"))
         self.assertIn("(Btu IT)", pages["nist_b8"]["rows"]["btu_it"]["from"])
 
+    def test_the_sentence_of_each_assumption_is_exactly_its_ratio_and_what_it_rests_on(self):
+        # the two sentences of an assumption, word for word: the ratio read in the EIA's data, the words that the site uses for an assumption,
+        # the data the ratio rests on and what it leaves out; a source renamed or a reservation dropped fails here
+        ratios = CN.EIA_RATIOS
+        expected = {
+            ("crude", "t"): f"{ratios['BARRELS_PER_TONNE_CRUDE']['value']:.2f} barrels per tonne · Atlas conversion, assumption: "
+                            "EIA data for United States crude, 1980 to 1999; other crudes differ",
+            ("propane", "t"): f"{ratios['BARRELS_PER_TONNE_LPG']['value']:.2f} barrels per tonne · Atlas conversion, assumption: "
+                              "EIA data for United States LPG, 1980 to 2019; propane is one part of that mix",
+        }
+        self.assertEqual({k: alt["text"] for k, alt in ALTS.items() if alt["kind"] == "assumption"}, expected)
+        # the years of each sentence are those of the entry of the constants that holds the ratio
+        self.assertIn("1980 to 1999", ratios["BARRELS_PER_TONNE_CRUDE"]["what"])
+        self.assertIn("1980 to 2019", ratios["BARRELS_PER_TONNE_LPG"]["what"])
+
     def test_the_megawatt_hour_says_its_heating_value_basis_and_stays_a_definition(self):
         alt = ALTS[("gas", "mwh")]
         self.assertEqual(alt["kind"], "definition")
