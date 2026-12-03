@@ -10,5 +10,7 @@ FULL_DATE = re.compile(rf"\b\d{{1,2}} (?:{MONTH_NAMES}) \d{{4}}\b")
 
 
 def undated(text):
-    """The sentences of ``text`` that carry no full date, joined: what a test of "no month, year or count typed" looks at."""
+    """The sentences of ``text`` that carry no full date, joined: what a test of "no month or year typed" looks at.
+
+    Only the checks of a month name and of a year may use it. A count, an ISO month and a ratio are looked for in the whole text, dated sentence or not."""
     return " ".join(p for p in re.split(r"(?<=[.])\s+(?=[A-Z\"(*])", text) if not FULL_DATE.search(p))

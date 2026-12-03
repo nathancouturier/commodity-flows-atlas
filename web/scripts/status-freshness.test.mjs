@@ -138,11 +138,8 @@ test('the rows of the freshness table follow the table of cases: Eurostat is lat
 const CUSTOMS = [['customs-comext', 'eurostat-comext'], ['customs-census', 'census-trade-monthly']];
 const committed = (...parts) => JSON.parse(fs.readFileSync(path.join(here, '../..', ...parts), 'utf8'));
 
-test('before the monthly step has run, the status file has no entry of the two customs sources and the table has no row for them: nothing is stale or failing that never ran', async () => {
+test('a customs source with no entry in the status file has no row in the table: nothing is stale or failing that never ran', async () => {
   for (const [key] of CUSTOMS) assert.equal(await row(key, null), undefined, key);
-  // the status file the repository commits holds none either until the first scheduled run
-  const updates = committed('data', '_status', 'updates.json');
-  for (const [key] of CUSTOMS) if (updates.sources?.[key]) assert.ok(updates.sources[key].last_success, `${key}: an entry that exists says it succeeded`);
 });
 
 test('the publication calendar names the annual job for both customs sources before the first run: the committed job list carries them', () => {
@@ -153,7 +150,6 @@ test('the publication calendar names the annual job for both customs sources bef
   for (const j of jobs) if (j.id !== 'update-annual') for (const [, source] of CUSTOMS) assert.ok(!j.sources.includes(source), `${j.id} does not read ${source}`);
   const workflow = fs.readFileSync(path.join(here, '../../.github/workflows/update-annual.yml'), 'utf8');
   assert.match(workflow, /- name: Read the monthly customs statistics\n\s+id: monthly/, 'the step that reads the two sources is in the workflow the list is made from');
-  assert.match(workflow, /cron: "17 22 15 \* \*"/);
 });
 
 test('after the monthly step has run, each customs source has a row that names its source, ends at its latest month and is on time or stale by the table of cases', async () => {

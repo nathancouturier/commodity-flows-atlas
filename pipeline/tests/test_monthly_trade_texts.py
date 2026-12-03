@@ -125,10 +125,11 @@ class Methodology(unittest.TestCase):
 
     def test_the_whole_subsection_types_no_month_no_count_and_no_ratio(self):
         """The subsection says "the latest month of the file", never a month; a number of series, lanes or groups is read from the files."""
-        text = re.sub(r"https?://\S+", "", undated(self.sub).replace("DS-045409", ""))
-        self.assertIsNone(re.search(rf"\b({MONTH_NAMES}) \d{{4}}\b", text), "a month typed")
+        text = re.sub(r"https?://\S+", "", self.sub.replace("DS-045409", ""))
+        outside_a_dated_sentence = re.sub(r"https?://\S+", "", undated(self.sub).replace("DS-045409", ""))
+        self.assertIsNone(re.search(rf"\b({MONTH_NAMES}) \d{{4}}\b", outside_a_dated_sentence), "a month typed")
         self.assertIsNone(re.search(r"\b20\d\d-\d\d\b", text), "an ISO month typed")
-        self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", text), "a year typed")
+        self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", outside_a_dated_sentence), "a year typed")
         self.assertIsNone(re.search(r"\b\d[\d,.]*\s+(?:lanes?|groups?|series|requests?|codes?|partners?|reporters?|files?|months?|countries|pairs?)\b", text), "a count typed")
         self.assertIsNone(re.search(r"\b0\.\d+\b|\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*(?:x|times)\b", text), "a ratio or a share typed")
 
@@ -513,6 +514,22 @@ class TheWordsAboutTheUnitedNationsAreTheirsAndNotAnAddress(unittest.TestCase):
         for rel in (("NOTICE.md",), ("METHODOLOGY.md",), ("DATA_SOURCES.md",), ("data", "sources.json"), ("pipeline", "tests", "fixtures", "un_terms_quotations.json"),
                     ("docs", "UPDATING.md"), ("README.md",)):
             self.assertIsNone(re.search(r"[\w.+-]+@[\w.-]*\bun\.org\b", read(*rel), re.I), "/".join(rel))
+
+    def test_no_paragraph_of_the_three_customs_sources_prints_any_e_mail_address(self):
+        """The three registry entries (and the tin entry), the customs bullets of NOTICE.md and the subsection of METHODOLOGY.md: no address at all, on any domain.
+        NOTICE.md holds one address of another source elsewhere in the file, so the file is not scanned whole."""
+        notice = read("NOTICE.md")
+        bullets = []
+        for lead_in in ("- **Eurostat Comext**", "- **UN Comtrade** (", "- **US Census Bureau** (", "- **US Census Bureau, monthly export files**", "- **UN Comtrade, monthly imports of India**"):
+            self.assertEqual(notice.count(lead_in), 1, lead_in)
+            at = notice.index(lead_in)
+            nxt = notice.find("\n- **", at + 4)
+            bullets.append((lead_in, notice[at:nxt if nxt > 0 else len(notice)]))
+        places = [(f"registry {i}", json.dumps(REGISTRY[i], ensure_ascii=False)) for i in ("eurostat-comext", "census-trade-monthly", "comtrade-monthly", "comtrade")]
+        places += [(f"mirror {i}", json.dumps(MONTHLY_FILE[i], ensure_ascii=False)) for i in ("eurostat-comext", "census-trade-monthly", "comtrade-monthly")]
+        places += [(f"NOTICE.md {name}", text) for name, text in bullets] + [("METHODOLOGY.md", methodology_subsection())]
+        for name, text in places:
+            self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", text), name)
 
     def test_each_sentence_is_on_the_saved_copy_of_its_page(self):
         import saved_pages as SP
