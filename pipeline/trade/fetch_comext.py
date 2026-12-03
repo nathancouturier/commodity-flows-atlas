@@ -19,10 +19,10 @@ no other. The reporters of a request are the bloc (`EU27_2020`) and every member
 lane, with an origin outside the EU, of the group the code belongs to: read from data/freight/lanes/<group>.json when the run starts,
 never a list typed here.
 
-What is kept (parse): the rows of the partners that monthly_codes.py names, whose total over the window is at least MIN_KT_KEPT or that
-are the origin of a lane at that reporter. A partner that the table cannot name is listed with its tonnage and nothing of it is kept; an
-aggregate (EXT_*, INT_*, WORLD, Q*) is dropped. The value is kept as the answer gives it, with two decimals (`hkg`: units of 100 kg): the
-conversion to thousand tonnes is made when the files of the site are built. A month with no value is absent and stays absent.
+What is kept (parse): every row of every partner that monthly_codes.py names, whatever its total (no floor on the size of a series). A partner
+that the table cannot name is listed with its tonnage and nothing of it is kept; an aggregate (EXT_*, INT_*, WORLD, Q*) is dropped. The value
+is kept as the answer gives it, with two decimals (`hkg`: units of 100 kg), a value of 0 included: the conversion to thousand tonnes is made when
+the files of the site are built. A month with no value is absent and stays absent.
 
 What is refused (the checks, each a pure function): an answer of another shape; an empty answer for a code that had rows; an answer
 whose latest month is earlier than the cache's; an answer that has lost series that the cache holds; a total that changed by more than a
@@ -115,12 +115,6 @@ class TimeLimit(HostStopped):
 def destinations(doc):
     """The Comext codes of the member states that are the destination of a main or history lane with an origin outside the EU."""
     return sorted({MC.COMEXT_REPORTER[l["d"]] for l in doc["lanes"] if l.get("set") in ("main", "history") and l["d"] in MC.COMEXT_REPORTER and l["o"] not in MC.COMEXT_REPORTER})
-
-
-def lane_pairs(doc):
-    """{(Comext reporter, atlas code of the origin)} of the lanes of a group that end in a member state and start outside the EU."""
-    return {(MC.COMEXT_REPORTER[l["d"]], l["o"]) for l in doc["lanes"]
-            if l.get("set") in ("main", "history") and l["d"] in MC.COMEXT_REPORTER and l["o"] not in MC.COMEXT_REPORTER}
 
 
 def request_url(code, reporters):
@@ -267,15 +261,15 @@ class Parsed:
     """What parse() read: ``rows`` [(month, reporter, partner, code, hkg)], ``to`` the latest month with a value in any partner of any
     reporter (never the last position of the answer), ``years`` (the years that hold a value), ``updated``, ``reporters`` (the answer's),
     ``dropped`` and ``unnamed``
-    ({partner code: hkg}), ``below_floor`` ({"series", "hkg"}), ``aggregates`` (hkg of the aggregate partners, not kept)."""
+    ({partner code: hkg}), ``aggregates`` (hkg of the aggregate partners, not kept)."""
 
     def __init__(self):
         self.rows, self.to, self.updated, self.reporters, self.years = [], None, None, [], set()
-        self.dropped, self.unnamed, self.below_floor, self.aggregates = {}, {}, {"series": 0, "hkg": 0.0}, 0.0
+        self.dropped, self.unnamed, self.aggregates = {}, {}, 0.0
 
 
-def parse(answer, pairs=frozenset(), a2=None):
-    """The JSON-stat answer to rows. ``pairs`` is the set of (reporter code, atlas code of the origin) of the lanes of the group."""
+def parse(answer, a2=None):
+    """The JSON-stat answer to rows: every value of a partner that the table names, whatever the size of its series."""
     ids, sizes, cats = axes(answer)
     strides, s = [], 1
     for n in reversed(sizes):
@@ -288,7 +282,6 @@ def parse(answer, pairs=frozenset(), a2=None):
     out = Parsed()
     out.updated = answer["updated"]
     out.reporters = sorted(cats["reporter"])
-    cell = {}
     for pos, v in items:
         if v is None:
             continue
@@ -308,14 +301,7 @@ def parse(answer, pairs=frozenset(), a2=None):
         elif kind == "unknown":
             out.unnamed[p] = round(out.unnamed.get(p, 0.0) + hkg, 2)
         else:
-            cell.setdefault((r, p, code), {})[month] = hkg
-    for (r, p, code), months in cell.items():
-        total = sum(months.values())
-        if total * MC.KT_PER_UNIT >= MC.MIN_KT_KEPT or (r, MC.partner_iso3(p, a2)) in pairs:
-            out.rows.extend((m, r, p, code, h) for m, h in months.items())
-        else:
-            out.below_floor["series"] += 1
-            out.below_floor["hkg"] = round(out.below_floor["hkg"] + total, 2)
+            out.rows.append((month, r, p, code, hkg))
     out.rows.sort(key=lambda t: (t[3], t[1], t[2], t[0]))
     return out
 
@@ -360,7 +346,8 @@ class Cache:
 
     def replace(self, code, parsed, read):
         """Replace all the rows of a code (and its meta) by what ``parsed`` read; no other code is touched. A code whose answer holds values
-        but none that is kept (every series is under the floor) is held with no row: it was read."""
+        but none for a partner that is kept (every value is an aggregate, a dropped place or a partner the table cannot name) is held with no row: it was
+        read."""
         self.rows[code] = list(parsed.rows)
         self.meta.setdefault("years", {})[code] = sorted(parsed.years)
         self.meta["updated"][code] = parsed.updated
@@ -426,7 +413,7 @@ def refusal(code, answer, parsed, cache, base=None):
     return None
 
 
-def take(code, group, answer, cache, pairs, read, base=None):
+def take(code, group, answer, cache, read, base=None):
     """Check one answer and, when it passes, replace the rows of its code. Returns the outcome: {"code", "group", "status" ("read",
     "refused", "empty"), "check", "why", ...}. ``base``: the base year of the group's lane file, or None."""
     out = {"code": code, "group": group, "status": "refused", "check": None, "why": "", "rows": 0, "to": None, "updated": None, "dropped": {}, "unnamed": {}}
@@ -434,7 +421,7 @@ def take(code, group, answer, cache, pairs, read, base=None):
     if not ok:
         out.update(check="shape", why=why)
         return out
-    parsed = parse(answer, pairs)
+    parsed = parse(answer)
     out.update(to=parsed.to, updated=parsed.updated, dropped=parsed.dropped, unnamed=parsed.unnamed)
     refused = refusal(code, answer, parsed, cache, base)
     if refused:
@@ -493,7 +480,7 @@ def failure(req, why):
             "dropped": {}, "unnamed": {}}
 
 
-def run_live(requests, pairs_by_group, cache, *, get_text=None, get_json=None, read=None, raw_dir=None, bases=None, stop_at=None, clock=time.monotonic):
+def run_live(requests, cache, *, get_text=None, get_json=None, read=None, raw_dir=None, bases=None, stop_at=None, clock=time.monotonic):
     """The robots file, then one request for each planned code (and, for a code that answered with no value in the base year, one for its
     heading). Accepted codes replace their rows in ``cache``; the caller writes it. Raises HostStopped (with the outcomes so far) when the host
     is stopped, or TimeLimit when ``clock()`` reaches ``stop_at`` before a request; the accepted codes are in ``cache`` by then."""
@@ -523,7 +510,7 @@ def run_live(requests, pairs_by_group, cache, *, get_text=None, get_json=None, r
                 os.makedirs(raw_dir, exist_ok=True)
                 with open(os.path.join(raw_dir, f"{req['code']}.json"), "w", encoding="utf-8") as f:
                     json.dump(answer, f)
-            out = take(req["code"], req["group"], answer, cache, pairs_by_group[req["group"]], read, bases.get(req["group"]))
+            out = take(req["code"], req["group"], answer, cache, read, bases.get(req["group"]))
         if req.get("retry_of"):
             out["retry_of"] = req["retry_of"]
         outcomes.append(out)
@@ -545,7 +532,7 @@ def run_live(requests, pairs_by_group, cache, *, get_text=None, get_json=None, r
     return outcomes
 
 
-def run_files(requests, pairs_by_group, cache, directory, read=None, bases=None):
+def run_files(requests, cache, directory, read=None, bases=None):
     """The same checks and replacements on answers saved as DIR/<code>.json: no request."""
     read = read or today_utc()
     bases = bases or {}
@@ -553,7 +540,7 @@ def run_files(requests, pairs_by_group, cache, directory, read=None, bases=None)
     for req in requests:
         with open(os.path.join(directory, f"{req['code']}.json"), encoding="utf-8") as f:
             answer = json.load(f)
-        outcomes.append(take(req["code"], req["group"], answer, cache, pairs_by_group[req["group"]], read, bases.get(req["group"])))
+        outcomes.append(take(req["code"], req["group"], answer, cache, read, bases.get(req["group"])))
     return outcomes
 
 
@@ -598,14 +585,13 @@ def main(argv=None):
         for r in requests:
             print(f"{r['code']} ({r['group']}, {len(r['reporters'])} reporters): {r['url']}")
         return 0
-    pairs = {g: lane_pairs(d) for g, d in lane_files.items()}
     bases = base_years(lane_files)
     stopped, outcomes = None, []
     try:
         if args.live:
-            outcomes = run_live(requests, pairs, cache, read=args.read, raw_dir=args.raw_dir if args.keep_raw else None, bases=bases)
+            outcomes = run_live(requests, cache, read=args.read, raw_dir=args.raw_dir if args.keep_raw else None, bases=bases)
         else:
-            outcomes = run_files(requests, pairs, cache, args.from_file, read=args.read, bases=bases)
+            outcomes = run_files(requests, cache, args.from_file, read=args.read, bases=bases)
     except HostStopped as e:
         stopped, outcomes = str(e), e.outcomes
     report(outcomes)

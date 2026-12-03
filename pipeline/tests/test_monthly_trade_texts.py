@@ -452,12 +452,12 @@ class TheStatementOfWhatTheRepositoryKeeps(unittest.TestCase):
     def test_the_statements_say_what_is_kept_and_what_is_not_offered(self):
         eurostat = flat(piece(REGISTRY["eurostat-comext"]["licence"], *self.STATEMENTS[0][1:]))
         for words in ("as received", "a description file beside it names the source", "with the source acknowledged", "the lane files that the pages read",
-                      "leaves out", "under a small floor", "offers no download, CSV or static page"):
+                      "leaves out", "keeps every row of the others", "offers no download, CSV or static page"):
             self.assertIn(words, eurostat)
         # the site prints the licence text of the registry: it names no file of the repository and no name of the code; they are in the entry's
         # `access`, which the site does not print, and in the two documents, after the statement
         self.assertIsNone(re.search(r"pipeline/|data/|[A-Z]{3,}_[A-Z_]+|\.json\b|\.gz\b|\.py\b", REGISTRY["eurostat-comext"]["licence"]))
-        for words in ("pipeline/cache/monthly_comext.csv.gz", "pipeline/cache/monthly_comext_meta.json", "data/freight/lanes-monthly", "MIN_KT_KEPT"):
+        for words in ("pipeline/cache/monthly_comext.csv.gz", "pipeline/cache/monthly_comext_meta.json", "data/freight/lanes-monthly"):
             self.assertIn(words, REGISTRY["eurostat-comext"]["access"])
             self.assertIn(words, self.notice)
             self.assertIn(words, self.method)
@@ -467,6 +467,25 @@ class TheStatementOfWhatTheRepositoryKeeps(unittest.TestCase):
         comtrade = flat(piece(REGISTRY["comtrade-monthly"]["licence"], *self.STATEMENTS[3][1:]))
         for words in ("atlas's sums", "kept apart", "20,000 rows", "git ignores"):
             self.assertIn(words, comtrade)
+
+    def test_no_text_names_a_floor_of_the_reader_and_the_reader_has_none(self):
+        """The reader of Eurostat's answers keeps every row of a partner that the table names: no document, no registry field and no module names a
+        floor on the size of a series, and the sentence of METHODOLOGY.md says what is kept."""
+        import inspect
+        import fetch_comext
+        import monthly_codes
+        self.assertFalse(hasattr(monthly_codes, "MIN_KT_KEPT"))
+        self.assertEqual(list(inspect.signature(fetch_comext.parse).parameters), ["answer", "a2"], "parse() takes the answer alone, no set of lane origins")
+        for words in ("MIN_KT_KEPT", "under the floor", "below the floor", "origin of a lane at that reporter"):
+            self.assertNotIn(words, fetch_comext.__doc__, "the reader's own description names no floor")
+        entry = REGISTRY["eurostat-comext"]
+        for where, text in (("the registry's licence", entry["licence"]), ("the registry's access", entry["access"]), ("the registry's use", entry["use"]),
+                            ("NOTICE.md", self.notice), ("METHODOLOGY.md", self.method)):
+            for words in ("MIN_KT_KEPT", "under a small floor", "no partner whose total", "under that floor", "that no lane of the atlas uses"):
+                self.assertNotIn(words, flat(text), f"{where} names a floor of the reader")
+        sentence = piece(self.method, "The reader keeps every row of every partner", "hold the small series too.")
+        self.assertIn("whatever the size of its series", sentence)
+        self.assertIn("base-year sums of the comparison", sentence)
 
     def test_the_reading_of_the_un_comtrade_page_names_both_places_where_the_sums_are_shown(self):
         """The atlas shows its sums of UN Comtrade's records on the lane pages and, on a commodity page, in India's table under the fold whose title

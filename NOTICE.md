@@ -403,10 +403,9 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   the dataset on 2 December 2026 held September 2026 as its latest month (August 2026 for some codes) and gave 13 November 2026 as the dataset's own
   update date. The repository keeps Eurostat's answers by month, reporter, product code and partner as received, in hundreds of kilograms, as the
   working file of the monthly reading (a description file beside it names the source), with the source acknowledged, and the lane files that the
-  pages read (the atlas's own sums in thousands of tonnes). The working file leaves out the aggregates of Eurostat's partner dimension, the partners
-  the atlas cannot name and the series under a small floor that no lane of the atlas uses. The site offers no download, CSV or static page of these
-  answers. The working file is `pipeline/cache/monthly_comext.csv.gz`, the lane files are under `data/freight/lanes-monthly`, and the floor is
-  `MIN_KT_KEPT` of `pipeline/trade/monthly_codes.py`. The source is written beside the file, in the field `source` of
+  pages read (the atlas's own sums in thousands of tonnes). The working file leaves out the aggregates of Eurostat's partner dimension and the partners
+  the atlas cannot name, and keeps every row of the others. The site offers no download, CSV or static page of these
+  answers. The working file is `pipeline/cache/monthly_comext.csv.gz`, the lane files are under `data/freight/lanes-monthly`. The source is written beside the file, in the field `source` of
   `pipeline/cache/monthly_comext_meta.json`, in the form the notice gives, and the
   dates of access are in the field `read` of the same file. The owner decided on 3 December 2026 that the repository keeps Eurostat's answers as
   received, with the source acknowledged. The same page excludes from commercial reuse "Data for countries other than" the member states of the
