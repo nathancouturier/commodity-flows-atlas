@@ -23,20 +23,20 @@
   },
   "build-alerts": {
    "consecutive_failures": 0,
-   "data_to": "2026-11-22",
-   "last_attempt": "2026-11-26T02:20:02Z",
+   "data_to": "2026-11-29",
+   "last_attempt": "2026-12-03T08:31:28Z",
    "last_error": null,
-   "last_success": "2026-11-26T02:20:02Z",
+   "last_success": "2026-12-03T08:31:28Z",
    "records": 3,
    "state": {}
   },
   "build-changes": {
    "consecutive_failures": 0,
    "data_to": "2026-12-03",
-   "last_attempt": "2026-12-03T07:38:31Z",
+   "last_attempt": "2026-12-03T08:31:28Z",
    "last_error": null,
-   "last_success": "2026-12-03T07:38:31Z",
-   "records": 10,
+   "last_success": "2026-12-03T08:31:28Z",
+   "records": 11,
    "state": {
     "refused": []
    }
@@ -48,6 +48,15 @@
    "last_error": null,
    "last_success": "2026-11-22T12:20:43Z",
    "records": null,
+   "state": {}
+  },
+  "build-market-now": {
+   "consecutive_failures": 0,
+   "data_to": "2026-11-29",
+   "last_attempt": "2026-12-03T08:31:28Z",
+   "last_error": null,
+   "last_success": "2026-12-03T08:31:28Z",
+   "records": 10,
    "state": {}
   },
   "build-profiles": {
@@ -129,13 +138,13 @@
   },
   "portwatch": {
    "consecutive_failures": 0,
-   "data_to": "2026-11-22",
-   "last_attempt": "2026-11-26T02:12:26Z",
+   "data_to": "2026-11-29",
+   "last_attempt": "2026-12-03T08:24:36Z",
    "last_error": null,
-   "last_success": "2026-11-26T02:12:26Z",
-   "records": 80724,
+   "last_success": "2026-12-03T08:24:36Z",
+   "records": 80920,
    "state": {
-    "downloaded": 392,
+    "downloaded": 588,
     "full_refresh": "2026-11-25",
     "full_refresh_failed": null,
     "mode": "incremental"
@@ -143,10 +152,10 @@
   },
   "portwatch-port-traffic": {
    "consecutive_failures": 0,
-   "data_to": "2026-11-20",
-   "last_attempt": "2026-11-26T02:20:02Z",
+   "data_to": "2026-11-27",
+   "last_attempt": "2026-12-03T08:31:27Z",
    "last_error": null,
-   "last_success": "2026-11-26T02:20:02Z",
+   "last_success": "2026-12-03T08:31:27Z",
    "records": 163,
    "state": {
     "deferred": 0,
@@ -154,9 +163,9 @@
     "mode": "weekly",
     "none": 0,
     "requests": 23,
-    "size_kb": 2679,
+    "size_kb": 2685,
     "skipped": 0,
-    "written": 0
+    "written": 163
    }
   },
   "usda-psd": {
@@ -200,5 +209,5 @@
    }
   }
  },
- "updated": "2026-12-03T07:38:31Z"
+ "updated": "2026-12-03T08:31:28Z"
 }

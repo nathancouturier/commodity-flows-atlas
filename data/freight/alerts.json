@@ -17,28 +17,28 @@
 {
 "chokepoint": "hormuz",
 "name": "Strait of Hormuz",
-"to": "2026-11-22",
+"to": "2026-11-29",
 "days": 28,
-"yearAgoTo": "2025-11-23",
+"yearAgoTo": "2025-11-30",
 "refYear": 2023,
 "transits": {
-"now": 93.0,
-"yearAgo": 2142.0,
+"now": 74.0,
+"yearAgo": 1887.0,
 "avg2023": 2585.0
 },
 "mt": {
-"now": 1.65,
-"yearAgo": 81.6,
+"now": 1.45,
+"yearAgo": 71.85,
 "avg2023": 103.42
 },
-"gapYear": -95.7,
-"gap2023": -96.4,
+"gapYear": -96.1,
+"gap2023": -97.1,
 "gapMtYear": -98.0,
-"gapMt2023": -98.4,
+"gapMt2023": -98.6,
 "s": "portwatch"
 }
 ],
-"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Strait of Hormuz: 96% below.",
+"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Strait of Hormuz: 97% below.",
 "commodities": [
 "sulphur",
 "lpg",
@@ -112,7 +112,7 @@
 "decidedBy": {
 "chokepoint": "hormuz",
 "name": "Strait of Hormuz",
-"gap": -96.4,
+"gap": -97.1,
 "refYear": 2023
 },
 "override": {
@@ -142,51 +142,51 @@
 {
 "chokepoint": "bab-el-mandeb",
 "name": "Bab el-Mandeb",
-"to": "2026-11-22",
+"to": "2026-11-29",
 "days": 28,
-"yearAgoTo": "2025-11-23",
+"yearAgoTo": "2025-11-30",
 "refYear": 2023,
 "transits": {
-"now": 743.0,
-"yearAgo": 1048.0,
+"now": 730.0,
+"yearAgo": 1065.0,
 "avg2023": 2072.0
 },
 "mt": {
-"now": 26.79,
-"yearAgo": 40.4,
+"now": 26.02,
+"yearAgo": 39.67,
 "avg2023": 94.33
 },
-"gapYear": -29.1,
-"gap2023": -64.1,
-"gapMtYear": -33.7,
-"gapMt2023": -71.6,
+"gapYear": -31.5,
+"gap2023": -64.8,
+"gapMtYear": -34.4,
+"gapMt2023": -72.4,
 "s": "portwatch"
 },
 {
 "chokepoint": "suez",
 "name": "Suez Canal",
-"to": "2026-11-22",
+"to": "2026-11-29",
 "days": 28,
-"yearAgoTo": "2025-11-23",
+"yearAgoTo": "2025-11-30",
 "refYear": 2023,
 "transits": {
-"now": 1254.0,
-"yearAgo": 1177.0,
+"now": 1248.0,
+"yearAgo": 1207.0,
 "avg2023": 2063.0
 },
 "mt": {
-"now": 53.25,
-"yearAgo": 42.85,
+"now": 53.37,
+"yearAgo": 44.52,
 "avg2023": 93.84
 },
-"gapYear": 6.5,
-"gap2023": -39.2,
-"gapMtYear": 24.3,
-"gapMt2023": -43.3,
+"gapYear": 3.4,
+"gap2023": -39.5,
+"gapMtYear": 19.9,
+"gapMt2023": -43.1,
 "s": "portwatch"
 }
 ],
-"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Bab el-Mandeb: 64% below.",
+"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Bab el-Mandeb: 65% below.",
 "commodities": [
 "phosphate",
 "sunflower",
@@ -316,7 +316,7 @@
 "decidedBy": {
 "chokepoint": "bab-el-mandeb",
 "name": "Bab el-Mandeb",
-"gap": -64.1,
+"gap": -64.8,
 "refYear": 2023
 },
 "override": {
@@ -345,24 +345,24 @@
 {
 "chokepoint": "bosphorus",
 "name": "Turkish Straits (Bosphorus and Dardanelles)",
-"to": "2026-11-22",
+"to": "2026-11-29",
 "days": 28,
-"yearAgoTo": "2025-11-23",
+"yearAgoTo": "2025-11-30",
 "refYear": 2023,
 "transits": {
-"now": 1312.0,
-"yearAgo": 2773.0,
+"now": 1305.0,
+"yearAgo": 2810.0,
 "avg2023": 2707.0
 },
 "mt": {
-"now": 15.48,
-"yearAgo": 32.62,
+"now": 14.69,
+"yearAgo": 34.18,
 "avg2023": 31.93
 },
-"gapYear": -52.7,
-"gap2023": -51.5,
-"gapMtYear": -52.5,
-"gapMt2023": -51.5,
+"gapYear": -53.6,
+"gap2023": -51.8,
+"gapMtYear": -57.0,
+"gapMt2023": -54.0,
 "s": "portwatch"
 }
 ],
@@ -434,7 +434,7 @@
 "decidedBy": {
 "chokepoint": "bosphorus",
 "name": "Turkish Straits (Bosphorus and Dardanelles)",
-"gap": -51.5,
+"gap": -51.8,
 "refYear": 2023
 }
 }
