@@ -94,9 +94,12 @@ are not refreshed by a scheduled job.
 ## Sources considered and not used
 
 - **Baltic Exchange indices** (BDI, BCI, TD3C rates and others): proprietary, not free.
-- **UN Comtrade full API**: the free tier needs a key and has low limits, and BACI already reconciles the same data. What is used is the public
-  preview of the service (no key, one call per year, by hand), for China's declared imports of tin ores and concentrates and the flow of tin ore from
-  Myanmar to China that CEPII BACI records at under 2 kt a year in 2017 to 2024 (the atlas's extract has no row for it in 2021, 2022 and 2024; registry id `comtrade`, listed above); no other flow is read from it and no answer is published as a file.
+- **UN Comtrade's API in a scheduled job, or for the yearly flows**: the free tier needs a key and has low limits, and CEPII BACI already reconciles
+  the same yearly data. Two readings by hand use the service, and nothing of it is scheduled: the public preview (no key, one call per year), for
+  China's declared imports of tin ores and concentrates and the flow of tin ore from Myanmar to China that CEPII BACI records at under 2 kt a year in
+  2017 to 2024 (the atlas's extract has no row for it in 2021, 2022 and 2024; registry id `comtrade`, listed above); and the API with the key of a
+  free account, for India's monthly imports (registry id `comtrade-monthly`, listed above). No other flow is read from it and no answer is
+  published as a file.
 - **Energy Institute Statistical Review**: free, but the download page blocks automated access
   (HTTP 403). EIA international data covers the same series.
 - **NGA World Port Index**: the machine download returned HTTP 503; the file was taken by hand on 24 November 2026 from the Internet Archive's copy, captured on 29 September 2026, of the publisher's download address. Registered as `nga-wpi`;

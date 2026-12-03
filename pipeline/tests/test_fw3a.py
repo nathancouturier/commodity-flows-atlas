@@ -351,6 +351,13 @@ class Documents(unittest.TestCase):
         self.assertNotIn("UN Comtrade API**: free tier needs a key and has low limits. BACI already reconciles the same data.", text)
         self.assertIn("public preview", text.split("Sources considered and not used")[1])
         self.assertIn("`comtrade`", text.split("Sources considered and not used")[1])
+        # the second reading by hand, of India's months, goes through the API with a key: the paragraph does not say that the preview is all that is used
+        section = text.split("Sources considered and not used")[1]
+        self.assertNotIn("What is used is the public", section)
+        self.assertIn("`comtrade-monthly`", section)
+        self.assertIn("nothing of it is scheduled", section)
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as fh:
+            self.assertIn("comtrade-monthly", {s["id"] for s in json.load(fh)})
 
     def test_notice_has_the_credit_each_new_source_asks_for(self):
         text = self.read("NOTICE.md")
