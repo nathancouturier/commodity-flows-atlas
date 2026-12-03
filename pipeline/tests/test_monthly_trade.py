@@ -734,7 +734,8 @@ def build_tree(tmp, lane_year=None):
     """A tree of tracked inputs only (symbolic links to the real files, no raw/), so that the builder is run as GitHub's checks run it."""
     for rel in ("pipeline/cache/monthly_comext.csv.gz", "pipeline/cache/monthly_comext_meta.json", "pipeline/cache/baci_flows.csv.gz", "data/countries/index.json",
                 "pipeline/cache/monthly_census.csv.gz", "pipeline/cache/monthly_census_meta.json", "pipeline/cache/census_country_iso.csv",
-                "pipeline/cache/monthly_comtrade.csv.gz", "pipeline/cache/monthly_comtrade_meta.json"):
+                "pipeline/cache/monthly_comtrade.csv.gz", "pipeline/cache/monthly_comtrade_meta.json", "pipeline/cache/eia_barrels_per_tonne.json",
+                "pipeline/cache/us_lpg_volumes.json"):
         os.makedirs(os.path.join(tmp, os.path.dirname(rel)), exist_ok=True)
         os.symlink(os.path.join(ROOT, rel), os.path.join(tmp, rel))
     for d in ("lanes", "pairs"):
@@ -1382,7 +1383,9 @@ class TheBand(unittest.TestCase):
             self.assertIn(source, ("eurostat", "census", "census-imports", "comtrade"))
             self.assertIn(kind, ("group", "pair"))
             if source in ("census", "census-imports", "comtrade"):
-                self.assertTrue(reason and not re.search(r"\d", reason) and re.search(r"does not establish|not established", reason), key)
+                # no figure is typed in a reason, except in the one that states a fact the Bureau's own file holds (what it counts as foreign exports)
+                self.assertTrue(reason and re.search(r"does not establish|not established", reason), key)
+                self.assertTrue(not re.search(r"\d", reason) or "foreign exports" in reason, key)
                 continue   # the rows of the Census are read against its own comparison in test_census_first_load.py, those of India in test_comtrade_monthly.py
             self.assertIn(name, groups if kind == "group" else pairs)
             self.assertTrue(reason and not re.search(r"\d", reason), "a reason names a fact that was read, and types no figure")
@@ -2202,7 +2205,11 @@ class WhatTheStepWritesPassesTheFinishChecks(StepSandbox):
         repo = finish_repo(self.tmp)
         out = os.path.join(self.tmp, "rebased")
         os.makedirs(os.path.join(out, "data", "freight", "lanes"))
-        # a tree whose lane file of crude oil has the next year: the builder gives the same series and the next base
+        # a tree whose lane file of one group has the next year: the builder gives the same series and the next base. The group is one that only the importers of
+        # Eurostat speak for (a group with a series of the United States or of India has none for a base year whose files the cache does not hold)
+        tracked = os.path.join(ROOT, "data", "freight", "lanes-monthly")
+        group = next(n[:-5] for n in sorted(os.listdir(tracked)) if n != "index.json"
+                     and not any(r["r"] in ("USA", "IND") for r in load(os.path.join(tracked, n))["reporters"]))
         for rel in ("pipeline/cache",):
             shutil.copytree(os.path.join(self.tmp, rel), os.path.join(out, rel), symlinks=True)
         for name in os.listdir(os.path.join(ROOT, "data")):
@@ -2213,7 +2220,7 @@ class WhatTheStepWritesPassesTheFinishChecks(StepSandbox):
                 os.symlink(os.path.join(ROOT, "data", "freight", name), os.path.join(out, "data", "freight", name))
         for name in os.listdir(os.path.join(ROOT, "data", "freight", "lanes")):
             src, dst = os.path.join(ROOT, "data", "freight", "lanes", name), os.path.join(out, "data", "freight", "lanes", name)
-            if name == "crude-oil.json":
+            if name == f"{group}.json":
                 doc = load(src)
                 doc["y"] += 1
                 dump_json(dst, doc)
@@ -2224,8 +2231,8 @@ class WhatTheStepWritesPassesTheFinishChecks(StepSandbox):
         new = os.path.join(repo, "data", "freight", "lanes-monthly")
         shutil.rmtree(new)
         shutil.copytree(os.path.join(out, "data", "freight", "lanes-monthly"), new)
-        base = load(os.path.join(new, "crude-oil.json"))["base"]
-        self.assertEqual(base, load(os.path.join(ROOT, "data", "freight", "lanes", "crude-oil.json"))["y"] + 1)
+        base = load(os.path.join(new, f"{group}.json"))["base"]
+        self.assertEqual(base, load(os.path.join(ROOT, "data", "freight", "lanes", f"{group}.json"))["y"] + 1)
         g = subprocess.run(["node", "web/scripts/guard-data.mjs", "data/freight"], cwd=repo, capture_output=True, text=True)
         self.assertEqual(g.returncode, 0, g.stdout + g.stderr)
 
@@ -2455,12 +2462,13 @@ def import_hand_sums(doc=None, field="gen_mo"):
 
 
 def hand_sums(doc=None, month_field="qty_mo"):
-    """{(group, country code): kg} from the rows of the fixture, worked out here with the fixture's own table and the groups' prefixes, not with the reader."""
+    """{(group, country code): kg} from the domestic rows of the fixture (the foreign exports, DF 2, are in no sum), worked out here with the fixture's
+    own table and the groups' prefixes, not with the reader."""
     doc = doc or census_doc()
     out = {}
     for r in doc["rows"]:
         unit = doc["table"].get(r["commodity"])
-        if unit not in ("KG", "T"):
+        if unit not in ("KG", "T") or r["df"] != "1":
             continue
         group = [g for g in MC.census_groups() if any(r["commodity"].startswith(p) for p in MC.census_prefixes(g))]
         if not group:
@@ -2671,7 +2679,8 @@ class TheCensusReader(unittest.TestCase):
         census_zip(self.path)
         res = self.read()
         self.assertEqual(sorted(vars(res)), sorted(["sums", "left_out", "year_sums", "rows", "kept", "zero", "added", "retired", "units", "units_sha", "countries", "seconds",
-                                                    "vol", "year_vol", "density", "year_density", "vol_kept", "vol_zero"]))
+                                                    "vol", "year_vol", "density", "year_density", "vol_kept", "vol_zero",
+                                                    "foreign", "foreign_volume", "year_foreign", "year_foreign_volume", "foreign_records"]))
         census_zip(self.path, rows=[dict(r, qty_mo=r["qty_mo"]) for r in self.doc["rows"]])
         a = self.read().sums
         # the same rows with every other field of the record changed give the same sums: only the quantity is read
@@ -2878,7 +2887,7 @@ class TheCensusRun(unittest.TestCase):
         w = CM.window(self.listing_months[-1])
         cache = CM.Cache()
         for m in w:
-            cache.meta["files"][CM.file_name(m)] = {"last_modified": "Tue, 30 Jun 2026 18:55:11 GMT", "rows": 1, "units_sha": CM.table_sha(self.table)}
+            cache.meta["files"][CM.file_name(m)] = {"last_modified": "Tue, 30 Jun 2026 18:55:11 GMT", "rows": 1, "units_sha": CM.table_sha(self.table), "domestic": True}
         host = Hosted(self.tmp)
         out = self.run_live(host, cache=cache, limit=5)
         self.assertEqual([k for k in host.kinds() if k == "download"], [])
@@ -3190,7 +3199,7 @@ class TheCensusModule(unittest.TestCase):
         for dirpath, _, names in os.walk(os.path.join(ROOT, "pipeline")):
             for n in names:
                 # the builder reads the cache with it (no request) and the monthly step of the job runs it; the tests of the first load import it too
-                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py", "test_census_first_load.py", "test_census_imports.py", "build_lanes_monthly.py", "update_monthly_trade.py", "test_census_volume.py"):
+                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py", "test_census_first_load.py", "test_census_imports.py", "build_lanes_monthly.py", "update_monthly_trade.py", "test_census_volume.py", "test_census_domestic.py"):
                     self.assertNotIn("import fetch_census_monthly", slurp(os.path.join(dirpath, n)), os.path.join(dirpath, n))
 
 

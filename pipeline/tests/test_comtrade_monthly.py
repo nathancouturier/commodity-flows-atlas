@@ -145,19 +145,19 @@ class TheAnswerIsRead(unittest.TestCase):
         self.assertEqual(p.world, 1)
 
     def test_a_partner_the_atlas_cannot_name_is_dropped_and_kept_in_a_table_with_its_weight(self):
-        rows = [row(partner=(490, "S19", "Other Asia, nes"), kg=3_000_000), row(partner=(490, "S19", "Other Asia, nes"), period="202402", kg=2_000_000), row(kg=1_000_000)]
+        rows = [row(partner=(697, "R20", "Europe EFTA, nes"), kg=3_000_000), row(partner=(697, "R20", "Europe EFTA, nes"), period="202402", kg=2_000_000), row(kg=1_000_000)]
         p = T.parse(doc_of(rows), "270900", {"202401", "202402"}, KNOWN)
         self.assertEqual(set(p.kg), {("2024-01", "RUS")})
-        self.assertEqual(p.dropped, {"S19": {"desc": "Other Asia, nes", "kg": 5_000_000}})
+        self.assertEqual(p.dropped, {"R20": {"desc": "Europe EFTA, nes", "kg": 5_000_000}})
 
     def test_an_answer_with_no_partner_filter_has_no_iso_code_and_the_number_is_read_through_the_table_of_baci(self):
         # the real answer to a request with no partner filter: partnerCode is the number, partnerISO and partnerDesc are null
-        rows = [row(partner=(643, None, None), kg=7_000_000), row(partner=(784, None, None), kg=3_000_000), row(partner=(490, None, None), kg=2_000_000),
+        rows = [row(partner=(643, None, None), kg=7_000_000), row(partner=(784, None, None), kg=3_000_000), row(partner=(697, None, None), kg=2_000_000),
                 row(partner=(999999, None, None), kg=1_000_000), row(partner=(699, None, None), kg=5)]
         p = T.parse(doc_of(rows), "270900", {"202401"}, KNOWN | {"ARE"})
         self.assertEqual(p.kg, {("2024-01", "RUS"): 7_000_000, ("2024-01", "ARE"): 3_000_000})
-        self.assertEqual(set(p.dropped), {"490", "999999", "699"}, "an area that no country of the atlas carries, a number nothing names and India are listed with their weight")
-        self.assertEqual(p.dropped["490"], {"desc": "Other Asia, nes", "kg": 2_000_000})
+        self.assertEqual(set(p.dropped), {"697", "999999", "699"}, "an area that no country of the atlas carries, a number nothing names and India are listed with their weight")
+        self.assertEqual(p.dropped["697"], {"desc": "Europe EFTA, nes", "kg": 2_000_000})
 
     def test_the_numbers_of_the_table_that_name_a_country_of_the_atlas_are_kept(self):
         num = MC.partner_numeric()
@@ -166,7 +166,8 @@ class TheAnswerIsRead(unittest.TestCase):
         self.assertEqual(num[699][0], "IND")
         self.assertEqual(MC.comtrade_partner(643, None, MC.atlas_iso3()), "RUS")
         self.assertIsNone(MC.comtrade_partner(699, None, MC.atlas_iso3()))
-        self.assertIsNone(MC.comtrade_partner(490, None, MC.atlas_iso3()), "Other Asia, nes is no country the atlas names")
+        self.assertIsNone(MC.comtrade_partner(697, None, MC.atlas_iso3()), "Europe EFTA, nes is no country the atlas names")
+        self.assertEqual(MC.comtrade_partner(490, None, MC.atlas_iso3()), "TWN", "Other Asia, nes is the BACI code S19, which the atlas reads as Taiwan")
 
     def test_india_is_not_its_own_partner(self):
         p = T.parse(doc_of([row(partner=(699, "IND", "India"))]), "270900", {"202401"}, KNOWN)
@@ -177,6 +178,35 @@ class TheAnswerIsRead(unittest.TestCase):
         p = T.parse(doc_of([row(est=True), row(period="202402", est=False)]), "270900", {"202401", "202402"}, KNOWN)
         self.assertEqual(p.estimated, {"2024-01": 1})
         self.assertEqual(len(p.kg), 2)
+
+    def test_the_kilograms_of_the_estimated_rows_are_in_the_sum_and_kept_apart_by_month_and_partner(self):
+        rows = [row(kg=700_000, est=True), row(kg=300_000, est=False, partner=(682, "SAU", "Saudi Arabia")), row(period="202402", kg=50, est=False),
+                row(period="202402", kg=40, est=True, partner=(682, "SAU", "Saudi Arabia")), row(period="202403", kg=0.3, est=True)]
+        p = T.parse(doc_of(rows), "270900", {"202401", "202402", "202403"}, KNOWN)
+        self.assertEqual(p.kg, {("2024-01", "RUS"): 700_000, ("2024-01", "SAU"): 300_000, ("2024-02", "RUS"): 50, ("2024-02", "SAU"): 40})
+        self.assertEqual(p.est_kg, {("2024-01", "RUS"): 700_000, ("2024-02", "SAU"): 40}, "only the rows whose weight was estimated, and only their kilograms")
+        self.assertEqual(p.estimated, {"2024-01": 1, "2024-02": 1}, "the meta's counts of rows are as before")
+
+    def test_the_estimated_kilograms_of_a_partner_the_atlas_does_not_name_are_not_kept(self):
+        rows = [row(kg=9, est=True, partner=(697, "R20", "Europe EFTA, nes")), row(kg=5, est=True)]
+        p = T.parse(doc_of(rows), "270900", {"202401"}, KNOWN)
+        self.assertEqual(p.est_kg, {("2024-01", "RUS"): 5})
+
+    def test_code_490_is_taiwan_whether_the_answer_names_the_partner_or_not(self):
+        known = KNOWN | {"TWN"}
+        rows = [row(partner=(490, None, None), kg=4_000_000), row(period="202402", partner=(490, "S19", "Other Asia, nes"), kg=3_000_000, est=True),
+                row(kg=1_000_000)]
+        p = T.parse(doc_of(rows), "270900", {"202401", "202402"}, known)
+        self.assertEqual(p.kg, {("2024-01", "TWN"): 4_000_000, ("2024-02", "TWN"): 3_000_000, ("2024-01", "RUS"): 1_000_000})
+        self.assertEqual(p.est_kg, {("2024-02", "TWN"): 3_000_000})
+        self.assertEqual(p.dropped, {})
+
+    def test_the_code_that_stands_for_taiwan_is_the_one_the_other_builders_read(self):
+        from clean import CODE_FIX
+        self.assertEqual(CODE_FIX, {"S19": "TWN"})
+        self.assertEqual(MC.partner_numeric()[490][0], "S19")
+        self.assertEqual(MC.comtrade_partner(490, "S19", {"TWN"}), "TWN")
+        self.assertIsNone(MC.comtrade_partner(490, "S19", {"RUS"}), "no place of the atlas carries TWN: the area is dropped as before")
 
     def test_a_row_with_no_net_weight_is_no_figure_and_is_counted(self):
         rows = [row(kg=0), row(period="202402", netWgt=None), row(period="202403", kg=7)]
@@ -549,13 +579,13 @@ class TheRunWritesTheCache(unittest.TestCase):
     def test_the_estimated_weights_and_the_dropped_partners_are_in_the_meta(self):
         def ask(code, periods):
             rows = [row(code, p) for p in periods] + [row(code, periods[0], est=True, partner=(682, "SAU", "Saudi Arabia"))]
-            rows.append(row(code, periods[0], partner=(490, "S19", "Other Asia, nes"), kg=4))
+            rows.append(row(code, periods[0], partner=(697, "R20", "Europe EFTA, nes"), kg=4))
             return doc_of(rows)
         cache, out = self.run_groups(["crude-oil"], ask)
         info = cache.meta["groups"]["crude-oil"]
         self.assertEqual(info["estimated"], 3)
         self.assertEqual(info["estimated_months"]["2024-01"], 1)
-        self.assertEqual(cache.meta["dropped"]["crude-oil"]["S19"]["kg"], 12)
+        self.assertEqual(cache.meta["dropped"]["crude-oil"]["R20"]["kg"], 12)
 
     def test_the_cache_bytes_are_deterministic_and_sorted_and_read_back_equal(self):
         cache, _ = self.run_groups(["crude-oil", "lng"], scripted())
@@ -565,7 +595,7 @@ class TheRunWritesTheCache(unittest.TestCase):
         self.assertEqual(a[4:8], b"\x00\x00\x00\x00", "no time stamp in the archive")
         text = gzip.decompress(a).decode()
         lines = text.splitlines()
-        self.assertEqual(lines[0], "m,r,f,group,p,kg")
+        self.assertEqual(lines[0], "m,r,f,group,p,kg,est")
         self.assertTrue(all(l.split(",")[1:3] == ["IND", "M"] for l in lines[1:]))
         self.assertEqual(lines[1:], sorted(lines[1:], key=lambda l: (l.split(",")[3], l.split(",")[0], l.split(",")[4])))
 
@@ -587,8 +617,70 @@ class TheRunWritesTheCache(unittest.TestCase):
                 self.write(cache)
         self.assertFalse(os.path.exists(self.paths[0]))
 
+    def estimated_ask(self):
+        def ask(code, periods):
+            rows = []
+            for i, p in enumerate(periods):
+                rows.append(row(code, p, (643, "RUS", "Russian Federation"), 1_000_000, est=(i % 2 == 0)))
+                rows.append(row(code, p, (682, "SAU", "Saudi Arabia"), 2_000_000))
+            return doc_of(rows)
+        return ask
+
+    def test_the_estimated_kilograms_are_kept_beside_each_sum_of_the_cache_and_summed_over_the_codes(self):
+        cache, out = self.run_groups(["coal"], self.estimated_ask())
+        codes = len(MC.comtrade_codes_of("coal"))
+        self.assertEqual(cache.est[("2024-01", "coal", "RUS")], codes * 1_000_000)
+        self.assertNotIn(("2024-02", "coal", "RUS"), cache.est)
+        self.assertFalse([k for k in cache.est if k[2] == "SAU"], "no estimate, no entry")
+        self.assertTrue(set(cache.est) <= set(cache.rows))
+        for k, v in cache.est.items():
+            self.assertLessEqual(v, cache.rows[k])
+        self.assertEqual(cache.rows[("2024-01", "coal", "RUS")], codes * 1_000_000, "the sum is unchanged: the estimated kilograms are in it")
+
+    def test_a_group_read_again_replaces_its_estimated_kilograms_and_no_other_group_s(self):
+        cache, _ = self.run_groups(["coal", "lng"], self.estimated_ask())
+        lng = {k: v for k, v in cache.est.items() if k[1] == "lng"}
+        self.assertTrue(lng)
+        cache, _ = self.run_groups(["coal"], scripted(), cache=cache)
+        self.assertEqual({k: v for k, v in cache.est.items() if k[1] == "lng"}, lng)
+        self.assertFalse([k for k in cache.est if k[1] == "coal"], "read again with no estimated weight: none is kept")
+
+    def test_the_column_is_the_seventh_empty_when_there_is_no_estimate_and_a_cache_with_it_is_read_back_and_written_byte_for_byte(self):
+        cache, _ = self.run_groups(["coal"], self.estimated_ask())
+        data, meta = T.cache_bytes(cache)
+        lines = gzip.decompress(data).decode().splitlines()
+        self.assertEqual(lines[0].split(","), T.FIELDS)
+        by = {tuple(l.split(",")[0:1] + l.split(",")[3:5]): l.split(",") for l in lines[1:]}
+        self.assertEqual(by[("2024-01", "coal", "RUS")][5:], [str(cache.rows[("2024-01", "coal", "RUS")]), str(cache.est[("2024-01", "coal", "RUS")])])
+        self.assertEqual(by[("2024-02", "coal", "RUS")][6], "", "empty when none is estimated")
+        back = T.read_cache(*self.write(cache))
+        self.assertEqual(back.est, cache.est)
+        self.assertEqual(back.rows, cache.rows)
+        self.assertEqual(T.cache_bytes(back), (data, meta))
+        T.write_cache(back, *self.paths)
+        with open(self.paths[0], "rb") as f:
+            self.assertEqual(f.read(), data)
+
+    def test_a_cache_written_before_the_column_is_read_with_no_estimate_and_written_with_the_column(self):
+        cache, _ = self.run_groups(["coal"], self.estimated_ask())
+        old = "\n".join(",".join(l.split(",")[:6]) for l in gzip.decompress(T.cache_bytes(cache)[0]).decode().splitlines()) + "\n"
+        self.assertEqual(old.splitlines()[0], "m,r,f,group,p,kg")
+        with gzip.open(self.paths[0], "wt", encoding="utf-8", newline="") as f:
+            f.write(old)
+        with open(self.paths[1], "w", encoding="utf-8") as f:
+            json.dump(cache.meta, f)
+        back = T.read_cache(*self.paths)
+        self.assertEqual(back.rows, cache.rows)
+        self.assertEqual(back.est, {})
+        T.write_cache(back, *self.paths)
+        with gzip.open(self.paths[0], "rt", encoding="utf-8", newline="") as f:
+            written = f.read().splitlines()
+        self.assertEqual(written[0], "m,r,f,group,p,kg,est")
+        self.assertTrue(all(l.endswith(",") for l in written[1:]), "every row has the column, empty")
+        self.assertEqual(T.read_cache(*self.paths).rows, cache.rows)
+
     def test_the_cache_holds_the_columns_of_the_cache_and_no_value_in_dollars(self):
-        self.assertEqual(T.FIELDS, ["m", "r", "f", "group", "p", "kg"])
+        self.assertEqual(T.FIELDS, ["m", "r", "f", "group", "p", "kg", "est"])
 
     def test_answers_on_disk_give_the_same_bytes_as_the_answers_asked_for(self):
         raw = os.path.join(self.tmp, "raw")

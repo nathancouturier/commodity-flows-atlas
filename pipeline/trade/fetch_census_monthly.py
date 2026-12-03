@@ -4,7 +4,7 @@ of the atlas's own sums.
 
     .venv/bin/python -I pipeline/trade/fetch_census_monthly.py --dry-run [--latest YYYY-MM]    # the plan: the requests, the pause (asks for nothing)
     .venv/bin/python -I pipeline/trade/fetch_census_monthly.py --live [--only YYYY-MM] [--max-downloads N] [--flow exports|imports|both]
-    .venv/bin/python -I pipeline/trade/fetch_census_monthly.py --from-zip FILE [--cache ...]   # a file already on disk (a test, a hand reading)
+    .venv/bin/python -I pipeline/trade/fetch_census_monthly.py --from-zip FILE [--last-modified "<the header's value>"] [--cache ...]   # a file already on disk (a test, a hand reading)
 
 What a run asks, in this order, one request at a time and at least MIN_INTERVAL seconds apart (the helper's own pace is 1.5 s), with the helper's
 own client name, no account, no key (every request goes through pipeline/common/fetch.py, which this script never bypasses):
@@ -17,13 +17,21 @@ own client name, no account, no key (every request goes through pipeline/common/
      changed is read again;
   4. a download of at most `--max-downloads` files, one at a time: the files the cache lacks first (oldest first), then the files that changed
      (newest first), then, in a reading by hand (--live, --load) and not in the monthly step of the job, the files that were read before the volume groups were asked for
-     (oldest first; status `volume`). The ZIP goes to a temporary folder, its members are read by streaming and the ZIP is deleted as soon as it was read
+     (status `volume`) or before the reader kept domestic exports only (status `domestic`), oldest first. The ZIP goes to a temporary folder, its members are read by streaming and the ZIP is deleted as soon as it was read
      (whatever came of the reading); a file is not asked for when the free disk is under MIN_FREE_BYTES.
 
 What is kept: for each ten-digit Schedule B code of a group (monthly_codes.CODES["census"], read from the tracked table of the codes) whose unit
-is KG or T, the quantity of the month (net mass: kilograms, or tonnes times 1,000), summed over districts and over domestic and foreign exports,
+is KG or T, the quantity of the month (net mass: kilograms, or tonnes times 1,000), summed over districts, of the domestic exports only,
 by group and by the Bureau's own country code: whole kilograms, nothing else. No value in dollars is read. A code whose unit is another one
 (a number, a dozen, a content kilogram, ...) is left out and counted by group and unit (the report names them).
+
+Each record of the exports is marked `DF`: 1 for a domestic export (goods grown, produced or manufactured in the United States) and 2 for a foreign
+export (goods of foreign origin that leave the United States again). A lane of the atlas starts in the country of origin, so only the records marked 1 are
+added to the sums, of the month, of the year to date, of the volume groups and of their vessel rows alike. What the records marked 2 hold is totalled apart,
+by group, and kept in the meta of the file (`foreign`: kilograms for a group in mass, `foreign_volume`: the file's own unit for a volume group; the file of
+December also has `year_foreign` and `year_foreign_volume`), so that a document can say what share was left out. A `DF` that is neither 1 nor 2 refuses the
+file: the layout is not the one read. The meta of a file read this way says `"domestic": true`; a file of exports that the cache holds without it was
+read when both kinds were added, and is read again in a reading by hand. A record of the imports has no such field: it is a record of the country of origin.
 
 The volume groups (monthly_codes.VOLUME_GROUPS: crude oil in barrels, LNG and LPG in cubic metres) are read as well, for the codes the plan names
 (monthly_codes.census_volume_plan): the quantity of each ten-digit code in the file's own unit, summed by group, code and country, never converted
@@ -52,7 +60,8 @@ code), kg (whole kilograms) and, for a volume row, vol (the quantity in the file
 no kg, and a row of a mass group has no vol, unit or code); rows are sorted and written with no time stamp in the archive and a fixed level, so that an unchanged cache is byte for
 byte the same file. pipeline/cache/monthly_census_meta.json holds, for each file, its `Last-Modified`, its size, the date it was read, its rows,
 and the unit table of the crosswalk it was read with; for a file read with the volume groups, `volume` (the groups read) and `density` (and, for the file
-of December, `year_density`): by group and code, the vessel weight in kilograms, the quantity and the number of records.
+of December, `year_density`): by group and code, the vessel weight in kilograms, the quantity and the number of records; for a file of exports, `domestic`
+and the foreign exports totalled apart (see above).
 """
 import argparse
 import csv
@@ -307,12 +316,16 @@ def restricted(table, groups=None, flow=FLOW):
 
 class Read:
     """What one file gave: ``sums`` {(group, country code): whole kilograms}, ``rows`` (the records of the file), ``kept`` (the records of a
-    code of a group in KG or T), ``zero`` (of those, the records with no quantity: not kept), ``left_out`` {(group, unit): records}, ``units``
+    code of a group in KG or T, domestic exports only for a file of exports), ``zero`` (of those, the records with no quantity: not kept), ``left_out`` {(group, unit): records}, ``units``
     (the unit table of the file for the codes of the crosswalk), ``added`` and ``retired`` (imports only: the codes of the groups read that the file
-    has and the tracked table has not, and the other way round) and ``countries`` (COUNTRY.txt as text)."""
+    has and the tracked table has not, and the other way round) and ``countries`` (COUNTRY.txt as text). The foreign exports (the records marked DF 2)
+    are in none of these sums: ``foreign`` {group: kg} and ``foreign_volume`` {group: quantity in the file's unit} total them apart (``year_foreign`` and
+    ``year_foreign_volume`` for the year to date of the file of December) and ``foreign_records`` counts them."""
 
     def __init__(self):
         self.sums, self.left_out, self.year_sums = {}, {}, {}
+        self.foreign, self.foreign_volume, self.year_foreign, self.year_foreign_volume = {}, {}, {}, {}
+        self.foreign_records = 0
         # the codes of the volume groups (read in the file's own unit, never converted here): {(group, code, country code): quantity} for the period read
         # and, in the file of December, for the year to date; the vessel rows that a density rests on: {(group, code): [vessel weight in kg, quantity, rows]}
         self.vol, self.year_vol, self.density, self.year_density = {}, {}, {}, {}
@@ -399,6 +412,7 @@ def read_zip(path, month, *, table=None, expected_sha=None, field="mo", groups=N
         vessel = VESSEL_FIELDS if vol_codes else {}
 
         fields = sp["fields"]
+        f0, f1 = fields.get("DF", (0, 0))   # the exports only: the imports have no such field
         c0, c1 = fields["COMMODITY"]
         k0, k1 = fields["CTY_CODE"]
         y0, y1 = fields["YEAR"]
@@ -416,6 +430,12 @@ def read_zip(path, month, *, table=None, expected_sha=None, field="mo", groups=N
                     continue
                 if len(line) != length:
                     raise FileRefused(f"a record of the file has {len(line)} characters, not {length}: the layout is not the one read")
+                foreign = False
+                if f1:
+                    df = line[f0 - 1:f1]
+                    if df not in (b"1", b"2"):
+                        raise FileRefused(f"a record has DF {df.decode('ascii', 'replace')!r}, neither 1 (domestic) nor 2 (foreign): the layout is not the one read")
+                    foreign = df == b"2"
                 res.rows += 1
                 if line[y0 - 1:y1] + line[m0 - 1:m1] != want_ym:
                     wrong += 1
@@ -425,12 +445,20 @@ def read_zip(path, month, *, table=None, expected_sha=None, field="mo", groups=N
                 if vc is not None:
                     g, factor = vc
                     cty = line[k0 - 1:k1].decode("ascii")
-                    res.vol_kept += 1
+                    if foreign:
+                        res.foreign_records += 1
+                    else:
+                        res.vol_kept += 1
                     pairs = [(res.vol, res.density, lo, hi, "MO" if field == "mo" else "YR", True)]
                     if both:
                         pairs.append((res.year_vol, res.year_density, ylo, yhi, "YR", False))
                     for vols, dens, a, b, block, main in pairs:
                         qty = int(line[a - 1:b])
+                        if foreign:
+                            if qty > 0:
+                                into = res.foreign_volume if main else res.year_foreign_volume
+                                into[g] = into.get(g, 0) + qty
+                            continue
                         if qty <= 0:
                             res.vol_zero += main
                             continue
@@ -455,6 +483,17 @@ def read_zip(path, month, *, table=None, expected_sha=None, field="mo", groups=N
                 unit = table[code]
                 if unit not in MC.CENSUS_KG:
                     res.left_out[(g, unit)] = res.left_out.get((g, unit), 0) + 1
+                    continue
+                if foreign:
+                    res.foreign_records += 1
+                    kg_per = MC.CENSUS_KG[unit]
+                    if both:
+                        ytd = int(line[ylo - 1:yhi])
+                        if ytd > 0:
+                            res.year_foreign[g] = res.year_foreign.get(g, 0) + ytd * kg_per
+                    qty = int(line[lo - 1:hi])
+                    if qty > 0:
+                        res.foreign[g] = res.foreign.get(g, 0) + qty * kg_per
                     continue
                 res.kept += 1
                 key = (g, line[k0 - 1:k1].decode("ascii"))
@@ -558,6 +597,14 @@ class Cache:
                 if "volume" in info and sorted(info["volume"]) != sorted(g for g in info["volume"] if g in volume):
                     info["volume"] = sorted(g for g in info["volume"] if g in volume)
                     dropped = True
+        if flow == "X":
+            for info in self.files_of(flow).values():
+                for key, kept in (("foreign", groups), ("year_foreign", groups), ("foreign_volume", volume), ("year_foreign_volume", volume)):
+                    for g in [g for g in info.get(key, {}) if g not in kept]:
+                        del info[key][g]
+                        dropped = True
+                    if key in info and not info[key]:
+                        del info[key]
         for info in self.files_of(flow).values():
             for g in [g for g in info.get("left_out", {}) if g not in groups and not (flow == "X" and g in volume)]:
                 del info["left_out"][g]
@@ -681,14 +728,18 @@ def same_posting(a, b, tolerance=POSTING_SECONDS):
         return False
 
 
-def status_of(month, head, cache, flow=FLOW, volume=None):
-    """"missing" (the cache holds no file of the month), "changed" (the Bureau's `Last-Modified` is not the one recorded), "volume" (the file is the
-    posting that was read, but it was read without the volume groups that are asked for now: it is read again for them) or "current"."""
+def status_of(month, head, cache, flow=FLOW, volume=None, domestic=False):
+    """"missing" (the cache holds no file of the month), "changed" (the Bureau's `Last-Modified` is not the one recorded), "domestic" (``domestic``: the
+    file is the posting that was read, but it was read when the foreign exports were added to the sums and the cache's meta does not say `domestic`: it is
+    read again), "volume" (the file is the posting that was read, but it was read without the volume groups that are asked for now: it is read again
+    for them) or "current". The imports are never read again for either reason."""
     held = cache.meta["files"].get(file_name(month, flow))
     if held is None:
         return "missing"
     if not same_posting(held.get("last_modified"), head.get("last_modified")):
         return "changed"
+    if domestic and flow == "X" and not held.get("domestic"):
+        return "domestic"
     if volume and flow == "X" and sorted(held.get("volume", [])) != sorted(volume):
         return "volume"
     return "current"
@@ -696,11 +747,11 @@ def status_of(month, head, cache, flow=FLOW, volume=None):
 
 def order_downloads(statuses, only=None, limit=MAX_DOWNLOADS):
     """The months to download: the files the cache lacks first (oldest first), then the files that changed (newest first), then the files read before
-    their volume groups were asked for (oldest first), at most ``limit``; ``only`` restricts the choice to one month."""
+    their volume groups were asked for or before only the domestic exports were kept (oldest first, one list), at most ``limit``; ``only`` restricts the choice to one month."""
     missing = sorted(m for m, s in statuses.items() if s == "missing")
     changed = sorted((m for m, s in statuses.items() if s == "changed"), reverse=True)
-    volume = sorted(m for m, s in statuses.items() if s == "volume")
-    todo = [m for m in missing + changed + volume if only is None or m == only]
+    again = sorted(m for m, s in statuses.items() if s in ("volume", "domestic"))
+    todo = [m for m in missing + changed + again if only is None or m == only]
     return todo[:limit]
 
 
@@ -739,6 +790,16 @@ def volume_info(info, res, volume, is_base):
     return res.vol
 
 
+def domestic_info(info, res, is_base):
+    """Put into the meta ``info`` of a file of exports that its sums are the domestic exports, and the foreign exports that were left out (totalled apart:
+    kilograms by group for the groups in mass, the file's own unit for a volume group; the year to date of the file of December as well)."""
+    info["domestic"] = True
+    for key, value in (("foreign", res.foreign), ("foreign_volume", res.foreign_volume)) + ((("year_foreign", res.year_foreign),
+                                                                                           ("year_foreign_volume", res.year_foreign_volume)) if is_base else ()):
+        if value:
+            info[key] = dict(sorted(value.items()))
+
+
 def compact_left_out(left_out):
     """{(group, unit): records} -> {group: {unit: records}}, sorted: what the meta of a file keeps of the units that were left out."""
     out = {}
@@ -755,8 +816,8 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
     the same as a dict {"table", "bases", "groups"} for the imports (flow M). ``groups`` restricts the reading to those groups; ``on_read(cache)`` is
     called after each file that was read (the load writes the cache there, so that it can be stopped and started again). ``stop_at`` is a time of
     ``clock`` after which nothing more is asked. ``limit`` is the number of downloads of each flow. ``volume`` ({group: {"unit", "factor", "codes"}}) is read from every file that is read; ``reread_volume``
-    (the hand reading: True) also puts the files that were read before the volume groups were asked for among the downloads (status "volume"), the monthly
-    step of the job does not (False): it asks for no file it would not ask for without them. The robots file and the listing are asked for
+    (the hand reading: True) also puts the files that were read before the volume groups were asked for (status "volume") or before the foreign exports were
+    left out of the sums (status "domestic") among the downloads, the monthly step of the job does not (False): it asks for no file it would not ask for without them. The robots file and the listing are asked for
     once, whatever the number of flows. Returns {"outcomes": [...], "latest": month, "requests": [...], "statuses": {...}} (the first flow's
     latest month and statuses; ``latest_by`` and ``statuses_by`` hold each flow's); raises HostStopped (its ``outcomes`` and ``requests`` say what
     was done)."""
@@ -829,7 +890,7 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                 size = h.get("Content-Length")
                 heads[m] = {"last_modified": h.get("Last-Modified"), "bytes": int(size) if size and size.isdigit() else None}
                 log("HEAD", url, 200, flow=flow, **heads[m])
-            statuses = {m: status_of(m, h, cache, flow, c.get("volume") if reread_volume else None) for m, h in heads.items()}
+            statuses = {m: status_of(m, h, cache, flow, c.get("volume") if reread_volume else None, domestic=reread_volume) for m, h in heads.items()}
             statuses_by[flow] = statuses
             for m in order_downloads(statuses, only, limit):
                 dest = os.path.join(work, file_name(m, flow))
@@ -864,6 +925,8 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                     if res.added or res.retired:
                         info["codes_added"], info["codes_retired"] = res.added, res.retired
                     vol_here = volume_info(info, res, c.get("volume") if flow == "X" else None, is_base)
+                    if flow == "X":
+                        domestic_info(info, res, is_base)
                     if is_base:
                         info["base"] = int(m[:4])
                         cache.replace_year(m[:4], res.year_sums, flow, vol=res.year_vol if vol_here is not None else None)
@@ -984,13 +1047,14 @@ def main(argv=None):
     mode.add_argument("--dry-run", action="store_true", help="print the plan and ask for nothing")
     mode.add_argument("--live", action="store_true", help="the robots file, the listing, the HEADs, then at most --max-downloads downloads")
     mode.add_argument("--load", action="store_true", help="the first load: as --live with every file the cache lacks; the cache is written after each file, so it can be stopped and started again")
-    mode.add_argument("--from-zip", metavar="FILE", help="read a ZIP already on disk (it is not deleted); the month and the flow are the ones in its name")
+    mode.add_argument("--from-zip", metavar="FILE", help="read a ZIP already on disk (it is not deleted); the month and the flow are the ones in its name; give --last-modified "
+                      "so that the cache records the posting the file is")
     mode.add_argument("--write-reference", metavar="FILE", help="write the country table and the table of codes from a ZIP on disk (give --last-modified); the flow is the one in its name")
     ap.add_argument("--flow", choices=sorted(FLOW_WORDS), default="exports", help="the files to read: exports (the default), imports or both (--live, --load, --dry-run)")
     ap.add_argument("--latest", help="with --dry-run: the latest month the listing names, to count the HEADs")
     ap.add_argument("--only", metavar="YYYY-MM", help="download this month only")
     ap.add_argument("--max-downloads", type=int, default=MAX_DOWNLOADS)
-    ap.add_argument("--last-modified", help="with --write-reference: the file's Last-Modified")
+    ap.add_argument("--last-modified", help="with --from-zip or --write-reference: the file's Last-Modified (the posting it is: a run on the network then finds it current)")
     ap.add_argument("--read", default=None, help="the date the cache records as the read date (default: today, UTC)")
     ap.add_argument("--workdir", default=None, help="a folder outside the repository for the ZIP (default: a temporary folder, removed after the run)")
     ap.add_argument("--cache", default=CACHE_CSV)
@@ -1014,7 +1078,8 @@ def main(argv=None):
         print(f"groups read ({len(groups)}) and base years: {', '.join(map(str, bases))}")
         print(f"groups read for the imports ({len(igroups)}) and base years: {', '.join(map(str, ibases))}")
         print(f"volume groups read in the file's own unit ({len(vplan)}): " + ", ".join(f"{g} ({v['unit']})" for g, v in vplan.items())
-              + "; a file read before them is read again (status volume)")
+              + "; a file read before them is read again (status volume), "
+              "as is a file of exports read before only the domestic exports were kept (status domestic)")
         return 0
     cache = read_cache(args.cache, args.meta)
     if args.from_zip:
@@ -1025,13 +1090,15 @@ def main(argv=None):
         is_base = month[5:7] == "12" and int(month[:4]) in b
         res = read_zip(args.from_zip, month, expected_sha=prev["units_sha"] if prev else None, groups=g, both=is_base, flow=flow,
                        volume=vplan or None if flow == "X" else None)
-        info = {"last_modified": None, "bytes": os.path.getsize(args.from_zip), "read": args.read or today_utc(), "rows": res.rows,
+        info = {"last_modified": args.last_modified, "bytes": os.path.getsize(args.from_zip), "read": args.read or today_utc(), "rows": res.rows,
                 "kept": res.kept, "zero": res.zero, "units_sha": res.units_sha}
         if res.left_out:
             info["left_out"] = compact_left_out(res.left_out)
         if res.added or res.retired:
             info["codes_added"], info["codes_retired"] = res.added, res.retired
         vol_here = volume_info(info, res, vplan if flow == "X" else None, is_base)
+        if flow == "X":
+            domestic_info(info, res, is_base)
         if is_base:
             info["base"] = int(month[:4])
             cache.replace_year(month[:4], res.year_sums, flow, vol=res.year_vol if vol_here is not None else None)
