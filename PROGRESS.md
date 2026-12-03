@@ -889,10 +889,22 @@ request carried no key), and the series is not shown.
   are corrected (the same account). These were read a last time by two more: eight points, one of them important (a
   count of this record), none a value of a published series that differs from its source and none a text of the site;
   they are corrected, and those corrections were read by no reviewer (the same account).
-- **Published on [DATE] at [TIME] UTC** (commit `[HASH]`; GitHub's checks and deployment [RESULT] in [N] minutes). On
-  the public site the four scripts pass ([N] checks), and what only the public site can show was read ([N] checks).
-  The first weekly run after publication is the first to read the ECB's file and the four new EIA files from GitHub's
-  machines, and the first with the new series in its digest: its record is [TO FILL AFTER THAT RUN].
+- **Published on 3 December 2026 at 10:44 UTC** (commit `41f3a29`; GitHub's checks and deployment green in eleven
+  minutes). The published commit differs from the state on which the browser checks above ran by this record and by
+  the script of the Guide's hand run alone: built in the same way, it gives the same 1,637 files but for the time of
+  the build, which one script holds, and for the names of the script files that follow from it; the checks of GitHub
+  were rehearsed on a fresh clone of it before the push. On the public site the four scripts pass (126 checks), and
+  what only the public site can show was read (52 checks). The list of released route and lane ids was renewed from
+  that commit (the same 168 generated routes and 3,792 main lanes of 71 groups). The first weekly run after
+  publication is the first to read the ECB's file and the four new EIA files from GitHub's machines, and the first
+  with the new series in its digest: it was started by hand the same day at 11:01 UTC, GitHub not having started the
+  scheduled run of the morning, and ended green (the update in 79 seconds, the checks and the deployment that follow
+  it in 13 minutes; commit `15eca3d`). The ECB's file answered, and the rates now run to November 2026 (335 months, as
+  of 2 December 2026); the twelve EIA files were read, each to 1 December 2026; no price file changed, the release
+  already holding these values. The digest names the ECB's rates among the sources that published new data, and two of
+  the four new daily series are among the five moves of the week (Los Angeles RBOB gasoline, +7.5%, and US Gulf Coast
+  gasoline, +5.1%). On the public site a dollar series shown in euros then ends in November 2026, and the lookup of
+  that month gives a value.
 
 ## Thirteenth release (2 December 2026): what changed
 
@@ -4430,16 +4442,17 @@ These were needed to finish the work; each is reversible.
 - **A click on an empty part of the page after Enter in the Search does not cancel the Search's wish for the focus.**
   The heading of the page then takes the focus when it arrives; a Tab cancels it.
 - **The ECB's rates may not arrive from GitHub's machines, and they lag the prices.** The ECB's front is a protection
-  service, as CEPII's is, and may refuse GitHub's runners; nothing works around it, and whether it does is known only
-  at the first weekly run after publication. If it refuses, three failed runs (about seven days) open the issue "Data
-  update failing: ecb-fx" and the update becomes `fx.py --from-zip <file>` by hand (`docs/UPDATING.md`, "Exchange
-  rates"). The cache was seeded from the file of 30 November 2026 and ends at October 2026; a currency applies to the
-  months that have a rate, so a converted series ends up to a month before its published series, and the words "no
-  exchange rate after ..., the latest month of the ECB's average" appear where a date is later. A step cut before the
-  ECB block still counts a failure for `ecb-fx` (only a line of the workflow could avoid it), a runner killed between
-  the two writes of the rates leaves the cache ahead of the data file until the next run (the commit of that run then
-  fails a test and the site is not republished), and a server that sends a byte every few seconds is stopped only by
-  the step's 25 minutes, which costs `ecb-fx` alone because the rates are read last.
+  service, as CEPII's is, and may refuse GitHub's runners; nothing works around it. At the first weekly run after
+  publication, on 3 December 2026, it answered (the rates then ran to November 2026); whether it answers each month is
+  not known. If it refuses, three failed runs (about seven days) open the issue "Data update failing: ecb-fx" and the
+  update becomes `fx.py --from-zip <file>` by hand (`docs/UPDATING.md`, "Exchange rates"). The cache was seeded from
+  the file of 30 November 2026 and ends at October 2026; a currency applies to the months that have a rate, so a
+  converted series ends up to a month before its published series, and the words "no exchange rate after ..., the
+  latest month of the ECB's average" appear where a date is later. A step cut before the ECB block still counts a
+  failure for `ecb-fx` (only a line of the workflow could avoid it), a runner killed between the two writes of the
+  rates leaves the cache ahead of the data file until the next run (the commit of that run then fails a test and the
+  site is not republished), and a server that sends a byte every few seconds is stopped only by the step's 25 minutes,
+  which costs `ecb-fx` alone because the rates are read last.
 - **The IMF's four monthly series are read by hand.** They end in October 2026 and the page marks them "late" from 15
   December 2026 (the 15th of the second month after the last), until a person reads a newer answer of the IMF's data
   service (`docs/UPDATING.md`); nothing is recorded for them in the status file, no issue opens and the freshness
@@ -4462,10 +4475,10 @@ These were needed to finish the work; each is reversible.
   estimated, read by hand from the EIA's bulk file and not watched for lateness; the EIA's quarterly series (to a
   later quarter) is not shown because the atlas has no quarterly frequency, and the premium hard coking coal series of
   the Resources and Energy Quarterly (monthly, ending in November 2023) is third-party content and is not shown.
-- **The four new EIA daily series have never run on GitHub's machines.** The weekly job downloads twelve files; the
-  four new ones were read by hand on 2 December 2026 and will be read by the job at the first run after publication,
-  and while one of the twelve has no recorded last day the source's `data_to` stays unset. They carry the credit and
-  the reservation of the first eight, and no CSV.
+- **The four new EIA daily series have run once on GitHub's machines.** The weekly job downloads twelve files; the
+  four new ones were read by hand on 2 December 2026 and by the job at the first run after publication, on 3 December
+  2026 (each of the twelve to 1 December 2026); while one of the twelve has no recorded last day the source's
+  `data_to` stays unset. They carry the credit and the reservation of the first eight, and no CSV.
 - **What has a unit or a currency.** 54 series have a unit alternative and 54 monthly series in dollars a currency. A
   currency is not offered for a daily or an annual series, a series in US cents, an index or a deviation; a unit
   alternative is offered for the 54 series that the table of units lists, daily and annual ones among them, and for no
