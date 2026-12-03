@@ -1148,9 +1148,8 @@ class TheDocumentsOfTheFirstLoad(unittest.TestCase):
         self.assertGreater(a, 0)
 
     def test_every_number_the_updating_text_states_for_the_census_is_a_constant_of_the_reader(self):
-        text = re.sub(r"\s+", " ", self.upd)
-        a = text.index("The first load is a sitting by hand")   # the paragraph of the Census reading; `customs-census` is named before it, in the table of failures
-        part = text[a:a + 6000]
+        a = self.upd.index("The first load is a sitting by hand")   # the paragraphs of the Census reading; `customs-census` is named before it, in the table of failures
+        part = re.sub(r"\s+", " ", self.upd[a:self.upd.index("\n#", a)])   # they end at the next heading, however long they grow
         words = {3: "three", 4: "four"}
         self.assertEqual((CM.MAX_DOWNLOADS, CM.MIN_INTERVAL), (4, 3.0), "the words below state these constants")
         self.assertIn(f"at most {words[CM.MAX_DOWNLOADS]} downloads", part)
