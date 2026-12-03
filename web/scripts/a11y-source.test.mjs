@@ -216,7 +216,14 @@ test('the sections of the pages stay unnamed: an unnamed section is not a landma
   let seen = 0;
   for (const [file, text] of ALL) {
     const f = file.replaceAll(path.sep, '/');
-    if (!(f.startsWith('components/views/') || f === 'components/ui.tsx')) continue;
+    if (!(f.startsWith('components/views/') || f === 'components/ui.tsx' || f === 'components/MonthlyTrade.tsx')) continue;
+    // the `Section` of the monthly blocks is the component of ui.tsx, which renders a `section`: it takes no name either
+    if (f === 'components/MonthlyTrade.tsx') {
+      for (const e of elements(text, 'Section')) {
+        seen++;
+        assert.doesNotMatch(e.tag, /aria-label|aria-labelledby/, `${f}: <Section> is named`);
+      }
+    }
     for (const name of ['section', 'aside']) {
       for (const e of elements(text, name)) {
         seen++;
@@ -407,6 +414,62 @@ test('a percentage of each monthly table says what it is against, for assistive 
   // no other percentage is printed by a span of this file without its words
   assert.equal(text.match(/class=\{`mo-pct/g)?.length, 3, 'a fourth percentage needs its words and a line here');
   assert.equal(text.match(/class="sr-only">against /g)?.length, 3);
+});
+
+test('the two monthly blocks: a chart with its words, a table that is a table, controls that say their state, a sparkline that is decoration', () => {
+  const text = src('components/MonthlyTrade.tsx');
+  const bodyOf = (name) => {
+    const at = text.indexOf(`function ${name}(`);
+    assert.ok(at > 0, `${name} is there`);
+    return text.slice(at, text.indexOf('\n}\n', at));
+  };
+  // the chart of two declarations asks for the words of each; the chart of one has the ordinary paragraph; no other file asks
+  assert.match(elements(bodyOf('MonthlyTwo'), 'TimeChart')[0].tag, /\ssummaryEach[\s/>]/);
+  assert.doesNotMatch(elements(bodyOf('MonthlyOne'), 'TimeChart')[0].tag, /summaryEach|summary=\{false\}/);
+  // the table: a header row of the five columns and, in each row of the body, the five cells; nothing but rows lies inside the table
+  const table = bodyOf('PartnerTable');
+  const tables = elements(table, 'div').filter((e) => /role="table"/.test(e.tag));
+  assert.equal(tables.length, 1);
+  assert.match(tables[0].tag, /aria-label=\{`\$\{label\}, \$\{reporterLabel\(rep\)\}`\}/, 'the table is named by its group and its reporter');
+  const head = elements(tables[0].inner, 'div').filter((e) => /role="row"/.test(e.tag) && /mt-head/.test(e.tag));
+  assert.equal(head.length, 1, 'one header row');
+  assert.equal(elements(head[0].inner, 'span').filter((e) => /role="columnheader"/.test(e.tag)).length, 5);
+  const rows = elements(tables[0].inner, 'div').filter((e) => /role="row"/.test(e.tag) && !/mt-head/.test(e.tag));
+  assert.equal(rows.length, 1, 'one row of the body, written once');
+  assert.equal(elements(rows[0].inner, 'span').filter((e) => /role="cell"/.test(e.tag)).length, 5);
+  assert.doesNotMatch(tables[0].inner.replace(head[0].inner, '').replace(rows[0].inner, ''), /<button/, 'a control lies outside the rows, not between them: the button of "Show all" is not inside the table');
+  assert.equal(elements(tables[0].inner, 'button').length, elements(rows[0].inner, 'button').length, 'the only buttons inside the table are the partners\' names');
+  // the button that shows every row follows the table, after it, and carries its state
+  const showAll = elements(table, 'button').filter((e) => /act-btn/.test(e.tag));
+  assert.equal(showAll.length, 1);
+  assert.match(showAll[0].tag, /aria-expanded=\{all\}/);
+  assert.ok(showAll[0].at > tables[0].at + tables[0].inner.length, 'the button is after the table');
+  // the 24-month line is decoration: its header and its cells leave the tree together, so the header row and the rows keep as many cells
+  assert.match(elements(head[0].inner, 'span').find((e) => e.inner === '24 months').tag, /aria-hidden="true"/);
+  const trendCell = elements(rows[0].inner, 'span').find((e) => /<TrendLine/.test(e.inner));
+  assert.match(trendCell.tag, /role="cell" aria-hidden="true"/);
+  assert.match(table, /<TrendLine [^>]*\/>/);
+  // the column of the base year is hidden by CSS on a phone, header and cells alike
+  assert.equal(elements(text, 'span').filter((e) => /mt-c-base/.test(e.tag) && /role="columnheader"/.test(e.tag)).length, 1);
+  assert.equal(elements(rows[0].inner, 'span').filter((e) => /mt-c-base/.test(e.tag) && /role="cell"/.test(e.tag)).length, 1);
+  assert.match(src('styles/monthly-trade.css'), /@media \(max-width: 480px\)\s*\{[^@]*\.mt-c-base\s*\{\s*display: none;/);
+  // the change says what it is against, for assistive technology only, and the column it names is the one the header names
+  const pct = elements(rows[0].inner, 'span').find((e) => /mt-pct/.test(e.tag));
+  assert.match(pct.inner, /<span class="sr-only">against \{m\.base\} as declared: <\/span>/);
+  assert.match(pct.inner, /\{signedPct\(r\.change\)\}/);
+  assert.match(table, /role="columnheader" class="mt-c-base">\{m\.base\} as declared<\/span>/, 'the header of the column the words name');
+  assert.equal(text.match(/class="sr-only">against /g)?.length, 1, 'a second percentage needs its words and a line here');
+  // the chips are a named group of toggle buttons, and a fold carries its state (the fold is the Section of ui.tsx)
+  const group = elements(bodyOf('GroupMonthly'), 'div').filter((e) => /role="group"/.test(e.tag));
+  assert.equal(group.length, 1);
+  assert.match(group[0].tag, /aria-label="Reporter"/);
+  const chips = elements(group[0].inner, 'button');
+  assert.equal(chips.length, 1);
+  assert.match(chips[0].tag, /aria-pressed=\{k === at\}/);
+  assert.match(src('components/ui.tsx'), /<button[^>]*sec-fold-btn[^>]*aria-expanded=\{/);
+  // a name that is a country is a button, and nothing else in the blocks is a link or has a key handler
+  assert.equal(elements(text, 'button').filter((e) => /onClick=\{(open|\(\) => select\()/.test(e.tag)).length, 3, 'the reporter\'s name on the chart of one declaration, on each reading of two, and the partner\'s name');
+  assert.doesNotMatch(text, /onKey(Down|Up|Press)|tabIndex|role="button"|role="img"/, 'no key handler, no tab stop of its own, no role that stands for a button or an image');
 });
 
 test('a page whose heading is only its id has no title: the page focus and the status line wait for the name', () => {
@@ -836,6 +899,14 @@ test('METHODOLOGY holds a section on what assistive technology gets, and it says
   has('"against the <year> average"', 'the hidden words of the monthly tables');
   assert.match(src('components/EnergyMonthly.tsx'), /against the \{base\} average: /);
   assert.match(src('components/EnergyMonthly.tsx'), /against the \{props\.baseYear\} average: /);
+  has('"against <year> as declared"', 'the hidden words of the table of the commodity block');
+  assert.match(src('components/MonthlyTrade.tsx'), /against \{m\.base\} as declared: /);
+  // the two monthly blocks and the exception of the rule of the summary
+  has('- **The "Latest months" block of a lane page.**', 'the block of a lane page');
+  has('- **The folded table "Latest months, as declared" of a commodity page.**', 'the folded table');
+  has('`summaryEach` of `web/src/lib/chartText.ts`', 'the function that writes the words of each declaration');
+  assert.match(src('lib/chartText.ts'), /export function summaryEach\(/);
+  assert.doesNotMatch(section, /There is none for a chart with several series that are not stacked\./, 'the exception of the two declarations is written where the rule is');
   has('"against <month year>"', 'the hidden words of the stocks table');
   assert.match(src('components/EnergyMonthly.tsx'), /against \{monthName\(r\.end\.m\)\}: /);
   // the words of the lines are the Legend's

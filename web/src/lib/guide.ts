@@ -266,6 +266,24 @@ export const GUIDE: GuideSection[] = [
         text: 'A figure on a page has its source and its year in the line under it or under its block.',
         covers: 'page:source',
       },
+      {
+        id: 'page:monthly-lane',
+        term: 'Latest months on a lane page',
+        text: 'The block Latest months charts what the reporting country at an end of the lane declared in its customs statistics, month by month, to its latest month. A lane declared from one side has bars. A lane declared from both sides has a line for the importer and a dashed line for the exporter. The cells under each reporter are Last 12 months, the base year as the same reporter declared it, marked same source, and Change, the first against the second; a cell reads no figure, and says how many months have one, when a month is missing. The readout above the chart names the figure of each reporter for the month under the pointer or a touch, and for the latest month otherwise. The figures are the reporter’s own: they are not reconciled with the other side’s and are not added to the yearly flow.',
+        covers: 'page:monthly-lane',
+      },
+      {
+        id: 'page:monthly-table',
+        term: 'Latest months on a commodity page',
+        text: 'The fold Latest months, as declared is closed on opening. For each customs group of the page it holds a table of the largest partners of the bloc, as the reporter declared them, with the columns Origin or Destination, 24 months, Last 12 months, the base year as declared and Change. The rows run from the largest partner down, and the table stops at the first rows until the Show all button, which counts the rows, lists every one and then reads Show fewer. A group with more than one reporter has a chip for each in the group Reporter, named by the reporter and by its flow, imports or exports; the chip pressed is the reporter whose declarations the table gives. The partners are never added together.',
+        covers: 'page:monthly-table',
+      },
+      {
+        id: 'page:monthly-country',
+        term: 'Country names in the monthly blocks',
+        text: 'In the block of a lane page the name of the reporting country, and in the table of a commodity page the name of each partner, is a button that opens the page of that country. That page replaces the page open before it, and the browser’s Back button returns to the page the name was in, with the fold closed again.',
+        covers: 'page:monthly-country',
+      },
     ],
   },
   {

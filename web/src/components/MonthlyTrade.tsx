@@ -17,6 +17,7 @@ import {
   MONTHLY_DEFINITION,
   ROWS_SHOWN,
   arrangeReadings,
+  asMonthlyFile,
   baseOf,
   blocReporters,
   changePct,
@@ -278,7 +279,7 @@ function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; f
   const disclaimer = rows.map((r) => disclaimerFor(r.rep.s)).find(Boolean);
   return (
     <div class="mt-one mt-two">
-      <TimeChart x={x} series={series} unit={unit} xFormat="month" height={110} zoom={false} foot={false} readoutFormat={(v) => fmtFlow(v, unit)} ariaLabel={`Monthly ${rows.some((r) => r.rep.est) ? 'figures' : 'net mass'} declared by ${names.join(' and by ')}, ${unit}`} />
+      <TimeChart x={x} series={series} unit={unit} xFormat="month" height={110} zoom={false} foot={false} summaryEach readoutFormat={(v) => fmtFlow(v, unit)} ariaLabel={`Monthly ${rows.some((r) => r.rep.est) ? 'figures' : 'net mass'} declared by ${names.join(' and by ')}, ${unit}`} />
       {rows.map((r) => (
         <ReadingRow key={`${r.s.r}${r.s.f}`} m={m} r={r} file={file} />
       ))}
@@ -300,7 +301,7 @@ function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; f
 export function LaneMonthly({ file, lane, color }: { file: LaneFile; lane: Lane; color?: string }) {
   const group = file.group;
   const m = useLoaded<LanesMonthlyFile>(
-    () => loadOptional<LanesMonthlyIndex>(`${FOLDER}/index.json`).then((ix) => (ix?.groups.includes(group) ? loadOptional<LanesMonthlyFile>(`${FOLDER}/${group}.json`) : null)),
+    () => loadOptional<LanesMonthlyIndex>(`${FOLDER}/index.json`).then((ix) => (Array.isArray(ix?.groups) && ix.groups.includes(group) ? loadOptional<unknown>(`${FOLDER}/${group}.json`).then(asMonthlyFile) : null)),
     [group],
   );
   if (!m) return null;
@@ -349,53 +350,62 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
   const toLabel = monthLabel(rep.to);
   const staleIn12 = staleText(rep.stale, (mo) => monthNumber(mo) > monthNumber(rep.to) - 12 && monthNumber(mo) <= monthNumber(rep.to));
   return (
-    <div class="mt-table" role="table" aria-label={`${label}, ${reporterLabel(rep)}`} style={{ '--bar-color': color }}>
-      <div class="mt-row mt-head" role="row">
-        <span role="columnheader">{rep.f === 'M' ? 'Origin' : 'Destination'}, {unit}</span>
-        <span role="columnheader">24 months</span>
-        <span role="columnheader" title={`The 12 months to ${toLabel}`}>Last 12 months</span>
-        <span role="columnheader" class="mt-c-base">{m.base} as declared</span>
-        <span role="columnheader">Change</span>
+    <>
+      <div class="mt-table" role="table" aria-label={`${label}, ${reporterLabel(rep)}`} style={{ '--bar-color': color }}>
+        <div class="mt-row mt-head" role="row">
+          <span role="columnheader">{rep.f === 'M' ? 'Origin' : 'Destination'}, {unit}</span>
+          <span role="columnheader" aria-hidden="true">24 months</span>
+          <span role="columnheader" title={`The 12 months to ${toLabel}`}>Last 12 months</span>
+          <span role="columnheader" class="mt-c-base">{m.base} as declared</span>
+          <span role="columnheader">Change</span>
+        </div>
+        {shown.map((r) => {
+          const name = countryName(r.p);
+          const baseText = r.base != null ? `${m.base} as declared ${fig(r.base)}` : `${m.base} as declared: ${who} gives a figure for ${r.nBase} of the 12 months, so no sum is shown`;
+          return (
+            <div class="mt-row" role="row" key={`${r.p}`} title={`${name}: ${baseText}`}>
+              <span role="cell" class="mt-pn">
+                {isCountry(r.p) ? (
+                  <button class="mt-pb" title={name} onClick={() => select({ kind: 'country', id: r.p })}>
+                    {name}
+                  </button>
+                ) : (
+                  <span title={name}>{name}</span>
+                )}
+              </span>
+              <span role="cell" aria-hidden="true">
+                <TrendLine vals={r.trend} at={r.trend.length - 1} w={56} title={trendTitle(r, unit, est)} />
+              </span>
+              <span role="cell" class="mt-fig" title={r.l12 ? `${fig(r.l12.sum)}, ${monthLabel(r.l12.first)} to ${monthLabel(r.l12.last)}. ${calc}${staleIn12 ? `. ${staleIn12}` : ''}` : `${who} gives a figure for ${r.n12} of the 12 months to ${toLabel}, so no sum is shown`}>
+                {r.l12 ? fmtFlow(inUnit(r.l12.sum, unit), unit, est) : <span class="mt-none">no figure</span>}
+                {!r.l12 && <small>{r.n12} of 12 months</small>}
+              </span>
+              <span role="cell" class="mt-fig mt-c-base" title={`${baseText}${r.x != null ? `. ${xLine(m.base, who, r.x, est)}` : ''}`}>
+                {r.base != null ? fmtFlow(inUnit(r.base, unit), unit, est) : <span class="mt-none">no figure</span>}
+                {r.base == null && <small>{r.nBase} of 12 months</small>}
+              </span>
+              <span role="cell" class="mt-pct" title={r.base != null ? `${baseText}. Atlas calc: the last 12 months against ${m.base}, both sums of the monthly figures of ${who}` : baseText}>
+                {r.change != null ? (
+                  <>
+                    <span class="sr-only">against {m.base} as declared: </span>
+                    {signedPct(r.change)}
+                  </>
+                ) : (
+                  <span class="mt-none">no figure</span>
+                )}
+              </span>
+            </div>
+          );
+        })}
       </div>
-      {shown.map((r) => {
-        const name = countryName(r.p);
-        const baseText = r.base != null ? `${m.base} as declared ${fig(r.base)}` : `${m.base} as declared: ${who} gives a figure for ${r.nBase} of the 12 months, so no sum is shown`;
-        return (
-          <div class="mt-row" role="row" key={`${r.p}`} title={`${name}: ${baseText}`}>
-            <span role="cell" class="mt-pn">
-              {isCountry(r.p) ? (
-                <button class="mt-pb" title={name} onClick={() => select({ kind: 'country', id: r.p })}>
-                  {name}
-                </button>
-              ) : (
-                <span title={name}>{name}</span>
-              )}
-            </span>
-            <span role="cell">
-              <TrendLine vals={r.trend} at={r.trend.length - 1} w={56} title={trendTitle(r, unit, est)} />
-            </span>
-            <span role="cell" class="mt-fig" title={r.l12 ? `${fig(r.l12.sum)}, ${monthLabel(r.l12.first)} to ${monthLabel(r.l12.last)}. ${calc}${staleIn12 ? `. ${staleIn12}` : ''}` : `${who} gives a figure for ${r.n12} of the 12 months to ${toLabel}, so no sum is shown`}>
-              {r.l12 ? fmtFlow(inUnit(r.l12.sum, unit), unit, est) : <span class="mt-none">no figure</span>}
-              {!r.l12 && <small>{r.n12} of 12 months</small>}
-            </span>
-            <span role="cell" class="mt-fig mt-c-base" title={`${baseText}${r.x != null ? `. ${xLine(m.base, who, r.x, est)}` : ''}`}>
-              {r.base != null ? fmtFlow(inUnit(r.base, unit), unit, est) : <span class="mt-none">no figure</span>}
-              {r.base == null && <small>{r.nBase} of 12 months</small>}
-            </span>
-            <span role="cell" class="mt-pct" title={r.base != null ? `${baseText}. Atlas calc: the last 12 months against ${m.base}, both sums of the monthly figures of ${who}` : baseText}>
-              {r.change != null ? signedPct(r.change) : <span class="mt-none">no figure</span>}
-            </span>
-          </div>
-        );
-      })}
       {rows.length > ROWS_SHOWN && (
-        <div class="lt-foot" style={{ marginTop: '10px' }}>
+        <div class="lt-foot" style={{ marginTop: '10px', marginInline: '-2px' }}>
           <button class="act-btn" onClick={() => setAll(!all)} aria-expanded={all}>
             {all ? 'Show fewer' : `Show all (${rows.length})`}
           </button>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -440,7 +450,7 @@ export function CommodityMonthly({ id, color }: { id: string; color?: string }) 
     () =>
       groups?.length
         ? loadOptional<LanesMonthlyIndex>(`${FOLDER}/index.json`).then((ix) =>
-            Promise.all(shownGroups(ix, groups).map((g) => loadOptional<LanesMonthlyFile>(`${FOLDER}/${g}.json`))).then((r) => r.filter((x): x is LanesMonthlyFile => !!x)),
+            Promise.all(shownGroups(ix, groups).map((g) => loadOptional<unknown>(`${FOLDER}/${g}.json`).then(asMonthlyFile))).then((r) => r.filter((x): x is LanesMonthlyFile => !!x)),
           )
         : Promise.resolve([]),
     [id],

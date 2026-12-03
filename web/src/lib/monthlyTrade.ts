@@ -232,9 +232,25 @@ export const MONTHLY_DEFINITION = "Each reporter declares its own trade: the fig
 /** The rows a table shows before "Show all". */
 export const ROWS_SHOWN = 10;
 
-/** The groups of a commodity page that have a monthly file, in the page's order; none when the index is missing. */
+/** The groups of a commodity page that have a monthly file, in the page's order; none when the index is missing or is not a list of groups. */
 export function shownGroups(index: { groups: string[] } | null | undefined, groups: string[] | undefined): string[] {
-  return index ? (groups ?? []).filter((g) => index.groups.includes(g)) : [];
+  return index && Array.isArray(index.groups) ? (groups ?? []).filter((g) => index.groups.includes(g)) : [];
+}
+
+const MONTH_TEXT = /^\d{4}-\d{2}$/;
+
+/**
+ * A group file as the blocks read it, or null: JSON that is well formed and has another shape (an error page that a server answers with a 200, a file of
+ * another version) is no file. The blocks read these fields with no further check, so a file without them is refused here and the block is not drawn.
+ */
+export function asMonthlyFile(x: unknown): LanesMonthlyFile | null {
+  const f = x as Partial<LanesMonthlyFile> | null;
+  if (!f || typeof f !== 'object') return null;
+  if (typeof f.group !== 'string' || (f.unit !== 'Mt' && f.unit !== 'kt') || typeof f.base !== 'number' || typeof f.from !== 'string' || !MONTH_TEXT.test(f.from)) return null;
+  if (!Array.isArray(f.reporters) || !Array.isArray(f.series)) return null;
+  const reporters = f.reporters.every((r) => !!r && typeof r.r === 'string' && (r.f === 'M' || r.f === 'X') && typeof r.s === 'string' && typeof r.to === 'string' && MONTH_TEXT.test(r.to));
+  const series = f.series.every((s) => !!s && typeof s.r === 'string' && (s.f === 'M' || s.f === 'X') && typeof s.p === 'string' && Array.isArray(s.v));
+  return reporters && series ? (f as LanesMonthlyFile) : null;
 }
 
 /** The reporters of a file that are blocs of countries (a name and a coverage) and have series: the chips of the table. */

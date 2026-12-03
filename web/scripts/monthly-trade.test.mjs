@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, ROWS_SHOWN, baseSum, blocReporters, changePct, coverText, enough, inUnit, last12, laneSeries, arrangeReadings, chartSpan, declaredBy, nullGaps, twoNote, monthAt, monthLabel, monthsWithout, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
+import { asMonthlyFile, EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, ROWS_SHOWN, baseSum, blocReporters, changePct, coverText, enough, inUnit, last12, laneSeries, arrangeReadings, chartSpan, declaredBy, nullGaps, twoNote, monthAt, monthLabel, monthsWithout, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
 import { ESTIMATE, readByHand, volumeLine, volumeNote, volumeTitle } from '../src/lib/monthlyTrade.ts';
 import { fmtFlow, sig2 } from '../src/lib/figureText.ts';
@@ -339,7 +339,7 @@ test('nothing is drawn for a series of fewer than three months, and the block ha
 
 test('the group file is asked for only when the index lists the group, and a missing index or file prints nothing', () => {
   assert.match(component, /loadOptional<LanesMonthlyIndex>\(`\$\{FOLDER\}\/index\.json`\)/);
-  assert.match(component, /ix\?\.groups\.includes\(group\) \? loadOptional<LanesMonthlyFile>\(`\$\{FOLDER\}\/\$\{group\}\.json`\) : null/);
+  assert.match(component, /Array\.isArray\(ix\?\.groups\) && ix\.groups\.includes\(group\) \? loadOptional<unknown>\(`\$\{FOLDER\}\/\$\{group\}\.json`\)\.then\(asMonthlyFile\) : null/);
 });
 
 test('the block has a title with `latest`, no aside year tag, the disclaimer under the source line and the date the dataset was read in it', () => {
@@ -630,7 +630,7 @@ test('the commodity block is a folded section with `latest`, no aside, nothing s
   assert.ok(!/<Section[^>]*\baside=/.test(part), 'no aside year tag');
   assert.ok(!/<Section[^>]*\bopen\b/.test(part), 'closed at first');
   assert.match(part, /groups\?\.length/);
-  assert.match(part, /shownGroups\(ix, groups\)\.map\(\(g\) => loadOptional<LanesMonthlyFile>\(`\$\{FOLDER\}\/\$\{g\}\.json`\)\)/);
+  assert.match(part, /shownGroups\(ix, groups\)\.map\(\(g\) => loadOptional<unknown>\(`\$\{FOLDER\}\/\$\{g\}\.json`\)\.then\(asMonthlyFile\)\)/);
   assert.match(part, /loadOptional<LanesMonthlyIndex>\(`\$\{FOLDER\}\/index\.json`\)/);
   assert.match(part, /if \(!files\?\.length\) return null/);
   assert.match(part, /if \(!groupsShown\.length\) return null/);
@@ -1206,3 +1206,158 @@ test('the cache of the reading is the atlas\'s own sums: under 20,000 rows, no r
   assert.equal(comtradeMeta.filters.honoured, true);
 });
 
+
+// ---- the words of the chart behind the block: one sentence run for each reporter, under its label
+
+import { summary, summaryEach } from '../src/lib/chartText.ts';
+
+/** "Sep 2026" for the first of a month, by Date: the way the chart writes a month. */
+const monthWord = (t) => `${MON[new Date(t * 1000).getUTCMonth()]} ${new Date(t * 1000).getUTCFullYear()}`;
+/** The sentence of one series over all its points, by loops of the test's own (a sort for the lowest and the highest, the earliest of equal values). */
+function sentenceOf(x, values, unit, write) {
+  const pts = [];
+  values.forEach((v, i) => { if (isNum(v)) pts.push({ i, v }); });
+  if (!pts.length) return 'No values.';
+  const at = (p) => `${write(p.v)} ${unit} (${monthWord(x[p.i])})`;
+  const last = pts[pts.length - 1];
+  if (pts.length === 1) return `One value: ${at(last)}.`;
+  const low = [...pts].sort((a, b) => a.v - b.v || a.i - b.i)[0];
+  const high = [...pts].sort((a, b) => b.v - a.v || a.i - b.i)[0];
+  return `${pts.length} values, ${monthWord(x[pts[0].i])} to ${monthWord(x[last.i])}. Latest ${at(last)}. Lowest ${at(low)}. Highest ${at(high)}.`;
+}
+/** The points of the chart of a reading or of two, as the block builds them: the months by Date, the values of each series in the unit of the page. */
+function chartOf(f, readings) {
+  const lead = Math.min(...readings.map(({ rep }) => (rep.from ? indexOf(f.from, rep.from) : 0)));
+  const end = Math.max(...readings.map(({ rep }) => indexOf(f.from, rep.to)));
+  const span = end + 1 - lead;
+  const x = Array.from({ length: span }, (_, i) => Date.UTC(Number(f.from.slice(0, 4)), Number(f.from.slice(5)) - 1 + lead + i, 1) / 1000);
+  const values = readings.map(({ s }) => Array.from({ length: span }, (_, i) => (isNum(s.v[lead + i]) ? inUnit(s.v[lead + i], f.unit) : null)));
+  return { x, values };
+}
+const formats = (unit) => ({ num: (v) => fmtFlow(v, unit), numTotal: (v) => fmtFlow(v, unit), date: monthWord });
+
+test('the chart of a lane that two reporters declare has one run of words for each, under its label: the first and the last month, the latest, the lowest and the highest of that reporter alone', () => {
+  let two = 0;
+  for (const g of index.groups) {
+    const f = files[g];
+    for (const lane of laneFiles[g].lanes) {
+      const readings = arrangeReadings(laneSeries(f, lane).map((s) => ({ s, rep: f.reporters.find((r) => r.r === s.r && r.f === s.f) })).filter((x) => x.rep && enough(x.s.v)));
+      if (readings.length !== 2 || readings[0].s.f === readings[1].s.f) continue;
+      two++;
+      const { x, values } = chartOf(f, readings);
+      const labels = readings.map(({ rep }) => declaredBy(rep.r));
+      const got = summaryEach({ x, series: readings.map((r, k) => ({ label: labels[k], values: values[k] })), unit: f.unit, ...formats(f.unit) });
+      const want = readings.map((r, k) => `${labels[k]}: ${sentenceOf(x, values[k], f.unit, (v) => fmtFlow(v, f.unit))}`).join(' ');
+      assert.equal(got, want, lane.id);
+      // the reporter of each end is named once, the importer's words first, and no sentence of the one holds a value of the other
+      for (const [k, { rep }] of readings.entries()) assert.equal(got.split(labels[k]).length - 1, 1, `${lane.id}: ${rep.r} is named once`);
+      assert.ok(got.indexOf(labels[0]) < got.indexOf(labels[1]), `${lane.id}: the importer's words come first`);
+    }
+  }
+  assert.ok(two >= 10, `${two} lanes with two reporters were read`);
+});
+
+test('the chart of a lane that one reporter declares says what the summary of the chart says over the months it draws: the unit, the months as "Sep 2026", a month with no figure, a reading that starts late', () => {
+  let one = 0;
+  let late = 0;
+  let gap = 0;
+  for (const g of index.groups) {
+    const f = files[g];
+    for (const lane of laneFiles[g].lanes) {
+      const readings = laneSeries(f, lane).map((s) => ({ s, rep: f.reporters.find((r) => r.r === s.r && r.f === s.f) })).filter((x) => x.rep && enough(x.s.v));
+      if (readings.length !== 1) continue;
+      one++;
+      const { x, values } = chartOf(f, readings);
+      if (readings[0].rep.from) late++;
+      if (values[0].some((v) => v == null)) gap++;
+      const got = summary({ x, series: [{ label: 'Imports', values: values[0] }], unit: f.unit, ...formats(f.unit) });
+      assert.equal(got, sentenceOf(x, values[0], f.unit, (v) => fmtFlow(v, f.unit)), lane.id);
+      assert.match(got, /\([A-Z][a-z]{2} \d{4}\)/, `${lane.id}: a month, not a day`);
+      assert.ok(got.includes(` ${f.unit} (`), `${lane.id}: the unit follows the value`);
+    }
+  }
+  assert.ok(one > 50 && late > 0 && gap > 0, `${one} lanes with one reporter, ${late} with a late start, ${gap} with a month missing`);
+});
+
+test('a line of estimates is named as one in its sentence, a value at the start of the window that is null is not counted, a month with no figure is not a value', () => {
+  const x = [0, 1, 2, 3, 4].map((i) => Date.UTC(2025, 9 + i, 1) / 1000);
+  const series = [
+    { label: 'Declared by Netherlands', values: [null, 0.5, 0.6, null, 0.7] },
+    { label: [declaredBy('United States'), ESTIMATE].join(', '), values: [0.12, 0.13, 0.11, 0.1, 0.09] },
+  ];
+  const got = summaryEach({ x, series, unit: 'Mt', num: (v) => String(v), numTotal: String, date: monthWord });
+  assert.equal(
+    got,
+    'Declared by Netherlands: 3 values, Nov 2025 to Feb 2026. Latest 0.7 Mt (Feb 2026). Lowest 0.5 Mt (Nov 2025). Highest 0.7 Mt (Feb 2026). ' +
+      'Declared by United States, Atlas estimate: 5 values, Oct 2025 to Feb 2026. Latest 0.09 Mt (Feb 2026). Lowest 0.09 Mt (Feb 2026). Highest 0.13 Mt (Nov 2025).',
+  );
+  // a series with no value says so, and the other is not spoken for it
+  assert.equal(summaryEach({ x, series: [{ label: 'A', values: [null, null, null, null, null] }, series[0]], unit: 'Mt', num: String, numTotal: String, date: monthWord }), `A: No values. ${'Declared by Netherlands'}: 3 values, Nov 2025 to Feb 2026. Latest 0.7 Mt (Feb 2026). Lowest 0.5 Mt (Nov 2025). Highest 0.7 Mt (Feb 2026).`);
+  // the label of an estimate is the visible one: the component builds it from the same words
+  assert.match(component, /rep\.est \? \[declaredBy\(countryName\(rep\.r\)\), ESTIMATE\]\.join\(', '\) : declaredBy\(countryName\(rep\.r\)\)/);
+});
+
+test('the chart that draws two declarations asks for the words of each, no other chart does, and the chart writes them with summaryEach only when asked', () => {
+  const two_ = component.slice(component.indexOf('function MonthlyTwo'), component.indexOf('export function LaneMonthly'));
+  assert.match(/<TimeChart\b[^>]*\bsummaryEach\b/.exec(two_)?.[0] ?? '', /summaryEach/, 'the chart of two declarations asks for the words of each');
+  const one_ = component.slice(component.indexOf('function MonthlyOne'), component.indexOf('type Reading'));
+  assert.ok(!/summaryEach/.test(one_), 'the chart of one reporter keeps its single paragraph');
+  const chart = code(read(web, 'src', 'components', 'charts', 'TimeChart.tsx'));
+  assert.match(chart, /summaryEach\?: boolean;/);
+  assert.match(chart, /props\.summaryEach && series\.length > 1 \? summaryEach\(input\) : summary\(input\)/);
+  assert.match(chart, /\|\| !!props\.summaryEach\);/, 'a chart of several series that are not stacked has a paragraph when it asks for one');
+  const callers = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.tsx$/.test(e.name) && /\bsummaryEach\b/.test(read(p))) callers.push(path.relative(path.join(web, 'src'), p).split(path.sep).join('/'));
+    }
+  };
+  walk(path.join(web, 'src', 'components'));
+  assert.deepEqual(callers.sort(), ['components/MonthlyTrade.tsx', 'components/charts/TimeChart.tsx']);
+});
+
+test('the name of each chart of the block is a noun phrase that says what the chart draws, the reporters, and the unit', () => {
+  assert.match(component, /ariaLabel=\{`Monthly \$\{est \? 'volume converted to tonnes' : 'net mass'\} declared by \$\{name\}, \$\{unit\}`\}/);
+  assert.match(component, /ariaLabel=\{`Monthly \$\{rows\.some\(\(r\) => r\.rep\.est\) \? 'figures' : 'net mass'\} declared by \$\{names\.join\(' and by '\)\}, \$\{unit\}`\}/);
+});
+
+test('a group file that is well formed JSON of another shape is no file: every real file passes, and each field the blocks read is needed', () => {
+  for (const g of index.groups) assert.equal(asMonthlyFile(files[g]), files[g], `${g}: a real file is read as it is`);
+  const real = files.coal;
+  const copy = () => JSON.parse(JSON.stringify(real));
+  for (const x of [null, undefined, 0, 'coal', [], {}, { groups: 'coal' }, { error: 'not found' }]) assert.equal(asMonthlyFile(x), null, `${JSON.stringify(x)} is no file`);
+  const lacks = (what, make) => {
+    const f = copy();
+    make(f);
+    assert.equal(asMonthlyFile(f), null, what);
+  };
+  lacks('no series', (f) => delete f.series);
+  lacks('series that is not a list', (f) => { f.series = {}; });
+  lacks('no reporters', (f) => delete f.reporters);
+  lacks('a series without its values', (f) => delete f.series[0].v);
+  lacks('a series whose values are not a list', (f) => { f.series[0].v = 'x'; });
+  lacks('a series that is null', (f) => { f.series[1] = null; });
+  lacks('a series without a flow', (f) => { f.series[0].f = 'Q'; });
+  lacks('a reporter without its latest month', (f) => delete f.reporters[0].to);
+  lacks('a reporter whose latest month is not a month', (f) => { f.reporters[0].to = 'Sep'; });
+  lacks('no first month', (f) => delete f.from);
+  lacks('a first month that is not a month', (f) => { f.from = '2024'; });
+  lacks('no unit', (f) => delete f.unit);
+  lacks('a base year that is text', (f) => { f.base = '2024'; });
+  // the index is a list of groups, not any text that happens to hold one
+  assert.deepEqual(shownGroups({ groups: 'coal' }, ['coal']), []);
+  assert.deepEqual(shownGroups({}, ['coal']), []);
+  assert.deepEqual(shownGroups(null, ['coal']), []);
+  assert.deepEqual(shownGroups({ groups: ['coal', 'iron-ore'] }, ['iron-ore', 'x', 'coal']), ['iron-ore', 'coal']);
+});
+
+test('both blocks read a group file through asMonthlyFile and the index through a list check: nothing of the file reaches a render before it', () => {
+  const body = code(component);
+  const asks = [...body.matchAll(/loadOptional<[^>]+>\(`\$\{FOLDER\}\/(?:\$\{[a-z]+\}|index)\.json`\)/g)].map((m) => m[0]);
+  assert.equal(asks.length, 4, 'the index and a group file in each block');
+  assert.equal(body.match(/loadOptional<unknown>\(`\$\{FOLDER\}\/\$\{[a-z]+\}\.json`\)\.then\(asMonthlyFile\)/g)?.length, 2, 'each of the two blocks passes a group file through asMonthlyFile');
+  assert.doesNotMatch(body, /loadOptional<LanesMonthlyFile>/, 'no group file is typed and trusted');
+  assert.match(body, /Array\.isArray\(ix\?\.groups\) && ix\.groups\.includes\(group\)/, 'the lane page asks for a group file only when the index lists groups');
+});
