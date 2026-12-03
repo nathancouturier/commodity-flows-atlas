@@ -468,6 +468,19 @@ class TheStatementOfWhatTheRepositoryKeeps(unittest.TestCase):
         for words in ("atlas's sums", "kept apart", "20,000 rows", "git ignores"):
             self.assertIn(words, comtrade)
 
+    def test_the_reading_of_the_un_comtrade_page_names_both_places_where_the_sums_are_shown(self):
+        """The atlas shows its sums of UN Comtrade's records on the lane pages and, on a commodity page, in India's table under the fold whose title
+        the component prints: the sentence that states the atlas's reading of UN Comtrade's page names both, in the registry and in the two documents."""
+        title = re.search(r'<Section fold latest title="([^"]+)"', read("web", "src", "components", "MonthlyTrade.tsx")).group(1)
+        place = f'the table of India\'s origins under "{title}" on a commodity page'
+        for text, where in ((flat(REGISTRY["comtrade-monthly"]["licence"]), "the registry"), (self.notice, "NOTICE.md"), (self.method, "METHODOLOGY.md")):
+            self.assertEqual(text.count("short table on a lane page"), 1, where)
+            lane = text.index("short table on a lane page")
+            sentence = text[text.rindex("The atlas reads", 0, lane): text.index(". ", lane)]
+            self.assertIn(place, sentence, where)
+        self.assertIn(place, flat(REGISTRY["comtrade-monthly"]["use"]))
+        self.assertIn(place, flat(piece(self.notice, "- **UN Comtrade, monthly imports of India**", "never added to them.")))
+
     def test_the_owner_decisions_are_the_two_of_3_december_2026_and_no_other(self):
         text = " ".join(REGISTRY[i]["licence"] for i in ("eurostat-comext", "census-trade-monthly", "comtrade-monthly"))
         decisions = re.findall(r"[Tt]he owner decided on ([^,.]*?\d{4})[^.]*\.", text)

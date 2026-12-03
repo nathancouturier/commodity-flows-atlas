@@ -518,7 +518,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   them a row of a file of the Bureau. Not endorsed or certified by the Census Bureau. This reading is a choice made without the owner, listed in
   PROGRESS.md.
 - **UN Comtrade, monthly imports of India** (the API of UN Comtrade, HS, by partner, read by hand with the key of a free account): India's imports by
-  country of origin, in net weight, summed by the atlas by group, month and partner and shown on the lanes that end in India, beside the yearly CEPII
+  country of origin, in net weight, summed by the atlas by group, month and partner and shown on the lanes that end in India and, as sums of twelve
+  months, in the table of India's origins under "Latest months, as declared" on a commodity page, beside the yearly CEPII
   BACI flows, never added to them. Credit: "Source: UN Comtrade." A free UN Comtrade account is needed for a reading by hand; the key is kept outside
   the repository and written in no file. UN Comtrade's licence agreement (https://comtrade.un.org/en/license-agreement) was read on 3 December 2026 by
   a person logged in with a free account; the atlas's own requests to its page had been refused, and the page prints no date of revision. Section 5 of
@@ -544,7 +545,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   specific restrictions that may apply to specific Material within this Site." Neither the licence agreement nor the United Nations' general terms of
   use permits a publication; the only text read that says a use like the atlas's needs no permission is UN Comtrade's page on use and
   re-dissemination, and that this policy governs UN Comtrade's data (through section 11 of the agreement) is the atlas's reading, not UN Comtrade's.
-  The atlas reads the first page as covering a chart and a short table on a lane page of figures that it summed itself. The atlas shows these figures
+  The atlas reads the first page as covering a chart and a short table on a lane page, and the table of India's origins under
+  "Latest months, as declared" on a commodity page, of figures that it summed itself. The atlas shows these figures
   as a free, not-for-profit visualisation credited "Source: UN Comtrade.", relying on that policy page; it has neither asked for nor received a
   written permission of the United Nations, and the owner decided on 3 December 2026 not to ask for one. The agreement names "automated browsing or
   downloading" among what needs permission: the atlas reads UN Comtrade only through the interface (the API) that UN Comtrade gives to the holders of

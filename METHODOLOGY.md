@@ -613,7 +613,8 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   specific restrictions that may apply to specific Material within this Site." Neither the licence agreement nor the United Nations' general terms of
   use permits a publication; the only text read that says a use like the atlas's needs no permission is UN Comtrade's page on use and
   re-dissemination, and that this policy governs UN Comtrade's data (through section 11 of the agreement) is the atlas's reading, not UN Comtrade's.
-  The atlas reads the page on re-dissemination as covering a chart and a short table on a lane page of figures that it summed itself. The atlas shows
+  The atlas reads the page on re-dissemination as covering a chart and a short table on a lane page, and the table of India's origins under
+  "Latest months, as declared" on a commodity page, of figures that it summed itself. The atlas shows
   these figures as a free, not-for-profit visualisation credited "Source: UN Comtrade.", relying on that policy page; it has neither asked for nor
   received a written permission of the United Nations, and the owner decided on 3 December 2026 not to ask for one. The agreement names "automated
   browsing or downloading" among what needs permission: the atlas reads UN Comtrade only through the interface (the API) that UN Comtrade gives to the
