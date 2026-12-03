@@ -838,12 +838,15 @@ with the downloader's words. That first request is the one thing only a real run
 ### Latest months of trade: the monthly customs step
 
 A step of the annual job (`update-annual.yml`, "Read the monthly customs statistics", after the update of the other sources and before the digest
-of what changed) reads Eurostat's monthly imports again and rebuilds `data/freight/lanes-monthly`. It is not a workflow of its own and has no cron
+of what changed) reads Eurostat's monthly imports and the US Census Bureau's monthly export and import files again and rebuilds
+`data/freight/lanes-monthly`. It is not a workflow of its own and has no cron
 line: it runs where the job runs, the 15th at 22:17 UTC (GitHub may start it on the 16th, as it started the weekly jobs hours late). A month that
 Eurostat publishes after the run is read at the next one. The first scheduled reading is the run of the 15th that follows the step's arrival on
 `main`.
 
-**What it reads, and from where.** Comext, dataset DS-045409, through the dissemination API of `ec.europa.eu`, with no account and no key: one
+**What it reads, and from where.** From the US Census Bureau, the monthly files that the section "Latest months of trade: the US Census Bureau's
+monthly export files and import files" describes below. From Eurostat, Comext, dataset DS-045409, through the dissemination API of `ec.europa.eu`,
+with no account and no key: one
 request for each code of the groups in scope (`monthly_codes.py`, `scope()`), with every reporter (the Union as a bloc, and the member states that
 are the destination of a lane of the group) and every partner, for the whole window from the first month of the cache. The dataset revises what it
 published, so the window is read again in full each time and replaces the rows of that code, and of no other. Every request goes through
@@ -1006,7 +1009,7 @@ with no new workflow and no new cron line.
   is read from the year-to-date fields of `IMDB<yy>12.ZIP` of the base year, as for the exports. One run asks the robots file and the listing once, then the HEADs and the
   downloads of the exports and then those of the imports; the limit of downloads is the limit of each flow, and the time of the step is shared by the two.
 - **Revisions, four files a run, `stale`.** Each run asks a HEAD of every file of the window and of the file of December. A file whose `Last-Modified` is not the recorded
-  one is read again, at most four files a run (`MAX_DOWNLOADS`), the newest month first; the files posted again that a run does not read are listed in `stale` in the
+  one is read again, at most four files of each flow a run (`MAX_DOWNLOADS`), the newest month first; the files posted again that a run does not read are listed in `stale` in the
   meta, their months keep the figures of the file read before, and the group file says so on the lane page (the source line gives "figures of the file read on" the
   date). The next run reads the next four. After the Bureau's annual revision the window is read again over several runs. The Bureau was seen posting again
   every file of the year with a release: if it does so with each release, a run reads the new month and three files posted again for each flow, and the list

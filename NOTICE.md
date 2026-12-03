@@ -40,8 +40,9 @@ It does not cover data. Data files kept in the repository follow the terms of th
   of the 27 member states of the European Union and the world, FAOSTAT QCL) and
   `faostat_fertilizer_production.csv` are FAOSTAT data (CC BY 4.0); `metcoal_pairs.csv`, `metcoal_ports.csv` and `metcoal_meta.json` hold the Queensland
   Government's coal sales (CC BY 4.0) and EIA's exports of United States coal (public domain), credited below; `us_lpg_volumes.json` holds figures of
-  the US Census Bureau's export detail file (its Public-Use Statement, credited below) and of EIA's exports by destination (public domain), `comtrade_tin_china.json` the few figures of UN Comtrade that
-  the tin page prints ("Source: UN Comtrade", no answer of the service is published) and `aus_req_lng.json` one table of the Australian Department of
+  the US Census Bureau's export detail file (its Public-Use Statement, credited below) and of EIA's exports by destination (public domain), `comtrade_tin_china.json` figures of UN Comtrade for the tin page
+  (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them; "Source: UN Comtrade",
+  no answer of the service is published as a file) and `aus_req_lng.json` one table of the Australian Department of
   Industry, Science and Resources' Resources and Energy Quarterly (CC BY 4.0), all three credited below; `wna_uranium.json` is World Nuclear Association data
   (terms to be confirmed); `adjacency.json` is derived from Natural Earth ("in the public domain", as its terms of use say); `geom_cache.json` and
   `route_cache.json` hold computed routes (see the next section); `trade_checks.json` holds the findings of the atlas's
@@ -482,9 +483,10 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025." The workbook is downloaded by hand (the site refuses scripts) and is not
   refreshed by the scheduled updates.
 - **UN Comtrade** (the tin page, and the flow of tin ores from Myanmar to China): China's imports of tin ores and concentrates (HS 260900), read from
-  the public preview of the service. Credit: "Source: UN Comtrade." UN Comtrade's policy on re-dissemination allows the publication of limited amounts
-  of its data in a few tables, graphs and visualisations without permission; the atlas prints a few figures with that credit and publishes none of the
-  answers as a file. UN Comtrade's licence agreement and the United Nations' general terms of use, read on 3 December 2026, permit no publication; the
+  the public preview of the service. Credit: "Source: UN Comtrade." UN Comtrade's page on re-dissemination says that permission is not required for
+  the publication of limited amounts of its data in a few tables, graphs and visualisations; the atlas prints a few figures with that credit, keeps them in
+  a small tracked file (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them)
+  and publishes none of the answers as a file. UN Comtrade's licence agreement and the United Nations' general terms of use, read on 3 December 2026, permit no publication; the
   atlas relies on the policy page named here, and the full statement is in the registry entry `comtrade-monthly` and in the entry below.
 - **US Census Bureau** (the LPG page): the USA Trade Online export detail file (EXDB, December 2024), for the quantity and the vessel shipping weight of LPG
   exports to Mexico, Canada and three Asian buyers. The Census Bureau's Public-Use Statement (https://www.census.gov/about/policies/citation.html, page last revised
@@ -545,7 +547,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   specific restrictions that may apply to specific Material within this Site." Neither the licence agreement nor the United Nations' general terms of
   use permits a publication; the only text read that says a use like the atlas's needs no permission is UN Comtrade's page on use and
   re-dissemination, and that this policy governs UN Comtrade's data (through section 11 of the agreement) is the atlas's reading, not UN Comtrade's.
-  The atlas reads the first page as covering a chart and a short table on a lane page, and the table of India's origins under
+  The atlas reads UN Comtrade's page on re-dissemination as covering a chart and a short table on a lane page, and the table of India's origins under
   "Latest months, as declared" on a commodity page, of figures that it summed itself. The atlas shows these figures
   as a free, not-for-profit visualisation credited "Source: UN Comtrade.", relying on that policy page; it has neither asked for nor received a
   written permission of the United Nations, and the owner decided on 3 December 2026 not to ask for one. The agreement names "automated browsing or

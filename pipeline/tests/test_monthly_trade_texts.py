@@ -785,5 +785,91 @@ class PinnedBullets(unittest.TestCase):
         self.assertEqual(TB.known_limits_bullet(), TB.BULLET)
 
 
+import zipfile  # noqa: E402
+
+import fetch_census_monthly as FM  # noqa: E402
+import monthly_codes as MC  # noqa: E402
+
+
+class WhatTheDocumentsSayOfTheReadersAgainstTheCode(unittest.TestCase):
+    """Sentences of the registry (which the About window prints), of NOTICE.md, METHODOLOGY.md and docs/UPDATING.md that state a fact of the code."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.notice = flat(read("NOTICE.md"))
+        cls.method = flat(read("METHODOLOGY.md"))
+        cls.updating = flat(read("docs", "UPDATING.md"))
+
+    def test_the_volume_groups_said_to_be_shown_are_the_ones_the_builder_publishes(self):
+        use = flat(REGISTRY["census-trade-monthly"]["use"])
+        shown = use[use.index("the exports of crude oil"):use.index("shown as an Atlas estimate")]
+        rest = use[use.index("shown as an Atlas estimate"):]
+        names = {"crude-oil": "crude oil", "lng": "liquefied natural gas", "lpg": "liquefied petroleum gas"}
+        self.assertEqual(set(names), set(MC.VOLUME_GROUPS), "a name for every group the reader takes in its own unit")
+        for group, words in names.items():
+            self.assertEqual(words in shown, group in MC.PUBLISHED_VOLUME_GROUPS, f"{group}: said to be shown as an estimate")
+            if group not in MC.PUBLISHED_VOLUME_GROUPS:
+                self.assertIn(f"the exports of {words} are read into the working file and give no monthly series", rest)
+        self.assertTrue(set(MC.VOLUME_GROUPS) - set(MC.PUBLISHED_VOLUME_GROUPS) or "give no monthly series" not in use)
+
+    def test_the_files_read_again_in_a_run_are_counted_by_flow(self):
+        words = {1: "one file", 2: "two files", 3: "three files", 4: "four files", 5: "five files", 6: "six files"}[FM.MAX_DOWNLOADS]
+        for text, where in ((flat(REGISTRY["census-trade-monthly"]["update"]), "the registry"), (self.method, "METHODOLOGY.md"), (self.updating, "docs/UPDATING.md")):
+            self.assertIn(f"at most {words} of each flow a run", text, where)
+            self.assertNotIn(f"at most {words} a run", text, where)
+
+    def test_the_fixture_of_the_bureaus_own_records_is_said_where_the_cache_is_described(self):
+        with zipfile.ZipFile(os.path.join(ROOT, "pipeline", "tests", "fixtures", "census_export_records_2609.zip")) as z:
+            detail = [n for n in z.namelist() if n.upper().endswith("EXP_DETL.TXT")]
+            self.assertEqual(len(detail), 1)
+            records = sum(1 for line in z.open(detail[0]) if line.strip())
+        for text, where in ((flat(REGISTRY["census-trade-monthly"]["licence"]), "the registry"), (self.notice, "NOTICE.md")):
+            self.assertIn(f"{records} records of two ten-digit codes cut from the", text, where)
+            self.assertIn("kept for tests only", text, where)
+        licence = flat(REGISTRY["census-trade-monthly"]["licence"])
+        self.assertLess(licence.index("no value in dollars is kept."), licence.index(f"{records} records of two ten-digit codes"))
+
+    def test_the_page_the_atlas_relies_on_is_named(self):
+        for text, where in ((flat(REGISTRY["comtrade-monthly"]["licence"]), "the registry"), (self.notice, "NOTICE.md")):
+            self.assertIn("The atlas reads UN Comtrade's page on re-dissemination as covering a chart and a short table on a lane page", text, where)
+            self.assertNotIn("The atlas reads the first page", text, where)
+        self.assertIn("The atlas reads the page on re-dissemination as covering a chart and a short table on a lane page", self.method)
+        # no sentence turns the policy page into a permission given to the atlas
+        for text, where in ((flat(REGISTRY["comtrade-monthly"]["licence"]), "the registry, monthly"), (flat(REGISTRY["comtrade"]["licence"]), "the registry, tin"),
+                            (self.notice, "NOTICE.md"), (self.method, "METHODOLOGY.md")):
+            self.assertIsNone(re.search(r"re-dissemination (allows|permits|authorises|authorizes)|as allowing a chart", text), where)
+
+    def test_the_tin_entry_says_what_the_tracked_file_keeps(self):
+        tin = json.loads(read("pipeline", "cache", "comtrade_tin_china.json"))
+        year = next(iter(tin["years"].values()))
+        self.assertEqual((set(year), len(year["top"])), ({"world", "myanmar", "top"}, 5), "the shape the sentence describes")
+        self.assertTrue({"t", "usd", "est"} <= set(year["top"][0]))
+        words = "China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them"
+        self.assertIn("pipeline/cache/comtrade_tin_china.json keeps, for each year read, " + words, flat(REGISTRY["comtrade"]["access"]))
+        self.assertGreaterEqual(self.notice.count(words), 2)
+        self.assertIn("the full statement is in the entry comtrade-monthly", read("pipeline", "commodities", "build_commodities.py"),
+                      "the entry the builder would add carries the registry's sentence on the two texts read on 3 December 2026")
+
+    def test_the_lead_on_the_checks_points_at_a_lead_that_exists(self):
+        self.assertNotIn("the previous lead", self.method)
+        self.assertIn("the band of the comparison with the yearly flows (see **The band and the exceptions**) is a check of the build, not of the reading", self.method)
+        self.assertIn("- **The band and the exceptions.**", read("METHODOLOGY.md"))
+
+    def test_the_section_of_the_monthly_step_names_both_sources_it_reads(self):
+        raw = read("docs", "UPDATING.md")
+        a = raw.index("### Latest months of trade: the monthly customs step")
+        first = flat(raw[a:raw.index("**What it reads, and from where.**", a)])
+        self.assertIn("reads Eurostat's monthly imports and the US Census Bureau's monthly export and import files again", first)
+        what = flat(raw[raw.index("**What it reads, and from where.**", a):raw.index("\n\n", raw.index("**What it reads, and from where.**", a))])
+        title = re.search(r"^### (Latest months of trade: the US Census Bureau's monthly export files and import files)", raw, re.M).group(1)
+        self.assertIn(f'the section "{title}" describes below', what)
+
+    def test_no_module_of_the_monthly_layer_speaks_for_the_owner(self):
+        # a decision of the owner is cited in the documents, where the tests hold it against PROGRESS.md; a limit the atlas set itself is called that
+        for rel in ("pipeline/trade/fetch_comtrade.py", "pipeline/trade/fetch_comext.py", "pipeline/trade/fetch_census_monthly.py", "pipeline/trade/monthly_codes.py",
+                    "pipeline/trade/update_monthly_trade.py", "pipeline/freight/build_lanes_monthly.py"):
+            self.assertIsNone(re.search(r"\bowner\b", read(*rel.split("/")), re.I), rel)
+
+
 if __name__ == "__main__":
     unittest.main()

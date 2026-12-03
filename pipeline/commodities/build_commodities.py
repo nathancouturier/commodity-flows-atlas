@@ -3207,10 +3207,12 @@ def update_sources():
          "publisher": "United Nations Statistics Division, UN Comtrade", "url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
          "licence": "UN Comtrade's policy on re-dissemination (https://uncomtrade.org/docs/re-dissemination-of-data/): permission is not required for the "
                     "\"Publication of limited amounts of UN Comtrade data in a few tables, graphs, visualization in printed or digital platform\"; attribution: "
-                    "\"Source: UN Comtrade.\" The answers are not published as files",
+                    "\"Source: UN Comtrade.\" The answers are not published as files; UN Comtrade's licence agreement and the United Nations' general terms of use, read on "
+                    "3 December 2026, permit no publication, and the atlas relies on the policy page quoted here; the full statement is in the entry comtrade-monthly",
          "update": "annual (one call per year)",
-         "access": "Public preview endpoint, no key, one call per year, two minutes apart, by hand; the few figures the page prints are kept in "
-                   "pipeline/cache/comtrade_tin_china.json, the answers stay in raw/ and are never fetched by a scheduled job",
+         "access": "Public preview endpoint, no key, one call per year, two minutes apart, by hand; pipeline/cache/comtrade_tin_china.json keeps, for each year read, "
+                   "China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them (net weight in tonnes, value in US dollars, "
+                   "the flag of an estimated net weight), the answers stay in raw/ and are never fetched by a scheduled job",
          "use": COMTRADE_USE},
         {"id": "census-exports", "name": "US Census Bureau, USA Trade Online: export detail file (EXDB), December 2024",
          "publisher": "U.S. Census Bureau, Foreign Trade Division", "url": "https://www.census.gov/foreign-trade/data/dataproducts.html",

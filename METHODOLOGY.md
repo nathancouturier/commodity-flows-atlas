@@ -410,7 +410,8 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   values does not answer none, that its latest month is not earlier than the cache's, that it keeps the series the cache holds, that its total does
   not change by a factor that only a unit read wrong would give, and that it has a value in the base year of the lane file. The thresholds are
   assumptions of the atlas, not Eurostat's, and are named constants at the top of `pipeline/trade/fetch_comext.py` (`SERIES_FLOOR_KT`, `KEEP_SHARE`,
-  `UNIT_FACTOR`); the band of the previous lead is a check of the build, not of the reading. A code that fails a check keeps its earlier rows and
+  `UNIT_FACTOR`); the band of the comparison with the yearly flows (see **The band and the exceptions**) is a check of the build, not of the
+  reading. A code that fails a check keeps its earlier rows and
   the page keeps showing them, with the dataset's update date and the date it was read that the file carries; a reading that fails changes no file
   and is recorded as a failure. The rebuilt files are validated by the step before the job's own checks see them, and put back when they fail, together with
   the reading they were built from, so that the files and the cache always agree and the page keeps the last good figures. A
@@ -495,7 +496,7 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   The comparison file `pipeline/cache/monthly_trade_checks.json` holds the figures; none is typed here.
 - **Revisions of the Census files.** The Bureau posts a file again after its annual revision, and the `Last-Modified` of a file says when it was last posted. Each
   reading asks a HEAD of every file of the window and of the file of December, and reads a file again when its `Last-Modified` is not the one the cache records: at
-  most four files a run, the newest month first, so that the latest months are right first. The files posted again that a run does not read are listed `stale` in the
+  most four files of each flow a run, the newest month first, so that the latest months are right first. The files posted again that a run does not read are listed `stale` in the
   meta, their months keep the figures of the file that was read before, and the source line of the lane block says "figures of the file read on" the date of that
   reading for such a month (with a title on the cell of the last twelve months that contains it). After the annual revision the window is read again over several
   runs. The base year is the one the file of December gave when it was read: it is the revised one only if that file was posted again after the revision, which its
