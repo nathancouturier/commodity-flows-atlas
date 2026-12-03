@@ -2204,13 +2204,21 @@ class StepSandbox(unittest.TestCase):
         self.paths = U.Paths(self.tmp)
         self.paths.builder = os.path.join(ROOT, "pipeline", "freight", "build_lanes_monthly.py")
         self.paths.validator = os.path.join(ROOT, "web", "scripts", "validate-freight.mjs")
+        # the guard finds its repository from its own place: a copy in the temporary tree, which is no repository (a test that wants one makes it), so that
+        # the step's guard passes with its notice and never compares the real tree with its last commit
+        self.paths.guard = os.path.join(self.tmp, "web", "scripts", "guard-data.mjs")
+        os.makedirs(os.path.dirname(self.paths.guard))
+        shutil.copy(os.path.join(ROOT, "web", "scripts", "guard-data.mjs"), self.paths.guard)
         self.status_dir = os.path.join(self.tmp, "status")
         self.patch = mock.patch.multiple(STATUS, UPDATES=os.path.join(self.status_dir, "updates.json"), LOG=os.path.join(self.status_dir, "log.jsonl"),
                                          JOURNAL=os.path.join(self.status_dir, "journal"))
         self.patch.start()
+        self.git_ceiling = mock.patch.dict(os.environ, {"GIT_CEILING_DIRECTORIES": os.path.dirname(self.tmp)})
+        self.git_ceiling.start()
         self.cache = F.read_cache(self.paths.csv, self.paths.meta)
 
     def tearDown(self):
+        self.git_ceiling.stop()
         self.patch.stop()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
@@ -2919,8 +2927,8 @@ def finish_repo(tmp):
 @unittest.skipUnless(HAS_NODE, "node is not installed: the data checks of the finish action are run with node")
 class WhatTheStepWritesPassesTheFinishChecks(StepSandbox):
     """The finish action discards every path the job owns when validate-data.mjs or guard-data.mjs refuses a file, and records a failure for every
-    source of the job. The step validates its own files first and puts the previous ones back, so that the checks never meet a file of it that
-    they would refuse: what a successful step leaves passes them, with the months it read and with a year of the lane files that moved."""
+    source of the job. The step validates its own files first, runs the guard on them (test_monthly_step_stops.py) and puts the previous ones back, so that the checks
+    never meet a file of it that they would refuse: what a successful step leaves passes them, with the months it read and with a year of the lane files that moved."""
 
     def checks(self, repo):
         v = subprocess.run(["node", "web/scripts/validate-data.mjs"], cwd=repo, capture_output=True, text=True)

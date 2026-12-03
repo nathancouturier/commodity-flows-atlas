@@ -60,7 +60,7 @@
  *    tonnes to the tonne). A reporter's `to` is the latest month it reported: a series may end before it (it is cut after its last figure) and never
  *    runs past it. `x` and `xk` come together (the ratio to the yearly CEPII BACI figure and that figure in kt, one decimal, above zero); `e12` and `eb`
  *    (India: the share of the mass, over the last twelve months and over the base year, whose net weight UN Comtrade estimated) are on the series of a
- *    reporter read by hand, from 0.005 to 1, three decimals at most;
+ *    reporter read by hand, from 0.005 to 1, three decimals at most; no file of the folder over `MAX_FILE_BYTES`;
  * Called by validate-data.mjs; `node validate-freight.mjs [data folder]` runs it alone.
  * A tree from before the pairs table (no data/freight/pairs folder) is checked by the rules that its lane files
  * can meet; once the folder exists every lane file must also meet the rules of the new shape.
@@ -356,6 +356,11 @@ const BLOC_SERIES_MAX = 12;
 const MIN_FIGURES = 3;
 const DEC = 3; // decimals of every value of a monthly file: thousand tonnes to the tonne
 const SHARE_MIN = 0.005; // the smallest share of estimated weight that is written (e12, eb)
+// Atlas assumption: the largest size of a monthly file, in bytes. The largest file of the folder (crude-oil.json) is 27,625 bytes for 33 months, 837 bytes
+// a month if the whole file is divided by its months, which is more than a month adds (one figure to each series). At that rate the file stays under the
+// ceiling for more than twenty years; the ceiling is about nine times the file of today. A file over it is a fault of the builder, and a file that large
+// would reach the size budget of the site's build at the next publication and stop every one after it.
+export const MAX_FILE_BYTES = 250000;
 
 /** Whether a series has a figure for each of the twelve months of the file's base year (`from` is the first month of v). */
 function fullBaseYear(v, doc, b) {
@@ -394,6 +399,8 @@ export function validateLanesMonthly(root, errors) {
   let latest = null;
   for (const file of files) {
     const group = file.replace(/\.json$/, '');
+    const size = fs.statSync(path.join(dir, file)).size;
+    if (size > MAX_FILE_BYTES) bad(file, `${size} bytes is over the ceiling of ${MAX_FILE_BYTES} bytes for a monthly file`);
     const doc = read(`freight/lanes-monthly/${file}`);
     if (!doc || typeof doc !== 'object') {
       bad(file, 'unreadable');
@@ -909,11 +916,22 @@ function validateMarketNow(doc, sources, errors) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '../../data'));
   const errors = [];
-  validateFreight(root, errors);
+  // the warnings are printed after the errors: the first line of the error stream of a run that fails is a fault, whatever warning the checks print
+  // (a caller that reads that line, such as the monthly customs step, takes it as the reason)
+  const warnings = [];
+  const warn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(' '));
+  try {
+    validateFreight(root, errors);
+  } finally {
+    console.warn = warn;
+  }
   if (errors.length) {
     console.error(errors.slice(0, 50).join('\n'));
     console.error(`\n${errors.length} freight error(s)`);
+    for (const w of warnings) console.warn(w);
     process.exit(1);
   }
+  for (const w of warnings) console.warn(w);
   console.log('freight OK');
 }

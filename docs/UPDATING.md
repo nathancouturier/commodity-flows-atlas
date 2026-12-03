@@ -110,6 +110,9 @@ same real updates with their new values multiplied by 10, or by 0.1, are refused
 each of those adds the error to a real move the other way (×10 on a real fall to less than half, ×0.1 on a real rise
 to more than double).
 
+In the annual job the monthly customs step runs it on its own folder (`data/freight/lanes-monthly`) before the finish action does, with the same
+setting of "accept large moves", and sets its reading aside when the guard refuses; the finish action then finds the files of the last commit.
+
 **A real move that the guard refused.** A price can move further than it ever has (a first shock of its kind), and a
 rebuild can drop rows on purpose. After checking the change by hand, run the workflow by hand with "accept large
 moves" ticked: the guard then reports the changes without refusing them.
@@ -875,22 +878,30 @@ short message that names the first code and its check, how many more were refuse
 green, and "Data update failing: customs-comext" opens after two failed runs in a row.
 
 **The build.** When the cache changed, or when the last build failed, the step copies `data/freight/lanes-monthly` and
-`pipeline/cache/monthly_trade_checks.json` aside, runs `build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs`; if either fails it
-puts the copies back and records the failure of `build-customs-monthly` (an issue at once, as for every build step). It also puts back the four
+`pipeline/cache/monthly_trade_checks.json` aside, runs `build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs`, then `node web/scripts/guard-data.mjs data/freight/lanes-monthly` (the step runs the
+before-and-after guard on its own files before the finish action does, with the `DATA_GUARD` setting that the finish step has); if any of them fails it puts the copies back, one file at a time, each through a temporary file and a replacement, and records the failure
+of `build-customs-monthly` (an issue at once, as for every build step). `validate-freight.mjs` refuses a file of the folder over 250,000 bytes (the
+largest, `crude-oil.json`, is about a ninth of that: the number is an assumption of the Atlas, written where it is defined). It also puts back the four
 files of the two caches (`monthly_comext.csv.gz` and its meta, `monthly_census.csv.gz` and its meta), each to the bytes it had before the step wrote
 it, so that the tree after a failed build is the tree before the step and the rebuild check passes on it; the finish action commits nothing but the
 status files. The two sources are recorded as ones that answered (`last_success` is the day of the run, no failure is counted for them, so no issue
 "failing" opens on their account), with the end of the data of the cache that is in the tree and `state.set_aside`, the day of the reading that was set
 aside; the next success of the source takes the mark off. The next run reads again and builds again, even if the reading is the same bytes as the
-cache. A step stopped by the limit of the workflow puts the four files back in the same way (a SIGTERM or a SIGINT is turned into an exception, and a SIGKILL
-that comes between two of the replacements leaves rows newer than their meta, which the next run reads again). Rebuild by hand with
+cache. A step stopped by the limit of the workflow leaves the tree it found: the first SIGINT or SIGTERM is turned into an exception that puts the monthly files,
+the comparison file and the four cache files back, one file at a time, each through a temporary file and a replacement; a later signal does nothing, so it
+cannot cut the put-back short, and a stop while the copies are being taken changes nothing. The builder writes each of its files the same way (whole,
+through a temporary file whose name does not end in `.json`, the index last), so that a stop at any point leaves every `.json` file whole. A stopped step
+records nothing itself: the sources it began and did not end (`customs-comext` and `build-customs-monthly`) are recorded as failed by the finish action,
+and the next run reads and builds again. A step ended by a SIGKILL, which cannot be caught, between two replacements leaves files that are each whole, and rows newer than
+their meta, which the next run reads again. Rebuild by hand with
 `build_lanes_monthly.py`, which needs no network. The cache is a gzip file written with no time
 stamp and sorted rows, so that an unchanged reading is the same bytes; a refresh rewrites it, and each rewrite adds the size of the file (`ls -l`
 gives it) to the repository's history: accepted, and stated here.
 
 **When `build-customs-monthly` fails.** The issue "Data update failing: build-customs-monthly" opens at the first failure, with the message of the
-step: `builder exit <n>: <last line>` (the builder refused a group or a file), `validate-freight.mjs exit 1: <first finding>` (the monthly files
-failed their own validation), or `... timed out after <n> s`, each followed by "the new reading is set aside". Nothing is broken on the site: the
+step: `builder exit <n>: <last line>` (the builder refused a group or a file), `validate-freight.mjs exit 1: <first error>` (the monthly files
+failed their own validation: the first error it lists, never its standing warning, which it prints after the errors), `guard-data.mjs exit 1: <first finding>`
+(the guard refused a move of the files: see "What a refusal by the checks of the finish action costs" below), or `... timed out after <n> s`, each followed by "the new reading is set aside". Nothing is broken on the site: the
 monthly files and the caches are the ones of the last good run, and `data_to` of `customs-comext` and `customs-census` in
 `data/_status/updates.json` stays on the month they hold. The next run reads the sources again and builds again. When it fails a second time with
 the same message, the reading is the cause, not a hiccup: look at the message of the first run and at `data/_status/log.jsonl` (the lines of
@@ -899,7 +910,7 @@ Write the answers into the caches with the readers, which do not build: `.venv/b
 (or `--from-file <folder>` for answers saved as `<folder>/<code>.json`) and, for the Census files, `fetch_census_monthly.py --live` (or `--from-zip <file>`).
 Then `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` and `node web/scripts/validate-freight.mjs data` print the error. Do not use
 `update_monthly_trade.py --from-file <folder>` for this: it runs the whole step, puts the four caches back when its build fails, as a run of the job does,
-and prints only the last line of the failure, so a builder run afterwards is on the old caches and shows nothing. Correct the cause (a code that moved in the source's nomenclature, a layout the reader refuses, a file that lost a lane series) and commit `pipeline/cache` and
+and prints one line of the failure (the last of the builder, the first of the two node scripts), so a builder run afterwards is on the old caches and shows nothing. Correct the cause (a code that moved in the source's nomenclature, a layout the reader refuses, a file that lost a lane series) and commit `pipeline/cache` and
 `data/freight/lanes-monthly` together: a cache committed without the files built from it makes the rebuild check fail.
 
 **The band and the groups outside it.** The band of the comparison with the yearly flows is derived again at each build, from the pairs of that
@@ -956,19 +967,27 @@ count under it in that table (a volume that the atlas converts says "no figure" 
 the months after its end are months with no figure; the validator accepts a series shorter than the window of its reporter and refuses one that is longer.
 
 **When the source is late.** `pipeline/common/staleness.py` and `web/src/lib/status.ts` date the source by the kind `month-lag4`: the row is
-late once the 15th of the fourth month after the latest month has passed, one month later than the other monthly series (`month`: the 15th of the
-second month, for series that are read every week). Eurostat publishes a month's figures well after the month ends and the job reads on the 15th,
-so month M is on the site from the run of the 15th of M+2 or of M+3, and a check on the Monday after must not turn it stale before the 15th of M+4.
-A second kind, `month-lag3`, exists for a source that is read a month sooner. One table of cases, `pipeline/tests/fixtures/month_lag_cases.json`,
-is read by `test_update_jobs.py` for the first file and by `status-freshness.test.mjs` for the second, so that the two never disagree.
+late from 00:00 UTC of the 16th of the fourth month after the latest month, one month later than the other monthly series (`month`, for series that
+are read every week: late from the 15th of the second month). Eurostat publishes a month's figures well after the month ends and the job reads on the 15th,
+so month M is on the site from the run of the 15th of M+2 or of M+3. The job is scheduled for 22:17 UTC on the 15th, so the source is on time through the whole
+of that day: the weekly check (Mondays at 13:37 UTC) on a Monday that is the 15th comes before the reading and must not call the source late. A check on the
+16th comes 15 hours 20 minutes after the scheduled start of the job; if GitHub started the job later than that (this document records delays of hours, for the weekly
+jobs too), the check would call the source late before it was read, "Data stale: <source>" would open, and it would close at the next weekly check that finds the
+source read. A second kind, `month-lag3`, exists for a source that is read a month sooner (the Census Bureau's files) and is late from the 16th as well.
+One table of cases, `pipeline/tests/fixtures/month_lag_cases.json`, which holds the 15th itself and the Mondays that are the 15th, is read by `test_update_jobs.py` for the
+first file and by `status-freshness.test.mjs` for the second, so that the two never disagree.
 
 **What a refusal by the checks of the finish action costs.** `validate-data.mjs` and `guard-data.mjs` run after the step, in the finish action.
 If either refuses a file, the action discards every path the job owns (`data/commodities`, `data/freight`, `data/prices`, `pipeline/cache`, ...) and
 records a failure for every source of the job: the update of the other sources of the run goes with it, and one issue, "Data update discarded by
 the data checks", opens. That is what happens today for any refused file (the port step of the weekly job is the precedent), and it is why the
-monthly step validates its own files first and puts the previous ones back when they fail: the finish action should never meet a file of this
+monthly step validates its own files first, runs the same guard on its own files (`guard-data.mjs data/freight/lanes-monthly`, with the same
+`DATA_GUARD` as the finish step), and puts the previous files back when either refuses: the finish action should never meet a file of this
 step that the step itself would refuse. The guard's rule for the monthly files holds the lane series, the first month and the last month (see
-"The before-and-after guard"); a real move it refuses is accepted by running the workflow by hand with "accept large moves".
+"The before-and-after guard"); a refusal by the step is the failure of `build-customs-monthly`, with the first finding in its message, and nothing else of
+the job is touched. A real move the guard refuses is accepted by running the workflow by hand with "accept large moves", which sets `DATA_GUARD=off` for the
+step and for the finish step: the box accepts every finding of the guard at once, those of the other sources of the run too, so read the list of findings in
+the log first.
 
 **Reading a code again by hand.** From a machine with the repository's environment, one request at a time and slowly:
 `.venv/bin/python -I pipeline/trade/fetch_comext.py --live --groups <group>` reads the codes of a group again (`--dry-run` shows what it would
@@ -1020,7 +1039,7 @@ with no new workflow and no new cron line.
   with room to spare at the speed of the first load, which is not known for a runner: the first run by hand shows it in the log.
 - **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
   about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow. `customs-census` is recorded for the step (a success when no file was
-  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 15th of the third month
+  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 16th of the third month
   after its latest month. `--dry-run` prints its plan. The finish action's `sources` and `steps` lists name it; `build-customs-monthly` rebuilds the files when either cache changed.
   On a runner the downloads take as long as the runner's link makes them: the first run by hand ("Run workflow") shows it in the log.
 
