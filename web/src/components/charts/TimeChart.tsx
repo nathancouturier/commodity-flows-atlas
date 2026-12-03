@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type uPlot from 'uplot';
 import { fmt, fmtEst, TOUCH } from '../../lib/format';
-import { summary, tableOf, windowOf } from '../../lib/chartText';
+import { summary, summaryEach, tableOf, windowOf, type TextInput } from '../../lib/chartText';
 import { ChartTable } from './ChartTable';
 import { HUES } from '../../lib/palette';
 import { axisNum, logSplits, tickLabels } from '../../lib/logAxis';
@@ -95,8 +95,10 @@ export interface TimeChartProps {
   onCursor?: (i: number | null) => void;
   /** called when a marker that has an `id` is clicked */
   onMarker?: (m: TimeMarker) => void;
-  /** a paragraph for assistive technology after the chart: what the series shows over the window (default true; only one series or a stack has one) */
+  /** a paragraph for assistive technology after the chart: what the series shows over the window (default true; a chart of one series, a stack, or several series with summaryEach has one) */
   summary?: boolean;
+  /** several series that are not stacked, each told apart by its label: the paragraph is then one run of words for each series, led by its label, with that series' own first and last month, latest, lowest and highest */
+  summaryEach?: boolean;
   /** written before every date of that paragraph ("week of " for weekly points) */
   datePrefix?: string;
   /** a table of every point after the paragraph, for assistive technology only (never painted; refused over MAX_TABLE_ROWS points); only the annual charts ask for one */
@@ -560,7 +562,7 @@ export function TimeChart(props: TimeChartProps) {
   const jumpMax = x.length ? new Date(xMax * 1000).toISOString().slice(0, 7) : undefined;
   const hasTools = (ranges && ranges.length > 0) || jump;
   const name = props.ariaLabel ?? [...series.map((s) => s.label), props.unit].filter(Boolean).join(', ');
-  const wantText = props.summary !== false && x.length > 0 && (series.length === 1 || (!!stacked && props.showTotal !== false));
+  const wantText = props.summary !== false && x.length > 0 && (series.length === 1 || (!!stacked && props.showTotal !== false) || !!props.summaryEach);
   const text = useMemo(() => {
     if (!wantText) return '';
     // before uPlot has loaded the window is the one the props ask for
@@ -571,7 +573,7 @@ export function TimeChart(props: TimeChartProps) {
       else if (r && r.seconds != null) w = [Math.max(xMin, xMax - r.seconds), xMax];
     }
     const ix = windowOf(x, w[0], w[1]);
-    return summary({
+    const input: TextInput = {
       x,
       series,
       from: ix ? ix[0] : 0,
@@ -583,9 +585,10 @@ export function TimeChart(props: TimeChartProps) {
       num: (v, i) => (props.readoutFormat ? props.readoutFormat(v) : fmtEst(v, !!props.estimated?.[i])),
       numTotal: (v) => (props.readoutFormat ? props.readoutFormat(v) : fmt(v)),
       date: (t) => fmtTime(t, xf),
-    });
+    };
+    return props.summaryEach && series.length > 1 ? summaryEach(input) : summary(input);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wantText, win, x, series, stacked, props.showTotal, props.estimated, props.unit, props.datePrefix, props.readoutFormat, props.view?.min, props.view?.max, initial, xf]);
+  }, [wantText, win, x, series, stacked, props.showTotal, props.estimated, props.unit, props.datePrefix, props.readoutFormat, props.summaryEach, props.view?.min, props.view?.max, initial, xf]);
 
   const tab = useMemo(
     () =>

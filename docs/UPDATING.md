@@ -1104,7 +1104,8 @@ What a release does today, in this order:
    **Before a release**, also run `web/scripts/guide-run.cjs`, the hand run of the Guide (the second tab of the About window). GitHub's
    checks hold no browser, so nothing in them can tell that a sentence of the Guide is still true: `web/scripts/guide.test.mjs`,
    `web/scripts/guide-keys.test.mjs`, `web/scripts/legend-text.test.mjs`, `web/scripts/scope.test.mjs`, `web/scripts/about-tab.test.mjs`
-   and `web/scripts/no-storage.test.mjs` run in `npm test` and show that a control, a legend entry, a unit or a key handler has an
+   and `web/scripts/no-storage.test.mjs` run in `npm test` and show that a control (those of the two "Latest months" blocks in
+   `web/src/components/MonthlyTrade.tsx` included), a legend entry, a unit or a key handler has an
    entry, not that the entry still describes what it does. Like `check-provenance.mjs`, it is not part of `npm test` or of any workflow,
    and Playwright must be installed where it runs (`NODE_PATH` if it is not found, exit code 2 if it is not).
    - `BASE=<address of a dev server, with the slash> node web/scripts/guide-run.cjs` (default `http://localhost:5173/`; start the server

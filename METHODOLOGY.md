@@ -3493,8 +3493,8 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   own words: the legend's words (`web/src/lib/legendText.ts`) and the labels of the controls, the layers, the colour options and the
   vessel segments come from the code that draws them, and the Guide prints them from the same constants. A test makes a control, a
   legend entry, a unit or a key handler without an entry fail the build (`web/scripts/guide.test.mjs`, `web/scripts/guide-keys.test.mjs`,
-  `web/scripts/legend-text.test.mjs`): a new file that handles keys, a new dropdown, a new top-bar button, a new legend word or a new
-  unit in the commodity menu fails until the Guide has an entry for it. Every sentence is indicative and was tried in the browser when
+  `web/scripts/legend-text.test.mjs`): a new file that handles keys, a new dropdown, a new top-bar button, a new button, chip group, column or cell of
+  the two "Latest months" blocks, a new legend word or a new unit in the commodity menu fails until the Guide has an entry for it. Every sentence is indicative and was tried in the browser when
   it was written; where the interface does something that was not meant (the map can be tilted and rotated by the keys and tilted by
   two fingers, and Reset view leaves a tilt), the Guide says what
   happens and not what was meant. The Guide stores nothing and adds nothing to the address. It describes the interface of its release
@@ -3779,8 +3779,11 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   week. The unit is the chart's own (vessels/day, Mt/day): "weekly average" is not added to it. There is no summary for the price
   chart, whose series have different units and up to thousands of points: its name carries the first and last month of the
   window instead, and its statistics block, its date lookup and, where the terms of its source allow one, its CSV file are its
-  equivalent. There is none for a chart with
-  several series that are not stacked.
+  equivalent. There is none for a chart with several series that are not stacked, with one exception: the chart of the two
+  declarations of a lane in "Latest months" has the words of the summary once for each declaration, led by the declarer's label
+  ("Declared by Germany: ..."), in the order of the series, each over that declaration's own months, `summaryEach` of
+  `web/src/lib/chartText.ts`. A declaration is never added to the other or set against it. The chart of a single declaration is
+  a one-series chart and has the ordinary paragraph.
 - **The paragraph is exposed, the description of the map is hidden, and why.** The image of a chart (`role="img"`) is the plot
   alone, with a short name; the range buttons, the date lookup and the readout are ordinary content outside it, so that nothing
   that can be operated lies inside an image. The summary follows the image in the reading order, exposed, with no
@@ -3805,6 +3808,17 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   logarithmic and that each series has its 12-month average, then the period in view. When a series file cannot be loaded the explorer says "The price
   series could not be loaded." in a status region that is in the page, empty, before any file fails (the rule of the weekly port traffic message), and
   prints no file name. Its own choices (a series, a unit, a currency, a switch) are not announced by the status line; the readout is a polite region.
+- **The "Latest months" block of a lane page.** Its chart is read by its summary, once for the declaration of one reporter and
+  once for each of the two when two countries declare the lane; its figures (the last twelve months, the base year as declared,
+  the change) are text with their labels; the name of a reporter that is a country is a button that opens the page of that
+  country.
+- **The folded table "Latest months, as declared" of a commodity page.** The title is a button that carries `aria-expanded` and
+  shows or hides the table; the chips of the reporters are a `role="group"` named "Reporter", each a button with `aria-pressed`;
+  the table is a `role="table"` named by the group and the reporter, with a header row and a row of cells for each partner; the
+  line of 24 months and its column header are `aria-hidden`; the change of a row is read with its hidden words; the button that
+  shows all rows or fewer follows the table, outside it, and carries `aria-expanded`; the name of a partner that is a country is
+  a button that opens that country's page, which takes the place of the page that was open, and the browser's Back button
+  returns to it with the fold closed.
 - **The map.** What is exposed: the chokepoint markers, each a button (`role="button"`) named for the passage and described by the
   figure of its hover card (the note, the counter's label, the value with its unit, its source and its year), which is left out
   while the registry has not yet given the source's name, so that the raw source id is never read; the labelled countries of the
@@ -3869,8 +3883,9 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   explorer and when the Price board opens, and a row of the board chosen with Enter closes the board and gives the focus to the explorer, by the rule of a price chosen in the Search.
 - **Hidden text.** The texts that only assistive technology reads are: the summary of a chart, the table of an annual chart, the
   description of the map and of the chokepoint markers, the status line, and the words "against the <year> average" before a
-  percentage of the monthly tables of the energy pages, and "against <month year>" before the change of a petroleum stock (the
-  end of the year before); the other hidden words of the pages (a unit after a value, the Search's and the
+  percentage of the monthly tables of the energy pages, "against <month year>" before the change of a petroleum stock (the
+  end of the year before), and "against <year> as declared" before the change of a row of the table of "Latest months, as
+  declared" of a commodity page; the other hidden words of the pages (a unit after a value, the Search's and the
   Route finder's counts) were there before. The small line charts that sit in a row (the weekly transits of each passage in "All passages", and the trend line of a row in
   the ranked tables and the monthly tables) are decoration for assistive technology (`aria-hidden`): the row beside each is text
   and carries the latest figure and what it is set against (the passage's transits and tonnes against the average of 2023; the
