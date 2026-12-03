@@ -214,13 +214,14 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
         groups, bases = FM.groups_and_bases(paths.root)
         igroups, ibases = FM.groups_and_bases(paths.root, "M")
         cache = FM.read_cache(paths.census_csv, paths.census_meta)
-        cache.prune(set(groups))
+        vplan = MC.census_volume_plan(paths.root)
+        cache.prune(set(groups), volume=set(vplan))
         cache.prune(set(igroups), "M")
         FM.stamp(cache, groups=groups)
         FM.stamp(cache, groups=igroups, flow="M")
         try:
             out = FM.run_live(cache, limit=FM.MAX_DOWNLOADS, read=read, bases=bases, groups=set(groups), clock=clock, stop_at=stop_at,
-                              flows=("X", "M"), imports={"bases": ibases, "groups": set(igroups)}, **(census or {}))
+                              flows=("X", "M"), imports={"bases": ibases, "groups": set(igroups)}, volume=vplan or None, reread_volume=False, **(census or {}))
             res["outcomes"], res["requests"] = out["outcomes"], out["requests"]
         except FM.HostStopped as e:
             res["stopped"], res["outcomes"], res["requests"] = str(e), e.outcomes, getattr(e, "requests", [])
@@ -238,7 +239,7 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
             # the latest month of the source is the one both flows have reached: a flow that lags holds the source back
             to = min((max(cache.months(f)) for f in ("X", "M") if cache.months(f)), default=None)
             n = sum(1 for o in res["outcomes"] if o["status"] == "read")
-            st.record_success(CENSUS, records=len(cache.rows) + len(cache.imports), data_to=to, note="updated" if res["changed"] else "unchanged",
+            st.record_success(CENSUS, records=len(cache.rows) + len(cache.imports) + len(cache.vol), data_to=to, note="updated" if res["changed"] else "unchanged",
                               state={"files": len(cache.meta["files"]), "read": n, "stale": len(res["stale"]), "requests": len(res["requests"]),
                                      "read_on": read or FM.today_utc()})
             print(f"{CENSUS}: {n} files read, {len(cache.rows) + len(cache.imports)} rows, latest month {to}, " + ("cache written" if res["changed"] else "cache unchanged")

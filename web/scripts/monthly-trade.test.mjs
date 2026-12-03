@@ -13,6 +13,8 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, ROWS_SHOWN, baseSum, blocReporters, changePct, coverText, enough, inUnit, last12, laneSeries, arrangeReadings, chartSpan, declaredBy, nullGaps, twoNote, monthAt, monthLabel, monthsWithout, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
+import { ESTIMATE, volumeLine, volumeNote, volumeTitle } from '../src/lib/monthlyTrade.ts';
+import { fmtFlow, sig2 } from '../src/lib/figureText.ts';
 import { breaks } from './text-rules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -400,6 +402,11 @@ test('the line of a ratio to the yearly flow says what it is, prints x as the fi
   assert.equal(line, 'The 2031 figure declared by Netherlands is 1.5 times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.');
   assert.equal(xLine(2031, 'Spain', 0.62), 'The 2031 figure declared by Spain is 0.62 times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.');
   assert.deepEqual(breaks(xLine('base', 'Spain', 'ratio')), [], 'the words, with the figures of the file put aside');
+  // the figure of a volume that the atlas converted is not a figure the reporter declared: the line says what the reporter declared (the volume)
+  assert.equal(xLine(2031, 'United States', 5.5, true), 'The 2031 figure that the atlas estimates from the volume declared by United States is 5.5 times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.');
+  assert.equal(xLine(2031, 'Spain', 0.62, false), xLine(2031, 'Spain', 0.62));
+  assert.deepEqual(breaks(xLine('base', 'United States', 'ratio', true)), [], 'the words of the estimate, with the figures of the file put aside');
+  assert.equal((component.match(/xLine\([^)]*, est\)/g) ?? []).length, 3, 'the three places that print the line pass est');
   assert.ok(!/because|due to|caused|reflects|re-export|transship|mirror/i.test(line), 'no cause is claimed');
   assert.ok(!/\b(see|click|choose|note)\b/i.test(line), 'nothing to do');
   const xFn = lib.slice(lib.indexOf('export function xLine'));
@@ -407,7 +414,7 @@ test('the line of a ratio to the yearly flow says what it is, prints x as the fi
 });
 
 test('the block prints the line for a series that carries x, after the strip and before the note, and for no other', () => {
-  assert.match(component, /\{same && s\.x != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x\)\}<\/div>\}/);
+  assert.match(component, /\{same && s\.x != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x, est\)\}<\/div>\}/);
   assert.ok(component.indexOf('mt-strip') < component.indexOf('mt-x') && component.indexOf('mt-x') < component.indexOf('mt-note'), 'the order');
   assert.match(stylesheet, /\.mt-x\b/);
   // no other place of the block mentions the ratio, and it is read from the series only: the block of one reporter and the row of each reporter of a lane of two (twice each: the guard and the line)
@@ -640,8 +647,9 @@ test('the commodity block prints the definition, the coverage line, the source l
   assert.match(component, /\{MONTHLY_DEFINITION\}/);
   assert.match(component, /coverText\(\{ \.\.\.rep, cover \}, lowerName\(name\), m\.unit\)/);
   const group = component.slice(component.indexOf('function GroupMonthly'), component.indexOf('export function CommodityMonthly'));
-  assert.match(group, /<SourcesLine\s+items=\{\[\{ s: rep\.s, y: `monthly, to \$\{monthLabel\(rep\.to\)\}` \}\]\}/);
-  assert.match(group, /readText\(rep\.read\)/);
+  assert.match(group, /<SourcesLine\s+items=\{\[\.\.\.\(rep\.est \? \[\{ s: 'atlas', y: `monthly, to \$\{monthLabel\(rep\.to\)\}` \}\] : \[\]\), \{ s: rep\.s, y: `monthly, to \$\{monthLabel\(rep\.to\)\}` \}\]\}/);
+  assert.match(group, /srcNote\(name, rep, rep\.f, m\.unit, staleText\(rep\.stale\)\)/);
+  assert.match(component.slice(component.indexOf('function srcNote'), component.indexOf('function MonthlyOne')), /readText\(rep\.read\)/, 'the date read is in the note of every source line');
   assert.ok(group.indexOf('coverText') < group.indexOf('<SourcesLine'), 'the coverage line comes before the source line');
   assert.ok(part.lastIndexOf('{disclaimer && ') > part.indexOf('groupsShown.map'), 'the disclaimer follows the groups and their source lines');
   assert.match(component, /title="Atlas calc: the share of the tonnes of the group in CEPII BACI/);
@@ -668,7 +676,7 @@ test('the table is in its own classes, its base-year column goes to the row\'s t
   assert.match(stylesheet, /\.mt-row\b/);
   assert.match(stylesheet, /@media \(max-width: 480px\) \{[\s\S]*\.mt-c-base \{\s*display: none;/);
   assert.match(component, /title=\{`\$\{name\}: \$\{baseText\}`\}/);
-  assert.match(component, /<TrendLine vals=\{r\.trend\} at=\{r\.trend\.length - 1\} w=\{56\} title=\{trendTitle\(r, unit\)\} \/>/);
+  assert.match(component, /<TrendLine vals=\{r\.trend\} at=\{r\.trend\.length - 1\} w=\{56\} title=\{trendTitle\(r, unit, est\)\} \/>/);
   assert.ok(!/EnergyMonthly|LaneTable/.test(component), 'the energy blocks and the lane table are not used');
 });
 
@@ -829,15 +837,15 @@ test('a lane of two countries is one chart with two lines (no bars, the second d
   assert.equal([...two_.matchAll(/<TimeChart\b/g)].length, 1, 'one chart');
   assert.ok(!/\bbars\b/.test(two_), 'the bars are off');
   assert.match(two_, /\.\.\.\(k > 0 \? \{ dash: EXPORT_DASH \} : \{\}\)/, 'the second line is dashed, the first is not');
-  assert.match(two_, /label: declaredBy\(countryName\(rep\.r\)\)/);
+  assert.match(two_, /: declaredBy\(countryName\(rep\.r\)\), values/, 'the label of a line is the reporter\'s, with the name of the label of an estimate added only for one');
   assert.equal([...two_.matchAll(/<ReadingRow\b/g)].length, 1);
   assert.match(two_, /rows\.map\(\(r\) => \(\s*<ReadingRow/, 'a row of sums for each reading');
   assert.equal([...two_.matchAll(/twoNote\(/g)].length, 1, 'one note');
-  assert.equal([...two_.matchAll(/<SourceLine\b/g)].length, 1);
-  assert.match(two_, /rows\.map\(\(\{ s, rep \}\) => \(\s*<SourceLine/, 'a source line for each reading, mapped from the readings');
+  assert.equal([...two_.matchAll(/<Src\b/g)].length, 1);
+  assert.match(two_, /rows\.map\(\(\{ s, rep \}\) => \(\s*<Src/, 'a source line for each reading, mapped from the readings');
   assert.equal([...two_.matchAll(/mt-disclaimer/g)].length, 1, 'the disclaimer once');
   assert.match(two_, /rows\.map\(\(r\) => disclaimerFor\(r\.rep\.s\)\)\.find\(Boolean\)/, 'the disclaimer is the one a reporter\'s source asks for: Eurostat\'s, never the Census\'');
-  assert.ok(two_.indexOf('<TimeChart') < two_.indexOf('<ReadingRow') && two_.indexOf('<ReadingRow') < two_.indexOf('twoNote(') && two_.indexOf('twoNote(') < two_.indexOf('<SourceLine') && two_.indexOf('<SourceLine') < two_.indexOf('mt-disclaimer'), 'the order');
+  assert.ok(two_.indexOf('<TimeChart') < two_.indexOf('<ReadingRow') && two_.indexOf('<ReadingRow') < two_.indexOf('twoNote(') && two_.indexOf('twoNote(') < two_.indexOf('<Src') && two_.indexOf('<Src') < two_.indexOf('mt-disclaimer'), 'the order');
 });
 
 test('the two declarations are never averaged, added or subtracted: one line of values for each reading, each from its own series', () => {
@@ -1018,4 +1026,75 @@ test('the chips of a commodity page are state of the component and the reporters
   assert.ok(both.some((g) => labelsOf(g).includes('United States, exports')) && both.some((g) => labelsOf(g).includes('United States, imports')), 'the United States is the exporter of some groups and the importer of others');
   assert.match(component, /const \[chosen, setChosen\] = useState<Record<string, number>>\(\{\}\)/);
   assert.ok(!/localStorage|sessionStorage/.test(component));
+});
+
+// ---- a volume that the atlas converted to tonnes is an estimate of the atlas
+test('a converted figure is labelled "Atlas estimate", never "Atlas conversion", in the code that prints it and in the files', () => {
+  assert.equal(ESTIMATE, 'Atlas estimate');
+  const lib = read(web, 'src', 'lib', 'monthlyTrade.ts');
+  for (const text of [component, lib, read(web, 'src', 'types.ts').split('MonthlySeries')[1].split('LanesMonthlyFile')[0]]) assert.ok(!/Atlas conversion/.test(text));
+  for (const g of index.groups) assert.ok(!/Atlas (conversion|estimate)/.test(JSON.stringify(files[g])), `${g}: the label is the page's words, not the file's`);
+});
+
+test('the note of the source line names the volume, the Bureau, the factor in words and the estimate; the title says what the atlas did', () => {
+  const note = volumeNote('Crude oil', 'X', 'a factor in words');
+  assert.match(note, /^Crude oil, exports by country of destination; volume of the Census Bureau converted to tonnes by the atlas \(a factor in words\) and summed by the atlas; Atlas estimate$/);
+  assert.match(volumeNote('LNG', 'M', undefined), /^LNG, imports by country of origin; volume of the Census Bureau converted to tonnes by the atlas and summed by the atlas; Atlas estimate$/);
+  assert.equal(volumeTitle('a factor in words'), 'Atlas estimate: volume converted to tonnes (a factor in words), printed to two significant digits');
+  assert.ok(!volumeTitle(undefined).includes('()'));
+});
+
+test('an estimate is printed with two significant digits and the figure of a mass is not', () => {
+  for (const v of [11.056, 0.4321, 123.456, 1234.5, 9.87654]) {
+    assert.equal(fmtFlow(v, 'Mt', true), fmtFlow(sig2(v), 'Mt', true));
+    assert.equal(sig2(v), Number(v.toPrecision(2)));
+    assert.ok(fmtFlow(v, 'Mt', true).replace(/[^0-9]/g, '').replace(/^0+/, '').replace(/0+$/, '').length <= 2, `${v} -> ${fmtFlow(v, 'Mt', true)}`);
+  }
+  assert.notEqual(fmtFlow(123.456, 'kt', true), fmtFlow(123.456, 'kt'), 'a mass keeps the file\'s own precision');
+});
+
+test('the strip, the readout, the table and the source line of an estimate are driven by the reporter\'s est', () => {
+  // the sub of the cells of the sums says what the figure is, and every figure is printed through fmtFlow with est
+  assert.equal((component.match(/est \? ESTIMATE : `/g) ?? []).length, 4, 'the last twelve months and the base year, in the block of one reporter and in a row of two');
+  assert.match(component, /\{\.\.\.\(est \? \{ estimated: x\.map\(\(\) => true\) \} : \{\}\)\}/, 'the readout of the chart is told that every point is an estimate');
+  assert.match(component, /readoutFormat=\{\(v\) => fmtFlow\(v, unit, est\)\}/);
+  assert.equal((component.match(/fmtFlow\(inUnit\([^)]*\), unit, est\)/g) ?? []).length >= 5, true, 'every figure printed through fmtFlow carries est');
+  assert.ok(!/fmtFlow\(inUnit\((?:[^()]|\([^()]*\))*\), unit\)/.test(component), 'no figure of a reporter is printed without est');
+  assert.match(component, /rep\.est \? <SourcesLine items=\{\[\{ s: 'atlas', y: props\.y \}, \{ s: rep\.s, y: props\.y \}\]\} n=\{props\.n\} \/> : <SourceLine s=\{rep\.s\}/, 'the atlas and the Bureau are credited in the same line');
+  assert.match(component, /rep\.est \? \[\{ s: 'atlas', y: `monthly, to \$\{monthLabel\(rep\.to\)\}` \}\] : \[\]/, 'the table of a group credits both');
+  assert.match(component, /sig2\(inUnit\(/, 'the line of an estimate in a chart of two readings is plotted to two significant digits');
+});
+
+test('in the files, a series has a conv exactly when its reporter is an estimate, and an estimate says how', () => {
+  for (const { g, s, rep } of rows) {
+    assert.equal(s.conv !== undefined, rep?.est === true, `${g} ${s.r} ${s.f} ${s.p}`);
+    if (s.conv !== undefined) assert.ok(s.conv === 'bbl' || s.conv === 'm3', g);
+  }
+  for (const g of index.groups) for (const r of files[g].reporters) {
+    assert.equal(r.how !== undefined, r.est === true, `${g} ${r.r}`);
+    if (r.est) { assert.equal(r.r, 'USA'); assert.equal(r.f, 'X'); assert.ok(typeof r.how === 'string' && r.how.trim().length > 0); }
+  }
+});
+
+test('a block of an estimate says under its note that the quantities are volumes and not net mass, with the factor in words', () => {
+  assert.equal(volumeLine('a factor in words'), 'Atlas estimate: the quantities of this reporter are volumes, not net mass, converted to tonnes (a factor in words) and printed to two significant digits.');
+  assert.ok(!volumeLine(undefined).includes('()'));
+  assert.equal((component.match(/volumeLine\(rep\.how\)/g) ?? []).length, 2, 'the block of one reporter and the table of a group');
+  assert.match(component, /rows\.filter\(\(r\) => r\.rep\.est\)\.map/, 'a lane of two readings says it for the reading that is an estimate');
+  assert.ok(component.indexOf('{twoNote(lane.flow.y, rows.some((r) => r.rep.est))}') < component.indexOf('volumeLine(r.rep.how)'), 'after the note of the two readings');
+});
+
+test('the note of a block never says net mass of a figure that is a volume converted by the atlas', () => {
+  // one reporter: the note that says net mass is for a reporter that is not an estimate, the estimate has its own note with the volume line first
+  const one = component.slice(component.indexOf('function MonthlyOne'), component.indexOf('function ReadingRow'));
+  assert.match(one, /\{!est && \(\s*<div class="mt-note muted small">\s*Customs statistics of one country, in net mass and all modes of transport\./);
+  const estNote = /\{est && \(\s*<div class="mt-note muted small">\s*\{volumeLine\(rep\.how\)\}([^<]*)<\/div>/.exec(one);
+  assert.ok(estNote, 'the note of an estimate');
+  assert.ok(!/net mass/.test(estNote[1]), 'the estimate\'s note does not say net mass');
+  assert.match(estNote[1], /Not reconciled with the other side's declaration and not added to the CEPII BACI figure of \{lane\.flow\.y\}\./);
+  assert.deepEqual(breaks(estNote[1].replace('{lane.flow.y}', 'YEAR').replace(/\s+/g, ' ').trim(), { digits: false }), []);
+  // two readings: the note says so when one of them is an estimate, and is the same sentence as before when none is
+  assert.equal(twoNote(2024, false), twoNote(2024));
+  assert.match(twoNote(2024, true), /^Customs statistics of each country, in net mass, except where marked Atlas estimate \(a volume\), and all modes of transport\. Each country declares/);
+  assert.deepEqual(breaks(twoNote('base', true), { digits: true }), []);
 });

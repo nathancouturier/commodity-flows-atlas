@@ -8,10 +8,11 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Lane, LaneFile, LanesMonthlyFile, LanesMonthlyIndex, MonthlyReporter, MonthlySeries } from '../types';
 import { commodityMeta, countryName, isCountry, loadOptional } from '../lib/data';
-import { FAMILY_COLOR, fmtFlow } from '../lib/format';
+import { FAMILY_COLOR, fmtFlow, sig2 } from '../lib/format';
 import { GROUP_LABEL, LANE_GROUPS } from '../lib/laneGroups';
 import { lowerName } from '../lib/prices';
 import {
+  ESTIMATE,
   EXPORT_DASH,
   MONTHLY_DEFINITION,
   ROWS_SHOWN,
@@ -24,6 +25,9 @@ import {
   declaredBy,
   disclaimerFor,
   enough,
+  volumeNote,
+  volumeLine,
+  volumeTitle,
   inUnit,
   last12,
   laneSeries,
@@ -69,6 +73,20 @@ const figures = (v: (number | null)[], at: number) => {
   return n;
 };
 
+/** The source line of a reading: the reporter's source, and for a volume converted by the atlas the atlas and the reporter's source together. */
+function Src(props: { rep: MonthlyReporter; y: string; n: string }) {
+  const { rep } = props;
+  return rep.est ? <SourcesLine items={[{ s: 'atlas', y: props.y }, { s: rep.s, y: props.y }]} n={props.n} /> : <SourceLine s={rep.s} y={props.y} n={props.n} />;
+}
+
+/** The note of the source line: the group, the flow, and what the atlas did to the figures. */
+function srcNote(label: string, rep: MonthlyReporter, flow: 'M' | 'X', unit: string, stale: string): string {
+  const what = rep.est
+    ? volumeNote(label, flow, rep.how)
+    : `${label}, ${flow === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${unit} and summed by the atlas`;
+  return [what, readText(rep.read), stale].filter(Boolean).join('; ');
+}
+
 /** The reporter and what it declared, its chart, the strip of sums, the note, the source line and the disclaimer. */
 function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: MonthlyReporter; lane: Lane; file: LaneFile; color?: string }) {
   const { m, s, rep, lane, file } = props;
@@ -84,7 +102,9 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
     () => [{ label: s.f === 'M' ? 'Imports' : 'Exports', values: Array.from({ length: span }, (_, i) => (typeof s.v[lead + i] === 'number' ? inUnit(s.v[lead + i] as number, unit) : null)), color: props.color ?? FAMILY_COLOR.freight }],
     [s, span, unit, props.color, lead],
   );
-  const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit)} ${unit}`;
+  // a volume converted to tonnes by the atlas: two significant digits, named under each figure and in the readout of the chart
+  const est = !!rep.est;
+  const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit, est)} ${unit}`;
   const l12 = last12(s.v, m.from, rep.to);
   const atBase = monthNumber(`${m.base}-01`) - monthNumber(m.from);
   // the base year is the lane file's own: a monthly file not rebuilt after the yearly flows moved prints the last twelve months alone
@@ -94,7 +114,7 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
   const without = monthsWithout(s.v, m.from, rep.to, span);
   const stale = staleText(rep.stale);
   const staleIn12 = l12 ? staleText(rep.stale, (mo) => monthNumber(mo) >= monthNumber(l12.first) && monthNumber(mo) <= monthNumber(l12.last)) : '';
-  const calc = `Atlas calc: sum of the monthly figures of ${name}`;
+  const calc = `Atlas calc: sum of the monthly figures of ${name}${est ? `. ${volumeTitle(rep.how)}` : ''}`;
   const disclaimer = disclaimerFor(rep.s);
   const open = () => select({ kind: 'country', id: rep.r });
   const who = isCountry(rep.r) ? (
@@ -111,13 +131,25 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
         {who}
         {` ${s.f === 'M' ? 'from' : 'to'} ${partner}, as ${name} declares them`}
       </div>
-      <TimeChart x={x} series={series} unit={unit} bars xFormat="month" height={110} zoom={false} foot={false} readoutFormat={(v) => fmtFlow(v, unit)} ariaLabel={`Monthly net mass declared by ${name}, ${unit}`} />
+      <TimeChart
+        x={x}
+        series={series}
+        unit={unit}
+        bars
+        xFormat="month"
+        height={110}
+        zoom={false}
+        foot={false}
+        {...(est ? { estimated: x.map(() => true) } : {})}
+        readoutFormat={(v) => fmtFlow(v, unit, est)}
+        ariaLabel={`Monthly ${est ? 'volume converted to tonnes' : 'net mass'} declared by ${name}, ${unit}`}
+      />
       {without.length > 0 && <div class="mt-gaps muted small">No figure: {without.join(', ')}</div>}
       <div class="mt-strip">
         <Cell
           label="Last 12 months"
           value={l12 ? fig(l12.sum) : null}
-          sub={l12 ? `${monthLabel(l12.first)} to ${monthLabel(l12.last)}` : `${figures(s.v, lead + span - 12)} of 12 months`}
+          sub={l12 ? (est ? ESTIMATE : `${monthLabel(l12.first)} to ${monthLabel(l12.last)}`) : `${figures(s.v, lead + span - 12)} of 12 months`}
           title={l12 ? `${fig(l12.sum)}, ${monthLabel(l12.first)} to ${monthLabel(l12.last)}. ${calc}${staleIn12 ? `. ${staleIn12}` : ''}` : `${name} gives a figure for ${figures(s.v, lead + span - 12)} of the 12 months to ${monthLabel(rep.to)}, so no sum is shown`}
         />
         {same && (
@@ -125,7 +157,7 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
             <Cell
               label={`${m.base}, same source`}
               value={base != null ? fig(base) : null}
-              sub={base != null ? `Jan to Dec ${m.base}` : `${atBase >= 0 ? figures(s.v, atBase) : 0} of 12 months`}
+              sub={base != null ? (est ? ESTIMATE : `Jan to Dec ${m.base}`) : `${atBase >= 0 ? figures(s.v, atBase) : 0} of 12 months`}
               title={base != null ? `${fig(base)}, Jan to Dec ${m.base}. ${calc}` : `${name} gives a figure for ${atBase >= 0 ? figures(s.v, atBase) : 0} of the 12 months of ${m.base}, so no sum is shown`}
             />
             <Cell
@@ -137,15 +169,18 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
           </>
         )}
       </div>
-      {same && s.x != null && <div class="mt-x muted small">{xLine(m.base, name, s.x)}</div>}
-      <div class="mt-note muted small">
-        Customs statistics of one country, in net mass and all modes of transport. Not reconciled with the other side's declaration and not added to the CEPII BACI figure of {lane.flow.y}.
-      </div>
-      <SourceLine
-        s={rep.s}
-        y={`monthly, to ${monthLabel(rep.to)}`}
-        n={[`${file.label ?? commodityMeta(lane.k)?.name ?? file.group}, ${s.f === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${unit} and summed by the atlas`, readText(rep.read), stale].filter(Boolean).join('; ')}
-      />
+      {same && s.x != null && <div class="mt-x muted small">{xLine(m.base, name, s.x, est)}</div>}
+      {!est && (
+        <div class="mt-note muted small">
+          Customs statistics of one country, in net mass and all modes of transport. Not reconciled with the other side's declaration and not added to the CEPII BACI figure of {lane.flow.y}.
+        </div>
+      )}
+      {est && (
+        <div class="mt-note muted small">
+          {volumeLine(rep.how)} Customs statistics of one country, all modes of transport. Not reconciled with the other side's declaration and not added to the CEPII BACI figure of {lane.flow.y}.
+        </div>
+      )}
+      <Src rep={rep} y={`monthly, to ${monthLabel(rep.to)}`} n={srcNote(file.label ?? commodityMeta(lane.k)?.name ?? file.group, rep, s.f, unit, stale)} />
       {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
     </div>
   );
@@ -162,7 +197,8 @@ function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile }) 
   const partner = countryName(s.p);
   const lead = leadOf(m, rep);
   const span = monthNumber(rep.to) - monthNumber(m.from) + 1 - lead;
-  const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit)} ${unit}`;
+  const est = !!rep.est;
+  const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit, est)} ${unit}`;
   const l12 = last12(s.v, m.from, rep.to);
   const atBase = monthNumber(`${m.base}-01`) - monthNumber(m.from);
   const same = m.base === file.y;
@@ -170,7 +206,7 @@ function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile }) 
   const change = l12 && base != null ? changePct(l12.sum, base) : null;
   const without = monthsWithout(s.v, m.from, rep.to, span);
   const staleIn12 = l12 ? staleText(rep.stale, (mo) => monthNumber(mo) >= monthNumber(l12.first) && monthNumber(mo) <= monthNumber(l12.last)) : '';
-  const calc = `Atlas calc: sum of the monthly figures of ${name}`;
+  const calc = `Atlas calc: sum of the monthly figures of ${name}${est ? `. ${volumeTitle(rep.how)}` : ''}`;
   const open = () => select({ kind: 'country', id: rep.r });
   const who = isCountry(rep.r) ? (
     <button class="mt-name" onClick={open}>
@@ -190,7 +226,7 @@ function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile }) 
         <Cell
           label="Last 12 months"
           value={l12 ? fig(l12.sum) : null}
-          sub={l12 ? `${monthLabel(l12.first)} to ${monthLabel(l12.last)}` : `${figures(s.v, lead + span - 12)} of 12 months`}
+          sub={l12 ? (est ? ESTIMATE : `${monthLabel(l12.first)} to ${monthLabel(l12.last)}`) : `${figures(s.v, lead + span - 12)} of 12 months`}
           title={l12 ? `${fig(l12.sum)}, ${monthLabel(l12.first)} to ${monthLabel(l12.last)}. ${calc}${staleIn12 ? `. ${staleIn12}` : ''}` : `${name} gives a figure for ${figures(s.v, lead + span - 12)} of the 12 months to ${monthLabel(rep.to)}, so no sum is shown`}
         />
         {same && (
@@ -198,7 +234,7 @@ function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile }) 
             <Cell
               label={`${m.base}, same source`}
               value={base != null ? fig(base) : null}
-              sub={base != null ? `Jan to Dec ${m.base}` : `${atBase >= 0 ? figures(s.v, atBase) : 0} of 12 months`}
+              sub={base != null ? (est ? ESTIMATE : `Jan to Dec ${m.base}`) : `${atBase >= 0 ? figures(s.v, atBase) : 0} of 12 months`}
               title={base != null ? `${fig(base)}, Jan to Dec ${m.base}. ${calc}` : `${name} gives a figure for ${atBase >= 0 ? figures(s.v, atBase) : 0} of the 12 months of ${m.base}, so no sum is shown`}
             />
             <Cell
@@ -210,7 +246,7 @@ function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile }) 
           </>
         )}
       </div>
-      {same && s.x != null && <div class="mt-x muted small">{xLine(m.base, name, s.x)}</div>}
+      {same && s.x != null && <div class="mt-x muted small">{xLine(m.base, name, s.x, est)}</div>}
       {without.length > 0 && <div class="mt-gaps muted small">No figure, {name}: {without.join(', ')}</div>}
     </div>
   );
@@ -228,9 +264,10 @@ function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; f
   const series = useMemo(
     () =>
       rows.map(({ s, rep }, k) => {
-        const values = Array.from({ length: span }, (_, i) => (typeof s.v[lead + i] === 'number' ? inUnit(s.v[lead + i] as number, unit) : null));
+        // the readout of a chart prints a figure as it is plotted: a converted volume is plotted to two significant digits and its line is named
+        const values = Array.from({ length: span }, (_, i) => (typeof s.v[lead + i] === 'number' ? (rep.est ? sig2(inUnit(s.v[lead + i] as number, unit)) : inUnit(s.v[lead + i] as number, unit)) : null));
         const gaps = nullGaps(values, x);
-        return { label: declaredBy(countryName(rep.r)), values, color: props.color ?? FAMILY_COLOR.freight, ...(k > 0 ? { dash: EXPORT_DASH } : {}), ...(gaps.length ? { gaps } : {}) };
+        return { label: rep.est ? [declaredBy(countryName(rep.r)), ESTIMATE].join(', ') : declaredBy(countryName(rep.r)), values, color: props.color ?? FAMILY_COLOR.freight, ...(k > 0 ? { dash: EXPORT_DASH } : {}), ...(gaps.length ? { gaps } : {}) };
       }),
     [rows, span, unit, props.color, lead, x],
   );
@@ -238,18 +275,18 @@ function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; f
   const disclaimer = rows.map((r) => disclaimerFor(r.rep.s)).find(Boolean);
   return (
     <div class="mt-one mt-two">
-      <TimeChart x={x} series={series} unit={unit} xFormat="month" height={110} zoom={false} foot={false} readoutFormat={(v) => fmtFlow(v, unit)} ariaLabel={`Monthly net mass declared by ${names.join(' and by ')}, ${unit}`} />
+      <TimeChart x={x} series={series} unit={unit} xFormat="month" height={110} zoom={false} foot={false} readoutFormat={(v) => fmtFlow(v, unit)} ariaLabel={`Monthly ${rows.some((r) => r.rep.est) ? 'figures' : 'net mass'} declared by ${names.join(' and by ')}, ${unit}`} />
       {rows.map((r) => (
         <ReadingRow key={`${r.s.r}${r.s.f}`} m={m} r={r} file={file} />
       ))}
-      <div class="mt-note muted small">{twoNote(lane.flow.y)}</div>
+      <div class="mt-note muted small">{twoNote(lane.flow.y, rows.some((r) => r.rep.est))}</div>
+      {rows.filter((r) => r.rep.est).map((r) => (
+        <div key={`${r.s.r}${r.s.f}`} class="mt-note muted small">
+          {declaredBy(countryName(r.rep.r))}: {volumeLine(r.rep.how)}
+        </div>
+      ))}
       {rows.map(({ s, rep }) => (
-        <SourceLine
-          key={`${s.r}${s.f}`}
-          s={rep.s}
-          y={`monthly, to ${monthLabel(rep.to)}`}
-          n={[`${file.label ?? commodityMeta(lane.k)?.name ?? file.group}, ${s.f === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${unit} and summed by the atlas`, readText(rep.read), staleText(rep.stale)].filter(Boolean).join('; ')}
-        />
+        <Src key={`${s.r}${s.f}`} rep={rep} y={`monthly, to ${monthLabel(rep.to)}`} n={srcNote(file.label ?? commodityMeta(lane.k)?.name ?? file.group, rep, s.f, unit, staleText(rep.stale))} />
       ))}
       {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
     </div>
@@ -289,10 +326,10 @@ function groupName(m: LanesMonthlyFile): string {
 }
 
 /** "Oct 2024 3.3 → Sep 2026 3.6 Mt": the first and the last month of the 24-month line that have a figure. */
-function trendTitle(r: PartnerRow, unit: string): string {
+function trendTitle(r: PartnerRow, unit: string, est = false): string {
   const at = r.trend.map((x, i) => (x == null ? -1 : i)).filter((i) => i >= 0);
   if (!at.length) return '';
-  const one = (i: number) => `${monthLabel(monthAt(r.trendFrom, i))} ${fmtFlow(inUnit(r.trend[i] as number, unit), unit)}`;
+  const one = (i: number) => `${monthLabel(monthAt(r.trendFrom, i))} ${fmtFlow(inUnit(r.trend[i] as number, unit), unit, est)}`;
   return `${one(at[0])} → ${one(at[at.length - 1])} ${unit}`;
 }
 
@@ -303,8 +340,9 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
   const rows = useMemo(() => partnerRows(m, rep), [m, rep]);
   const shown = all ? rows : rows.slice(0, ROWS_SHOWN);
   const who = rep.name ?? countryName(rep.r);
-  const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit)} ${unit}`;
-  const calc = `Atlas calc: sum of the monthly figures of ${who}`;
+  const est = !!rep.est;
+  const fig = (kt: number) => `${fmtFlow(inUnit(kt, unit), unit, est)} ${unit}`;
+  const calc = `Atlas calc: sum of the monthly figures of ${who}${est ? `. ${volumeTitle(rep.how)}` : ''}`;
   const toLabel = monthLabel(rep.to);
   const staleIn12 = staleText(rep.stale, (mo) => monthNumber(mo) > monthNumber(rep.to) - 12 && monthNumber(mo) <= monthNumber(rep.to));
   return (
@@ -331,14 +369,14 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
               )}
             </span>
             <span role="cell">
-              <TrendLine vals={r.trend} at={r.trend.length - 1} w={56} title={trendTitle(r, unit)} />
+              <TrendLine vals={r.trend} at={r.trend.length - 1} w={56} title={trendTitle(r, unit, est)} />
             </span>
             <span role="cell" class="mt-fig" title={r.l12 ? `${fig(r.l12.sum)}, ${monthLabel(r.l12.first)} to ${monthLabel(r.l12.last)}. ${calc}${staleIn12 ? `. ${staleIn12}` : ''}` : `${who} gives a figure for ${r.n12} of the 12 months to ${toLabel}, so no sum is shown`}>
-              {r.l12 ? fmtFlow(inUnit(r.l12.sum, unit), unit) : <span class="mt-none">no figure</span>}
+              {r.l12 ? fmtFlow(inUnit(r.l12.sum, unit), unit, est) : <span class="mt-none">no figure</span>}
               {!r.l12 && <small>{r.n12} of 12 months</small>}
             </span>
-            <span role="cell" class="mt-fig mt-c-base" title={`${baseText}${r.x != null ? `. ${xLine(m.base, who, r.x)}` : ''}`}>
-              {r.base != null ? fmtFlow(inUnit(r.base, unit), unit) : <span class="mt-none">no figure</span>}
+            <span role="cell" class="mt-fig mt-c-base" title={`${baseText}${r.x != null ? `. ${xLine(m.base, who, r.x, est)}` : ''}`}>
+              {r.base != null ? fmtFlow(inUnit(r.base, unit), unit, est) : <span class="mt-none">no figure</span>}
               {r.base == null && <small>{r.nBase} of 12 months</small>}
             </span>
             <span role="cell" class="mt-pct" title={r.base != null ? `${baseText}. Atlas calc: the last 12 months against ${m.base}, both sums of the monthly figures of ${who}` : baseText}>
@@ -378,13 +416,11 @@ function GroupMonthly({ m, title, color, at, setAt }: { m: LanesMonthlyFile; tit
         </div>
       )}
       <PartnerTable key={`${rep.r}${rep.f}`} m={m} rep={rep} label={name} color={color} />
+      {rep.est && <div class="mt-note muted small">{volumeLine(rep.how)}</div>}
       <div class="mt-note muted small" title="Atlas calc: the share of the tonnes of the group in CEPII BACI whose importer is a member state of the bloc and whose exporter is outside it">
         {coverText({ ...rep, cover }, lowerName(name), m.unit)}
       </div>
-      <SourcesLine
-        items={[{ s: rep.s, y: `monthly, to ${monthLabel(rep.to)}` }]}
-        n={[`${name}, ${rep.f === 'M' ? 'imports by country of origin' : 'exports by country of destination'}; converted to ${m.unit} and summed by the atlas`, readText(rep.read), staleText(rep.stale)].filter(Boolean).join('; ')}
-      />
+      <SourcesLine items={[...(rep.est ? [{ s: 'atlas', y: `monthly, to ${monthLabel(rep.to)}` }] : []), { s: rep.s, y: `monthly, to ${monthLabel(rep.to)}` }]} n={srcNote(name, rep, rep.f, m.unit, staleText(rep.stale))} />
     </div>
   );
 }

@@ -383,14 +383,14 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   quantity in the unit of the code. It is a second reporter of the layer, beside the member states of the Union: a series is what the United States
   declared as its exports to one country of destination, in net mass, and the same rules apply (a month with no figure is "no figure", never zero, and
   the series is never added to the yearly CEPII BACI figure). The fields read are the code, the country, the month and the quantity of the month, and,
-  for the base year, the quantity from January to the month; the value fields of the file are not read and nothing of them is kept. The layout is read
+  for the base year, the quantity from January to the month; the value fields of the file are not read and nothing of them is kept (the one exception, the vessel rows that give a density to a volume group, is under **Volume units**). The layout is read
   from the file itself at each reading and checked against the positions the reader uses: a layout that differs refuses the file. **Units.** The unit
   of a ten-digit code is the one the Bureau's concordance file gives, kept in `pipeline/cache/census_schedule_b.csv` with the file it was read from
   named in `pipeline/cache/census_reference_meta.json`; a six-digit code can hold both KG and T, so the unit is read for each ten-digit code and
   never for the six digits. KG is kilograms and T is tonnes: the atlas converts both to whole kilograms (a tonne is a thousand kilograms) and sums
   over districts and over domestic and foreign exports, as the page of LPG already does. Every other unit (a number, a dozen, a gram, a content
   kilogram, a cubic metre, a barrel) is left out of the net mass and counted by group, by code in the tracked table and by record in the report of
-  each reading; barrels and cubic metres are a volume and another reading. A record that gives no quantity is no figure. A group is complete only if
+  each reading; barrels and cubic metres are a volume and another reading (**Volume units**). A record that gives no quantity is no figure. A group is complete only if
   each of its codes has a code of the file that starts with it: where the nomenclature of the file split a code of the older one, `monthly_codes.py`
   names the heading or lists the prefix that no code starts with. **The base year and the revision.** The sum of the base year is read from the
   year-to-date fields of the December file, whose year is the calendar year. The Bureau posts a file again after its annual revision, so the
@@ -434,6 +434,27 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   runs. The base year is the one the file of December gave when it was read: it is the revised one only if that file was posted again after the revision, which its
   `Last-Modified` in the meta says, while the months of the year after the base year are first releases until the Bureau's next revision, so a change of the last twelve
   months against the base year can include the effect of a revision: the change is a comparison of two sums of one reporter's declarations, not of two equally mature readings.
+- **Volume units.** The Bureau gives the quantity of crude oil in barrels (`BBL`) and that of liquefied natural gas and of liquefied petroleum gas in cubic metres
+  (`M3`); a volume is not a net mass, and it becomes tonnes only through a density. For these three groups the reader (`pipeline/trade/fetch_census_monthly.py`) keeps the
+  quantity in the file's own unit, by group, ten-digit code, country and month (and, from the file of December, for the year), in the columns `vol`, `unit` and `code`
+  of `pipeline/cache/monthly_census.csv.gz`; the cache never holds a converted figure. The conversion is made by the builder (`pipeline/freight/build_lanes_monthly.py`),
+  with a factor read from a file, never written in the code. **Crude oil** is converted at the barrels per tonne of `pipeline/cache/eia_barrels_per_tonne.json`, the file
+  the commodity pages read, rounded to two decimals as those pages print and use it, so that the atlas has one crude oil density. **Liquefied natural gas and liquefied petroleum gas** are converted at the density of the Bureau's
+  own vessel rows of the period the figure is for: the shipping weight of the cargo divided by its quantity, over the records whose whole value went by vessel (the file gives
+  a weight for vessel and air cargo only, so a record with a part of its value by air is not used), taken for each ten-digit code and kept in `monthly_census_meta.json`
+  with the number of records it rests on; a code with fewer records than a stated minimum (an assumption of the atlas, `MIN_VESSEL_ROWS`) has no density. For the base year
+  of LPG the density is the one `pipeline/cache/us_lpg_volumes.json` holds for that year, which the yearly estimate of the LPG page reads, and is not worked out twice;
+  for another year, or for LNG, it is the density of the year-to-date vessel rows of the file of December. **The density of one period is never applied to another**: a
+  month, or the base year, is converted only if every code that has a quantity in it has a density of its own for that period; a period with a code short of one has no
+  figure for the group, and the comparison file counts it. **The figure is an estimate of the atlas, not a conversion**: a density applied to the whole of a code is the
+  density of the cargo that went by vessel, which the atlas takes for the whole of the code. It is labelled "Atlas estimate", printed with two significant digits,
+  and its reporter says how it was made (`est` and `how` in the monthly file; `conv` on each series, `bbl` or `m3`); the sums and the change stay "Atlas calc". The band of the
+  Census is the one of the groups read in a mass unit: a converted group is tested against it and, outside it, must carry a reason in `monthly_codes.EXCEPTIONS`. **Left
+  out**: the refined products, for which the atlas holds no factor (`eia_barrels_per_tonne.json` has one for crude oil only); the groups with a code in a unit other than
+  the one of their group; and the imports (their file has its own layout, and the denominator of "wholly by vessel" is not settled). A file read before these groups were
+  asked for is read again for them by a reading by hand (`--live` or `--load`, status `volume`), never by the monthly step of the job, which reads the volume groups in
+  the files it reads anyway and asks for no file because of them. This reading of the owner's decision on estimates, for a volume converted by a density, is a choice made without
+  the owner, listed in PROGRESS.md.
 - **Corn from the United States to Mexico.** The pair is the one that the audit and the lane's own note name. The lane page keeps the yearly CEPII BACI figure as it
   is (a figure of CEPII BACI is not touched; whether this pair should be corrected is the owner's question) and, in its block, prints the months the United States declares
   for the pair, the sum of the base year as it declares it and, because the pair lies outside the band, the line that gives the ratio of the two sums. Both sums and

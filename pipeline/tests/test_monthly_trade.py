@@ -9,6 +9,7 @@ import copy
 import csv
 import gzip
 import io
+import inspect
 import json
 import os
 import re
@@ -2323,6 +2324,13 @@ def fixed_row(r, month, field_value=0):
     yr = f(1) + f(r["qty_yr"]) + f(0) + "".join(f(field_value) for _ in range(7))
     line = head + mo + yr
     assert len(line) == CM.RECORD_LENGTH, len(line)
+    # a row of the fixture may carry the values that the tests of the volume groups need: the total value, the vessel value and the vessel weight of the
+    # month and of the year (the positions are those of the Bureau's layout page, written here and not taken from the reader)
+    for key, (a, b) in (("all_val", (69, 83)), ("ves_val", (114, 128)), ("ves_wgt", (129, 143)),
+                        ("all_val_yr", (219, 233)), ("ves_val_yr", (264, 278)), ("ves_wgt_yr", (279, 293))):
+        if key in r:
+            line = line[:a - 1] + f"{r[key]:>15d}" + line[b:]
+    assert len(line) == CM.RECORD_LENGTH, len(line)
     return line
 
 
@@ -2661,7 +2669,8 @@ class TheCensusReader(unittest.TestCase):
     def test_no_value_is_read_into_the_result(self):
         census_zip(self.path)
         res = self.read()
-        self.assertEqual(sorted(vars(res)), sorted(["sums", "left_out", "year_sums", "rows", "kept", "zero", "added", "retired", "units", "units_sha", "countries", "seconds"]))
+        self.assertEqual(sorted(vars(res)), sorted(["sums", "left_out", "year_sums", "rows", "kept", "zero", "added", "retired", "units", "units_sha", "countries", "seconds",
+                                                    "vol", "year_vol", "density", "year_density", "vol_kept", "vol_zero"]))
         census_zip(self.path, rows=[dict(r, qty_mo=r["qty_mo"]) for r in self.doc["rows"]])
         a = self.read().sums
         # the same rows with every other field of the record changed give the same sums: only the quantity is read
@@ -3087,9 +3096,9 @@ class TheCensusCache(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertEqual(a[0][4:8], b"\x00\x00\x00\x00", "the gzip header holds no time stamp")
         text = gzip.decompress(a[0]).decode()
-        self.assertEqual(text.splitlines()[0], "m,f,group,cty,kg")
+        self.assertEqual(text.splitlines()[0], "m,f,group,cty,kg,vol,unit,code")
         self.assertEqual(text.splitlines()[1:], sorted(text.splitlines()[1:]))
-        self.assertEqual(CM.FIELDS, ["m", "f", "group", "cty", "kg"])
+        self.assertEqual(CM.FIELDS, ["m", "f", "group", "cty", "kg", "vol", "unit", "code"])
 
     def test_the_cache_reads_back_what_was_written(self):
         tmp = tempfile.mkdtemp(prefix="census-test-")
@@ -3118,7 +3127,9 @@ class TheCensusCache(unittest.TestCase):
             path = os.path.join(ROOT, rel)
             if os.path.exists(path):
                 with gzip.open(path, "rt") as f:
-                    self.assertEqual(f.readline().strip(), "m,f,group,cty,kg")
+                    header = f.readline().strip()
+                    self.assertEqual(header, ",".join(CM.FIELDS))
+                    self.assertNotRegex(header, r"val|usd|dollar", "no column of a value")
 
 
 class TheCensusModule(unittest.TestCase):
@@ -3128,8 +3139,15 @@ class TheCensusModule(unittest.TestCase):
 
     def test_no_value_field_of_the_file_is_read_anywhere(self):
         code = "\n".join(l for l in self.src.splitlines() if not l.lstrip().startswith("#"))
-        for pattern in (r"usd", r"val_mo", r"val_yr", r"all_val", r"ves_val", r"cnt_val", r"air_val", r"wgt_mo", r"wgt_yr"):
+        # no value in dollars, and none of the air or containerised fields, is read; the total value, the vessel value and the vessel weight are read only
+        # to tell the rows wholly by vessel and to take a density from them (the volume groups): they are named once, in VESSEL_FIELDS and VESSEL_YEAR, and
+        # no cache or meta writer, no result attribute holds one
+        for pattern in (r"usd", r"cnt_val", r"air_val", r"air_wgt", r"cnt_wgt"):
             self.assertIsNone(re.search(pattern, code, re.IGNORECASE), pattern)
+        for pattern in (r"val_mo", r"val_yr", r"all_val", r"ves_val", r"ves_wgt", r"wgt_mo", r"wgt_yr"):
+            for name in ("cache_bytes", "write_cache", "read_cache", "compact_density", "volume_info", "Read"):
+                body = inspect.getsource(getattr(CM, name))
+                self.assertIsNone(re.search(pattern, "\n".join(l for l in body.splitlines() if not l.lstrip().startswith(("#", '"""'))), re.IGNORECASE), (name, pattern))
         self.assertEqual(sorted(CM.READ_FIELDS), sorted(["DF", "COMMODITY", "CTY_CODE", "DISTRICT", "YEAR", "MONTH", "QTY1_MO", "QTY1_YR"]))
 
     def test_the_module_asks_through_the_shared_downloader_only(self):
@@ -3171,7 +3189,7 @@ class TheCensusModule(unittest.TestCase):
         for dirpath, _, names in os.walk(os.path.join(ROOT, "pipeline")):
             for n in names:
                 # the builder reads the cache with it (no request) and the monthly step of the job runs it; the tests of the first load import it too
-                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py", "test_census_first_load.py", "test_census_imports.py", "build_lanes_monthly.py", "update_monthly_trade.py"):
+                if n.endswith(".py") and n not in ("fetch_census_monthly.py", "test_monthly_trade.py", "test_census_first_load.py", "test_census_imports.py", "build_lanes_monthly.py", "update_monthly_trade.py", "test_census_volume.py"):
                     self.assertNotIn("import fetch_census_monthly", slurp(os.path.join(dirpath, n)), os.path.join(dirpath, n))
 
 
@@ -3283,7 +3301,7 @@ class TheCensusDocuments(unittest.TestCase):
         leads = re.findall(r"^- \*\*([^*]+)\*\*", text[text.index("### Latest months, as declared by the reporter"):text.index("\n## 2. Seaborne or overland")], re.M)
         i = leads.index("US Census Bureau, monthly files.")
         self.assertEqual(leads[i - 1], "Terms.")
-        self.assertEqual(leads[i + 1:], ["The first load and the window.", "Revisions of the Census files.", "Corn from the United States to Mexico.",
+        self.assertEqual(leads[i + 1:], ["The first load and the window.", "Revisions of the Census files.", "Volume units.", "Corn from the United States to Mexico.",
                                          "The imports of the United States, and the lane with two reporters."])
 
     def test_the_lead_says_the_fields_the_units_the_base_year_the_revision_the_table_and_the_terms(self):

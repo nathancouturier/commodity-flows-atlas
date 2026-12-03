@@ -16,14 +16,20 @@ own client name, no account, no key (every request goes through pipeline/common/
      is the one the cache's meta records is not asked for again; the Bureau posts a file again after its annual revision, so a file that
      changed is read again;
   4. a download of at most `--max-downloads` files, one at a time: the files the cache lacks first (oldest first), then the files that changed
-     (newest first). The ZIP goes to a temporary folder, its members are read by streaming and the ZIP is deleted as soon as it was read
+     (newest first), then, in a reading by hand (--live, --load) and not in the monthly step of the job, the files that were read before the volume groups were asked for
+     (oldest first; status `volume`). The ZIP goes to a temporary folder, its members are read by streaming and the ZIP is deleted as soon as it was read
      (whatever came of the reading); a file is not asked for when the free disk is under MIN_FREE_BYTES.
 
 What is kept: for each ten-digit Schedule B code of a group (monthly_codes.CODES["census"], read from the tracked table of the codes) whose unit
 is KG or T, the quantity of the month (net mass: kilograms, or tonnes times 1,000), summed over districts and over domestic and foreign exports,
-by group and by the Bureau's own country code: whole kilograms, nothing else. The value field of the file is not read. A code whose unit is
-another one (a number, a dozen, barrels, cubic metres, ...) is left out and counted by group and unit (the report names them): barrels and cubic
-metres are another reading (volume).
+by group and by the Bureau's own country code: whole kilograms, nothing else. No value in dollars is read. A code whose unit is another one
+(a number, a dozen, a content kilogram, ...) is left out and counted by group and unit (the report names them).
+
+The volume groups (monthly_codes.VOLUME_GROUPS: crude oil in barrels, LNG and LPG in cubic metres) are read as well, for the codes the plan names
+(monthly_codes.census_volume_plan): the quantity of each ten-digit code in the file's own unit, summed by group, code and country, never converted
+here (the builder converts it: build_lanes_monthly.py). For LNG and LPG the fields of the total value, the vessel value and the vessel weight are read
+to tell the records whose whole value went by vessel and to total their weight and quantity by code (the density is the builder's division, for the
+period the file is for, with the count of records it rests on); none of these values is kept in the cache. The layout is checked for these fields too.
 
 The layout is read from the `.STR` inside the ZIP at run time and checked against the positions this module reads (check_layout): a layout that
 differs, a file that is not a ZIP, one without EXP_DETL.txt, whose rows do not hold the month of its name, whose unit table for the codes of the
@@ -42,9 +48,11 @@ The imports are another file with another layout (IMP_DETL.txt, 688 characters a
   imports is read from the year-to-date fields of the file of December, as for the exports; the cache's column f is M for an import.
 
 The cache, pipeline/cache/monthly_census.csv.gz, has the columns m (YYYY-MM), f (X: an export, M: an import), group, cty (the Bureau's four-digit country
-code), kg (whole kilograms); rows are sorted and written with no time stamp in the archive and a fixed level, so that an unchanged cache is byte for
+code), kg (whole kilograms) and, for a volume row, vol (the quantity in the file's unit), unit (BBL or M3) and code (the ten-digit code; such a row has
+no kg, and a row of a mass group has no vol, unit or code); rows are sorted and written with no time stamp in the archive and a fixed level, so that an unchanged cache is byte for
 byte the same file. pipeline/cache/monthly_census_meta.json holds, for each file, its `Last-Modified`, its size, the date it was read, its rows,
-and the unit table of the crosswalk it was read with.
+and the unit table of the crosswalk it was read with; for a file read with the volume groups, `volume` (the groups read) and `density` (and, for the file
+of December, `year_density`): by group and code, the vessel weight in kilograms, the quantity and the number of records.
 """
 import argparse
 import csv
@@ -82,7 +90,7 @@ ATTEMPTS = 2                   # attempts of one request (the helper's default i
 STOP_AFTER = 3                 # files in a row that were refused or failed: the host is stopped for the run
 MAX_DOWNLOADS = 4              # files downloaded by one run unless --max-downloads says more (the first load asks for them all)
 FLOW = "X"                     # the cache's flow column: X is an export, M an import (the imports' files are IMDB<yy><mm>.ZIP)
-FIELDS = ["m", "f", "group", "cty", "kg"]
+FIELDS = ["m", "f", "group", "cty", "kg", "vol", "unit", "code"]   # a row of a mass-unit group has kg and no vol, unit or code; a row of a volume group has vol (in the file's unit), unit and code and no kg
 REFUSED_STATUS = ("HTTP 403", "HTTP 429")  # the site refuses the client: the host is stopped for the run at once
 
 # Atlas assumptions (not the Bureau's): the free disk under which no file is asked for, and the share of the previous month's rows under which
@@ -207,6 +215,12 @@ READ_FIELDS = {
 RECORD_LENGTH = 323
 DETAIL = "EXP_DETL.txt"
 LAYOUT = "EXP_DETL.STR"
+# The fields that a density needs, read only for the codes of a group whose volume is converted by the density of the Bureau's own vessel rows (the
+# value fields only tell the rows whose whole value went by vessel: none of them is kept). In the year-to-date block the layout file lists the vessel
+# weight before the vessel value, and the layout page and the data have the value first (positions 264 to 278) and the weight second (279 to 293, as
+# us_lpg.py reads them, with the check that the vessel value is not above the total value): the layout is checked for the two fields together.
+VESSEL_FIELDS = {"ALL_VAL_MO": (69, 83), "VES_VAL_MO": (114, 128), "VES_WGT_MO": (129, 143), "ALL_VAL_YR": (219, 233)}
+VESSEL_YEAR = {"VES_VAL_YR": (264, 278), "VES_WGT_YR": (279, 293)}
 # The import file is another layout, read from the `.STR` of its own ZIP (IMP_DETL.STR): the positions of the exports are not these. Its names
 # are cut to ten characters by the layout file. The commodity is a ten-digit code of the Harmonized Tariff Schedule, the country code is the
 # country of origin (the listing page of the Bureau says the file presents "country of origin"), and a record is one commodity, one country,
@@ -265,6 +279,12 @@ def check_layout(text, flow=FLOW):
             raise FileRefused(f"the layout puts {name} at {pos.get(name)}, not at {want}: the file is not read")
     if length != sp["length"]:
         raise FileRefused(f"the layout has a record of {length} characters, not {sp['length']}: the file is not read")
+    if flow == "X":
+        for name, want in VESSEL_FIELDS.items():
+            if pos.get(name) != want:
+                raise FileRefused(f"the layout puts {name} at {pos.get(name)}, not at {want}: the file is not read")
+        if sorted(pos.get(n, (0, 0)) for n in VESSEL_YEAR) != sorted(VESSEL_YEAR.values()):
+            raise FileRefused("the layout does not hold the vessel value and the vessel weight of the year to date at positions 264 to 293: the file is not read")
     return pos
 
 
@@ -293,6 +313,10 @@ class Read:
 
     def __init__(self):
         self.sums, self.left_out, self.year_sums = {}, {}, {}
+        # the codes of the volume groups (read in the file's own unit, never converted here): {(group, code, country code): quantity} for the period read
+        # and, in the file of December, for the year to date; the vessel rows that a density rests on: {(group, code): [vessel weight in kg, quantity, rows]}
+        self.vol, self.year_vol, self.density, self.year_density = {}, {}, {}, {}
+        self.vol_kept = self.vol_zero = 0
         self.rows = self.kept = self.zero = self.added = self.retired = 0
         self.units, self.units_sha, self.countries = {}, "", ""
         self.seconds = 0.0
@@ -314,12 +338,14 @@ def _units_of_file(zf):
         return MC.census_table_from_concord(line.decode("latin-1") for line in fh)
 
 
-def read_zip(path, month, *, table=None, expected_sha=None, field="mo", groups=None, both=False, flow=FLOW):
+def read_zip(path, month, *, table=None, expected_sha=None, field="mo", groups=None, both=False, flow=FLOW, volume=None):
     """Read one monthly ZIP by streaming its members. ``table`` is the tracked table of codes and units ({code: unit}); ``expected_sha`` the
     fingerprint of the unit table the previous file was read with (default: the tracked table's). ``groups`` restricts the reading to those groups
     (default: every group of the crosswalk). ``field`` is the quantity read into ``sums``: the month's ("mo") or the year to date ("yr"); ``both``
     reads the year to date into ``year_sums`` as well, in the same pass (the file of December: the calendar year as declared). ``flow`` is X for a
-    file of exports and M for one of imports: each has its own layout, read from the file. Raises FileRefused for a file that is not a ZIP, has no
+    file of exports and M for one of imports: each has its own layout, read from the file. ``volume`` ({group: {"unit", "factor", "codes": {code: unit}}},
+    the exports only) reads the codes of those groups in their own unit into ``vol`` (and ``year_vol``), and, for a group whose factor is "vessel", the
+    vessel weight and quantity of the rows wholly by vessel into ``density`` (and ``year_density``). Raises FileRefused for a file that is not a ZIP, has no
     detail file or no layout, whose layout differs, whose unit table is not the expected one, or whose rows are not of ``month``."""
     sp = spec(flow)
     table = MC.read_census_table(sp["table"]) if table is None else table
@@ -364,6 +390,13 @@ def read_zip(path, month, *, table=None, expected_sha=None, field="mo", groups=N
         name = _member(zf, "COUNTRY.txt")
         res.countries = zf.read(name).decode("latin-1") if name else ""
         group_of = {c: g for g in (MC.census_codes(flow) if groups is None else groups) for c in MC.census_group_codes(table, g)["all"]}
+        vol_codes = {}
+        for g, v in (volume or {}).items() if flow == "X" else ():
+            for code in v["codes"]:
+                if res.units.get(code, v["codes"][code]) != v["codes"][code]:
+                    raise FileRefused(f"the unit of {code} ({g}) is {res.units[code]} in the file, not {v['codes'][code]}: the table is read again by hand")
+                vol_codes[code] = (g, v["factor"])
+        vessel = VESSEL_FIELDS if vol_codes else {}
 
         fields = sp["fields"]
         c0, c1 = fields["COMMODITY"]
@@ -388,6 +421,34 @@ def read_zip(path, month, *, table=None, expected_sha=None, field="mo", groups=N
                     wrong += 1
                     continue
                 code = line[c0 - 1:c1].decode("ascii")
+                vc = vol_codes.get(code)
+                if vc is not None:
+                    g, factor = vc
+                    cty = line[k0 - 1:k1].decode("ascii")
+                    res.vol_kept += 1
+                    pairs = [(res.vol, res.density, lo, hi, "MO" if field == "mo" else "YR", True)]
+                    if both:
+                        pairs.append((res.year_vol, res.year_density, ylo, yhi, "YR", False))
+                    for vols, dens, a, b, block, main in pairs:
+                        qty = int(line[a - 1:b])
+                        if qty <= 0:
+                            res.vol_zero += main
+                            continue
+                        vols[(g, code, cty)] = vols.get((g, code, cty), 0) + qty
+                        if factor == "vessel":
+                            if block == "MO":
+                                total, v_val, v_wgt = (int(line[x - 1:y]) for x, y in (vessel["ALL_VAL_MO"], vessel["VES_VAL_MO"], vessel["VES_WGT_MO"]))
+                            else:
+                                total = int(line[vessel["ALL_VAL_YR"][0] - 1:vessel["ALL_VAL_YR"][1]])
+                                v_val, v_wgt = (int(line[x - 1:y]) for x, y in (VESSEL_YEAR["VES_VAL_YR"], VESSEL_YEAR["VES_WGT_YR"]))
+                            if v_val > total:
+                                raise FileRefused("a record has a vessel value above its total value: the field order of the layout is not the one read")
+                            if v_val == total and total > 0:
+                                d = dens.setdefault((g, code), [0, 0, 0])
+                                d[0] += v_wgt
+                                d[1] += qty
+                                d[2] += 1
+                    continue
                 g = group_of.get(code)
                 if g is None:
                     continue
@@ -419,9 +480,11 @@ class Cache:
     """rows {(month, group, country code): kg} of the exports and ``imports`` the same for the imports; meta {"window_from", "files": {name: {...}}}
     (the files of both flows, by name: EXDB... and IMDB...; what belongs to the imports alone is under "imports")."""
 
-    def __init__(self, rows=None, meta=None, imports=None):
+    def __init__(self, rows=None, meta=None, imports=None, vol=None):
         self.rows = dict(rows or {})
         self.imports = dict(imports or {})
+        # the exports of the volume groups, in the unit of the file (barrels, cubic metres), never converted in the cache: {(month or year, group, code, country code): quantity}
+        self.vol = dict(vol or {})
         self.meta = meta or {"window_from": WINDOW_FROM, "files": {}}
 
     def rows_of(self, flow=FLOW):
@@ -442,16 +505,26 @@ class Cache:
         """The base years of the cache (YYYY): the calendar year as declared, taken from the year-to-date fields of the December file."""
         return sorted({k[0] for k in self.rows_of(flow) if YEAR.match(k[0])})
 
-    def replace(self, month, sums, info, flow=FLOW):
-        """A file read again replaces all the rows of its month and no other."""
+    def replace(self, month, sums, info, flow=FLOW, vol=None):
+        """A file read again replaces all the rows of its month and no other. ``vol`` ({(group, code, country code): quantity}, the exports only) replaces
+        the volume rows of the month; None leaves them as they are."""
         rows = self.rows_of(flow)
         for k in [k for k in rows if k[0] == month]:
             del rows[k]
         for (g, cty), kg in sums.items():
             rows[(month, g, cty)] = kg
+        if vol is not None and flow == "X":
+            self.replace_vol(month, vol)
         self.meta["files"][file_name(month, flow)] = info
 
-    def replace_year(self, year, sums, flow=FLOW):
+    def replace_vol(self, period, vol):
+        """The volume rows of a month (or of a year) are those of ``vol``."""
+        for k in [k for k in self.vol if k[0] == period]:
+            del self.vol[k]
+        for (g, code, cty), q in vol.items():
+            self.vol[(period, g, code, cty)] = q
+
+    def replace_year(self, year, sums, flow=FLOW, vol=None):
         """The December file read again replaces the rows of its year and no other."""
         year = str(year)
         rows = self.rows_of(flow)
@@ -459,16 +532,34 @@ class Cache:
             del rows[k]
         for (g, cty), kg in sums.items():
             rows[(year, g, cty)] = kg
+        if vol is not None and flow == "X":
+            self.replace_vol(year, vol)
 
-    def prune(self, groups, flow=FLOW):
-        """Drop the rows of the groups of a flow that are no longer read, and their units left out in the meta of its files; True when something went."""
+    def prune(self, groups, flow=FLOW, volume=()):
+        """Drop the rows of the groups of a flow that are no longer read (``volume`` are the volume groups of the exports that are), and their units left
+        out and their densities in the meta of its files; True when something went."""
         rows = self.rows_of(flow)
         gone = [k for k in rows if k[1] not in groups]
         for k in gone:
             del rows[k]
         dropped = False
+        if flow == "X":
+            gone_vol = [k for k in self.vol if k[1] not in volume]
+            for k in gone_vol:
+                del self.vol[k]
+            gone = gone or gone_vol
+            for info in self.files_of(flow).values():
+                for key in ("density", "year_density"):
+                    for g in [g for g in info.get(key, {}) if g not in volume]:
+                        del info[key][g]
+                        dropped = True
+                    if key in info and not info[key]:
+                        del info[key]
+                if "volume" in info and sorted(info["volume"]) != sorted(g for g in info["volume"] if g in volume):
+                    info["volume"] = sorted(g for g in info["volume"] if g in volume)
+                    dropped = True
         for info in self.files_of(flow).values():
-            for g in [g for g in info.get("left_out", {}) if g not in groups]:
+            for g in [g for g in info.get("left_out", {}) if g not in groups and not (flow == "X" and g in volume)]:
                 del info["left_out"][g]
                 dropped = True
             if "left_out" in info and not info["left_out"]:
@@ -495,15 +586,18 @@ class Cache:
 
 
 def read_cache(csv_path=CACHE_CSV, meta_path=CACHE_META):
-    rows, imports, meta = {}, {}, None
+    rows, imports, vol, meta = {}, {}, {}, None
     if os.path.exists(csv_path):
         with gzip.open(csv_path, "rt", encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f):
-                (rows if r["f"] == "X" else imports)[(r["m"], r["group"], r["cty"])] = int(r["kg"])
+                if r.get("unit"):
+                    vol[(r["m"], r["group"], r["code"], r["cty"])] = int(r["vol"])
+                else:
+                    (rows if r["f"] == "X" else imports)[(r["m"], r["group"], r["cty"])] = int(r["kg"])
     if os.path.exists(meta_path):
         with open(meta_path, encoding="utf-8") as f:
             meta = json.load(f)
-    return Cache(rows, meta, imports)
+    return Cache(rows, meta, imports, vol)
 
 
 def cache_bytes(cache):
@@ -514,7 +608,10 @@ def cache_bytes(cache):
     w.writerow(FIELDS)
     for flow in ("X", "M"):
         for (m, g, cty), kg in sorted(cache.rows_of(flow).items()):
-            w.writerow([m, flow, g, cty, kg])
+            w.writerow([m, flow, g, cty, kg, "", "", ""])
+        if flow == "X":
+            for (m, g, code, cty), q in sorted(cache.vol.items()):
+                w.writerow([m, flow, g, cty, "", q, MC.VOLUME_GROUPS[g]["unit"], code])
     raw = io.BytesIO()
     with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as z:
         z.write(buf.getvalue().encode("utf-8"))
@@ -584,20 +681,26 @@ def same_posting(a, b, tolerance=POSTING_SECONDS):
         return False
 
 
-def status_of(month, head, cache, flow=FLOW):
-    """"missing" (the cache holds no file of the month), "changed" (the Bureau's `Last-Modified` is not the one recorded) or "current"."""
+def status_of(month, head, cache, flow=FLOW, volume=None):
+    """"missing" (the cache holds no file of the month), "changed" (the Bureau's `Last-Modified` is not the one recorded), "volume" (the file is the
+    posting that was read, but it was read without the volume groups that are asked for now: it is read again for them) or "current"."""
     held = cache.meta["files"].get(file_name(month, flow))
     if held is None:
         return "missing"
-    return "current" if same_posting(held.get("last_modified"), head.get("last_modified")) else "changed"
+    if not same_posting(held.get("last_modified"), head.get("last_modified")):
+        return "changed"
+    if volume and flow == "X" and sorted(held.get("volume", [])) != sorted(volume):
+        return "volume"
+    return "current"
 
 
 def order_downloads(statuses, only=None, limit=MAX_DOWNLOADS):
-    """The months to download: the files the cache lacks first (oldest first), then the files that changed (newest first), at most ``limit``;
-    ``only`` restricts the choice to one month."""
+    """The months to download: the files the cache lacks first (oldest first), then the files that changed (newest first), then the files read before
+    their volume groups were asked for (oldest first), at most ``limit``; ``only`` restricts the choice to one month."""
     missing = sorted(m for m, s in statuses.items() if s == "missing")
     changed = sorted((m for m, s in statuses.items() if s == "changed"), reverse=True)
-    todo = [m for m in missing + changed if only is None or m == only]
+    volume = sorted(m for m, s in statuses.items() if s == "volume")
+    todo = [m for m in missing + changed + volume if only is None or m == only]
     return todo[:limit]
 
 
@@ -612,6 +715,30 @@ def plan_months(latest, bases=(), first=WINDOW_FROM):
     return sorted(months)
 
 
+def compact_density(density):
+    """{(group, code): [vessel kg, quantity, rows]} -> {group: {code: {"kg", "qty", "rows"}}}, sorted: what the meta of a file keeps of the vessel rows
+    that a density rests on (the density itself is the division, made by the builder, which applies a density to the period it was read for only)."""
+    out = {}
+    for (g, code), (kg, qty, n) in sorted(density.items()):
+        out.setdefault(g, {})[code] = {"kg": kg, "qty": qty, "rows": n}
+    return out
+
+
+def volume_info(info, res, volume, is_base):
+    """Put what a file gave for the volume groups into its meta ``info`` (the groups read, the vessel rows of the month and, for the file of December,
+    of the year); returns the volume rows of the period to put in the cache, or None when no volume group is read."""
+    if not volume:
+        return None
+    info["volume"] = sorted(volume)
+    if res.density:
+        info["density"] = compact_density(res.density)
+    if is_base and res.year_density:
+        info["year_density"] = compact_density(res.year_density)
+    if res.vol_zero:
+        info["vol_zero"] = res.vol_zero
+    return res.vol
+
+
 def compact_left_out(left_out):
     """{(group, unit): records} -> {group: {unit: records}}, sorted: what the meta of a file keeps of the units that were left out."""
     out = {}
@@ -622,12 +749,14 @@ def compact_left_out(left_out):
 
 def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, only=None, limit=MAX_DOWNLOADS, read=None,
              free=free_bytes, clock=time.monotonic, window_from=WINDOW_FROM, table=None, bases=(), groups=None, on_read=None, stop_at=None,
-             flows=(FLOW,), imports=None):
+             flows=(FLOW,), imports=None, volume=None, reread_volume=True):
     """The robots file, the listing, then for each flow in ``flows`` a HEAD of each file of the window (and of the December of each base year) and
     the downloads (one at a time, the ZIP deleted after it was read). ``table``, ``bases`` and ``groups`` are the exports' (flow X); ``imports`` is
     the same as a dict {"table", "bases", "groups"} for the imports (flow M). ``groups`` restricts the reading to those groups; ``on_read(cache)`` is
     called after each file that was read (the load writes the cache there, so that it can be stopped and started again). ``stop_at`` is a time of
-    ``clock`` after which nothing more is asked. ``limit`` is the number of downloads of each flow. The robots file and the listing are asked for
+    ``clock`` after which nothing more is asked. ``limit`` is the number of downloads of each flow. ``volume`` ({group: {"unit", "factor", "codes"}}) is read from every file that is read; ``reread_volume``
+    (the hand reading: True) also puts the files that were read before the volume groups were asked for among the downloads (status "volume"), the monthly
+    step of the job does not (False): it asks for no file it would not ask for without them. The robots file and the listing are asked for
     once, whatever the number of flows. Returns {"outcomes": [...], "latest": month, "requests": [...], "statuses": {...}} (the first flow's
     latest month and statuses; ``latest_by`` and ``statuses_by`` hold each flow's); raises HostStopped (its ``outcomes`` and ``requests`` say what
     was done)."""
@@ -635,7 +764,7 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
     head = head or fetch.head
     download = download or fetch.download
     read = read or today_utc()
-    cfg = {"X": {"table": table, "bases": sorted({int(y) for y in bases}), "groups": groups}}
+    cfg = {"X": {"table": table, "bases": sorted({int(y) for y in bases}), "groups": groups, "volume": volume or None}}
     imp = imports or {}
     cfg["M"] = {"table": imp.get("table"), "bases": sorted({int(y) for y in imp.get("bases", ())}), "groups": imp.get("groups")}
     requests, outcomes = [], []
@@ -700,7 +829,7 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                 size = h.get("Content-Length")
                 heads[m] = {"last_modified": h.get("Last-Modified"), "bytes": int(size) if size and size.isdigit() else None}
                 log("HEAD", url, 200, flow=flow, **heads[m])
-            statuses = {m: status_of(m, h, cache, flow) for m, h in heads.items()}
+            statuses = {m: status_of(m, h, cache, flow, c.get("volume") if reread_volume else None) for m, h in heads.items()}
             statuses_by[flow] = statuses
             for m in order_downloads(statuses, only, limit):
                 dest = os.path.join(work, file_name(m, flow))
@@ -722,7 +851,8 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                     out["seconds"] = round(clock() - started, 1)
                     log("GET download", file_url(m, flow), 200, flow=flow, bytes=out["bytes"], seconds=out["seconds"])
                     prev, comp = cache.previous(m, flow), cache.comparable(m, flow)
-                    res = read_zip(dest, m, table=c["table"], expected_sha=prev["units_sha"] if prev else None, groups=c["groups"], both=is_base, flow=flow)
+                    res = read_zip(dest, m, table=c["table"], expected_sha=prev["units_sha"] if prev else None, groups=c["groups"], both=is_base, flow=flow,
+                                   volume=c.get("volume"))
                     if comp and res.rows < MIN_ROWS_SHARE * comp["rows"]:
                         same_year = month_of_name(cache.comparable_name(m, flow))[:4] == m[:4]
                         raise FileRefused(f"the file has {res.rows} records, under {MIN_ROWS_SHARE:.0%} of the {comp['rows']} of "
@@ -733,15 +863,16 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                         info["left_out"] = compact_left_out(res.left_out)
                     if res.added or res.retired:
                         info["codes_added"], info["codes_retired"] = res.added, res.retired
+                    vol_here = volume_info(info, res, c.get("volume") if flow == "X" else None, is_base)
                     if is_base:
                         info["base"] = int(m[:4])
-                        cache.replace_year(m[:4], res.year_sums, flow)
+                        cache.replace_year(m[:4], res.year_sums, flow, vol=res.year_vol if vol_here is not None else None)
                     if m >= window_from:
-                        cache.replace(m, res.sums, info, flow)
+                        cache.replace(m, res.sums, info, flow, vol=vol_here)
                     else:
                         cache.meta["files"][file_name(m, flow)] = info
                     out.update(status="read", rows=res.rows, kept=res.kept, zero=res.zero, left_out=res.left_out, sums=len(res.sums),
-                               year_sums=len(res.year_sums), read_seconds=round(res.seconds, 1))
+                               year_sums=len(res.year_sums), read_seconds=round(res.seconds, 1), volume_sums=len(res.vol))
                     failures = 0
                     if on_read:
                         on_read(cache)
@@ -877,10 +1008,13 @@ def main(argv=None):
         return 0
     groups, bases = groups_and_bases()
     igroups, ibases = groups_and_bases(flow="M")
+    vplan = MC.census_volume_plan()
     if args.dry_run:
         print("\n".join(plan_text(args.latest, args.only, args.max_downloads, bases, ibases if "M" in flows else None, exports="X" in flows)))
         print(f"groups read ({len(groups)}) and base years: {', '.join(map(str, bases))}")
         print(f"groups read for the imports ({len(igroups)}) and base years: {', '.join(map(str, ibases))}")
+        print(f"volume groups read in the file's own unit ({len(vplan)}): " + ", ".join(f"{g} ({v['unit']})" for g, v in vplan.items())
+              + "; a file read before them is read again (status volume)")
         return 0
     cache = read_cache(args.cache, args.meta)
     if args.from_zip:
@@ -889,27 +1023,29 @@ def main(argv=None):
         g, b = (groups, bases) if flow == "X" else (igroups, ibases)
         prev = cache.previous(month, flow)
         is_base = month[5:7] == "12" and int(month[:4]) in b
-        res = read_zip(args.from_zip, month, expected_sha=prev["units_sha"] if prev else None, groups=g, both=is_base, flow=flow)
+        res = read_zip(args.from_zip, month, expected_sha=prev["units_sha"] if prev else None, groups=g, both=is_base, flow=flow,
+                       volume=vplan or None if flow == "X" else None)
         info = {"last_modified": None, "bytes": os.path.getsize(args.from_zip), "read": args.read or today_utc(), "rows": res.rows,
                 "kept": res.kept, "zero": res.zero, "units_sha": res.units_sha}
         if res.left_out:
             info["left_out"] = compact_left_out(res.left_out)
         if res.added or res.retired:
             info["codes_added"], info["codes_retired"] = res.added, res.retired
+        vol_here = volume_info(info, res, vplan if flow == "X" else None, is_base)
         if is_base:
             info["base"] = int(month[:4])
-            cache.replace_year(month[:4], res.year_sums, flow)
+            cache.replace_year(month[:4], res.year_sums, flow, vol=res.year_vol if vol_here is not None else None)
         if month >= WINDOW_FROM:
-            cache.replace(month, res.sums, info, flow)
+            cache.replace(month, res.sums, info, flow, vol=vol_here)
         else:
             cache.meta["files"][file_name(month, flow)] = info
-        cache.prune(set(g), flow)
+        cache.prune(set(g), flow, volume=set(vplan))
         stamp(cache, groups=g, flow=flow)
         write_cache(cache, args.cache, args.meta)
         print(f"{month}: {res.rows} records, {res.kept} of the crosswalk, {len(res.sums)} sums; cache written")
         return 0
     limit = 10 ** 6 if args.load else args.max_downloads
-    cache.prune(set(groups), "X")
+    cache.prune(set(groups), "X", volume=set(vplan))
     cache.prune(set(igroups), "M")
     stamp(cache, groups=groups)
     stamp(cache, groups=igroups, flow="M")
@@ -919,7 +1055,7 @@ def main(argv=None):
 
     try:
         result = run_live(cache, only=args.only, limit=limit, read=args.read, workdir=args.workdir, bases=bases, groups=set(groups), on_read=save,
-                          flows=flows, imports={"bases": ibases, "groups": set(igroups)})
+                          flows=flows, imports={"bases": ibases, "groups": set(igroups)}, volume=vplan or None)
     except HostStopped as e:
         report({"outcomes": e.outcomes})
         request_table(getattr(e, "requests", []), e.outcomes)

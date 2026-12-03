@@ -1522,6 +1522,8 @@ export interface MonthlySeries {
   x?: number;
   /** the sum of the base year as the reporter declared it (thousand tonnes), where the months of the base year are not in the file: the monthly reading of the US Census Bureau starts after it */
   b?: number;
+  /** the unit of the volume the series was converted from ("bbl" barrels, "m3" cubic metres): the figures are an estimate of the atlas */
+  conv?: 'bbl' | 'm3';
 }
 
 /** A reporter of a monthly file: the source, the reporter's own last month, the product codes asked for and the dates of the dataset and of the reading. */
@@ -1543,6 +1545,9 @@ export interface MonthlyReporter {
   read?: string;
   /** the share (0..1) of the group's base-year tonnes of CEPII BACI that the reporter covers, and the total (`tot`, in the file's unit) */
   cover?: { v: number; y: number; tot: number };
+  /** the reporter's figures are volumes converted to tonnes by the atlas (an Atlas estimate), and `how`: the factor in words */
+  est?: boolean;
+  how?: string;
 }
 
 /** data/freight/lanes-monthly/<group>.json */

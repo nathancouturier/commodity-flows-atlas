@@ -439,6 +439,13 @@ export function validateLanesMonthly(root, errors) {
             if (!isCalendarDay(d)) bad(file, `${at}: stale ${m} date "${d}" is not an ISO date`);
           }
       }
+      // est and how: the figures of this reporter are volumes that the atlas converted to tonnes (an estimate), and how in words; the exports of the
+      // United States are the only ones read in a volume unit
+      if (r?.est !== undefined) {
+        if (r.est !== true) bad(file, `${at}: est ${JSON.stringify(r.est)} is not true (it is written only for an estimate)`);
+        if (r?.r !== 'USA' || r?.f !== 'X') bad(file, `${at}: est is written only for the exports of the United States, the one reporter read in a volume unit`);
+        if (typeof r.how !== 'string' || !r.how.trim()) bad(file, `${at}: an estimate says how the volume was converted (how)`);
+      } else if (r?.how !== undefined) bad(file, `${at}: how is written only with est`);
       if (!series.some((s) => s?.r === r?.r && s?.f === r?.f)) bad(file, `${at}: no series`);
     }
     const blocs = {};
@@ -474,6 +481,11 @@ export function validateLanesMonthly(root, errors) {
         else if (Math.abs(s.b * factor - Math.round(s.b * factor)) > 1e-6) bad(file, `${at}: b ${s.b} has more than the ${doc.dec} decimals of the file`);
       }
       const rep = reporters.find((r) => r?.r === s?.r && r?.f === s?.f);
+      // conv: the unit of the volume the series was converted from; every series of an estimate reporter has one and no other has
+      if (s.conv !== undefined) {
+        if (s.conv !== 'bbl' && s.conv !== 'm3') bad(file, `${at}: conv "${s.conv}" is not "bbl" or "m3"`);
+        else if (rep && !rep.est) bad(file, `${at}: conv on a series whose reporter is not an estimate (est)`);
+      } else if (rep?.est) bad(file, `${at}: a series of an estimate reporter has no conv`);
       if (rep?.from !== undefined && MONTH.test(String(rep.from)) && monthsOk) {
         const lead = monthNumber(rep.from) - monthNumber(doc.from);
         if (s.v.slice(0, lead).some((v) => v !== null)) bad(file, `${at}: a figure before its reporter's from ${rep.from}`);

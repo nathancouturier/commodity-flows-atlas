@@ -42,6 +42,14 @@ groups and the pairs outside it. The band is a regression detector, not a test a
 then used on, so that it can only flag a change of the data (a code, a unit, a month read wrong); a group outside it must carry a named
 reason in monthly_codes.EXCEPTIONS, and the tests fail for one that does not.
 
+A volume group of the United States' exports (crude oil in barrels, LNG and LPG in cubic metres: monthly_codes.VOLUME_GROUPS) is read from the cache in
+the file's own unit and converted here, never in the cache: crude oil at the barrels per tonne of pipeline/cache/eia_barrels_per_tonne.json (the file
+the commodity pages read), LNG and LPG at the density of the Bureau's own vessel rows of the period the figure is for (the base year of LPG at the
+density of pipeline/cache/us_lpg_volumes.json). The density of one period is never applied to another: a month (or the base year) for which a code of
+the group has no density has no figure for the group, and is counted in the comparison file. A converted series carries `conv` ("bbl" or "m3") and its
+reporter `est: true` and `how` (the factor in words): the figure is an estimate of the atlas, not a conversion. The band of the Census is the one of the
+groups read in a mass unit; a converted group is tested against it and, outside it, must carry a reason in monthly_codes.EXCEPTIONS.
+
 The base year of the files is the lane file's: this builder runs in the same sitting as build_lanes.py when CEPII BACI moves
 (docs/UPDATING.md), and web/scripts/validate-freight.mjs fails a commit that forgets it.
 """
@@ -286,12 +294,13 @@ def checks_for(g, vals, baci, first, base, reporters):
     return records, exact
 
 
-def band_of(records, source=SOURCE, whole=MC.BLOC):
+def band_of(records, source=SOURCE, whole=MC.BLOC, basis=None):
     """The quantiles of the ratios of all the pairs of the records, the band, and what lies outside it, as a dict for the comparison file.
     {"pairs": n, "quantiles", "lo", "hi", "groups_outside", "pairs_outside"}; the band is None when there are fewer than MIN_PAIRS ratios. The
     band is each source's own (its pairs' quantiles): the one of the Census is never the one of Eurostat. ``whole`` is the reporter whose record
-    is the group's total (the bloc for Eurostat, the United States for the Census)."""
-    ratios = [p["ratio"] for rec in records for p in rec["pairs"] if p["ratio"] is not None]
+    is the group's total (the bloc for Eurostat, the United States for the Census). ``basis`` are the records the quantiles are taken from (default: all
+    of them): a group whose figures are estimates is tested against the band of the others and does not move it."""
+    ratios = [p["ratio"] for rec in (records if basis is None else basis) for p in rec["pairs"] if p["ratio"] is not None]
     out = {"source": source, "pair_kt": PAIR_KT, "pairs": len(ratios), "quantiles": None, "lo": None, "hi": None,
            "groups_outside": [], "groups_without_ratio": [], "pairs_outside": []}
     if len(ratios) < MIN_PAIRS:
@@ -371,9 +380,10 @@ def census_matrix(rows, iso, first, base):
     return vals, bases, unmapped, last
 
 
-def census_not_ready(cache, rows, g, base, flow="X"):
-    """Why a group of the scope cannot be built from the cache, or None: the unit of one of its codes, or no base year read, or no month."""
-    why = MC.census_unbuilt(g, flow)
+def census_not_ready(cache, rows, g, base, flow="X", volume=False):
+    """Why a group of the scope cannot be built from the cache, or None: the unit of one of its codes, or no base year read, or no month. A volume group
+    (``volume``) has its codes in barrels or cubic metres by design: its rows are the converted ones."""
+    why = None if volume else MC.census_unbuilt(g, flow)
     if why:
         return why
     if not any(len(m) == 4 and m == str(base) for m, _, _ in rows):
@@ -426,7 +436,56 @@ def census_checks_for(g, bases, unmapped, baci, base, flow="X"):
     return rec, exact
 
 
-def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs, flow="X"):
+def vessel_density(info, key, g, code):
+    """kg per unit of one code from the vessel rows a file's meta holds under ``key`` ("density" for the month, "year_density" for the year to date), or
+    None when the rows are fewer than MIN_VESSEL_ROWS or hold no quantity."""
+    e = (info.get(key) or {}).get(g, {}).get(code)
+    if e and e["qty"] > 0 and e["rows"] >= MC.MIN_VESSEL_ROWS:
+        return e["kg"] / e["qty"]
+    return None
+
+
+def volume_rows(cache, g, bpt, lpg):
+    """The volume rows of a group of VOLUME_GROUPS converted to kilograms, as ``census_matrix`` reads them: ([(period, country code, kg)], {period: codes
+    that have no factor}, how). A period (a month or the base year) is converted only if every code that has a quantity in it has a factor for that
+    period: the factor of one period is never applied to another, and a period with a code short of one has no figure for the group at all.
+    ``bpt`` is the barrels per tonne of crude oil; ``lpg`` is ({code: kg per m3}, year) of us_lpg_volumes.json."""
+    spec = MC.VOLUME_GROUPS[g]
+    # the factor as the commodity pages print it and convert with it (build_commodities.py rounds it to two decimals, "the factor as printed: every
+    # converted figure reproduces from it"): the atlas has one crude oil density, and a visitor can recompute a figure from the number in the note
+    bpt = round(bpt, 2) if bpt else bpt
+    by = {}
+    for (m, grp, code, cty), q in cache.vol.items():
+        if grp == g:
+            by.setdefault(m, []).append((code, cty, q))
+    dens_lpg, lpg_year = lpg
+    rows, left = [], {}
+    for period in sorted(by):
+        codes = sorted({c for c, _, _ in by[period]})
+        per = {}
+        for c in codes:
+            if spec["factor"] == "eia":
+                d = 1000.0 / bpt if bpt else None
+            elif len(period) == 4:
+                d = dens_lpg.get(c) if g == "lpg" and lpg_year == int(period) else None
+                if d is None:
+                    d = vessel_density(cache.meta["files"].get(FM.file_name(f"{period}-12", "X"), {}), "year_density", g, c)
+            else:
+                d = vessel_density(cache.meta["files"].get(FM.file_name(period, "X"), {}), "density", g, c)
+            if d is not None:
+                per[c] = d
+        if len(per) < len(codes):
+            left[period] = [c for c in codes if c not in per]
+            continue
+        rows += [(period, cty, int(round(q * per[code]))) for code, cty, q in by[period]]
+    if spec["factor"] == "eia":
+        how = f"EIA's {bpt:.2f} barrels per tonne" if bpt else None
+    else:
+        how = "the density of the Census Bureau's own vessel rows of the period"
+    return rows, left, how
+
+
+def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs, flow="X", volume=None):
     """Add the United States as the exporter (flow X) or the importer (flow M) of a group to its file (``doc``: the file of Eurostat's reporters, or
     the skeleton of a group that has none): the reporter, and a series for each partner of a lane (main or history; the destination of an export,
     the origin of an import) and for each of the twelve largest by the last twelve months. ``xs`` is {partner: x} for the pairs outside the band of
@@ -454,6 +513,8 @@ def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs, flow="X"):
             s["b"] = kg_value(bases[p], dec)
         if p in xs:
             s["x"] = xs[p]
+        if volume:
+            s["conv"] = volume["conv"]
         series.append(s)
         reporter_to = max(reporter_to, max(by_month))
     if not series:
@@ -464,7 +525,10 @@ def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs, flow="X"):
     if cfrom != first:
         rep["from"] = cfrom
     rep["to"] = to
-    rep["codes"] = list(MC.census_codes(flow)[g]["codes"])
+    rep["codes"] = list(MC.census_codes(flow)[g]["codes"]) if not volume else sorted(MC.census_volume_codes(g))
+    if volume:
+        rep["est"] = True
+        rep["how"] = volume["how"]
     upd = http_date(newest.get("last_modified"))
     if upd:
         rep["upd"] = upd
@@ -498,6 +562,8 @@ def build(root=ROOT):
     a2 = MC.atlas_a2(root)
     scope = MC.scope(root)
     cscope = MC.census_scope(root) if ccache.rows else {"in": {}, "out": {}}
+    vscope = MC.census_volume_scope(root) if ccache.vol else {"in": {}, "out": {}}
+    cscope = {"in": {**cscope["in"], **vscope["in"]}, "out": {g: why for g, why in {**cscope["out"], **vscope["out"]}.items() if g not in vscope["in"]}}
     iscope = MC.census_scope(root, "M") if ccache.imports else {"in": {}, "out": {}}
     lane_docs = {g: load_json(rel(root, "data", "freight", "lanes", f"{g}.json")) for g in sorted(set(scope["in"]) | set(cscope["in"]) | set(iscope["in"]))}
     dropped = dict(scope["out"])
@@ -512,14 +578,19 @@ def build(root=ROOT):
     for flow, sc in (("X", cscope), ("M", iscope)):
         rows_by = census_rows_by_group(ccache, flow)
         dropped_f = dict(sc["out"])
-        built = []
+        built, converted = [], {}
         for g in sorted(sc["in"]):
-            why = census_not_ready(ccache, rows_by.get(g, []), g, lane_docs[g]["y"], flow)
+            if flow == "X" and g in vscope["in"]:
+                rows_by[g], left, how = volume_rows(ccache, g, MC.eia_barrels_per_tonne(rel(root, "pipeline", "cache", "eia_barrels_per_tonne.json")),
+                                                    MC.lpg_density(rel(root, "pipeline", "cache", "us_lpg_volumes.json")))
+                converted[g] = {"conv": MC.VOLUME_GROUPS[g]["conv"], "how": how, "unit": MC.VOLUME_GROUPS[g]["unit"], "periods_without_factor": left}
+            why = census_not_ready(ccache, rows_by.get(g, []), g, lane_docs[g]["y"], flow, volume=g in converted)
             if why:
                 dropped_f[g] = why
+                converted.pop(g, None)
             else:
                 built.append(g)
-        flows[flow] = {"rows": rows_by, "dropped": dropped_f, "groups": built}
+        flows[flow] = {"rows": rows_by, "dropped": dropped_f, "groups": built, "converted": converted}
     base = {g: lane_docs[g]["y"] for g in set(groups) | set(flows["X"]["groups"]) | set(flows["M"]["groups"])}
     baci = baci_sums(rel(root, "pipeline", "cache", "baci_flows.csv.gz"), set(base), base) if base else {}
     records, exact = [], {}
@@ -540,7 +611,7 @@ def build(root=ROOT):
             rec, ex = census_checks_for(g, bases, unmapped, baci, base[g], flow)
             f["records"].append(rec)
             f["exact"].update({(g, p): v for p, v in ex.items()})
-        f["band"] = band_of(f["records"], source, MC.US)
+        f["band"] = band_of(f["records"], source, MC.US, basis=[r for r in f["records"] if r["group"] not in f["converted"]])
         f["outside"] = {(p["group"], p["p"]) for p in f["band"]["pairs_outside"]}
     published = CENSUS in MC.PUBLISHED_REPORTERS
     files = {}
@@ -556,7 +627,7 @@ def build(root=ROOT):
             f = flows[flow]
             if published and g in f["groups"]:
                 cxs = {p: round(v, 2) for (grp, p), v in f["exact"].items() if grp == g and (grp, p) in f["outside"] and v > 0}
-                doc = add_census(doc, g, lane_docs[g], pairs_doc, ccache, f["rows"][g], iso, cxs, flow)
+                doc = add_census(doc, g, lane_docs[g], pairs_doc, ccache, f["rows"][g], iso, cxs, flow, volume=f["converted"].get(g))
         if doc["series"]:
             files[f"{g}.json"] = dump(doc)
     names = sorted(n[:-5] for n in files)
@@ -566,9 +637,12 @@ def build(root=ROOT):
 
     def census_part(flow, rows):
         f = flows[flow]
-        return {"from": ccache.meta["window_from"], "published": published,
+        part = {"from": ccache.meta["window_from"], "published": published,
                 "scope": {"min_lanes": MC.MIN_LANES_US, "built": f["groups"], "dropped": [{"group": g, "reason": f["dropped"][g]} for g in sorted(f["dropped"])]},
-                "band": f["band"]} if rows else None
+                "band": f["band"]}
+        if f["converted"]:
+            part["volume"] = {g: f["converted"][g] for g in sorted(f["converted"])}
+        return part if rows else None
 
     return {"files": files, "checks": dump_checks(checks, records, census_part("X", ccache.rows), flows["X"]["records"],
                                                   census_part("M", ccache.imports), flows["M"]["records"])}

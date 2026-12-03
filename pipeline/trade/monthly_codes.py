@@ -450,3 +450,107 @@ def census_base_years(root=ROOT, groups=None, flow="X"):
         with open(os.path.join(root, "data", "freight", "lanes", f"{g}.json"), encoding="utf-8") as f:
             years.add(int(json.load(f)["y"]))
     return sorted(years)
+
+
+# ------------------------------------------------------------------------------------------------------------------ volume units
+# The Bureau's quantity of crude oil is in barrels (BBL) and that of LNG and LPG in cubic metres (M3). A volume is not a net mass: it becomes tonnes only
+# through a density, and a density applied to a whole code is an estimate of the atlas, not a conversion (the figure is labelled "Atlas estimate").
+#
+#   * VOLUME_GROUPS: the groups that are read in their own unit and converted by the builder, with the unit of every code of the group, the mark the
+#     series carries (`conv`) and where the factor comes from:
+#       - "eia": the barrels per tonne of pipeline/cache/eia_barrels_per_tonne.json, the file the commodity pages read (the atlas has one crude oil density);
+#       - "vessel": the density of the Bureau's own vessel rows of the period the figure is for (shipping weight of the cargo that went by vessel over
+#         its quantity, over the rows whose whole value went by vessel: the file gives a weight for vessel and air cargo only), kept in the meta of the
+#         cache with its row count; for the base year of LPG the density of pipeline/cache/us_lpg_volumes.json, the same file the page's yearly estimate reads.
+#   * a group with a code in a volume unit that is not in VOLUME_GROUPS (the refined products) is not read: the atlas has no factor for it.
+#   * the density of one period is never applied to another period.
+EIA_FACTOR_FILE = os.path.join(ROOT, "pipeline", "cache", "eia_barrels_per_tonne.json")
+EIA_FACTOR_KEY = "barrels_per_tonne"
+LPG_DENSITY_FILE = os.path.join(ROOT, "pipeline", "cache", "us_lpg_volumes.json")
+VOLUME_UNITS = ("BBL", "M3")
+VOLUME_GROUPS = {
+    "crude-oil": {"unit": "BBL", "conv": "bbl", "factor": "eia"},
+    "lng": {"unit": "M3", "conv": "m3", "factor": "vessel"},
+    "lpg": {"unit": "M3", "conv": "m3", "factor": "vessel"},
+}
+MIN_VESSEL_ROWS = 10   # Atlas assumption: the rows wholly by vessel (and with a quantity) under which a density is not taken for one
+
+
+def census_volume_codes(group, table=None):
+    """{ten-digit code: unit} of the codes of a volume group in a table of codes and units (default: the tracked one): every code of the group."""
+    table = read_census_table() if table is None else table
+    return {c: table[c] for c in census_group_codes(table, group)["all"]}
+
+
+def census_volume_unbuilt(group, table=None):
+    """Why a group with a volume code is not read ("" when it is): not a group of VOLUME_GROUPS, a code of another unit than the group's, or a prefix with
+    no code in the file."""
+    spec = VOLUME_GROUPS.get(group)
+    table = read_census_table() if table is None else table
+    if spec is None:
+        units = sorted({u for u in census_volume_codes(group, table).values() if u in VOLUME_UNITS})
+        return (f"the atlas has no factor to convert the volume of this group ({', '.join(units)}) to tonnes: "
+                f"{os.path.basename(EIA_FACTOR_FILE)} holds the one of crude oil only")
+    e = census_group_codes(table, group)
+    if e["missing"]:
+        return "a prefix of the group has no code in the file of the Bureau: " + ", ".join(e["missing"])
+    other = sorted({u for u in census_volume_codes(group, table).values() if u != spec["unit"]})
+    if other:
+        return f"a code of the group is in {', '.join(other)}, not in {spec['unit']}: the volume read would be a part of the group"
+    return ""
+
+
+def census_volume_scope(root=ROOT, flow="X", table=None):
+    """{"in": {group: main lanes that start in the United States}, "out": {group: reason}} for the groups that have a code in barrels or cubic metres:
+    the groups of VOLUME_GROUPS with at least MIN_LANES_US main lanes from the United States and a complete set of codes. Only the exports are read in
+    a volume unit (the imports are another file with its own layout)."""
+    table = read_census_table() if table is None else table
+    inside, outside = {}, {}
+    if flow != "X":
+        return {"in": inside, "out": outside}
+    lanes_dir = os.path.join(root, "data", "freight", "lanes")
+    n = {}
+    for name in sorted(os.listdir(lanes_dir)):
+        if name.endswith(".json"):
+            with open(os.path.join(lanes_dir, name), encoding="utf-8") as f:
+                doc = json.load(f)
+            n[doc["group"]] = sum(1 for l in doc["lanes"] if l.get("set") == "main" and l["o"] == US)
+    for g in sorted(n):
+        if g not in HS or any(c.endswith("*") for c in HS[g]):
+            continue
+        codes = census_volume_codes(g, table)
+        if not any(u in VOLUME_UNITS for u in codes.values()):
+            continue
+        why = census_volume_unbuilt(g, table)
+        if why:
+            outside[g] = why
+        elif n[g] < MIN_LANES_US:
+            outside[g] = f"fewer than {MIN_LANES_US} main lanes start in the United States ({n[g]})"
+        else:
+            inside[g] = n[g]
+    return {"in": inside, "out": outside}
+
+
+def census_volume_plan(root=ROOT, table=None):
+    """{group: {"unit", "conv", "factor", "codes": {code: unit}}} of the volume groups read for the exports."""
+    table = read_census_table() if table is None else table
+    return {g: dict(VOLUME_GROUPS[g], codes=census_volume_codes(g, table)) for g in census_volume_scope(root, "X", table)["in"]}
+
+
+def eia_barrels_per_tonne(path=EIA_FACTOR_FILE):
+    """The barrels per tonne of crude oil that the commodity pages use (None when the file is not there)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f).get(EIA_FACTOR_KEY)
+    except (OSError, ValueError):
+        return None
+
+
+def lpg_density(path=LPG_DENSITY_FILE):
+    """({ten-digit code: kg per m3}, year) of the LPG density that the page's yearly estimate reads, from the Census file of December of that year."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            c = json.load(f)["census"]
+        return dict(c["density_kg_m3"]), int(c["year"])
+    except (OSError, ValueError, KeyError):
+        return {}, None

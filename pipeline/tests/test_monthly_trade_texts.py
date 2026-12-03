@@ -221,8 +221,11 @@ class TheWordsAgree(unittest.TestCase):
         cls.sub = methodology_subsection()
         cls.credit = item("<b>Latest months of trade.</b>")
         cls.method_item = item("The latest months of some lanes are the monthly customs statistics")
-        cls.lane = function_source("function MonthlyOne", "export function LaneMonthly")
-        cls.commodity = function_source("function PartnerTable", "export function CommodityMonthly") + " " + function_source("export function CommodityMonthly", "\n}\n")
+        # the note of every source line (the group, the flow, what the atlas did, the date read, the stale months) is written once, in srcNote, which the
+        # three blocks call; the source line itself is the component Src (the reporter's source, with the atlas beside it for a converted volume)
+        cls.note = function_source("function srcNote", "function MonthlyOne")
+        cls.lane = function_source("function MonthlyOne", "export function LaneMonthly") + " " + cls.note
+        cls.commodity = function_source("function PartnerTable", "export function CommodityMonthly") + " " + function_source("export function CommodityMonthly", "\n}\n") + " " + cls.note
         cls.definition = re.search(r'MONTHLY_DEFINITION = "([^"]+)"', MODULE).group(1)
 
     # -- the dataset's name and the three quoted sentences
@@ -271,10 +274,10 @@ class TheWordsAgree(unittest.TestCase):
         self.assertNotIn("is not responsible", LANE_SOURCE)
         self.assertNotIn("MONTHLY_DISCLAIMER", LANE_SOURCE, "the constant is the library's, asked of the source")
         one = LANE_SOURCE[LANE_SOURCE.index("function MonthlyOne"):LANE_SOURCE.index("function ReadingRow")]
-        self.assertLess(one.index("<SourceLine"), one.index("{disclaimer && "))
+        self.assertLess(one.index("<Src"), one.index("{disclaimer && "))
         two = LANE_SOURCE[LANE_SOURCE.index("function MonthlyTwo"):LANE_SOURCE.index("export function LaneMonthly")]
         self.assertEqual(two.count("{disclaimer && "), 1, "the two declarations of a lane print the disclaimer once, for the reporter whose source asks for it")
-        self.assertLess(two.rindex("<SourceLine"), two.index("{disclaimer && "), "after both source lines")
+        self.assertLess(two.rindex("<Src"), two.index("{disclaimer && "), "after both source lines")
         table = LANE_SOURCE[LANE_SOURCE.index("export function CommodityMonthly"):]
         self.assertLess(table.rindex("groupsShown.map"), table.index("{disclaimer && "))
         self.assertLess(LANE_SOURCE.index("<SourcesLine"), LANE_SOURCE.rindex("{disclaimer && "))
@@ -287,7 +290,8 @@ class TheWordsAgree(unittest.TestCase):
         self.assertIn(statement, self.notice)
         # the methodology says the same thing in its own words, and the three blocks print it in their source line
         self.assertIn("converts the unit and sums months and codes", lead(self.sub, "Terms."))
-        self.assertEqual(len(re.findall(r"converted to \$\{[a-z.]+\} and summed by the atlas", LANE_SOURCE)), 3)
+        self.assertEqual(len(re.findall(r"converted to \$\{[a-z.]+\} and summed by the atlas", LANE_SOURCE)), 1, "written once, in the note that the three blocks print")
+        self.assertEqual(len(re.findall(r"srcNote\(", LANE_SOURCE)), 1 + 3, "the note and its three uses")
         self.assertIn("converted and summed by the atlas", self.credit)
 
     # -- the facts every place that states them states in the same words

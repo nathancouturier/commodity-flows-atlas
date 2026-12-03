@@ -804,6 +804,27 @@ rejects('a stale month after the reporter\'s last', withUnitedStates((m) => (m.r
 rejects('a stale date that is not a day', withUnitedStates((m) => (m.reporters[2].stale = { '2024-04': 'July' })), 'stale 2024-04 date "July" is not an ISO date');
 rejects('an exporter whose series says an import', withUnitedStates((m) => (m.series[m.series.length - 1].f = 'M')), 'f "M" is not the flow of its reporter');
 
+// a volume converted to tonnes by the atlas: the reporter says so (est, how) and each of its series says the unit it was converted from (conv)
+const estimated = (mutate) => withUnitedStates((m) => {
+  m.reporters[2].est = true;
+  m.reporters[2].how = 'a factor in words';
+  m.series[m.series.length - 1].conv = 'bbl';
+  mutate?.(m);
+});
+test('a reporter that is an estimate, with how and a conv on each of its series, passes, and so does a series in cubic metres', () => {
+  assert.deepEqual(run(estimated()).errors, []);
+  assert.deepEqual(run(estimated((m) => (m.series[m.series.length - 1].conv = 'm3'))).errors, []);
+});
+rejects('est that is not true', estimated((m) => (m.reporters[2].est = false)), 'est false is not true');
+rejects('an estimate with no way written', estimated((m) => delete m.reporters[2].how), 'says how the volume was converted');
+rejects('an estimate with an empty way', estimated((m) => (m.reporters[2].how = '  ')), 'says how the volume was converted');
+rejects('how without est', withUnitedStates((m) => (m.reporters[2].how = 'a factor')), 'how is written only with est');
+rejects('est on a member state', estimated((m) => (m.reporters[1].est = true, m.reporters[1].how = 'x')), 'est is written only for the exports of the United States');
+rejects('est on the imports of the United States', withUnitedStatesImports((m) => (m.reporters[2].est = true, m.reporters[2].how = 'x', m.series[m.series.length - 1].conv = 'bbl')), 'est is written only for the exports of the United States');
+rejects('a series of an estimate with no conv', estimated((m) => delete m.series[m.series.length - 1].conv), 'a series of an estimate reporter has no conv');
+rejects('a conv that is neither barrels nor cubic metres', estimated((m) => (m.series[m.series.length - 1].conv = 'kg')), 'conv "kg" is not "bbl" or "m3"');
+rejects('a conv on a series whose reporter is not an estimate', withUnitedStates((m) => (m.series[m.series.length - 1].conv = 'bbl')), 'conv on a series whose reporter is not an estimate');
+
 test('the index lists the groups in the order of their names, not of their file names: "coal" comes before "coal-x", whose file name sorts first', () => {
   const both = (index) => withMonthly(null, (d) => {
     d.monthlyDocs['coal-x'] = { ...monthly(), group: 'coal-x' };

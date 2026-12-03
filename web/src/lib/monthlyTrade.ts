@@ -15,6 +15,28 @@ export function disclaimerFor(source: string | undefined): string | null {
   return source === 'eurostat-comext' ? MONTHLY_DISCLAIMER : null;
 }
 
+/** What the cells of a converted figure say under it: the atlas converted a volume to tonnes with a density, so the figure is an estimate. */
+export const ESTIMATE = 'Atlas estimate';
+
+/**
+ * The note of the source line of a figure that is a volume converted by the atlas: where the volume comes from, what the atlas did to it (the factor in
+ * words, as the file gives it), and that the result is an estimate. The Census Bureau is credited in the same line (the source ids are `atlas` and the Bureau's).
+ */
+export function volumeNote(label: string, flow: 'M' | 'X', how: string | undefined): string {
+  const side = flow === 'M' ? 'imports by country of origin' : 'exports by country of destination';
+  return `${label}, ${side}; volume of the Census Bureau converted to tonnes by the atlas${how ? ` (${how})` : ''} and summed by the atlas; ${ESTIMATE}`;
+}
+
+/** The title of a cell of an estimate: what the atlas did, in words. */
+export function volumeTitle(how: string | undefined): string {
+  return `${ESTIMATE}: volume converted to tonnes${how ? ` (${how})` : ''}, printed to two significant digits`;
+}
+
+/** The line under the note of a block whose figures are a volume converted to tonnes: the note above says net mass, and these figures are not. */
+export function volumeLine(how: string | undefined): string {
+  return `${ESTIMATE}: the quantities of this reporter are volumes, not net mass, converted to tonnes${how ? ` (${how})` : ''} and printed to two significant digits.`;
+}
+
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Months since year 0 of "YYYY-MM": the order and the distance of two months. */
@@ -158,8 +180,9 @@ export function declaredBy(name: string): string {
  * The note of a lane with two declarations: each country's figures are its own, not reconciled and not averaged, and not added to the yearly
  * CEPII BACI figure. It claims no cause for a difference.
  */
-export function twoNote(base: number | string): string {
-  return `Customs statistics of each country, in net mass and all modes of transport. Each country declares its own trade; the two figures are not reconciled and are not averaged. Neither is added to the CEPII BACI figure of ${base}.`;
+export function twoNote(base: number | string, estimate = false): string {
+  const what = estimate ? `in net mass, except where marked ${ESTIMATE} (a volume), and all modes of transport` : 'in net mass and all modes of transport';
+  return `Customs statistics of each country, ${what}. Each country declares its own trade; the two figures are not reconciled and are not averaged. Neither is added to the CEPII BACI figure of ${base}.`;
 }
 
 /**
@@ -191,8 +214,8 @@ export function nullGaps(values: (number | null)[], x: number[]): [number, numbe
  * The line under the strip of a series whose base-year sum lies outside the band of the comparison with the yearly flows (`x`: the declared sum over
  * the raw CEPII BACI sum of the pair, as the file gives it). It claims no cause.
  */
-export function xLine(base: number, reporter: string, x: number): string {
-  return `The ${base} figure declared by ${reporter} is ${x} times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.`;
+export function xLine(base: number, reporter: string, x: number, estimate = false): string {
+  return `The ${base} figure ${estimate ? 'that the atlas estimates from the volume declared by' : 'declared by'} ${reporter} is ${x} times the CEPII BACI figure of the pair (raw extract, all modes); the atlas does not establish why.`;
 }
 
 // ---------------------------------------------------------------- the commodity page's table
