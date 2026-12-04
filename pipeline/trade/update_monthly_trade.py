@@ -481,7 +481,6 @@ def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=
         requests, lane_files = make_plan(paths, groups)
         res["requests"] = len(requests)
         cache = FC.read_cache(paths.csv, paths.meta)
-        pairs = {g: FC.lane_pairs(d) for g, d in lane_files.items()}
         bases = FC.base_years(lane_files)
         outcomes, stopped = [], None
         asked = requests
@@ -489,9 +488,9 @@ def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=
             asked = [r for r in requests if os.path.exists(os.path.join(answers_dir, f"{r['code']}.json"))]
         try:
             if answers_dir:
-                outcomes = FC.run_files(asked, pairs, cache, answers_dir, read=read, bases=bases)
+                outcomes = FC.run_files(asked, cache, answers_dir, read=read, bases=bases)
             else:
-                outcomes = FC.run_live(requests, pairs, cache, get_text=get_text, get_json=get_json, read=read, bases=bases,
+                outcomes = FC.run_live(requests, cache, get_text=get_text, get_json=get_json, read=read, bases=bases,
                                        stop_at=clock() + read_seconds, clock=clock)
         except FC.HostStopped as e:
             stopped, outcomes = str(e), e.outcomes

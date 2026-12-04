@@ -148,10 +148,6 @@ UNIT = {
 }
 KT_PER_UNIT = UNIT["eurostat"]["kt_per_unit"]
 
-# Atlas assumption (named, so that nobody reads it as Eurostat's): a series of a partner that totals less than this over the whole window
-# is not kept, unless the partner is the origin of a lane of the group at that reporter.
-MIN_KT_KEPT = 1.0
-
 # The groups and the pairs that lie outside the band of the comparison with the yearly CEPII BACI figures (build_lanes_monthly.py derives the
 # band from the pairs themselves) and for which the atlas states a fact more than the general one: {(source, kind, key): reason}, kind "group"
 # (key: the group) or "pair" (key: "group:reporter:partner"). The band moves with each reading, so a group can leave it or enter it between two

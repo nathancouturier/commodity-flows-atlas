@@ -298,9 +298,8 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   specified) are not kept. The places that the reader drops on purpose are of four kinds, each named with its reason in
   `pipeline/trade/monthly_codes.py` and listed with its weight in the report of each reading: the overseas departments of France and the territories of Spain outside
   the customs union, the territories of other countries that the atlas's country list has no entry for, the codes of countries that no longer exist, and the regions
-  that are no country. The reader keeps no partner whose total over the whole window is under `MIN_KT_KEPT` of the same module (an assumption of the atlas, not
-  Eurostat's) unless it is the origin of a lane of the group at that reporter, so a partner under that floor is left out of the cache and of the base-year sums of the
-  comparison below.
+  that are no country. The reader keeps every row of every partner that the table names, whatever the size of its series: it applies no floor to a partner's
+  total, so the cache and the base-year sums of the comparison below hold the small series too.
 - **A figure.** Imports by country of origin: Eurostat defines the partner of a record as "the country of origin for extra-EU imports and the country
   of consignment for intra-EU imports". A lane series is the pair of an importing member state and an origin outside the Union, for a lane of the
   atlas; a lane whose origin is inside the Union has no series for that reason. The bloc's series are kept for the twelve largest origins of a group
@@ -432,10 +431,8 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   Combined Nomenclature at eight digits and selling: the atlas reads six-digit codes and sells nothing. The repository keeps Eurostat's answers by
   month, reporter, product code and partner as received, in hundreds of kilograms, as the working file of the monthly reading (a description file
   beside it names the source), with the source acknowledged, and the lane files that the pages read (the atlas's own sums in thousands of tonnes).
-  The working file leaves out the aggregates of Eurostat's partner dimension, the partners the atlas cannot name and the series under a small floor
-  that no lane of the atlas uses. The site offers no download, CSV or static page of these answers. The working file is
-  `pipeline/cache/monthly_comext.csv.gz`, the lane files are under `data/freight/lanes-monthly`, and the floor is `MIN_KT_KEPT` of
-  `pipeline/trade/monthly_codes.py`. The source is written beside the file, in the field `source` of
+  The working file leaves out the aggregates of Eurostat's partner dimension and the partners the atlas cannot name, and keeps every row of the others. The site offers no download, CSV or static page of these answers. The working file is
+  `pipeline/cache/monthly_comext.csv.gz`, the lane files are under `data/freight/lanes-monthly`. The source is written beside the file, in the field `source` of
   `pipeline/cache/monthly_comext_meta.json`, in the form the notice gives, and the dates of access
   are in the field `read` of the same file. The owner decided on 3 December 2026 that the repository keeps Eurostat's answers as received, with the
   source acknowledged. That the page's exceptions do not concern these series (the data of other countries, because a non-European country is only the

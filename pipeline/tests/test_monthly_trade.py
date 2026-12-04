@@ -19,6 +19,7 @@ import sys
 import tempfile
 import time
 import unittest
+from decimal import Decimal, ROUND_HALF_UP
 from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -146,12 +147,12 @@ def scaled(answer, factor):
 
 
 def fixture_cache(group, read="2026-12-02"):
-    """A cache holding every fixture answer of a group, read through take() as the reader reads a real answer; with the pairs of the group's lanes."""
-    cache, pairs = F.Cache(), F.lane_pairs(lanes_of(group))
+    """A cache holding every fixture answer of a group, read through take() as the reader reads a real answer."""
+    cache = F.Cache()
     for code, answer in fixture(group)["answers"].items():
-        out = F.take(code, group, answer, cache, pairs, read)
+        out = F.take(code, group, answer, cache, read)
         assert out["status"] == "read", out
-    return cache, pairs
+    return cache
 
 
 class TheCrosswalk(unittest.TestCase):
@@ -292,7 +293,7 @@ class TheParser(unittest.TestCase):
     def test_the_positions_come_from_the_answers_own_id_and_size(self):
         for g in GROUPS:
             for code, answer in fixture(g)["answers"].items():
-                parsed = F.parse(answer, frozenset())
+                parsed = F.parse(answer)
                 hand = {}
                 for r, p, m, v in independent_values(answer):
                     if MC.classify_partner(p)[0] == "country":
@@ -309,7 +310,7 @@ class TheParser(unittest.TestCase):
         months = sorted(answer["dimension"]["time"]["category"]["index"], reverse=True)
         again = make_answer(code, cells, reporters, partners, months)
         self.assertNotEqual(answer["id"] and list(answer["dimension"]["reporter"]["category"]["index"]), reporters)
-        a, b = F.parse(answer, frozenset()), F.parse(again, frozenset())
+        a, b = F.parse(answer), F.parse(again)
         self.assertEqual(sorted(a.rows), sorted(b.rows))
         self.assertEqual(a.to, b.to)
 
@@ -318,7 +319,7 @@ class TheParser(unittest.TestCase):
             for code, answer in fixture(g)["answers"].items():
                 months = sorted(answer["dimension"]["time"]["category"]["index"])
                 last_with_value = max(m for _, _, m, _ in independent_values(answer))
-                parsed = F.parse(answer, frozenset())
+                parsed = F.parse(answer)
                 self.assertEqual(parsed.to, last_with_value)
                 self.assertLess(parsed.to, months[-1], "the dimension runs to December of the year, past the latest month")
 
@@ -326,7 +327,7 @@ class TheParser(unittest.TestCase):
         seen = 0
         for g in GROUPS:
             for answer in fixture(g)["answers"].values():
-                parsed = F.parse(answer, frozenset())
+                parsed = F.parse(answer)
                 self.assertFalse([r for r in parsed.rows if MC.AGGREGATE.search(r[2])])
                 self.assertGreater(parsed.aggregates, 0)
                 seen += bool(parsed.rows)
@@ -337,7 +338,7 @@ class TheParser(unittest.TestCase):
         for g in GROUPS:
             for answer in fixture(g)["answers"].values():
                 raw = {(r, p, m): v for r, p, m, v in independent_values(answer)}
-                for m, r, p, code, h in F.parse(answer, frozenset()).rows:
+                for m, r, p, code, h in F.parse(answer).rows:
                     self.assertEqual(h, round(raw[(r, p, m)], 2))
                     self.assertAlmostEqual(h, raw[(r, p, m)], places=6, msg="a value is not truncated")
                     decimals += h != int(h)
@@ -356,7 +357,7 @@ class TheParser(unittest.TestCase):
 
     def test_a_month_without_a_value_stays_absent(self):
         code, answer = next(iter(fixture("lng")["answers"].items()))
-        parsed = F.parse(answer, frozenset())
+        parsed = F.parse(answer)
         by_series = {}
         for m, r, p, c, h in parsed.rows:
             by_series.setdefault((r, p), set()).add(m)
@@ -364,36 +365,56 @@ class TheParser(unittest.TestCase):
         self.assertTrue(any(len(ms) < len([x for x in months if x <= parsed.to]) for ms in by_series.values()), "a series with a gap exists in the fixture")
         self.assertFalse([r for r in parsed.rows if r[4] is None])
 
-    def test_every_value_is_traced_kept_below_the_floor_dropped_unnamed_or_an_aggregate(self):
+    def test_every_value_is_traced_kept_dropped_unnamed_or_an_aggregate(self):
         """No partner is lost without a trace: the totals of the answer and of what parse() reports add up."""
         for g in GROUPS:
             for code, answer in fixture(g)["answers"].items():
-                parsed = F.parse(answer, frozenset())
+                parsed = F.parse(answer)
                 total = sum(round(v, 2) for _, _, _, v in independent_values(answer))
-                traced = sum(r[4] for r in parsed.rows) + parsed.below_floor["hkg"] + parsed.aggregates + sum(parsed.dropped.values()) + sum(parsed.unnamed.values())
+                traced = sum(r[4] for r in parsed.rows) + parsed.aggregates + sum(parsed.dropped.values()) + sum(parsed.unnamed.values())
                 self.assertAlmostEqual(total, traced, places=1, msg=f"{code}")
 
     def test_a_partner_the_table_cannot_name_is_listed_with_its_tonnage_and_nothing_is_kept(self):
         cells = {("EU27_2020", "US", "2026-09"): 1000000.0, ("EU27_2020", "ZZ", "2026-08"): 250000.5, ("EU27_2020", "ZZ", "2026-09"): 100.0,
                  ("DE", "GF", "2026-09"): 12345.67, ("EU27_2020", "WORLD", "2026-09"): 5.0}
-        parsed = F.parse(make_answer("270900", cells), frozenset())
+        parsed = F.parse(make_answer("270900", cells))
         self.assertEqual(parsed.unnamed, {"ZZ": 250100.5})
         self.assertEqual(parsed.dropped, {"GF": 12345.67})
         self.assertEqual([r[2] for r in parsed.rows], ["US"])
         self.assertEqual(parsed.aggregates, 5.0)
 
-    def test_the_origin_of_a_lane_is_kept_at_its_reporter_even_when_it_is_small(self):
-        cells = {("DE", "SA", "2026-09"): 100.0, ("DE", "US", "2026-09"): 100.0, ("EU27_2020", "SA", "2026-09"): 100.0}
-        answer = make_answer("270900", cells)
-        self.assertEqual(F.parse(answer, frozenset()).rows, [])
-        parsed = F.parse(answer, frozenset({("DE", "SAU")}))
-        self.assertEqual([(r[1], r[2]) for r in parsed.rows], [("DE", "SA")])
-        self.assertEqual(parsed.below_floor["series"], 2)
+    def test_a_partner_keeps_every_row_of_a_large_code_and_of_a_small_code(self):
+        """The reader takes one code at a time: a partner that is large in one code of a group and small in another keeps the rows of both."""
+        big = make_answer("720219", {("EU27_2020", "BR", "2026-08"): 600000.0, ("EU27_2020", "BR", "2026-09"): 700000.0}, partners=("BR",))
+        small = make_answer("720211", {("EU27_2020", "BR", "2026-07"): 3000.0, ("EU27_2020", "BR", "2026-08"): 2500.0, ("EU27_2020", "BR", "2026-09"): 1000.0},
+                            partners=("BR",))
+        self.assertLess(sum(small["value"].values()) * MC.KT_PER_UNIT, 1.0, "the small code totals under a kilotonne over the window")
+        cache = F.Cache()
+        for code, answer in (("720219", big), ("720211", small)):
+            self.assertEqual(F.take(code, "ferro-manganese", answer, cache, "2026-12-02")["status"], "read")
+        self.assertEqual(sorted((r[0], r[4]) for r in cache.rows["720219"]), [("2026-08", 600000.0), ("2026-09", 700000.0)])
+        self.assertEqual(sorted((r[0], r[4]) for r in cache.rows["720211"]), [("2026-07", 3000.0), ("2026-08", 2500.0), ("2026-09", 1000.0)])
 
-    def test_a_series_totalling_the_floor_is_kept(self):
-        floor_units = MC.MIN_KT_KEPT / MC.KT_PER_UNIT
-        cells = {("DE", "US", "2026-08"): floor_units / 2, ("DE", "US", "2026-09"): floor_units / 2, ("DE", "SA", "2026-09"): floor_units / 2}
-        self.assertEqual([(r[1], r[2]) for r in F.parse(make_answer("270900", cells), frozenset()).rows], [("DE", "US"), ("DE", "US")])
+    def test_a_partner_of_a_few_kilograms_is_kept(self):
+        cells = {("DE", "US", "2026-08"): 0.04, ("DE", "US", "2026-09"): 0.02, ("DE", "SA", "2026-09"): 100.0, ("EU27_2020", "SA", "2026-09"): 0.5}
+        parsed = F.parse(make_answer("270900", cells))
+        self.assertEqual(sorted((r[1], r[2], r[0], r[4]) for r in parsed.rows),
+                         [("DE", "SA", "2026-09", 100.0), ("DE", "US", "2026-08", 0.04), ("DE", "US", "2026-09", 0.02), ("EU27_2020", "SA", "2026-09", 0.5)])
+
+    def test_a_value_of_zero_is_a_row_and_a_month_with_no_value_is_not(self):
+        cells = {("DE", "US", "2026-07"): 0.0, ("DE", "US", "2026-09"): 5.0}
+        parsed = F.parse(make_answer("270900", cells))
+        self.assertEqual(sorted((r[0], r[4]) for r in parsed.rows), [("2026-07", 0.0), ("2026-09", 5.0)], "2026-08 has no value and no row")
+
+    def test_the_rows_of_a_series_do_not_depend_on_its_size_or_on_the_lanes_of_the_group(self):
+        """parse() takes the answer alone: a series is kept whatever its total, and nothing in its signature is a set of lane origins."""
+        self.assertEqual(list(inspect.signature(F.parse).parameters), ["answer", "a2"])
+        self.assertFalse([n for n in vars(F.Parsed()) if "floor" in n], "a read reports no series left out for its size")
+        for g in GROUPS:
+            for code, answer in fixture(g)["answers"].items():
+                parsed = F.parse(answer)
+                named = {(m, r, p) for r, p, m, v in independent_values(answer) if v is not None and MC.classify_partner(p)[0] == "country"}
+                self.assertEqual({(m, r, p) for m, r, p, c, h in parsed.rows}, named, f"{g} {code}: every value of a named partner is a row")
 
 
 class TheParserOnARealCutAnswer(unittest.TestCase):
@@ -412,7 +433,7 @@ class TheParserOnARealCutAnswer(unittest.TestCase):
         self.assertEqual(sorted(answer["dimension"]["time"]["category"]["index"]), [f"2025-{m:02d}" for m in range(1, 13)])
 
     def test_the_parser_gives_the_cells_typed_by_hand(self):
-        parsed = F.parse(load(self.PATH), frozenset())
+        parsed = F.parse(load(self.PATH))
         rows = {(m, r, p): h for m, r, p, c, h in parsed.rows}
         typed = {
             ("2025-01", "NL", "US"): 6357989.57,
@@ -430,7 +451,7 @@ class TheParserOnARealCutAnswer(unittest.TestCase):
         self.assertEqual(parsed.reporters, ["EU27_2020", "NL"])
 
     def test_a_month_of_zero_quantity_is_a_row_and_a_partner_that_is_an_aggregate_is_not(self):
-        parsed = F.parse(load(self.PATH), frozenset())
+        parsed = F.parse(load(self.PATH))
         zero = [(m, r, p) for m, r, p, c, h in parsed.rows if h == 0.0]
         self.assertIn(("2025-10", "EU27_2020", "PE"), zero)
         self.assertEqual(sum(1 for m, r, p, c, h in parsed.rows if p.startswith(("EXT_", "INT_"))), 0)
@@ -440,10 +461,10 @@ class TheParserOnARealCutAnswer(unittest.TestCase):
 class TheFiveChecks(unittest.TestCase):
     def setUp(self):
         self.code, self.answer = next(iter(fixture("crude-oil")["answers"].items()))
-        self.cache, self.pairs = fixture_cache("crude-oil")
+        self.cache = fixture_cache("crude-oil")
 
     def take(self, answer):
-        return F.take(self.code, "crude-oil", answer, self.cache, self.pairs, "2026-12-16")
+        return F.take(self.code, "crude-oil", answer, self.cache, "2026-12-16")
 
     def test_the_fixture_answer_passes_all_five(self):
         self.assertEqual(F.shape_ok(self.answer, self.code), (True, ""))
@@ -587,35 +608,35 @@ class Recorder:
 
 def request_list(groups):
     lane_files = F.load_lane_files(groups)
-    return F.plan(groups, lane_files), {g: F.lane_pairs(d) for g, d in lane_files.items()}
+    return F.plan(groups, lane_files)
 
 
 class TheRobotsRule(unittest.TestCase):
     def test_a_path_the_file_disallows_is_not_requested(self):
-        reqs, pairs = request_list(["crude-oil"])
+        reqs = request_list(["crude-oil"])
         rec = Recorder(robots="User-agent: *\nDisallow: /eurostat/api/\n")
         with self.assertRaises(F.HostStopped) as ctx:
-            F.run_live(reqs, pairs, F.Cache(), get_text=rec.get_text, get_json=rec.get_json)
+            F.run_live(reqs, F.Cache(), get_text=rec.get_text, get_json=rec.get_json)
         self.assertIn("disallows", str(ctx.exception))
         self.assertEqual([c[0] for c in rec.calls], ["text"], "the robots file was asked, the path never")
 
     def test_an_answer_to_the_robots_file_other_than_200_or_404_stops_the_host(self):
-        reqs, pairs = request_list(["crude-oil"])
+        reqs = request_list(["crude-oil"])
         for err in ("HTTP 500 after 2 attempts (ec.europa.eu)", "HTTP 403 for ec.europa.eu/robots.txt", "HTTP 410 for ec.europa.eu/robots.txt", "empty response"):
             rec = Recorder(robots=fetch.FetchError(err))
             with self.assertRaises(F.HostStopped):
-                F.run_live(reqs, pairs, F.Cache(), get_text=rec.get_text, get_json=rec.get_json)
+                F.run_live(reqs, F.Cache(), get_text=rec.get_text, get_json=rec.get_json)
             self.assertEqual([c[0] for c in rec.calls], ["text"], err)
 
     def test_a_host_with_no_robots_file_is_asked(self):
-        reqs, pairs = request_list(["crude-oil"])
+        reqs = request_list(["crude-oil"])
         rec = Recorder(robots=fetch.FetchError("HTTP 404 for ec.europa.eu/robots.txt"), answers={reqs[0]["code"]: fixture("crude-oil")["answers"][reqs[0]["code"]]})
-        out = F.run_live(reqs, pairs, F.Cache(), get_text=rec.get_text, get_json=rec.get_json)
+        out = F.run_live(reqs, F.Cache(), get_text=rec.get_text, get_json=rec.get_json)
         self.assertEqual([o["status"] for o in out], ["read"])
 
     def test_the_saved_robots_file_allows_every_request_of_the_module(self):
         rules = F.robots_rules(Recorder().get_text)
-        for r in request_list(GROUPS)[0]:
+        for r in request_list(GROUPS):
             self.assertTrue(F.allowed(rules, r["url"]), r["url"])
 
     def test_the_portlet_rules_of_the_file_do_not_concern_the_api_path(self):
@@ -633,10 +654,10 @@ class TheRobotsRule(unittest.TestCase):
 
 class ThePaceAndTheClient(unittest.TestCase):
     def test_every_request_passes_the_pace_and_the_attempts(self):
-        reqs, pairs = request_list(["crude-oil", "lng"])
+        reqs = request_list(["crude-oil", "lng"])
         answers = {code: a for g in ("crude-oil", "lng") for code, a in fixture(g)["answers"].items()}
         rec = Recorder(answers=answers)
-        out = F.run_live(reqs, pairs, F.Cache(), get_text=rec.get_text, get_json=rec.get_json)
+        out = F.run_live(reqs, F.Cache(), get_text=rec.get_text, get_json=rec.get_json)
         self.assertEqual([o["status"] for o in out], ["read"] * len(reqs))
         self.assertEqual(len(rec.calls), len(reqs) + 1)
         for kind, url, kw in rec.calls:
@@ -648,7 +669,7 @@ class ThePaceAndTheClient(unittest.TestCase):
         self.assertEqual(F.ATTEMPTS, 2)
 
     def test_three_codes_in_a_row_that_failed_stop_the_host_and_what_was_read_stays(self):
-        reqs, pairs = request_list(["coal"])
+        reqs = request_list(["coal"])
         good = fixture("coal")["answers"]
         order = [r["code"] for r in reqs]
         seq = iter([good[order[0]], fetch.FetchError("HTTP 500 after 2 attempts (ec.europa.eu)"), fetch.FetchError("HTTP 500 after 2 attempts (ec.europa.eu)"),
@@ -664,13 +685,13 @@ class ThePaceAndTheClient(unittest.TestCase):
 
         cache = F.Cache()
         with self.assertRaises(F.HostStopped) as ctx:
-            F.run_live(reqs, pairs, cache, get_text=Recorder().get_text, get_json=get_json)
+            F.run_live(reqs, cache, get_text=Recorder().get_text, get_json=get_json)
         self.assertEqual(len(calls), 4, "the fifth code is not asked")
         self.assertEqual([o["status"] for o in ctx.exception.outcomes], ["read", "failed", "failed", "failed"])
         self.assertEqual(list(cache.rows), [order[0]], "the rows read before the stop are in the cache")
 
     def test_two_failures_then_a_success_do_not_stop_the_host(self):
-        reqs, pairs = request_list(["coal"])
+        reqs = request_list(["coal"])
         good = fixture("coal")["answers"]
         order = [r["code"] for r in reqs]
         seq = iter([fetch.FetchError("HTTP 500"), fetch.FetchError("HTTP 500"), good[order[2]], good[order[3]], good[order[4]]])
@@ -681,7 +702,7 @@ class ThePaceAndTheClient(unittest.TestCase):
                 raise item
             return item
 
-        out = F.run_live(reqs, pairs, F.Cache(), get_text=Recorder().get_text, get_json=get_json)
+        out = F.run_live(reqs, F.Cache(), get_text=Recorder().get_text, get_json=get_json)
         self.assertEqual([o["status"] for o in out], ["failed", "failed", "read", "read", "read"])
 
     def test_the_modules_ask_through_the_shared_downloader_only(self):
@@ -711,7 +732,7 @@ class ThePaceAndTheClient(unittest.TestCase):
 
 class TheCache(unittest.TestCase):
     def test_the_same_rows_give_the_same_bytes_and_no_time_stamp(self):
-        cache, _ = fixture_cache("lng")
+        cache = fixture_cache("lng")
         a = F.cache_bytes(cache)
         import time
         time.sleep(1.1)
@@ -730,7 +751,7 @@ class TheCache(unittest.TestCase):
             self.assertFalse([n for n in os.listdir(tmp) if n.endswith(".tmp")])
 
     def test_the_file_is_sorted_and_reads_back(self):
-        cache, _ = fixture_cache("coal")
+        cache = fixture_cache("coal")
         with tempfile.TemporaryDirectory() as tmp:
             p, m = os.path.join(tmp, "c.csv.gz"), os.path.join(tmp, "m.json")
             F.write_cache(cache, p, m)
@@ -746,7 +767,7 @@ class TheCache(unittest.TestCase):
             self.assertEqual(back.meta, cache.meta)
 
     def test_a_code_read_again_replaces_its_rows_and_no_other(self):
-        cache, pairs = fixture_cache("coal")
+        cache = fixture_cache("coal")
         codes = MC.CODES["eurostat"]["coal"]["codes"]
         first, other = codes[0], codes[1]
         other_rows, other_meta = list(cache.rows[other]), cache.meta["read"][other]
@@ -758,7 +779,7 @@ class TheCache(unittest.TestCase):
         gone = names.index(drop)
         n_t = again["size"][-1]
         again["value"] = {k: v for k, v in again["value"].items() if (int(k) // n_t) % len(names) != gone}
-        out = F.take(first, "coal", again, cache, pairs, "2027-01-15")
+        out = F.take(first, "coal", again, cache, "2027-01-15")
         if out["status"] == "refused":      # the check on series may refuse a thin answer: then nothing changes
             self.assertEqual(cache.meta["read"][first], "2026-12-02")
         else:
@@ -1162,6 +1183,115 @@ class TheLatestMonthOfTheCensusAndOfIndia(unittest.TestCase):
         self.assertNotIn("e12", by["IDN"], "a share under 0.005 is not written")
         self.assertNotIn("eb", by["IDN"])
 
+    def test_the_two_windows_of_the_shares_of_estimated_weight_are_the_twelve_months_that_end_with_the_latest_month_and_the_twelve_of_the_base_year(self):
+        """An estimated month sits on each edge of each window, with a mass that tells the cases apart (powers of two of one unit), so that a window moved by
+        one month either way, or of eleven or of thirteen months, gives another share. The months run from 2024-01 to 2026-12, the base year is 2025: the
+        twelve months of the base year (2025-01 to 2025-12) and the twelve that end with the latest month (2026-01 to 2026-12) touch each other. 2027-01, the month after the latest, holds an estimate and no weight."""
+        mass, unit = 10_000_000, 300_000
+        months = [B.month_name("2024-01", i) for i in range(36)]
+        edges = {"2024-12": 1, "2025-01": 2, "2025-12": 4, "2026-01": 8, "2026-12": 16, "2027-01": 32}   # the multiples of the unit estimated in those months
+        est = {(m, "coal", "AUS"): k * unit for m, k in edges.items()}
+        meta = {"by": "hand", "window_from": "2024-01", "groups": {"coal": {"codes": ["270111"], "read": "2026-12-03"}}, "released": {}}
+        cache = T.Cache({(m, "coal", "AUS"): mass for m in months}, meta, est)
+        lane = {"y": 2025, "unit": "Mt", "lanes": [{"o": "AUS", "d": "IND", "set": "main"}]}
+        pairs = {"cols": ["o", "d", "kt"], "rows": [["AUS", "IND", 100]]}
+        doc = B.add_comtrade(B.census_skeleton("coal", lane, "2024-01"), "coal", lane, pairs, cache, B.comtrade_rows_by_group(cache)["coal"], {})
+        self.assertEqual(doc["reporters"][0]["to"], "2026-12")
+        s = doc["series"][0]
+        # 2026-01 and 2026-12 (8 + 16 units) of twelve months of 10,000,000 kg; 2025-01 and 2025-12 (2 + 4 units) of the twelve of 2025
+        self.assertEqual(s["e12"], round((8 + 16) * unit / (12 * mass), 3))
+        self.assertEqual(s["eb"], round((2 + 4) * unit / (12 * mass), 3))
+        self.assertEqual((s["e12"], s["eb"]), (0.06, 0.015))
+
+
+class TheMonthsWithNoRecordInTheCommittedFiles(unittest.TestCase):
+    """In a committed group file a month with no record of a series is `null`, never 0, whichever source speaks. What `null` and 0 mean, source by source,
+    in terms of the cache the file is built from (each cache is read with its own reader; the expected months are summed here from the cache's rows, with no
+    group, month or count typed):
+      * Eurostat: a month with no row of the reporter, of the partner and of any code of the group is `null`; so is a month whose rows all hold a quantity
+        of 0 (the reporter gave the record and no net mass); 0 needs rows with a quantity above 0 whose sum is under half a tonne.
+      * the Census Bureau, a group in mass: `null` when the cache holds no row of positive mass of any of the partner's country codes in the month; 0 when
+        it holds such rows and they sum to under half a tonne.
+      * the Census Bureau, a group of volumes that the atlas converts (crude oil, LNG, LPG): the same rule over the converted rows, but a month can hold
+        volume rows and still be `null`: a period is converted only if every code that has a quantity in it has a factor for that period, and a quantity
+        that converts to 0 kg is no row.
+      * UN Comtrade (India): `null` when the cache holds no row of positive weight of the partner in the month; 0 when it holds such rows under half a tonne."""
+
+    SOURCES = ("eurostat-comext", "census-trade-monthly", "comtrade-monthly")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.docs = {n: load(os.path.join(OUT, n)) for n in sorted(os.listdir(OUT)) if n.endswith(".json") and n != "index.json"}
+        cls.eurostat, cls.census, cls.comtrade = F.read_cache(), CM.read_cache(), T.read_cache()
+        cls.a2 = MC.atlas_a2()
+        with open(os.path.join(ROOT, "pipeline", "cache", "census_country_iso.csv"), encoding="utf-8") as f:
+            cls.iso = {r["code"]: r["iso3"] or None for r in csv.DictReader(f)}
+
+    def records(self, doc, rep):
+        """({(partner, month index): the sum of the rows, in the source's own unit}, thousand tonnes in one unit, {(partner, month index) that converted to
+        0 kg}, the periods of a volume group that no factor converts) for the rows that the series of one reporter and flow of a group file are made from."""
+        g, first, source = doc["group"], doc["from"], rep["s"]
+        out, zero, left = {}, set(), set()
+
+        def add(p, m, q):
+            if p is None or len(m) != 7 or B.month_index(m, first) < 0:
+                return
+            i = B.month_index(m, first)
+            if q > 0:
+                out[(p, i)] = out.get((p, i), 0) + q
+            else:
+                zero.add((p, i))
+
+        if source == "eurostat-comext":
+            for code in MC.codes_for("eurostat", g):
+                for m, r, p, _, hkg in self.eurostat.rows.get(code, []):
+                    pa = MC.partner_iso3(p, self.a2)
+                    if MC.reporter_atlas(r) == rep["r"] and pa not in MC.EU27:
+                        add(pa, m, int(round(hkg * 100)))
+            return out, Decimal(str(MC.KT_PER_UNIT)) / 100, zero, left
+        if source == "census-trade-monthly":
+            if g in MC.VOLUME_GROUPS and rep["f"] == "X":
+                rows, gone, _ = B.volume_rows(self.census, g, MC.eia_barrels_per_tonne(), MC.lpg_density())
+                left = set(gone)
+            else:
+                rows = [(m, cty, kg) for (m, grp, cty), kg in self.census.rows_of(rep["f"]).items() if grp == g]
+            for m, cty, kg in rows:
+                add(self.iso.get(cty), m, kg)
+            return out, Decimal(1) / 1000000, zero, left
+        for (m, grp, p), kg in self.comtrade.rows.items():
+            if grp == g:
+                add(p, m, kg)
+        return out, Decimal(1) / 1000000, zero, left
+
+    def test_a_month_with_no_record_is_null_and_a_zero_has_rows_that_sum_to_under_half_a_tonne(self):
+        seen = {s: {"null": 0, "zero": 0, "figure": 0} for s in self.SOURCES}
+        for name, doc in self.docs.items():
+            by_reporter = {(r["r"], r["f"]): r for r in doc["reporters"]}
+            records = {}
+            for s in doc["series"]:
+                rep = by_reporter[(s["r"], s["f"])]
+                if (s["r"], s["f"]) not in records:
+                    records[(s["r"], s["f"])] = self.records(doc, rep)
+                got, size, zero, left = records[(s["r"], s["f"])]
+                self.assertIn(rep["s"], self.SOURCES)
+                self.assertEqual(len(s["v"]) - 1 - max(i for i, v in enumerate(s["v"]) if v is not None), 0, f"{name} {s['r']} {s['p']}: a series is cut after its last figure")
+                for i, v in enumerate(s["v"]):
+                    q = got.get((s["p"], i))
+                    month = B.month_name(doc["from"], i)
+                    where = f"{name} {s['r']} {s['f']} {s['p']} {month}"
+                    if v is None:
+                        seen[rep["s"]]["null"] += 1
+                        self.assertIsNone(q, f"{where}: the cache holds rows of a month that has no figure")
+                        if "conv" in s and any(self.iso.get(cty) == s["p"] and m == month and grp == doc["group"] and n > 0 for (m, grp, _, cty), n in self.census.vol.items()):
+                            self.assertTrue(month in left or (s["p"], i) in zero, f"{where}: volume rows and no figure, in a period that has a factor")
+                    else:
+                        self.assertIsNotNone(q, f"{where}: a month with no record has a figure ({v}), never a zero")
+                        self.assertEqual(v, float((q * size).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)), where)
+                        seen[rep["s"]]["zero" if v == 0 else "figure"] += 1
+        for source in self.SOURCES:
+            self.assertGreater(seen[source]["figure"], 0, f"{source}: the committed files hold figures")
+            self.assertGreater(seen[source]["null"], 0, f"{source}: the committed files hold a month with no figure, or this test proves nothing")
+
 
 class TheCodeOfTaiwanIsMappedInOnePlace(unittest.TestCase):
     """CEPII BACI's code for Taiwan and UN Comtrade's partner 490 are read as Taiwan through clean.CODE_FIX: no other source of the pipeline types the
@@ -1518,14 +1648,14 @@ class TheRetryAsAHeading(unittest.TestCase):
         self.assertLessEqual(len(self.retried), MC.MAX_RETRIES)
         for code, (g, answer) in self.retried.items():
             base = lanes_of(g)["y"]
-            out = F.take(code, g, answer, F.Cache(), set(), "2026-12-02", base)
+            out = F.take(code, g, answer, F.Cache(), "2026-12-02", base)
             self.assertEqual((out["status"], out["check"]), ("refused", "base year"), code)
             heading = MC.heading_retry(g, code)
             self.assertIsNotNone(heading, f"{g}: {code} has a heading that holds only the group")
             self.assertIn(heading, MC.CODES["eurostat"][g]["codes"], "the heading the reading asked is what the group is asked for now")
             self.assertEqual(MC.CODES["eurostat"][g]["codes"], [heading])
             heading_answer = fixture(g)["answers"][heading]
-            self.assertEqual(F.take(heading, g, heading_answer, F.Cache(), set(), "2026-12-02", base)["status"], "read")
+            self.assertEqual(F.take(heading, g, heading_answer, F.Cache(), "2026-12-02", base)["status"], "read")
 
     def test_the_answer_with_no_value_is_refused_by_the_check_of_the_base_year_only_when_the_year_is_missing(self):
         code, answer = next(iter(fixture("iron-ore")["answers"].items()))
@@ -1536,9 +1666,9 @@ class TheRetryAsAHeading(unittest.TestCase):
         self.assertEqual(F.base_year_valued(years, None), (True, ""))
         self.assertFalse(F.base_year_valued(years, base - 3)[0])
         self.assertFalse(F.base_year_valued(set(), base)[0])
-        out = F.take(code, "iron-ore", answer, F.Cache(), set(), "2026-12-02", base - 3)
+        out = F.take(code, "iron-ore", answer, F.Cache(), "2026-12-02", base - 3)
         self.assertEqual((out["status"], out["check"]), ("refused", "base year"))
-        self.assertEqual(F.take(code, "iron-ore", answer, F.Cache(), set(), "2026-12-02", base)["status"], "read")
+        self.assertEqual(F.take(code, "iron-ore", answer, F.Cache(), "2026-12-02", base)["status"], "read")
 
     def reading(self, group, code, answers, errors=()):
         lane_files = F.load_lane_files([group])
@@ -1546,7 +1676,7 @@ class TheRetryAsAHeading(unittest.TestCase):
         req = {"code": code, "group": group, "reporters": reporters, "url": F.request_url(code, reporters)}
         rec = Recorder(answers=answers)
         cache = F.Cache()
-        out = F.run_live([req], {group: F.lane_pairs(lane_files[group])}, cache, get_text=rec.get_text, get_json=rec.get_json, bases={group: lane_files[group]["y"]})
+        out = F.run_live([req], cache, get_text=rec.get_text, get_json=rec.get_json, bases={group: lane_files[group]["y"]})
         return out, rec, cache
 
     def test_a_code_with_no_value_in_the_base_year_is_asked_for_once_more_as_its_heading(self):
@@ -1572,11 +1702,11 @@ class TheRetryAsAHeading(unittest.TestCase):
                 raise fetch.FetchError("HTTP 404 for ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409")
             return fixture(g)["answers"][heading]
 
-        out = F.run_live([req], {g: F.lane_pairs(lane_files[g])}, F.Cache(), get_text=Recorder().get_text, get_json=get_json, bases={g: lane_files[g]["y"]})
+        out = F.run_live([req], F.Cache(), get_text=Recorder().get_text, get_json=get_json, bases={g: lane_files[g]["y"]})
         self.assertEqual([(o["status"], o["code"]) for o in out], [("failed", code), ("read", heading)])
         self.assertEqual(len(calls), 2)
         calls.clear()
-        out = F.run_live([req], {g: F.lane_pairs(lane_files[g])}, F.Cache(), get_text=Recorder().get_text,
+        out = F.run_live([req], F.Cache(), get_text=Recorder().get_text,
                          get_json=lambda url, **kw: (_ for _ in ()).throw(fetch.FetchError("HTTP 500 after 2 attempts (ec.europa.eu)")), bases={g: lane_files[g]["y"]})
         self.assertEqual([o["status"] for o in out], ["failed"], "a server error is not a code that the dataset does not know: no retry")
 
@@ -1586,7 +1716,7 @@ class TheRetryAsAHeading(unittest.TestCase):
         req = {"code": "270111", "group": "coal", "reporters": reporters, "url": F.request_url("270111", reporters)}
         empty = make_answer("270111", {}, months=("2025-01",))
         rec = Recorder(answers={"270111": empty})
-        out = F.run_live([req], {"coal": F.lane_pairs(lane_files["coal"])}, F.Cache(), get_text=rec.get_text, get_json=rec.get_json, bases={"coal": lane_files["coal"]["y"]})
+        out = F.run_live([req], F.Cache(), get_text=rec.get_text, get_json=rec.get_json, bases={"coal": lane_files["coal"]["y"]})
         self.assertEqual([(o["code"], o["status"], o["check"]) for o in out], [("270111", "refused", "base year")])
         self.assertEqual(len(rec.calls), 2, "the robots file and the code: the heading 2701 is not asked")
 
@@ -1598,7 +1728,7 @@ class TheRetryAsAHeading(unittest.TestCase):
         answers = {c: self.retried[c][1] for c in ("720130", "720140")}
         answers["7201"] = fixture(g)["answers"]["7201"]
         rec = Recorder(answers=answers)
-        out = F.run_live(reqs, {g: F.lane_pairs(lane_files[g])}, F.Cache(), get_text=rec.get_text, get_json=rec.get_json, bases={g: lane_files[g]["y"]})
+        out = F.run_live(reqs, F.Cache(), get_text=rec.get_text, get_json=rec.get_json, bases={g: lane_files[g]["y"]})
         asked = [re.search(r"product=(\d+)", c[1]).group(1) for c in rec.calls if c[0] == "json"]
         self.assertEqual(asked, ["720130", "7201", "720140"], "the heading 7201 is not asked a second time")
         self.assertEqual([o["status"] for o in out], ["refused", "read", "refused", "read"])
@@ -1613,18 +1743,20 @@ class TheRetryAsAHeading(unittest.TestCase):
         self.assertIsNotNone(F.retry_request(reqs[0], {"check": "base year", "why": ""}, MC.MAX_RETRIES - 1))
         self.assertIsNone(F.retry_request(reqs[0], {"check": "unit trap", "why": ""}, 0), "only a code with no value in the base year, or unknown, is retried")
 
-    def test_an_answer_with_values_but_none_above_the_floor_is_a_code_that_was_read(self):
+    def test_an_answer_with_values_but_none_of_a_partner_that_is_kept_is_a_code_that_was_read(self):
         cache = F.Cache()
-        small = make_answer("740312", {("DE", "US", "2024-12"): 10.0, ("DE", "US", "2025-01"): 10.0}, months=("2024-12", "2025-01"))
-        out = F.take("740312", "copper-refined", small, cache, set(), "2026-12-02", 2024)
+        small = make_answer("740312", {("DE", "WORLD", "2024-12"): 10.0, ("DE", "ZZ", "2025-01"): 10.0}, months=("2024-12", "2025-01"))
+        out = F.take("740312", "copper-refined", small, cache, "2026-12-02", 2024)
         self.assertEqual(out["status"], "empty")
         self.assertEqual(cache.rows["740312"], [])
         self.assertEqual(cache.meta["years"]["740312"], ["2024", "2025"])
         self.assertEqual(cache.meta["to"]["740312"], "2025-01")
         self.assertEqual(cache.years_of("740312"), {"2024", "2025"}, "the code was read and has a value in the base year, though no row is kept")
+        self.assertEqual(F.take("740312", "copper-refined", make_answer("740312", {("DE", "US", "2024-12"): 10.0}, months=("2024-12",)), F.Cache(), "2026-12-02", 2024)["status"], "read",
+                         "a partner of ten units (a kilogram) is a row")
         none = make_answer("740312", {}, months=("2024-12",))
         again = F.Cache()
-        self.assertEqual(F.take("740312", "copper-refined", none, again, set(), "2026-12-02", 2024)["check"], "base year")
+        self.assertEqual(F.take("740312", "copper-refined", none, again, "2026-12-02", 2024)["check"], "base year")
         self.assertNotIn("740312", again.rows)
 
 
@@ -1920,16 +2052,16 @@ class TheUnitTrapOverAnotherGroup(unittest.TestCase):
     def test_a_factor_10_and_a_factor_1000_injected_into_an_answer_of_another_group_are_refused(self):
         for g in ("iron-ore", "soymeal", "refined-products"):
             lane_files = F.load_lane_files([g])
-            pairs, base = F.lane_pairs(lane_files[g]), lane_files[g]["y"]
+            base = lane_files[g]["y"]
             for code, answer in fixture(g)["answers"].items():
                 cache = F.Cache()
-                self.assertEqual(F.take(code, g, answer, cache, pairs, "2026-12-02", base)["status"], "read", f"{g} {code}")
+                self.assertEqual(F.take(code, g, answer, cache, "2026-12-02", base)["status"], "read", f"{g} {code}")
                 kept = list(cache.rows[code])
                 for factor in (10, 1000):
-                    out = F.take(code, g, scaled(answer, factor), cache, pairs, "2026-12-16", base)
+                    out = F.take(code, g, scaled(answer, factor), cache, "2026-12-16", base)
                     self.assertEqual((out["status"], out["check"]), ("refused", "unit trap"), f"{g} {code} x{factor}")
                     self.assertEqual(cache.rows[code], kept, "the rows of the code are kept")
-                self.assertEqual(F.take(code, g, scaled(answer, 1.05), cache, pairs, "2026-12-16", base)["status"], "read", "a revision is not refused")
+                self.assertEqual(F.take(code, g, scaled(answer, 1.05), cache, "2026-12-16", base)["status"], "read", "a revision is not refused")
 
 
 class TheRegistry(unittest.TestCase):
@@ -2247,10 +2379,10 @@ class StepSandbox(unittest.TestCase):
         return res, rec
 
     def settled(self):
-        """Starts from the cache that a reading of its own answers leaves, whatever the tracked cache is: a reading keeps no series that is under
-        the floor of the kept series, so a cache that holds one (for instance a cache a month shorter than the tracked one, whose series were
-        kept for the month that is not in it) is written once without it. The builder is not run and the statuses are forgotten, so that a
-        test can then assert that the same reading writes nothing, runs nothing and leaves the status file empty."""
+        """Starts from the cache that a reading of its own answers leaves, whatever the tracked cache is: a cache that is not what a reading of
+        the same answers writes (for instance a cache a month shorter than the tracked one) is written once by such a reading. The builder
+        is not run and the statuses are forgotten, so that a test can then assert that the same reading writes nothing, runs nothing and
+        leaves the status file empty."""
         self.step(self.answers(), read=self.same_day(), cmds=[("builder", [sys.executable, "-c", "pass"])])
         shutil.rmtree(self.status_dir, ignore_errors=True)
         self.cache = F.read_cache(self.paths.csv, self.paths.meta)
