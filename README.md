@@ -83,7 +83,8 @@ key), so the next lane build is a cold one. The methods are in [`METHODOLOGY.md`
 
 **Tests.** The pipeline has unit and data tests under `pipeline/tests/` (Python `unittest`, no extra dependency).
 Run them from the repository root with
-`python -m unittest discover -s pipeline/tests -p "test_*.py"` (about 4 minutes); a test that needs a file of `raw/`
+`python -m unittest discover -s pipeline/tests -p "test_*.py"` (21 to 27 minutes on a machine of GitHub, in the
+runs of 4 December 2026); a test that needs a file of `raw/`
 or a built file that is absent is skipped. The data tests read the built files, so run them after the builders. The
 site's checks are `node web/scripts/validate-data.mjs`, its own tests `node web/scripts/validate-freight.test.mjs` and
 `node web/scripts/validate-infra.test.mjs` (all of them: `cd web && npm test`), and `cd web && npx tsc --noEmit`. The

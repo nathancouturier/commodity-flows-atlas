@@ -114,8 +114,12 @@ source line under each list says when the pages were read; the year of each fact
    company's other entries if it already stands elsewhere.
 3. For a figure, copy the number as the page gives it; convert only units (pounds, short tons, cubic feet, barrels a
    year), and put the stated number and the factor in `n`.
-4. Run the builder; fix every problem it prints; run `pipeline/tests/test_companies.py`.
-5. Do not edit `data/commodities/companies.json` or `data/freight/shipping-companies.json` by hand.
+4. Run the builder (`build_companies.py`); fix every problem it prints; run `pipeline/tests/test_companies.py`.
+5. After a change of `energy.json`, `metals.json` or `agri.json`, run `pipeline/commodities/build_profiles.py`: a
+   country profile lists the companies whose headquarters are in the country, each with the fields of its first entry
+   except `fig` and `parentUrl`, and with the commodities it is listed for. `pipeline/tests/test_profiles.py` fails
+   while a profile is behind the companies file.
+6. Do not edit `data/commodities/companies.json` or `data/freight/shipping-companies.json` by hand.
 
 ## Review routine
 

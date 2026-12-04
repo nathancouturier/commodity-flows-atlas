@@ -20,7 +20,7 @@ reviewer and corrected before it is released. This file is updated at each relea
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026) |
 
 ## Fifteenth release (4 December 2026): what changed
 
@@ -794,15 +794,16 @@ are, since a message describes a change between two commits and the commits are 
   the comparison file gives it the general statement for its side. The status file and the log name such groups; no issue
   opens and the digest leaves them out. A person looks at the pair ratios for a factor of 10, 100 or 1,000 and adds a row
   when the difference is not one.
-- The data guard holds the lane series of a monthly file (each must stay, with at least as many leading months), its first
-  month and its last (which must not go back); the series of a bloc may change. The freshness table and the weekly
-  staleness check date `customs-comext` as late from 00:00 UTC of the 17th of the fourth month after its latest month and
-  `customs-census` from the 17th of the third (a margin of two days from the 15th, `READ_MARGIN_DAYS`), one table of 37
-  cases being read by the Python and the TypeScript implementations. The 17th at 00:00 UTC is 25 hours 43 minutes after
-  the scheduled start of the job; the weekly check of a Monday that is the 16th comes 15 hours 20 minutes after it and
-  does not call the source late, and the check of a Monday that is the 17th comes 39 hours 20 minutes after it. The step
-  has not run on a GitHub machine: it was tried on copies of the tree in the states a run can leave (see the checks). The
-  checks of every commit give the Python unit suite 45 minutes and their job 60.
+- The data guard holds the lane series of a monthly file (each must stay, with at least as many leading months), its
+  first month and its last (which must not go back); the series of a bloc may change. The freshness table and the weekly
+  staleness check date `customs-comext` as late from 00:00 UTC of the 17th of the fourth month after its latest month
+  and `customs-census` from the 17th of the third (a margin of two days from the 15th, `READ_MARGIN_DAYS`), one table of
+  37 cases being read by the Python and the TypeScript implementations. The 17th at 00:00 UTC is 25 hours 43 minutes
+  after the scheduled start of the job; the weekly check of a Monday that is the 16th comes 15 hours 20 minutes after it
+  and does not call the source late, and the check of a Monday that is the 17th comes 39 hours 20 minutes after it. The
+  step first ran on a machine of GitHub on 4 December 2026, in a run started by hand after the publication (5 minutes 31
+  seconds; see the checks); before the publication it had been tried on copies of the tree in the states a run can
+  leave. The checks of every commit give the Python unit suite 45 minutes and their job 60.
 - The Bureau's backlog: with four downloads a flow and a Bureau that posts the files of the year again with each release
   (observed once, in November 2026), the list of files posted again and not read again does not clear. In a model of twelve
   runs it holds 2 to 8 months of each flow until the spring and, if the Bureau also posts the year before again in June (an
@@ -865,18 +866,19 @@ are, since a message describes a change between two commits and the commits are 
 
 ### Checks
 
-- 3,756 unit tests (2,874 at the fourteenth release) and 1,283 web tests (1,134 at the fourteenth release; 1,282 pass
-  and 1 skipped), all passing without the raw downloads and with the variables a GitHub machine sets; the unit suite
-  passes with the raw downloads too. Of the unit tests, 130 skip on the machine of the work without the raw downloads
-  and 19 with them; 134 skip there in a fresh clone that holds the last commit alone, with the locked requirements
-  alone: the four more are three tests that read the workflow files with a YAML reader, which the requirements do not
-  hold, and one that reads a commit of an earlier release. On a machine of GitHub 149 skip (the runs of the checks of 4
-  December 2026): the 15 more compare what the repository quotes of a publisher's page, or a cache, with the copy of the
-  page or of the answer that the machine of the work keeps outside the repository, and each skips where the copy is
-  absent. The script of the site stands at 695 kB of its 700 kB (665 kB at the fourteenth release; the map library
-  apart: 1,054 kB of 1,300), the styles at 183 kB of 220, the pages at 3,808 of 4,300 kB, the data at 39,102 of 42,400
-  kB. The block code is in two lazy chunks that load when a lane or a commodity page opens; the smaller of the two, the
-  shared logic, also loads with the About window, which quotes one of its sentences.
+- 3,756 unit tests when the release was published (2,874 at the fourteenth release; 3,757 with the test of the country
+  profiles, added after it) and 1,283 web tests (1,134 at the fourteenth release; 1,282 pass and 1 skipped), all passing
+  without the raw downloads and with the variables a GitHub machine sets; the unit suite passes with the raw downloads
+  too. Of the unit tests, 130 skip on the machine of the work without the raw downloads and 19 with them; 134 skip there
+  in a fresh clone that holds the last commit alone, with the locked requirements alone: the four more are three tests
+  that read the workflow files with a YAML reader, which the requirements do not hold, and one that reads a commit of an
+  earlier release. On a machine of GitHub 149 skip (the runs of the checks of 4 December 2026): the 15 more compare what
+  the repository quotes of a publisher's page, or a cache, with the copy of the page or of the answer that the machine
+  of the work keeps outside the repository, and each skips where the copy is absent. The script of the site stands at
+  695 kB of its 700 kB (665 kB at the fourteenth release; the map library apart: 1,054 kB of 1,300), the styles at 183
+  kB of 220, the pages at 3,808 of 4,300 kB, the data at 39,102 of 42,400 kB. The block code is in two lazy chunks that
+  load when a lane or a commodity page opens; the smaller of the two, the shared logic, also loads with the About
+  window, which quotes one of its sentences.
 - The validators of the data (data, freight and infrastructure), the data guard (the data of this release compared with
   the public data of 3 December 2026: 64 files differ, 54 of them new, the status files apart, which the guard does not
   compare) and the validator of the static pages pass as they are and with the variables a GitHub machine sets: 964 data
@@ -968,6 +970,46 @@ are, since a message describes a change between two commits and the commits are 
   is read and, when the table is read before the series, disabled until the series is charted), on this release as on
   the fourteenth, whose two components are unchanged; it now waits for the series, and passes. The list of released
   route and lane ids was renewed from that commit (the same 168 generated routes and 3,792 main lanes of 71 groups).
+- **After the publication, the monthly job.** The job has two steps that read sources: the yearly sources with their
+  rebuilds, then the monthly customs statistics. The first was rehearsed on the machine of the work, in a clone that
+  holds the published commit alone (`06baa11`), with none of the raw downloads and with the locked requirements alone,
+  as a machine of GitHub starts it: three yearly sources were downloaded and read, a fourth had no newer version and the
+  fifth was not due, and the prices, the commodity pages and the coverage came out with the same bytes (the step took
+  455 seconds on that machine). Three country profiles did not (the United States, Israel, Bermuda). No profile file had
+  changed since 25 November 2026, while the companies file took the figures of the eleventh release after it: the hand
+  procedure for a company entry did not say to rebuild the profiles, and the monthly job, which rebuilds them when a
+  yearly source has changed, had last run on 22 November. A profile lists the companies whose headquarters are in the
+  country: of those lines, twelve lacked only the year their facts refer to, three gave a line read on Wikipedia where
+  the companies file gives that of the company's filing with the SEC, and Bermuda lacked its one company. A visitor
+  could see it only until the companies files arrive: the page of a country reads them and shows the profile's copy in
+  the meantime. The whole checks of GitHub were then run on that clone, as the step leaves it (green), and every other
+  builder that asks nothing of the network was run on the commit of the record (`a50b4fd`, which changes no file under
+  `data/`) with the raw downloads: no other file changes. The job was then started by hand on GitHub on 4 December 2026
+  at 10:48 UTC, on that commit, "accept large moves" off: the first run of its customs step on a machine of GitHub. Its
+  data job took 10 minutes 28 seconds (4 minutes 15 seconds for the yearly sources and their rebuilds, 5 minutes 31
+  seconds for the monthly customs statistics) and committed `db3d312`. It found no stored downloads to restore, none
+  being listed, and stored its own at its end (20 files, 70 MB, kept 90 days): a run that restores them has not been
+  seen. The yearly sources answered as in the rehearsal, CEPII too, which had refused a machine of GitHub on 22
+  November, and the three profiles came out as in the rehearsal, byte for byte. Eurostat answered for its 60 codes
+  (248,784 rows, latest month September 2026): no figure changed, and the 41 monthly files that have a reporter read at
+  Eurostat carry the new date of reading. None of the Bureau's 44 files was newer than the reading the tree holds: 46
+  requests, no download. The validator and the guard passed. A data job installs none of the site's packages, so its
+  validator cannot read the country outlines and skips one check, that a point of the infrastructure layer lies inside
+  its country, with a warning; the checks that every publication passes install them and run it. The two sources and
+  three builds (the monthly customs files, the prices, the coverage) stand in the status file for the first time, and
+  the digest of changes lists the two sources under "Sources that published new data", as it does for any source it
+  meets for the first time, though neither had a new month: a wording of its own for a first sighting is for the next
+  release. One file changed that the rehearsal had left alone. On the page of the platinum-group metals, three flows
+  stand at 13.0 t (for each, the customs gross weight, which caps the estimate) and two of them close the list of the
+  twenty main flows; the builder's sort does not fix the order of equal values, and it kept Italy to Germany on the
+  machine of the work, as the page had it since 23 November, and the United States to Germany on the machine of GitHub.
+  Each list is true to the data, but a ranking must not depend on the machine: the next release gives equal values a
+  fixed order there, and reads the other sorts of the builders for the same fault (thirty calls in nine scripts sort
+  with no rule for equal values; several of them sort on keys that cannot be equal). The checks and the deployment that
+  the job calls passed (the checks in 26 minutes, the unit suite in 21): the site was republished at 11:25 UTC, and no
+  issue was opened. A test now compares the companies of every profile with the companies file, by the builder's rule
+  written again: on the published commit it fails and names the three profiles (3,757 unit tests with it). The procedure
+  for a company entry has the step, which needs none of the raw downloads.
 
 ## Fourteenth release (3 December 2026): what changed
 
@@ -5372,26 +5414,28 @@ These were needed to finish the work; each is reversible.
      build is likelier than growth) and raised the ceiling with the size beside it; `docs/UPDATING.md` says so, and a test reads the
      number of the document from where the ceiling is defined. A "no" is another ceiling, one constant, the comment and the document.
    - **The two customs sources are late from the 17th of the month.** The job reads on the evening of the 15th (22:17 UTC,
-     `.github/workflows/update-annual.yml`) and GitHub can start it many hours late (the weekly jobs have started six to seven
-     hours late), and the new month is on the site only after the job's commit and the publication that follows, so a whole day
-     of margin is kept after the day of the reading: `pipeline/common/staleness.py` (`READ_ON_THE_15TH`, `READ_MARGIN_DAYS`, an
-     assumption of the atlas: two days from 00:00 UTC of the 15th) and `web/src/lib/status.ts` (the same two names, a test
-     holding the two margins equal) call `customs-comext` (kind `month-lag4`) and `customs-census` (kind `month-lag3`) late from
-     00:00 UTC of the 17th of the fourth and of the third month after their latest month; a series read every week (kind `month`)
-     keeps its rule, late from the 15th. The 17th at 00:00 UTC is 25 hours 43 minutes after the scheduled start of the job, and
-     the weekly check (`.github/workflows/check-staleness.yml`, Mondays at 13:37 UTC) of a Monday that is the 16th comes 15 hours
-     20 minutes after it, so it does not call the source late, while the check of a Monday that is the 17th comes 39 hours 20
-     minutes after it (both read from the cron lines of the two workflows). For the page to say "A newer month should have been
-     published by now." before the job has published, the job would have to start more than 20 hours 58 minutes late, its limit
-     of 285 minutes counted. The first rule of this release, the 16th, made the page call the Census Bureau's row late from
-     midnight of the 16th until the publication that follows the job (two minutes for a job that starts on time, hours for one that
-     GitHub starts late), every month in the calendar of six months that tried it, and Eurostat's in two of seven.
-     Without any margin the weekly check of a Monday that is a 15th (15 February and 15 March 2027) would open "Data stale" for a
-     source on time. `docs/UPDATING.md` ("When the source is late") says it, and `pipeline/tests/test_staleness_late_day.py` and
-     `web/scripts/status-late-day.test.mjs` hold the instants, with one table of 37 cases
-     (`pipeline/tests/fixtures/month_lag_cases.json`) that both implementations read. A "no" is another margin (one constant in
-     each implementation and the table of cases): the 16th brings back the time of "should have been published" every month, and
-     the 15th the issue on the Mondays that are a 15th.
+     `.github/workflows/update-annual.yml`) and GitHub can start it many hours late (the weekly jobs started six to seven
+     hours late in the week of 25 November 2026, and the scheduled runs of the week of 30 November 2026 14 hours 35 minutes
+     to 24 hours 53 minutes late), and the new month is on the site only after the job's commit and the publication that
+     follows, so a whole day of margin is kept after the day of the reading: `pipeline/common/staleness.py`
+     (`READ_ON_THE_15TH`, `READ_MARGIN_DAYS`, an assumption of the atlas: two days from 00:00 UTC of the 15th) and
+     `web/src/lib/status.ts` (the same two names, a test holding the two margins equal) call `customs-comext` (kind
+     `month-lag4`) and `customs-census` (kind `month-lag3`) late from 00:00 UTC of the 17th of the fourth and of the third
+     month after their latest month; a series read every week (kind `month`) keeps its rule, late from the 15th. The 17th at
+     00:00 UTC is 25 hours 43 minutes after the scheduled start of the job, and the weekly check
+     (`.github/workflows/check-staleness.yml`, Mondays at 13:37 UTC) of a Monday that is the 16th comes 15 hours 20 minutes
+     after it, so it does not call the source late, while the check of a Monday that is the 17th comes 39 hours 20 minutes
+     after it (both read from the cron lines of the two workflows). For the page to say "A newer month should have been
+     published by now." before the job has published, the job would have to start more than 20 hours 58 minutes late, its
+     limit of 285 minutes counted. The first rule of this release, the 16th, made the page call the Census Bureau's row late
+     from midnight of the 16th until the publication that follows the job (two minutes for a job that starts on time, hours
+     for one that GitHub starts late), every month in the calendar of six months that tried it, and Eurostat's in two of
+     seven. Without any margin the weekly check of a Monday that is a 15th (15 February and 15 March 2027) would open "Data
+     stale" for a source on time. `docs/UPDATING.md` ("When the source is late") says it, and
+     `pipeline/tests/test_staleness_late_day.py` and `web/scripts/status-late-day.test.mjs` hold the instants, with one table
+     of 37 cases (`pipeline/tests/fixtures/month_lag_cases.json`) that both implementations read. A "no" is another margin
+     (one constant in each implementation and the table of cases): the 16th brings back the time of "should have been
+     published" every month, and the 15th the issue on the Mondays that are a 15th.
    - **The rule of the published texts does not read the raw error of the status file.** The test that no published text names a
      repository path or a code name (`NoRepositoryInTheTexts` in `pipeline/tests/test_final_fixes.py`, the function
      `published_text_problems`) reads every string of every `.json` and `.geojson` file under `data/`, except the `last_error`
@@ -5423,9 +5467,10 @@ These were needed to finish the work; each is reversible.
      the step of the unit suite 45, from 15; the job 60, from 25). The tests of the monthly customs layer rebuild their files
      many times: the suite of the fourteenth release took 4 minutes 1 second on GitHub's machines, and the suite with three
      merged packages of this release took 1,151 seconds on a loaded machine of the work, which is about 17 to 19 minutes
-     expected on GitHub, over the old limit; a limit is not the time the suite takes, but a step stopped at its limit fails
-     the checks whatever the tests would have said. No new workflow, job, step or cron line. A "no" is the earlier limits,
-     which the unit suite of this release would exceed, or a package of the next release that brings the suite down first.
+     expected on GitHub, over the old limit (the four runs of 4 December 2026 on GitHub then took 21 to 27 minutes); a limit
+     is not the time the suite takes, but a step stopped at its limit fails the checks whatever the tests would have said. No
+     new workflow, job, step or cron line. A "no" is the earlier limits, which the unit suite of this release would exceed,
+     or a package of the next release that brings the suite down first.
 
 ## Known limits
 
@@ -5435,9 +5480,12 @@ These were needed to finish the work; each is reversible.
   26th, for 19:17 and 21:43 UTC), and ended green; nothing says that the delay will be the same every week.
   GitHub's documentation says that scheduled runs can be delayed at busy times and that some may be dropped: a
   week in which a run is dropped is caught by the freshness check (Monday, 13:37 UTC, itself scheduled, so late
-  too) and can be started by hand. The yearly job (the 15th of the month) and the step of the freight market
-  digest have not run on GitHub yet; they were tested with simulated repositories, a mocked GitHub and a fresh
-  clone under Python 3.12.
+  too) and can be started by hand. In the week of 30 November 2026 the delay was longer: the five scheduled
+  runs of that week started 14 hours 35 minutes to 24 hours 53 minutes after their times (the weekly check of
+  Monday 30 November, set for 13:37 UTC, started at 04:12 on the Tuesday; the PortWatch job of Wednesday 2
+  December, set for 19:17, started at 20:10 on the Thursday), and ended green. The yearly job (the 15th of the
+  month) had not started on its schedule by 4 December 2026: it ran on GitHub when started by hand (22 November
+  and 4 December 2026). The step of the freight market digest ran there on 3 December 2026.
 - The BLS answered the job of 25 November 2026 without a key, and the freight series now takes 2024 to 2026
   from the BLS itself. The older years were asked for and not given (asked for 1988 to 1997, the service
   returned 2024 to 2026: the script refused them): 1988 to 2023 are still the values retrieved through FRED,
@@ -5450,18 +5498,19 @@ These were needed to finish the work; each is reversible.
   several passages is counted at each; no figure for gas carriers (the description of PortWatch's passage data
   that the atlas read does not say what each of its five ship classes holds); the weekly count of grain vessels
   of the USDA is linked, not shown yet. The new step of the PortWatch
-  job has not run on GitHub.
+  job ran on GitHub on 3 December 2026 (by hand, then on its schedule), green.
 - Freight market digest: a digest dated after one weekly file fails the checks by design (a weekly file that
   lost its last week, which the table kept between runs makes very unlikely).
-- **Yearly PortWatch volumes.** The weekly job has not run on GitHub with the builder that writes the yearly
-  volumes into the weekly files: the weekly rewriting is proved by simulation only (first run: Wednesday 2
-  December 2026). Between a revision of PortWatch's table, which the weekly job picks up (the passage page's
-  "Calendar years" then shows the revised figure), and the next yearly or full build, the notes and caps of the
-  estimates keep the figure they were built from. If a revision leaves the year of the estimates with fewer than
-  365 days at a passage that has a cap, the yearly build stops and the previous passage file stays until the
-  table is whole again. The data checks discard a weekly update whose yearly block is missing or whose ship
-  types differ from the total by more than 0.5% plus 0.01 Mt. The K9 table of `pipeline/commodities/QA.md` was
-  put back to the tenth release's rows by a script; a full rebuild with the raw downloads has not confirmed it.
+- **Yearly PortWatch volumes.** The weekly job ran on GitHub with the builder that writes the yearly volumes
+  into the weekly files on 3 December 2026 (by hand, then on its schedule), and its files passed the data
+  checks; before that the weekly rewriting was proved by simulation only. Between a revision of PortWatch's
+  table, which the weekly job picks up (the passage page's "Calendar years" then shows the revised figure), and
+  the next yearly or full build, the notes and caps of the estimates keep the figure they were built from. If a
+  revision leaves the year of the estimates with fewer than 365 days at a passage that has a cap, the yearly
+  build stops and the previous passage file stays until the table is whole again. The data checks discard a
+  weekly update whose yearly block is missing or whose ship types differ from the total by more than 0.5% plus
+  0.01 Mt. The K9 table of `pipeline/commodities/QA.md` was put back to the tenth release's rows by a script; a
+  full rebuild with the raw downloads has not confirmed it.
 - The tests of the published alerts and of the freight market digest fail if the job's own alerts or digest step
   failed while the weekly files were committed: the week is then not republished, and an issue says so.
 - On a phone a country name of the largest class can cross the zoom and "Reset view" buttons by a few pixels.
@@ -5577,8 +5626,8 @@ These were needed to finish the work; each is reversible.
   very low (2 calls in a year at Odesa, 3 at Chornomorsk, 5 at Pivdennyi, 23 at Jask, 41 at Kharg Island):
   PortWatch says that ships can switch their transponder off, and the atlas cannot tell that cause from a narrow
   port boundary or from little traffic. Revisions that PortWatch makes to weeks older than the
-  year the job reads again are not seen (a port can be read again in full by hand). The weekly step has not run on
-  GitHub yet (first run: Wednesday 2 December 2026); the freshness table shows the source from that run on.
+  year the job reads again are not seen (a port can be read again in full by hand). The weekly step ran on GitHub
+  on 3 December 2026 (by hand, then on its schedule), green, and the freshness table shows the source.
 - The weekly PortWatch job still reads its whole chokepoint table again every four weeks (about 41 requests, 8 to
   14 seconds apart): reading it again in slices, a part each week, fits the owner's rule of small pieces better
   and is planned with the port traffic series.
@@ -5954,7 +6003,8 @@ These were needed to finish the work; each is reversible.
   each flow until the spring and, if the Bureau also posts the year before again in June (an assumption, not an observation), 12
   to 17 after it. For those months the page prints "figures of the file read on <date>", which stays true. At the speed measured
   on one machine (2 MB per second) four files of a flow take 11 to 17 of the 30 minutes the step may read; the speed of a GitHub
-  machine is not known, and the step has not run on one: it was tried on copies of the tree in the states a run can leave.
+  machine is not known: the step ran on one for the first time on 4 December 2026, started by hand, and had no file of the
+  Bureau to download.
 - **The base year of the Census Bureau is the one its file of December 2024 gave when it was read.** It is the revised one only if
   that file was posted again after the Bureau's annual revision; the months of the year after it are first releases until the
   next revision, so the change of the last twelve months against the base year can include the effect of a revision: it is a
@@ -5975,7 +6025,8 @@ These were needed to finish the work; each is reversible.
   checks accept that and the rebuild check does not, and a commit made in that window would fail the rebuild check until the
   next monthly run builds again (the failure recorded for `build-customs-monthly` makes it build, and the build removes a
   leftover temporary file). Every file is whole in either case. The sequence of signals that a GitHub runner sends is an
-  assumption, stated as one in the code and in `docs/UPDATING.md`; the step has not run on a runner.
+  assumption, stated as one in the code and in `docs/UPDATING.md`; the step has run on a runner once (4 December 2026), to its
+  end, so the assumption was not put to the test.
 - **The table of import codes** (`pipeline/cache/census_hts.csv`) was not refreshed and lacks four codes of the newest import
   files (1801000010, 1801000090, 7202300060, 7202300090).
 - **On a phone** (under 480 px) the table of the commodity page has no base-year column, hence no double dagger and no
@@ -6015,24 +6066,31 @@ These were needed to finish the work; each is reversible.
 - **A monthly job that has not committed 39 hours 20 minutes after its scheduled start can make the weekly check of a Monday the
   17th call a source late.** The job is scheduled for 22:17 UTC on the 15th, and the two customs sources are on time through the
   15th and the 16th and late from 00:00 UTC of the 17th, which is 25 hours 43 minutes after that start. The weekly check
-  (Mondays, 13:37 UTC) reads the committed status file: on a Monday that is the 17th (the next is 17 May 2027) it comes 39 hours 20
-  minutes after the scheduled start, and if the job has not committed by then, "Data stale: <source>" opens for a source that is
-  being read, and closes at the next weekly check that finds it read. The scheduled jobs of the earlier releases started six and
-  seven hours late, and the documents record delays of hours, not of a day: a start seven hours late and a run to its limit of 285
-  minutes would still commit more than 27 hours before that check. The Mondays that are a 15th or a 16th (15 February and 15
+  (Mondays, 13:37 UTC) reads the committed status file: on a Monday that is the 17th (the next is 17 May 2027) it comes 39 hours
+  20 minutes after the scheduled start, and if the job has not committed by then, "Data stale: <source>" opens for a source that
+  is being read, and closes at the next weekly check that finds it read. The scheduled jobs of the earlier releases started six
+  and seven hours late: a start seven hours late and a run to its limit of 285 minutes would still commit more than 27 hours
+  before that check. In the week of 30 November 2026 the five scheduled runs started 14 hours 35 minutes to 24 hours 53 minutes
+  late, which a run to its limit would still commit before that check. The Mondays that are a 15th or a 16th (15 February and 15
   March 2027, 16 August 2027) come before the day of the lateness. On the page the row would say "A newer month should have been
-  published by now." only if the job started more than 20 hours 58 minutes late with its run counted to the limit, from 00:00 UTC
-  of the 17th until the publication that follows its commit.
+  published by now." only if the job started more than 20 hours 58 minutes late with its run counted to the limit, from 00:00
+  UTC of the 17th until the publication that follows its commit. The latest start of that week passes that bound: as late as
+  that, the job of 15 December 2026 would start at 23:10 UTC on the 16th. A run as long as that of 4 December 2026 (37 minutes
+  from its start to the republished site) would be published at about 23:47, and the row of the Census Bureau (latest month
+  September 2026 on 4 December) would carry the sentence only if the run and its publication took more than 50 minutes, which a
+  run that downloads files of the Bureau may, or if GitHub started the job later still. A later day of lateness, or an earlier
+  reading, is for the next release.
 - **In the bloc's table an origin among the twelve largest that has fewer than three months with a figure leaves its place
   empty.** The rank comes before the rule of three months with a figure, so the table lists fewer than twelve origins and the
   place is not given to the thirteenth. An origin is listed at all only from 1 kt over the whole window (`BLOC_MIN_KT`), and
   the page does not say that smaller origins are left out; the sums count them. Three months first, then the rank, is for a
   later release.
-- **The Python unit suite is expected to take about 17 to 19 minutes on GitHub's machines** where the fourteenth release took 4.
-  The tests of the monthly customs layer rebuild its files many times (the file of the tests of the monthly step alone has 53
-  tests and takes about four minutes), so the checks give the suite 45 minutes and their job 60. The expectation is measured on
-  the machine of the work (a preview of three merged packages took 1,151 seconds there on a loaded machine); the first run on
-  GitHub has not been read. A package of the next release is to bring the suite down.
+- **The Python unit suite takes 21 to 27 minutes on GitHub's machines** (the four runs of 4 December 2026), where that
+  of the fourteenth release took 4. The tests of the monthly customs layer rebuild its files many times (the file of the
+  tests of the monthly step alone has 53 tests and takes about four minutes), so the checks give the suite 45 minutes
+  and their job 60. Before the first run on GitHub the expectation was 17 to 19 minutes, from a measure on the machine
+  of the work (a preview of three merged packages took 1,151 seconds there on a loaded machine). A package of the next
+  release is to bring the suite down.
 
 - **The guard of the monthly step compares with the last commit, not with the tree as the step found it.** When the yearly step
   of the same run has already left monthly files that differ from the last commit (a series that came back shorter, a last month
@@ -6217,7 +6275,9 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
 37. **GitHub's scheduled runs.** Answered by the facts: GitHub started both weekly jobs by itself, six to seven
     hours late (see the tenth release). The temporary workflow that was proposed to find out is no longer needed
     and was never added. Left to him: if he wants the weekly data earlier in the day, the times of the schedules
-    can be moved earlier by the delay seen.
+    can be moved earlier by the delay seen. In the week of 30 November 2026 the five scheduled runs started 14
+    hours 35 minutes to 24 hours 53 minutes late: the delay is not the same from week to week, and moving a time
+    earlier by one week's delay would not fix the hour.
 38. **Names on the map.** (a) Natural Earth's 68 sea names are drawn as published (among them Persian Gulf, Sea
     of Japan, South China Sea, Gulf of Mexico): keep them all, or strike some (one line of a file each)? (b)
     Spain and Norway are in the largest class of names because of the Canary Islands and Svalbard: leave the
@@ -6552,10 +6612,13 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     (site-wide)? Defaults: as built, as built, no. (l) **The Census Bureau's backlog and the first monthly reading.** The Bureau
     posts the files of the year again with each release and a run reads four files of each flow, so the list of months that say
     "figures of the file read on <date>" does not clear; more downloads (six would take 16 to 25 of the 30 minutes and would not
-    clear it either) or a second reading a month are the alternatives. The monthly step has not run on a GitHub machine: its
-    first scheduled run is the 15th that follows the publication, and the speed of a runner is not known. Default: four, one
-    reading a month, and a person reads `customs-comext`, `customs-census` and `build-customs-monthly` in
-    `data/_status/updates.json` after the first run. (m) **The table of import codes.** Refresh `pipeline/cache/census_hts.csv`
+    clear it either) or a second reading a month are the alternatives. The monthly step ran for the first time on a
+    machine of GitHub on 4 December 2026, started by hand: 5 minutes 31 seconds, Eurostat's 60 codes read, and no file
+    of the Bureau newer than those read, so none downloaded. A run that downloads files of the Bureau has not been seen
+    on a machine of GitHub; the first scheduled run is that of 15 December 2026. Default: four, one reading a month, and
+    a person reads `customs-comext`, `customs-census` and `build-customs-monthly` in `data/_status/updates.json` after
+    the first scheduled run, as was done after this one. (m) **The table of import codes.** Refresh
+    `pipeline/cache/census_hts.csv`
     from a current import file once the files of the other months are on disk (it lacks four codes of the newest files)?
     Default: not refreshed. (n) **Reporters whose records hold a zero quantity** are described by kind, not by name, in the
     documents (names go stale with the next reading). Default: by kind. (o) **What the layer leaves out, on purpose.** A CSV of

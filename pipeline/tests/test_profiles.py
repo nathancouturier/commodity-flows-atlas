@@ -360,6 +360,37 @@ class CompaniesAndHubs(unittest.TestCase):
         names = {c["name"] for c in prof("USA")["companies"]}
         self.assertTrue({"Cargill", "ADM", "Mosaic", "MP Materials"} <= names, names)
 
+    def test_the_companies_of_every_profile_are_those_of_the_companies_file(self):
+        """A profile lists the companies whose headquarters are in the country, each with the fields of its first record in
+        data/commodities/companies.json and every commodity it is listed for (the rule of build_profiles.py, written again here);
+        the profile of a country with no company has no such list, not an empty one.
+        The profiles are rebuilt by the monthly job when a yearly source has changed, and by hand: a change of the companies file
+        that no rebuild follows leaves a profile with an older line, or with a line that lacks the year its facts refer to. Found
+        on 4 December 2026 on three profiles (the United States, Israel, Bermuda), not rebuilt since the company figures of the
+        eleventh release."""
+        fields = ("name", "hq", "role", "own", "parent", "sanction", "detail", "s", "y", "url", "read")
+        rank = {"producers": 0, "processors": 1, "traders": 2}
+        found = {}
+        for k, groups in load("commodities/companies.json").items():
+            for role in rank:
+                for co in groups.get(role) or []:
+                    if not co.get("hq"):
+                        continue
+                    key = (co["hq"], co["name"])
+                    if key not in found:
+                        found[key] = ({f: co[f] for f in fields if f in co} | {"k": []}, rank[role], len(found))
+                    if k not in found[key][0]["k"]:
+                        found[key][0]["k"].append(k)
+        expected = {}
+        for (iso, _), (co, _, _) in sorted(found.items(), key=lambda x: (-len(x[1][0]["k"]), x[1][1], x[1][2])):
+            expected.setdefault(iso, []).append(co)
+        have = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(DATA, "countries", "profiles", "*.json")))
+        self.assertGreater(len(have), 200)
+        self.assertGreater(len(expected), 40)
+        stale = [iso for iso in have if prof(iso).get("companies") != expected.get(iso)]
+        self.assertEqual(stale, [], "the companies of these profiles are not those of data/commodities/companies.json: "
+                                    "run pipeline/commodities/build_profiles.py")
+
     def test_hub_is_derived_from_the_atlas_data(self):
         for iso in ("NLD", "SGP", "BEL"):
             p = prof(iso)
