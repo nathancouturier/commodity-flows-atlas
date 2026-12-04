@@ -114,13 +114,13 @@ test('the table of cases of the monthly kinds holds the cases that decided the l
 });
 
 test('monthLate agrees with every case of the table', () => {
-  for (const c of lagCases) assert.equal(monthLate(c.latest, atNoon(c.judged), MONTH_LAG[c.kind]), c.stale, `${c.kind}: latest ${c.latest}, judged ${c.judged}`);
-  // the lag is two months when none is given: the kind `month` as it was
+  for (const c of lagCases) assert.equal(monthLate(c.latest, atNoon(c.judged), c.kind), c.stale, `${c.kind}: latest ${c.latest}, judged ${c.judged}`);
+  // the kind is `month` (a lag of two months) when none is given
   assert.equal(monthLate('2026-10', atNoon('2026-12-16')), true);
   assert.equal(monthLate('2026-10', atNoon('2026-12-14')), false);
 });
 
-test('the rows of the freshness table follow the table of cases: Eurostat is late from the 15th of the fourth month, a monthly price source from the 15th of the second', async () => {
+test('the rows of the freshness table follow the table of cases: Eurostat is late from the 16th of the fourth month, a monthly price source from the 15th of the second', async () => {
   for (const [key, kind] of [['wb-pink', 'month'], ['customs-comext', 'month-lag4'], ['customs-census', 'month-lag3']]) {
     const cases = lagCases.filter((c) => c.kind === kind);
     assert.ok(cases.length >= 3, kind);

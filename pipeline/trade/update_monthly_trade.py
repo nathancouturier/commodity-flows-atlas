@@ -27,22 +27,35 @@ In this order
      once READ_MINUTES have passed since the step began. A file that fails a check keeps the rows it had; the host is stopped for the run
      by an answer of 403 or 429, by a robots file that disallows the path, or by three files in a row that were refused.
   4. ``build-customs-monthly`` begins. The builder runs only when a cache changed or when its last run failed: the files of
-     data/freight/lanes-monthly and pipeline/cache/monthly_trade_checks.json are copied aside, build_lanes_monthly.py runs, then
-     web/scripts/validate-freight.mjs. When either fails (or the builder passes its time), the copies are put back and so are the four
-     cache files (the rows and the meta of each of the two caches), each to the bytes it had before the step wrote it, through a temporary file
-     and os.replace: the tree after a failed build is, byte for byte, the tree before the step, the status files apart, and the rebuild check of the
-     repository passes on it. The same happens when the step is stopped by a signal (main turns SIGTERM and SIGINT into an exception, which run()
-     answers by putting the four files back). The statuses then say what the tree holds: ``customs-comext`` and ``customs-census``, whose reading was
+     data/freight/lanes-monthly and pipeline/cache/monthly_trade_checks.json are copied aside (in memory), then build_lanes_monthly.py runs, then
+     web/scripts/validate-freight.mjs, then web/scripts/guard-data.mjs on data/freight/lanes-monthly, the before-and-after guard of the finish action
+     on the files of this step alone, with the same DATA_GUARD (the workflow gives the step and the finish step the same setting, so that "accept
+     large moves" reaches both). When any of them fails (or passes its time), the copies are put back one file at a time, each through a temporary
+     file and os.replace, the index last, and so are the four cache files (the rows and the meta of each of the two caches), each to the bytes it
+     had before the step wrote it: the tree after a failed build is, byte for byte, the tree before the step, the status files apart, and the
+     rebuild check of the repository passes on it. The builder writes each of its files the same way (build_lanes_monthly.write: a temporary file
+     whose name does not end in .json, then os.replace, the index after the files it names, a temporary file of an earlier run removed), so that a
+     stop at any point leaves every .json file whole. The same happens when the step is stopped by a signal: main turns the first SIGTERM or SIGINT
+     into KeyboardInterrupt, which build() answers by putting the monthly files back and run() by putting the four cache files back (and the monthly
+     files again, which finishes a put-back that a stop interrupted); a later signal does nothing, so that it cannot cut a put-back short; a stop
+     while the files are being copied aside leaves the tree as it is, since nothing was changed yet.
+     After a failed build the statuses say what the tree holds: ``customs-comext`` and ``customs-census``, whose reading was
      set aside, are recorded as sources that answered (no failure of their own, so no issue "failing" opens on their account), with the end of the
      data of the cache that is in the tree and ``set_aside`` (the date of the reading) in their state; the failure of ``build-customs-monthly``
-     says that the new reading is set aside and opens its issue at once. The next run reads again and builds again. The records of the two
+     names the first error of the command that refused (the validator and the guard list their findings first, and print a warning only after
+     them) and says that the new reading is set aside, and opens its issue at once. The next run reads again and builds again. The records of the two
      readings are made after the build, so that they never say more than the tree holds. A group that a later reading puts outside the band of
      the comparison with the yearly flows is not a failure: the builder gives it the general statement (monthly_codes.general_reason), and the
      note of the success of ``build-customs-monthly`` (and ``state.unnamed``) names the groups that carry it. A Census cache that holds an export file read
      before domestic exports were told apart (its meta has no ``domestic``) gives no series of the United States' exports (the builder says so in the
      comparison file); the note then names the files, and ``state.not_domestic`` lists them. The step therefore never leaves a file that the data
      checks of the finish action would refuse, and never a cache that the monthly files were not built from: a refusal there discards every path
-     the job owns (the update of the other sources of the run with it), and this step validates its own output first to keep that from happening.
+     the job owns (the update of the other sources of the run with it), and this step validates its own output, and runs the guard on it, first to keep
+     that from happening. A SIGKILL cannot be caught: what it can leave is a put-back or a write that was cut off. Every file is then whole, but the
+     monthly folder can hold groups of the new reading and groups of the old one beside the new caches, and a temporary file of the builder; the data
+     checks of the finish action accept that (and the finish action commits the folder), the rebuild check of the repository does not, until the next
+     monthly run builds again (the failure recorded for ``build-customs-monthly`` makes it build) and removes the temporary file. The finish action
+     records the sources the step began and did not end (``customs-comext``, ``customs-census`` and ``build-customs-monthly``) as failed ("interrupted").
 
 The step is stopped by its own limit of the workflow (STEP_MINUTES) if it hangs; the sources it began and did not record are then recorded as
 failed by the finish action ("interrupted"). Nothing is written to data/_status by --dry-run or --from-file. No file of raw/ is read or written.
@@ -54,7 +67,6 @@ import shutil
 import signal
 import subprocess
 import sys
-import tempfile
 import time
 import traceback
 
@@ -91,6 +103,7 @@ class Paths:
         self.data = os.path.join(root, "data")
         self.builder = os.path.join(root, "pipeline", "freight", "build_lanes_monthly.py")
         self.validator = os.path.join(root, "web", "scripts", "validate-freight.mjs")
+        self.guard = os.path.join(root, "web", "scripts", "guard-data.mjs")
 
 
 # ------------------------------------------------------------------------------------------------------------------ the plan
@@ -236,6 +249,57 @@ def put_back(paths, kept):
     return written
 
 
+def snapshot_monthly(paths):
+    """(files, checks) before the builder runs: {name: bytes} of every file of the folder of the monthly files (None when there is no folder; a
+    temporary file of a run that was killed is not one of them) and the bytes of the comparison file (None when there is none). Held in memory and
+    complete or not returned: a stop while it is taken has changed nothing yet, so there is nothing to put back."""
+    files = None
+    if os.path.isdir(paths.out):
+        files = {}
+        for name in sorted(os.listdir(paths.out)):
+            if name.endswith(".tmp") or not os.path.isfile(os.path.join(paths.out, name)):
+                continue
+            with open(os.path.join(paths.out, name), "rb") as f:
+                files[name] = f.read()
+    return files, slurp(paths.checks)
+
+
+def replace_whole(path, data):
+    """Give ``path`` the bytes ``data`` through a temporary file of the same folder and os.replace: the file is the earlier one or the new one."""
+    tmp = path + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
+
+
+def put_back_monthly(paths, kept):
+    """Give the folder of the monthly files and the comparison file the bytes of ``kept`` (snapshot_monthly), one file at a time, each through a
+    temporary file and os.replace (the index last), and then remove what ``kept`` does not hold (a file the builder added, a temporary file). A stop
+    at any point leaves every file whole and the folder never empty; a file that already has its bytes is not touched, so that a second call finishes
+    what a stopped one began."""
+    files, checks = kept
+    if files is None:
+        if os.path.isdir(paths.out):
+            for name in os.listdir(paths.out):
+                os.remove(os.path.join(paths.out, name))
+            os.rmdir(paths.out)
+    else:
+        os.makedirs(paths.out, exist_ok=True)
+        for name in sorted(files, key=lambda n: n == "index.json"):
+            if slurp(os.path.join(paths.out, name)) != files[name]:
+                replace_whole(os.path.join(paths.out, name), files[name])
+        for name in os.listdir(paths.out):
+            if name not in files:
+                os.remove(os.path.join(paths.out, name))
+    if slurp(paths.checks) != checks:
+        if checks is None:
+            os.remove(paths.checks)
+        else:
+            replace_whole(paths.checks, checks)
+    if os.path.exists(paths.checks + ".tmp"):
+        os.remove(paths.checks + ".tmp")
+
+
 def census_to(cache):
     """The latest month of the Census source: the one both flows have reached (a flow that lags holds the source back)."""
     return min((max(cache.months(f)) for f in ("X", "M") if cache.months(f)), default=None)
@@ -317,10 +381,12 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
 
 # ------------------------------------------------------------------------------------------------------------------ the build
 def commands(paths):
-    """[(label, argv)]: the builder, then the validator of the files it wrote."""
+    """[(label, argv)]: the builder, the validator of the files it wrote, then the before-and-after guard of the finish action on the folder of those
+    files alone (the files of the other steps of the job are not held against this one)."""
     node = shutil.which("node") or "node"
     return [("build_lanes_monthly.py", [sys.executable, paths.builder, "--root", paths.root]),
-            ("validate-freight.mjs", [node, paths.validator, paths.data])]
+            ("validate-freight.mjs", [node, paths.validator, paths.data]),
+            ("guard-data.mjs", [node, paths.guard, os.path.relpath(paths.out, paths.root)])]
 
 
 def unnamed_groups(paths):
@@ -344,45 +410,32 @@ def not_domestic_files(paths):
 
 
 def build(paths, cmds=None, timeout=COMMAND_SECONDS):
-    """Rebuild the monthly files from the cache and validate them. (True, "") on success; on any failure the files and the comparison file of
-    before are put back and (False, why) comes back."""
-    backup = tempfile.mkdtemp(prefix="customs-monthly-")
-    kept_out = os.path.join(backup, "lanes-monthly")
-    kept_checks = os.path.join(backup, "monthly_trade_checks.json")
-    had_out, had_checks = os.path.isdir(paths.out), os.path.exists(paths.checks)
+    """Rebuild the monthly files from the cache and validate them, then judge them with the guard. (True, "") on success. On any other exit the files
+    and the comparison file of before are put back (put_back_monthly): (False, why) comes back for a failure, and an exit that is not an error of the
+    step (a signal, which main turns into KeyboardInterrupt) goes on to run() once the files are back. A stop while the files are being copied aside
+    leaves the tree as it is: nothing was changed yet."""
+    kept = snapshot_monthly(paths)
     try:
-        if had_out:
-            shutil.copytree(paths.out, kept_out)
-        if had_checks:
-            shutil.copy2(paths.checks, kept_checks)
-        try:
-            for label, argv in cmds or commands(paths):
-                try:
-                    r = subprocess.run(argv, cwd=paths.root, capture_output=True, text=True, timeout=timeout)
-                except subprocess.TimeoutExpired:
-                    raise RuntimeError(f"{label} timed out after {timeout} s")
-                except OSError as e:
-                    raise RuntimeError(f"{label} could not run: {e.__class__.__name__}")
-                if r.returncode != 0:
-                    lines = r.stderr.strip().splitlines() or r.stdout.strip().splitlines() or ["?"]
-                    # the validator lists its findings first and counts them last; a Python script ends with the line of its error
-                    raise RuntimeError(f"{label} exit {r.returncode}: {lines[0] if label.endswith('.mjs') else lines[-1]}")
-                print(f"  {label}: " + ((r.stdout.strip().splitlines() or ["ok"])[-1]))
-        except Exception as e:  # noqa: BLE001
-            if not isinstance(e, RuntimeError):
-                traceback.print_exc()
-            if os.path.isdir(paths.out):
-                shutil.rmtree(paths.out)
-            if had_out:
-                shutil.copytree(kept_out, paths.out)
-            if had_checks:
-                shutil.copy2(kept_checks, paths.checks)
-            elif os.path.exists(paths.checks):
-                os.remove(paths.checks)
-            return False, short(str(e) or e.__class__.__name__, 180)
-        return True, ""
-    finally:
-        shutil.rmtree(backup, ignore_errors=True)
+        for label, argv in cmds or commands(paths):
+            try:
+                r = subprocess.run(argv, cwd=paths.root, capture_output=True, text=True, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                raise RuntimeError(f"{label} timed out after {timeout} s")
+            except OSError as e:
+                raise RuntimeError(f"{label} could not run: {e.__class__.__name__}")
+            if r.returncode != 0:
+                lines = r.stderr.strip().splitlines() or r.stdout.strip().splitlines() or ["?"]
+                # a script in node lists its findings first and counts them last; a Python script ends with the line of its error
+                raise RuntimeError(f"{label} exit {r.returncode}: {lines[0] if label.endswith('.mjs') else lines[-1]}")
+            print(f"  {label}: " + ((r.stdout.strip().splitlines() or ["ok"])[-1]))
+    except BaseException as e:  # noqa: BLE001
+        if isinstance(e, Exception) and not isinstance(e, RuntimeError):
+            traceback.print_exc()
+        put_back_monthly(paths, kept)
+        if not isinstance(e, Exception):
+            raise
+        return False, short(str(e) or e.__class__.__name__, 180)
+    return True, ""
 
 
 # ------------------------------------------------------------------------------------------------------------------ the step
@@ -417,17 +470,21 @@ def cleared(source):
 
 def run(paths=None, **kw):
     """The step; ``kw`` are the arguments of ``_run``. A signal that ends the step (the limit of the workflow) or any exit that is not an error
-    of the step puts the four cache files back to what they were before it wrote them, so that the tree is never left with a cache that the
-    monthly files were not built from."""
+    of the step puts the monthly files, the comparison file and the four cache files back to what they were before the step touched them, so that the
+    tree is never left with a cache that the monthly files were not built from, nor monthly files that were built from a cache that is gone. The
+    monthly files go back first: build() has done it already for a stop in the build, and this call finishes what a stop in that put-back began and
+    covers a stop after the build."""
     paths = paths or Paths()
     kept = snapshot(paths)
+    kept_monthly = snapshot_monthly(paths)
     try:
         return _run(paths, kept, **kw)
     except BaseException:
-        try:
-            put_back(paths, kept)
-        except OSError:
-            traceback.print_exc()
+        for put in (lambda: put_back_monthly(paths, kept_monthly), lambda: put_back(paths, kept)):
+            try:
+                put()
+            except OSError:
+                traceback.print_exc()
         raise
 
 
@@ -558,9 +615,20 @@ def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=
     return res
 
 
+signalled = False   # a signal has already ended the step: the put-backs that follow must not be cut short by the next one
+
+
 def stop_on_signal(signum, frame):
-    """The handler of SIGTERM and SIGINT (the signals with which a runner stops a step that passes its limit): it ends the step with an exception,
-    so that run() puts the four cache files back before the process goes. A SIGKILL cannot be caught."""
+    """The handler of SIGTERM and SIGINT (the signals with which a runner stops a step that passes its limit): the first one ends the step with an
+    exception, so that build() and run() put the monthly files and the four cache files back before the process goes. A later one does nothing: the
+    step is ending, and a signal that arrived in the middle of a put-back would leave it half done. It cannot hide a stop that is needed: a builder, a
+    validator or a guard that hangs is ended by COMMAND_SECONDS, a reading by READ_MINUTES, and a put-back waits on nothing (it is local files, one at
+    a time, each whole). Atlas assumption: the runner stops a step with SIGINT, then SIGTERM a few seconds later, then kills it; a SIGKILL cannot be
+    caught, and the files it can leave are those of a put-back or of a write that was cut off (docs/UPDATING.md)."""
+    global signalled
+    if signalled:
+        return
+    signalled = True
     raise KeyboardInterrupt(f"signal {signum}")
 
 
@@ -577,6 +645,8 @@ def main(argv=None, **run_kw):
             print("\n".join(census_plan_text(run_kw.get("paths") or Paths())))
             return 0
         run_kw.setdefault("with_census", True)
+        global signalled
+        signalled = False
         try:
             old = {n: signal.signal(n, stop_on_signal) for n in (signal.SIGTERM, signal.SIGINT)}
         except ValueError:  # not the main thread: the defaults stay

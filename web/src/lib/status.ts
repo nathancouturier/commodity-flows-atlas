@@ -107,9 +107,9 @@ const TRACKED: Tracked[] = [
   { key: 'eia-intl', sources: ['eia-intl'], kind: 'publisher-update', maxAge: MONTHLY },
   { key: 'faostat-wna', sources: ['faostat', 'wna'], kind: 'none', maxAge: 80 + MONTHLY },
   // Eurostat publishes a month about 46 days after it ends and the job reads on the 15th: month M is on the site from the run of the 15th of M+2
-  // or M+3, so the row is late only from the 15th of M+4
+  // or M+3, so the row is late only from the 16th of M+4 (the 15th is the day of the reading)
   { key: 'customs-comext', sources: ['eurostat-comext'], kind: 'month-lag4', maxAge: MONTHLY },
-  // the US Census Bureau posts a month about 35 days after it ends: late only from the 15th of M+3
+  // the US Census Bureau posts a month about 35 days after it ends: late only from the 16th of M+3
   { key: 'customs-census', sources: ['census-trade-monthly'], kind: 'month-lag3', maxAge: MONTHLY },
 ];
 
@@ -136,12 +136,19 @@ function ageDays(iso: string, now: number): number {
 /** The months after the latest one, to the 15th, that a monthly series may wait before it is late. */
 export const MONTH_LAG: Partial<Record<Kind, number>> = { month: 2, 'month-lag3': 3, 'month-lag4': 4 };
 
-/** A monthly series ending in month M is late once month M+1 should have been published (mid-month M+2), or, for a source read a month
- *  late by design, once the 15th of M+``lag`` has passed. */
-export function monthLate(ym: string, now: number, lag = 2): boolean {
+/** The kinds of the sources that the annual job reads on the evening of the 15th (22:17 UTC; GitHub may start it hours late): such a source is on time
+ *  through that whole day and late from 00:00 UTC of the 16th. A check on the 16th still comes after the reading unless the job started later than the
+ *  check. Mirrored by READ_ON_THE_15TH in pipeline/common/staleness.py. */
+const READ_ON_THE_15TH: Kind[] = ['month-lag3', 'month-lag4'];
+
+/** A monthly series of ``kind`` ending in month M is late once month M+1 should have been published (the kind `month`, read every week: from the 15th
+ *  of M+2), or, for a source that the job reads on the 15th and that is read a month late by design, from the 16th of M+``MONTH_LAG[kind]``. */
+export function monthLate(ym: string, now: number, kind: Kind = 'month'): boolean {
   const m = /^(\d{4})-(\d{2})$/.exec(ym);
-  if (!m) return false;
-  return now > Date.UTC(Number(m[1]), Number(m[2]) - 1 + lag, 15);
+  const lag = MONTH_LAG[kind];
+  if (!m || lag === undefined) return false;
+  const mid = Date.UTC(Number(m[1]), Number(m[2]) - 1 + lag, 15);
+  return READ_ON_THE_15TH.includes(kind) ? now >= mid + DAY_MS : now > mid;
 }
 
 /** End of the data, for the series the status file dates itself (daily and monthly series). */
@@ -203,7 +210,7 @@ function clean(raw: RawStatus, now: number): StatusView {
     } else if (dataTo && t.kind === 'day' && ageDays(dataTo, now) > DAY_LAG) {
       health = 'stale';
       why = `The latest data are more than ${DAY_LAG} days old.`;
-    } else if (dataTo && t.kind in MONTH_LAG && monthLate(dataTo, now, MONTH_LAG[t.kind])) {
+    } else if (dataTo && t.kind in MONTH_LAG && monthLate(dataTo, now, t.kind)) {
       health = 'stale';
       why = 'A newer month should have been published by now.';
     }

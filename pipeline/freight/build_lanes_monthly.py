@@ -1043,16 +1043,34 @@ def dump_checks(head, records, census=None, census_records=(), imports=None, imp
     return "\n".join(lines)
 
 
+TEMP = ".tmp"   # the suffix of a file being written: never ".json", which the validators, the guard and the site read
+
+
+def write_whole(path, text):
+    """Write ``text`` to ``path`` through a temporary file of the same folder and os.replace: the file is always the earlier one or the new one."""
+    tmp = path + TEMP
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
 def write(result, out_dir, checks_path):
+    """Write the group files, then the index (which names them), then the comparison file, then remove the files of groups that are no more. Each file is
+    written whole, so that a run killed at any point leaves every .json file whole. A temporary file left by an earlier run that was killed is removed
+    first."""
     os.makedirs(out_dir, exist_ok=True)
+    files = result["files"]
     for name in os.listdir(out_dir):
-        if name.endswith(".json") and name not in result["files"]:
+        if name.endswith(TEMP):
             os.remove(os.path.join(out_dir, name))
-    for name, text in result["files"].items():
-        with open(os.path.join(out_dir, name), "w", encoding="utf-8", newline="") as f:
-            f.write(text)
-    with open(checks_path, "w", encoding="utf-8", newline="") as f:
-        f.write(result["checks"])
+    if os.path.exists(checks_path + TEMP):
+        os.remove(checks_path + TEMP)
+    for name in sorted(files, key=lambda n: n == "index.json"):
+        write_whole(os.path.join(out_dir, name), files[name])
+    write_whole(checks_path, result["checks"])
+    for name in os.listdir(out_dir):
+        if name.endswith(".json") and name not in files:
+            os.remove(os.path.join(out_dir, name))
 
 
 def same(a, b):
