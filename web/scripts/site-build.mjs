@@ -35,10 +35,11 @@ export const INTRO_WHILE_LOADING = false;
 export const MARKER = '<!--static-intro-->';
 
 /** The custom properties of `tokens.css` the block uses: page background, the two inks, the link colour (the one `a` takes in the app). */
-export const TOKEN_NAMES = ['--ocean-0', '--ink-0', '--ink-1', '--accent'];
+export const TOKEN_NAMES = ['--land-0', '--ink-0', '--ink-1', '--accent'];
 
-// the system stack only: the block asks for no web font
+// the system stacks only: the block asks for no web font
 const FONT = "system-ui,-apple-system,'Segoe UI',sans-serif";
+const SERIF = "'Iowan Old Style','Palatino Linotype',Georgia,serif";
 
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 const decode = (s) => s.replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => ENTITIES[m]);
@@ -131,7 +132,7 @@ export function introStyle(tokens) {
   return [
     `#intro{box-sizing:border-box;padding:32px 24px 48px;color:${ink0};font-family:${FONT};font-size:15px;line-height:1.5}`,
     '#intro>*{max-width:44rem;margin-left:auto;margin-right:auto}',
-    '#intro h1{margin-top:0;margin-bottom:12px;font-size:26px;line-height:1.2;font-weight:600}',
+    `#intro h1{margin-top:0;margin-bottom:12px;font-family:${SERIF};font-size:26px;line-height:1.2;font-weight:600}`,
     '#intro p{margin-top:0;margin-bottom:12px}',
     `#intro>p:nth-of-type(2){color:${ink1}}`,
     `#intro h2{margin:20px auto 6px;font-size:14px;font-weight:600;color:${ink1}}`,
@@ -144,7 +145,7 @@ export function introStyle(tokens) {
 
 /** What goes in the head: the style of the form. */
 export function introHead({ tokens, whileLoading }) {
-  const bg = tokens['--ocean-0'];
+  const bg = tokens['--land-0'];
   const ink0 = tokens['--ink-0'];
   if (whileLoading) {
     return (

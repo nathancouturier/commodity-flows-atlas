@@ -21,6 +21,9 @@ export const BUDGET = {
   // fifth, rounded up to 100 kB: 700 kB. What a visitor waits for at the start is guarded by the first-view measures, not by this total.
   otherJs: 700 * KB,
   css: 220 * KB,
+  // The font files of dist/assets (Inter Tight and Source Serif 4, `woff2`; a browser fetches the Latin subsets, about 96 kB, and the other subsets only
+  // for a character the first does not hold). Measured at the build of release 17: 404 kB; the budget is that plus a fifth, rounded up to 100 kB.
+  fonts: 500 * KB,
   // Package NC3 (audit A-010, the metal bulks that were missing: ferrous scrap, chromium, ferro-alloys, pig iron and direct-reduced iron, coke,
   // molybdenum, graphite) took the data folder from 31,715 kB to 34,657 kB (+2,942 kB) and the largest file, the chokepoint lanes, from 1,634 kB
   // to 1,797 kB (+163 kB). The budgets rose by what the pages need and a fifth of room: 32,000 to 35,600 kB and 1,700 to 1,900 kB.
@@ -85,6 +88,7 @@ export function measure(dist) {
     mapChunk: Math.max(0, ...map.map((f) => f.size)),
     otherJs: js.filter((f) => !map.includes(f)).reduce((a, f) => a + f.size, 0),
     css: assets.filter((f) => f.p.endsWith('.css')).reduce((a, f) => a + f.size, 0),
+    fonts: assets.filter((f) => /\.woff2?$/.test(f.p)).reduce((a, f) => a + f.size, 0),
     dataFile: largest.size,
     data: data.reduce((a, f) => a + f.size, 0),
     glyphs: glyphs.reduce((a, f) => a + f.size, 0),

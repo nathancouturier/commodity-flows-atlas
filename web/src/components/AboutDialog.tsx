@@ -526,7 +526,7 @@ const THIRD_PARTY: { name: string; url: string; licence: string; holder: string 
   { name: 'uPlot', url: 'https://github.com/leeoniya/uPlot', licence: 'MIT', holder: 'Leon Sorokin' },
   { name: 'topojson-client', url: 'https://github.com/topojson/topojson-client', licence: 'ISC', holder: 'Michael Bostock' },
   { name: 'Inter Tight (font)', url: 'https://github.com/rsms/inter-tight', licence: 'SIL Open Font License 1.1', holder: 'The Inter Project Authors' },
-  { name: 'IBM Plex Mono (font)', url: 'https://github.com/IBM/plex', licence: 'SIL Open Font License 1.1', holder: 'IBM Corp.' },
+  { name: 'Source Serif 4 (font)', url: 'https://github.com/adobe-fonts/source-serif', licence: 'SIL Open Font License 1.1', holder: 'Adobe Systems Incorporated' },
 ];
 
 function NoticesTabView() {

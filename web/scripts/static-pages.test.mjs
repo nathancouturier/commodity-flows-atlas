@@ -403,7 +403,11 @@ test('the template tells the visitor nothing to do: its fixed text holds none of
 test('the stylesheet reads its colours from tokens.css, holds no typed colour, no import and no outside address, and stays small', () => {
   const css = built.files.get('pages.css');
   const tokens = readTokens(site.css, PAGE_TOKENS);
-  for (const name of ['--ocean-0', '--ink-0', '--ink-1', '--accent']) assert.ok(css.includes(tokens[name]), `${name} is in the stylesheet`);
+  for (const name of ['--land-0', '--ink-0', '--ink-1', '--accent']) assert.ok(css.includes(tokens[name]), `${name} is in the stylesheet`);
+  assert.ok(css.includes(tokens['--chokepoint-ink']) && css.includes(tokens['--alert-ink']), 'the passage kicker and the alert rule take the ink variants');
+  assert.ok(css.includes('color-scheme:light') && !css.includes('dark'), 'the pages are light');
+  assert.ok(/h1\{[^}]*font-family:'Iowan Old Style'/.test(css), 'the titles take the system serif stack');
+  assert.ok(!/Source Serif|Inter|Plex/.test(css), 'no web-font name in the sheet');
   assert.ok(css.length > 1000 && css.length < 4000, `pages.css is ${css.length} bytes`);
   assert.ok(!/@import|url\(|https?:/.test(css));
   const src = fs.readFileSync(path.join(here, 'pages.mjs'), 'utf8');

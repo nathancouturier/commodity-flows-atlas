@@ -626,7 +626,7 @@ builder itself stops on a character above U+00FF (one range file, `0-255`; a sec
 data (a name rewritten without the last use of an accented letter): its message names the character, and the way out is the same run of the builder, which
 needs the font. A run changes no byte if nothing changed, and
 `glyphs.test.mjs` compares the tracked file with a run to a temporary folder wherever `raw/fonts/Inter-Medium.otf` exists. The size budget of the glyph files
-(`glyphs` in `web/scripts/check-size.mjs`) is checked on the built site. Nothing is scheduled and no workflow runs the builder.
+(`glyphs` in `web/scripts/check-size.mjs`) is checked on the built site. The font files of `dist/assets` have a budget of their own (`fonts`). Nothing is scheduled and no workflow runs the builder.
 
 `pipeline/geo/build_glyphs.mjs` imports `fontkit` and `pbf` from `web/node_modules`; they are not dependencies of the atlas but of `mapshaper` and of
 `maplibre-gl`. If an upgrade drops one the builder fails when run by hand and nothing else does; writing the protocol buffer without `pbf` is about fifteen lines.

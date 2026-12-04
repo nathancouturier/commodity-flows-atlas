@@ -52,6 +52,20 @@ assert.ok(BUDGET.glyphs > 0, 'the glyphs budget exists');
   assert.deepEqual(problems, []);
 }
 
+// the font files of dist/assets have a budget of their own: the sum of the .woff and .woff2 files
+assert.ok(BUDGET.fonts > 0, 'the fonts budget exists');
+assert.equal(BUDGET.fonts % (100 * 1000), 0, 'the fonts budget is a multiple of 100 kB');
+{
+  const { m, problems } = measure(dist('fonts-ok', { 'assets/x.js': 10, 'assets/a.woff2': 300000, 'assets/b.woff': 1000 }));
+  assert.equal(m.fonts, 301000, 'every .woff and .woff2 file of assets/ is summed');
+  assert.deepEqual(problems, []);
+}
+{
+  const { problems } = measure(dist('fonts-over', { 'assets/x.js': 10, 'assets/a.woff2': BUDGET.fonts + 1 }));
+  assert.equal(problems.length, 1, problems.join('; '));
+  assert.match(problems[0], /^fonts: /);
+}
+
 // the static pages: the sum of every .html file other than the root index.html and 404.html, plus pages.css; the largest of those files on its own line
 assert.ok(BUDGET.pages > 0 && BUDGET.pageFile > 0 && BUDGET.pageFile < BUDGET.pages, 'the two page budgets exist');
 // set from a build plus a fifth, rounded up to 100 kB for the total and to 10 kB for one page (the reason is written beside them)

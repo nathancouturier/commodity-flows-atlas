@@ -25,6 +25,7 @@ import {
   siteName,
 } from './site-build.mjs';
 import { INTRO } from '../src/lib/intro.ts';
+import { contrast } from './cvd.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.resolve(here, rel), 'utf8');
@@ -87,7 +88,12 @@ test('the default form: the head makes the page readable with scripts off, with 
   assert.ok(/font-family:system-ui/.test(s) && !/Inter|IBM Plex/.test(s), 'the system font stack');
   assert.ok(/html body\{[^}]*font-family:system-ui/.test(s), 'the body too: the app\'s own stack would make the browser fetch its web font');
   for (const n of TOKEN_NAMES) assert.ok(s.includes(tokens[n]), `the style holds the value of ${n}`);
-  assert.equal(tokens['--accent'], readTokens(css, ['--freight'])['--freight'], 'the link colour is the one the app takes (accent = freight)');
+  // the accent is its own colour since release 17 (the freight colour is the lane colour of the map): the block is judged on its ground, not against the freight
+  assert.ok(contrast(tokens['--accent'], tokens['--land-0']) >= 4.5, 'the link colour reaches 4.5:1 on the ground of the intro block');
+  assert.ok(contrast(tokens['--ink-0'], tokens['--land-0']) >= 4.5, 'the text colour reaches 4.5:1 on the ground of the intro block');
+  assert.ok(contrast(tokens['--ink-1'], tokens['--land-0']) >= 4.5, 'the second ink reaches 4.5:1 on the ground of the intro block');
+  assert.ok(/#intro h1\{[^}]*font-family:'Iowan Old Style'/.test(s), 'the title takes the system serif stack');
+  assert.ok(!/Source Serif/.test(s), 'the block names no web font');
   assert.ok(!/animation/.test(s) && !/position:fixed/.test(s), 'the default form draws nothing over the app');
 });
 
@@ -150,7 +156,7 @@ test('the hook never throws: a made page without the marker, an unreadable token
   const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR ?? '/tmp'), 'site-build-'));
   try {
     const noInk = path.join(tmp, 'tokens.css');
-    fs.writeFileSync(noInk, ':root { --ocean-0: #000000; }');
+    fs.writeFileSync(noInk, ':root { --land-0: #000000; }');
     const before = lines.length;
     assert.equal(run(source, { tokensFile: noInk }), source);
     assert.ok(lines.length === before + 1 && /^::warning::static intro: /.test(lines.at(-1)) && /--ink-0/.test(lines.at(-1)), 'a missing token: the page as it was, one warning that names it');
