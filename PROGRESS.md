@@ -140,9 +140,22 @@ The three corrections were read by two further independent checkers, in the code
 none fails; the type check and the build pass, and the size check gives 1054 kB for the map script (budget 1,300), 697
 kB for the other scripts (budget 700), 183 kB of style sheets (budget 220) and 404 kB of fonts (budget 500).
 
-The whole unit suite, the rehearsal of GitHub's checks on a fresh clone and the checks of the published site come after
-this record was written: their results are written in the record of the publication, which is added to this section once
-they have ended.
+**Published on 4 December 2026 at 21:02 UTC** (commit `eb1aea5`; GitHub's checks and deployment green in 25 minutes).
+Before the push the checks that GitHub runs on a commit were rehearsed on a fresh clone that holds that commit alone:
+the TypeScript check, 1,313 web tests (1,312 pass and 1 skipped), the validator of the data, 3,780 unit tests (133
+skipped), the build, the size budget and the validator of the static pages. None fails. In the work tree, which also
+holds the files downloaded from the publishers, the whole unit suite passes (3,780 tests, 18 skipped), and the nine unit
+files and the web files that hold the record to its rules pass as the tree is and with the variables of a machine of
+GitHub. On a served copy of the build of that commit the four browser scripts of a release pass (126 checks), the script
+of the fifteenth release passes (153 checks), and the script of the fourteenth passes 50 of its 52 checks: the two
+others read the page that GitHub serves for a missing address, which the local server does not serve. The script that
+sets nothing but the clock of the page passes on that copy and on the public site (32 checks each time; the About window
+says release 17). On the public site the four scripts pass (126 checks), and so do those of the fourteenth and of the
+fifteenth release (52 and 153 checks), the two checks of the page for a missing address among them. One of the four was
+run twice: a few minutes after the deployment its first run met one answer 503 (service unavailable) of GitHub's server
+for a file of the page, which its check of the console counts as an error (49 of its 50 checks passed); run again alone,
+it passes in full. The list of released route and lane ids was renewed from that commit (the same 168 generated routes
+and 3,792 main lanes of 71 groups).
 
 ## Sixteenth release (4 December 2026): what changed
 
