@@ -280,6 +280,18 @@ class OnTheCommittedFiles(unittest.TestCase):
         self.assertGreater(done, 0)
 
 
+WORDS = {3: "three", 12: "twelve"}   # the counts the document writes as words; a constant that moves to another value fails the tests below
+
+
+def bullet(lead):
+    """A bullet of METHODOLOGY.md from its bold lead to the next bullet, white space folded."""
+    with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
+        text = f.read()
+    start = text.index(lead)
+    end = text.find("\n- **", start + 1)
+    return re.sub(r"\s+", " ", text[start:end if end > 0 else len(text)])
+
+
 class TheDocument(unittest.TestCase):
     def test_the_figure_of_the_methodology_is_the_constant(self):
         with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
@@ -290,15 +302,34 @@ class TheDocument(unittest.TestCase):
         found = re.findall(r"reach ([0-9][0-9.,]*) kt", lead)
         self.assertEqual(found, [str(B.BLOC_MIN_KT)], "the figure of the document is BLOC_MIN_KT")
         self.assertIn("an Atlas assumption", lead)
-        self.assertIn(f"at most {'twelve' if B.BLOC_PARTNERS == 12 else B.BLOC_PARTNERS} origins are listed", lead)
+        self.assertIn(f"at most {WORDS.get(B.BLOC_PARTNERS, B.BLOC_PARTNERS)} origins are listed", lead)
+
+    def test_the_ranking_and_the_series_that_is_not_written_are_said_with_their_constants(self):
+        lead = bullet("- **A figure.** Imports by country of origin: Eurostat")
+        months = WORDS.get(B.MONTHS, B.MONTHS)
+        self.assertIn(f"the ones among them with the largest sum over the {months} months that end with the bloc's latest month", lead)
+        self.assertIn(f"A series with fewer than {WORDS.get(B.MIN_FIGURES, B.MIN_FIGURES)} months with a figure is not written and no other origin takes its place, "
+                      f"so the table can list fewer than {WORDS.get(B.BLOC_PARTNERS, B.BLOC_PARTNERS)} origins while others reach that total", lead)
 
     def test_the_other_place_of_the_document_names_the_rule(self):
-        with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
-            text = f.read()
-        start = text.index("- **The latest month of a reporter.**")
-        end = text.find("\n- **", start + 1)
-        lead = re.sub(r"\s+", " ", text[start:end if end > 0 else len(text)])
-        self.assertIn("the origins of the bloc that reach the least total above are ranked by their sum over the bloc's own window", lead)
+        months = WORDS.get(B.MONTHS, B.MONTHS)
+        lead = bullet("- **The latest month of a reporter.**")
+        self.assertIn(f"the origins of the bloc that reach the least total above are ranked by their sum over the {months} months that end with the bloc's latest month, "
+                      f"the first {WORDS.get(B.BLOC_PARTNERS, B.BLOC_PARTNERS)} being kept (see **A figure**)", lead)
+
+    def test_the_two_bullets_word_the_ranking_alike_and_use_window_for_the_months_of_the_file_only(self):
+        first = bullet("- **A figure.** Imports by country of origin: Eurostat")
+        second = bullet("- **The latest month of a reporter.**")
+        rank = f"over the {WORDS.get(B.MONTHS, B.MONTHS)} months that end with the bloc's latest month"
+        for lead in (first, second):
+            self.assertEqual(lead.count(rank), 1)
+            for words in ("bloc's own window", "window of a sum", "over the last twelve months"):
+                self.assertNotIn(words, lead)
+        # "window" is the months of the file or of a reporter, never a span of twelve months
+        for lead in (first, second):
+            for m in re.finditer(r"\bwindow\b", lead):
+                near = lead[max(0, m.start() - 30): m.end() + 30]
+                self.assertIsNone(re.search(r"\b(twelve|12)\b", near), near)
 
 
 if __name__ == "__main__":
