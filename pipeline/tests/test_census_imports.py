@@ -8,8 +8,10 @@ No test makes a request: the downloader is mocked and the files are built from t
 builder and of the comparison read the tracked files and recompute their expected values here, from the cache and the extract of CEPII BACI, with
 their own code: no month, count or ratio is typed.
 """
+import contextlib
 import copy
 import csv
+import io
 import gzip
 import json
 import os
@@ -969,6 +971,22 @@ class TheStepWhenTheImportsLagByThreeMonths(unittest.TestCase):
         self.assertEqual(max(heads), self.cut)
         self.assertEqual(max(CM.month_of_name(c[1]) for c in host.calls if c[0] == "head" and CM.flow_of_name(c[1]) == "X"), self.latest_x)
         self.assertEqual(set(host.kinds()), {"get_text", "head"})
+
+    def test_the_line_printed_gives_the_count_the_status_entry_records_and_names_its_parts(self):
+        host = self.host()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            res = U.run_census(self.paths, U.Status(True), read="2027-01-15", census=dict(get_text=host.get_text, head=host.head, download=host.download, workdir=self.work))
+        self.assertIsNone(res["error"])
+        line = next(l for l in out.getvalue().splitlines() if l.startswith("customs-census: "))
+        m = re.search(r"(\d+) records \((\d+) export and import rows, (\d+) volume rows\)", line)
+        self.assertTrue(m, line)
+        records, flow_rows, volume_rows = map(int, m.groups())
+        self.assertEqual(records, STATUS.get("customs-census")["records"], "the line and the entry hold the one count")
+        self.assertEqual(records, flow_rows + volume_rows)
+        cache = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
+        self.assertEqual((flow_rows, volume_rows), (len(cache.rows) + len(cache.imports), len(cache.vol)))
+        self.assertGreater(flow_rows, 0)
 
     def test_a_month_of_imports_posted_since_is_downloaded_read_into_the_imports_and_moves_the_latest_month_on(self):
         nxt = B.month_name(self.cut, 1)

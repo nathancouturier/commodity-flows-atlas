@@ -46,10 +46,13 @@ id), run `.venv/bin/python -I pipeline/common/changes.py`, restore `data/_status
 `web/public/changes.atom` with the renaming. `pipeline/tests/test_changes.py` fails while a stored line starts with a name that
 the registry no longer holds.
 
+A source that the digest reads for the first time is not listed as having published: its first reading sets the print that later
+readings are compared with, and it is listed from its next change on.
+
 ## When something fails
 
 Every risky step is `continue-on-error`, so a data job always ends green. A failure is recorded in
-`data/_status/updates.json` (per source: last attempt, last success, consecutive failures, last error) and turns into
+`data/_status/updates.json` (per source: last attempt, last success, consecutive failures, last error, and a `state` with what is specific to the source, such as the `version` of BACI in use and its `available` version) and turns into
 an issue with the label `data-update` when it repeats. The last error is the raw message of the run, for the person who reads the issue: it names scripts
 and files on purpose, the site never copies it, and the test that no published text names a repository path or a code name does not read it:
 
@@ -656,9 +659,11 @@ itself (`--dry-run` prints it, a test ties the figures below to `portwatch_ports
   that was down for weeks leaves the files late and the run asks for more days). A table that gains two or more complete weeks between two
   runs (it ended on a Saturday or earlier at the run before and ends on a Sunday or later now, PortWatch skips a week, or it is the first run
   after the files of the first load) makes the window of a full request more than one page of 1,000 rows, and the run asks for 29 requests;
-  after one missed week 29 to 31, after two 31 to 32, after three 31 to 33. The first scheduled run (Wednesday 2 December 2026, the files
-  ending with the week of 9 to 15 November 2026) asks for 23 requests if the table then ends on or before Saturday 28 November, 29 if it ends
-  on Sunday 29 November or later. When the late files would need more, the ports whose files end earliest are
+  after one missed week 29 to 31, after two 31 to 32, after three 31 to 33. The run set for Wednesday 2 December 2026 (the files then
+  ending with the week of 9 to 15 November 2026) was to ask for 23 requests if the table then ended on or before Saturday 28 November, 29
+  if it ended on Sunday 29 November or later. A run by hand came first, on 3 December at 08:23 UTC, and GitHub started the scheduled one
+  that day at 20:10 UTC: the table that each read ended on Friday 27 November, and each asked for 23 (`state.requests` of the status
+  entry). When the late files would need more, the ports whose files end earliest are
   read first and the others wait for the next run (the run says which); the ports without a file take what is left, each at its pages and one
   request more (the check that a port whose file ends weeks before the others is late in the service), so a run near its bound reads fewer
   than five. 42 is the figure for the pace: at 14 seconds a pause and three seconds an answer, 42 requests fill the 12 minutes after which
@@ -694,12 +699,13 @@ downloader, for the other scripts, does the same for an HTTP 429 with the delay 
 changed: read the run's log, nothing was written); some ports were skipped or "history revised" (PortWatch re-estimated its history: run
 `--full` by hand for the ports it names, below); the folder would pass the size stop; the run used its twelve minutes. The files keep their
 last good version in every case. "Data update discarded by the data checks" after this step means the checks refused a file of the folder
-and, with it, the chokepoint update of the same job: open the output of the checks in the issue. The first scheduled run of the step is the one
-that writes the status entry of the source into `data/_status/updates.json`: until then neither the staleness check nor the About window
-says anything about it, and a first run that fails shows the source in the "Data freshness" table with the badge "Retrying" (never "On time", and not stale), with the note that the last check did not complete; it turns "Check failing" at the third run in a row. What a failed run
+and, with it, the chokepoint update of the same job: open the output of the checks in the issue. The entry of the source in `data/_status/updates.json` was
+written by the scheduled run that GitHub started on 26 November 2026 at 02:11 UTC (it asked for 23 requests and wrote no file). While the
+status file holds no entry of a source, neither the staleness check nor the About window says anything about it, and a first run that fails
+shows the source in the "Data freshness" table with the badge "Retrying" (never "On time", and not stale), with the note that the last check did not complete; it turns "Check failing" at the third run in a row. What a failed run
 records: a failure whenever the status file already holds an entry of the source; while it holds none, the failure is printed and recorded
 nowhere when some port has neither a file nor an entry of `none` (the first load is not finished), and recorded when every port is accounted
-for (the first scheduled runs, retrying until the third). Leave
+for (the first scheduled runs of a source, retrying until the third). Leave
 out of your commits the entry that a sitting by hand writes. "Data stale: portwatch-port-traffic" (Mondays) means no success for more than 16
 days or a latest day of data more than 21 days old.
 

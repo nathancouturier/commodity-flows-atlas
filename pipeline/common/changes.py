@@ -11,7 +11,7 @@ Writes data/_status/changes.json   the latest digest (``weekly``, ``monthly``, `
 
 The three weekly jobs run it after their own step. A run adds one feed entry per kind of news that is new since the previous
 run (daily prices that run to a later day, monthly prices of a later month, PortWatch data to a later day, a source whose
-data or release changed), and writes nothing when nothing is new. Only dates, names and figures leave this script: error
+data or release changed since it was last read), and writes nothing when nothing is new. Only dates, names and figures leave this script: error
 messages of the status file are never copied. Always exits 0: a failure is recorded as source ``build-changes``.
 
     largest price moves of the week   the daily series (EIA spot): last quote against the last quote 7 days or more before it
@@ -21,6 +21,8 @@ messages of the status file are never copied. Always exits 0: a failure is recor
     passages                          the last 7 days of IMF PortWatch against the 28 days before them and the 365 days before
                                       them, the five furthest from either average (passages under MIN_TRAFFIC a day before the last week left out)
     sources                           the sources whose last published data or release differs from the previous run
+                                      (a source read for the first time is not listed: its first reading sets the print that later
+                                      readings are compared with)
 """
 import bisect
 import json
@@ -194,14 +196,20 @@ def fingerprint(entry):
 
 
 def published(updates, registry, seen):
-    """(items, fingerprints): the sources whose fingerprint differs from ``seen`` (empty on the first run: nothing can be told apart)."""
+    """(items, fingerprints): the sources whose fingerprint differs from the one stored in ``seen``.
+
+    A source is reported only when ``seen`` already holds a fingerprint for it and that fingerprint has changed. A source met for the
+    first time (its key is not in ``seen``, or ``seen`` is None because there is no previous file) is not reported: nothing can be told
+    apart yet, and its publisher may have published nothing new. Its fingerprint is returned all the same, so that the next reading is
+    compared with it. The fingerprints returned are those of the sources that the status file holds with a success, and they replace
+    the stored ones: a source that left the status file and comes back is met as for the first time."""
     names = {s["id"]: s["name"] for s in registry}
     prints, items = {}, []
     for key, e in sorted((updates.get("sources") or {}).items()):
         if key.startswith("build-") or not e.get("last_success"):
             continue
         prints[key] = fingerprint(e)
-        if seen is not None and seen.get(key) != prints[key]:
+        if seen is not None and key in seen and seen[key] != prints[key]:
             name = " and ".join(names.get(s, s) for s in SOURCES_OF.get(key, [key]))
             items.append({"id": key, "name": name, "data_to": e.get("data_to"), "t": e["last_success"]})
     return items, prints

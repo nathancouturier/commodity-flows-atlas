@@ -119,7 +119,12 @@ source line under each list says when the pages were read; the year of each fact
    country profile lists the companies whose headquarters are in the country, each with the fields of its first entry
    except `fig` and `parentUrl`, and with the commodities it is listed for. `pipeline/tests/test_profiles.py` fails
    while a profile is behind the companies file.
-6. Do not edit `data/commodities/companies.json` or `data/freight/shipping-companies.json` by hand.
+6. When the entry is the first company of a commodity, or the change removes the last one, run
+   `pipeline/commodities/build_coverage.py`: the block "Companies" of `data/coverage.json` is present when a commodity has at least one
+   company, under any role (a change to a commodity that already has companies leaves the file as it was). If a reason was typed for
+   that block of the page in `pipeline/commodities/coverage_reasons.json`, remove it (the builder warns of a reason that is no longer
+   needed). `pipeline/tests/test_profiles.py` fails while the matrix is behind the companies file.
+7. Do not edit `data/commodities/companies.json` or `data/freight/shipping-companies.json` by hand.
 
 ## Review routine
 

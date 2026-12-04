@@ -362,14 +362,16 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
         else:
             to = census_to(cache)
             n = sum(1 for o in res["outcomes"] if o["status"] == "read")
-            success = dict(records=len(cache.rows) + len(cache.imports) + len(cache.vol), data_to=to, note="updated" if res["changed"] else "unchanged",
+            flow_rows, volume_rows = len(cache.rows) + len(cache.imports), len(cache.vol)
+            records = flow_rows + volume_rows  # the figure the status entry holds and the line prints: one count, in two places
+            success = dict(records=records, data_to=to, note="updated" if res["changed"] else "unchanged",
                            state={"files": len(cache.meta["files"]), "read": n, "stale": len(res["stale"]), "requests": len(res["requests"]),
                                   "read_on": read or FM.today_utc(), **cleared(CENSUS)})
             if defer is None:
                 st.record_success(CENSUS, **success)
             else:
                 defer.append((CENSUS, res["changed"], lambda: st.record_success(CENSUS, **success)))
-            print(f"{CENSUS}: {n} files read, {len(cache.rows) + len(cache.imports)} rows, latest month {to}, " + ("cache written" if res["changed"] else "cache unchanged")
+            print(f"{CENSUS}: {n} files read, {records} records ({flow_rows} export and import rows, {volume_rows} volume rows), latest month {to}, " + ("cache written" if res["changed"] else "cache unchanged")
                   + (f", {len(res['stale'])} files posted again and not read again yet" if res["stale"] else ""))
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
