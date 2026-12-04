@@ -38,7 +38,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     outputs:
       ok: ${{ steps.verdict.outputs.ok }}
       failed: ${{ steps.verdict.outputs.failed }}
@@ -82,7 +82,9 @@ jobs:
       - name: Python unit suite
         id: python
         continue-on-error: ${{ inputs.soft == true }}
-        timeout-minutes: 15
+        # a limit, not the time the suite takes: the tests of the monthly customs layer rebuild its files many times, and a step
+        # stopped at its limit fails the checks whatever the tests would have said
+        timeout-minutes: 45
         env:
           # the tests of the coverage matrix against the data warn instead of failing in the checks of a scheduled update:
           # they do not keep data from being published; a page that lost a block is refused by the data guard, not here
