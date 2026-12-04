@@ -850,6 +850,20 @@ test('a line at rest is opaque: the contrast floors are measured on the colour a
   assert.ok(/'line-opacity': \['get', 'op'\], 'line-width': lineWidth/.test(infraSrc), 'the dashed pipelines too');
 });
 
+test('the selected line has a navy edge at full strength: every line at rest is opaque, so the width alone would not tell it', () => {
+  const fn = controllerSrc.slice(controllerSrc.indexOf('function ensureLineSet'), controllerSrc.indexOf('export function setLineSet'));
+  const at = fn.indexOf('id: `${src}-casing`');
+  const casing = fn.slice(at, fn.indexOf('});', at));
+  assert.ok(at > 0 && casing.includes("'line-color': ['case', isHl, UI.navy, UI.white],"), 'the edge of a line set is navy under the selected line, white under the others');
+  assert.ok(fn.includes("const casingOp: ExpressionSpecification = ['case', isDim, 0, isHl, 1, isHover, 0.75, 0.55];"), 'the edge of the selected line is opaque, and a dimmed line has none');
+  // the edge of the routes fades in between zoom 2 and 3, but not under the selected route (the zoom stays at the top of the expression)
+  assert.ok(casing.includes("['interpolate', ['linear'], ['zoom'], 2, ['case', isHl, 1, ['*', casingOp, 0.2]], 3, casingOp]"), 'the selected route keeps its edge at the world view');
+  const pipesAt = infraSrc.indexOf("id: 'infra-lines-casing'");
+  const pipes = infraSrc.slice(pipesAt, infraSrc.indexOf('});', pipesAt));
+  assert.ok(pipesAt > 0 && pipes.includes("'line-color': ['case', isSel, UI.navy, UI.white],"), 'the selected pipeline has the same edge');
+  assert.ok(pipes.includes("'line-opacity': ['*', ['get', 'op'], ['case', isSel, 1, 0.55]],"), 'at the full strength of the pipeline');
+});
+
 test('the sea lanes and routes are over the icons and the names whichever module added its layers first, and a lane layer added before the icons is raised', () => {
   // the sea names are added at load, before every module; the country names are the names module's own step
   const installCountryNames = (st) => {

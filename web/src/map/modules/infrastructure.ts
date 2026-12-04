@@ -215,8 +215,9 @@ registerLayerModule((m) => {
     filter: ['!', isDash],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': UI.white,
-      'line-opacity': ['*', ['get', 'op'], ['case', isSel, 0.75, 0.55]],
+      // the selected pipeline has a navy edge, as a selected lane or route has (controller.ts)
+      'line-color': ['case', isSel, UI.navy, UI.white],
+      'line-opacity': ['*', ['get', 'op'], ['case', isSel, 1, 0.55]],
       // the width of the solid line plus 3 px (written out: a zoom interpolation cannot sit under an arithmetic node)
       'line-width': [
         'interpolate', ['linear'], ['zoom'],

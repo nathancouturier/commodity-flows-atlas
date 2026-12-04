@@ -3810,7 +3810,9 @@ Nautical: a pale sea, a cream land, navy ink; no dark style and no switch exist.
   style came: they were written for a dark ground, and `CONTRAST_FLOOR` in `colour-screens.test.mjs` was measured again on the
   new ground.
 - **Dash patterns.** The patterns of the map's lines are lengths in multiples of the line width: long dashes for Dry bulk, dash
-  and dot for Tankers, dots for Gas carriers, short dashes far apart for Container. The selected route is solid. Alternative
+  and dot for Tankers, dots for Gas carriers, short dashes far apart for Container. The selected route is solid. A solid line
+  has a white edge, so that two crossing colours stay apart on the sea and on the land; the selected line (a lane, a route or
+  a pipeline) has a navy edge instead, since every line at rest is opaque and the width alone would not tell it. Alternative
   routings, mixed lanes and overland arcs have a pattern of their own, and so do pipelines that are not operating. *Atlas
   convention*: two patterns are told apart when the numbers of their elements differ, or their shares of the drawn length
   differ by at least 0.15, or the longer period is at least 1.5 times the shorter; the module holds the two numbers, and the

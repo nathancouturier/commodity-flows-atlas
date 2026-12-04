@@ -1,4 +1,5 @@
 /** The "Data freshness" tab of the About window, beyond the table of sources: a plain sentence per family of data and the calendar of the updates. */
+import { Fragment } from 'preact';
 import type { Alert } from '../types';
 import { sources } from '../lib/data';
 import { fmtDate, jobOf, nextRun, type Changes, type Freshness, type StatusView } from '../lib/status';
@@ -57,15 +58,30 @@ export function FamilySummary(props: { status: StatusView; vintages: Record<stri
         const runs = rs
           .map((r) => {
             const to = dataTo(r, vintages);
-            return to ? `${to} (${shortSource(r.sources[0]).replace(/\s*\((.*)\)$/, ', $1')})` : null;
+            return to ? { to, src: shortSource(r.sources[0]).replace(/\s*\((.*)\)$/, ', $1') } : null;
           })
-          .filter(Boolean);
+          .filter((x): x is { to: string; src: string } => x !== null);
         const upd = latest(rs.map((r) => r.checked));
         const named = (f.byHand?.ids ?? []).filter((id) => sources.value[id]).map((id) => shortSource(id));
         const byHand = f.byHand && named.length ? `${f.byHand.what} are not customs data: they come from ${named.join(' and ')}, read by hand.` : null;
         return (
           <li key={f.name} data-family={f.name}>
-            <b>{f.name}:</b> {runs.length ? <>run to <span class="num">{runs.join(', ')}</span>.</> : 'no end date recorded.'}{' '}
+            <b>{f.name}:</b>{' '}
+            {runs.length ? (
+              <>
+                run to{' '}
+                {runs.map((x, i) => (
+                  // only the date is a figure: the name of the source is text
+                  <Fragment key={i}>
+                    {i ? ', ' : ''}
+                    <span class="num">{x.to}</span> ({x.src})
+                  </Fragment>
+                ))}
+                .
+              </>
+            ) : (
+              'no end date recorded.'
+            )}{' '}
             {upd ? <>Last successful update <span class="num">{fmtDate(upd)}</span>.</> : rs.some((r) => r.health === 'retrying') ? 'No successful update recorded; the first checks did not complete, retrying.' : 'No successful update recorded.'}
             {byHand && <> {byHand}</>}
           </li>

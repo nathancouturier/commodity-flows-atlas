@@ -13,7 +13,9 @@
 /* the World Port Index block: a label and its figure on one line; a long figure wraps under its own column */
 .wpi-rows { display: grid; grid-template-columns: minmax(0, 8.25rem) minmax(0, 1fr); gap: 3px 12px; margin: 8px 0 0; }
 .wpi-rows dt { margin: 0; font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.5; overflow-wrap: anywhere; }
-.wpi-rows dd { margin: 0; font-family: var(--font-num); font-variant-numeric: lining-nums tabular-nums; font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; }
+/* a row that holds words (the harbour, the pilotage) is text; a row that starts with a figure takes the figure face (.num) */
+.wpi-rows dd { margin: 0; font-family: var(--font-ui); font-variant-numeric: lining-nums tabular-nums; font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; }
+.wpi-rows dd.num { font-family: var(--font-num); }
 /* the "Weekly port traffic" block: the PortWatch port and its sentence above the chart, the sums of the last 52 weeks under it */
 .pt-port { margin: 0 0 4px; font-size: var(--fs-sm); color: var(--ink-0); overflow-wrap: anywhere; }
 .pt-note { margin: 0 0 6px; overflow-wrap: anywhere; }

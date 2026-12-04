@@ -31,7 +31,7 @@ export interface LineFeatureProps {
   /** softer dashed line (overland / pipeline arcs) */
   soft?: boolean;
   dim?: boolean;
-  /** highlighted (selected) line: full opacity, wider line and casing */
+  /** highlighted (selected) line: full opacity, wider line and casing, and the casing is navy */
   hl?: boolean;
   /** drawn dashed (alternative routing); no particles */
   dash?: boolean;
@@ -297,8 +297,9 @@ function ensureLineSet(m: MLMap, key: string) {
   const before = key === 'land' ? landFlowBefore(m) : undefined;
   const add = (spec: LineLayerSpecification) => m.addLayer(spec, before);
   // the casing is a white edge under the line, so that two crossing colours stay apart on the sea and on the land;
-  // freight routes overlap heavily at world zoom: their casing fades in between zoom 2 and 3
-  const casingOp: ExpressionSpecification = ['case', isDim, 0, ['any', isHl, isHover], 0.75, 0.55];
+  // the selected line has a navy edge instead, opaque at every zoom: every other line stays at full strength, and the width
+  // alone did not tell it. Freight routes overlap heavily at world zoom: their casing fades in between zoom 2 and 3
+  const casingOp: ExpressionSpecification = ['case', isDim, 0, isHl, 1, isHover, 0.75, 0.55];
   // a selected line is wider; a hovered one a little (the opacity does not tell it any more: a line at rest is opaque)
   const hlK: ExpressionSpecification = ['case', isHl, 1.3, 1];
   const hoverK: ExpressionSpecification = ['case', isHl, 1.3, isHover, 1.15, 1];
@@ -309,8 +310,8 @@ function ensureLineSet(m: MLMap, key: string) {
     filter: ['!', ['boolean', ['get', 'dash'], false]],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': UI.white,
-      'line-opacity': key === 'routes' ? ['interpolate', ['linear'], ['zoom'], 2, ['*', casingOp, 0.2], 3, casingOp] : casingOp,
+      'line-color': ['case', isHl, UI.navy, UI.white],
+      'line-opacity': key === 'routes' ? ['interpolate', ['linear'], ['zoom'], 2, ['case', isHl, 1, ['*', casingOp, 0.2]], 3, casingOp] : casingOp,
       'line-width': ['*', ['interpolate', ['linear'], ['get', 'w'], 0, 3.8, 1, 7.5], hlK],
       'line-blur': 0.5,
     },
