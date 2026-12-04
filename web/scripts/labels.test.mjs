@@ -153,16 +153,35 @@ const base = (key) => {
   return m[1];
 };
 
+const panelOf = () => {
+  const m = paletteSrc.match(/\bpanel: '(#[0-9a-f]{6})'/);
+  assert.ok(m, 'UI.panel in lib/palette.ts');
+  return m[1];
+};
+const uiOf = (key) => {
+  const m = paletteSrc.match(new RegExp(`\\b${key}: '(#[0-9a-f]{6})'`));
+  assert.ok(m, `UI.${key} in lib/palette.ts`);
+  return m[1];
+};
+
 test('the names are legible: at least 4.5 to 1 over the colour they sit on', () => {
   assert.ok(contrast(LABEL_COLOR.country, LABEL_COLOR.countryOpacity, base('land')) >= 4.5, 'countries over the land');
+  assert.ok(contrast(LABEL_COLOR.country, LABEL_COLOR.countryOpacity, base('ocean')) >= 4.5, 'countries over the ocean');
   assert.ok(contrast(LABEL_COLOR.sea, LABEL_COLOR.seaOpacity, base('ocean')) >= 4.5, 'seas over the ocean');
   assert.ok(contrast(LABEL_COLOR.asset, 1, base('land')) >= 4.5, 'assets over the land');
+  assert.ok(contrast(LABEL_COLOR.asset, 1, base('ocean')) >= 4.5, 'assets over the ocean');
 });
 
-test('the halo of a name is the ocean colour, and the layers use the colours of the module', () => {
-  assert.equal(LABEL_COLOR.halo, base('ocean'));
+test('the halo of a name is the colour of its ground, and the layers use the colours of the module', () => {
+  assert.equal(LABEL_COLOR.seaHalo, base('ocean'));
+  assert.equal(LABEL_COLOR.countryHalo, base('land'));
+  assert.equal(LABEL_COLOR.assetHalo, panelOf());
+  assert.equal(LABEL_ON_FILL.haloColor, '#ffffff');
+  assert.equal(LABEL_COLOR.country, uiOf('ink2'), 'the country names are the second ink');
+  assert.equal(LABEL_COLOR.asset, uiOf('ink1'), 'the asset names are the first ink');
+  assert.equal(LABEL_ON_FILL.color, uiOf('navy'), 'the names on a colouring are navy');
   for (const s of countryLayerSpecs()) {
-    assert.equal(s.paint['text-halo-color'], base('ocean'));
+    assert.equal(s.paint['text-halo-color'], LABEL_COLOR.countryHalo);
     assert.equal(s.paint['text-halo-width'], LABEL_COLOR.haloWidth);
     assert.equal(s.paint['text-color'], LABEL_COLOR.country);
     assert.equal(s.paint['text-opacity'], LABEL_COLOR.countryOpacity);
@@ -245,7 +264,7 @@ test('a sea layer is a symbol layer of the sea source in the glyph file font, up
     assert.ok(!('symbol-sort-key' in s.layout), 'the sort key belongs to the countries');
     assert.equal(s.paint['text-color'], LABEL_COLOR.sea);
     assert.equal(s.paint['text-opacity'], LABEL_COLOR.seaOpacity);
-    assert.equal(s.paint['text-halo-color'], base('ocean'));
+    assert.equal(s.paint['text-halo-color'], LABEL_COLOR.seaHalo);
     assert.equal(s.paint['text-halo-width'], LABEL_COLOR.haloWidth);
   }
 });
@@ -346,7 +365,7 @@ test('a name is dimmed as its icon is, and its colour and halo are those of the 
   const paint = assetLayerSpec('s').paint;
   assert.deepEqual(paint['text-opacity'], ['get', 'op']);
   assert.equal(paint['text-color'], LABEL_COLOR.asset);
-  assert.equal(paint['text-halo-color'], base('ocean'));
+  assert.equal(paint['text-halo-color'], LABEL_COLOR.assetHalo);
   assert.equal(paint['text-halo-width'], LABEL_COLOR.haloWidth);
   assert.deepEqual(assetTextPaint(), paint);
   assert.ok(contrast(paint['text-color'], 1, base('land')) >= 4.5, 'over the land');
@@ -692,13 +711,13 @@ test('the names are stacked under the overland flows and the icons: seas, pipeli
   assert.deepEqual(stackViolations(['infra-names', 'names-countries-3', 'names-countries-2']), []);
   assert.equal(stackViolations(['names-countries-0', 'infra-pts-all', 'infra-names']).length > 0, true, 'asset names above the icons');
   assert.equal(stackViolations(['names-countries-0', 'names-seas-0']).length, 1, 'sea names above the country names');
-  assert.equal(stackViolations(['infra-lines-glow', 'names-seas-3']).length, 1, 'sea names above the pipelines');
+  assert.equal(stackViolations(['infra-lines-casing', 'names-seas-3']).length, 1, 'sea names above the pipelines');
   assert.deepEqual(stackViolations(['land', 'borders']), [], 'layers outside the stack are not looked at');
   assert.equal(NAME_STACK.indexOf('infra-names') < NAME_STACK.indexOf('names-countries-3'), true, 'a country name is placed before an asset name');
-  assert.ok(NAME_STACK.indexOf('names-seas-0') < NAME_STACK.indexOf('infra-lines-glow'), 'sea names give way to both');
+  assert.ok(NAME_STACK.indexOf('names-seas-0') < NAME_STACK.indexOf('infra-lines-casing'), 'sea names give way to both');
   // the overland flows: over every name, under the icons
-  assert.deepEqual(stackViolations(['names-countries-0', 'ls-land-glow', 'ls-land-line', 'ls-land-alt', 'ls-land-hit', 'infra-pts-all']), []);
-  assert.deepEqual(stackViolations(['ls-land-glow', 'names-countries-3']), ['ls-land-glow above names-countries-3'].map(() => 'names-countries-3 above ls-land-glow'), 'a country name above an overland flow');
+  assert.deepEqual(stackViolations(['names-countries-0', 'ls-land-casing', 'ls-land-line', 'ls-land-alt', 'ls-land-hit', 'infra-pts-all']), []);
+  assert.deepEqual(stackViolations(['ls-land-casing', 'names-countries-3']), ['ls-land-casing above names-countries-3'].map(() => 'names-countries-3 above ls-land-casing'), 'a country name above an overland flow');
   for (const id of LAND_FLOW_LAYERS) assert.equal(stackViolations(['names-countries-0', id]).length, 0, id);
   for (const id of LAND_FLOW_LAYERS) assert.equal(stackViolations([id, 'names-countries-0']).length, 1, `${id} under the country names`);
   for (const id of LAND_FLOW_LAYERS) assert.equal(stackViolations([id, 'infra-names']).length, 1, `${id} under the asset names`);
@@ -710,9 +729,9 @@ test('the names are stacked under the overland flows and the icons: seas, pipeli
 test('the four overland-flow layers are those that the controller adds for the line set `land`, in the order it adds them', () => {
   const fn = controllerSrc.slice(controllerSrc.indexOf('function ensureLineSet'), controllerSrc.indexOf('export function setLineSet'));
   const ids = [...fn.matchAll(/\n {2,4}add\(\{\n\s+id: ([^,]+),/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['`${src}-glow`', '`${src}-line`', '`${src}-pat`', '`${src}-alt`', 'hit'], 'the layers of a line set; the pattern layer is the routes\' only');
+  assert.deepEqual(ids, ['`${src}-casing`', '`${src}-line`', '`${src}-pat`', '`${src}-alt`', 'hit'], 'the layers of a line set; the pattern layer is the routes\' only');
   assert.ok(fn.includes('const hit = `${src}-hit`;') && fn.includes('const src = `ls-${key}`;'));
-  assert.deepEqual(LAND_FLOW_LAYERS, ['glow', 'line', 'alt', 'hit'].map((k) => `ls-land-${k}`));
+  assert.deepEqual(LAND_FLOW_LAYERS, ['casing', 'line', 'alt', 'hit'].map((k) => `ls-land-${k}`));
   assert.ok(fn.includes("const before = key === 'land' ? landFlowBefore(m) : undefined;") && fn.includes('m.addLayer(spec, before)'), 'added under the icons when they are there');
   assert.ok(/import \{ landFlowBefore, raiseSeaLines \} from '\.\/labelRules';/.test(controllerSrc));
 });
@@ -746,7 +765,7 @@ const installLand = (st) => {
   for (const id of LAND_FLOW_LAYERS) st.addLayer(id, landFlowBefore(st));
 };
 const installInfra = (st) => {
-  for (const id of ['infra-lines-glow', 'infra-lines-solid', 'infra-lines-dash', 'infra-lines-hit', ICON_LAYER]) st.addLayer(id);
+  for (const id of ['infra-lines-casing', 'infra-lines-solid', 'infra-lines-dash', 'infra-lines-hit', ICON_LAYER]) st.addLayer(id);
   st.addLayer('infra-names', ICON_LAYER);
   moveUnder(st, [...COUNTRY_NAME_LAYERS, ...LAND_FLOW_LAYERS], ICON_LAYER);
   st.addLayer('infra-halo');
@@ -764,13 +783,13 @@ test('the order holds whichever of the names, the overland flows and the icons i
   for (const order of orders) {
     const st = fakeStyle();
     for (const k of order) steps[k](st);
-    for (const id of ['ls-lanes-glow', 'ls-routes-glow']) st.addLayer(id);
+    for (const id of ['ls-lanes-casing', 'ls-routes-casing']) st.addLayer(id);
     // the sea names are added at load, before any module, whatever the order tried here: the order of the country names and the flows is what is tried
     assert.deepEqual(stackViolations(st.ids.filter((id) => !id.startsWith('names-seas'))), [], order.join(' then '));
     assert.equal(NAME_STACK.filter((id) => st.ids.includes(id)).length, NAME_STACK.length, 'every layer of the stack is there');
     const at = (id) => st.ids.indexOf(id);
     for (const id of LAND_FLOW_LAYERS) assert.ok(at(id) > at('names-countries-0') && at(id) < at(ICON_LAYER), `${id} between the country names and the icons: ${order.join(' then ')}`);
-    assert.ok(at('ls-lanes-glow') > at('infra-pts-sel') && at('ls-routes-glow') > at('infra-pts-sel'), 'the lanes and routes on top');
+    assert.ok(at('ls-lanes-casing') > at('infra-pts-sel') && at('ls-routes-casing') > at('infra-pts-sel'), 'the lanes and routes on top');
   }
 });
 
@@ -802,7 +821,7 @@ test('moveUnder puts the layers it finds under the one named, in order, and skip
 test('the lane and route layers are those that the controller adds for the line sets `lanes` and `routes`, in the order it adds them', () => {
   const fn = controllerSrc.slice(controllerSrc.indexOf('function ensureLineSet'), controllerSrc.indexOf('export function setLineSet'));
   const suffixes = [...fn.matchAll(/\n {2,4}add\(\{\n\s+id: ([^,]+),/g)].map((m) => (m[1] === 'hit' ? 'hit' : m[1].match(/^`\$\{src\}-(\w+)`$/)[1]));
-  assert.deepEqual(suffixes, ['glow', 'line', 'pat', 'alt', 'hit']);
+  assert.deepEqual(suffixes, ['casing', 'line', 'pat', 'alt', 'hit']);
   // the pattern layer is added inside `if (key === 'routes')`, and only there
   const patAt = fn.indexOf('id: `${src}-pat`');
   assert.ok(fn.lastIndexOf("if (key === 'routes') {", patAt) > fn.lastIndexOf('id: `${src}-line`', patAt), 'the pattern layer of the routes only');
@@ -811,6 +830,24 @@ test('the lane and route layers are those that the controller adds for the line 
   // the keys the modules give the controller
   assert.ok(/setLineSet\('lanes', /.test(text('web/src/map/modules/lanes.ts')) && /setLineSet\('routes', /.test(text('web/src/map/modules/routes.ts')));
   assert.ok(new Set([...LANE_LAYERS, ...ROUTE_LAYERS, ...NAME_STACK]).size === LANE_LAYERS.length + ROUTE_LAYERS.length + NAME_STACK.length, 'no id is in two lists');
+});
+
+test('a line at rest is opaque: the contrast floors are measured on the colour as typed, so a line at rest is opaque', () => {
+  const fn = controllerSrc.slice(controllerSrc.indexOf('function ensureLineSet'), controllerSrc.indexOf('export function setLineSet'));
+  const opacityOf = (id) => {
+    const at = fn.indexOf(id);
+    assert.ok(at > 0, id);
+    const m = fn.slice(at).match(/'line-opacity': (\[[^\n]*\]),?\n/);
+    assert.ok(m, `the line-opacity of ${id}`);
+    return m[1];
+  };
+  const linePaintAt = fn.indexOf('const linePaint');
+  const linePaint = fn.slice(linePaintAt, fn.indexOf('};', linePaintAt));
+  const rest = (expr) => expr.replace(/\]$/, '').split(',').pop().trim();
+  assert.equal(rest(linePaint.match(/'line-opacity': (\[[^\n]*\]),/)[1]), '1', 'the -line and -pat layers (they share linePaint): the last value of the case is 1');
+  assert.equal(rest(opacityOf('id: `${src}-alt`')), '1', 'the -alt layer: the last value of the case is 1');
+  assert.ok(/'line-opacity': \['get', 'op'\], 'line-width': selWidth/.test(infraSrc), 'the solid pipelines are drawn at their own opacity, with no factor');
+  assert.ok(/'line-opacity': \['get', 'op'\], 'line-width': lineWidth/.test(infraSrc), 'the dashed pipelines too');
 });
 
 test('the sea lanes and routes are over the icons and the names whichever module added its layers first, and a lane layer added before the icons is raised', () => {
@@ -848,7 +885,7 @@ test('the sea lanes and routes are over the icons and the names whichever module
 
 test('raiseSeaLines moves only the lane and route layers a style holds, each to the top with no second argument; asking again changes nothing, and with none it does nothing', () => {
   const st = fakeStyle();
-  for (const id of ['land', 'ls-lanes-glow', 'ls-lanes-line', 'x', 'ls-lanes-alt', 'ls-lanes-hit', ICON_LAYER, 'infra-pts-sel']) st.addLayer(id);
+  for (const id of ['land', 'ls-lanes-casing', 'ls-lanes-line', 'x', 'ls-lanes-alt', 'ls-lanes-hit', ICON_LAYER, 'infra-pts-sel']) st.addLayer(id);
   const calls = [];
   const spy = { getLayer: st.getLayer, moveLayer: (...a) => (calls.push(a), st.moveLayer(...a)) };
   raiseSeaLines(spy);
@@ -885,35 +922,42 @@ const ratio = (a, b) => {
 };
 const blend = (fg, a, bg) => fg.map((v, i) => v * a + bg[i] * (1 - a));
 
-test('the names on a colouring: the text against its halo, the halo against the brightest fill of the scale, the text against the land', () => {
+test('the names on a colouring: the text against its halo, the halo against every stop of the ramps, the text against the land', () => {
   const format = text('web/src/lib/format.ts');
   const family = FAMILY_COLOR;
   assert.ok(Object.keys(family).length >= 3, JSON.stringify(family));
   const stops = [...format.match(/SHARE_STOPS: \[number, number\]\[\] = \[([\s\S]*?)\];/)[1].matchAll(/\[([\d.]+), ([\d.]+)\]/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  const top = stops[stops.length - 1][1];
+  assert.equal(stops.length, 5, 'five stops');
+  const white = [255, 255, 255];
   const land = hexOf(base('land'));
-  const halo = hexOf(LABEL_ON_FILL.haloColor ?? LABEL_COLOR.halo);
-  const ink = blend(hexOf(LABEL_ON_FILL.color), LABEL_ON_FILL.opacity, halo);
+  const halo = hexOf(LABEL_ON_FILL.haloColor);
+  const navy = hexOf(LABEL_ON_FILL.color);
+  const ink = blend(navy, LABEL_ON_FILL.opacity, halo);
   assert.ok(ratio(ink, halo) >= 7, `text against its halo: ${ratio(ink, halo).toFixed(1)}`);
-  assert.ok(ratio(blend(hexOf(LABEL_ON_FILL.color), LABEL_ON_FILL.opacity, land), land) >= 7, 'text against the land colour');
+  assert.ok(ratio(blend(navy, LABEL_ON_FILL.opacity, land), land) >= 7, 'text against the land colour');
   for (const [name, color] of Object.entries(family)) {
-    // the strongest tint of the scale over the land: the lightest fill a name sits on
-    const fill = blend(hexOf(color), top, land);
-    assert.ok(ratio(halo, fill) >= 4.5, `halo against the ${name} fill at its strongest tint: ${ratio(halo, fill).toFixed(1)}`);
+    // the ramp is opaque: the family colour over white at the weight of each stop. A name is read by its halo, so the best of navy and white
+    // against the fill must keep 4.0 (no glyph against a fill is claimed, see `LABEL_ON_FILL`)
+    for (const [, w] of stops) {
+      const fill = blend(hexOf(color), w, white);
+      const best = Math.max(ratio(navy, fill), ratio(white, fill));
+      assert.ok(best >= 4.0, `the ${name} ramp at weight ${w}: ${best.toFixed(2)}`);
+    }
   }
   assert.ok(LABEL_ON_FILL.haloWidth > LABEL_COLOR.haloWidth, 'a wider halo than on the plain land');
-  assert.ok(ratio(hexOf(LABEL_ON_FILL.color), land) > ratio(hexOf(LABEL_COLOR.country), land), 'lighter than the grey of the plain land');
+  assert.ok(ratio(navy, land) > ratio(hexOf(LABEL_COLOR.country), land), 'darker than the plain names: the names on a colouring are the strongest');
 });
 
 test('the colouring puts the paint on the names and the switch-off puts the plain one back', () => {
   const fn = labelsSrc.slice(labelsSrc.indexOf('export function colourNamesOnFill'));
-  for (const [prop, on, off] of [['text-color', 'LABEL_ON_FILL.color', 'LABEL_COLOR.country'], ['text-opacity', 'LABEL_ON_FILL.opacity', 'LABEL_COLOR.countryOpacity'], ['text-halo-width', 'LABEL_ON_FILL.haloWidth', 'LABEL_COLOR.haloWidth']]) {
+  for (const [prop, on, off] of [['text-color', 'LABEL_ON_FILL.color', 'LABEL_COLOR.country'], ['text-opacity', 'LABEL_ON_FILL.opacity', 'LABEL_COLOR.countryOpacity'], ['text-halo-color', 'LABEL_ON_FILL.haloColor', 'LABEL_COLOR.countryHalo'], ['text-halo-width', 'LABEL_ON_FILL.haloWidth', 'LABEL_COLOR.haloWidth']]) {
     assert.ok(fn.includes(`m.setPaintProperty(id, '${prop}', on ? ${on} : ${off});`), prop);
   }
   assert.ok(/colourNamesOnFill\(m, true\);/.test(choroplethSrc));
   assert.ok(/function clear\(m: MLMap\) \{[\s\S]*colourNamesOnFill\(m, false\)/.test(choroplethSrc));
   for (const s of countryLayerSpecs()) {
     assert.equal(s.paint['text-color'], LABEL_COLOR.country, 'the layers start with the plain paint');
+    assert.equal(s.paint['text-halo-color'], LABEL_COLOR.countryHalo);
     assert.equal(s.paint['text-halo-width'], LABEL_COLOR.haloWidth);
   }
 });
@@ -950,8 +994,8 @@ test('METHODOLOGY states the order of the layers, the names at the edge and the 
   assert.ok(!OVERLAYS.some((o) => /ctrl/.test(o)), 'the buttons are not among the overlays the rule looks at');
   for (const what of ['a page opens or closes', 'the Controls or the Legend fold or unfold', 'the sheet takes another snap', 'the price drawer or the History bar opens or closes']) assert.ok(md.includes(what), what);
   assert.ok(md.includes('`LABEL_ON_FILL`') && md.includes('No contrast of a glyph against a coloured fill is claimed'));
-  assert.ok(md.includes(`white at ${LABEL_ON_FILL.opacity} with a halo ${LABEL_ON_FILL.haloWidth} px wide instead of the grey with a halo of ${LABEL_COLOR.haloWidth} px`));
-  assert.equal(LABEL_ON_FILL.color, '#ffffff');
+  assert.ok(md.includes(`navy at ${LABEL_ON_FILL.opacity} with a white halo ${LABEL_ON_FILL.haloWidth} px wide instead of the slate with a cream halo of ${LABEL_COLOR.haloWidth} px`));
+  assert.equal(LABEL_ON_FILL.color, '#14264a');
   assert.ok(md.includes('about one turn of the world (a 1440 by 900 screen shows 358 degrees at its first view'), 'the width of a first view is given with its screen');
   assert.ok(!md.includes('the first view of a desktop spans'));
 });

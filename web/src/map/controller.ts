@@ -16,7 +16,7 @@ import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, panelCollapsed,
 import { distinctLines } from '../lib/announce';
 import { escapeHtml } from '../lib/format';
 import { isSheetLayout, isTabletLayout } from '../lib/layoutQueries';
-import { ALT_DASH, ROUTE_DASH } from '../lib/palette';
+import { ALT_DASH, ROUTE_DASH, UI } from '../lib/palette';
 import type { LineLayerSpecification } from 'maplibre-gl';
 
 export interface LineFeatureProps {
@@ -31,7 +31,7 @@ export interface LineFeatureProps {
   /** softer dashed line (overland / pipeline arcs) */
   soft?: boolean;
   dim?: boolean;
-  /** highlighted (selected) line: full opacity, stronger glow */
+  /** highlighted (selected) line: full opacity, wider line and casing */
   hl?: boolean;
   /** drawn dashed (alternative routing); no particles */
   dash?: boolean;
@@ -233,7 +233,7 @@ function selectionHighlight(m: MLMap) {
 // ---------------------------------------------------------------- flows (line sets)
 //
 // Feature modules each own a named "line set" (e.g. 'lanes', 'routes'): a GeoJSON source
-// with glow / line / alt (dashed) / hit layers, plus a key in the particle overlay.
+// with casing / line / alt (dashed) / hit layers, plus a key in the particle overlay.
 // Hover, tooltip and click handling is generic and driven by feature properties.
 
 const interactiveLayers: string[] = [];
@@ -296,25 +296,29 @@ function ensureLineSet(m: MLMap, key: string) {
   // the overland flows lie under the icons and over the names: when the icons are there already they are added under them (see `NAME_STACK`)
   const before = key === 'land' ? landFlowBefore(m) : undefined;
   const add = (spec: LineLayerSpecification) => m.addLayer(spec, before);
-  // freight routes overlap heavily at world zoom: their glow fades in between zoom 2 and 3
-  const glowOp: ExpressionSpecification = ['case', isDim, 0.03, isHl, 0.3, 0.13];
+  // the casing is a white edge under the line, so that two crossing colours stay apart on the sea and on the land;
+  // freight routes overlap heavily at world zoom: their casing fades in between zoom 2 and 3
+  const casingOp: ExpressionSpecification = ['case', isDim, 0, ['any', isHl, isHover], 0.75, 0.55];
+  // a selected line is wider; a hovered one a little (the opacity does not tell it any more: a line at rest is opaque)
+  const hlK: ExpressionSpecification = ['case', isHl, 1.3, 1];
+  const hoverK: ExpressionSpecification = ['case', isHl, 1.3, isHover, 1.15, 1];
   add({
-    id: `${src}-glow`,
+    id: `${src}-casing`,
     type: 'line',
     source: src,
     filter: ['!', ['boolean', ['get', 'dash'], false]],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': ['get', 'color'],
-      'line-opacity': key === 'routes' ? ['interpolate', ['linear'], ['zoom'], 2, ['*', glowOp, 0.2], 3, glowOp] : glowOp,
-      'line-width': ['interpolate', ['linear'], ['get', 'w'], 0, 4, 1, 16],
-      'line-blur': 6,
+      'line-color': UI.white,
+      'line-opacity': key === 'routes' ? ['interpolate', ['linear'], ['zoom'], 2, ['*', casingOp, 0.2], 3, casingOp] : casingOp,
+      'line-width': ['*', ['interpolate', ['linear'], ['get', 'w'], 0, 3.8, 1, 7.5], hlK],
+      'line-blur': 0.5,
     },
   });
   const linePaint: NonNullable<LineLayerSpecification['paint']> = {
     'line-color': ['get', 'color'],
-    'line-opacity': ['case', isHover, 1, isHl, 1, isDim, 0.12, 0.55],
-    'line-width': ['interpolate', ['linear'], ['get', 'w'], 0, 0.8, 1, 4.5],
+    'line-opacity': ['case', isHover, 1, isHl, 1, isDim, 0.18, 1],
+    'line-width': ['*', ['interpolate', ['linear'], ['get', 'w'], 0, 0.8, 1, 4.5], hoverK],
   };
   // the routes that carry a pattern are drawn by the next layer: round caps would stretch every dash by the line's width
   const notDashed: ExpressionSpecification = ['!', ['boolean', ['get', 'dash'], false]];
@@ -347,8 +351,9 @@ function ensureLineSet(m: MLMap, key: string) {
     layout: { 'line-cap': 'butt', 'line-join': 'round' },
     paint: {
       'line-color': ['get', 'color'],
-      'line-opacity': ['case', isHover, 1, isDim, 0.12, isSoft, 0.55, 0.75],
-      'line-width': ['interpolate', ['linear'], ['get', 'w'], 0, 1.2, 1, 3],
+      'line-opacity': ['case', isHover, 1, isDim, 0.18, 1],
+      // a soft dashed line (overland and pipeline arcs, a mixed lane that is not selected) is told by its width
+      'line-width': ['*', ['interpolate', ['linear'], ['get', 'w'], 0, 1.2, 1, 3], ['case', isSoft, 0.8, 1]],
       'line-dasharray': ALT_DASH,
     },
   });

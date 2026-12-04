@@ -16,8 +16,8 @@ import { registerLayerModule } from '../layers';
 import { isMarkerHover, registerInteractiveLayer, registerPointLayer } from '../controller';
 import { commodity, family, hovered, infraAvailable, infraHidden, layers, select, selection, year } from '../../lib/store';
 import { commodities, commodityMeta, countryName, loadOptional, sourceLabel, sources } from '../../lib/data';
-import { FAMILY_COLOR, escapeHtml as esc, fmt } from '../../lib/format';
-import { PIPELINE_COLOR, PIPELINE_DASH, STATUS_COLOR, statusDecoration } from '../../lib/palette';
+import { escapeHtml as esc, fmt } from '../../lib/format';
+import { ACCENT_FILL, ON_NAVY, PIPELINE_COLOR, PIPELINE_DASH, STATUS_COLOR, UI, statusDecoration } from '../../lib/palette';
 import { figuresOf } from '../../lib/capacity';
 import { OUTPUT_LABEL, figureText, isOperating, monthYear, sourceText, stateAt, statusClassOf, statusText, yearText, type Figure, type StatusClass } from '../../lib/infra';
 import { INFRA_META, infraSvg } from '../../components/ui';
@@ -96,8 +96,9 @@ export function infraFamily(f: InfraFeature): Family {
   return f.p.type === 'smelter' || f.p.type === 'mine' ? 'metals' : 'energy';
 }
 
+/** The colour of the ring and the glyph of an icon: the light on-navy variant of the family colour (the icon is a navy disc). */
 export function infraColor(f: InfraFeature): string {
-  return FAMILY_COLOR[infraFamily(f)];
+  return ON_NAVY[infraFamily(f)];
 }
 
 export { isOperating };
@@ -154,7 +155,8 @@ const ICON_PX = 56; // 28 css px at pixelRatio 2
 const iconPending = new Map<string, Promise<void>>();
 
 function ensureIcon(m: MLMap, type: InfraType, color: string, st: StatusClass): Promise<string> {
-  const name = `infra-${type}-${color.slice(1)}-${st}`;
+  // the key holds what varies; bump `n1` when `infraSvg` or `statusDecoration` change what they draw (disc, badge ink, geometry)
+  const name = `infra-n1-${type}-${color.slice(1)}-${st}`;
   if (m.hasImage(name)) return Promise.resolve(name);
   let p = iconPending.get(name);
   if (!p) {
@@ -207,12 +209,23 @@ registerLayerModule((m) => {
     8, ['case', isSel, 4.2, 2.6],
   ];
   m.addLayer({
-    id: 'infra-lines-glow',
+    id: 'infra-lines-casing',
     type: 'line',
     source: SRC_LINES,
     filter: ['!', isDash],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': ['get', 'color'], 'line-opacity': ['*', ['get', 'op'], 0.18], 'line-width': 6, 'line-blur': 4 },
+    paint: {
+      'line-color': UI.white,
+      'line-opacity': ['*', ['get', 'op'], ['case', isSel, 0.75, 0.55]],
+      // the width of the solid line plus 3 px (written out: a zoom interpolation cannot sit under an arithmetic node)
+      'line-width': [
+        'interpolate', ['linear'], ['zoom'],
+        1, ['case', isSel, 6, 3.9],
+        5, ['case', isSel, 6.6, 4.8],
+        8, ['case', isSel, 7.2, 5.6],
+      ],
+      'line-blur': 0.5,
+    },
   });
   m.addLayer({
     id: 'infra-lines-solid',
@@ -220,7 +233,7 @@ registerLayerModule((m) => {
     source: SRC_LINES,
     filter: ['!', isDash],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': ['get', 'color'], 'line-opacity': ['*', ['get', 'op'], 0.9], 'line-width': selWidth },
+    paint: { 'line-color': ['get', 'color'], 'line-opacity': ['get', 'op'], 'line-width': selWidth },
   });
   m.addLayer({
     id: 'infra-lines-dash',
@@ -228,7 +241,7 @@ registerLayerModule((m) => {
     source: SRC_LINES,
     filter: isDash,
     layout: { 'line-cap': 'butt', 'line-join': 'round' },
-    paint: { 'line-color': ['get', 'color'], 'line-opacity': ['*', ['get', 'op'], 0.9], 'line-width': lineWidth, 'line-dasharray': PIPELINE_DASH },
+    paint: { 'line-color': ['get', 'color'], 'line-opacity': ['get', 'op'], 'line-width': lineWidth, 'line-dasharray': PIPELINE_DASH },
   });
   m.addLayer({
     id: 'infra-lines-hit',
@@ -265,9 +278,9 @@ registerLayerModule((m) => {
     source: SRC_SEL,
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 13, 6, 20],
-      'circle-color': 'rgba(62,230,255,0.12)',
-      'circle-stroke-color': FAMILY_COLOR.freight,
-      'circle-stroke-width': 1.5,
+      'circle-color': ACCENT_FILL,
+      'circle-stroke-color': UI.accent,
+      'circle-stroke-width': 2,
     },
   });
   m.addLayer({

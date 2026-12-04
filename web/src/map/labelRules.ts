@@ -26,24 +26,28 @@ export function assetLabel(name: string): string {
 /** The colours of the names. Text is drawn at its opacity over the layer it sits on; the contrast of each is tested from these values. */
 export const LABEL_COLOR = {
   /** country names, over the land colour */
-  country: '#9fb2c8',
-  countryOpacity: 0.75,
+  country: '#4a5b7c',
+  countryOpacity: 1,
+  /** the halo of a country name: the land colour of the base map */
+  countryHalo: '#f6efdf',
   /** sea names, over the ocean colour */
-  sea: '#6f9bc7',
-  seaOpacity: 0.9,
-  /** asset names, over the land colour */
-  asset: '#c8d4e2',
-  /** the halo of every name: the ocean colour of the base map */
-  halo: '#05090f',
+  sea: '#3c6085',
+  seaOpacity: 1,
+  /** the halo of a sea name: the ocean colour of the base map */
+  seaHalo: '#c9dbe6',
+  /** asset names, over the land colour or the ocean */
+  asset: '#2b3d62',
+  /** the halo of an asset name: the panel colour */
+  assetHalo: '#fdfbf5',
   haloWidth: 1.2,
 } as const;
 
 /**
- * The paint of the country names while a colouring is on: they then sit on a coloured fill, where the grey of `LABEL_COLOR.country` is about 1.3 to 1
- * and the dark halo alone kept them legible. A white text and a wider halo read better on the three colourings looked at (crude oil, wheat exports,
- * copper); no contrast of a glyph against a fill is claimed, the legibility is the text against its halo and the halo against the fill.
+ * The paint of the country names while a colouring is on: they then sit on an opaque ramp colour, as navy text with a white halo 2 px wide.
+ * No contrast of a glyph against a fill is claimed; the legibility is the text against its halo (14.9 to 1) and the halo against the
+ * fill (4.0 to 1 or more against every stop of the four ramps).
  */
-export const LABEL_ON_FILL = { color: '#ffffff', opacity: 0.95, haloWidth: 2 } as const;
+export const LABEL_ON_FILL = { color: '#14264a', opacity: 1, haloColor: '#ffffff', haloWidth: 2 } as const;
 
 /**
  * Size class of a country's name from the area of its box in square degrees: 0 the largest names, 3 the smallest.
@@ -165,7 +169,7 @@ export function seaLayerSpecs(oceansLeftOut: readonly string[] = []): SymbolLaye
       paint: {
         'text-color': LABEL_COLOR.sea,
         'text-opacity': LABEL_COLOR.seaOpacity,
-        'text-halo-color': LABEL_COLOR.halo,
+        'text-halo-color': LABEL_COLOR.seaHalo,
         'text-halo-width': LABEL_COLOR.haloWidth,
       },
     };
@@ -197,7 +201,7 @@ export function countryLayerSpecs(hiddenIds: readonly string[] = []): SymbolLaye
       paint: {
         'text-color': LABEL_COLOR.country,
         'text-opacity': LABEL_COLOR.countryOpacity,
-        'text-halo-color': LABEL_COLOR.halo,
+        'text-halo-color': LABEL_COLOR.countryHalo,
         'text-halo-width': LABEL_COLOR.haloWidth,
       },
     };
@@ -218,8 +222,8 @@ export function labelLayerSpecs(hiddenIds: readonly string[] = [], oceansLeftOut
 /** The four layers of the country names, in the order they are stacked (the smallest class at the bottom: MapLibre places the top layer first). */
 export const COUNTRY_NAME_LAYERS = ['names-countries-3', 'names-countries-2', 'names-countries-1', 'names-countries-0'] as const;
 
-/** The four layers of the overland flows (the line set `land`: `ls-land-` and glow, line, alt, hit), in the order the controller adds them. */
-export const LAND_FLOW_LAYERS = ['ls-land-glow', 'ls-land-line', 'ls-land-alt', 'ls-land-hit'] as const;
+/** The four layers of the overland flows (the line set `land`: `ls-land-` and casing, line, alt, hit), in the order the controller adds them. */
+export const LAND_FLOW_LAYERS = ['ls-land-casing', 'ls-land-line', 'ls-land-alt', 'ls-land-hit'] as const;
 
 /**
  * What the layers of names are stacked on, bottom to top, among the layers they share the map with (the ids that are in a style are
@@ -229,7 +233,7 @@ export const LAND_FLOW_LAYERS = ['ls-land-glow', 'ls-land-line', 'ls-land-alt', 
  */
 export const NAME_STACK = [
   'names-seas-3', 'names-seas-2', 'names-seas-1', 'names-seas-0',
-  'infra-lines-glow', 'infra-lines-solid', 'infra-lines-dash', 'infra-lines-hit',
+  'infra-lines-casing', 'infra-lines-solid', 'infra-lines-dash', 'infra-lines-hit',
   'infra-names',
   ...COUNTRY_NAME_LAYERS,
   ...LAND_FLOW_LAYERS,
@@ -254,10 +258,10 @@ export function moveUnder(m: LayerOrder, ids: readonly string[], before: string)
 }
 
 /** The four layers of the sea lanes (the line set `lanes`), in the order the controller adds them. */
-export const LANE_LAYERS = ['ls-lanes-glow', 'ls-lanes-line', 'ls-lanes-alt', 'ls-lanes-hit'] as const;
+export const LANE_LAYERS = ['ls-lanes-casing', 'ls-lanes-line', 'ls-lanes-alt', 'ls-lanes-hit'] as const;
 
 /** The five layers of the sea routes (the line set `routes`), in the order the controller adds them; the pattern layer is theirs only. */
-export const ROUTE_LAYERS = ['ls-routes-glow', 'ls-routes-line', 'ls-routes-pat', 'ls-routes-alt', 'ls-routes-hit'] as const;
+export const ROUTE_LAYERS = ['ls-routes-casing', 'ls-routes-line', 'ls-routes-pat', 'ls-routes-alt', 'ls-routes-hit'] as const;
 
 /**
  * Puts the layers of the sea lanes, then those of the sea routes, that the style holds on top of it (`moveLayer` with no second argument), so
@@ -479,7 +483,7 @@ export function assetTextPaint(): NonNullable<SymbolLayerSpecification['paint']>
   return {
     'text-color': LABEL_COLOR.asset,
     'text-opacity': ['get', 'op'],
-    'text-halo-color': LABEL_COLOR.halo,
+    'text-halo-color': LABEL_COLOR.assetHalo,
     'text-halo-width': LABEL_COLOR.haloWidth,
   };
 }
