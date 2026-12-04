@@ -19,14 +19,15 @@ no other. The reporters of a request are the bloc (`EU27_2020`) and every member
 lane, with an origin outside the EU, of the group the code belongs to: read from data/freight/lanes/<group>.json when the run starts,
 never a list typed here.
 
-What is kept (parse): every row of every partner that monthly_codes.py names, whatever its total (no floor on the size of a series). A partner
+What is kept (parse): every row of every partner that monthly_codes.py names, whatever the size of its series, so that the cache and the base-year
+sums of the comparison hold the small series too. A partner
 that the table cannot name is listed with its tonnage and nothing of it is kept; an aggregate (EXT_*, INT_*, WORLD, Q*) is dropped. The value
 is kept as the answer gives it, with two decimals (`hkg`: units of 100 kg), a value of 0 included: the conversion to thousand tonnes is made when
 the files of the site are built. A month with no value is absent and stays absent.
 
 What is refused (the checks, each a pure function): an answer of another shape; an empty answer for a code that had rows; an answer
-whose latest month is earlier than the cache's; an answer that has lost more than a tenth of the series of the cache that total
-SERIES_FLOOR_KT or more over the window (a smaller series that is gone is not noticed); a total that changed by more than a
+whose latest month is earlier than the cache's; an answer that has lost more than a tenth of the series that the cache holds for
+its code and that total SERIES_FLOOR_KT or more over the window (a smaller series that is gone is not noticed); a total that changed by more than a
 factor 2 over the months both reads share (a unit read wrong is a factor 10, 100 or 1,000); and, for a group of lanes, an answer that holds
 no value in the base year of the lane file (a code of 1992 that the nomenclature in force no longer has answers with no value). A refused
 code keeps its rows. Each threshold is an assumption of the atlas, named below.

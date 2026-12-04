@@ -2183,7 +2183,8 @@ class TheDocuments(unittest.TestCase):
 
     def test_the_subsection_says_what_the_layer_is_not(self):
         t = self.method
-        for words in ("not a reconciled flow", "never summed with it", "never an estimate", "no figure", "never read as zero", "as declared by the reporter",
+        for words in ("not a reconciled flow", "never summed with it", "no figure", "never read as zero", "as declared by the reporter",
+                      "a volume that the atlas converts to tonnes is called an Atlas estimate (see **Volume units**)",
                       "a choice made without the owner, listed in PROGRESS.md"):
             self.assertIn(words, t)
         # the owner's two decisions are stated, each with its day; no other decision is
@@ -3192,7 +3193,7 @@ class TheScheduleInTheDocuments(unittest.TestCase):
 
     def test_the_table_the_baci_paragraph_and_the_fresh_clone_say_it(self):
         u = self.updating
-        self.assertIn("then, a step of its own, Eurostat's monthly customs statistics -> `data/freight/lanes-monthly`", u)
+        self.assertIn("then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly`", u)
         self.assertIn("a failure of `customs-comext` that names the first code and its check", u)
         self.assertIn("the previous files are put back, and so is the reading they were built from (the two caches)", u)
         self.assertIn("a failure of `build-customs-monthly`", u)

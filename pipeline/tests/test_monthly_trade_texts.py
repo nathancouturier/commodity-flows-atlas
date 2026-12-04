@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import types
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -25,6 +26,11 @@ def read(*parts):
 
 def flat(text):
     return " ".join(text.split())
+
+
+def unspaced(text):
+    """The text with no white space at all: a line of code is found however it is wrapped or spaced."""
+    return "".join(text.split())
 
 
 ABOUT = read("web", "src", "components", "AboutDialog.tsx")
@@ -1033,6 +1039,201 @@ class FocusLimitOfASection17(unittest.TestCase):
         # the two kinds of button the sentence names are the ones that select a page from inside a page
         self.assertIn("select({ kind: 'country', id: rep.r })", LANE_SOURCE)
         self.assertIn("select({ kind: 'country', id: r.p })", LANE_SOURCE)
+
+
+TENTHS = {1: "a tenth", 9: "nine tenths"}   # the shares the document writes as words; a constant that moves to another share fails the tests below
+
+
+class TheSeriesCheckIsSaidAsTheCodeHasIt(unittest.TestCase):
+    """The reader of Eurostat's answers refuses an answer that has lost more than a tenth of the series that the cache holds for its code and that total
+    SERIES_FLOOR_KT or more over the window: the two bullets of METHODOLOGY.md say that, with the two figures of the constants, and say what the check does not notice."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+        import fetch_comext
+        cls.F = fetch_comext
+        cls.sub = methodology_subsection()
+        cls.revisions = lead(cls.sub, "Revisions and lag.")
+        cls.schedule = lead(cls.sub, "Schedule and checks.")
+
+    def share_words(self):
+        keep = round(self.F.KEEP_SHARE * 10)
+        self.assertAlmostEqual(self.F.KEEP_SHARE * 10, keep, msg="the share is a whole number of tenths")
+        return TENTHS[10 - keep], TENTHS[keep]
+
+    def test_the_two_bullets_say_the_check_with_the_two_figures_of_the_constants(self):
+        lost, kept = self.share_words()
+        floor = f"{self.F.SERIES_FLOOR_KT:g} kt"
+        self.assertIn(f"an answer that has lost more than {lost} of the series that the cache holds for its code and that total {floor} or more over the window", self.revisions)
+        self.assertIn(f"keeps at least {kept} of the series that the cache holds for its code and that total {floor} or more over the window (a smaller series that is gone is not noticed)", self.schedule)
+        # the code refuses by those two figures and by no others
+        self.assertIn("lost more than a tenth of the series that the cache holds for its code and that total SERIES_FLOOR_KT or more over the window", flat(self.F.__doc__))
+        ok, _ = self.F.not_fewer({("DE", "CN"): 100.0, ("DE", "US"): 4.0}, {("DE", "CN"): 100.0, ("DE", "US"): self.F.SERIES_FLOOR_KT - 0.1, ("DE", "BR"): 1.0})
+        self.assertTrue(ok, "a series under the total that is gone is not noticed")
+        big = {(f"R{i}", "CN"): self.F.SERIES_FLOOR_KT for i in range(10)}
+        self.assertFalse(self.F.not_fewer({k: 1.0 for k in list(big)[:8]}, big)[0], "two of ten larger series gone is more than a tenth")
+        self.assertTrue(self.F.not_fewer({k: 1.0 for k in list(big)[:9]}, big)[0], "one of ten larger series gone is a tenth, not more")
+
+    def test_the_bullets_say_what_the_check_does_not_notice_and_what_holds_the_rest(self):
+        lost, _ = self.share_words()
+        floor = f"{self.F.SERIES_FLOOR_KT:g} kt"
+        self.assertIn(f"The check of the series is made for each code on its own: it does not notice a series that totals less than {floor} for the code and is gone from "
+                      f"the answer (a series that reaches {floor} only over the several codes of its group is one), nor up to {lost} of the larger ones", self.revisions)
+        self.assertIn("The before-and-after guard of the data files (see `docs/UPDATING.md`) holds a series of a member state that is a lane of the lane file, "
+                      "and refuses a rebuilt monthly file that has lost one; it holds no series of the bloc", self.revisions)
+        for old in ("fewer series than the cache holds", "keeps the series the cache holds"):
+            self.assertNotIn(old, self.sub)
+
+    def test_the_check_is_made_for_each_code_on_its_own(self):
+        """Two series are gone from the answer for a code. With their whole total in that code they are two of ten larger series, and the answer is refused;
+        with the same total spread over two codes of the group they are under the total in each, and the answer for the code passes."""
+        F = self.F
+        month = "2026-01"
+
+        def rows(code, pairs, kt):
+            return [(month, r, p, code, kt / F.MC.KT_PER_UNIT) for r, p in pairs]
+
+        stay = [(f"R{i}", "CN") for i in range(8)]
+        gone = [("DE", "BR"), ("FR", "BR")]
+        large, part = 2 * F.SERIES_FLOOR_KT, 0.6 * F.SERIES_FLOOR_KT
+        answer = F.Parsed()
+        answer.rows, answer.to, answer.years = rows("A", stay, large), month, {month[:4]}
+
+        def refusal(cached):
+            return F.refusal("A", {"value": {"0": 1.0}}, answer, types.SimpleNamespace(rows=cached, meta={"to": {"A": month}}))
+
+        whole = refusal({"A": rows("A", stay, large) + rows("A", gone, large)})
+        self.assertIsNotNone(whole)
+        self.assertEqual(whole[0], "fewer series")
+        self.assertLess(part, F.SERIES_FLOOR_KT)
+        self.assertGreater(2 * part, F.SERIES_FLOOR_KT, "the two codes together pass the total")
+        self.assertIsNone(refusal({"A": rows("A", stay, large) + rows("A", gone, part), "B": rows("B", gone, part)}))
+
+    def test_the_guard_holds_the_lane_series_of_a_file_and_no_series_of_the_bloc(self):
+        guard = unspaced(read("web", "scripts", "guard-data.mjs"))
+        self.assertIn(unspaced("export const MONTHLY_BLOCS = ['EU27'];"), guard)
+        self.assertIn(unspaced("(before.series ?? []).filter((s) => !MONTHLY_BLOCS.includes(s.r) && lanes?.has(laneOfSeries(s)))"), guard)
+        self.assertIn(unspaced("lane series of the last commit are gone, though their lanes are still in the lane file"), guard)
+        updating = flat(read("docs", "UPDATING.md"))
+        self.assertIn("A series of the bloc (the origins of the moment, which come and go)", updating)
+
+
+class TheForeignExportsParagraphClaimsNoCause(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.sub = methodology_subsection()
+        at = cls.sub.index("`FOREIGN_SHARE`")
+        cls.para = cls.sub[cls.sub.rindex("The Bureau marks each record of its export file", 0, at): cls.sub.index("A mark that is neither of the two refuses the file.", at)]
+
+    def test_the_paragraph_states_the_two_totals_and_says_the_atlas_does_not_establish_why(self):
+        self.assertIn("the page states the two totals beside the series; the atlas does not establish why a lane of the group shows a base-year figure far under "
+                      "the yearly CEPII BACI flow, and the row of the exceptions for the group says that too", self.para)
+        self.assertNotIn("say why", self.para)
+        self.assertNotIn("says so too", self.para)
+
+    def test_the_row_of_the_exceptions_for_potash_says_the_same(self):
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+        import monthly_codes
+        row = flat(monthly_codes.EXCEPTIONS[("census", "group", "potash")])
+        self.assertIn("the atlas does not establish why", row)
+
+    def test_no_sentence_of_the_section_gives_a_cause_for_a_difference_with_the_yearly_figure(self):
+        causes = re.compile(r"\b(?:say|says|said|explain|explains|explained|show|shows)\s+why\b|\bwhich is why\b|\bthat is why\b|\bthe reason (?:is|for)\b[^.]*\bCEPII BACI\b")
+        for sentence in re.split(r"(?<=[.])\s+(?=[A-Z\"(*`])", self.sub):
+            self.assertIsNone(causes.search(sentence), sentence)
+
+
+class TheLayerIsNamedByItsReporters(unittest.TestCase):
+    """The bullet "What the layer is." names the reporters as the lead of the section does, says imports from or exports to one partner country, and calls a
+    converted volume an Atlas estimate."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sub = methodology_subsection()
+        cls.bullet = lead(cls.sub, "What the layer is.")
+
+    def test_it_names_each_reporter_of_the_files_and_the_flows_they_declare(self):
+        found, published = published_reporters()
+        if not found:
+            self.skipTest("no monthly file of the layer is tracked")
+        self.assertEqual(len(found), len(published), (sorted(found), published))
+        flows = set()
+        for source, (names, fl) in found.items():
+            flows |= fl
+            if len(names) > 1:
+                self.assertIn("a member state of the Union, the Union as a bloc", self.bullet, source)
+                continue
+            (name,) = names
+            self.assertIn(name, self.bullet, source)
+        self.assertEqual(flows, {"M", "X"})
+        self.assertIn("declared as its imports from, or its exports to, one partner country", self.bullet)
+        self.assertNotIn("one country of origin", self.bullet)
+
+    def test_it_calls_a_converted_volume_an_atlas_estimate_and_the_reading_as_declared(self):
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+        import monthly_codes
+        self.assertTrue(monthly_codes.PUBLISHED_VOLUME_GROUPS, "the files carry volumes that the atlas converts")
+        self.assertIn('It is called "as declared by the reporter"; a volume that the atlas converts to tonnes is called an Atlas estimate (see **Volume units**)', self.bullet)
+        self.assertNotIn("never an estimate", self.sub)
+        self.assertIn("- **Volume units.**", read("METHODOLOGY.md"))
+        self.assertIn('labelled "Atlas estimate"', self.sub)
+
+
+class TheCrudeOilFactorIsCalledOneThing(unittest.TestCase):
+    """The factor is the atlas's median of the ratio of two EIA series: no sentence of METHODOLOGY.md calls it a ratio that the EIA publishes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = flat(read("METHODOLOGY.md"))
+        cache = json.loads(read("pipeline", "cache", "eia_barrels_per_tonne.json"))
+        cls.years = f"over {cache['years'][0]} to {cache['years'][1]}"
+        cls.bpt = f"{cache['barrels_per_tonne']:.2f}"
+
+    def test_no_sentence_calls_it_a_ratio_of_the_eia(self):
+        for words in ("EIA's own ratio", "EIA's ratio of its own series", "EIA's ratio for United States LPG"):
+            self.assertNotIn(words, self.text)
+
+    def test_the_row_of_the_check_and_the_paragraph_of_the_conversions_name_it_as_the_volume_units_do(self):
+        row = next(r for r in self.text.split(" | K3 | ")[1:2])
+        row = row[: row.index(" | exports above")]
+        self.assertIn(f"converted at {self.bpt} barrels per tonne, the atlas's median, {self.years}, of the ratio of two EIA series for United States crude oil production, in barrels and in tonnes", row)
+        at = self.text.index("as the commodity pages call the same ratio")
+        para = self.text[at: self.text.index("applied to Mont Belvieu propane alone", at)]
+        self.assertIn(f"{self.bpt} barrels per tonne of crude oil, which is the atlas's median, {self.years}, of the ratio of two EIA series for United States crude oil production, in barrels and in tonnes", para)
+        self.assertIn("the atlas's median of the ratio of two EIA series for United States LPG consumption, in barrels and in tonnes", para)
+        # the volume units paragraph says the same of the factor
+        self.assertIn(f"it is the atlas's median, {self.years}, of the ratio of two series of the EIA for the United States' crude oil production, in barrels and in tonnes", self.text)
+
+    def test_the_commodity_pages_call_each_ratio_an_atlas_conversion_as_the_sentence_says(self):
+        self.assertIn('called an "Atlas conversion" with its assumption in the same line, as the commodity pages call the same ratio', self.text)
+        # a page prints a ratio only while its builder converts a figure with it: where it does, it calls it an Atlas conversion
+        pages = {page: read("data", "commodities", f"{page}.json") for page in ("crude-oil", "lpg")}
+        printed = [page for page, text in pages.items() if "barrels per tonne" in text]
+        if not printed:
+            self.skipTest("no commodity page prints a barrels-per-tonne ratio")
+        for page in printed:
+            self.assertIn("Atlas conversion", pages[page], page)
+
+
+class TheFloorOfTheReaderIsNotNamedAndTheJobRowNamesBothSources(unittest.TestCase):
+    def test_the_reader_keeps_every_row_of_the_partners_it_names_in_the_document_and_the_docstring(self):
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+        import fetch_comext
+        text = flat(read("METHODOLOGY.md"))
+        for where, said in (("METHODOLOGY.md", text), ("the docstring of the reader", flat(fetch_comext.__doc__))):
+            for words in ("applies no floor", "no floor on the size"):
+                self.assertNotIn(words, said, where)
+        self.assertIn("keeps every row of every partner that the table names, whatever the size of its series, so that the cache and the base-year sums of the comparison below hold the small series too", text)
+        self.assertIn("every row of every partner that monthly_codes.py names, whatever the size of its series, so that the cache and the base-year sums of the comparison hold the small series too", flat(fetch_comext.__doc__))
+
+    def test_the_rows_of_the_annual_workflow_in_the_two_documents_name_both_sources_the_step_reads(self):
+        for rel in (("README.md",), ("docs", "UPDATING.md")):
+            row = next(l for l in read(*rel).splitlines() if l.startswith("| `update-annual.yml`"))
+            self.assertIn("Eurostat", row, rel)
+            self.assertIn("US Census Bureau's monthly files", row, rel)
+        self.assertIn("customs-census", read("pipeline", "trade", "update_monthly_trade.py"))
+        self.assertIn("customs-comext", read("pipeline", "trade", "update_monthly_trade.py"))
 
 
 if __name__ == "__main__":

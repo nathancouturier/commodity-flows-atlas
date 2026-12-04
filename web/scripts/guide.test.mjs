@@ -313,7 +313,12 @@ const CONTROL_LABELS = [...PRICE_LABELS, ...MONTHLY_LABELS];
  * there. The test below holds the words to the constants and to the function the line is drawn with, so that the counts cannot go stale.
  */
 const AVERAGE_WORDS = 'the twelve months ending at each date (for a daily series, over the 365 days ending there)';
-const plain = (text) => [...CONTROL_LABELS, AVERAGE_WORDS].reduce((t, l) => t.split(l).join('X'), text);
+/**
+ * The rule of the list of the bloc on a commodity page, which carries its two figures. The test at the end of the monthly tests holds the words to BLOC_PARTNERS and
+ * BLOC_MIN_KT of the builder. The phrase holds the label "Last 12 months", so it is set aside before the labels are.
+ */
+const BLOC_WORDS = 'at most twelve origins, the largest of the Last 12 months among those whose imports reach 1 kt over the months of the file';
+const plain = (text) => [BLOC_WORDS, ...CONTROL_LABELS, AVERAGE_WORDS].reduce((t, l) => t.split(l).join('X'), text);
 
 // ------------------------------------------------------------------ the sentences of the price explorer's own files
 
@@ -1237,4 +1242,35 @@ test('the Guide says where the line of the months with no quantity and the marks
   assert.match(table, /A double dagger beside the base-year figure marks a partner whose base-year figure lies outside the usual range around the CEPII BACI figure of the pair/);
   const row = src.slice(src.indexOf('<div class="mt-row" role="row"'));
   assert.ok(row.indexOf('mt-pn') < row.indexOf('>†<') && row.indexOf('>†<') < row.indexOf('mt-c-base') && row.indexOf('mt-c-base') < row.indexOf('>‡<'), 'the dagger in the name cell, the double dagger in the base-year cell');
+});
+
+test('the entry of the commodity table says the rule of the list of the bloc with the constants of the builder, the line on the goods of foreign origin, and the sentence of a failed load', () => {
+  const builder = read('../../pipeline/freight/build_lanes_monthly.py');
+  const partners = Number(/^BLOC_PARTNERS = (\d+)/m.exec(builder)?.[1]);
+  const least = Number(/^BLOC_MIN_KT = (\d+(?:\.\d+)?)/m.exec(builder)?.[1]);
+  const WORDS = { 12: 'twelve' };
+  assert.ok(WORDS[partners], `BLOC_PARTNERS is ${partners}: the words of the entry say it`);
+  assert.equal(BLOC_WORDS, `at most ${WORDS[partners]} origins, the largest of the Last 12 months among those whose imports reach ${least} kt over the months of the file`);
+  const table = textOf('page:monthly-table');
+  const lane = textOf('page:monthly-lane');
+  // (a) the rule of the list, in the table's entry once, and for the bloc's table
+  assert.equal(table.split(BLOC_WORDS).length - 1, 1);
+  assert.ok(table.includes(`The table of the bloc lists ${BLOC_WORDS}.`));
+  assert.equal(lane.includes(BLOC_WORDS), false);
+  // the table of the bloc is the one that lists origins by the rule: the builder ranks them by the last twelve months among those that reach the least total
+  const code = builder.replace(/\s+/g, '');
+  assert.ok(code.includes('listed=[pforpinblocifsum(bloc[p].values())>=floor]'), 'the origins listed are those that reach the least total');
+  assert.ok(code.includes('ranked=sorted(listed,key=lambdap:(-sum(hfori,hinbloc[p].items()iflo<=i<=last),p))[:BLOC_PARTNERS]'), 'ranked over the twelve months, the first BLOC_PARTNERS kept');
+  // (b) the line on the goods of foreign origin: the lane entry's words, with the table for the figures, and the component prints the line under the table
+  const foreign = (where) => `Where the reporter’s exports count goods of foreign origin shipped out again, which the Census Bureau records apart, a line under the ${where} says that they are not counted and gives the year’s totals of those goods and of the domestic exports, to all destinations.`;
+  assert.ok(lane.includes(foreign('figures')));
+  assert.ok(table.includes(foreign('table')));
+  const src = read('../src/components/MonthlyTrade.tsx');
+  const group = src.slice(src.indexOf('function GroupMonthly('), src.indexOf('\n}\n', src.indexOf('function GroupMonthly(')));
+  assert.ok(group.indexOf('<PartnerTable') < group.indexOf('<Foreign '), 'the line stands under the table');
+  // (c) the sentence of a failed load: the component's own sentence is printed once a listed group failed, and the groups that loaded are still printed
+  assert.ok(table.includes('When the latest months of a group cannot be loaded, the block says so and the other groups are still printed.'));
+  assert.match(src, /const NOT_LOADED = 'The latest months could not be loaded\.';/);
+  assert.match(src, /failed: r\.some\(\(x\) => !x\)/);
+  assert.match(src, /const files = got\?\.files \?\? \[\];/);
 });
