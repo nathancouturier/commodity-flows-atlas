@@ -276,16 +276,41 @@ class Sources(unittest.TestCase):
         changed = {"sources": {**updates["sources"], "usda-psd": self.entry("2028", "a")}}
         self.assertEqual([i["id"] for i in C.published(changed, reg, prints)[0]], ["usda-psd"])
 
-    def test_a_source_that_left_the_status_file_and_comes_back_is_met_as_for_the_first_time(self):
+    def test_the_print_of_a_source_that_a_reading_does_not_find_is_kept_and_its_change_is_told_when_it_comes_back(self):
         reg = [{"id": "eia-spot", "name": "EIA spot"}, {"id": "usda-psd", "name": "USDA PSD"}]
         both = {"sources": {"eia-spot": self.entry("2026-11-10"), "usda-psd": self.entry("2027", "a")}}
-        _, stored = C.published(both, reg, None)
-        alone = {"sources": {"eia-spot": self.entry("2026-11-10")}}
-        items, stored = C.published(alone, reg, stored)
-        self.assertEqual((items, set(stored)), ([], {"eia-spot"}), "the prints to store are those of the sources of this reading")
+        _, first = C.published(both, reg, None)
+        self.assertEqual(set(first), {"eia-spot", "usda-psd"})
+        # the source left the status file; the file could not be read and gives no source at all (status.load); the file has no
+        # "sources"; the entry holds an error and no success: nothing is told, and no stored print is forgotten
+        failed = {"last_attempt": "2026-11-29T12:00:00Z", "last_error": "HTTP 503", "data_to": "2028", "state": {"sha256": "b" * 15}}
+        for found in ({"sources": {"eia-spot": self.entry("2026-11-10")}}, {"sources": {}}, {},
+                      {"sources": {"eia-spot": self.entry("2026-11-10"), "usda-psd": failed}}):
+            given = dict(first)
+            self.assertEqual(C.published(found, reg, given), ([], first), found)
+            self.assertEqual(given, first, "the stored prints that are passed in are not changed in place")
+        # back as it was: nothing to tell. Back with another print: told, and the new print is the one to store
+        self.assertEqual(C.published(both, reg, first), ([], first))
         back = {"sources": {"eia-spot": self.entry("2026-11-10"), "usda-psd": self.entry("2028", "a")}}
-        items, stored = C.published(back, reg, stored)
-        self.assertEqual((items, set(stored)), ([], {"eia-spot", "usda-psd"}))
+        given = dict(first)
+        items, stored = C.published(back, reg, given)
+        self.assertEqual([i["id"] for i in items], ["usda-psd"])
+        self.assertEqual(stored, {**first, "usda-psd": C.fingerprint(back["sources"]["usda-psd"])})
+        self.assertNotEqual(stored["usda-psd"], first["usda-psd"])
+        self.assertEqual(given, first, "the stored prints that are passed in are not changed in place")
+
+    def test_the_prints_are_returned_in_the_order_of_their_keys_whatever_the_order_they_were_met_in(self):
+        reg = [{"id": "eia-spot", "name": "EIA spot"}, {"id": "usda-psd", "name": "USDA PSD"}]
+        both = {"sources": {"usda-psd": self.entry("2027", "a"), "eia-spot": self.entry("2026-11-10")}}
+        # a source met after the others takes its place among the keys: the file that stores them does not depend on that history
+        items, stored = C.published(both, reg, {"usda-psd": C.fingerprint(both["sources"]["usda-psd"]), "wb-pink": "2026-10||None|None|None"})
+        self.assertEqual((items, list(stored)), ([], ["eia-spot", "usda-psd", "wb-pink"]))
+
+    def test_stored_prints_that_are_not_a_table_are_read_as_none(self):
+        updates = {"sources": {"eia-spot": self.entry("2026-11-10")}}
+        for odd in ([], ["eia-spot"], "eia-spot", 3):
+            items, stored = C.published(updates, [], odd)
+            self.assertEqual((items, set(stored)), ([], {"eia-spot"}), odd)
 
     def test_a_store_that_is_absent_altogether_reports_nothing_and_stores_every_print(self):
         reg = [{"id": "eia-spot", "name": "EIA spot"}]
@@ -357,6 +382,32 @@ class Digest(unittest.TestCase):
             self.assertEqual(doc2["entries"][0]["t"] >= doc2["entries"][-1]["t"], True)
             self.assertEqual(len({e["id"] for e in doc2["entries"]}), len(doc2["entries"]))
             self.assertIn("eia-spot", {s["id"] for s in doc2["sources"]})
+
+    def test_a_run_that_finds_no_source_forgets_no_print_and_the_next_run_still_tells_the_change(self):
+        """A status file that cannot be read gives no source at all (status.load). The run that meets it must leave the stored prints as
+        they are: with none left, the next run would meet every source as for the first time and say nothing of what was published."""
+        with tempfile.TemporaryDirectory() as tmp:
+            prices = os.path.join(tmp, "prices")
+            os.makedirs(prices)
+            prices_folder(prices)
+            empty = os.path.join(tmp, "none")
+            os.makedirs(empty)
+            t1 = datetime(2026, 11, 24, 18, 0, tzinfo=timezone.utc)
+            upd = {"sources": {"eia-spot": {"last_success": "2026-11-24T17:50:00Z", "data_to": "2026-11-17", "state": {}}}}
+            doc, _ = self.run_build(prices, {}, t1, upd, empty)
+            stored = doc["seen"]["sources"]
+            self.assertEqual(set(stored), {"eia-spot"})
+            blind, changed = self.run_build(prices, doc, t1 + timedelta(days=1), {"sources": {}}, empty)
+            self.assertFalse(changed)
+            self.assertEqual(blind["seen"]["sources"], stored)
+            self.assertEqual({k: v for k, v in blind.items() if k != "generated"}, {k: v for k, v in doc.items() if k != "generated"},
+                             "a run that finds no source and no new price leaves the digest as it was: the file is not written again")
+            upd2 = {"sources": {"eia-spot": {"last_success": "2026-12-01T17:50:00Z", "data_to": "2026-11-24", "state": {}}}}
+            doc2, changed = self.run_build(prices, blind, t1 + timedelta(days=7), upd2, empty)
+            self.assertTrue(changed)
+            self.assertEqual([s["id"] for s in doc2["sources"]], ["eia-spot"])
+            self.assertEqual((doc2["entries"][0]["kind"], doc2["entries"][0]["id"]), ("sources", "2026-12-01-sources"))
+            self.assertNotEqual(doc2["seen"]["sources"], stored)
 
     def test_two_runs_on_one_day_keep_the_sources_of_the_first(self):
         """The PortWatch job (Wednesday 19:17) and the prices job (21:43) run on the same UTC day."""

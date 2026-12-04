@@ -338,6 +338,10 @@ class TheSentencesThatStateTheRule(unittest.TestCase):
         self.assertIn(f"on a Monday that is the {late_day - 1}th it comes {hours_minutes(monday_17)} after the scheduled start of the job", self.paragraph)
         self.assertIn(f"The {late_day}th at 00:00 UTC is {hours_minutes(limit)} after the scheduled start of the job", staleness)
         self.assertIn(f"on a Monday that is the {late_day}th, {hours_minutes(monday_18)} after the scheduled start", staleness)
+        # the days on time and the day of the lateness, in the module's own statement of the rule
+        self.assertIn(f"late from 00:00 UTC of the {late_day}th of M+3 (month-lag3), or of M+4 (month-lag4", staleness)
+        self.assertIn(f"on time through the 15th, the {late_day - 2}th and the {late_day - 1}th (READ_MARGIN_DAYS, an Atlas assumption", staleness)
+        self.assertIn(f"on a Monday that is the 15th, the {late_day - 2}th or the {late_day - 1}th does not call the source late", staleness)
         self.assertIn("scheduled for 22:17 UTC", self.paragraph)
         self.assertIn("three days from 00:00 UTC of the 15th", self.paragraph)
         self.assertEqual(S.READ_MARGIN_DAYS, 3)
