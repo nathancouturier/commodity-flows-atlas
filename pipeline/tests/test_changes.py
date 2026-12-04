@@ -253,11 +253,45 @@ class Sources(unittest.TestCase):
         second = {"sources": {"eia-spot": self.entry("2026-11-17"), "usda-psd": self.entry("2027", "a"),
                               "faostat-wna": self.entry(None, "z")}}
         second["sources"]["eia-spot"]["last_error"] = "HTTP 403 for https://secret.example/x"
-        items, _ = C.published(second, reg, prints)
-        self.assertEqual([i["id"] for i in items], ["eia-spot", "faostat-wna"])
-        self.assertEqual(items[1]["name"], "FAOSTAT and WNA")
+        items, new_prints = C.published(second, reg, prints)
+        # faostat-wna is read for the first time here: it is stored, not reported
+        self.assertEqual([i["id"] for i in items], ["eia-spot"])
+        self.assertIn("faostat-wna", new_prints)
         self.assertNotIn("secret", json.dumps(items))
+        third = {"sources": {**second["sources"], "faostat-wna": self.entry("2026", "y")}}
+        items, _ = C.published(third, reg, new_prints)
+        self.assertEqual([(i["id"], i["name"]) for i in items], [("faostat-wna", "FAOSTAT and WNA")])
         self.assertEqual(C.published(second, reg, C.published(second, reg, None)[1])[0], [])
+
+    def test_a_source_met_for_the_first_time_is_stored_and_not_reported_until_its_print_changes(self):
+        reg = [{"id": "eia-spot", "name": "EIA spot"}, {"id": "usda-psd", "name": "USDA PSD"}]
+        store = {"eia-spot": C.fingerprint(self.entry("2026-11-10"))}
+        updates = {"sources": {"eia-spot": self.entry("2026-11-10"), "usda-psd": self.entry("2027", "a")}}
+        items, prints = C.published(updates, reg, store)
+        self.assertEqual(items, [])
+        self.assertEqual(set(prints), {"eia-spot", "usda-psd"})
+        self.assertEqual(prints["usda-psd"], C.fingerprint(updates["sources"]["usda-psd"]))
+        # read again with the print it stored: still nothing; with another print: reported
+        self.assertEqual(C.published(updates, reg, prints)[0], [])
+        changed = {"sources": {**updates["sources"], "usda-psd": self.entry("2028", "a")}}
+        self.assertEqual([i["id"] for i in C.published(changed, reg, prints)[0]], ["usda-psd"])
+
+    def test_a_source_that_left_the_status_file_and_comes_back_is_met_as_for_the_first_time(self):
+        reg = [{"id": "eia-spot", "name": "EIA spot"}, {"id": "usda-psd", "name": "USDA PSD"}]
+        both = {"sources": {"eia-spot": self.entry("2026-11-10"), "usda-psd": self.entry("2027", "a")}}
+        _, stored = C.published(both, reg, None)
+        alone = {"sources": {"eia-spot": self.entry("2026-11-10")}}
+        items, stored = C.published(alone, reg, stored)
+        self.assertEqual((items, set(stored)), ([], {"eia-spot"}), "the prints to store are those of the sources of this reading")
+        back = {"sources": {"eia-spot": self.entry("2026-11-10"), "usda-psd": self.entry("2028", "a")}}
+        items, stored = C.published(back, reg, stored)
+        self.assertEqual((items, set(stored)), ([], {"eia-spot", "usda-psd"}))
+
+    def test_a_store_that_is_absent_altogether_reports_nothing_and_stores_every_print(self):
+        reg = [{"id": "eia-spot", "name": "EIA spot"}]
+        updates = {"sources": {"eia-spot": self.entry("2026-11-10")}}
+        items, prints = C.published(updates, reg, None)
+        self.assertEqual((items, set(prints)), ([], {"eia-spot"}))
 
     def test_the_monthly_customs_reading_is_named_by_its_registry_entry_and_dated_by_its_latest_month(self):
         registry = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))

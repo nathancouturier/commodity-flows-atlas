@@ -713,7 +713,7 @@ def main():
                 total = float(totals.get(iso, 0) or 0)
                 if not total:
                     continue
-                top = g.sort_values("usd", ascending=False).head(BASKET_ROWS)
+                top = g.sort_values(["usd", "hs4"], ascending=[False, True], kind="stable").head(BASKET_ROWS)
                 rows = []
                 for r in top.itertuples():
                     lab, detail = label_of(r.hs4)
@@ -736,7 +736,7 @@ def main():
             if total < OTHER_MIN_TOTAL:  # < USD 200 million of exports from these chapters: skip
                 continue
             out = []
-            for r in g.sort_values("usd", ascending=False).itertuples():
+            for r in g.sort_values(["usd", "hs4"], ascending=[False, True], kind="stable").itertuples():
                 if len(out) >= OTHER_ROWS or r.usd / total < OTHER_MIN_SHARE:
                     break
                 if covered(r.hs4, codes):
@@ -893,7 +893,7 @@ def main():
                     unrouted = sea - float(routed["kt"].sum())
                     if unrouted >= 0.5:
                         x["unrouted"] = round(unrouted / sea, 4)
-                    by_port = routed.groupby(port_col)["kt"].sum().sort_values(ascending=False)
+                    by_port = routed.groupby(port_col)["kt"].sum().sort_index(kind="stable").sort_values(ascending=False, kind="stable")
                     pl = []
                     for pi, v in by_port.head(PORTS).items():
                         pr = ports[int(pi)]

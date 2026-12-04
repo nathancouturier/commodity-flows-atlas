@@ -391,6 +391,35 @@ class CompaniesAndHubs(unittest.TestCase):
         self.assertEqual(stale, [], "the companies of these profiles are not those of data/commodities/companies.json: "
                                     "run pipeline/commodities/build_profiles.py")
 
+    @staticmethod
+    def matrix_behind(companies, pages, cells):
+        """The pages whose cell of the block "companies" disagrees with the companies file: the cell is present ("p") when the file lists
+        at least one company of the page under any role (the rule of build_coverage.py, written again here)."""
+        return [pid for pid in pages if (cells[pid]["companies"] == "p") != any((companies.get(pid) or {}).values())]
+
+    def test_the_companies_block_of_the_coverage_file_follows_the_companies_file(self):
+        """The matrix marks the block "Companies" of a page present when data/commodities/companies.json lists at least one company
+        for it. The change of a company of a commodity that has others leaves the matrix as it was; a first company, or the loss of the
+        last one, changes a cell, and the monthly job rebuilds the matrix only after another step ran, so a hand change of the companies
+        file that no rebuild follows leaves a wrong cell. The checks of a scheduled data job only warn of it; this one fails."""
+        companies = load("commodities/companies.json")
+        pages = [p["id"] for p in load("commodities/index.json")]
+        cells = {r["id"]: r["cells"] for r in load("coverage.json")["pages"]}
+        self.assertGreater(len(companies), 30)
+        self.assertEqual([k for k in companies if k not in pages], [], "a key of the companies file that is not a page")
+        self.assertEqual(self.matrix_behind(companies, pages, cells), [],
+                         "data/coverage.json is behind data/commodities/companies.json: run pipeline/commodities/build_coverage.py")
+
+    def test_the_rule_of_the_matrix_sees_a_first_company_and_a_last_one_lost(self):
+        cell = lambda v: {"companies": v}  # noqa: E731
+        pages = ["a", "b", "c"]
+        cells = {"a": cell("p"), "b": cell("m"), "c": cell("p")}
+        ok = {"a": {"producers": [{"name": "X"}], "traders": []}, "c": {"traders": [{"name": "Y"}]}}
+        self.assertEqual(self.matrix_behind(ok, pages, cells), [])
+        self.assertEqual(self.matrix_behind({**ok, "b": {"processors": [{"name": "Z"}]}}, pages, cells), ["b"], "a first company")
+        self.assertEqual(self.matrix_behind({**ok, "c": {"traders": []}}, pages, cells), ["c"], "the last company lost")
+        self.assertEqual(self.matrix_behind({k: v for k, v in ok.items() if k != "a"}, pages, cells), ["a"], "the key removed")
+
     def test_hub_is_derived_from_the_atlas_data(self):
         for iso in ("NLD", "SGP", "BEL"):
             p = prof(iso)

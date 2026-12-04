@@ -158,7 +158,7 @@ def build(pairs_dir=PAIRS, out=OUT, lanes_dir=None, infra_ports=INFRA_PORTS, rou
             row["asset"] = assets[pid]
             own = names.get(assets[pid], "").casefold()
             aka = sorted({ports[pid]["name"], *by_route.get(assets[pid], ())} - {names.get(assets[pid])},
-                         key=str.casefold)
+                         key=lambda a: (a.casefold(), a))
             aka = [a for a in aka if a.casefold() != own]
             if aka:
                 row["aka"] = aka

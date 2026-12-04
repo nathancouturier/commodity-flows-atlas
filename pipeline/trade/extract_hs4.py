@@ -31,7 +31,7 @@ def subheadings(z):
     pc = pd.read_csv(z.open(next(n for n in z.namelist() if n.startswith("product_codes"))), dtype=str)
     pc["hs6"] = pc["code"].str.strip().str.zfill(6)
     pc["hs4"] = pc["hs6"].str[:4]
-    return pc[["hs4", "hs6", "description"]].sort_values("hs6")
+    return pc[["hs4", "hs6", "description"]].sort_values(["hs6", "description"], kind="stable")
 
 
 def main(zpath, cache):
@@ -59,7 +59,7 @@ def main(zpath, cache):
         g.insert(0, "t", year)
         g.insert(1, who, g.pop("code").map(iso))
         g[["usd", "tonnes"]] = g[["usd", "tonnes"]].round(3)  # the archive's own precision, without float noise
-        return g.sort_values([who, "hs4"])
+        return g.sort_values([who, "hs4"], kind="stable")
 
     os.makedirs(cache, exist_ok=True)
     e, i = side(exp, "o"), side(imp, "d")
@@ -67,7 +67,7 @@ def main(zpath, cache):
     ti = pd.concat(tot_i).groupby(level=0).sum()
     tot = pd.DataFrame({"exports": te, "imports": ti}).fillna(0).round(0)
     tot.index = tot.index.map(iso)
-    tot = tot[tot.index.notna()].rename_axis("c").reset_index().sort_values("c")
+    tot = tot[tot.index.notna()].rename_axis("c").reset_index().sort_values(["c", "exports", "imports"], kind="stable")
     tot.insert(0, "t", year)
     out = {"hs4_exports.csv.gz": e, "hs4_imports.csv.gz": i, "hs4_totals.csv": tot, "hs4_exports_desc.csv": subheadings(z)}
     for name, df in out.items():

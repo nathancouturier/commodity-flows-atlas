@@ -440,13 +440,15 @@ class Registry(unittest.TestCase):
         import changes as C
         self.assertIn(NEW, C.JOBS["update-portwatch"])
 
-    def test_the_status_entry_is_the_first_scheduled_runs_to_write(self):
+    def test_the_status_entry_was_written_by_the_scheduled_run_of_26_november(self):
         guide = flat(read("docs", "UPDATING.md"))
-        self.assertIn("The first scheduled run of the step is the one that writes the status entry of the source into `data/_status/updates.json`", guide)
-        # and the tree before that run holds none (a sitting by hand leaves its entry out of the commits)
+        self.assertIn("The entry of the source in `data/_status/updates.json` was written by the scheduled run that GitHub started on "
+                      "26 November 2026 at 02:11 UTC (it asked for 23 requests and wrote no file)", guide)
+        self.assertNotIn("The first scheduled run of the step is the one that writes the status entry", guide)
+        # the status file holds the entry from then on, whatever the later runs did
         status = json.loads(read("data", "_status", "updates.json"))
-        if NEW in status.get("sources", {}):
-            self.skipTest("the first scheduled run has written the entry")
+        self.assertIn(NEW, status.get("sources", {}))
+        self.assertTrue(status["sources"][NEW]["last_success"])
 
 
 class Documents(unittest.TestCase):

@@ -130,7 +130,9 @@ pushed is dropped and recorded as a failure). The deploy then runs the checks an
 cannot, the data stays on `main` and one issue "Site not republished: a check failed" says so.
 
 **Status and alerting.** `data/_status/updates.json` records, per source, the last attempt and success,
-consecutive failures, the last error, the record count and the latest date covered (`data_to`);
+consecutive failures, the last error, the record count and the latest date covered (`data_to`), and a `state` of facts that belong to the
+source (for `baci`: `version`, the version in use, and `available`, the newer version CEPII lists, or null; its record count and `data_to` stay
+empty until a hand refresh writes them);
 `data/_status/log.jsonl` keeps the last 500 runs. A step that timed out or crashed is recorded as failed too. When a
 weekly source has failed 3 runs in a row, a monthly one 2, or a build step once, the workflow opens (or updates) one
 issue titled `Data update failing: <source>` with the label `data-update`, and closes it when the source succeeds

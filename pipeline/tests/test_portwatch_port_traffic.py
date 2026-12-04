@@ -2275,7 +2275,7 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
 
     def test_the_requests_of_a_run_after_a_table_that_gained_more_than_a_week_are_the_plans(self):
         """23 is the count of a table that gains one complete week between two runs. The guide gives what a longer gain asks for (a window
-        that is more than one page), and what the first scheduled run asks for, from the plan on a state the test builds."""
+        that is more than one page), and what the run of 2 December 2026 was to ask for, from the plan on a state the test builds."""
         n = len(P.port_ids())
 
         def last_week(table_end):
@@ -2309,7 +2309,7 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
             lo, hi = min(got), max(got)
             self.assertIn(f"{missed} {lo} to {hi}", self.section, missed)
             self.assertLessEqual(hi, S.MAX_REQUESTS)
-        # the first scheduled run: the files end with the week of 9 to 15 November 2026
+        # the run of 2 December: the files end with the week of 9 to 15 November 2026
         files = date(2026, 11, 9)
         by_end = {first - timedelta(days=lag): asked(first, files, lag) for lag in range(1, 8)}
         self.assertEqual(set(by_end.values()), {23, moved})
@@ -2317,9 +2317,13 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
         first_29 = min(d for d, c in by_end.items() if c == moved)
         self.assertEqual(first_29, last_23 + timedelta(days=1), "one day tells the two apart")
         self.assertEqual((last_23.strftime("%A %-d %B %Y"), first_29.strftime("%A %-d %B %Y")), ("Saturday 28 November 2026", "Sunday 29 November 2026"))
-        self.assertIn("The first scheduled run (Wednesday 2 December 2026, the files ending with the week of 9 to 15 November 2026) asks for "
-                      f"23 requests if the table then ends on or before {last_23.strftime('%A %-d %B')}, {moved} if it ends on {first_29.strftime('%A %-d %B')} or later",
-                      self.section)
+        self.assertIn("The run set for Wednesday 2 December 2026 (the files then ending with the week of 9 to 15 November 2026) was to ask for "
+                      f"23 requests if the table then ended on or before {last_23.strftime('%A %-d %B')}, {moved} if it ended on {first_29.strftime('%A %-d %B')} or later.",
+                      " ".join(self.section.split()))
+        # what the two runs of 3 December read and asked for is in the history of the status file, not in the tree: the sentence gives it with its day
+        self.assertIn("A run by hand came first, on 3 December at 08:23 UTC, and GitHub started the scheduled one that day at 20:10 UTC: the table that "
+                      "each read ended on Friday 27 November, and each asked for 23 (`state.requests` of the status entry).",
+                      " ".join(self.section.split()))
         self.assertEqual(files.strftime("%A"), "Monday")
         self.assertIn("a normal week (every port has a file", self.section)
         self.assertNotIn("whatever the day it ends on", self.section)

@@ -54,7 +54,7 @@ def main():
         frames.append(g[["year", "o", "d", "hs6", "t"]])
         print(year, len(g), flush=True)
     out = os.path.join(ROOT, "pipeline", "cache", "baci_rice_forms.csv")
-    res = pd.concat(frames).sort_values(["year", "hs6", "t"], ascending=[True, True, False])
+    res = pd.concat(frames).sort_values(["year", "hs6", "t", "o", "d"], ascending=[True, True, False, True, True], kind="stable")
     res.to_csv(out, index=False)
     print("rows", len(res), "->", out)
 

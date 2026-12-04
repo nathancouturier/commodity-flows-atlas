@@ -46,10 +46,13 @@ id), run `.venv/bin/python -I pipeline/common/changes.py`, restore `data/_status
 `web/public/changes.atom` with the renaming. `pipeline/tests/test_changes.py` fails while a stored line starts with a name that
 the registry no longer holds.
 
+A source that the digest reads for the first time is not listed as having published: its first reading sets the print that later
+readings are compared with, and it is listed from its next change on.
+
 ## When something fails
 
 Every risky step is `continue-on-error`, so a data job always ends green. A failure is recorded in
-`data/_status/updates.json` (per source: last attempt, last success, consecutive failures, last error) and turns into
+`data/_status/updates.json` (per source: last attempt, last success, consecutive failures, last error, and a `state` with what is specific to the source, such as the `version` of BACI in use and its `available` version) and turns into
 an issue with the label `data-update` when it repeats. The last error is the raw message of the run, for the person who reads the issue: it names scripts
 and files on purpose, the site never copies it, and the test that no published text names a repository path or a code name does not read it:
 
@@ -656,9 +659,11 @@ itself (`--dry-run` prints it, a test ties the figures below to `portwatch_ports
   that was down for weeks leaves the files late and the run asks for more days). A table that gains two or more complete weeks between two
   runs (it ended on a Saturday or earlier at the run before and ends on a Sunday or later now, PortWatch skips a week, or it is the first run
   after the files of the first load) makes the window of a full request more than one page of 1,000 rows, and the run asks for 29 requests;
-  after one missed week 29 to 31, after two 31 to 32, after three 31 to 33. The first scheduled run (Wednesday 2 December 2026, the files
-  ending with the week of 9 to 15 November 2026) asks for 23 requests if the table then ends on or before Saturday 28 November, 29 if it ends
-  on Sunday 29 November or later. When the late files would need more, the ports whose files end earliest are
+  after one missed week 29 to 31, after two 31 to 32, after three 31 to 33. The run set for Wednesday 2 December 2026 (the files then
+  ending with the week of 9 to 15 November 2026) was to ask for 23 requests if the table then ended on or before Saturday 28 November, 29
+  if it ended on Sunday 29 November or later. A run by hand came first, on 3 December at 08:23 UTC, and GitHub started the scheduled one
+  that day at 20:10 UTC: the table that each read ended on Friday 27 November, and each asked for 23 (`state.requests` of the status
+  entry). When the late files would need more, the ports whose files end earliest are
   read first and the others wait for the next run (the run says which); the ports without a file take what is left, each at its pages and one
   request more (the check that a port whose file ends weeks before the others is late in the service), so a run near its bound reads fewer
   than five. 42 is the figure for the pace: at 14 seconds a pause and three seconds an answer, 42 requests fill the 12 minutes after which
@@ -694,12 +699,13 @@ downloader, for the other scripts, does the same for an HTTP 429 with the delay 
 changed: read the run's log, nothing was written); some ports were skipped or "history revised" (PortWatch re-estimated its history: run
 `--full` by hand for the ports it names, below); the folder would pass the size stop; the run used its twelve minutes. The files keep their
 last good version in every case. "Data update discarded by the data checks" after this step means the checks refused a file of the folder
-and, with it, the chokepoint update of the same job: open the output of the checks in the issue. The first scheduled run of the step is the one
-that writes the status entry of the source into `data/_status/updates.json`: until then neither the staleness check nor the About window
-says anything about it, and a first run that fails shows the source in the "Data freshness" table with the badge "Retrying" (never "On time", and not stale), with the note that the last check did not complete; it turns "Check failing" at the third run in a row. What a failed run
+and, with it, the chokepoint update of the same job: open the output of the checks in the issue. The entry of the source in `data/_status/updates.json` was
+written by the scheduled run that GitHub started on 26 November 2026 at 02:11 UTC (it asked for 23 requests and wrote no file). While the
+status file holds no entry of a source, neither the staleness check nor the About window says anything about it, and a first run that fails
+shows the source in the "Data freshness" table with the badge "Retrying" (never "On time", and not stale), with the note that the last check did not complete; it turns "Check failing" at the third run in a row. What a failed run
 records: a failure whenever the status file already holds an entry of the source; while it holds none, the failure is printed and recorded
 nowhere when some port has neither a file nor an entry of `none` (the first load is not finished), and recorded when every port is accounted
-for (the first scheduled runs, retrying until the third). Leave
+for (the first scheduled runs of a source, retrying until the third). Leave
 out of your commits the entry that a sitting by hand writes. "Data stale: portwatch-port-traffic" (Mondays) means no success for more than 16
 days or a latest day of data more than 21 days old.
 
@@ -851,7 +857,7 @@ with the downloader's words. That first request is the one thing only a real run
 A step of the annual job (`update-annual.yml`, "Read the monthly customs statistics", after the update of the other sources and before the digest
 of what changed) reads Eurostat's monthly imports and the US Census Bureau's monthly export and import files again and rebuilds
 `data/freight/lanes-monthly`. It is not a workflow of its own and has no cron
-line: it runs where the job runs, the 15th at 22:17 UTC (GitHub may start it on the 16th, as it started the weekly jobs hours late). A month that
+line: it runs where the job runs, the 15th at 22:17 UTC (GitHub may start it on the 16th, or later still: it has started scheduled jobs up to 24 hours 53 minutes after their set times). A month that
 Eurostat publishes after the run is read at the next one. The first scheduled reading is the run of the 15th that follows the step's arrival on
 `main`; the step ran once before it, in a run started by hand (`PROGRESS.md`, "After the publication, the monthly job", gives the day).
 
@@ -984,20 +990,22 @@ count under it in that table (a volume that the atlas converts says "no figure" 
 the months after its end are months with no figure; the validator accepts a series shorter than the window of its reporter and refuses one that is longer.
 
 **When the source is late.** `pipeline/common/staleness.py` and `web/src/lib/status.ts` date the source by the kind `month-lag4`: the row is
-late from 00:00 UTC of the 17th of the fourth month after the latest month, one month later than the other monthly series (`month`, for series that
+late from 00:00 UTC of the 18th of the fourth month after the latest month, one month later than the other monthly series (`month`, for series that
 are read every week: late from the 15th of the second month). Eurostat publishes a month's figures well after the month ends and the job reads on the 15th,
 so month M is on the site from the run of the 15th of M+2 or of M+3. The job is scheduled for 22:17 UTC on the 15th, and the new month is on the site only
-after the job's commit and the publication that follows it, so the source is on time through the 15th and the 16th: `READ_MARGIN_DAYS`, an Atlas assumption
-defined in both files, is the two days from 00:00 UTC of the 15th that the job has to read the source and republish the site. The weekly check (Mondays at 13:37 UTC)
+after the job's commit and the publication that follows it, so the source is on time through the 15th, the 16th and the 17th: `READ_MARGIN_DAYS`, an Atlas assumption
+defined in both files, is the three days from 00:00 UTC of the 15th that the job has to read the source and republish the site. GitHub starts scheduled jobs of this
+repository many hours after their set times, and a job that starts that late ends close to 00:00 UTC of the 17th: the margin is wide enough that the row of a source
+that was read in time does not say otherwise meanwhile. The weekly check (Mondays at 13:37 UTC)
 on a Monday that is the 15th comes before the reading and must not call the source late; on a Monday that is the 16th it comes 15 hours 20 minutes after the
-scheduled start of the job, and does not call it late either. The 17th at 00:00 UTC is 25 hours 43 minutes after the scheduled start of the job, and a check on a
-Monday that is the 17th comes 39 hours 20 minutes after the scheduled start of the job: if the job has not committed by then, the check would call the source late, "Data stale: <source>"
+scheduled start of the job, and on a Monday that is the 17th it comes 39 hours 20 minutes after the scheduled start of the job; neither calls it late. The 18th at 00:00 UTC is 49 hours 43 minutes after the scheduled start of the job, and a check on a
+Monday that is the 18th comes 63 hours 20 minutes after the scheduled start of the job: if the job has not committed by then, the check would call the source late, "Data stale: <source>"
 would open, and it would close at the next weekly check that finds the source read. If the job started so late that the site is republished after 00:00 UTC of the
-17th, the row of the table would say "A newer month should have been published by now." from that moment until the publication that follows the job's commit, and would
-then show the month that was read. That needs a start more than 20 hours 58 minutes late even if the job ran to its limit of 285 minutes; scheduled jobs have started
-later than that, up to 24 hours 53 minutes after the set time, so it can happen (`PROGRESS.md`, "Known limits", gives the weeks and the
-delays). A second kind, `month-lag3`, exists for a source that is read a month sooner (the Census Bureau's files) and is late from the 17th as well.
-One table of cases, `pipeline/tests/fixtures/month_lag_cases.json`, which holds the 15th, the 16th and the 17th for each kind and the Mondays that are the 15th, the 16th and the 17th, is read by `test_update_jobs.py` for the
+18th, the row of the table would say "A newer month should have been published by now." from that moment until the publication that follows the job's commit, and would
+then show the month that was read. That needs a start more than 44 hours 58 minutes late even if the job ran to its limit of 285 minutes; the late starts seen so far,
+up to 24 hours 53 minutes after the set time, stay inside that bound (`PROGRESS.md`, "Known limits", gives the weeks and the
+delays). A second kind, `month-lag3`, exists for a source that is read a month sooner (the Census Bureau's files) and is late from the 18th as well.
+One table of cases, `pipeline/tests/fixtures/month_lag_cases.json`, which holds the 15th, the 16th, the 17th and the 18th for each kind and the Mondays that are the 15th, the 16th, the 17th and the 18th, is read by `test_update_jobs.py` for the
 first file and by `status-freshness.test.mjs` for the second, so that the two never disagree.
 
 **What a refusal by the checks of the finish action costs.** `validate-data.mjs` and `guard-data.mjs` run after the step, in the finish action.
@@ -1067,7 +1075,7 @@ with no new workflow and no new cron line.
   download, and the log of the first run that downloads one shows it.
 - **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
   about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow. `customs-census` is recorded for the step (a success when no file was
-  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 17th of the third month
+  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 18th of the third month
   after its latest month. `--dry-run` prints its plan. The finish action's `sources` and `steps` lists name it; `build-customs-monthly` rebuilds the files when either cache changed.
   On a runner the downloads take as long as the runner's link makes them: the log of a run that downloads shows it (the run started by hand on
   4 December 2026 had none to make).

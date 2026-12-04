@@ -136,7 +136,7 @@ def us_consumption(path, names, years):
     out = []
     for (com, det, unit), g in d.groupby(["Commodity", "Statistics_detail", "Unit"], sort=False):
         vals, note = [], ""
-        for _, r in g.sort_values("Year").iterrows():
+        for _, r in g.sort_values("Year", kind="stable").iterrows():
             v = _num(r["Value"])
             if v is None or int(r["Year"]) not in years:
                 continue
@@ -290,8 +290,8 @@ def not_listed(production, imports, exports, k=6):
     """The largest countries that have customs rows and no USGS production line, by net imports (imports minus exports, tonnes of the
     same product and year): [(iso, net)] largest first, net positive only. Their production is not known, and is not counted as zero
     in any table: this is the customs part of their apparent consumption, which is at least this much."""
-    out = [(c, imports.get(c, 0.0) - exports.get(c, 0.0)) for c in set(imports) | set(exports) if c not in production]
-    return sorted((x for x in out if x[1] > 0), key=lambda x: -x[1])[:k]
+    out = [(c, imports.get(c, 0.0) - exports.get(c, 0.0)) for c in sorted(set(imports) | set(exports)) if c not in production]
+    return sorted((x for x in out if x[1] > 0), key=lambda x: (-x[1], x[0]))[:k]  # equal net: the code, never the order of a set
 
 
 def consumption_tables(B, docs, us, baci):

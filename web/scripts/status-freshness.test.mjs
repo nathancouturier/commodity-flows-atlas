@@ -106,14 +106,16 @@ test('the table of cases of the monthly kinds holds the cases that decided the l
   const has = (kind, latest, judged, stale) => lagCases.some((c) => c.kind === kind && c.latest === latest && c.judged === judged && c.stale === stale);
   assert.ok(has('month-lag4', '2026-09', '2026-12-16', false));
   assert.ok(has('month-lag4', '2026-09', '2027-01-16', false));
-  assert.ok(has('month-lag4', '2026-09', '2027-01-17', true));
+  assert.ok(has('month-lag4', '2026-09', '2027-01-17', false));
+  assert.ok(has('month-lag4', '2026-09', '2027-01-18', true));
   assert.ok(has('month-lag4', '2026-10', '2027-01-18', false));
   assert.ok(has('month-lag3', '2026-10', '2026-12-16', false));
   assert.ok(has('month-lag3', '2026-10', '2027-01-16', false));
-  assert.ok(has('month-lag3', '2026-10', '2027-01-17', true));
+  assert.ok(has('month-lag3', '2026-10', '2027-01-17', false));
+  assert.ok(has('month-lag3', '2026-10', '2027-01-18', true));
   // the lag of four months, not three, keeps this one fresh for Eurostat
-  assert.ok(has('month-lag3', '2026-09', '2026-12-17', true));
-  assert.ok(has('month-lag4', '2026-09', '2026-12-17', false));
+  assert.ok(has('month-lag3', '2026-09', '2026-12-18', true));
+  assert.ok(has('month-lag4', '2026-09', '2026-12-18', false));
   for (const c of lagCases) assert.ok(c.kind in MONTH_LAG, c.kind);
   assert.deepEqual({ ...MONTH_LAG }, { month: 2, 'month-lag3': 3, 'month-lag4': 4 });
 });
@@ -125,7 +127,7 @@ test('monthLate agrees with every case of the table', () => {
   assert.equal(monthLate('2026-10', atNoon('2026-12-14')), false);
 });
 
-test('the rows of the freshness table follow the table of cases: Eurostat is late from the 17th of the fourth month, a monthly price source from the 15th of the second', async () => {
+test('the rows of the freshness table follow the table of cases: Eurostat is late from the 18th of the fourth month, a monthly price source from the 15th of the second', async () => {
   for (const [key, kind] of [['wb-pink', 'month'], ['customs-comext', 'month-lag4'], ['customs-census', 'month-lag3']]) {
     const cases = lagCases.filter((c) => c.kind === kind);
     assert.ok(cases.length >= 3, kind);

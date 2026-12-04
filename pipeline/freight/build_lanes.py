@@ -655,7 +655,7 @@ def keep_caveats(active, previous, ran):
         if (cid not in out and isinstance(e, dict) and e.get("check") in K.RAW_CHECKS and e.get("check") not in ran
                 and (cid in order or (e.get("kind") == "no-production" and e.get("group") in K.NO_PRODUCTION))):
             out[cid] = e
-    return {cid: out[cid] for cid in sorted(out, key=lambda c: order.index(c) if c in order else len(order))}
+    return {cid: out[cid] for cid in sorted(out, key=lambda c: (order.index(c) if c in order else len(order), c))}
 
 
 def flow_notes(r, kind, pc, f2, pipelines=()):
@@ -756,7 +756,7 @@ def main():
         for r in g.itertuples(index=False):
             if r.split != "rest":  # the rest of a pair cut by split_known is not the pair's row
                 rows[(r.o, r.d, int(r.year))] = r
-        gy = g[g["year"] == latest].sort_values("t", ascending=False)
+        gy = g[g["year"] == latest].sort_values(["t", "o", "d", "split"], ascending=[False, True, True, True], kind="stable")
         sea_tot = {y: totals.get((group, y), 0) for y in years}
         tot_latest = sea_tot[latest] or 1
         dest_tot = gy.groupby("d")["t"].sum()
@@ -796,7 +796,7 @@ def main():
         for y in hist_years(latest):
             if first and y < first[0]:
                 continue
-            z = gs[gs["year"] == y].sort_values("t", ascending=False)
+            z = gs[gs["year"] == y].sort_values(["t", "o", "d", "split"], ascending=[False, True, True, True], kind="stable")
             zt = z["t"].sum()
             for r in z.head(HIST_TOP).itertuples(index=False):
                 if (r.o, r.d) in mainset or zt <= 0 or r.t / zt < HIST_MIN_SHARE:
@@ -809,7 +809,7 @@ def main():
             k = kind_of(o, d, group, latest)
             return k if k != "land" or (o, d) not in hist_y else kind_of(o, d, group, hist_y[(o, d)])
 
-        for (o, d), t in sorted(hist_t.items(), key=lambda x: -x[1]):
+        for (o, d), t in sorted(hist_t.items(), key=lambda x: (-x[1], x[0])):
             rec = routed.get((o, d))
             if rec is None:
                 rec, _ = route_pair(o, d, group, t, lane_kind(o, d))
@@ -989,7 +989,7 @@ def main():
                 txt = f"Includes {_mt(e / 1e6)} of Atlas estimates ({e / sea_tot[y]:.1%} of the year's seaborne tonnes): {how}"
                 yn[str(y)] = (yn[str(y)] + ". " if str(y) in yn else "") + txt
         # the rows added from the importer's own declaration (clean.py rule 11): said in each year they are in, and where the series starts
-        add = g[g["flag"] == "added"].sort_values(["o", "d", "year"])
+        add = g[g["flag"] == "added"].sort_values(["o", "d", "year"], kind="stable")
         for (o_, d_), z in add.groupby(["o", "d"], sort=True):
             for r in z.itertuples():
                 # the seaborne figure holds the row only when the pair is by sea: an overland pair is in the all-modes total, and the note says so
@@ -1014,7 +1014,7 @@ def main():
         for y, z in rep.groupby("year"):
             if y < LATEST_MIN_YEAR:
                 continue
-            big = z[(z["t"] >= 0.01 * (sea_tot.get(y) or 1)) | (z["t0"] >= 0.01 * (sea_tot.get(y) or 1))].sort_values("t", ascending=False)
+            big = z[(z["t"] >= 0.01 * (sea_tot.get(y) or 1)) | (z["t0"] >= 0.01 * (sea_tot.get(y) or 1))].sort_values(["t", "o", "d"], ascending=[False, True, True], kind="stable")
             if big.empty:
                 continue
             if "uv-repair" in "".join(big["flag"]):
@@ -1046,7 +1046,7 @@ def main():
             **({"breakNote": "; ".join(brk)} if brk else {}),
             "coverage": {"lanes": len(main), "share": round(main_t / tot_latest, 4)},
             "rest": [{"o": o, "v": round(v / div, nd), "n": n, **({"est": float(f"{e / div:.3g}")} if e > 0 else {})}
-                     for o, (v, n, e) in sorted(rest.items(), key=lambda x: -x[1][0])],
+                     for o, (v, n, e) in sorted(rest.items(), key=lambda x: (-x[1][0], x[0]))],
             "ports": {c: port_entry(c, ports_used[c]) for c in sorted(ports_used)},
             "lanes": lanes,
         }
