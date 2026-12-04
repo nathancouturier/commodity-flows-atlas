@@ -14,7 +14,10 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
-import yaml
+try:
+    import yaml  # not a dependency of the pipeline: the checks of GitHub have no YAML reader
+except ImportError:
+    yaml = None
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "common"))
@@ -53,9 +56,29 @@ def minus_months(y, m, n):
     return f"{k // 12}-{k % 12 + 1:02d}"
 
 
+def cron_of(name):
+    """The one schedule of a workflow, read as text: no YAML reader is a dependency of the pipeline, and a test that needs one does not run where the
+    checks of GitHub run. The line is the one of these workflow files: ``    - cron: "minute hour day month weekday"``."""
+    found = re.findall(r'^    - cron: "([^"]+)"[ \t]*(?:#.*)?$', slurp(".github", "workflows", name), re.M)
+    if len(found) != 1:
+        raise AssertionError(f"{name}: {len(found)} schedule lines read, one expected")
+    return found[0]
+
+
+def job_limit_of(name, job="update"):
+    """The ``timeout-minutes`` of a job of a workflow, read as text: the one line at the job's own indentation, before its steps."""
+    lines = slurp(".github", "workflows", name).splitlines()
+    start = lines.index(f"  {job}:")
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^  \S", lines[i])), len(lines))
+    found = [int(m.group(1)) for ln in lines[start:end] if (m := re.match(r"^    timeout-minutes: (\d+)[ \t]*(?:#.*)?$", ln))]
+    if len(found) != 1:
+        raise AssertionError(f"{name}, job {job}: {len(found)} limits read, one expected")
+    return found[0]
+
+
 def minutes_after_the_scheduled_start(day_offset, hour, minute):
     """Minutes from the scheduled start of the annual job (the 15th) to ``hour``:``minute`` UTC of the day ``day_offset`` days after the 15th."""
-    annual = yaml.safe_load(slurp(".github", "workflows", "update-annual.yml"))[True]["schedule"][0]["cron"].split()
+    annual = cron_of("update-annual.yml").split()
     return day_offset * 1440 + hour * 60 + minute - (int(annual[1]) * 60 + int(annual[0]))
 
 
@@ -143,10 +166,18 @@ class TheWeeklyCheckOnTheMondaysAroundTheReading(unittest.TestCase):
             self.assertEqual(utc(f"{y}-{m:02d}-{day}T13:37:00Z").weekday(), 0)
 
     def test_the_times_of_the_two_workflows_are_the_ones_the_comparison_uses(self):
-        check = yaml.safe_load(slurp(".github", "workflows", "check-staleness.yml"))
-        annual = yaml.safe_load(slurp(".github", "workflows", "update-annual.yml"))
-        self.assertEqual(check[True]["schedule"][0]["cron"], "37 13 * * 1")
-        self.assertEqual(annual[True]["schedule"][0]["cron"], "17 22 15 * *")
+        self.assertEqual(cron_of("check-staleness.yml"), "37 13 * * 1")
+        self.assertEqual(cron_of("update-annual.yml"), "17 22 15 * *")
+
+    def test_a_yaml_reader_reads_the_same_times_and_the_same_limit_as_the_text_reading(self):
+        if yaml is None:
+            self.skipTest("no YAML reader on this machine (none is a dependency of the pipeline); the tests of the two times and of the limit read them as text")
+        for name in ("check-staleness.yml", "update-annual.yml"):
+            doc = yaml.safe_load(slurp(".github", "workflows", name))
+            # a YAML reader of version 1.1 reads the key ``on`` as the boolean true
+            schedule = (doc[True] if True in doc else doc["on"])["schedule"]
+            self.assertEqual([entry["cron"] for entry in schedule], [cron_of(name)], name)
+        self.assertEqual(yaml.safe_load(slurp(".github", "workflows", "update-annual.yml"))["jobs"]["update"]["timeout-minutes"], job_limit_of("update-annual.yml"))
 
     def test_the_two_durations_of_the_documents_are_derived_from_the_two_workflows(self):
         """The 17th at 00:00 UTC is 25 hours 43 minutes after the scheduled start of the job, and the weekly check on a Monday that is the 17th is 39 hours
@@ -295,12 +326,12 @@ class TheSentencesThatStateTheRule(unittest.TestCase):
     def test_the_largest_start_delay_that_still_republishes_before_the_17th_is_derived_from_the_limit_of_the_job(self):
         """The paragraph says that the site is republished after 00:00 UTC of the 17th only for a start more than 20 hours 58 minutes late even if the job
         ran to its limit: 25 hours 43 minutes less the job's timeout of 285 minutes."""
-        job = yaml.safe_load(slurp(".github", "workflows", "update-annual.yml"))["jobs"]["update"]
+        job_limit = job_limit_of("update-annual.yml")
         limit = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS, 0, 0)
-        late_start = limit - job["timeout-minutes"]
-        self.assertEqual(job["timeout-minutes"], 285)
+        late_start = limit - job_limit
+        self.assertEqual(job_limit, 285)
         self.assertEqual(hours_minutes(late_start), "20 hours 58 minutes")
-        self.assertIn(f"more than {hours_minutes(late_start)} late even if the job ran to its limit of {job['timeout-minutes']} minutes", self.paragraph)
+        self.assertIn(f"more than {hours_minutes(late_start)} late even if the job ran to its limit of {job_limit} minutes", self.paragraph)
 
     def test_the_census_sentence_and_the_methodology_sentence_say_the_17th(self):
         self.assertIn("is judged late from the 17th of the third month after its latest month", self.census)

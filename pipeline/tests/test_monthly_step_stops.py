@@ -24,7 +24,10 @@ import types
 import unittest
 from unittest import mock
 
-import yaml
+try:
+    import yaml  # not a dependency of the pipeline: the checks of GitHub have no YAML reader
+except ImportError:
+    yaml = None
 
 import test_monthly_trade as TMT  # noqa: E402
 
@@ -37,6 +40,32 @@ SOURCES = (U.SOURCE, U.CENSUS, U.BUILD)
 def text(*parts):
     with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
         return f.read()
+
+
+def steps_as_text(source, job="update"):
+    """The steps of ``job`` of a workflow, read as text: no YAML reader is a dependency of the pipeline, and a test that needs one does not run where the
+    checks of GitHub run. Each step is {"lines": its own lines, "env": {name: value} of its ``env``, and every plain key of the step with its value as
+    written ("true", "40")}; the shape is the one of these workflow files (a step starts with ``      - ``, its keys stand eight spaces in)."""
+    lines = source.splitlines()
+    start = lines.index(f"  {job}:")
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^  \S", lines[i])), len(lines))
+    block = lines[start:end]
+    steps, cur, key = [], None, None
+    for ln in block[block.index("    steps:") + 1:]:
+        if ln.startswith("      - "):
+            cur, key = {"lines": [], "env": {}}, None
+            steps.append(cur)
+            ln = "        " + ln[8:]
+        if cur is None:
+            continue
+        cur["lines"].append(ln)
+        if (m := re.match(r"^        ([\w-]+): ?(.*)$", ln)):
+            key = m.group(1)
+            if key != "env":   # the names of an ``env`` stand on the lines under it
+                cur[key] = m.group(2)
+        elif key == "env" and (m := re.match(r"^          ([A-Za-z_][A-Za-z0-9_]*): (.*)$", ln)):
+            cur["env"][m.group(1)] = m.group(2)
+    return steps
 
 
 class Stopped(TMT.StepSandbox):
@@ -932,21 +961,38 @@ class TheWorkflowGivesTheStepTheSameGuardSetting(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.doc = yaml.safe_load(text(".github", "workflows", "update-annual.yml"))
-        cls.steps = {s.get("id"): s for s in cls.doc["jobs"]["update"]["steps"] if s.get("id")}
+        cls.source = text(".github", "workflows", "update-annual.yml")
+        cls.all_steps = steps_as_text(cls.source)
+        cls.steps = {s["id"]: s for s in cls.all_steps if s.get("id")}
 
     def test_the_two_steps_carry_the_same_expression(self):
         monthly, finish = self.steps["monthly"], self.steps["finish"]
         self.assertEqual(finish["env"], {"DATA_GUARD": "${{ inputs.accept-large-moves && 'off' || 'on' }}"})
         self.assertEqual(monthly["env"], finish["env"])
         self.assertEqual(monthly["run"], "python pipeline/trade/update_monthly_trade.py")
-        self.assertIs(monthly["continue-on-error"], True)
-        self.assertEqual(monthly["timeout-minutes"], U.STEP_MINUTES)
+        self.assertEqual(monthly["continue-on-error"], "true")
+        self.assertEqual(int(monthly["timeout-minutes"]), U.STEP_MINUTES)
 
     def test_no_other_step_of_the_job_reads_the_input(self):
-        for sid, step in self.steps.items():
-            if sid not in ("monthly", "finish"):
-                self.assertNotIn("DATA_GUARD", json.dumps(step), sid)
+        # every step of the job, with an id or without one, by its own lines
+        self.assertGreater(len(self.all_steps), len(self.steps))
+        for step in self.all_steps:
+            if step.get("id") not in ("monthly", "finish"):
+                self.assertNotIn("DATA_GUARD", "\n".join(step["lines"]), step.get("id") or step.get("name"))
+
+    def test_a_yaml_reader_reads_the_same_steps_as_the_text_reading(self):
+        if yaml is None:
+            self.skipTest("no YAML reader on this machine (none is a dependency of the pipeline); the tests of this class read the workflow as text")
+        read = yaml.safe_load(self.source)["jobs"]["update"]["steps"]
+        self.assertEqual([s.get("id") for s in read], [s.get("id") for s in self.all_steps])
+        self.assertEqual([s.get("name") for s in read], [s.get("name") for s in self.all_steps])
+        for theirs, ours in zip(read, self.all_steps):
+            where = theirs.get("id") or theirs.get("name")
+            self.assertEqual({k: str(v) for k, v in (theirs.get("env") or {}).items()}, ours["env"], where)
+            self.assertEqual(theirs.get("continue-on-error"), {"true": True, "false": False, None: None}[ours.get("continue-on-error")], where)
+            self.assertEqual(theirs.get("timeout-minutes"), int(ours["timeout-minutes"]) if "timeout-minutes" in ours else None, where)
+            if isinstance(theirs.get("run"), str) and "\n" not in theirs["run"].strip():
+                self.assertEqual(theirs["run"].strip(), ours.get("run"), where)
 
     def test_the_header_says_the_step_runs_the_guard_with_the_same_setting(self):
         head = text(".github", "workflows", "update-annual.yml").split("name: Update annual sources")[0]
