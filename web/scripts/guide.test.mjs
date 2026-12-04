@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import { GUIDE, UNIT_BASE, UNIT_SYMBOL, splitUnit } from '../src/lib/guide.ts';
 import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../src/lib/legendText.ts';
 import { FAMILY_LABEL, SEGMENT_LABEL } from '../src/lib/figureText.ts';
-import { reporterLabel } from '../src/lib/monthlyTrade.ts';
+import { baseHead, reporterLabel } from '../src/lib/monthlyTrade.ts';
 import { AVG_DAYS, AVG_MIN_QUOTES, AVG_MONTHS, movingAverage12 } from '../src/lib/priceAnalysis.ts';
 import ts from 'typescript';
 import { IMPERATIVE_STARTS, breaks, sentencesOf } from './text-rules.mjs';
@@ -1105,7 +1105,9 @@ export function monthlyControls(src, file = 'MonthlyTrade.tsx') {
       if (ts.isJsxAttribute(m)) return;
       // the words that only a screen reader gets (the month a header goes to) are not a column
       if (ts.isJsxElement(m) && /class="sr-only"/.test(m.openingElement.getText(sf))) return;
-      if (ts.isStringLiteral(m) || ts.isNoSubstitutionTemplateLiteral(m)) out.push(m.text);
+      // the header of the base-year column is written by baseHead: its words around the year, for a figure as declared and for an estimate
+      if (ts.isCallExpression(m) && m.expression.getText(sf) === 'baseHead') out.push(baseHead('', false), baseHead('', true));
+      else if (ts.isStringLiteral(m) || ts.isNoSubstitutionTemplateLiteral(m)) out.push(m.text);
       else if (ts.isTemplateExpression(m)) out.push(m.head.text, ...m.templateSpans.map((t) => t.literal.text));
       else if (ts.isJsxText(m)) out.push(m.text);
       ts.forEachChild(m, w);
@@ -1185,7 +1187,7 @@ test('every button, chip group, fold, block, cell and column of the monthly bloc
   assert.deepEqual(f.groups.filter((g) => g.chips).map((g) => g.label), ['Reporter']);
   assert.deepEqual(f.sections.map((s) => s.title).sort(), ['Latest months', 'Latest months, as declared']);
   assert.deepEqual([...new Set(f.cells)].sort(), ['Change', 'Last 12 months', 'same source']);
-  assert.deepEqual([...new Set(f.headers)].sort(), ['24 months', 'Change', 'Destination', 'Last 12 months', 'Origin', 'as declared']);
+  assert.deepEqual([...new Set(f.headers)].sort(), ['24 months', 'Change', 'Destination', 'Last 12 months', 'Origin', 'as declared', 'same source']);
   assert.deepEqual([...new Set(f.buttons.find((b) => b.cls === 'act-btn').pieces.map((t) => t.replace(/\s*\($/, '')))].sort(), ['Show all', 'Show fewer']);
   // the words with a number in them are the labels the Guide set aside
   for (const l of MONTHLY_LABELS) assert.ok(f.cells.includes(l) || f.headers.includes(l), `${l} is a label of the blocks`);

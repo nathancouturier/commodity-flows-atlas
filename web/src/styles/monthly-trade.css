@@ -82,6 +82,10 @@ button.mt-name:hover {
 .mt-disclaimer {
   margin-top: 4px;
 }
+/* the sentence of a block whose file could not be loaded, where the block would be */
+.mt-failed {
+  margin: 14px 0;
+}
 
 /* the commodity page's folded table: the bloc's largest partners, as the reporter declared them */
 .mt-define {
@@ -165,7 +169,7 @@ button.mt-pb:hover {
   color: var(--ink-0);
   line-height: 1.15;
 }
-/* "8 of 12 months" is wider than its column: it wraps inside the column and cannot run into the next one */
+/* the count under a sum of fewer than twelve months ("8 of 12": the word "months" is read aloud only) is small and right-aligned, and wraps inside its column rather than running into the next one */
 .mt-fig small {
   font-family: var(--font-ui);
   font-size: 10px;

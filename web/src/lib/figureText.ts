@@ -30,11 +30,18 @@ export function fmtEst(v: number | null | undefined, est = false): string {
 
 /**
  * A tonnage of a flow or a lane, the same on every page: a figure wholly estimated by the atlas (`est`) to two significant
- * digits; a group published in kt (under 1 Mt a year) with 0.1 kt, as its lane file holds it; otherwise `fmt`.
+ * digits; a group published in kt (under 1 Mt a year) with 0.1 kt, as its lane file holds it, except that a figure that is not
+ * zero and would print as 0.0 keeps two significant digits ("0.025"); otherwise `fmt`.
  */
 export function fmtFlow(v: number | null | undefined, u: string, est = false): string {
   if (est || v == null || Number.isNaN(v)) return fmtEst(v, est);
-  return u === 'kt' ? nf1.format(Math.round(v * 10) / 10) : fmt(v);
+  if (u !== 'kt') return fmt(v);
+  const tenth = Math.round(v * 10) / 10;
+  if (tenth === 0 && v !== 0) {
+    const r = sig2(v);
+    return r.toFixed(Math.max(0, 1 - Math.floor(Math.log10(Math.abs(r)))));
+  }
+  return nf1.format(tenth);
 }
 const nf1 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 

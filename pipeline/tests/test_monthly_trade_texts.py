@@ -872,5 +872,149 @@ class WhatTheDocumentsSayOfTheReadersAgainstTheCode(unittest.TestCase):
             self.assertIsNone(re.search(r"\bowner\b", read(*rel.split("/")), re.I), rel)
 
 
+def published_reporters():
+    """{registry source id: (the reporters' names, the flows)} read from the group files of the layer, for the reporters that monthly_codes publishes."""
+    import glob
+    sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+    import monthly_codes as MC
+    found = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, "data", "freight", "lanes-monthly", "*.json"))):
+        doc = json.load(open(path, encoding="utf-8"))
+        for r in doc.get("reporters", []) if isinstance(doc, dict) else []:
+            names, flows = found.setdefault(r["s"], (set(), set()))
+            names.add(r.get("name") or r["r"])
+            flows.add(r["f"])
+    return found, MC.PUBLISHED_REPORTERS
+
+
+class MethodologyLead(unittest.TestCase):
+    """The first paragraph of the section names every reporter of the layer and the flow each declares."""
+
+    @classmethod
+    def setUpClass(cls):
+        text = read("METHODOLOGY.md")
+        start = text.index("### Latest months, as declared by the reporter")
+        cls.first = flat(text[start:text.index("\n- **", start)])
+
+    def test_it_names_each_reporter_of_the_files_and_its_flows(self):
+        found, published = published_reporters()
+        # one source of the files for each reporter that the builder publishes: a reporter added to one and not to the other is seen here
+        self.assertEqual(len(found), len(published), (sorted(found), published))
+        for source, (names, flows) in found.items():
+            if len(names) > 1:
+                # the member states and the bloc: the paragraph names the Union and says imports, whatever the member states are
+                self.assertIn("European Union", self.first)
+                self.assertEqual(flows, {"M"}, "the reporters of the Union declare imports")
+                continue
+            (name,) = names
+            self.assertIn(name, self.first, source)
+            if flows == {"M", "X"}:
+                self.assertIn(f"{name} (its imports and its exports", self.first)
+            else:
+                self.assertIn("its imports", self.first)
+        # each source of the files is named by the paragraph as the publisher it is
+        for words in ("Eurostat's Comext", "monthly files of the Census Bureau", "UN Comtrade"):
+            self.assertIn(words, self.first)
+
+    def test_it_does_not_name_the_union_as_the_only_reporter(self):
+        self.assertNotIn("For the lanes that end in a member state of the European Union", self.first)
+        self.assertNotIn("the importers' own monthly customs", self.first)
+
+
+class MethodologySaysWhatTheBlocksPrint(unittest.TestCase):
+    """What the lane block, the commodity block and section 17 say of the words and the tables of the blocks, against the page's own constants."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sub = methodology_subsection()
+        cls.lane = lead(cls.sub, "The lane block.")
+        cls.commodity = lead(cls.sub, "The commodity block.")
+        text = flat(read("METHODOLOGY.md"))
+        cls.s17 = text[text.index("## 17. What assistive technology gets"):text.index("## 18. ")]
+        cls.not_loaded = re.search(r"const NOT_LOADED = '([^']+)'", LANE_SOURCE).group(1)
+        cls.head = re.search(r"export function baseHead\([^)]*\): string \{\s*return est \? `([^`]+)` : `([^`]+)`;", MODULE)
+
+    def test_the_header_of_the_base_year_is_the_page_s(self):
+        # the page writes "<year>, same source" for an estimate and "<year> as declared" for a declaration; the commodity block says both
+        self.assertIsNotNone(self.head)
+        est, declared = self.head.groups()
+        self.assertEqual((est, declared), ("${base}, same source", "${base} as declared"))
+        self.assertIn('"<year> as declared"', self.commodity)
+        self.assertIn('"<year>, same source"', self.commodity)
+        self.assertIn('"against <year>, same source"', self.commodity)
+        self.assertIn('"against <year>, same source"', self.s17)
+        self.assertIn('"against <year> as declared"', self.s17)
+
+    def test_the_estimate_and_the_ratio_are_printed_as_the_blocks_say(self):
+        self.assertIn("x.toFixed(2)", MODULE)
+        self.assertIn("with two decimals", self.lane)
+        self.assertIn("two significant digits", self.lane)
+        self.assertIn("computed from the sums before they are rounded", self.lane)
+        self.assertIn("Computed from the sums before they are rounded to two significant digits", MODULE)
+        self.assertIn("two significant digits", self.commodity)
+
+    def test_the_sentence_about_the_goods_of_foreign_origin_is_in_the_lane_block_and_under_the_table(self):
+        self.assertIn("Not counted here: the exports of goods of foreign origin shipped out again, which the Census Bureau records apart.", MODULE)
+        for text in (self.lane, self.commodity):
+            self.assertIn("goods of foreign origin shipped out again", text)
+            self.assertIn("**Domestic and foreign exports**", text)
+        self.assertIn("an estimated", self.lane)
+        # the page prints it in the three places
+        self.assertEqual(len(re.findall(r"<Foreign ", LANE_SOURCE)), 3)
+
+    def test_the_failure_sentence_is_the_page_s_and_is_in_the_lane_block_and_the_commodity_block(self):
+        self.assertEqual(self.not_loaded, "The latest months could not be loaded.")
+        for text in (self.lane, self.commodity):
+            self.assertIn(f'"{self.not_loaded}"', text)
+            self.assertIn("status region", text)
+
+    def test_section_17_names_the_table_of_the_monthly_chart(self):
+        at = self.s17.index("The monthly chart of the \"Latest months\" block")
+        para = self.s17[at:self.s17.index("The weekly charts", at)]
+        for words in ("hidden table", "one column for each declaration", "\"Note\" column", "\"none recorded\"", "\"no figure\"", "\"Atlas estimate\""):
+            self.assertIn(words, para)
+        # the page asks for it, and the words of its notes are the library's
+        self.assertEqual(len(re.findall(r"\btable\b[^=]*notes=\{notes\}|\n\s*table\n\s*notes=\{notes\}", LANE_SOURCE)), 2)
+        self.assertIn("export function monthNotes", MODULE)
+
+
+class FocusLimitOfASection17(unittest.TestCase):
+    """Section 17 says that the heading of a page that a key opened does not take the focus when the button that held it goes with the page it was in.
+    The sentence follows the rule of web/src/lib/pageFocus.ts and of DetailPanel.tsx: when that rule changes, this fails and the sentence is written again."""
+
+    @classmethod
+    def setUpClass(cls):
+        text = flat(read("METHODOLOGY.md"))
+        s17 = text[text.index("## 17. What assistive technology gets"):text.index("## 18. ")]
+        at = s17.index("**A limit of the heading's focus.**")
+        # the paragraph of the limit: from its lead to the end of the sentence that names the file
+        cls.para = s17[at:s17.index("it does not tell the two cases apart.", at) + len("it does not tell the two cases apart.")]
+
+    def test_the_sentence_says_the_limit_in_the_present_tense(self):
+        for words in (
+            "only while the button that held the focus is still the focused element when the page arrives",
+            "a row of \"Top exporters\" of a commodity page",
+            "the name of a reporter or of a partner in a \"Latest months\" block",
+            "the focus is then on the body",
+            "`keyboardActivated`",
+            "the next Tab starts from the top of the document",
+            "A button that stays",
+        ):
+            self.assertIn(words, self.para)
+        self.assertNotRegex(self.para, r"\b(will|should|fixed|not yet|no longer|was|were)\b")
+
+    def test_it_is_the_rule_of_the_code(self):
+        page_focus = read("web", "src", "lib", "pageFocus.ts")
+        # a focus that moved is read as a visitor who went elsewhere: the key stands only while the focus is where it was
+        self.assertIn("document.activeElement === heldBy", page_focus)
+        self.assertIn("heldBy = typeof document === 'undefined' ? null : document.activeElement;", page_focus)
+        detail = read("web", "src", "components", "DetailPanel.tsx")
+        self.assertIn("document.activeElement === keyHeld.current", detail)
+        self.assertIn("keyHeld.current = document.activeElement;", detail)
+        # the two kinds of button the sentence names are the ones that select a page from inside a page
+        self.assertIn("select({ kind: 'country', id: rep.r })", LANE_SOURCE)
+        self.assertIn("select({ kind: 'country', id: r.p })", LANE_SOURCE)
+
+
 if __name__ == "__main__":
     unittest.main()
