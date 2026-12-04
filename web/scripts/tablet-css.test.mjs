@@ -234,7 +234,8 @@ test('main imports tablet.css after every other import', () => {
   for (const [l, i] of others) assert.ok(i < at, `${l} comes before the tablet stylesheet`);
   assert.ok(lines.findIndex((l) => /from '\.\/App'/.test(l)) < at, 'after ./App');
   assert.ok(lines.findIndex((l) => /^import '\.\/map\/modules';/.test(l)) < at, 'after ./map/modules');
-  const css = lines.map((l, i) => [l, i]).filter(([l, i]) => /\.css';/.test(l) && i !== at);
+  // a font package is imported by its name and brings a style sheet: it counts with the `.css` files
+  const css = lines.map((l, i) => [l, i]).filter(([l, i]) => (/\.css';/.test(l) || /^import '@fontsource/.test(l)) && i !== at);
   assert.ok(css.length >= 4);
   for (const [l, i] of css) assert.ok(i < at, `${l} comes before the tablet stylesheet`);
 });

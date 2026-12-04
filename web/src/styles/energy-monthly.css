@@ -55,6 +55,7 @@ button.mo-name:hover {
   flex-direction: column;
   align-items: flex-end;
   font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink-0);
   line-height: 1.15;
 }
@@ -76,13 +77,14 @@ button.mo-name:hover {
 .mo-pct {
   text-align: right;
   font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink-1);
 }
 .mo-pct.mo-down {
-  color: var(--alert);
+  color: var(--chokepoint-ink);
 }
 .mo-pct.mo-up {
-  color: var(--positive);
+  color: var(--positive-ink);
 }
 .mo-row .trend {
   width: auto;

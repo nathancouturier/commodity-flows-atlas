@@ -4,7 +4,7 @@
 .vy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .vy-f { min-width: 0; align-content: end; line-height: 1.25; overflow-wrap: anywhere; }
 .vy-wide { grid-column: 1 / -1; }
-.vy-in { min-width: 0; font-family: var(--font-num); }
+.vy-in { min-width: 0; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
 select.vy-in { font-family: inherit; }
 /* a typed figure the calculation cannot use: the border takes the warning colour of the site's other forms, no message */
 .vy-bad { border-color: var(--chokepoint); }
@@ -12,7 +12,8 @@ select.vy-in { font-family: inherit; }
 .vy-val {
   padding: 7px 8px;
   border: 1px solid transparent;
-  font-family: var(--font-num);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-sm);
   letter-spacing: 0;
   text-transform: none;

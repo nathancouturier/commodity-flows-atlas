@@ -3,8 +3,9 @@
  *   node --test web/scripts/palette.test.mjs
  *
  * Four parts:
- *  1. the family and alert hues of `styles/tokens.css` equal the module's (CSS cannot import TypeScript). The CSS surfaces
- *     are not compared: the map draws its own set (`C`), the CSS gradient behind it is hidden, the two differ on purpose;
+ *  1. the hues, the inks, the accent and the surfaces of the drawn map of `styles/tokens.css` equal the module's (CSS cannot
+ *     import TypeScript), and so do the rgb triples of its tints; `--ocean-1` and `--land-1` are CSS only (the gradient behind
+ *     the map canvas, which the canvas hides);
  *  2. a hue that carries a code (a family, a vessel segment, a status, a pipeline, an event kind, a chart series, the map
  *     surfaces) is typed in no source file but the module, except the entries of HUE_LITERALS_ALLOWED, each with its reason;
  *  3. every other hex colour is counted per file against OTHER_LITERALS, as measured on the day. The test fails when a
@@ -17,7 +18,9 @@
  *     (the Atlas's rule, `dashDistinct`), a lane and a route of one colour differ in the dash, and the map, the legend and
  *     the two pages draw them from the module;
  *  7. the ship-type charts: the Container series of the port and passage charts is dashed, no other series is, and the chart
- *     draws the dash on its line and in its readout.
+ *     draws the dash on its line and in its readout;
+ *  8. the Nautical rules of the code palette: each ink reaches 4.5:1 as text, each on-navy colour 4.5:1 on the navy disc, a
+ *     bead is darker than its line, the status badge ink reaches 3:1 on every status fill.
  *
  * `rgb()` and `rgba()` strings are outside this test. A package that adds a colour puts it in `lib/palette.ts`; for a
  * one-off neutral that is not a code it raises its file's allowance by exactly the literals added and says why in its report.
@@ -28,30 +31,28 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALT_DASH, C, DASH_VOCABULARY, EVENT_COLOR, FAMILY_COLOR, HUES, NEUTRAL_LINE, PIPELINE_COLOR, PIPELINE_DASH, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, dashDistinct, isDashed, statusDecoration, statusRingSvg } from '../src/lib/palette.ts';
-import { LABEL_COLOR } from '../src/map/labelRules.ts';
+import { ACCENT_FILL, ALT_DASH, BADGE_INK, BRAND, C, DASH_VOCABULARY, EVENT_COLOR, FAMILY_COLOR, HUES, INK, NEUTRAL_LINE, ON_NAVY, PIPELINE_COLOR, PIPELINE_DASH, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, UI, beadOf, dashDistinct, inkOf, isDashed, onNavyOf, statusDecoration, statusRingSvg } from '../src/lib/palette.ts';
+import { contrast } from './cvd.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '../src');
 const PALETTE_FILE = 'lib/palette.ts';
 
 /** A hex colour of the code that is typed outside the module on purpose: file, colour, how many times, why. */
+const NAMES_REASON = 'a pure module with no value import; equality with the palette is tested in labels.test.mjs';
 const HUE_LITERALS_ALLOWED = [
-  { file: 'components/ui.tsx', hex: '#3ee6ff', count: 1, reason: 'the brand mark (the arc of the logo), not a code' },
-  { file: 'components/ui.tsx', hex: '#ffb547', count: 1, reason: 'the brand mark (the dot of the logo), not a code' },
-  { file: 'map/labelRules.ts', hex: '#05090f', count: 1, reason: 'the halo of the names is the ocean colour; a pure module with no value import (checked below against `C.ocean`)' },
+  { file: 'map/labelRules.ts', hex: '#4a5b7c', count: 1, reason: `country names (= UI.ink2); ${NAMES_REASON}` },
+  { file: 'map/labelRules.ts', hex: '#2b3d62', count: 1, reason: `asset names (= UI.ink1); ${NAMES_REASON}` },
+  { file: 'map/labelRules.ts', hex: '#f6efdf', count: 1, reason: `the halo of country names (= C.land); ${NAMES_REASON}` },
+  { file: 'map/labelRules.ts', hex: '#c9dbe6', count: 1, reason: `the halo of sea names (= C.ocean); ${NAMES_REASON}` },
+  { file: 'map/labelRules.ts', hex: '#fdfbf5', count: 1, reason: `the halo of asset names (= UI.panel); ${NAMES_REASON}` },
+  { file: 'map/labelRules.ts', hex: '#14264a', count: 1, reason: `a name on a colouring (= UI.navy); ${NAMES_REASON}` },
+  { file: 'map/labelRules.ts', hex: '#ffffff', count: 1, reason: `the halo of a name on a colouring (= UI.white); ${NAMES_REASON}` },
 ];
 
 /** Every other hex colour, per file, as measured on the day. Lower a number when a literal goes; never raise one without a reason. */
 const OTHER_LITERALS = [
-  { file: 'components/LayerSwitches.tsx', count: 1, reason: 'the interface ink of an infrastructure switch that is off (`--ink-3`)' },
-  { file: 'components/PriceDrawer.tsx', count: 1, reason: 'the marker of an unchanged year: the interface ink (`--ink-2`)' },
-  { file: 'components/Timeline.tsx', count: 1, reason: 'the tick of an event whose kind is unknown' },
-  { file: 'components/charts/TimeChart.tsx', count: 1, reason: 'the fill of a point of the chart (`--panel-solid`)' },
-  { file: 'components/ui.tsx', count: 3, reason: 'the ring of the brand mark, the fill of the icon badge, the default icon ink' },
-  { file: 'components/views/CountryView.tsx', count: 1, reason: 'the colour of a flow whose commodity is unknown' },
-  { file: 'map/basemap.ts', count: 1, reason: 'the border of a selected country (the outline layer)' },
-  { file: 'map/labelRules.ts', count: 4, reason: 'the colours of the names on the map: country, sea, asset, and the white of a name on a coloured fill; a pure module, they stay with their contrast test' },
+  { file: 'map/labelRules.ts', count: 1, reason: 'the colour of the sea names (`#3c6085`, 4.6:1 on the ocean); a pure module, it stays with its contrast test' },
   { file: 'map/controller.ts', count: 1, reason: '`#000` of an invisible hit layer (opacity 0): not drawn' },
   { file: 'map/modules/infrastructure.ts', count: 1, reason: '`#000` of an invisible hit layer (opacity 0): not drawn' },
 ];
@@ -74,19 +75,19 @@ const literalsOf = (text) => (text.match(HEX) ?? []).map((h) => h.toLowerCase())
 
 const hexOf = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? [v.toLowerCase()] : []);
 const CODE_HUES = new Set(
-  [HUES, FAMILY_COLOR, SEGMENT_COLOR, STATUS_COLOR, PIPELINE_COLOR, EVENT_COLOR, PW_COLORS, PRICE_PALETTE, [NEUTRAL_LINE], C].flatMap((o) => Object.values(o).flatMap(hexOf)),
+  [HUES, FAMILY_COLOR, SEGMENT_COLOR, STATUS_COLOR, PIPELINE_COLOR, EVENT_COLOR, PW_COLORS, PRICE_PALETTE, [NEUTRAL_LINE], C, UI, ON_NAVY, INK, BRAND].flatMap((o) => Object.values(o).flatMap(hexOf)),
 );
 
 // ---------------------------------------------------------------- 1. the stylesheet
 
-test('single source: the family and alert hues of tokens.css equal the module', () => {
+test('single source: the hues, the inks, the accent and the surfaces of tokens.css equal the module', () => {
   const css = fs.readFileSync(path.join(SRC, 'styles/tokens.css'), 'utf8');
   const token = (name) => {
     const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`));
     assert.ok(m, `--${name} is a hex value in tokens.css`);
     return m[1].toLowerCase();
   };
-  // the mapping from a custom property to a hue is written here once
+  // the mapping from a custom property to a colour of the module is written here once
   const MAP = {
     energy: FAMILY_COLOR.energy,
     metals: FAMILY_COLOR.metals,
@@ -95,15 +96,46 @@ test('single source: the family and alert hues of tokens.css equal the module', 
     chokepoint: HUES.red,
     alert: HUES.orange,
     positive: HUES.mint,
+    'energy-ink': INK.energy,
+    'metals-ink': INK.metals,
+    'softs-ink': INK.softs,
+    'freight-ink': INK.freight,
+    'chokepoint-ink': INK.chokepoint,
+    'alert-ink': INK.alert,
+    'positive-ink': INK.positive,
+    accent: UI.accent,
+    'ocean-0': C.ocean,
+    'land-0': C.land,
+    'land-hover': C.landHover,
+    'land-selected': C.landSelected,
+    'border-country': C.border,
+    coast: C.coast,
+    'panel-solid': UI.panel,
+    'panel-raised': UI.white,
+    navy: UI.navy,
+    'ink-1': UI.ink1,
+    'ink-2': UI.ink2,
   };
   for (const [name, hue] of Object.entries(MAP)) assert.equal(token(name), hue.toLowerCase(), `--${name} equals the module`);
-  // the surfaces are not compared: two sets on purpose (see the header)
+  // `--ocean-1` and `--land-1` are CSS only: the gradient behind the map canvas, which the canvas hides
 });
 
-test('the module has no value import, and the halo of the names is the drawn ocean', () => {
+test('single source: the rgb triple of each tint of tokens.css is the hue (or the accent) of the same name', () => {
+  const css = fs.readFileSync(path.join(SRC, 'styles/tokens.css'), 'utf8');
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+  const hueOf = { energy: HUES.amber, metals: HUES.lavender, chokepoint: HUES.red, alert: HUES.orange, positive: HUES.mint, freight: HUES.cyan, accent: UI.accent };
+  const TINTS = ['energy-soft', 'energy-line', 'metals-soft', 'metals-line', 'chokepoint-soft', 'chokepoint-line', 'chokepoint-hover', 'alert-line', 'positive-line', 'freight-line', 'accent-soft', 'accent-line', 'accent-hover'];
+  for (const t of TINTS) {
+    const m = css.match(new RegExp(`--${t}:\\s*rgba\\(\\s*(\\d+),\\s*(\\d+),\\s*(\\d+),\\s*[0-9.]+\\s*\\)\\s*;`));
+    assert.ok(m, `--${t} is an rgba() value in tokens.css`);
+    assert.equal(`${m[1]}, ${m[2]}, ${m[3]}`, rgb(hueOf[t.replace(/-(soft|line|hover)$/, '')]), `--${t} carries the rgb triple of its hue`);
+  }
+  assert.equal(ACCENT_FILL, `rgba(${rgb(UI.accent)}, 0.16)`, 'the halo fill of the opened asset is the accent at 16 percent');
+});
+
+test('the module has no value import', () => {
   const imports = byRel[PALETTE_FILE].match(/^import\s.*$/gm) ?? [];
   for (const i of imports) assert.match(i, /^import type\s/, `a node test runs the module as TypeScript: ${i}`);
-  assert.equal(LABEL_COLOR.halo, C.ocean);
 });
 
 // ---------------------------------------------------------------- 2 and 3. the literals
@@ -161,7 +193,7 @@ test('the event colours have one copy, and the old names re-export the module', 
     ['lib/freight.ts', /export\s*\{\s*SEGMENT_COLOR\s*\}\s*from\s*'\.\/palette'/],
     ['components/charts/pwChart.ts', /export\s*\{\s*PW_COLORS(?:,\s*PW_DASH)?\s*\}\s*from\s*'\.\.\/\.\.\/lib\/palette'/],
     ['components/views/EventView.tsx', /export\s*\{\s*EVENT_COLOR\s*\}/],
-    ['map/basemap.ts', /import\s*\{\s*C\s*\}\s*from\s*'\.\.\/lib\/palette'/],
+    ['map/basemap.ts', /import\s*\{\s*C,\s*UI\s*\}\s*from\s*'\.\.\/lib\/palette'/],
     ['map/modules/infrastructure.ts', /import\s*\{[^}]*\bSTATUS_COLOR\b[^}]*\}\s*from\s*'\.\.\/\.\.\/lib\/palette'/],
     ['map/modules/infrastructure.ts', /export\s*\{\s*STATUS_COLOR\s*\}/],
     ['map/modules/infrastructure.ts', /PIPELINE_COLOR\.crude/],
@@ -341,4 +373,61 @@ test('the chart draws a series\' dash on its line and in its readout, and leaves
   assert.ok(width > dash + gap, 'the sample shows a dash, a gap and the start of the next dash');
   assert.ok(width < dash + gap + dash, 'and not the whole of the next dash');
   assert.ok(width <= 13, 'narrow enough for the readout of the passage chart to keep its two rows at 1440 px');
+});
+
+// ---------------------------------------------------------------- 8. the Nautical rules of the code palette
+
+const mix = (a, b, w) => {
+  const ch = (h, i) => parseInt(h.slice(i, i + 2), 16);
+  return '#' + [1, 3, 5].map((i) => Math.round(ch(a, i) * w + ch(b, i) * (1 - w)).toString(16).padStart(2, '0')).join('');
+};
+
+test('ink: every ink reaches 4.5:1 on the panel, on white and on its own 12 percent tint', () => {
+  const LINE_OF = { energy: HUES.amber, metals: HUES.lavender, softs: HUES.green, freight: HUES.cyan, chokepoint: HUES.red, alert: HUES.orange, positive: HUES.mint, violet: HUES.violet, teal: HUES.teal, grey: HUES.grey };
+  assert.deepEqual(Object.keys(INK).sort(), Object.keys(LINE_OF).sort(), 'an ink for each hue');
+  for (const [k, ink] of Object.entries(INK)) {
+    for (const [ground, name] of [[UI.panel, 'the panel'], [UI.white, 'white'], [mix(LINE_OF[k], UI.panel, 0.12), 'its tint over the panel'], [mix(LINE_OF[k], UI.white, 0.12), 'its tint over white']]) {
+      assert.ok(contrast(ink, ground) >= 4.5, `INK.${k} ${ink} on ${name} is ${contrast(ink, ground).toFixed(2)}:1, under 4.5:1`);
+    }
+  }
+  // inkOf: every colour that a view may set as text has an ink that reaches the floor (a line colour that is not its own ink fails here when its entry is missing)
+  const all = new Set([...Object.values(FAMILY_COLOR), ...Object.values(SEGMENT_COLOR), ...Object.values(EVENT_COLOR), ...Object.values(PW_COLORS), ...PRICE_PALETTE]);
+  for (const line of all) {
+    const ink = inkOf(line);
+    for (const [ground, name] of [[UI.panel, 'the panel'], [UI.white, 'white'], [mix(line, UI.panel, 0.12), 'its tint over the panel']]) {
+      assert.ok(contrast(ink, ground) >= 4.5, `inkOf(${line}) = ${ink} on ${name} is ${contrast(ink, ground).toFixed(2)}:1, under 4.5:1`);
+    }
+  }
+  assert.equal(inkOf(HUES.amber), INK.energy);
+  assert.equal(inkOf(HUES.amber.toUpperCase()), INK.energy, 'the table is keyed by lower-case hex and read in lower case');
+  assert.equal(inkOf('var(--ink-2)'), 'var(--ink-2)', 'an unknown colour is returned unchanged');
+  assert.ok(contrast(inkOf(NEUTRAL_LINE), UI.panel) >= 4.5, 'the neutral line is its own ink');
+  assert.ok(contrast(UI.accent, UI.panel) >= 4.5 && contrast(UI.accent, UI.white) >= 4.5, 'the accent reaches 4.5:1 as text on the panel and on white');
+});
+
+test('on navy: every ON_NAVY colour reaches 4.5:1 on the navy disc, and the disc of the icon is the navy', () => {
+  for (const [k, v] of Object.entries(ON_NAVY)) assert.ok(contrast(v, UI.navy) >= 4.5, `ON_NAVY.${k} ${v} on ${UI.navy} is ${contrast(v, UI.navy).toFixed(2)}:1, under 4.5:1`);
+  assert.equal(onNavyOf(HUES.amber), ON_NAVY.energy);
+  assert.equal(onNavyOf(HUES.cyan), ON_NAVY.freight);
+  assert.equal(onNavyOf(HUES.mint), ON_NAVY.neutral, 'the mint has no on-navy variant');
+  assert.equal(onNavyOf('#123456'), ON_NAVY.neutral, 'an unknown colour gives the neutral');
+  assert.match(byRel['components/ui.tsx'], /fill="\$\{UI\.navy\}"/, 'the disc of infraSvg is the navy of the module');
+});
+
+test('the bead is darker than its line by 1.7:1 and 6.5:1 from the ground', () => {
+  for (const c of [...Object.values(FAMILY_COLOR), ...Object.values(SEGMENT_COLOR), NEUTRAL_LINE]) {
+    const b = beadOf(c);
+    assert.match(b, /^#[0-9a-f]{6}$/);
+    assert.ok(contrast(b, c) >= 1.7, `the bead ${b} on its line ${c} is ${contrast(b, c).toFixed(2)}:1, under 1.7:1`);
+    assert.ok(contrast(b, C.ocean) >= 6.5, `the bead ${b} on the ocean is ${contrast(b, C.ocean).toFixed(2)}:1, under 6.5:1`);
+  }
+  assert.equal(beadOf(HUES.amber), '#51402d', 'sixty percent of the navy over the line, in sRGB');
+  assert.equal(beadOf(HUES.amber), beadOf(HUES.amber), 'memoised');
+});
+
+test('the status badge ink reaches 3:1 on every status fill, and the decoration uses it', () => {
+  assert.equal(BADGE_INK, '#ffffff');
+  for (const [k, v] of Object.entries(STATUS_COLOR)) assert.ok(contrast(BADGE_INK, v) >= 3, `the badge ink on STATUS_COLOR.${k} ${v} is ${contrast(BADGE_INK, v).toFixed(2)}:1, under 3:1`);
+  assert.match(byRel[PALETTE_FILE], /const ink = BADGE_INK;/, 'statusDecoration draws the badge in BADGE_INK, not in the ocean colour');
+  // construction and planned may share a colour: the ring shape tells them apart (the test "cues exist for statuses"); nothing here asserts that they are equal
 });

@@ -4,7 +4,8 @@ import type { Chokepoint, MarketNow, MarketNowRow } from '../../types';
 import type { ComponentChildren } from 'preact';
 import { basisSuffix } from '../../lib/credit';
 import { load, sourceLabel, sources } from '../../lib/data';
-import { FAMILY_COLOR, FAMILY_LABEL } from '../../lib/format';
+import { FAMILY_LABEL } from '../../lib/format';
+import { INK } from '../../lib/palette';
 import { loadChokepoints } from '../../lib/freight';
 import { INDICATORS, LINK_ONLY, indicatorLines, indicatorOf, indicatorSourceNote, type Indicator, type IndicatorLine, type LinkOnly } from '../../lib/freightIndicators';
 import { MARKET_TYPES, classesNote, leadText, readMarketNow, rowLines } from '../../lib/marketNow';
@@ -115,7 +116,7 @@ export default function FreightNowView() {
   const page = useLoaded(loadPage, []);
   const indicators = useLoaded(loadIndicators, []);
   const head = (
-    <div class="detail-head" style={{ '--kicker': FAMILY_COLOR.freight }}>
+    <div class="detail-head" style={{ '--kicker': INK.freight }}>
       <div class="detail-kicker">{FAMILY_LABEL.freight}</div>
       <h2 class="detail-title">Freight market now</h2>
     </div>

@@ -13,7 +13,7 @@ import { holdsOwnEscape, restoreFocus } from '../lib/focusOpeners';
 import { canLog } from '../lib/logAxis';
 import { priceChartName } from '../lib/chartText';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
-import { AVERAGE_DASH, EVENT_COLOR, HUES, PRICE_PALETTE as PALETTE } from '../lib/palette';
+import { AVERAGE_DASH, EVENT_COLOR, HUES, INK, PRICE_PALETTE as PALETTE, UI } from '../lib/palette';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
 import { altsOf, convLabel, convLine, convertCurrency, convertUnit, convTitle, currencyEligible, firstRateMonth, fxClosingLine, monthLabel, rateNote, type RatesFile, type UnitsFile } from '../lib/priceUnits';
 import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, SEASON_LABEL, SEASON_NOT_ANNUAL, SEASON_NOT_DEVIATION, VOL_LABEL, VOL_TITLE, VOL_UNIT, averageOf, fmtVolatility, volatilityOf } from '../lib/priceAnalysis';
@@ -624,13 +624,13 @@ export function PriceDrawer() {
         const t = Date.UTC(y0, 0, 1) / 1000;
         const end = Date.UTC(y1, 11, 31) / 1000;
         if (end < xMin || t > xMax) continue;
-        m.push({ t, end, shade: true, color: '#98a4b2', tag: 'unchanged all year', title: `${d.meta.name} · ${y0 === y1 ? y0 : `${y0} to ${y1}`}: the twelve monthly values of each year are identical` });
+        m.push({ t, end, shade: true, color: UI.navy, shadeAlpha: '0f', tag: 'unchanged all year', title: `${d.meta.name} · ${y0 === y1 ? y0 : `${y0} to ${y1}`}: the twelve monthly values of each year are identical` });
       }
       for (const [a, b] of d.meta.est ?? []) {
         const t = parseDate(a);
         const end = parseEnd(b);
         if (end < xMin || t > xMax) continue;
-        m.push({ t, end, shade: true, color: HUES.amber, tag: 'estimate', title: `${d.meta.name} · ${eventDate(a)}${b !== a ? ' to ' + eventDate(b) : ''}: estimated by the source` });
+        m.push({ t, end, shade: true, color: HUES.amber, shadeAlpha: '24', tag: 'estimate', title: `${d.meta.name} · ${eventDate(a)}${b !== a ? ' to ' + eventDate(b) : ''}: estimated by the source` });
       }
     });
     if (lookup) {
@@ -1791,7 +1791,7 @@ function Picker(props: { meta: PriceMeta[]; ids: string[]; onPick: (id: string) 
             {groups.length === 0 && <div class="pd-empty">No series match.</div>}
             {groups.map((g) => (
               <div key={g.fam}>
-                <div class="pd-fam" style={{ color: g.fam === 'index' || g.fam === 'spread' ? undefined : FAMILY_COLOR[g.fam] }}>
+                <div class="pd-fam" style={{ color: g.fam === 'index' || g.fam === 'spread' ? undefined : INK[g.fam] }}>
                   {g.fam === 'spread' ? SPREAD_GROUP : GROUP_LABEL[g.fam]}
                 </div>
                 {g.items.map(option)}

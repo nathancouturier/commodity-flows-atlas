@@ -10,7 +10,7 @@ import { LANE_GROUPS, loadEvents, loadLaneFile } from '../lib/freight';
 import { eventShownFor, loadAlertEvents, type AlertEvents } from '../lib/events';
 import { lowerName, toggleHistory } from '../lib/prices';
 import { fmt, TOUCH } from '../lib/format';
-import { EVENT_COLOR } from '../lib/palette';
+import { EVENT_COLOR, NEUTRAL_LINE } from '../lib/palette';
 import { isSheetLayout } from '../map/controller';
 import { focusWhenVisible, keyboardActivated } from '../lib/pageFocus';
 import { parseDate } from './charts/TimeChart';
@@ -261,7 +261,7 @@ export function Timeline() {
               key={e.id}
               data-id={e.id}
               class={`tl-tick${selTick?.e.id === e.id ? ' on' : ''}`}
-              style={{ left: `${pos * 100}%`, '--tc': EVENT_COLOR[e.kind] ?? '#8d9fb3' }}
+              style={{ left: `${pos * 100}%`, '--tc': EVENT_COLOR[e.kind] ?? NEUTRAL_LINE }}
               title={`${e.date}${e.end ? ' to ' + e.end : ''} · ${e.title}`}
               aria-label={`Event ${e.date}: ${e.title}`}
             />

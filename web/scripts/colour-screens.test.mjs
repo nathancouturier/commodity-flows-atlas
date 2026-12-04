@@ -4,7 +4,7 @@
  *
  * What is measured: the colours that are on one screen, taken from `src/lib/palette.ts` and never typed here, are compared
  * with the distance and the simulations of `scripts/cvd.mjs`, and every data colour is compared with the drawn ocean and
- * land. The thresholds are the constants of `cvd.mjs`: the atlas's own rule, taken from a validator, not a standard.
+ * land and the panel. The thresholds are the constants of `cvd.mjs`: the atlas's own rule, taken from a validator, not a standard.
  *
  *  1. the matrices of `cvd.mjs` are not mistyped (each row sums to 1) and the conversions give the values they must;
  *  2. screens: two colours of a screen are at least NORMAL_FLOOR apart for unsimulated vision and at least CVD_TARGET apart
@@ -12,8 +12,9 @@
  *     `glyph`, `label`, `place`) and a reason. A pair in ALLOWED that is already far enough apart fails: remove it. A cue of
  *     `dash` or `glyph` is backed by a test of `palette.test.mjs`, which this test checks is still there; a cue of `label`
  *     or `place` is a statement, so its entry names the places where it is true and the test reads them;
- *  3. contrast: every data colour is at least CONTRAST_MIN against the ocean and against the land, and at least the figure
- *     of CONTRAST_FLOOR, which records what it was on the day, rounded down: a figure cannot go down. The contrast of the
+ *  3. contrast: every data colour is at least CONTRAST_MIN against the ocean, against the land and against the panel, and at
+ *     least the figure of CONTRAST_FLOOR, which records what it was on the day, rounded down: a figure cannot go down
+ *     (re-based by the Nautical release, see CONTRAST_FLOOR). The contrast of the
  *     land on the ocean and of the country outline is stated, not required: the look of the map is not decided here;
  *  4. the section of METHODOLOGY.md that describes all of this holds the thresholds, the dash rule and the figures of
  *     this test, so that the text cannot drift from the code.
@@ -27,7 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { feature } from 'topojson-client';
-import { ALT_DASH, C, DASH_MAX_SHARE, DASH_PERIOD_RATIO, DASH_SHARE_GAP, EVENT_COLOR, FAMILY_COLOR, HUES, NEUTRAL_LINE, PIPELINE_COLOR, PIPELINE_DASH, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, dashDistinct, isDashed } from '../src/lib/palette.ts';
+import { ALT_DASH, C, UI, ON_NAVY, DASH_MAX_SHARE, DASH_PERIOD_RATIO, DASH_SHARE_GAP, EVENT_COLOR, FAMILY_COLOR, HUES, NEUTRAL_LINE, PIPELINE_COLOR, PIPELINE_DASH, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, dashDistinct, isDashed } from '../src/lib/palette.ts';
 import { CONTRAST_MIN, CVD_FLOOR, CVD_TARGET, MATRICES, NORMAL_FLOOR, contrast, deltaE, simulate } from './cvd.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -67,12 +68,12 @@ const named = (prefix, o, keys = Object.keys(o)) => Object.fromEntries(keys.map(
 /** Colour groups, by what is drawn. A name is `group:key`. */
 const G = {
   lane: named('lane', FAMILY_COLOR, Object.keys(FAMILY_COLOR).filter((f) => f !== 'freight')), // the lanes of the three commodity families
-  accent: { 'accent:freight': FAMILY_COLOR.freight }, // the Freight family's colour, the accent that rings the opened asset
+  accent: { 'accent:freight': FAMILY_COLOR.freight }, // the Freight family's colour (a lane, route or pipeline takes it never; the accent of the interface is `UI.accent`)
   route: named('route', SEGMENT_COLOR),
   pipeline: named('pipeline', PIPELINE_COLOR),
   status: named('status', STATUS_COLOR), // the ring and badge of an asset that is not operating
   marker: { chokepoint: HUES.red, alert: HUES.orange }, // the chokepoint's ring; the colour of a warning
-  icon: named('icon', FAMILY_COLOR), // the family colour of an asset's icon, under its ring
+  icon: named('icon', ON_NAVY, ['energy', 'metals', 'softs', 'freight']), // the on-navy colour of an asset's icon ring, which sits beside a status ring
   series: named('series', PW_COLORS),
   price: Object.fromEntries(PRICE_PALETTE.slice(0, 3).map((c, i) => [`price:${i + 1}`, c])), // the drawer charts three series at most, in this order
   event: named('event', EVENT_COLOR),
@@ -117,7 +118,6 @@ const EV = {
     ok: () => ROUTES_AT_COLONIAL.some((r) => !r.generated && r.segment === 'tanker') && ROUTES_AT_COLONIAL.every(meetsColonialAtItsEnds),
   },
   pipelineNotInLegend: FILE('components/Legend.tsx', /^(?![\s\S]*PIPELINE_COLOR)[\s\S]*LEGEND\.dashedPipeline/, 'the legend does not key the colours of the pipelines: it holds the overland item and the note on a dashed pipeline only (components/Legend.tsx)'),
-  accentRing: FILE('map/modules/infrastructure.ts', /'circle-stroke-color': FAMILY_COLOR\.freight/, 'the accent is the ring of the opened asset (map/modules/infrastructure.ts)'),
   noFreightCommodity: {
     says: 'no commodity of the atlas is of the Freight family, so no lane takes the accent (data/commodities)',
     ok: () => {
@@ -136,7 +136,7 @@ const EV = {
     ok: () => {
       const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
       const mapFiles = walk(path.join(SRC, 'map')).filter((f) => /\.tsx?$/.test(f));
-      return mapFiles.length > 0 && mapFiles.every((f) => !new RegExp(`HUES\\.orange|--alert|${HUES.orange}`, 'i').test(read(f))) && /\.badge-warn \{ color: var\(--alert\)/.test(src('styles/views.css'));
+      return mapFiles.length > 0 && mapFiles.every((f) => !new RegExp(`HUES\\.orange|--alert|${HUES.orange}`, 'i').test(read(f))) && /\.badge-warn \{ color: var\(--alert-ink\)/.test(src('styles/views.css'));
     },
   },
   eventPage: FILE('components/views/EventView.tsx', /EVENT_KIND_LABEL\[ev\.kind\]/, 'the page of an event shows its kind as a word in a badge (components/views/EventView.tsx)'),
@@ -251,7 +251,7 @@ const BACKED_BY = { dash: ['cues exist for routes', 'cues exist for charts'], gl
 
 const SEA_LAND = 'the products pipeline lies on land and a Tankers route at sea, except at the port where routes end beside an end of the pipeline, where the hover names each: the pipeline by its name, a route by its vessel class';
 const HOVER_ONLY = 'the word is in the hover of a pipeline only: the legend does not key the colours of the pipelines';
-const ACCENT = 'the freight cyan is the accent that rings the opened asset and marks the Freight family; it is the colour of no lane, route or pipeline';
+const ACCENT = 'the freight colour is the colour of the Freight family on the pages and of the infrastructure keys; it is the colour of no lane, route or pipeline';
 const WORDS_LANE = 'a lane is named by its commodity in its hover and its family in the legend';
 const KIND_WORDS = 'the kind of an event is a word on its page and in the lists of events and in the price drawer; the tick of the History bar gives the date and the title, not the kind';
 
@@ -270,40 +270,47 @@ const ALLOWED = [
   ['map lines', 'lane:energy', 'pipeline:products', 'label', `two ambers; ${HOVER_ONLY}; the hover of a pipeline names it, the hover of a lane names its commodity`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
   ['map lines', 'route:tanker', 'pipeline:products', 'place', `two ambers; ${SEA_LAND}`, ['productsOnLand', 'routesMeetColonialAtItsEnds', 'routeHover', 'pipelineHover']],
   ['map lines', 'lane:metals', 'lane:softs', 'label', `the two differ only under tritanopia; ${WORDS_LANE}`, ['laneLegend', 'laneHover']],
+  ['map lines', 'lane:energy', 'lane:softs', 'label', `the two differ only under protanopia and deuteranopia; ${WORDS_LANE}`, ['laneLegend', 'laneHover']],
+  ['map lines', 'lane:metals', 'route:gas', 'dash', 'a blue and a teal, close under tritanopia: a Gas carriers route is drawn in dots, a Metals lane solid or [2, 2]', dashLaneRoute('gas')],
+  ['map lines', 'lane:softs', 'route:tanker', 'dash', 'a green and an ochre, one colour to a protanope and a deuteranope: a Tankers route is drawn dash and dot, a Softs lane solid or [2, 2]', dashLaneRoute('tanker')],
+  ['map lines', 'route:dry', 'route:gas', 'dash', 'a blue and a teal, close under tritanopia: the Dry bulk and Gas carriers patterns differ by the rule of dashDistinct', dashRouteRoute('dry', 'gas')],
   ['map lines', 'lane:metals', 'pipeline:gas', 'label', `the two differ only under tritanopia; ${HOVER_ONLY}; the hover of a pipeline names it, ${WORDS_LANE}`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
   ['map lines', 'lane:softs', 'pipeline:products', 'label', `a pale amber and a green, one colour to a protanope; ${HOVER_ONLY}; the hover of a pipeline names it, a lane is named by its commodity`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
   ['map lines', 'lane:softs', 'pipeline:gas', 'label', `two greens; ${HOVER_ONLY}; the hover of a pipeline names it, ${WORDS_LANE}`, ['pipelineHover', 'laneHover', 'pipelineNotInLegend']],
-  ['map lines', 'lane:metals', 'accent:freight', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
-  ['map lines', 'lane:softs', 'accent:freight', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
-  ['map lines', 'accent:freight', 'route:dry', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
-  ['map lines', 'accent:freight', 'route:gas', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
-  ['map lines', 'accent:freight', 'route:container', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
-  ['map lines', 'accent:freight', 'pipeline:gas', 'place', ACCENT, ['accentRing', 'noFreightCommodity']],
+  ['map lines', 'lane:metals', 'accent:freight', 'place', ACCENT, ['noFreightCommodity']],
+  ['map lines', 'lane:softs', 'accent:freight', 'place', ACCENT, ['noFreightCommodity']],
+  ['map lines', 'accent:freight', 'route:dry', 'place', ACCENT, ['noFreightCommodity']],
+  ['map lines', 'accent:freight', 'route:gas', 'place', ACCENT, ['noFreightCommodity']],
+  ['map lines', 'accent:freight', 'pipeline:gas', 'place', ACCENT, ['noFreightCommodity']],
   ['map lines', 'route:dry', 'pipeline:gas', 'dash', 'lavender and teal, close under tritanopia; some of the gas pipelines lie at sea, where Dry bulk routes run along them, so the place does not tell them apart: a Dry bulk route is drawn in long dashes, a pipeline that is operating solid and one that is not operating dashed with its own pattern', dashPipelineRoute('dry')],
   ['map lines', 'route:gas', 'pipeline:gas', 'dash', 'two teals; some of the gas pipelines lie at sea, where Gas carriers routes run along them, so the place does not tell them apart: a Gas carriers route is drawn in dots, a pipeline that is operating solid and one that is not operating dashed with its own pattern', dashPipelineRoute('gas')],
   // ---- map points
-  ['map points', 'status:damaged', 'status:closed', 'glyph', 'a round badge with an exclamation mark against a round badge with a cross; the two rings differ in width', ['statuses']],
+  ['map points', 'status:damaged', 'status:idle', 'glyph', 'a ring with a round badge holding an exclamation mark against a ring with a round badge holding two bars (deuteranopia 3.7)', ['statuses']],
+  ['map points', 'status:idle', 'status:closed', 'glyph', 'a ring with a badge holding two bars against a ring with a badge holding a cross', ['statuses']],
+  ['map points', 'status:idle', 'chokepoint', 'glyph', 'the ring of an idle asset sits on an icon and carries a round badge, the chokepoint is a round marker with a pulse and no icon', ['statuses']],
+  ['map points', 'status:idle', 'alert', 'place', 'the alert colour is not drawn on the map: it colours a word or a badge on a page, which carries its words', ['alertNotOnMap']],
+  ['map points', 'status:construction', 'status:planned', 'glyph', 'one slate: the ring of an asset under construction is dashed, the ring of a planned asset is dotted', ['statuses']],
+  ['map points', 'status:construction', 'status:closed', 'glyph', 'a dashed slate ring with no badge against a continuous grey ring with a cross badge', ['statuses']],
   ['map points', 'status:damaged', 'chokepoint', 'glyph', 'one red: the ring of a damaged asset sits on an icon and carries a round badge, the chokepoint is a round marker with a pulse and no icon', ['statuses']],
   ['map points', 'status:closed', 'chokepoint', 'glyph', 'a grey ring with a cross badge, on an icon, against a round marker with a pulse', ['statuses']],
   ['map points', 'status:planned', 'status:closed', 'glyph', 'a dotted ring with no badge against a continuous ring with a cross badge', ['statuses']],
   ['map points', 'status:damaged', 'alert', 'place', 'the alert colour is not drawn on the map: it colours a word or a badge on a page, which carries its words', ['alertNotOnMap']],
   ['map points', 'chokepoint', 'alert', 'place', 'the alert colour is not drawn on the map: it colours a word or a badge on a page, which carries its words', ['alertNotOnMap']],
   // ---- map rings over icons
-  ['map rings over icons', 'status:idle', 'icon:energy', 'glyph', 'a ring of the colour of the icon: the ring is drawn outside the icon, 1.8 px wide, with a round badge holding two bars', ['statuses']],
-  ['map rings over icons', 'status:construction', 'icon:freight', 'glyph', 'the ring of an asset under construction is dashed, the ring of the icon is not', ['statuses']],
-  ['map rings over icons', 'status:planned', 'icon:metals', 'glyph', 'the ring of a planned asset is dotted, the ring of the icon is not', ['statuses']],
   // ---- charts
   ['port and passage charts', 'series:dry', 'series:container', 'dash', 'the Container series has a dashed edge and a dashed sample in the readout, the Dry bulk series is solid; the deuteranope sees one colour', dashChart('dry', 'container')],
   // ---- price drawer
-  ['price drawer', 'price:1', 'price:3', 'label', 'the two differ only under deuteranopia; the drawer names each charted series beside its colour', ['priceChip']],
   // ---- History bar and event pages
   ['History bar and event pages', 'event:conflict', 'event:accident', 'label', KIND_WORDS, ['eventPage', 'eventList', 'priceKinds']],
   ['History bar and event pages', 'event:canal', 'event:infrastructure', 'label', KIND_WORDS, ['eventPage', 'eventList', 'priceKinds']],
   ['History bar and event pages', 'event:canal', 'event:weather', 'label', KIND_WORDS, ['eventPage', 'eventList', 'priceKinds']],
-  ['History bar and event pages', 'event:canal', 'event:policy', 'label', KIND_WORDS, ['eventPage', 'eventList', 'priceKinds']],
   ['History bar and event pages', 'event:weather', 'event:policy', 'label', `one colour to a deuteranope; ${KIND_WORDS}`, ['eventPage', 'eventList', 'priceKinds']],
   ['History bar and event pages', 'event:weather', 'event:infrastructure', 'label', KIND_WORDS, ['eventPage', 'eventList', 'priceKinds']],
   ['History bar and event pages', 'event:accident', 'event:market', 'label', KIND_WORDS, ['eventPage', 'eventList', 'priceKinds']],
+  ['History bar and event pages', 'event:conflict', 'event:market', 'label', `deuteranopia 6.2; ${KIND_WORDS}`, ['eventPage', 'eventList', 'priceKinds']],
+  ['History bar and event pages', 'event:conflict', 'event:infrastructure', 'label', `deuteranopia 4.2; ${KIND_WORDS}`, ['eventPage', 'eventList', 'priceKinds']],
+  ['History bar and event pages', 'event:accident', 'event:infrastructure', 'label', `deuteranopia 6.7; ${KIND_WORDS}`, ['eventPage', 'eventList', 'priceKinds']],
+  ['History bar and event pages', 'event:market', 'event:infrastructure', 'label', `protanopia 6.3; ${KIND_WORDS}`, ['eventPage', 'eventList', 'priceKinds']],
 ].map(([screen, a, b, cue, reason, proof]) => ({ screen, a, b, cue, reason, proof }));
 
 const pairsOf = (screen) => {
@@ -420,29 +427,31 @@ test('isDashed: a pattern with a gap, and a solid line written as a pattern is n
 // ---------------------------------------------------------------- 3. contrast
 
 /**
- * The contrast of every data colour against the drawn ocean and the drawn land, as measured when this test was written,
- * rounded down to one decimal: [on the ocean, on the land]. A colour may not fall under its figures.
+ * The contrast of every data colour against the drawn ocean, the drawn land and the panel, as measured when this test was
+ * rewritten, rounded down to one decimal: [on the ocean, on the land, on the panel]. A colour may not fall under its figures.
+ * Re-based by the Nautical release: the figures of the dark style (for instance amber 11.3, 10.1) no longer exist; a figure
+ * cannot go down from here.
  */
 const CONTRAST_FLOOR = {
-  'HUES.amber': [11.3, 10.1],
-  'HUES.lavender': [10.1, 9.0],
-  'HUES.green': [12.4, 11.1],
-  'HUES.cyan': [13.2, 11.8],
-  'HUES.violet': [9.6, 8.5],
-  'HUES.red': [6.7, 6.0],
-  'HUES.orange': [7.7, 6.9],
-  'HUES.teal': [14.5, 13.0],
-  'HUES.grey': [5.6, 5.0],
-  'HUES.mint': [12.3, 11.0],
-  'STATUS_COLOR.damaged': [6.1, 5.5],
-  'STATUS_COLOR.idle': [12.3, 11.0],
-  'STATUS_COLOR.construction': [16.9, 15.1],
-  'STATUS_COLOR.planned': [8.1, 7.2],
-  'STATUS_COLOR.closed': [4.6, 4.1],
-  'PIPELINE_COLOR.crude': [5.2, 4.7],
-  'PIPELINE_COLOR.products': [13.9, 12.4],
-  'PIPELINE_COLOR.gas': [11.2, 10.0],
-  NEUTRAL_LINE: [7.4, 6.6],
+  'HUES.amber': [3.1, 3.8, 4.3],
+  'HUES.lavender': [4.1, 5.1, 5.7],
+  'HUES.green': [3.1, 3.8, 4.2],
+  'HUES.cyan': [3.0, 3.7, 4.1],
+  'HUES.violet': [3.8, 4.8, 5.3],
+  'HUES.red': [3.2, 4.0, 4.4],
+  'HUES.orange': [3.2, 4.0, 4.4],
+  'HUES.teal': [3.1, 3.8, 4.2],
+  'HUES.grey': [5.4, 6.7, 7.4],
+  'HUES.mint': [3.1, 3.8, 4.2],
+  'STATUS_COLOR.damaged': [3.5, 4.3, 4.8],
+  'STATUS_COLOR.idle': [3.1, 3.8, 4.2],
+  'STATUS_COLOR.construction': [3.1, 3.8, 4.2], // planned is the same slate
+  'STATUS_COLOR.closed': [3.5, 4.4, 4.9],
+  'PIPELINE_COLOR.crude': [6.0, 7.5, 8.3],
+  'PIPELINE_COLOR.products': [3.1, 3.8, 4.2],
+  'PIPELINE_COLOR.gas': [3.1, 3.8, 4.2],
+  NEUTRAL_LINE: [3.5, 4.4, 4.9],
+  ACCENT: [4.3, 5.3, 5.9],
 };
 
 /** Every data colour of the module, by the name of its first appearance. */
@@ -453,6 +462,7 @@ function dataColours() {
     ['STATUS_COLOR', STATUS_COLOR],
     ['PIPELINE_COLOR', PIPELINE_COLOR],
     ['NEUTRAL_LINE', { '': NEUTRAL_LINE }],
+    ['ACCENT', { '': UI.accent }],
     ['FAMILY_COLOR', FAMILY_COLOR],
     ['SEGMENT_COLOR', SEGMENT_COLOR],
     ['EVENT_COLOR', EVENT_COLOR],
@@ -471,12 +481,12 @@ const lowestOf = (surface) => {
   return low;
 };
 
-test('contrast: every data colour keeps its contrast on the ocean and on the land, and none is under the minimum', () => {
+test('contrast: every data colour keeps its contrast on the ocean, on the land and on the panel, and none is under the minimum', () => {
   const colours = dataColours();
   for (const [hex, label] of colours) {
     const floor = CONTRAST_FLOOR[label];
-    assert.ok(floor, `${label} is a data colour with no line in CONTRAST_FLOOR: record its contrast on the ocean and on the land, rounded down to one decimal`);
-    for (const [i, [surface, name]] of [[C.ocean, 'ocean'], [C.land, 'land']].entries()) {
+    assert.ok(floor, `${label} is a data colour with no line in CONTRAST_FLOOR: record its contrast on the ocean, on the land and on the panel, rounded down to one decimal`);
+    for (const [i, [surface, name]] of [[C.ocean, 'ocean'], [C.land, 'land'], [UI.panel, 'panel']].entries()) {
       const r = contrast(hex, surface);
       assert.ok(r >= CONTRAST_MIN, `${label} on the ${name} is ${r.toFixed(2)}:1, under the minimum of ${CONTRAST_MIN.toFixed(1)}:1`);
       assert.ok(r >= floor[i], `${label} on the ${name} is ${r.toFixed(2)}:1, under the ${floor[i]}:1 it had: a figure cannot go down`);
@@ -569,12 +579,12 @@ test('METHODOLOGY states the thresholds, the dash rule and the figures that the 
   assert.equal(stated[2], s.borderOnOcean.toFixed(2));
   assert.equal(stated[3], s.borderOnLand.toFixed(2));
 
-  const low = section.match(/the lowest, the Closed status ring, is (\d+\.\d+):1 on the ocean and (\d+\.\d+):1 on the land/);
+  const low = section.match(/the lowest, the Freight family colour, is (\d+\.\d+):1 on the ocean and (\d+\.\d+):1 on the land/);
   assert.ok(low, 'the section names the lowest data colour');
-  assert.equal(lowestOf(C.ocean).label, 'STATUS_COLOR.closed', 'the lowest data colour on the ocean is the Closed ring');
-  assert.equal(lowestOf(C.land).label, 'STATUS_COLOR.closed', 'the lowest data colour on the land is the Closed ring');
-  assert.equal(low[1], contrast(STATUS_COLOR.closed, C.ocean).toFixed(1));
-  assert.equal(low[2], contrast(STATUS_COLOR.closed, C.land).toFixed(1));
+  assert.equal(lowestOf(C.ocean).label, 'HUES.cyan', 'the lowest data colour on the ocean is the Freight family colour');
+  assert.equal(lowestOf(C.land).label, 'HUES.cyan', 'the lowest data colour on the land is the Freight family colour');
+  assert.equal(low[1], contrast(HUES.cyan, C.ocean).toFixed(1));
+  assert.equal(low[2], contrast(HUES.cyan, C.land).toFixed(1));
 });
 
 // The sentences of section 16 that say which cue a kind of pair rests on are read against ALLOWED, so that neither can change alone.

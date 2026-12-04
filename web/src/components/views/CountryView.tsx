@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { CaveatsFile, Company, CountryProfile, Lane, LaneFile, ProfileEntry } from '../../types';
 import { loadProfile, countryName, commodityMeta, countries, isCountry, sourceLabel } from '../../lib/data';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
+import { NEUTRAL_LINE } from '../../lib/palette';
 import { GROUP_LABEL, LANE_GROUPS, caveatFor, decodePairs, laneEst, laneMt, loadCaveats, loadLaneFile, loadPairs, vesselName, type Pair } from '../../lib/freight';
 import { flyToCountry } from '../../map/controller';
 import { loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
@@ -59,7 +60,7 @@ function EntryList(props: { rows: ProfileEntry[]; p: CountryProfile; showUsd?: b
     <div class="bars cp-lines">
       {shown.map((e, i) => {
         const meta = commodityMeta(e.k);
-        const color = meta ? FAMILY_COLOR[meta.family] : '#8892a0';
+        const color = meta ? FAMILY_COLOR[meta.family] : NEUTRAL_LINE;
         const x = at(e);
         const usd = usdOf(e);
         const src = x.est && x.past ? 'atlas' : e.s;

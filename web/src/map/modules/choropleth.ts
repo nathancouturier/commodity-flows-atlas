@@ -1,6 +1,6 @@
 /**
  * Country colouring by a commodity metric (production, reserves, consumption,
- * exports, imports). Opacity encodes the country's share of the world total.
+ * exports, imports). The weight of the family colour over white encodes the country's share of the world total.
  * The EU27 aggregate row is painted on every member state; only a member production table (FAOSTAT) gives them a figure of their own.
  */
 import { effect } from '@preact/signals';
@@ -13,7 +13,7 @@ import { choroInfo, commodity, metric, select, year } from '../../lib/store';
 import { commodities } from '../../lib/data';
 import { loadHistory, loadOptional, commodityMeta, countries, countryName, sourceLabel } from '../../lib/data';
 import { tableAt } from '../../lib/tableYears';
-import { FAMILY_COLOR, fmt, pct, escapeHtml } from '../../lib/format';
+import { FAMILY_COLOR, fmt, pct, escapeHtml, rampColor } from '../../lib/format';
 
 let painted: string[] = [];
 let labels: Marker[] = [];
@@ -26,7 +26,7 @@ const srcOf = (t: Ranked) => (t.conv ? `${sourceLabel(t.s)} (${t.conv}: Atlas co
 const LABEL_MIN_SHARE = 0.01;
 const LABEL_MAX = 16;
 /**
- * The opacity of this share (SHARE_STOPS) is the floor for a country that has a value: under it the tint would not show.
+ * The weight of this share (SHARE_STOPS) is the floor for a country that has a value: under it the tint would not show.
  * Every share under it gets that one tint, which the legend shows as its own swatch ("under 0.25%").
  */
 export const MIN_TINT_SHARE = 0.0025;
@@ -120,7 +120,7 @@ registerLayerModule((m: MLMap) => {
         // a member state's own figure is a share of the world total of its own source and year
         const share = r.v / (r.own && memberBase ? memberBase : world);
         // every country with a value is coloured: a very small share still gets the faintest visible tint
-        m.setFeatureState({ source: 'countries', id: c }, { v: Math.max(share, MIN_TINT_SHARE), col: color });
+        m.setFeatureState({ source: 'countries', id: c }, { v: Math.max(share, MIN_TINT_SHARE), col: rampColor(color, Math.max(share, MIN_TINT_SHARE)) });
         painted.push(c);
         if (share > 0) {
           lo = Math.min(lo, share);

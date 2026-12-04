@@ -156,6 +156,7 @@ export function colourNamesOnFill(m: MLMap, on: boolean) {
     if (!m.getLayer(id)) continue;
     m.setPaintProperty(id, 'text-color', on ? LABEL_ON_FILL.color : LABEL_COLOR.country);
     m.setPaintProperty(id, 'text-opacity', on ? LABEL_ON_FILL.opacity : LABEL_COLOR.countryOpacity);
+    m.setPaintProperty(id, 'text-halo-color', on ? LABEL_ON_FILL.haloColor : LABEL_COLOR.countryHalo);
     m.setPaintProperty(id, 'text-halo-width', on ? LABEL_ON_FILL.haloWidth : LABEL_COLOR.haloWidth);
   }
 }

@@ -8,6 +8,10 @@
 import type { Map as MLMap } from 'maplibre-gl';
 import { projectPaths, type Projected as ProjectedPath } from './copies';
 import { afterEvent, frameStep, lngRange, particlePhase, type OverlayEvent } from './overlayRules';
+import { beadOf } from '../lib/palette';
+
+/** The alpha of the head of a comet and of its two tail dots (a dimmed path takes a fifth of it). */
+const BEAD_ALPHA = [0.9, 0.4, 0.25] as const;
 
 export interface FlowPath {
   id: string;
@@ -112,7 +116,6 @@ export class FlowOverlay {
     const ctx = this.ctx;
     const { clientWidth: w, clientHeight: h } = this.map.getContainer();
     ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'lighter';
     const zoom = this.map.getZoom();
     const speed = 38 + zoom * 6; // px per second
     for (const pr of this.projected) {
@@ -121,8 +124,7 @@ export class FlowOverlay {
       const spacing = 70 - 40 * path.weight; // denser for bigger flows
       const count = Math.max(1, Math.floor(pr.len / spacing));
       const r = 1.1 + 1.9 * path.weight;
-      const alpha = path.dim ? 0.18 : 0.9;
-      ctx.fillStyle = path.color;
+      ctx.fillStyle = beadOf(path.color);
       const phase = particlePhase(this.reduced, t, speed, spacing);
       for (let k = 0; k < count; k++) {
         const d = k * spacing + phase;
@@ -133,7 +135,7 @@ export class FlowOverlay {
           if (dd < 0) break;
           const pt = this.at(pr, dd);
           if (!pt || pt[0] < -20 || pt[1] < -20 || pt[0] > w + 20 || pt[1] > h + 20) continue;
-          ctx.globalAlpha = alpha * (1 - tail * 0.33);
+          ctx.globalAlpha = (path.dim ? 0.2 : 1) * BEAD_ALPHA[tail];
           ctx.beginPath();
           ctx.arc(pt[0], pt[1], r * (1 - tail * 0.22), 0, Math.PI * 2);
           ctx.fill();
@@ -141,7 +143,6 @@ export class FlowOverlay {
       }
     }
     ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
   }
 
   /** Point at distance d along the projected path (binary search on cumulative length). */

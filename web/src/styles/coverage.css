@@ -117,9 +117,12 @@
   border-radius: 4px;
 }
 
-.cov-btn:hover,
+.cov-btn:hover {
+  background: var(--fill-2);
+}
+
 .cov-btn.cov-on {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--fill-3);
 }
 
 .cov-btn:focus-visible {
@@ -172,7 +175,7 @@
   text-align: left;
   line-height: 1.4;
   color: var(--ink-1);
-  background: rgba(255, 255, 255, 0.045);
+  background: var(--fill-1);
   border-bottom-color: var(--hairline-strong);
 }
 

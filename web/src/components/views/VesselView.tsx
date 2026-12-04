@@ -2,6 +2,7 @@
 import { useState } from 'preact/hooks';
 import type { FleetFile, Route, VesselClass, VesselStd } from '../../types';
 import { fmt } from '../../lib/format';
+import { inkOf } from '../../lib/palette';
 import { load, sourceLabel } from '../../lib/data';
 import { loadRoutes, loadVesselClasses, SEGMENT_COLOR, SEGMENT_LABEL, vesselName } from '../../lib/freight';
 import { select } from '../../lib/store';
@@ -174,7 +175,7 @@ export default function VesselView({ id }: { id: string }) {
   const typicalSub = `${z.typicalS === 'atlas' ? 'Atlas convention' : short(z.typicalS ?? v.s)} · ${typicalYear}`;
   return (
     <>
-      <div class="detail-head" style={{ '--kicker': SEGMENT_COLOR[v.segment] }}>
+      <div class="detail-head" style={{ '--kicker': inkOf(SEGMENT_COLOR[v.segment]) }}>
         <div class="detail-kicker kicker-swatch">Vessel class · {SEGMENT_LABEL[v.segment]}<RouteSwatch segment={v.segment} px={2} length={32} /></div>
         <h2 class="detail-title">{v.name}</h2>
       </div>

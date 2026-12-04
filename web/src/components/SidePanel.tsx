@@ -28,6 +28,7 @@ import {
   type SheetSnap,
 } from '../lib/store';
 import { FAMILY_COLOR, FAMILY_LABEL } from '../lib/format';
+import { INK } from '../lib/palette';
 import { LANE_GROUPS, SEGMENT_COLOR, SEGMENT_LABEL, loadRoutes, openVesselClass, routeMatches, segmentOf, vesselClassList, vesselName, finderCommodity } from '../lib/freight';
 import '../styles/freight-now.css';
 import { RouteFinderSlot } from './RouteFinder';
@@ -299,7 +300,7 @@ function CommoditySection(props: { current: CommodityMeta | undefined }) {
             <button
               class="vc-label fam-head"
               aria-pressed={!current && fam === g}
-              style={{ color: FAMILY_COLOR[g] }}
+              style={{ color: INK[g] }}
               title={`Show all of ${FAMILY_LABEL[g]}`}
               onClick={() => pick(g)}
             >
@@ -376,7 +377,7 @@ function FreightSection() {
           <button
             class="vc-label fam-head"
             aria-pressed={freight && !vc.size}
-            style={{ color: FAMILY_COLOR.freight }}
+            style={{ color: INK.freight }}
             title="Show every freight route"
             onClick={allFreight}
           >

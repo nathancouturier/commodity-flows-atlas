@@ -5,8 +5,7 @@
  */
 import type { StyleSpecification } from 'maplibre-gl';
 import type { FeatureCollection, LineString } from 'geojson';
-import { SHARE_STOPS } from '../lib/format';
-import { C } from '../lib/palette';
+import { C, UI } from '../lib/palette';
 
 export { C };
 
@@ -28,7 +27,7 @@ function graticule(step = 30): FeatureCollection<LineString> {
 export function baseStyle(): StyleSpecification {
   return {
     version: 8,
-    name: 'Abyssal',
+    name: 'Nautical',
     // absolute, because the glyph files are fetched by workers; the braces are the library's placeholders
     ...(typeof document !== 'undefined' ? { glyphs: `${new URL('./', document.baseURI).href}glyphs/{fontstack}/{range}.pbf` } : {}),
     sources: {
@@ -65,8 +64,15 @@ export function baseStyle(): StyleSpecification {
         source: 'countries',
         layout: { visibility: 'none' },
         paint: {
+          // colour-neutral transparent fallback; "col" is an opaque ramp colour (rampColor), so the opacity only
+          // lets the land's hover and selected fills show through a little
           'fill-color': ['coalesce', ['feature-state', 'col'], 'rgba(0,0,0,0)'],
-          'fill-opacity': ['interpolate', ['linear'], ['coalesce', ['feature-state', 'v'], 0], ...SHARE_STOPS.flat()],
+          'fill-opacity': [
+            'case',
+            ['>', ['coalesce', ['feature-state', 'v'], 0], 0],
+            ['case', ['boolean', ['feature-state', 'hover'], false], 0.8, ['boolean', ['feature-state', 'selected'], false], 0.9, 1],
+            0,
+          ],
         },
       },
       {
@@ -74,8 +80,23 @@ export function baseStyle(): StyleSpecification {
         type: 'line',
         source: 'countries',
         paint: {
-          'line-color': ['case', ['boolean', ['feature-state', 'selected'], false], '#5d86b3', C.border],
-          'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 5, 1.1],
+          'line-color': [
+            'case',
+            ['boolean', ['feature-state', 'selected'], false],
+            UI.accent,
+            ['>=', ['coalesce', ['feature-state', 'v'], -1], 0],
+            UI.navy,
+            C.border,
+          ],
+          'line-width': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            1,
+            ['case', ['boolean', ['feature-state', 'selected'], false], 1.5, 0.4],
+            5,
+            ['case', ['boolean', ['feature-state', 'selected'], false], 1.5, 1.1],
+          ],
         },
       },
     ],

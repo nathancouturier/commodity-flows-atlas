@@ -1,7 +1,6 @@
 import { render } from 'preact';
 import '@fontsource-variable/inter-tight';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource-variable/source-serif-4';
 import './styles/app.css';
 import './styles/about.css';
 import { App } from './App';

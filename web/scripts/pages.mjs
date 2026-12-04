@@ -48,10 +48,11 @@ const LISTS_HEADING = 'Lists';
 const LINK_HEADING = { commodity: 'Commodities', chokepoint: 'Passages', vessel: 'Vessel classes', event: 'Events', route: 'Routes', country: 'Countries' };
 
 /** The custom properties of `tokens.css` the stylesheet of the pages uses. */
-export const PAGE_TOKENS = ['--ocean-0', '--ink-0', '--ink-1', '--ink-2', '--accent', '--chokepoint', '--alert', '--panel-solid', '--hairline', '--r-sm'];
+export const PAGE_TOKENS = ['--land-0', '--ink-0', '--ink-1', '--ink-2', '--accent', '--chokepoint-ink', '--alert-ink', '--panel-solid', '--hairline', '--r-sm'];
 
-// the system stack only: a page asks for no web font
+// system stacks only (a sans for the text, a serif for the titles): a page asks for no web font
 const FONT = "system-ui,-apple-system,'Segoe UI',sans-serif";
+const SERIF = "'Iowan Old Style','Palatino Linotype',Georgia,serif";
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const message = (e) => (e instanceof Error ? e.message : String(e));
@@ -128,9 +129,9 @@ function siteContext(site) {
 export function renderCss(tokens) {
   const t = tokens;
   return [
-    ':root{color-scheme:dark}',
+    ':root{color-scheme:light}',
     '*{box-sizing:border-box}',
-    `html{background:${t['--ocean-0']};color:${t['--ink-0']}}`,
+    `html{background:${t['--land-0']};color:${t['--ink-0']}}`,
     `body{margin:0;min-height:100vh;font:15px/1.55 ${FONT}}`,
     'dd{margin:0}',
     `a{color:${t['--accent']};text-underline-offset:2px}`,
@@ -144,10 +145,10 @@ export function renderCss(tokens) {
     'main>.head{grid-column:1;grid-row:1}',
     'main>.open{grid-column:2;grid-row:1;align-self:end;justify-self:end;margin-bottom:8px}',
     `.kicker{margin:28px 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:${t['--accent']}}`,
-    `.k-passage .kicker{color:${t['--chokepoint']}}`,
-    'h1{margin:0 0 8px;font-size:26px;line-height:1.2;font-weight:650}',
+    `.k-passage .kicker{color:${t['--chokepoint-ink']}}`,
+    `h1{margin:0 0 8px;font-family:${SERIF};font-size:26px;line-height:1.2;font-weight:600}`,
     `.lede{margin:0 0 8px;color:${t['--ink-1']}}`,
-    `h2{margin:24px 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:650;color:${t['--ink-2']}}`,
+    `h2{margin:24px 0 10px;font-family:${SERIF};font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:${t['--ink-2']}}`,
     '.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}',
     `.fact{padding:10px 12px;background:${t['--panel-solid']};border:1px solid ${t['--hairline']};border-radius:${t['--r-sm']}}`,
     `.fact dt,.fact .l{font-size:12.5px;color:${t['--ink-1']}}`,
@@ -159,7 +160,7 @@ export function renderCss(tokens) {
     '.index{margin:0;padding:0;list-style:none;font-size:14px}',
     '.index li{margin:0 0 6px}',
     `.index .n{margin-left:8px;font-size:12px;color:${t['--ink-2']}}`,
-    `.alert{margin-top:24px;padding-left:12px;border-left:3px solid ${t['--alert']}}`,
+    `.alert{margin-top:24px;padding-left:12px;border-left:3px solid ${t['--alert-ink']}}`,
     '.alert h2{margin-top:0}',
     '.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none;font-size:14px}',
     `.open{display:inline-block;padding:10px 16px;border:1px solid ${t['--accent']};border-radius:${t['--r-sm']};font-size:14px;font-weight:600;text-decoration:none}`,

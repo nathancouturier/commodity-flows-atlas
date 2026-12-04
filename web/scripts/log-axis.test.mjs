@@ -270,7 +270,7 @@ test('the chart writes the ticks of every vertical axis through tickLabels, and 
   const deps = /\}, \[data, height, bars, stacked, zoom, xf, yZero, hasY2, ([^\]]*)\]\);/.exec(chart);
   assert.ok(deps, 'the dependency list of the chart effect');
   for (const d of ['logY', 'labelY', 'labelY2']) assert.ok(deps[1].split(', ').includes(d), `${d} is in the dependency list`);
-  assert.ok(/labelSize: 14/.test(chart) && /labelFont: MONO/.test(chart));
+  assert.ok(/labelSize: 14/.test(chart) && /labelFont: SANS/.test(chart));
 });
 
 test('the drawer asks for the log scale only where every drawn series is above zero, and writes it only then', () => {

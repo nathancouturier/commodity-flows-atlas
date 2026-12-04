@@ -29,7 +29,9 @@ export default function PortWpi({ id }: { id: string }) {
         {rows.map((r) => (
           <Fragment key={r.label}>
             <dt>{r.label}</dt>
-            <dd title={`${name} · ${when ?? file.edition}`}>{r.value}</dd>
+            <dd class={/^\d/.test(r.value) ? 'num' : undefined} title={`${name} · ${when ?? file.edition}`}>
+              {r.value}
+            </dd>
           </Fragment>
         ))}
       </dl>

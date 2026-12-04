@@ -442,7 +442,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   trademark of rsms." The file `web/public/glyphs/inter-medium/0-255.pbf` is a Modified Version of it (a change of format: 24 px signed-distance
   bitmaps of the characters the map writes; the outlines are unchanged) and carries the licence text next to it, in
   `web/public/glyphs/inter-medium/LICENSE.txt`. The font software stays entirely under the SIL Open Font License (`THIRD-PARTY-NOTICES.md` has the text);
-  the repository's MIT licence does not apply to it. The interface itself is set in Inter Tight (see `THIRD-PARTY-NOTICES.md`).
+  the repository's MIT licence does not apply to it. The interface itself is set in Inter Tight, with Source Serif 4 for titles and figures (see `THIRD-PARTY-NOTICES.md`).
 - **World Bank Pink Sheet**, **FAOSTAT**: CC BY 4.0. FAOSTAT is also subject to the FAO statistical database terms of
   use (no endorsement by FAO, no promotion of a commercial product).
 - **U.S. Energy Information Administration, USGS, USDA**: U.S. Government publications, public domain; EIA asks for an

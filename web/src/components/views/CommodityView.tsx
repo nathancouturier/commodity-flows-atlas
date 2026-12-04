@@ -6,6 +6,7 @@ import type { CaveatsFile, Company, CommodityData, CommodityHistory, Fig, Flow, 
 import { loadOptional, loadHistory, commodityMeta, countryName, isCountry, sourceLabel } from '../../lib/data';
 import { SMALL_BASE, largestChanges, rowName, tableAt, yearLabel, type Change } from '../../lib/tableYears';
 import { FAMILY_COLOR, FAMILY_LABEL, atlasKind, fmt, fmtEst, fmtFlow, pct } from '../../lib/format';
+import { inkOf } from '../../lib/palette';
 import { GROUP_LABEL, LANE_GROUPS, loadCaveats, loadLaneFile, loadPairs } from '../../lib/freight';
 import { layers, select, toggleLayer, year } from '../../lib/store';
 import { infraMatches, loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
@@ -365,7 +366,7 @@ function LaneSummary({ id, color }: { id: string; color?: string }) {
   return (
     <Section title="Seaborne lanes">
       <div class="lane-sum">
-        <div class="lane-sum-n num" style={{ color }}>{total}</div>
+        <div class="lane-sum-n num" style={{ color: color ? inkOf(color) : undefined }}>{total}</div>
         <div class="lane-sum-t">
           {past ? `lane${total === 1 ? '' : 's'} with a flow in ${shownY}` : `mapped lane${total === 1 ? '' : 's'}`}
           {!past && mixedN > 0 && <span class="muted"> · {mixedN} by sea and overland</span>}
@@ -538,7 +539,7 @@ export default function CommodityView({ id }: { id: string }) {
   ].filter((x): x is string => !!x);
   return (
     <>
-      <div class="detail-head" style={{ '--kicker': color }}>
+      <div class="detail-head" style={{ '--kicker': color ? inkOf(color) : undefined }}>
         <div class="detail-kicker">{meta ? FAMILY_LABEL[meta.family] : 'Commodity'}</div>
         <h2 class="detail-title">{meta?.name ?? id}</h2>
         {meta?.blurb && <p class="muted" style={{ margin: '4px 0 0', fontSize: '13px' }}>{meta.blurb}</p>}

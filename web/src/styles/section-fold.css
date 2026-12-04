@@ -38,6 +38,7 @@
   margin-bottom: 0;
 }
 .sec-aside {
+  font-family: var(--font-ui);
   display: inline-flex;
   flex: none;
   align-items: baseline;

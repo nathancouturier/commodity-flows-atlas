@@ -6,6 +6,7 @@ import { editionYear, ladenSub, portsReadPlace, routingSub, routingTitle } from 
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
+import { inkOf } from '../../lib/palette';
 import { select, year } from '../../lib/store';
 import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack } from '../ui';
 import { LaneMonthly } from '../MonthlyTrade';
@@ -142,7 +143,7 @@ export default function LaneView({ id }: { id: string }) {
 
   return (
     <>
-      <div class="detail-head" style={{ '--kicker': color }}>
+      <div class="detail-head" style={{ '--kicker': color ? inkOf(color) : undefined }}>
         <div class="detail-kicker">{kicker}</div>
         <h2 class="detail-title">{countryName(lane.o)} → {countryName(lane.d)}</h2>
       </div>

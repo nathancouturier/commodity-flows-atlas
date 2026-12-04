@@ -1,17 +1,17 @@
 /* Alerts with figures, events of a commodity / route / country, prices around an event, "What changed" and the publication calendar. */
 
 /* ---- alert banners: figures and severity */
-.alert-low { background: rgba(157, 183, 255, 0.07); border-color: rgba(157, 183, 255, 0.35); }
-.alert-low .alert-head b { color: #9db7ff; }
+.alert-low { background: var(--metals-soft); border-color: var(--metals-line); }
+.alert-low .alert-head b { color: var(--metals-ink); }
 .alert-sev { margin-right: 6px; padding: 0 5px; border: 1px solid currentColor; border-radius: 3px; font-size: 11px; cursor: help; white-space: nowrap; }
 .alert-pass-fig { margin-top: 3px; color: var(--ink-0); }
 .alert-head .alert-links { margin-top: 0; }
-.alert-high .alert-sev { color: #ff7d94; }
-.alert-medium .alert-sev { color: #ffb547; }
-.alert-low .alert-sev { color: #9db7ff; }
+.alert-high .alert-sev { color: var(--chokepoint-ink); }
+.alert-medium .alert-sev { color: var(--energy-ink); }
+.alert-low .alert-sev { color: var(--metals-ink); }
 .alert-pass-sub { font-size: 11px; color: var(--ink-2); }
 .alert-expo { margin-top: 3px; color: var(--ink-1); }
-.alert-det { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.alert-det { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--hairline); }
 .alert-det p { margin: 0 0 4px; }
 .alert-det .alert-pass-fig { margin-top: 6px; }
 .alert-note { margin-top: 3px; font-size: 11px; }
@@ -21,7 +21,7 @@
 /* ---- events of a commodity, a route or a country */
 .evl-list { list-style: none; margin: 0; padding: 0; }
 .evl-row { display: grid; grid-template-columns: 8px 6.5em 1fr; gap: 8px; align-items: baseline; width: 100%; padding: 5px 6px; text-align: left; border-radius: var(--r-sm, 4px); color: var(--ink-1); font-size: var(--fs-xs); }
-.evl-row:hover { background: rgba(255, 255, 255, 0.05); color: var(--ink-0); }
+.evl-row:hover { background: var(--fill-2); color: var(--ink-0); }
 .evl-dot { width: 8px; height: 8px; border-radius: 50%; align-self: center; }
 .evl-date { color: var(--ink-2); font-size: 11px; }
 .evl-more { margin: 2px 0 0 6px; padding: 0; font-size: 11px; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
@@ -29,11 +29,11 @@
 .evl-general { display: block; margin-top: 8px; color: var(--ink-2); }
 
 /* ---- prices around an event */
-.evp-row { padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.evp-row { padding: 6px 0; border-top: 1px solid var(--hairline); }
 .evp-row:first-child { border-top: 0; padding-top: 0; }
 .evp-line { font-size: var(--fs-xs); margin-top: 2px; }
-.evp-up { color: #7ee0a1; }
-.evp-dn { color: #ff7d94; }
+.evp-up { color: var(--positive-ink); }
+.evp-dn { color: var(--chokepoint-ink); }
 .evp-open { margin-top: 4px; padding: 0; font-size: 11px; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .evp-open:hover { color: var(--ink-0); }
 
@@ -42,8 +42,8 @@
 .chg-sec h4 { margin: 10px 0 4px; font-size: var(--fs-sm); color: var(--ink-0); }
 .chg-list { list-style: none; margin: 0; padding: 0; }
 .chg-list li { padding: 4px 0; font-size: var(--fs-xs); color: var(--ink-1); }
-.chg-up { color: #7ee0a1; }
-.chg-dn { color: #ff7d94; }
+.chg-up { color: var(--positive-ink); }
+.chg-dn { color: var(--chokepoint-ink); }
 .chg-when { display: block; color: var(--ink-2); font-size: 11px; }
 @media (max-width: 640px) {
   .evl-row { grid-template-columns: 8px 1fr; }

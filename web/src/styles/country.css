@@ -107,13 +107,8 @@
   font-size: var(--fs-sm);
   padding: 3px 4px;
 }
-.cp-tag {
-  font-size: 10px;
-  color: var(--ink-2);
-  margin-left: 6px;
-}
 .bar-row.cp-past-none {
-  opacity: 0.6;
+  opacity: 0.85;
 }
 /* a line of a profile section: its detail (rank, value, source and year) runs under the name across the row, and a long name wraps */
 .cp-lines .bar-row .cp-line-sub {
