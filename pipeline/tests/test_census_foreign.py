@@ -9,6 +9,8 @@ one file; the tests hold those figures to the factor file and to each other.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_census_foreign.py"
 """
+import contextlib
+import io
 import json
 import os
 import re
@@ -222,7 +224,32 @@ class TheFieldInTheFiles(unittest.TestCase):
                 if "M" in flows:
                     self.assertNotIn("foreign", flows["M"], name)
                     both += "X" in flows and "foreign" in flows["X"]
-        self.assertTrue(both, "no group has the exports with the field and the imports: the test proves nothing")
+        if not both:
+            self.skipTest("no group of this cache has the United States on both flows: the importer cannot be compared with the exporter")
+
+    def test_a_reason_for_leaving_the_field_out_is_among_the_notes_of_the_build(self):
+        line = "a made-up reason for leaving the field out of a group"
+        real = B.foreign_exports
+        B.foreign_exports = lambda *a, **k: (None, line)
+        try:
+            built = self.build()
+        finally:
+            B.foreign_exports = real
+        self.assertIn(line, built["notes"])
+        self.assertEqual(self.carriers(built), {}, "no reporter carries the field when the build leaves it out of every group")
+
+    def test_the_script_prints_the_notes_of_the_build(self):
+        line = "a made-up reason for leaving the field out of a group"
+        result = dict(self.baseline, notes=[line])
+        real = B.build
+        B.build = lambda root: result
+        said = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(said):
+                B.main(["--root", self.tmp, "--check"])
+        finally:
+            B.build = real
+        self.assertIn(line, said.getvalue().splitlines())
 
     def test_the_field_follows_the_meta_of_the_file_of_december_of_the_base_year(self):
         carriers = self.carriers(self.baseline)

@@ -897,7 +897,7 @@ test('the share of the validator is the builder\'s', () => {
 });
 
 // a volume converted to tonnes by the atlas: the reporter says so (est, how) and each of its series says the unit it was converted from (conv)
-const estimated =(mutate) => withUnitedStates((m) => {
+const estimated = (mutate) => withUnitedStates((m) => {
   m.reporters[2].est = true;
   m.reporters[2].how = 'a factor in words';
   m.series[m.series.length - 1].conv = 'bbl';

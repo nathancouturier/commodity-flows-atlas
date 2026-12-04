@@ -120,7 +120,7 @@ BLOC_PARTNERS = 12     # origins kept for the bloc, by their last-twelve-months 
 PAIR_KT = 500          # the pairs of the comparison with CEPII BACI: those of which the larger side (declared or CEPII BACI) is at least this many kt a year
 MONTHS = 12
 FOREIGN_SHARE = 0.01   # Atlas assumption: the share of the Bureau's exports of a group in the base year (domestic and foreign together) that its exports of goods of foreign origin must reach for the reporter to carry the two totals (`foreign`)
-DEC = 3               # decimals of every value: thousand tonnes to the tonne (the sources give kilograms, or hundredths of 100 kg)
+DEC = 3                # decimals of every value: thousand tonnes to the tonne (the sources give kilograms, or hundredths of 100 kg)
 NOT_DOMESTIC = ("the cache holds export files that were read before the domestic exports were told apart (the meta of the file has no `domestic`): "
                 "the exports of the United States are not built from them")
 NOT_IN_EXTRACT = "not in the atlas's extract"   # the note of a pair that a reporter declares and that the extract of CEPII BACI does not hold
