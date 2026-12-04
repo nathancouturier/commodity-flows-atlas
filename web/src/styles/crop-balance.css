@@ -13,7 +13,7 @@
   border-radius: var(--r-sm, 4px);
 }
 .cb-row:nth-child(odd):not(.cb-head) {
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--fill-1);
 }
 .cb-head {
   font-size: var(--fs-xs);

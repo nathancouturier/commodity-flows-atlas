@@ -14,11 +14,11 @@
   font-weight: 550;
   text-align: left;
 }
-.fn-entry:hover,
-.fn-entry[aria-pressed='true'] {
-  background: var(--land-hover);
+.fn-entry:hover {
+  background: var(--fill-2);
 }
 .fn-entry[aria-pressed='true'] {
+  background: var(--fill-3);
   border-color: var(--accent);
 }
 /* an arrow where the dropdowns have a chevron: the row opens a page, not a list */

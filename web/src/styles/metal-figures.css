@@ -38,7 +38,7 @@
   color: var(--ink-1);
 }
 button.mf-row:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--fill-2);
 }
 .mf-years {
   grid-template-columns: minmax(0, 1fr) 64px 64px 52px;
@@ -70,6 +70,7 @@ button.mf-row:hover {
 .mf-row .num {
   text-align: right;
   font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink-0);
   white-space: nowrap;
   overflow: hidden;
@@ -87,6 +88,8 @@ button.mf-row:hover {
 }
 .mf-th .num {
   color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }
 .mf-other {
   color: var(--ink-2);
@@ -116,9 +119,9 @@ button.mf-row:hover {
   color: var(--ink-1);
 }
 .mf-tab.on {
-  color: var(--ink-0);
-  border-color: var(--bar-color, var(--ink-1));
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink-inverse);
+  background: var(--navy);
+  border-color: var(--bar-color, var(--navy));
 }
 .mf-us {
   margin: 4px 4px 6px;
@@ -132,6 +135,7 @@ button.mf-row:hover {
   flex-wrap: wrap;
   gap: 4px 14px;
   font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink-0);
 }
 .mf-us-n {

@@ -67,7 +67,7 @@
   color: var(--ink-1);
 }
 .chg-row:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--fill-2);
 }
 .chg-row .chg-name {
   overflow: hidden;
@@ -76,30 +76,32 @@
 }
 .chg-row .chg-d {
   font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink-0);
   text-align: right;
 }
 .chg-row .chg-p {
   min-width: 46px;
   font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
   font-size: var(--fs-xs);
   color: var(--ink-2);
   text-align: right;
 }
 .chg-up .chg-d {
-  color: var(--positive);
+  color: var(--positive-ink);
 }
 .chg-down .chg-d {
-  color: var(--alert);
+  color: var(--chokepoint-ink);
 }
 .lt-chg {
   font-size: 10.5px;
 }
 .lt-chg.up {
-  color: var(--positive);
+  color: var(--positive-ink);
 }
 .lt-chg.down {
-  color: var(--alert);
+  color: var(--chokepoint-ink);
 }
 /* map legend: the one tint of every share under the floor of the country colours (choropleth.ts MIN_TINT_SHARE) */
 .ramp-floor {
