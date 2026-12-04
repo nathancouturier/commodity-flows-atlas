@@ -101,7 +101,7 @@ export interface TimeChartProps {
   summaryEach?: boolean;
   /** written before every date of that paragraph ("week of " for weekly points) */
   datePrefix?: string;
-  /** a table of every point after the paragraph, for assistive technology only (never painted; refused over MAX_TABLE_ROWS points); only the annual charts ask for one */
+  /** a table of every point after the paragraph, for assistive technology only (never painted; refused over MAX_TABLE_ROWS points); the annual charts and the monthly chart of a lane ask for one */
   table?: boolean;
   /** per point of `x`: what the table says of that point (its Note column) */
   notes?: (string | undefined)[];
