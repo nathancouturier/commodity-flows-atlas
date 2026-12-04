@@ -201,18 +201,21 @@ def published(updates, registry, seen):
     A source is reported only when ``seen`` already holds a fingerprint for it and that fingerprint has changed. A source met for the
     first time (its key is not in ``seen``, or ``seen`` is None because there is no previous file) is not reported: nothing can be told
     apart yet, and its publisher may have published nothing new. Its fingerprint is returned all the same, so that the next reading is
-    compared with it. The fingerprints returned are those of the sources that the status file holds with a success, and they replace
-    the stored ones: a source that left the status file and comes back is met as for the first time."""
+    compared with it. The fingerprints returned are the stored ones, with those of the sources that the status file holds with a
+    success written over them, in the order of their keys. The fingerprint of a source that this reading does not find (the source
+    left the status file, its entry holds no success, or the file could not be read and gives no source at all) is therefore kept:
+    its change is told when the source comes back, and a reading that finds nothing forgets nothing."""
     names = {s["id"]: s["name"] for s in registry}
-    prints, items = {}, []
+    stored = seen if isinstance(seen, dict) else {}
+    prints, items = dict(stored), []
     for key, e in sorted((updates.get("sources") or {}).items()):
         if key.startswith("build-") or not e.get("last_success"):
             continue
         prints[key] = fingerprint(e)
-        if seen is not None and key in seen and seen[key] != prints[key]:
+        if key in stored and stored[key] != prints[key]:
             name = " and ".join(names.get(s, s) for s in SOURCES_OF.get(key, [key]))
             items.append({"id": key, "name": name, "data_to": e.get("data_to"), "t": e["last_success"]})
-    return items, prints
+    return items, dict(sorted(prints.items()))
 
 
 # ----------------------------------------------------------------------------- calendar

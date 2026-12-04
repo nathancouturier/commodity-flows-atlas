@@ -56,6 +56,48 @@ def faults_in(source, name="<source>"):
     return sorted(out)
 
 
+# Directory listings. The operating system gives the names of a folder in no fixed order, so a listing whose order can reach a published
+# file goes inside a call of sorted(). A listing outside sorted() is allowed only where its order reaches nothing, and it is counted here,
+# file by file, with what it does: a new one fails the test until it is sorted, or counted with the reason why its order does not matter.
+LISTINGS = {"listdir", "scandir", "glob", "iglob", "rglob", "iterdir"}
+ORDER_FREE_LISTINGS = {
+    "pipeline/annual/update_annual.py": 1,                  # takes the largest version among the names of the archives on disk
+    "pipeline/commodities/build_commodities.py": 1,         # fills a table read by key (one lane file to a group)
+    "pipeline/commodities/build_coverage.py": 3,            # each fills a set
+    "pipeline/commodities/build_profiles.py": 3,            # fills a table read by key (one pair file to a group); deletes; takes the largest size
+    "pipeline/freight/build_chokepoint_lanes.py": 1,        # deletes the files that are no longer built
+    "pipeline/freight/build_lanes_monthly.py": 3,           # deletes, twice; fills a set that is walked sorted
+    "pipeline/freight/build_portwatch.py": 2,               # deletes, twice
+    "pipeline/freight/fetch_portwatch.py": 3,               # deletes; counts; copies
+    "pipeline/freight/fetch_portwatch_port_traffic.py": 1,  # sums sizes
+    "pipeline/freight/restore_portwatch.py": 3,             # moves; deletes; moves
+    "pipeline/trade/update_monthly_trade.py": 2,            # deletes, twice
+}
+
+
+def unsorted_listings(source):
+    """The lines of `source` (text) that list a directory outside any call of sorted(): os.listdir, os.scandir, os.walk, the functions
+    of glob and the methods of a path (glob, rglob, iterdir), under their own names or as bare names."""
+    tree = ast.parse(source)
+    inside = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "sorted":
+            inside.update(id(sub) for sub in ast.walk(node))
+    out = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or id(node) in inside:
+            continue
+        f = node.func
+        if isinstance(f, ast.Attribute):
+            # ast.walk and the like are no listings: `walk` counts only as os.walk
+            hit = f.attr in LISTINGS or (f.attr == "walk" and isinstance(f.value, ast.Name) and f.value.id == "os")
+        else:
+            hit = isinstance(f, ast.Name) and f.id in LISTINGS | {"walk"}
+        if hit:
+            out.append(node.lineno)
+    return sorted(out)
+
+
 class TheRuleInTheSource(unittest.TestCase):
     def test_every_sort_is_stable(self):
         found = []
@@ -91,6 +133,54 @@ class TheRuleInTheSource(unittest.TestCase):
         cut = 'sort_values(["t", "usd", "o", "d"], ascending=[False, False, True, True], kind="stable").head(NFLOWS)'
         self.assertEqual(src.count(".head(NFLOWS)"), 2, "the cuts of the twenty main flows: Baci.flows and met_coal_flows")
         self.assertEqual(src.count(cut), 2, "both cuts of the twenty main flows sort by tonnes, the larger value, then the two codes")
+
+
+class TheListingsOfDirectories(unittest.TestCase):
+    def test_every_directory_listing_is_sorted_or_counted_as_free_of_order(self):
+        found = {}
+        n = 0
+        for path in _sources():
+            n += 1
+            with open(path, encoding="utf-8") as f:
+                lines = unsorted_listings(f.read())
+            if lines:
+                found[os.path.relpath(path, ROOT).replace(os.sep, "/")] = lines
+        self.assertGreater(n, 50, "the scan found almost no source file")
+        wrong = [f"{p}: {len(found.get(p, []))} directory listing(s) outside sorted(), at line(s) {found.get(p, [])}; {ORDER_FREE_LISTINGS.get(p, 0)} counted"
+                 for p in sorted(set(found) | set(ORDER_FREE_LISTINGS)) if len(found.get(p, [])) != ORDER_FREE_LISTINGS.get(p, 0)]
+        self.assertEqual(wrong, [], "\n" + "\n".join(wrong) + "\nA listing whose order can reach a published file goes inside sorted(); one whose "
+                         "order reaches nothing is counted in ORDER_FREE_LISTINGS, with what it does.")
+
+    def test_the_listings_that_feed_published_files_are_sorted(self):
+        """The three listings of build_freight.py feed files of the site (the pair files, the lane files, the sources of the routes): the
+        file counts none outside sorted(), so one that lost its sorted() fails the test above."""
+        self.assertNotIn("pipeline/freight/build_freight.py", ORDER_FREE_LISTINGS)
+        with open(os.path.join(PIPELINE, "freight", "build_freight.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertEqual(unsorted_listings(src), [])
+        n = src.count("sorted(glob.glob(")
+        self.assertGreaterEqual(n, 3)
+        self.assertEqual(len(unsorted_listings(src.replace("sorted(glob.glob(", "list(glob.glob("))), n)
+
+    def test_the_scan_sees_a_listing_outside_sorted_and_only_that(self):
+        src = ("import ast, glob, os\n"                                 # 1
+               "from pathlib import Path\n"                             # 2
+               "a = sorted(glob.glob('x/*.json'))\n"                    # 3: sorted
+               "b = glob.glob('x/*.json')\n"                            # 4
+               "for f in os.listdir('x'):\n"                            # 5
+               "    pass\n"                                             # 6
+               "c = sorted(f for f in os.listdir('x') if f)\n"          # 7: sorted
+               "d = [p for p in Path('x').iterdir()]\n"                 # 8
+               "for base, dirs, files in os.walk('x'):\n"               # 9
+               "    pass\n"                                             # 10
+               "e = list(os.scandir('x'))\n"                            # 11
+               "g = sorted(Path('x').rglob('*.py'), key=str)\n"         # 12: sorted
+               "h = [n for n in ast.walk(ast.parse('1'))]\n"            # 13: no listing
+               "i = {os.path.basename(p) for p in glob.iglob('x/*')}\n"  # 14
+               "j = max(Path('x').glob('*.zip'))\n")                    # 15
+        self.assertEqual(unsorted_listings(src), [4, 5, 8, 9, 11, 14, 15])
+        self.assertEqual(unsorted_listings("from os import listdir, walk\nfrom glob import glob\na = listdir('x')\nb = glob('x/*')\nfor t in walk('x'):\n    pass\n"), [3, 4, 5])
+        self.assertEqual(unsorted_listings("from os import listdir\na = sorted(listdir('x'))\n"), [])
 
 
 # What a child process runs: the builders' own functions on a frame with ties, in an order given by its seed. It prints the rankings.

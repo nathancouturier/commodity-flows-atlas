@@ -47,7 +47,9 @@ id), run `.venv/bin/python -I pipeline/common/changes.py`, restore `data/_status
 the registry no longer holds.
 
 A source that the digest reads for the first time is not listed as having published: its first reading sets the print that later
-readings are compared with, and it is listed from its next change on.
+readings are compared with, and it is listed from its next change on. The print of a source that a reading does not find in the
+status file (the source left it, its entry holds no success, or the file could not be read) is kept, so that its next change is
+still listed.
 
 ## When something fails
 

@@ -553,7 +553,7 @@ def process(changed):
     if os.path.exists(coverage) and (chain or pending("build-coverage")):
         # the matrix reads the pages, lanes, routes, prices, assets and companies: it is rebuilt when any of them was
         chain.append(("build-coverage", lambda: build_coverage(coverage), [os.path.join(data, "coverage.json")]))
-    profiles = (glob.glob(os.path.join(ROOT, "pipeline", "**", "build_profiles.py"), recursive=True) or [None])[0]
+    profiles = (sorted(glob.glob(os.path.join(ROOT, "pipeline", "**", "build_profiles.py"), recursive=True)) or [None])[0]
     if profiles and (changed or pending("build-profiles")):
         chain.append(("build-profiles", lambda: run([PY, profiles], STEP_MIN["profiles"] * 60),
                       [os.path.join(data, "countries"), sources_json]))
