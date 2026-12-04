@@ -4,6 +4,31 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 17 (2026-12-04)
+
+### Changed
+- The site has one light style, Nautical: a pale sea, a cream land, navy text, the titles and the figures in a serif. It
+  replaces the dark style; there is no switch between the two. The layout, the figures, the texts and the behaviour of
+  the site are unchanged.
+- On the map, a line is drawn opaque with a white edge, so that two crossing colours stay apart on the sea and on the
+  land, and the moving dots are dark beads on the lines. The selected lane, route or pipeline has a navy edge. The
+  icons of the assets are navy discs with a ring that tells their family or their status. Country names over a
+  colouring are navy with a white halo, and the colouring itself is an opaque ramp from a pale tint to the colour of
+  the family.
+- The colours of the commodity families are a little darker than before, so that every line reaches a contrast of 3:1
+  on the pale sea and on the land. Where one of these colours is set as text, a darker variant reaches 4.5:1 on the
+  panels.
+- Panels and windows are opaque cream cards: nothing behind them shows through, and nothing glows. A pressed chip is
+  navy with white text.
+- The share image, the icons, the page for a missing address and the static pages follow the same style.
+
+### Added
+- Source Serif 4, a serif typeface under the SIL Open Font License 1.1, for the titles and the figures. The site serves
+  it itself, as it serves Inter Tight.
+
+### Removed
+- The dark style, and IBM Plex Mono, the typeface of the figures until now.
+
 ## Release 16 (2026-12-04)
 
 ### Corrected
