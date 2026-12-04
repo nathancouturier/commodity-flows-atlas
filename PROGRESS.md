@@ -33,11 +33,11 @@ trees: the late day; the order of equal values; the digest and the five smaller 
 independent reviewer, who read the whole diff, ran the tests and tried faults against them: three verdicts "good, with
 minor points", and every minor point was applied or answered. The three parts were then joined and the generated files
 rebuilt, and two more independent reviewers read the joined code and the rebuilt files: no blocking point, six minor
-points, all applied. Two further reviewers read this record and the changelog against the evidence ("Checks"). Of the
-points that the fifteenth release left "for the next release", this one takes two (the order of equal values, the
-digest's first sighting); the others wait for a later release, and "Known limits", the choices to confirm and the open
-questions now say "a later release". In this record "the machine of the work" is the machine on which the releases are
-prepared and checked before GitHub runs them; its processor has AVX-512.
+points, all applied. Two further reviewers read this record and the changelog against the evidence, and two more read
+them again as rewritten ("Checks"). Of the points that the fifteenth release left "for the next release", this one takes
+two (the order of equal values, the digest's first sighting); the others wait for a later release, and "Known limits",
+the choices to confirm and the open questions now say "a later release". In this record "the machine of the work" is the
+machine on which the releases are prepared and checked before GitHub runs them; its processor has AVX-512.
 
 - **The two customs sources are called late from the 18th, not the 17th.** The freshness table of the site and the
   weekly check call Eurostat's and the Census Bureau's rows late from 00:00 UTC of the 18th of the fourth and of the
@@ -72,32 +72,35 @@ prepared and checked before GitHub runs them; its processor has AVX-512.
   three orders, and one order with the stable method: numpy as it starts (it finds its AVX-512 levels), those levels
   taken away (it finds `X86_V3`, the level of its AVX2 paths), and `X86_V3` taken away as well (it finds no level beyond
   its baseline, though it still reports the AVX2 flag of the processor). Every sort that pandas runs for the builders
-  now names the stable method: 38 calls in ten scripts, where the 31 calls of the same ten scripts named no method (the
-  record of the fifteenth release counted thirty in nine; the seven more are stable sorts of an index, each put before a
-  sort by value). The rankings that tied have further keys. The two cuts of the twenty main flows, the ranked tables of
-  exporters and importers that are built from the customs data (CEPII BACI) and the fine-metal totals rank by the
-  tonnes, then by the declared value, larger first, then by the country codes; the HS4 baskets and the ports of the
-  country profiles, the lists of the checks and of the gaps in the customs record, and the flows and histories of the
-  lanes break their ties by the codes. Where rows can still be equal on every key, the stable method keeps the order of
-  the input, which is a sorted or a cached file. The rule has its limits, and this record states them rather than a rule
-  for every list. Two rows that print the same rounded figure but differ before the rounding are no tie: they stand by
-  their unrounded tonnes. The other ranked tables are ranked without a declared value: those from USDA, the EIA, the
-  USGS, FAOSTAT, the World Nuclear Association, Australia's Resources and Energy Quarterly and UN Comtrade, the atlas's
-  own estimates of consumption and its conversion of the potash figures, and two kinds of tables built from the customs
-  data, those of the member states of the European Union and the tube exporters of the steel page. They are ranked by a
-  sort of Python, stable on every machine and not changed by this release: their rows with equal figures keep the order
-  they are read in. The pairs listed under a passage are ranked by the rounded tonnage and by the mark "has to cross",
-  and rows equal on both keep the order of the pair files they are read from ("Known limits"). A list that walked a
-  Python set, whose order changes with the hash seed of each start, walks it sorted, and the files that hold the freight
-  entries of the sources registry are read in sorted order. A new test file (`pipeline/tests/test_sort_order.py`) reads
-  the source of every script of the pipeline and refuses a sort of pandas that does not name the stable method and the
-  calls that rank without one (`nlargest`, `nsmallest`, numpy's own sorts). It counts, file by file, the directory
-  listings that stand outside `sorted()`: 23 in eleven scripts, which only delete, copy, move or count files, sum their
-  sizes, take a largest value, or fill a set or a table read by key; a new one fails the test until it is sorted, or
-  counted with what it does. It also runs the real rankings of the commodity pages in four child processes, under the
-  three settings of numpy, with four hash seeds and four orders of the same rows: the outputs must be the same bytes,
-  and the tied rows must stand in the stated order. The guide states the rule for whoever adds a ranked table
-  ("Rebuilding everything from a fresh clone").
+  now names the stable method: 38 calls in ten scripts, where the same ten scripts held 31 calls that named no method
+  (the record of the fifteenth release counted thirty in nine, one short in each); the seven more are stable sorts of an
+  index, each put before a sort by value. The rankings that tied have further keys. The two cuts of the twenty main
+  flows, the ranked tables of exporters and importers that are built from the customs data (CEPII BACI) and the
+  fine-metal totals rank by the tonnes, then by the declared value, larger first, then by the country codes; the HS4
+  baskets and the ports of the country profiles, the lists of the checks and of the gaps in the customs record, and the
+  flows and histories of the lanes break their ties by the codes. Where rows can still be equal on every key, the stable
+  method keeps the order of the input, which is a sorted or a cached file. The rule has its limits, and this record
+  states them rather than a rule for every list. Two rows that print the same rounded figure but differ before the
+  rounding are no tie: they stand by their unrounded tonnes. The other ranked tables are ranked without a declared
+  value: those from USDA, the EIA, the USGS, FAOSTAT, the World Nuclear Association, Australia's Resources and Energy
+  Quarterly and UN Comtrade, the atlas's own estimates of consumption and its conversion of the potash figures, and two
+  kinds of tables built from the customs data, those of the member states of the European Union and the tube exporters
+  of the steel page. They are ranked by a sort of Python, stable on every machine and not changed by this release: their
+  rows with equal figures keep the order in which they come to that sort, which is that of the file they are read from
+  or, where the builder first groups or adds up by country (the tables of the member states, the estimates of
+  consumption, the mine production of the platinum-group metals), the sorted order of the countries. The pair flows of
+  the metallurgical-coal page are ranked the same way, by their rounded tonnage alone. The pairs listed under a passage
+  are ranked by the rounded tonnage and by the mark "has to cross", and rows equal on both keep the order of the pair
+  files they are read from ("Known limits"). A list that walked a Python set, whose order changes with the hash seed of
+  each start, walks it sorted, and the files that hold the freight entries of the sources registry are read in sorted
+  order. A new test file (`pipeline/tests/test_sort_order.py`) reads the source of every script of the pipeline and
+  refuses a sort of pandas that does not name the stable method and the calls that rank without one (`nlargest`,
+  `nsmallest`, numpy's own sorts). It counts, file by file, the directory listings that stand outside `sorted()`: 23 in
+  eleven scripts, which only delete, copy, move or count files, sum their sizes, take a largest value, or fill a set or
+  a table read by key; a new one fails the test until it is sorted, or counted with what it does. It also runs the real
+  rankings of the commodity pages in four child processes, under the three settings of numpy, with four hash seeds and
+  four orders of the same rows: the outputs must be the same bytes, and the tied rows must stand in the stated order.
+  The guide states the rule for whoever adds a ranked table ("Rebuilding everything from a fresh clone").
 - **The generated files were rebuilt, and only rows with equal values moved.** Every builder that asks nothing of the
   network (14 scripts, in the order of the bootstrap) was run on the joined commit four times, in four trees that hold
   the raw downloads: numpy as it starts and a hash seed drawn at each start; its AVX-512 levels taken away and seed 1;
@@ -106,7 +109,8 @@ prepared and checked before GitHub runs them; its processor has AVX-512.
   platinum-group metals, silver, tin, urea) and one history file, fourteen country profiles, the file of the gaps in the
   customs record, three lane files, 54 files of port pairs, the file of the passages and its fifteen parts, and the list
   of the checks (`pipeline/commodities/QA.md`). A script compared each with the published file as structure, not as
-  text: 2,106 rows change places, in 925 runs of neighbouring rows; in every run the same rows stand before and after,
+  text, the rows of the port pairs with the codes of their ports in place of their numbers: in 93 lists, 2,106 places
+  hold another row than before, in 925 runs of neighbouring places; in every run the same rows stand before and after,
   and the value the list is ranked by is the same at each place. No value changes and no list gains or loses a row. Two
   objects list their keys in another order, the rank of a country moves by one or two places in fourteen profiles, and
   in three files of port pairs two ports swap their numbers in the file's own table of ports, the rows following. On the
@@ -169,8 +173,9 @@ Every directory listing of the pipeline is inside `sorted()` or counted with wha
 the monthly job took the first element is sorted. The module's own statement of the days on time is held by its test.
 The sixth point was the wording of this record and of the changelog on the lists that the rule of the order covers.
 These corrections added 7 unit tests: the whole unit suite was run again on their commit, in a tree that holds the raw
-downloads (3,780 tests, 18 skipped, none fails), and the twenty-one test files that they reach were run with Python
-3.12, the packages of the lock alone and the variables of a machine of GitHub.
+downloads (3,780 tests, 18 skipped, none fails), and the twenty-one test files that they reach were run on the tree of
+that commit, just before it was made, with Python 3.12, the packages of the lock alone and the variables of a machine of
+GitHub.
 
 Two further independent reviewers then read this record and the changelog against the evidence, one for the figures, one
 for the rules of the documents. The first found every hour, date and count right, and the figures of the platinum-group
@@ -192,6 +197,19 @@ The checks that GitHub runs on a commit were then rehearsed on a fresh clone tha
 3.12, the packages of the lock alone and no raw downloads: the TypeScript check, 1,287 web tests (1,286 pass and 1
 skipped), the validator of the data, 3,780 unit tests (133 skipped), the build, the size budget and the validator of the
 static pages. None fails.
+
+Two more independent reviewers, who had not read these texts before, then read the record as it was written after those
+points (`6bb0036`), with the changelog and the paragraph of the guide. One took the fourteen points of the first two
+readers one by one: twelve resolved, two in part. The other checked the new sentences against the code, the data and the
+outputs of the runs, and traced each of the 351 ranked tables of the commodity pages to the sort that ranks it: none
+stands in the wrong class. Both verdicts: "good, with minor points", no blocking point. Their points were applied to the
+documents alone, the guide and this record. The guide names the tables that sort by the declared value, where it said
+that the rankings built from the customs data sort by keys that no two rows share. "Known limits" says of GitHub's
+machine only what was compared with it, the commodity pages. This record says what the 2,106 places and the 925 runs
+count, that the count of the fifteenth release was one short, in which order the tables without a declared value come to
+their sort, and that the twenty-one test files were run just before their commit was made. One point was left as it is:
+a label of the test of the order still names AVX2 for the third setting, and the comment above it and this record say
+what that setting takes away.
 
 ## Fifteenth release (4 December 2026): what changed
 
@@ -6330,9 +6348,9 @@ These were needed to finish the work; each is reversible.
 - **No rule fixes a sum against the processor.** The fixed order of the sixteenth release covers the sorts of the builders.
   Their sums are made by numpy and pandas, which may add the same numbers in another order on a processor with other
   instructions, so that a last digit could differ from one machine to another. None did: the four rebuilds of the sixteenth
-  release, under three settings of numpy, gave the same bytes, and the files that the monthly job rebuilt on GitHub's machine on
-  4 December 2026 (the commodity pages, the country profiles, the coverage, the prices) were those of the machine of the work,
-  byte for byte, but for the one list that tied. A difference would show as a changed file after a rebuild, and nowhere else.
+  release, under three settings of numpy, gave the same bytes, and the commodity pages that the monthly job rebuilt on GitHub's
+  machine on 4 December 2026 were those of the machine of the work, byte for byte, but for the one list that tied. A difference
+  would show as a changed file after a rebuild, and nowhere else.
 - **The pairs listed under a passage have no key of their own for equal tonnages.** They are ranked by the tonnage, rounded as
   the file gives it, and by the mark "has to cross"; rows that are equal on both keep the order they are read in, which is that
   of the pair files (the groups by the name of their file, then the rows of each file as it ranks them). The order is the same

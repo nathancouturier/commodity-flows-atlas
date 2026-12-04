@@ -1305,12 +1305,13 @@ request would send an e-mail); set the three limits to 3 to turn them on.
 
 The builders follow three rules so that the order of the rows of a generated file does not depend on the processor or on the hash seed of
 the machine that builds it. Every sort that pandas runs for a builder names `kind="stable"`: rows with equal sort values keep the order they
-came in. The rankings built from the customs data sort by keys that no two rows share: the tonnes, then the larger declared value where the
-rows carry one, then the country or port codes; a table that carries no declared value keeps, for equal figures, the order of its source.
-A listing of a directory is sorted wherever its order reaches an output. `pipeline/tests/test_sort_order.py` refuses a pandas sort without
-`kind="stable"`, `nlargest` and `nsmallest`, a sort of numpy, and a listing of a directory that is neither sorted nor counted in its table
-of the listings whose order reaches nothing. "Known limits" in `PROGRESS.md` says what no rule fixes (a sum of floats against the
-processor, the pairs listed under a passage).
+came in. The main flows, the fine-metal totals and the tables of exporters and importers that `Baci.ranked` builds from the customs data
+sort by the tonnes, then the larger declared value, then the country codes, so that their order is total; the lanes, the HS4 baskets and the
+ports of the country profiles sort by their figure, then by their codes. Every other ranked table (the record of the sixteenth release, in
+`PROGRESS.md`, names them) keeps, for equal figures, the order in which it is read. A listing of a directory is sorted wherever its order
+reaches an output. `pipeline/tests/test_sort_order.py` refuses a pandas sort without `kind="stable"`, `nlargest` and `nsmallest`, a sort of
+numpy, and a listing of a directory that is neither sorted nor counted in its table of the listings whose order reaches nothing. "Known
+limits" in `PROGRESS.md` says what no rule fixes (a sum of floats against the processor, the pairs listed under a passage).
 
 The monthly customs files (`data/freight/lanes-monthly`) and the cache they are built from (`pipeline/cache/monthly_comext.csv.gz`) are tracked,
 and their reader needs the network: `bootstrap.sh` does not run the step. `build_lanes_monthly.py` rebuilds the files from the tracked cache
