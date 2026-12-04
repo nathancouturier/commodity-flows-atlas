@@ -237,7 +237,7 @@ def k1(df, year, psd):
         for side, attr, col in (("exports", "Exports", "oo"), ("imports", "Imports", "dd")):
             a, b = psd.get((g, attr, year - 1), {}), psd.get((g, attr, year), {})
             tot = x.groupby(col)["t"].sum() / 1e3
-            for c, v in tot.sort_values(ascending=False).head(12).items():
+            for c, v in tot.sort_index(kind="stable").sort_values(ascending=False, kind="stable").head(12).items():
                 if c not in a or c not in b or max(a[c], b[c]) <= 0:
                     continue
                 lo, hi = min(a[c], b[c]), max(a[c], b[c])
@@ -285,7 +285,7 @@ def k3(df, year, eia):
     days = 366 if year % 4 == 0 and (year % 100 or year % 400 == 0) else 365
     prod = eia[("57-1", "TBPD")]
     x = df[(df["group"] == "crude-oil") & (df["year"] == year)]
-    exp = x.groupby("o")["t"].sum().sort_values(ascending=False).head(40) / 1e6
+    exp = x.groupby("o")["t"].sum().sort_index(kind="stable").sort_values(ascending=False, kind="stable").head(40) / 1e6
     est = x[x["imputed"]].groupby("o")["t"].sum() / 1e6
     out = []
     for c, v in exp.items():
@@ -307,7 +307,7 @@ def k4(df, year, eia):
     out = []
     x = df[(df["group"] == "coal") & (df["year"] == year)]
     for side, key, col in (("exports", ("7-4", "MT"), "o"), ("imports", ("7-3", "MT"), "d")):
-        for c, v in (x.groupby(col)["t"].sum().sort_values(ascending=False).head(15) / 1e6).items():
+        for c, v in (x.groupby(col)["t"].sum().sort_index(kind="stable").sort_values(ascending=False, kind="stable").head(15) / 1e6).items():
             e = eia[key].get(c, {}).get(year)
             if not e or e <= 0:
                 continue
@@ -380,7 +380,7 @@ def k10(df, year, usgs):
             continue
         prod = table[(g, uy)]
         x = df[(df["group"] == g) & (df["year"] == year)]
-        for c, t in x.groupby("o")["t"].sum().sort_values(ascending=False).head(15).items():
+        for c, t in x.groupby("o")["t"].sum().sort_index(kind="stable").sort_values(ascending=False, kind="stable").head(15).items():
             v = t * factor / 1e3  # thousand tonnes on the USGS basis
             p = prod.get(c)
             if p is None:
@@ -453,12 +453,12 @@ def k13(df, year):
         if x.empty:
             continue
         uv = x["usd"] * 1000 / x["t"]
-        order = uv.argsort().to_numpy()
+        order = uv.argsort(kind="stable").to_numpy()
         cum = x["t"].to_numpy()[order].cumsum()
         ref = float(uv.to_numpy()[order][int(cum.searchsorted(cum[-1] / 2))])
         total = float(x["t"].sum())
         low = x[(uv < UV_RATIO * ref) & (x["t"] >= max(UV_MIN_T, UV_SHARE * total))]
-        for r in low.sort_values("t", ascending=False).itertuples():
+        for r in low.sort_values(["t", "o", "d"], ascending=[False, True, True], kind="stable").itertuples():
             v = r.usd * 1000 / r.t
             out.append({"check": "K13", "group": g, "year": year, "o": r.o, "d": r.d, "value": round(r.t / 1e6, 3), "reference": round(ref),
                         "unitValue": round(v), "ratio": round(v / ref, 3), "level": "flag",
@@ -502,7 +502,7 @@ def k14(df, year, raw=None, eia=None):
         if not world or x.empty:
             continue
         ey = max(world)
-        by = x.groupby("o")["t"].sum().sort_values(ascending=False)
+        by = x.groupby("o")["t"].sum().sort_index(kind="stable").sort_values(ascending=False, kind="stable")
         total = float(by.sum())
         for c, t in by.items():
             if t < NO_PRODUCTION_SHARE * total or c not in prod or prod[c].get(ey, 0) > 0:

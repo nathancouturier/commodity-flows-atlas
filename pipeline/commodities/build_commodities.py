@@ -686,7 +686,7 @@ class Psd:
 
     @staticmethod
     def revision(rows):
-        rel = rows[["Calendar_Year", "Month"]].drop_duplicates().sort_values(["Calendar_Year", "Month"]).iloc[-1]
+        rel = rows[["Calendar_Year", "Month"]].drop_duplicates().sort_values(["Calendar_Year", "Month"], kind="stable").iloc[-1]
         return f"latest revision {int(rel['Calendar_Year'])}-{int(rel['Month']):02d}"
 
     def release_of(self, commodity):
@@ -698,7 +698,7 @@ class Psd:
         """The month of the USDA report that last revised the commodity's rows of this market year, read from the file's own
         Calendar_Year and Month columns: ("2026-11", "November 2026")."""
         x = self.d[self.d["Commodity_Description"] == commodity]
-        rel = x[["Calendar_Year", "Month"]].drop_duplicates().sort_values(["Calendar_Year", "Month"]).iloc[-1]
+        rel = x[["Calendar_Year", "Month"]].drop_duplicates().sort_values(["Calendar_Year", "Month"], kind="stable").iloc[-1]
         cy, m = int(rel["Calendar_Year"]), int(rel["Month"])
         return f"{cy}-{m:02d}", f"{MONTHS[m - 1]} {cy}"
 
@@ -989,7 +989,7 @@ class Baci:
         d = self.group(g, year)
         col = "o" if side == "exports" else "d"
         agg = d.groupby(col).agg(t=("t", "sum"), te=("t_est", "sum"), tv=("t_vol", "sum"), t0e=("t0_est", "sum"), ts=("t_susp", "sum"),
-                                 usd=("usd", "sum")).sort_values("t", ascending=False)
+                                 usd=("usd", "sum")).sort_values(["t", "usd", col], ascending=[False, False, True], kind="stable")  # a total order: ties do not depend on the machine
         world = agg["t"].sum() / div
         est_share = agg["te"].sum() / agg["t"].sum() if agg["t"].sum() else 0
         vol_share = agg["tv"].sum() / agg["t"].sum() if agg["t"].sum() else 0  # estimated from a volume (rule 10), not from the declared value
@@ -1071,7 +1071,7 @@ class Baci:
             ok = [k in adjust and not imp for k, imp in zip(keys, d["imputed"])]  # tonnage already re-estimated from value: left alone
             d["t"] = [adjust[k][0] if a else t for k, a, t in zip(keys, ok, d["t"])]
             d["adj"] = [adjust[k][1] if a else None for k, a in zip(keys, ok)]
-        d = d.sort_values("t", ascending=False).head(NFLOWS)
+        d = d.sort_values(["t", "usd", "o", "d"], ascending=[False, False, True, True], kind="stable").head(NFLOWS)  # a total order: ties do not depend on the machine
         lg = self.lanes.get(lane_group or g)
         out = []
         for _, r in d.iterrows():
@@ -3049,7 +3049,8 @@ def _fine_metal(d, baci, cid, disc):
         n += ("; valued at the platinum price, whereas palladium, rhodium and the other platinum-group metals have prices of their own "
               "that this valuation does not use: a flow rich in them is overstated or understated")
     for side, col in (("exports", "o"), ("imports", "d")):
-        agg = x.groupby(col).agg(t=("t", "sum"), t0=("t0", "sum")).sort_values("t", ascending=False)
+        agg = x.groupby(col).agg(t=("t", "sum"), t0=("t0", "sum"), usd=("usd", "sum")).sort_values(
+            ["t", "usd", col], ascending=[False, False, True], kind="stable")
         rows = [(None if c in EXTRA_CODES else baci.iso(c), r["t"] / div, f"customs gross weight {_fmt(r['t0'] / div)} {u}")
                 for c, r in agg.iterrows()]
         d[side] = ranked(rows, BACI_YEAR, "atlas", u, world=x["t"].sum() / div, n=n, digits=3)  # an estimate: three significant digits
@@ -3648,7 +3649,8 @@ def met_coal_flows(baci, eia, intl_year):
         + f". The file is dated {_iso_date(mu['file_date'])}; its description says that the figures of the latest period are preliminary estimates, final by the fall that follows the year "
         f"(the file's latest year is {max(mu['years'])}). Source: U.S. Energy Information Administration.")
     # 4. the destination of an exporter's statistics is not the country where customs data record the coal
-    cu = baci.group("coal").groupby(["o", "d"])["t"].sum()
+    cg = baci.group("coal").groupby(["o", "d"]).agg(t=("t", "sum"), usd=("usd", "sum"))
+    cu = cg["t"]
     above = []
     for o, pr in (("AUS", pq), ("USA", pu)):
         for dest, t in pr.items():
@@ -3669,8 +3671,9 @@ def met_coal_flows(baci, eia, intl_year):
     others = sorted(((g, mt(g)) for g in intl if g not in ("WORL", "AUS", "USA") and intl[g].get(y, 0) / 1e3 >= MET_INTL_MIN_MT and cname(g) != g
                      and prod.get(g, {}).get(y, 0) > 0), key=lambda r: -r[1])
     # the exporters of this table with no source by destination: where their coal by pair can be read (customs data, all types together)
-    thermal = cu.sort_values(ascending=False).head(NFLOWS)  # the Main flows of the Thermal coal page: the twenty largest pairs
-    thermal_rows = [(baci.iso(o), baci.iso(dd), t) for (o, dd), t in thermal.items()]
+    # the Main flows of the Thermal coal page: the twenty largest pairs, cut in the same total order as there
+    thermal = cg.reset_index().sort_values(["t", "usd", "o", "d"], ascending=[False, False, True, True], kind="stable").head(NFLOWS)
+    thermal_rows = [(baci.iso(o), baci.iso(dd), t) for o, dd, t in zip(thermal["o"], thermal["d"], thermal["t"])]
     lanes = baci.lanes["coal"]["ids"]
     where = []
     for g, _ in others:

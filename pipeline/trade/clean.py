@@ -197,7 +197,7 @@ def _add_flag(df, mask, code):
 
 def _tw_median(rows):
     """Tonne-weighted median of `uvp` per group and year (USD per tonne) over rows with t > 0, usd > 0."""
-    s = rows.sort_values(["group", "year", "uvp"])
+    s = rows.sort_values(["group", "year", "uvp", "o", "d"], kind="stable")
     cum = s.groupby(["group", "year"])["t"].cumsum()
     half = s.groupby(["group", "year"])["t"].transform("sum") / 2
     return s[cum >= half].groupby(["group", "year"])["uvp"].first()
@@ -313,7 +313,7 @@ def customs_frame(df):
     (checks.py) read this frame, so that no note compares a figure of UN Comtrade with CEPII BACI's neighbouring years as if it were BACI's."""
     held = df.attrs.get("replaced")  # records, with the index of the row in the column "index" (a frame in `attrs` breaks pandas' own comparisons)
     out = df[df["flag"] != "added"]
-    return pd.concat([out, pd.DataFrame(held).set_index("index")]).sort_index() if held else out
+    return pd.concat([out, pd.DataFrame(held).set_index("index")]).sort_index(kind="stable") if held else out
 
 
 def year_list(ys):
@@ -499,12 +499,12 @@ def clean(df: pd.DataFrame, lpg_dedup=None, bulk_repair=None) -> pd.DataFrame:
             LAST_DROPPED.append({"group": r.group, "o": r.o, "d": r.d, "year": int(r.year), "usd": float(r.usd),
                                  "t": float(r.usd / r.uvm) if est and r.uvm == r.uvm else float(r.t), "est": bool(est),
                                  "rule": "new-pair", "reason": "pair with no flow in both neighbouring years (DROP_NEW_PAIRS)"})
-    for r in cut.sort_values(["group", "year", "t"], ascending=[True, True, False]).itertuples():
+    for r in cut.sort_values(["group", "year", "t", "o", "d"], ascending=[True, True, False, True, True], kind="stable").itertuples():
         LAST_DROPPED.append({"group": r.group, "o": r.o, "d": r.d, "year": int(r.year), "usd": float(r.usd), "t": float(r.t), "est": False,
                              "uvp": float(r.uvp), "rule": "low-uv",
                              "reason": f"reported unit value under {DROP_LOW_UV[r.group]:,} USD per tonne (DROP_LOW_UV)"})
     for x in misclassified:
-        for r in x.sort_values(["group", "year", "t"], ascending=[True, True, False]).itertuples():
+        for r in x.sort_values(["group", "year", "t", "o", "d"], ascending=[True, True, False, True, True], kind="stable").itertuples():
             LAST_DROPPED.append({"group": r.group, "o": r.o, "d": r.d, "year": int(r.year), "usd": float(r.usd), "t": float(r.t), "est": False,
                                  "rule": "misclassified", "reason": r.why})
     df.attrs["dropped"] = [dict(r) for r in LAST_DROPPED]

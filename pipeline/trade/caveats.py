@@ -228,7 +228,7 @@ def _grain_gap(g, o, avg_min=0.5, back=5, gone=3):
         x, est = est_of(c)
         if est <= 0:
             return ""
-        top = (x.groupby("d")["t"].sum() / 1e6).sort_values(ascending=False)[:3]
+        top = (x.groupby("d")["t"].sum() / 1e6).sort_index(kind="stable").sort_values(ascending=False, kind="stable")[:3]
         return (f", of which {mt(est)} is an Atlas estimate (the tonnage computed by the atlas from the declared value where the declared tonnage was "
                 f"implausible: {', '.join(f'{name(d)} {mt(t)}' for d, t in top.items())}) and {mt(v - est)} is as reported")
 

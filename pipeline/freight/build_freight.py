@@ -1206,7 +1206,7 @@ def main():
 
     # merge sources
     have = {s["id"] for s in reg}
-    for f in glob.glob(os.path.join(HERE, "sources_*.json")):
+    for f in sorted(glob.glob(os.path.join(HERE, "sources_*.json"))):
         for s in json.load(open(f)):
             if s["id"] not in have:
                 reg.append(s)

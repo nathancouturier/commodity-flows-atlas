@@ -213,7 +213,7 @@ def build(rows, chk, out_dir=OUT):
     for pid, g in pw.groupby("portid"):
         if pid not in ids:
             continue
-        day = g.set_index("date").sort_index()
+        day = g.set_index("date").sort_index(kind="stable")
         wk = day[list(COUNT.values()) + list(VOLUME.values())].resample("W-MON", label="left", closed="left").mean().dropna()
         years = [int(y) for y, n in day.groupby(day.index.year).size().items() if n >= 365]
         doc = {
