@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-04, after the sixteenth release, a release of corrections_
+_Last updated: 2026-12-04, after the seventeenth release, the light style "Nautical"_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -20,7 +20,129 @@ reviewer and corrected before it is released. This file is updated at each relea
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026). The site has one light style, and two test files hold its rules by reading the style sheets and the small files of the shell: every colour that is set as text reaches 4.5:1 on the grounds it is set on, no style sheet but the token file holds a colour, nothing glows and nothing blurs what is behind a panel, and the page, the manifest, the icons and the page for a missing address carry the colours of the tokens; the web suite has 1,313 tests (seventeenth release, 4 December 2026) |
+
+## Seventeenth release (4 December 2026): what changed
+
+A release of the look alone. On 4 December 2026 the owner chose the first of three visual styles that had been put to
+him as images, "Nautical": a pale sea, a cream land, navy ink, titles and figures in a serif. The site now has that one
+style, a light one; the dark style is gone and there is no switch between the two. The release closes and opens no point
+of the audit, adds no block, and changes no figure, no text of a page, no layout and no behaviour.
+
+How it was made. Three designers wrote the change row by row, each with the files in front of it (the style sheets; the
+map, the palette and the charts; the rest: fonts, static pages, icons, tests, documents), and the points they left open
+or disagreed on were settled in two lists of rulings, which win over the three specifications. Nine parts were then
+built in separate work trees: the style sheets of the shell, the palette, the static pages with the files of the shell,
+the map, the components and the charts, the style sheets of the views, those of the drawers and of the price board, the
+icons, and last the tests and the documents. Each part was read by independent checkers before it was joined, and five
+independent reviewers then read the assembled site, each with one lens ("Checks"); three of their points were corrected
+before the publication.
+
+- **One light style, written once.** `web/src/styles/tokens.css` holds the surfaces (the sea `#c9dbe6`, the land
+  `#f6efdf`, the panel `#fdfbf5`, white for a raised card), four inks from navy `#14264a` to a slate, the accent
+  `#0f6b7a`, the colours of the families, of the statuses and of the events, and for each colour that is also set as
+  text a darker "ink" variant. Every other style sheet reads these tokens and holds no colour of its own; the code that
+  draws (the map, the icons, the charts) reads the same values from `web/src/lib/palette.ts`, and a test compares the
+  two. Panels, drawers and windows are opaque cream cards with a hairline and a soft shadow: nothing behind them shows
+  through and nothing glows. A pressed chip is navy with white text; the focus ring is 2 px of the accent.
+- **Type.** The titles and the figures are set in Source Serif 4 (a variable font, SIL Open Font License 1.1, served by
+  the site itself and credited in the About window and in `THIRD-PARTY-NOTICES.md`); the interface stays in Inter Tight,
+  and the names on the map in Inter Medium. IBM Plex Mono, the face of the figures until now, is gone from the site and
+  from its dependencies. The rule is: the serif for titles and for figures, the sans for words. The static pages take a
+  system serif stack for their titles and load no font file. The font files of the build weigh 404 kB (budget 500).
+- **The map.** The sea and the land are the two pale grounds; the borders are a slate, navy while a country carries a
+  colouring and the accent (1.5 px) on the selected country. A flow line or a pipeline is drawn opaque at rest over a
+  white edge 3 px wider than the line, so that two crossing colours stay apart on the sea and on the land; a dimmed line
+  is at 0.18 and has no edge. A line that has a pattern of its own (an alternative routing, a mixed lane, an overland
+  arc, a pipeline that is not operating) has no edge either, and the edge of the freight routes, which overlap heavily
+  at the first view, is faint up to zoom 2 and reaches its strength at zoom 3. The moving dots are dark beads on the
+  lines (the colour of the line mixed with 60 percent of navy), where the dark style drew light sparks. The icons of the
+  assets are navy discs whose glyph and ring take a light variant of the colour of the family, with a ring in the colour
+  of the status when the asset is not operating; the opened asset has a halo ringed by 2 px of the accent. The names are
+  a slate on the land and a blue on the sea, each with a halo in the colour of its ground; over a colouring the country
+  names are navy with a white halo 2 px wide. The colouring of the countries is opaque: the colour of the family over
+  white, at a weight that grows with the share from 0.30 to 1, with the share in a white pill.
+- **The selected line has a navy edge.** In the dark style the selected lane or route was the one bright line. With
+  every line at rest opaque, a larger width and a stronger white edge did not tell it: on a lane page it had to be
+  searched for among the freight routes, which stay at full strength. The edge of the selected line (a lane, a route, a
+  pipeline) is therefore navy and opaque, at every zoom; every other line keeps its white edge. A line that has no edge
+  (above) has none when it is selected either ("Known limits"). This is a choice made without the owner (item 22 of the
+  choices to confirm).
+- **Charts.** The axes are drawn in the sans, in a slate that reaches 4.5:1 on the panel, over a fine navy grid; a chart
+  whose font had not arrived at its first draw is drawn once more when it has. The points of a series are white with a
+  ring of 2 px in the colour of the series; the dragged selection is in the accent. The series keep their colours and
+  their dash patterns.
+- **The shell and the pages.** `index.html` declares a light colour scheme and paints the sea before the style sheet
+  arrives; the manifest, the page for a missing address and the static pages carry the colours of the tokens. A script
+  run by hand (`web/scripts/make-icons.mjs`, which no check runs; the guide says when to run it) draws the favicon, the
+  five icons and the share image from the palette and from the built site: the mark is a navy ring, a teal arc and an
+  ochre dot on a cream tile, and the share image is the first view of the map under a card with the mark, the title and
+  the subtitle.
+- **The colours were measured again.** The hues of the families are a little darker than in the image the owner chose
+  (energy `#ad6702` for `#c77700`, softs `#0d8a49` for `#2f9e5b`, freight `#01859c` for `#0a8fa8`), so that each reaches
+  3:1 on the sea; the inks reach 4.5:1 on the panel, on white and on the land colour (the lowest is 4.80:1). The colour
+  section of `METHODOLOGY.md` states the new figures, which its test computes and compares: the land is 1.24:1 on the
+  ocean, the outline of the countries 4.56:1 on the ocean and 5.66:1 on the land, and the lowest data colour, the
+  Freight family colour, 3.1:1 on the ocean and 3.8:1 on the land. The pairs that a deuteranope cannot tell by colour
+  are the same as before (Dry bulk and Container, the Weather and Policy events): the hues moved in lightness, none
+  changed in kind, and the dash and the word still carry the difference.
+- **Two new test files hold the rules of the style.** `web/scripts/style-rules.test.mjs` (11 tests) reads the tokens and
+  every style sheet: each ink reaches 4.5:1 on the grounds it is set on; no style sheet but the token file holds a
+  colour, by hex, by function or by name; no backdrop is blurred, no scheme is dark, no shadow is a glow (a shadow with
+  no offset and a blur), no font is set that is not a type token; `color-mix` stands in one file, on one variable.
+  `web/scripts/shell-files.test.mjs` (8 tests) reads `index.html`, the manifest, the page for a missing address, the
+  favicon and the icons: their colours are those of the tokens and of the mark, the first paint is light, the icons have
+  the sizes the manifest declares and weigh what their caps allow, and the icon script is named by no check. Each rule
+  carries a case it must refuse and one it must accept. The tests of the palette, of the colour screens and of the names
+  were re-based on the new values. The web suite has 1,313 tests, where it had 1,287 at the sixteenth release.
+- **What differs from the image the owner chose.** He was sent captures of the built site and this list before the
+  publication. The colours of the flows are a little darker (above). The moving dots are dark beads, not white and
+  yellow sparks, which were an effect of the dark style's blending. There are no white numbered discs: they were the
+  clusters of the site of 22 November, which the site no longer draws. The lines are opaque with a white edge. And the
+  map is denser than the image, which was drawn from fewer lines: every layer and every asset is on at the first view,
+  by his earlier decision ("Known limits").
+- **What a visitor sees.** The same site, block for block and figure for figure, in light colours: a pale blue sea and a
+  cream land, navy text, serif titles and figures, opaque cream panels. On the map the lines have a white edge and carry
+  dark beads, the selected line a navy edge, the icons are navy discs. The About window credits Source Serif 4. The
+  address of every view is unchanged.
+
+### Checks
+
+Each of the nine parts was read by checkers who had not built it. The palette, and the static pages with the files of
+the shell, were each read by one, row by row and with the tests; the seven other parts by two, one against the rows the
+part had to apply and one in a browser on captures of its own. Two parts had the verdict "merge" after one correction:
+on a phone 390 px wide the name of the site wrapped to two lines in the top bar, where it held on one line before (it
+does again), and a unit chip that is pressed and disabled read grey on navy (it is white on a muted navy). For the
+components and the charts the point that remained was a test outside the part's files, which still named the chart's old
+font constant; a test of the tablet style sheet, which counted the style sheets that the page imports, was in the same
+case after the static pages. Both tests were corrected when the parts were joined. The other parts had "merge" at once.
+The checkers' smaller points were applied or answered; one of them: a tag inside a section title had a weight that the
+serif does not have, and is set in the sans.
+
+The whole web suite was run on the joined commit (`c4e0cef`): 1,312 tests, 1,311 pass and 1 skipped, none fails; the
+type check passes.
+
+Five independent reviewers who had seen none of the work then read the assembled site on captures of thirty views and on
+captures of their own, each with one lens: the fidelity to the image the owner chose, the map, the pages of the right
+panel, the windows (the price drawer, the History bar, the About window, the search), and the small screens. They
+returned 22 points, none blocking. Two were rated serious by their reviewer and were each tried by a sceptic, who rated
+both minor: the world view reads heavier than the image (the cause is not a wrong colour but the stacking of opaque
+lines, edges and beads on the trunks, with every layer on), and names of seas and of countries are crossed by lines and
+icons (they were before the release, at the same places). Three points were corrected before the publication: the
+selected line (above); the rows of the "World Port Index" block that hold words, which were set in the figure face and
+are in the sans; and the sentences of the Data freshness tab, where the names of the sources stood in the figure face
+with the dates and only the dates do now. Five of the other points were then measured on the site as published before
+the release and are as they were (two labels of the price chart, three points of the layout on a phone 360 px wide), and
+three more had been marked as already there by their reviewer. These and the remaining points are under "Known limits".
+
+The three corrections were read by two further independent checkers, in the code and in a browser: both verdicts
+"merge". The whole web suite was then run on the last commit of code (`7876898`): 1,313 tests, 1,312 pass and 1 skipped,
+none fails; the type check and the build pass, and the size check gives 1054 kB for the map script (budget 1,300), 697
+kB for the other scripts (budget 700), 183 kB of style sheets (budget 220) and 404 kB of fonts (budget 500).
+
+The whole unit suite, the rehearsal of GitHub's checks on a fresh clone and the checks of the published site come after
+this record was written: their results are written in the record of the publication, which is added to this section once
+they have ended.
 
 ## Sixteenth release (4 December 2026): what changed
 
@@ -3016,7 +3138,8 @@ release (see "Known limits").
 - The names are drawn under the flows and the icons, in Inter Medium, from a glyph file that the site serves
   itself (45 kB, with the font's licence beside it): no outside host is asked. They take no click and no hover.
   A country name wins a collision with an asset name. With a colouring on, the country names are white with a
-  wider halo. An ocean name or a name of the largest class of countries is left out, not cut, when it would
+  wider halo (navy with a white halo since the seventeenth release).
+  An ocean name or a name of the largest class of countries is left out, not cut, when it would
   cross an edge of the screen or when a panel would cover part of it, while the map is at rest; names of the
   smaller classes can be cut by an edge or half hidden by a panel.
 - The About window credits the lettering (Inter, SIL Open Font License 1.1) and the place names (Natural Earth);
@@ -4252,7 +4375,8 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
 - 22 November 2026: Wikipedia is an accepted source for now. When truly no free source gives a
   figure, the atlas may publish its own estimate, labelled "Atlas estimate" with its method.
   Code under MIT; the atlas's own derived figures under CC BY 4.0.
-- Three visual style proposals were sent as images; the site style is unchanged until one is chosen.
+- Three visual style proposals were sent as images. The owner chose the first, "Nautical", on 4 December 2026, and the
+  seventeenth release built it (see that date below).
 - 24 November 2026:
   - **Baltic Exchange.** The facts are kept as they are (route definitions, index weights, status and standard
     vessels stated in the atlas's own words, each with a link, no index value), with attribution and without
@@ -4325,6 +4449,23 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
   - **UN Comtrade: no written permission is asked for.** Told that only an answer in writing from the United Nations Statistics
     Division would settle whether the atlas's use needs a permission, and offered a draft of the message, the owner decided not to
     ask. His words, translated: "we are not going to ask them."
+- 4 December 2026:
+  - **The visual style.** Of the three proposals put to him as images, the owner chose the first, "Nautical". His words,
+    translated: "the 1 is great!!!", then "for the visual style". The seventeenth release built it. That evening he was sent
+    captures of the built site and asked when the style would be on the site; he was told: this evening, once the checks pass, and
+    he was told where the built site differs from the image (the section of that release).
+  - **The questions of the thematic releases.** Asked the list of questions that the designs of the next releases had left open,
+    the owner gave one answer for all of them. His words, translated: "for the questions do everything for the best, where we can
+    have the most data; make it so that for each question we take the solution that adds information (without making the map
+    unreadable: one must click on the button on which one wants more information when it is too niche), provided that we send no
+    e-mail or anything; we take as much data as possible without contacting anyone, and give me the links for the things I must
+    download by hand". And on where new things go: "if they are visuals, do the most relevant: one more button to hide them? one
+    more line in the left tab? if it is detailed information, put tabs in the right tab when one clicks on something, like 'news'
+    that unfolds when one clicks on it; do the most relevant for the user's ergonomics, with a maximum of data all the same". Read
+    as: for every open question the option that adds information; the map stays readable, the niche detail one click away; no
+    message and no request is sent to anyone; what only a person can download, he downloads by hand from a link. The files he
+    downloaded that day are kept outside the repository, each with a note of where it came from, and serve the later releases;
+    none is read by this one.
 
 ## Choices made without the owner, to confirm
 
@@ -4639,7 +4780,8 @@ These were needed to finish the work; each is reversible.
      an asset name.**
    - **A name at the edge is left out, not moved**: on a phone's first view the Arctic and the two Pacific
      oceans carry no name. The rule covers the oceans and the largest class of countries only.
-   - **White country names over a colouring**, with a wider halo.
+   - **White country names over a colouring**, with a wider halo. Replaced by the seventeenth release: on the light
+     style the names over a colouring are navy with a white halo.
    - **The lettering is Inter Medium**, not the interface's Inter Tight, whose file format the glyph builder
      cannot open.
    - **The whole trading world on a phone's first view**, and on every narrow screen: a monitor turned upright
@@ -5708,6 +5850,29 @@ These were needed to finish the work; each is reversible.
      stays in the published digest as it was written: the digest is a record of what the site said. A "no" is that entry
      taken out of `data/_status/changes.json` by hand, or a first reading listed as before (one condition in `published()`).
 
+22. Seventeenth release, each reversible:
+   - **Where the built style differs from the image the owner chose.** The colours of the flows are a little darker, so that
+     each line reaches 3:1 on the sea (energy `#ad6702` for `#c77700`, softs `#0d8a49` for `#2f9e5b`, freight `#01859c` for
+     `#0a8fa8`); the moving dots are dark beads, not light sparks; there are no white numbered discs; the lines are opaque
+     with a white edge. He was sent captures of the built site and the list of these differences before the publication. A
+     "no" to one of them is a value of the palette or of the map's paint (`web/src/lib/palette.ts`,
+     `web/src/styles/tokens.css`, `web/src/map/controller.ts`), with the contrast figures of `METHODOLOGY.md` measured
+     again.
+   - **No dark style and no switch.** The site has the one style he chose. A switch would be a setting to remember, and
+     nothing is stored in the browser; a dark style kept beside the light one would double every colour rule and every
+     capture to check. A "no" is a second set of tokens and of palette values.
+   - **Source Serif 4 for the titles and the figures, in place of IBM Plex Mono for the figures.** The image shows serif
+     titles and serif figures. Source Serif 4 is a free serif (SIL Open Font License 1.1) with lining and tabular figures,
+     in one variable file that the site serves itself. A "no" is another face in two tokens and in the font credits.
+   - **The selected line has a navy edge.** Not in the image, and added after the independent reading of the built site:
+     with every line opaque, the selected lane was hard to find among the freight routes. A "no" is the white edge again
+     (two expressions of `web/src/map/controller.ts`, one of `web/src/map/modules/infrastructure.ts`, and their test), or
+     another way to tell the selected line, such as dimming the freight routes while a lane is open.
+   - **The density of the first view was not reduced.** With every layer and every asset on, as he decided earlier, the
+     first view is denser than the image, which was drawn from fewer lines. Nothing was hidden or thinned to come nearer to
+     the image: that would undo his decision or change the width scale of the flows. If he wants a lighter view, the lever
+     is the range of the line widths (never the opacity, since the contrast figures are measured on the colours as typed).
+
 ## Known limits
 
 - Baltic Exchange index values are proprietary and are not shown.
@@ -5933,8 +6098,9 @@ These were needed to finish the work; each is reversible.
   when the camera reads it. The price drawer covers the lower part of an open page, as on a phone. Under a touch screen some buttons are under 34 px tall on every
   layout (action buttons 29.4 px, section fold buttons 28 px).
 - **Colours.** For a deuteranope Dry bulk and Container are one colour, and so are the Weather and Policy
-  kinds of event: the dash and the word carry the difference. The land is 1.12:1 on the ocean and the outline of
-  the countries 1.51:1 on the ocean and 1.35:1 on the land: only the data lines carry data (all 4.1:1 or more).
+  kinds of event: the dash and the word carry the difference. Since the seventeenth release the style is light:
+  the land is 1.24:1 on the ocean and the outline of the countries 4.56:1 on the ocean and 5.66:1 on the land;
+  every data colour reaches 3.0:1 on both (the lowest, the Freight family colour: 3.1:1 on the ocean, 3.8:1 on the land).
   The simulation is a model of the complete deficiencies, not a measure of anyone's sight. The dash patterns of
   the routes do not read on the trunk of the corridor from Hormuz to Bab el-Mandeb at zoom 3.6. The Container
   class is drawn on four routes and is not named in the legend. The tick of the History bar and the marker of
@@ -6373,6 +6539,29 @@ These were needed to finish the work; each is reversible.
   on every machine and changes only with the pair files; a key of its own (group, origin, destination) would make it independent
   of them. Likewise the tables that are ranked without a declared value, which the record of the sixteenth release names, keep
   for equal figures the order they are read in.
+- **The light style: what reads less well than the image the owner chose.** Read by five independent reviewers on the built site
+  (seventeenth release); the figures below are theirs, sampled from pixels of the captures, and are approximate. The first view
+  is dense: with every layer on, opaque lines, their white edges and the dark beads stack on the trunks (Suez and the Red Sea,
+  Malacca, the Cape), which read darker and heavier than the image, drawn from fewer lines. The names of the seas and of the
+  straits lie under the flows, as since the eleventh release, and an opaque line with its edge cuts a name more sharply than the
+  glow did. On a colouring, an energy line over the darkest fills of an energy colouring is about 1.3:1 against the fill: there
+  it is carried by its white edge and its beads, not by its colour; and the lightest step of a ramp is about 1.2:1 from the sea
+  and 1.45:1 from the land without a colouring, so that "under 0.25%" and "no figure" differ little. A dashed line (a mixed
+  lane, a pipeline that is not operating) has no edge, so that a selected dashed line is told by its width alone. The fills of
+  the stacked charts of the ports and of the passages blend on the cream ground where two series overlap; the lines and the
+  readout tell the series. A unit chip that is pressed and disabled is white on a muted navy (about 3.7:1), and the disabled
+  options of "Colour countries by" are 2.14:1 (they were 2.66:1 on the dark style): disabled controls are outside the rule of
+  4.5:1. The palest ink on a hovered row is 4.50:1, at the floor the style test holds. On a phone the name of the site in the
+  top bar is set at 11 px under 390 px of width and at 10 px under 370 px, so that it holds on one line in the serif.
+- **Smaller points seen when the light style was read, older than it and unchanged.** The first five were measured the same on
+  the site as published before the release; the last three were marked as already there by the reviewer who saw them. The last
+  label of the time axis of a price chart is cut at the one-month range ("1 De"), and at the range "All" with three series the
+  lowest label of the value axis touches the first label of the time axis. On a phone 360 px wide the name of the row
+  "Infrastructure types" is cut when some types are hidden (the list of the types takes the width, and is cut too), the tabs of
+  the About window scroll sideways with no sign that more follow ("Quality" is cut at the edge and two tabs are out of view),
+  and the name of a series in the chip of the price drawer is cut ("Brent crude, daily spot (FOB)" needs 154 px and has 140).
+  The buttons of the top bar are 34 px on a phone, under the 44 px that touch guidelines ask for; the text of the legend is
+  about 10 px; the share pills of a colouring pile on each other in Europe and in the Middle East.
 
 ## Open questions for the owner
 
@@ -6556,10 +6745,11 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
 42. **Dash patterns on the freight routes.** They change the look of the default map and do not read on the
     densest corridor: keep them? If so, go further on the corridor (particles off on the routes, a thicker
     route, a lower glow under a patterned route)? Should the legend name Container, which four routes carry?
-43. **Colours.** (a) A new violet for Container and for the Policy events, which a deuteranope cannot tell from
-    Dry bulk and from Weather by colour? (b) A brighter outline of the countries (1.51:1 on the ocean today)?
-    (c) Should the ticks of the History bar and the markers of the price drawer name the kind of an event in
-    their hover?
+43. **Colours.** (a) A new hue for Container and for the Policy events, which a deuteranope cannot tell from Dry
+    bulk and from Weather by colour? The light style of the seventeenth release moved every hue in lightness and
+    changed none in kind, so the question stands. (b) Answered by the seventeenth release: the outline of the
+    countries is dark on a pale land (4.56:1 on the ocean, where it was 1.51:1). (c) Should the ticks of the
+    History bar and the markers of the price drawer name the kind of an event in their hover?
 44. **PortWatch.** Should the limit of 25 minutes of the weekly step be raised before the table reaches about
     107,000 rows (about 2.7 years away)?
 45. **Company figures from SEC filings.** (a) Golar LNG among the LNG producers as an "FLNG operator": accepted,
