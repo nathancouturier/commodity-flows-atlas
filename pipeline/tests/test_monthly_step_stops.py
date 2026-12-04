@@ -324,6 +324,48 @@ class TheStepStoppedAsAnException(Stopped):
                 self.step(self.answers(extra=1))
         self.assert_as_before(before)
 
+    def damaging(self, raises=None):
+        """A replacement for subprocess.run that damages what a builder writes (monthly files, the index among them, one gone, one added, the comparison
+        file) and then raises ``raises``, or fails with exit 3."""
+        def run(argv, **kw):
+            self.damage()
+            last = sorted(n for n in os.listdir(self.paths.out) if n.endswith(".json"))[-1]
+            for name in ("index.json", last):   # the index, and the file that comes last by name
+                with open(os.path.join(self.paths.out, name), "w", encoding="utf-8") as f:
+                    f.write('{"half": ')
+            if raises:
+                raise raises
+            return subprocess.CompletedProcess(argv, 3, "", "boom")
+        return run
+
+    def test_build_on_its_own_puts_the_files_back_when_it_is_stopped_and_lets_the_stop_through(self):
+        """build() is called without run(), whose own put-back would hide a missing one: a KeyboardInterrupt reaches the caller and the monthly files and
+        the comparison file are back."""
+        before = self.state()
+        with mock.patch.object(U.subprocess, "run", self.damaging(KeyboardInterrupt("signal 15"))):
+            with self.assertRaises(KeyboardInterrupt):
+                U.build(self.paths)
+        self.assert_as_before(before)
+
+    def test_the_put_back_writes_the_index_after_the_files_it_names(self):
+        """The monthly files go back one at a time, the index last: a stop part way leaves an index that names only files that are whole."""
+        before = self.state()
+        names, real = [], U.replace_whole
+
+        def recording(path, data):
+            names.append(os.path.relpath(path, self.paths.out) if os.path.dirname(path) == self.paths.out else None)
+            return real(path, data)
+
+        with mock.patch.object(U, "replace_whole", recording), mock.patch.object(U.subprocess, "run", self.damaging()):
+            built, why = U.build(self.paths)
+        self.assertFalse(built, why)
+        self.assert_as_before(before)
+        monthly = [n for n in names if n]
+        self.assertGreater(len(monthly), 3, "the files the builder damaged were replaced")
+        self.assertIn("index.json", monthly)
+        self.assertTrue(any(n > "index.json" for n in monthly), "a file that sorts after the index was replaced too, so a put-back by name would put the index before it")
+        self.assertEqual(monthly[-1], "index.json", monthly)
+
     def test_an_ordinary_failure_still_puts_everything_back_and_comes_back_with_a_message(self):
         before = self.state()
         bad = [("builder", [sys.executable, "-c", "import sys; sys.exit(3)"])]
@@ -611,8 +653,7 @@ class TheStepRunsTheGuard(Stopped):
         self.assertEqual(self.entry(U.BUILD)["consecutive_failures"], 0)
         note = self.entry(U.BUILD)["last_error"]
         self.assertIsNone(note)
-        self.assertNotIn(atlas, {s["r"] for s in load(os.path.join(self.paths.out, "crude-oil.json"))["series"] if s["f"] == "M" and s["p"] != atlas} - {atlas} if False else set())
-        kept = {s["r"] for s in load(os.path.join(self.paths.out, "crude-oil.json"))["series"] if s["f"] == "M"}
+        kept ={s["r"] for s in load(os.path.join(self.paths.out, "crude-oil.json"))["series"] if s["f"] == "M"}
         self.assertNotIn(atlas, kept, "the build was kept: the reporter's series are gone")
         g = subprocess.run(["node", "web/scripts/guard-data.mjs", "data/freight/lanes-monthly"], cwd=self.tmp, capture_output=True, text=True, env=dict(os.environ, DATA_GUARD="off"))
         self.assertEqual(g.returncode, 0)
@@ -829,18 +870,9 @@ class TheCeilingOnAMonthlyFile(Stopped):
         i = source.index("export const MAX_FILE_BYTES")
         comment = source[source.rindex("// Atlas assumption", 0, i): i]
         self.assertIn("Atlas assumption", comment)
-        self.assertEqual(max(os.path.getsize(os.path.join(TMT.OUT, n)) for n in os.listdir(TMT.OUT)) // 1, os.path.getsize(os.path.join(TMT.OUT, "crude-oil.json")),
-                         "the file the comment names is the largest one")
-        for words in ("crude-oil.json", "837 bytes", "more than twenty years", "about nine times"):
-            self.assertIn(words, comment)
-        # the numbers of the comment are computed from the file: its size, its months, the rate
-        doc = load(os.path.join(TMT.OUT, "crude-oil.json"))
-        months = (int(doc["to"][:4]) - int(doc["from"][:4])) * 12 + int(doc["to"][5:]) - int(doc["from"][5:]) + 1
-        size = os.path.getsize(os.path.join(TMT.OUT, "crude-oil.json"))
-        self.assertLessEqual(months, 40, "the comment's count of months is that of the file when it was written")
-        self.assertIn(f"{size:,} bytes for {months} months", comment, "the comment says the size and months of the largest file; rewrite it with the file's own figures when they move")
-        self.assertGreater((self.ceiling() - size) / (size / months) / 12, 20)
-        self.assertGreater(self.ceiling() / size, 8.5)
+        # nothing here depends on the size or the month count of a published file: a month more cannot cross it
+        largest = max(os.path.getsize(os.path.join(TMT.OUT, n)) for n in os.listdir(TMT.OUT))
+        self.assertGreater(self.ceiling(), 2 * largest, "the ceiling leaves room for the largest file to double")
         doc_text = re.sub(r"\s+", " ", text("docs", "UPDATING.md"))
         self.assertIn(f"over {self.ceiling():,} bytes", doc_text)
 
@@ -872,14 +904,20 @@ class TheWorkflowGivesTheStepTheSameGuardSetting(unittest.TestCase):
         self.assertIn("DATA_GUARD", head)
 
     def test_jobs_steps_crons_permissions_and_concurrency_are_those_of_the_last_commit_but_for_the_one_env(self):
+        """The comparison holds before and after the change is committed: the env of the monthly step is taken off on both sides, wherever it is
+        present, and the working tree's env is held to the finish step's expression on its own."""
         r = subprocess.run(["git", "show", "HEAD:.github/workflows/update-annual.yml"], cwd=ROOT, capture_output=True, text=True)
         if r.returncode != 0:
             self.skipTest("no last commit to compare with")
         old = yaml.safe_load(r.stdout)
         new = copy.deepcopy(self.doc)
-        for step in new["jobs"]["update"]["steps"]:
-            if step.get("id") == "monthly":
-                self.assertEqual(step.pop("env"), {"DATA_GUARD": "${{ inputs.accept-large-moves && 'off' || 'on' }}"})
+        guard = {"DATA_GUARD": "${{ inputs.accept-large-moves && 'off' || 'on' }}"}
+        self.assertEqual(next(s for s in new["jobs"]["update"]["steps"] if s.get("id") == "monthly")["env"], guard)
+        for doc in (old, new):
+            for step in doc["jobs"]["update"]["steps"]:
+                if step.get("id") == "monthly":
+                    if "env" in step:
+                        self.assertEqual(step.pop("env"), guard)
         self.assertEqual(new, old)
 
 
@@ -905,6 +943,18 @@ class TheDocumentsSayWhatTheStepDoes(unittest.TestCase):
         s = self.section
         for words in ("one file at a time", "a SIGKILL", "the finish action", "recorded as failed", "runs the before-and-after guard on its own files"):
             self.assertIn(words, s)
+
+    def test_the_documents_name_the_three_sources_a_stopped_step_leaves_begun_and_what_a_kill_in_the_builder_leaves(self):
+        for where, d in (("UPDATING.md", self.section), ("docstring", self.doc_text.replace("``", "`"))):
+            self.assertIn("(`customs-comext`, `customs-census` and `build-customs-monthly`)", d, where)
+            self.assertIn("groups of the new reading and groups of the old one", d, where)
+            self.assertIn("until the next monthly run builds again", d, where)
+            self.assertIn("temporary file", d, where)
+
+    def test_the_table_of_failures_names_the_guard_among_the_causes_of_the_build_failure(self):
+        row = [l for l in text("docs", "UPDATING.md").splitlines() if "a failure of `build-customs-monthly`" in l and l.startswith("|")]
+        self.assertEqual(len(row), 1)
+        self.assertIn("fail their own validation or the guard, or the builder fails", row[0])
 
     def test_the_refusal_paragraph_names_the_guard_the_box_and_what_the_box_accepts(self):
         s = self.section

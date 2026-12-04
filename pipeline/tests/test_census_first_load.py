@@ -847,11 +847,18 @@ class TheCensusStep(unittest.TestCase):
         self.paths = U.Paths(self.tmp)
         self.paths.builder = os.path.join(ROOT, "pipeline", "freight", "build_lanes_monthly.py")
         self.paths.validator = os.path.join(ROOT, "web", "scripts", "validate-freight.mjs")
+        # the step's guard finds its repository from its own place: a copy in the temporary tree, which is no repository, so that it passes with its notice
+        self.paths.guard = os.path.join(self.tmp, "web", "scripts", "guard-data.mjs")
+        os.makedirs(os.path.dirname(self.paths.guard), exist_ok=True)
+        shutil.copy(os.path.join(ROOT, "web", "scripts", "guard-data.mjs"), self.paths.guard)
         self.status_dir = os.path.join(self.tmp, "status")
         self.patch = mock.patch.multiple(STATUS, UPDATES=os.path.join(self.status_dir, "updates.json"), LOG=os.path.join(self.status_dir, "log.jsonl"),
                                          JOURNAL=os.path.join(self.status_dir, "journal"))
         self.patch.start()
         self.addCleanup(self.patch.stop)
+        self.git_ceiling = mock.patch.dict(os.environ, {"GIT_CEILING_DIRECTORIES": os.path.dirname(self.tmp)})
+        self.git_ceiling.start()
+        self.addCleanup(self.git_ceiling.stop)
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.cache = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
         self.start_from(stale=())   # the tracked cache lists files posted again and not read again, or not, according to the last scheduled run

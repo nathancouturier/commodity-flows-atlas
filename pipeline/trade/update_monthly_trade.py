@@ -51,8 +51,11 @@ In this order
      comparison file); the note then names the files, and ``state.not_domestic`` lists them. The step therefore never leaves a file that the data
      checks of the finish action would refuse, and never a cache that the monthly files were not built from: a refusal there discards every path
      the job owns (the update of the other sources of the run with it), and this step validates its own output, and runs the guard on it, first to keep
-     that from happening. A SIGKILL cannot be caught: what it can leave is a put-back or a write that was cut off, and the finish action records the
-     sources the step began and did not end as failed ("interrupted").
+     that from happening. A SIGKILL cannot be caught: what it can leave is a put-back or a write that was cut off. Every file is then whole, but the
+     monthly folder can hold groups of the new reading and groups of the old one beside the new caches, and a temporary file of the builder; the data
+     checks of the finish action accept that (and the finish action commits the folder), the rebuild check of the repository does not, until the next
+     monthly run builds again (the failure recorded for ``build-customs-monthly`` makes it build) and removes the temporary file. The finish action
+     records the sources the step began and did not end (``customs-comext``, ``customs-census`` and ``build-customs-monthly``) as failed ("interrupted").
 
 The step is stopped by its own limit of the workflow (STEP_MINUTES) if it hangs; the sources it began and did not record are then recorded as
 failed by the finish action ("interrupted"). Nothing is written to data/_status by --dry-run or --from-file. No file of raw/ is read or written.
