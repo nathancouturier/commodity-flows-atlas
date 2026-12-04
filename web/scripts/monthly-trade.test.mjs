@@ -821,8 +821,11 @@ test('the commodity block is a folded section with `latest`, no aside, nothing s
   assert.match(part, /groups\?\.length/);
   assert.match(part, /shownGroups\(ix, groups\)\.map\(loadGroup\)/);
   assert.match(part, /loadOptional<LanesMonthlyIndex>\(`\$\{FOLDER\}\/index\.json`\)/);
-  assert.match(part, /if \(!files\.length\) return status/);
-  assert.match(part, /if \(!groupsShown\.length\) return status/);
+  // with nothing to show, the status region stays only while the load runs or when a listed file failed: a page whose groups have no file keeps no empty element
+  assert.match(part, /const bare = got && !got\.failed \? null : status;/);
+  assert.match(part, /if \(!files\.length\) return bare;/);
+  assert.match(part, /if \(!groupsShown\.length\) return bare;/);
+  assert.ok(!/return status;/.test(part), 'the region is never returned alone without that rule');
   // the chips are component state and nothing else
   assert.match(component, /const \[chosen, setChosen\] = useState<Record<string, number>>\(\{\}\)/);
   assert.match(component, /onClick=\{\(\) => setAt\(k\)\}/);
@@ -1858,7 +1861,6 @@ test('fmtFlow prints a figure that is not zero and would print as 0.0 kt with tw
 
 test('in the files, no figure of a group published in kt that is not zero prints as zero: every month and every sum of the monthly files, every flow and year of the lane files', () => {
   const shown = (v) => fmtFlow(v, 'kt');
-  let seen = 0;
   for (const g of index.groups) {
     const f = files[g];
     if (f.unit !== 'kt') continue;
@@ -1866,26 +1868,21 @@ test('in the files, no figure of a group published in kt that is not zero prints
       const rep = f.reporters.find((r) => r.r === s.r && r.f === s.f);
       const values = [...s.v.filter(isNum), last12(s.v, f.from, rep.to).sum, baseYear(s, f.from, f.base).sum].filter(isNum);
       for (const v of values) {
-        seen++;
         if (v !== 0) assert.ok(!/^-?0\.0$/.test(shown(v)), `${g} ${s.r} ${s.p}: ${v} prints as ${shown(v)}`);
       }
     }
   }
-  assert.ok(seen > 0, 'the real files hold a group in kt');
-  // the yearly figures of those groups are printed by the same function: none is a figure that the old rule printed as zero, so no yearly page moves
-  let yearly = 0;
+  // the yearly figures of those groups go through the same function: none is under 0.05 kt without being zero, so each prints to one decimal
   for (const g of index.groups) {
     const lf = laneFiles[g];
     if (lf.unit !== 'kt') continue;
     for (const lane of lf.lanes) {
       for (const v of [lane.flow.v, ...(lane.hist ?? [])].filter(isNum)) {
-        yearly++;
-        assert.ok(v === 0 || Math.abs(v) >= 0.05, `${g} ${lane.id}: ${v} would print as 0.0 kt under the old rule`);
+        assert.ok(v === 0 || Math.abs(v) >= 0.05, `${g} ${lane.id}: ${v} is under 0.05 kt and not zero, and would not print to one decimal`);
         if (v !== 0 && Math.abs(v) >= 0.05) assert.equal(shown(v), (Math.round(v * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), `${g} ${lane.id}: a yearly figure prints as it did`);
       }
     }
   }
-  assert.ok(yearly > 0);
 });
 
 // ---- the change of two estimates

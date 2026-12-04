@@ -531,7 +531,8 @@ function GroupMonthly({ m, title, color, at, setAt }: { m: LanesMonthlyFile; tit
 
 /**
  * The folded table of a commodity page: the largest partners of the bloc as the bloc's members declared them, for each customs group of the page that has
- * a monthly file. Nothing at all (no placeholder, no request for a group file) for a page whose groups have none. The chips are component state.
+ * a monthly file. Nothing at all (no placeholder, no request for a group file) for a page whose groups have none: the empty status region is in the
+ * page only while the index and the files load, and stays after that only to hold the sentence of a file that failed. The chips are component state.
  */
 export function CommodityMonthly({ id, color }: { id: string; color?: string }) {
   const groups = LANE_GROUPS[id];
@@ -549,12 +550,14 @@ export function CommodityMonthly({ id, color }: { id: string; color?: string }) 
   if (!groups?.length) return null;
   const files = got?.files ?? [];
   const status = <NotLoaded failed={!!got?.failed} />;
-  if (!files.length) return status;
+  // with nothing to show: the region while the load runs or when a listed file failed, and nothing once the load has ended without a failure
+  const bare = got && !got.failed ? null : status;
+  if (!files.length) return bare;
   const page = commodityMeta(id)?.name;
   // the group's name is a sub-title when the page has several groups, or when the group is not the page's own commodity (coal on the thermal coal page)
   const titled = (m: LanesMonthlyFile) => files.length > 1 || groupName(m).toLowerCase() !== page?.toLowerCase();
   const groupsShown = files.filter((m) => blocReporters(m).length > 0);
-  if (!groupsShown.length) return status;
+  if (!groupsShown.length) return bare;
   // what the chosen reporters' terms ask to print under their figures, once
   const disclaimer = groupsShown.map((m) => { const r = blocReporters(m); return disclaimerFor(r[Math.min(chosen[m.group] ?? 0, r.length - 1)].s); }).find(Boolean);
   return (
