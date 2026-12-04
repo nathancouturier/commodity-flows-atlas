@@ -1,0 +1,207 @@
+{
+ "about": "Synthetic rows of the layout of EXP_DETL.txt, with made-up codes, countries and quantities: none of them is a row of a file of the Census Bureau. Every row is a domestic export (DF 1); the tests that need foreign exports (DF 2) add rows of their own. The layout lines are those of EXP_DETL.STR.",
+ "month": "2025-01",
+ "layout": [
+  "DF        C  1  0N",
+  "COMMODITY C 10  0N",
+  "CTY_CODE  C  4  0N",
+  "DISTRICT  C  2  0N",
+  "YEAR      C  4  0N",
+  "MONTH     C  2  0N",
+  "CARDS_MO  N 15  0N",
+  "QTY1_MO   N 15  0N",
+  "QTY2_MO   N 15  0N",
+  "ALL_VAL_MON 15  0N",
+  "AIR_VAL_MON 15  0N",
+  "AIR_WGT_MON 15  0N",
+  "VES_VAL_MON 15  0N",
+  "VES_WGT_MON 15  0N",
+  "CNT_VAL_MON 15  0N",
+  "CNT_WGT_MON 15  0N",
+  "CARDS_YR  N 15  0N",
+  "QTY1_YR   N 15  0N",
+  "QTY2_YR   N 15  0N",
+  "ALL_VAL_YRN 15  0N",
+  "AIR_VAL_YRN 15  0N",
+  "AIR_WGT_YRN 15  0N",
+  "VES_WGT_YRN 15  0N",
+  "VES_VAL_YRN 15  0N",
+  "CNT_VAL_YRN 15  0N",
+  "CNT_WGT_YRN 15  0N"
+ ],
+ "table": {
+  "1005909901": "KG",
+  "1005909902": "T",
+  "1001999901": "T",
+  "2709009901": "BBL",
+  "7108129901": "GM"
+ },
+ "countries": [
+  "9991SYNTH1SYNTHETIC ONE",
+  "9992SYNTH2SYNTHETIC TWO",
+  "9993SYNTH3SYNTHETIC THREE",
+  "9994SYNTH4SYNTHETIC FOUR"
+ ],
+ "rows": [
+  {
+   "df": "1",
+   "commodity": "1005909901",
+   "cty": "9991",
+   "district": "01",
+   "qty_mo": 1000,
+   "qty_yr": 3000
+  },
+  {
+   "df": "1",
+   "commodity": "1005909901",
+   "cty": "9991",
+   "district": "02",
+   "qty_mo": 2000,
+   "qty_yr": 6000
+  },
+  {
+   "df": "1",
+   "commodity": "1005909901",
+   "cty": "9991",
+   "district": "03",
+   "qty_mo": 3000,
+   "qty_yr": 9000
+  },
+  {
+   "df": "1",
+   "commodity": "1005909902",
+   "cty": "9991",
+   "district": "01",
+   "qty_mo": 5,
+   "qty_yr": 15
+  },
+  {
+   "df": "1",
+   "commodity": "1005909902",
+   "cty": "9992",
+   "district": "01",
+   "qty_mo": 7,
+   "qty_yr": 21
+  },
+  {
+   "df": "1",
+   "commodity": "1005909901",
+   "cty": "9992",
+   "district": "02",
+   "qty_mo": 500,
+   "qty_yr": 1500
+  },
+  {
+   "df": "1",
+   "commodity": "1005909902",
+   "cty": "9993",
+   "district": "01",
+   "qty_mo": 0,
+   "qty_yr": 0
+  },
+  {
+   "df": "1",
+   "commodity": "1001999901",
+   "cty": "9991",
+   "district": "01",
+   "qty_mo": 40,
+   "qty_yr": 120
+  },
+  {
+   "df": "1",
+   "commodity": "1001999901",
+   "cty": "9991",
+   "district": "02",
+   "qty_mo": 60,
+   "qty_yr": 180
+  },
+  {
+   "df": "1",
+   "commodity": "1001999901",
+   "cty": "9994",
+   "district": "01",
+   "qty_mo": 12,
+   "qty_yr": 36
+  },
+  {
+   "df": "1",
+   "commodity": "1001999901",
+   "cty": "9991",
+   "district": "05",
+   "qty_mo": 1,
+   "qty_yr": 3
+  },
+  {
+   "df": "1",
+   "commodity": "2709009901",
+   "cty": "9991",
+   "district": "01",
+   "qty_mo": 800,
+   "qty_yr": 2400
+  },
+  {
+   "df": "1",
+   "commodity": "2709009901",
+   "cty": "9991",
+   "district": "02",
+   "qty_mo": 900,
+   "qty_yr": 2700
+  },
+  {
+   "df": "1",
+   "commodity": "2709009901",
+   "cty": "9992",
+   "district": "01",
+   "qty_mo": 50,
+   "qty_yr": 150
+  },
+  {
+   "df": "1",
+   "commodity": "7108129901",
+   "cty": "9991",
+   "district": "01",
+   "qty_mo": 777,
+   "qty_yr": 2331
+  },
+  {
+   "df": "1",
+   "commodity": "7108129901",
+   "cty": "9993",
+   "district": "01",
+   "qty_mo": 1,
+   "qty_yr": 3
+  },
+  {
+   "df": "1",
+   "commodity": "0101019901",
+   "cty": "9991",
+   "district": "01",
+   "qty_mo": 1,
+   "qty_yr": 3
+  },
+  {
+   "df": "1",
+   "commodity": "0101019901",
+   "cty": "9992",
+   "district": "01",
+   "qty_mo": 2,
+   "qty_yr": 6
+  },
+  {
+   "df": "1",
+   "commodity": "0101019901",
+   "cty": "9993",
+   "district": "01",
+   "qty_mo": 3,
+   "qty_yr": 9
+  },
+  {
+   "df": "1",
+   "commodity": "0101019901",
+   "cty": "9994",
+   "district": "01",
+   "qty_mo": 4,
+   "qty_yr": 12
+  }
+ ]
+}

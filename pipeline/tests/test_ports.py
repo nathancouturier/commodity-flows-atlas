@@ -51,14 +51,19 @@ class Loader(unittest.TestCase):
         self.assertEqual(ports.gateway("RUS", "crude-oil"), ports.gateway("RUS", "crude-oil", None))
 
     def test_pasir_gudang_fix(self):
-        """MYPGU is the UN/LOCODE of Pasir Gudang, not of Pengerang (audit C-010)."""
+        """MYPGU is the UN/LOCODE of Pasir Gudang, not of Pengerang; Pengerang is a port of the energy gateways under the
+        code of the PortWatch ports table, and MYPEN stays Penang."""
         p = ports.port("MYPGU")
         self.assertIn("Pasir Gudang", p["name"])
         self.assertAlmostEqual(p["at"][0], 103.88, delta=0.1)
         self.assertAlmostEqual(p["at"][1], 1.45, delta=0.1)
-        q = ports.port("MYPRG")
+        ports.load_modules()
+        q = ports.port("MYPGG")
         self.assertEqual(q["name"], "Pengerang")
-        self.assertAlmostEqual(q["at"][0], 104.13, delta=0.01)
+        self.assertAlmostEqual(q["at"][0], 104.117, delta=0.01)
+        self.assertEqual(ports.port("MYPEN")["name"], "Penang")
+        # the unused second entry for Pengerang (a private code that no gateway row named) is gone and does not come back
+        self.assertNotIn("MYPRG", ports.MANUAL)
 
     def test_vancouver_is_not_named_after_a_container_terminal(self):
         self.assertNotIn("Centerm", ports.port("CAVAN")["name"])

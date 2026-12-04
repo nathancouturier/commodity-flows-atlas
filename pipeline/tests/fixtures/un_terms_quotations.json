@@ -1,0 +1,28 @@
+{
+ "about": "Sentences of the pages of the United Nations that the registry entry comtrade-monthly, NOTICE.md and METHODOLOGY.md quote, each typed here once and compared with those texts. UN Comtrade's licence agreement and the United Nations' general terms of use were read by a person in a browser on 3 December 2026 and saved as pages outside the repository (images only: the copies of the text are made by an optical reader, so the comparison folds white space and the typographic quotation marks and apostrophes of both sides). The test compares each sentence with a copy when SAVED_PAGES names the folder that holds it. The address for requests for permission that the agreement prints is not copied here or anywhere in the repository.",
+ "agreement": {
+  "page": "https://comtrade.un.org/en/license-agreement",
+  "read": "2026-12-03",
+  "saved": "un_comtrade_license_agreement_2026-12-03.ocr.noaddress.txt",
+  "sentences": {
+   "opening": "By subscribing to the United Nations COMTRADE or using UN Comtrade without subscription, you are agreeing to abide by all of the following terms and conditions for your use of United Nations COMTRADE, in addition to and without derogating from the standard Terms of Use for United Nations Web Sites (available at https://www.un.org/en/about-us/terms-of-use):",
+   "changed_terms": "The United Nations will provide reasonable notice to you of any changes, modifications or amendments to this Usage Agreement; however, any use of United Nations COMTRADE by you after any such changes, modifications, or additions shall be governed by this Usage Agreement.",
+   "usage_first": "United Nations COMTRADE contains copyrighted material and/or other proprietary information.",
+   "usage_prohibited": "Except as may otherwise be expressly permitted by applicable law, any copying, automated browsing or downloading, redistribution, publication, or commercial exploitation of any material contained on or otherwise made available to you on United Nations COMTRADE is strictly prohibited without the prior written permission of the United Nations.",
+   "usage_requests": "Any requests for permission to reproduce or otherwise use any material contained on or otherwise made available to you on United Nations COMTRADE should be directed to The Director of the United Nations Statistics Division:",
+   "entire_agreement": "This Usage Agreement, the standard Terms of Use for United Nations Web Sites, and any United Nations policies, including those of the United Nations Department of Economic and Social Affairs and United Nations Publications, relating to your operation of United Nations COMTRADE constitute the entire agreement and understanding between the United Nations and you with respect to the subject matter hereof, and supersede all previous written or oral agreements with respect to such subject matter."
+  }
+ },
+ "terms_of_use": {
+  "page": "https://www.un.org/en/about-us/terms-of-use",
+  "read": "2026-12-03",
+  "saved": "un_terms_of_use_2026-12-03.ocr.noaddress.txt",
+  "sentences": {
+   "heading": "Terms and conditions of use of United Nations websites",
+   "agreement": "The use of this web site constitutes agreement with the following terms and conditions:",
+   "clause_a": "The United Nations grants permission to Users to visit the Site and to download and copy the information, documents and materials (collectively, “Materials”) from the Site for the User’s personal, non-commercial use, without any right to resell or redistribute them or to compile or create derivative works therefrom, subject to the terms and conditions outlined below, and also subject to more specific restrictions that may apply to specific Material within this Site.",
+   "clause_b": "The United Nations administers this Site. All Material on this Site from the United Nations appears subject to the present Terms and Conditions.",
+   "waiver": "No waiver by the United Nations of any provision of these Terms and Conditions shall be binding except as set forth in writing and signed by its duly authorized representative."
+  }
+ }
+}

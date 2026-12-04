@@ -21,6 +21,7 @@ import { INTRO } from '../lib/intro';
 import { scopeLine } from '../lib/scope';
 import { loadInfra } from '../map/modules/infrastructure';
 import { AboutGuide } from './AboutGuide';
+import { MONTHLY_DISCLAIMER } from '../lib/monthlyTrade';
 
 const TABS: { id: AboutTab; label: string }[] = [
   { id: 'about', label: 'About' },
@@ -107,7 +108,7 @@ function AboutTabView(props: { changes: Changes | null | undefined }) {
       <ul>
         <li>No live vessel positions and no AIS tracking.</li>
         <li>No Baltic Exchange index values and no other paid data: the atlas uses free, public sources only.</li>
-        <li>No real-time prices. Price series are daily, monthly or annual; the weekly job reads the daily and monthly ones except the IMF&apos;s, which are read by hand. Trade statistics are annual and are published a year or more after the fact.</li>
+        <li>No real-time prices. Price series are daily, monthly or annual; the weekly job reads the daily and monthly ones except the IMF&apos;s, which are read by hand. The yearly flows are customs data of 2024, published a year or more after the fact; the blocks of the latest months are the monthly statistics of single reporters, about two months old when they are published.</li>
         <li>No freight rates: the atlas prints no market rate per tonne or per day. The voyage calculator of a route page is a calculation on figures the visitor types.</li>
       </ul>
       {RELEASE.number && /^\d{4}-\d{2}-\d{2}$/.test(RELEASE.date) && (
@@ -243,6 +244,12 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
           International Trade Database at the Product-Level. The 1994-2007 Version. CEPII Working Paper, N°2010-23. Licence: Etalab Open Licence 2.0.
         </li>
         <li>
+          <b>Latest months of trade.</b> Eurostat, Comext dataset DS-045409, customised by reporter, product and partner (the imports of the European Union and
+          of its member states); the US Census Bureau&apos;s monthly export and import files (the Bureau is cited as the source of the original data only: the sums,
+          the conversions and the estimates are the atlas&apos;s); UN Comtrade (India&apos;s imports, read by hand). Converted and summed by the atlas; the source
+          line of each block gives the date its source was read. {MONTHLY_DISCLAIMER}
+        </li>
+        <li>
           <b>Cocoa production.</b> FAO. FAOSTAT: Crops and livestock products.{st?.faoChecked ? ` Last checked on ${longDate(st.faoChecked)}.` : ''}{' '}
           <Ext href={sources.value.faostat?.url ?? 'https://www.fao.org/faostat/en/data/QCL'}>{sources.value.faostat?.url ?? 'https://www.fao.org/faostat/en/data/QCL'}</Ext>.
           Licence: CC BY 4.0.
@@ -339,7 +346,7 @@ function FreshnessTabView(props: { status: StatusView | null; failed: boolean; v
   return (
     <>
       <p>
-        Scheduled jobs check each source and rebuild the data: prices, chokepoint traffic and port traffic every week, the annual statistics every month (FAOSTAT and WNA about every 80 days). A
+        Scheduled jobs check each source and rebuild the data: prices, chokepoint traffic and port traffic every week, the annual statistics and the monthly customs statistics every month (FAOSTAT and WNA about every 80 days). A
         source is marked stale when its last check, or its latest data, is later than that rhythm allows.
       </p>
       {props.failed ? (
@@ -433,6 +440,14 @@ function MethodTabView() {
         <li>
           Each flow is classed from coastlines, land borders and lists of exceptions given in the methodology: by sea, by sea through a foreign port
           (for a landlocked country), by sea and overland when the split is not known, or overland. Only the first two count as seaborne.
+        </li>
+        <li>
+          The latest months of some lanes are the monthly customs statistics of one reporting country, as that country declares them, in net mass and all
+          modes of transport; they are shown beside the yearly CEPII BACI figure and never added to it. A sum is the sum of the months that have a record, with
+          the number of months it holds when that is under twelve; a month with no record is never a zero. The exports of the United States are domestic
+          exports: goods of foreign origin shipped out again are not counted. Where the Census Bureau gives a volume in place of a mass, the atlas converts
+          it to tonnes and labels the result an Atlas estimate. UN Comtrade marks part of the net weights of India as its own estimates, and the block says
+          how large that part is.
         </li>
         <li>
           Sea lanes and benchmark routes follow the shortest path on Eurostat's SeaRoute network between typical ports, an Atlas assumption, and keep

@@ -1,0 +1,201 @@
+/* "Latest months" of a lane page: the reporter's line, the monthly chart, the strip of three sums, the note and the source line. */
+.mt-one + .mt-one {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+.mt-line {
+  margin-bottom: 4px;
+}
+button.mt-name {
+  padding: 0;
+  font: inherit;
+  color: var(--ink-1);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-align: left;
+}
+button.mt-name:hover {
+  color: var(--ink-0);
+}
+.mt-gaps {
+  margin-top: 4px;
+}
+.mt-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+.mt-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.mt-k {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.mt-v {
+  font-family: var(--font-num);
+  font-size: var(--fs-sm);
+  color: var(--ink-0);
+}
+.mt-v.mt-none {
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.mt-cell small {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.mt-x,
+.mt-weights {
+  margin-top: 8px;
+}
+.mt-weights + .mt-x {
+  margin-top: 4px;
+}
+.mt-x + .mt-note {
+  margin-top: 4px;
+}
+/* a lane that two countries declare: one row of sums for each, the first row under the shared chart */
+.mt-row-reporter + .mt-row-reporter {
+  margin-top: 12px;
+}
+.mt-two .tc + .mt-row-reporter {
+  margin-top: 8px;
+}
+.mt-note {
+  margin-top: 8px;
+}
+/* the two footnotes of a table follow each other closely */
+.mt-note + .mt-note {
+  margin-top: 4px;
+}
+.mt-disclaimer {
+  margin-top: 4px;
+}
+/* the sentence of a block whose file could not be loaded, where the block would be */
+.mt-failed {
+  margin: 14px 0;
+}
+
+/* the commodity page's folded table: the bloc's largest partners, as the reporter declared them */
+.mt-define {
+  margin-bottom: 8px;
+}
+.mt-group + .mt-group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+.mt-sub {
+  margin-bottom: 6px;
+  font-size: var(--fs-sm);
+  color: var(--ink-0);
+}
+.mt-chips {
+  margin-bottom: 8px;
+}
+.mt-chips .chip {
+  padding: 3px 9px;
+  font-size: var(--fs-xs);
+}
+.mt-table {
+  margin: 0 -2px;
+}
+.mt-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 56px 58px 62px;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 4px 2px;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--fs-sm);
+  color: var(--ink-1);
+}
+.mt-head {
+  border-top: 0;
+  padding-top: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+.mt-head > span:not(:first-child) {
+  text-align: right;
+}
+/* a long name (Trinidad and Tobago) takes a second line rather than losing its end; the full name is also the button's title */
+.mt-pn {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+/* the dagger of a partner whose weights UN Comtrade estimated in part, and the double dagger of a base-year figure outside the band of the comparison */
+.mt-mark {
+  margin-left: 3px;
+  color: var(--ink-2);
+}
+button.mt-pb {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+button.mt-pb:hover {
+  color: var(--ink-0);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mt-row .trend {
+  width: auto;
+  justify-self: end;
+}
+.mt-fig {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-num);
+  color: var(--ink-0);
+  line-height: 1.15;
+}
+/* the count under a sum of fewer than twelve months ("8 of 12": the word "months" is read aloud only) is small and right-aligned, and wraps inside its column rather than running into the next one */
+.mt-fig small {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-align: right;
+}
+.mt-pct {
+  text-align: right;
+  font-family: var(--font-num);
+  color: var(--ink-1);
+}
+.mt-row .mt-none {
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+/* below a phone's width the base-year column is left to the row's tooltip, as the other monthly tables do for their long columns */
+@media (max-width: 480px) {
+  .mt-row {
+    grid-template-columns: minmax(0, 1fr) 56px 56px 62px;
+  }
+  .mt-c-base {
+    display: none;
+  }
+  /* the double dagger stands in the base-year column: without the column the footnote has no mark to explain */
+  .mt-note-band {
+    display: none;
+  }
+}

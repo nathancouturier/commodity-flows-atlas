@@ -282,6 +282,16 @@ test('every file that compares Escape is mapped to the Escape entry', () => {
   assert.ok(byId.get('key:escape').keys.includes('Escape'));
 });
 
+test('the two monthly blocks use the keys of the browser alone: the scan reads them, and a key handler written into them is found', () => {
+  for (const f of ['components/MonthlyTrade.tsx', 'lib/monthlyTrade.ts']) {
+    assert.ok(sources[f] && sources[f].length > 200, `${f} is among the files the scan reads`);
+    assert.ok(!HANDLES_KEYS.test(sources[f]), `${f} handles no key: its buttons take Enter and Space from the browser`);
+    assert.ok(!(f in KEY_FILES) && !(f in ALLOWED), `${f} is not mapped: it has no key of its own to describe`);
+  }
+  const made = { ...sources, 'components/MonthlyTrade.tsx': `${sources['components/MonthlyTrade.tsx']}\nconst x = <div onKeyDown={() => 1} />;` };
+  assert.deepEqual(unmapped(made), ['components/MonthlyTrade.tsx']);
+});
+
 test('the "?" key is not handled anywhere, and no entry lists it', () => {
   for (const [f, src] of Object.entries(sources)) assert.ok(!/\bkey\s*[!=]==\s*'\?'/.test(src), `${f} does not compare the "?" key`);
   for (const e of entries) assert.ok(!e.keys.includes('?'), `${e.id} does not list "?"`);

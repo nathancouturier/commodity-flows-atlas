@@ -1,0 +1,34 @@
+{
+ "about": "The sentences of the Census Bureau's pages that the registry entry census-trade-monthly quotes, with their addresses and the dates read; the test compares them with the registry text and, when SAVED_PAGES names the folders that hold the copies of the pages saved outside the repository, with the pages.",
+ "citation": {
+  "url": "https://www.census.gov/about/policies/citation.html",
+  "revised": "24 February 2026",
+  "read": "1 December 2026",
+  "sentences": [
+   "Data users who create their own estimates using data from disseminated tables and other data should cite the Census Bureau as the source of the original data only.",
+   "Conclusions drawn from any analysis of these data are the sole responsibility of the performing party."
+  ]
+ },
+ "open_government": {
+  "url": "https://www.census.gov/about/policies/open-gov.html",
+  "revised": "8 July 2026",
+  "read": "1 December 2026",
+  "sentences": [
+   "The U.S. Census Bureau publishes its data as open data, meaning it is freely available for use and re-use by the public.",
+   "This includes data on a variety of topics, such as population, housing, and economic activity."
+  ]
+ },
+ "data_products": {
+  "url": "https://www.census.gov/foreign-trade/data/dataproducts.html",
+  "revised": null,
+  "read": "2 December 2026",
+  "sentences": [
+   "All international trade data products previously available via subscription are now available to the public at no cost and accessible on our site."
+  ]
+ },
+ "saved_pages": {
+  "citation": "census_citation.html",
+  "open_government": "census_open-gov.html",
+  "data_products": "ft_dataproducts.html"
+ }
+}

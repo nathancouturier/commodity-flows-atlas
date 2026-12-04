@@ -89,3 +89,83 @@ test('a source that succeeded is judged by its last check and its data, failing 
   assert.equal(HEALTH_LABEL[retry.health], 'On time');
   assert.equal(retry.retrying, true);
 });
+
+// ---- monthly sources: the table of cases that pipeline/common/staleness.py is run over too (pipeline/tests/test_update_jobs.py)
+const { monthLate, MONTH_LAG, fmtDate } = await import(`${out}?lag`);
+const lagCases = JSON.parse(fs.readFileSync(path.join(here, '../../pipeline/tests/fixtures/month_lag_cases.json'), 'utf8')).cases;
+const atNoon = (day) => Date.parse(`${day}T12:00:00Z`);
+/** The row of `key` with an entry that succeeded an hour before `now`, whose data end at `latest`. */
+const rowAtNoon = async (key, latest, judged) => {
+  const now = atNoon(judged);
+  const entry = { consecutive_failures: 0, last_success: new Date(now - 3600e3).toISOString().replace('.000Z', 'Z'), data_to: latest, state: {} };
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ updated: '2026-12-02T00:00:00Z', sources: { [key]: entry } }) });
+  return (await (await loadFresh())(now)).rows.find((r) => r.key === key);
+};
+
+test('the table of cases of the monthly kinds holds the cases that decided the lag of Eurostat, and every kind it names is a kind of the table', () => {
+  const has = (kind, latest, judged, stale) => lagCases.some((c) => c.kind === kind && c.latest === latest && c.judged === judged && c.stale === stale);
+  assert.ok(has('month-lag4', '2026-09', '2026-12-16', false));
+  assert.ok(has('month-lag4', '2026-09', '2027-01-16', false));
+  assert.ok(has('month-lag4', '2026-09', '2027-01-17', true));
+  assert.ok(has('month-lag4', '2026-10', '2027-01-18', false));
+  assert.ok(has('month-lag3', '2026-10', '2026-12-16', false));
+  assert.ok(has('month-lag3', '2026-10', '2027-01-16', false));
+  assert.ok(has('month-lag3', '2026-10', '2027-01-17', true));
+  // the lag of four months, not three, keeps this one fresh for Eurostat
+  assert.ok(has('month-lag3', '2026-09', '2026-12-17', true));
+  assert.ok(has('month-lag4', '2026-09', '2026-12-17', false));
+  for (const c of lagCases) assert.ok(c.kind in MONTH_LAG, c.kind);
+  assert.deepEqual({ ...MONTH_LAG }, { month: 2, 'month-lag3': 3, 'month-lag4': 4 });
+});
+
+test('monthLate agrees with every case of the table', () => {
+  for (const c of lagCases) assert.equal(monthLate(c.latest, atNoon(c.judged), c.kind), c.stale, `${c.kind}: latest ${c.latest}, judged ${c.judged}`);
+  // the kind is `month` (a lag of two months) when none is given
+  assert.equal(monthLate('2026-10', atNoon('2026-12-16')), true);
+  assert.equal(monthLate('2026-10', atNoon('2026-12-14')), false);
+});
+
+test('the rows of the freshness table follow the table of cases: Eurostat is late from the 17th of the fourth month, a monthly price source from the 15th of the second', async () => {
+  for (const [key, kind] of [['wb-pink', 'month'], ['customs-comext', 'month-lag4'], ['customs-census', 'month-lag3']]) {
+    const cases = lagCases.filter((c) => c.kind === kind);
+    assert.ok(cases.length >= 3, kind);
+    for (const c of cases) {
+      const r = await rowAtNoon(key, c.latest, c.judged);
+      assert.equal(r.health, c.stale ? 'stale' : 'ok', `${key}: latest ${c.latest}, judged ${c.judged}: ${r.why}`);
+    }
+  }
+  const c = lagCases.find((x) => x.kind === 'month-lag4');
+  const r = await rowAtNoon('customs-comext', c.latest, c.judged);
+  assert.deepEqual([r.sources, r.dataTo, r.retrying], [['eurostat-comext'], fmtDate(c.latest), false]);
+});
+
+// ---- the two customs sources of the annual job, before and after the monthly step has first run
+const CUSTOMS = [['customs-comext', 'eurostat-comext'], ['customs-census', 'census-trade-monthly']];
+const committed = (...parts) => JSON.parse(fs.readFileSync(path.join(here, '../..', ...parts), 'utf8'));
+
+test('a customs source with no entry in the status file has no row in the table: nothing is stale or failing that never ran', async () => {
+  for (const [key] of CUSTOMS) assert.equal(await row(key, null), undefined, key);
+});
+
+test('the publication calendar names the annual job for both customs sources before the first run: the committed job list carries them', () => {
+  const jobs = committed('data', '_status', 'changes.json').jobs;
+  const annual = jobs.find((j) => j.id === 'update-annual');
+  assert.ok(annual, 'the annual job is in the list');
+  for (const [, source] of CUSTOMS) assert.ok(annual.sources.includes(source), `${source} is read by the annual job`);
+  for (const j of jobs) if (j.id !== 'update-annual') for (const [, source] of CUSTOMS) assert.ok(!j.sources.includes(source), `${j.id} does not read ${source}`);
+  const workflow = fs.readFileSync(path.join(here, '../../.github/workflows/update-annual.yml'), 'utf8');
+  assert.match(workflow, /- name: Read the monthly customs statistics\n\s+id: monthly/, 'the step that reads the two sources is in the workflow the list is made from');
+});
+
+test('after the monthly step has run, each customs source has a row that names its source, ends at its latest month and is on time or stale by the table of cases', async () => {
+  for (const [key, source] of CUSTOMS) {
+    const r = await rowAtNoon(key, '2026-09', '2026-12-16');
+    assert.deepEqual([r.sources, r.dataTo, r.retrying], [[source], fmtDate('2026-09'), false], key);
+    assert.ok(['ok', 'stale'].includes(r.health), `${key}: ${r.health}`);
+  }
+  // a first run that fails is retrying (the alert threshold of a monthly source is two runs), and the second failure is failing
+  for (const [key] of CUSTOMS) {
+    assert.equal((await row(key, failed(1, { alert_after: 2 }))).health, 'retrying', key);
+    assert.equal((await row(key, failed(2, { alert_after: 2 }))).health, 'failing', key);
+  }
+});

@@ -903,6 +903,46 @@ GROUPS.push([
       });
     }
     say('page:source', 'opened the page of a commodity, a country, a route, a chokepoint and a vessel class; counted the source lines and those that name a year (the full check of every page is web/scripts/check-provenance.mjs)', res, Object.values(res).every((r) => r.sourceLines > 0 && r.withAYear > 0));
+    // the two monthly blocks: a lane that two countries declare, a commodity page with its fold, and a country's name
+    const BLOCK = 'aside.detail-panel.open section.section:has(h3.section-title:has-text("Latest months"))';
+    const blockOf = async (hash) => {
+      await go(s, hash, 7000);
+      await s.p.waitForSelector(BLOCK, { timeout: 30000 }).catch(() => null);
+      await s.p.waitForTimeout(1500);
+    };
+    await blockOf('#sel=lane:coal:USA-DEU');
+    const blk = () => s.p.locator(BLOCK).first();
+    const lane = (await blk().count())
+      ? await blk().evaluate((b) => ({ chart: b.querySelector('[role=img]')?.getAttribute('aria-label') ?? null, cells: [...b.querySelectorAll('.mt-k')].map((e) => e.textContent.trim()), buttons: [...b.querySelectorAll('button.mt-name')].map((e) => e.textContent.trim()) }))
+      : null;
+    say('page:monthly-lane', 'opened the page of a lane that its importer and its exporter both declare; read the chart, the labels of the cells and the names of the reporters', lane, !!lane && /^Monthly .* declared by .* and by /.test(lane.chart ?? '') && lane.cells.includes('Last 12 months') && lane.cells.includes('Change') && lane.cells.some((c) => /, same source$/.test(c)) && lane.buttons.length === 2);
+    // the header of the table carries, for a screen reader, the month the twelve months end in: "Last 12 months to Sep 2026"
+    const LAST12_HEAD = /^Last 12 months to (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d$/;
+    await blockOf('#sel=commodity:thermal-coal');
+    const fold = s.p.locator(`${BLOCK} button.sec-fold-btn`);
+    const closed0 = await fold.getAttribute('aria-expanded');
+    await fold.click();
+    await s.p.waitForTimeout(500);
+    const tbl = await blk().evaluate((b) => {
+      const t = b.querySelector('[role=table]');
+      const chips = [...b.querySelectorAll('[role=group][aria-label=Reporter] button.chip')].map((e) => e.textContent.trim() + ':' + e.getAttribute('aria-pressed'));
+      return t ? { heads: [...t.querySelectorAll('[role=columnheader]')].map((e) => e.textContent.trim()), rows: t.querySelectorAll('[role=row]').length - 1, chips, all: b.querySelector('button.act-btn')?.textContent.trim() ?? null, allInsideTable: !!t.querySelector('button.act-btn') } : null;
+    });
+    await s.p.locator(`${BLOCK} button.act-btn`).click();
+    await s.p.waitForTimeout(400);
+    const after = await blk().evaluate((b) => ({ rows: b.querySelectorAll('[role=table] [role=row]').length - 1, label: b.querySelector('button.act-btn')?.textContent.trim() }));
+    say('page:monthly-table', 'opened the page of thermal coal; read the fold before and after opening it, the columns, the rows, the chips and the Show all button; pressed Show all', { foldBefore: closed0, ...tbl, afterShowAll: after }, closed0 === 'false' && !!tbl && tbl.heads.some((h) => LAST12_HEAD.test(h)) && tbl.heads.includes('Change') && tbl.rows === 10 && tbl.chips.length > 1 && tbl.chips.filter((c) => /:true$/.test(c)).length === 1 && /^Show all \(\d+\)$/.test(tbl.all ?? '') && !tbl.allInsideTable && after.rows > 10 && after.label === 'Show fewer');
+    const nm = s.p.locator(`${BLOCK} button.mt-pb`).first();
+    const who = (await nm.textContent()).trim();
+    await nm.click();
+    await s.p.waitForTimeout(1500);
+    const opened = await hashOf(s.p);
+    const title = await s.p.locator('aside.detail-panel.open .detail-title').first().textContent().catch(() => null);
+    await s.p.goBack();
+    await s.p.waitForTimeout(1500);
+    const back = await hashOf(s.p);
+    const foldBack = await s.p.locator(`${BLOCK} button.sec-fold-btn`).getAttribute('aria-expanded').catch(() => null);
+    say('page:monthly-country', 'pressed the name of a partner in the table; read the page that opened; pressed Back', { partner: who, opened, title: (title ?? '').trim(), back, foldAfterBack: foldBack }, /sel=country:/.test(opened) && (title ?? '').trim() === who && /sel=commodity:thermal-coal/.test(back) && foldBack === 'false');
     await s.ctx.close();
   },
 ]);

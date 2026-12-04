@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-03, after the fourteenth release of audit fixes_
+_Last updated: 2026-12-04, after the fifteenth release of the latest months of trade_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -18,9 +18,939 @@ reviewer and corrected before it is released. This file is updated at each relea
 | 3 | Wrong figures per commodity (gas, LNG, copper, precious metals, lithium, nickel, steel, fertilisers, cocoa) | corrections done, released on 23 November; the points that needed a new source (LPG from the United States to Mexico, tin ores from Myanmar, the steel and LNG cross-checks, metallurgical coal by pair of countries) in the seventh release, on 25 November. Left: the lanes and route shares of metallurgical coal, thermal coal by destination |
 | 4 | Data already downloaded and unused | done, released on 23 November in the third and fourth releases. Left: cocoa and coffee product tables (the customs groups exist now), proved oil and gas reserves and refining capacity (not in the EIA file on disk), metals history before 2024 |
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
-| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history |
+| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026) |
+
+## Fifteenth release (4 December 2026): what changed
+
+Four points of the audit, which ask for one thing: M-078 (every flow of the atlas is a customs figure of 2024, and nothing
+shows 2025 or the disruptions of 2026 that the atlas itself announces), M-079 (energy: no flow of 2025 or 2026, while the
+importers' own monthly statistics could fill the gap), M-080 (metals: trade stops at 2024, and the bauxite and cobalt of
+2025 and 2026 are described wrongly) and M-081 (agriculture: flows stop at 2024, and several large lanes changed in 2025
+without a word). None of the four is closed. This release adds a second, fresher reading of trade, month by month to the
+latest month and beside the yearly figure, for the reporters that could be read without paying (one of them with a
+free account) on terms that the atlas reads as covering it and that stay "to be confirmed", and says on every block what
+it is and what it leaves out.
+
+A design of the layer was written and read by a critic before anything was built. The critic named six points that had to
+change and fifteen more that should, and the decisions taken on the design and its critique fixed the rule of the whole
+release: a monthly figure is what one reporting country declared, never a
+reconciled flow of the world; it is shown beside the yearly CEPII BACI figure and never added to it, with its source
+line, with the publisher's own wording where the publisher asks for one, and with no download. They also fixed which
+sources were read. Three were: Eurostat's Comext database (the imports of the European Union and of its member states),
+the US Census Bureau's monthly trade files (the exports and the imports of the United States) and, for India's imports
+of five energy groups, UN Comtrade, read by hand. A fourth, the statistics of Brazil's ministry, was not read: its site
+carries a licence that forbids derivatives, and neither the page nor the licence says whether a sum of rows or a
+conversion of kilograms to tonnes is one (a question on the owner's list). The terms of the three sources read are
+"terms to be confirmed" in the registry, and none of them is offered as a file.
+
+Eleven pieces of work then built the layer, one after the other in a separate working tree, in two sequences that ran side by
+side, each read by an independent checker before the next began. The first sequence built the half that
+needs no account: the Eurostat reader with its registry text and the cache; the lane block "Latest months" for the lanes
+that end in a member state of the Union; the 41 groups the rule of the layer reads; the folded table of the commodity page;
+the monthly step of the yearly job; and the closing proof with the documents. The second built the other half: the
+Census Bureau's reader and its tables of countries and units; the first load of the exports; the imports and the lane
+that two reporters declare; the volume units of the energy exports of the United States; and India's imports from UN
+Comtrade. Eurostat was asked on 2 December 2026 (72 requests in two readings; every one was answered except a request for the
+dataset's own page, which was refused with an error 403), the Census Bureau's files on 2 and 3 December (the first
+load of the exports alone was 122 requests and 26 downloads of 3.06 GB, none refused; the import files and the export
+files read again for the volumes came after it) and UN Comtrade on 3 December (at least 32 requests, 31 of them answers
+with data, one at a time, ten seconds or more apart).
+
+The two sequences were merged with each other and with the fourteenth release as it was published. They touch the same
+files (the status table, the freshness tab of the About window, the staleness check, the digest, the updating guide and
+the methodology), and the whole suites run on the assembled state found two red tests of the unit suite (nine failures)
+and, once the simulated states of a monthly run were tried on it, a third. One was a lead of the methodology that the
+price tests read as the paragraph on units; one compared the daily prices' raw files with the data and failed where the
+raw files were older than the prices; the third, a test of the Census step, was red in the state a month with files posted
+again leaves. Three more points of the same assembled state were not tests: when the build of the monthly files failed the
+step put the monthly files back and left the new reading in the caches, so that the published data and the cache
+disagreed; a group that a later reading put outside the band of the comparison with the yearly flows, and that had no row
+in the table of exceptions, turned a test red on the commit of a scheduled job; and the Guide had no entry for the two
+blocks, while the chart that two countries declare had no text for a screen reader.
+
+The assembled state was then read by three independent reviewers on a frozen copy, each on a part: the Eurostat figures,
+the Census Bureau's and UN Comtrade's figures, and the documents with the terms of the three sources. The first two
+recomputed the figures from the publishers' own files with code of their own, and every recomputed figure equalled its
+file: all 156,726 rows of the Eurostat cache of that state (it holds more now: see the second reading) against the answers
+as received and all 32,221 monthly values of the group files against the cache; the Census Bureau's September 2026 exports
+(522 of 522 rows), imports (239 of 239) and base-year exports (1,167 of 1,167), the 431 Census series (6,941 months)
+against the cache, and India's 61 series (1,556 months) and 3,508 rows against the saved answers. What they found was
+about what the figures are called and what the page leaves out. They found ten important points and twenty-three minor
+ones.
+
+- On the Eurostat figures (three important points, seven minor): a reporter's latest month was taken from the last month
+  of the series the file wrote, not from the last month it declared, so for 40 of the 314 reporters the page named a month
+  too early and printed no sum of twelve months (Croatia's LNG was the case that showed it); the line under a table said
+  that the pairs are a share of what "CEPII BACI records" for a group, while the total is the atlas's own yearly figure
+  after its cleaning rules, which differs from the BACI total by more than 1% for 15 of the 41 groups; and the About
+  window's list of limits still said "Trade statistics are annual and are published a year or more after the fact". The
+  minor points were that each month was rounded to 0.1 kt (a group in Mt) or 0.01 kt before the page added twelve of them,
+  so that a small series carried a sum that differs from the sum of the declared months and a positive record could print
+  as zero; that the sentence on the ratio to CEPII BACI compares with the raw BACI figure of the pair while the yearly
+  figure printed beside it can be the atlas's own estimate (for one series the two differ by a factor of 4.8); that the
+  "raw" BACI figure of the comparison is the figure of an extract that leaves out pairs under 1,000 tonnes and USD 1
+  million; that the cache keeps a series only if it totals at least 1 kt over the window or is the origin of a lane, which
+  the methodology did not say (the floor was removed after the second reading, below); that "the answer holds zero for
+  every month" is true of Finland's crude oil and France's LNG only (for Germany and Poland the answer holds no record at
+  all); that no test compared the cache with an answer as received; and that the territories dropped on purpose (the
+  Canary Islands, Ceuta and Melilla, the overseas departments of France, Antarctica, Svalbard, the regions of Oceania)
+  were not named among what the series leave out.
+- On the Census Bureau's and UN Comtrade's figures (four important points, six minor): 97.7% of the quantity shown as
+  the United States' potash exports of 2024 was foreign exports, goods of foreign origin that leave the country again,
+  which the Bureau marks apart in its export files and which nothing on the page said; the widest differences from the
+  yearly figure carried no comparison at all, because the rule that picks the pairs to test looked at the BACI side only
+  (the United States' potash to Brazil, 1,589 kt declared against 43.5 kt in BACI, 36.5 times, had none, and 32 published
+  series of the United States lay outside the band with no comparison and at least 100 kt on one side); a month in which
+  the Bureau records no export, or records zero, was labelled "no figure" and removed the sum of twelve months and the
+  change from 219 of the 431 series, although the Bureau's files write explicit zeros and its own year-to-date field
+  counts an absent month as nothing (soybeans to China in October 2025 and August 2026 are such months); and the block of
+  India said "net weight of the declarations of India" while part of the weights are estimates that UN Comtrade makes and
+  flags, which nothing the visitor reads said. The minor points were that the atlas reads UN Comtrade's code for "Other
+  Asia, not elsewhere specified" as Taiwan everywhere but in the Census comparison, which matched Taiwan to nothing (corn
+  1,661 kt, soybeans 1,324, scrap 1,155 and wheat 1,065 went to it), and that India's reader dropped that code (371 kt,
+  0.92% of India's refined products); that the extract leaves out the BACI pairs under one tonne, so that a group's BACI sum
+  is up to 1.44% below the raw one; that the 2026 files name code 6862 "NAOERO" where the table says Nauru, so that the
+  table could not be rebuilt from a current file; that the list of reporter codes names codes the 2026 files no longer
+  have, and that 18 group codes of the September 2026 import file are not in the table of import codes; that the band of
+  the imports rested on exactly 10 pairs, so that groups at 1.022, 1.023 and 1.03 of BACI were listed "above the band"
+  with a reason; and that no test compared the cache with a real file of the Bureau or India's cache with the saved
+  answers.
+- On the documents and the terms (three important points, ten minor): the documents described the conversion of the
+  United States' exports of crude oil, LNG and LPG from barrels and cubic metres to tonnes, with its "Atlas estimate"
+  label, as done and shown, while nothing of it was loaded in the state read; the committed digest of the yearly job did
+  not list the two customs sources, so that the About window printed both as "By hand: No scheduled job" although the
+  yearly job reads them on the 15th; and the public repository holds Eurostat's answers by month, reporter, code and
+  partner as received (156,726 records then), which the documents did not say, while their own words say that the terms for
+  a table by partner are not settled. The minor points were that the sentence "the repository keeps the sums only,
+  never a record as received" is not true of the groups of one code, whose rows are each one record's net weight by
+  partner and month; that the credit item of the About window named Eurostat only, while UN Comtrade's attribution is
+  exactly "Source: UN Comtrade." and the India block printed another line, with an address that is the interface's;
+  that several places called a reading "a choice made without the owner, listed in PROGRESS.md" while this file held none
+  of them; that older sentences were false or incomplete (this file said no key is needed, the README's row for the yearly
+  job omitted the new step, the freshness lead-in named the annual statistics only); that one paragraph gave more than
+  it needed about the key; that tracked files named the folders and roles of the work that built them; that "about 46 days
+  after the reference month" is said of Eurostat's news release and not of the dataset, and the Austrian sentence was
+  quoted without its parenthesis; that timeless statements were true of the last months only; that the documents did
+  not say that a group outside the band makes the step fail its build and put the files back, nor what a new base year
+  asks of the Census and UN Comtrade readers; and that the dry run planned 60 codes where the cache held 59 (code 740312
+  has no row).
+- On the assembled state itself (six points, found by the whole suites and by simulations, told above): a Census test red
+  after a month with files posted again; the failed build that left the caches ahead of the files; the group outside the
+  band with no row; the two red tests; and the missing entry and text of the Guide.
+
+They were corrected in eight steps, each built by one implementer and read by one independent checker, and repaired when
+the checker found an important problem. Three of the eight were found not acceptable as they stood (the monthly step, the
+builder of the monthly files and the documents), for five important points in all, and were repaired. Each is told with
+what it changed.
+
+- The ports. Pengerang, whose port code in the freight engine was Penang's, carries the code of IMF PortWatch's table
+  everywhere, and São Tomé and Príncipe carries its accent in the builder's table, the country index and the map's glyph
+  file (see the corrections of older defects below). The checker found one minor point.
+- The monthly step of the yearly job. A failed build puts back the four cache files; a group outside the band no longer
+  stops the build; the tests of the monthly layer build their own starting state; the Census backlog is described (see
+  the monthly step below). The checker found it not acceptable as it stood, for two important points: five unit tests of
+  the Census step were red when the two flows of the Bureau end on different months, a state that a run stopped between
+  the flows leaves and that the job then commits; and the updating guide's advice for seeing a failed build by hand did
+  not work, since the step run on saved answers puts the caches back and prints one line. Both were repaired, with six
+  minor points: the order in which the caches go back (meta before rows) is tested, a build that raises an ordinary
+  exception is set aside like one that fails, the guide says where the names of groups outside the band are recorded,
+  the size the list of files posted again can reach is stated, a SIGINT is answered like a SIGTERM, and the tests of the
+  table of exceptions check every row of it for words that claim a cause.
+- The readers. The United States' exports are the domestic exports only, every export file was read again, and the foreign
+  exports are totalled apart in the meta of each file; the series of crude oil and LNG appear, as Atlas estimates; the
+  estimated part of India's weights is kept in a seventh column; UN Comtrade's code for "Other Asia, not elsewhere
+  specified" is read as Taiwan; the table of Census countries accepts the 2026 name for Nauru. The checker found seven
+  points, none important (among them that the potash reason typed two figures that no test tied to the meta, and that the documented
+  way to switch the volume groups off left tests red).
+- The Guide and the accessibility of the two blocks. The Guide describes them in three entries, the chart that two
+  countries declare has a hidden text for each declaration, the table's structure was repaired for a screen reader, the
+  keyboard and the focus were checked, and a group file of another shape no longer freezes the detail panel. The checker
+  found six minor points.
+- The page. One function sums a window and counts its months with a record; the lane block and the table print the
+  count; the change is given when both windows hold a month; the sentences say what each figure is; the About window and
+  the Guide were corrected (see what a visitor sees below). The checker found six minor points.
+- The builder of the monthly files. A reporter's latest month is the latest month it reported; values are kept to the
+  tonne; a pair is tested when the larger of its two sides reaches 500 kt; the Bureau's two flows share one band;
+  Taiwan is read through the one mapping of the codes; India carries the share of its estimated weights. The checker
+  found it not acceptable as it stood, for one important point: a web test of the base-year ratio was red in every state
+  and failed again on the pair of the United States' LNG to Taiwan, because it read the extract without the mapping of
+  Taiwan; it was rewritten. Seven minor points followed, among them that nothing pinned the floor at exactly 500 kt, the
+  cap by the latest month over a group's codes or the window of a bloc, and that a sentence of the methodology wrongly
+  said the Bureau's imports alone are too few to draw a band.
+- The documents. One statement of what the repository keeps of each customs source is the same in the registry, the
+  notice and the methodology; the meta file of Eurostat's cache names its source; the About freshness tab lists the monthly
+  job before its first run; the registry entry of UN Comtrade states the licence agreement and the general terms of use as
+  read on 3 December 2026; and a test fixture made of four real rows of a UN Comtrade answer was replaced by rows written
+  for the test. The checker found it not acceptable as it stood, for two important points: a new test asserted that an
+  entry of a customs source in the committed status file carries a date of success, which is false after a first run that
+  fails; and a docstring of a test of the readers called the Bureau's files "in the public domain", which the repository's
+  own rule refuses since no page read says so. Both were repaired, with six minor points (a dated sentence hid a count and
+  an ISO month from a text test, the e-mail check looked at one domain only, a test pinned a cron line, among others).
+- The join. The six pins of the text tests that the page's sentences had moved were brought to where each sentence now
+  lives; the table of the commodity page was made denser (the count of a partial sum is "7 of 12", with "months" read
+  aloud only, and nothing is printed under "none recorded"); a row whose base-year figure lies outside the band carries a
+  visible mark and the table one footnote; the comparison sentence has one form; the Guide and the methodology were brought
+  to what the page prints. The checker found four minor points and asked for no repair.
+
+The whole unit and web suites were then run on the joined tree, in both modes, and found two red tests that the targeted
+lists of checks had missed (3,565 unit tests, eight failures: six pins of the page that the join corrects, and these two).
+One was a text that the site prints and that named paths of the repository, which the rule that keeps repository paths
+out of the texts of the published data refuses; the registry's statement of what the repository keeps of Eurostat's
+answers now says the same facts without paths, and the paths are in a field the site does not print. The other compared
+the generated pairs of crude oil with the released ones and found 27 pairs into Malaysia whose port code had changed with
+the correction of Pengerang; the test now compares a port by the code it had when the pairs were released, and a new test
+shows that nothing else is forgiven. Four more things were corrected after the join: the registry, the notice and the
+methodology named one of the two places where India's figures are shown, and the commodity page shows the same sums in
+its table of India's origins (the four places now name that table, and a test ties the sentence to the title the page
+prints); the footnote of the double dagger called the base-year figure "declared" under twelve rows of converted volumes
+that are Atlas estimates (it now says neither); a web test that two corrections had each rewritten was merged by hand;
+and the script that checks the public site was itself wrong in five places (it indexed a series from its reporter's first
+month instead of the file's, knew neither "Atlas estimate" nor the two significant digits of a converted volume, expected
+"Source:" where a block with two sources prints "Sources:", clicked the "Show all" of another table, and looked for the
+About window by a role it does not carry), and was corrected and completed before it was trusted. The lesson is that the
+whole suites run on every joined tree, in both modes, before a piece of work starts from it: a targeted list is a quick look,
+not the proof.
+
+The corrected state was frozen and read a second time by five independent readers, each on a part and each with code of
+its own: the Census Bureau's files; Eurostat's figures and India's; the pages in a browser; the monthly step of the
+scheduled job and the states it can leave; and the documents with the terms of the three sources. Every figure they
+recomputed equalled its file or its cache, and none found a figure printed on a page that differs from its source. They
+listed 34 points, seven of them important, 24 minor and three older than this release (the focus after a key on a button
+that the next page replaces, the tin file and the fixture of the Bureau's own records, which is a choice made without the
+owner and is listed with the others). Each was checked against the code and the files before it was decided what to do
+with it; a reader's proposal was not taken as a specification.
+
+- **The Census Bureau's files.** Held: every row of the cache for the 21 monthly export files of January 2025 to September
+  2026 equals its recomputation with the reader's own parser (none differs, none is missing, none is extra); the base year
+  taken from the year-to-date fields of the file of December 2024, domestic exports only, equals it row by row; the mark
+  of domestic or foreign has two values in the 22 files and no third; the totals of foreign exports by group equal the meta of
+  the cache; the imports of September 2026, the converted volumes, the series, the latest months and the ratios recomputed
+  with no difference; 19 lanes and 80 rows of commodity tables read in a browser at two widths with no difference. The
+  important point: the monthly block printed 0.2, 3.2 and 0.09 kt as the base-year figure under the three potash lanes that
+  leave the United States, whose yearly CEPII BACI flows are 264, 102 and 98 kt, and nothing said why. The series are the
+  domestic exports (a lane starts in the country of origin), and in 2024 the Bureau recorded 104.1 kt of domestic and
+  4,330.1 kt of foreign potash exports, 97.65% foreign; the comparison sentence exists only for a pair of at least 500 kt.
+  The minor points: the page called the crude oil factor EIA's, while it is the atlas's median of two EIA series, and the
+  converted mass was measured about 5% above the shipping weight of the Bureau's vessel rows; a table of estimates was headed
+  "2024 as declared"; the ratio of the comparison sentence printed as the file holds it ("3.2 times"); a small estimate
+  printed as "0.0012 Mt"; the file of the base year has no saved header beside it; four overseas departments of France have no
+  country of the atlas.
+- **Eurostat's figures and India's.** Held: all 314 Eurostat reporters end in the month the rule gives; 1,017 series and
+  26,951 values (in that state; the files hold 1,018 series now) equal the cache; the band of the comparison (278 pairs,
+  292 tested in that state) and the 47 series with a ratio recomputed with no difference; the atlas's extract of CEPII
+  BACI equals the full file of 2024 for every pair of at least 1,000 tonnes or a million dollars; India's cache rebuilt
+  from the saved answers (3,540 rows, 179 with an estimated weight) and its 61 series and their shares of estimated weight
+  equal; no row of UN Comtrade in the tree; 19 lanes and 13 commodity tables read in a browser at two widths with no
+  difference. The important point: the reader's floor of 1 kt was applied by reporter, partner and code, not by partner,
+  so a partner kept for one code of a group lost the rows of a small second code. The bloc's ferro-manganese from Brazil
+  lacked code 720211 (6 months, 0.656 kt over the window) and the bloc's refined copper from Russia lacked code 740319 (18
+  months, 0.825 kt), so that the page said "11 of 12 months" where the answers hold twelve; over all the pages 47 series
+  of the bloc in 12 groups were short of Eurostat's answers. The minor points: two rules were weakly pinned by tests (the
+  window of India's share of estimated weight, and a zero never written for a month with no record); the web test of the
+  comparison had a slack that meant nothing; four reporters have no record of their own in a latest month for one group
+  (the rule stays: a reporter's latest month is the latest month it reported anything); and one pair, Sweden's coal from
+  the United States (504.9 kt in 2024), was listed with no ratio, which the reader put down to the floor and which was so
+  through the rule of twelve months: its only record of November 2024 was a row of 4 kg under another code of the group,
+  which the floor had cut. With every row kept the pair has a ratio of 0.984.
+- **The pages, in a browser.** Held: all 855 lane pages at 1440 px (879 reporter rows, 2,637 cells, 879 lines of months with
+  no quantity, 65 comparison sentences, 879 source lines) and 16 commodity pages (52 tables, about 1,070 rows, 126 marks)
+  compared with the files; 1,066 chart readouts on 40 lanes; no sentence tells the visitor what to do; "none recorded" is
+  printed on declared figures only and "no figure" on estimates only; the keyboard order, the fold, the chips and Escape;
+  nothing stored in the browser; no sideways scroll at five widths; 20 lanes opened in a row with delayed files never show the
+  block of another lane. No important point, seven minor: a sum under 0.05 kt in a group in kt printed as "0.0 kt" (a tin
+  sum of 0.025 kt, beside a change of -85.7%); a tie at the last printed digit rounds down (0.0115 Mt prints 0.011; 4 of
+  about 2,600 cells); the change of two estimates printed to 0.1% ("+334.4%" beside "3.3 Mt" and "0.75 Mt"); the monthly
+  chart had a summary for assistive technology and no table of its points; a group file that fails to load left the block
+  silently absent; after Enter on a button that the next page replaces, the opened page does not take the focus (older, on
+  the published site too); and the lead of the section of the methodology named the lanes that end in the Union only.
+- **The monthly step and the states a run can leave.** Held: the step run on a scratch tree with a blocked network and
+  Eurostat's real answers through every ending it could build: the ordinary failures (a builder that fails, a validator that
+  fails, a builder that passes its time) put the tree back byte for byte (3 of 3); a stop during the reading of Eurostat or of
+  the Bureau leaves a consistent tree; of twelve states, the six that are states of next month pass the builder, the
+  validator and the guard, and the other six are states of loss; the rule of lateness compared between its Python and
+  TypeScript implementations on 20 edge cases, no difference; 54 monthly tests pass in the state of a revised base year; the
+  forgiveness that the test of the routes gives to the corrected port code covers that code and nothing else. Three important
+  points. A stop signal in the builder or in the validator left the monthly files half rebuilt while the four caches went
+  back, and the job could commit them. The step did not run the guard: six damaged states passed the builder and the
+  validator and were refused by the guard in the finish action, which then discards the whole job, the yearly sources
+  included (one of the six can come from a real answer: one member state missing from one code stays under the tenth that
+  Eurostat's reader tolerates). And both implementations called a source late from 00:00 UTC of the 15th, the day the job
+  reads at 22:17, so that the weekly check of a Monday that is a 15th (15 February and 15 March 2027) would have opened
+  "Data stale" for a source on time. The minor points: a monthly file of 3 MB passed both checks, and the reason of a failed
+  validator was the first line of its error stream, which is a standing warning.
+- **The documents and the terms.** Held: the 25 quotations of the publishers' pages are word for word; no sentence of the
+  registry, the notice, the methodology, the guides or the page says or suggests that UN Comtrade, the United Nations or the
+  owner permits the publication of India's series; Eurostat's working file equals the answers received; no real row of an
+  answer of UN Comtrade is in the tree; the built site offers no download of the monthly figures. Two important points: the
+  registry's entry for the Census Bureau's monthly files said that the United States' exports of liquefied petroleum gas are
+  converted and shown as an Atlas estimate, while they give no monthly series; and two comments in the code of the UN
+  Comtrade reader called its two limits (40 requests in a sitting, 20,000 rows in the tracked file) the owner's go, when the
+  atlas set both itself. The minor points: several places said "at most four files a run" where the limit is four files of
+  each flow; the Census entry did not say that the repository keeps a test fixture of 156 of the Bureau's own records; the
+  methodology pointed at "the previous lead" without naming it; the updating guide described the monthly step as reading
+  Eurostat only; the tracked tin file keeps more than "a few figures" (older than this release); and the line under the
+  commodity tables did not name Eurostat's dataset as the lane page's line does.
+
+What was decided is told with the corrections below. Four points were left as they are and are listed in the known limits:
+the rule of the comparison (a pair is tested when the larger of its two sides reaches 500 kt, so a pair under it carries no
+sentence however far apart its two figures are), the tie rounded down by the function that prints every figure of the site,
+the focus after a key on a button that the opened page replaces, and the estimate of the crude oil exports with the one
+density of the site.
+
+Five packages corrected what was found, each built by one implementer in a separate working tree and read by one independent
+checker; the orchestrator merged them one by one, rebuilt the generated files with their builders
+and ran the three consistency checks and the two validators before each merge. Two of the five checks were "not
+acceptable" and were repaired (the bloc's list of origins and the scheduled job, told below); the other three were "ok, with
+minor points".
+
+- **The exports of goods of foreign origin, and the factor of crude oil.** The monthly files of crude oil, direct reduced
+  iron, monoammonium phosphate and potash now carry, on the reporter of the United States' exports, the Bureau's two
+  totals of the base year to all destinations, the goods of foreign origin and the domestic exports, in thousand tonnes,
+  where the foreign exports are at least 1% of the two together (the constant `FOREIGN_SHARE` of the builder; the other 50
+  group files and the comparison file are unchanged). The series stay the domestic exports. Wherever the figures of such a
+  reporter are printed, the page says what they leave out, once: "Not counted here: the exports of goods of foreign origin
+  shipped out again, which the Census Bureau records apart. For potash they were 4.33 Mt in 2024, to all destinations,
+  against 0.10 Mt of domestic exports." The two totals go through the function that prints every flow of the site, so in the
+  unit of the file (the four files are in Mt); for crude oil both are estimates and say so ("they were an estimated 7.3 Mt
+  in 2024, to all destinations, against an estimated 200 Mt of domestic exports"); on a lane that two countries declare the
+  sentence is led by "Declared by United States:". The factor of crude oil is named for what it is: 7.33 barrels per tonne,
+  the median, over 1980 to 1999, of the ratio of two EIA series of the United States' crude oil production in barrels and in
+  tonnes (the EIA publishes no such factor, and it describes the production of those years, not the crude oil that the
+  country exports now). The method does not change: one crude oil density on the site. One measurement, made once on
+  the Bureau's file for September 2026, is stated in the methodology: 42 domestic export records of crude oil were wholly by
+  vessel, held 97.3% of the month's 122,532,558 barrels and weighed 15,460 kt over 119,262,822 barrels, 7.71 barrels per
+  tonne; the atlas's 7.33 puts the month's estimate 5.2% above the weight of those records. The checker reproduced every
+  figure with a parser of its own and found four minor points, of which the orchestrator applied three (two tests that hold
+  the reason for leaving the field out of a group, each proved with its fault; a test that asserted a premise of the tracked
+  state, which now skips when the premise is absent; two lines of whitespace put back); the fourth, that the documents said
+  "the page says" before the page did, is answered by the page below.
+- **The reader of Eurostat keeps every row of a partner the table names.** Its floor of 1 kt is gone. A floor on the partner's
+  total over the codes of its group was not chosen: the reader takes one code at a time and a refused code keeps its old
+  rows, so such a rule breaks whenever the codes of a group are not all accepted in one reading. The working file was rebuilt
+  from the answers saved on 2 December, with no request and with its read date unchanged: 248,784 rows where it had 156,726
+  (1,575,554 bytes where it had 1,106,790), its meta byte for byte the same, and a second reading is byte for byte the same
+  file. The group files and the comparison file were rebuilt: every Eurostat value equals the saved answers (0 differences on
+  1,033 series and 32,772 values in the state of that package), the series of the lanes, of the Census Bureau and of UN
+  Comtrade are unchanged, 99 series of the bloc changed, and the pair of Sweden's coal from the United States has its ratio.
+  The documents say what the reader keeps; tests fix the windows of the two shares and the rule that a month with no record
+  is never written as zero. The checker found five minor points, of which three were applied (the reader's docstring says
+  what its check on lost series counts: the series of 5 kt or more, refused when more than a tenth of them is gone (the third
+  reading and the documents' package below say that the check is made for each code on its own); a
+  helper's docstring no longer names a floor; two imports back in their order), one answered by the merge and one left (three
+  long lines of two documents).
+- **The bloc's table of origins lists an origin from 1 kt over the whole window.** With every small row kept, origins of a few
+  hundred kilograms took places among the bloc's twelve origins on a commodity page and pushed out real earlier suppliers
+  (16 groups differed from the previous lists, 32 origins in and 16 out). The builder now lists an origin for the bloc only
+  when the bloc's imports from it over the whole window, all the codes of the group together, reach 1 kt (`BLOC_MIN_KT`, an
+  assumption of the atlas); the twelve are then ranked by their last twelve months as before, and a series with fewer than
+  three months with a figure is still not written, so that an origin among the twelve with fewer than three months leaves
+  its place empty (the rank comes before that rule). The floor decides what is listed, never what is counted: every sum, the
+  comparison with the yearly flows and the lanes of the member states are unchanged. The lists equal the earlier ones in 40
+  of the 41 groups that have a bloc reporter; iron ore also lists Argentina (79.761 kt over the window, in four months), and
+  the 15 group files that changed lost 31 series of a few hundred kilograms and gained 16 against the state of the Eurostat
+  package; 464 bloc series and 14,985 values equal the saved answers. The checker found this package not acceptable, for one
+  important point: two faults that change which origins a visitor sees were caught by no test (the rule of three months
+  applied before the ranking, and a ranking without the tie broken by code). Both are now caught, each by a test written for
+  it that fails under the fault; two minor points followed (the guard refuses the package's files against its own parent,
+  which is the transition out of a state that was never published, not a state a job can reach; and a docstring).
+- **The monthly step leaves the tree it found, and judges its own files with the guard.** A step that is stopped or fails
+  now puts back the monthly files and the comparison file as well as the four cache files, on every exit that is not a
+  success, signals included; the builder writes each file whole through a temporary file, the index last. After the
+  validator the step runs the before-and-after data guard on its own folder, with the same "accept large moves" setting as
+  the finish step (one `env` line, no new step, job or cron line); a refusal is a failed build of the step, so that the
+  yearly sources of the same run are not discarded with it. A failed validator names its first error, not the standing
+  warning that it prints before it. The validator refuses a monthly file over 250,000 bytes. The two customs sources are
+  no longer called late on the 15th itself, the day the job reads them, in both the Python and the TypeScript
+  implementation, a table of cases being read by both (the day of the lateness was moved again after the third reading:
+  see below). The documents say what a stop leaves, and what a kill that cannot be answered can leave. The checker found
+  this package not acceptable, for three important points: a test pinned a comment to the size and the month count of
+  today's largest file, and would have failed at the next monthly run; a test compared the file that defines the job with
+  the last commit and failed as soon as the change was committed; and the fault "the build catches ordinary exceptions
+  only" was caught by no test. All three were repaired, with five minor points (a test of the build on its own with a stop
+  signal; a test that the put-back writes the index after its files; the documents name the three sources that a stopped
+  step leaves begun and what a kill in the builder leaves; the table of failures names the guard; an assertion that always
+  passed is deleted). The test of the Census step also needed the guard in its sandbox, which the repair and the merge
+  preview each found. The repair refused one point: the new test file takes about four minutes (53 tests with the two
+  added after the third reading), which is a known limit, with a package of the next release to bring it down.
+- **The pages.** Besides the sentence on the exports of goods of foreign origin above: a table whose figures are estimates is
+  headed "2024, same source" instead of "2024 as declared", every text of a row says "same source" and calls the figure an
+  Atlas estimate, and the accessible name of the table ends with "Atlas estimate" (the tables of the other reporters keep
+  "2024 as declared"); the ratio of the comparison sentence has two decimals, always ("0.50 times the 13.3 Mt"); a figure
+  that is not zero is never printed as zero (a sum under 0.05 kt in a group in kt keeps two significant digits: 0.025); the
+  change of two estimates is printed to two significant digits and its hover text says that it is computed before rounding;
+  both monthly charts have a table of their points for a screen reader, with a note for a month with no figure; when the file
+  of a group that the index lists cannot be loaded, the block says "The latest months could not be loaded." in a status
+  region, and a group with no file prints nothing; the source line under a commodity table is the lane block's, so that the
+  dataset is named the same way on both pages; the Guide and the methodology describe all of it. A commodity page whose
+  groups have no monthly file keeps no empty status region once the load has ended. The size of the script went up by 3 kB
+  (694 kB of its 700 kB budget when this package was built). The checker read it in a browser at three widths: the sentence
+  once on each of the 20 lane pages of the four reporters that carry the field (11 of crude oil, 2 of direct reduced iron, 4
+  of monoammonium phosphate, 3 of potash), each equal to the checker's own expectation, and none on 60 lane pages of
+  reporters without it; about thirty faults put in a copy were each caught by a named test. The verdict was "ok, with minor
+  points" (four), of which the orchestrator applied three: the empty status region above, the test of the figures in kt (it no
+  longer asks that the published files hold a group in kt, which a state of the files without one would have turned red), and
+  a comment and a message of that test reworded. The fourth was a statement of the builder's report
+  on how many lane pages carry the sentence for crude oil; the pages were right and the report wrong: the sentence is on all 11
+  crude oil lane pages that show the United States' figures.
+- **What the orchestrator corrected himself, and why.** The documents' second-reading points were corrected one by one, each
+  with a new test seen to fail on the earlier text (eight of nine; the ninth, the line under the commodity table, went to
+  the pages). The limits of the checks were raised, because the tests of the monthly customs layer rebuild their files many
+  times: with the variables a GitHub machine sets, the Python unit suite of the fourteenth release took 4 minutes 1 second
+  on GitHub and 246 seconds (217 of processor) on the machine of the work, while the preview of three merged packages took
+  1,151 seconds there on a loaded machine (923 of processor), which is about 17 to 19 minutes expected on GitHub, over the old
+  limit of 15; the suite now has 45 minutes (from 15) and the job of the checks 60 (from 25), with no new job, step or cron
+  line. The checks are run once on GitHub, on the branch of the work, before the main branch is touched, and each step's
+  duration is read there. The comment of the ceiling on a monthly file gives its measure with its day (on 4 December 2026 the
+  largest file, that of crude oil, was 27,784 bytes for 33 months), and the test of the ceiling holds the comment to that dated
+  shape and no longer asks that the ceiling be over twice the largest committed file, which a month more can cross; the test
+  that compared the job's file with the last commit was deleted (it passed by construction on a clean checkout, and another test
+  of its class holds the step's `env`).
+- **The whole suites on the state that was read.** Before the corrections the whole unit and web suites were run on the state
+  under review, in both modes: 3,572 unit tests (19 skipped) and 1,261 web tests (1,260 pass, 1 skipped), none failing, with
+  the status files unchanged, and the types clean. After the five merges, the unit files of the monthly layer were green plain
+  and with the variables a GitHub machine sets, the web files green and the types clean, and the script that checks the public
+  site, after it learnt the two new rules of the pages (the change of two estimates to two significant digits and the sentence
+  on the exports of foreign goods), passed 153 checks and failed none on its local copy. The published branch had moved (the
+  two weekly jobs of the evening of 3 December wrote their times in the status files and nothing else) and was merged into the
+  candidate. The final commit gets its own whole runs (see the checks).
+
+The corrected state was frozen once more and read a third time by four independent readers, each on a frozen copy of the
+candidate as it stood when it began, each with its own subject and each with code of its own: the data, from the
+publishers' files up; the pages in a browser; the scheduled job and the states it can leave; and the documents with the
+terms of the three sources. None found a figure printed on a page that differs from its source. They listed 27 points: four
+important, 21 minor and two older than this release (two of the points were found by two readers). Each was checked against the
+code and the files before it was decided what to do with it.
+
+- **The data.** Held: with no difference, the totals of foreign exports of the four groups that carry the field,
+  recomputed from the Bureau's file of December 2024; the 248,784 rows of Eurostat's working file on each side, read from
+  the saved answers; the 1,018 series and 32,253 values of the Eurostat group files; the lists of origins of the bloc for
+  every group that has a bloc reporter; the whole comparison file (declared sums, pairs, ratios, band); and the crude oil
+  factor and its dated measurement. Eight changes put in copies, one at a time, were each caught by a named test. No
+  important point, three minor: a test of the United States' series fails when the Census cache has no rows of the base
+  year, a state that only a change of base year made by hand can produce (about 25 tests fail and the guard refuses 93
+  changes); no document said what a person does when the guard refuses a `foreign` field that has vanished; and two faults
+  were caught only by an older class of tests (nothing to do).
+- **The scheduled job.** Held: the monthly step was stopped 119 times and killed three times; every time the tree was put
+  back as it was found, the index of the monthly files last, and the step ended with success; the Python and the
+  TypeScript implementations of the lateness of a source agreed on 2,016 generated cases. Two important points. First, a
+  build that the validator or the guard refuses records its failure in the status file, a published file, with the
+  checker's own first line, which holds the name of a script and a path under `data/`; the test that keeps repository
+  paths and code names out of every published text reads the status file too, so on the commit that held such a failure
+  the checks that precede the publication of the site would have failed, the site would not have been republished and an
+  issue "Site not republished" would have opened, until the source succeeded again (a month for the monthly sources, and
+  the weekly updates of the prices and the ports would have waited with it). The reader showed it on a scratch repository,
+  and the orchestrator found that it is older than this release and wider: every job records the raw text of its failures,
+  and the committed status file held one for CEPII BACI that passes only because its words are not on the list. Second,
+  the two customs sources were called late from 00:00 UTC of the 16th, while the job that reads them starts at 22:17 UTC
+  on the 15th and publishes after that: the page would have said "A newer month should have been published by now." of a
+  source that is being read, from midnight until the publication that follows the job (two minutes for a job that starts
+  on time and is published 1 hour 45 minutes later, hours for a job that GitHub starts late), every month for the Census
+  Bureau's files in the reader's calendar of six months and in two months of seven for Eurostat's; and a job that GitHub
+  started about fifteen hours late, less the time it takes to commit (the weekly jobs have started six to seven hours
+  late), would have made the check of a Monday that is the 16th open "Data stale" for a source on time. Six minor points:
+  the sentence of the documents on that Monday left out the time the job takes to commit; the guard of the step compares
+  with the last commit, so that a difference the yearly step has left in the monthly files is blamed on the monthly
+  reading (two alarms open, nothing is lost that was not lost already); a stop in the milliseconds between the record that
+  the two sources answered and the record of the build leaves the status file saying the new month while the files are put
+  back; two faults were caught by no test (a temporary file of a killed run taken for a monthly file, and the ceiling of a
+  monthly file counted in characters instead of bytes); a crash of the guard is recorded by the first line of its error
+  output, which is a place in the code, and a command ended alone by a signal by its negative exit code as it is; and the
+  documents did not say what a person does the day a monthly file reaches the ceiling.
+- **The documents.** About a hundred sentences were checked against the pages, the files and the code (14 figures
+  recomputed). Held: the registry and the table generated from it; the licence test; the three entries "terms to be
+  confirmed" with their terms; the sentence on the foreign exports, word for word, on the pages of potash and crude oil
+  and in both commodity tables; the header "2024, same source"; the two-decimal ratio; the lists of the bloc on 41 groups;
+  the rules of lateness in the documents, the Python module, the page's module and the table of cases. Two important
+  points, both false sentences of `METHODOLOGY.md`: the series check of Eurostat's reader was said as refusing an answer
+  with "fewer series than the cache holds", where the code refuses only an answer that has lost more than a tenth of the
+  series of 5 kt or more (a smaller series that is gone is not noticed, and 70.6% of the series of the working file on 3
+  December 2026 are smaller); and the paragraph on domestic and foreign exports said that the two totals "say why" a lane
+  of the group lies far under the yearly CEPII BACI flow, a cause that the atlas does not establish. Eight minor points:
+  the bullet "What the layer is" named the Union alone and said "never an estimate"; the rule of the bloc's list was
+  worded twice and not at all in the Guide; two sentences called the crude oil factor "EIA's own ratio" (it is the atlas's
+  median of two EIA series); a docstring and a sentence spoke of a floor of the reader that no published state had; the
+  row of the monthly job in `docs/UPDATING.md` named Eurostat alone; the failure text, as above; the commit messages that
+  say "now" and "no longer"; and the figure "about a ninth" of the ceiling, a typed figure with no test.
+- **The pages, in a browser.** The reader worked at 1440, 390 and 360 px, on the frozen copy of the candidate against the copy
+  of the state before the corrections. It read all 847 monthly blocks of the lane pages and 37 commodity pages (157
+  snapshots: each reporter, list closed and open), recomputed about 46,000 figures from the files with its own code (no
+  difference), and compared 387 lane blocks and 1,757 table rows text for text with the state before: every difference was of a
+  kind that had been announced, none unclassified. It made the failure sentence appear in 64 runs (4 groups, lane page and
+  commodity page, 8 ways for the file to fail); a malformed field of the foreign exports (six shapes) printed no sentence and
+  left no empty element; the six lanes with no file asked for the index only; the citations were each once; nothing was stored in
+  the browser, no request left the site, and the Tab order was as before. No important point. Four minor: the header "2024, same
+  source" of a table of estimates takes three lines in its column at desktop width (the header row is 44 px high where it was
+  30; nothing is cut); the fold's title "Latest months, as declared" stands over the tables of the United States' crude oil and
+  LNG, which are Atlas estimates (the table's own label, header and notes say so); a stale comment in the code of the charts; and
+  the wording of the crude oil phrase, which needed nothing. Two older observations: the product label of a lane page and of a
+  commodity page differ ("Potash" and "Potassium chloride"), and on a phone the Legend is closed on load, as on the published
+  site.
+
+Two packages corrected what was found, each built by one implementer in a separate working tree and read by one independent
+checker; the orchestrator merged them one after the other, rebuilt the generated files with their builders and ran the three
+consistency checks and the two validators before each merge. Both checkers returned "ok, with minor points", and no repair was
+needed.
+
+- **The documents.** `METHODOLOGY.md` now says the series check of Eurostat's reader as the code has it: an answer is refused when
+  it has lost more than a tenth of the series that the cache holds for its code and that total 5 kt or more over the window
+  (two named constants of the reader), and the document says what the check does not notice, and what the before-and-after guard of
+  the data files holds on top of it. The paragraph on domestic and foreign exports states the two totals and says that the atlas
+  does not establish why a lane of the group shows a base-year figure far under the yearly CEPII BACI flow. The bullet "What the
+  layer is" names the four kinds of reporter, imports or exports, and calls a converted volume an Atlas estimate. The ranking of
+  the bloc's origins has one wording, and the rule of the three months is said where the list is. The crude oil factor is named as
+  "Volume units" names it (the atlas's median, over 1980 to 1999, of the ratio of two EIA series of the United States' crude oil
+  production, in barrels and in tonnes) in the row of the check K3 and in the paragraph of the conversions, and the LPG factor
+  likewise. The reader's floor is no longer named where it has none. The row of the monthly job in `docs/UPDATING.md` names the
+  Census Bureau's monthly files beside Eurostat's. The Guide's entry of the commodity table gained three sentences: the rule of
+  the bloc's list, the line on goods of foreign origin, and the sentence of a failed load. The checker recomputed the bloc's list
+  of all 41 group files from the cache with a function of its own (no difference), read the Guide's entry and three commodity
+  pages in a browser, and put thirteen faults of its own in a copy beside the builder's fourteen: all were caught by a named test.
+  Its four minor points: the orchestrator corrected three. Three new tests compared source text with its line breaks and
+  spaces and now compare it folded; the series check is made for each code on its own, which the two sentences, the docstring and
+  the tests now say, with a new test (two series gone from the answer for a code are refused when their whole total is in that
+  code and pass when the same total is spread over two codes; proved by making the check over every code of the cache, which
+  fails the test); and the test of the two commodity pages that asserted "Atlas conversion" on both now asserts it on a page
+  that prints a barrels-per-tonne ratio and skips when none does. The fourth, section 10 of `METHODOLOGY.md` and one sentence of
+  the LPG paragraph, which still say "the ratio of EIA's own series", is left for the next release, since the words are true and
+  go with the generated texts of the two factors.
+- **The scheduled job and the late day.** The rule against repository words in the published texts no longer reads the raw
+  error of a failed run, which the status file keeps for the person who maintains the atlas and the issue "Data update
+  failing" (the `last_error` of an entry of the sources, in that file and at that place only: the same text anywhere else
+  in the status file, or in any other data file, still fails the rule). No failure text changes. A test holds that no file
+  of the site's code, of its static page or of its build scripts names the field, so that the site never copies it. The
+  decision is the orchestrator's and is listed with the choices made without the owner. The two customs sources are on
+  time through the 15th and the 16th and late from 00:00 UTC of the 17th, of the fourth month after their latest month for
+  Eurostat and of the third for the Census Bureau, by one named margin of two days (`READ_MARGIN_DAYS`), the same in the
+  Python module of the weekly check and in the page's own code, with a test that the two are equal; the kind of the other
+  monthly series is unchanged (late after the 15th of the second month). The day is a choice made without the owner,
+  listed with the others. The 17th at 00:00 UTC is 25 hours 43 minutes after the scheduled start of the monthly job (the
+  15th at 22:17 UTC); the weekly check of a Monday that is the 16th comes 15 hours 20 minutes after it and no longer calls
+  the source late; on a Monday that is the 17th it comes 39 hours 20 minutes after it. For the page to say "A newer month
+  should have been published by now." before the job has published, the job would have to start more than 20 hours 58
+  minutes late, its limit of 285 minutes counted. The sentence of the weekly check ("should have been read by the 15th of
+  ...") and the page's sentence stay true, since the 15th is the day of the reading. The two implementations were compared
+  on a grid of 3,270 cases: no difference. The table of cases now holds 37, among them the 15th, the 16th and the 17th for
+  each kind and the next Mondays that are a 15th, a 16th and a 17th. Two tests were added (a temporary file left by a
+  killed run in the folder of the monthly files is not taken for a monthly file and is gone after a failed build; the
+  ceiling of a monthly file is in bytes, not in characters), and three passages of `docs/UPDATING.md`: the day a monthly
+  file reaches the ceiling (it is refused at every run until it is under the ceiling again; a fault of the build is
+  likelier than growth; the person raises the ceiling with the size beside it), "When the base year moves" (nothing is
+  committed before the last step, and the scheduled job never makes the state in between), and the guard, which stops a
+  build in which the field of the foreign exports of a reporter is gone, and which a person who has checked accepts by a
+  hand start with "accept large moves". The builder put eighteen faults in a copy, all caught by a named test, and ran the
+  whole unit suite (3,735 tests) and the whole web suite (1,282 tests) on a scratch repository that holds the status
+  entries of a refused build: the only failure was the label test told below. The checker read the whole diff (the
+  builder's thirteen files and no other), recorded fourteen raw failure texts of its own the two ways the jobs record them
+  (the rule passes), put each of them in twelve other places of the status file and in other data files (the rule fails
+  every time), ran the two whole suites on a state of its own made by a real refused build, put thirty-five faults in a
+  copy (the sixteen of the brief and nineteen of its own: all caught by a named test), compared the two implementations of
+  the late day with a rule written from the document's words on 68,628 cases (no difference in either language),
+  recomputed the 37 cases of the table and the four durations from the cron lines of the two workflows, and replayed the
+  step on copies (a lowered ceiling is refused at each run and the files are put back; the base-year state; a removed
+  field of the foreign exports stops the guard). Its five points: the label test (not from the package, already
+  corrected); wrong changelog lines in the builder's report (not used: the lag kinds of the two customs sources are new in
+  this release, so for a visitor nothing changed, and the day is said once, in the release's own line); gaps of the
+  builder's report that the checker filled with its own measures (nothing in the tree); the raw text of a failed run,
+  which is public in two files of the data folder: the `last_error` of the status file and the `note` of each failed line
+  of the log, `data/_status/log.jsonl` (the rule never read the log, since it reads only the `.json` and `.geojson`
+  files); the site shows neither, the log has carried that text since the first release, and no secret was found in such a
+  text; and an older wording, one second off, for the kind of the other monthly series ("late from 00:00 UTC of the 15th"
+  where the code is strictly after that instant), left for the wording of the next release.
+- **What the orchestrator corrected himself.** The whole unit suite on the merged candidate, before either package was
+  merged (3,704 tests), failed one test: the test that the label "Atlas estimate" is written once in the page code counted
+  the comments of the file too, and the page package had added two comments that name the label (neither its builder nor
+  its checker had run that test file). The test now counts the label in the code with its comments removed and still fails
+  when a second string of the code holds it (shown). The other three runs (the unit suite with the variables of a GitHub
+  machine, and the web suite in both modes: 1,279 tests, 1,278 pass, 1 skipped) were green, and the types clean. The whole
+  unit suite ran once more on the corrected candidate in a tree that holds the publishers' files on disk: 3,704 tests, no
+  failure, 19 skipped, in 1,352 seconds on the shared machine (130 skipped without those files). The test of the tie, that
+  the site never reads the raw error, was extended to the static page and the public files of the site; the test of the
+  sentence on the ceiling now reads the number where the ceiling is defined instead of a typed figure; eight faults put in
+  the tree and taken out again were all caught. A stale comment in the code of the charts, which the reader of the pages
+  found, was corrected.
+
+What was decided not to do in this release, and why, is listed in the known limits or put to the owner. The notes of the
+check K3 and the commodity pages still word the two barrels-per-tonne factors as "the ratio of EIA's series", which is
+true and short, and section 10 of `METHODOLOGY.md` likewise: they are rebuilt with the engine's texts in the next release.
+The header "2024, same source" does not fit its column at any width that leaves room for the partner's name, so it needs
+other words, which the Guide, `METHODOLOGY.md` and their tests pin. The fold's title is kept, since it names the layer for
+a whole page. The guard of the step still compares with the last commit, the stop between the two records of the step is
+not closed, and a crash is still recorded by one line of its output. No note was added under the commodity table for the
+rule of the bloc's list (a question for the owner). The commit messages that say "now" and "no longer" were left as they
+are, since a message describes a change between two commits and the commits are published as they are.
+
+### What a visitor sees
+
+- **The lane block "Latest months".** On the page of a lane whose reporter has a series, directly under the tiles, a block
+  charts what the reporting country declared in its customs statistics, month by month to its own latest month. The
+  reporter is the importing member state or the Union as a bloc (Eurostat), the United States as exporter or as importer
+  (the Census Bureau) or India as importer (UN Comtrade). A lane that one country declares has bars. A lane that two
+  declare, the United States as exporter and the importing country, has one chart with a line for the importer and a
+  dashed line for the exporter, two source lines and one notice of Eurostat's. Under the chart, three cells for each
+  reporter: the last twelve months, the base year as the same reporter declared it, and the change of the first against
+  the second. A line under the chart (under each reporter's strip on a lane of two) names the months with no quantity
+  recorded, a run of three months or more as a range with its count. Nothing is printed for a lane with no series or with
+  fewer than three months with a figure. For the United States' exports of crude oil, direct reduced iron, monoammonium
+  phosphate and potash, a sentence under the notes says what the series leave out (see the sentences below). The chart has a
+  table of its points for a screen reader. When the file of a group that the index lists cannot be loaded, the block says
+  "The latest months could not be loaded.". The block is never added to the yearly CEPII BACI figure of the lane, which the
+  page prints as before.
+- **The folded table of the commodity page.** On every commodity page whose customs groups have a monthly file, after
+  "Seaborne lanes", a fold "Latest months, as declared" (closed when the page opens) holds one table for each group,
+  headed by the group's name where the page has several groups or the group is not the page's own commodity (coal on the
+  page of thermal coal). It gives the largest partners of the reporter: a line of the last two years, the last twelve
+  months, the base year as the same reporter declared it, and the change. A group read from more than one reporter has a
+  chip for each (a member state, the Union, the United States as exporter or as importer, India). The rows run from the
+  largest sum down, rows with no month in the window after the others, and the table shows the first rows until "Show
+  all", which counts the rows. The partners are never added together: no total is printed. A table whose figures are
+  estimates is headed for what it is: its base-year column reads "2024, same source" where the tables of declared figures
+  read "2024 as declared". The table of the bloc lists an origin only when the bloc imported at least 1 kt from it over the
+  whole window read (what is counted does not change). Under the table a line says what share of the group's yearly flows
+  the table speaks for, and, for the United States' exports of the four groups above, the sentence on the goods of foreign
+  origin. The source line under a table is the one of the lane block.
+- **What each cell is.** A figure is the sum of the months of its window that have a record, and the window is the twelve
+  months that end with the reporter's own latest month. When a month of the window has no record the cell says how many
+  have one ("9 of 12 months to Sep 2026" in the lane block, "9 of 12" in the table, with "months" read aloud), so that a
+  sum of fewer months is never called a year's. A window with no month reads "none recorded", never a zero. The words "no
+  figure" stay for what is truly absent for another reason: a month of a converted volume whose density the Bureau's files
+  do not give, and a change that cannot be computed. The change is given when both windows hold at least one month and the
+  base sum is above zero, as a percentage that says in its hover text how many months each side holds; for two estimates
+  it is printed to two significant digits, worked out from the sums before they are rounded, and the hover text says so.
+  The base year is the one the same reporter declared ("same source"), never BACI's. A figure that is not zero is never
+  printed as zero: a sum under 0.05 kt in a group in kt keeps two significant digits (0.025 kt). A double dagger beside
+  the base-year figure marks a pair whose base-year figure lies outside the usual range around the CEPII BACI figure of
+  the pair; the table's footnote says so and that the atlas does not establish why; the sentence that names the BACI
+  figure is the mark's hover text and its text for a screen reader, and is printed in full on the lane page. A dagger
+  beside a partner of India marks net weights that UN Comtrade estimated in part. Below 480 px the table has no base-year
+  column, so no double dagger and no footnote; the lane page prints the sentence at every width.
+- **The sentences that say what a figure is.** The block says whether a figure was declared by a customs office or
+  estimated. The importers' and the United States' figures are declarations ("Declared by Germany"). The United States'
+  exports of crude oil and of LNG are "Atlas estimate": the Bureau gives barrels and cubic metres, and the atlas converts
+  them to tonnes at 7.33 barrels per tonne for crude oil (the note names it as the median, over 1980 to 1999, of the ratio
+  of two EIA series of the United States' crude oil production in barrels and in tonnes) and, for LNG, at the density of
+  the Bureau's own vessel rows of the month, with two significant digits. The United States' exports are called domestic
+  exports ("goods of foreign origin shipped out again are not counted"), and for the four groups in which those goods are
+  at least 1% of the Bureau's exports of the base year (crude oil, direct reduced iron, monoammonium phosphate and potash)
+  one sentence gives the two totals of that year: "Not counted here: the exports of goods of foreign origin shipped out
+  again, which the Census Bureau records apart. For potash they were 4.33 Mt in 2024, to all destinations, against 0.10 Mt
+  of domestic exports." The comparison sentence gives the ratio with two decimals ("0.50 times"). India's block says that
+  the net weights are those UN Comtrade gives for India's declarations, "declared, or estimated by UN Comtrade where it
+  says so", and gives the share of the mass that UN Comtrade estimated, for the last twelve months and for the base year
+  (for refined products from the United States 54.8% and 78.4%; from Singapore 30.8% of the base year; read by hand on 3
+  December 2026). The source line names the dataset, the latest month, the conversion and the date the source was read,
+  and begins "Source: UN Comtrade." for India. Eurostat's block carries its notice: "Eurostat is not responsible for the
+  figures as converted and summed by the atlas." The line under a table that speaks for the share of the yearly flows says
+  "Pairs whose importer is India are 16.4 % of the 1,608.5 Mt of the atlas's yearly flows for coal (all types) in 2024
+  (CEPII BACI with the atlas's corrections and estimates)" in that form, and says that the table covers no other pair.
+- **The About window.** The Sources tab names Eurostat, the US Census Bureau and UN Comtrade for the latest months of
+  trade, with the Bureau cited as the source of the original data only and the sums, the conversions and the estimates
+  the atlas's. The list of limits says that the yearly flows are customs data of 2024 and that the blocks of the latest
+  months are the monthly statistics of single reporters, about two months old when they are published. The freshness
+  tab's lead-in says that the monthly customs statistics are read every month, and the tab lists the two customs sources
+  before the monthly job has first run. The Method tab says how a sum, a count and a change are made.
+
+### The three sources
+
+- **Eurostat, Comext (imports).** Dataset DS-045409, asked by reporter, product and partner through its JSON-stat
+  interface, which needs no key. The quantity is the net mass, all modes of transport, in hundreds of kilograms, converted
+  to thousand tonnes; the partner of a record is the country of origin. The layer reads the 41 groups that have at least
+  five main lanes into a member state of the Union from outside it (steel is left out: a prefix of more than a hundred
+  codes). On 3 December 2026 it held 314 reporters (a reporter is one country or bloc for one flow of one group), 1,018
+  series and a latest month of September 2026 for every reporter. These are declarations, and they are asked for the codes
+  of each group's BACI definition; seven groups are asked at a heading where the dataset's codes were split or answer with
+  no value in the base year. Eurostat's copyright page lists among its exceptions to free reuse "Data for countries other
+  than" the Member States of the European Union and of the European Free Trade Association and the official acceding and
+  candidate countries, with the United States, Japan and China as examples; the series are declarations of member states
+  in which a non-European country is only the partner, and the atlas reads the exception as concerning those countries'
+  own statistics, which no page settles (a choice made without the owner). The reader keeps every row of a partner that
+  the table names, whatever the size of its series, and leaves out the aggregates of Eurostat's partner dimension and the
+  partners the atlas cannot name. The repository keeps Eurostat's answers as received, with the source acknowledged
+  (248,784 rows on 3 December 2026, 156,726 in the first state of the release): the owner decided this on 3 December (see
+  "Decisions of the owner"). The registry says "terms to be confirmed" and the site offers no download of these series.
+- **The US Census Bureau (exports and imports).** The Bureau's monthly files of merchandise exports and imports, one ZIP
+  for each month, which need no key. The exports are read by Schedule B code and country of destination, the imports by
+  the code of the import file and country of origin; both in net mass, converted from the unit of each ten-digit code
+  (kilograms and tonnes). Only the domestic exports are added: foreign exports are totalled apart in the meta of each
+  file, and for the four groups where they are at least 1% of the exports of the base year, on the reporter of the monthly
+  file. The window starts in January 2025; the base year, 2024, is the year-to-date field of the file of December 2024. On
+  3 December 2026 the layer held 36 reporters for 35 groups (20 of exports and 16 of imports), 470 series and a latest
+  month of September 2026. The Bureau posts files again: on 2 December 2026 the files of 2025 carried the date of 30 June
+  2026 and those of 2026 the date of 4 November 2026. The layer is read on the strength of the Bureau's statement for
+  users who create their own estimates ("should cite the Census Bureau as the source of the original data only") and of
+  its open-government page; no page of the foreign-trade section that was read names a licence for the trade files and the
+  Bureau's question-and-answer site could not be reached, so the terms stay "to be confirmed" (a choice made without the
+  owner, which stands for open question 27 as far as the monthly series go). The cache holds the atlas's own sums, never a
+  record of the Bureau and no value in dollars.
+- **UN Comtrade (India's imports, read by hand).** India's imports of crude oil, LNG, coal, LPG and refined products by
+  partner, net weight, January 2024 to August 2026, read once, by hand, on 3 December 2026 through the interface that the
+  key of a free account opens (at least 32 requests, 31 of them answers with data, one at a time, ten seconds or more
+  apart, with at most 40 in a sitting; the key is kept outside the repository and written in no file). The cache holds the
+  atlas's own sums by group, month and partner (3,540 rows on 3 December 2026, and a test fails at 20,000: that limit and
+  the 40 requests are the atlas's own, not the publisher's); the answers as received stay in a folder that git ignores.
+  Part of India's net weights are estimates that UN Comtrade makes and flags: the cache keeps those kilograms in a seventh
+  column, and the page shows the share. The layer has five reporters and 61 series, 7 of them with a share of estimated
+  weight. Nothing is scheduled: only a person reading again refreshes them. UN Comtrade's licence agreement, which the
+  owner read on 3 December 2026 and the atlas could not itself, prohibits "any copying, automated browsing or downloading,
+  redistribution, publication, or commercial exploitation" of its material "without the prior written permission of the
+  United Nations"; UN Comtrade's own policy page on use and re-dissemination says that permission is not required for a
+  free-of-charge data visualisation application and for limited amounts of data in a few tables and graphs, credited
+  "Source: UN Comtrade.". The atlas relies on that page, which is its own reading; neither the agreement nor the United
+  Nations' general terms of use grants the publication, no written permission was asked for or received, and the series
+  stay "terms to be confirmed" with no download (see the choices, item 20, and "Decisions of the owner").
+
+### The rules
+
+- **A reading by reporter, not a reconciled flow.** Each series is what one reporting country declared as its imports from
+  one origin, or as its exports to one destination. It is shown beside the yearly CEPII BACI figure and never summed with
+  it, subtracted from it or shown as a share of it: the yearly figure is BACI's reading of both sides' declarations after
+  the atlas's cleaning rules, the monthly one is one side's declaration.
+- **The window and the sum.** Twelve months that end with the reporter's own latest month, not with the end of its longest
+  series. A sum is of the months with a record; the count is shown; no zero is written for a month with no record; the
+  change needs a month on both sides. A volume that the atlas converts has "no figure" where a month lacks a density.
+- **Values to the tonne.** A file's `dec` is 3 and its unit the kilotonne, so a month is kept to the tonne and the page
+  sums the months as declared.
+- **The comparison with the yearly flows.** The base year as declared is compared with the atlas's extract of the BACI
+  figure of the same pair, before the cleaning rules, for every pair whose larger side (the extract's or the declared)
+  reaches 500 kt. The band is the 10th to the 90th percentile of the ratios of the pairs whose extract figure reaches
+  500 kt: it is a detector of changes in the data, not a test against CEPII BACI. A pair under 500 kt a year is not tested
+  and carries no comparison sentence, however far apart its two figures are. On 3 December 2026: Eurostat 279 pairs
+  (293 tested), 0.732 to 1.166; the Census Bureau's exports and imports together, one shared band, 95 pairs (157 tested for
+  the exports, 10 for the imports), 0.708 to 1.295; UN Comtrade 27 pairs, 0.984 to 1.02. A group outside the band
+  carries the reason of its row in the table of exceptions, which only adds facts and claims no cause, or the general
+  statement for its side of the band when it has no row. A pair outside the band carries a ratio, the CEPII BACI figure,
+  and "the atlas does not establish why". 84 series carry such a ratio on 3 December 2026 (47 of Eurostat, 31 of the
+  Census Bureau, 6 of India). Five groups of Eurostat lie outside the band (coke, LNG, manganese, phosphate rock, tin
+  metal), two of the Census Bureau (corn above, potash below) and two of India (coal below, LNG above).
+- **Domestic exports.** The Bureau marks each export record as domestic (grown, produced or manufactured in the United
+  States) or foreign (goods of foreign origin that leave again). A lane of the atlas starts in the country of origin, so
+  only domestic exports are added. Potash shows the difference: its 2024 base falls from 4,434.1 kt to 104.1 kt, because
+  97.65% of what the Bureau recorded as potash exports was foreign (4,330 kt against 104 kt in the file of December 2024);
+  the ratio to BACI is 0.126, below the band, and the row of the exceptions says the fact. The other groups whose foreign
+  share of 2024 exceeds 1% are monoammonium phosphate (14.03%), crude oil (3.56%) and DRI (2.85%); every other group is
+  under 0.5%. The reporter of each of these four groups carries the year's two totals, to all destinations, in thousand
+  tonnes (the field is written only from 1% of the two together, `FOREIGN_SHARE`, an assumption of the atlas), and the page
+  says them wherever the reporter's figures are printed. The page's sentence names the year and is printed whether or not
+  the block prints the base-year cell.
+- **Estimates and declarations.** The United States' crude oil and LNG are estimates of the atlas, from declared volumes
+  (crude oil at 7.33 barrels per tonne, LNG at the density of the vessel rows of the same period, with at least ten
+  vessel-only records for a code, never lent from one month to another, two significant digits). The factor of crude oil
+  is the atlas's own median, over 1980 to 1999, of the ratio of two EIA series of the United States' crude oil production
+  in barrels and in tonnes: it describes the production of those years, not the crude oil that the country exports now, and
+  the Bureau's own vessel rows would give another density. One measurement, made once on the Bureau's file for September
+  2026, puts the estimate of that month about 5% (5.2%) above the weight the Bureau records for the 42 records of crude oil
+  wholly by vessel; the method is not changed, so that the site has one crude oil density. A share of India's net
+  weights is estimated by UN Comtrade. Every other figure is declared.
+- **Revisions and lag.** The Bureau posts a file again after its annual revision; each run asks the date of every file of
+  the window and reads again the ones that changed, at most four a run for each flow, newest first; a month whose file was
+  posted again and not read again says "figures of the file read on <date>". The latest month of the site is the latest
+  that the publisher had released when the run of the 15th asked for it; the freshness table calls a source late only from
+  00:00 UTC of the 17th of the fourth month after its latest month for Eurostat and of the third for the Census Bureau
+  (the job reads on the evening of the 15th and GitHub may start it hours late, so a whole day of margin is kept: the
+  source is on time through the 15th and the 16th; a choice made without the owner, listed with the others).
+- **The bloc's table of origins.** On a commodity page the bloc's table lists at most twelve origins, ranked by their last
+  twelve months, and only those from which the bloc imported at least 1 kt over the whole window read, all the codes of the
+  group together (`BLOC_MIN_KT`, an assumption of the atlas). An origin among the twelve with fewer than three months with a
+  figure leaves its place empty: the rank comes before the rule of three months. The least total decides what is listed,
+  never what is counted. The commodity page does not say that smaller origins are left out.
+- **A test that starts from committed data asserts only what holds in every state the jobs can leave.** A later reading
+  can move a latest month, put a group outside the band, leave the two Census flows on different months or make the
+  largest monthly file a month longer; a test of the monthly layer builds its own starting state and asserts nothing that
+  holds only in the tracked one, neither the size of a file nor whether a change is committed.
+
+### The monthly step of the scheduled job
+
+- The yearly job (the 15th of each month, about 22:17 UTC, when GitHub starts it) has a step "Read the monthly customs
+  statistics" after the yearly update. It reads Eurostat's Comext for every code of the groups in scope and the Bureau's
+  files (a request for the date of each file of the window, and at most four downloads of each flow, newest first), checks
+  each answer, writes the caches and rebuilds data/freight/lanes-monthly, then runs the validator of the freight files on
+  its own monthly files and the before-and-after data guard on their folder, with the same "accept large moves" setting
+  as the finish action of the job (one line of the step's environment; no new step, job or cron line). It stops asking
+  after 30 minutes inside a limit of 40, stops a host for the run on an answer of 403 or 429, and exits with success
+  whatever happens. A message of a failed validator names its first error, not the standing warning that it prints before
+  it. The message of a failed run, which the status file keeps as `last_error` and which names scripts and files on purpose,
+  is for the person who maintains the atlas and for the issue "Data update failing": the site never copies it, and the rule
+  that keeps repository paths and code names out of the published texts does not read that one field (a choice made without the
+  owner, listed with the others); the same text anywhere else in the status file or in another data file still fails the rule.
+- When the build of the monthly files fails or raises, when the validator or the guard refuses the files, or when the step
+  is stopped by a SIGTERM or a SIGINT (also inside the builder or the validator), the monthly files, the comparison file
+  and the four cache files (the rows and the meta of Eurostat's cache and of the Bureau's) go back to their earlier bytes,
+  one file at a time, each through a temporary file and a replacement, the index of the monthly files after the files it
+  names and the meta of a cache before its rows; a later signal does nothing, so it cannot cut the put-back short. The
+  builder writes each of its files whole through a temporary file, the index last, so that a stop at any point leaves
+  every file whole. A stop in the middle of the caches leaves rows a month ahead of their meta, which the next run reads
+  again. The two sources are recorded as having answered, with the end of the data the tree holds and a mark `set_aside`;
+  only the build fails, and opens its issue at once, so that the yearly sources of the same run are not discarded with it.
+  A step stopped by the limit of its job records nothing itself: the three sources it began and did not end (the two
+  customs readings and the build) are recorded as failed by the finish action. A kill that cannot be answered (SIGKILL)
+  leaves files that are each whole; after a kill in the builder the folder can hold groups of both readings, which the
+  data checks accept and the rebuild check does not, until the next monthly run builds again. A source with a refused code
+  fails after two monthly runs. The validator refuses a monthly file over 250,000 bytes (`MAX_FILE_BYTES`, an assumption
+  of the atlas: on 4 December 2026 the largest file, that of crude oil, was 27,784 bytes for 33 months, about a ninth of
+  the ceiling). A file that reaches it is refused at every run, with the readings set aside, until a person has looked at
+  why it grew and raised the ceiling with its size beside it.
+- A group that a reading puts outside the band, or leaves without a ratio, no longer stops the build or turns a test red:
+  the comparison file gives it the general statement for its side. The status file and the log name such groups; no issue
+  opens and the digest leaves them out. A person looks at the pair ratios for a factor of 10, 100 or 1,000 and adds a row
+  when the difference is not one.
+- The data guard holds the lane series of a monthly file (each must stay, with at least as many leading months), its first
+  month and its last (which must not go back); the series of a bloc may change. The freshness table and the weekly
+  staleness check date `customs-comext` as late from 00:00 UTC of the 17th of the fourth month after its latest month and
+  `customs-census` from the 17th of the third (a margin of two days from the 15th, `READ_MARGIN_DAYS`), one table of 37
+  cases being read by the Python and the TypeScript implementations. The 17th at 00:00 UTC is 25 hours 43 minutes after
+  the scheduled start of the job; the weekly check of a Monday that is the 16th comes 15 hours 20 minutes after it and
+  does not call the source late, and the check of a Monday that is the 17th comes 39 hours 20 minutes after it. The step
+  has not run on a GitHub machine: it was tried on copies of the tree in the states a run can leave (see the checks). The
+  checks of every commit give the Python unit suite 45 minutes and their job 60.
+- The Bureau's backlog: with four downloads a flow and a Bureau that posts the files of the year again with each release
+  (observed once, in November 2026), the list of files posted again and not read again does not clear. In a model of twelve
+  runs it holds 2 to 8 months of each flow until the spring and, if the Bureau also posts the year before again in June (an
+  assumption), 12 to 17 after it. The page says "figures of the file read on <date>" for those months, which is true.
+  `MAX_DOWNLOADS` stays 4: at the speed measured on the machine of the work, four files of a flow take 11 to 17 of the 30
+  minutes.
+- To see a failed build in full by hand, a person writes the answers into the caches with the readers that do not build
+  and then runs the builder and the validator: the step run on saved answers puts the caches back and prints one line.
+
+### The Guide, the keyboard and the text equivalents
+
+- **The Guide** has three entries: the lane block, the commodity table and the country names in the two blocks. The entry of the
+  commodity table says the rule of the bloc's list (at most twelve origins, from 1 kt over the months of the file), the line
+  on goods of foreign origin and the sentence of a failed load. Tests
+  read the source files and fail when a control, a column or a cell has no entry; three deliberate faults were each caught.
+  Its sentences say what the page prints (the line of months with no quantity is under the chart on a lane of one reporter
+  and under each reporter's strip on a lane of two; the dagger is beside a partner's name and the double dagger beside the
+  base-year figure; a table of estimates is headed with the year and "same source"; the table of the chart, the sentence on
+  the goods of foreign origin and the sentence for a block that cannot load are described).
+- **Text for a screen reader.** The chart that two countries declare has one paragraph for each declaration, led by
+  "Declared by <country>:", where it had one for the pair. Both monthly charts also have a table of their points for a
+  screen reader (a caption that names the reporter and the unit, a row for each month, and a note for a month with none
+  recorded or one that is an Atlas estimate), as the yearly chart of the same page has. The table's line of
+  24 months and its header are hidden from readers, the Change cell says what it is against, and the "Show all" button is
+  outside the table.
+- **Keyboard and focus.** The keys, the focus and Escape were checked on both blocks at 1440 by 900 and at 390 by 844 with
+  touch; three faults of the table's structure were corrected with tests. After Enter on a country name and after Back
+  the focus is on the page body, as for the ranked rows of the other pages (the page-wide rule: the button that opened the
+  page unmounts; the methodology says what happens, and it is a known limit).
+- **Loading and failure.** A group file that is valid JSON of another shape is treated as no file, and no longer stops the
+  detail panel from changing page. When the file of a group that the index lists cannot be loaded (the request aborted or
+  answered with an error, a file cut short, a page of HTML), the lane page and the commodity page say "The latest months
+  could not be loaded." in a status region and leave their other sections as they are; a group the index does not list
+  makes no request and prints nothing, and a commodity page whose groups have no monthly file keeps no empty status region
+  once the load has ended.
+
+### Corrections of older defects
+
+- **Pengerang.** The port of Pengerang, Malaysia, carried Penang's code (MYPEN) in the freight engine since the lanes
+  were built. It carries MYPGG, the code of IMF PortWatch's ports table, in the engine, the lane, pair, port and zone
+  files and the infrastructure port asset, and MYPEN is Penang again. Only the code changes in the data: 27 pairs of crude
+  oil into Malaysia. A test now refuses a hand-defined port under a code of the routing network that belongs to another
+  place (50 km). The World Port Index matching moves with it: 35 doubtful matches and 17 ports without an entry (36 and 16
+  before), 52 ports without a block as before. One standing exception is named in the test: the Liza FPSOs stand under
+  the code of Georgetown, 183 km away, a stand-in.
+- **São Tomé and Príncipe.** The name carries the accent of Príncipe in the builder's table, the country index and the
+  map's glyph file (rebuilt from a system copy of the font, because the font file the byte comparison uses is not in the
+  repository), and a test keeps every corrected name equal to its entry of the index.
+- **The About window's sentence on annual statistics.** It said that trade statistics are annual and published a year or
+  more after the fact; it now says that this holds for the yearly flows and that the blocks of the latest months are
+  monthly statistics of single reporters.
+- **Texts of the documents.** A docstring called the Bureau's files "in the public domain": it now says that no licence
+  for them is stated on the pages read. The documents and tests of the monthly layer no longer name the working folders of
+  the build or hold a path outside the repository (pages saved outside it are found through one variable, and the tests
+  skip when it is unset). The key of UN Comtrade is described in one sentence: a free account is needed for a reading by
+  hand, and the key is kept outside the repository.
+- **A fixture of real rows.** A test fixture made of four real rows of a UN Comtrade answer was replaced by rows written
+  for the test, with the field names of the public interface and made-up values (no string of more than twelve characters
+  is in common with the old one).
+
+### Checks
+
+- 3,756 unit tests (2,874 at the fourteenth release) and 1,283 web tests (1,134 at the fourteenth release; 1,282 pass
+  and 1 skipped), all passing without the raw downloads and with the variables a GitHub machine sets; the unit suite
+  passes with the raw downloads too. Of the unit tests, 130 skip on the machine of the work without the raw downloads
+  and 19 with them; 134 skip in a fresh clone that holds the last commit alone, with the locked requirements alone, as
+  the checks of GitHub run: the four more are three tests that read the workflow files with a YAML reader, which the
+  requirements do not hold, and one that reads a commit of an earlier release. The script of the site stands at 695 kB
+  of its 700 kB (665 kB at the fourteenth release; the map library apart: 1,054 kB of 1,300), the styles at 183 kB of
+  220, the pages at 3,808 of 4,300 kB, the data at 39,102 of 42,400 kB. The block code is in two lazy chunks that load
+  when a lane or a commodity page opens; the smaller of the two, the shared logic, also loads with the About window,
+  which quotes one of its sentences.
+- The validators of the data (data, freight and infrastructure), the data guard (the data of this release compared with
+  the public data of 3 December 2026: 64 files differ, 54 of them new, the status files apart, which the guard does not
+  compare) and the validator of the static pages pass as they are and with the variables a GitHub machine sets: 964 data
+  files; 652 static pages, 653 addresses of the sitemap and 10,159 relative links.
+- The monthly step was tried on copies of the tree in seven states a scheduled run can leave: unchanged caches; a month
+  more, with and without the volume rows of the Bureau; a revision of a month; a revision of the base year; the imports
+  of the Bureau a month behind its exports, and the reverse; and, during the work, in a month less, which is not a state
+  a job can leave (the guard refuses it, by design). The unit tests were run in each state and left no red test; several
+  tests that had assumed the tracked state were corrected after the checks and the first simulations. The seven states
+  were tried again on the final code: in each, the build of the monthly files, the validators and the guard ended
+  without an error, and the tests that read the step, the readers, the monthly files and the documents (1,003 unit tests
+  and 255 web tests) left no red test.
+- The two blocks were tried in a browser at 1440 by 900 and 390 by 844 during the work: the work on the page recomputed
+  22 cells of eight lanes and 444 rows of 36 views of three commodity pages from the group files with code of its own,
+  no mismatch; the join recomputed 340 checks of 11 lanes and 5,206 of three commodity pages with every chip, the first
+  rows and "Show all", all agreeing, with no error in the console and no sideways scroll at 390; the checker of the
+  corrected pages read the production build at 1440, 390 and 360 px, with the sentence on the exports of foreign goods
+  once on each of the 20 lane pages that should carry it and on none of 60 lane pages that should not. On the final
+  state a script of 14 checks read the status region of the commodity page while the index of the monthly files is held,
+  when a group file fails and when a request is aborted, none failing. No screen reader, Firefox or Safari was used.
+- On the assembled state, built once and served as GitHub Pages serves it, the scripts that check a release pass on the
+  frozen copy: the four check scripts (22, 50, 25 and 29 checks, at the root address and under the path of the public
+  site); the script of what only the public site can show of the earlier releases, for 50 of its 52 checks (the two
+  others read the page that GitHub Pages answers for an address that matches nothing, which a local copy does not
+  serve); the script that checks the public site for this release, which reads the index and 12 monthly files as served
+  and recomputes with arithmetic of its own the block of 15 lane pages and the table of three commodity pages (153
+  checks, none failing), after it was corrected and completed (see the account above); the five browser suites; and the
+  browser check of sources and years (193 pages at two widths, every excused line matched). The hand run of the Guide
+  was run on the final state (60 entries, 181 lines; the Escape cases 39 of 39) and marked one line as false; the fault
+  was in its script, not in the application: the script expected the column header "Last 12 months" in the table of the
+  commodity page, where the table adds, for a screen reader, the month in which the twelve months end ("Last 12 months
+  to Sep 2026"). The script now expects the header with its month; the group of the pages was run again with it (7
+  lines, none marked as false), and a copy of the script that expects another year marked the line, as it should. This
+  change of the script was read by no reviewer.
+- 345 pages were read, one in four of each kind, none with an error or a missing value, and compared with the reading of
+  the fourteenth release: 334 read the same and 11 differ (the 11 commodity pages of the sample that have a customs
+  group in the monthly files, each by one line, the title of the closed fold "Latest months, as declared"; the two other
+  commodity pages of the sample, cobalt and silver, have no such group and read the same). A lane page is not among the
+  kinds that this reading opens: the script that checks the public site for this release reads the lane pages.
+- Three independent reviewers read the assembled state and found 33 points, ten of them important, none a figure that
+  differs from its file; the eight steps above were each read by an independent checker, who found three of the eight not
+  acceptable as they stood, for five important points in all, all repaired; the whole suites then found two red tests, and
+  a script of the checks was corrected (the account above).
+- Five more independent readers read the corrected state on a frozen copy and listed 34 points, seven of them important,
+  none a figure that differs from its file or its cache. Five packages of corrections were each read by an independent
+  checker: three were "ok, with minor points" and two were not acceptable as they stood (the bloc's table of origins, for
+  two faults that no test caught, and the monthly step, for three important points in its tests) and were repaired. The
+  checks of every commit were given 45 minutes for the Python unit suite and 60 for their job, from 15 and 25 (the account
+  above). The whole suites of the final commit are counted in the first line of these checks.
+- Four more independent readers read the corrected state on a frozen copy and listed 27 points, four of them important, none a
+  figure printed on a page that differs from its source. Two packages of corrections were each read by an independent checker
+  and were "ok, with minor points". The whole unit suite on the merged candidate found one red test (the count of the label of
+  an estimate, which counted comments), corrected before the two packages were merged, and then ran with no failure (3,704
+  tests); the scheduled job's package ran the whole unit suite (3,735 tests) and the whole web suite (1,282 tests) on a state
+  with the status entries of a refused build, with the same single failure (the account above).
+- The checks of GitHub were then rehearsed on a fresh clone with the locked requirements alone, and the Python unit
+  suite was red there: two test files written with the corrections of the monthly step read the workflow files with a
+  YAML reader, which the machine of the work has and the locked requirements do not hold, so that the two files, and a
+  third that imports one of them, did not load (95 tests were not run; the 3,656 others left no red test, and every
+  other step was green). No suite run on the machine of the work could see it. The two files now read the schedule, the
+  limit of the job and its steps as text, as the older tests of the jobs do, and one test in each compares that reading
+  with a YAML reader where a machine has one; eleven faults put into the two workflow files each turned the tests red on
+  a Python that has the locked requirements alone. A rule was added to the tests: no Python file of the pipeline imports
+  a module that neither Python, nor the pipeline, nor the locked requirements provide, unless the import stands in a
+  `try` that handles its absence; four faults each turned it red on both Pythons. Two independent checkers read the
+  correction and both found it "ok, with minor points". The first tried 13 more changes of the workflow files and found
+  none that changes what the job does and passes (a shape that the reading as text does not understand stops the tests
+  with a clear error), and asked that three comments of the tests be made exact, which was done. The second ran the
+  whole unit suite and the whole web suite in a clone that holds the last commit alone, with another time zone, another
+  locale, no home folder and no settings of git, and found one test of an earlier release that compared a day of UTC
+  with the date of the machine: it passes on GitHub, whose machines keep UTC, and fails for some hours of the day on a
+  machine set west of UTC; it now compares the two days in UTC. The whole suites and the rehearsal on a fresh clone were
+  run again on the corrected state, and are the ones counted in the first line of these checks.
+- The unpublished history was rewritten before the publication so that no commit holds the test fixture that was made of
+  four real rows of an answer of UN Comtrade; the tree of the published commit is the tree that was checked.
+- **Published on [DATE] at [TIME] UTC** ([PUBLIC CHECKS]).
 
 ## Fourteenth release (3 December 2026): what changed
 
@@ -3000,6 +3930,10 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     port, 108 mixed, 7,316 overland). Two ports up a river (Rouen, Bremen) carry a river leg.
   - Metallurgical coal by pair of countries from the exporters' own statistics (Queensland and the United
     States, 63 flows of 2024), beside the customs flows of all coal.
+  - The latest months of trade as the reporting countries declare them: 53 group files, 355 reporters and 1,549 series on 3 December 2026
+    (Eurostat Comext 314 reporters and 1,018 series, the US Census Bureau 36 and 470, UN Comtrade 5 and 61), the latest month being
+    September 2026 (August 2026 for India), a block on the lane pages and a folded table on the commodity pages, beside the yearly
+    flows and never added to them, with the comparison with the yearly figure of the pair where it lies outside the usual range.
   - A route finder for every recorded pair, and a voyage calculator on the 259 routes that are laden voyages
     (freight that covers a typed hire, time-charter equivalent of a typed freight; no rate is printed).
   - 30 chokepoint pages: the 28 passages counted by IMF PortWatch (weekly series since 2019,
@@ -3011,7 +3945,7 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     data.
   - 31 shipping companies by segment.
 - **51 commodities**: production and reserves (USGS, EIA), agriculture (USDA PSD, FAOSTAT), trade
-  and flows (CEPII BACI 2024), every country in every table, series by country and year, monthly
+  and flows (CEPII BACI 2024, and the latest months as declared), every country in every table, series by country and year, monthly
   energy series, crop balances, metals consumption estimates, 435 company entries (120 with a dated figure).
   Energy (7): Crude oil, Refined products, LNG, Natural gas, LPG, Thermal coal, Uranium.
   Metals and minerals (23): Iron ore, Metallurgical coal, Steel, Ferrous scrap, Pig iron & DRI, Copper,
@@ -3034,9 +3968,10 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
 - **Search** over every kind of page, companies included, with trade names and abbreviations; CSV
   downloads with source and licence on each row, copy link and copy citation.
 - **History**: a 2005 to 2024 timeline of flows, with events to 2026.
-- **67 registered third-party sources**: every figure shown comes from one that is free to read, and two of
+- **70 registered third-party sources**: every figure shown comes from one that is free to read, and two of
   them (the Shanghai Shipping Exchange, the USDA Agricultural Marketing Service) are only linked, with no value
-  shown; plus the atlas's own entry for its estimates and conversions.
+  shown; plus the atlas's own entry for its estimates and conversions. The three of the latest months of trade (Eurostat
+  Comext, the US Census Bureau's monthly files and UN Comtrade's monthly imports of India) keep "terms to be confirmed" and no download.
 - **A release number and release notes** in the About window, a "Report an error" button on every page, and a
   "Quality" tab that shows which blocks each commodity page holds (365 of the 448 that apply).
 - **The map**: names of 239 countries, of 68 oceans, seas, bays and gulfs and, from zoom 4.2, of the 626 point
@@ -3110,6 +4045,22 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     the port's real traffic) with the recommendation to keep both, and has not asked for a change since. Both
     stay as they are, with PortWatch's own warning under every series, and both stay listed among the choices
     to confirm.
+
+- 3 December 2026:
+  - **Eurostat.** The repository keeps Eurostat's answers of the monthly reading as received (the working file
+    `pipeline/cache/monthly_comext.csv.gz`: by month, reporter, product code and partner, in hundreds of kilograms), with the
+    source acknowledged (the registry, `NOTICE.md` and the meta file beside the cache). The alternative that was put to him,
+    keeping only the atlas's sums by group, was not chosen. His words, translated: "Eurostat: we keep it, with the source
+    mentioned." The site still offers no download of these series.
+  - **UN Comtrade's licence agreement and the United Nations' terms of use.** The atlas's own requests to the agreement's page
+    had been refused. The owner opened it, logged in with his free account, and handed over a copy of the page (seven pages,
+    saved on 3 December 2026); the registry, `NOTICE.md` and `METHODOLOGY.md` now quote it. He also saved the United Nations'
+    general terms of use (`https://www.un.org/en/about-us/terms-of-use`), which the licence agreement says apply in addition and
+    which the atlas could not read itself (the site refused its request for the robots file twice). These are readings that he
+    made possible, not a decision on what the atlas may publish: see the choice on India's monthly series.
+  - **UN Comtrade: no written permission is asked for.** Told that only an answer in writing from the United Nations Statistics
+    Division would settle whether the atlas's use needs a permission, and offered a draft of the message, the owner decided not to
+    ask. His words, translated: "we are not going to ask them."
 
 ## Choices made without the owner, to confirm
 
@@ -4075,6 +5026,390 @@ These were needed to finish the work; each is reversible.
      once, with the job's own function, and the series was rebuilt from it without its zeros. A "no" is the reader and
      its refusal in `build_prices.py`.
 
+20. Fifteenth release, each reversible:
+   - **The Eurostat exceptions.** Eurostat's copyright page lists among its exceptions to free reuse "Data for
+     countries other than" the Member States of the European Union and of the European Free Trade Association and the
+     official acceding and candidate countries, with the United States, Japan and China as examples. The series read are declarations of member states in
+     which a non-European country is only the partner, and the atlas reads the exception as concerning the statistics of
+     those countries that Eurostat holds; Austria's exception (data at the eight digits of the Combined Nomenclature, for
+     sale) is read as concerning the eight-digit codes and selling, because the atlas reads six-digit codes and sells
+     nothing. No page read settles either, and whether a table by partner as a whole may be offered as a file is not
+     settled by the page. This is the choice that two texts call "listed in PROGRESS.md": `NOTICE.md` (the Eurostat
+     bullet) and `METHODOLOGY.md` (the lead "Terms.") say "The reading of the exceptions is a choice made without the
+     owner, listed in PROGRESS.md." A "no" stops the Eurostat layer: the Eurostat reporters of the monthly files, the cache
+     and the block for lanes that end in a member state of the Union are removed, and the work that read them
+     is undone (data files and one block); the Census and UN Comtrade readings do not depend on it.
+   - **The Eurostat answers are kept as received.** The repository keeps the answers of the monthly reading by month,
+     reporter, product code and partner, in hundreds of kilograms (`pipeline/cache/monthly_comext.csv.gz`, 248,784 rows on 3
+     December 2026, 156,726 before the floor of the reader was removed), with the source acknowledged in the registry, `NOTICE.md` and the meta file beside the cache, and
+     offers no download. The owner decided this on 3 December 2026 (see "Decisions of the owner"); the choice that remains
+     is that the three places state it in one set of words, which a test holds equal, and that the working file leaves out
+     the aggregates of Eurostat's partner dimension and the partners the atlas cannot name, and keeps every row of the
+     others (see "The reader of Eurostat keeps every row of a partner the table names", below). A "no" to the wording is one statement in three places;
+     the alternative the owner was offered and did not choose, keeping only the atlas's sums by group, would replace the
+     cache's rows with those sums.
+   - **The US Census Bureau's files are read on the strength of two pages.** The Bureau's statement for users who create
+     their own estimates (citation page, revised 24 February 2026: "should cite the Census Bureau as the source of the
+     original data only") and its open-government page (revised 8 July 2026: its data is "freely available for use and
+     re-use by the public") were read on 1 December 2026. No page of the foreign-trade section that was read names a
+     licence for the trade files, and the Bureau's question-and-answer site could not be reached on that day, so the
+     registry says "terms to be confirmed" and offers no download. The atlas reads the statement as concerning estimates
+     made from the data, which its monthly sums are; the cache holds those sums and no record of a file, and no value in
+     dollars. It answers open question 27 by a page read, for the monthly series. This is the choice that two texts call
+     "listed in PROGRESS.md": `METHODOLOGY.md` (the lead of the Bureau's bullet) and `NOTICE.md` (the bullet on the
+     imports) say "This reading is a choice made without the owner, listed in PROGRESS.md." A "no" stops the Census layer:
+     the 36 Census reporters, the cache and the 470 series are removed (the work that read the exports and the imports
+     is undone); the Eurostat and UN Comtrade readings do not depend on it.
+   - **A fixture of 156 records of the Bureau's own file stays in the tests.** Two ten-digit codes cut from the file of
+     September 2026, with the Bureau's layout, concordance and country files, are kept for tests only, although the terms for
+     republishing records of the trade files are not settled. This is the choice that `NOTICE.md` (the bullet on the
+     Bureau's exports) calls "listed in PROGRESS.md": "For tests the repository also keeps a fixture of twenty synthetic
+     rows of the layout of the file, with made-up codes, countries and quantities, none of them a row of a file of the
+     Bureau, and a further fixture of 156 records of two ten-digit codes cut from the file of September 2026, with the
+     Bureau's layout, concordance and country files (the Bureau's own records, kept for tests only; the terms for
+     republishing records of the trade files are not settled, as said above: a choice made without the owner, listed in
+     PROGRESS.md)." A "no" replaces the 156 records by synthetic rows and rewrites the tests that read them.
+   - **The United States' exports are domestic exports, and every export file was read again.** The Bureau marks each export
+     record as domestic or foreign (goods of foreign origin that leave again). A lane of the atlas starts in the country of
+     origin, so only the domestic exports are added, to the sums of the months, of the base year, of the volume groups and
+     of their vessel rows; the foreign exports are totalled apart in the meta of each file, and a mark that is neither of
+     the two refuses the file. The 22 export files were read again from disk on 3 December 2026. Potash's 2024 base falls from
+     4,434.1 kt to 104.1 kt, below the band, and two lane series lose months (potash from China, 33 months before and 25
+     now; monoammonium phosphate from Australia, 17 and 15: months in which only foreign exports went to a country now have
+     no figure). A "no" adds the foreign exports back, which makes potash's exports 97.65% foreign goods again, and needs a
+     rewording of the sentence that says what the series are.
+   - **The United States' crude oil and LNG are shown as Atlas estimates, converted from a declared volume.** Crude oil at
+     7.33 barrels per tonne, the factor the commodity pages print (two decimals), which the note names for what it is, the
+     atlas's median ratio of two EIA series (see "One density for crude oil", below); LNG at the density of the Bureau's own
+     vessel rows of the period (the shipping weight divided by the quantity, over the records whose whole value went by
+     vessel, at least ten records for a ten-digit code, `MIN_VESSEL_ROWS` being an assumption of the atlas), never lent
+     from one month or file to another; labelled "Atlas estimate" with the method in the note, printed with two
+     significant digits. Two LNG months give a density a little under the 420 kg per cubic metre that the design expected
+     (417.1 in September 2025 and 410.7 in September 2026), used as the file gives them. This is the choice that
+     `METHODOLOGY.md` (the lead "Volume units.") calls "listed in PROGRESS.md": "This reading of the owner's decision on
+     estimates, for a volume converted by a density, is a choice made without the owner, listed in PROGRESS.md." (the
+     owner's decision of 22 November 2026 allows an "Atlas estimate" when no free source gives the figure; whether a density
+     taken from the Bureau's own vessel rows is such an estimate is the atlas's reading). A "no" removes the two groups from
+     the monthly files (`PUBLISHED_VOLUME_GROUPS` in `pipeline/trade/monthly_codes.py` and a run of the builder; the reader
+     keeps reading them) or changes the label to "Atlas conversion".
+   - **The United States' liquefied petroleum gas is read and not shown.** One code of the group (2711120020) has fewer than
+     ten domestic vessel rows in 18 of the 21 months, so a series would have a figure in 3 months and would say "no quantity
+     recorded" where the Bureau recorded a volume, which is false; the group stays out of the monthly files until the atlas
+     has a density it can state for every month, and the comparison file gives that reason. The base year is built. LPG's
+     groups of the importers are shown. A "no" adds the group to `PUBLISHED_VOLUME_GROUPS` and removes its reason, which the
+     tests then require, and publishes series that print "no quantity recorded" in months when the Bureau recorded a volume.
+   - **Corn from the United States to Mexico.** The Bureau's file gives about 24.9 Mt for 2024 against 7.77 Mt in CEPII BACI
+     (3.2 times), and the lane's own note says "56% below 2023". The BACI figure is not touched; the monthly block shows
+     both, and the methodology names the pair. This is the choice that `METHODOLOGY.md` (the lead "Corn from the United
+     States to Mexico.") calls "listed in PROGRESS.md": "This reading is a choice made without the owner, listed in
+     PROGRESS.md." The atlas corrected the similar pair of LPG from the United States to Mexico in the seventh release, a choice made
+     without the owner (item 12 above), and this one follows the same rule. A "no" corrects the BACI
+     figure of the corn pair by the same rule, and the group's row of the exceptions then goes.
+   - **The imports of the United States, and the lane that two reporters declare.** The import files are read by country of
+     origin, in the first quantity of general imports (`GEN_QY1`), not of imports for consumption (`CON_QY1`), an assumption
+     of the atlas. A lane that ends in the United States has one declaration, the importer's. A lane that starts in the United
+     States and ends in a country that also declares it has one chart, the importer's line solid and the exporter's dashed,
+     two source lines and one notice. The files of the two flows can stop at different months, each series ends where its own file does, and the
+     job names the older of the two latest months as the latest month of the source. Two texts call this "listed in
+     PROGRESS.md": `METHODOLOGY.md` (the lead "The imports of the United States, and the lane with two reporters.") says
+     "This reading is a choice made without the owner, listed in PROGRESS.md." and `docs/UPDATING.md` (the section on the
+     Census import files) says "The quantity read is the first quantity of general imports (`GEN_QY1`), not of imports for
+     consumption (`CON_QY1`): an assumption of the atlas, listed in PROGRESS.md for the owner." A "no" changes the field the
+     reader takes (one constant of the reader and a rebuild of the import cache from the files) or drops the imports (16
+     reporters).
+   - **India's monthly series are published although UN Comtrade's licence agreement asks for a written permission.** The
+     licence agreement (read on 3 December 2026) prohibits "any copying, automated browsing or downloading, redistribution,
+     publication, or commercial exploitation" of UN Comtrade's material "without the prior written permission of the United
+     Nations", and counts the United Nations' policies on the use of UN Comtrade as part of the agreement. UN Comtrade's
+     own policy page on use and re-dissemination says that permission is not required for a free-of-charge data
+     visualisation application and for limited amounts of data in a few tables and graphs, credited "Source: UN Comtrade.".
+     The atlas relies on that page: a chart and a short table on the lanes that end in India, the atlas's sums only, no
+     download, nothing scheduled, a reading by hand through the interface that the key of a free account opens. The United
+     Nations' general terms of use, which the licence says apply in addition, grant a permission for "personal,
+     non-commercial use, without any right to resell or redistribute them or to compile or create derivative works
+     therefrom": neither they nor the licence permit a publication, and that the policy page governs UN Comtrade's data is
+     the atlas's reading, as is the reading that the monthly series are "limited amounts" (the cache holds 3,540 rows of the
+     atlas's own sums, far under the 100,000 records the page names, and a test fails at 20,000, a limit that the atlas set
+     itself). No written permission was
+     asked for or received, and none will be (the owner's decision of 3 December 2026). The owner was told all of this on 3
+     December 2026 and did not ask for the withdrawal of the series. This is the choice that two texts call "listed in
+     PROGRESS.md": `METHODOLOGY.md` (the lead "UN Comtrade, India.") and `NOTICE.md` (the bullet on India's monthly
+     imports) say "This reading is a choice made without the owner, listed in PROGRESS.md." A "no" withdraws India's series
+     (the five India reporters and 61 series of the lane files, the table's rows of India's origins and the cache); the lane
+     files of the other two sources do not depend on them.
+   - **The few yearly figures of the tin page stay.** They were published since an earlier release from UN Comtrade's public
+     preview, credited "Source: UN Comtrade."; the same reading of the policy page covers them, with the same reservation. The
+     tracked file keeps, for each year read, China's declared total and the figures of Myanmar and of the five largest
+     origins as UN Comtrade gives them, in tonnes and US dollars; the page prints fewer, and the documents now say what the file
+     keeps. Default: kept. The owner may keep the file as it is, trim it to what the page prints, or withdraw it; a "no"
+     to the use removes the figures from the tin page.
+   - **UN Comtrade's estimated weights are kept apart and shown.** Part of India's net weights are estimates that UN Comtrade
+     makes and flags; the cache keeps those kilograms in a seventh column, the lane page prints the share of the mass that was
+     estimated (for the last twelve months and for the base year) and the table marks the partner with a dagger, with the
+     shares in its hover text and its text for a screen reader and the fact in the footnote. A "no" prints the weights as
+     UN Comtrade gives them, as declarations, which is what a reviewer found false.
+   - **UN Comtrade's code for "Other Asia, not elsewhere specified" is read as Taiwan,** as the atlas reads it everywhere
+     else (through the one mapping of the codes in `clean.py`): 32 rows, 371 kt of refined products. A "no" drops the code
+     again from India's series and from the Census comparison.
+   - **The reading of India is by hand, one request at a time.** Ten seconds or more apart, at most 40 requests in a sitting (a limit that the atlas set itself, as the 20,000 rows above),
+     the answers kept under a folder that git ignores, the key in no file, nothing scheduled; India is the only reporter of
+     this source (China has no month after December 2024 in UN Comtrade). A "no" is a scheduled reading, which the terms
+     above do not support, or a different pace.
+   - **Brazil's monthly exports are not read.** The ministry's page says its site's content is under "Creative Commons
+     Atribuição-SemDerivações 3.0 Não Adaptada"; neither that page nor the licence text read says whether a sum of rows or a
+     conversion of kilograms to tonnes is an adaptation. Default: not used. A "no" (a "yes" to the use) would add a reader
+     of Comex Stat; if the answer is "unchanged cells only", a different design (a table of Brazil's own rows, with
+     no sum and no conversion) would need its own work.
+   - **The new visible blocks.** The lane block "Latest months" directly under the tiles and the commodity page's fold
+     "Latest months, as declared" right after "Seaborne lanes", closed when the page opens, are of the kind the pages
+     already hold (a chart and a table with a source and a period); the block carries the tag `latest` and no year tag;
+     country names have no "the" in its sentences; the definition line and Eurostat's notice appear once for each block; a
+     group's name heads its table when the page has several groups or when the group is not the page's own commodity; the
+     Change column is not coloured; no sentence tells the visitor what to do; the About window has two new list items (the
+     credit "Latest months of trade", and a Method item). A "no" removes a block (one component each, with its tests, its
+     Guide entry and its methodology paragraph) or an item.
+   - **A figure beside the base year is the sum of the reporter's twelve latest months.** It is set against the same
+     reporter's own sum of the base year, never against the CEPII BACI figure. The first design printed a sum only when all
+     twelve months have a figure; the reading of the Bureau's files (zeros and absent months are months with no recorded
+     export) and the first reviewers' finding changed that: a sum is of the months that have a record, with the count in
+     visible text, no zero written, "none recorded" when the count is zero, and the change given when both windows hold at
+     least one month. For an estimate with no month in the window the cell reads "no figure", because a month of a
+     converted volume can lack a density where the Bureau gave a quantity. A "no" is the first design (a sum only for a full
+     year) or "none recorded" for an estimate too.
+   - **A reporter's latest month is the latest month it reported.** Not the last month of its longest series: the window of
+     twelve months ends there, and a reporter whose figures stop before the window shows "none recorded". A "no" returns
+     the end of the longest series, which printed a month too early for 40 of 314 reporters.
+   - **The comparison with the yearly flows.** The band (10th to 90th percentile of the ratios of the pairs whose extract
+     figure reaches 500 kt) is derived from the data it then tests and is a detector of changes, not a test against CEPII
+     BACI; a pair is tested when the larger of its two sides reaches 500 kt (the floor is the atlas's, as are `MIN_PAIRS` of
+     10 and the percentiles); the Bureau's exports and imports share one band (95 pairs) so that they are judged by the same
+     limits; a pair outside it prints its ratio and the CEPII BACI figure of the extract; a group outside it carries a row of
+     `monthly_codes.EXCEPTIONS` that only adds a fact and claims no cause, or the general statement; where Taiwan's figures
+     go the comparison reads them through the one mapping of the codes; a value that would round to zero has no `xk`; the
+     potash row says that the Bureau's file of the base year also holds foreign exports of the group, which the atlas does not
+     add and the meta of the cache gives, with no figure typed (4,330 kt foreign against 104 kt domestic, in the meta of the
+     file of December 2024); the row of refined products
+     for India's imports was removed because the group is now inside India's band. A "no" changes one rule each: the floor
+     (`PAIR_KT`), the shared band (the basis of the Bureau's two flows in the builder) or a row of the exceptions.
+   - **A group outside the band after a later reading does not stop the build.** The comparison file gives it the general
+     statement for its side of the band, with no figure and no cause; the builder prints the groups and the status file and
+     the log name them; no issue opens and the digest leaves them out. A person looks at the pair ratios for a factor of 10,
+     100 or 1,000, which would be a unit read wrong, and adds a row when it is not one. A "no" makes such a group stop the
+     build, as it did before this release, and a test red on the commit of a scheduled job.
+   - **The monthly step.** An answer of HTTP 403 or 429 to a code stops that host for the run at once; the reading stops
+     asking after 30 minutes; a run in which one code is refused is recorded as a failure of that source, the other codes
+     being written, and an issue opens after two such months; the step has no cron line of its own (it follows the yearly
+     update of the 15th); the repository's history grows by the size of the cache at each monthly rewrite (stated in
+     `docs/UPDATING.md`); the sources and the build are named `customs-comext`, `customs-census` and
+     `build-customs-monthly`; the step never reads old files again for volumes (only a hand load does); `MAX_DOWNLOADS`
+     stays 4 files of each flow a run, so that the Bureau's backlog of files posted again does not clear (see the known
+     limits). A "no" changes one rule each: the thresholds (named constants), a second cron date (which the round's rule
+     forbids), or six downloads a flow (16 to 25 minutes of the 30, which would not clear the list either).
+   - **When the build of the monthly files fails the step puts back the caches too.** The four cache files, the monthly
+     files and the comparison file go back to their earlier bytes, the meta of a cache before its rows and the index of the
+     monthly files after the files it names, also when the step is stopped by a signal (inside the builder and the validator
+     too); the two sources are recorded as having answered with the mark `set_aside`; only the build fails and opens its
+     issue. The alternative was to leave the new reading in the cache and put back the files alone, which leaves a test red
+     on a checkout until the next run. A "no" is that alternative.
+   - **The freshness tab does not print "reading set aside".** For the two customs sources, when a build failed, it shows the
+     earlier end of data and the day of the run; the words are in the status file and the log. A line in the tab (read from the
+     source's `set_aside`, with its test) is a change of the page, left to a later release. A "yes" is that line.
+   - **The data guard stays strict for a source that withdraws months.** When a reporter's series come back shorter than in
+     the last commit, or a group loses every series of one source, the guard, which the monthly step now runs on its own
+     files, refuses them: the reading is set aside and the issue "Data update failing: build-customs-monthly" opens; a person
+     starts the job by hand with the large moves accepted if the withdrawal is real. A "no" lets the guard accept a reporter
+     that lags by a few months.
+   - **The tests of the monthly layer start from a state they build themselves.** A test that starts from committed data
+     asserts only what holds in every state the scheduled jobs can leave (the two Census flows on different months, a month
+     more, a revision, a group outside the band); the tracked state alone is not the proof. A "no" lets a test assert the
+     tracked state, which went red in several places in the simulations.
+   - **The lag of four months for Eurostat and three for the Census Bureau.** The freshness table and the weekly staleness
+     check call `customs-comext` late from 00:00 UTC of the 17th of the fourth month after its latest month (kind
+     `month-lag4`) and `customs-census` from the 17th of the third (`month-lag3`), so that the 15th, the day the job reads,
+     and the day after it do not flag a healthy source as stale for a month (see "The two customs sources are late from the
+     17th", below). A "no" is one table of cases read by both implementations.
+   - **The scope of the Eurostat layer is a rule, not a list.** A group is read when at least a stated number of its main
+     lanes (`MIN_LANES`) end in a member state of the Union from outside it, which gives 41 groups on 3 December 2026; steel
+     is left out (a prefix of more than a hundred codes); seven groups are asked at a heading (barley, pig iron and rapeseed
+     oil, whose 1992 codes answer with no value in the base year; soybeans, wheat, rapeseed and refined products, whose codes
+     were split); a record of zero net mass is "no figure" (Finland for crude oil, France for LNG); a partner whose total
+     over the window is under 1 kt is not listed in the bloc's table of origins (below), and the reader keeps every row of a
+     partner the table names. The Census groups are the output of a rule
+     too (at least a stated number of main lanes that start in the United States and a code in kilograms or tonnes), so a
+     group with a code in another unit is not read; five groups with a six-digit code that has no counterpart in Schedule B
+     (cobalt, soluble coffee, rapeseed meal, sugar, superphosphates) are listed as incomplete and left out, and sorghum and
+     sulphur are read as their heading. A "no" changes the rule's constants or a heading.
+   - **The Census window starts in January 2025.** A constant of the reader, chosen after measuring the time one file takes
+     to download (one file was 108 MB, read in 68 seconds): the exports are read in sittings by hand, at least three seconds apart; two
+     `Last-Modified` dates less than 60 seconds apart are one posting; a January is judged against the January before; the
+     unit fingerprint covers the groups read. A "no" moves the window, which changes the size of the first load.
+   - **The country tables of the Census were built from the January 2025 file.** The file of December 2024 was not readable
+     from the tree when they were built; the table has 238 codes, 230 matched, and a code that names no country of the atlas
+     (an aggregate, an area, an overseas department) is counted and kept out. The 2026 name for Nauru (`NAOERO`) is accepted.
+     The table of import codes (`pipeline/cache/census_hts.csv`) was not refreshed and lacks four codes of the newest files.
+     A "no" rebuilds either table from a current file.
+   - **The words of the page.** An estimate with a partial window reads "Atlas estimate, 11 of 12 months to Sep 2026"; a run
+     of two months is "Mar 2025 to Apr 2025" with no count and a run of three or more carries "(N months)"; the table's visible
+     count is "9 of 12" and the month is in the header's hidden text and in the source line; the change is shown as a plain
+     percentage even where one window has fewer than twelve months (the counts are visible under the two sums and both are in
+     the cell's title), to two significant digits, worked out from the sums before they are rounded, for two estimates;
+     a table of estimates is headed "2024, same source" and the tables of declared figures "2024 as declared"; the ratio of
+     the comparison sentence has two decimals; a figure that is not zero is never printed as zero; when the file of a group
+     that the index lists cannot be loaded the block says "The latest months could not be loaded."; no count line is printed under "none recorded"; a row whose base-year figure lies outside the band
+     carries a double dagger and one footnote, "The base-year figure lies outside the usual range around the CEPII BACI figure
+     of the pair; the atlas does not establish why.", under every table, without the word "declared" or "estimate" (the
+     mark's own sentence says which); India's shares of estimated weight are in the dagger's title and its hidden text, and
+     in a visible line on the lane page; the table has no base-year column below 480 px (hence no double dagger and no
+     footnote), while the lane page prints the sentence at every width. A "no" changes one text each (all are in
+     `web/src/lib/monthlyTrade.ts` and the component).
+   - **The wording of the coverage sentence, of the About sentences and of "the atlas's extract".** The coverage line says
+     "Pairs whose importer is India are 16.4 % of the 1,608.5 Mt of the atlas's yearly flows for coal (all types) in 2024
+     (CEPII BACI with the atlas's corrections and estimates)", because the total is the atlas's own, not what CEPII BACI
+     records; the extract of BACI that the comparison reads leaves out pairs under 1,000 tonnes and USD 1 million of a group
+     and a year, and the page calls it "the atlas's extract"; the About list of limits types the year 2024 (a test compares it
+     with the `base` of the monthly files, so it cannot drift silently); the credit item names the three sources; the Method
+     item and the freshness lead-in say what is read monthly. A "no" changes one sentence each.
+   - **A UN Comtrade link and credit.** The source line of India's block begins "Source: UN Comtrade." and then the registry's
+     name of the entry whole ("Monthly merchandise trade of India (HS, imports by partner)"); its link is the registry's
+     address, which is the interface's, not a page of the UN Comtrade site. A "no" gives the registry a separate field for
+     the link to the site.
+   - **Reporters whose records hold a zero quantity are described by kind, not by name, in the documents,** since names go
+     stale with the next reading. A "no" is a typed list of reporters in the methodology.
+   - **The statements of what the repository keeps of each source.** One statement for each customs source, identical in the
+     registry (and its mirror), `NOTICE.md` and `METHODOLOGY.md`, without a repository path in the text the site prints (the
+     paths are in the entry's `access` field, which the site does not print); the registry's UN Comtrade entry quotes the
+     licence agreement and the general terms of use as read on 3 December 2026, gives no address for them (neither page
+     printed a date of revision, and the copy of the agreement carries no address), keeps "(terms to be confirmed)" and
+     allows no download; the UN Comtrade key is described only as the key of a free account, kept outside the repository. A
+     "no" changes the statement in three places and a test.
+   - **Where the monthly blocks show India's figures.** The commodity page's table of India's origins under "Latest months,
+     as declared" shows the same sums as the lane page, as sums of twelve months; the registry, `NOTICE.md` and
+     `METHODOLOGY.md` name that table beside "a chart and a short table on a lane page" in the atlas's reading of the policy
+     page, and a test ties the sentence to the title the page prints. A "no" withdraws the table's rows of India.
+   - **The unpublished history was rewritten so that no commit holds four real rows of a UN Comtrade answer.** A test
+     fixture made of them was replaced by rows written for the test; the publication is made from the rewritten line (the
+     tree is unchanged). A "no" cannot be undone once published.
+   - **The two limits of the reading of UN Comtrade by hand are the atlas's own.** A sitting asks at most 40 requests, the
+     retries counted (`MAX_REQUESTS` in `pipeline/trade/fetch_comtrade.py`), and the tracked cache of India's sums may hold at
+     most 20,000 rows (`MAX_CACHE_ROWS` in the same file, held by a test; the cache holds 3,540 rows on 3 December 2026).
+     Neither is a number that the publisher states for the atlas's use: UN Comtrade's page on use and re-dissemination
+     names 100,000 records as its threshold of a limited amount, and the 20,000 rows are a fifth of that that the atlas
+     chose; the 40 requests are the size of a sitting that the atlas chose. Two comments of the reader had called both limits
+     the owner's go, which was false, and a test now keeps the modules of the monthly layer from speaking for the owner. A
+     "no" (a higher limit, a lower one) is one constant each with its test; no figure changes.
+   - **The field of the exports of goods of foreign origin is written only when they reach 1 % of the Bureau's exports of the
+     group in the base year.** The reporter of the United States' exports carries `foreign` (the year's two totals, to all
+     destinations, in thousand tonnes: `b` the foreign exports, `d` the domestic ones) when `b` is at least `FOREIGN_SHARE`
+     = 0.01 of `b` + `d` (`pipeline/freight/build_lanes_monthly.py`, an assumption of the atlas; the validator holds the
+     same constant, `web/scripts/validate-freight.mjs`, and a test holds the two equal; `METHODOLOGY.md`, the paragraph on
+     domestic and foreign exports, and the registry's `use` text state it). On 3 December 2026 four groups reach it: potash
+     (97.65 %), monoammonium phosphate (14.03 %), crude oil (3.56 %) and direct reduced iron (2.85 %); every other group is
+     under 0.5 %. The page prints the sentence "Not counted here: ..." wherever the figures of such a reporter are printed,
+     and for no other. A "no" is another share (one constant in each of the two files and the tests that hold them equal,
+     the field then being written for more groups, and the validator refusing a smaller one today), or no field and no
+     sentence, which brings back lanes of potash that print 0.2 kt under yearly flows of 264 kt with nothing to say why.
+   - **One density for crude oil on the whole site, although the Bureau's vessel rows give another.** The United States'
+     crude oil exports are converted at 7.33 barrels per tonne, the factor of the atlas's table of units, which the
+     reporter's note and the methodology name for what it is: the atlas's median, over 1980 to 1999, of the ratio of two EIA
+     series of the United States' crude oil production in barrels and in tonnes (`pipeline/cache/eia_barrels_per_tonne.json`,
+     `METHODOLOGY.md`, the paragraph on volume units). The Bureau's records wholly by vessel would give a density of the
+     exports themselves, as they do for LNG, and the atlas does not use them: two of the three codes of crude oil have too
+     few such rows for a density by code, and the site has one crude oil density. One measurement, made once on the Bureau's
+     file for September 2026 and stated in the methodology as that: 42 domestic export records wholly by vessel, 97.3 % of
+     the month's barrels, 7.71 barrels per tonne; the atlas's factor puts the estimate of that month 5.2 % above their
+     weight. A "no" converts the monthly exports with the density of the vessel rows of each month, which gives no figure
+     for a month where a code lacks the rows, or accepts the factor and says the 5 % in the notes of the pages; the figures
+     of the crude oil series of the United States change in either case.
+   - **The reader of Eurostat keeps every row of a partner the table names; its floor is removed.** The floor of 1 kt applied
+     code by code left a partner kept for one code of a group without the rows of a small second code, so that 47 series of
+     the bloc were short of Eurostat's answers. A floor on the partner's total over the codes of the group was not chosen
+     (the reader takes one code at a time, and a refused code keeps its old rows). The working file grew from 156,726 rows
+     (1,106,790 bytes) to 248,784 rows (1,575,554 bytes), counted on `pipeline/cache/monthly_comext.csv.gz` itself;
+     `pipeline/cache/monthly_comext_meta.json` holds no row count, and it is
+     byte for byte the same as before. The repository's history grows by the size of the file at each monthly rewrite. A
+     "no" puts the floor back and shortens 47 series of the bloc, or chooses a floor on the partner's total (a rule that
+     breaks when the codes of a group are not all accepted in one reading).
+   - **An origin is listed in the bloc's table only from 1 kt over the whole window.** With every small row kept, origins of
+     a few hundred kilograms took places among the twelve of the table on a commodity page. The builder lists an origin
+     only when the bloc's imports from it over the whole window of the cache, all the codes of the group together, reach
+     `BLOC_MIN_KT` = 1 (`pipeline/freight/build_lanes_monthly.py`, an assumption of the atlas; `METHODOLOGY.md` states the
+     rule); the twelve are ranked by their last twelve months and an origin with fewer than three months with a figure
+     leaves its place empty. What is counted does not change: every sum, the comparison with the yearly flows and the lanes
+     hold every origin. Against the state with every row kept, 31 series of the bloc, all under 0.8 kt over the window, are no longer listed; the page does
+     not say that origins under 1 kt are left out (see the open questions). A "no" is another least total, one constant, or
+     none, which brings the crumbs back into a table of largest origins.
+   - **The monthly step judges its own files with the data guard before it keeps them, and passes the job's "accept large
+     moves" setting to it.** After the validator the step runs `web/scripts/guard-data.mjs` on `data/freight/lanes-monthly`;
+     the step's `env` carries the same `DATA_GUARD` expression as the finish step of `.github/workflows/update-annual.yml`.
+     A refusal is a failed build of the step: its files and caches go back and one failure is recorded for
+     `build-customs-monthly`, so that the yearly sources of the same run are not discarded with it (before, the finish
+     action discarded the whole job when the guard refused the monthly files). A person who ticks "accept large moves"
+     accepts every finding of the guard at once, in the step and in the finish action: the documents say that the list is to
+     be read first. A "no" takes the guard out of the step's commands (one line and its test), which brings back a refusal
+     in the finish action that discards the whole job.
+   - **A monthly file may not exceed 250,000 bytes.** `MAX_FILE_BYTES` in `web/scripts/validate-freight.mjs` (an assumption
+     of the atlas, stated where it is defined, with its measure: on 4 December 2026 the largest file, that of crude oil, was
+     27,784 bytes for 33 months, about a ninth of the ceiling; at the growth of a month the file stays under it for more
+     than twenty years); `docs/UPDATING.md` says it. A file over it is a fault of the builder and the validator refuses it,
+     which makes the step set its reading aside, at every run until a person has looked at why the file grew (a fault of the
+     build is likelier than growth) and raised the ceiling with the size beside it; `docs/UPDATING.md` says so, and a test reads the
+     number of the document from where the ceiling is defined. A "no" is another ceiling, one constant, the comment and the document.
+   - **The two customs sources are late from the 17th of the month.** The job reads on the evening of the 15th (22:17 UTC,
+     `.github/workflows/update-annual.yml`) and GitHub can start it many hours late (the weekly jobs have started six to seven
+     hours late), and the new month is on the site only after the job's commit and the publication that follows, so a whole day
+     of margin is kept after the day of the reading: `pipeline/common/staleness.py` (`READ_ON_THE_15TH`, `READ_MARGIN_DAYS`, an
+     assumption of the atlas: two days from 00:00 UTC of the 15th) and `web/src/lib/status.ts` (the same two names, a test
+     holding the two margins equal) call `customs-comext` (kind `month-lag4`) and `customs-census` (kind `month-lag3`) late from
+     00:00 UTC of the 17th of the fourth and of the third month after their latest month; a series read every week (kind `month`)
+     keeps its rule, late from the 15th. The 17th at 00:00 UTC is 25 hours 43 minutes after the scheduled start of the job, and
+     the weekly check (`.github/workflows/check-staleness.yml`, Mondays at 13:37 UTC) of a Monday that is the 16th comes 15 hours
+     20 minutes after it, so it does not call the source late, while the check of a Monday that is the 17th comes 39 hours 20
+     minutes after it (both read from the cron lines of the two workflows). For the page to say "A newer month should have been
+     published by now." before the job has published, the job would have to start more than 20 hours 58 minutes late, its limit
+     of 285 minutes counted. The first rule of this release, the 16th, made the page call the Census Bureau's row late from
+     midnight of the 16th until the publication that follows the job (two minutes for a job that starts on time, hours for one that
+     GitHub starts late), every month in the calendar of six months that tried it, and Eurostat's in two of seven.
+     Without any margin the weekly check of a Monday that is a 15th (15 February and 15 March 2027) would open "Data stale" for a
+     source on time. `docs/UPDATING.md` ("When the source is late") says it, and `pipeline/tests/test_staleness_late_day.py` and
+     `web/scripts/status-late-day.test.mjs` hold the instants, with one table of 37 cases
+     (`pipeline/tests/fixtures/month_lag_cases.json`) that both implementations read. A "no" is another margin (one constant in
+     each implementation and the table of cases): the 16th brings back the time of "should have been published" every month, and
+     the 15th the issue on the Mondays that are a 15th.
+   - **The rule of the published texts does not read the raw error of the status file.** The test that no published text names a
+     repository path or a code name (`NoRepositoryInTheTexts` in `pipeline/tests/test_final_fixes.py`, the function
+     `published_text_problems`) reads every string of every `.json` and `.geojson` file under `data/`, except the `last_error`
+     of an entry of `sources` in `data/_status/updates.json`: that key, in that file, at that place only (the same text anywhere
+     else in the status file, or in any other data file, still fails the rule). The `last_error` is the raw error of a failed
+     run: an exception's text, the first line of a checker's errors, the name of a script and the path of a file. It is for the
+     person who maintains the atlas and for the issue "Data update failing: <source>", and the site never copies it (the head
+     comment of `web/src/lib/status.ts` says so, and a test holds that no file of `web/src`, of the static page, of `web/public` or
+     of the build scripts names the field). Without this a refused build of the monthly step records the checker's own line (a
+     script name and a path under `data/`) in the committed status file, the checks that precede the publication then fail, the
+     site is not republished and an issue "Site not republished" opens until a person edits the file or the source succeeds
+     again (a month for the monthly sources, with the weekly updates waiting behind). The rule is stated in the docstring of
+     `published_text_problems` and in `docs/UPDATING.md` (where the status file is described: "The last error is the raw message of
+     the run, for the person who reads the issue"). Every job records raw
+     texts, and the committed status file already held one for CEPII BACI, a host and a path, that passed only because its words
+     are not on the rule's list. The raw text of a failed run is also the `note` of each failed line of the log
+     (`data/_status/log.jsonl`), which the rule never read because it reads `.json` and `.geojson` files only; the log has
+     carried it since the first release, the site shows neither, and no secret was found in such a text (the pipeline uses no
+     key). No failure text changes. A "no" has the rule read the field again, and then every job has to record a failure in
+     plain words instead of the checker's own line (a rewriting of each text, which has to foresee them all), or a person has to
+     edit the status file after each refused build before the site can be republished.
+   - **The sentence on the exports of goods of foreign origin prints its two totals in the file's unit.** The four files that
+     carry the field are in Mt, so the sentence reads "4.33 Mt ... 0.10 Mt" for potash, not "4,330 kt ... 104 kt": both go
+     through the function that prints every flow of the site (`foreignLine` in `web/src/lib/monthlyTrade.ts`), which prints
+     a group in one unit on every page and an estimate to two significant digits. The first design of the page had written the
+     figures in kt; the files' own unit was taken. A "no" is a sentence that converts its two figures to kt, which prints
+     two units for one group on one page.
+   - **The checks give the Python unit suite 45 minutes and their job 60.** `.github/workflows/ci.yml` (`timeout-minutes`:
+     the step of the unit suite 45, from 15; the job 60, from 25). The tests of the monthly customs layer rebuild their files
+     many times: the suite of the fourteenth release took 4 minutes 1 second on GitHub's machines, and the suite with three
+     merged packages of this release took 1,151 seconds on a loaded machine of the work, which is about 17 to 19 minutes
+     expected on GitHub, over the old limit; a limit is not the time the suite takes, but a step stopped at its limit fails
+     the checks whatever the tests would have said. No new workflow, job, step or cron line. A "no" is the earlier limits,
+     which the unit suite of this release would exceed, or a package of the next release that brings the suite down first.
+
 ## Known limits
 
 - Baltic Exchange index values are proprietary and are not shown.
@@ -4187,27 +5522,31 @@ These were needed to finish the work; each is reversible.
   metals only; a large importer with no production line is named in the note, not ranked.
 - Monthly real prices are not built (no deflator among the downloaded files); crack spreads and the soybean crush
   margin are not built (they need a conversion factor or a yield).
-- Trade flows are customs data for 2024; the 2026 disruptions appear in events, banners, monthly energy series
-  and PortWatch traffic, not in the flows.
+- Trade flows are customs data for 2024 (CEPII BACI), published a year or more after the fact. For the lanes and the commodity
+  pages that a monthly reading covers, a second reading as the reporting country declares it, month by month to its latest
+  month, is shown beside the yearly figure and never added to it: the importing member states of the European Union and the
+  Union (Eurostat Comext, 41 groups on 3 December 2026), the United States as exporter and as importer (the US Census Bureau,
+  35 groups) and India as importer of five energy groups (UN Comtrade, read by hand). Nothing is read for China, Japan, Korea,
+  Canada, Australia, Argentina, Brazil, Turkey or the exporters' own statistics other than the United States', and the 2026
+  disruptions otherwise appear in events, banners, monthly energy series and PortWatch traffic.
 - Typical ports are assumptions: 22.5% of the pair-end tonnage still uses a port with no page
   read, the largest being Japanese and South Korean coal and ore ports, products at Houston and
   Singapore, and Chinese concentrates; 0.5% uses a port whose page names a plant and not the cargo.
 - 61.2 Mt of 2024 seaborne tonnage is not routed: 40.6 Mt between a landlocked country without a sourced
   transit port and its overseas partners, 15.2 Mt with no sea route or one under 50 nm (mostly Malaysian
   refined products to Singapore), 5.5 Mt for which no page supports a port on the right coast.
-- World Port Index: 52 of the 190 ports have no block (36 doubtful matches, 16 without an entry);
+- World Port Index: 52 of the 190 ports have no block (35 doubtful matches, 17 without an entry);
   7 of the doubtful have another entry of the country nearer than the matched one (Coveñas, Amsterdam, Lagos,
   Portland, Mumbai, Ain Sokhna, Arzew) and Rotterdam is refused for distance. Four of the depths are bands of the
   key of the 2017 edition; the edition of the file is not stated. Some rows are shown as the publication gives them
   although their own figures disagree with one another (a maximum draught above the deepest depth printed plus
   the tide, at Hay Point, Santos, Seria and Ust-Luga; a beam of 68 m for a length of 210 m at Ulsan; an
   anchorage of 54 m at Tema). A sure match is the same place, not always the same extent as the atlas's asset.
-- Two port entries of the atlas disagree with the World Port Index and with IMF PortWatch about where or what
-  they are, and are left as they are in this release: Pengerang carries the code of Penang in the freight engine
-  (PortWatch's table gives MYPGG for Pengerang), which a rebuild of the lanes will correct; Ras Lanuf is drawn
-  at the position of PortWatch's port "Ras Lanuf (Al Burayqah)", about 100 km east of the World Port Index's Ras
-  Lanuf: its traffic block says so, and the asset, which no lane, route or event uses, is to be moved to Ras
-  Lanuf's own position and unpaired.
+- One port entry of the atlas disagrees with the World Port Index and with IMF PortWatch about where it is, and is left as it
+  is in this release: Ras Lanuf is drawn at the position of PortWatch's port "Ras Lanuf (Al Burayqah)", about 100 km east of
+  the World Port Index's Ras Lanuf: its traffic block says so, and the asset, which no lane, route or event uses, is to be
+  moved to Ras Lanuf's own position and unpaired. Pengerang, which carried the code of Penang in the freight engine, carries
+  MYPGG, the code of PortWatch's table, since the fifteenth release.
 - Voyage calculator: the laden distance has no year (the SeaRoute network gives none); no weather allowance and
   no commission; a number typed with a thousands comma shows the warning until its last three digits are typed; five eligible routes have no standard vessel, so the speed is the class's (an Atlas assumption)
   and the fuel is typed; a route with a status note on the Strait of Hormuz computes on its normal routing.
@@ -4271,7 +5610,7 @@ These were needed to finish the work; each is reversible.
   character. What the names cost per frame could not be measured on a loaded machine.
 - **The country index behind the names** (older than the names, seen through them): 15 of the 239 name points
   are not on the country's own land (New Zealand's name sits in the Tasman Sea); "Siachen Glacier", a shape of
-  its own in Natural Earth, is drawn as a country name; "São Tomé and Principe" lacks the accent of Príncipe.
+  its own in Natural Earth, is drawn as a country name.
 - **The first view.** A phone held sideways stays cut. A phone that was dragged, turned on its side and turned
   back stays at zoom 0.5 until "Reset view" is pressed. On a narrow screen the world can be zoomed out until it
   is shorter than the screen, and then panned until its centre is on a pole. Pinch and double tap were not
@@ -4545,6 +5884,175 @@ These were needed to finish the work; each is reversible.
   IMF's answers, the references looked at, the route notes, the vessel classes) and skip where the files are absent;
   they could be given fixtures. The site is not affected: these tests hold texts against the pages they quote.
 
+- **What the monthly layer reaches.** The importing member states of the European Union and the Union as a bloc (Eurostat
+  Comext, imports by country of origin, 41 groups, 314 reporters), the United States as exporter and as importer (the US Census
+  Bureau, 35 groups, 20 reporters of exports and 16 of imports) and India as importer of crude oil, LNG, coal, LPG and refined
+  products (UN Comtrade, 5 reporters), 1,549 series in 53 group files. Nothing is read for China (UN Comtrade has no month of
+  China after December 2024 and its customs office is not read), Japan, Korea, Canada, Australia, Argentina, Brazil (the
+  licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion) or Turkey (not a Comext
+  reporter), nor for the exporters' own statistics other than the United States'. The audit's claims on the bauxite of 2025,
+  the cobalt quotas of the Democratic Republic of the Congo and Simandou are not reproduced, no lane is marked as broken,
+  and soybeans from the United States to China and rapeseed from Canada to China stay without a note.
+- **A monthly figure is one side's declaration, not a flow of the world.** Partner coverage mirrors what a reporter declares,
+  not what moved: Eurostat's imports are by country of origin and the Census Bureau's exports by country of destination, and
+  re-exports and transshipment (Rotterdam, Singapore) behave differently for the two sides; the series of a partner can lack a
+  flow that the reporter keeps confidential, so the rows of a table can add up to less than the reporter declares, and no
+  total is printed. Eurostat's total for LNG reads 0.70 of the yearly BACI figure of the same pairs, and the atlas does not
+  establish why. Some reporters give a record and no net mass (zero for every month: Finland for crude oil and France for LNG;
+  Germany and Poland give no record of LNG at all), so their lanes have no monthly series.
+- **The band of the comparison is a detector of changes in the data, not a test against CEPII BACI.** A group or a pair
+  outside it prints "the atlas does not establish why" and no cause. On 3 December 2026 five groups of Eurostat lie outside it
+  (coke, LNG, manganese, phosphate rock, tin metal), two of the Census Bureau (corn above, potash below, whose 2024 base falls
+  from 4,434.1 kt to 104.1 kt once the foreign exports are left out) and two of India (coal, LNG). The extract of CEPII BACI
+  that the comparison reads leaves out the pairs of under 1,000 tonnes and USD 1 million of a group and a year, so the group
+  totals of the comparison are up to 1.44% below the raw sums; a pair figure of at least 500 kt is exact. The Bureau's two flows
+  share one band of 95 pairs, drawn from the groups read in a mass unit; it moves if a group enters or leaves that set (the
+  groups converted from a volume are tested against it and do not draw it; corn and potash lie outside it, named).
+- **The United States' liquefied petroleum gas is read and not shown.** One code of the group has too few vessel rows to give a
+  density in 18 of 21 months; the exports of crude oil and of LNG are shown as Atlas estimates, and two LNG months have a
+  density a little under 420 kg per cubic metre (417.1 and 410.7). Refined products, lead ore and zinc ore of the United States
+  are not read (no factor, or a code in another unit).
+- **India's series are read once, by hand, and nothing refreshes them.** January 2024 to August 2026, read on 3 December 2026
+  from UN Comtrade; the page's source line carries the read date; India is the only reporter of this source. Part of India's net
+  weights are estimates that UN Comtrade makes (for refined products from the United States 54.8% of the last twelve months and
+  78.4% of 2024); the share moves only with a reading by hand. The two limits of the reading (at most 40 requests in a sitting, and a test that
+  fails at 20,000 rows of the tracked file) are the atlas's own, not the publisher's.
+- **The terms of the three sources are "to be confirmed".** None is offered as a file, a CSV or a static page. UN Comtrade's
+  licence agreement and the United Nations' general terms of use permit no publication; that UN Comtrade's page on use and
+  re-dissemination governs, and that India's series are "limited amounts", is the atlas's reading, and only a written answer of
+  UN Comtrade would settle it (none was asked for). The Census Bureau names no licence for its trade files on any page read,
+  and its question-and-answer site could not be reached. Eurostat's reading of its exception for data of other countries is the
+  atlas's own.
+- **The atlas itself read neither the licence agreement of UN Comtrade nor the United Nations' general terms of use**: its
+  requests were refused, and a person read each page and saved it as images. Neither page prints a date of revision, and the
+  copy of the licence agreement carries no address. The quotations were read twice, by eye and by a character-recognition
+  program, and agree. The pages on UN Comtrade's subscription plans were not read.
+- **The tracked tin file keeps more than the tin page prints** (older than this release). For each year read it keeps China's
+  declared total and the figures of Myanmar and of the five largest origins, in tonnes and US dollars, as UN Comtrade's public
+  preview gives them; the page prints a few of them, and the documents now say what the file keeps. Whether to keep it as it is,
+  trim it or withdraw it is a question for the owner.
+- **The Census Bureau posts the files of the year again with each monthly release** (observed once, in November 2026), and a run
+  reads at most four files of each flow, newest first, after the files the cache lacks. If the Bureau does so with every
+  release, the list of files posted again and not read again does not clear: in a model of twelve runs it holds 2 to 8 months of
+  each flow until the spring and, if the Bureau also posts the year before again in June (an assumption, not an observation), 12
+  to 17 after it. For those months the page prints "figures of the file read on <date>", which stays true. At the speed measured
+  on one machine (2 MB per second) four files of a flow take 11 to 17 of the 30 minutes the step may read; the speed of a GitHub
+  machine is not known, and the step has not run on one: it was tried on copies of the tree in the states a run can leave.
+- **The base year of the Census Bureau is the one its file of December 2024 gave when it was read.** It is the revised one only if
+  that file was posted again after the Bureau's annual revision; the months of the year after it are first releases until the
+  next revision, so the change of the last twelve months against the base year can include the effect of a revision: it is a
+  comparison of two sums of one reporter's declarations, not of two equally mature readings.
+- **When a source withdraws months it had published** (a reporter's series come back shorter than in the last commit), or a group
+  loses every series of one source, the data guard that the monthly step runs on its own files refuses them: the reading is set
+  aside (its files and caches go back, the site keeps the last good run), the yearly sources of the same run are kept, and the
+  issue "Data update failing: build-customs-monthly" opens. A person looks, and starts the job by hand with the large moves
+  accepted if the withdrawal is real; that setting accepts every finding of the guard at once, so the list is to be read first.
+  The guard's own rule is unchanged by this release; the case was simulated, not observed.
+- **The freshness tab does not print "reading set aside"** for the two customs sources when a build failed: it shows the earlier
+  end of data and the day of the run; the words are in the status file and the log. The names of the groups that a reading puts
+  outside the band are in the status file and the log only: no issue opens and the digest leaves them out.
+- **A kill that the process cannot answer** (a SIGKILL, after the SIGINT and the SIGTERM that the step turns into a put-back)
+  can leave the tree half written. Between the two replacements of one cache (rows, then meta) it leaves rows a month ahead of
+  their meta: the next run reads the month again and ends on the bytes of a clean run (tested for both caches). In the builder
+  it can leave the monthly folder with groups of the new reading and groups of the old one beside the new caches: the data
+  checks accept that and the rebuild check does not, and a commit made in that window would fail the rebuild check until the
+  next monthly run builds again (the failure recorded for `build-customs-monthly` makes it build, and the build removes a
+  leftover temporary file). Every file is whole in either case. The sequence of signals that a GitHub runner sends is an
+  assumption, stated as one in the code and in `docs/UPDATING.md`; the step has not run on a runner.
+- **The table of import codes** (`pipeline/cache/census_hts.csv`) was not refreshed and lacks four codes of the newest import
+  files (1801000010, 1801000090, 7202300060, 7202300090).
+- **On a phone** (under 480 px) the table of the commodity page has no base-year column, hence no double dagger and no
+  footnote; the lane page prints the sentence in full at every width. The names of the partners and of the reporters are
+  buttons about 15 px high on a phone. After Enter on a country name inside the blocks, and after Back, the focus is on the page
+  body (the page-wide rule: the opener unmounts). A failed group file is forgotten only for the next request and is not retried
+  in place; a page open at load has no opener for Escape to give the focus to.
+- **The shared fold button has no `aria-controls`** (a site-wide component); the Guide describes the state the button says.
+- **Port entries.** The Liza FPSOs stand under the routing network's code of Georgetown, 183 km away, as a deliberate
+  stand-in, excluded by name from the test that refuses a hand-defined port under another place's code. The map's glyph file for
+  the accent of Príncipe was rebuilt from a system copy of the font, because the font file that the byte-for-byte comparison
+  uses is not in the repository; the comparison runs where that file exists.
+- **Older tests keep habits of absolute paths** (the tests of price references, chokepoint sources, citations, IMF series, route
+  notes, vessel classes, gateways and the quotation fixtures of the ECB, the EIA and the IMF); only the tests of the monthly layer
+  were changed to find pages saved outside the repository through one variable and to skip when it is unset. The guard's behaviour
+  on a deleted monthly file is untested, and the remedy `--from-zip` was run only as far as the month check on a copy.
+- **A pair under 500 kt a year carries no comparison sentence**, however far apart its two figures are: a pair is tested when
+  the larger of its two sides, the declared figure or the atlas's extract of CEPII BACI, reaches `PAIR_KT` (500 kt). Where the
+  foreign exports of a group are large the page's sentence gives the two totals, and the atlas does not establish why a lane
+  of the group shows a base-year figure far under the yearly flow; a lane under the floor still has no sentence of the comparison. The reader of the browser counted 17 lane
+  pages whose ratio is outside the band and that carry none.
+- **The estimate of the United States' crude oil exports is about 5 % above the weight the Bureau records for vessel cargo.**
+  The factor is the atlas's own median, over 1980 to 1999, of the ratio of two EIA series of the United States' crude oil
+  production, 7.33 barrels per tonne, which describes the production of those years; on the Bureau's file for September 2026
+  the 42 records wholly by vessel, 97.3 % of the month's barrels, weigh 7.71 barrels per tonne, so that the estimate of that
+  month is 5.2 % above their weight. The measure is of one month and of the records by vessel. The method is one density for
+  crude oil on the whole site (a density by code, as for LNG, would give no figure: two of the three codes have too few
+  vessel rows), and the question is on the owner's list.
+- **A tie is rounded down** by the function that prints every figure of the site: 0.0115 Mt prints 0.011 (4 of about 2,600 cells
+  of the lane pages, 2 of about 1,070 rows of the commodity tables and 1 of 1,066 chart readouts held such a tie). A change
+  needs the comparison of every static page and is left to the next release.
+- **After a key on a button that the next page replaces, the focus is not where a reader expects it.** After Enter on a
+  button of a page that the opened page replaces (a country name, a row of a ranked table), the opened page does not take
+  the focus: the button that held it is gone when the page arrives, and the focus is on the page body. The rule is shared by
+  every page, has its own tests, and holds on the published site too; section 17 of `METHODOLOGY.md` says what happens. A
+  change of the rule is left to the next release.
+- **A monthly job that has not committed 39 hours 20 minutes after its scheduled start can make the weekly check of a Monday the
+  17th call a source late.** The job is scheduled for 22:17 UTC on the 15th, and the two customs sources are on time through the
+  15th and the 16th and late from 00:00 UTC of the 17th, which is 25 hours 43 minutes after that start. The weekly check
+  (Mondays, 13:37 UTC) reads the committed status file: on a Monday that is the 17th (the next is 17 May 2027) it comes 39 hours 20
+  minutes after the scheduled start, and if the job has not committed by then, "Data stale: <source>" opens for a source that is
+  being read, and closes at the next weekly check that finds it read. The scheduled jobs of the earlier releases started six and
+  seven hours late, and the documents record delays of hours, not of a day: a start seven hours late and a run to its limit of 285
+  minutes would still commit more than 27 hours before that check. The Mondays that are a 15th or a 16th (15 February and 15
+  March 2027, 16 August 2027) come before the day of the lateness. On the page the row would say "A newer month should have been
+  published by now." only if the job started more than 20 hours 58 minutes late with its run counted to the limit, from 00:00 UTC
+  of the 17th until the publication that follows its commit.
+- **In the bloc's table an origin among the twelve largest that has fewer than three months with a figure leaves its place
+  empty.** The rank comes before the rule of three months with a figure, so the table lists fewer than twelve origins and the
+  place is not given to the thirteenth. An origin is listed at all only from 1 kt over the whole window (`BLOC_MIN_KT`), and
+  the page does not say that smaller origins are left out; the sums count them. Three months first, then the rank, is for a
+  later release.
+- **The Python unit suite is expected to take about 17 to 19 minutes on GitHub's machines** where the fourteenth release took 4.
+  The tests of the monthly customs layer rebuild its files many times (the file of the tests of the monthly step alone has 53
+  tests and takes about four minutes), so the checks give the suite 45 minutes and their job 60. The expectation is measured on
+  the machine of the work (a preview of three merged packages took 1,151 seconds there on a loaded machine); the first run on
+  GitHub has not been read. A package of the next release is to bring the suite down.
+
+- **The guard of the monthly step compares with the last commit, not with the tree as the step found it.** When the yearly step
+  of the same run has already left monthly files that differ from the last commit (a series that came back shorter, a last month
+  that went back) and the guard refuses because of that difference, the monthly step blames its own reading: it puts its files
+  back, records the failed build `build-customs-monthly` (an issue opens at once) and sets aside a valid Eurostat reading, and the
+  finish action's guard on the whole tree then refuses the same difference and discards the job. Two alarms open and nothing is
+  lost that was not lost already. The case was simulated, not observed.
+- **A stop in the milliseconds between the two records of the step can leave the status file saying the new month while the files
+  are put back.** The step records the two customs sources as having answered, then records its build; a stop that comes after the
+  first record and before the end of the second puts the monthly files and the caches back to the old month, and the committed
+  status file gives the end of the data of the new one for the source. The next run reads the month again. The window is of
+  milliseconds; it was made by a script of the reader and was not observed.
+- **A crash of a command is recorded by one line of its error output, and a command ended alone by a signal by its negative exit
+  code.** The failure recorded in the status file for a refused build is the first line of the error output of the guard or of the
+  validator and the last line of the builder's. For a refused finding that line says what is wrong; for a crash of the guard or a
+  missing guard it is a place in the code ("node:internal/modules/cjs/loader:1433", or a file address with the path of the runner
+  and a line number), and for a command that a signal ended alone it is "exit -15" with no cause ("?"). The visitor never sees it
+  (the site does not read the field, and the rule on the published texts leaves it out); the person who reads the issue looks for the
+  cause in the log of the run. Taking the cause out of a crash is left for the next release.
+- **The raw text of a failed run is public in two files of the data folder.** The `last_error` of the status file and the `note`
+  of each failed line of `data/_status/log.jsonl` name scripts and files, and the site shows neither. The rule on the published
+  texts does not read the first and never read the second (it walks the `.json` and `.geojson` files). The log has carried such
+  text since the first release; no secret was found in one, since the pipeline uses no key.
+- **The crude oil and LPG factors are worded in three ways.** The documents of the monthly layer, the row of the check K3 and
+  the paragraph of the conversions in `METHODOLOGY.md` call the crude oil factor the atlas's median, over 1980 to 1999, of the
+  ratio of two EIA series of the United States' crude oil production, in barrels and in tonnes. The commodity pages say "the
+  ratio of EIA's series ... (1980 to 1999)", the notes of the check K3 in `pipeline/commodities/QA.md` say "EIA's own ratio", and
+  section 10 of `METHODOLOGY.md` and one sentence of its LPG paragraph say "the ratio of EIA's own series" for both barrels-per-tonne
+  factors (crude oil, 7.33, and LPG, 11.60). The words are true, a ratio of two series of the EIA, and do not say that the EIA
+  publishes the ratio; a reader of those pages does not see the word "median" or that the factor is the atlas's. They are rebuilt
+  with the generated texts of the two factors in the next release.
+- **The header "2024, same source" of a table of estimates takes three lines at desktop width.** In the 58 px column of the
+  commodity page at 1440 px, the header row of the tables of the United States' crude oil and LNG exports is 44 px high where the
+  tables of declared figures have one of 30; nothing is cut, and the column is not shown on a phone. "Same source" does not fit
+  the column at any width that leaves room for the partner's name, so the correction is other words for the header, which the
+  Guide, `METHODOLOGY.md` and their tests pin: a choice of wording for the next release.
+
 ## Open questions for the owner
 
 Decisions that weigh most, first. (The questions on the Baltic Exchange's terms, on GitHub issues, on the BLS
@@ -4588,10 +6096,10 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
    forbid to copy. The atlas cites one total each beside its own customs table. A country table would need a
    written request from the owner to each publisher (addresses and wording are in the notes of the source
    scouts); nothing is asked unless the owner wants it.
-10. **Free accounts and keys**, none needed today: UN Comtrade's public preview answers without a key (slowly,
-    a few calls a minute), the US Census monthly export file is a free download, and the EIA bulk files cover
-    what the API would. A free Comtrade key or EIA key would only make the downloads faster. The `FRED_API_KEY`
-    secret is no longer read and can be deleted.
+10. **Free accounts and keys**: a free UN Comtrade account is needed for a reading by hand (India's monthly series); the key is
+    kept outside the repository and written in no file. The few yearly figures of the tin page were read from UN Comtrade's public
+    preview, which answers without a key, slowly. The US Census monthly files are free downloads, and the EIA bulk files cover
+    what the API would. The `FRED_API_KEY` secret is no longer read and can be deleted.
 11. **Files the owner could download by hand**: Global Energy Monitor's inventories (CC BY 4.0, behind a form
     with an e-mail address) to move the infrastructure layer from a sample to an inventory; the Energy
     Institute's Statistical Review workbook and its terms of use (the site refuses automated readers), for
@@ -4618,9 +6126,9 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
 22. **LPG to Canada.** Customs data give 523 kt from the United States in 2024 against about 350 kt in the
     Census file, with the same signature as Mexico from 2015. Correct it by the same rule, although the EIA's
     figures for Canada are coarse?
-23. **A free UN Comtrade key**, if the owner creates one, would let the atlas read Myanmar's own declaration and
-    China's of 2015, and check other flows the customs file may lack. The public data without a key answer a
-    few calls a minute and refused 2015 twice.
+23. **A free UN Comtrade key** is needed for a reading by hand, as for India's series, and would let the atlas read Myanmar's own
+    declaration and China's of 2015, and check other flows the customs file may lack. The public data without a key refused 2015
+    twice.
 24. **Sentences that tell the visitor what to do**, other than the lines under the charts, which stay: "Select a
     commodity to list its pairs" on the passage pages, "All types shown. Click a type to hide it." in the layer
     switches, "Arrow keys step the year · ticks mark events" (hidden on a touch screen) and "choose All commodities to
@@ -4640,7 +6148,8 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     atlas relies on the Census Bureau's Public-Use Statement (a user's own estimates from its data, with the
     Census Bureau cited as the source of the original data) to publish its estimate of LPG from the United
     States to Mexico and to offer the CSV of that page's flows. Is that reading acceptable, or should the CSV
-    be withheld (the figures and their sources would stay on the page)?
+    be withheld (the figures and their sources would stay on the page)? The monthly series of the fifteenth release rest
+    on the same statement and on the Bureau's open-government page, read on 1 December 2026 (question 49 (b)).
 28. **EIA daily spot prices** (answered on 25 November 2026: kept, with Refinitiv named as the source the EIA
     gives, and without download; see "Decisions of the owner"). Left open: asking the EIA whether its tables of
     spot prices may be redistributed, which is the only thing that would bring the CSV of these twelve series
@@ -4963,7 +6472,138 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     modification stated. May the job read it on a schedule? Default: yes, as built; a "no" makes the reading a task
     done by hand (`fx.py --from-zip`), and a currency then ends at the last month read.
 
-49. The choices listed above, each reversible.
+49. **The fifteenth release.** (a) **UN Comtrade's licence agreement and India's series: what remains to confirm.** The owner read
+    UN Comtrade's licence agreement and the United Nations' terms of use himself on 3 December 2026, with his free account, and
+    handed both over as files; he decided that no written permission is asked from UN Comtrade (see "Decisions of the owner").
+    The licence agreement (read on 3 December 2026) prohibits "any copying, automated browsing or downloading, redistribution, publication, or commercial
+    exploitation" of UN Comtrade's material "without the prior written permission of the United Nations"; the United Nations'
+    general terms of use grant only "personal, non-commercial use, without any right to resell or redistribute them or to compile
+    or create derivative works therefrom"; UN Comtrade's own policy page on use and re-dissemination says that permission is not
+    required for a free-of-charge data visualisation application and for limited amounts of data in a few tables and graphs,
+    credited "Source: UN Comtrade.". India's monthly series (a chart and a short table, the atlas's sums only, no download,
+    nothing scheduled) are published on the atlas's reading of the policy page, which neither the agreement nor the terms of
+    use grants, and he did not ask for their withdrawal when he was told. What remains is that reading: that the policy page
+    governs and that the series are "limited amounts". Does he confirm it? Default: kept, with "terms to be confirmed";
+    revisit only if UN Comtrade answers or the policy page changes. A "no" withdraws India's five reporters and 61
+    series (the other two sources do not depend on them), and the few yearly figures of the tin page, published since an
+    earlier release on the same reading, would be the next question. (b) **The US Census Bureau's terms for a monthly series.**
+    The statement for users who create their own estimates and the open-government page, both read on 1 December 2026, are
+    the only pages that bear on the trade files; no page of the foreign-trade section names a licence and its question-and-
+    answer site could not be reached. The atlas reads the statement as concerning its own monthly sums, cites the Bureau as the
+    source of the original data only, and offers no download (question 27 stands for the monthly series as far as this reading goes: is it acceptable, and should the Bureau be asked
+    in writing?). Default: kept, with "terms to be confirmed". May the
+    fixture of 156 records of the Bureau's own file stay in the tests, since the terms for republishing its records are not
+    settled? Default: yes, as `NOTICE.md` says. (c) **Eurostat's exception for data of other countries.** Eurostat's copyright
+    page lists among its exceptions to free reuse "Data for countries other than" the Member States of the European Union and of
+    the European Free Trade Association and the official acceding and candidate countries, with the United States, Japan and
+    China as examples; the atlas reads it as concerning those countries' own statistics, not the declarations of member states
+    in which they are the partner, and reads Austria's exception as concerning eight-digit codes and selling. Is that reading
+    acceptable? (The owner decided on 3 December 2026 that the repository keeps Eurostat's answers as received, with the source
+    mentioned; that is not the question.) Default: yes. A "no" to the reading stops the Eurostat layer. (d) **Brazil's monthly exports.** The ministry's page puts its
+    site's content under a Creative Commons licence that forbids derivatives and says nothing on whether a sum of rows or a
+    conversion of kilograms to tonnes is one. May the atlas show monthly tonnes by destination derived from Comex Stat? Default:
+    not used. If the answer is "unchanged cells only", a table of Brazil's own rows with no sum and no conversion would need
+    its own work. (e) **Corn from the United States to Mexico.** The Bureau's file gives about 24.9 Mt for 2024 against
+    7.77 Mt in CEPII BACI, whose lane note says "56% below 2023": should the BACI figure be corrected by the rule used for
+    liquefied petroleum gas from the United States to Mexico in the seventh release (a choice made without the owner)? Default: the BACI figure is untouched; the monthly block shows both and the
+    methodology names the pair. (f) **The volume series of the United States.** Crude oil and LNG are published as Atlas estimates
+    (crude oil at 7.33 barrels per tonne, the atlas's median ratio of two EIA series of the United States' production, LNG at the density of the Bureau's own vessel rows of each month, two significant
+    digits; two LNG months give a density of 417.1 and 410.7 kg per cubic metre, a little under the 420 the design expected).
+    Liquefied petroleum gas is read and not shown, because one code has too few vessel rows to give a density in 18 of 21 months
+    and a series with a figure in 3 months would say "no quantity recorded" where the Bureau recorded a volume. Are both acceptable,
+    and the word "Atlas estimate" for a figure converted at a constant factor, where the commodity pages say "Atlas
+    conversion"? Default: as built. A "no" to the exclusion adds LPG to `PUBLISHED_VOLUME_GROUPS` and removes its reason; a "no" to
+    the word changes one word of the builder. (g) **The potash of the United States.** Domestic exports only are added, so the
+    2024 base falls from 4,434.1 kt to 104.1 kt, below the band, and two lane series lose months (potash from China 33 to 25,
+    monoammonium phosphate from Australia 17 to 15). Default: built as such; the foreign exports are totalled apart in the meta
+    of each file. (h) **The data guard and a source that withdraws months.** Should the guard accept by itself a reporter whose
+    series come back shorter, or a group that loses every series of one source, instead of making the step set its reading
+    aside and open "Data update failing: build-customs-monthly"? Default: no, a person looks. (i) **The freshness tab.** Should it print "reading
+    set aside" for a customs source whose build failed, from the source's `set_aside` (a change of the page, with its test)?
+    Default: not printed; the words are in the status file and the log. (j) **How the page words a figure.** For an estimate
+    (the United States' crude oil and LNG) a sum with no month reads "no figure" and not "none recorded", because a month of a
+    converted volume can lack a density where the Bureau gave a quantity; a change is shown as a plain percentage even when one
+    window has fewer than twelve months (the counts are visible under the two sums); India's shares of estimated weight are in
+    the dagger's hover text and its text for a screen reader in the table, and in a visible line on the lane page; the table has no
+    base-year column below 480 px, hence neither the double dagger nor its footnote, while the lane page prints the sentence at
+    every width; the About list of limits types the year 2024 (a test compares it with the monthly files' `base`; the alternative
+    is to print it from the data); the link of the UN Comtrade source line is the registry's address, which is the interface's
+    (the alternative is a separate registry field for a link to the site). Defaults: as built. (k) **Keyboard and size on a phone.**
+    After Enter on a country name inside the blocks, and after Back, the focus is on the page body, as for the ranked rows; should
+    it change on the whole site? The partner and reporter name buttons are about 15 px high on a phone (section 17 of the
+    methodology has no size rule): leave them or give them more height? Should the shared fold button carry `aria-controls`
+    (site-wide)? Defaults: as built, as built, no. (l) **The Census Bureau's backlog and the first monthly reading.** The Bureau
+    posts the files of the year again with each release and a run reads four files of each flow, so the list of months that say
+    "figures of the file read on <date>" does not clear; more downloads (six would take 16 to 25 of the 30 minutes and would not
+    clear it either) or a second reading a month are the alternatives. The monthly step has not run on a GitHub machine: its
+    first scheduled run is the 15th that follows the publication, and the speed of a runner is not known. Default: four, one
+    reading a month, and a person reads `customs-comext`, `customs-census` and `build-customs-monthly` in
+    `data/_status/updates.json` after the first run. (m) **The table of import codes.** Refresh `pipeline/cache/census_hts.csv`
+    from a current import file once the files of the other months are on disk (it lacks four codes of the newest files)?
+    Default: not refreshed. (n) **Reporters whose records hold a zero quantity** are described by kind, not by name, in the
+    documents (names go stale with the next reading). Default: by kind. (o) **What the layer leaves out, on purpose.** A CSV of
+    the monthly series (the atlas's own rule on terms: no download of a figure whose terms are not settled), a column "latest 12 months" in
+    the lane table, a mark on lanes that "broke" in 2025 and 2026 (an editorial act), an entry for the block in the coverage
+    table, a layer on the map, a second cron date, and the lanes to China, Japan, Korea, Canada, Australia and Argentina (nothing
+    keyless reaches them, or an account is needed). Default: none of them. A "yes" to any is a piece of work of its own.
+    (p) **The tracked tin file.** It keeps, for each year read, China's declared total and the figures of Myanmar and of the five
+    largest origins, in tonnes and US dollars, as UN Comtrade's public preview gives them; the tin page prints a few of them
+    (older than this release; the documents now say what the file keeps). Keep it as it is, trim it to what the page prints, or
+    withdraw it? Default: kept. A "no" to the use removes the figures from the tin page. (q) **One crude oil density, or the
+    density of the Bureau's vessel rows.** The United States' crude oil exports are converted at 7.33 barrels per tonne, the
+    atlas's median ratio of two EIA series of the country's production of 1980 to 1999; on the Bureau's file for September 2026 the
+    records wholly by vessel give 7.71 barrels per tonne, which puts the atlas's estimate of that month 5.2 % above their
+    weight. Keep one density on the whole site, or convert the monthly exports with the density of the vessel rows of each month
+    (two of the three codes have too few such rows, so some months would have no figure)? Default: one density, said plainly in
+    the note and the methodology. (r) **The phone layout.** Below 480 px the commodity table has no base-year column, hence
+    neither the double dagger nor its footnote, while the lane page prints the sentence at every width. Keep the layout, or keep
+    the column on a phone at the cost of the width? Default: no column below 480 px. (s) **The ceiling on a monthly file.** The
+    validator refuses a monthly file over 250,000 bytes, about nine times the largest file on 4 December 2026 (27,784 bytes);
+    at the growth of a month the file stays under it for more than twenty years. Is that the size wanted, or a tighter one?
+    Default: 250,000. (t) **The exports of goods of foreign origin under 1 %.** The page says what the United States' exports
+    leave out only for the four groups in which those goods reach 1 % of the Bureau's exports of the base year (potash,
+    monoammonium phosphate, crude oil, direct reduced iron), and the validator refuses the field for a smaller share. Should it
+    be said for a smaller share too (every other group is under 0.5 %)? Default: no. (u) **The header of the Bureau's base-year
+    file.** The file of December 2024 has no saved `Last-Modified` header beside it (it was downloaded on 24 November and read
+    again from disk on 3 December), so the posting date in the meta cannot be compared with a saved header. Should a later reading save the header
+    beside the file, so that the date can be checked? Default: no change now. (v) **The bloc's table and the
+    origins under 1 kt.** The table of the Union's origins lists an origin only from 1 kt over the whole window, and the commodity
+    page does not say so (the methodology and the Guide's entry of the commodity table do). Should the page say it?
+    Default: no. (w) **The unit of the sentence on the foreign exports.** The sentence prints its two totals in the file's unit, so
+    4.33 Mt and 0.10 Mt for potash, where the first design of the page had 4,330 kt and 104 kt. Keep the file's unit, or print kt for
+    this sentence (two units for one group on one page)? Default: the file's unit.
+    (x) **The raw error of a failed run and the rule of the published texts.** The rule that keeps repository paths and code
+    names out of the published texts does not read the raw error that the status file keeps for a failed run (`last_error`), which
+    names a script and a file on purpose for the person who maintains the atlas; the site never prints it (a choice made
+    without the owner, listed with the others). Should the rule read it after all? Then every job would have to record a failure
+    in plain words instead of the checker's own line, or a person would have to edit the status file after each refused build
+    before the site could be republished. Default built: the rule does not read it. A related point: the same raw text is the
+    `note` of each failed line of the log (`data/_status/log.jsonl`), which no rule has read since the first release; no secret was
+    found in such a text. Keep the log as it is, or have the same rule read it? Default: as it is.
+    (y) **The late day of the two customs sources.** The freshness table and the weekly check call Eurostat's and the Census
+    Bureau's rows late from 00:00 UTC of the 17th of the fourth and of the third month after the latest month, which is 25 hours
+    43 minutes after the scheduled start of the monthly job and gives a job that GitHub starts hours late a whole day. Is a
+    margin of two days from the 15th wanted, or one day (the 16th, which makes the page say "A newer month should have been
+    published by now." from midnight until the publication, every month for the Census Bureau's row), or none?
+    Default built: the 17th.
+    (z) **The title of the fold.** "Latest months, as declared" stands over the tables of the United States' crude oil and LNG
+    exports, which are Atlas estimates; each table's own label, header and notes say so. Keep one title for the whole page, or
+    a title without "as declared" for a page that holds an estimate? Default: one title.
+    (aa) **The header of a table of estimates.** "2024, same source" takes three lines in its column at desktop width. Other
+    words (which the Guide, `METHODOLOGY.md` and their tests pin) or the layout as it is? Default: as it is.
+    (ab) **The Legend on a phone.** On a phone the Legend is closed on load, as on the published site; the rule "Controls and
+    Legend open on load" is applied where there is room for them. Confirm? Default: as built.
+    (ac) **The product label.** A lane page and a commodity page can name one product differently ("Potash" and "Potassium
+    chloride"), which is older than this release. Settle one name in the wording pass of the next release? Default: no change now.
+    (ad) **The Guide's opening for the commodity table.** It says "a table of the largest partners of the bloc" for every
+    reporter, while a file of the United States or of India carries each lane partner and the twelve largest of the last twelve
+    months, and only the bloc's list has the least total of 1 kt. Reword the opening for the reporters other than the bloc? Default: as
+    it is (the entry says the rule of the bloc's list where it applies).
+    (ae) **The size of the site's script.** On the final code state the scripts of the production build are 694,495 bytes in a copy
+    without history and 694,657 in a build made inside a clone, of a budget of 700,000; the margin is about 5 kB, and the next
+    release has to deal with it (a lighter component, or a larger budget). Default: the budget as it is.
+
+50. The choices listed above, each reversible.
 
 ## Update jobs
 
@@ -4971,7 +6611,12 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
   reference rates, read last): Wednesdays at 21:43 UTC, after the EIA's weekly release, with a retry on
   Thursdays at 09:43 UTC. The IMF's four series, the USGS's steel index, the EIA's metallurgical coal unit value
   and the table of units are read by hand: no job reads them. PortWatch: Wednesdays at 19:17 UTC. Yearly sources
-  and the check of the CEPII BACI version: the 15th of each month at 22:17 UTC. Each job also writes the "What
+  and the check of the CEPII BACI version: the 15th of each month at 22:17 UTC, followed by a step that reads Eurostat's
+  monthly customs statistics and the US Census Bureau's monthly export and import files and rebuilds the monthly lane files
+  (it reads for at most 30 minutes inside a limit of 40, ends with success whatever happens, checks its lane files with the
+  validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails, when
+  the guard refuses the files or when it is stopped by a signal; the freshness table calls these two sources late only from the 17th, two days after the
+  day of the reading). India's monthly imports from UN Comtrade are read by hand: no job reads them. Each job also writes the "What
   changed" digest and its Atom feed.
 - Data freshness check: Mondays at 13:37 UTC. Watcher of the yearly pages read by hand: the 3rd of each month.
 - The three update jobs share one queue and commit only the paths they write; the checks run before each
@@ -4981,5 +6626,6 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
   update not pushed", "Site not republished: a check failed", "Data stale: <source>", "Watcher failing:
   <workflow>", "New release available: <source>". A push to `main` whose checks or deployment fail is red and
   GitHub e-mails the person who pushed, as for any repository.
-- `docs/UPDATING.md` describes each job, the yearly refresh of CEPII BACI by hand, and what to look at.
+- `docs/UPDATING.md` describes each job, the monthly customs step and what to look at when its build fails, the yearly refresh of
+  CEPII BACI by hand, and what to look at.
 - If `main` is ever protected, GitHub Actions must be allowed to push to it.

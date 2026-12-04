@@ -30,7 +30,7 @@ export const BUDGET = {
   dataFile: 2200 * KB,
   data: 42400 * KB,
   // The glyph files of the map's lettering (web/public/glyphs/**: the signed-distance bitmaps and the licence text next to them) measure 51 kB
-  // (45 kB of bitmaps and 5 kB of licence text) for the 104 characters of the names today. The budget was set from the bitmaps, a fifth over
+  // (45 kB of bitmaps and 5 kB of licence text) for the 105 characters of the names today. The budget was set from the bitmaps, a fifth over
   // rounded up to 10 kB, and leaves 18% over the whole 51 kB. They are served as they are, outside assets/ and data/, so they had no
   // budget before: a second range or a larger character set is a growth to look at.
   glyphs: 60 * KB,

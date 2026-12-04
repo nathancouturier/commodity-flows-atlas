@@ -402,17 +402,19 @@ class Documents(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        def read(rel):
+        def read(rel, flat=True):
             with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
-                return re.sub(r"\s+", " ", f.read())
+                return re.sub(r"\s+", " ", f.read()) if flat else f.read()
 
         cls.methodology, cls.notice = read("METHODOLOGY.md"), read("NOTICE.md")
+        cls.methodology_lines = read("METHODOLOGY.md", flat=False)
         cls.fixture = load(FIXTURE)
 
     def units_bullet(self):
-        m = re.search(r"\*\*Units\.\*\*(.*?)- \*\*Analysis options\.\*\*", self.methodology)
+        """The bullet of section 7 (it starts a line): a paragraph elsewhere in the document may use the same lead inside a line."""
+        m = re.search(r"^- \*\*Units\.\*\*(.*?)^- \*\*Analysis options\.\*\*", self.methodology_lines, re.M | re.S)
         self.assertTrue(m, "METHODOLOGY section 7 has no bullet **Units.** before **Analysis options.**")
-        return m.group(1)
+        return re.sub(r"\s+", " ", m.group(1))
 
     def test_the_search_for_a_ratio_of_barrels_to_tonnes_quotes_the_pages_it_read(self):
         bullet = self.units_bullet()

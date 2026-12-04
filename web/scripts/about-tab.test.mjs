@@ -108,11 +108,11 @@ test('the fourth "does not do" bullet says no freight rate is printed, with the 
   assert.ok(!/Baltic/i.test(bullet), 'the Baltic Exchange has its own bullet');
 });
 
-test('the three bullets and the audience line are as they were, but for the sentence on the prices, which says which series the weekly job reads', () => {
+test('the three bullets and the audience line are as they were, but for the sentence on the prices, which says which series the weekly job reads and which statistics are yearly and which monthly', () => {
   const list = between('<h3>What it does not do</h3>', '</ul>');
   assert.ok(list.includes('<li>No live vessel positions and no AIS tracking.</li>'));
   assert.ok(list.includes('<li>No Baltic Exchange index values and no other paid data: the atlas uses free, public sources only.</li>'));
-  assert.ok(list.includes('<li>No real-time prices. Price series are daily, monthly or annual; the weekly job reads the daily and monthly ones except the IMF&apos;s, which are read by hand. Trade statistics are annual and are published a year or more after the fact.</li>'));
+  assert.ok(list.includes('<li>No real-time prices. Price series are daily, monthly or annual; the weekly job reads the daily and monthly ones except the IMF&apos;s, which are read by hand. The yearly flows are customs data of 2024, published a year or more after the fact; the blocks of the latest months are the monthly statistics of single reporters, about two months old when they are published.</li>'));
   assert.ok(tab.includes('<p>Analysts, traders, shipbrokers, students and journalists who need a quick, sourced picture of a commodity, a country, a route or a chokepoint.</p>'));
 });
 
@@ -161,4 +161,19 @@ test('the tab asks for nothing the app does not already load, and keeps nothing'
 
 test('the tab list is About, Guide, then the tabs that were there; the tab itself changes none of them', () => {
   assert.match(about, /const TABS: \{ id: AboutTab; label: string \}\[\] = \[\s*\n\s*\{ id: 'about', label: 'About' \},\s*\n\s*\{ id: 'guide', label: 'Guide' \},\s*\n\s*\{ id: 'sources', label: 'Sources' \},/);
+});
+
+test('the year the About tab gives for the yearly flows is the base year of the monthly files, and the old sentence that called all trade statistics annual is gone', () => {
+  const folder = path.join(here, '..', '..', 'data', 'freight', 'lanes-monthly');
+  const index = JSON.parse(fs.readFileSync(path.join(folder, 'index.json'), 'utf8'));
+  const bases = new Set(index.groups.map((g) => JSON.parse(fs.readFileSync(path.join(folder, `${g}.json`), 'utf8')).base));
+  assert.equal(bases.size, 1, 'one base year in the monthly files');
+  const year = /The yearly flows are customs data of (\d{4}), published a year or more after the fact; the blocks of the latest months are the monthly statistics of single reporters, about two months old when they are published\./.exec(tab);
+  assert.ok(year, 'the sentence is in the tab');
+  assert.equal(Number(year[1]), [...bases][0]);
+  assert.ok(!/Trade statistics are annual/.test(about), 'no sentence calls every trade statistic annual');
+});
+
+test('the lead-in of the Data freshness tab names the monthly customs statistics beside the annual ones', () => {
+  assert.ok(about.includes('the annual statistics and the monthly customs statistics every month (FAOSTAT and WNA about every 80 days).'));
 });

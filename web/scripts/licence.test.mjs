@@ -78,6 +78,62 @@ assert.equal(licenceShort(ecb.licence), 'ECB free use, source cited');
 assert.ok(!/public domain|open licen[cs]e|free to reuse/i.test(ecb.licence), 'the ECB licence text must not say public domain, open or free to reuse');
 assert.equal(licenceAllows('users of this website may make free use of the information obtained directly from it, but the terms were not read'), false);
 
+// Eurostat Comext (the monthly imports of the member states): its copyright notice authorises reuse with the source acknowledged, a disclaimer and a statement that the
+// data were modified, and no page settles a table by partner as a whole. The registry quotes the notice and names no permission of the list above, so the rule gives no
+// permission, no file of these series is offered and no static page prints one. The text without its closing words is no permission either: it names none.
+const comext = registry.find((s) => s.id === 'eurostat-comext');
+assert.ok(comext, 'eurostat-comext is in the registry');
+assert.ok(!allowed.has('eurostat-comext') && refused.includes('eurostat-comext'), 'eurostat-comext: no permission, so no file');
+assert.equal(licenceAllows(comext.licence), false);
+assert.equal(licenceAllows(comext.licence.replace(/\(terms to be confirmed\)/g, '')), false, 'eurostat-comext: the text names no permission pattern');
+assert.ok(!/public domain|CC BY|CC0|Etalab|ODbL|open licen[cs]e|free to reuse|Public-Use Statement|terms of use/i.test(comext.licence), 'the Eurostat Comext text must name none of the licences or permissions of the rule');
+assert.ok(comext.licence.includes('A disclaimer regarding the non-responsibility of Eurostat shall be included.'), 'eurostat-comext: the disclaimer sentence of the page');
+assert.ok(comext.licence.includes('Eurostat is not responsible for the figures as converted and summed by the atlas.'), 'eurostat-comext: the atlas\'s own disclaimer');
+
+// The US Census Bureau's monthly export files (the atlas's own sums by group, country and month): the pages read quote a citation statement for one's own estimates and an
+// open-data sentence, none names a licence for the trade files, so the registry says "Not settled" and "terms to be confirmed", names no permission of the list above, and
+// says that the values are served to draw the charts with no download. It is a source of its own, not census-exports (a few totals of one pair).
+const censusMonthly = registry.find((s) => s.id === 'census-trade-monthly');
+assert.ok(censusMonthly, 'census-trade-monthly is in the registry');
+assert.ok(!allowed.has('census-trade-monthly') && refused.includes('census-trade-monthly'), 'census-trade-monthly: no permission, so no file');
+assert.equal(licenceAllows(censusMonthly.licence), false);
+assert.equal(licenceAllows(censusMonthly.licence.replace(/\(terms to be confirmed\)/g, '')), false, 'census-trade-monthly: the text names no permission pattern');
+assert.ok(censusMonthly.licence.trimEnd().endsWith('(terms to be confirmed)') && /^Not settled/.test(censusMonthly.licence), 'census-trade-monthly: "Not settled" and "terms to be confirmed"');
+assert.ok(!/public domain|CC BY|CC0|Etalab|ODbL|open licen[cs]e|free to reuse|Public-Use Statement/i.test(censusMonthly.licence), 'the Census monthly text must name none of the licences or permissions of the rule');
+assert.ok(censusMonthly.licence.includes('Not endorsed or certified by the Census Bureau'), 'census-trade-monthly: not endorsed');
+assert.ok(!/publishes no row/.test(censusMonthly.licence), 'census-trade-monthly: the sentence of census-exports ("publishes no row ... offers none") would be false for the cache and the served files');
+
+// UN Comtrade's monthly figures of India (the atlas's own sums by group, partner and month, read by hand): the page on re-dissemination (read in full on 1 December 2026
+// at 16:26 UTC) says that permission is not required for the publication of limited amounts in a few tables, graphs, visualization, and a page "Read me first" says that the
+// data may not be re-disseminated in any form without written consent; the licence agreement and the general terms of use of the United Nations were read by a person on
+// 3 December 2026, and the plans' pages could not be read. The registry says "Not settled" and "terms to be confirmed", quotes the sentences (typed here once, compared with
+// the registry text), and no file of these figures is offered.
+const comtradeMonthly = registry.find((s) => s.id === 'comtrade-monthly');
+assert.ok(comtradeMonthly, 'comtrade-monthly is in the registry');
+assert.ok(!allowed.has('comtrade-monthly') && refused.includes('comtrade-monthly'), 'comtrade-monthly: no permission, so no file');
+assert.equal(licenceAllows(comtradeMonthly.licence), false);
+assert.equal(licenceAllows(comtradeMonthly.licence.replace(/\(terms to be confirmed\)|\bnot read\b/gi, '')), false, 'comtrade-monthly: the text names no permission pattern');
+assert.ok(comtradeMonthly.licence.trimEnd().endsWith('(terms to be confirmed)') && /^Not settled/.test(comtradeMonthly.licence), 'comtrade-monthly: "Not settled" and "terms to be confirmed"');
+for (const q of [
+  'https://uncomtrade.org/docs/re-dissemination-of-data/',
+  'https://uncomtrade.org/docs/read-me-first-disclaimer/',
+  'https://comtrade.un.org/en/license-agreement',
+  'Read on 1 December 2026 at 16:26 UTC',
+  '"The license to distribute is not applied, and permission is not required for the following use cases: Publication of limited amounts of UN Comtrade data in a few tables, graphs, visualization in printed or digital platform, regardless for profit or not-for-profit purposes"',
+  '"Free-of-charge data visualization and/or data analytics application"',
+  '"A not-for-profit data visualization system can present actual figures of UN Comtrade. The restriction applies to systems that would disseminate a large amount of UN Comtrade data, such as streaming via API, file downloads, etc."',
+  '"Use "Source: UN Comtrade.""',
+  '"The License Agreement specifies that the UN Comtrade data are copyrighted by the United Nations and are made available for your internal use only. They may not be re-disseminated in any form without prior written consent of the United Nations Statistics Division subject to the clarification at Policy on use and re-dissemination."',
+  'read on 3 December 2026 by a person logged in with a free account',
+  'The Director of the United Nations Statistics Division',
+  'could not be read on 1 December 2026',
+  'a cache that a test holds under 20,000 rows',
+  'No file, no download, no CSV and no stream of these figures is offered',
+]) assert.ok(comtradeMonthly.licence.includes(q), `comtrade-monthly: the registry text carries ${q.slice(0, 60)}`);
+assert.ok(!/CC BY|CC0|Etalab|ODbL|public domain/i.test(comtradeMonthly.licence), 'comtrade-monthly: the text names none of the licences of the rule');
+assert.ok((comtradeMonthly.key ?? '').includes('the key is kept outside the repository and written in no file') && !/\b[0-9a-f]{32}\b/i.test(JSON.stringify(comtradeMonthly)), 'comtrade-monthly: the key is described and its value is nowhere');
+assert.ok(comtradeMonthly.update.includes('nothing is scheduled'), 'comtrade-monthly: nothing is scheduled');
+
 // The EIA's daily spot prices: the EIA's pages give Refinitiv as their source and no page read says whether they may be redistributed, so the
 // registry says what was read and "terms to be confirmed", no text calls them public domain and no file of them is offered. The quotations are
 // those of the pages read on 25 November 2026, each typed here once and compared with the registry text.

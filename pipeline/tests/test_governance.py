@@ -14,6 +14,7 @@ C9  build-coverage is wired into the annual update in every place; a typed table
 Every file read is tracked, so the tests run on GitHub without the raw downloads.
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_governance.py"
 """
+import ast
 import builtins
 import datetime
 import functools
@@ -23,12 +24,13 @@ import inspect
 import json
 import os
 import re
+import sys
 import unittest
 import warnings
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
-ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth"]
+ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth"]
 SUBHEADINGS = ("Added", "Changed", "Corrected", "Removed")
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"])}
@@ -690,6 +692,92 @@ class UpdateJobs(unittest.TestCase):
                     "rests on two hand-typed tables, which never stop the update"):
             self.assertTrue(wrong.search(old), old)
         self.assertIsNone(wrong.search("two hand-typed tables: a typed reason never stops the update, and the floor can refuse one"))
+
+
+def modules_outside(source, provided):
+    """[(module, line)] of the import statements of a Python source that name a module outside ``provided``, those that stand in the body of a
+    ``try`` with a handler for ImportError, ModuleNotFoundError, Exception or BaseException (or a bare ``except``) apart: such a file says
+    itself what it does without the module. Import statements only are read: a module loaded by its name at run time
+    (``importlib.import_module``, ``__import__``) is not seen, and what a handler does is not read (one that raises the error again forgives
+    the import as well). The body of the ``try`` alone is forgiven, not its ``else`` or its ``finally``, and all of the body: an import in a
+    function defined there too, though it runs when the function is called."""
+    tree = ast.parse(source)
+    forgiven = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Try):
+            continue
+        caught = set()
+        for handler in node.handlers:
+            kinds = [handler.type] if not isinstance(handler.type, ast.Tuple) else list(handler.type.elts)
+            caught |= {"ImportError" if k is None else getattr(k, "id", "") for k in kinds}
+        if caught & {"ImportError", "ModuleNotFoundError", "Exception", "BaseException"}:
+            for inner in node.body:
+                forgiven |= {id(n) for n in ast.walk(inner)}
+    out = []
+    for node in ast.walk(tree):
+        if id(node) in forgiven:
+            continue
+        if isinstance(node, ast.Import):
+            names = [a.name.split(".")[0] for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names = [node.module.split(".")[0]]
+        else:
+            continue
+        out += [(n, node.lineno) for n in names if n not in provided]
+    return sorted(out, key=lambda found: found[1])
+
+
+class LockedRequirements(unittest.TestCase):
+    """The checks of GitHub and the update jobs install pipeline/requirements-lock.txt and no other package; the job that watches the publishers'
+    releases installs five lines of it, and the weekly staleness check installs nothing. A file of the pipeline, a test among them, that imports
+    a module which is on the machine it was written on and is not in that list loads there and fails on GitHub: the whole test file is lost and
+    the run is red. (A test file that imports a YAML reader at its head is the case this rule was written for: PyYAML is on many machines and is
+    not in the list.) The rule reads the list and the import statements of the files. It does not read what each workflow installs, and it takes
+    every folder name and the name of every Python file of the pipeline for a module of the pipeline: a missing module that bears one of those
+    names would pass."""
+
+    # the name a module is imported by, where it is not the name of its package in the list
+    IMPORT_NAME = {"python-dateutil": "dateutil", "charset-normalizer": "charset_normalizer", "pyyaml": "yaml", "et-xmlfile": "et_xmlfile"}
+
+    @classmethod
+    def setUpClass(cls):
+        locked = re.findall(r"^([A-Za-z0-9_.-]+)==", read("pipeline", "requirements-lock.txt"), re.M)
+        cls.locked = {cls.IMPORT_NAME.get(name.lower(), name.lower().replace("-", "_")) for name in locked}
+        cls.files, own = [], set()
+        for folder, dirs, names in os.walk(os.path.join(ROOT, "pipeline")):
+            dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+            own |= set(dirs)
+            for name in sorted(names):
+                if name.endswith(".py"):
+                    cls.files.append(os.path.join(folder, name))
+                    own.add(name[:-3])
+        cls.provided = set(sys.stdlib_module_names) | own | cls.locked
+
+    def test_the_list_is_read_and_the_files_are_found(self):
+        self.assertTrue({"pandas", "requests", "openpyxl"} <= self.locked, sorted(self.locked))
+        self.assertNotIn("yaml", self.locked, "a YAML reader entered the locked requirements: the guarded imports of the tests may now be plain ones")
+        self.assertGreater(len(self.files), 150)
+        self.assertIn(os.path.abspath(__file__), self.files)
+
+    def test_no_file_of_the_pipeline_imports_a_module_that_the_locked_requirements_do_not_install(self):
+        found = []
+        for path in self.files:
+            with open(path, encoding="utf-8") as fh:
+                source = fh.read()
+            found += [f"{os.path.relpath(path, ROOT)}:{line} imports {module}" for module, line in modules_outside(source, self.provided)]
+        self.assertEqual(found, [], "a module that pipeline/requirements-lock.txt does not install is imported outside a try that handles its absence")
+
+    def test_the_rule_finds_a_plain_import_and_forgives_one_that_handles_its_absence(self):
+        provided = {"os", "json"}
+        self.assertEqual(modules_outside("import os\nimport yaml\n", provided), [("yaml", 2)])
+        self.assertEqual(modules_outside("import os, yaml.nodes\nfrom lxml.etree import parse\nfrom . import near\n", provided), [("yaml", 1), ("lxml", 2)])
+        self.assertEqual(modules_outside("def f():\n    import yaml\n    return yaml\n", provided), [("yaml", 2)])
+        self.assertEqual(modules_outside("try:\n    import yaml\nexcept ImportError:\n    yaml = None\n", provided), [])
+        self.assertEqual(modules_outside("try:\n    import yaml\nexcept (ModuleNotFoundError, OSError):\n    yaml = None\n", provided), [])
+        self.assertEqual(modules_outside("def t(self):\n    try:\n        import yaml\n    except ImportError:\n        return None\n", provided), [])
+        # a handler for another error does not forgive the import, and an import in the handler or after the try is a plain one
+        self.assertEqual(modules_outside("try:\n    import yaml\nexcept ValueError:\n    yaml = None\n", provided), [("yaml", 2)])
+        self.assertEqual(modules_outside("try:\n    import json\nexcept ImportError:\n    import yaml\nimport lxml\n", provided), [("yaml", 4), ("lxml", 5)])
 
 
 if __name__ == "__main__":

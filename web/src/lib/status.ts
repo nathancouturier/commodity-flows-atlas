@@ -74,7 +74,7 @@ export interface StatusView {
 }
 
 /** How the job dates its source: an end of data (day, month) or a release (the annual sources). */
-type Kind = 'day' | 'month' | 'edition' | 'publisher-update' | 'marketing-year' | 'year' | 'none';
+type Kind = 'day' | 'month' | 'month-lag3' | 'month-lag4' | 'edition' | 'publisher-update' | 'marketing-year' | 'year' | 'none';
 
 interface Tracked {
   key: string;
@@ -106,6 +106,11 @@ const TRACKED: Tracked[] = [
   { key: 'usda-psd', sources: ['usda-psd'], kind: 'marketing-year', maxAge: MONTHLY },
   { key: 'eia-intl', sources: ['eia-intl'], kind: 'publisher-update', maxAge: MONTHLY },
   { key: 'faostat-wna', sources: ['faostat', 'wna'], kind: 'none', maxAge: 80 + MONTHLY },
+  // Eurostat publishes a month about 46 days after it ends and the job reads on the 15th: month M is on the site from the run of the 15th of M+2
+  // or M+3, so the row is late only from the 17th of M+4 (the 15th is the day of the reading, and the site is republished after the job's commit)
+  { key: 'customs-comext', sources: ['eurostat-comext'], kind: 'month-lag4', maxAge: MONTHLY },
+  // the US Census Bureau posts a month about 35 days after it ends: late only from the 17th of M+3
+  { key: 'customs-census', sources: ['census-trade-monthly'], kind: 'month-lag3', maxAge: MONTHLY },
 ];
 
 /** Daily series are fetched weekly: more than three weeks behind means the publisher or the job is late. */
@@ -128,17 +133,32 @@ function ageDays(iso: string, now: number): number {
   return Number.isFinite(t) ? (now - t) / DAY_MS : Infinity;
 }
 
-/** A monthly series ending in month M is late once month M+1 should have been published: mid-month M+2. */
-function monthLate(ym: string, now: number): boolean {
+/** The months after the latest one, to the 15th, that a monthly series may wait before it is late. */
+export const MONTH_LAG: Partial<Record<Kind, number>> = { month: 2, 'month-lag3': 3, 'month-lag4': 4 };
+
+/** The kinds of the sources that the annual job reads on the evening of the 15th (22:17 UTC; GitHub may start it hours late): such a source is on time
+ *  through the 15th and the 16th and late from 00:00 UTC of the 17th (``READ_MARGIN_DAYS``). Mirrored by READ_ON_THE_15TH in pipeline/common/staleness.py. */
+const READ_ON_THE_15TH: Kind[] = ['month-lag3', 'month-lag4'];
+
+/** Atlas assumption: the days, from 00:00 UTC of the 15th, that the job has to read a source of those kinds and republish the site (it may start hours
+ *  late, and the new month is on the site after its commit and the publication that follows). Two days make 00:00 UTC of the 17th the first moment of the
+ *  lateness. Mirrored by READ_MARGIN_DAYS in pipeline/common/staleness.py. */
+export const READ_MARGIN_DAYS = 2;
+
+/** A monthly series of ``kind`` ending in month M is late once month M+1 should have been published (the kind `month`, read every week: from the 15th
+ *  of M+2), or, for a source that the job reads on the 15th and that is read a month late by design, from the 17th of M+``MONTH_LAG[kind]``. */
+export function monthLate(ym: string, now: number, kind: Kind = 'month'): boolean {
   const m = /^(\d{4})-(\d{2})$/.exec(ym);
-  if (!m) return false;
-  return now > Date.UTC(Number(m[1]), Number(m[2]) - 1 + 2, 15);
+  const lag = MONTH_LAG[kind];
+  if (!m || lag === undefined) return false;
+  const mid = Date.UTC(Number(m[1]), Number(m[2]) - 1 + lag, 15);
+  return READ_ON_THE_15TH.includes(kind) ? now >= mid + READ_MARGIN_DAYS * DAY_MS : now > mid;
 }
 
 /** End of the data, for the series the status file dates itself (daily and monthly series). */
 function dataToText(t: Tracked, e: RawEntry): string | null {
   const d = str(e.data_to);
-  return d && (t.kind === 'day' || t.kind === 'month') ? fmtDate(d) : null;
+  return d && (t.kind === 'day' || t.kind in MONTH_LAG) ? fmtDate(d) : null;
 }
 
 /** Which release of an annual source is in use, in plain words. */
@@ -194,7 +214,7 @@ function clean(raw: RawStatus, now: number): StatusView {
     } else if (dataTo && t.kind === 'day' && ageDays(dataTo, now) > DAY_LAG) {
       health = 'stale';
       why = `The latest data are more than ${DAY_LAG} days old.`;
-    } else if (dataTo && t.kind === 'month' && monthLate(dataTo, now)) {
+    } else if (dataTo && t.kind in MONTH_LAG && monthLate(dataTo, now, t.kind)) {
       health = 'stale';
       why = 'A newer month should have been published by now.';
     }

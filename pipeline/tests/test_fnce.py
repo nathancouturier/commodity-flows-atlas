@@ -307,7 +307,7 @@ class E1DataFiles(unittest.TestCase):
 class E2PlantBasis(unittest.TestCase):
     # FNCH H5 (GV7B.5): the loading of refined products at the refinery towns of the EIA briefs (the brief names the refinery, not the berth, and says
     # nothing of which refinery exports); FNCI adds Si Racha (Thailand), whose note says the same
-    PLANT_ROWS = {("TUR", "TRERE"), ("TUR", "TRISK"), ("BRA", "BRVLC"), ("MYS", "MYPEN"), ("MYS", "MYPDI"), ("IND", "INBOM"), ("IND", "INVAD"), ("THA", "THSRI")}
+    PLANT_ROWS = {("TUR", "TRERE"), ("TUR", "TRISK"), ("BRA", "BRVLC"), ("MYS", "MYPGG"), ("MYS", "MYPDI"), ("IND", "INBOM"), ("IND", "INVAD"), ("THA", "THSRI")}
 
     def test_turkish_exports_of_the_three_groups_load_at_the_steel_works_by_the_coast_rule(self):
         """The page gives no direction: Iskenderun is a row for both roles (it was a discharge row, and the exports to the Mediterranean loaded at
@@ -380,12 +380,12 @@ class E2PlantBasis(unittest.TestCase):
                     seen.add((f[:-5], port[0]))
         groups = {g for g, _ in seen}
         self.assertTrue({"ferrous-scrap", "pig-iron", "dri", "alumina"} <= groups, seen)
-        self.assertEqual({c for _, c in seen}, {"TRERE", "TRISK", "BRVLC", "MYPEN", "THSRI"})  # MYPEN: FNCH (the products pairs of Malaysia; the other three refinery rows are in the lane files only); THSRI: FNCI
+        self.assertEqual({c for _, c in seen}, {"TRERE", "TRISK", "BRVLC", "MYPGG", "THSRI"})  # MYPGG: FNCH (the products pairs of Malaysia; the other three refinery rows are in the lane files only); THSRI: FNCI
         for g, c in seen:
             lane = load("freight", "lanes", g + ".json")["ports"].get(c)
             if lane:
                 self.assertEqual(lane["basis"], P.BASIS_PLANT, (g, c))
-                self.assertEqual(lane["s"], "eia-cab" if c in ("MYPEN", "THSRI") else "wikipedia")
+                self.assertEqual(lane["s"], "eia-cab" if c in ("MYPGG", "THSRI") else "wikipedia")
                 self.assertTrue(lane["url"])
 
     def test_turkish_exports_load_at_the_steel_works_in_the_files_and_methodology_counts_them(self):

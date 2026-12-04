@@ -15,6 +15,7 @@ import glob
 import json
 import os
 import re
+import sys
 import unittest
 from datetime import date, timedelta
 
@@ -194,16 +195,21 @@ class PinkSheetMonthly(unittest.TestCase):
         cls.idx = {m["id"]: m for m in jload("index.json")}
 
     def same(self, sid, expected, meta=None):
-        """The series file holds exactly `expected` [(YYYY-MM, value)], and its entry in index.json says the same."""
+        """The series file and `expected` [(YYYY-MM, value)] (the workbook of this machine) hold the same months and the same values up to the last
+        month of the older of the two, and begin at the same month; the newer one only adds later months (the weekly job reads the workbook of its
+        own day, which may be one month further than the file on this machine, or one month behind). The entry in index.json says what the file says."""
         meta = meta or self.idx[sid]
         doc = jload(sid + ".json")
-        self.assertEqual(len(expected), len(doc["v"]), f"{sid}: number of observations")
+        mine, theirs = dict(expected), {month_after(doc["start"], i): v for i, v in enumerate(doc["v"])}
         self.assertEqual(expected[0][0], doc["start"], f"{sid}: first month")
-        self.assertEqual(expected[-1][0], meta["end"], f"{sid}: last month in the index")
-        self.assertEqual(month_after(doc["start"], len(doc["v"]) - 1), expected[-1][0], f"{sid}: last month of the file")
-        self.assertEqual(expected[0][1], doc["v"][0], f"{sid}: first value")
-        self.assertEqual(expected[-1][1], doc["v"][-1], f"{sid}: last value")
-        self.assertEqual([v for _, v in expected], doc["v"], f"{sid}: values")
+        older_end = min(expected[-1][0], max(theirs))
+        self.assertEqual({m: v for m, v in mine.items() if m <= older_end}, {m: v for m, v in theirs.items() if m <= older_end},
+                         f"{sid}: the months and the values up to the last month of the older of the two")
+        later = len([m for m in mine if m > older_end]) or -len([m for m in theirs if m > older_end])
+        if later:
+            sys.stderr.write(f"\n{sid}: the workbook holds {later} later months than the data\n" if later > 0
+                             else f"\n{sid}: the data hold {-later} later months than the workbook\n")
+        self.assertEqual(max(theirs), meta["end"], f"{sid}: last month in the index")
         self.assertEqual(meta["start"], doc["start"], sid)
         self.assertEqual(meta["stats"]["last"]["v"], doc["v"][-1], f"{sid}: board value")
 
@@ -463,12 +469,21 @@ class EiaDaily(unittest.TestCase):
                     if isinstance(x, float) and y not in ("", None):
                         pts.append(((xlrd.xldate.xldate_as_datetime(x, 0).date() - epoch).days, round(float(y), 3)))
                 doc = jload(sid + ".json")
-                self.assertEqual(len(pts), len(doc["v"]), "number of observations")
-                self.assertEqual([d for d, _ in pts], doc["d"])
-                self.assertEqual([v for _, v in pts], doc["v"])
-                self.assertEqual(idx[sid]["start"], str(epoch + timedelta(days=pts[0][0])))
-                self.assertEqual(idx[sid]["end"], str(epoch + timedelta(days=pts[-1][0])))
-                self.assertEqual(idx[sid]["stats"]["last"]["v"], pts[-1][1])
+                self.assertEqual(len(doc["d"]), len(doc["v"]), "one value for each day of the series file")
+                # The weekly job writes the series file from the file the EIA served that day; the raw file of this machine may be of another day. Up
+                # to the last day of the older of the two, the two hold the same days and the same values (a value revised inside that part, a day
+                # that one has and the other lacks, a different first day all fail); the newer one only adds later days.
+                mine, theirs = dict(pts), dict(zip(doc["d"], doc["v"]))
+                older_end = min(pts[-1][0], doc["d"][-1])
+                self.assertEqual({d: v for d, v in mine.items() if d <= older_end}, {d: v for d, v in theirs.items() if d <= older_end},
+                                 "the days and the values up to the last day of the older of the two")
+                later = len([d for d in mine if d > older_end]) or -len([d for d in theirs if d > older_end])
+                if later:
+                    sys.stderr.write(f"\n{sid}: the raw file holds {later} later days than the data\n" if later > 0
+                                     else f"\n{sid}: the data hold {-later} later days than the raw file\n")
+                self.assertEqual(idx[sid]["start"], str(epoch + timedelta(days=doc["d"][0])))
+                self.assertEqual(idx[sid]["end"], str(epoch + timedelta(days=doc["d"][-1])))
+                self.assertEqual(idx[sid]["stats"]["last"]["v"], doc["v"][-1])
 
 
 @unittest.skipUnless(glob.glob(os.path.join(USGS_DIR, "MCS*_Commodities_Data.csv")), "raw/ is not tracked in git: the USGS file is not on this machine")

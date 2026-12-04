@@ -24,7 +24,7 @@ const NAME_FIX = {
   GNQ: 'Equatorial Guinea', SSD: 'South Sudan', ARE: 'United Arab Emirates', CIV: "Côte d'Ivoire",
   MKD: 'North Macedonia', SWZ: 'Eswatini', TWN: 'Taiwan', BRN: 'Brunei', TLS: 'Timor-Leste',
   PNG: 'Papua New Guinea', SLB: 'Solomon Islands', FLK: 'Falkland Islands', ESH: 'Western Sahara',
-  PSE: 'Palestine', ATF: 'French Southern Lands', SAU: 'Saudi Arabia',
+  PSE: 'Palestine', ATF: 'French Southern Lands', SAU: 'Saudi Arabia', STP: 'São Tomé and Príncipe',
 };
 
 const cmd = [

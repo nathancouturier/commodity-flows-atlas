@@ -59,11 +59,13 @@ def digest(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def decoded_rows(doc, skip=("FRA",), skip_pairs=frozenset()):
+def decoded_rows(doc, skip=("FRA",), skip_pairs=frozenset(), codes=None):
     """The rows of a pairs file with ports, classes and passages by name, the pairs that touch `skip` and the pairs (o, d) of `skip_pairs` left out, sorted. The caveat bit of the
     flags (a note on the pair), the bit of a row added from the importer's declaration and the bit of an estimate made from a volume are not a change
-    of its port, class, distance or passages."""
+    of its port, class, distance or passages. ``codes`` maps the code a port carries to the code under which the rows are compared (a port whose
+    code was corrected is the same port)."""
     ports, classes, gates = doc["ports"], doc.get("classes") or [], doc.get("gates") or []
+    codes = codes or {}
     ix = {c: i for i, c in enumerate(doc["cols"])}
     out = []
     for r in doc["rows"]:
@@ -72,7 +74,7 @@ def decoded_rows(doc, skip=("FRA",), skip_pairs=frozenset()):
         row = []
         for c, v in zip(doc["cols"], r):
             if c in ("load", "dis"):
-                row.append(ports[v][0] if v >= 0 else None)
+                row.append(codes.get(ports[v][0], ports[v][0]) if v >= 0 else None)
             elif c == "cls":
                 row.append(classes[v] if v >= 0 else None)
             elif c == "f":
@@ -445,15 +447,38 @@ class F5ReleasedRoutes(unittest.TestCase):
                 n += m.group(1) == "1"
         self.assertGreater(n, 5)
 
+    # the port of Pengerang carries the code of the PortWatch ports table; the released pairs files carried, for the same port, the code that is Penang's
+    CORRECTED_CODES = {"MYPGG": "MYPEN"}
+
     def test_no_pair_of_a_released_group_outside_france_differs_from_the_released_pairs(self):
         """A digest of the released pairs files (65b007f) without the pairs that touch France: port, class, distance and passages of every other pair
-        are the released ones (the Canadian, Mexican, Russian and Turkish rules changed no pair of a released group)."""
+        are the released ones (the Canadian, Mexican, Russian and Turkish rules changed no pair of a released group). A port whose code was corrected
+        is compared under the code that the released files carried."""
         fixture = load(FIXTURES, "released_pairs_digest.json")
         self.assertEqual(len(fixture), 42)
         for g, h in fixture.items():
             # the one pair that moved on purpose: United States to Mexico LPG, whose tonnage is the part by sea since the corrected figure
             skip_pairs = frozenset({("USA", "MEX")}) if g == "lpg" else frozenset()
-            self.assertEqual(digest(decoded_rows(load(DATA, "freight", "pairs", g + ".json"), skip_pairs=skip_pairs)), h, g)
+            self.assertEqual(digest(decoded_rows(load(DATA, "freight", "pairs", g + ".json"), skip_pairs=skip_pairs, codes=self.CORRECTED_CODES)), h, g)
+
+    def test_a_corrected_code_is_the_only_thing_that_the_comparison_with_the_released_pairs_forgives(self):
+        """The mapping of a corrected code hides nothing else: with it, a pair moved to another port, or given another distance, still changes the digest;
+        and the code that the released files carried is still the code of the other port in the table of ports (Penang), which no pair of crude oil uses."""
+        doc = load(DATA, "freight", "pairs", "crude-oil.json")
+        h = load(FIXTURES, "released_pairs_digest.json")["crude-oil"]
+        ix = {c: i for i, c in enumerate(doc["cols"])}
+        codes = [p[0] for p in doc["ports"]]
+        self.assertIn("MYPGG", codes)
+        self.assertNotIn("MYPEN", codes, "no pair of crude oil is discharged at Penang: the mapping cannot merge two ports of this file")
+        at = codes.index("MYPGG")
+        rows = [i for i, r in enumerate(doc["rows"]) if r[ix["dis"]] == at and "FRA" not in (r[ix["o"]], r[ix["d"]])]
+        self.assertGreater(len(rows), 5)
+        self.assertNotEqual(digest(decoded_rows(doc)), h, "without the mapping the corrected code reads as a change")
+        other = next(i for i, c in enumerate(codes) if c not in ("MYPGG",) and i != at)
+        for column, value in (("dis", other), ("nm", doc["rows"][rows[0]][ix["nm"]] + 1)):
+            moved = json.loads(json.dumps(doc))
+            moved["rows"][rows[0]][ix[column]] = value
+            self.assertNotEqual(digest(decoded_rows(moved, codes=self.CORRECTED_CODES)), h, column)
 
     def test_methodology_no_longer_says_that_no_earlier_route_moved(self):
         text = " ".join(read("METHODOLOGY.md").split())

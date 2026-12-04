@@ -13,6 +13,7 @@ import { test } from 'node:test';
 import { GUIDE, UNIT_BASE, UNIT_SYMBOL, splitUnit } from '../src/lib/guide.ts';
 import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../src/lib/legendText.ts';
 import { FAMILY_LABEL, SEGMENT_LABEL } from '../src/lib/figureText.ts';
+import { baseHead, reporterLabel } from '../src/lib/monthlyTrade.ts';
 import { AVG_DAYS, AVG_MIN_QUOTES, AVG_MONTHS, movingAverage12 } from '../src/lib/priceAnalysis.ts';
 import ts from 'typescript';
 import { IMPERATIVE_STARTS, breaks, sentencesOf } from './text-rules.mjs';
@@ -301,16 +302,23 @@ test('the tables hold the words of the units, in one line each, and say nothing 
 const words = (jsx) => jsx.replace(/\{[^{}]*\}/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 /**
- * Two controls of the price explorer carry a number in their label. The Guide names a control by its label, so the label is not a figure the entry types:
+ * Two controls of the price explorer and two cells of the monthly blocks carry a number in their label. The Guide names a control by its label, so the label is not a figure the entry types:
  * the helper reads the text with those labels set aside (the labels are asserted to be the controls' own, below).
  */
-const CONTROL_LABELS = ['Index to 100', '12-month average'];
+const PRICE_LABELS = ['Index to 100', '12-month average'];
+const MONTHLY_LABELS = ['Last 12 months', '24 months'];
+const CONTROL_LABELS = [...PRICE_LABELS, ...MONTHLY_LABELS];
 /**
  * The definition of the 12-month average, which carries its two counts: a monthly series over the twelve months ending at each date, a daily one over the 365 days ending
  * there. The test below holds the words to the constants and to the function the line is drawn with, so that the counts cannot go stale.
  */
 const AVERAGE_WORDS = 'the twelve months ending at each date (for a daily series, over the 365 days ending there)';
-const plain = (text) => [...CONTROL_LABELS, AVERAGE_WORDS].reduce((t, l) => t.split(l).join('X'), text);
+/**
+ * The rule of the list of the bloc on a commodity page, which carries its two figures. The test at the end of the monthly tests holds the words to BLOC_PARTNERS and
+ * BLOC_MIN_KT of the builder. The phrase holds the label "Last 12 months", so it is set aside before the labels are.
+ */
+const BLOC_WORDS = 'at most twelve origins, the largest of the Last 12 months among those whose imports reach 1 kt over the months of the file';
+const plain = (text) => [BLOC_WORDS, ...CONTROL_LABELS, AVERAGE_WORDS].reduce((t, l) => t.split(l).join('X'), text);
 
 // ------------------------------------------------------------------ the sentences of the price explorer's own files
 
@@ -468,6 +476,35 @@ test('no sentence that the price explorer prints, in a label, a title, a message
     assert.ok(breaks(old, { digits: true }).length > 0, `the rule sees: ${old}`);
   }
   for (const f of files) for (const old of ['Use "Add series"', 'Try 2008', 'Hover the chart, or type', 'series max: remove one', 'series max. Remove one', 'Click to remove', 'estimates: hover them', 'the row under the chart names']) assert.ok(!read(`../src/components/${f}`).includes(old), `${f} no longer prints "${old}"`);
+});
+
+/**
+ * The monthly blocks print texts that are not the price explorer's, in two files: the component and the module that writes its words. They follow the same rule, and the names
+ * of their controls are allowed for their exact text. 'read by hand on X' and 'read by hand' are what a source line says of how the figures of a reporter were read (a participle
+ * that states a fact; the source line of a reading by hand says when a person read it): they start a part with a word of the lists and tell the visitor nothing to do.
+ */
+const MONTHLY_NAMES = new Set(['Show fewer', 'Show all (X)']);
+const MONTHLY_FACTS = new Set(['read by hand on X', 'read by hand']);
+const MONTHLY_FILES = ['components/MonthlyTrade.tsx', 'lib/monthlyTrade.ts'];
+
+test('no sentence that the monthly blocks print, in a label, a title, a message or a line of text, tells the visitor what to do', () => {
+  let seen = 0;
+  for (const f of MONTHLY_FILES) {
+    const src = read(`../src/${f}`);
+    seen += printedLiterals(src, f).length;
+    assert.deepEqual(instructionsIn(src, f, new Set([...CONTROL_NAMES, ...MONTHLY_NAMES, ...MONTHLY_FACTS])), [], `${f} prints a text that tells the visitor what to do`);
+  }
+  assert.ok(seen > 60, `${seen} literals read`);
+  // the names the allowance holds are printed as the names of controls, and the facts as the module writes them
+  const component = read('../src/components/MonthlyTrade.tsx');
+  for (const n of ['Show fewer', 'Show all (${rows.length})']) assert.ok(component.includes(n), `${n} is a name in MonthlyTrade.tsx`);
+  assert.ok(read('../src/lib/monthlyTrade.ts').includes('`read by hand on ${d}` : \'read by hand\''), 'the facts are the words of readByHand');
+  // the scan sees a sentence added to the block, as it sees one added to the explorer
+  const blocks = (extra) => instructionsIn(`${component}\nconst more = <div class="mt-note">${extra}</div>;`, 'MonthlyTrade.tsx', new Set([...CONTROL_NAMES, ...MONTHLY_NAMES, ...MONTHLY_FACTS]));
+  assert.deepEqual([...new Set(blocks('Click a country to open its page.').map((f) => f.text))], ['Click a country to open its page.']);
+  assert.deepEqual(blocks('A country name opens its page.'), []);
+  // the allowance is the exact text
+  assert.ok(instructionsIn(component.replace('Show fewer', 'Show fewer rows'), 'MonthlyTrade.tsx', new Set([...CONTROL_NAMES, ...MONTHLY_NAMES, ...MONTHLY_FACTS])).some((f) => f.text === 'Show fewer rows'));
 });
 
 test('the scan of the explorer\'s texts sees a template string, the second sentence of a text, what follows a sign or a dash, a lower-case text and a verb of every list', () => {
@@ -773,7 +810,7 @@ const names = (text, labels, what) => {
 /** What each of the four sections holds: the ids of its entries, each the thing the entry covers. */
 const SECTIONS = {
   map: ['map:pan', 'map:zoom', 'map:reset', 'map:scale', 'map:rotation', 'map:country', 'map:click', 'map:hover'],
-  pages: ['page:actions', 'page:link', 'page:source'],
+  pages: ['page:actions', 'page:link', 'page:source', 'page:monthly-lane', 'page:monthly-table', 'page:monthly-country'],
   'prices-history': ['prices:drawer', 'prices:stats', 'prices:switches', 'prices:units', 'prices:currency', 'prices:board', 'prices:csv', 'prices:basis', 'prices:late', 'history:controls', 'history:year'],
   devices: ['phone:sheets', 'phone:charts', 'tablet:columns'],
 };
@@ -954,7 +991,7 @@ test('every switch of the price explorer is named by the entry on the switches, 
   assert.match(priceAnalysisSource, /export const AVG_LABEL = `\$\{AVG_MONTHS\}-month average`;/);
   const all = [...labels, '12-month average'];
   for (const l of all) assert.ok(priceText['prices:switches'].includes(l), `the entry names the switch "${l}"`);
-  for (const l of CONTROL_LABELS) assert.ok(all.includes(l), `${l} is a label of the drawer`);
+  for (const l of PRICE_LABELS) assert.ok(all.includes(l), `${l} is a label of the drawer`);
 });
 
 test('every button, field and block of the price explorer that has a name is named by an entry', () => {
@@ -1055,4 +1092,185 @@ test('a unit of the price explorer is a currency, a slash and a quantity the Gui
   assert.ok(e.includes('“USD/bbl” is US dollars per barrel') && e.includes('“US cents/lb” is US cents per pound'));
   assert.equal(PRICE_PER.bbl, 'barrel');
   assert.equal(PRICE_PER.lb, 'pound');
+});
+
+// ------------------------------------------------------------------ the monthly blocks
+
+/**
+ * What the file of the monthly blocks operates and prints, read with the parser: the buttons by their class, the group of chips by its name, the folds and the
+ * blocks by their titles, the labels of the cells of a strip and the headers of the columns of the table. A label built from a value keeps the words around the value
+ * (", same source" after the base year, " as declared" after it). Each of them must be named by an entry; a button of a kind the table below does not know fails.
+ */
+export function monthlyControls(src, file = 'MonthlyTrade.tsx') {
+  const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const piecesOf = (n) => {
+    const out = [];
+    const w = (m) => {
+      // the attributes of an element inside the label (a class, a title) are not words of the label
+      if (ts.isJsxAttribute(m)) return;
+      // the words that only a screen reader gets (the month a header goes to) are not a column
+      if (ts.isJsxElement(m) && /class="sr-only"/.test(m.openingElement.getText(sf))) return;
+      // the header of the base-year column is written by baseHead: its words around the year, for a figure as declared and for an estimate
+      if (ts.isCallExpression(m) && m.expression.getText(sf) === 'baseHead') out.push(baseHead('', false), baseHead('', true));
+      else if (ts.isStringLiteral(m) || ts.isNoSubstitutionTemplateLiteral(m)) out.push(m.text);
+      else if (ts.isTemplateExpression(m)) out.push(m.head.text, ...m.templateSpans.map((t) => t.literal.text));
+      else if (ts.isJsxText(m)) out.push(m.text);
+      ts.forEachChild(m, w);
+    };
+    w(n);
+    // the words around a value: no comma, no space, no empty piece, and no code of a flow ('M', 'X') that a condition compares
+    return out.map((t) => t.replace(/^[\s,]+|[\s,]+$/g, '')).filter((t) => /[A-Za-z]/.test(t) && t.length > 1);
+  };
+  const found = { buttons: [], groups: [], sections: [], cells: [], headers: [] };
+  const attrsOf = (open) => Object.fromEntries(open.attributes.properties.filter(ts.isJsxAttribute).map((a) => [a.name.getText(sf), a.initializer ? piecesOf(a.initializer) : []]));
+  const visit = (n) => {
+    if (ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n)) {
+      const open = ts.isJsxElement(n) ? n.openingElement : n;
+      const tag = open.tagName.getText(sf);
+      const attrs = attrsOf(open);
+      const inner = ts.isJsxElement(n) ? n.children.flatMap(piecesOf) : [];
+      if (tag === 'button') found.buttons.push({ cls: attrs.class?.[0], attrs: Object.keys(attrs), pieces: inner });
+      if (attrs.role?.[0] === 'group') found.groups.push({ label: attrs['aria-label']?.[0], chips: ts.isJsxElement(n) ? n.getText(sf).includes('class="chip"') : false });
+      if (attrs.role?.[0] === 'columnheader') found.headers.push(...inner);
+      if (tag === 'Section') found.sections.push({ title: attrs.title?.[0], fold: 'fold' in attrs, open: 'open' in attrs });
+      if (tag === 'Cell') found.cells.push(...(attrs.label ?? []));
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return found;
+}
+
+/** The kinds of button of the monthly blocks: what the Guide says of each, by entry. */
+const MONTHLY_BUTTONS = { 'mt-name': 'page:monthly-country', 'mt-pb': 'page:monthly-country', chip: 'page:monthly-table', 'act-btn': 'page:monthly-table' };
+
+/** What the entries of the Guide fail to name of the monthly blocks: an empty list when each control, title, label and header is named, in its entry. */
+export function monthlyUnnamed(src, texts = { lane: textOf('page:monthly-lane'), table: textOf('page:monthly-table'), country: textOf('page:monthly-country') }, file = 'MonthlyTrade.tsx') {
+  const f = monthlyControls(src, file);
+  const out = [];
+  const need = (what, where, words) => {
+    for (const w of [].concat(words)) if (!texts[where].includes(w)) out.push(`${what} "${w}" is not named by the entry ${where}`);
+  };
+  for (const b of f.buttons) {
+    if (!(b.cls in MONTHLY_BUTTONS)) out.push(`a button of the class ${b.cls} has no entry`);
+  }
+  // the buttons that print their own words: the one that shows every row, in both states, and the state it keeps
+  const all = f.buttons.filter((b) => b.cls === 'act-btn');
+  if (!all.length) out.push('the button that shows every row is gone');
+  for (const b of all) {
+    if (!b.attrs.includes('aria-expanded')) out.push('the button that shows every row does not say its state');
+    for (const w of b.pieces.map((t) => t.replace(/\s*\($/, ''))) need('the button', 'table', w);
+  }
+  // the chips: a group with a name, and chips that say whether they are chosen
+  const chips = f.groups.filter((g) => g.chips);
+  if (chips.length !== 1 || !chips[0].label) out.push('the chips have no group with a name');
+  else need('the group of chips', 'table', chips[0].label);
+  for (const b of f.buttons.filter((x) => x.cls === 'chip')) if (!b.attrs.includes('aria-pressed')) out.push('a chip does not say whether it is chosen');
+  // the blocks and the fold
+  const fold = f.sections.filter((s) => s.fold);
+  if (fold.length !== 1) out.push('the table is not one fold');
+  for (const s of fold) {
+    if (s.open) out.push('the fold is open on opening');
+    need('the fold', 'table', s.title);
+  }
+  for (const s of f.sections.filter((x) => !x.fold)) need('the block', 'lane', s.title);
+  if (!f.sections.length) out.push('no block was found');
+  // the cells of the strip and the headers of the table
+  if (!f.cells.length) out.push('no cell was found');
+  for (const c of f.cells) need('the cell', 'lane', c);
+  if (!f.headers.length) out.push('no column header was found');
+  for (const h of f.headers) need('the column', 'table', h);
+  return out;
+}
+
+test('every button, chip group, fold, block, cell and column of the monthly blocks is named by an entry of the Guide, in the words the component prints', () => {
+  const src = read('../src/components/MonthlyTrade.tsx');
+  const f = monthlyControls(src);
+  assert.deepEqual(monthlyUnnamed(src), []);
+  // what was read: four kinds of button, one group of chips, one fold, one other block, three cells, the columns of the table
+  assert.deepEqual([...new Set(f.buttons.map((b) => b.cls))].sort(), Object.keys(MONTHLY_BUTTONS).sort());
+  assert.deepEqual(f.groups.filter((g) => g.chips).map((g) => g.label), ['Reporter']);
+  assert.deepEqual(f.sections.map((s) => s.title).sort(), ['Latest months', 'Latest months, as declared']);
+  assert.deepEqual([...new Set(f.cells)].sort(), ['Change', 'Last 12 months', 'same source']);
+  assert.deepEqual([...new Set(f.headers)].sort(), ['24 months', 'Change', 'Destination', 'Last 12 months', 'Origin', 'as declared', 'same source']);
+  assert.deepEqual([...new Set(f.buttons.find((b) => b.cls === 'act-btn').pieces.map((t) => t.replace(/\s*\($/, '')))].sort(), ['Show all', 'Show fewer']);
+  // the words with a number in them are the labels the Guide set aside
+  for (const l of MONTHLY_LABELS) assert.ok(f.cells.includes(l) || f.headers.includes(l), `${l} is a label of the blocks`);
+  // the names of the buttons that open a page, and the chips' words, are the ones the entry says
+  assert.match(src, /select\(\{ kind: 'country', id: rep\.r \}\)/, 'the name of a reporter opens the page of the country');
+  assert.match(src, /select\(\{ kind: 'country', id: r\.p \}\)/, 'the name of a partner opens the page of the country');
+  const country = textOf('page:monthly-country');
+  assert.ok(country.includes('the name of the reporting country') && country.includes('the name of each partner') && country.includes('opens the page of that country'));
+  assert.ok(country.includes('replaces the page open before it') && country.includes('the browser’s Back button returns to the page the name was in'));
+  assert.deepEqual([reporterLabel({ name: 'N', r: 'R', f: 'M' }), reporterLabel({ name: 'N', r: 'R', f: 'X' })], ['N, imports', 'N, exports'], 'the chips name the reporter and its flow');
+  assert.ok(textOf('page:monthly-table').includes('imports or exports') && textOf('page:monthly-table').includes('the chip pressed'));
+  assert.ok(textOf('page:monthly-table').includes('is closed on opening'));
+});
+
+test('the check of the monthly blocks fails when a control has no entry: a button renamed, a group without its name, a new button, a column, a cell, a fold opened on load', () => {
+  const src = read('../src/components/MonthlyTrade.tsx');
+  const flagged = (made, what) => assert.ok(monthlyUnnamed(made).length > 0, what);
+  flagged(src.replace("'Show fewer'", "'Fewer rows'"), 'the label of the button that shows every row, renamed');
+  flagged(src.replace('`Show all (${rows.length})`', '`Display all (${rows.length})`'), 'the other state of that button, renamed');
+  flagged(src.replace('role="group" aria-label="Reporter"', 'role="group"'), 'the group of chips with no name');
+  flagged(src.replace('aria-label="Reporter"', 'aria-label="Who declares"'), 'the group of chips under another name');
+  flagged(src.replace('<button class="chip" key={`${x.r}${x.f}`} aria-pressed={k === at}', '<button class="chip" key={`${x.r}${x.f}`}'), 'a chip that does not say whether it is chosen');
+  flagged(src.replace('<button class="act-btn" onClick={() => setAll(!all)} aria-expanded={all}>', '<button class="act-btn" onClick={() => setAll(!all)}>'), 'the button that shows every row without its state');
+  flagged(src.replace('title="Latest months, as declared"', 'title="Recent months, as declared"'), 'the fold, renamed');
+  flagged(src.replace('<Section fold latest', '<Section fold open latest'), 'the fold open on load');
+  flagged(src.replace('<Section title="Latest months" latest>', '<Section title="Recent months" latest>'), 'the block of a lane, renamed');
+  flagged(src.replace('label="Change"', 'label="Movement"'), 'a cell, renamed');
+  flagged(src.replace('<span role="columnheader" aria-hidden="true">24 months</span>', '<span role="columnheader" aria-hidden="true">Two years</span>'), 'a column, renamed');
+  flagged(`${src}\nconst x = <button class="mt-extra" onClick={go}>More</button>;`, 'a button of a kind the table does not know');
+  // and it passes for the file as it is, with the entry texts replaced by a made text only where a word is the component's own
+  assert.deepEqual(monthlyUnnamed(src), []);
+});
+
+test('the Guide says where the line of the months with no quantity and the marks of the table stand, as the component places them', () => {
+  const src = read('../src/components/MonthlyTrade.tsx');
+  const body = (name) => src.slice(src.indexOf(`function ${name}(`), src.indexOf('\n}\n', src.indexOf(`function ${name}(`)));
+  const one = body('MonthlyOne');
+  const two = body('ReadingRow');
+  // one reporter: the line is under the chart and before the strip; two reporters: the line follows the strip of each reporter
+  assert.ok(one.indexOf('<TimeChart') < one.indexOf('mt-gaps') && one.indexOf('mt-gaps') < one.indexOf('<Sums'), 'under the chart, before the strip');
+  assert.ok(two.indexOf('<Sums') < two.indexOf('mt-gaps'), 'under the strip of each reporter');
+  const lane = textOf('page:monthly-lane');
+  assert.match(lane, /named by a line under the chart on a lane declared from one side, and on a lane declared from both sides by a line under the strip of each, which carries the reporter’s name/);
+  // the dagger is beside the partner's name, the double dagger beside the base-year figure
+  const table = textOf('page:monthly-table');
+  assert.match(table, /A dagger beside a partner’s name marks a partner whose net weights UN Comtrade estimated in part/);
+  assert.match(table, /A double dagger beside the base-year figure marks a partner whose base-year figure lies outside the usual range around the CEPII BACI figure of the pair/);
+  const row = src.slice(src.indexOf('<div class="mt-row" role="row"'));
+  assert.ok(row.indexOf('mt-pn') < row.indexOf('>†<') && row.indexOf('>†<') < row.indexOf('mt-c-base') && row.indexOf('mt-c-base') < row.indexOf('>‡<'), 'the dagger in the name cell, the double dagger in the base-year cell');
+});
+
+test('the entry of the commodity table says the rule of the list of the bloc with the constants of the builder, the line on the goods of foreign origin, and the sentence of a failed load', () => {
+  const builder = read('../../pipeline/freight/build_lanes_monthly.py');
+  const partners = Number(/^BLOC_PARTNERS = (\d+)/m.exec(builder)?.[1]);
+  const least = Number(/^BLOC_MIN_KT = (\d+(?:\.\d+)?)/m.exec(builder)?.[1]);
+  const WORDS = { 12: 'twelve' };
+  assert.ok(WORDS[partners], `BLOC_PARTNERS is ${partners}: the words of the entry say it`);
+  assert.equal(BLOC_WORDS, `at most ${WORDS[partners]} origins, the largest of the Last 12 months among those whose imports reach ${least} kt over the months of the file`);
+  const table = textOf('page:monthly-table');
+  const lane = textOf('page:monthly-lane');
+  // (a) the rule of the list, in the table's entry once, and for the bloc's table
+  assert.equal(table.split(BLOC_WORDS).length - 1, 1);
+  assert.ok(table.includes(`The table of the bloc lists ${BLOC_WORDS}.`));
+  assert.equal(lane.includes(BLOC_WORDS), false);
+  // the table of the bloc is the one that lists origins by the rule: the builder ranks them by the last twelve months among those that reach the least total
+  const code = builder.replace(/\s+/g, '');
+  assert.ok(code.includes('listed=[pforpinblocifsum(bloc[p].values())>=floor]'), 'the origins listed are those that reach the least total');
+  assert.ok(code.includes('ranked=sorted(listed,key=lambdap:(-sum(hfori,hinbloc[p].items()iflo<=i<=last),p))[:BLOC_PARTNERS]'), 'ranked over the twelve months, the first BLOC_PARTNERS kept');
+  // (b) the line on the goods of foreign origin: the lane entry's words, with the table for the figures, and the component prints the line under the table
+  const foreign = (where) => `Where the reporter’s exports count goods of foreign origin shipped out again, which the Census Bureau records apart, a line under the ${where} says that they are not counted and gives the year’s totals of those goods and of the domestic exports, to all destinations.`;
+  assert.ok(lane.includes(foreign('figures')));
+  assert.ok(table.includes(foreign('table')));
+  const src = read('../src/components/MonthlyTrade.tsx');
+  const group = src.slice(src.indexOf('function GroupMonthly('), src.indexOf('\n}\n', src.indexOf('function GroupMonthly(')));
+  assert.ok(group.indexOf('<PartnerTable') < group.indexOf('<Foreign '), 'the line stands under the table');
+  // (c) the sentence of a failed load: the component's own sentence is printed once a listed group failed, and the groups that loaded are still printed
+  assert.ok(table.includes('When the latest months of a group cannot be loaded, the block says so and the other groups are still printed.'));
+  assert.match(src, /const NOT_LOADED = 'The latest months could not be loaded\.';/);
+  assert.match(src, /failed: r\.some\(\(x\) => !x\)/);
+  assert.match(src, /const files = got\?\.files \?\? \[\];/);
 });

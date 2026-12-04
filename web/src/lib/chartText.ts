@@ -124,6 +124,14 @@ export function summary(inp: TextInput): string {
   ].join(' ') + est;
 }
 
+/**
+ * The paragraph of a chart that draws several series that are not stacked and are told apart by their labels (the two declarations of a lane): the words
+ * of `summary` for each series by itself, led by its label, in the order of the series. A series is never added to another or compared with it.
+ */
+export function summaryEach(inp: TextInput): string {
+  return inp.series.map((s) => `${s.label}: ${summary({ ...inp, series: [s], total: false })}`).join(' ');
+}
+
 /** The most rows a table behind a chart may have: a table of more is not an equivalent anyone navigates (the weekly and the price charts are not offered one). */
 export const MAX_TABLE_ROWS = 160;
 

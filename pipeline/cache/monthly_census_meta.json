@@ -1,0 +1,1636 @@
+{
+ "concord": {
+  "file": "EXDB2501.ZIP",
+  "last_modified": "Tue, 30 Jun 2026 18:55:11 GMT"
+ },
+ "files": {
+  "EXDB2412.ZIP": {
+   "base": 2024,
+   "bytes": 78410456,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 8198166234,
+      "qty": 19077248,
+      "rows": 68
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4391823671,
+      "qty": 8689505,
+      "rows": 69
+     },
+     "2711120020": {
+      "kg": 131275097,
+      "qty": 259241,
+      "rows": 6
+     },
+     "2711130000": {
+      "kg": 560748075,
+      "qty": 976697,
+      "rows": 29
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 37000,
+    "ammonium-sulphate": 118000,
+    "coal": 55115000,
+    "corn": 32000,
+    "cotton": 17144,
+    "ferrous-scrap": 2444000,
+    "monoammonium-phosphate": 27380000,
+    "potash": 394155000,
+    "pulses": 409402,
+    "rice": 1375453,
+    "soybeans": 16000,
+    "soyoil": 41081,
+    "uan": 22000
+   },
+   "foreign_volume": {
+    "crude-oil": 3558917,
+    "lpg": 33113
+   },
+   "kept": 6885,
+   "last_modified": "Tue, 30 Jun 2026 19:14:10 GMT",
+   "read": "2026-12-03",
+   "rows": 1554138,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 367,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "year_density": {
+    "lng": {
+     "2711110000": {
+      "kg": 86458275419,
+      "qty": 201630140,
+      "rows": 150
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 48712453329,
+      "qty": 96370893,
+      "rows": 145
+     },
+     "2711120020": {
+      "kg": 1561783081,
+      "qty": 3083536,
+      "rows": 29
+     },
+     "2711130000": {
+      "kg": 7973449567,
+      "qty": 13700405,
+      "rows": 104
+     }
+    }
+   },
+   "year_foreign": {
+    "ammonia": 3101000,
+    "ammonium-sulphate": 786000,
+    "coal": 164342000,
+    "corn": 1131553,
+    "cotton": 2566299,
+    "dri": 42723000,
+    "ferrous-scrap": 25306000,
+    "monoammonium-phosphate": 260025000,
+    "potash": 4330071000,
+    "pulses": 6067167,
+    "rice": 11225067,
+    "soybeans": 3356830,
+    "soymeal": 60006,
+    "soyoil": 861950,
+    "sulphur": 538000,
+    "uan": 97000,
+    "wheat": 49989467
+   },
+   "year_foreign_volume": {
+    "crude-oil": 53368138,
+    "lpg": 441134
+   },
+   "zero": 4508
+  },
+  "EXDB2501.ZIP": {
+   "bytes": 108411238,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 8260268582,
+      "qty": 19245285,
+      "rows": 57
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4257741504,
+      "qty": 8436315,
+      "rows": 68
+     },
+     "2711120020": {
+      "kg": 65178545,
+      "qty": 128661,
+      "rows": 7
+     },
+     "2711130000": {
+      "kg": 665091232,
+      "qty": 1169727,
+      "rows": 31
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 44000,
+    "ammonium-sulphate": 6000,
+    "coal": 109476000,
+    "corn": 113161,
+    "cotton": 10782,
+    "dri": 10000,
+    "ferrous-scrap": 751000,
+    "monoammonium-phosphate": 25235000,
+    "potash": 464467000,
+    "pulses": 383498,
+    "rice": 666190,
+    "soybeans": 1000,
+    "soymeal": 25939,
+    "soyoil": 109023
+   },
+   "foreign_volume": {
+    "crude-oil": 2367284,
+    "lpg": 19026
+   },
+   "kept": 2249,
+   "last_modified": "Tue, 30 Jun 2026 18:55:11 GMT",
+   "read": "2026-12-03",
+   "rows": 442006,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 21
+  },
+  "EXDB2502.ZIP": {
+   "bytes": 118490027,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 8174676646,
+      "qty": 18906231,
+      "rows": 61
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 3757081014,
+      "qty": 7408899,
+      "rows": 63
+     },
+     "2711120020": {
+      "kg": 68760900,
+      "qty": 133585,
+      "rows": 6
+     },
+     "2711130000": {
+      "kg": 838014034,
+      "qty": 1471455,
+      "rows": 32
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 12000,
+    "ammonium-sulphate": 93000,
+    "coal": 56354000,
+    "corn": 11199946,
+    "cotton": 25938,
+    "ferrous-scrap": 749000,
+    "monoammonium-phosphate": 43810000,
+    "potash": 313359000,
+    "pulses": 486589,
+    "rice": 746975,
+    "sorghum": 8771,
+    "soybeans": 8687,
+    "soymeal": 45360,
+    "soyoil": 113862,
+    "sulphur": 3000,
+    "wheat": 11468000
+   },
+   "foreign_volume": {
+    "crude-oil": 3581947,
+    "lpg": 11021
+   },
+   "kept": 3145,
+   "last_modified": "Tue, 30 Jun 2026 18:55:12 GMT",
+   "read": "2026-12-03",
+   "rows": 643734,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 68,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 858
+  },
+  "EXDB2503.ZIP": {
+   "bytes": 125002773,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 9071616883,
+      "qty": 21091526,
+      "rows": 64
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4404710055,
+      "qty": 8743173,
+      "rows": 58
+     },
+     "2711120020": {
+      "kg": 88011939,
+      "qty": 173979,
+      "rows": 5
+     },
+     "2711130000": {
+      "kg": 589676941,
+      "qty": 1028174,
+      "rows": 32
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 1717000,
+    "ammonium-sulphate": 45000,
+    "coal": 55002000,
+    "corn": 93980,
+    "cotton": 39687,
+    "ferrous-scrap": 864000,
+    "monoammonium-phosphate": 42699000,
+    "potash": 315208000,
+    "pulses": 183060,
+    "rice": 824662,
+    "soybeans": 806000,
+    "soymeal": 47680,
+    "sulphur": 102000
+   },
+   "foreign_volume": {
+    "crude-oil": 2767219,
+    "lpg": 19057
+   },
+   "kept": 3802,
+   "last_modified": "Tue, 30 Jun 2026 18:55:12 GMT",
+   "read": "2026-12-03",
+   "rows": 807921,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 123,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 1393
+  },
+  "EXDB2504.ZIP": {
+   "bytes": 129402633,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 8875299641,
+      "qty": 20572206,
+      "rows": 66
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4103131118,
+      "qty": 8133403,
+      "rows": 78
+     },
+     "2711120020": {
+      "kg": 111813468,
+      "qty": 220763,
+      "rows": 5
+     },
+     "2711130000": {
+      "kg": 905975316,
+      "qty": 1578384,
+      "rows": 39
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 87000,
+    "ammonium-sulphate": 44000,
+    "coal": 55213000,
+    "corn": 165061,
+    "cotton": 21902,
+    "ferrous-scrap": 802000,
+    "monoammonium-phosphate": 43359000,
+    "potash": 428539000,
+    "pulses": 396744,
+    "rice": 694612,
+    "soymeal": 64916,
+    "soyoil": 41138,
+    "sulphur": 4000
+   },
+   "foreign_volume": {
+    "crude-oil": 4678899,
+    "lpg": 32607
+   },
+   "kept": 4288,
+   "last_modified": "Tue, 30 Jun 2026 18:55:13 GMT",
+   "read": "2026-12-03",
+   "rows": 929827,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 144,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 1956
+  },
+  "EXDB2505.ZIP": {
+   "bytes": 133291860,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 8751104430,
+      "qty": 20244349,
+      "rows": 67
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 3775395777,
+      "qty": 7476924,
+      "rows": 64
+     },
+     "2711120020": {
+      "kg": 184773786,
+      "qty": 364831,
+      "rows": 6
+     },
+     "2711130000": {
+      "kg": 995221367,
+      "qty": 1724635,
+      "rows": 37
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 33000,
+    "ammonium-sulphate": 29000,
+    "coal": 55052000,
+    "corn": 230348,
+    "cotton": 19562,
+    "dri": 206000,
+    "ferrous-scrap": 734000,
+    "monoammonium-phosphate": 37252000,
+    "potash": 341324000,
+    "pulses": 862716,
+    "rice": 1179903,
+    "soybeans": 19000,
+    "soyoil": 105675,
+    "sulphur": 5000,
+    "wheat": 244000
+   },
+   "foreign_volume": {
+    "crude-oil": 3561864,
+    "lpg": 37595
+   },
+   "kept": 4703,
+   "last_modified": "Tue, 30 Jun 2026 18:55:13 GMT",
+   "read": "2026-12-03",
+   "rows": 1035700,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 194,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 2436
+  },
+  "EXDB2506.ZIP": {
+   "bytes": 135617540,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 8024718701,
+      "qty": 18488085,
+      "rows": 72
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 3818801250,
+      "qty": 7550481,
+      "rows": 62
+     },
+     "2711120020": {
+      "kg": 137271010,
+      "qty": 271168,
+      "rows": 5
+     },
+     "2711130000": {
+      "kg": 853244238,
+      "qty": 1470300,
+      "rows": 35
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 13000,
+    "ammonium-sulphate": 104000,
+    "corn": 91956,
+    "cotton": 326,
+    "ferrous-scrap": 2356000,
+    "monoammonium-phosphate": 8325000,
+    "potash": 256569000,
+    "pulses": 577741,
+    "rice": 743146,
+    "soybeans": 18100,
+    "soymeal": 130000,
+    "soyoil": 82919,
+    "sulphur": 198000
+   },
+   "foreign_volume": {
+    "crude-oil": 3366914,
+    "lpg": 8478
+   },
+   "kept": 5039,
+   "last_modified": "Tue, 30 Jun 2026 18:55:14 GMT",
+   "read": "2026-12-03",
+   "rows": 1125148,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 226,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 2859
+  },
+  "EXDB2507.ZIP": {
+   "bytes": 138533757,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 8832203716,
+      "qty": 20516659,
+      "rows": 67
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4341037752,
+      "qty": 8587551,
+      "rows": 69
+     },
+     "2711120020": {
+      "kg": 153304784,
+      "qty": 302692,
+      "rows": 8
+     },
+     "2711130000": {
+      "kg": 912066617,
+      "qty": 1581451,
+      "rows": 36
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 1123000,
+    "ammonium-sulphate": 440000,
+    "coal": 55012000,
+    "corn": 138358,
+    "cotton": 104122,
+    "dri": 58000,
+    "ferrous-scrap": 6140000,
+    "monoammonium-phosphate": 10533000,
+    "potash": 426198000,
+    "pulses": 630593,
+    "rice": 662016,
+    "soybeans": 1154000,
+    "soyoil": 68487,
+    "sulphur": 181000,
+    "uan": 9000
+   },
+   "foreign_volume": {
+    "crude-oil": 3530030,
+    "lpg": 28306
+   },
+   "kept": 5359,
+   "last_modified": "Tue, 30 Jun 2026 18:55:14 GMT",
+   "read": "2026-12-03",
+   "rows": 1208012,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 242,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 3184
+  },
+  "EXDB2508.ZIP": {
+   "bytes": 141228868,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 8939449271,
+      "qty": 20827543,
+      "rows": 62
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 3763374896,
+      "qty": 7464787,
+      "rows": 65
+     },
+     "2711120020": {
+      "kg": 163639371,
+      "qty": 322865,
+      "rows": 11
+     },
+     "2711130000": {
+      "kg": 844810224,
+      "qty": 1477252,
+      "rows": 30
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 4000,
+    "ammonium-sulphate": 117000,
+    "coal": 55222000,
+    "corn": 151122,
+    "cotton": 6010,
+    "ferrous-scrap": 2384000,
+    "monoammonium-phosphate": 23204000,
+    "potash": 490728000,
+    "pulses": 348773,
+    "rice": 435430,
+    "soybeans": 5000,
+    "soyoil": 125470,
+    "sulphur": 52000,
+    "uan": 19000
+   },
+   "foreign_volume": {
+    "crude-oil": 5628210,
+    "lng": 114,
+    "lpg": 53501
+   },
+   "kept": 5674,
+   "last_modified": "Tue, 30 Jun 2026 18:55:15 GMT",
+   "read": "2026-12-03",
+   "rows": 1285787,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 266,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 3444
+  },
+  "EXDB2509.ZIP": {
+   "bytes": 143419300,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 8954614572,
+      "qty": 21466501,
+      "rows": 68
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4266340815,
+      "qty": 8348655,
+      "rows": 67
+     },
+     "2711120020": {
+      "kg": 141853386,
+      "qty": 280396,
+      "rows": 9
+     },
+     "2711130000": {
+      "kg": 864648488,
+      "qty": 1483414,
+      "rows": 36
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 112000,
+    "coal": 63000,
+    "corn": 89979,
+    "cotton": 135,
+    "ferrous-scrap": 1688000,
+    "monoammonium-phosphate": 60701000,
+    "potash": 147534000,
+    "pulses": 237363,
+    "rice": 725567,
+    "soybeans": 9000,
+    "soymeal": 1070,
+    "soyoil": 160076,
+    "uan": 7000
+   },
+   "foreign_volume": {
+    "crude-oil": 8099272,
+    "lpg": 8733
+   },
+   "kept": 5914,
+   "last_modified": "Tue, 30 Jun 2026 18:55:15 GMT",
+   "read": "2026-12-03",
+   "rows": 1353811,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 281,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 3771
+  },
+  "EXDB2510.ZIP": {
+   "bytes": 146090234,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 9745067397,
+      "qty": 22862911,
+      "rows": 66
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4225000486,
+      "qty": 8319298,
+      "rows": 56
+     },
+     "2711120020": {
+      "kg": 73490583,
+      "qty": 145216,
+      "rows": 7
+     },
+     "2711130000": {
+      "kg": 807322103,
+      "qty": 1401465,
+      "rows": 31
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 145000,
+    "coal": 56086000,
+    "corn": 23977,
+    "cotton": 4775,
+    "dri": 5000,
+    "ferrous-scrap": 3469000,
+    "monoammonium-phosphate": 48535000,
+    "potash": 220042000,
+    "pulses": 242786,
+    "rice": 788344,
+    "soybeans": 46000,
+    "soyoil": 43972,
+    "sulphur": 2000,
+    "uan": 43000,
+    "wheat": 10064666
+   },
+   "foreign_volume": {
+    "crude-oil": 7040974,
+    "lpg": 15101
+   },
+   "kept": 6205,
+   "last_modified": "Tue, 30 Jun 2026 18:55:16 GMT",
+   "read": "2026-12-03",
+   "rows": 1424095,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 313,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 3885
+  },
+  "EXDB2511.ZIP": {
+   "bytes": 147930174,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 10323609218,
+      "qty": 24506772,
+      "rows": 62
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4286393900,
+      "qty": 8313259,
+      "rows": 72
+     },
+     "2711120020": {
+      "kg": 68263395,
+      "qty": 135007,
+      "rows": 4
+     },
+     "2711130000": {
+      "kg": 711990120,
+      "qty": 1207067,
+      "rows": 33
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 16000,
+    "ammonium-sulphate": 126000,
+    "coal": 54038000,
+    "corn": 158161,
+    "cotton": 120953,
+    "dri": 1000,
+    "ferrous-scrap": 2174000,
+    "monoammonium-phosphate": 40690000,
+    "potash": 383500000,
+    "pulses": 557458,
+    "rice": 773155,
+    "soyoil": 99909,
+    "sulphur": 168000,
+    "uan": 77000,
+    "wheat": 15091000
+   },
+   "foreign_volume": {
+    "crude-oil": 3580920,
+    "lpg": 5792
+   },
+   "kept": 6461,
+   "last_modified": "Tue, 30 Jun 2026 18:55:17 GMT",
+   "read": "2026-12-03",
+   "rows": 1485005,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 332,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 4201
+  },
+  "EXDB2512.ZIP": {
+   "bytes": 149741951,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 11109939146,
+      "qty": 26001882,
+      "rows": 62
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4425730907,
+      "qty": 8507210,
+      "rows": 72
+     },
+     "2711120020": {
+      "kg": 90202402,
+      "qty": 178591,
+      "rows": 5
+     },
+     "2711130000": {
+      "kg": 881055626,
+      "qty": 1479618,
+      "rows": 33
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 43000,
+    "coal": 55768000,
+    "corn": 182304,
+    "cotton": 5401,
+    "ferrous-scrap": 829000,
+    "monoammonium-phosphate": 39042000,
+    "potash": 253542000,
+    "pulses": 196555,
+    "rice": 572103,
+    "soybeans": 8000,
+    "soyoil": 145513,
+    "sulphur": 92000,
+    "wheat": 198000
+   },
+   "foreign_volume": {
+    "crude-oil": 3927894,
+    "lpg": 2380
+   },
+   "kept": 6689,
+   "last_modified": "Tue, 30 Jun 2026 18:55:17 GMT",
+   "read": "2026-12-03",
+   "rows": 1541184,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 339,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 4508
+  },
+  "EXDB2601.ZIP": {
+   "bytes": 90731611,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 10372682590,
+      "qty": 24557595,
+      "rows": 62
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4511142321,
+      "qty": 8433084,
+      "rows": 60
+     },
+     "2711120020": {
+      "kg": 135678670,
+      "qty": 268266,
+      "rows": 8
+     },
+     "2711130000": {
+      "kg": 802743739,
+      "qty": 1324806,
+      "rows": 32
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 31000,
+    "corn": 66361,
+    "cotton": 17537,
+    "ferrous-scrap": 1779000,
+    "monoammonium-phosphate": 54480000,
+    "potash": 371401000,
+    "pulses": 246520,
+    "rice": 835721,
+    "soybeans": 26722,
+    "soyoil": 29194,
+    "sulphur": 2000,
+    "uan": 5000
+   },
+   "foreign_volume": {
+    "crude-oil": 2977784,
+    "lpg": 5074
+   },
+   "kept": 2203,
+   "last_modified": "Wed, 04 Nov 2026 13:32:11 GMT",
+   "read": "2026-12-03",
+   "rows": 438091,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 28
+  },
+  "EXDB2602.ZIP": {
+   "bytes": 100600285,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 9778194070,
+      "qty": 22832573,
+      "rows": 58
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 3901680353,
+      "qty": 7604275,
+      "rows": 64
+     },
+     "2711120020": {
+      "kg": 61385955,
+      "qty": 121962,
+      "rows": 4
+     },
+     "2711130000": {
+      "kg": 890866585,
+      "qty": 1516360,
+      "rows": 31
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 28000,
+    "coal": 55661000,
+    "corn": 129350,
+    "cotton": 282816,
+    "dri": 8000,
+    "ferrous-scrap": 755000,
+    "monoammonium-phosphate": 40444000,
+    "potash": 407224000,
+    "pulses": 705624,
+    "rice": 1685323,
+    "soybeans": 302120,
+    "soymeal": 325812,
+    "soyoil": 26517,
+    "sulphur": 105000,
+    "wheat": 1238000
+   },
+   "foreign_volume": {
+    "crude-oil": 3021353,
+    "lpg": 6151
+   },
+   "kept": 3074,
+   "last_modified": "Wed, 04 Nov 2026 13:31:58 GMT",
+   "read": "2026-12-03",
+   "rows": 635958,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 62,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 828
+  },
+  "EXDB2603.ZIP": {
+   "bytes": 106843243,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 11375753734,
+      "qty": 26205340,
+      "rows": 82
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4325580042,
+      "qty": 9144963,
+      "rows": 71
+     },
+     "2711120020": {
+      "kg": 71134212,
+      "qty": 139092,
+      "rows": 5
+     },
+     "2711130000": {
+      "kg": 1069510452,
+      "qty": 1828146,
+      "rows": 38
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 32000,
+    "coal": 111000,
+    "corn": 37876,
+    "cotton": 1019286,
+    "ferrous-scrap": 889000,
+    "monoammonium-phosphate": 37144000,
+    "potash": 593873000,
+    "pulses": 176543,
+    "rice": 1406697,
+    "soybeans": 193559,
+    "soyoil": 114931,
+    "sulphur": 196000,
+    "wheat": 33333
+   },
+   "foreign_volume": {
+    "crude-oil": 2035000,
+    "lpg": 7339
+   },
+   "kept": 3683,
+   "last_modified": "Wed, 04 Nov 2026 13:32:13 GMT",
+   "read": "2026-12-03",
+   "rows": 793967,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 96,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 1322
+  },
+  "EXDB2604.ZIP": {
+   "bytes": 111257688,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 10287847707,
+      "qty": 24156136,
+      "rows": 69
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4877959242,
+      "qty": 9445324,
+      "rows": 78
+     },
+     "2711120020": {
+      "kg": 110001185,
+      "qty": 217210,
+      "rows": 9
+     },
+     "2711130000": {
+      "kg": 1333787417,
+      "qty": 2325350,
+      "rows": 40
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 42000,
+    "coal": 55724000,
+    "corn": 161938,
+    "cotton": 846892,
+    "dri": 108000,
+    "ferrous-scrap": 1545000,
+    "monoammonium-phosphate": 31229000,
+    "potash": 555983000,
+    "pulses": 285839,
+    "rice": 731460,
+    "soybeans": 91000,
+    "soymeal": 139930,
+    "soyoil": 115940,
+    "sulphur": 37000,
+    "wheat": 12721
+   },
+   "foreign_volume": {
+    "crude-oil": 600535,
+    "lpg": 6295
+   },
+   "kept": 4156,
+   "last_modified": "Wed, 04 Nov 2026 13:32:05 GMT",
+   "read": "2026-12-03",
+   "rows": 915668,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 145,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 1858
+  },
+  "EXDB2605.ZIP": {
+   "bytes": 115183679,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 10068353827,
+      "qty": 23310802,
+      "rows": 68
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4879377304,
+      "qty": 9436779,
+      "rows": 76
+     },
+     "2711120020": {
+      "kg": 113876801,
+      "qty": 225186,
+      "rows": 10
+     },
+     "2711130000": {
+      "kg": 1333334170,
+      "qty": 2330824,
+      "rows": 36
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 2000,
+    "ammonium-sulphate": 24000,
+    "coal": 97251000,
+    "corn": 124007,
+    "cotton": 464273,
+    "ferrous-scrap": 1852000,
+    "monoammonium-phosphate": 33352000,
+    "potash": 333585000,
+    "pulses": 238287,
+    "rice": 863945,
+    "soybeans": 16932,
+    "soyoil": 103980,
+    "sulphur": 254000
+   },
+   "foreign_volume": {
+    "crude-oil": 2435222,
+    "lpg": 66789
+   },
+   "kept": 4572,
+   "last_modified": "Wed, 04 Nov 2026 13:32:00 GMT",
+   "read": "2026-12-03",
+   "rows": 1022282,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 193,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 2261
+  },
+  "EXDB2606.ZIP": {
+   "bytes": 117661020,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 10236182900,
+      "qty": 23771487,
+      "rows": 78
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4471387591,
+      "qty": 8798357,
+      "rows": 76
+     },
+     "2711120020": {
+      "kg": 46584769,
+      "qty": 92017,
+      "rows": 5
+     },
+     "2711130000": {
+      "kg": 1286559192,
+      "qty": 2241337,
+      "rows": 41
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 1331000,
+    "coal": 27000,
+    "corn": 113386,
+    "cotton": 16049,
+    "ferrous-scrap": 825000,
+    "monoammonium-phosphate": 37640000,
+    "potash": 134558000,
+    "pulses": 217271,
+    "rice": 832904,
+    "soybeans": 372000,
+    "soyoil": 156737,
+    "sulphur": 2000
+   },
+   "foreign_volume": {
+    "crude-oil": 3965901,
+    "lpg": 21083
+   },
+   "kept": 4895,
+   "last_modified": "Wed, 04 Nov 2026 13:32:00 GMT",
+   "read": "2026-12-03",
+   "rows": 1115663,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 229,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 2699
+  },
+  "EXDB2607.ZIP": {
+   "bytes": 120709344,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 9896689481,
+      "qty": 23234560,
+      "rows": 71
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4491014686,
+      "qty": 8854225,
+      "rows": 69
+     },
+     "2711120020": {
+      "kg": 116699644,
+      "qty": 230842,
+      "rows": 11
+     },
+     "2711130000": {
+      "kg": 1134156497,
+      "qty": 1959311,
+      "rows": 44
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 867000,
+    "coal": 39000,
+    "corn": 90665,
+    "cotton": 48193,
+    "ferrous-scrap": 570000,
+    "monoammonium-phosphate": 20491000,
+    "potash": 232003000,
+    "pulses": 168603,
+    "rice": 1192409,
+    "soybeans": 34000,
+    "soyoil": 41941,
+    "sulphur": 5000,
+    "wheat": 15144
+   },
+   "foreign_volume": {
+    "lpg": 45887
+   },
+   "kept": 5186,
+   "last_modified": "Wed, 04 Nov 2026 13:32:01 GMT",
+   "read": "2026-12-03",
+   "rows": 1202671,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 284,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 3065
+  },
+  "EXDB2608.ZIP": {
+   "bytes": 123408639,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 9880186424,
+      "qty": 23469467,
+      "rows": 68
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 4647960242,
+      "qty": 9131828,
+      "rows": 77
+     },
+     "2711120020": {
+      "kg": 103875932,
+      "qty": 205094,
+      "rows": 8
+     },
+     "2711130000": {
+      "kg": 1022706617,
+      "qty": 1783453,
+      "rows": 42
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonium-sulphate": 4397000,
+    "cotton": 15794,
+    "ferrous-scrap": 905000,
+    "monoammonium-phosphate": 14211000,
+    "potash": 233847000,
+    "pulses": 200449,
+    "rice": 1797892,
+    "soyoil": 1284540,
+    "sulphur": 4000
+   },
+   "foreign_volume": {
+    "crude-oil": 462532,
+    "lpg": 27936
+   },
+   "kept": 5431,
+   "last_modified": "Wed, 04 Nov 2026 13:32:01 GMT",
+   "read": "2026-12-03",
+   "rows": 1280657,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 301,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 3308
+  },
+  "EXDB2609.ZIP": {
+   "bytes": 125769239,
+   "density": {
+    "lng": {
+     "2711110000": {
+      "kg": 10614613863,
+      "qty": 25843804,
+      "rows": 72
+     }
+    },
+    "lpg": {
+     "2711120010": {
+      "kg": 5009130954,
+      "qty": 9667053,
+      "rows": 71
+     },
+     "2711120020": {
+      "kg": 62327955,
+      "qty": 123069,
+      "rows": 8
+     },
+     "2711130000": {
+      "kg": 865533740,
+      "qty": 1524978,
+      "rows": 33
+     }
+    }
+   },
+   "domestic": true,
+   "foreign": {
+    "ammonia": 13000,
+    "ammonium-sulphate": 2140000,
+    "corn": 168134,
+    "cotton": 295,
+    "ferrous-scrap": 376000,
+    "monoammonium-phosphate": 25420000,
+    "potash": 204132000,
+    "pulses": 307451,
+    "rice": 3097075,
+    "soybeans": 1416531,
+    "soyoil": 1563896,
+    "sulphur": 218000,
+    "wheat": 18472
+   },
+   "foreign_volume": {
+    "crude-oil": 394475,
+    "lpg": 14520
+   },
+   "kept": 5682,
+   "last_modified": "Wed, 04 Nov 2026 13:32:02 GMT",
+   "read": "2026-12-03",
+   "rows": 1351216,
+   "units_sha": "d9b6d9dc4d7cbf3a",
+   "vol_zero": 323,
+   "volume": [
+    "crude-oil",
+    "lng",
+    "lpg"
+   ],
+   "zero": 3589
+  },
+  "IMDB2412.ZIP": {
+   "base": 2024,
+   "bytes": 174664430,
+   "codes_added": 0,
+   "codes_retired": 12,
+   "kept": 3567,
+   "last_modified": "Tue, 30 Jun 2026 19:14:15 GMT",
+   "read": "2026-12-02",
+   "rows": 2564302,
+   "units_sha": "fabb124d4499c922",
+   "zero": 2529
+  },
+  "IMDB2501.ZIP": {
+   "bytes": 138816157,
+   "kept": 1124,
+   "last_modified": "Tue, 30 Jun 2026 18:55:18 GMT",
+   "read": "2026-12-02",
+   "rows": 727251,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 16
+  },
+  "IMDB2502.ZIP": {
+   "bytes": 94295787,
+   "kept": 1566,
+   "last_modified": "Tue, 30 Jun 2026 18:55:18 GMT",
+   "read": "2026-12-02",
+   "rows": 1047791,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 471
+  },
+  "IMDB2503.ZIP": {
+   "bytes": 184041295,
+   "kept": 2166,
+   "last_modified": "Tue, 30 Jun 2026 18:55:19 GMT",
+   "read": "2026-12-02",
+   "rows": 1381131,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 790
+  },
+  "IMDB2504.ZIP": {
+   "bytes": 208290536,
+   "kept": 3236,
+   "last_modified": "Tue, 30 Jun 2026 18:55:20 GMT",
+   "read": "2026-12-02",
+   "rows": 1948442,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 1606
+  },
+  "IMDB2505.ZIP": {
+   "bytes": 226816449,
+   "kept": 3940,
+   "last_modified": "Tue, 30 Jun 2026 18:55:21 GMT",
+   "read": "2026-12-02",
+   "rows": 2295661,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 2485
+  },
+  "IMDB2506.ZIP": {
+   "bytes": 240434788,
+   "kept": 4406,
+   "last_modified": "Tue, 30 Jun 2026 18:55:22 GMT",
+   "read": "2026-12-02",
+   "rows": 2538928,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 3060
+  },
+  "IMDB2507.ZIP": {
+   "bytes": 254137265,
+   "kept": 5090,
+   "last_modified": "Tue, 30 Jun 2026 18:55:22 GMT",
+   "read": "2026-12-02",
+   "rows": 2781609,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 3648
+  },
+  "IMDB2508.ZIP": {
+   "bytes": 264168323,
+   "kept": 5406,
+   "last_modified": "Tue, 30 Jun 2026 18:55:24 GMT",
+   "read": "2026-12-02",
+   "rows": 2982910,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 4155
+  },
+  "IMDB2509.ZIP": {
+   "bytes": 273226744,
+   "kept": 5701,
+   "last_modified": "Tue, 30 Jun 2026 18:55:25 GMT",
+   "read": "2026-12-02",
+   "rows": 3172624,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 4479
+  },
+  "IMDB2510.ZIP": {
+   "bytes": 280502699,
+   "kept": 5995,
+   "last_modified": "Tue, 30 Jun 2026 18:55:26 GMT",
+   "read": "2026-12-02",
+   "rows": 3354052,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 4826
+  },
+  "IMDB2511.ZIP": {
+   "bytes": 285618368,
+   "kept": 6352,
+   "last_modified": "Tue, 30 Jun 2026 18:55:27 GMT",
+   "read": "2026-12-02",
+   "rows": 3511932,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 5074
+  },
+  "IMDB2512.ZIP": {
+   "bytes": 292255561,
+   "kept": 6654,
+   "last_modified": "Tue, 30 Jun 2026 18:55:29 GMT",
+   "read": "2026-12-02",
+   "rows": 3672925,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 5516
+  },
+  "IMDB2601.ZIP": {
+   "bytes": 117668938,
+   "kept": 1290,
+   "last_modified": "Wed, 04 Nov 2026 13:33:54 GMT",
+   "read": "2026-12-02",
+   "rows": 771340,
+   "units_sha": "cc8ea420cb991d49",
+   "zero": 31
+  },
+  "IMDB2602.ZIP": {
+   "bytes": 148710401,
+   "codes_added": 2,
+   "codes_retired": 0,
+   "kept": 1855,
+   "last_modified": "Wed, 04 Nov 2026 13:33:46 GMT",
+   "read": "2026-12-02",
+   "rows": 1174562,
+   "units_sha": "c80e6a37c82fee3e",
+   "zero": 631
+  },
+  "IMDB2603.ZIP": {
+   "bytes": 169228219,
+   "codes_added": 2,
+   "codes_retired": 0,
+   "kept": 2380,
+   "last_modified": "Wed, 04 Nov 2026 13:33:47 GMT",
+   "read": "2026-12-02",
+   "rows": 1520883,
+   "units_sha": "c80e6a37c82fee3e",
+   "zero": 971
+  },
+  "IMDB2604.ZIP": {
+   "bytes": 182353228,
+   "codes_added": 2,
+   "codes_retired": 0,
+   "kept": 2762,
+   "last_modified": "Wed, 04 Nov 2026 13:33:48 GMT",
+   "read": "2026-12-02",
+   "rows": 1771195,
+   "units_sha": "c80e6a37c82fee3e",
+   "zero": 1431
+  },
+  "IMDB2605.ZIP": {
+   "bytes": 194276249,
+   "codes_added": 2,
+   "codes_retired": 0,
+   "kept": 3095,
+   "last_modified": "Wed, 04 Nov 2026 13:33:48 GMT",
+   "read": "2026-12-02",
+   "rows": 1994350,
+   "units_sha": "c80e6a37c82fee3e",
+   "zero": 1725
+  },
+  "IMDB2606.ZIP": {
+   "bytes": 204721869,
+   "codes_added": 2,
+   "codes_retired": 0,
+   "kept": 3375,
+   "last_modified": "Wed, 04 Nov 2026 13:33:49 GMT",
+   "read": "2026-12-02",
+   "rows": 2193719,
+   "units_sha": "c80e6a37c82fee3e",
+   "zero": 2010
+  },
+  "IMDB2607.ZIP": {
+   "bytes": 217007159,
+   "codes_added": 4,
+   "codes_retired": 0,
+   "kept": 3752,
+   "last_modified": "Wed, 04 Nov 2026 13:33:50 GMT",
+   "read": "2026-12-02",
+   "rows": 2432958,
+   "units_sha": "8c74fec57b514021",
+   "zero": 2285
+  },
+  "IMDB2608.ZIP": {
+   "bytes": 227480759,
+   "codes_added": 4,
+   "codes_retired": 0,
+   "kept": 4107,
+   "last_modified": "Wed, 04 Nov 2026 13:33:51 GMT",
+   "read": "2026-12-02",
+   "rows": 2656515,
+   "units_sha": "8c74fec57b514021",
+   "zero": 2750
+  },
+  "IMDB2609.ZIP": {
+   "bytes": 236676720,
+   "codes_added": 4,
+   "codes_retired": 0,
+   "kept": 4320,
+   "last_modified": "Wed, 04 Nov 2026 13:33:51 GMT",
+   "read": "2026-12-02",
+   "rows": 2832763,
+   "units_sha": "8c74fec57b514021",
+   "zero": 3045
+  }
+ },
+ "imports": {
+  "concord": {
+   "file": "IMDB2501.ZIP",
+   "last_modified": "Tue, 30 Jun 2026 18:55:18 GMT"
+  },
+  "units_sha": "cc8ea420cb991d49"
+ },
+ "stale": [],
+ "units_sha": "d9b6d9dc4d7cbf3a",
+ "window_from": "2025-01"
+}

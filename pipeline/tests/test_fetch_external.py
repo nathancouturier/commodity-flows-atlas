@@ -280,7 +280,8 @@ class JobRecord(Sandbox):
         entries = {s["id"]: s for s in json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))}
         self.assertTrue(cite.build(entries["faostat"], facts).startswith("FAO. 2025. FAOSTAT: Crops and livestock products. " + text))
         self.assertTrue(cite.build(entries["faostat-rfb"], facts).startswith("FAO. 2026. FAOSTAT: Fertilizers by Product. " + text))
-        self.assertTrue(datetime.date.today() >= day)
+        # the day recorded is a day of UTC: the date of the machine may still be the day before
+        self.assertTrue(datetime.datetime.now(datetime.timezone.utc).date() >= day)
 
 
 if __name__ == "__main__":

@@ -21,6 +21,14 @@
  *    is gone. index.json of that folder lists the ports not read yet and those with no rows: its lists shrink as ports are
  *    read, so they are not held to the row rule. A first load or a reading in full by hand (`--full`) is accepted the way
  *    any real move is (DATA_GUARD=off).
+ *  - a monthly customs file (data/freight/lanes-monthly/<group>.json), for its lane series only: a series that matches a lane of the
+ *    working tree's data/freight/lanes/<group>.json (in the right direction: the reporter is the destination for an import, the origin for
+ *    an export) and was in the last commit's file must still be there with at least as many leading months, `from` must not move, and
+ *    the file's `to` must not go back. A series of a bloc (the European Union: the origins of the moment, which come and go) and a series
+ *    whose lane left the lane file may go; a revised value, a new month and a changed `base` (the base year follows the lane file) are not
+ *    refused. The totals of foreign and domestic exports of the base year on the reporter of the United States' exports (`foreign`) may change
+ *    with a reading of the Bureau's file of December, but may not vanish while the base year and the base-year sums of the series that both
+ *    versions hold are unchanged. The generic rules above still apply to these files.
  *  - the coverage file (data/coverage.json) when a page lost a block that the floor file lists
  *    (pipeline/commodities/coverage_floor.json), unless the last commit already lacked it: a loss accepted by hand is
  *    refused once. This is the one rule that reads a hand-typed file, so it sits here, where "accept large moves"
@@ -47,6 +55,8 @@ export const SCALE_POWER = 3;
 export const MAX_RATIO = 5;
 export const PORT_TRAFFIC_DIR = 'freight/port-traffic';
 export const PORT_DEEP_WEEKS = 52; // pipeline/freight/portwatch_ports.py DEEP_WEEKS: the weeks before the last one that a run reads again
+export const LANES_MONTHLY_DIR = 'freight/lanes-monthly';
+export const MONTHLY_BLOCS = ['EU27']; // a reporter that is a bloc: the origins of its series are the largest of the moment, and change
 export const COVERAGE_FILE = 'data/coverage.json';
 export const COVERAGE_FLOOR = 'pipeline/commodities/coverage_floor.json';
 
@@ -169,8 +179,9 @@ export function comparePrice(rel, before, after, unit) {
   return out;
 }
 
-/** Problems between two versions of one data file (texts); `rel` is its path under data/, `units` {series id: unit}. */
-export function compareFile(rel, beforeText, afterText, units = new Map()) {
+/** Problems between two versions of one data file (texts); `rel` is its path under data/, `units` {series id: unit}, `lanes` the lane keys (laneKeys) of the
+ *  lane file of a monthly customs file's group. */
+export function compareFile(rel, beforeText, afterText, units = new Map(), lanes = null) {
   const out = [];
   const b = Buffer.byteLength(beforeText);
   const a = Buffer.byteLength(afterText);
@@ -192,6 +203,7 @@ export function compareFile(rel, beforeText, afterText, units = new Map()) {
       if (n >= MIN_ROWS && m < (1 - ROW_LOSS) * n) out.push(`${rel}: ${place} lost ${n - m} of its ${n} rows, more than a tenth`);
     }
   if (PORT_FILE.test(rel)) out.push(...comparePortTraffic(rel, before, after));
+  if (monthlyGroup(rel)) out.push(...compareLanesMonthly(rel, before, after, lanes));
   if (/^prices\/[^/]+\.json$/.test(rel) && !/\/(index|figures)\.json$/.test(rel))
     out.push(...comparePrice(rel, before, after, units.get(path.posix.basename(rel, '.json'))));
   return out;
@@ -266,6 +278,63 @@ export function comparePortTraffic(rel, before, after) {
   return out;
 }
 
+const LANES_MONTHLY_FILE = new RegExp(`^${LANES_MONTHLY_DIR}/([^/]+)\\.json$`); // a path under data/
+
+/** The group of a path under data/ that is a monthly customs file of a group (not index.json), or null. */
+const monthlyGroup = (rel) => {
+  const m = LANES_MONTHLY_FILE.exec(rel);
+  return m && m[1] !== 'index' ? m[1] : null;
+};
+
+/** {"origin>destination"} of the lanes of a lane file (main or history, the sets the monthly builder writes series for), or null when the file is not a lane file. */
+export function laneKeys(laneDoc) {
+  if (!Array.isArray(laneDoc?.lanes)) return null;
+  return new Set(laneDoc.lanes.filter((l) => l.set === 'main' || l.set === 'history').map((l) => `${l.o}>${l.d}`));
+}
+
+/** The lane (origin>destination) that a series stands for: an import (`f` M) has the destination as its reporter, an export (`f` X) the origin. */
+const laneOfSeries = (s) => (s.f === 'M' ? `${s.p}>${s.r}` : s.f === 'X' ? `${s.r}>${s.p}` : null);
+
+/**
+ * Problems of a monthly customs file between two versions, for the lane series only (see the header): `from` that moved, a `to` that went
+ * back, and a series of the last commit that matches a lane of `lanes` (a Set from laneKeys; null when the lane file is not known: only `from` and `to`
+ * are held) and is gone or has fewer leading months. `after` null is a file that was removed. Documents that are not group files (index.json)
+ * give no finding.
+ */
+export function compareLanesMonthly(rel, before, after, lanes) {
+  if (!Array.isArray(before?.series)) return [];
+  const mine = (before.series ?? []).filter((s) => !MONTHLY_BLOCS.includes(s.r) && lanes?.has(laneOfSeries(s)));
+  if (after === null) return mine.length ? [`${rel}: the file was removed with ${mine.length} lane series that are still lanes of the lane file`] : [];
+  if (!Array.isArray(after?.series)) return [];
+  const out = [];
+  if (after.from !== before.from) out.push(`${rel}: the first month moved from ${before.from} to ${after.from}`);
+  if (typeof before.to === 'string' && typeof after.to === 'string' && after.to < before.to) out.push(`${rel}: the last month went back from ${before.to} to ${after.to}`);
+  const now = new Map(after.series.map((s) => [`${s.r}|${s.f}|${s.p}`, s]));
+  const name = (s) => `${s.r} from ${s.p}`;
+  const lost = [];
+  const shorter = [];
+  for (const b of mine) {
+    const a = now.get(`${b.r}|${b.f}|${b.p}`);
+    if (!a) lost.push(name(b));
+    else if (!Array.isArray(a.v) || !Array.isArray(b.v) || a.v.length < b.v.length) shorter.push(`${name(b)} (${b.v?.length} months before, ${a.v?.length ?? 0} now)`);
+  }
+  if (lost.length) out.push(`${rel}: ${lost.length} lane series of the last commit are gone, though their lanes are still in the lane file (${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ', ...' : ''})`);
+  if (shorter.length) out.push(`${rel}: ${shorter.length} lane series have fewer leading months than in the last commit (${shorter.slice(0, 3).join(', ')}${shorter.length > 3 ? ', ...' : ''})`);
+  // The totals of the Bureau's foreign and domestic exports of the base year (`foreign` on the reporter of the United States' exports) move only when the base
+  // year moves or the Bureau's file of December is read again, and that reading moves the base-year sums (`b`) of the series as well: a rebuild that drops the
+  // field while the base year and every base-year sum that the two versions share are unchanged lost it, it was not revised away.
+  const exporter = (doc) => (Array.isArray(doc.reporters) ? doc.reporters : []).find((r) => r?.r === 'USA' && r?.f === 'X');
+  if (exporter(before)?.foreign !== undefined && exporter(after) && exporter(after).foreign === undefined && after.base === before.base) {
+    const sums = (before.series ?? [])
+      .filter((s) => s.r === 'USA' && s.f === 'X' && typeof s.b === 'number')
+      .map((s) => [s, now.get(`${s.r}|${s.f}|${s.p}`)])
+      .filter(([, a]) => typeof a?.b === 'number');
+    if (sums.length && sums.every(([s, a]) => a.b === s.b))
+      out.push(`${rel}: the totals of foreign and domestic exports of the base year (foreign, on the United States' exports) are gone, though the base year and the base-year sums of its series are the ones of the last commit`);
+  }
+  return out;
+}
+
 /** Problems of the files that left a folder: {folder: [count before, count after]}. */
 export function compareFolders(counts) {
   const out = [];
@@ -293,6 +362,17 @@ function priceUnits(repo) {
   return new Map();
 }
 
+/** The lane keys of the working tree's lane file of a monthly customs file (a path under data/), or null when the file is not one or the lane file does not read. */
+function lanesOf(repo, rel) {
+  const group = monthlyGroup(rel);
+  if (!group) return null;
+  try {
+    return laneKeys(JSON.parse(fs.readFileSync(path.join(repo, 'data/freight/lanes', `${group}.json`), 'utf8')));
+  } catch {
+    return null;
+  }
+}
+
 /** Compare the data/ folder of the working tree at `repo` (or the part of it under `paths`) with HEAD; returns the list of problems. */
 export function guardRepo(repo, paths = []) {
   try {
@@ -313,6 +393,13 @@ export function guardRepo(repo, paths = []) {
     const dir = path.posix.dirname(f);
     if (!fs.existsSync(path.join(repo, f))) {
       if (PORT_FILE.test(rel)) problems.push(`${rel}: the port file was removed (weekly files only grow)`);
+      if (monthlyGroup(rel)) {
+        try {
+          problems.push(...compareLanesMonthly(rel, JSON.parse(git(['show', `HEAD:${f}`], repo)), null, lanesOf(repo, rel)));
+        } catch {
+          // a file that did not read in the last commit: nothing to hold
+        }
+      }
       if (!folders[dir]) {
         const n = git(['ls-tree', '--name-only', 'HEAD', `${dir}/`], repo).split('\n').filter(Boolean).length;
         const m = fs.existsSync(path.join(repo, dir)) ? fs.readdirSync(path.join(repo, dir)).length : 0;
@@ -331,7 +418,7 @@ export function guardRepo(repo, paths = []) {
       const floor = path.join(repo, COVERAGE_FLOOR);
       if (fs.existsSync(floor)) problems.push(...compareCoverage(after, fs.readFileSync(floor, 'utf8'), before));
     }
-    if (before !== null) problems.push(...compareFile(rel, before, after, units));
+    if (before !== null) problems.push(...compareFile(rel, before, after, units, lanesOf(repo, rel)));
   }
   return [...problems, ...compareFolders(folders)];
 }

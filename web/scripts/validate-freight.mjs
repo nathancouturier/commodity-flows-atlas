@@ -51,6 +51,16 @@
  *    that is not negative, the two changes in per cent of a row (`pct`, `mt.pct`: a finite number or null, never recomputed here), the ranking figure
  *    not increasing down a list (two passages may print the same one). No rule reads chokepoints.json:
  *    a passage that the catalogue does not hold is a page that says so, not a reason to refuse the week's data.
+ *  - the monthly series of the lanes (freight/lanes-monthly/<group>.json and index.json, when the folder exists; written by
+ *    pipeline/freight/build_lanes_monthly.py): a file for a group that has a lane file, `u` kt, `from` a month, `base` the year of the lane file (the only
+ *    field that follows CEPII BACI: a commit that forgets to rebuild fails here), `to` a month at or after `from`, a source id of the registry on every
+ *    reporter, countries the atlas knows (or the bloc EU27), every `v` a list of figures that are finite and not negative, or null, no longer than the
+ *    months from `from` to `to` and with the decimals `dec` allows, no reporter later than the file, no series under three figures, a series for every
+ *    reporter and a reporter for every series, at most twelve bloc series, and an index that lists the files and the latest `to`. `dec` is 3 (thousand
+ *    tonnes to the tonne). A reporter's `to` is the latest month it reported: a series may end before it (it is cut after its last figure) and never
+ *    runs past it. `x` and `xk` come together (the ratio to the yearly CEPII BACI figure and that figure in kt, one decimal, above zero); `e12` and `eb`
+ *    (India: the share of the mass, over the last twelve months and over the base year, whose net weight UN Comtrade estimated) are on the series of a
+ *    reporter read by hand, from 0.005 to 1, three decimals at most; no file of the folder over `MAX_FILE_BYTES`;
  * Called by validate-data.mjs; `node validate-freight.mjs [data folder]` runs it alone.
  * A tree from before the pairs table (no data/freight/pairs folder) is checked by the rules that its lane files
  * can meet; once the folder exists every lane file must also meet the rules of the new shape.
@@ -331,11 +341,216 @@ export function validateFreight(root, errors) {
   validateRoutes(read('freight/routes.json'), pairDocs, chokepoints, bad);
   validateVesselClasses(read('freight/vessel-classes.json'), read('sources.json'), bad);
   validateRoutingEdition(read('sources.json'), bad);
+  validateLanesMonthly(root, errors);
   validateEvents(root, errors, { read, list, chokepoints, knownCountries });
   if (read('freight/market-now.json') === null && fs.existsSync(path.join(root, 'freight/market-now.json'))) errors.push('freight/market-now.json: unreadable');
   else validateMarketNow(read('freight/market-now.json'), read('sources.json'), errors);
   // a port that no gateway row sources (the typical ports of the older tables) is allowed with s = null, and said once
   if (unsourced.size) console.warn(`freight: ${unsourced.size} lane ports have no source yet (s = null): ${[...unsourced].sort().slice(0, 12).join(', ')}...`);
+}
+
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const monthNumber = (m) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1;
+const BLOC = 'EU27';
+const BLOC_SERIES_MAX = 12;
+const MIN_FIGURES = 3;
+const DEC = 3; // decimals of every value of a monthly file: thousand tonnes to the tonne
+const SHARE_MIN = 0.005; // the smallest share of estimated weight that is written (e12, eb)
+export const FOREIGN_SHARE = 0.01; // FOREIGN_SHARE of pipeline/freight/build_lanes_monthly.py: the share of the Bureau's exports of the base year that its exports of foreign goods must reach for `foreign` to be written
+// Atlas assumption: the largest size of a monthly file, in bytes. On 4 December 2026 the largest file of the folder (crude-oil.json) was 27,784 bytes for 33
+// months, 842 bytes a month if the whole file is divided by its months, which is more than a month adds (one figure to each series). At that rate
+// the file stays under the ceiling for more than twenty years; the ceiling was about nine times the file of that day. A file over it is a fault of the
+// builder, and a file that large would reach the size budget of the site's build at the next publication and stop every one after it.
+export const MAX_FILE_BYTES = 250000;
+
+/** Whether a series has a figure for each of the twelve months of the file's base year (`from` is the first month of v). */
+function fullBaseYear(v, doc, b) {
+  if (typeof b === 'number') return true; // the base year as the reporter declared it, a sum the file of December gives (the monthly cache starts after the base year)
+  if (!Array.isArray(v) || !Number.isInteger(doc.base) || !MONTH.test(String(doc.from))) return false;
+  const first = monthNumber(`${doc.base}-01`) - monthNumber(doc.from);
+  if (first < 0) return false;
+  for (let k = 0; k < 12; k += 1) {
+    const x = v[first + k];
+    if (x === undefined || x === null) return false;
+  }
+  return true;
+}
+
+/**
+ * The monthly series of the lanes (freight/lanes-monthly): what build_lanes_monthly.py writes, checked against the lane files it sits beside and the
+ * registry. Nothing is checked when the folder does not exist (a tree from before the monthly layer).
+ */
+export function validateLanesMonthly(root, errors) {
+  const dir = path.join(root, 'freight/lanes-monthly');
+  if (!fs.existsSync(dir)) return;
+  const read = (rel) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  const bad = (file, msg) => errors.push(`freight/lanes-monthly/${file}: ${msg}`);
+  const registry = read('sources.json');
+  const sourceIds = Array.isArray(registry) ? new Set(registry.map((x) => x?.id)) : null;
+  const countries = [...(read('countries/index.json') ?? []), ...(read('countries/places.json') ?? [])];
+  const known = countries.length ? new Set(countries.map((c) => c.c)) : null;
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json').sort();
+  const groups = [];
+  let latest = null;
+  for (const file of files) {
+    const group = file.replace(/\.json$/, '');
+    const size = fs.statSync(path.join(dir, file)).size;
+    if (size > MAX_FILE_BYTES) bad(file, `${size} bytes is over the ceiling of ${MAX_FILE_BYTES} bytes for a monthly file`);
+    const doc = read(`freight/lanes-monthly/${file}`);
+    if (!doc || typeof doc !== 'object') {
+      bad(file, 'unreadable');
+      continue;
+    }
+    groups.push(group);
+    const lane = read(`freight/lanes/${group}.json`);
+    if (!lane) bad(file, `no lane file lanes/${group}.json: the file is for a group of the lane files`);
+    if (doc.group !== group) bad(file, `group "${doc.group}" does not match the file name`);
+    if (doc.u !== 'kt') bad(file, `u is "${doc.u}", not "kt"`);
+    if (typeof doc.from !== 'string' || !MONTH.test(doc.from)) bad(file, `from "${doc.from}" is not a month (YYYY-MM)`);
+    if (typeof doc.to !== 'string' || !MONTH.test(doc.to)) bad(file, `to "${doc.to}" is not a month (YYYY-MM)`);
+    const monthsOk = MONTH.test(String(doc.from)) && MONTH.test(String(doc.to));
+    if (monthsOk && monthNumber(doc.to) < monthNumber(doc.from)) bad(file, `to ${doc.to} is before from ${doc.from}`);
+    if (lane) {
+      if (doc.base !== lane.y) bad(file, `base ${doc.base} is not the year of the lane file (${lane.y}): build_lanes_monthly.py is run in the same sitting as build_lanes.py`);
+      if (doc.unit !== lane.unit) bad(file, `unit "${doc.unit}" is not the unit of the lane file ("${lane.unit}")`);
+    }
+    if (doc.dec !== DEC) bad(file, `dec ${JSON.stringify(doc.dec)} is not ${DEC}: every value is in thousand tonnes to the tonne`);
+    if (monthsOk && (latest === null || monthNumber(doc.to) > monthNumber(latest))) latest = doc.to;
+    const months = monthsOk ? monthNumber(doc.to) - monthNumber(doc.from) + 1 : 0;
+    const reporters = Array.isArray(doc.reporters) ? doc.reporters : [];
+    const series = Array.isArray(doc.series) ? doc.series : [];
+    if (!Array.isArray(doc.reporters) || !Array.isArray(doc.series)) bad(file, 'reporters and series must be lists');
+    const named = new Set();
+    for (const [i, r] of reporters.entries()) {
+      const at = `reporters[${i}] ${r?.r}`;
+      // a country can be a reporter twice: of its imports (f M) and of its exports (f X)
+      if (named.has(`${r?.r}|${r?.f}`)) bad(file, `${at}: named twice`);
+      named.add(`${r?.r}|${r?.f}`);
+      if (r?.r !== BLOC && known && !known.has(r?.r)) bad(file, `${at}: "${r?.r}" is not a country of countries/index.json or places.json`);
+      if (sourceIds && !sourceIds.has(r?.s)) bad(file, `${at}: source id "${r?.s}" is not in sources.json`);
+      // the statistics of the United States, as the exporter or as the importer, are the Census Bureau's, and no other reporter's are
+      if ((r?.r === 'USA') !== (r?.s === 'census-trade-monthly')) bad(file, `${at}: source "${r?.s}" is not the source of this reporter (the United States' own statistics are the Census Bureau's and no other country's are)`);
+      // India's statistics are UN Comtrade's, read by hand (nothing is scheduled), and say on which day: `hand` is true and `read` is a day
+      if ((r?.r === 'IND') !== (r?.s === 'comtrade-monthly')) bad(file, `${at}: source "${r?.s}" is not the source of this reporter (India's own statistics are UN Comtrade's and no other country's are)`);
+      if ((r?.hand === true) !== (r?.s === 'comtrade-monthly')) bad(file, `${at}: hand ${JSON.stringify(r?.hand)}: a reporter read by hand (UN Comtrade's India) says so with hand true, and no other reporter does`);
+      if (r?.hand === true && !isCalendarDay(r?.read)) bad(file, `${at}: a reporter read by hand names the day it was read (read "${r?.read}")`);
+      if (typeof r?.to !== 'string' || !MONTH.test(r.to)) bad(file, `${at}: to "${r?.to}" is not a month`);
+      else if (monthsOk && monthNumber(r.to) > monthNumber(doc.to)) bad(file, `${at}: to ${r.to} is after the file's ${doc.to}`);
+      // from: the first month a reporter has (a reporter whose reading starts after the file's `from` has nulls before it); stale: the months whose
+      // file the Bureau posted again and the atlas did not read again yet, each with the date of the file that was read
+      if (r?.from !== undefined) {
+        if (typeof r.from !== 'string' || !MONTH.test(r.from)) bad(file, `${at}: from "${r.from}" is not a month`);
+        else if (monthsOk && monthNumber(r.from) <= monthNumber(doc.from)) bad(file, `${at}: from ${r.from} is not after the file's ${doc.from} (it is written only when it differs)`);
+        else if (MONTH.test(String(r.to)) && monthNumber(r.from) > monthNumber(r.to)) bad(file, `${at}: from ${r.from} is after its to ${r.to}`);
+      }
+      if (r?.stale !== undefined) {
+        if (!r.stale || typeof r.stale !== 'object' || Array.isArray(r.stale) || !Object.keys(r.stale).length) bad(file, `${at}: stale is not a non-empty object of month: date`);
+        else
+          for (const [m, d] of Object.entries(r.stale)) {
+            if (!MONTH.test(m) || (MONTH.test(String(r.to)) && monthNumber(m) > monthNumber(r.to))) bad(file, `${at}: stale month "${m}" is not a month up to its to ${r.to}`);
+            if (!isCalendarDay(d)) bad(file, `${at}: stale ${m} date "${d}" is not an ISO date`);
+          }
+      }
+      // est and how: the figures of this reporter are volumes that the atlas converted to tonnes (an estimate), and how in words; the exports of the
+      // United States are the only ones read in a volume unit
+      if (r?.est !== undefined) {
+        if (r.est !== true) bad(file, `${at}: est ${JSON.stringify(r.est)} is not true (it is written only for an estimate)`);
+        if (r?.r !== 'USA' || r?.f !== 'X') bad(file, `${at}: est is written only for the exports of the United States, the one reporter read in a volume unit`);
+        if (typeof r.how !== 'string' || !r.how.trim()) bad(file, `${at}: an estimate says how the volume was converted (how)`);
+      } else if (r?.how !== undefined) bad(file, `${at}: how is written only with est`);
+      // foreign: the Bureau's exports of goods of foreign origin and its domestic exports of the group in the base year, to all destinations, in thousand
+      // tonnes; written only on the exports of the United States and only where the foreign exports reach FOREIGN_SHARE of the two together
+      if (r?.foreign !== undefined) {
+        const f = r.foreign;
+        if (r?.r !== 'USA' || r?.f !== 'X' || r?.s !== 'census-trade-monthly') bad(file, `${at}: foreign is written only for the exports of the United States, as the Census Bureau declares them`);
+        if (!f || typeof f !== 'object' || Array.isArray(f) || Object.keys(f).sort().join() !== 'b,d') bad(file, `${at}: foreign is {b, d}: the foreign and the domestic exports of the base year`);
+        else {
+          const factor = 10 ** (Number.isInteger(doc.dec) ? doc.dec : 0);
+          for (const k of ['b', 'd']) {
+            if (typeof f[k] !== 'number' || !Number.isFinite(f[k]) || f[k] <= 0) bad(file, `${at}: foreign.${k} ${JSON.stringify(f[k])} is not a finite number above zero`);
+            else if (Math.abs(f[k] * factor - Math.round(f[k] * factor)) > 1e-6) bad(file, `${at}: foreign.${k} ${f[k]} has more than the ${doc.dec} decimals of the file`);
+          }
+          if (f.b > 0 && f.d > 0 && !(f.b >= FOREIGN_SHARE * (f.b + f.d))) bad(file, `${at}: foreign.b ${f.b} is under ${FOREIGN_SHARE * 100} % of the exports of the base year (${f.b + f.d}): it is written from that share`);
+        }
+      }
+      if (!series.some((s) => s?.r === r?.r && s?.f === r?.f)) bad(file, `${at}: no series`);
+    }
+    const blocs = {};
+    for (const [i, s] of series.entries()) {
+      const at = `series[${i}] ${s?.r} ${s?.p}`;
+      if (!reporters.some((r) => r?.r === s?.r)) bad(file, `${at}: its reporter is not in reporters`);
+      for (const k of ['r', 'p']) if (s?.[k] !== BLOC && known && !known.has(s?.[k])) bad(file, `${at}: ${k} "${s?.[k]}" is not a country of countries/index.json or places.json`);
+      if (s?.r !== BLOC && s?.r === s?.p) bad(file, `${at}: a country is not its own partner`);
+      if (s?.f !== 'M' && s?.f !== 'X') bad(file, `${at}: f is "${s?.f}", not "M" (an import) or "X" (an export)`);
+      else if (reporters.some((r) => r?.r === s?.r) && !named.has(`${s?.r}|${s?.f}`)) bad(file, `${at}: f "${s.f}" is not the flow of its reporter`);
+      if (s?.r === BLOC) blocs[s.r] = (blocs[s.r] ?? 0) + 1;
+      if (!Array.isArray(s?.v)) {
+        bad(file, `${at}: v is not a list`);
+        continue;
+      }
+      if (s.v.length > months) bad(file, `${at}: ${s.v.length} values for ${months} months from ${doc.from} to ${doc.to}`);
+      const rep = reporters.find((r) => r?.r === s?.r && r?.f === s?.f);
+      // a series is cut after its last figure, so it may end before its reporter's window; it never runs past it
+      if (rep && monthsOk && MONTH.test(String(rep.to)) && s.v.length > monthNumber(rep.to) - monthNumber(doc.from) + 1)
+        bad(file, `${at}: ${s.v.length} values run past its reporter's to ${rep.to} (${monthNumber(rep.to) - monthNumber(doc.from) + 1} months from ${doc.from})`);
+      const factor = 10 ** (Number.isInteger(doc.dec) ? doc.dec : 0);
+      s.v.forEach((v, j) => {
+        if (v === null) return;
+        if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) bad(file, `${at}: v[${j}] ${JSON.stringify(v)} is not a finite figure that is not negative, or null`);
+        else if (Math.abs(v * factor - Math.round(v * factor)) > 1e-6) bad(file, `${at}: v[${j}] ${v} has more than the ${doc.dec} decimals of the file`);
+      });
+      if (s.v.filter((v) => v !== null).length < MIN_FIGURES) bad(file, `${at}: fewer than ${MIN_FIGURES} figures: such a series is not written`);
+      // x: the declared base-year sum over the yearly CEPII BACI sum of the pair; a ratio is only worth printing against a full base year
+      if (s.x !== undefined) {
+        if (typeof s.x !== 'number' || !Number.isFinite(s.x) || s.x <= 0) bad(file, `${at}: x ${JSON.stringify(s.x)} is not a finite number above zero`);
+        else if (Math.abs(s.x * 100 - Math.round(s.x * 100)) > 1e-6) bad(file, `${at}: x ${s.x} has more than two decimals`);
+        if (!fullBaseYear(s.v, doc, s.b)) bad(file, `${at}: x is on a series that has no figure for each month of the base year ${doc.base}`);
+      }
+      // xk: the CEPII BACI figure of the pair in kt that x is the ratio to; the two come together
+      if (s.x !== undefined && s.xk === undefined) bad(file, `${at}: x has no xk, the CEPII BACI figure it is the ratio to`);
+      if (s.xk !== undefined) {
+        if (s.x === undefined) bad(file, `${at}: xk is written only with x`);
+        if (typeof s.xk !== 'number' || !Number.isFinite(s.xk) || s.xk <= 0) bad(file, `${at}: xk ${JSON.stringify(s.xk)} is not a finite number above zero`);
+        else if (Math.abs(s.xk * 10 - Math.round(s.xk * 10)) > 1e-6) bad(file, `${at}: xk ${s.xk} has more than one decimal`);
+      }
+      // e12 and eb: the share of the mass over the last twelve months and over the base year whose net weight UN Comtrade estimated (a reporter read by hand)
+      for (const k of ['e12', 'eb']) {
+        if (s[k] === undefined) continue;
+        if (typeof s[k] !== 'number' || !Number.isFinite(s[k]) || s[k] < SHARE_MIN || s[k] > 1) bad(file, `${at}: ${k} ${JSON.stringify(s[k])} is not a share from ${SHARE_MIN} to 1`);
+        else if (Math.abs(s[k] * 1000 - Math.round(s[k] * 1000)) > 1e-6) bad(file, `${at}: ${k} ${s[k]} has more than three decimals`);
+        if (rep && rep.hand !== true) bad(file, `${at}: ${k} is written only on a series of a reporter read by hand`);
+      }
+      // b: the sum of the base year as the reporter declared it, where the months of it are not in the file
+      if (s.b !== undefined) {
+        if (typeof s.b !== 'number' || !Number.isFinite(s.b) || s.b <= 0) bad(file, `${at}: b ${JSON.stringify(s.b)} is not a finite number above zero`);
+        else if (Math.abs(s.b * factor - Math.round(s.b * factor)) > 1e-6) bad(file, `${at}: b ${s.b} has more than the ${doc.dec} decimals of the file`);
+      }
+      // conv: the unit of the volume the series was converted from; every series of an estimate reporter has one and no other has
+      if (s.conv !== undefined) {
+        if (s.conv !== 'bbl' && s.conv !== 'm3') bad(file, `${at}: conv "${s.conv}" is not "bbl" or "m3"`);
+        else if (rep && !rep.est) bad(file, `${at}: conv on a series whose reporter is not an estimate (est)`);
+      } else if (rep?.est) bad(file, `${at}: a series of an estimate reporter has no conv`);
+      if (rep?.from !== undefined && MONTH.test(String(rep.from)) && monthsOk) {
+        const lead = monthNumber(rep.from) - monthNumber(doc.from);
+        if (s.v.slice(0, lead).some((v) => v !== null)) bad(file, `${at}: a figure before its reporter's from ${rep.from}`);
+      }
+    }
+    if ((blocs[BLOC] ?? 0) > BLOC_SERIES_MAX) bad(file, `${blocs[BLOC]} series of the bloc: at most ${BLOC_SERIES_MAX}`);
+    if (reporters.length && reporters.every((r) => r?.to !== doc.to)) bad(file, `no reporter reaches the file's to ${doc.to}`);
+  }
+  const index = read('freight/lanes-monthly/index.json');
+  if (index === null) bad('index.json', fs.existsSync(path.join(dir, 'index.json')) ? 'unreadable' : 'missing');
+  else {
+    groups.sort(); // the names, not the file names: "rapeseed" comes before "rapeseed-oil", whose file name "rapeseed-oil.json" comes before "rapeseed.json"
+    if (JSON.stringify(index.groups) !== JSON.stringify(groups)) bad('index.json', `groups ${JSON.stringify(index.groups)} are not the files of the folder ${JSON.stringify(groups)}`);
+    if (index.to !== latest) bad('index.json', `to ${index.to} is not the latest to of the files (${latest})`);
+  }
 }
 
 /** The registry entry of the routing network names the installed package's version and the date of its changelog (written by build_freight.py). */
@@ -717,11 +932,22 @@ function validateMarketNow(doc, sources, errors) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '../../data'));
   const errors = [];
-  validateFreight(root, errors);
+  // the warnings are printed after the errors: the first line of the error stream of a run that fails is a fault, whatever warning the checks print
+  // (a caller that reads that line, such as the monthly customs step, takes it as the reason)
+  const warnings = [];
+  const warn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(' '));
+  try {
+    validateFreight(root, errors);
+  } finally {
+    console.warn = warn;
+  }
   if (errors.length) {
     console.error(errors.slice(0, 50).join('\n'));
     console.error(`\n${errors.length} freight error(s)`);
+    for (const w of warnings) console.warn(w);
     process.exit(1);
   }
+  for (const w of warnings) console.warn(w);
   console.log('freight OK');
 }

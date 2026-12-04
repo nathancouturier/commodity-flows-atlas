@@ -50,9 +50,6 @@ MANUAL = {
     "NOMON": ("Mongstad", "NOR", 5.03, 60.81),
     "GBSCU": ("Sullom Voe", "GBR", -1.28, 60.45),
     "KZCPC": ("CPC terminal, Novorossiysk", "RUS", 37.73, 44.66),
-    # Pengerang keeps its own private code: MYPGU is the UN/LOCODE of Pasir Gudang, which searoute lists with the
-    # right name and coordinates, and the old entry hid it behind Pengerang's coordinates (audit C-010, FR-16).
-    "MYPRG": ("Pengerang", "MYS", 104.13, 1.37),
     "RUPRG": ("Prigorodnoye (Sakhalin-2 LNG)", "RUS", 142.93, 46.62),
     "RUSAB": ("Sabetta (Yamal LNG)", "RUS", 72.06, 71.27),
     "OMMFH": ("Mina al Fahal", "OMN", 58.52, 23.63),

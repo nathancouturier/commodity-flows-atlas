@@ -1,6 +1,10 @@
 # Monthly update (15th, after WASDE): USDA PSD, USGS MCS, EIA INTL, FAOSTAT/WNA (every 80 days), then rebuild dependent data.
 # CEPII BACI is only checked: a newer version opens a "New release available: baci" issue, and the refresh is done by
 # hand on a local machine (docs/UPDATING.md).
+# A step of its own, after the update, reads Eurostat's monthly customs statistics again and the US Census Bureau's monthly export files
+# (pipeline/trade/update_monthly_trade.py: a HEAD of each file of the window, at most four downloads) and rebuilds data/freight/lanes-monthly;
+# it exits 0 whatever happens, validates its own files, runs the before-and-after guard on them (with the same DATA_GUARD as the finish step, so
+# that "accept large moves" reaches it) and puts the previous ones back when either refuses them.
 # Never fails because a source is down: each step is continue-on-error, invalid data is discarded, a step that did not
 # finish is recorded as failed, and the owner is alerted by one GitHub issue per source (after 2 failed monthly runs,
 # at the first failure of a build step). docs/UPDATING.md says what GitHub e-mails and when.
@@ -34,8 +38,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    # the limits of the steps (10 + 10 + 205 + 5) plus 15 minutes for the steps that have none: a job limit that is hit is a red run
-    timeout-minutes: 245
+    # the limits of the steps (10 + 10 + 205 + 40 + 5) plus 15 minutes for the steps that have none: a job limit that is hit is a red run
+    timeout-minutes: 285
     outputs:
       deploy: ${{ steps.finish.outputs.deploy }}
     steps:
@@ -72,6 +76,14 @@ jobs:
         # the step is stopped, recorded as failed by the next step, and the job still finishes green
         timeout-minutes: 205
         run: python pipeline/annual/update_annual.py --baci-check-only
+      - name: Read the monthly customs statistics
+        id: monthly
+        continue-on-error: true
+        # the step stops asking after 30 minutes (pipeline/trade/update_monthly_trade.py); this limit leaves it the build and the checks of its files
+        timeout-minutes: 40
+        env:
+          DATA_GUARD: ${{ inputs.accept-large-moves && 'off' || 'on' }}
+        run: python pipeline/trade/update_monthly_trade.py
       - name: Update the "what changed" digest and feed
         id: changes
         continue-on-error: true
@@ -83,12 +95,13 @@ jobs:
         env:
           DATA_GUARD: ${{ inputs.accept-large-moves && 'off' || 'on' }}
         with:
-          sources: "usda-psd usgs-mcs eia-intl baci faostat-wna build-freight build-alerts build-commodities build-monthly build-coverage build-profiles build-prices build-changes"
+          sources: "usda-psd usgs-mcs eia-intl baci faostat-wna customs-comext customs-census build-freight build-alerts build-customs-monthly build-commodities build-monthly build-coverage build-profiles build-prices build-changes"
           # only the files the job writes: a hand edit elsewhere in data/ is never part of its commit
           paths: "data/commodities data/coverage.json data/countries data/freight data/prices data/sources.json data/_status pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md web/public/changes.atom"
           message: "data: monthly update of annual sources"
           steps: |
             ${{ steps.update.outcome }} usda-psd usgs-mcs eia-intl baci ?faostat-wna ?build-prices ?build-freight ?build-alerts ?build-commodities ?build-monthly ?build-coverage ?build-profiles
+            ${{ steps.monthly.outcome }} customs-comext customs-census ?build-customs-monthly
             ${{ steps.changes.outcome }} build-changes
           since: ${{ steps.start.outputs.t }}
       - name: Keep the downloads for the next run
