@@ -422,7 +422,7 @@ export default function ChokepointView({ id }: { id: string }) {
 
   return (
     <>
-      <div class="detail-head" style={{ '--kicker': 'var(--chokepoint)' }}>
+      <div class="detail-head" style={{ '--kicker': 'var(--chokepoint-ink)' }}>
         <div class="detail-kicker">Chokepoint · {cp.kind}</div>
         <h2 class="detail-title">{cp.name}</h2>
       </div>

@@ -10,7 +10,7 @@ import type uPlot from 'uplot';
 import { fmt, fmtEst, TOUCH } from '../../lib/format';
 import { summary, summaryEach, tableOf, windowOf, type TextInput } from '../../lib/chartText';
 import { ChartTable } from './ChartTable';
-import { HUES } from '../../lib/palette';
+import { HUES, UI } from '../../lib/palette';
 import { axisNum, logSplits, tickLabels } from '../../lib/logAxis';
 import '../../styles/timechart.css';
 
@@ -49,6 +49,8 @@ export interface TimeMarker {
   tag?: string;
   /** a period (needs `end`) drawn as a plain tint over the plot, with no line or flag, still listed on hover */
   shade?: boolean;
+  /** the tint of a shaded period, two hex digits of alpha appended to its colour (default 26, 15 percent) */
+  shadeAlpha?: string;
 }
 
 export interface TimeRange {
@@ -114,9 +116,10 @@ export interface TimeChartProps {
 export const DAY = 86400;
 export const YEAR = 365.25 * DAY;
 
-const MONO = '11px "IBM Plex Mono", ui-monospace, monospace';
-const MUTED = HUES.grey;
-const GRID = 'rgba(255,255,255,0.06)';
+const SANS = '11px "Inter Tight Variable", "Inter Tight", system-ui, sans-serif';
+const AXIS_TEXT = UI.ink2;
+const GRID = 'rgba(20, 38, 74, 0.08)';
+const AXIS_LINE = 'rgba(20, 38, 74, 0.28)';
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** x-axis labels, day first like every other date of the site (uPlot's default writes 3/14). */
 const DATE_AXIS = [
@@ -284,7 +287,7 @@ export function TimeChart(props: TimeChartProps) {
       // uPlot's own log range would round out to whole decades (5,000 to 15,000 would become 1,000 to 100,000)
       const logRange = (_u: uPlot, mn: number, mx: number): [number, number] => [mn / 1.08, mx * 1.08];
       // the unit along the axis: uPlot adds the label's own size to the axis, so the tick labels keep the width they have
-      const axisLab = (label?: string) => (label ? { label, labelSize: 14, labelFont: MONO } : {});
+      const axisLab = (label?: string) => (label ? { label, labelSize: 14, labelFont: SANS } : {});
       // on a log axis uPlot hands null ticks to `values`: tickLabels lets them through
       const logAxis = logY ? { splits: (_u: uPlot, _ai: number, mn: number, mx: number) => logSplits(mn, mx), filter: (_u: uPlot, sp: number[]) => sp, space: 20 } : {};
       const stepGuess = x.length > 1 ? (xMax - xMin) / (x.length - 1) : YEAR;
@@ -295,7 +298,7 @@ export function TimeChart(props: TimeChartProps) {
         legend: { show: false },
         cursor: {
           drag: { x: zoom, y: false, setScale: zoom },
-          points: { size: 6, width: 1.5, fill: '#0a0f17' },
+          points: { size: 7, width: 2, fill: UI.white },
           bind: { dblclick: () => null },
         },
         select: { show: zoom, left: 0, top: 0, width: 0, height: 0 },
@@ -309,19 +312,21 @@ export function TimeChart(props: TimeChartProps) {
         },
         axes: [
           {
-            stroke: MUTED,
-            font: MONO,
+            stroke: AXIS_TEXT,
+            font: SANS,
             grid: { stroke: GRID, width: 1 },
             ticks: { show: false },
+            border: { show: true, stroke: AXIS_LINE, width: 1 },
             size: 40,
             gap: 2,
             ...(xf === 'year' ? { values: (_u: uPlot, sp: number[]) => sp.map((v) => String(new Date(v * 1000).getUTCFullYear())) } : { values: DATE_AXIS }),
           },
           {
-            stroke: MUTED,
-            font: MONO,
+            stroke: AXIS_TEXT,
+            font: SANS,
             grid: { stroke: GRID, width: 1 },
             ticks: { show: false },
+            border: { show: true, stroke: AXIS_LINE, width: 1 },
             size: 40,
             gap: 4,
             ...axisLab(labelY),
@@ -333,10 +338,11 @@ export function TimeChart(props: TimeChartProps) {
                 {
                   scale: 'y2',
                   side: 1,
-                  stroke: MUTED,
-                  font: MONO,
+                  stroke: AXIS_TEXT,
+                  font: SANS,
                   grid: { show: false },
                   ticks: { show: false },
+                  border: { show: true, stroke: AXIS_LINE, width: 1 },
                   size: 44,
                   gap: 4,
                   ...axisLab(labelY2),
@@ -428,7 +434,7 @@ export function TimeChart(props: TimeChartProps) {
                 const c = m.color ?? HUES.red;
                 const x1 = u.valToPos(m.t, 'x', true);
                 if (m.shade && m.end != null) {
-                  ctx.fillStyle = c + '26';
+                  ctx.fillStyle = c + (m.shadeAlpha ?? '26');
                   ctx.fillRect(x1, top, Math.max(1, u.valToPos(m.end, 'x', true) - x1), h);
                   continue;
                 }
@@ -506,7 +512,15 @@ export function TimeChart(props: TimeChartProps) {
         if (w > 0 && Math.abs(w - u.width) > 1) u.setSize({ width: w, height });
       });
       ro.observe(el);
+      // the axes are canvas text: if the sans was not loaded at the first draw, draw once more when it is
+      let gone = false;
+      if (typeof document !== 'undefined' && document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+          if (!gone && uref.current === u) u.redraw(true, true);
+        });
+      }
       cleanup = () => {
+        gone = true;
         ro.disconnect();
         u.destroy();
         if (uref.current === u) uref.current = null;

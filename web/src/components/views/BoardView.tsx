@@ -146,7 +146,7 @@ export default function BoardView({ id }: { id: string }) {
   }, [rows, sort, desc]);
 
   const head = (
-    <div class="detail-head" style={{ '--kicker': 'var(--chokepoint)' }}>
+    <div class="detail-head" style={{ '--kicker': 'var(--chokepoint-ink)' }}>
       <div class="detail-kicker">Chokepoints</div>
       <h2 class="detail-title">All passages: traffic against 2023</h2>
     </div>

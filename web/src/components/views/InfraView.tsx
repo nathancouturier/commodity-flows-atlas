@@ -3,12 +3,13 @@ import { useEffect } from 'preact/hooks';
 import type { InfraType, PortLimits, PortMaxClass, Route } from '../../types';
 import { countryName, sourceLabel, sources, commodityMeta } from '../../lib/data';
 import { fmt } from '../../lib/format';
+import { INK } from '../../lib/palette';
 import { GROUP_LABEL, loadRoutes } from '../../lib/freight';
 import { loadPriceIndex, openPrices, type PriceMeta } from '../../lib/prices';
 import { figuresOf } from '../../lib/capacity';
 import { OUTPUT_LABEL, STATUS_LABEL, figureText, loadPortIndex, monthYear, sourceText, stateAt, yearSource, yearText, type Figure, type PortIndexRow } from '../../lib/infra';
 import { flyToBounds, flyToLine } from '../../map/controller';
-import { infraColor, loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
+import { infraColor, infraFamily, loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import { select, year } from '../../lib/store';
 import { Section, Kpi, Skeleton, Placeholder, InfraIcon, INFRA_META, StatusBadge, shortSource } from '../ui';
 import { CommodityChips, VesselChip, useLoaded } from './shared';
@@ -213,7 +214,7 @@ export default function InfraView({ id, layer }: { id: string; layer?: InfraType
   const statusLabel = STATUS_LABEL[p.status ?? ''] ?? p.status ?? '';
   return (
     <>
-      <div class="detail-head" style={{ '--kicker': color }}>
+      <div class="detail-head" style={{ '--kicker': INK[infraFamily(f)] }}>
         <div class="detail-kicker infra-kicker">
           <InfraIcon type={p.type} color={color} size={20} />
           {meta.label} · {countryName(p.c)}

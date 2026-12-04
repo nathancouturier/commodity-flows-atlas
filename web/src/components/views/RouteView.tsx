@@ -8,6 +8,7 @@ import { fmt, fig as fmtFig } from '../../lib/format';
 import { GROUP_LABEL, knownSegmentOf, loadRoutes, loadRouteGeo, routeCargoLabels, SEGMENT_LABEL, segmentOf, SEGMENT_COLOR, vesselById } from '../../lib/freight';
 import { lowerName } from '../../lib/prices';
 import { flyToLine } from '../../map/controller';
+import { inkOf } from '../../lib/palette';
 import { Section, SourceLine, Kpi, Skeleton, Placeholder, AlertBanners } from '../ui';
 import { RouteSwatch } from '../RouteSwatch';
 import { AltBox, CommodityChips, DistancesNote, FreightWayBack, HistoryChart, RiverNotes, ViaSection, VesselChip, publisher, useFreightCatalogue, useLoaded } from './shared';
@@ -89,7 +90,7 @@ function Body({ r }: { r: Route }) {
   const toPort = r.to.ports.join(' / ') || r.to.region;
   return (
     <>
-      <div class="detail-head" style={{ '--kicker': color }}>
+      <div class="detail-head" style={{ '--kicker': inkOf(color) }}>
         <div class={`detail-kicker${knownSegmentOf(r.vclass) ? ' kicker-swatch' : ''}`}>{r.generated ? `Atlas corridor · ${SEGMENT_LABEL[seg]}` : r.benchmark ? `Baltic benchmark · ${SEGMENT_LABEL[seg]}` : 'Heavy-traffic route'}{knownSegmentOf(r.vclass) && <RouteSwatch segment={seg} px={2} length={32} />}</div>
         <h2 class="detail-title">{r.name}</h2>
         <div class="badges">

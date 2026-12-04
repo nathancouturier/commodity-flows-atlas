@@ -5,6 +5,7 @@ import type { Alert, Chokepoint, Fig, HistTable, InfraType, PageRef, Ranked, Sta
 import { commodityMeta, countryName, isCountry, load, sourceLabel, sources } from '../lib/data';
 import { trendOf } from '../lib/tableYears';
 import { atlasKind, fmt, fmtEst, pct, fig as fmtFig } from '../lib/format';
+import { BRAND, ON_NAVY, UI } from '../lib/palette';
 import { GROUP_LABEL, loadChokepoints, loadEvents } from '../lib/freight';
 import { select, year } from '../lib/store';
 import { statusClassOf, statusText } from '../lib/infra';
@@ -837,9 +838,9 @@ export function CloseIcon() {
 export function BrandMark() {
   return (
     <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="22" fill="none" stroke="#2a3a4f" stroke-width="3" />
-      <path d="M12 39 C 23 15, 42 15, 53 27" fill="none" stroke="#3ee6ff" stroke-width="4" stroke-linecap="round" />
-      <circle cx="53" cy="27" r="5" fill="#ffb547" />
+      <circle cx="32" cy="32" r="22" fill="none" stroke={BRAND.ring} stroke-width="3" />
+      <path d="M12 39 C 23 15, 42 15, 53 27" fill="none" stroke={BRAND.arc} stroke-width="4" stroke-linecap="round" />
+      <circle cx="53" cy="27" r="5" fill={BRAND.dot} />
     </svg>
   );
 }
@@ -924,7 +925,7 @@ export function infraSvg(type: InfraType, color: string, size = 28): string {
   const scale = type === 'lng-export' || type === 'lng-import' ? 0.56 : 0.6;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="${size}" height="${size}">` +
-    `<circle cx="14" cy="14" r="10.5" fill="#0a1019" fill-opacity="0.94" stroke="${color}" stroke-width="1.8"/>` +
+    `<circle cx="14" cy="14" r="10.5" fill="${UI.navy}" stroke="${color}" stroke-width="1.8"/>` +
     `<g transform="translate(14 14) scale(${scale}) translate(-12 -12)" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${m.glyph}</g>` +
     (m.extra ? `<g fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${m.extra}</g>` : '') +
     `</svg>`
@@ -936,7 +937,7 @@ export function InfraIcon(props: { type: InfraType; color?: string; size?: numbe
     <span
       class="infra-ic"
       aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: infraSvg(props.type, props.color ?? '#b9c4d0', props.size ?? 20) }}
+      dangerouslySetInnerHTML={{ __html: infraSvg(props.type, props.color ?? ON_NAVY.neutral, props.size ?? 20) }}
     />
   );
 }

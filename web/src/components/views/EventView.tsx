@@ -10,7 +10,7 @@ import { loadInfra, infraRef, type InfraFeature } from '../../map/modules/infras
 import { EventPrices } from '../EventPrices';
 import { Section, Skeleton, Placeholder } from '../ui';
 import { useFreightCatalogue, useLoaded } from './shared';
-import { EVENT_COLOR } from '../../lib/palette';
+import { EVENT_COLOR, inkOf } from '../../lib/palette';
 import { EVENT_KIND_LABEL, fmtEventDate } from '../../lib/eventText';
 import '../../styles/changes.css';
 
@@ -57,11 +57,11 @@ export default function EventView({ id }: { id: string }) {
   const checked = checkedLabel(ev.checked, (d) => fmtDate(d));
   return (
     <>
-      <div class="detail-head" style={{ '--kicker': color }}>
+      <div class="detail-head" style={{ '--kicker': inkOf(color) }}>
         <div class="detail-kicker">Event</div>
         <h2 class="detail-title">{ev.title}</h2>
         <div class="badges">
-          <span class="badge" style={{ color, borderColor: color }}>{EVENT_KIND_LABEL[ev.kind]}</span>
+          <span class="badge" style={{ color: inkOf(color), borderColor: color }}>{EVENT_KIND_LABEL[ev.kind]}</span>
           <span class="num ev-date">{fmtEventDate(ev.date)}{ev.end ? ` → ${fmtEventDate(ev.end)}` : ''}</span>
         </div>
       </div>

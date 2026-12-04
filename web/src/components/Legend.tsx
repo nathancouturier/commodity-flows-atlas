@@ -4,7 +4,7 @@ import { choroInfo, mapNotice, commodity, family, landFlowsShown, layers, select
 import { commodityMeta } from '../lib/data';
 import { SEGMENT_LABEL } from '../lib/freight';
 import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../lib/legendText';
-import { FAMILY_COLOR, FAMILY_LABEL, fmt, pct, shareOpacity } from '../lib/format';
+import { FAMILY_COLOR, FAMILY_LABEL, fmt, pct, rampColor } from '../lib/format';
 import { statusRingSvg } from '../lib/palette';
 import { RouteSwatch } from './RouteSwatch';
 import { LANE_PX, laneGap, laneScale, laneWidthPx, mixedLanesShown } from '../map/modules/lanes';
@@ -22,11 +22,6 @@ const SEGMENTS: Segment[] = ['dry', 'tanker', 'gas'];
 
 /** Side of the status keys: the smallest at which the three badge glyphs can be told apart on a screen of one device pixel per px. */
 const STATUS_KEY_PX = 20;
-
-function hexA(hex: string, a: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a.toFixed(2)})`;
-}
 
 /** Round volumes are 1, 2 or 5 times a power of ten; n counts along that series (0 = 1, 1 = 2, 2 = 5, 3 = 10). */
 function roundVolume(n: number): number {
@@ -202,7 +197,7 @@ export function Legend() {
             {/* every share under the floor has the one floor tint on the map: its own swatch, and the ramp starts above it */}
             {choro.min < MIN_TINT_SHARE && choro.max > MIN_TINT_SHARE && (
               <>
-                <span class="ramp-floor" aria-hidden="true" style={{ background: hexA(choro.color, shareOpacity(MIN_TINT_SHARE)) }} />
+                <span class="ramp-floor" aria-hidden="true" style={{ background: rampColor(choro.color, MIN_TINT_SHARE) }} />
                 <span class="num">{LEGEND.under} {FLOOR_TEXT}</span>
               </>
             )}
@@ -214,7 +209,7 @@ export function Legend() {
                 background: `linear-gradient(90deg, ${[0, 0.25, 0.5, 0.75, 1]
                   .map((t) => {
                     const lo = Math.max(choro.min, choro.max > MIN_TINT_SHARE ? MIN_TINT_SHARE : choro.min);
-                    return hexA(choro.color, shareOpacity(lo + (choro.max - lo) * t));
+                    return rampColor(choro.color, lo + (choro.max - lo) * t);
                   })
                   .join(', ')})`,
               }}

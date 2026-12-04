@@ -10,7 +10,7 @@ import { basisSuffix } from '../lib/credit';
 import { sourceLabel, sources } from '../lib/data';
 import { GROUP_LABEL, GROUP_ORDER, FREQ_WORD, fmtPct, fmtSeriesValue, groupOf, isLate, priceIndex, type PriceGroup, type PriceMeta } from '../lib/prices';
 import { fmtDate, loadStatus, type Freshness } from '../lib/status';
-import { FAMILY_COLOR } from '../lib/format';
+import { INK } from '../lib/palette';
 import { CloseIcon } from './ui';
 import '../styles/price-board.css';
 
@@ -182,7 +182,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
             {sections.map(({ g, rows }) => (
               <tbody key={g}>
                 <tr class="pb-grp">
-                  <th colSpan={COLUMNS.length + 2} scope="colgroup" style={{ color: g === 'index' ? undefined : FAMILY_COLOR[g] }}>
+                  <th colSpan={COLUMNS.length + 2} scope="colgroup" style={{ color: g === 'index' ? undefined : INK[g] }}>
                     {GROUP_LABEL[g]}
                   </th>
                 </tr>
