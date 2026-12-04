@@ -1,7 +1,7 @@
 """Tests of the list of origins that the European Union's bloc has on a commodity page (build_lanes_monthly.build_group): an origin is listed only when the
 bloc's imports from it, over the whole window of the cache and all the codes of the group together, reach BLOC_MIN_KT; at most BLOC_PARTNERS origins are
 listed, ranked by the last twelve months; what is not listed still counts in the matrix that the comparison with the yearly flows reads.
-Every cache here is made of a few records; the last test reads the tracked cache and recomputes the lists from it.
+Every cache here is made of a few records; the tests of OnTheCommittedFiles read the tracked cache and recompute the lists from it.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_bloc_origins.py"
 """
@@ -169,6 +169,37 @@ class ACrumbDoesNotTakeAPlace(unittest.TestCase):
         self.assertEqual(sorted(bloc_list(doc)), sorted(expect))
         self.assertNotIn(crumb_iso, bloc_list(doc))
         self.assertIn(crumb_iso, vals[MC.BLOC])
+
+
+class TheRankingComesBeforeTheCutByFiguresAndTiesGoByCode(unittest.TestCase):
+    def test_a_top_origin_with_two_figures_is_not_written_and_leaves_its_place_empty(self):
+        """The twelve are ranked first and the cut by months with a figure comes after: an origin ranked in the twelve that has too few figures is dropped, and the
+        thirteenth origin does not take its place."""
+        code = MC.codes_for(B.SOURCE, ONE_CODE)[0]
+        self.assertGreater(B.MIN_FIGURES, 2)
+        self.assertGreaterEqual(len(PARTNERS), B.BLOC_PARTNERS + 1)
+        a0, iso0 = PARTNERS[0]
+        rows = rows_of(code, a0, spread(500 * int(FLOOR), [14, 15]))        # the largest sum over the last twelve months, in two months only
+        ranked = []
+        for k, (a, iso) in enumerate(PARTNERS[1:B.BLOC_PARTNERS + 1], start=1):
+            rows += rows_of(code, a, spread((40 - k) * int(FLOOR), [10, 11, 12]))
+            ranked.append(iso)
+        doc, _ = build(rows)
+        self.assertEqual(sorted(bloc_list(doc)), sorted(ranked[:B.BLOC_PARTNERS - 1]), "twelve are ranked and one of them has two figures: eleven are written")
+
+    def test_origins_with_the_same_sum_are_ranked_by_their_code_whatever_the_order_of_the_rows(self):
+        """Origins with nothing in the last twelve months tie at zero; the code decides which of them are listed, whatever the order of the rows of the cache."""
+        code = MC.codes_for(B.SOURCE, ONE_CODE)[0]
+        self.assertGreaterEqual(len(PARTNERS), B.BLOC_PARTNERS + 2)
+        tied = sorted(PARTNERS[:B.BLOC_PARTNERS + 1], key=lambda x: x[1], reverse=True)     # rows in descending order of the code
+        rows = []
+        for a, iso in tied:
+            rows += rows_of(code, a, spread(5 * int(FLOOR), [0, 1, 2]))
+        recent, recent_iso = PARTNERS[B.BLOC_PARTNERS + 1]
+        rows += rows_of(code, recent, spread(5 * int(FLOOR), [10, 11, 12]))
+        doc, _ = build(rows)
+        isos = sorted(i for _, i in tied)
+        self.assertEqual(sorted(bloc_list(doc)), sorted([recent_iso] + isos[:B.BLOC_PARTNERS - 1]))
 
 
 class TheLanesOfTheMemberStatesAreNotUnderTheRule(unittest.TestCase):
