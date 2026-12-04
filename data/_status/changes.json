@@ -188,37 +188,19 @@
  },
  "sources": [
   {
-   "id": "ecb-fx",
-   "name": "Euro foreign exchange reference rates (ECB)",
-   "data_to": "2026-11",
-   "t": "2026-12-03T11:02:36Z"
+   "id": "customs-census",
+   "name": "US Census Bureau, USA Trade Online: monthly export files (EXDB) and import files (IMDB), by commodity, country and district",
+   "data_to": "2026-09",
+   "t": "2026-12-04T10:58:42Z"
   },
   {
-   "id": "portwatch",
-   "name": "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts)",
-   "data_to": "2026-11-29",
-   "t": "2026-12-03T08:24:36Z"
-  },
-  {
-   "id": "portwatch-port-traffic",
-   "name": "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures)",
-   "data_to": "2026-11-27",
-   "t": "2026-12-03T08:31:27Z"
-  },
-  {
-   "id": "eia-spot",
-   "name": "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source)",
-   "data_to": "2026-12-01",
-   "t": "2026-12-03T07:38:31Z"
-  },
-  {
-   "id": "wb-pink",
-   "name": "World Bank Commodity Price Data (Pink Sheet)",
-   "data_to": "2026-11",
-   "t": "2026-12-03T07:38:31Z"
+   "id": "customs-comext",
+   "name": "Eurostat Comext, EU trade since 1988 by HS2-4-6 and CN8 (dataset DS-045409), customised by reporter, product and partner",
+   "data_to": "2026-09",
+   "t": "2026-12-04T10:58:42Z"
   }
  ],
- "sourcesOn": "2026-12-03",
+ "sourcesOn": "2026-12-04",
  "jobs": [
   {
    "id": "update-prices",
@@ -296,6 +278,8 @@
   "sources": {
    "baci": "None||V202601|None|None",
    "bls": "2026-10||None|None|None",
+   "customs-census": "2026-09||None|None|None",
+   "customs-comext": "2026-09||None|None|None",
    "dallasfed": "2026-10||None|None|None",
    "ecb-fx": "2026-11||None|None|None",
    "eia-intl": "2026-11-19|2a79be689b8d|None|None|None",
@@ -311,6 +295,16 @@
   }
  },
  "entries": [
+  {
+   "id": "2026-12-04-sources",
+   "kind": "sources",
+   "t": "2026-12-04T10:58:42Z",
+   "title": "Sources that published new data",
+   "lines": [
+    "US Census Bureau, USA Trade Online: monthly export files (EXDB) and import files (IMDB), by commodity, country and district: data to Sep 2026, checked on 4 Dec 2026",
+    "Eurostat Comext, EU trade since 1988 by HS2-4-6 and CN8 (dataset DS-045409), customised by reporter, product and partner: data to Sep 2026, checked on 4 Dec 2026"
+   ]
+  },
   {
    "id": "2026-12-03-sources",
    "kind": "sources",
@@ -451,5 +445,5 @@
    ]
   }
  ],
- "generated": "2026-12-03T11:02:36Z"
+ "generated": "2026-12-04T10:58:42Z"
 }

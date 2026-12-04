@@ -352,7 +352,7 @@ owner sets; it goes in the `User-Agent` header and nowhere else, and it is writt
 the variable nothing is fetched. The SEC's page says "The SEC does not allow botnets or automated tools to crawl the site":
 the program fetches named documents only, never a listing or a search. Ask only for the files a figure needs: the tickers file once, a company's submissions file
 (`data.sec.gov/submissions/CIK<ten digits>.json`) once, and the primary document of its latest annual report. Then follow
-`pipeline/companies/README.md` ("Adding or changing an entry") and run the builder. No update workflow calls the program.
+`pipeline/companies/README.md` ("Adding or changing an entry"): the builder, then the country profiles. No update workflow calls the program.
 
 ### At each release: the routes and lanes that stay
 
@@ -853,7 +853,7 @@ of what changed) reads Eurostat's monthly imports and the US Census Bureau's mon
 `data/freight/lanes-monthly`. It is not a workflow of its own and has no cron
 line: it runs where the job runs, the 15th at 22:17 UTC (GitHub may start it on the 16th, as it started the weekly jobs hours late). A month that
 Eurostat publishes after the run is read at the next one. The first scheduled reading is the run of the 15th that follows the step's arrival on
-`main`.
+`main`; the step ran once before it, in a run started by hand (`PROGRESS.md`, "After the publication, the monthly job", gives the day).
 
 **What it reads, and from where.** From the US Census Bureau, the monthly files that the section "Latest months of trade: the US Census Bureau's
 monthly export files and import files" describes below. From Eurostat, Comext, dataset DS-045409, through the dissemination API of `ec.europa.eu`,
@@ -994,12 +994,15 @@ scheduled start of the job, and does not call it late either. The 17th at 00:00 
 Monday that is the 17th comes 39 hours 20 minutes after the scheduled start of the job: if the job has not committed by then, the check would call the source late, "Data stale: <source>"
 would open, and it would close at the next weekly check that finds the source read. If the job started so late that the site is republished after 00:00 UTC of the
 17th, the row of the table would say "A newer month should have been published by now." from that moment until the publication that follows the job's commit, and would
-then show the month that was read. That needs a start more than 20 hours 58 minutes late even if the job ran to its limit of 285 minutes; this document records delays
-of hours, for the weekly jobs too, not of a day. A second kind, `month-lag3`, exists for a source that is read a month sooner (the Census Bureau's files) and is late from the 17th as well.
+then show the month that was read. That needs a start more than 20 hours 58 minutes late even if the job ran to its limit of 285 minutes; scheduled jobs have started
+later than that, up to 24 hours 53 minutes after the set time, so it can happen (`PROGRESS.md`, "Known limits", gives the weeks and the
+delays). A second kind, `month-lag3`, exists for a source that is read a month sooner (the Census Bureau's files) and is late from the 17th as well.
 One table of cases, `pipeline/tests/fixtures/month_lag_cases.json`, which holds the 15th, the 16th and the 17th for each kind and the Mondays that are the 15th, the 16th and the 17th, is read by `test_update_jobs.py` for the
 first file and by `status-freshness.test.mjs` for the second, so that the two never disagree.
 
 **What a refusal by the checks of the finish action costs.** `validate-data.mjs` and `guard-data.mjs` run after the step, in the finish action.
+(A data job installs none of the site's packages: its `validate-data.mjs` cannot read the country outlines and skips one check, that a point of
+the infrastructure layer lies inside its country, with a warning. The checks before a publication install them and run it.)
 If either refuses a file, the action discards every path the job owns (`data/commodities`, `data/freight`, `data/prices`, `pipeline/cache`, ...) and
 records a failure for every source of the job: the update of the other sources of the run goes with it, and one issue, "Data update discarded by
 the data checks", opens. That is what happens today for any refused file (the port step of the weekly job is the precedent), and it is why the
@@ -1017,10 +1020,12 @@ ask), then `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` and `no
 `pipeline/cache` and `data/freight/lanes-monthly`. `update_monthly_trade.py --from-file <folder>` runs the step on answers saved as
 `<folder>/<code>.json`, with no request and no status recorded.
 
-**A first reading on a runner.** The step has not run on a GitHub runner before the first scheduled run. Run `update-annual.yml` by hand ("Run
-workflow") once after the step is on `main`, and read `customs-comext` and `build-customs-monthly` in `data/_status/updates.json` and the log of the
-step. A refusal by the site (403, 429) ends the host for the run and is recorded: it is not worked around, and the source then becomes a step done by
-hand.
+**The first reading on a runner.** The step first ran on a GitHub runner in a run of `update-annual.yml` started by hand ("Run workflow") after the
+step reached `main`: Eurostat answered for every code, and no file of the Bureau was newer than those read, so none was downloaded (`PROGRESS.md`,
+"After the publication, the monthly job", gives the day and the figures). A run that downloads files of the Bureau had not been seen on a runner
+at the time of that first run: after the first one that does, read `customs-comext`, `customs-census` and `build-customs-monthly` in
+`data/_status/updates.json` and the log of the step. A refusal by the site (403, 429) ends the host for the run and is recorded: it is not worked
+around, and the source then becomes a step done by hand.
 
 ### Latest months of trade: the US Census Bureau's monthly export files and import files (by hand, a sitting)
 
@@ -1058,12 +1063,14 @@ with no new workflow and no new cron line.
   year. A model of twelve runs that also has the Bureau post again, in June, the twelve months of the year before (an assumption, not an observation) adds
   those twelve to the list, and they are never read while newer files of the current year are posted again: with four downloads a flow the list holds 2 to 8
   months of each flow until the spring and then 12 to 17 (with six downloads a flow, 0 to 6 and then 9 to 12; with eight, 0 to 4 and then 2 to 8), so it does not clear. The page says so for the months that wait ("figures of the file read on" a date), which stays true. Four files a run is what the time of the step allows
-  with room to spare at the speed of the first load, which is not known for a runner: the first run by hand shows it in the log.
+  with room to spare at the speed of the first load, which is not known for a runner: the run started by hand on 4 December 2026 had no file to
+  download, and the log of the first run that downloads one shows it.
 - **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
   about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow. `customs-census` is recorded for the step (a success when no file was
   refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 17th of the third month
   after its latest month. `--dry-run` prints its plan. The finish action's `sources` and `steps` lists name it; `build-customs-monthly` rebuilds the files when either cache changed.
-  On a runner the downloads take as long as the runner's link makes them: the first run by hand ("Run workflow") shows it in the log.
+  On a runner the downloads take as long as the runner's link makes them: the log of a run that downloads shows it (the run started by hand on
+  4 December 2026 had none to make).
 
 - **The plan.** `.venv/bin/python -I pipeline/trade/fetch_census_monthly.py --dry-run --latest YYYY-MM` prints the requests and asks for nothing: the robots file
   of the host (once), the listing page `https://www.census.gov/foreign-trade/data/dataproducts.html` (once: the files it links name the latest month; a link inside

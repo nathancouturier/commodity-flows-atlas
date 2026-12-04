@@ -101,6 +101,12 @@ class H3FreightNote(unittest.TestCase):
 
 class H7Readme(unittest.TestCase):
     def test_the_times_of_the_suite_and_of_the_recipe_are_the_measured_ones(self):
+        """The README gives the time of the whole unit suite as measured on GitHub's machines, with the day of the runs; the guide for a new
+        commodity gives the same measure, and both are the one of the record's known limit (PROGRESS.md)."""
         text = " ".join(read("README.md").split())
-        self.assertRegex(text, r"discover -s pipeline/tests -p \"test_\*\.py\"` \(about \d+ minutes\)")
+        m = re.search(r"discover -s pipeline/tests -p \"test_\*\.py\"` \((\d+ to \d+ minutes) on a machine of GitHub, in the runs of (\d+ [A-Z][a-z]+ 20\d\d)\)", text)
+        self.assertIsNotNone(m, "the README gives the time of the unit suite as a measured range on a machine of GitHub, with the day of the runs")
+        measure = f"({m.group(1)} on a machine of GitHub, in the runs of {m.group(2)})"
+        self.assertIn(measure, " ".join(read("docs", "ADDING_A_COMMODITY.md").split()))
+        self.assertIn(f"**The Python unit suite takes {m.group(1)} on GitHub's machines** (the four runs of {m.group(2)})", " ".join(read("PROGRESS.md").split()))
         self.assertNotIn("about a minute)", text)
