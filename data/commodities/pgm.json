@@ -997,16 +997,16 @@
    "n": "Atlas estimate: fine-metal equivalent, USD 507.6 million of declared value divided by 955 USD per troy ounce, the 2024 average platinum price (World Bank Pink Sheet), i.e. 30.7 million USD per tonne at 31.1034768 g per troy ounce; customs gross weight 13.0 t; capped at the customs gross weight"
   },
   {
-   "o": "ITA",
+   "o": "USA",
    "d": "DEU",
    "v": 13.0,
    "u": "t",
    "y": 2024,
    "s": "atlas",
-   "usd": 415792000,
+   "usd": 431123000,
    "est": true,
    "cap": true,
-   "n": "Atlas estimate: fine-metal equivalent, USD 415.8 million of declared value divided by 955 USD per troy ounce, the 2024 average platinum price (World Bank Pink Sheet), i.e. 30.7 million USD per tonne at 31.1034768 g per troy ounce; customs gross weight 13.0 t; capped at the customs gross weight"
+   "n": "Atlas estimate: fine-metal equivalent, USD 431.1 million of declared value divided by 955 USD per troy ounce, the 2024 average platinum price (World Bank Pink Sheet), i.e. 30.7 million USD per tonne at 31.1034768 g per troy ounce; customs gross weight 13.0 t; capped at the customs gross weight"
   }
  ],
  "us": {

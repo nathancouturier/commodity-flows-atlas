@@ -84,3 +84,15 @@
 {"t":"2026-12-04T07:00:42Z","source":"nyfed","outcome":"ok","note":"updated","records":346,"data_to":"2026-10","consecutive_failures":0}
 {"t":"2026-12-04T07:00:42Z","source":"ecb-fx","outcome":"ok","note":"up to date","records":335,"data_to":"2026-11","consecutive_failures":0}
 {"t":"2026-12-04T07:00:42Z","source":"build-changes","outcome":"ok","note":"updated","records":11,"data_to":"2026-12-03","consecutive_failures":0}
+{"t":"2026-12-04T10:49:12Z","source":"usda-psd","outcome":"ok","note":"updated","records":2095339,"data_to":"2027","consecutive_failures":0}
+{"t":"2026-12-04T10:49:39Z","source":"usgs-mcs","outcome":"ok","note":"updated","records":8886,"data_to":"2026","consecutive_failures":0}
+{"t":"2026-12-04T10:49:40Z","source":"eia-intl","outcome":"ok","note":"updated","records":105082,"data_to":"2026-11-19","consecutive_failures":0}
+{"t":"2026-12-04T10:49:42Z","source":"baci","outcome":"ok","note":"no newer version","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-04T10:49:43Z","source":"build-prices","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-04T10:52:34Z","source":"build-commodities","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-04T10:52:35Z","source":"build-coverage","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-04T10:53:11Z","source":"build-profiles","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-04T10:58:42Z","source":"customs-comext","outcome":"ok","note":"updated","records":248784,"data_to":"2026-09","consecutive_failures":0}
+{"t":"2026-12-04T10:58:42Z","source":"customs-census","outcome":"ok","note":"unchanged","records":21394,"data_to":"2026-09","consecutive_failures":0}
+{"t":"2026-12-04T10:58:42Z","source":"build-customs-monthly","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-04T10:58:43Z","source":"build-changes","outcome":"ok","note":"updated","records":12,"data_to":"2026-12-04","consecutive_failures":0}
