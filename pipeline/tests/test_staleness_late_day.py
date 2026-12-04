@@ -1,7 +1,7 @@
 """The day a monthly source is called late (pipeline/common/staleness.py, reason): a source that the annual job reads on the evening of the 15th (the two
-customs sources, kinds month-lag3 and month-lag4) is on time through the 15th and the 16th and late from 00:00 UTC of the 17th (READ_MARGIN_DAYS, the days
-from 00:00 UTC of the 15th that the job has to read the source and republish the site); a series that is read every week (kind month) is late from the 15th.
-The instants are tested on both sides of each limit, and the weekly check's own time on the Mondays that are the 15th, the 16th and the 17th. The same
+customs sources, kinds month-lag3 and month-lag4) is on time through the 15th, the 16th and the 17th and late from 00:00 UTC of the 18th (READ_MARGIN_DAYS, the
+days from 00:00 UTC of the 15th that the job has to read the source and republish the site); a series that is read every week (kind month) is late from the
+15th. The instants are tested on both sides of each limit, and the weekly check's own time on the Mondays that are the 15th, the 16th, the 17th and the 18th. The same
 instants are tested in TypeScript in web/scripts/status-late-day.test.mjs.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_staleness_late_day.py"
@@ -105,12 +105,13 @@ def stale(kind, latest, now):
 
 
 class TheInstantOfTheLimit(unittest.TestCase):
-    def test_a_kind_that_the_job_reads_on_the_15th_is_on_time_at_235959_of_the_16th_and_late_at_000000_of_the_17th(self):
+    def test_a_kind_that_the_job_reads_on_the_15th_is_on_time_at_235959_of_the_17th_and_late_at_000000_of_the_18th(self):
         # month-lag3: latest 2026-10, the limit day is the 15th of January 2027; month-lag4: latest 2026-09, the same day
         for kind, latest in (("month-lag3", "2026-10"), ("month-lag4", "2026-09")):
             for when, late in (("2027-01-15T00:00:00Z", False), ("2027-01-15T22:17:00Z", False), ("2027-01-15T23:59:59Z", False),
                                ("2027-01-16T00:00:00Z", False), ("2027-01-16T13:37:00Z", False), ("2027-01-16T23:59:59Z", False),
-                               ("2027-01-17T00:00:00Z", True), ("2027-01-17T12:00:00Z", True), ("2027-01-18T12:00:00Z", True)):
+                               ("2027-01-17T00:00:00Z", False), ("2027-01-17T12:00:00Z", False), ("2027-01-17T23:59:59Z", False),
+                               ("2027-01-18T00:00:00Z", True), ("2027-01-18T12:00:00Z", True), ("2027-01-19T12:00:00Z", True)):
                 self.assertEqual(stale(kind, latest, utc(when)) is not None, late, f"{kind} at {when}")
 
     def test_the_kind_read_every_week_is_late_from_the_15th_as_it_was(self):
@@ -120,8 +121,8 @@ class TheInstantOfTheLimit(unittest.TestCase):
 
     def test_the_limit_day_in_the_next_year(self):
         for kind, latest in (("month-lag4", "2026-11"), ("month-lag3", "2026-12")):
-            self.assertIsNone(stale(kind, latest, utc("2027-03-16T23:59:59Z")), kind)
-            self.assertIsNotNone(stale(kind, latest, utc("2027-03-17T00:00:00Z")), kind)
+            self.assertIsNone(stale(kind, latest, utc("2027-03-17T23:59:59Z")), kind)
+            self.assertIsNotNone(stale(kind, latest, utc("2027-03-18T00:00:00Z")), kind)
 
     def test_the_kinds_read_on_the_15th_are_the_two_customs_sources_and_no_other(self):
         self.assertEqual(sorted(S.READ_ON_THE_15TH), ["month-lag3", "month-lag4"])
@@ -138,7 +139,7 @@ class TheInstantOfTheLimit(unittest.TestCase):
         web = re.findall(r"^export const READ_MARGIN_DAYS = (\d+);$", ts, re.M)
         self.assertEqual(len(web), 1)
         self.assertEqual(int(web[0]), S.READ_MARGIN_DAYS)
-        self.assertEqual(S.READ_MARGIN_DAYS, 2)
+        self.assertEqual(S.READ_MARGIN_DAYS, 3)
         # the constant is the only place that holds the number of days: the two rules read it
         self.assertIn("READ_MARGIN_DAYS * DAY_MS", ts)
         self.assertIn("timedelta(days=READ_MARGIN_DAYS)", slurp("pipeline", "common", "staleness.py"))
@@ -147,22 +148,23 @@ class TheInstantOfTheLimit(unittest.TestCase):
             self.assertIn("Atlas assumption", comment_above(text_, name), name)
 
     def test_the_reason_still_names_the_15th_as_the_day_it_should_have_been_read_by(self):
-        why = stale("month-lag4", "2026-09", utc("2027-01-17T00:00:00Z"))
+        why = stale("month-lag4", "2026-09", utc("2027-01-18T00:00:00Z"))
         self.assertEqual(why, "the latest month is 2026-09; the month after it should have been read by the 15th of 2027-01")
 
 
 class TheWeeklyCheckOnTheMondaysAroundTheReading(unittest.TestCase):
     """check-staleness.yml runs on Mondays at 13:37 UTC and update-annual.yml on the 15th at 22:17 UTC: on a Monday that is the 15th the check comes
-    nine hours before the reading, on a Monday that is the 16th 15 hours 20 minutes after the scheduled start, and on a Monday that is the 17th 39 hours
-    20 minutes after it, when the margin has passed."""
+    nine hours before the reading, on a Monday that is the 16th 15 hours 20 minutes after the scheduled start, on a Monday that is the 17th 39 hours
+    20 minutes after it, and on a Monday that is the 18th 63 hours 20 minutes after it, when the margin has passed."""
 
     def test_the_mondays_are_the_ones_the_calendar_gives(self):
         self.assertEqual(mondays_on_day(15)[:2], [(2027, 2), (2027, 3)])
         self.assertEqual(mondays_on_day(16, count=1), [(2027, 8)])
         self.assertEqual(mondays_on_day(17, count=1), [(2027, 5)])
+        self.assertEqual(mondays_on_day(18, count=2), [(2027, 1), (2027, 10)])
         mondays = [(y, m) for y in (2027,) for m in range(1, 13) if datetime(y, m, 15).weekday() == 0]
         self.assertEqual([m for y, m in mondays if m < 4], [2, 3], "no other Monday that is the 15th in the first months of 2027")
-        for day, (y, m) in ((15, (2027, 2)), (16, (2027, 8)), (17, (2027, 5))):
+        for day, (y, m) in ((15, (2027, 2)), (16, (2027, 8)), (17, (2027, 5)), (18, (2027, 1))):
             self.assertEqual(utc(f"{y}-{m:02d}-{day}T13:37:00Z").weekday(), 0)
 
     def test_the_times_of_the_two_workflows_are_the_ones_the_comparison_uses(self):
@@ -180,14 +182,17 @@ class TheWeeklyCheckOnTheMondaysAroundTheReading(unittest.TestCase):
         self.assertEqual(yaml.safe_load(slurp(".github", "workflows", "update-annual.yml"))["jobs"]["update"]["timeout-minutes"], job_limit_of("update-annual.yml"))
 
     def test_the_two_durations_of_the_documents_are_derived_from_the_two_workflows(self):
-        """The 17th at 00:00 UTC is 25 hours 43 minutes after the scheduled start of the job, and the weekly check on a Monday that is the 17th is 39 hours
-        20 minutes after it; the margin is the two days of READ_MARGIN_DAYS from 00:00 UTC of the 15th."""
+        """The 18th at 00:00 UTC is 49 hours 43 minutes after the scheduled start of the job, and the weekly check on a Monday that is the 18th is 63 hours
+        20 minutes after it; the margin is the three days of READ_MARGIN_DAYS from 00:00 UTC of the 15th."""
         limit = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS, 0, 0)
-        monday_17 = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS, 13, 37)
+        monday_18 = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS, 13, 37)
+        monday_17 = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS - 1, 13, 37)
         monday_16 = minutes_after_the_scheduled_start(1, 13, 37)
-        self.assertEqual((hours_minutes(limit), hours_minutes(monday_17), hours_minutes(monday_16)), ("25 hours 43 minutes", "39 hours 20 minutes", "15 hours 20 minutes"))
-        # the check on a Monday that is the 17th is after the limit, the one on the 16th is before it, the one on the 15th is before the reading
-        self.assertGreater(monday_17, limit)
+        self.assertEqual((hours_minutes(limit), hours_minutes(monday_18), hours_minutes(monday_17), hours_minutes(monday_16)),
+                         ("49 hours 43 minutes", "63 hours 20 minutes", "39 hours 20 minutes", "15 hours 20 minutes"))
+        # the check on a Monday that is the 18th is after the limit, the ones on the 17th and the 16th are before it, the one on the 15th is before the reading
+        self.assertGreater(monday_18, limit)
+        self.assertLess(monday_17, limit)
         self.assertLess(monday_16, limit)
         self.assertLess(minutes_after_the_scheduled_start(0, 13, 37), 0)
 
@@ -208,22 +213,26 @@ class TheWeeklyCheckOnTheMondaysAroundTheReading(unittest.TestCase):
         self.assertIsNone(S.reason("customs-comext", entry, monday))
         self.assertIsNotNone(S.reason("customs-comext", entry, monday + timedelta(days=7)))
 
-    def test_neither_row_is_late_at_the_check_of_a_Monday_that_is_the_16th_and_both_are_at_the_check_of_a_Monday_that_is_the_17th(self):
-        (y16, m16), (y17, m17) = mondays_on_day(16, count=1)[0], mondays_on_day(17, count=1)[0]
+    def test_neither_row_is_late_at_the_check_of_a_Monday_that_is_the_16th_or_the_17th_and_both_are_at_the_check_of_a_Monday_that_is_the_18th(self):
+        (y16, m16), (y17, m17), (y18, m18) = (mondays_on_day(d, count=1)[0] for d in (16, 17, 18))
         for source, kind in (("customs-census", "month-lag3"), ("customs-comext", "month-lag4")):
             lag = S.MONTH_LAG[kind]
             on16 = utc(f"{y16}-{m16:02d}-16T13:37:00Z")
             on17 = utc(f"{y17}-{m17:02d}-17T13:37:00Z")
-            self.assertEqual((on16.weekday(), on17.weekday()), (0, 0))
-            held16 = {"last_success": f"{y16}-{m16 - 1:02d}-15T22:40:00Z", "data_to": minus_months(y16, m16, lag), "consecutive_failures": 0}
-            held17 = {"last_success": f"{y17}-{m17 - 1:02d}-15T22:40:00Z", "data_to": minus_months(y17, m17, lag), "consecutive_failures": 0}
-            self.assertIsNone(S.reason(source, held16, on16), source)
-            why = S.reason(source, held17, on17)
-            self.assertEqual(why, f"the latest month is {held17['data_to']}; the month after it should have been read by the 15th of {y17}-{m17:02d}", source)
+            on18 = utc(f"{y18}-{m18:02d}-18T13:37:00Z")
+            self.assertEqual((on16.weekday(), on17.weekday(), on18.weekday()), (0, 0, 0))
+
+            def held(y, m):
+                return {"last_success": f"{minus_months(y, m, 1)}-15T22:40:00Z", "data_to": minus_months(y, m, lag), "consecutive_failures": 0}
+            self.assertIsNone(S.reason(source, held(y16, m16), on16), source)
+            self.assertIsNone(S.reason(source, held(y17, m17), on17), source)
+            held18 = held(y18, m18)
+            why = S.reason(source, held18, on18)
+            self.assertEqual(why, f"the latest month is {held18['data_to']}; the month after it should have been read by the 15th of {y18}-{m18:02d}", source)
             # the issue "Data stale: <source>" is opened by that check and the source is fresh at the next weekly check that finds it read
-            self.assertEqual(list(S.check({"sources": {source: held17}}, now=on17)["stale"]), [source])
-            read = {**held17, "last_success": f"{y17}-{m17:02d}-18T00:40:00Z", "data_to": minus_months(y17, m17, lag - 1)}
-            self.assertEqual(S.check({"sources": {source: read}}, now=on17 + timedelta(days=7)), {"stale": {}, "fresh": [source]})
+            self.assertEqual(list(S.check({"sources": {source: held18}}, now=on18)["stale"]), [source])
+            read = {**held18, "last_success": f"{y18}-{m18:02d}-19T00:40:00Z", "data_to": minus_months(y18, m18, lag - 1)}
+            self.assertEqual(S.check({"sources": {source: read}}, now=on18 + timedelta(days=7)), {"stale": {}, "fresh": [source]})
 
     def test_a_series_read_every_week_is_late_at_that_check_as_the_documents_say(self):
         monday = utc("2027-02-15T13:37:00Z")
@@ -237,13 +246,13 @@ class TheTableOfCases(unittest.TestCase):
         found = [c for c in CASES if c["kind"] == kind and c["latest"] == latest and c["judged"] == judged]
         return found[0] if found else None
 
-    def test_the_table_holds_the_15th_the_16th_and_the_17th_for_each_of_the_three_kinds(self):
+    def test_the_table_holds_the_15th_the_16th_the_17th_and_the_18th_for_each_of_the_three_kinds(self):
         for kind in ("month", "month-lag3", "month-lag4"):
-            for day in ("15", "16", "17"):
+            for day in ("15", "16", "17", "18"):
                 on_day = [c for c in CASES if c["kind"] == kind and c["judged"].endswith("-" + day)]
                 self.assertTrue(on_day, f"{kind} on the {day}th")
-                if day == "17":
-                    self.assertIn(True, {c["stale"] for c in on_day}, f"{kind} on the 17th: a source whose limit day was the 15th is late")
+                if day == "18":
+                    self.assertIn(True, {c["stale"] for c in on_day}, f"{kind} on the 18th: a source whose limit day was the 15th is late")
                 else:
                     self.assertEqual({c["stale"] for c in on_day}, {kind == "month"}, f"{kind} on the {day}th: the lag kinds are not late, the kind month is")
 
@@ -259,20 +268,21 @@ class TheTableOfCases(unittest.TestCase):
             self.assertEqual(judged >= first_late, c["stale"], c)
 
     def test_the_case_that_the_lag_of_four_months_keeps_fresh_for_eurostat_keeps_its_meaning(self):
-        three, four = self.has("month-lag3", "2026-09", "2026-12-17"), self.has("month-lag4", "2026-09", "2026-12-17")
+        three, four = self.has("month-lag3", "2026-09", "2026-12-18"), self.has("month-lag4", "2026-09", "2026-12-18")
         self.assertIsNotNone(three)
         self.assertIsNotNone(four)
         self.assertEqual((three["stale"], four["stale"]), (True, False), "the same latest month and day: late for the lag of three, fresh for the lag of four")
         self.assertIn("lag of four months, not three", three["note"])
 
-    def test_the_mondays_that_are_the_15th_the_16th_and_the_17th_are_among_the_cases_with_the_latest_month_for_which_the_rule_bites(self):
-        mondays = [(15, y, m) for y, m in mondays_on_day(15)] + [(16, y, m) for y, m in mondays_on_day(16, count=1)] + [(17, y, m) for y, m in mondays_on_day(17, count=1)]
+    def test_the_mondays_that_are_the_15th_the_16th_the_17th_and_the_18th_are_among_the_cases_with_the_latest_month_for_which_the_rule_bites(self):
+        mondays = ([(15, y, m) for y, m in mondays_on_day(15)] + [(16, y, m) for y, m in mondays_on_day(16, count=1)]
+                   + [(17, y, m) for y, m in mondays_on_day(17, count=1)] + [(18, y, m) for y, m in mondays_on_day(18)])
         for day, y, m in mondays:
             judged = f"{y}-{m:02d}-{day}"
             for kind in LAG_KINDS:
                 case = self.has(kind, minus_months(y, m, S.MONTH_LAG[kind]), judged)
                 self.assertIsNotNone(case, f"{kind} on Monday {judged}")
-                self.assertEqual(case["stale"], day == 17, case)
+                self.assertEqual(case["stale"], day == 18, case)
             if day != 15 or (y, m) == (2027, 2):
                 case = self.has("month", minus_months(y, m, S.MONTH_LAG["month"]), judged)
                 self.assertIsNotNone(case, f"month on Monday {judged}")
@@ -280,8 +290,8 @@ class TheTableOfCases(unittest.TestCase):
 
     def test_the_about_of_the_table_says_the_rule_as_it_is(self):
         about = TABLE["about"]
-        for words in ("late from the 15th of month M plus the lag of its kind", "month-lag3, month-lag4", "on time through the 15th and the 16th",
-                      "late from 00:00 UTC of the 17th", "READ_MARGIN_DAYS"):
+        for words in ("late from the 15th of month M plus the lag of its kind", "month-lag3, month-lag4", "on time through the 15th, the 16th and the 17th",
+                      "late from 00:00 UTC of the 18th", "READ_MARGIN_DAYS"):
             self.assertIn(words, about)
         self.assertNotIn("has passed", about)
         self.assertNotIn("late from the 16th", about)
@@ -299,12 +309,12 @@ class TheSentencesThatStateTheRule(unittest.TestCase):
         k = meth.index("- **Schedule and checks.**")
         cls.method = re.sub(r"\s+", " ", meth[k: meth.index("- **Terms.**", k)])
 
-    def test_the_paragraph_of_updating_says_the_17th_the_15th_and_the_16th_on_time_and_what_a_late_job_does(self):
+    def test_the_paragraph_of_updating_says_the_18th_the_15th_to_the_17th_on_time_and_what_a_late_job_does(self):
         p = self.paragraph
-        for words in ("late from 00:00 UTC of the 17th of the fourth month after the latest month", "late from the 15th of the second month",
-                      "on time through the 15th and the 16th", "on a Monday that is the 15th comes before the reading",
-                      "`READ_MARGIN_DAYS`, an Atlas assumption", "`month-lag3`", "is late from the 17th as well", "would call the source late",
-                      "would close at the next weekly check", "month_lag_cases.json", "the Mondays that are the 15th, the 16th and the 17th",
+        for words in ("late from 00:00 UTC of the 18th of the fourth month after the latest month", "late from the 15th of the second month",
+                      "on time through the 15th, the 16th and the 17th", "on a Monday that is the 15th comes before the reading",
+                      "`READ_MARGIN_DAYS`, an Atlas assumption", "`month-lag3`", "is late from the 18th as well", "would call the source late",
+                      "would close at the next weekly check", "month_lag_cases.json", "the Mondays that are the 15th, the 16th, the 17th and the 18th",
                       "A newer month should have been published by now.", "the publication that follows the job's commit"):
             self.assertIn(words, p)
         self.assertNotIn("has passed", p)
@@ -312,48 +322,60 @@ class TheSentencesThatStateTheRule(unittest.TestCase):
 
     def test_the_hours_between_the_job_and_the_checks_are_those_of_the_two_workflows(self):
         limit = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS, 0, 0)
-        monday_17 = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS, 13, 37)
+        monday_18 = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS, 13, 37)
+        monday_17 = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS - 1, 13, 37)
         monday_16 = minutes_after_the_scheduled_start(1, 13, 37)
         staleness = re.sub(r"\s+", " ", slurp("pipeline", "common", "staleness.py"))
-        for d in (limit, monday_17):
+        for d in (limit, monday_18, monday_17):
             self.assertIn(f"{hours_minutes(d)} after the scheduled start of the job", self.paragraph)
+        for d in (limit, monday_18):
             self.assertIn(f"{hours_minutes(d)} after the scheduled start", staleness)
         self.assertIn(f"{hours_minutes(monday_16)} after the scheduled start of the job", self.paragraph)
+        # each duration with the day it belongs to: a sentence left at another day would keep its figure
+        late_day = 15 + S.READ_MARGIN_DAYS
+        self.assertIn(f"The {late_day}th at 00:00 UTC is {hours_minutes(limit)} after the scheduled start of the job", self.paragraph)
+        self.assertIn(f"Monday that is the {late_day}th comes {hours_minutes(monday_18)} after the scheduled start of the job", self.paragraph)
+        self.assertIn(f"on a Monday that is the {late_day - 1}th it comes {hours_minutes(monday_17)} after the scheduled start of the job", self.paragraph)
+        self.assertIn(f"The {late_day}th at 00:00 UTC is {hours_minutes(limit)} after the scheduled start of the job", staleness)
+        self.assertIn(f"on a Monday that is the {late_day}th, {hours_minutes(monday_18)} after the scheduled start", staleness)
         self.assertIn("scheduled for 22:17 UTC", self.paragraph)
-        self.assertIn(f"two days from 00:00 UTC of the 15th", self.paragraph)
-        self.assertEqual(S.READ_MARGIN_DAYS, 2)
+        self.assertIn("three days from 00:00 UTC of the 15th", self.paragraph)
+        self.assertEqual(S.READ_MARGIN_DAYS, 3)
 
-    def test_the_largest_start_delay_that_still_republishes_before_the_17th_is_derived_from_the_limit_of_the_job(self):
-        """The paragraph says that the site is republished after 00:00 UTC of the 17th only for a start more than 20 hours 58 minutes late even if the job
-        ran to its limit: 25 hours 43 minutes less the job's timeout of 285 minutes."""
+    def test_the_largest_start_delay_that_still_republishes_before_the_18th_is_derived_from_the_limit_of_the_job(self):
+        """The paragraph says that the site is republished after 00:00 UTC of the 18th only for a start more than 44 hours 58 minutes late even if the job
+        ran to its limit: 49 hours 43 minutes less the job's timeout of 285 minutes."""
         job_limit = job_limit_of("update-annual.yml")
         limit = minutes_after_the_scheduled_start(S.READ_MARGIN_DAYS, 0, 0)
         late_start = limit - job_limit
         self.assertEqual(job_limit, 285)
-        self.assertEqual(hours_minutes(late_start), "20 hours 58 minutes")
+        self.assertEqual(hours_minutes(late_start), "44 hours 58 minutes")
         self.assertIn(f"more than {hours_minutes(late_start)} late even if the job ran to its limit of {job_limit} minutes", self.paragraph)
 
-    def test_the_census_sentence_and_the_methodology_sentence_say_the_17th(self):
-        self.assertIn("is judged late from the 17th of the third month after its latest month", self.census)
-        self.assertIn("late from the seventeenth of the fourth month after its latest month", self.method)
+    def test_the_census_sentence_and_the_methodology_sentence_say_the_18th(self):
+        self.assertIn("is judged late from the 18th of the third month after its latest month", self.census)
+        self.assertIn("late from the eighteenth of the fourth month after its latest month", self.method)
         self.assertNotIn("the fifteenth of the fourth month", self.method)
+        self.assertNotIn("seventeenth", self.method)
         self.assertNotIn("sixteenth", self.method)
 
-    def test_the_docstring_and_the_comments_of_the_two_implementations_say_the_17th(self):
+    def test_the_docstring_and_the_comments_of_the_two_implementations_say_the_18th(self):
         doc = re.sub(r"\s+", " ", slurp("pipeline", "common", "staleness.py"))
-        self.assertIn("late from 00:00 UTC of the 17th of M+3 (month-lag3), or of M+4 (month-lag4", doc)
+        self.assertIn("late from 00:00 UTC of the 18th of M+3 (month-lag3), or of M+4 (month-lag4", doc)
         self.assertIn("is late from 00:00 UTC of the 15th of M+2", doc)
-        self.assertIn("on time through the 15th and the 16th", doc)
+        self.assertIn("on time through the 15th, the 16th and the 17th", doc)
         self.assertNotIn("16th of M+", doc)
+        self.assertNotIn("17th of M+", doc)
         ts = re.sub(r"\s+", " ", slurp("web", "src", "lib", "status.ts"))
-        self.assertIn("so the row is late only from the 17th of M+4", ts)
-        self.assertIn("late only from the 17th of M+3", ts)
-        self.assertIn("late from 00:00 UTC of the 17th", ts)
+        self.assertIn("so the row is late only from the 18th of M+4", ts)
+        self.assertIn("late only from the 18th of M+3", ts)
+        self.assertIn("late from 00:00 UTC of the 18th", ts)
         self.assertNotIn("16th of M+", ts)
+        self.assertNotIn("17th of M+", ts)
 
     def test_the_sentence_of_the_reason_and_the_sentence_of_the_page_are_still_the_ones_the_rule_gives(self):
         # the reason names the 15th, the day by which the job should have read the month; the page says the month should have been published by now
-        self.assertEqual(stale("month-lag3", "2026-10", utc("2027-01-17T00:00:00Z")), "the latest month is 2026-10; the month after it should have been read by the 15th of 2027-01")
+        self.assertEqual(stale("month-lag3", "2026-10", utc("2027-01-18T00:00:00Z")), "the latest month is 2026-10; the month after it should have been read by the 15th of 2027-01")
         self.assertIn("'A newer month should have been published by now.'", slurp("web", "src", "lib", "status.ts"))
 
 
