@@ -1303,6 +1303,15 @@ later works; 3.13 is used locally), Node 22. Python packages: `pipeline/requirem
 pull requests are configured but switched off (`open-pull-requests-limit: 0` in `.github/dependabot.yml`: each pull
 request would send an e-mail); set the three limits to 3 to turn them on.
 
+The builders follow three rules so that the order of the rows of a generated file does not depend on the processor or on the hash seed of
+the machine that builds it. Every sort that pandas runs for a builder names `kind="stable"`: rows with equal sort values keep the order they
+came in. The rankings built from the customs data sort by keys that no two rows share: the tonnes, then the larger declared value where the
+rows carry one, then the country or port codes; a table that carries no declared value keeps, for equal figures, the order of its source.
+A listing of a directory is sorted wherever its order reaches an output. `pipeline/tests/test_sort_order.py` refuses a pandas sort without
+`kind="stable"`, `nlargest` and `nsmallest`, a sort of numpy, and a listing of a directory that is neither sorted nor counted in its table
+of the listings whose order reaches nothing. "Known limits" in `PROGRESS.md` says what no rule fixes (a sum of floats against the
+processor, the pairs listed under a passage).
+
 The monthly customs files (`data/freight/lanes-monthly`) and the cache they are built from (`pipeline/cache/monthly_comext.csv.gz`) are tracked,
 and their reader needs the network: `bootstrap.sh` does not run the step. `build_lanes_monthly.py` rebuilds the files from the tracked cache
 alone, with no network and no `raw/`; the reading of Eurostat is `pipeline/trade/update_monthly_trade.py` (see "Latest months of trade").

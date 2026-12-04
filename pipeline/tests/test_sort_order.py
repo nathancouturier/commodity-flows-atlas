@@ -272,6 +272,8 @@ class TheMachineDoesNotChangeTheRankings(unittest.TestCase):
     """The builders' own sorts, run in child processes with the AVX-512 paths of numpy on, then off, then with neither them nor AVX2,
     with another order of the same rows and another hash seed each time: the rankings are the same, byte for byte. A child that
     cannot import numpy under a setting makes the class skip, with the reason; a child that imported it and then failed is a failure."""
+    # X86_V3 is the level that holds numpy's AVX2 paths: with it disabled as well, np.show_runtime() lists no extension in use beyond the
+    # baseline (X86_V2), although numpy still reports the AVX2 flag of the processor.
     RUNS = (
         ("the processor as it is", "", "1", 0),
         ("without AVX-512", "X86_V4 AVX512_ICL AVX512_SPR", "2", 1),
