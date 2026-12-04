@@ -852,8 +852,8 @@ Rows that `clean()` (`pipeline/trade/clean.py`) removes before any table is buil
 - coke and semi-coke 2016, Mozambique to Egypt: 10.7 kt, USD 2.37 million
 - coke and semi-coke 2017, Mozambique to India: 11.5 Mt, USD 1,499 million
 - coke and semi-coke 2017, Mozambique to Egypt: 20.2 kt, USD 6.1 million
-- coke and semi-coke 2017, Mozambique to South Africa: 0.00 kt, USD 1.57 million
 - coke and semi-coke 2017, Mozambique to the United Arab Emirates: 0.00 kt, USD 1.72 million
+- coke and semi-coke 2017, Mozambique to South Africa: 0.00 kt, USD 1.57 million
 - coke and semi-coke 2018, Mozambique to India: 4.91 Mt, USD 1,140 million
 - coke and semi-coke 2019, Mozambique to India: 1.14 Mt, USD 212 million
 - coke and semi-coke 2020, Mozambique to India: 1.82 Mt, USD 30.3 million
