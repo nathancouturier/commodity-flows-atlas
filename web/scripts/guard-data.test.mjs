@@ -423,6 +423,34 @@ ok('without the lane file only the first and the last month are held; index.json
   assert.deepEqual(compareFile('freight/lanes-monthly/index.json', JSON.stringify({ groups: ['a'], to: '2026-09' }), JSON.stringify({ groups: ['a'], to: '2026-08' })), []);
   assert.deepEqual(compareLanesMonthly(MF, BEFORE, 'x', LANES), []);
 });
+// the totals of foreign and domestic exports of the base year, on the reporter of the United States' exports
+const usx = (b, extra = {}) => ({ r: 'USA', f: 'X', p: 'NLD', v: [1, 2, 3, 4], b, ...extra });
+const usReporter = (foreign) => ({ r: 'USA', f: 'X', s: 'census-trade-monthly', ...(foreign ? { foreign } : {}) });
+const FOREIGN_BEFORE = mfile([usx(60.3), usx(5.5, { p: 'AUS' })], { reporters: [usReporter({ b: 4.5, d: 100.2 })] });
+const foreignCheck = (after, lanes = lanesOf(['USA', 'NLD'], ['USA', 'AUS'])) => compareLanesMonthly(MF, FOREIGN_BEFORE, after, lanes);
+ok('the totals of foreign exports that change with a file of December read again, or move with the base year, are accepted', () => {
+  assert.deepEqual(foreignCheck(FOREIGN_BEFORE), []);
+  assert.deepEqual(foreignCheck(mfile([usx(61.1), usx(5.5, { p: 'AUS' })], { reporters: [usReporter({ b: 4.9, d: 101.3 })] })), [], 'revised totals and a revised sum');
+  assert.deepEqual(foreignCheck(mfile([usx(60.3), usx(5.5, { p: 'AUS' })], { reporters: [usReporter({ b: 4.5, d: 100.2 })] })), []);
+});
+ok('the totals that vanish while the base year and the base-year sums are unchanged are refused', () => {
+  const p = foreignCheck(mfile([usx(60.3), usx(5.5, { p: 'AUS' })], { reporters: [usReporter()] }));
+  assert.equal(p.length, 1, p.join('\n'));
+  assert.match(p[0], /the totals of foreign and domestic exports of the base year \(foreign, on the United States' exports\) are gone, though the base year and the base-year sums of its series are the ones of the last commit/);
+  // through the file text, as the command reads it
+  assert.ok(compareFile(MF, JSON.stringify(FOREIGN_BEFORE), JSON.stringify(mfile([usx(60.3), usx(5.5, { p: 'AUS' })], { reporters: [usReporter()] })), new Map(), lanesOf(['USA', 'NLD'], ['USA', 'AUS'])).some((x) => /totals of foreign and domestic exports/.test(x)));
+});
+ok('the totals that vanish with a revised base year or a revised base-year sum are accepted', () => {
+  assert.deepEqual(foreignCheck(mfile([usx(60.3), usx(5.5, { p: 'AUS' })], { base: 2025, reporters: [usReporter()] })), [], 'a new base year');
+  assert.deepEqual(foreignCheck(mfile([usx(60.3), usx(5.6, { p: 'AUS' })], { reporters: [usReporter()] })), [], 'one base-year sum revised: the file of December was read again');
+  assert.deepEqual(foreignCheck(mfile([usx(60.3, { p: 'DEU' })], { reporters: [usReporter()] }), lanesOf(['USA', 'DEU'])), [], 'no base-year sum in common: nothing says the base year is unchanged');
+});
+ok('a reporter that had no totals, or that is not the exporter, is not held to them', () => {
+  const none = mfile([usx(60.3)], { reporters: [usReporter()] });
+  assert.deepEqual(compareLanesMonthly(MF, none, mfile([usx(60.3)], { reporters: [usReporter()] }), lanesOf(['USA', 'NLD'])), []);
+  const imports = mfile([usx(60.3)], { reporters: [{ r: 'USA', f: 'M', s: 'census-trade-monthly', foreign: { b: 1, d: 99 } }] });
+  assert.deepEqual(compareLanesMonthly(MF, imports, mfile([usx(60.3)], { reporters: [{ r: 'USA', f: 'M', s: 'census-trade-monthly' }] }), lanesOf(['USA', 'NLD'])), []);
+});
 ok('a monthly file that was removed is refused when lane series of it are still lanes, and not otherwise', () => {
   assert.match(compareLanesMonthly(MF, BEFORE, null, LANES)[0], /the file was removed with 3 lane series that are still lanes of the lane file/);
   assert.deepEqual(compareLanesMonthly(MF, BEFORE, null, lanesOf(['XXX', 'YYY'])), []);

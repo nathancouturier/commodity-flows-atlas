@@ -356,6 +356,7 @@ const BLOC_SERIES_MAX = 12;
 const MIN_FIGURES = 3;
 const DEC = 3; // decimals of every value of a monthly file: thousand tonnes to the tonne
 const SHARE_MIN = 0.005; // the smallest share of estimated weight that is written (e12, eb)
+export const FOREIGN_SHARE = 0.01; // FOREIGN_SHARE of pipeline/freight/build_lanes_monthly.py: the share of the Bureau's exports of the base year that its exports of foreign goods must reach for `foreign` to be written
 
 /** Whether a series has a figure for each of the twelve months of the file's base year (`from` is the first month of v). */
 function fullBaseYear(v, doc, b) {
@@ -456,6 +457,21 @@ export function validateLanesMonthly(root, errors) {
         if (r?.r !== 'USA' || r?.f !== 'X') bad(file, `${at}: est is written only for the exports of the United States, the one reporter read in a volume unit`);
         if (typeof r.how !== 'string' || !r.how.trim()) bad(file, `${at}: an estimate says how the volume was converted (how)`);
       } else if (r?.how !== undefined) bad(file, `${at}: how is written only with est`);
+      // foreign: the Bureau's exports of goods of foreign origin and its domestic exports of the group in the base year, to all destinations, in thousand
+      // tonnes; written only on the exports of the United States and only where the foreign exports reach FOREIGN_SHARE of the two together
+      if (r?.foreign !== undefined) {
+        const f = r.foreign;
+        if (r?.r !== 'USA' || r?.f !== 'X' || r?.s !== 'census-trade-monthly') bad(file, `${at}: foreign is written only for the exports of the United States, as the Census Bureau declares them`);
+        if (!f || typeof f !== 'object' || Array.isArray(f) || Object.keys(f).sort().join() !== 'b,d') bad(file, `${at}: foreign is {b, d}: the foreign and the domestic exports of the base year`);
+        else {
+          const factor = 10 ** (Number.isInteger(doc.dec) ? doc.dec : 0);
+          for (const k of ['b', 'd']) {
+            if (typeof f[k] !== 'number' || !Number.isFinite(f[k]) || f[k] <= 0) bad(file, `${at}: foreign.${k} ${JSON.stringify(f[k])} is not a finite number above zero`);
+            else if (Math.abs(f[k] * factor - Math.round(f[k] * factor)) > 1e-6) bad(file, `${at}: foreign.${k} ${f[k]} has more than the ${doc.dec} decimals of the file`);
+          }
+          if (f.b > 0 && f.d > 0 && !(f.b >= FOREIGN_SHARE * (f.b + f.d))) bad(file, `${at}: foreign.b ${f.b} is under ${FOREIGN_SHARE * 100} % of the exports of the base year (${f.b + f.d}): it is written from that share`);
+        }
+      }
       if (!series.some((s) => s?.r === r?.r && s?.f === r?.f)) bad(file, `${at}: no series`);
     }
     const blocs = {};

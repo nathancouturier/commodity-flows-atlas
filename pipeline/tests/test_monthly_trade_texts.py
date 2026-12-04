@@ -15,7 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
 
 import test_borders as TB  # noqa: E402
-from dated import MONTH_NAMES, undated  # noqa: E402
+from dated import MONTH_NAMES, undated, without_factor_years, without_measurements  # noqa: E402
 
 
 def read(*parts):
@@ -137,11 +137,12 @@ class Methodology(unittest.TestCase):
         """The subsection says "the latest month of the file", never a month; a number of series, lanes or groups is read from the files."""
         text = re.sub(r"https?://\S+", "", self.sub.replace("DS-045409", ""))
         outside_a_dated_sentence = re.sub(r"https?://\S+", "", undated(self.sub).replace("DS-045409", ""))
+        outside_a_dated_sentence = without_factor_years(outside_a_dated_sentence)
         self.assertIsNone(re.search(rf"\b({MONTH_NAMES}) \d{{4}}\b", outside_a_dated_sentence), "a month typed")
         self.assertIsNone(re.search(r"\b20\d\d-\d\d\b", text), "an ISO month typed")
         self.assertIsNone(re.search(r"\b(?:19|20)\d\d\b", outside_a_dated_sentence), "a year typed")
         self.assertIsNone(re.search(r"\b\d[\d,.]*\s+(?:lanes?|groups?|series|requests?|codes?|partners?|reporters?|files?|months?|countries|pairs?)\b", text), "a count typed")
-        self.assertIsNone(re.search(r"\b0\.\d+\b|\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*(?:x|times)\b", text), "a ratio or a share typed")
+        self.assertIsNone(re.search(r"\b0\.\d+\b|\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*(?:x|times)\b", without_measurements(text)), "a ratio or a share typed")
 
     def test_the_lane_block_lead_types_no_month_year_or_count(self):
         text = self.sub[self.sub.index("**The lane block.**"):]

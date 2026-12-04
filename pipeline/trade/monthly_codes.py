@@ -597,6 +597,18 @@ def eia_barrels_per_tonne(path=EIA_FACTOR_FILE):
         return None
 
 
+def eia_factor_years(path=EIA_FACTOR_FILE):
+    """(first year, last year) of the median that gives the barrels per tonne of crude oil, as its file states them (None when the file is not there or does not
+    give two years)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            years = json.load(f).get("years")
+    except (OSError, ValueError):
+        return None
+    ok = isinstance(years, list) and len(years) == 2 and all(isinstance(y, int) and not isinstance(y, bool) for y in years)
+    return (years[0], years[1]) if ok else None
+
+
 def lpg_density(path=LPG_DENSITY_FILE):
     """({ten-digit code: kg per m3}, year) of the LPG density that the page's yearly estimate reads, from the Census file of December of that year."""
     try:

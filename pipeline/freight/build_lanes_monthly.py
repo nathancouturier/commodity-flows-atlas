@@ -40,6 +40,13 @@ origin and month, in thousand tonnes (net mass, all modes of transport), beside 
     of its two sides is at least PAIR_KT). An Atlas calculation.
   * `e12` and `eb` (on a series of India, optional): the share (three decimals, written from 0.005) of the mass of the twelve months that end with the reporter's
     `to`, and of the base year, whose net weight UN Comtrade estimated.
+  * `foreign` (on the reporter of the United States' exports, optional): {"b", "d"}, both in thousand tonnes (`dec` decimals), the exports of goods of foreign origin
+    of the group in the base year (`b`) and its domestic exports in the base year (`d`), each to all destinations: the Bureau's own totals, so `d` adds every
+    country code of the cache, the ones the atlas names and the ones it does not. The series are the domestic exports only; the field says what they leave out. It is
+    written only when `b` is at least FOREIGN_SHARE of `b` + `d`, and never when the meta of the file of December of the base year has no `year_foreign` (or, for a
+    volume group, `year_foreign_volume`) for the group. For a volume group both are converted with the factor that the base-year figures of the reporter use (so
+    they are estimates, as the reporter's `est` says); a group converted with the density of vessel rows has the field only when it has one code, because the meta
+    holds one quantity of foreign exports for the whole group, and the run says so when it leaves the field out for that reason.
 
 The groups built are the output of a rule (monthly_codes.scope: at least MIN_LANES main lanes into a member state from outside the EU, codes that
 can be written down) restricted to the groups whose every code is in the cache with a value in the base year; the others are listed, with the
@@ -64,7 +71,7 @@ the file's own unit and converted here, never in the cache: crude oil at the bar
 the commodity pages read), LNG and LPG at the density of the Bureau's own vessel rows of the period the figure is for (the base year of LPG at the
 density of pipeline/cache/us_lpg_volumes.json). The density of one period is never applied to another: a month (or the base year) for which a code of
 the group has no density has no figure for the group, and is counted in the comparison file. A converted series carries `conv` ("bbl" or "m3") and its
-reporter `est: true` and `how` (the factor in words): the figure is an estimate of the atlas, not a conversion. The band of the Census is drawn from the
+reporter `est: true` and `how` (the factor in words, built from the fields of its file: for crude oil the value, what the two series are and the years of the median): the figure is an estimate of the atlas, not a conversion. The band of the Census is drawn from the
 groups read in a mass unit; a converted group is tested against it and does not move it. Only the groups that monthly_codes.PUBLISHED_VOLUME_GROUPS names are
 built; the others are left out with a reason in the comparison file. The exports of the United States are the domestic exports: a Census cache that holds an export
 file read before the reader told domestic and foreign exports apart (its meta has no `domestic`) gives no export series of the United States, the comparison file says
@@ -112,6 +119,7 @@ MIN_FIGURES = 3        # a series with fewer months with a figure is not written
 BLOC_PARTNERS = 12     # origins kept for the bloc, by their last-twelve-months total
 PAIR_KT = 500          # the pairs of the comparison with CEPII BACI: those of which the larger side (declared or CEPII BACI) is at least this many kt a year
 MONTHS = 12
+FOREIGN_SHARE = 0.01   # Atlas assumption: the share of the Bureau's exports of a group in the base year (domestic and foreign together) that its exports of goods of foreign origin must reach for the reporter to carry the two totals (`foreign`)
 DEC = 3                # decimals of every value: thousand tonnes to the tonne (the sources give kilograms, or hundredths of 100 kg)
 NOT_DOMESTIC = ("the cache holds export files that were read before the domestic exports were told apart (the meta of the file has no `domestic`): "
                 "the exports of the United States are not built from them")
@@ -555,33 +563,52 @@ def vessel_density(info, key, g, code):
     return None
 
 
-def volume_rows(cache, g, bpt, lpg):
+def printed_bpt(bpt):
+    """The barrels per tonne of crude oil as the commodity pages print it and convert with it (build_commodities.py rounds it to two decimals, "the factor as
+    printed: every converted figure reproduces from it"): the atlas has one crude oil density, and a visitor can recompute a figure from the number in the note."""
+    return round(bpt, 2) if bpt else bpt
+
+
+def unit_weight(cache, g, period, code, bpt, lpg):
+    """Kilograms per unit (barrel or cubic metre) of one code of a volume group for a period (a month, or the base year as "YYYY"), or None when the
+    period has no factor for it. ``bpt`` is the barrels per tonne of crude oil as printed (printed_bpt); ``lpg`` is ({code: kg per m3}, year) of
+    us_lpg_volumes.json. The factor of one period is never applied to another."""
+    if MC.VOLUME_GROUPS[g]["factor"] == "eia":
+        return 1000.0 / bpt if bpt else None
+    if len(period) == 4:
+        dens_lpg, lpg_year = lpg
+        d = dens_lpg.get(code) if g == "lpg" and lpg_year == int(period) else None
+        if d is None:
+            d = vessel_density(cache.meta["files"].get(FM.file_name(f"{period}-12", "X"), {}), "year_density", g, code)
+        return d
+    return vessel_density(cache.meta["files"].get(FM.file_name(period, "X"), {}), "density", g, code)
+
+
+def eia_how(bpt, years):
+    """What the factor of crude oil is, in words, from the fields of its file: the value (two decimals), the two series it is the ratio of and the years of the
+    median (``years``: the file's first and last year, or None when the file gives none)."""
+    text = f"{bpt:.2f} barrels per tonne, the median ratio of the EIA's two series of the United States' crude oil production, in barrels and in tonnes"
+    return f"{text}, {years[0]} to {years[1]}" if years else text
+
+
+def volume_rows(cache, g, bpt, lpg, years=None):
     """The volume rows of a group of VOLUME_GROUPS converted to kilograms, as ``census_matrix`` reads them: ([(period, country code, kg)], {period: codes
     that have no factor}, how). A period (a month or the base year) is converted only if every code that has a quantity in it has a factor for that
     period: the factor of one period is never applied to another, and a period with a code short of one has no figure for the group at all.
-    ``bpt`` is the barrels per tonne of crude oil; ``lpg`` is ({code: kg per m3}, year) of us_lpg_volumes.json."""
+    ``bpt`` is the barrels per tonne of crude oil; ``lpg`` is ({code: kg per m3}, year) of us_lpg_volumes.json; ``years`` are the first and the last year
+    of the median that gives ``bpt`` (monthly_codes.eia_factor_years)."""
     spec = MC.VOLUME_GROUPS[g]
-    # the factor as the commodity pages print it and convert with it (build_commodities.py rounds it to two decimals, "the factor as printed: every
-    # converted figure reproduces from it"): the atlas has one crude oil density, and a visitor can recompute a figure from the number in the note
-    bpt = round(bpt, 2) if bpt else bpt
+    bpt = printed_bpt(bpt)
     by = {}
     for (m, grp, code, cty), q in cache.vol.items():
         if grp == g:
             by.setdefault(m, []).append((code, cty, q))
-    dens_lpg, lpg_year = lpg
     rows, left = [], {}
     for period in sorted(by):
         codes = sorted({c for c, _, _ in by[period]})
         per = {}
         for c in codes:
-            if spec["factor"] == "eia":
-                d = 1000.0 / bpt if bpt else None
-            elif len(period) == 4:
-                d = dens_lpg.get(c) if g == "lpg" and lpg_year == int(period) else None
-                if d is None:
-                    d = vessel_density(cache.meta["files"].get(FM.file_name(f"{period}-12", "X"), {}), "year_density", g, c)
-            else:
-                d = vessel_density(cache.meta["files"].get(FM.file_name(period, "X"), {}), "density", g, c)
+            d = unit_weight(cache, g, period, c, bpt, lpg)
             if d is not None:
                 per[c] = d
         if len(per) < len(codes):
@@ -589,10 +616,45 @@ def volume_rows(cache, g, bpt, lpg):
             continue
         rows += [(period, cty, int(round(q * per[code]))) for code, cty, q in by[period]]
     if spec["factor"] == "eia":
-        how = f"EIA's {bpt:.2f} barrels per tonne" if bpt else None
+        how = eia_how(bpt, years) if bpt else None
     else:
         how = "the density of the Census Bureau's own vessel rows of the period"
     return rows, left, how
+
+
+def foreign_exports(cache, g, base, rows, bpt=None, lpg=({}, None)):
+    """({"b", "d"}, None) for a group whose exports of goods of foreign origin are at least FOREIGN_SHARE of the Bureau's exports of the base year, else (None, why),
+    ``why`` being None unless the field would be written and cannot be. ``b`` is the exports of foreign goods of the group in the base year, to all
+    destinations, and ``d`` the domestic exports of the group in the base year, to all destinations, both in thousand tonnes (DEC decimals). ``b`` is the
+    ``year_foreign`` (``year_foreign_volume`` for a volume group) of the meta of the file of December of the base year, in kilograms; ``d`` is the sum of the
+    base year's rows of ``rows`` (the group's rows, converted for a volume group) over every country code of the Bureau, the ones the atlas names and the ones
+    it does not, because it is the Bureau's own total. A volume group is converted with the factor the builder applies to the base-year figures of the same
+    reporter: the barrels per tonne of crude oil, or, for a group whose factor is the density of the vessel rows, the density of the base year of its one code
+    (the meta holds one quantity of foreign exports for the group, so a group of several codes has no field)."""
+    info = cache.meta["files"].get(FM.file_name(f"{base}-12", "X"), {})
+    volume = g in MC.VOLUME_GROUPS
+    q = (info.get("year_foreign_volume" if volume else "year_foreign") or {}).get(g)
+    if not q or q <= 0:
+        return None, None
+    d_kg = sum(kg for m, _, kg in rows if m == str(base))
+    if volume:
+        codes = sorted(MC.census_volume_codes(g))
+        if MC.VOLUME_GROUPS[g]["factor"] != "eia" and len(codes) != 1:
+            d_q = sum(v for (m, grp, _, _), v in cache.vol.items() if grp == g and m == str(base))
+            if d_q and q >= FOREIGN_SHARE * (q + d_q):
+                return None, (f"{g}: the exports of foreign goods of {base} are {q:,} of {q + d_q:,} {MC.VOLUME_GROUPS[g]['unit']}, but the group has {len(codes)} codes "
+                              "and the file gives one total for all of them, which no density converts: no `foreign` is written")
+            return None, None
+        w = unit_weight(cache, g, str(base), codes[0], printed_bpt(bpt), lpg)
+        if w is None:
+            return None, None
+        b_kg = int(round(q * w))
+    else:
+        b_kg = q
+    b, d = kg_value(b_kg, DEC), kg_value(d_kg, DEC)
+    if not (b > 0 and d > 0 and b >= FOREIGN_SHARE * (b + d)):
+        return None, None
+    return {"b": b, "d": d}, None
 
 
 def census_latest(cache, flow):
@@ -602,11 +664,12 @@ def census_latest(cache, flow):
     return max(months) if months else None
 
 
-def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs, flow="X", volume=None):
+def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs, flow="X", volume=None, foreign=None):
     """Add the United States as the exporter (flow X) or the importer (flow M) of a group to its file (``doc``: the file of Eurostat's reporters, or
     the skeleton of a group that has none): the reporter, and a series for each partner of a lane (main or history; the destination of an export,
     the origin of an import) and for each of the twelve largest by the last twelve months. ``xs`` is {partner: {"x", "xk"}} for the pairs outside the band
-    of the Census. The reporter's ``to`` is the latest month whose file of the flow was read (census_latest), and not earlier than the last figure of a series."""
+    of the Census. The reporter's ``to`` is the latest month whose file of the flow was read (census_latest), and not earlier than the last figure of a series.
+    ``foreign`` is the reporter's field of the same name (foreign_exports), written on the exports only."""
     first = doc["from"]
     cfrom = cache.meta["window_from"]
     vals, bases, _, last_figure = census_matrix(rows, iso, first, lane_doc["y"])
@@ -659,6 +722,8 @@ def add_census(doc, g, lane_doc, pairs_doc, cache, rows, iso, xs, flow="X", volu
     if stale:
         rep["stale"] = dict(sorted(stale.items()))
     rep["cover"] = census_cover(pairs_doc, lane_doc, flow)
+    if foreign and flow == "X":
+        rep["foreign"] = foreign
     doc["reporters"].append(rep)
     doc["series"].extend(series)
     doc["to"] = max(doc["to"], to)
@@ -796,7 +861,7 @@ def add_comtrade(doc, g, lane_doc, pairs_doc, cache, rows, xs):
 
 
 def build(root=ROOT):
-    """{"files": {name: text}, "checks": text} for the tree under ``root``."""
+    """{"files": {name: text}, "checks": text, "notes": [line]} for the tree under ``root``: ``notes`` are lines for the run's output."""
     cache = FC.read_cache(rel(root, "pipeline", "cache", "monthly_comext.csv.gz"), rel(root, "pipeline", "cache", "monthly_comext_meta.json"))
     ccache = FM.read_cache(rel(root, "pipeline", "cache", "monthly_census.csv.gz"), rel(root, "pipeline", "cache", "monthly_census_meta.json"))
     a2 = MC.atlas_a2(root)
@@ -823,14 +888,16 @@ def build(root=ROOT):
         else:
             groups.append(g)
     flows = {}   # the Census's two flows: X the exports of the United States, M its imports
+    notes = []   # lines for the run's output: what the build left out and why
     for flow, sc in (("X", cscope), ("M", iscope)):
         rows_by = census_rows_by_group(ccache, flow)
         dropped_f = dict(sc["out"])
-        built, converted = [], {}
+        built, converted, foreign = [], {}, {}
+        eia_file = rel(root, "pipeline", "cache", "eia_barrels_per_tonne.json")
+        bpt, lpg = MC.eia_barrels_per_tonne(eia_file), MC.lpg_density(rel(root, "pipeline", "cache", "us_lpg_volumes.json"))
         for g in sorted(sc["in"]):
             if flow == "X" and g in vscope["in"]:
-                rows_by[g], left, how = volume_rows(ccache, g, MC.eia_barrels_per_tonne(rel(root, "pipeline", "cache", "eia_barrels_per_tonne.json")),
-                                                    MC.lpg_density(rel(root, "pipeline", "cache", "us_lpg_volumes.json")))
+                rows_by[g], left, how = volume_rows(ccache, g, bpt, lpg, MC.eia_factor_years(eia_file))
                 converted[g] = {"conv": MC.VOLUME_GROUPS[g]["conv"], "how": how, "unit": MC.VOLUME_GROUPS[g]["unit"], "periods_without_factor": left}
             why = census_not_ready(ccache, rows_by.get(g, []), g, lane_docs[g]["y"], flow, volume=g in converted)
             if why:
@@ -838,7 +905,11 @@ def build(root=ROOT):
                 converted.pop(g, None)
             else:
                 built.append(g)
-        flows[flow] = {"rows": rows_by, "dropped": dropped_f, "groups": built, "converted": converted}
+                if flow == "X":
+                    foreign[g], left_out = foreign_exports(ccache, g, lane_docs[g]["y"], rows_by[g], bpt, lpg)
+                    if left_out:
+                        notes.append(left_out)
+        flows[flow] = {"rows": rows_by, "dropped": dropped_f, "groups": built, "converted": converted, "foreign": foreign}
     trows = comtrade_rows_by_group(tcache)
     tdropped = dict(tscope["out"])
     tgroups = []
@@ -903,7 +974,8 @@ def build(root=ROOT):
             f = flows[flow]
             if published and g in f["groups"]:
                 cxs = {p: x for (grp, p), x in outside_fields(f["exact"], f["outside"]).items() if grp == g}
-                doc = add_census(doc, g, lane_docs[g], pairs_doc, ccache, f["rows"][g], iso, cxs, flow, volume=f["converted"].get(g))
+                doc = add_census(doc, g, lane_docs[g], pairs_doc, ccache, f["rows"][g], iso, cxs, flow, volume=f["converted"].get(g),
+                                 foreign=f.get("foreign", {}).get(g))
         if tpublished and g in tgroups:
             txs = {p: x for (grp, p), x in outside_fields(texact, toutside).items() if grp == g}
             doc = add_comtrade(doc, g, lane_docs[g], pairs_doc, tcache, trows[g], txs)
@@ -930,8 +1002,9 @@ def build(root=ROOT):
         comtrade = {"from": tcache.meta["window_from"], "published": tpublished, "by": tcache.meta.get("by"),
                     "scope": {"min_lanes": MC.MIN_LANES_IND, "built": tgroups, "dropped": [{"group": g, "reason": tdropped[g]} for g in sorted(tdropped)]},
                     "band": tband}
-    return {"files": files, "checks": dump_checks(checks, records, census_part("X", ccache.rows), flows["X"]["records"],
-                                                  census_part("M", ccache.imports), flows["M"]["records"], comtrade, trecords)}
+    return {"files": files, "notes": notes,
+            "checks": dump_checks(checks, records, census_part("X", ccache.rows), flows["X"]["records"],
+                                  census_part("M", ccache.imports), flows["M"]["records"], comtrade, trecords)}
 
 
 def dump_checks(head, records, census=None, census_records=(), imports=None, import_records=(), comtrade=None, comtrade_records=()):
@@ -1007,6 +1080,8 @@ def main(argv=None):
     not_domestic = (parsed.get("census") or {}).get("not_domestic")
     if not_domestic:
         print(f"no export series of the United States: {len(not_domestic)} export files of the cache were read before the domestic exports were told apart; read them again")
+    for line in result["notes"]:
+        print(line)
     if unnamed:
         print("outside the band, or without a ratio, with the general statement (no row in monthly_codes.EXCEPTIONS): " + MC.unnamed_text(unnamed))
     if args.check:

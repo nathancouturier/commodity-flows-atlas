@@ -26,7 +26,9 @@
  *    an export) and was in the last commit's file must still be there with at least as many leading months, `from` must not move, and
  *    the file's `to` must not go back. A series of a bloc (the European Union: the origins of the moment, which come and go) and a series
  *    whose lane left the lane file may go; a revised value, a new month and a changed `base` (the base year follows the lane file) are not
- *    refused. The generic rules above still apply to these files.
+ *    refused. The totals of foreign and domestic exports of the base year on the reporter of the United States' exports (`foreign`) may change
+ *    with a reading of the Bureau's file of December, but may not vanish while the base year and the base-year sums of the series that both
+ *    versions hold are unchanged. The generic rules above still apply to these files.
  *  - the coverage file (data/coverage.json) when a page lost a block that the floor file lists
  *    (pipeline/commodities/coverage_floor.json), unless the last commit already lacked it: a loss accepted by hand is
  *    refused once. This is the one rule that reads a hand-typed file, so it sits here, where "accept large moves"
@@ -318,6 +320,18 @@ export function compareLanesMonthly(rel, before, after, lanes) {
   }
   if (lost.length) out.push(`${rel}: ${lost.length} lane series of the last commit are gone, though their lanes are still in the lane file (${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ', ...' : ''})`);
   if (shorter.length) out.push(`${rel}: ${shorter.length} lane series have fewer leading months than in the last commit (${shorter.slice(0, 3).join(', ')}${shorter.length > 3 ? ', ...' : ''})`);
+  // The totals of the Bureau's foreign and domestic exports of the base year (`foreign` on the reporter of the United States' exports) move only when the base
+  // year moves or the Bureau's file of December is read again, and that reading moves the base-year sums (`b`) of the series as well: a rebuild that drops the
+  // field while the base year and every base-year sum that the two versions share are unchanged lost it, it was not revised away.
+  const exporter = (doc) => (Array.isArray(doc.reporters) ? doc.reporters : []).find((r) => r?.r === 'USA' && r?.f === 'X');
+  if (exporter(before)?.foreign !== undefined && exporter(after) && exporter(after).foreign === undefined && after.base === before.base) {
+    const sums = (before.series ?? [])
+      .filter((s) => s.r === 'USA' && s.f === 'X' && typeof s.b === 'number')
+      .map((s) => [s, now.get(`${s.r}|${s.f}|${s.p}`)])
+      .filter(([, a]) => typeof a?.b === 'number');
+    if (sums.length && sums.every(([s, a]) => a.b === s.b))
+      out.push(`${rel}: the totals of foreign and domestic exports of the base year (foreign, on the United States' exports) are gone, though the base year and the base-year sums of its series are the ones of the last commit`);
+  }
   return out;
 }
 
