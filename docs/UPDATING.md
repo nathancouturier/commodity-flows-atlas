@@ -1218,6 +1218,11 @@ What a release does today, in this order:
      (or the interface, if the interface is wrong) and run again. A new entry of the Guide that no line names is listed at the end.
    - Exit code 0: no line starts with `!!`, every entry has a line and no page error was raised. Exit code 1: one of them did not hold.
      Exit code 2: Playwright or the server could not be reached.
+
+   **The icons and the share image.** `web/scripts/make-icons.mjs` writes the six small files of `web/public` and, with `--og`, `og.png`.
+   Run it by hand after a change of the brand colours or of the look of the world view (`BASE=... node web/scripts/make-icons.mjs --og`
+   on a served build); Playwright must resolve; no check runs it. `web/scripts/shell-files.test.mjs` reads the pixel sizes and the
+   weights of the PNG files and the colours of `favicon.svg`; it does not look inside a PNG, so open `og.png` after writing it.
 6. **The push.** A push to `main` runs `deploy.yml`, which builds the site and publishes it on GitHub Pages.
 
 ### What the build also writes

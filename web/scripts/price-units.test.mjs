@@ -273,7 +273,7 @@ test('the files of the units hold no browser storage, no colour and, for the pur
   const from = css.indexOf('the Units button and its popover');
   const to = css.indexOf('phones: the popover is as wide as');
   assert.ok(from > 0 && to > from, 'the rules of the popover are in drawers.css');
-  assert.doesNotMatch(css.slice(from, to), /#[0-9a-fA-F]{3,8}\b|rgba?\(\s*(?!255, 255, 255)/, 'the rules of the popover use the CSS variables (and the white wash the other buttons use)');
+  assert.doesNotMatch(css.slice(from, to), /#[0-9a-fA-F]{3,8}\b|\brgba?\(/, 'the rules of the popover use the CSS variables only (the fill tokens replace the white wash)');
 });
 
 test('the drawer reads the table late, and the CSV reads the series as published', () => {

@@ -3462,8 +3462,7 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   name that would overlap a name already placed is not drawn at that zoom (the rule of the map library: the larger box
   first inside a class, the larger class first), so that at the world view of a phone most names are left out. While a
   colouring is on, the countries that carry a share label have no name, since the label sits on the same point, and the
-  names that stay sit on the colouring: they are drawn in white at 0.95 with a halo 2 px wide instead of the grey
-  with a halo of 1.2 px (`LABEL_ON_FILL`), chosen by looking at three colourings (crude oil, wheat exports, copper) at the first view and
+  names that stay sit on the colouring: they are drawn in navy at 1 with a white halo 2 px wide instead of the slate with a cream halo of 1.2 px (`LABEL_ON_FILL`), chosen by looking at three colourings (crude oil, wheat exports, copper) at the first view and
   at zoom 3.5 on Europe. No contrast of a glyph against a coloured fill is claimed: what a test computes is the text against its halo, the halo
   against the strongest tint of each family colour, and the text against the plain land. The cut of a name by the edge of the screen or by a panel is dealt with
   for the first rank only: see "Names at the edge" below.
@@ -3752,7 +3751,8 @@ the file (the registry says "not refreshed by a workflow"): a new version is rea
 The atlas checks its colours against a simulation of colour vision and against the surfaces of the map, and where two
 colours stay close it names what tells them apart besides the colour. No data method of this file depends on it.
 `web/scripts/colour-screens.test.mjs` does the checking; every figure below is computed there or read from the palette
-module, and the same test reads this section and fails if a number written here is not the one it holds.
+module, and the same test reads this section and fails if a number written here is not the one it holds. The style is one light style,
+Nautical: a pale sea, a cream land, navy ink; no dark style and no switch exist.
 
 - **The simulation.** Protanopia, deuteranopia and tritanopia are simulated at severity 1.0 in linear sRGB, with the
   matrices of Machado, Oliveira & Fernandes (2009), as the validator of the `dataviz` skill gives them ("CVD transforms at
@@ -3763,11 +3763,14 @@ module, and the same test reads this section and fails if a number written here 
 - **The distance and the thresholds.** The distance of two colours is 100 times their Euclidean distance in OKLab, after
   the simulation when there is one. Two colours of one screen must be at least 15 apart for unsimulated vision and at least 8
   apart under each of the three simulations; a pair between 6 and 8 is accepted only with a second cue; a data colour must
-  reach a contrast ratio of 3.0:1 (WCAG 2.x relative luminance) against the ocean and against the land of the map. Below 8
+  reach a contrast ratio of 3.0:1 (WCAG 2.x relative luminance) against the ocean and against the land of the map. Flow lines and pipelines are drawn opaque at rest, so
+  the floors are measured on the colour as typed. A colour that is also set as text on a panel has a darker "ink" variant that
+  reaches 4.5:1 on the panel and on white (`web/scripts/style-rules.test.mjs`); the page ground of the static pages is the land
+  colour for the same reason. Below 8
   every pair is accepted only with a second cue, and the test marks those under 6 when it prints them. These numbers are the
   constants of that validator, taken as the atlas's own rule. They are not a standard.
 - **The screens.** A screen is a set of colours drawn at the same time. On the map: the lanes by family, the routes by
-  vessel class, the pipelines and the accent (the Freight family's cyan), compared with one another as lines; the five status
+  vessel class, the pipelines and the Freight family's cyan, which no line takes, compared with one another as lines; the five status
   rings, the chokepoint and the alert colour, as points; and each status ring against the family colour of the icon it
   circles. Then the four ship-type series of the port and passage charts, the three series the price drawer charts at most,
   and the seven event kinds of the History bar and the event pages. A line and a point differ in shape before they differ in
@@ -3781,12 +3784,12 @@ module, and the same test reads this section and fails if a number written here 
   draws (their number depends on that build), comes within 11 km of the line: it does so only
   within 30 km of one of its own two ends and never runs along it (read from `data/freight/routes.geo.json`
   and the line of the pipeline; there the hover of the pipeline names it and the hover of a route gives its name and its vessel
-  class, so the two are told apart by the word and not by the place); the freight cyan rings the opened asset and colours no
-  line; and the alert colour is drawn on no map mark. A `dash` or `glyph` cue is backed by a test of
+  class, so the two are told apart by the word and not by the place); the freight cyan colours no
+  line, and the accent, which is the colour of the interface and no line colour, rings the opened asset; and the alert colour is drawn on no map mark. A `dash` or `glyph` cue is backed by a test of
   `web/scripts/palette.test.mjs`, which the colour test checks is still there; a `label` or `place` cue is a statement, and its
   entry names the files where it is true, which the test reads. A pair in the list that is already far enough apart fails
-  the test, so the list cannot keep a pair that no longer needs it. The Energy lane and the Tankers route are one amber, the
-  Metals lane and the Dry bulk route one lavender, and Dry bulk and Container are one colour to a deuteranope: `dash`. The
+  the test, so the list cannot keep a pair that no longer needs it. The Energy lane and the Tankers route are one ochre, the
+  Metals lane and the Dry bulk route one blue, and Dry bulk and Container are one colour to a deuteranope: `dash`. The
   Idle ring on the icon of an energy asset, and the Damaged ring against the chokepoint marker: `glyph`. Gas carriers, the
   freight cyan, Softs and the gas pipeline: `dash` for a route against a lane and for a route against a gas pipeline, `place`
   for the freight cyan, `label` otherwise. Nine of the 31 pipelines of `data/infrastructure/pipelines.geojson` lie at sea for
@@ -3796,8 +3799,16 @@ module, and the same test reads this section and fails if a number written here 
   Policy, and the other event pairs that fall short: `label`, since the kind of an event is a word on its page, in the
   lists of events and in the price drawer; the tick of the History bar gives the date and the title, not the kind.
 - **One module.** The colours of the families, the vessel classes, the statuses, the pipelines, the events and the charts,
-  the surfaces of the map, the dash patterns and the rule below, are written once, in `web/src/lib/palette.ts`. The legend's
+  the inks, the colours on navy, the brand mark, the surfaces of the map, the dash patterns and the rule below, are written once, in `web/src/lib/palette.ts`. The legend's
   status keys and the map's status icons draw the rings with one function of that module, and the tests read it.
+  `styles/tokens.css` holds the same hues, inks and surfaces as custom properties, and `web/scripts/palette.test.mjs` compares them.
+- **Text colours.** The inks `--ink-0` to `--ink-2`, the accent and the seven inks of the hues (the four families, the
+  chokepoint, the alert and the positive change) are checked as text on the panel (`#fdfbf5`), on white and on the land
+  colour, which is the ground of the static pages; each reaches 4.5:1 on all three (minimum 4.80, `--positive-ink` on the
+  land). The palest ink, `--ink-3`, is set on the panel and on white only (5.05:1 on the panel) and never on the sea or on a
+  pale land tint. `web/scripts/style-rules.test.mjs` computes these from `tokens.css`. The floors were re-based when the light
+  style came: they were written for a dark ground, and `CONTRAST_FLOOR` in `colour-screens.test.mjs` was measured again on the
+  new ground.
 - **Dash patterns.** The patterns of the map's lines are lengths in multiples of the line width: long dashes for Dry bulk, dash
   and dot for Tankers, dots for Gas carriers, short dashes far apart for Container. The selected route is solid. Alternative
   routings, mixed lanes and overland arcs have a pattern of their own, and so do pipelines that are not operating. *Atlas
@@ -3814,14 +3825,14 @@ What is not done, and why:
 
 - **No alternative or high-contrast palette.** It would be a setting to remember, and nothing is stored in the browser.
 - **No new hue for Container or Policy.** Dry bulk and Container, and Weather and Policy, are one colour to a deuteranope; the
-  dash and the word carry the difference. No hue was changed.
-- **No brighter outline.** The land is 1.12:1 on the ocean; the country outline is 1.51:1 on the ocean and 1.35:1 on the land;
-  the colour `coast` of the palette, which no layer draws, would be 1.83:1 on the ocean. They are measured and left as they are.
-  Only the data lines carry data: every data colour reaches the minimum, and the lowest, the Closed status ring, is 4.6:1 on
-  the ocean and 4.1:1 on the land.
+  dash and the word carry the difference. The hues of the light style were moved in lightness to reach the contrast, not changed in kind.
+- **The outline is dark on a pale land, and no other was tried.** The land is 1.24:1 on the ocean; the country outline is 4.56:1 on the ocean and 5.66:1 on the land;
+  the colour `coast` of the palette, which no layer draws, would be 7.25:1 on the ocean. They are measured and left as they are.
+  Only the data lines carry data: every data colour reaches the minimum, and the lowest, the Freight family colour, is 3.1:1 on
+  the ocean and 3.8:1 on the land.
 - **The dash of a route is read where the lines are isolated:** in the legend, on the route and vessel-class pages, and on the thin
   routes. On the corridor from Hormuz to Bab el-Mandeb at zoom 3.6 the trunk through the Red Sea and the Gulf of Aden stays a
-  solid band under the glow, the particles and several routes laid exactly on each other, and longer elements did not help. So on that
+  solid band under the casing, the particles and several routes laid exactly on each other, and longer elements did not help. So on that
   corridor the Energy lane and the Tankers route, and the Metals lane and the Dry bulk route, are told apart only where a line
   stands alone.
 - **The Container class is drawn on fewer routes than any of the three classes the legend names** (the test compares them in
@@ -4202,8 +4213,8 @@ each with the path in the data it was read from, so that a test can find it agai
 names where it does not yet; one link, "Open on the map", at the address the app writes for the page; and a closing line that names the publisher and
 the licence short name of every source of its figures. The rule that decides which figures are printed is the one of "Which figures a static page
 prints", by reference: the page never prints a figure that rule leaves out. A page holds no script (but a block of structured data that names the page
-and its place under the site and claims no licence, author or date), no font and no image, and one stylesheet whose colours are read from
-`tokens.css`.
+and its place under the site and claims no licence, author or date), no font file and no image, and one stylesheet whose colours are read from
+`tokens.css`; the titles take a system serif stack.
 
 **The addresses.** A page is `<kind>/<slug>/` under the site's address, with the kinds `commodity`, `passage`, `vessel-class`, `route`, `event` and `country`; the slug is the
 page's id made of lower-case letters, digits and hyphens (a country's is its name made the same way, and its ISO code when two names collapse), one for each page of a kind. Its canonical address is itself, and is the one the sitemap
