@@ -302,8 +302,11 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   total, so the cache and the base-year sums of the comparison below hold the small series too.
 - **A figure.** Imports by country of origin: Eurostat defines the partner of a record as "the country of origin for extra-EU imports and the country
   of consignment for intra-EU imports". A lane series is the pair of an importing member state and an origin outside the Union, for a lane of the
-  atlas; a lane whose origin is inside the Union has no series for that reason. The bloc's series are kept for the twelve largest origins of a group
-  and serve the commodity page. A month with no value in the answer is a month with no figure: Eurostat's answer cannot tell a flow that a member state keeps
+  atlas; a lane whose origin is inside the Union has no series for that reason. The bloc's series serve the commodity page: an origin is
+  listed when the bloc's imports from it, over the whole window of the cache and all the codes of the group together, reach 1 kt (an Atlas assumption, so that an
+  origin of a few hundred kilograms takes no place on the page), and at most twelve origins are listed, the ones with the largest sum over the last twelve months.
+  The series of an origin under that total are in the cache, count in every sum and in the comparison with the yearly flows below, and are not listed on the
+  page. A month with no value in the answer is a month with no figure: Eurostat's answer cannot tell a flow that a member state keeps
   confidential from a month with no trade, and the atlas does not say which, so it writes no zero and the page says how many months a sum holds. A record whose net mass is
   zero is no figure either. The answers the atlas reads hold, for some reporters and groups, records with a zero quantity (the reporter gave the record and no
   quantity), and, for others, no record at all; the atlas treats both as a month with no figure, and a series that has no figure at all is not written. A month with
@@ -316,8 +319,8 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   the quantity, and never later than the latest month of the group's own codes in the meta of the cache; for the Census Bureau it is the latest month whose file of the
   flow was read; for India the latest month the reading holds for the group. A series is cut after its last month with a figure, so it can be shorter than the window
   of its reporter, and a month past its end is a month with no figure: a lane that carries no cargo in a month is not a reporter that is late. The `to` of a file is the
-  latest of the `to` of its reporters. The window of a sum is the twelve months that end with the reporter's `to`, and the bloc's twelve origins are ranked by their sum
-  over the bloc's own window.
+  latest of the `to` of its reporters. The window of a sum is the twelve months that end with the reporter's `to`, and the origins of the bloc that reach the least total above are ranked
+  by their sum over the bloc's own window, the twelve largest being listed.
 - **The lane block.** On the page of a lane that has a series, "Latest months" draws the series as bars, month by month to the reporter's own
   latest month, and prints three figures under the chart: the sum of the last twelve months, the sum of the base year as the same reporter
   declared it, and the change of the first against the second, an Atlas calc on the reporter's own figures (the sums are in the unit of the lane's
