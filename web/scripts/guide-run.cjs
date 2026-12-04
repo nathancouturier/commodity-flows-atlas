@@ -916,6 +916,8 @@ GROUPS.push([
       ? await blk().evaluate((b) => ({ chart: b.querySelector('[role=img]')?.getAttribute('aria-label') ?? null, cells: [...b.querySelectorAll('.mt-k')].map((e) => e.textContent.trim()), buttons: [...b.querySelectorAll('button.mt-name')].map((e) => e.textContent.trim()) }))
       : null;
     say('page:monthly-lane', 'opened the page of a lane that its importer and its exporter both declare; read the chart, the labels of the cells and the names of the reporters', lane, !!lane && /^Monthly .* declared by .* and by /.test(lane.chart ?? '') && lane.cells.includes('Last 12 months') && lane.cells.includes('Change') && lane.cells.some((c) => /, same source$/.test(c)) && lane.buttons.length === 2);
+    // the header of the table carries, for a screen reader, the month the twelve months end in: "Last 12 months to Sep 2026"
+    const LAST12_HEAD = /^Last 12 months to (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d$/;
     await blockOf('#sel=commodity:thermal-coal');
     const fold = s.p.locator(`${BLOCK} button.sec-fold-btn`);
     const closed0 = await fold.getAttribute('aria-expanded');
@@ -929,7 +931,7 @@ GROUPS.push([
     await s.p.locator(`${BLOCK} button.act-btn`).click();
     await s.p.waitForTimeout(400);
     const after = await blk().evaluate((b) => ({ rows: b.querySelectorAll('[role=table] [role=row]').length - 1, label: b.querySelector('button.act-btn')?.textContent.trim() }));
-    say('page:monthly-table', 'opened the page of thermal coal; read the fold before and after opening it, the columns, the rows, the chips and the Show all button; pressed Show all', { foldBefore: closed0, ...tbl, afterShowAll: after }, closed0 === 'false' && !!tbl && tbl.heads.includes('Last 12 months') && tbl.heads.includes('Change') && tbl.rows === 10 && tbl.chips.length > 1 && tbl.chips.filter((c) => /:true$/.test(c)).length === 1 && /^Show all \(\d+\)$/.test(tbl.all ?? '') && !tbl.allInsideTable && after.rows > 10 && after.label === 'Show fewer');
+    say('page:monthly-table', 'opened the page of thermal coal; read the fold before and after opening it, the columns, the rows, the chips and the Show all button; pressed Show all', { foldBefore: closed0, ...tbl, afterShowAll: after }, closed0 === 'false' && !!tbl && tbl.heads.some((h) => LAST12_HEAD.test(h)) && tbl.heads.includes('Change') && tbl.rows === 10 && tbl.chips.length > 1 && tbl.chips.filter((c) => /:true$/.test(c)).length === 1 && /^Show all \(\d+\)$/.test(tbl.all ?? '') && !tbl.allInsideTable && after.rows > 10 && after.label === 'Show fewer');
     const nm = s.p.locator(`${BLOCK} button.mt-pb`).first();
     const who = (await nm.textContent()).trim();
     await nm.click();

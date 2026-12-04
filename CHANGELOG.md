@@ -4,6 +4,71 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 15 (2026-12-04)
+
+### Added
+- Lane pages have a block "Latest months", directly under the tiles. It charts what the reporting country declared in
+  its customs statistics, month by month to its own latest month: the importing member state of the European Union or
+  the Union as a bloc (Eurostat Comext), the United States as exporter or as importer (the US Census Bureau) or India as
+  importer (UN Comtrade, read by hand). Under the chart it gives the last twelve months, the base year as the same
+  reporter declared it, and the change of the first against the second. A lane that two countries declare has one chart,
+  a line for the importer and a dashed line for the exporter. The block is shown beside the yearly CEPII BACI figure and is
+  never added to it. On 3 December 2026 the files held 53 groups, with a latest month of September 2026 (August 2026 for
+  India).
+- Commodity pages have a closed fold "Latest months, as declared": for each customs group of the page, a table of the
+  largest partners of the reporter with a line of the last two years, the last twelve months, the base year as declared
+  and the change, a chip for each reporter where a group has several, and a line saying what share of the group's yearly
+  flows the table speaks for. A phone's width leaves out the base-year column. The table of the European Union lists an
+  origin only when the Union imported at least 1,000 tonnes from it over the period read; the sums and the lane pages
+  count every origin. A table whose figures are estimates is headed "2024, same source" where the tables of declared
+  figures read "2024 as declared".
+- A figure of these blocks is the sum of the months that have a record. When a month of the twelve has none, the cell says
+  how many have one ("9 of 12 months to Sep 2026"); a window with no month reads "none recorded", never a zero, and a
+  figure in thousand tonnes that is not zero is never printed as zero (a sum under 0.05 kt keeps two significant digits,
+  "0.025 kt"). The months with no quantity recorded are listed under the chart. When the file of a group cannot be loaded,
+  the block says "The latest months could not be loaded."; a group with no file prints nothing.
+- The blocks say whether a figure was declared or estimated. The United States' monthly exports of crude oil and of LNG are
+  "Atlas estimate", converted by the atlas from the barrels and cubic metres the Census Bureau gives (crude oil at 7.33
+  barrels per tonne, which the note names as the atlas's median, over 1980 to 1999, of the ratio of two EIA series of the
+  United States' crude oil production; LNG at the density of the Bureau's own vessel rows of the month), with two
+  significant digits; the change of two estimates is printed with two significant digits too. The United States' exports
+  are domestic exports; goods of foreign origin shipped out again are not counted, and for crude oil, direct reduced iron,
+  monoammonium phosphate and potash, the groups in which they are at least 1 % of the Bureau's exports of 2024, a sentence
+  under the figures says so and gives the two totals: "Not counted here: the exports of goods of foreign origin shipped out
+  again, which the Census Bureau records apart. For potash they were 4.33 Mt in 2024, to all destinations, against 0.10 Mt
+  of domestic exports." A share of India's net weights is an estimate that UN Comtrade makes: a dagger beside the partner
+  in the table and a line on the lane page give it.
+- Where the base-year figure as declared lies outside the usual range around the CEPII BACI figure of the pair, the lane
+  page gives the ratio, with two decimals, and the BACI figure and says that the atlas does not establish why; the table
+  marks the row with a double dagger and one footnote.
+- The Guide has three entries for the two blocks and their country-name buttons, and the chart that two countries declare
+  has a text for a screen reader for each declaration ("Declared by Germany:"). Each chart of the latest months has a table
+  of its points for a screen reader, with a note for a month with no quantity or one that is an estimate.
+- The Guide's entry of the commodity table says the rule of the table of the Union (“The table of the bloc lists at most twelve
+  origins, the largest of the Last 12 months among those whose imports reach 1 kt over the months of the file.”), the line on
+  goods of foreign origin shipped out again and the sentence that a failed load prints (“When the latest months of a group
+  cannot be loaded, the block says so and the other groups are still printed.”).
+- The Sources tab of the About window names Eurostat (with its notice that it is not responsible for the figures as
+  converted and summed by the atlas), the US Census Bureau (cited as the source of the original data only) and UN Comtrade
+  ("Source: UN Comtrade.") for the latest months of trade.
+- The Data freshness tab has a family "Latest months of trade, as declared" with a row for each of the two customs sources
+  read every month (Eurostat and the US Census Bureau); the rows are dated once the monthly job has run, a source is
+  called late from the 17th of the fourth month after its latest month for Eurostat and of the third for the Census Bureau,
+  and the publication calendar names the monthly job.
+
+### Changed
+- The About window's list of limits says that the yearly flows are customs data of 2024, published a year or more after the
+  fact, and that the blocks of the latest months are the monthly statistics of single reporters, about two months old when
+  they are published. The freshness lead-in says that the monthly customs statistics are read every month.
+- The Method tab of the About window says how a sum, a count of months and a change are made in the two blocks.
+
+### Corrected
+- The port of Pengerang, Malaysia, had the code of Penang in the freight engine; it has its own code (MYPGG, the one of IMF
+  PortWatch's ports table) in the lane, pair, port and zone files and the port asset, and MYPEN is Penang again. Only the
+  code changes: the 27 pairs of crude oil into Malaysia that went through it.
+- The name of São Tomé and Príncipe carries its accent on the map and in the search.
+- The About window no longer says that trade statistics are annual.
+
 ## Release 14 (2026-12-03)
 
 ### Added
