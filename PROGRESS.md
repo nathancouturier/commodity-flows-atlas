@@ -211,6 +211,22 @@ their sort, and that the twenty-one test files were run just before their commit
 a label of the test of the order still names AVX2 for the third setting, and the comment above it and this record say
 what that setting takes away.
 
+**Published on 4 December 2026 at 17:21 UTC** (commit `056e16c`; GitHub's checks and deployment green in 35 minutes).
+Before the push the checks that GitHub runs on a commit were rehearsed on a fresh clone that holds that commit alone, as
+they had been on `f939f4c`: the TypeScript check, 1,287 web tests (1,286 pass and 1 skipped), the validator of the data,
+3,780 unit tests (133 skipped), the build, the size budget and the validator of the static pages. None fails. In a tree
+at that commit the 29 unit test files and the 6 web test files that read the guide, the README or this record pass, and
+the nine unit files and four web files that hold the record to its rules pass as the tree is and with the variables of a
+machine of GitHub. A script that sets nothing but the clock of the page read a served copy of the build of that commit,
+then the public site: at six instants around 00:00 UTC of 17 and 18 December 2026 and of 18 January 2027, the Data
+freshness tab says "A newer month should have been published by now." of the Census Bureau's row from 18 December and of
+Eurostat's from 18 January, and not before; the About window says release 16 and keeps its entry of 4 December under
+"What changed"; the page of the platinum-group metals lists its twenty main flows in the stated order (32 checks each
+time, all pass). On the public site the four scripts of a release pass (126 checks), and so do the scripts of the
+fourteenth and of the fifteenth release that read what only the public site can show (52 and 153 checks). The list of
+released route and lane ids was renewed from that commit (the same 168 generated routes and 3,792 main lanes of 71
+groups).
+
 ## Fifteenth release (4 December 2026): what changed
 
 Four points of the audit, which ask for one thing: M-078 (every flow of the atlas is a customs figure of 2024, and nothing
