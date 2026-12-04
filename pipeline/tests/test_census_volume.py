@@ -786,7 +786,10 @@ class TheNamesAndTheTexts(unittest.TestCase):
             self.assertNotRegex(slurp(os.path.join(ROOT, rel)), r"Atlas conversion", rel)
 
     def test_the_label_is_written_once_in_the_page_code_and_never_in_the_data(self):
-        self.assertEqual(slurp(os.path.join(ROOT, "web", "src", "lib", "monthlyTrade.ts")).count("Atlas estimate"), 1)
+        # the label is one constant of the page code: a comment may name it, no second string of the code holds it
+        code = re.sub(r"/\*.*?\*/|(?m:(?:^|\s)//[^\n]*)", " ", slurp(os.path.join(ROOT, "web", "src", "lib", "monthlyTrade.ts")), flags=re.S)
+        self.assertEqual(code.count("Atlas estimate"), 1)
+        self.assertIn("export const ESTIMATE = 'Atlas estimate';", code)
         for name in sorted(os.listdir(os.path.join(ROOT, "data", "freight", "lanes-monthly"))):
             self.assertNotIn("Atlas estimate", slurp(os.path.join(ROOT, "data", "freight", "lanes-monthly", name)), name)
 
