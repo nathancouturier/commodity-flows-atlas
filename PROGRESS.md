@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-04, after the fifteenth release of the latest months of trade_
+_Last updated: 2026-12-04, after the sixteenth release, a release of corrections_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -20,7 +20,178 @@ reviewer and corrected before it is released. This file is updated at each relea
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026) |
+
+## Sixteenth release (4 December 2026): what changed
+
+A release of corrections, made the day the fifteenth was published. It closes and opens no point of the audit, adds no
+block to the site and changes no quantity and no value. It corrects three things that the first run of the monthly job
+on GitHub and a week of GitHub's scheduler had shown (the day from which a customs source is called late, the order of
+rows that carry equal figures, a digest that listed sources which had published nothing new) and five smaller points
+that the record of the fifteenth release had left open. The work was made in three parts at the same time, in three work
+trees: the late day; the order of equal values; the digest and the five smaller points. Each part was then read by an
+independent reviewer, who read the whole diff, ran the tests and tried faults against them: three verdicts "good, with
+minor points", and every minor point was applied or answered. The three parts were then joined and the generated files
+rebuilt, and two more independent reviewers read the joined code and the rebuilt files: no blocking point, six minor
+points, all applied. Two further reviewers read this record and the changelog against the evidence ("Checks"). Of the
+points that the fifteenth release left "for the next release", this one takes two (the order of equal values, the
+digest's first sighting); the others wait for a later release, and "Known limits", the choices to confirm and the open
+questions now say "a later release". In this record "the machine of the work" is the machine on which the releases are
+prepared and checked before GitHub runs them; its processor has AVX-512.
+
+- **The two customs sources are called late from the 18th, not the 17th.** The freshness table of the site and the
+  weekly check call Eurostat's and the Census Bureau's rows late from 00:00 UTC of the 18th of the fourth and of the
+  third month after their latest month: the margin after the day of the reading (`READ_MARGIN_DAYS`, in
+  `pipeline/common/staleness.py` and in `web/src/lib/status.ts`) is three days where the fifteenth release had two. The
+  fifteenth release chose the 17th when the latest start seen of a scheduled job was about seven hours after its time.
+  In the week of 30 November 2026 GitHub started the five scheduled runs of the repository 14 hours 35 minutes to 24
+  hours 53 minutes late. The monthly job is set for 22:17 UTC on the 15th and may run 285 minutes: with the 17th, a job
+  that started more than 20 hours 58 minutes late and ran to its limit would have committed after 00:00 UTC of the 17th,
+  and the row of a source that was being read would have said "A newer month should have been published by now."; the
+  latest start of that week passed that bound. With the 18th the bound is 44 hours 58 minutes (00:00 UTC of the 18th is
+  49 hours 43 minutes after the scheduled start): a start 24 hours 53 minutes late begins at 23:10 UTC on the 16th and,
+  run to its limit, commits at 03:55 UTC on the 17th, 20 hours 5 minutes before the 18th begins. The first scheduled run
+  of the monthly job is that of 15 December 2026. The weekly check of a Monday that is the 16th or the 17th (15 hours 20
+  minutes and 39 hours 20 minutes after the scheduled start) no longer finds a source late; that of a Monday the 18th
+  comes 63 hours 20 minutes after it ("Known limits"). The sentence of the site, the reason the check gives and the rule
+  of the other monthly series are unchanged. The table of cases that the two implementations are tested against holds 46
+  cases where it held 37; the guide ("When the source is late") and `METHODOLOGY.md` say the 18th, and the tests derive
+  the hours and minutes they state from the two workflow files. The reviewer of this part compared the rule in Python
+  with the rule in TypeScript over 15,552 instants (the three kinds of monthly series, six latest months, the 14th to
+  the 19th of every month of 2026 and 2027, six offsets around midnight): no difference. The day was moved without the
+  owner (question 49 (y)).
+- **Rows that carry equal figures keep one order on every machine.** On 4 December the monthly job had closed the list
+  of the twenty main flows of the platinum-group metals with another flow on GitHub's machine than the machine of the
+  work did (three flows stand at 13.0 t). The cause: where a builder sorted a table by one column, pandas gave the sort
+  to numpy's default method, which does not keep equal values in the order they came in and whose code numpy picks by
+  the instructions of the processor. The variable `NPY_DISABLE_CPU_FEATURES` takes levels of instructions away from
+  numpy when it starts. With its AVX-512 levels taken away on the machine of the work, the builder of the commodity
+  pages gave, from the published fifteenth release, exactly the files that GitHub's machine had committed; with numpy as
+  it starts there, the twentieth flow of the platinum-group metals was Italy to Germany where GitHub's machine had put
+  the United States to Germany. A probe sorted one table that has ties under three settings of the variable and got
+  three orders, and one order with the stable method: numpy as it starts (it finds its AVX-512 levels), those levels
+  taken away (it finds `X86_V3`, the level of its AVX2 paths), and `X86_V3` taken away as well (it finds no level beyond
+  its baseline, though it still reports the AVX2 flag of the processor). Every sort that pandas runs for the builders
+  now names the stable method: 38 calls in ten scripts, where the 31 calls of the same ten scripts named no method (the
+  record of the fifteenth release counted thirty in nine; the seven more are stable sorts of an index, each put before a
+  sort by value). The rankings that tied have further keys. The two cuts of the twenty main flows, the ranked tables of
+  exporters and importers that are built from the customs data (CEPII BACI) and the fine-metal totals rank by the
+  tonnes, then by the declared value, larger first, then by the country codes; the HS4 baskets and the ports of the
+  country profiles, the lists of the checks and of the gaps in the customs record, and the flows and histories of the
+  lanes break their ties by the codes. Where rows can still be equal on every key, the stable method keeps the order of
+  the input, which is a sorted or a cached file. The rule has its limits, and this record states them rather than a rule
+  for every list. Two rows that print the same rounded figure but differ before the rounding are no tie: they stand by
+  their unrounded tonnes. The other ranked tables are ranked without a declared value: those from USDA, the EIA, the
+  USGS, FAOSTAT, the World Nuclear Association, Australia's Resources and Energy Quarterly and UN Comtrade, the atlas's
+  own estimates of consumption and its conversion of the potash figures, and two kinds of tables built from the customs
+  data, those of the member states of the European Union and the tube exporters of the steel page. They are ranked by a
+  sort of Python, stable on every machine and not changed by this release: their rows with equal figures keep the order
+  they are read in. The pairs listed under a passage are ranked by the rounded tonnage and by the mark "has to cross",
+  and rows equal on both keep the order of the pair files they are read from ("Known limits"). A list that walked a
+  Python set, whose order changes with the hash seed of each start, walks it sorted, and the files that hold the freight
+  entries of the sources registry are read in sorted order. A new test file (`pipeline/tests/test_sort_order.py`) reads
+  the source of every script of the pipeline and refuses a sort of pandas that does not name the stable method and the
+  calls that rank without one (`nlargest`, `nsmallest`, numpy's own sorts). It counts, file by file, the directory
+  listings that stand outside `sorted()`: 23 in eleven scripts, which only delete, copy, move or count files, sum their
+  sizes, take a largest value, or fill a set or a table read by key; a new one fails the test until it is sorted, or
+  counted with what it does. It also runs the real rankings of the commodity pages in four child processes, under the
+  three settings of numpy, with four hash seeds and four orders of the same rows: the outputs must be the same bytes,
+  and the tied rows must stand in the stated order. The guide states the rule for whoever adds a ranked table
+  ("Rebuilding everything from a fresh clone").
+- **The generated files were rebuilt, and only rows with equal values moved.** Every builder that asks nothing of the
+  network (14 scripts, in the order of the bootstrap) was run on the joined commit four times, in four trees that hold
+  the raw downloads: numpy as it starts and a hash seed drawn at each start; its AVX-512 levels taken away and seed 1;
+  `X86_V3` taken away as well and seed 2; numpy as it starts and seed 3. Each run changed the same 95 files and gave
+  each the same bytes (their SHA-256, compared across the four runs). They are five commodity pages (copper,
+  platinum-group metals, silver, tin, urea) and one history file, fourteen country profiles, the file of the gaps in the
+  customs record, three lane files, 54 files of port pairs, the file of the passages and its fifteen parts, and the list
+  of the checks (`pipeline/commodities/QA.md`). A script compared each with the published file as structure, not as
+  text: 2,106 rows change places, in 925 runs of neighbouring rows; in every run the same rows stand before and after,
+  and the value the list is ranked by is the same at each place. No value changes and no list gains or loses a row. Two
+  objects list their keys in another order, the rank of a country moves by one or two places in fourteen profiles, and
+  in three files of port pairs two ports swap their numbers in the file's own table of ports, the rows following. On the
+  page of the platinum-group metals the twenty flows are those the site shows since 4 December (the two that close the
+  list are Germany to Switzerland and the United States to Germany, 13.0 t each; Italy to Germany, the third, has the
+  smallest declared value), and two pairs change places: South Africa to Hong Kong (33.0 t, USD 1.22 bn) now stands
+  before the United Kingdom to North Macedonia (33.0 t, USD 1.04 bn), and Belgium to Germany (20.0 t, USD 838.0 million)
+  before Russia to Hong Kong (20.0 t, USD 815.8 million). The released ids of lanes and routes all remain. The script
+  that reads the CEPII BACI archive for the HS4 tables, which runs only on a hand refresh and whose three sorts changed,
+  was run on the archive that the machine of the work holds: its four files have the content of the cache, row for row.
+- **The digest of changes says nothing of a source it reads for the first time.** On 4 December the first run of the
+  customs step had listed Eurostat and the Census Bureau under "Sources that published new data" ("New data" in the
+  About window), though neither had published a new month: a source that the stored prints did not hold was taken as
+  changed. A first reading now stores the print of the source and lists nothing, and the source is listed from its next
+  change on (`published()`, in `pipeline/common/changes.py`). The entry of 4 December stays in the published digest as
+  it was written. The stored prints are kept for a source that a reading does not find in the status file (the source
+  left it, its entry holds no success, or the file could not be read and gives no source at all): its change is listed
+  when it comes back, and a reading that finds nothing forgets nothing. The guide says both rules.
+- **Five smaller points.** Two sentences of the guide spoke of "the first scheduled run" of the weekly port step as of a
+  run to come. They say what happened: the run by hand of 3 December 2026 at 08:23 UTC and the scheduled run that GitHub
+  started that day at 20:10 UTC each read a table that ended on Friday 27 November and asked for 23 requests, and the
+  status entry of the source had been written by the scheduled run that GitHub started on 26 November at 02:11 UTC. The
+  test of the second sentence, which skipped itself once the entry existed, asserts it again. The check that the
+  validator of a data job skips, that a point of the infrastructure layer lies inside its country, is held by two tests:
+  no data job may commit a path in or above `data/infrastructure` or `data/geo`, the files that the skipped check reads,
+  nor list anything but plain paths, a pattern such as `data/*` being refused (`pipeline/tests/test_data_job_paths.py`),
+  and the skip itself is run in a child process that cannot find the missing package, which must end with success, the
+  warning and the other checks done (`web/scripts/validate-skip.test.mjs`). The line that the monthly step prints for
+  the Census Bureau gave the export and import rows (18,086 on 4 December) where the status entry records those and the
+  volume rows (21,394): the count is made once, recorded and printed with its parts. A strict test compares the
+  "Companies" block of the coverage matrix with the companies file, by the builder's rule written again: it fails when a
+  commodity got its first company, or lost its last, and the matrix was not rebuilt; the hand procedure for a company
+  entry has the step. `README.md` and the guide describe the status entry of CEPII BACI as it is (a `state` with the
+  version read and the version available; no count of records and no end of data until a hand refresh).
+- **What a visitor sees.** Nothing new. The Data freshness tab would call the row of the Census Bureau late from 18
+  December 2026 and that of Eurostat from 18 January 2027, a day later than before, if no newer month were read by then
+  (the latest month of both is September 2026). The list of main flows of the platinum-group metals, the ranked tables
+  of the copper, silver, tin and urea pages far down, the ranks of fourteen country pages and the lists of lanes, port
+  pairs and passages show rows with equal figures in another order. "What changed" keeps its entry of 4 December.
+
+### Checks
+
+The whole suites were run on the joined commit with the rebuilt files (`0753d55`), in a tree that holds the raw
+downloads, as the tree is and again with the variables that a machine of GitHub sets: 3,773 unit tests each time (18
+skipped), 1,287 web tests each time (1,286 pass and 1 skipped) and the TypeScript check. None fails. The implementer of
+each part had run the test files that its changes reach and tried faults against every new or changed test, each fault
+seen to fail and then put back, and each reviewer tried faults of its own.
+
+Two independent reviewers who had seen none of the work then read the joined state, one the code and the tests, one the
+95 rebuilt files. Both verdicts: "good, with minor points", no blocking point. The reviewer of the files wrote its own
+comparison before it read ours and reached the same result: 93 lists whose rows change places among rows with equal
+ranking values, two objects with their keys in another order, no value changed. It checked the 18,131 ranked entries of
+the country profiles against the tables of the commodity pages (no mismatch), and found no code and no test that reads a
+moved row by its position. The reviewer of the code compared the rule of the late day in Python and in TypeScript on
+2,592 instants of its own choosing (no difference) and ran every new or changed test file with Python 3.12 and the
+packages of the lock alone, as GitHub does. Their six minor points were applied (`6a99919`). The digest keeps the print
+of a source that a reading does not find: before, a reading of a status file that could not be read emptied the stored
+prints, and the next reading met every source as for the first time. A pattern among the paths of a data job is refused.
+Every directory listing of the pipeline is inside `sorted()` or counted with what it does, and the one listing of which
+the monthly job took the first element is sorted. The module's own statement of the days on time is held by its test.
+The sixth point was the wording of this record and of the changelog on the lists that the rule of the order covers.
+These corrections added 7 unit tests: the whole unit suite was run again on their commit, in a tree that holds the raw
+downloads (3,780 tests, 18 skipped, none fails), and the twenty-one test files that they reach were run with Python
+3.12, the packages of the lock alone and the variables of a machine of GitHub.
+
+Two further independent reviewers then read this record and the changelog against the evidence, one for the figures, one
+for the rules of the documents. The first found every hour, date and count right, and the figures of the platinum-group
+metals ("good, with minor points"). The second refused the record as it stood ("not good") for one sentence, which gave
+the result of the whole unit suite on `6a99919` while that run had not ended; the run then ended with that result, and
+the sentence above is written from its output. Their other points were applied. The record and the changelog name the
+tables that the rule of the declared value covers and those it does not, say "no quantity and no value" where they said
+"no figure", say what the three settings of numpy take away, and say that both whole runs of the suites were made with
+the raw downloads. The two entries of the choices to confirm that gave the 17th point to the 18th, and the choices have
+an item for this release. The guide has a paragraph on the rule of the order, and the test of the order a comment on the
+third setting (`f939f4c`). The faults that had been tried against the tests added or changed by the minor points were
+tried again on that commit, and their outputs kept: eight against the tests that follow the points of the first three
+reviewers, seventeen against those that follow the two readings of the joined state. All twenty-five were caught, and
+each file was put back as it was. The builder of the commodity pages was also run again on the published fifteenth
+release with numpy's AVX-512 levels taken away and with numpy as it starts, which is where the sentences on the cause
+come from.
+
+The checks that GitHub runs on a commit were then rehearsed on a fresh clone that holds `f939f4c` alone, with Python
+3.12, the packages of the lock alone and no raw downloads: the TypeScript check, 1,287 web tests (1,286 pass and 1
+skipped), the validator of the data, 3,780 unit tests (133 skipped), the build, the size budget and the validator of the
+static pages. None fails.
 
 ## Fifteenth release (4 December 2026): what changed
 
@@ -5286,7 +5457,9 @@ These were needed to finish the work; each is reversible.
      check call `customs-comext` late from 00:00 UTC of the 17th of the fourth month after its latest month (kind
      `month-lag4`) and `customs-census` from the 17th of the third (`month-lag3`), so that the 15th, the day the job reads,
      and the day after it do not flag a healthy source as stale for a month (see "The two customs sources are late from the
-     17th", below). A "no" is one table of cases read by both implementations.
+     17th", below). A "no" is one table of cases read by both implementations. The sixteenth release moved the day to the
+     18th (three days from 00:00 UTC of the 15th; the table holds 46 cases): see item 21, question 49 (y) and "Known
+     limits".
    - **The scope of the Eurostat layer is a rule, not a list.** A group is read when at least a stated number of its main
      lanes (`MIN_LANES`) end in a member state of the Union from outside it, which gives 41 groups on 3 December 2026; steel
      is left out (a prefix of more than a hundred codes); seven groups are asked at a heading (barley, pig iron and rapeseed
@@ -5435,7 +5608,9 @@ These were needed to finish the work; each is reversible.
      `pipeline/tests/test_staleness_late_day.py` and `web/scripts/status-late-day.test.mjs` hold the instants, with one table
      of 37 cases (`pipeline/tests/fixtures/month_lag_cases.json`) that both implementations read. A "no" is another margin
      (one constant in each implementation and the table of cases): the 16th brings back the time of "should have been
-     published" every month, and the 15th the issue on the Mondays that are a 15th.
+     published" every month, and the 15th the issue on the Mondays that are a 15th. The sixteenth release moved the day to
+     the 18th (three days from 00:00 UTC of the 15th; the table holds 46 cases): see item 21, question 49 (y) and "Known
+     limits".
    - **The rule of the published texts does not read the raw error of the status file.** The test that no published text names a
      repository path or a code name (`NoRepositoryInTheTexts` in `pipeline/tests/test_final_fixes.py`, the function
      `published_text_problems`) reads every string of every `.json` and `.geojson` file under `data/`, except the `last_error`
@@ -5470,7 +5645,34 @@ These were needed to finish the work; each is reversible.
      expected on GitHub, over the old limit (the four runs of 4 December 2026 on GitHub then took 21 to 27 minutes); a limit
      is not the time the suite takes, but a step stopped at its limit fails the checks whatever the tests would have said. No
      new workflow, job, step or cron line. A "no" is the earlier limits, which the unit suite of this release would exceed,
-     or a package of the next release that brings the suite down first.
+     or a package of a later release that brings the suite down first.
+
+21. Sixteenth release, each reversible:
+   - **The two customs sources are late from the 18th of the month.** The margin after the day of the reading is three days
+     from 00:00 UTC of the 15th, where the fifteenth release had two (`READ_MARGIN_DAYS` in `pipeline/common/staleness.py`
+     and in `web/src/lib/status.ts`; the table of cases that both implementations read holds 46 cases). GitHub started the
+     scheduled runs of the week of 30 November 2026 up to 24 hours 53 minutes late, more than the 20 hours 58 minutes that
+     the 17th left a job that runs to its limit of 285 minutes; the 18th leaves 44 hours 58 minutes. The price is that a
+     source which publishes nothing is called late a day later: the row of the Census Bureau from 18 December 2026 and that
+     of Eurostat from 18 January 2027, their latest month being September 2026. A "no" is another margin (one constant in
+     each implementation and the table of cases): the 17th brings back the sentence "A newer month should have been published
+     by now." for a source that is being read, when GitHub starts the job more than 20 hours 58 minutes late and the job runs
+     to its limit (question 49 (y)).
+   - **Rows with exactly equal quantities stand by the larger declared value, then by the country codes.** In the two cuts of
+     the twenty main flows, in the ranked tables of exporters and importers built from the customs data and in the fine-metal
+     totals (`pipeline/commodities/build_commodities.py`), the tonnes rank first, then the declared value, larger first, then
+     the codes. With this order the page of the platinum-group metals keeps the twenty main flows that the site shows since 4
+     December 2026: of the three flows at 13.0 t, Germany to Switzerland and the United States to Germany close the list, and
+     Italy to Germany, which has the smallest declared value, is left out. The other ranked tables keep the order they are
+     read in. A "no" is another key after the tonnes (the codes alone, or the smaller value first): one line in each of the
+     four sorts, the expected order in `pipeline/tests/test_sort_order.py`, and a rebuild that moves only rows with equal
+     quantities.
+   - **The digest of changes says nothing of a first reading, and its entry of 4 December 2026 stays.** "What changed" lists
+     a source under "New data" only from the first change that follows its first reading, and keeps the print of a source
+     that a reading does not find, so that its next change is still listed (`published()` in `pipeline/common/changes.py`).
+     The entry of 4 December 2026, which lists Eurostat and the US Census Bureau though neither had published a new month,
+     stays in the published digest as it was written: the digest is a record of what the site said. A "no" is that entry
+     taken out of `data/_status/changes.json` by hand, or a first reading listed as before (one condition in `published()`).
 
 ## Known limits
 
@@ -6057,29 +6259,27 @@ These were needed to finish the work; each is reversible.
   vessel rows), and the question is on the owner's list.
 - **A tie is rounded down** by the function that prints every figure of the site: 0.0115 Mt prints 0.011 (4 of about 2,600 cells
   of the lane pages, 2 of about 1,070 rows of the commodity tables and 1 of 1,066 chart readouts held such a tie). A change
-  needs the comparison of every static page and is left to the next release.
+  needs the comparison of every static page and is left to a later release.
 - **After a key on a button that the next page replaces, the focus is not where a reader expects it.** After Enter on a
   button of a page that the opened page replaces (a country name, a row of a ranked table), the opened page does not take
   the focus: the button that held it is gone when the page arrives, and the focus is on the page body. The rule is shared by
   every page, has its own tests, and holds on the published site too; section 17 of `METHODOLOGY.md` says what happens. A
-  change of the rule is left to the next release.
-- **A monthly job that has not committed 39 hours 20 minutes after its scheduled start can make the weekly check of a Monday the
-  17th call a source late.** The job is scheduled for 22:17 UTC on the 15th, and the two customs sources are on time through the
-  15th and the 16th and late from 00:00 UTC of the 17th, which is 25 hours 43 minutes after that start. The weekly check
-  (Mondays, 13:37 UTC) reads the committed status file: on a Monday that is the 17th (the next is 17 May 2027) it comes 39 hours
-  20 minutes after the scheduled start, and if the job has not committed by then, "Data stale: <source>" opens for a source that
-  is being read, and closes at the next weekly check that finds it read. The scheduled jobs of the earlier releases started six
-  and seven hours late: a start seven hours late and a run to its limit of 285 minutes would still commit more than 27 hours
-  before that check. In the week of 30 November 2026 the five scheduled runs started 14 hours 35 minutes to 24 hours 53 minutes
-  late, which a run to its limit would still commit before that check. The Mondays that are a 15th or a 16th (15 February and 15
-  March 2027, 16 August 2027) come before the day of the lateness. On the page the row would say "A newer month should have been
-  published by now." only if the job started more than 20 hours 58 minutes late with its run counted to the limit, from 00:00
-  UTC of the 17th until the publication that follows its commit. The latest start of that week passes that bound: as late as
-  that, the job of 15 December 2026 would start at 23:10 UTC on the 16th. A run as long as that of 4 December 2026 (37 minutes
-  from its start to the republished site) would be published at about 23:47, and the row of the Census Bureau (latest month
-  September 2026 on 4 December) would carry the sentence only if the run and its publication took more than 50 minutes, which a
-  run that downloads files of the Bureau may, or if GitHub started the job later still. A later day of lateness, or an earlier
-  reading, is for the next release.
+  change of the rule is left to a later release.
+- **A monthly job that has not committed 63 hours 20 minutes after its scheduled start can make the weekly check of a Monday the
+  18th call a source late.** The job is scheduled for 22:17 UTC on the 15th, and the two customs sources are on time through the
+  15th, the 16th and the 17th and late from 00:00 UTC of the 18th, which is 49 hours 43 minutes after that start (three days
+  after the day of the reading since the sixteenth release; the fifteenth had two, the 17th). The weekly check (Mondays, 13:37
+  UTC) reads the committed status file: on a Monday that is the 18th (the next are 18 January and 18 October 2027) it comes 63
+  hours 20 minutes after the scheduled start, and if the job has not committed by then, "Data stale: <source>" opens for a
+  source that is being read, and closes at the next weekly check that finds it read. The Mondays that are a 15th, a 16th or a
+  17th (in 2027: 15 February, 15 March and 15 November, 16 August, 17 May) come before the day of the lateness. The scheduled
+  jobs of the earlier releases started six and seven hours late; in the week of 30 November 2026 the five scheduled runs started
+  14 hours 35 minutes to 24 hours 53 minutes late. On the page the row would say "A newer month should have been published by
+  now." only if the job started more than 44 hours 58 minutes late with its run counted to the limit of 285 minutes, from 00:00
+  UTC of the 18th until the publication that follows its commit. The latest start seen is inside that bound: as late as that,
+  the job of 15 December 2026 would start at 23:10 UTC on the 16th and, run to its limit, commit at 03:55 UTC on the 17th, 20
+  hours 5 minutes before the 18th begins. The atlas knows no bound on a late start: a job that has not started on the 17th can
+  be started by hand ("Run workflow" on `update-annual.yml`).
 - **In the bloc's table an origin among the twelve largest that has fewer than three months with a figure leaves its place
   empty.** The rank comes before the rule of three months with a figure, so the table lists fewer than twelve origins and the
   place is not given to the thirteenth. An origin is listed at all only from 1 kt over the whole window (`BLOC_MIN_KT`), and
@@ -6089,7 +6289,7 @@ These were needed to finish the work; each is reversible.
   of the fourteenth release took 4. The tests of the monthly customs layer rebuild its files many times (the file of the
   tests of the monthly step alone has 53 tests and takes about four minutes), so the checks give the suite 45 minutes
   and their job 60. Before the first run on GitHub the expectation was 17 to 19 minutes, from a measure on the machine
-  of the work (a preview of three merged packages took 1,151 seconds there on a loaded machine). A package of the next
+  of the work (a preview of three merged packages took 1,151 seconds there on a loaded machine). A package of a later
   release is to bring the suite down.
 
 - **The guard of the monthly step compares with the last commit, not with the tree as the step found it.** When the yearly step
@@ -6109,7 +6309,7 @@ These were needed to finish the work; each is reversible.
   missing guard it is a place in the code ("node:internal/modules/cjs/loader:1433", or a file address with the path of the runner
   and a line number), and for a command that a signal ended alone it is "exit -15" with no cause ("?"). The visitor never sees it
   (the site does not read the field, and the rule on the published texts leaves it out); the person who reads the issue looks for the
-  cause in the log of the run. Taking the cause out of a crash is left for the next release.
+  cause in the log of the run. Taking the cause out of a crash is left for a later release.
 - **The raw text of a failed run is public in two files of the data folder.** The `last_error` of the status file and the `note`
   of each failed line of `data/_status/log.jsonl` name scripts and files, and the site shows neither. The rule on the published
   texts does not read the first and never read the second (it walks the `.json` and `.geojson` files). The log has carried such
@@ -6121,12 +6321,24 @@ These were needed to finish the work; each is reversible.
   section 10 of `METHODOLOGY.md` and one sentence of its LPG paragraph say "the ratio of EIA's own series" for both barrels-per-tonne
   factors (crude oil, 7.33, and LPG, 11.60). The words are true, a ratio of two series of the EIA, and do not say that the EIA
   publishes the ratio; a reader of those pages does not see the word "median" or that the factor is the atlas's. They are rebuilt
-  with the generated texts of the two factors in the next release.
+  with the generated texts of the two factors in a later release.
 - **The header "2024, same source" of a table of estimates takes three lines at desktop width.** In the 58 px column of the
   commodity page at 1440 px, the header row of the tables of the United States' crude oil and LNG exports is 44 px high where the
   tables of declared figures have one of 30; nothing is cut, and the column is not shown on a phone. "Same source" does not fit
   the column at any width that leaves room for the partner's name, so the correction is other words for the header, which the
-  Guide, `METHODOLOGY.md` and their tests pin: a choice of wording for the next release.
+  Guide, `METHODOLOGY.md` and their tests pin: a choice of wording for a later release.
+- **No rule fixes a sum against the processor.** The fixed order of the sixteenth release covers the sorts of the builders.
+  Their sums are made by numpy and pandas, which may add the same numbers in another order on a processor with other
+  instructions, so that a last digit could differ from one machine to another. None did: the four rebuilds of the sixteenth
+  release, under three settings of numpy, gave the same bytes, and the files that the monthly job rebuilt on GitHub's machine on
+  4 December 2026 (the commodity pages, the country profiles, the coverage, the prices) were those of the machine of the work,
+  byte for byte, but for the one list that tied. A difference would show as a changed file after a rebuild, and nowhere else.
+- **The pairs listed under a passage have no key of their own for equal tonnages.** They are ranked by the tonnage, rounded as
+  the file gives it, and by the mark "has to cross"; rows that are equal on both keep the order they are read in, which is that
+  of the pair files (the groups by the name of their file, then the rows of each file as it ranks them). The order is the same
+  on every machine and changes only with the pair files; a key of its own (group, origin, destination) would make it independent
+  of them. Likewise the tables that are ranked without a declared value, which the record of the sixteenth release names, keep
+  for equal figures the order they are read in.
 
 ## Open questions for the owner
 
@@ -6661,11 +6873,13 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     `note` of each failed line of the log (`data/_status/log.jsonl`), which no rule has read since the first release; no secret was
     found in such a text. Keep the log as it is, or have the same rule read it? Default: as it is.
     (y) **The late day of the two customs sources.** The freshness table and the weekly check call Eurostat's and the Census
-    Bureau's rows late from 00:00 UTC of the 17th of the fourth and of the third month after the latest month, which is 25 hours
-    43 minutes after the scheduled start of the monthly job and gives a job that GitHub starts hours late a whole day. Is a
-    margin of two days from the 15th wanted, or one day (the 16th, which makes the page say "A newer month should have been
-    published by now." from midnight until the publication, every month for the Census Bureau's row), or none?
-    Default built: the 17th.
+    Bureau's rows late from 00:00 UTC of the 18th of the fourth and of the third month after the latest month, which is 49 hours
+    43 minutes after the scheduled start of the monthly job. The fifteenth release had built the 17th, two days after the day of
+    the reading; GitHub then started the scheduled jobs of the week of 30 November 2026 up to 24 hours 53 minutes late, more
+    than the 20 hours 58 minutes that the 17th left a job that runs to its limit, and the sixteenth release moved the day to the
+    18th, without the owner. Is a margin of three days from the 15th wanted, or two (the 17th), or one (the 16th, which makes
+    the page say "A newer month should have been published by now." from midnight until the publication, every month for the
+    Census Bureau's row), or none? Default built: the 18th.
     (z) **The title of the fold.** "Latest months, as declared" stands over the tables of the United States' crude oil and LNG
     exports, which are Atlas estimates; each table's own label, header and notes say so. Keep one title for the whole page, or
     a title without "as declared" for a page that holds an estimate? Default: one title.
@@ -6674,14 +6888,14 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     (ab) **The Legend on a phone.** On a phone the Legend is closed on load, as on the published site; the rule "Controls and
     Legend open on load" is applied where there is room for them. Confirm? Default: as built.
     (ac) **The product label.** A lane page and a commodity page can name one product differently ("Potash" and "Potassium
-    chloride"), which is older than this release. Settle one name in the wording pass of the next release? Default: no change now.
+    chloride"), which is older than this release. Settle one name in the wording pass of a later release? Default: no change now.
     (ad) **The Guide's opening for the commodity table.** It says "a table of the largest partners of the bloc" for every
     reporter, while a file of the United States or of India carries each lane partner and the twelve largest of the last twelve
     months, and only the bloc's list has the least total of 1 kt. Reword the opening for the reporters other than the bloc? Default: as
     it is (the entry says the rule of the bloc's list where it applies).
     (ae) **The size of the site's script.** On the final code state the scripts of the production build are 694,495 bytes in a copy
-    without history and 694,657 in a build made inside a clone, of a budget of 700,000; the margin is about 5 kB, and the next
-    release has to deal with it (a lighter component, or a larger budget). Default: the budget as it is.
+    without history and 694,657 in a build made inside a clone, of a budget of 700,000; the margin is about 5 kB, and the first
+    release that adds to the scripts has to deal with it (a lighter component, or a larger budget). Default: the budget as it is.
 
 50. The choices listed above, each reversible.
 
@@ -6695,7 +6909,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
   monthly customs statistics and the US Census Bureau's monthly export and import files and rebuilds the monthly lane files
   (it reads for at most 30 minutes inside a limit of 40, ends with success whatever happens, checks its lane files with the
   validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails, when
-  the guard refuses the files or when it is stopped by a signal; the freshness table calls these two sources late only from the 17th, two days after the
+  the guard refuses the files or when it is stopped by a signal; the freshness table calls these two sources late only from the 18th, three days after the
   day of the reading). India's monthly imports from UN Comtrade are read by hand: no job reads them. Each job also writes the "What
   changed" digest and its Atom feed.
 - Data freshness check: Mondays at 13:37 UTC. Watcher of the yearly pages read by hand: the 3rd of each month.
