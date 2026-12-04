@@ -7,7 +7,7 @@
  */
 import { useMemo, useState } from 'preact/hooks';
 import type { Lane, LaneFile, LanesMonthlyFile, LanesMonthlyIndex, MonthlyReporter, MonthlySeries } from '../types';
-import { commodityMeta, countryName, isCountry, loadOptional, sources } from '../lib/data';
+import { commodityMeta, countryName, isCountry, load, loadOptional, sources } from '../lib/data';
 import { FAMILY_COLOR, fmtFlow, sig2 } from '../lib/format';
 import { GROUP_LABEL, LANE_GROUPS } from '../lib/laneGroups';
 import { lowerName } from '../lib/prices';
@@ -19,6 +19,7 @@ import {
   ROWS_SHOWN,
   arrangeReadings,
   asMonthlyFile,
+  baseHead,
   baseLine,
   baseYear,
   blocReporters,
@@ -32,6 +33,7 @@ import {
   disclaimerFor,
   enough,
   estimatedWeights,
+  foreignLine,
   gapRanges,
   gapText,
   volumeLine,
@@ -45,6 +47,7 @@ import {
   monthCount,
   monthCountShort,
   monthLabel,
+  monthNotes,
   monthNumber,
   noneText,
   nullGaps,
@@ -67,6 +70,25 @@ import { TimeChart } from './charts/TimeChart';
 import '../styles/monthly-trade.css';
 
 const FOLDER = 'freight/lanes-monthly';
+
+/** What a page prints where the block would be when a group file that the index lists cannot be loaded. */
+const NOT_LOADED = 'The latest months could not be loaded.';
+
+/**
+ * The file of a group that the index lists: null when its request fails, answers an error status or answers something that is not a monthly file (a group
+ * with no file is told apart by the index, which is never asked about it here). `loadOptional` returns null for a failure and for a missing file alike.
+ */
+function loadGroup(group: string): Promise<LanesMonthlyFile | null> {
+  return load<unknown>(`${FOLDER}/${group}.json`).then(asMonthlyFile, () => null);
+}
+
+/**
+ * The status region of a block that can fail to load: in the page, empty, from the first render (a region that arrives with its text is announced
+ * unreliably), and holding the sentence once a listed group's file has failed. An index that cannot be loaded prints nothing: the page cannot tell which groups have a file.
+ */
+function NotLoaded({ failed }: { failed: boolean }) {
+  return <div role="status" class={failed ? 'pd-msg mt-failed' : undefined}>{failed ? NOT_LOADED : null}</div>;
+}
 
 /** The count a row of the table prints under a sum of fewer than twelve months ("7 of 12"); the word "months" is read aloud only, the column's header says what the twelve are. */
 function Count({ n }: { n: number }) {
@@ -127,6 +149,16 @@ function srcNote(label: string, rep: MonthlyReporter, flow: 'M' | 'X', unit: str
 }
 
 /**
+ * The sentence on the goods of foreign origin that the United States' exports leave out (the year's two totals of the reporter), under the figures of such a
+ * reporter; nothing where the reporter has no such totals. `who` names the reporter where the block holds the readings of two countries.
+ */
+function Foreign(props: { m: LanesMonthlyFile; rep: MonthlyReporter; label: string; who?: string }) {
+  const { m, rep, who } = props;
+  const text = foreignLine(lowerName(props.label), m.base, rep.foreign, m.unit, !!rep.est, fmtFlow);
+  return text ? <div class="mt-note mt-foreign muted small">{who ? `${declaredBy(who)}: ` : ''}{text}</div> : null;
+}
+
+/**
  * The strip of a reporter's sums (the last twelve months, the base year of the same source, the change), then the line of the weights that UN Comtrade
  * estimated where the series has them and the line of the ratio to the yearly flow where the series has one. A sum is of the months that have a figure.
  */
@@ -153,7 +185,7 @@ function Sums(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: MonthlyReport
         {same && (
           <>
             <Cell label={`${m.base}, same source`} value={base.sum == null ? null : fig(base.sum)} none={noneText(est)} sub={baseLine(base, m.base, est)} title={baseTitle} />
-            <Cell label="Change" value={change != null ? signedPct(change) : null} sub={`last 12 months against ${m.base}`} title={changeTitle(last, base, String(m.base), name)} />
+            <Cell label="Change" value={change != null ? signedPct(change, est) : null} sub={`last 12 months against ${m.base}`} title={changeTitle(last, base, String(m.base), name, est)} />
           </>
         )}
       </div>
@@ -181,6 +213,8 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
   // a volume converted to tonnes by the atlas: two significant digits, named under each figure and in the readout of the chart
   const est = !!rep.est;
   const without = gapText(gapRanges(s.v, m.from, rep.to, span), est);
+  const notes = useMemo(() => monthNotes([{ est, v: s.v, first: lead, last: lead + span - 1 }], lead, span), [s, est, lead, span]);
+  const group = file.label ?? commodityMeta(lane.k)?.name ?? file.group;
   const stale = staleText(rep.stale);
   const disclaimer = disclaimerFor(rep.s);
   const open = () => select({ kind: 'country', id: rep.r });
@@ -210,6 +244,8 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
         {...(est ? { estimated: x.map(() => true) } : {})}
         readoutFormat={(v) => fmtFlow(v, unit, est)}
         ariaLabel={`Monthly ${est ? 'volume converted to tonnes' : 'net mass'} declared by ${name}, ${unit}`}
+        table
+        notes={notes}
       />
       {without && <div class="mt-gaps muted small">{without}</div>}
       <Sums m={m} s={s} rep={rep} file={file} />
@@ -223,7 +259,8 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
           {volumeLine(rep.how)} Customs statistics of one country, all modes of transport. Not reconciled with the other side's declaration and not added to the CEPII BACI figure of {lane.flow.y}.
         </div>
       )}
-      <Src rep={rep} y={`monthly, to ${monthLabel(rep.to)}`} n={srcNote(file.label ?? commodityMeta(lane.k)?.name ?? file.group, rep, s.f, unit, stale)} />
+      <Foreign m={m} rep={rep} label={group} />
+      <Src rep={rep} y={`monthly, to ${monthLabel(rep.to)}`} n={srcNote(group, rep, s.f, unit, stale)} />
       {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
     </div>
   );
@@ -280,11 +317,16 @@ function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; f
       }),
     [rows, span, unit, props.color, lead, x],
   );
+  const notes = useMemo(
+    () => monthNotes(rows.map(({ s, rep }) => ({ who: countryName(rep.r), est: !!rep.est, v: s.v, first: leadOf(m, rep), last: monthNumber(rep.to) - monthNumber(m.from) })), lead, span),
+    [rows, m, lead, span],
+  );
+  const group = file.label ?? commodityMeta(lane.k)?.name ?? file.group;
   const names = rows.map((r) => countryName(r.rep.r));
   const disclaimer = rows.map((r) => disclaimerFor(r.rep.s)).find(Boolean);
   return (
     <div class="mt-one mt-two">
-      <TimeChart x={x} series={series} unit={unit} xFormat="month" height={110} zoom={false} foot={false} summaryEach readoutFormat={(v) => fmtFlow(v, unit)} ariaLabel={`Monthly ${rows.some((r) => r.rep.est) ? 'figures' : 'net mass'} declared by ${names.join(' and by ')}, ${unit}`} />
+      <TimeChart x={x} series={series} unit={unit} xFormat="month" height={110} zoom={false} foot={false} summaryEach table notes={notes} readoutFormat={(v) => fmtFlow(v, unit)} ariaLabel={`Monthly ${rows.some((r) => r.rep.est) ? 'figures' : 'net mass'} declared by ${names.join(' and by ')}, ${unit}`} />
       {rows.map((r) => (
         <ReadingRow key={`${r.s.r}${r.s.f}`} m={m} r={r} file={file} />
       ))}
@@ -294,8 +336,11 @@ function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; f
           {declaredBy(countryName(r.rep.r))}: {volumeLine(r.rep.how)}
         </div>
       ))}
+      {rows.map((r) => (
+        <Foreign key={`${r.s.r}${r.s.f}`} m={m} rep={r.rep} label={group} who={countryName(r.rep.r)} />
+      ))}
       {rows.map(({ s, rep }) => (
-        <Src key={`${s.r}${s.f}`} rep={rep} y={`monthly, to ${monthLabel(rep.to)}`} n={srcNote(file.label ?? commodityMeta(lane.k)?.name ?? file.group, rep, s.f, unit, staleText(rep.stale))} />
+        <Src key={`${s.r}${s.f}`} rep={rep} y={`monthly, to ${monthLabel(rep.to)}`} n={srcNote(group, rep, s.f, unit, staleText(rep.stale))} />
       ))}
       {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
     </div>
@@ -305,10 +350,11 @@ function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; f
 /** The block of a lane page; nothing at all (no placeholder) when the group has no monthly file or the lane has no series worth drawing. */
 export function LaneMonthly({ file, lane, color }: { file: LaneFile; lane: Lane; color?: string }) {
   const group = file.group;
-  const m = useLoaded<LanesMonthlyFile>(
-    () => loadOptional<LanesMonthlyIndex>(`${FOLDER}/index.json`).then((ix) => (Array.isArray(ix?.groups) && ix.groups.includes(group) ? loadOptional<unknown>(`${FOLDER}/${group}.json`).then(asMonthlyFile) : null)),
+  const m = useLoaded<LanesMonthlyFile | 'failed'>(
+    () => loadOptional<LanesMonthlyIndex>(`${FOLDER}/index.json`).then((ix) => (Array.isArray(ix?.groups) && ix.groups.includes(group) ? loadGroup(group).then((f) => f ?? 'failed') : null)),
     [group],
   );
+  if (m === undefined || m === 'failed') return <NotLoaded failed={m === 'failed'} />;
   if (!m) return null;
   const rows = arrangeReadings(
     laneSeries(m, lane)
@@ -358,14 +404,14 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
   const compared = shown.some((r) => r.x != null && r.xk != null);
   return (
     <>
-      <div class="mt-table" role="table" aria-label={`${label}, ${reporterLabel(rep)}`} style={{ '--bar-color': color }}>
+      <div class="mt-table" role="table" aria-label={`${label}, ${reporterLabel(rep)}${est ? `, ${ESTIMATE}` : ''}`} style={{ '--bar-color': color }}>
         <div class="mt-row mt-head" role="row">
           <span role="columnheader">{rep.f === 'M' ? 'Origin' : 'Destination'}, {unit}</span>
           <span role="columnheader" aria-hidden="true">24 months</span>
           <span role="columnheader" title={`The 12 months to ${toLabel}`}>
             Last 12 months<span class="sr-only"> to {toLabel}</span>
           </span>
-          <span role="columnheader" class="mt-c-base">{m.base} as declared</span>
+          <span role="columnheader" class="mt-c-base">{baseHead(m.base, est)}</span>
           <span role="columnheader">Change</span>
         </div>
         {shown.map((r) => {
@@ -425,11 +471,11 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
                 </span>
                 {r.base.n > 0 && r.base.n < 12 && <Count n={r.base.n} />}
               </span>
-              <span role="cell" class="mt-pct" title={changeTitle(r.last, r.base, `${m.base} as declared`, who)}>
+              <span role="cell" class="mt-pct" title={changeTitle(r.last, r.base, baseHead(m.base, est), who, est)}>
                 {r.change != null ? (
                   <>
-                    <span class="sr-only">against {m.base} as declared: </span>
-                    {signedPct(r.change)}
+                    <span class="sr-only">against {baseHead(m.base, est)}: </span>
+                    {signedPct(r.change, est)}
                   </>
                 ) : (
                   <span class="mt-none">no figure</span>
@@ -477,47 +523,53 @@ function GroupMonthly({ m, title, color, at, setAt }: { m: LanesMonthlyFile; tit
       <div class="mt-note muted small" title={coverTitle({ ...rep, cover }, lowerName(name), m.unit)}>
         {coverText({ ...rep, cover }, lowerName(name), m.unit)}
       </div>
-      {rep.s === COMTRADE ? (
-        <ComtradeLine rep={rep} y={`monthly, to ${monthLabel(rep.to)}`} n={srcNote(name, rep, rep.f, m.unit, staleText(rep.stale))} />
-      ) : (
-        <SourcesLine items={[...(rep.est ? [{ s: 'atlas', y: `monthly, to ${monthLabel(rep.to)}` }] : []), { s: rep.s, y: `monthly, to ${monthLabel(rep.to)}` }]} n={srcNote(name, rep, rep.f, m.unit, staleText(rep.stale))} />
-      )}
+      <Foreign m={m} rep={rep} label={name} />
+      <Src rep={rep} y={`monthly, to ${monthLabel(rep.to)}`} n={srcNote(name, rep, rep.f, m.unit, staleText(rep.stale))} />
     </div>
   );
 }
 
 /**
  * The folded table of a commodity page: the largest partners of the bloc as the bloc's members declared them, for each customs group of the page that has
- * a monthly file. Nothing at all (no placeholder, no request for a group file) for a page whose groups have none. The chips are component state.
+ * a monthly file. Nothing at all (no placeholder, no request for a group file) for a page whose groups have none: the empty status region is in the
+ * page only while the index and the files load, and stays after that only to hold the sentence of a file that failed. The chips are component state.
  */
 export function CommodityMonthly({ id, color }: { id: string; color?: string }) {
   const groups = LANE_GROUPS[id];
   // the reporter chosen in each group: component state, nothing stored
   const [chosen, setChosen] = useState<Record<string, number>>({});
-  const files = useLoaded<LanesMonthlyFile[]>(
+  const got = useLoaded<{ files: LanesMonthlyFile[]; failed: boolean }>(
     () =>
       groups?.length
         ? loadOptional<LanesMonthlyIndex>(`${FOLDER}/index.json`).then((ix) =>
-            Promise.all(shownGroups(ix, groups).map((g) => loadOptional<unknown>(`${FOLDER}/${g}.json`).then(asMonthlyFile))).then((r) => r.filter((x): x is LanesMonthlyFile => !!x)),
+            Promise.all(shownGroups(ix, groups).map(loadGroup)).then((r) => ({ files: r.filter((x): x is LanesMonthlyFile => !!x), failed: r.some((x) => !x) })),
           )
-        : Promise.resolve([]),
+        : Promise.resolve({ files: [], failed: false }),
     [id],
   );
-  if (!files?.length) return null;
+  if (!groups?.length) return null;
+  const files = got?.files ?? [];
+  const status = <NotLoaded failed={!!got?.failed} />;
+  // with nothing to show: the region while the load runs or when a listed file failed, and nothing once the load has ended without a failure
+  const bare = got && !got.failed ? null : status;
+  if (!files.length) return bare;
   const page = commodityMeta(id)?.name;
   // the group's name is a sub-title when the page has several groups, or when the group is not the page's own commodity (coal on the thermal coal page)
   const titled = (m: LanesMonthlyFile) => files.length > 1 || groupName(m).toLowerCase() !== page?.toLowerCase();
   const groupsShown = files.filter((m) => blocReporters(m).length > 0);
-  if (!groupsShown.length) return null;
+  if (!groupsShown.length) return bare;
   // what the chosen reporters' terms ask to print under their figures, once
   const disclaimer = groupsShown.map((m) => { const r = blocReporters(m); return disclaimerFor(r[Math.min(chosen[m.group] ?? 0, r.length - 1)].s); }).find(Boolean);
   return (
-    <Section fold latest title="Latest months, as declared">
-      <div class="mt-define muted small">{MONTHLY_DEFINITION}</div>
-      {groupsShown.map((m) => (
-        <GroupMonthly key={m.group} m={m} title={titled(m) ? groupName(m) : undefined} color={color} at={chosen[m.group] ?? 0} setAt={(k) => setChosen({ ...chosen, [m.group]: k })} />
-      ))}
-      {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
-    </Section>
+    <>
+      {status}
+      <Section fold latest title="Latest months, as declared">
+        <div class="mt-define muted small">{MONTHLY_DEFINITION}</div>
+        {groupsShown.map((m) => (
+          <GroupMonthly key={m.group} m={m} title={titled(m) ? groupName(m) : undefined} color={color} at={chosen[m.group] ?? 0} setAt={(k) => setChosen({ ...chosen, [m.group]: k })} />
+        ))}
+        {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
+      </Section>
+    </>
   );
 }

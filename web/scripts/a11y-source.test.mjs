@@ -433,7 +433,7 @@ test('the two monthly blocks: a chart with its words, a table that is a table, c
   const table = bodyOf('PartnerTable');
   const tables = elements(table, 'div').filter((e) => /role="table"/.test(e.tag));
   assert.equal(tables.length, 1);
-  assert.match(tables[0].tag, /aria-label=\{`\$\{label\}, \$\{reporterLabel\(rep\)\}`\}/, 'the table is named by its group and its reporter');
+  assert.match(tables[0].tag, /aria-label=\{`\$\{label\}, \$\{reporterLabel\(rep\)\}\$\{est \? `, \$\{ESTIMATE\}` : ''\}`\}/, 'the table is named by its group and its reporter, and for estimates ends with the estimate');
   const head = elements(tables[0].inner, 'div').filter((e) => /role="row"/.test(e.tag) && /mt-head/.test(e.tag));
   assert.equal(head.length, 1, 'one header row');
   assert.equal(elements(head[0].inner, 'span').filter((e) => /role="columnheader"/.test(e.tag)).length, 5);
@@ -458,9 +458,9 @@ test('the two monthly blocks: a chart with its words, a table that is a table, c
   assert.match(src('styles/monthly-trade.css'), /@media \(max-width: 480px\)\s*\{[^@]*\.mt-c-base\s*\{\s*display: none;/);
   // the change says what it is against, for assistive technology only, and the column it names is the one the header names
   const pct = elements(rows[0].inner, 'span').find((e) => /mt-pct/.test(e.tag));
-  assert.match(pct.inner, /<span class="sr-only">against \{m\.base\} as declared: <\/span>/);
-  assert.match(pct.inner, /\{signedPct\(r\.change\)\}/);
-  assert.match(table, /role="columnheader" class="mt-c-base">\{m\.base\} as declared<\/span>/, 'the header of the column the words name');
+  assert.match(pct.inner, /<span class="sr-only">against \{baseHead\(m\.base, est\)\}: <\/span>/);
+  assert.match(pct.inner, /\{signedPct\(r\.change, est\)\}/);
+  assert.match(table, /role="columnheader" class="mt-c-base">\{baseHead\(m\.base, est\)\}<\/span>/, 'the header of the column the words name');
   assert.equal(text.match(/class="sr-only">against /g)?.length, 1, 'a second percentage needs its words and a line here');
   // the chips are a named group of toggle buttons, and a fold carries its state (the fold is the Section of ui.tsx)
   const group = elements(bodyOf('GroupMonthly'), 'div').filter((e) => /role="group"/.test(e.tag));
@@ -493,7 +493,7 @@ test('in the two monthly blocks a title is never the only carrier of a figure or
   assert.equal(cells.length, 3, 'the last twelve months, the base year, the change');
   assert.match(cells[0].tag, /value=\{last\.sum == null \? null : fig\(last\.sum\)\}[^]*sub=\{lastLine\(last, est\)\}/);
   assert.match(cells[1].tag, /value=\{base\.sum == null \? null : fig\(base\.sum\)\}[^]*sub=\{baseLine\(base, m\.base, est\)\}/);
-  assert.match(cells[2].tag, /value=\{change != null \? signedPct\(change\) : null\}[^]*sub=\{`last 12 months against \$\{m\.base\}`\}/);
+  assert.match(cells[2].tag, /value=\{change != null \? signedPct\(change, est\) : null\}[^]*sub=\{`last 12 months against \$\{m\.base\}`\}/);
   // the cells of the table: the name, the two sums with their counts, the change; the 24-month line is decoration and is hidden from assistive technology
   const table = bodyOf('PartnerTable');
   const row = elements(table, 'div').find((e) => /role="row"/.test(e.tag) && !/mt-head/.test(e.tag));
@@ -510,7 +510,7 @@ test('in the two monthly blocks a title is never the only carrier of a figure or
   assert.match(base.inner, /\{r\.base\.n > 0 && r\.base\.n < 12 && <Count n=\{r\.base\.n\} \/>\}/);
   const count = bodyOf('Count');
   assert.match(count, /<small>\s*\{monthCountShort\(n\)\}\s*<span class="sr-only"> months<\/span>\s*<\/small>/);
-  assert.match(change.inner, /\{signedPct\(r\.change\)\}/);
+  assert.match(change.inner, /\{signedPct\(r\.change, est\)\}/);
   assert.match(change.inner, /<span class="mt-none">no figure<\/span>/);
   // no cell that is read has its text only in an attribute: strip the attributes of every tag inside it and some text or expression is left
   for (const c of [name, last, base, change]) {
@@ -823,7 +823,7 @@ test('the table behind an annual chart is a plain table in a clipped wrapper: no
   assert.doesNotMatch(t, /class="num"|class=\{/);
 });
 
-test('only the annual history asks for a table: HistoryChart passes it with its notes, no other chart does', () => {
+test('only the annual history and the two monthly charts ask for a table: HistoryChart passes it with its notes, the monthly charts with theirs, no other chart does', () => {
   let seen = 0;
   let asking = [];
   for (const [file, text] of ALL) {
@@ -833,7 +833,8 @@ test('only the annual history asks for a table: HistoryChart passes it with its 
     }
   }
   assert.ok(seen >= 4, 'the callers of the chart were not found');
-  assert.deepEqual(asking, ['components/views/shared.tsx']);
+  // the monthly blocks ask for the table of their points too: one chart of one reporter, one of two
+  assert.deepEqual(asking, ['components/MonthlyTrade.tsx', 'components/MonthlyTrade.tsx', 'components/views/shared.tsx']);
   const shared = src('components/views/shared.tsx');
   const at = shared.indexOf('export function HistoryChart(');
   assert.ok(at > 0);
@@ -958,7 +959,8 @@ test('METHODOLOGY holds a section on what assistive technology gets, and it says
   assert.match(src('components/EnergyMonthly.tsx'), /against the \{base\} average: /);
   assert.match(src('components/EnergyMonthly.tsx'), /against the \{props\.baseYear\} average: /);
   has('"against <year> as declared"', 'the hidden words of the table of the commodity block');
-  assert.match(src('components/MonthlyTrade.tsx'), /against \{m\.base\} as declared: /);
+  has('"against <year>, same source"', 'the hidden words of the table of estimates');
+  assert.match(src('components/MonthlyTrade.tsx'), /against \{baseHead\(m\.base, est\)\}: /);
   // the two monthly blocks and the exception of the rule of the summary
   has('- **The "Latest months" block of a lane page.**', 'the block of a lane page');
   has('- **The folded table "Latest months, as declared" of a commodity page.**', 'the folded table');

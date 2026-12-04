@@ -1563,6 +1563,8 @@ export interface MonthlyReporter {
   /** the reporter's figures are volumes converted to tonnes by the atlas (an Atlas estimate), and `how`: the factor in words */
   est?: boolean;
   how?: string;
+  /** the United States' exports of the Bureau's base year, to all destinations, in thousand tonnes: `b` the goods of foreign origin that leave again (not in the series), `d` the domestic exports, the kind the series hold; written where `b` is at least 1 % of the two together */
+  foreign?: { b: number; d: number };
 }
 
 /** data/freight/lanes-monthly/<group>.json */

@@ -24,6 +24,25 @@ export function domesticClause(source: string | undefined, flow: 'M' | 'X'): str
   return source === 'census-trade-monthly' && flow === 'X' ? 'domestic exports (goods of foreign origin shipped out again are not counted)' : null;
 }
 
+/** The year's two totals of the United States' exports that a reporter carries (`foreign`): both positive numbers, or nothing. */
+function foreignTotals(foreign: unknown): { b: number; d: number } | null {
+  const f = foreign as { b?: unknown; d?: unknown } | null | undefined;
+  return f && typeof f === 'object' && typeof f.b === 'number' && typeof f.d === 'number' && Number.isFinite(f.b) && Number.isFinite(f.d) && f.b > 0 && f.d > 0 ? { b: f.b, d: f.d } : null;
+}
+
+/**
+ * The sentence under the figures of the United States' exports of a group whose goods of foreign origin shipped out again are a part of the Census
+ * Bureau's exports (`foreign` of the reporter: the year's two totals, to all destinations, in thousand tonnes): what the series leave out and how much it
+ * is. `name` is the group as the page names it, `flow` writes a figure as the site writes every flow. For a volume converted by the atlas (`est`) both
+ * totals are estimates and say so. Empty when the field is missing or is not two positive numbers.
+ */
+export function foreignLine(name: string, base: number | string, foreign: unknown, unit: string, est: boolean, flow: (v: number, unit: string, est: boolean) => string): string {
+  const t = foreignTotals(foreign);
+  if (!t) return '';
+  const fig = (kt: number) => `${est ? 'an estimated ' : ''}${flow(inUnit(kt, unit), unit, est)} ${unit}`;
+  return `Not counted here: the exports of goods of foreign origin shipped out again, which the Census Bureau records apart. For ${name} they were ${fig(t.b)} in ${base}, to all destinations, against ${fig(t.d)} of domestic exports.`;
+}
+
 /** What the cells of a converted figure say under it: the atlas converted a volume to tonnes with a density, so the figure is an estimate. */
 export const ESTIMATE = 'Atlas estimate';
 
@@ -64,9 +83,16 @@ export function monthLabel(m: string): string {
   return `${MON[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
 }
 
-/** "−2.1%", "+4.8%", "0.0%", "—" for no figure: one decimal, and a change that rounds to zero carries no sign. */
-export function signedPct(p: number | null | undefined): string {
+/**
+ * "−2.1%", "+4.8%", "0.0%", "—" for no figure: one decimal, and a change that rounds to zero carries no sign. A change of two estimates (`est`) is
+ * printed to two significant digits ("+330%", "−12%", "+4.5%", "−0.36%"): it is not more exact than the sums it is computed from.
+ */
+export function signedPct(p: number | null | undefined, est = false): string {
   if (p == null || !Number.isFinite(p)) return '—';
+  if (est) {
+    const r = Number(Math.abs(p).toPrecision(2));
+    return `${r === 0 ? '' : p > 0 ? '+' : '−'}${r.toFixed(r === 0 ? 0 : Math.max(0, 1 - Math.floor(Math.log10(r))))}%`;
+  }
   const r = Math.round(Math.abs(p) * 10) / 10;
   return `${r === 0 ? '' : p > 0 ? '+' : '−'}${r.toFixed(1)}%`;
 }
@@ -184,22 +210,27 @@ export function sumTitle(w: WindowSum, line: string, fig: string, who: string, s
   return w.n > 0 ? `${fig}, ${line}. ${calc}` : `${who} has ${est ? 'no figure' : 'no quantity recorded'} for ${span} (${monthCount(0)}), so no sum is shown`;
 }
 
+/** The header of the base-year column of a table, and what a sentence calls that year: "2024 as declared", and for figures that are volumes converted by the atlas, "2024, same source". */
+export function baseHead(base: number | string, est = false): string {
+  return est ? `${base}, same source` : `${base} as declared`;
+}
+
 /**
  * What a row of the table says of its base year when the column is not in view: "2024 as declared 3.2 Mt", "... 3.2 Mt, 7 of 12 months", or that no
- * quantity is recorded (no figure, for an estimate) and no sum is shown.
+ * quantity is recorded (no figure, for an estimate) and no sum is shown. For an estimate the year is "2024, same source" and the figure is named an Atlas estimate.
  */
 export function declaredBase(w: WindowSum, base: number | string, fig: string, who: string, est = false): string {
-  if (w.n === 0) return `${base} as declared: ${who} has ${est ? 'no figure' : 'no quantity recorded'} for the 12 months of ${base} (${monthCount(0)}), so no sum is shown`;
-  return `${base} as declared ${fig}${w.n < 12 ? `, ${monthCount(w.n)}` : ''}`;
+  if (w.n === 0) return `${baseHead(base, est)}: ${who} has ${est ? 'no figure' : 'no quantity recorded'} for the 12 months of ${base} (${monthCount(0)}), so no sum is shown`;
+  return `${baseHead(base, est)}${est ? `: ${ESTIMATE}` : ''} ${fig}${w.n < 12 ? `, ${monthCount(w.n)}` : ''}`;
 }
 
 /**
  * The title of the change: both sums are of the months with a quantity recorded, and the counts when either is under twelve. `against` names the base
- * ("2024", "2024 as declared").
+ * ("2024", "2024, same source"). The change of two estimates is worked out on the sums before they are rounded to two significant digits.
  */
-export function changeTitle(last: WindowSum, base: WindowSum, against: string, who: string): string {
+export function changeTitle(last: WindowSum, base: WindowSum, against: string, who: string, est = false): string {
   const counts = last.n < 12 || base.n < 12 ? `; ${monthCount(last.n)} against ${monthCount(base.n)}` : '';
-  return `Atlas calc: the last 12 months against ${against}, both sums of the months with a quantity recorded in the monthly figures of ${who}${counts}`;
+  return `Atlas calc: the last 12 months against ${against}, both sums of the months with a quantity recorded in the monthly figures of ${who}${counts}${est ? '. Computed from the sums before they are rounded to two significant digits' : ''}`;
 }
 
 /** A run of consecutive months with no figure: the first and the last month and how many. */
@@ -355,13 +386,40 @@ export function nullGaps(values: (number | null)[], x: number[]): [number, numbe
   return out;
 }
 
+/** One reading as the table behind a monthly chart needs it: the reporter's name (given where the chart has several), whether its figures are estimates, its values and its own first and last month as positions in the file. */
+export interface NoteSeries {
+  who?: string;
+  est: boolean;
+  v: (number | null)[];
+  first: number;
+  last: number;
+}
+
+/**
+ * What the table behind a monthly chart says of each month (its Note column), for the `span` months that start `lead` months after the file's first: where
+ * a reporter has no figure in a month of its own window, the words of the block ("none recorded"; "no figure" for an estimate), and a month of an
+ * estimate that has a figure is named an Atlas estimate. A chart of several readings names the reporter before each note. A month outside a reporter's own
+ * window has no note.
+ */
+export function monthNotes(series: NoteSeries[], lead: number, span: number): (string | undefined)[] {
+  return Array.from({ length: span }, (_, i) => {
+    const at = lead + i;
+    const parts = series.flatMap((s) => {
+      if (at < s.first || at > s.last) return [];
+      const word = has(s.v[at]) ? (s.est ? ESTIMATE : '') : noneText(s.est);
+      return word ? [s.who ? `${declaredBy(s.who)}: ${word}` : word] : [];
+    });
+    return parts.length ? parts.join('; ') : undefined;
+  });
+}
+
 /**
  * The sentence of a series whose base-year sum lies outside the band of the comparison with the yearly flows (`x`: the declared sum over the raw CEPII
- * BACI sum of the pair; `xk`: that CEPII BACI sum, in thousand tonnes, `ref` as printed with its unit). The file carries both or neither. It claims no cause.
+ * BACI sum of the pair, printed with two decimals; `xk`: that CEPII BACI sum, in thousand tonnes, `ref` as printed with its unit). The file carries both or neither. It claims no cause.
  */
 export function xLine(base: number, reporter: string, x: number, estimate: boolean, ref: string): string {
   const who = estimate ? 'that the atlas estimates from the volume declared by' : 'declared by';
-  return `The ${base} figure ${who} ${reporter} is ${x} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.`;
+  return `The ${base} figure ${who} ${reporter} is ${x.toFixed(2)} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.`;
 }
 
 /**

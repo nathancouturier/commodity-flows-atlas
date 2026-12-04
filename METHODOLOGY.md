@@ -280,8 +280,10 @@ is called one where it is shown. The figures below are those of the build from C
 
 ### Latest months, as declared by the reporter
 
-The yearly flows end with a base year. For the lanes that end in a member state of the European Union, the importers' own monthly customs
-statistics give a second, fresher reading, shown beside the yearly flow on the lane page and on the commodity page.
+The yearly flows end with a base year. For the lanes that one of the reporters of the layer declares, that reporter's own monthly customs statistics give a
+second, fresher reading, shown beside the yearly flow on the lane page and on the commodity page. The reporters are the member states of the European Union
+and the Union as a bloc (their imports, from Eurostat's Comext), the United States (its imports and its exports, from the monthly files of the Census Bureau) and
+India (its imports, from UN Comtrade).
 
 - **What the layer is.** A reading by reporter, not a reconciled flow: each series is what one reporting country (a member state of the Union, or
   the Union as a bloc) declared as its imports from one country of origin, month by month. It is shown beside the yearly CEPII BACI figure and is
@@ -337,7 +339,17 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   page reads: a monthly file built for another year prints the last twelve months alone, with no base year and no change. A series whose pair lies outside the band of
   the comparison (see **The band and the exceptions**) is followed by one sentence that compares the base-year figure of the reporter with the CEPII BACI figure of the
   pair; for UN Comtrade's net weights that the publisher estimated, a line gives the share of the mass that was estimated, for the last twelve months and for the base
-  year. These figures are never added to, subtracted from or shown as a share of the yearly CEPII BACI figure of the lane, which the page prints as before; the
+  year. The cell of the base year is marked "same source": the sum of the same reporter. When the quantities of a reporter are a volume that the atlas converted to tonnes
+  (an estimate), each sum is printed to two significant digits and so is the change, which is computed from the sums before they are rounded, as the hover text of the
+  cell says. The ratio of the sentence of the comparison is printed with two decimals. Where the exports of the
+  United States of a group count goods of foreign origin shipped out again (see **Domestic and foreign exports**), one sentence under the figures of the reporter says that
+  the exports of those goods, which the Census Bureau records apart, are not counted here, and gives the year's totals of those goods and of the domestic exports, to all
+  destinations, in the unit of the page, each preceded by "an estimated" when the group's quantity is a converted volume; it is printed for the reporter that carries the field
+  (led by the reporter's name on a lane that two countries declare), and a reporter without the field has none. A figure in thousand tonnes is printed with one decimal, except that a figure under a twentieth of a thousand tonnes
+  is printed to two significant digits, so that no figure other than zero reads as zero. The chart has a table for assistive technology, described in the section on assistive technology. When a group has a monthly
+  file in the index and the file cannot be loaded, the place of the block holds the sentence "The latest months could not be loaded." in a status region that is in the page, empty, before the
+  file is asked for; a lane or a group with no monthly file prints nothing, and neither does an index that cannot be loaded.
+  These figures are never added to, subtracted from or shown as a share of the yearly CEPII BACI figure of the lane, which the page prints as before; the
   block's source line names the dataset, the latest month, the unit conversion and the date the dataset was accessed, and is followed by the disclaimer below.
 - **The commodity block.** On the page of a commodity whose customs groups have a monthly file, a table folded to its title, "Latest months, as
   declared", gives for each such group the largest partners of the bloc as its member states declared them: the origins that the file keeps for
@@ -357,6 +369,12 @@ statistics give a second, fresher reading, shown beside the yearly flow on the l
   than the reporter declares in all, and no total is printed. Under the table, the coverage line is an Atlas calc on the `cover` of the reporter:
   the share of the group's yearly tonnes in CEPII BACI whose importer is a member state and whose exporter is outside the Union, with the group's
   total in the unit of its page. It is printed even where that share is small, because the table speaks for no other pair, and the sentence says so.
+  The header of the base-year column reads "<year> as declared" for a reporter whose figures are the Census Bureau's mass or Comtrade's or Comext's net mass, and "<year>, same source" for one
+  whose quantities are a volume converted by the atlas (the words "as declared" are not used of an estimate, for the atlas computed the figure), the row's accessible text says "against <year>, same source" in the
+  same case, the change of such a row is printed to two significant digits, computed from the sums before they are rounded (the hover text says so), and the accessible name of the table ends with ", Atlas estimate". Under the table of the United
+  States' exports of a group that carries the totals `foreign` (described under **Domestic and foreign exports**), the sentence about the goods of foreign origin shipped out again is printed once, as
+  under a lane. When a group listed in the index has a file that cannot be loaded, the block holds "The latest months could not be loaded." in a status region of the page, and the other groups of the page are
+  printed as before.
   A page with several groups has one table for each, headed by the name of the group; the group of coal has the same table on the page of thermal
   coal and on that of metallurgical coal, under its own name. A bloc with more than one reporter has one chip for each. The block is closed when the
   page opens; nothing of it is remembered or put in the address, and it offers no download.
@@ -3850,7 +3868,8 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   own number format, and a "Note" column only when some year has a note. The notes are the strings of the chart's own hover list
   (a year estimated from the declared value or from a volume in the United States' export statistics, a year checked against a
   national statistic, a year with no figure, a year not shown because the declared value does not fit the tonnage) and "Atlas
-  estimate" for any other estimated year that has a figure. The table has no control, no download and no copy. The weekly
+  estimate" for any other estimated year that has a figure. The monthly chart of the "Latest months" block of a lane page carries the same hidden table: the first column is the month, there is one column for each declaration, so that a lane two countries declare has one for each reporter and none adds them, and a "Note" column
+  names, for a month in which a reporter's own window has no figure, "none recorded" (the words "no figure" for a reporter whose figures are an estimate), and calls a month of an estimate that has a figure "Atlas estimate"; with two declarations, each note is led by the reporter's name. A month outside the window of a reporter has no note. The table has no control, no download and no copy. The weekly
   charts of the passages and the ports and the price chart have no table: their equivalents are their CSV files, the calendar-year
   lines and the sums of the last 52 weeks, the statistics and the date lookup. *Atlas assumption*: a table of more than
   `MAX_TABLE_ROWS` rows, 160, is not an equivalent anyone navigates, and the guard refuses it; the test reads every lane file and
@@ -3930,7 +3949,7 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   focus back to the control that opened the page, the price explorer or the timeline: the element that held the focus when the panel
   opened, unless nothing held it, the body did, or it was part of the map and not a chokepoint marker (`useFocusReturn` of `web/src/App.tsx`,
   with the rule in `web/src/lib/focusOpeners.ts`). A panel opened from such a place has no opener: it does not inherit the one that an
-  earlier page left, and a panel that has closed keeps none. One Escape closes one layer: a Controls dropdown that holds the focus, then the series picker
+  earlier page left, and a panel that has closed keeps none. **A limit of the heading's focus.** The heading of a page that Enter or Space opened takes the focus only while the button that held the focus is still the focused element when the page arrives. A button that is part of the page that the new page replaces (a row of "Top exporters" of a commodity page, the name of a reporter or of a partner in a "Latest months" block) is removed with that page: the focus is then on the body, `keyboardActivated` reads it as a focus that has moved elsewhere, and the heading of the new page does not take it, so the next Tab starts from the top of the document. A button that stays (the share label of a country on the map) hands the focus to the heading. `web/src/lib/pageFocus.ts` holds the one rule that every page follows; it does not tell the two cases apart. One Escape closes one layer: a Controls dropdown that holds the focus, then the series picker
   or the Units window of the price explorer, the price board, the explorer, the page and the History timeline; the picker and the Units window leave the
   press to a Controls dropdown, the Search or the About window when the focus is in one of them (`holdsOwnEscape` of `web/src/lib/focusOpeners.ts`). The explorer takes its own press when it closes
   (it hears the key before the page's handler when it was open at load), so that an address with a page and an explorer closes one of them for each press; the Units window closes with the
@@ -3938,7 +3957,7 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
 - **Hidden text.** The texts that only assistive technology reads are: the summary of a chart, the table of an annual chart, the
   description of the map and of the chokepoint markers, the status line, and the words "against the <year> average" before a
   percentage of the monthly tables of the energy pages, "against <month year>" before the change of a petroleum stock (the
-  end of the year before), and "against <year> as declared" before the change of a row of the table of "Latest months, as
+  end of the year before), and "against <year> as declared" (for an estimate, "against <year>, same source") before the change of a row of the table of "Latest months, as
   declared" of a commodity page; the other hidden words of the pages (a unit after a value, the Search's and the
   Route finder's counts) were there before. The small line charts that sit in a row (the weekly transits of each passage in "All passages", and the trend line of a row in
   the ranked tables and the monthly tables) are decoration for assistive technology (`aria-hidden`): the row beside each is text
