@@ -868,13 +868,15 @@ are, since a message describes a change between two commits and the commits are 
 - 3,756 unit tests (2,874 at the fourteenth release) and 1,283 web tests (1,134 at the fourteenth release; 1,282 pass
   and 1 skipped), all passing without the raw downloads and with the variables a GitHub machine sets; the unit suite
   passes with the raw downloads too. Of the unit tests, 130 skip on the machine of the work without the raw downloads
-  and 19 with them; 134 skip in a fresh clone that holds the last commit alone, with the locked requirements alone, as
-  the checks of GitHub run: the four more are three tests that read the workflow files with a YAML reader, which the
-  requirements do not hold, and one that reads a commit of an earlier release. The script of the site stands at 695 kB
-  of its 700 kB (665 kB at the fourteenth release; the map library apart: 1,054 kB of 1,300), the styles at 183 kB of
-  220, the pages at 3,808 of 4,300 kB, the data at 39,102 of 42,400 kB. The block code is in two lazy chunks that load
-  when a lane or a commodity page opens; the smaller of the two, the shared logic, also loads with the About window,
-  which quotes one of its sentences.
+  and 19 with them; 134 skip there in a fresh clone that holds the last commit alone, with the locked requirements
+  alone: the four more are three tests that read the workflow files with a YAML reader, which the requirements do not
+  hold, and one that reads a commit of an earlier release. On a machine of GitHub 149 skip (the runs of the checks of 4
+  December 2026): the 15 more compare what the repository quotes of a publisher's page, or a cache, with the copy of the
+  page or of the answer that the machine of the work keeps outside the repository, and each skips where the copy is
+  absent. The script of the site stands at 695 kB of its 700 kB (665 kB at the fourteenth release; the map library
+  apart: 1,054 kB of 1,300), the styles at 183 kB of 220, the pages at 3,808 of 4,300 kB, the data at 39,102 of 42,400
+  kB. The block code is in two lazy chunks that load when a lane or a commodity page opens; the smaller of the two, the
+  shared logic, also loads with the About window, which quotes one of its sentences.
 - The validators of the data (data, freight and infrastructure), the data guard (the data of this release compared with
   the public data of 3 December 2026: 64 files differ, 54 of them new, the status files apart, which the guard does not
   compare) and the validator of the static pages pass as they are and with the variables a GitHub machine sets: 964 data
@@ -950,7 +952,22 @@ are, since a message describes a change between two commits and the commits are 
   run again on the corrected state, and are the ones counted in the first line of these checks.
 - The unpublished history was rewritten before the publication so that no commit holds the test fixture that was made of
   four real rows of an answer of UN Comtrade; the tree of the published commit is the tree that was checked.
-- **Published on [DATE] at [TIME] UTC** ([PUBLIC CHECKS]).
+- **Published on 4 December 2026 at 09:27 UTC** (commit `06baa11`; GitHub's checks and deployment green in 27 minutes).
+  The published commit differs from the state on which the browser checks above ran by this record, by the script of the
+  Guide's hand run, by the four test files that the rehearsal on a fresh clone and its checkers had corrected, and by
+  the two status files of the weekly price update of 4 December 2026, which GitHub's scheduled job had published at
+  07:00 UTC and which was merged before the push: built in the same way, the published commit gives the same 1,694 files
+  but for the time of the build, which one script holds, for the names of the script files that follow from it, and for
+  those two status files. The checks of GitHub were rehearsed on a fresh clone that holds the last commit alone, and
+  were then run on GitHub itself before the push, on a working branch that holds the same tree: green in 33 minutes of
+  the job's 60 (the Python unit suite in 27 minutes of its 45, the web tests in 5); in the run of the publication the
+  same checks took 26 minutes (the unit suite 21, the web tests 4). On the public site the four scripts pass (126
+  checks), and what only the public site can show was read with the script of the fourteenth release (52 checks) and
+  with the script of this release (153 checks). The first of the two failed one check on its first runs: it took a
+  passing state of the price explorer's loading for the settled one (the Units button is offered before the unit table
+  is read and, when the table is read before the series, disabled until the series is charted), on this release as on
+  the fourteenth, whose two components are unchanged; it now waits for the series, and passes. The list of released
+  route and lane ids was renewed from that commit (the same 168 generated routes and 3,792 main lanes of 71 groups).
 
 ## Fourteenth release (3 December 2026): what changed
 
