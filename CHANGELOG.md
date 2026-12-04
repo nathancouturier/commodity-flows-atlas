@@ -4,6 +4,33 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 16 (2026-12-04)
+
+### Corrected
+- The Data freshness tab calls the two customs sources that are read every month late from the 18th, a day later than
+  before: the 18th of the fourth month after its latest month for Eurostat, of the third for the US Census Bureau. The
+  monthly reading is set for the evening of the 15th, and GitHub has started scheduled jobs up to 24 hours 53 minutes
+  after their set times: with the 17th, a row could have said "A newer month should have been published by now." while
+  the month was still being read.
+- Rows with equal quantities keep one order, whatever machine builds the pages. In the main flows, in the ranked tables
+  of exporters and importers built from the customs data of CEPII BACI, and in the fine-metal totals, rows whose
+  quantities are exactly equal stand by the value that customs declare for them, the larger first, then by the country
+  codes. Rows that only print the same rounded figure keep the order of their unrounded quantities. The other ranked
+  tables are ranked without a declared value (those from USDA, the EIA, the USGS, FAOSTAT and the other sources that
+  are not customs data, the atlas's own estimates of consumption, and two kinds of customs tables: those of the member
+  states of the European Union and the tube exporters of the steel page): for equal figures they keep the order in
+  which they are read, as before. On the page of the platinum-group metals, the last of the twenty main flows had
+  changed on 4 December 2026 with the machine that built the page (three flows stand at 13 t, and two of them close
+  the list). The page keeps the twenty flows it shows since that day, and two pairs of equal flows change places: South
+  Africa to Hong Kong now stands before the United Kingdom to North Macedonia (33 t each), and Belgium to Germany
+  before Russia to Hong Kong (20 t each). Countries with equal figures change places far down the ranked tables of the
+  copper, silver, tin and urea pages, and the rank that fourteen country pages give for those figures moves by one or
+  two places. Lanes, port pairs and the pairs listed under a passage change places where their tonnages are equal. No
+  quantity and no value changes.
+- "What changed" in the About window no longer lists under "New data" a source that the atlas reads for the first time.
+  On 4 December 2026 it listed Eurostat and the US Census Bureau, though neither had published a new month. A source is
+  listed from the first change that follows its first reading; the entry of that day stays as it was written.
+
 ## Release 15 (2026-12-04)
 
 ### Added
