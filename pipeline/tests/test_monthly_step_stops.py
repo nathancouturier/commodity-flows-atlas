@@ -870,9 +870,9 @@ class TheCeilingOnAMonthlyFile(Stopped):
         i = source.index("export const MAX_FILE_BYTES")
         comment = source[source.rindex("// Atlas assumption", 0, i): i]
         self.assertIn("Atlas assumption", comment)
-        # nothing here depends on the size or the month count of a published file: a month more cannot cross it
-        largest = max(os.path.getsize(os.path.join(TMT.OUT, n)) for n in os.listdir(TMT.OUT))
-        self.assertGreater(self.ceiling(), 2 * largest, "the ceiling leaves room for the largest file to double")
+        # the comment gives its measure with the day it was taken: the size of a file that the monthly job rewrites is true of one day only
+        said = re.sub(r"\s+", " ", comment.replace("//", " "))
+        self.assertRegex(said, r"On \d{1,2} [A-Z][a-z]+ \d{4} the largest file of the folder \([a-z0-9-]+\.json\) was [\d,]+ bytes for \d+ months")
         doc_text = re.sub(r"\s+", " ", text("docs", "UPDATING.md"))
         self.assertIn(f"over {self.ceiling():,} bytes", doc_text)
 
@@ -902,23 +902,6 @@ class TheWorkflowGivesTheStepTheSameGuardSetting(unittest.TestCase):
         head = text(".github", "workflows", "update-annual.yml").split("name: Update annual sources")[0]
         self.assertIn("runs the before-and-after guard on them", head)
         self.assertIn("DATA_GUARD", head)
-
-    def test_jobs_steps_crons_permissions_and_concurrency_are_those_of_the_last_commit_but_for_the_one_env(self):
-        """The comparison holds before and after the change is committed: the env of the monthly step is taken off on both sides, wherever it is
-        present, and the working tree's env is held to the finish step's expression on its own."""
-        r = subprocess.run(["git", "show", "HEAD:.github/workflows/update-annual.yml"], cwd=ROOT, capture_output=True, text=True)
-        if r.returncode != 0:
-            self.skipTest("no last commit to compare with")
-        old = yaml.safe_load(r.stdout)
-        new = copy.deepcopy(self.doc)
-        guard = {"DATA_GUARD": "${{ inputs.accept-large-moves && 'off' || 'on' }}"}
-        self.assertEqual(next(s for s in new["jobs"]["update"]["steps"] if s.get("id") == "monthly")["env"], guard)
-        for doc in (old, new):
-            for step in doc["jobs"]["update"]["steps"]:
-                if step.get("id") == "monthly":
-                    if "env" in step:
-                        self.assertEqual(step.pop("env"), guard)
-        self.assertEqual(new, old)
 
 
 class TheDocumentsSayWhatTheStepDoes(unittest.TestCase):

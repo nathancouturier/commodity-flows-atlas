@@ -357,10 +357,10 @@ const MIN_FIGURES = 3;
 const DEC = 3; // decimals of every value of a monthly file: thousand tonnes to the tonne
 const SHARE_MIN = 0.005; // the smallest share of estimated weight that is written (e12, eb)
 export const FOREIGN_SHARE = 0.01; // FOREIGN_SHARE of pipeline/freight/build_lanes_monthly.py: the share of the Bureau's exports of the base year that its exports of foreign goods must reach for `foreign` to be written
-// Atlas assumption: the largest size of a monthly file, in bytes. When it was set, the largest file of the folder (crude-oil.json) was 27,625 bytes for 33 months, 837 bytes
-// a month if the whole file is divided by its months, which is more than a month adds (one figure to each series). At that rate the file stays under the
-// ceiling for more than twenty years; the ceiling is about nine times the file of that day. A file over it is a fault of the builder, and a file that large
-// would reach the size budget of the site's build at the next publication and stop every one after it.
+// Atlas assumption: the largest size of a monthly file, in bytes. On 4 December 2026 the largest file of the folder (crude-oil.json) was 27,784 bytes for 33
+// months, 842 bytes a month if the whole file is divided by its months, which is more than a month adds (one figure to each series). At that rate
+// the file stays under the ceiling for more than twenty years; the ceiling was about nine times the file of that day. A file over it is a fault of the
+// builder, and a file that large would reach the size budget of the site's build at the next publication and stop every one after it.
 export const MAX_FILE_BYTES = 250000;
 
 /** Whether a series has a figure for each of the twelve months of the file's base year (`from` is the first month of v). */
