@@ -12,15 +12,17 @@ reach with the cadence the atlas expects. It uses the same rules as the "Data fr
   monthly data (Pink Sheet, and the BLS, Dallas Fed and New York Fed freight indicators)
                                      month M is late once month M+1 should have been published: the 15th of M+2
   monthly data read once a month a month late (kinds month-lag3 and month-lag4)
-                                     late from 00:00 UTC of the 16th of M+3 (month-lag3), or of M+4 (month-lag4: Eurostat's Comext,
+                                     late from 00:00 UTC of the 17th of M+3 (month-lag3), or of M+4 (month-lag4: Eurostat's Comext,
                                      which publishes a month about 46 days after it ends, so that the run of the 15th reads it from the
-                                     15th of M+2 or of M+3). The job that reads them is scheduled for 22:17 UTC on the 15th, so the
-                                     source is on time through that whole day. The weekly check (check-staleness.yml, Mondays at 13:37
-                                     UTC) that falls on the 16th comes 15 hours 20 minutes after the scheduled start; if GitHub had
-                                     started the job later than that (docs/UPDATING.md records delays of hours), the check would call
-                                     the source late before it was read, open "Data stale: <source>", and close it at the next weekly
-                                     check that finds it read. The kind `month`, read every week, is late from 00:00 UTC of the 15th of
-                                     M+2. One table of cases, in
+                                     15th of M+2 or of M+3). The job that reads them is scheduled for 22:17 UTC on the 15th, and the new
+                                     month is on the site only after the job's commit and the publication that follows it, so the source is
+                                     on time through the 15th and the 16th (READ_MARGIN_DAYS, an Atlas assumption: two days from 00:00 UTC
+                                     of the 15th). The 17th at 00:00 UTC is 25 hours 43 minutes after the scheduled start of the job. The
+                                     weekly check (check-staleness.yml, Mondays at 13:37 UTC) on a Monday that is the 15th or the 16th does
+                                     not call the source late; on a Monday that is the 17th, 39 hours 20 minutes after the scheduled start,
+                                     it does if the job has not committed by then, opens "Data stale: <source>", and closes it at the next
+                                     weekly check that finds the source read. The kind `month`, read every week, is late from 00:00 UTC of
+                                     the 15th of M+2. One table of cases, in
                                      pipeline/tests/fixtures/month_lag_cases.json, is read by this module's test and by the test of
                                      web/src/lib/status.ts, so that the two never disagree.
   USGS MCS edition Y                 late after 31 March of Y+1 (the edition comes out at the end of January)
@@ -47,9 +49,13 @@ MONTHLY = 64
 DAY_LAG = 21
 # the months after the latest one, up to the 15th, that a monthly series may wait before it is late (mirrored by MONTH_LAG in web/src/lib/status.ts)
 MONTH_LAG = {"month": 2, "month-lag3": 3, "month-lag4": 4}
-# the kinds of the sources that the job reads on the evening of the 15th (update-annual.yml, 22:17 UTC): on time through that day, late from the 16th, 00:00 UTC
-# (mirrored by READ_ON_THE_15TH in web/src/lib/status.ts)
+# the kinds of the sources that the job reads on the evening of the 15th (update-annual.yml, 22:17 UTC): on time through the 15th and the 16th, late from the
+# 17th, 00:00 UTC (mirrored by READ_ON_THE_15TH in web/src/lib/status.ts)
 READ_ON_THE_15TH = ("month-lag3", "month-lag4")
+# Atlas assumption: the days, from 00:00 UTC of the 15th, that the job has to read a source of those kinds and republish the site (the job may start hours
+# late, and the new month is on the site after its commit and the publication that follows). Two days make 00:00 UTC of the 17th the first moment of the
+# lateness; mirrored by READ_MARGIN_DAYS in web/src/lib/status.ts
+READ_MARGIN_DAYS = 2
 # source -> (kind of its data_to, days without a successful check before it is stale)
 TRACKED = {
     "eia-spot": ("day", WEEKLY),
@@ -113,7 +119,7 @@ def reason(source, entry, now):
         y, mo = int(m.group(1)), int(m.group(2)) + MONTH_LAG[kind]
         y, mo = y + (mo - 1) // 12, (mo - 1) % 12 + 1
         due = datetime(y, mo, 15, tzinfo=timezone.utc)
-        late = now >= due + timedelta(days=1) if kind in READ_ON_THE_15TH else now > due
+        late = now >= due + timedelta(days=READ_MARGIN_DAYS) if kind in READ_ON_THE_15TH else now > due
         if late:
             what = "published" if kind == "month" else "read"
             return f"the latest month is {to}; the month after it should have been {what} by the 15th of {y}-{mo:02d}"
