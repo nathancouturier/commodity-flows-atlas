@@ -375,6 +375,25 @@ class TheStepStoppedAsAnException(Stopped):
         self.assertIn("exit 3: boom", res["build_message"])
         self.assert_as_before(before)
 
+    def test_a_temporary_file_of_a_killed_run_is_not_one_of_the_monthly_files_and_is_gone_after_a_failed_build(self):
+        """snapshot_monthly leaves out a name that ends in .tmp, so that the put-back after a failed build removes such a file instead of keeping it: a file
+        `<group>.json.tmp` planted in the folder of the monthly files is not in the folder afterwards, and every .json file has the bytes it had."""
+        leftover = os.path.join(self.paths.out, "crude-oil.json.tmp")
+        with open(leftover, "w", encoding="utf-8") as f:
+            f.write('{"half": ')
+        files, _ = U.snapshot_monthly(self.paths)
+        self.assertNotIn("crude-oil.json.tmp", files)
+        self.assertIn("crude-oil.json", files)
+        names = sorted(n for n in os.listdir(self.paths.out) if n.endswith(".json"))
+        before = {n: bytes_of(os.path.join(self.paths.out, n)) for n in names}
+        bad = [("builder", [sys.executable, "-c", "import sys; sys.exit(3)"])]
+        res, _ = self.step(self.answers(extra=1), cmds=bad)
+        self.assertFalse(res["built"])
+        self.assertIn("exit 3", res["build_message"])
+        self.assertFalse(os.path.exists(leftover), "the temporary file of the killed run is removed with the build that was put back")
+        self.assertEqual(sorted(os.listdir(self.paths.out)), names)
+        self.assertEqual([n for n in names if bytes_of(os.path.join(self.paths.out, n)) != before[n]], [], "every .json file has the bytes it had")
+
 
 @NODE
 class TheStepStoppedAsAProcess(Stopped):
@@ -847,6 +866,37 @@ class TheCeilingOnAMonthlyFile(Stopped):
         self.assertEqual(r.returncode, 1)
         self.assertEqual(r.stderr.strip().splitlines()[0], f"freight/lanes-monthly/crude-oil.json: {size} bytes is over the ceiling of {limit} bytes for a monthly file")
 
+    def test_the_ceiling_is_in_bytes_a_file_with_fewer_characters_than_the_ceiling_and_more_bytes_is_refused(self):
+        """The `label` of a monthly file is a free text (no check reads it), so it carries the padding and the ceiling is the only error: a character of
+        three bytes makes the file longer in bytes than in characters. The same count of one-byte characters is accepted."""
+        limit = self.ceiling()
+        path = os.path.join(self.paths.out, "crude-oil.json")
+
+        def padded(char, n):
+            doc = load(path)
+            doc["label"] = "x" + char * n
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(doc, f, ensure_ascii=False)
+            with open(path, "rb") as f:
+                raw = f.read()
+            return len(raw), len(raw.decode("utf-8"))
+
+        size0, _ = padded("x", 0)
+        self.assertLess(size0, limit - 10)
+        n = (limit - size0) // 2 + 1
+        size, chars = padded("€", n)  # the euro sign: one character, three bytes
+        self.assertLess(chars, limit, "the number of characters is under the ceiling")
+        self.assertGreater(size, limit, "the number of bytes is over it")
+        r = subprocess.run(["node", self.paths.validator, self.paths.data], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        errors = [ln for ln in r.stderr.splitlines() if ln.startswith("freight/lanes-monthly/")]
+        self.assertEqual(errors, [f"freight/lanes-monthly/crude-oil.json: {size} bytes is over the ceiling of {limit} bytes for a monthly file"])
+        # the same number of characters, one byte each: under the ceiling in bytes too, and the file passes
+        size, chars = padded("x", n)
+        self.assertLess(size, limit)
+        r = subprocess.run(["node", self.paths.validator, self.paths.data], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr[:500])
+
     def test_a_file_of_exactly_the_ceiling_passes(self):
         limit = self.ceiling()
         path = os.path.join(self.paths.out, "crude-oil.json")
@@ -951,7 +1001,50 @@ class TheDocumentsSayWhatTheStepDoes(unittest.TestCase):
         self.assertIn("the monthly customs step runs it on its own folder", self.guard)
 
     def test_the_checks_of_the_monthly_files_name_the_ceiling(self):
-        self.assertIn("over 250,000 bytes", self.section + " " + self.guard + " " + re.sub(r"\s+", " ", text("docs", "UPDATING.md")))
+        """The number is read where it is defined: the day a person raises the ceiling, the sentence of the document must follow."""
+        found = re.findall(r"^export const MAX_FILE_BYTES = (\d+);$", text("web", "scripts", "validate-freight.mjs"), re.M)
+        self.assertEqual(len(found), 1, "the ceiling of a monthly file is defined once, as a plain number, in the validator")
+        self.assertIn(f"refuses a file of the folder over {int(found[0]):,} bytes (`MAX_FILE_BYTES`", self.section)
+
+    def test_the_build_paragraph_says_the_day_a_file_reaches_the_ceiling_and_what_a_person_does(self):
+        s = self.section
+        i = s.index("**The build.**")
+        paragraph = s[i: s.index("**When `build-customs-monthly` fails.**", i)]
+        for words in ("The day a file reaches that size the validator refuses it", "the step puts its build back and records the failure of `build-customs-monthly`",
+                      "with the readings of the two sources set aside", "at every run until the file is under the ceiling again",
+                      "a fault of the build is likelier than growth", "raises `MAX_FILE_BYTES`", "commits the new ceiling and starts the job by hand"):
+            self.assertIn(words, paragraph)
+        self.assertNotIn("ninth", paragraph)
+        # no figure is typed in the paragraph: the size and its day are written where the ceiling is defined
+        self.assertIn("with the size of the largest file on the day it was measured", paragraph)
+        source = text("web", "scripts", "validate-freight.mjs")
+        i = source.index("export const MAX_FILE_BYTES")
+        ceiling = int(re.match(r"export const MAX_FILE_BYTES = (\d+);", source[i:]).group(1))
+        self.assertEqual(set(re.findall(r"[\d,]+(?= bytes)", paragraph)), {f"{ceiling:,}"})
+        said = re.sub(r"\s+", " ", source[source.rindex("// Atlas assumption", 0, i): i].replace("//", " "))
+        self.assertRegex(said, r"On \d{1,2} [A-Z][a-z]+ \d{4} the largest file of the folder \([a-z0-9-]+\.json\) was [\d,]+ bytes")
+
+    def test_the_base_year_paragraph_says_nothing_is_committed_before_the_last_step_and_that_the_job_never_makes_that_state(self):
+        s = self.section
+        i = s.index("**When the base year moves.**")
+        block = s[i:]
+        j = block.index("Nothing is committed before step 5.")
+        paragraph = block[j: block.index("A group that the new base year puts outside the band", j)]
+        for words in ("Between steps 1 and 3 the monthly files lack the groups that only the Census Bureau's files speak for",
+                      "the tests that hold the United States' series fail on that tree", "the checks would refuse the site",
+                      "The scheduled job never makes that state", "it only checks CEPII BACI", "`update_annual.py --baci-check-only`", "a base year moves by hand"):
+            self.assertIn(words, paragraph)
+        self.assertIsNone(re.search(r"\d+ (tests|test files|files)", paragraph), "the sentence names no count")
+        self.assertIn("5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`", block[:j], "step 5 is the one that rebuilds and commits")
+
+    def test_the_guard_section_says_what_the_guard_does_with_the_field_foreign_and_how_a_person_accepts_the_move(self):
+        g = self.guard
+        i = g.index("The guard stops a monthly build in which the `foreign` of a reporter")
+        paragraph = g[i: g.index("The guard also reads one hand-typed file", i)]
+        for words in ("is gone while the base year and the base-year sums are unchanged", "It can be right to lose it", "`FOREIGN_SHARE`",
+                      "under the share that the builder asks for", "A person who has checked the file accepts the move by starting the job by hand with \"accept large moves\""):
+            self.assertIn(words, paragraph)
+        self.assertRegex(text("pipeline", "freight", "build_lanes_monthly.py"), r"(?m)^FOREIGN_SHARE = ")
 
 
 if __name__ == "__main__":

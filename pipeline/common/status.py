@@ -6,9 +6,11 @@ Update-status bookkeeping for the scheduled data jobs.
 Writes ``data/_status/updates.json`` (one entry per source) and appends one line per run to
 ``data/_status/log.jsonl`` (the last 500 lines are kept). Per source:
 
-    last_attempt, last_success (UTC ISO times), consecutive_failures, last_error (short),
-    records (rows / observations), data_to (latest date or period covered), state (free-form dict
-    for the scripts, e.g. a file hash or the BACI version).
+    last_attempt, last_success (UTC ISO times), consecutive_failures, last_error (the raw text of the
+    last failed run, 300 characters at most: for the issue "Data update failing: <source>" and for the person
+    who maintains the atlas, so it names scripts and files on purpose; the site never copies it, and the test
+    of the published texts does not read it), records (rows / observations), data_to (latest date or period
+    covered), state (free-form dict for the scripts, e.g. a file hash or the BACI version).
 
 The site may show "data as of" from this file. Files are written atomically.
 
@@ -122,7 +124,10 @@ def record_success(source, records=None, data_to=None, note="updated", state=Non
 
 def record_failure(source, error, previous=None):
     """Record a failed run: increments consecutive_failures, keeps the previous good counts. ``previous`` is an entry
-    of ``get()`` taken before a run whose new data had to be taken back: its state and counts are the ones kept."""
+    of ``get()`` taken before a run whose new data had to be taken back: its state and counts are the ones kept.
+    ``error`` is kept as ``last_error``, on one line and cut to ERROR_CHARS: the raw text of the failure (an exception, the first
+    line of a checker's errors), for the issue and the person who maintains the atlas. It is never copied by the site, and the
+    rule that no published text names a repository path or a code name does not read this field."""
     cur = get(source)
     old = cur if previous is None else previous
     msg = " ".join(str(error).split())[:ERROR_CHARS]

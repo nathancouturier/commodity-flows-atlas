@@ -135,32 +135,75 @@ class Labels(unittest.TestCase):
 CODE_WORDS = re.compile(r"data/|pipeline/|\.json\b|\.py\b|\.csv|\.gz\b|vessel_rules|METHODOLOGY\.md|README\.md|\b[a-z]+_[a-z_]+\(\)")
 
 
+STATUS_FILE = os.path.join("_status", "updates.json")
+
+
+def published_text_problems(data_dir):
+    """[(file, place, word)] for every string of every .json and .geojson file under ``data_dir`` that holds a repository path or a code name.
+
+    Three kinds of string are not read: a link (a `url` or `src` key, or a text that starts with http), the `access` and `use` of the source registry
+    (they are for DATA_SOURCES.md and the site does not print them), and `last_error` of an entry of `sources` in `_status/updates.json`: that key, in that
+    file, at that place only. `last_error` is the raw error of a failed run (an exception's text, the first line of a checker's errors) and keeps the names
+    of the scripts and the paths of the files on purpose, for the person who reads the issue "Data update failing: <source>" and maintains the atlas. The
+    site never reads it (the test that no file of web/src or of the scripts of web/scripts names it is below), so a visitor never meets it. Every other
+    string of the status file, the `state` of an entry included, is read like any other text."""
+    bad = []
+    for p in sorted(glob.glob(os.path.join(data_dir, "**", "*.json"), recursive=True) + glob.glob(os.path.join(data_dir, "**", "*.geojson"), recursive=True)):
+        registry = p.endswith("sources.json")
+        status_file = os.path.relpath(p, data_dir) == STATUS_FILE
+
+        def walk(o, path, keys):
+            if isinstance(o, str):
+                key = path.rsplit("/", 1)[-1]
+                if key in ("url", "src") or o.startswith("http") or (registry and key in ("access", "use")):
+                    return
+                if status_file and len(keys) == 3 and keys[0] == "sources" and keys[2] == "last_error" and all(isinstance(k, str) for k in keys):
+                    return
+                text = re.sub(r"https?://\S+", "", o)  # a link inside a sentence is a link, not a repository path
+                if CODE_WORDS.search(text):
+                    bad.append((os.path.relpath(p, data_dir), path[-40:], CODE_WORDS.search(text).group(0)))
+            elif isinstance(o, dict):
+                for k, v in o.items():
+                    walk(v, f"{path}/{k}", keys + (k,))
+            elif isinstance(o, list):
+                for i, v in enumerate(o):
+                    walk(v, f"{path}/{i}", keys + (i,))
+
+        walk(load_path(p), "", ())
+    return bad
+
+
 class NoRepositoryInTheTexts(unittest.TestCase):
-    """GR2.11: no repository path or code name in a text of the published data (a url is a link, not a text; the
-    `access` and `use` of the registry are for DATA_SOURCES.md and are not printed by the site)."""
+    """No repository path or code name in a text of the published data that a visitor can read. A url is a link, not a text; the `access` and `use` of the
+    registry are for DATA_SOURCES.md and are not printed by the site; the raw `last_error` of a failed run is for the maintainer and is never shown (see
+    `published_text_problems`)."""
 
     def test_published_texts(self):
-        bad = []
-        for p in sorted(glob.glob(os.path.join(DATA, "**", "*.json"), recursive=True) + glob.glob(os.path.join(DATA, "**", "*.geojson"), recursive=True)):
-            registry = p.endswith("sources.json")
+        self.assertEqual(published_text_problems(DATA)[:10], [])
 
-            def walk(o, path):
-                if isinstance(o, str):
-                    key = path.rsplit("/", 1)[-1]
-                    if key in ("url", "src") or o.startswith("http") or (registry and key in ("access", "use")):
-                        return
-                    text = re.sub(r"https?://\S+", "", o)  # a link inside a sentence is a link, not a repository path
-                    if CODE_WORDS.search(text):
-                        bad.append((os.path.relpath(p, DATA), path[-40:], CODE_WORDS.search(text).group(0)))
-                elif isinstance(o, dict):
-                    for k, v in o.items():
-                        walk(v, f"{path}/{k}")
-                elif isinstance(o, list):
-                    for i, v in enumerate(o):
-                        walk(v, f"{path}/{i}")
-
-            walk(load_path(p), "")
-        self.assertEqual(bad[:10], [])
+    def test_the_site_never_reads_last_error(self):
+        """The rule above does not read `last_error` of the status file because nothing that a visitor sees copies it. This holds that: no file of web/src, no
+        script of web/scripts that is not a test (*.test.mjs), neither web/index.html nor a file of web/public (the data folder, which is linked there, apart)
+        names the key. A page or a script that shows the raw error must first have the failure texts written in plain words (no script name, no path),
+        because the rule would then have to read that field again."""
+        web = os.path.join(ROOT, "web")
+        paths = [os.path.join(web, "index.html")]
+        for sub in ("src", "scripts", "public"):
+            for base, dirs, files in os.walk(os.path.join(web, sub)):
+                # web/public/data is the data folder itself: its status file holds the key, and the rule above is what reads the data
+                dirs[:] = [d for d in dirs if d != "node_modules" and not (sub == "public" and base == os.path.join(web, sub) and d == "data")]
+                paths += [os.path.join(base, name) for name in files if not (sub == "scripts" and name.endswith(".test.mjs"))]
+        found = []
+        for path in paths:
+            try:
+                with open(path, encoding="utf-8") as f:
+                    if "last_error" in f.read():
+                        found.append(os.path.relpath(path, ROOT))
+            except (OSError, UnicodeDecodeError):
+                continue  # a binary file (an image, a font) holds no source text
+        self.assertEqual(found, [], "the raw error of a failed run, `last_error`, is not read by the site; the rule on the published texts leaves it out for that reason. "
+                                    "Writing plain failure texts (no script name, no path) must come before web/index.html or any file under web/src, web/scripts "
+                                    "or web/public reads it.")
 
     def test_the_atlas_source_label_is_plain(self):
         atlas = next(s for s in load("sources.json") if s["id"] == "atlas")

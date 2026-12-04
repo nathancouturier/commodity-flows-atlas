@@ -1168,10 +1168,15 @@ class MonthLagCases(unittest.TestCase):
     def test_the_cases_that_decide_the_lag_of_eurostat_are_in_the_table(self):
         has = lambda kind, latest, judged, stale: any(c["kind"] == kind and c["latest"] == latest and c["judged"] == judged and c["stale"] == stale for c in self.CASES)  # noqa: E731
         self.assertTrue(has("month-lag4", "2026-09", "2026-12-16", False))
-        self.assertTrue(has("month-lag4", "2026-09", "2027-01-16", True))
+        self.assertTrue(has("month-lag4", "2026-09", "2027-01-16", False))
+        self.assertTrue(has("month-lag4", "2026-09", "2027-01-17", True))
         self.assertTrue(has("month-lag4", "2026-10", "2027-01-18", False))
         self.assertTrue(has("month-lag3", "2026-10", "2026-12-16", False))
-        self.assertTrue(has("month-lag3", "2026-10", "2027-01-16", True))
+        self.assertTrue(has("month-lag3", "2026-10", "2027-01-16", False))
+        self.assertTrue(has("month-lag3", "2026-10", "2027-01-17", True))
+        # the lag of four months, not three, keeps this one fresh for Eurostat
+        self.assertTrue(has("month-lag3", "2026-09", "2026-12-17", True))
+        self.assertTrue(has("month-lag4", "2026-09", "2026-12-17", False))
 
     def test_eurostat_is_judged_by_the_fourth_month_and_the_other_monthly_sources_by_the_second(self):
         self.assertEqual(S.TRACKED["customs-comext"][0], "month-lag4")

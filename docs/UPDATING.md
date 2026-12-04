@@ -50,7 +50,8 @@ the registry no longer holds.
 
 Every risky step is `continue-on-error`, so a data job always ends green. A failure is recorded in
 `data/_status/updates.json` (per source: last attempt, last success, consecutive failures, last error) and turns into
-an issue with the label `data-update` when it repeats:
+an issue with the label `data-update` when it repeats. The last error is the raw message of the run, for the person who reads the issue: it names scripts
+and files on purpose, the site never copies it, and the test that no published text names a repository path or a code name does not read it:
 
 | What | Recorded as | Issue |
 |---|---|---|
@@ -118,6 +119,11 @@ setting of "accept large moves", and sets its reading aside when the guard refus
 **A real move that the guard refused.** A price can move further than it ever has (a first shock of its kind), and a
 rebuild can drop rows on purpose. After checking the change by hand, run the workflow by hand with "accept large
 moves" ticked: the guard then reports the changes without refusing them.
+
+The guard stops a monthly build in which the `foreign` of a reporter (the totals of the Bureau's exports of goods of foreign origin and of domestic exports of the base
+year, on the United States' exports) is gone while the base year and the base-year sums are unchanged. It can be right to lose it: the Bureau's file of December read
+again can hold exports of foreign goods under the share that the builder asks for (`FOREIGN_SHARE`, in `pipeline/freight/build_lanes_monthly.py`), and the field is then
+not written. A person who has checked the file accepts the move by starting the job by hand with "accept large moves".
 
 The guard also reads one hand-typed file, for the coverage matrix: when `data/coverage.json` changed, a page that lost a
 block that `pipeline/commodities/coverage_floor.json` lists is refused, by name ("page lithium lost the block price").
@@ -882,8 +888,11 @@ green, and "Data update failing: customs-comext" opens after two failed runs in 
 **The build.** When the cache changed, or when the last build failed, the step copies `data/freight/lanes-monthly` and
 `pipeline/cache/monthly_trade_checks.json` aside, runs `build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs`, then `node web/scripts/guard-data.mjs data/freight/lanes-monthly` (the step runs the
 before-and-after guard on its own files before the finish action does, with the `DATA_GUARD` setting that the finish step has); if any of them fails it puts the copies back, one file at a time, each through a temporary file and a replacement, and records the failure
-of `build-customs-monthly` (an issue at once, as for every build step). `validate-freight.mjs` refuses a file of the folder over 250,000 bytes (the
-largest, `crude-oil.json`, is about a ninth of that: the number is an assumption of the Atlas, written where it is defined). It also puts back the four
+of `build-customs-monthly` (an issue at once, as for every build step). `validate-freight.mjs` refuses a file of the folder over 250,000 bytes
+(`MAX_FILE_BYTES`: the number is an assumption of the Atlas, written where it is defined, with the size of the largest file on the day it was measured). The day a file reaches that size the validator refuses it, the step puts its build back and records the failure of
+`build-customs-monthly`, with the readings of the two sources set aside, and it does so at every run until the file is under the ceiling again. A person looks first
+at why the file grew: a file gains one month of values at a run, so a fault of the build is likelier than growth. If the growth is real, the person raises
+`MAX_FILE_BYTES` in `web/scripts/validate-freight.mjs`, with the size beside it, commits the new ceiling and starts the job by hand. The step also puts back the four
 files of the two caches (`monthly_comext.csv.gz` and its meta, `monthly_census.csv.gz` and its meta), each to the bytes it had before the step wrote
 it, so that the tree after a failed build is the tree before the step and the rebuild check passes on it; the finish action commits nothing but the
 status files. The two sources are recorded as ones that answered (`last_success` is the day of the run, no failure is counted for them, so no issue
@@ -962,6 +971,10 @@ enter or leave a scope at the same time (see "the cache of the monthly reading" 
    `test_a_rebuild_for_a_new_base_year_of_the_lane_files_passes_the_guard` holds that the guard lets `base` move; `validate-freight.mjs` fails a commit whose monthly files
    keep the old `base`.
 
+Nothing is committed before step 5. Between steps 1 and 3 the monthly files lack the groups that only the Census Bureau's files speak for, so the tests that hold the
+United States' series fail on that tree and the checks would refuse the site. The scheduled job never makes that state: it only checks CEPII BACI
+(`update_annual.py --baci-check-only`), and a base year moves by hand.
+
 A group that the new base year puts outside the band of the comparison with the yearly flows is not a failure: see "The band and the groups outside it" above.
 
 **What the pages show when a month is revised or missing.** A revised month replaces the earlier figure with no trace (the guard does not refuse a revised value). A month with no
@@ -971,14 +984,19 @@ count under it in that table (a volume that the atlas converts says "no figure" 
 the months after its end are months with no figure; the validator accepts a series shorter than the window of its reporter and refuses one that is longer.
 
 **When the source is late.** `pipeline/common/staleness.py` and `web/src/lib/status.ts` date the source by the kind `month-lag4`: the row is
-late from 00:00 UTC of the 16th of the fourth month after the latest month, one month later than the other monthly series (`month`, for series that
+late from 00:00 UTC of the 17th of the fourth month after the latest month, one month later than the other monthly series (`month`, for series that
 are read every week: late from the 15th of the second month). Eurostat publishes a month's figures well after the month ends and the job reads on the 15th,
-so month M is on the site from the run of the 15th of M+2 or of M+3. The job is scheduled for 22:17 UTC on the 15th, so the source is on time through the whole
-of that day: the weekly check (Mondays at 13:37 UTC) on a Monday that is the 15th comes before the reading and must not call the source late. A check on the
-16th comes 15 hours 20 minutes after the scheduled start of the job; if GitHub started the job later than that (this document records delays of hours, for the weekly
-jobs too), the check would call the source late before it was read, "Data stale: <source>" would open, and it would close at the next weekly check that finds the
-source read. A second kind, `month-lag3`, exists for a source that is read a month sooner (the Census Bureau's files) and is late from the 16th as well.
-One table of cases, `pipeline/tests/fixtures/month_lag_cases.json`, which holds the 15th itself and the Mondays that are the 15th, is read by `test_update_jobs.py` for the
+so month M is on the site from the run of the 15th of M+2 or of M+3. The job is scheduled for 22:17 UTC on the 15th, and the new month is on the site only
+after the job's commit and the publication that follows it, so the source is on time through the 15th and the 16th: `READ_MARGIN_DAYS`, an Atlas assumption
+defined in both files, is the two days from 00:00 UTC of the 15th that the job has to read the source and republish the site. The weekly check (Mondays at 13:37 UTC)
+on a Monday that is the 15th comes before the reading and must not call the source late; on a Monday that is the 16th it comes 15 hours 20 minutes after the
+scheduled start of the job, and does not call it late either. The 17th at 00:00 UTC is 25 hours 43 minutes after the scheduled start of the job, and a check on a
+Monday that is the 17th comes 39 hours 20 minutes after the scheduled start of the job: if the job has not committed by then, the check would call the source late, "Data stale: <source>"
+would open, and it would close at the next weekly check that finds the source read. If the job started so late that the site is republished after 00:00 UTC of the
+17th, the row of the table would say "A newer month should have been published by now." from that moment until the publication that follows the job's commit, and would
+then show the month that was read. That needs a start more than 20 hours 58 minutes late even if the job ran to its limit of 285 minutes; this document records delays
+of hours, for the weekly jobs too, not of a day. A second kind, `month-lag3`, exists for a source that is read a month sooner (the Census Bureau's files) and is late from the 17th as well.
+One table of cases, `pipeline/tests/fixtures/month_lag_cases.json`, which holds the 15th, the 16th and the 17th for each kind and the Mondays that are the 15th, the 16th and the 17th, is read by `test_update_jobs.py` for the
 first file and by `status-freshness.test.mjs` for the second, so that the two never disagree.
 
 **What a refusal by the checks of the finish action costs.** `validate-data.mjs` and `guard-data.mjs` run after the step, in the finish action.
@@ -1043,7 +1061,7 @@ with no new workflow and no new cron line.
   with room to spare at the speed of the first load, which is not known for a runner: the first run by hand shows it in the log.
 - **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
   about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow. `customs-census` is recorded for the step (a success when no file was
-  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 16th of the third month
+  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 17th of the third month
   after its latest month. `--dry-run` prints its plan. The finish action's `sources` and `steps` lists name it; `build-customs-monthly` rebuilds the files when either cache changed.
   On a runner the downloads take as long as the runner's link makes them: the first run by hand ("Run workflow") shows it in the log.
 
