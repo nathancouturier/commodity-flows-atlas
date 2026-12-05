@@ -294,6 +294,49 @@ def cname(iso):
     return COUNTRY_NAME.get(iso, iso)
 
 
+# Proved reserves of crude oil and natural gas: the EIA file has none, so the two tables are read from pipeline/cache/reserves_oil_gas.json
+# (read_reserves.py: one column of Wikipedia's list for each, with the year the page gives). The builder reads that cache and nothing else.
+RESERVES_CACHE = os.path.join(CACHE, "reserves_oil_gas.json")
+RESERVES_KIND = {"crude-oil": "oil", "natural-gas": "gas"}
+# Countries that a reserves table leaves out although the cache holds them, with the reason: Canada's figure in the OPEC column leaves out
+# oil sands (the page's own note on the column, which read_reserves.py refuses the page without), so it would colour Canada as a small holder.
+LEFT_OUT = {"crude-oil": {"CAN": "the column leaves out oil sands"}}
+
+
+def reserves_table(cid, path=RESERVES_CACHE):
+    """The `reserves` Ranked table of a crude oil or natural gas page, computed from the cache and LEFT_OUT; None, with a warning, when the cache
+    is missing, unparsable or lacks the page's table (the page is then built without one)."""
+    kind = RESERVES_KIND[cid]
+    try:
+        with open(path, encoding="utf-8") as f:
+            t = json.load(f)[kind]
+        rows = [(r["c"], r["v"]) for r in t["rows"] if r["c"] not in LEFT_OUT.get(cid, {})]
+        y, s, u = t["y"], t["s"], t["u"]
+        if kind == "oil":
+            # the year is the data year of the edition the column cites, which the cache infers; the table says so
+            world = t["world"]
+            n = (f"Proved reserves of crude oil, billion barrels, as the OPEC column of Wikipedia's list gives them (the unit is a change of prefix from "
+                 f"millions of barrels, not an Atlas conversion). The year is that of the {y + 1} edition's data, inferred. "
+                 "Canada is not shown: the OPEC column leaves out oil sands.")
+        else:
+            world = total_of(rows)  # the page's world line is of another year: the sum of the rows listed is the table's total
+            n = (f"Proved reserves of natural gas, billion cubic metres, as the column headed {y} of Wikipedia's list gives them; "
+                 "the world total is the sum of the rows listed, not a published total")
+        return ranked(rows, y, s, u, world=world, n=n)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        warn(f"{cid}: no reserves table, the cache {os.path.basename(path)} cannot be read ({type(e).__name__}: {e})")
+        return None
+
+
+def reserves_note(cid, table):
+    """The note of the page on where its reserves come from: the EIA file has none, and the table, when the page has one, is Wikipedia's list."""
+    base = "The EIA international data the atlas uses have no proved-reserves series"
+    if table is None:
+        return base + "."
+    what = "Wikipedia's list of OPEC's figures" if RESERVES_KIND[cid] == "oil" else "the EIA column of Wikipedia's list"
+    return f"{base}; the reserves table is {what} (the source line links the revision read)."
+
+
 def rice_adjust(psd, baci):
     """Paddy (HS 1006.10) is traded in the husk; the USDA tables of the rice page are milled basis. Each
     pair's paddy tonnage is converted with the USDA PSD milling rate of the exporter (world average where
@@ -1848,6 +1891,21 @@ def main():
         summ(d, "consumption", t, "Total oil demand (EIA petroleum and other liquids consumption): all liquids, not crude or refined products alone.")
         name_it(d, "consumption", "Top consumers — oil demand, all liquids", "Oil demand (all liquids)")
 
+    def reserves(d, kind):
+        """The reserves table, the key figure and the labels of the crude oil ("oil") and natural gas ("gas") pages, from the cache of read_reserves.py
+        (the EIA file has no such series; no `raw/` file is read here). A page whose cache cannot be read is built without them."""
+        assert RESERVES_KIND[d["id"]] == kind, (d["id"], kind)
+        t = reserves_table(d["id"])
+        if t is None:
+            return None
+        d["reserves"] = t
+        summ(d, "reserves", t)
+        if kind == "oil":
+            name_it(d, "reserves", "Reserves — proved crude oil, billion barrels (OPEC column of Wikipedia's list)", "World reserves (oil, Gbbl)")
+        else:
+            name_it(d, "reserves", "Reserves — proved natural gas, billion cubic metres (EIA column of Wikipedia's list)", "World reserves (gas, bcm)")
+        return t
+
     for cid in ids:
         d, notes, disc = start(cid)
         extra_first = []  # extra tables decided inside the recipe (shown before the generic ones)
@@ -1861,6 +1919,7 @@ def main():
             summ(d, "exports", d["exports"], "sum of all BACI crude oil flows, tonnes (all modes)")
             oil_demand(d)
             seaborne(d, g)
+            reserves(d, "oil")
             bpt = round(K.barrels_per_tonne(eia.s), 2)  # the factor as printed: every converted figure reproduces from it
             conv = (f"{bpt:.2f} barrels per tonne, the ratio of EIA's series for United States crude oil production in thousand "
                     "barrels per day and in thousand metric tons (1980 to 1999); other grades and other countries differ")
@@ -1870,7 +1929,7 @@ def main():
             notes += [
                 f"Production is in kb/d (EIA) and trade in Mt per year (BACI tonnage); the figures above carry the other unit in brackets. Atlas conversion: {conv}.",
                 "Oil demand is EIA petroleum and other liquids consumption: all liquids, not crude alone. The same table is shown under refined products.",
-                "The EIA international data the atlas uses have no proved-reserves series.",
+                reserves_note(cid, d.get("reserves")),
             ]
         elif cid == "refined-products":
             oil_demand(d)
@@ -1957,6 +2016,7 @@ def main():
                     GAS_FACTOR + "; gas volume expressed in tonnes of LNG, pipeline gas included, not LNG trade")
             ce, ci = baci.totals(g, "exports"), baci.totals(g, "imports")
             ee, ei = dict(eia.country_values(("26-4", "BCM"), BACI_YEAR)), dict(eia.country_values(("26-3", "BCM"), BACI_YEAR))
+            reserves(d, "gas")
             notes += [
                 f"Top exporters and importers rank EIA dry natural gas trade in bcm ({d['exports']['y']}): pipeline and LNG together, re-exports included. "
                 "EIA gives no LNG split by country, so LNG is not subtracted; LNG by pair is on the LNG page.",
@@ -1966,7 +2026,7 @@ def main():
                 f"{_fmt(ci['MAR'])} Mt of imports by Morocco against {_fmt(ei['MAR'])} bcm.",
                 f"The flow list keeps only the country pairs joined by a gas pipeline of the atlas's own layer ({npipes} pipelines, a selection of major ones, not a "
                 "complete register): a pair appears only if the layer has a pipeline between its countries. Figures are customs tonnes (Mt), not bcm.",
-                "The EIA international data the atlas uses have no proved-reserves series."]
+                reserves_note(cid, d.get("reserves"))]
         elif cid == "lpg":
             d["consumption"] = eia.ranked(("67-2", "MT"), "Mt", 1e-3, "liquefied petroleum gases consumption (1000 metric tons converted to Mt)")
             g = add_baci_trade(d, cid, notes, disc)

@@ -42,13 +42,22 @@
    "y": 2024,
    "s": "baci",
    "n": "seaborne subset of BACI flows (crude-oil) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 108.0 Mt that move both by sea and overland (split not known) are not in it; 2% of this tonnage estimated from value"
+  },
+  "reserves": {
+   "v": 1566.9,
+   "u": "Gbbl",
+   "y": 2024,
+   "s": "wikipedia-reserves-oil",
+   "n": "Proved reserves of crude oil, billion barrels, as the OPEC column of Wikipedia's list gives them (the unit is a change of prefix from millions of barrels, not an Atlas conversion). The year is that of the 2025 edition's data, inferred. Canada is not shown: the OPEC column leaves out oil sands."
   }
  },
  "kpis": {
-  "consumption": "Oil demand (all liquids)"
+  "consumption": "Oil demand (all liquids)",
+  "reserves": "World reserves (oil, Gbbl)"
  },
  "labels": {
-  "consumption": "Top consumers — oil demand, all liquids"
+  "consumption": "Top consumers — oil demand, all liquids",
+  "reserves": "Reserves — proved crude oil, billion barrels (OPEC column of Wikipedia's list)"
  },
  "production": {
   "y": 2025,
@@ -454,6 +463,183 @@
    }
   ],
   "n": "EIA International Energy Data, crude oil including lease condensate production; world total as published by EIA (all countries)"
+ },
+ "reserves": {
+  "y": 2024,
+  "s": "wikipedia-reserves-oil",
+  "u": "Gbbl",
+  "world": 1566.9,
+  "rows": [
+   {
+    "c": "VEN",
+    "v": 303.22
+   },
+   {
+    "c": "SAU",
+    "v": 267.2
+   },
+   {
+    "c": "IRN",
+    "v": 208.6
+   },
+   {
+    "c": "IRQ",
+    "v": 145.02
+   },
+   {
+    "c": "ARE",
+    "v": 113
+   },
+   {
+    "c": "KWT",
+    "v": 101.5
+   },
+   {
+    "c": "RUS",
+    "v": 80
+   },
+   {
+    "c": "LBY",
+    "v": 48.363
+   },
+   {
+    "c": "USA",
+    "v": 45.014
+   },
+   {
+    "c": "NGA",
+    "v": 37.28
+   },
+   {
+    "c": "KAZ",
+    "v": 30
+   },
+   {
+    "c": "CHN",
+    "v": 28.182
+   },
+   {
+    "c": "QAT",
+    "v": 25.244
+   },
+   {
+    "c": "BRA",
+    "v": 15.894
+   },
+   {
+    "c": "DZA",
+    "v": 12.2
+   },
+   {
+    "c": "ECU",
+    "v": 8.273
+   },
+   {
+    "c": "AZE",
+    "v": 7
+   },
+   {
+    "c": "NOR",
+    "v": 6.912
+   },
+   {
+    "c": "MEX",
+    "v": 5.136
+   },
+   {
+    "c": "OMN",
+    "v": 4.971
+   },
+   {
+    "c": "IND",
+    "v": 4.918
+   },
+   {
+    "c": "VNM",
+    "v": 4.4
+   },
+   {
+    "c": "SSD",
+    "v": 3.5
+   },
+   {
+    "c": "EGY",
+    "v": 3.3
+   },
+   {
+    "c": "ARG",
+    "v": 2.999
+   },
+   {
+    "c": "MYS",
+    "v": 2.7
+   },
+   {
+    "c": "AGO",
+    "v": 2.55
+   },
+   {
+    "c": "IDN",
+    "v": 2.41
+   },
+   {
+    "c": "COL",
+    "v": 2.019
+   },
+   {
+    "c": "GAB",
+    "v": 2
+   },
+   {
+    "c": "COG",
+    "v": 1.811
+   },
+   {
+    "c": "AUS",
+    "v": 1.803
+   },
+   {
+    "c": "GBR",
+    "v": 1.5
+   },
+   {
+    "c": "SDN",
+    "v": 1.5
+   },
+   {
+    "c": "BRN",
+    "v": 1.1
+   },
+   {
+    "c": "GNQ",
+    "v": 1.1
+   },
+   {
+    "c": "TKM",
+    "v": 0.6
+   },
+   {
+    "c": "UZB",
+    "v": 0.594
+   },
+   {
+    "c": "UKR",
+    "v": 0.395
+   },
+   {
+    "c": "DNK",
+    "v": 0.365
+   },
+   {
+    "c": "BLR",
+    "v": 0.198
+   },
+   {
+    "c": "CHL",
+    "v": 0.15
+   }
+  ],
+  "n": "Proved reserves of crude oil, billion barrels, as the OPEC column of Wikipedia's list gives them (the unit is a change of prefix from millions of barrels, not an Atlas conversion). The year is that of the 2025 edition's data, inferred. Canada is not shown: the OPEC column leaves out oil sands."
  },
  "consumption": {
   "y": 2025,
@@ -2350,6 +2536,17 @@
    "k": 99,
    "cov": 1.0
   },
+  "reserves": {
+   "top1": {
+    "c": "VEN",
+    "p": 0.1935
+   },
+   "top3": 0.4972,
+   "hhi": 1084,
+   "eq": 9.2,
+   "k": 42,
+   "cov": 0.9796
+  },
   "exports": {
    "top1": {
     "c": "SAU",
@@ -2378,7 +2575,7 @@
  "notes": [
   "Production is in kb/d (EIA) and trade in Mt per year (BACI tonnage); the figures above carry the other unit in brackets. Atlas conversion: 7.33 barrels per tonne, the ratio of EIA's series for United States crude oil production in thousand barrels per day and in thousand metric tons (1980 to 1999); other grades and other countries differ.",
   "Oil demand is EIA petroleum and other liquids consumption: all liquids, not crude alone. The same table is shown under refined products.",
-  "The EIA international data the atlas uses have no proved-reserves series.",
+  "The EIA international data the atlas uses have no proved-reserves series; the reserves table is Wikipedia's list of OPEC's figures (the source line links the revision read).",
   "Crude oil (HS 2709): the tables hold 2,264 Mt, 95% of the 2,388 Mt that the customs file records for these codes in 2024 (gross weight). The difference: 0.00918 Mt are pairs under the threshold of the extract (1,000 t and USD 1 million; 795 of the 1,267 pairs of the file are kept); 124 Mt are taken out by the cleaning rules (tonnage re-estimated from value, or flows left out); most of it is one row, United Arab Emirates to Thailand: 152 Mt reported for USD 14,749 million, 24.5 Mt after the rule.",
   "Customs data record no crude oil exports from Iran in 2024, against 88.9 Mt in 2018 (CEPII BACI). From 2019 to 2022, 75.4 Mt of them were recorded under \"Other Asia, not elsewhere specified\" and are shown as \"Asia, not specified\". Unrecorded shipments, or cargoes declared under other origins, are a plausible cause; it is not established here.",
   "Customs data record 21.7 Mt of crude oil exports from Venezuela in 2024, against 60.3 Mt in 2018 (CEPII BACI). Unrecorded shipments, or cargoes declared under other origins, are a plausible cause; it is not established here.",

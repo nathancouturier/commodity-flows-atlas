@@ -521,6 +521,48 @@ files do not have. From the repository root, with `raw/` on disk:
    EIA changed it. The last year is shown as estimated, because the EIA says that the most current periods are preliminary. The extractor stops when the series is
    missing, its units are not "$/short ton", its years are not consecutive or a value is not a positive number.
 
+### Proved reserves of oil and gas (by hand, once a year)
+
+The "Reserves" table of the Crude oil and Natural gas pages reads `pipeline/cache/reserves_oil_gas.json`, which
+`pipeline/commodities/read_reserves.py` writes from two saved pages of Wikipedia. No scheduled job refreshes them and
+no script asks Wikipedia for anything (the reader holds no network code, and `test_update_jobs.py` would fail on it);
+look for a newer edition once a year, when the column of the oil list names a new edition of OPEC's bulletin. When
+nothing is done, the cache is in git and the pages keep their tables. The cache and the two registry entries
+(`wikipedia-reserves-oil`, `wikipedia-reserves-gas`) are one unit: the revision ids of the entries must equal those of the
+cache (`test_crude_sources.py` and `test_reserves.py` fail when they differ). From the repository root:
+
+1. **Save the two pages.** In a browser open "List of countries by proven oil reserves" and "List of countries by natural gas
+   proven reserves" on the English Wikipedia and save each page as HTML only (not a screenshot, not a PDF). Each saved page holds its own
+   revision id and the date of its last edit; note the day you saved them. Keep the files outside the repository.
+2. **Read them.** `.venv/bin/python -I pipeline/commodities/read_reserves.py --from-file <oil.html> <gas.html> --read YYYY-MM-DD`
+   where the date is the day the pages were saved (the reader never reads the clock). Run it twice: the second run says the cache
+   is unchanged and writes nothing.
+3. **What the reader refuses**, writing nothing and leaving the old cache: a table whose caption is not the one expected or states another unit
+   (millions of barrels for oil, billions of cubic metres for gas); a column whose header does not start with "OPEC" (oil) or
+   "U.S. EIA" (gas), or whose reference no longer names a year's edition of OPEC's bulletin (the oil year is that year less one);
+   an oil column whose note no longer says that oil sands are left out (Canada's row is then a question for a person); a gas heading without a year; a page without
+   its revision id; a name that is no country of the atlas and no alias of `ALIASES` (the message lists them all; an alias is typed once with its reason, and only
+   where the link of the page says which country it is); a figure that says anything but a number, a dash or "N/a"; fewer than half of the previous rows; a value that
+   is not positive. It lists, without refusing, each row that moved by more than three times.
+4. **Look at what moved.** A change of shape (a new column, a table split in two, a caption reworded) is a refusal, not a silent change: read the page, edit the
+   constants at the head of the reader (`KINDS`) only for what the page now says, and run the reader again. Read the lines of rows moved and check them against the page.
+5. **Rebuild.** `.venv/bin/python -I pipeline/commodities/build_commodities.py`, then `build_profiles.py`, `build_coverage.py` and
+   `build_coverage.py --raise-floor` of the same folder (each twice: the second run changes no byte). Edit by hand the two entries of
+   `data/sources.json` and of `pipeline/freight/sources_crude_oil.json` (the two files hold the same objects). The `url` holds the revision id. The
+   `licence` is typed by hand from its first word to its last: read all of it against the saved page, and edit the revision id, the dates, the quoted
+   words, the number of the article's reference ("reference 10" for oil, "reference 6" for gas: the reference that the column's heading cites) and
+   the sentences on the publisher's own terms (what was requested and what no page read gives). The `name` holds the edition or the column's year.
+   Edit the same revision ids, dates and quoted words in
+   `web/scripts/licence.test.mjs`, and the day the pages were read in `pipeline/tests/test_crude_sources.py` (the test
+   `test_each_entry_names_the_revision_it_was_read_at_in_its_address_and_its_text`). Edit by hand two bullets of NOTICE.md, which no builder writes:
+   "Proved reserves of crude oil and natural gas" (the two revision ids and their addresses, the two dates of last edit, the day the pages were
+   saved, the edition and the column's year) and "The terms of the publishers behind the two reserves tables" (the retrieval date, the column's year, and the
+   answer of OPEC's site with the day it was asked, which the `licence` of the oil entry also says). Read again the section "Proved reserves of oil and gas" of
+   METHODOLOGY.md, which names the edition, the years of the two tables, the retrieval date and Canada's figure. Then run
+   `.venv/bin/python -I pipeline/common/sources_table.py` (it writes DATA_SOURCES.md again), `node --test web/scripts/licence.test.mjs`, and
+   `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_reserves.py"`, then the same command for `test_crude_sources.py`. The entries
+   keep their closing words "(terms to be confirmed)": they are what makes them no permission for a CSV download.
+
 ### World Port Index (by hand, when a newer file is downloaded)
 
 The "World Port Index" block of the port pages reads `data/infrastructure/wpi.json`, which is built from

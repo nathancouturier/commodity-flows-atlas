@@ -111,7 +111,7 @@
    "id": "crude-oil",
    "cells": {
     "production": "p",
-    "reserves": "m",
+    "reserves": "p",
     "consumption": "p",
     "trade": "p",
     "lanes": "p",
@@ -156,7 +156,7 @@
    "id": "natural-gas",
    "cells": {
     "production": "p",
-    "reserves": "m",
+    "reserves": "p",
     "consumption": "p",
     "trade": "p",
     "lanes": "na:lanes-gas",
@@ -851,9 +851,6 @@
   }
  ],
  "work": {
-  "crude-oil": [
-   "reserves"
-  ],
   "iron-ore": [
    "consumption"
   ],
@@ -973,7 +970,6 @@
    "routes"
   ],
   "natural-gas": [
-   "reserves",
    "monthly"
   ],
   "uranium": [

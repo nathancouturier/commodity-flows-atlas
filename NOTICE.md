@@ -656,6 +656,20 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   (15 March 2026) are recorded in the registry (`data/sources.json`, `eurostat-searoute`); the package states no date for
   the network itself. Its README says: "Not for routing purposes! This library was developed to generate
   realistic-looking sea routes for visualizations of maritime routes, not for mariners to route their ships."
+- **Proved reserves of crude oil and natural gas** (the "Reserves" table of the Crude oil and Natural gas pages and the map's
+  "Reserves" colouring; registry entries `wikipedia-reserves-oil` and `wikipedia-reserves-gas`): read from two articles of
+  English Wikipedia, whose text is CC BY-SA 4.0 (see above), by a person who saved the pages on 2 December 2026: "List of
+  countries by proven oil reserves", revision 1373322550, last edited 5 September 2026
+  (<https://en.wikipedia.org/w/index.php?title=List_of_countries_by_proven_oil_reserves&oldid=1373322550>), and "List of
+  countries by natural gas proven reserves", revision 1367322361, last edited 2 August 2026
+  (<https://en.wikipedia.org/w/index.php?title=List_of_countries_by_natural_gas_proven_reserves&oldid=1367322361>). The two
+  addresses are links only: no text of either article is copied. The authors are listed in each article's history page.
+  The changes: one column of each table is read (the column that cites OPEC's Annual Statistical Bulletin 2025 for oil, the
+  column headed U.S. EIA (2021) for gas), the unit of the oil table goes from millions to billions of barrels (a change of
+  prefix, not a conversion), Canada is left out of the oil table (the page's note on that column says that it excludes oil
+  sands) and the names of the countries are mapped to the atlas's. The figures are those of the publishers the columns cite;
+  their own terms for these tables were not requested, so the atlas offers no file of them and prints them on no static page
+  (terms to be confirmed).
 
 The use of data from the U.S. Bureau of Labor Statistics, the IMF, the FAO or any other publisher does not mean that
 they endorse the atlas.
@@ -884,3 +898,7 @@ heading and the release.
 - The terms of use, and the edition, of the World Port Index file used: the statement read is on the 2017 edition of the
   publication and not on the file, the publisher's page held no text in the archived copies, and the file is the Internet Archive's
   copy of 29 September 2026, for which no terms of the archive's own were read.
+- The terms of the publishers behind the two reserves tables (registry entries `wikipedia-reserves-oil` and `wikipedia-reserves-gas`): OPEC's Annual
+  Statistical Bulletin, whose site answered 403 to an automated client on 1 December 2026, and the EIA's International Energy Statistics as the Wikipedia
+  article cites it (a retrieval of 17 January 2019 for a column headed 2021). Until they are settled the tables are shown with their source and year, and no
+  file of them is offered.

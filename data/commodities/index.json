@@ -10,6 +10,7 @@
   ],
   "has": [
    "production",
+   "reserves",
    "consumption",
    "exports",
    "imports",
@@ -64,6 +65,7 @@
   ],
   "has": [
    "production",
+   "reserves",
    "consumption",
    "exports",
    "imports",

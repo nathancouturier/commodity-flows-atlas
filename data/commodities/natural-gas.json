@@ -28,10 +28,21 @@
     "y": 2025,
     "n": "Atlas conversion: 1 Mt of LNG = 48.03 bcf = 1.36 bcm of gas (Natural Resources Canada, conversion factors for North American energy information, 2025); it assumes a typical LNG composition; gas volume expressed in tonnes of LNG, pipeline gas included, not LNG trade"
    }
+  },
+  "reserves": {
+   "v": 212227.2,
+   "u": "bcm",
+   "y": 2021,
+   "s": "wikipedia-reserves-gas",
+   "n": "Proved reserves of natural gas, billion cubic metres, as the column headed 2021 of Wikipedia's list gives them; the world total is the sum of the rows listed, not a published total"
   }
  },
+ "kpis": {
+  "reserves": "World reserves (gas, bcm)"
+ },
  "labels": {
-  "flows": "Pipeline pairs — customs tonnes, 2024"
+  "flows": "Pipeline pairs — customs tonnes, 2024",
+  "reserves": "Reserves — proved natural gas, billion cubic metres (EIA column of Wikipedia's list)"
  },
  "production": {
   "y": 2025,
@@ -429,6 +440,419 @@
    }
   ],
   "n": "EIA International Energy Data, dry natural gas production; world total as published by EIA (all countries)"
+ },
+ "reserves": {
+  "y": 2021,
+  "s": "wikipedia-reserves-gas",
+  "u": "bcm",
+  "world": 212227.2,
+  "rows": [
+   {
+    "c": "RUS",
+    "v": 47800
+   },
+   {
+    "c": "IRN",
+    "v": 34000
+   },
+   {
+    "c": "QAT",
+    "v": 23900
+   },
+   {
+    "c": "USA",
+    "v": 17710
+   },
+   {
+    "c": "TKM",
+    "v": 10000
+   },
+   {
+    "c": "SAU",
+    "v": 9430
+   },
+   {
+    "c": "CHN",
+    "v": 6650
+   },
+   {
+    "c": "ARE",
+    "v": 6090
+   },
+   {
+    "c": "VEN",
+    "v": 6000
+   },
+   {
+    "c": "NGA",
+    "v": 5750
+   },
+   {
+    "c": "DZA",
+    "v": 4500
+   },
+   {
+    "c": "IRQ",
+    "v": 3740
+   },
+   {
+    "c": "AUS",
+    "v": 3230
+   },
+   {
+    "c": "MOZ",
+    "v": 3000
+   },
+   {
+    "c": "KAZ",
+    "v": 2400
+   },
+   {
+    "c": "CAN",
+    "v": 2100
+   },
+   {
+    "c": "AZE",
+    "v": 2000
+   },
+   {
+    "c": "EGY",
+    "v": 1800
+   },
+   {
+    "c": "KWT",
+    "v": 1800
+   },
+   {
+    "c": "UZB",
+    "v": 1800
+   },
+   {
+    "c": "NOR",
+    "v": 1600
+   },
+   {
+    "c": "LBY",
+    "v": 1500
+   },
+   {
+    "c": "IND",
+    "v": 1400
+   },
+   {
+    "c": "MYS",
+    "v": 1200
+   },
+   {
+    "c": "UKR",
+    "v": 1100
+   },
+   {
+    "c": "IDN",
+    "v": 1000
+   },
+   {
+    "c": "TUR",
+    "v": 710
+   },
+   {
+    "c": "VNM",
+    "v": 710
+   },
+   {
+    "c": "GRC",
+    "v": 680
+   },
+   {
+    "c": "MMR",
+    "v": 650
+   },
+   {
+    "c": "OMN",
+    "v": 650
+   },
+   {
+    "c": "PAK",
+    "v": 590
+   },
+   {
+    "c": "ARG",
+    "v": 487
+   },
+   {
+    "c": "YEM",
+    "v": 480
+   },
+   {
+    "c": "GUY",
+    "v": 453
+   },
+   {
+    "c": "BRA",
+    "v": 370
+   },
+   {
+    "c": "AGO",
+    "v": 340
+   },
+   {
+    "c": "BOL",
+    "v": 310
+   },
+   {
+    "c": "PER",
+    "v": 310
+   },
+   {
+    "c": "TTO",
+    "v": 310
+   },
+   {
+    "c": "COG",
+    "v": 300
+   },
+   {
+    "c": "BRN",
+    "v": 260
+   },
+   {
+    "c": "SYR",
+    "v": 240
+   },
+   {
+    "c": "GBR",
+    "v": 180
+   },
+   {
+    "c": "ISR",
+    "v": 180
+   },
+   {
+    "c": "MEX",
+    "v": 180
+   },
+   {
+    "c": "PNG",
+    "v": 180
+   },
+   {
+    "c": "CMR",
+    "v": 140
+   },
+   {
+    "c": "GNQ",
+    "v": 140
+   },
+   {
+    "c": "THA",
+    "v": 140
+   },
+   {
+    "c": "BGD",
+    "v": 130
+   },
+   {
+    "c": "NLD",
+    "v": 130
+   },
+   {
+    "c": "ROU",
+    "v": 100
+   },
+   {
+    "c": "CHL",
+    "v": 99
+   },
+   {
+    "c": "PHL",
+    "v": 99
+   },
+   {
+    "c": "POL",
+    "v": 91
+   },
+   {
+    "c": "COL",
+    "v": 88
+   },
+   {
+    "c": "BHR",
+    "v": 82
+   },
+   {
+    "c": "SDN",
+    "v": 80
+   },
+   {
+    "c": "CUB",
+    "v": 71
+   },
+   {
+    "c": "TUN",
+    "v": 65
+   },
+   {
+    "c": "NAM",
+    "v": 62
+   },
+   {
+    "c": "RWA",
+    "v": 60
+   },
+   {
+    "c": "AFG",
+    "v": 51
+   },
+   {
+    "c": "SRB",
+    "v": 48
+   },
+   {
+    "c": "ITA",
+    "v": 45
+   },
+   {
+    "c": "PSE",
+    "v": 32
+   },
+   {
+    "c": "NZL",
+    "v": 31
+   },
+   {
+    "c": "CIV",
+    "v": 30
+   },
+   {
+    "c": "DNK",
+    "v": 30
+   },
+   {
+    "c": "ETH",
+    "v": 30
+   },
+   {
+    "c": "GAB",
+    "v": 30
+   },
+   {
+    "c": "HRV",
+    "v": 30
+   },
+   {
+    "c": "MRT",
+    "v": 30
+   },
+   {
+    "c": "DEU",
+    "v": 20
+   },
+   {
+    "c": "GHA",
+    "v": 20
+   },
+   {
+    "c": "JPN",
+    "v": 20
+   },
+   {
+    "c": "ECU",
+    "v": 10
+   },
+   {
+    "c": "IRL",
+    "v": 10
+   },
+   {
+    "c": "SVK",
+    "v": 10
+   },
+   {
+    "c": "UGA",
+    "v": 10
+   },
+   {
+    "c": "FRA",
+    "v": 8
+   },
+   {
+    "c": "GEO",
+    "v": 8
+   },
+   {
+    "c": "KOR",
+    "v": 8
+   },
+   {
+    "c": "ALB",
+    "v": 6
+   },
+   {
+    "c": "AUT",
+    "v": 6
+   },
+   {
+    "c": "BGR",
+    "v": 6
+   },
+   {
+    "c": "JOR",
+    "v": 6
+   },
+   {
+    "c": "KGZ",
+    "v": 6
+   },
+   {
+    "c": "SOM",
+    "v": 6
+   },
+   {
+    "c": "TJK",
+    "v": 6
+   },
+   {
+    "c": "TWN",
+    "v": 6
+   },
+   {
+    "c": "TZA",
+    "v": 6
+   },
+   {
+    "c": "BLR",
+    "v": 3
+   },
+   {
+    "c": "CZE",
+    "v": 3
+   },
+   {
+    "c": "HUN",
+    "v": 3
+   },
+   {
+    "c": "ESP",
+    "v": 2.55
+   },
+   {
+    "c": "MAR",
+    "v": 1.44
+   },
+   {
+    "c": "BEN",
+    "v": 1.13
+   },
+   {
+    "c": "COD",
+    "v": 0.99
+   },
+   {
+    "c": "BRB",
+    "v": 0.11
+   }
+  ],
+  "n": "Proved reserves of natural gas, billion cubic metres, as the column headed 2021 of Wikipedia's list gives them; the world total is the sum of the rows listed, not a published total"
  },
  "consumption": {
   "y": 2025,
@@ -1749,6 +2173,17 @@
    "k": 97,
    "cov": 1.0
   },
+  "reserves": {
+   "top1": {
+    "c": "RUS",
+    "p": 0.2252
+   },
+   "top3": 0.4981,
+   "hhi": 1056,
+   "eq": 9.5,
+   "k": 101,
+   "cov": 1.0
+  },
   "exports": {
    "top1": {
     "c": "USA",
@@ -1776,6 +2211,6 @@
   "Top exporters and importers rank EIA dry natural gas trade in bcm (2025): pipeline and LNG together, re-exports included. EIA gives no LNG split by country, so LNG is not subtracted; LNG by pair is on the LNG page.",
   "Customs tonnage of gas in gaseous state (BACI HS 271121, Mt) does not reconcile with EIA volumes and is not used to rank countries. In 2024 customs data show 12.2 Mt of exports from Canada against 88.6 bcm in EIA, 39.2 Mt from Belgium against 5.31 bcm (counting gas in transit twice, or tonnage estimated from value, are plausible causes; not established here), and 8.79 Mt of imports by Morocco against 0.89 bcm.",
   "The flow list keeps only the country pairs joined by a gas pipeline of the atlas's own layer (16 pipelines, a selection of major ones, not a complete register): a pair appears only if the layer has a pipeline between its countries. Figures are customs tonnes (Mt), not bcm.",
-  "The EIA international data the atlas uses have no proved-reserves series."
+  "The EIA international data the atlas uses have no proved-reserves series; the reserves table is the EIA column of Wikipedia's list (the source line links the revision read)."
  ]
 }

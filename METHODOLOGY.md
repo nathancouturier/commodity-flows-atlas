@@ -3122,7 +3122,7 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   - *Reserves and refining*: the only reserves series of the file is coal; it has no proved reserves of crude oil
     or natural gas, and no refinery capacity, throughput or runs (the series with "refinery" in the name are a
     processing gain and LPG and ethane production). The search is repeated by a test, which fails the day the
-    file holds them. The "Reserves" colouring therefore stays off for those two commodities.
+    file holds them. The reserves tables of crude oil and natural gas come from another source: see "Proved reserves of oil and gas".
   - *Production by country that EIA stopped publishing* is shown with its year and says that the series end:
     refined petroleum products and LPG production, 2014. Natural gas plant liquids (ethane, propane, butanes and
     heavier liquids recovered from gas) run to the latest year and are shown as their own table, "not LPG alone".
@@ -3181,6 +3181,50 @@ source; where the atlas converts a figure or estimates it, the figure says so.
     smaller difference is printed and written to the meta file), and read by `pipeline/trade/metcoal.py`, which raises for a year the cache does not hold. Both files are
     downloaded by hand and refreshed by hand (`docs/UPDATING.md`): no scheduled job reads them, and the page says the
     dates of the Queensland file ("Data through to 30 June 2026" and "Current as at October 2026") and of EIA's (1 October 2026).
+
+### Proved reserves of oil and gas
+
+The "Reserves" colouring of the Crude oil and Natural gas pages rests on one column of one list each, both in
+Wikipedia, which is accepted for now; the EIA file still has no proved-reserves series for either, and the test that
+repeats the search stays as it is. The two columns are read from the saved pages of the articles by
+`pipeline/commodities/read_reserves.py`, which makes no request: a person saves the two pages in a browser and
+the reader writes `pipeline/cache/reserves_oil_gas.json` (`docs/UPDATING.md`). The cache holds the revision id of each
+page and the date of that revision, the date the pages were read (`--read`), the unit, the year, and a row per country
+with its figure; `build_commodities.py` reads that cache and nothing else, so that a build needs neither the pages nor
+`raw/`.
+
+- **Crude oil**: the column headed "OPEC" of the table "Proven reserves (millions of barrels)". The column's own
+  reference is the 2025 edition of OPEC's Annual Statistical Bulletin; the page does not print a year for the figures,
+  so the table says 2024, the year before the edition, and the cache records that this year is inferred from the
+  edition. The figure is in millions of barrels on the page and in billion barrels (Gbbl) on the atlas page: that is a
+  change of prefix (a division by 1,000), not an Atlas conversion. The column carries the note "Excludes oil sands".
+- **Natural gas**: the column headed "U.S. EIA (2021)" of the table "Proven reserves (in billions of cubic metres)",
+  in billion cubic metres as the page gives them. The year, 2021, is the one the column's heading gives. The column's
+  own reference is the EIA's International Energy Statistics as retrieved on 17 January 2019, which is the article's
+  reference and not a reading by the atlas of that file; the EIA file the atlas uses has no such series.
+- **Canada's oil**: the OPEC column leaves out oil sands (its note says "Excludes oil sands"), so its figure for
+  Canada (4.344 Gbbl) is not Canada's reserves as the atlas would show them. The cache keeps it; the Crude oil table does not show it
+  (`LEFT_OUT` in `build_commodities.py`, with its reason), the note of the table says so, and the map leaves Canada
+  uncoloured under "Reserves" for crude oil. The Natural gas table keeps Canada. The reader refuses the page if the
+  column's note no longer says oil sands, so a change of the column is looked at by a person.
+- **World totals**: the oil table's world figure is the line the page gives for the column. The page's gas world
+  line is of another year (2020) and is kept in the cache only as `worldPublished` and never used; the gas world
+  figure of the page is the sum of the rows listed, and the note of the table says that it is a sum and not a
+  published total. A country not in the list adds nothing to it.
+- **Years of production are not computed**: the reserves of these two tables and the production of the pages come
+  from different publishers (for crude oil the reserves are in billion barrels and the production in thousand barrels
+  a day; for natural gas both are in billion cubic metres, but of two publishers and two years), so no ratio is formed. The country pages show the figure, its unit, its year and its share
+  of the world total, and the rule of the profile builder that computes years of production only where both lines
+  are the same source and unit leaves these two lines without one (a test asserts it).
+- **No permission**: the two registry entries (`wikipedia-reserves-oil`, `wikipedia-reserves-gas`) quote the licence of
+  the article text (CC BY-SA 4.0, the entry `wikipedia`) and name the revision read, but end "(terms to be confirmed)":
+  the figures are those of OPEC and the EIA, whose terms the atlas has not read, so neither entry is a permission for a
+  CSV download (`licenceAllows` is false, a test calls it) and the static pages print no tile for them. The words of
+  the notes and labels are the atlas's own and a test checks that they share no run of more than five words with the
+  saved articles.
+- **The better table**: BGR's table by country is cleaner than these two columns, but it states no licence the atlas
+  could rely on; whether to ask for one is a question for the owner, listed in PROGRESS.md. Until then these two
+  columns are a choice made without the owner, listed in PROGRESS.md under "Choices made without the owner".
 
 ## 11. Infrastructure layer
 

@@ -334,4 +334,24 @@ assert.notEqual(licenceShort(imf.licence), 'IMF terms of use for statistical dat
 assert.equal(licenceAllows(imf.licence.replace('(terms to be confirmed)', '')), true, 'only the closing words refuse the text; the sentence of the IMF itself would give the permission');
 // PortWatch, which the owner decided on, stays a permission
 for (const id of ['portwatch', 'portwatch-ports', 'portwatch-port-traffic']) assert.ok(allowed.has(id) && licenceAllows(registry.find((x) => x.id === id).licence), `${id} keeps its permission`);
+// The two reserves tables of the Crude oil and Natural gas pages are read from Wikipedia's lists. The text of an article is CC BY-SA 4.0 (the entry `wikipedia`), but the figures
+// of a column are its publisher's (OPEC's bulletin; the EIA's International Energy Statistics as the article cites it) and no page read gives that publisher's terms for them,
+// so each text ends "(terms to be confirmed)", which refuses it although it names CC BY-SA 4.0: no CSV button and no figure on a static page. The sentences are the pages' own.
+const reserves = {
+  'wikipedia-reserves-oil': { revision: '1373322550', quoted: ['"2025 OPEC Annual Statistical Bulletin"', '"Excludes oil sands"', 'last edited 5 September 2026'] },
+  'wikipedia-reserves-gas': { revision: '1367322361', quoted: ['"U.S. EIA (2021)"', '"International Energy Statistics". U.S. Energy Information Administration. Retrieved 17 January 2019.', 'last edited 2 August 2026'] },
+};
+for (const [id, want] of Object.entries(reserves)) {
+  const e = registry.find((x) => x.id === id);
+  assert.ok(e, `${id} is in the registry`);
+  assert.ok(!allowed.has(id) && refused.includes(id), `${id}: no permission, so no file`);
+  assert.equal(licenceAllows(e.licence), false, `${id}: the text is no permission`);
+  assert.equal(licenceAllows(e.licence.replace(/\(terms to be confirmed\)/g, '')), true, `${id}: only the closing words refuse the text (it names CC BY-SA 4.0 for the article's own text)`);
+  assert.ok(e.licence.startsWith('The text of the article'), `${id}: the text starts with the article's own licence`);
+  assert.ok(e.licence.trimEnd().endsWith('(terms to be confirmed)'), `${id}: the text ends with "(terms to be confirmed)"`);
+  assert.ok(e.licence.includes(`Revision ${want.revision} of the article`) && e.url.endsWith(`oldid=${want.revision}`), `${id}: the revision read`);
+  for (const q of want.quoted) assert.ok(e.licence.includes(q), `${id}: the text holds ${q}`);
+  assert.ok(!/public domain|open licen[cs]e|free to reuse/i.test(e.licence), `${id}: the text must not say public domain, open or free to reuse`);
+  assert.ok(!/decided|accepted/i.test(e.licence), `${id}: nobody decided anything in a page read`);
+}
 console.log('licence: all checks passed; no download for', refused.join(', '));

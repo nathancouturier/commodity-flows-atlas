@@ -152,3 +152,19 @@ test('the registry text of the network still says its terms are to be confirmed,
   const action = src.slice(src.indexOf('<CsvAction'), src.indexOf('</CsvAction>'));
   assert.ok(action.length > 0 && !action.includes('eurostat-searoute'), 'the CsvAction of the table does not name the network');
 });
+
+test('the two reserves lists: the line that refuses the download names the publication whose terms were not read, not the host of the article', () => {
+  // the publisher of the two entries starts with the host of the article (the Wikimedia Foundation), and the licence of the article's text is known:
+  // cut at its first bracket, that name alone would say the wrong thing under the table
+  for (const [id, who] of [
+    ['wikipedia-reserves-oil', "the OPEC bulletin that Wikipedia's list cites"],
+    ['wikipedia-reserves-gas', "the EIA table that Wikipedia's list cites"],
+  ]) {
+    const e = registry.find((x) => x.id === id);
+    assert.ok(e && String(e.publisher).startsWith('Wikimedia Foundation'), `${id}: the registry's publisher starts with the host of the article`);
+    assert.deepEqual(termsNotConfirmed([id]), [who], `${id}: what the line names`);
+    assert.ok(!termsNotConfirmed([id, 'atlas']).some((w) => /Wikimedia/.test(w)), `${id}: never the Wikimedia Foundation`);
+  }
+  // a table that rested on both would name both, once each
+  assert.equal(termsNotConfirmed(['wikipedia-reserves-oil', 'wikipedia-reserves-gas', 'wikipedia-reserves-oil']).length, 2);
+});

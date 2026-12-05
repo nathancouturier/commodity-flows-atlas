@@ -1,10 +1,10 @@
 {
  "version": 1,
  "present": {
-  "crude-oil": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies", "monthly"],
+  "crude-oil": ["production", "reserves", "consumption", "trade", "lanes", "routes", "price", "assets", "companies", "monthly"],
   "refined-products": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies", "monthly"],
   "lng": ["trade", "lanes", "routes", "price", "assets", "companies"],
-  "natural-gas": ["production", "consumption", "trade", "price", "assets", "companies"],
+  "natural-gas": ["production", "reserves", "consumption", "trade", "price", "assets", "companies"],
   "lpg": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies", "monthly"],
   "thermal-coal": ["production", "reserves", "consumption", "trade", "lanes", "routes", "price", "assets", "companies"],
   "uranium": ["production", "trade", "price", "assets", "companies"],
