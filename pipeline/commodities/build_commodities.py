@@ -157,6 +157,8 @@ import metcoal  # noqa: E402  (metallurgical coal by pair from the exporters' ow
 import ports as PT  # noqa: E402  (sourced transit ports of landlocked countries)
 import vessel_rules as VR  # noqa: E402
 from build_lanes import FIRST_YEAR as LANE_FIRST_YEAR  # noqa: E402  (first year a page supports the reading of a group, with the reason)
+sys.path.insert(0, os.path.join(HERE, "..", "infrastructure"))
+import gem_lng as GEM  # noqa: E402  (Global Energy Monitor's LNG terminals: the tracked extract of pipeline/cache, never the workbook in raw/)
 
 BACI_OVERRIDE = CODE_FIX  # BACI "Other Asia, nes" = Taiwan (one mapping, pipeline/trade/clean.py)
 # codes that are not countries of the index: territories without a polygon and the pseudo-place XAS
@@ -1988,10 +1990,13 @@ def main():
                     + "; ".join(f"{cname(r[0])}: {_fmt(r[1])} Mt ({_fmt(r[1] * BCM_PER_MT_LNG)} bcm) in customs data against {_fmt(r[2])} bcm in EIA" for r in low)
                     + f" ({BACI_YEAR}). Incomplete declarations by importers are a plausible cause; it is not established here. Atlas conversion: {GAS_FACTOR}."))
             notes += [f"LNG volumes are in Mt, with bcm in brackets on the headline figures. Atlas conversion: {GAS_FACTOR}. "
-                      "No production table: liquefaction output is not in the loaded sources."]
+                      "No production table: liquefaction output is not in the loaded sources. The capacity tables are nameplate capacity, not output."]
             own_tables, own_notes = lng_own_statistics(baci)
             d["extra"] = d.get("extra", []) + own_tables
             notes += own_notes
+            cap_tables, cap_notes = lng_capacity_tables()
+            d["extra"] = d["extra"] + cap_tables
+            notes += cap_notes
         elif cid == "natural-gas":
             d["production"] = eia.ranked(("26-1", "BCM"), "bcm", 1.0, "dry natural gas production")
             d["consumption"] = eia.ranked(("26-2", "BCM"), "bcm", 1.0, "dry natural gas consumption")
@@ -3813,6 +3818,70 @@ def lng_own_statistics(baci):
     return tables, notes
 
 
+# The statuses of the atlas's own LNG layer (data/infrastructure/lng.geojson) that contradict a unit GEM counts as operating
+LAYER_NOT_RUNNING = ("damaged", "suspended")
+LNG_CAPACITY = [("liquefaction", "export", "operating"), ("liquefaction", "export", "construction"),
+                ("regasification", "import", "operating"), ("regasification", "import", "construction")]
+
+
+def lng_capacity_tables(units=None, meta=None, layer=None):
+    """The four capacity tables of the LNG page (liquefaction and regasification, in service and under construction), summed by country from the unit
+    rows of Global Energy Monitor's LNG terminals workbook, with their notes. Reads the tracked extract (pipeline/cache/gem_lng_*) and the atlas's own
+    LNG layer, never raw/. Returns (tables, notes): `tables` is a list of {"key", "title", "table"} in the order above, `notes` the sentences of the page's
+    Notes section. units, meta, layer (the features of lng.geojson): given by a test, read from the files otherwise.
+
+    The note of a table is one sentence per clause, joined by "; ", so that the clauses that two tables share are printed once in the Notes section
+    (CommodityView sharedNotes). Every figure in it is read from the extract, the meta file or the layer."""
+    units = GEM.load_units() if units is None else units
+    meta = GEM.meta() if meta is None else meta
+    if layer is None:
+        with open(os.path.join(DATA, "infrastructure", "lng.geojson"), encoding="utf-8") as f:
+            layer = json.load(f)["features"]
+    atlas = GEM.atlas_countries()
+    short = GEM.short_release(meta["release"])
+    fy, fm, fd = (int(x) for x in meta["file_date"].split("-"))
+    filed = f"{fd} {GEM.MONTHS[fm - 1]} {fy}"
+    tables, worlds = [], {}
+    for what, kind, status in LNG_CAPACITY:
+        t = GEM.country_table(units, kind, status, atlas)
+        word = "operating" if status == "operating" else "under construction"
+        rows = []
+        for r in t["rows"]:
+            k = r.get("n", 0)
+            rows.append({"c": r["c"], "v": r["v"], **({"n": f"at least: {k} {status} unit{'s' if k != 1 else ''} {'have' if k != 1 else 'has'} no capacity figure in the workbook"} if k else {})})
+        clauses = [f"Nameplate capacity of the {what} units that Global Energy Monitor lists as {word}, summed by country by the atlas from the unit rows of its LNG "
+                   f"terminals workbook ({meta['release']} release, file of {filed}): data adapted, {meta['licence']}",
+                   "a capacity, not output or exports"]
+        if t["missing"]:
+            k = len(t["missing"])
+            clauses.append(f"{k} {status} unit{'s' if k != 1 else ''} give{'' if k != 1 else 's'} no capacity figure in the workbook and add{'' if k != 1 else 's'} nothing, "
+                           "so a country's sum is a floor")
+        if t["dated"]:
+            clauses.append(f"GEM's statuses are its own and each unit was last researched on the date GEM gives (between {t['dated'][0]} and {t['dated'][1]})"
+                           + (": a unit it lists as operating may be damaged or idle" if status == "operating" else ""))
+        if status == "operating":
+            counted = {r["c"] for r in rows}
+            for f in layer:
+                p = f["properties"]
+                if p.get("type") == f"lng-{kind}" and p.get("status") in LAYER_NOT_RUNNING and p.get("c") in counted:
+                    clauses.append(f"{cname(p['c'])}: {p['name']} is {p['status']} in the atlas's own layer ({p['statusAsOf']}), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets")
+            for name, v in t["outside"]:
+                clauses.append(f"{v:g} Mtpa in {name}, not in the atlas's list of countries, is not in the table")
+        else:
+            clauses += ["'Construction' is GEM's status for a unit being built", "the start years are GEM's latest plans and are not part of this table"]
+        # a clause is one piece of the note: the page splits the note at "; "
+        assert not any("; " in c for c in clauses), clauses
+        tables.append({"key": f"lng-{what}-{status}-capacity", "title": f"{what.capitalize()} capacity ({status}) — Mtpa, GEM {short}",
+                       "table": {"y": short, "s": "gem-ggit-lng", "u": "Mtpa", "world": t["world"], "rows": rows, "n": "; ".join(clauses)}})
+        worlds[(what, status)] = t["world"]
+    notes = [f"Capacity tables: {meta['citation']} The tables sum the unit rows of its LNG terminals workbook by country ({meta['licence']}, data adapted by the atlas); "
+             f"the workbook of {filed} is downloaded by hand and is not refreshed by the scheduled updates, so the page reads the {meta['release']} release until a newer "
+             "workbook is downloaded. The world total of each table is the sum of its rows, Global Energy Monitor's own count and not an industry total: liquefaction "
+             f"{worlds[('liquefaction', 'operating')]:,.2f} Mtpa operating and {worlds[('liquefaction', 'construction')]:,.2f} under construction, regasification "
+             f"{worlds[('regasification', 'operating')]:,.2f} Mtpa operating and {worlds[('regasification', 'construction')]:,.2f} under construction."]
+    return tables, notes
+
+
 def tin_china_declared(baci):
     """China's declared imports of tin ores and concentrates (UN Comtrade) by origin in the latest year of its cache, with the series of each year
     in the history, and the notes on the flow Myanmar to China that the atlas adds to the customs table (rule 11 of clean.py). Returns (table, notes)."""
@@ -4027,7 +4096,10 @@ def caveats(docs, eia):
         if what == "world LNG trade":
             pubs.setdefault((pub, doc), []).append(f"{v:g} {u} in {y}")
     refs = "; ".join(f"{pub} ({doc}, {LNG_URL[pub]}): {' and '.join(xs)}" for (pub, doc), xs in pubs.items())
-    head = f"The country tables and their order are customs tonnage (CEPII BACI, {lw:.2f} Mt of world trade in {ly}), below the industry totals. {refs}."
+    # customs tonnage as a share of the industry total of the same year: an Atlas calc of two figures this page already cites (LNG_REFERENCE only)
+    same = next((r for r in LNG_REFERENCE if r[0] == "GIIGNL" and r[5] == "world LNG trade" and r[4] == ly), None)
+    share = f" (customs tonnage is {lw / same[2]:.0%} of the {same[2]:g} {same[3]} that {same[0]} gives for {ly})" if same else ""
+    head = f"The country tables and their order are customs tonnage (CEPII BACI, {lw:.2f} Mt of world trade in {ly}), below the industry totals{share}. {refs}."
     text = head
     us = next((r for r in LNG_REFERENCE if r[0] == "GIIGNL" and r[5].startswith("exports of the United States")), None)
     rows = lx["rows"]

@@ -54,6 +54,8 @@ const allowed = new Set([
   // the Census Bureau's Public-Use Statement allows an estimate of one's own made from the data, citing the Census Bureau as the source of the original data
   // (the registry quotes it with its page and date): the LPG page's estimate of the United States to Mexico is exactly that
   'census-exports',
+  // Global Energy Monitor's LNG terminals workbook: its About sheet distributes it under CC BY 4.0, and the registry text begins with that permission
+  'gem-ggit-lng',
 ]);
 const refused = [];
 for (const s of registry) {
@@ -354,4 +356,22 @@ for (const [id, want] of Object.entries(reserves)) {
   assert.ok(!/public domain|open licen[cs]e|free to reuse/i.test(e.licence), `${id}: the text must not say public domain, open or free to reuse`);
   assert.ok(!/decided|accepted/i.test(e.licence), `${id}: nobody decided anything in a page read`);
 }
+// Global Energy Monitor's LNG terminals workbook (Global Gas Infrastructure Tracker): the workbook's About sheet says it is distributed under CC BY 4.0, so the text is a permission
+// and begins with it (a text that began with the sheet's "Copyright" would be refused by the rule). The sentences are those of the About sheet and of the licence page, typed once in the
+// fixture and compared with the registry text; no name or address of a person is in the registry or the fixture.
+const gem = registry.find((s) => s.id === 'gem-ggit-lng');
+assert.ok(gem && allowed.has('gem-ggit-lng') && !refused.includes('gem-ggit-lng'), 'gem-ggit-lng: a permission, so a file may be offered');
+assert.equal(licenceAllows(gem.licence), true);
+assert.ok(gem.licence.startsWith('CC BY 4.0'), 'gem-ggit-lng: the text starts with the permission');
+assert.ok(!gem.licence.startsWith('Copyright'), 'gem-ggit-lng: the text does not start with "Copyright"');
+assert.equal(licenceShort(gem.licence), 'CC BY 4.0');
+const gemQuotes = JSON.parse(fs.readFileSync(path.join(root, '..', 'pipeline/tests/fixtures/gem_lng_quotations.json'), 'utf8'));
+for (const s of [...Object.values(gemQuotes.about_sheet.sentences), ...Object.values(gemQuotes.licence_page.sentences), gemQuotes.licence_page.address]) {
+  assert.ok(gem.licence.includes(s), `gem-ggit-lng: the licence text holds ${s.slice(0, 60)}`);
+}
+assert.equal(gem.url, gemQuotes.project_page.address);
+// none of the patterns that make a text no permission, and no e-mail address
+// the opening words carry the permission for the rule: the sheet's own sentence spells the licence out and names no "CC BY"
+assert.equal(licenceAllows(gem.licence.replace(/^CC BY 4\.0\./, '')), false, 'gem-ggit-lng: the opening words are what the rule reads as the permission');
+assert.ok(!/@/.test(JSON.stringify(gem)), 'gem-ggit-lng: no e-mail address');
 console.log('licence: all checks passed; no download for', refused.join(', '));

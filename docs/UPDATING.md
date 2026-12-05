@@ -1175,6 +1175,43 @@ and no script, log or command prints it; a job on GitHub has none. A reading is 
   (`released` in `pipeline/cache/monthly_comtrade_meta.json` keeps the dates of the list that the last sitting saved), so a sitting is worth making when the saved list
   gives a month that the cache lacks.
 
+### LNG terminals of Global Energy Monitor (by hand, when a newer release is downloaded)
+
+Global Energy Monitor publishes the Global Gas Infrastructure Tracker in releases; the atlas reads the workbook of its LNG terminals, one row per unit, into the four capacity tables of
+the LNG page and the "capacity" lines of the country pages. Nothing is scheduled and nothing is fetched by a script: the project page
+(`https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker`) gives the workbook behind a download form, and **the owner opens it and fills the form himself; no script and no tool fills it**.
+`pipeline/common/release_watch.json` holds no entry for Global Energy Monitor (the site refuses scripts), so no watcher tells anyone that a release is out, and the page says "Oct 2026"
+until the workbook of a newer release is downloaded and the steps below are done. The workbook's licence is CC BY 4.0 (the sentence of its About sheet): the atlas's tables are adapted material and say so.
+
+- **Save the file.** Put the workbook in `raw/gem/<day>/` (a folder named by the day it was downloaded, `YYYY-MM-DD`; `raw/` is not committed). The reader takes the newest
+  `raw/gem/*/GEM-GGIT-LNG-Terminals-*.xlsx`; a folder not named by a day needs `--downloaded YYYY-MM-DD`, and `--from-file PATH` names another file.
+- **The command.** `.venv/bin/python -I pipeline/infrastructure/gem_lng.py` reads the workbook and writes the tracked extract (`pipeline/cache/gem_lng_units.csv.gz`, 21 columns, every status, no owner
+  and no contact; `pipeline/cache/gem_lng_meta.json`). The same workbook gives the same bytes; a file already equal is not rewritten.
+- **What it refuses.** It prints "refused, nothing written" and writes nothing when the About sheet no longer holds the licence sentence (Creative Commons Attribution 4.0 International) or the
+  recommended citation, or no longer gives the file creation date; when either sentence names a release other than `EXPECTED_RELEASE` of `gem_lng.py`; when a column of the extract is not in the
+  header row or holds a value of the wrong kind (text where a number is). A country of a unit that a table counts and that is neither in the atlas's list, nor in `ALIAS`, nor in `OUTSIDE` of
+  `gem_lng.py` is not refused by the reader but stops `build_commodities.py`, with the name, so that no country is lost silently. A newer release is therefore a decision made on
+  purpose: read the new About sheet and the licence page again before changing `EXPECTED_RELEASE`.
+- **After.** Rebuild the pages and the files that read the extract, in this order:
+  `.venv/bin/python -I pipeline/commodities/build_commodities.py`, `.venv/bin/python -I pipeline/commodities/build_profiles.py` and `.venv/bin/python -I pipeline/common/sources_table.py`
+  (the last writes `DATA_SOURCES.md`; `.venv/bin/python -I pipeline/common/notice_lists.py --check` and `.venv/bin/python -I pipeline/common/sources_table.py --check` confirm it).
+  The title, the year printed on the tables ("Oct 2026"), the world totals of the page's notes, the file date and the damaged or suspended assets named in the notes are read from the extract, the meta
+  file and `data/infrastructure/lng.geojson` by these builders: they are never typed.
+- **Typed by hand, to read again whole at each release.**
+  - `data/sources.json` and `pipeline/freight/sources_gaslng.json`: the registry entry `gem-ggit-lng` (the same object in both files; its name gives the release and the date of the workbook, its text quotes
+    the About sheet's sentences and the licence page's sentence with the days they were read). `pipeline/tests/test_gas_sources.py` fails when the two copies differ.
+  - `pipeline/tests/fixtures/gem_lng_quotations.json`: the sentences of the About sheet and of the licence page, typed once; the registry text must hold them (`test_gas_sources.py`,
+    `web/scripts/licence.test.mjs`). The citation names the release.
+  - `pipeline/infrastructure/gem_lng.py`: `EXPECTED_RELEASE`, `ALIAS` and `OUTSIDE`.
+  - `NOTICE.md`: the bullet "LNG capacity by country" (the release, the file's date, the sentences it quotes).
+  - `METHODOLOGY.md`, sections 10 ("LNG capacity by country") and 11 ("LNG terminals of Global Energy Monitor: the tracked extract"): the release, the file's date, the day it was downloaded, the world
+    totals of the four tables, the numbers of countries and the numbers of units that give no capacity figure. These are counted from the extract by hand: read them against
+    `data/commodities/lng.json` after the rebuild.
+  - `pipeline/tests/test_gem_lng.py` builds its own small workbooks and types the release in them; it reads `EXPECTED_RELEASE` for the tracked extract and needs no change.
+- **Written by the builders, not by hand:** `pipeline/cache/gem_lng_units.csv.gz` and `gem_lng_meta.json` (the reader), `data/commodities/lng.json`, `pipeline/commodities/QA.md`, the "capacity" lines of
+  `data/countries/profiles/*.json`, and `DATA_SOURCES.md`.
+- **The tests.** `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_gem_lng.py"` (and `test_gas_sources.py`, `test_lng_reference.py`), and `node --test web/scripts/licence.test.mjs`.
+
 ## Releasing
 
 A release is a state of the code and of the hand-made layers that the owner decides to number. The weekly and monthly
