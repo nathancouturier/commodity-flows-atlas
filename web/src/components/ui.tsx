@@ -134,6 +134,8 @@ const SHORT_SOURCE: Record<string, string> = {
   'qld-coal-sales': 'Queensland Government',
   'trade-press': 'trade press',
   wikipedia: 'Wikipedia',
+  'wikipedia-reserves-oil': 'Wikipedia (OPEC figures)',
+  'wikipedia-reserves-gas': 'Wikipedia (EIA figures)',
 };
 /** One short label per publisher, so that two sources of one publisher share an entry of a sources line. */
 const SHORT_PUBLISHER: Record<string, string> = {

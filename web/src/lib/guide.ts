@@ -482,6 +482,7 @@ export const UNIT_BASE: Record<string, string> = {
   Mt: 'million tonnes',
   'kb/d': 'thousand barrels a day',
   bcm: 'billion cubic metres',
+  Gbbl: 'billion barrels',
 };
 
 /** The symbol after a base: what is counted. */
@@ -512,7 +513,7 @@ export const UNIT_SYMBOL: Record<string, string> = {
  */
 export function splitUnit(unit: string): { base: string; symbol: string | null } | null {
   if (unit === 'tU') return { base: 't', symbol: 'U' };
-  const m = /^(t|kt|Mt|kb\/d|bcm)(?: (\S+))?$/.exec(unit);
+  const m = /^(t|kt|Mt|kb\/d|bcm|Gbbl)(?: (\S+))?$/.exec(unit);
   return m ? { base: m[1], symbol: m[2] ?? null } : null;
 }
 
