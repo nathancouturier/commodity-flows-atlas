@@ -670,6 +670,18 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   sands) and the names of the countries are mapped to the atlas's. The figures are those of the publishers the columns cite;
   their own terms for these tables were not requested, so the atlas offers no file of them and prints them on no static page
   (terms to be confirmed).
+- **LNG capacity by country** (the four capacity tables of the LNG page and the "capacity" lines of the country pages; registry entry
+  `gem-ggit-lng`): Global Energy Monitor, Global Gas Infrastructure Tracker, LNG terminals, October 2026 release (workbook file of
+  25 November 2026, downloaded by the owner on 1 December 2026 through the publisher's form;
+  <https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker>). The workbook's About sheet says: "Copyright © Global
+  Energy Monitor. Global Gas Infrastructure Tracker, October 2026 release. Distributed under a Creative Commons Attribution 4.0
+  International License." and gives the citation "Global Energy Monitor, Global Gas Infrastructure Tracker, October 2026 release."; the
+  licence page (<https://globalenergymonitor.org/creative-commons-license>, read on 1 December 2026) says that a user must "indicate if You
+  modified the Licensed Material and retain an indication of any previous modifications; and indicate the Licensed Material is licensed
+  under this Public License, and include the text of, or the URI or hyperlink to, this Public License." The data are adapted: the atlas
+  sums the capacity of the unit rows by country, for each status and kind of facility, and keeps a small extract of the rows
+  (`pipeline/cache/gem_lng_units.csv.gz`: terminal, unit, status, capacity, years, position and date of the last research of each unit, no
+  owner, parent, operator or contact). The tables carry the citation and "data adapted" in their notes, and the licence is CC BY 4.0.
 
 The use of data from the U.S. Bureau of Labor Statistics, the IMF, the FAO or any other publisher does not mean that
 they endorse the atlas.

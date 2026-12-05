@@ -27,11 +27,13 @@ const shortTitle = (t: string) => {
 };
 
 /** A short row label for a table key: "Production", "Exporters", or the label of an extra table. */
-function shortKey(d: CommodityData, key: string): string {
+export function shortKey(d: CommodityData, key: string): string {
   const base: Record<string, string> = { production: 'Production', refinery: 'Refinery output', reserves: 'Reserves', exports: 'Exporters', imports: 'Importers' };
   const x = d.extra?.find((e) => e.key === key);
   // the main trade tables say what they count ("Exporters, ores and concentrates"), so that they are not read as the twins of a refined-metal table
   const basis = (key === 'exports' || key === 'imports' ? d[key]?.basis : undefined)?.replace(/,?\s*gross weight$/i, '').trim();
+  // a capacity table keeps the status in its label ("Liquefaction capacity (operating)"): two rows would otherwise read the same, and a mouse-over title is not on a phone
+  if (x && /-capacity$/.test(key)) return x.title.split(' — ')[0];
   return base[key] ? (basis ? `${base[key]}, ${basis}` : base[key]) : x ? shortTitle(x.title) : key;
 }
 

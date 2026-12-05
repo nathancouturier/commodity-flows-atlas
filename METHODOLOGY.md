@@ -3226,6 +3226,55 @@ with its figure; `build_commodities.py` reads that cache and nothing else, so th
   could rely on; whether to ask for one is a question for the owner, listed in PROGRESS.md. Until then these two
   columns are a choice made without the owner, listed in PROGRESS.md under "Choices made without the owner".
 
+### LNG capacity by country
+
+The LNG page carries four folded tables of nameplate capacity by country, in million tonnes a year (Mtpa): liquefaction and regasification,
+each for the units that Global Energy Monitor lists as operating and for those it lists as under construction. They are summed by the atlas
+from the unit rows of the workbook "LNG terminals" of the Global Gas Infrastructure Tracker (October 2026 release; the file is dated 25
+November 2026 and was downloaded by the owner by hand on 1 December 2026), and are adapted material under CC BY 4.0: the registry entry
+`gem-ggit-lng` quotes the sentence of the workbook's About sheet that gives the licence and the citation Global Energy Monitor asks for, and
+the note of each table says "data adapted".
+
+- **What is summed.** For one kind of facility (`export`, which is liquefaction, or `import`, which is regasification) and one status (GEM's own
+  words, "operating" and "construction"), the column `CapacityinMtpa` of the unit rows, by country. That column is GEM's own conversion into
+  Mtpa of a capacity it publishes in another unit (bcm a year, million cubic feet a day); the atlas takes it as given. A unit of another
+  status (proposed, shelved, cancelled, idled, mothballed, retired) is never counted, and the tables show no start year: GEM's start years
+  are its latest plans, not dates.
+- **A capacity, not output or exports.** The tables are nameplate capacity; the notes of the page say so, and the page's note on production
+  says that liquefaction output is not in the loaded sources. There is no utilisation (output over capacity): the page holds no production table, and the nameplate
+  of October 2026 and the customs tonnes of a past year do not share a year or a basis.
+- **Units that give no figure.** A unit with no capacity figure in the workbook adds nothing, and a country that has some is a floor: its row says
+  "at least" and how many units give no figure, and the note of the table gives the total, counted from the extract (1 operating liquefaction
+  unit, 11 operating and 5 under construction regasification units, none under construction for liquefaction, in this release). A unit
+  whose capacity is 0 enters no table. The workbook's name for a place that is not in the atlas's list of countries (Gibraltar: 0.1 Mtpa of
+  operating regasification) is not added and is not an error: the note of the table says how much capacity it leaves out. A name that is
+  neither in the list, nor in the table of four aliases (Antigua and Barbuda, Dominican Republic, Republic of the Congo, Türkiye), nor in the
+  list of places left out stops the build, so that a country is never lost silently.
+- **World totals.** The world figure of each table is the sum of its rows (527.43 Mtpa of liquefaction in operation in 24 countries and 265.49
+  under construction in 14; 1,198.32 Mtpa of regasification in operation in 50 countries and 222.35 under construction in 21, in this release).
+  It is GEM's count by country, not an industry total, and no industry report's capacity figure is cited beside it: the capacities of the GIIGNL
+  report are not among the figures the page cites.
+- **GEM's "operating" and the atlas's own layer.** GEM's statuses are its own, and each unit was last researched on the date GEM gives (the
+  note of a table gives the earliest and the latest). A unit GEM lists as operating may be damaged or idle. The atlas's hand-made layer of
+  LNG terminals (`data/infrastructure/lng.geojson`) records some assets as `damaged` or `suspended` with a date; for every such asset of a country
+  whose GEM capacity is counted as operating, of the same kind (a liquefaction table reads the export assets, a regasification table the import
+  assets), the note says "{country}: {asset} is {status} in the atlas's own layer ({date}), and the country's figure counts the units that GEM lists as
+  operating, which the atlas does not match to the layer's assets". The statuses and dates are read from the layer at build time. The atlas never
+  matches a GEM unit to an asset: the sentence names the country and the layer's asset, says only that the country's figure counts the units GEM
+  lists as operating, and does not say in its own voice that any unit, or any unit of that asset, operates.
+- **Files.** `pipeline/infrastructure/gem_lng.py` reads the workbook and writes the tracked extract (`pipeline/cache/gem_lng_units.csv.gz`,
+  `gem_lng_meta.json`: see section 11); `build_commodities.py` (`lng_capacity_tables`) reads the extract and the atlas's layer and nothing else,
+  so a build on GitHub, which has no `raw/`, gives the same tables. The title and the year of the tables ("Oct 2026") are read from the meta
+  file. The country profiles take the four tables as lines "Liquefaction capacity (operating)", "Regasification capacity (construction)" and so on
+  in their "capacity" section (the share of the world total and the rank among the countries of the table); the series by year of
+  the pages draws none for them (a table of one release has no past year).
+- **The share of customs tonnage.** The head sentence of the customs caveat of the LNG page now says what share the customs world total is of the
+  industry total of the same year: customs tonnage divided by the GIIGNL world-trade figure of that year, both of which the page already cites
+  (an Atlas calc, to the whole percent: 91% of the 406 Mt of 2024 in this release). It is written only when a GIIGNL row of the year exists in
+  the reference list of the builder, and no GIIGNL figure is added by it.
+- **What is not done.** No utilisation, no start year, no point on the map and no status filter (the extract keeps every status for a later
+  release that draws the terminals), no GIIGNL capacity, no figure of spot and short-term trade.
+
 ## 11. Infrastructure layer
 
 The mines, smelters, ports, storage hubs, fields, refineries, LNG terminals and pipelines of
@@ -3372,6 +3421,31 @@ contradict the page's for most of the ports that have both. Whether to derive on
 Storage hubs. Cushing (Oklahoma) and Mont Belvieu (Texas), the delivery points of the atlas's WTI and propane
 prices, are assets of their own type. Cushing's figure is the EIA's working storage capacity of 31 March 2024, in
 million barrels (`Mb`, a stock: it is never ranked with a flow).
+
+### LNG terminals of Global Energy Monitor: the tracked extract
+
+`pipeline/infrastructure/gem_lng.py` reads the sheet "LNG Terminals" of Global Energy Monitor's workbook (Global Gas Infrastructure Tracker, one row per
+unit, every status) into `pipeline/cache/gem_lng_units.csv.gz`, and writes `pipeline/cache/gem_lng_meta.json` (the release, the file name and
+its date, the day it was downloaded, its sha256, the citation, the licence and its address, the number of rows, the columns). Neither file is served
+to the browser, and nothing in `data/infrastructure/` is written by the reader: the layer above stays hand-made, and a later release can draw
+the terminals from the extract as points without another download.
+
+- **The columns** are 21 of the workbook's columns, by their own header names, in this order: `ProjectID`, `UnitID`, `Country/Area`, `Wiki`, `TerminalName`, `UnitName`,
+  `FacilityType`, `Status`, `Capacity`, `CapacityUnits`, `CapacityinMtpa`, `ActualStartYear`, `LatestPlannedStartYear`, `ConstructionYear`, `StopYear`, `Latitude`,
+  `Longitude`, `Accuracy`, `Floating`, `FIDStatus`, `LastUpdated`. They are the constant `COLUMNS`; a column missing from the header row stops the reader and
+  names it. Values are as the workbook gives them (an empty cell stays empty; no zero is invented), in the workbook's order, UTF-8.
+- **Every status is kept** (operating, construction, proposed, shelved, cancelled, retired, idled, mothballed), so that the extract serves more than
+  the four tables.
+- **No owner, parent, operator, other name, note or contact is kept.** The About sheet names a person and gives an address; the reader does not
+  store, print or copy any cell of it. It looks only for three things: the sentence that gives the licence (Creative Commons Attribution 4.0 International),
+  the recommended citation (its words are stored as `citation`) and the file creation date, and it writes nothing, saying which is
+  missing, if one of them is, or if the release they name is not the constant `EXPECTED_RELEASE`. A test builds a small workbook with a contact cell and checks that
+  no `@` and no cell of the sheet is in what is written.
+- **The same workbook gives the same bytes**: no time stamp, a gzip header with a modification time of 0 and a fixed level, and the file is
+  written through a temporary file. The day of the download is read from the name of the folder that holds the workbook (a day, `raw/gem/YYYY-MM-DD/`) or
+  given with `--downloaded`, never from the clock.
+- **Functions a later release imports**: `load_units()` (the rows as dictionaries, numbers as numbers), `meta()`, and `country_table(units, kind,
+  status)` (the sums by country with the units that give no figure and the places outside the atlas's list).
 
 ## 12. Companies layer
 

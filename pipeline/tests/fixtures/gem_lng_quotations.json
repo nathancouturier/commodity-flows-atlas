@@ -1,0 +1,21 @@
+{
+ "about_sheet": {
+  "file": "GEM-GGIT-LNG-Terminals-2026-10_v2.xlsx",
+  "read": "2026-12-02",
+  "sentences": {
+   "licence": "Copyright © Global Energy Monitor. Global Gas Infrastructure Tracker, October 2026 release. Distributed under a Creative Commons Attribution 4.0 International License.",
+   "citation": "Global Energy Monitor, Global Gas Infrastructure Tracker, October 2026 release."
+  }
+ },
+ "licence_page": {
+  "address": "https://globalenergymonitor.org/creative-commons-license",
+  "read": "2026-12-01",
+  "sentences": {
+   "attribution": "indicate if You modified the Licensed Material and retain an indication of any previous modifications; and indicate the Licensed Material is licensed under this Public License, and include the text of, or the URI or hyperlink to, this Public License."
+  }
+ },
+ "project_page": {
+  "address": "https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker",
+  "read": "2026-12-01"
+ }
+}

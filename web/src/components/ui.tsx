@@ -136,6 +136,7 @@ const SHORT_SOURCE: Record<string, string> = {
   wikipedia: 'Wikipedia',
   'wikipedia-reserves-oil': 'Wikipedia (OPEC figures)',
   'wikipedia-reserves-gas': 'Wikipedia (EIA figures)',
+  'gem-ggit-lng': 'GEM',
 };
 /** One short label per publisher, so that two sources of one publisher share an entry of a sources line. */
 const SHORT_PUBLISHER: Record<string, string> = {

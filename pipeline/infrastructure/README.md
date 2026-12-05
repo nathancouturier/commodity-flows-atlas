@@ -242,6 +242,10 @@ a refresh by hand, what a person types and what is committed, are in `docs/UPDAT
 match rule, the key to the depths, the assumptions and the counts; `Documents` of `pipeline/tests/test_wpi.py` ties its counts
 to `pipeline/cache/wpi_meta.json`, and this file types none, so that the two cannot differ.
 
+`gem_lng.py` reads Global Energy Monitor's workbook of LNG terminals (downloaded by hand, under CC BY 4.0) into a tracked extract, `pipeline/cache/gem_lng_units.csv.gz`
+with its meta file, for the capacity tables of the LNG page. It writes no file of `data/infrastructure/` and does not touch the hand-made layers above: the extract keeps every unit and
+every status, and a later release can draw them. `METHODOLOGY.md`, section 11, describes the extract and `docs/UPDATING.md` the refresh by hand.
+
 ## What is not here
 
 - No scheduled update. A job that rewrote this layer would overwrite hand-checked statuses and notes. Statuses that
