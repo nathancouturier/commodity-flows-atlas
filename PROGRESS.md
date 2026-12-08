@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-04, after the seventeenth release, the light style "Nautical"_
+_Last updated: 2026-12-08, after the eighteenth release, proved reserves, LNG capacity and refined products by product_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -16,11 +16,120 @@ reviewer and corrected before it is released. This file is updated at each relea
 | 1 | Visible defects of the site and quick data fixes | done, released on 22 November |
 | 2 | Trade-flow engine: sea or land rule, lane selection, typical ports, routing, chokepoint shares, Route finder | done, released on 23 November |
 | 3 | Wrong figures per commodity (gas, LNG, copper, precious metals, lithium, nickel, steel, fertilisers, cocoa) | corrections done, released on 23 November; the points that needed a new source (LPG from the United States to Mexico, tin ores from Myanmar, the steel and LNG cross-checks, metallurgical coal by pair of countries) in the seventh release, on 25 November. Left: the lanes and route shares of metallurgical coal, thermal coal by destination |
-| 4 | Data already downloaded and unused | done, released on 23 November in the third and fourth releases. Left: cocoa and coffee product tables (the customs groups exist now), proved oil and gas reserves and refining capacity (not in the EIA file on disk), metals history before 2024 |
+| 4 | Data already downloaded and unused | done, released on 23 November in the third and fourth releases. Left: cocoa and coffee product tables (the customs groups exist now), refining capacity (not in the EIA file on disk), metals history before 2024. The proved reserves of oil and gas came with the eighteenth release (8 December 2026), from Wikipedia's lists |
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
-| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
+| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Proved reserves of crude oil and natural gas by country, with a "Reserves" colouring of the map (42 and 101 countries, one column of a Wikipedia list each); four tables of LNG capacity by country, in operation and under construction (Global Energy Monitor, October 2026 release); the demand for refined products by product for the 25 largest consumers and the world in 2025 (EIA), with the share of clean products against fuel oil (eighteenth release, 8 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026). The site has one light style, and two test files hold its rules by reading the style sheets and the small files of the shell: every colour that is set as text reaches 4.5:1 on the grounds it is set on, no style sheet but the token file holds a colour, nothing glows and nothing blurs what is behind a panel, and the page, the manifest, the icons and the page for a missing address carry the colours of the tokens; the web suite has 1,313 tests (seventeenth release, 4 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026). The site has one light style, and two test files hold its rules by reading the style sheets and the small files of the shell: every colour that is set as text reaches 4.5:1 on the grounds it is set on, no style sheet but the token file holds a colour, nothing glows and nothing blurs what is behind a panel, and the page, the manifest, the icons and the page for a missing address carry the colours of the tokens; the web suite has 1,313 tests (seventeenth release, 4 December 2026). The budget of the scripts of the site is 800 kB since the eighteenth release (they measure 702 kB), and the web suite has 1,339 tests (eighteenth release, 8 December 2026) |
+
+## Eighteenth release (8 December 2026): what changed
+
+A release of energy data. The Crude oil and Natural gas pages have a table of proved reserves by country, a key figure
+and a "Reserves" colouring of the map; the LNG page has four tables of liquefaction and regasification capacity by
+country, and the country pages a capacity line; the Refined products page has a table of demand by product for the
+largest consumers and the world, with the share of clean products against fuel oil. Every figure shows its source and
+its year. The tables and figures that these pages held before do not change; some of their notes do.
+
+What it does not do: it adds no commodity and no layer, no workflow, no job and no `cron` line, and no script of the
+repository makes a new request. The two articles of the reserves were fetched once, on 2 December 2026; the LNG workbook
+was downloaded by hand through the publisher's form; the EIA's products come from the file that the monthly job already
+downloads (the EIA's International Energy Data), so that the products table is the one part of this release that a
+scheduled job builds again.
+
+- **Proved reserves of crude oil and natural gas.** Each of the two pages has a table "Reserves", a key figure "World
+  reserves" and a row of the concentration block, with the source and the year of every figure. The oil table has 42
+  countries, 2024, in billion barrels (Gbbl): the column of OPEC's Annual Statistical Bulletin 2025 as Wikipedia's list
+  of proven oil reserves gives it, in millions of barrels on the page (the division by 1,000 is a change of prefix, not
+  an Atlas conversion), with a year inferred from the edition. That column leaves out oil sands, so Canada is not in the
+  table; its world figure, 1,566.9 Gbbl, is the column's own line and leaves them out too, so that the shares are of a
+  smaller total than other publishers' world, and the row "Not given by country" (32.0 Gbbl) holds the rest of that
+  line, among it the 4.3 Gbbl that the column gives for Canada. The gas table has 101 countries, 2021, in billion cubic
+  metres (bcm): the column headed "U.S. EIA (2021)" of Wikipedia's list of natural gas proven reserves; its world figure
+  (212,227.2 bcm) is the sum of the rows, since the page's own world line is of another year and is never used.
+  `pipeline/commodities/read_reserves.py` reads the two articles, as fetched once on 2 December 2026 (after the site's
+  robots file had been read), into `pipeline/cache/reserves_oil_gas.json`; `build_commodities.py` reads the reserves
+  from that cache and from nothing else, so that the reserves tables need neither the pages nor `raw/`. No scheduled job
+  reads the articles, and a refresh starts from pages saved by hand (`docs/UPDATING.md`, "Proved reserves of oil and
+  gas"). The registry entries `wikipedia-reserves-oil` and `wikipedia-reserves-gas` end "(terms to be confirmed)": the
+  two tables have no CSV file and the static pages print no tile for them.
+- **The Reserves colouring and the country pages.** "Reserves" is an available choice of "Colour countries by" on the
+  two pages; on the Crude oil page Canada stays uncoloured, for the reason above, and on the Natural gas page it is
+  coloured. 102 country pages carry a reserves line (value, unit, year, share of the world total and rank in its table);
+  none carries years of production, because the reserves and the production of a page are of different publishers and
+  years; the page of Canada has a natural gas line and no crude oil line.
+- **LNG capacity by country.** Four folded tables on the LNG page, in million tonnes a year (Mtpa), Oct 2026:
+  liquefaction in operation (527.43 Mtpa, 24 countries) and under construction (265.49, 14); regasification in operation
+  (1,198.32, 50) and under construction (222.35, 21). They sum, by country, the unit rows of the LNG terminals workbook
+  of Global Energy Monitor's Global Gas Infrastructure Tracker (October 2026 release, file of 25 November 2026, 1,273
+  unit rows of every status, kept in the tracked extract `pipeline/cache/gem_lng_units.csv.gz` with its meta file), read
+  by `pipeline/infrastructure/gem_lng.py`. The licence is CC BY 4.0 and the figures are marked as adapted (the registry
+  entry `gem-ggit-lng`, its mirror and the bullet of `NOTICE.md`). The world figure of a table is the sum of its rows,
+  not an industry total. 72 country pages gain a section "Capacity, share of world": the capacity of the country in each
+  table where it has one, its share of the world total and its rank, under one source line that names Global Energy
+  Monitor and says that the data are adapted. The concentration block of the page has four rows, one for each table. The
+  note of the page says that customs tonnage is 91% of the 406 Mt that GIIGNL gives for 2024, and the notes of the
+  tables say that a capacity is not output or exports and that the statuses are the workbook's own.
+- **Products by country.** A folded table of the Refined products page gives the consumption of the 25 largest consumers
+  and of the world in 2025, in thousand barrels a day (kb/d), from the EIA's International Energy Data (`eia-intl`):
+  motor gasoline, jet fuel and kerosene, gas oil and diesel, fuel oil, LPG, other products and the total of all liquids.
+  The countries are the 25 largest by total; the world row is the EIA's own figure of each series and not the sum of the
+  rows; a row is kept only if its products add up to its total within 0.5%. Jet fuel and kerosene are two EIA series
+  added together, a country that reports one of them only shows that one, and a product with no series for a country
+  reads "no figure", never zero. Each row also gives the share of clean products against fuel oil: gasoline, jet fuel
+  and kerosene, and gas oil and diesel, as a share of those and fuel oil (the world's: 91.2%, against 62.0% of all
+  liquids). LPG, other products and naphtha (the EIA file has no series for it) are not in it. The grouping is the
+  atlas's own ("Atlas grouping") and rests on no source; the text under the table says what the share is against, so
+  that it is read at every width. `pipeline/commodities/oil_products.py` writes
+  `data/commodities/products/refined-products.json`; run alone without `raw/` it keeps the block already written, and
+  the monthly job, which downloads the EIA's file, builds the block again from it when one of its sources changed, so
+  that the table follows the EIA's newest file. A CSV file holds the product figures and the total of each row with
+  their source, licence and notes. The notes of the page now say that the product series add up to total oil demand and
+  that HS 2710 is one customs code, so that a lane does not say whether it carries gasoline, diesel or fuel oil.
+- **The Guide, the About window and the notes.** The Guide explains Gbbl (billion barrels) and Mtpa (million tonnes a
+  year). The paragraph of the About window on Wikipedia lists the proved reserves of oil and gas among the figures
+  credited to it. The notes of four pages change: the Crude oil and Natural gas pages say where their reserves table
+  comes from; the Refined products page says that its product series add up to total oil demand; the LNG page says that
+  its capacity tables are nameplate capacity, and that country pages show no world rank for LNG trade while their
+  capacity lines show one (the notes said that country pages show no world rank for LNG, which the capacity lines made
+  untrue). `docs/UPDATING.md` has a sub-section for the yearly reading of the two reserves lists and one for the reading
+  of a newer Global Energy Monitor workbook, with the commands to run after each and the files where a value is typed by
+  hand.
+- **The budget of the scripts is 800 kB.** The scripts of the build, the map library apart, measure 702 kB; the budget
+  of `web/scripts/check-size.mjs` goes from 700 kB to 800 kB, for the energy pages that follow (item 23 of the choices
+  to confirm). The other budgets do not change.
+- **What a visitor sees.** On the Crude oil and Natural gas pages a table of proved reserves, a key figure and a
+  colouring of the map; on the LNG page four tables of capacity; on the Refined products page a table of demand by
+  product with the share of clean products against fuel oil; on the country pages the reserves and the capacity of the
+  country and its share of the world. Each figure shows its source and its year, and the Guide explains the new units.
+- **The Guide's lists of units gain GW (gigawatts) and Fe (iron).** A table of the Uranium page and two of the Iron ore
+  page already used them. The test of the Guide now reads the units of the tables of the commodity pages as well as
+  those of the menu and of the tiles, which is how the two were found.
+
+### Checks
+
+The whole web suite was run on the last commit of code (`4b0e7dd`): 1,339 tests, 1,338 pass and 1 skipped, none fails;
+the size check gives 702 kB for the other scripts (budget 800).
+
+**Published on 8 December 2026 at 16:40 UTC** (commit `35f0465`; GitHub's checks and deployment green in 29 minutes).
+Before the push the checks that GitHub runs on a commit were rehearsed on a fresh clone that holds that commit alone:
+the TypeScript check, 1,339 web tests (1,338 pass and 1 skipped), the validator of the data, 3,918 unit tests (139
+skipped), the build, the size budget and the validator of the static pages. None fails. In the work tree, which also
+holds the files downloaded from the publishers, the whole unit suite passes (3,918 tests, 20 skipped), and the 18 unit
+files and the 7 web files that hold the record to its rules pass (1,224 unit tests and 159 web tests) as the tree is and
+with the variables of a machine of GitHub. The first step of the monthly update job was rehearsed on a fresh clone of
+that commit with the downloads that job makes: every step ended without error and no data file changed outside the
+status files (`usda-psd`, `usgs-mcs` and `eia-intl` delivered updated files; `baci` answered: no newer version;
+`faostat-wna` was not asked (checked recently)). On a served copy of the build of that commit the four browser scripts
+of a release pass (126 checks), the scripts of the fourteenth and of the fifteenth release pass (52 and 153 checks), the
+script of this release passes (96 checks), and so does the script that sets nothing but the clock of the page (32
+checks; the About window says release 18). Two of the 96 checks of the script of this release were reworded after a
+first run on the served copy, in which they failed: each asked for the exact words of a sentence that the page gives in
+other words (the note that the column "Clean" leaves naphtha out, and the sentence of the gas reserves entry on the
+EIA's terms). The build was not changed, and on the build made before the corrections of this release the two reworded
+checks fail, as they should. On the public site the same scripts make the same checks and none fails: 126 for the four,
+52 and 153 for those of the fourteenth and of the fifteenth release, 96 for that of this release and 32 for the clock.
+The list of released route and lane ids was renewed from that commit (the same 168 generated routes and 3,792 main lanes
+of 71 groups).
 
 ## Seventeenth release (4 December 2026): what changed
 
@@ -4368,12 +4477,14 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
 - **Search** over every kind of page, companies included, with trade names and abbreviations; CSV
   downloads with source and licence on each row, copy link and copy citation.
 - **History**: a 2005 to 2024 timeline of flows, with events to 2026.
-- **70 registered third-party sources**: every figure shown comes from one that is free to read, and two of
+- **73 registered third-party sources**: every figure shown comes from one that is free to read, and two of
   them (the Shanghai Shipping Exchange, the USDA Agricultural Marketing Service) are only linked, with no value
   shown; plus the atlas's own entry for its estimates and conversions. The three of the latest months of trade (Eurostat
   Comext, the US Census Bureau's monthly files and UN Comtrade's monthly imports of India) keep "terms to be confirmed" and no download.
+  The two lists of proved reserves of oil and gas (Wikipedia's lists, read since the eighteenth release) carry the
+  same mark and have no download.
 - **A release number and release notes** in the About window, a "Report an error" button on every page, and a
-  "Quality" tab that shows which blocks each commodity page holds (365 of the 448 that apply).
+  "Quality" tab that shows which blocks each commodity page holds (367 of the 448 that apply).
 - **The map**: names of 239 countries, of 68 oceans, seas, bays and gulfs and, from zoom 4.2, of the 626 point
   assets; a "Reset view" button; a scale bar in nautical miles from zoom 4; particles on every copy of the
   world in view; three layouts (phone, tablet from 761 to 1,024 px wide, desktop); a notice on the boundaries
@@ -4479,6 +4590,14 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     message and no request is sent to anyone; what only a person can download, he downloads by hand from a link. The files he
     downloaded that day are kept outside the repository, each with a note of where it came from, and serve the later releases;
     none is read by this one.
+- 8 December 2026:
+  - **Global Energy Monitor's download form.** The workbooks of Global Energy Monitor are downloaded through a form. Asked whether
+    the form sets a condition beyond the CC BY 4.0 licence of the workbooks, the owner answered "Non" (no). The extracts kept from
+    the workbooks stay as they are: the source is named and the figures are marked "data adapted" where the atlas sums or selects.
+    Nothing is narrowed by this answer; the capacity tables of the LNG page rest on it.
+  - **The repository secret for the weekly reading of gas storage.** The owner created the repository secret `GIE_API_KEY`, for a
+    weekly reading of gas storage that no release has built yet: no step of the update jobs reads it. The list of secrets cannot
+    be read from here, so this is his word.
 
 ## Choices made without the owner, to confirm
 
@@ -4960,8 +5079,9 @@ These were needed to finish the work; each is reversible.
      focus lands at about 2.07 s instead of 1.89 s. A "no" announces and focuses at once and may read "hormuz".
    - **The check of the accessibility work is a hand run** of `web/scripts/a11y-run.cjs`, not a job: it needs a browser
      and about 8 minutes per width on a loaded machine. A "no" makes it a scheduled step with its own cost.
-   - **The script budget is 700 kB** of `web/scripts/check-size.mjs`, raised once from 600 kB, before the work on this release began, with the reason in the file; no
-     package of this release changed it. The budget is the atlas's own guard. The
+   - **The script budget is 800 kB** of `web/scripts/check-size.mjs`, raised from 600 kB to 700 kB before the work on this
+     release began, with the reason in the file, and to 800 kB at the eighteenth release (item 23); the work of this release
+     did not change it. The budget is the atlas's own guard. The
      assistive-technology work grew the scripts by 12,944 bytes (583,242 to 596,186), 5.1 kB more than estimated, the
      status line being 5,886 bytes of it; the Guide grew them by about 20 kB. A "no" lowers the budget and cuts what
      does not fit.
@@ -5886,6 +6006,45 @@ These were needed to finish the work; each is reversible.
      the image: that would undo his decision or change the width scale of the flows. If he wants a lighter view, the lever
      is the range of the line widths (never the opacity, since the contrast figures are measured on the colours as typed).
 
+23. Eighteenth release, each reversible:
+   - **The two Wikipedia columns of reserves, and not the better table.** Wikipedia is an accepted source for now (the
+     owner's decision of 22 November 2026), and each of the two lists has a column whose publisher its own reference names:
+     OPEC's Annual Statistical Bulletin 2025 for oil, the EIA's International Energy Statistics for gas. BGR's table by
+     country (the German Federal Institute for Geosciences and Natural Resources) is cleaner than these two columns, but
+     its pages state no terms of reuse for the tables, and the atlas asks nobody for a permission (the owner's answer of 4
+     December 2026: no message and no request is sent to anyone). A "no" is another source for either table:
+     `pipeline/commodities/read_reserves.py` and `build_commodities.py`, the two registry entries and their mirror, and the
+     notes.
+   - **Canada is left out of the oil table, and uncoloured.** The OPEC column leaves out oil sands, so its 4.3 Gbbl for
+     Canada is not Canada's reserves as the atlas would show them; leaving the row out says nothing false of the country,
+     the note says why, and the figure stays in the cache and in the row "Not given by country". A "no" shows the row with
+     a note (one entry of `LEFT_OUT` in `build_commodities.py`), or takes Canada's figure from another column (question 50
+     (a)).
+   - **The unit Gbbl and the two years.** Oil is shown in billion barrels (Gbbl), where the page gives millions of barrels:
+     a change of prefix, not an Atlas conversion, and the Guide explains the unit. The year of the oil table, 2024, is
+     inferred from the edition of the bulletin, since the column prints none; the year of the gas table, 2021, is the one
+     in the heading of the column, although the article's reference for it was retrieved on 17 January 2019. A "no" is
+     millions of barrels (the builder, the label and the tests) or another year in the cache.
+   - **Global Energy Monitor's status words are taken as they are.** A unit counts as operating, or as under construction,
+     as the workbook says; the atlas moves none to another status, and the notes name the assets that its own layer records
+     as damaged or suspended without matching them to the workbook's units (damaged: Ras Laffan LNG (Qatargas / RasGas);
+     suspended: Vysotsk LNG, Portovaya LNG). The place the workbook lists that is not in the atlas's list of countries (0.1
+     Mtpa in Gibraltar) is left out of the regasification table and named in its note. One registry entry covers the
+     tracker, and the extract keeps every unit and status. A "no" is a rule of the atlas applied to the units, in
+     `pipeline/infrastructure/gem_lng.py` and the notes. The notes of the tables say where a country's sum is a floor: 1
+     unit of the liquefaction table in operation, 11 units of the regasification table in operation, 5 units of the
+     regasification table under construction.
+   - **The grouping of clean products against fuel oil.** Gasoline, jet fuel and kerosene, and gas oil and diesel are clean
+     products and fuel oil is the dirty one ("Atlas grouping"); LPG, other products and naphtha are in neither group, and
+     naphtha has no EIA series and no column. The grouping rests on no source: none of the pages the atlas cites for tanker
+     classes defines it. The share is taken against fuel oil only, and the text under the table says so. A figure of zero
+     or less in an EIA series is no figure. A "no" is another grouping (`pipeline/commodities/oil_products.py` and
+     `web/src/lib/products.ts`) or no share at all.
+   - **The budget of the scripts is 800 kB.** The scripts of the build, the map library apart, measure 702 kB against a
+     budget of 700 kB, and the energy pages that follow add scripts on purpose; the budget is set at 800 kB so that they
+     fit, and the other budgets do not change. A "no" lowers it again and cuts what does not fit (one line of
+     `web/scripts/check-size.mjs`).
+
 ## Known limits
 
 - Baltic Exchange index values are proprietary and are not shown.
@@ -6071,8 +6230,40 @@ These were needed to finish the work; each is reversible.
 - A few sentences of the site still tell the visitor what to do (see the open questions).
 - No measured split of a country's trade between its coasts or ports, and none of a trade between
   vessel classes: these are options and typical classes, not shares.
-- Proved oil and gas reserves and refining capacity are not in the atlas yet (the publishers whose tables are
-  free to read do not allow them to be copied; another source is needed).
+- Refining capacity is not in the atlas yet (the publishers whose tables are free to read do not allow them to
+  be copied; another source is needed).
+- **Proved reserves are one column of one Wikipedia list for each fuel.** The oil table (42 countries, 2024 inferred
+  from the edition, Gbbl) is the column of OPEC's bulletin, which leaves out oil sands: Canada is not in the table, is
+  not coloured under "Reserves" and has no crude oil reserves line on its country page (the cache keeps the column's 4.3
+  Gbbl for it); the world figure and the shares are of the column's own total, smaller than other publishers' world; the
+  row "Not given by country" holds the rest of it, Canada's figure among it. The gas table (101 countries, bcm) is the
+  column headed "U.S. EIA (2021)": its year is 2021, the heading's, although the article's reference for the column was
+  retrieved on 17 January 2019; its world figure is the sum of the rows, and a country that the list does not give adds
+  nothing. Years of production are not computed. The two tables have no CSV file and the static pages print no tile for
+  them, because the publishers' terms for the figures are to be confirmed. A refresh is by hand, once a year.
+- **LNG capacity is Global Energy Monitor's, of one release.** The four tables and the capacity lines of the country
+  pages read the October 2026 release (file of 25 November 2026), downloaded by hand: they say "Oct 2026" until a newer
+  workbook is downloaded, and no watcher tells anyone that a release is out, since the publisher's site refuses scripts.
+  A figure is a nameplate capacity, not output or exports. A unit counts as operating as the workbook says, though it
+  may be damaged or idle: the notes name the assets that the atlas's own layer records as damaged or suspended (damaged:
+  Ras Laffan LNG (Qatargas / RasGas); suspended: Vysotsk LNG, Portovaya LNG) and say that the atlas does not match the
+  workbook's units to the assets of its layer. A country's sum is a floor where units have no capacity figure in the
+  workbook (1 unit of the liquefaction table in operation, 11 units of the regasification table in operation, 5 units of
+  the regasification table under construction). 0.1 Mtpa in Gibraltar, not in the atlas's list of countries, is left out
+  of the regasification table and named in its note. The tables have no start year, no utilisation and no point on the
+  map, and the "at least" note of a row is a mouse-over title, which a phone does not show (the note of the table and
+  the country pages say it in full).
+- **The products table is one year, 25 countries and the world, and its share is the atlas's own grouping.** It gives
+  the EIA's consumption of 2025 as the series give it. A product with no series for a country is "no figure", and so is
+  a figure of zero or less: the EIA's kerosene series for Germany is slightly negative in 2025, so the jet fuel and
+  kerosene figure of Germany is the jet fuel series alone. A country that reports one of the two series only shows that
+  one. The EIA does not say what "other products" holds and has no series for naphtha, which is in no column. The share
+  of clean products against fuel oil is not the clean share of all demand (the world's is 91.2% against fuel oil and
+  62.0% of all liquids), and it rests on no source. The table is demand, not trade: the lanes of the page carry one
+  customs code, HS 2710, and do not split gasoline from diesel. The CSV file holds the product figures and the totals,
+  not the share. The table follows the EIA's file: the monthly job downloads it and builds the table again when one of
+  its sources changed, so that a monthly run can change the year and the figures of the table between two releases of
+  the atlas.
 - Cocoa and coffee have no product tables yet (beans, butter, powder, roasted), although the customs groups
   exist.
 - CEPII BACI is refreshed by hand once a year: the publisher can refuse automated downloads; a monthly check
@@ -6623,10 +6814,12 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     kept outside the repository and written in no file. The few yearly figures of the tin page were read from UN Comtrade's public
     preview, which answers without a key, slowly. The US Census monthly files are free downloads, and the EIA bulk files cover
     what the API would. The `FRED_API_KEY` secret is no longer read and can be deleted.
-11. **Files the owner could download by hand**: Global Energy Monitor's inventories (CC BY 4.0, behind a form
-    with an e-mail address) to move the infrastructure layer from a sample to an inventory; the Energy
-    Institute's Statistical Review workbook and its terms of use (the site refuses automated readers), for
-    reserves and LNG by country.
+11. **Files the owner could download by hand**: Global Energy Monitor's other inventories (CC BY 4.0, behind
+    a form with an e-mail address, a form that sets no condition beyond the licence) to move the
+    infrastructure layer from a sample to an inventory (its LNG workbook has been read since the eighteenth
+    release); the Energy Institute's Statistical Review workbook and its terms of use (the site refuses
+    automated readers), for reserves and LNG by country, which the eighteenth release takes from Wikipedia's
+    lists and from Global Energy Monitor's workbook.
 12. The IMF PortWatch ports table (names, positions, codes of about 2,000 ports) is kept in the repository under
     the IMF's terms of use, with credit; commercial reuse would need the IMF's permission. Accept?
 13. Benchmark routes: give TC11 and TC22 their own corridor (two generated corridors would disappear and their
@@ -7134,7 +7327,21 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     without history and 694,657 in a build made inside a clone, of a budget of 700,000; the margin is about 5 kB, and the first
     release that adds to the scripts has to deal with it (a lighter component, or a larger budget). Default: the budget as it is.
 
-50. The choices listed above, each reversible.
+50. **The eighteenth release.** (a) **Canada's oil reserves.** The oil table leaves Canada out because OPEC's column leaves
+    out oil sands; the column gives 4.3 Gbbl for it. Should Canada be listed and coloured from another column of another
+    publisher (one row, with its own year and terms)? Default: left out, as built. (b) **A CSV file and a tile for the two
+    reserves tables.** The two registry entries end "(terms to be confirmed)": the terms of OPEC's bulletin and of the EIA's
+    table of reserves were not read, and nobody is asked. So neither table has a download and the static pages print no
+    tile. Would the owner read those terms in a browser, as he did for the BLS, so that either can be offered? Default:
+    none. (c) **The year of the gas table.** The column is headed 2021 while the article's reference for it was retrieved on
+    17 January 2019; the table says 2021. Keep the heading's year, or say the year of the retrieval beside it? Default:
+    2021. (d) **The grouping of clean products.** Is the atlas's grouping (gasoline, jet fuel and kerosene, and gas oil and
+    diesel as clean; fuel oil as dirty; LPG, other products and naphtha in neither) acceptable as its own, since no source
+    defines it, with the share taken against fuel oil only and said so under the table? Default: as built. (e) **A figure of
+    zero or less in an EIA series.** The table treats it as no figure (the EIA's kerosene series for Germany is slightly
+    negative in 2025, so Germany's jet fuel and kerosene figure is the jet fuel series alone). Keep that, or show a negative
+    figure as the EIA gives it? Default: no figure.
+51. The choices listed above, each reversible.
 
 ## Update jobs
 
