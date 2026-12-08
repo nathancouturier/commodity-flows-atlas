@@ -96,3 +96,11 @@
 {"t":"2026-12-04T10:58:42Z","source":"customs-census","outcome":"ok","note":"unchanged","records":21394,"data_to":"2026-09","consecutive_failures":0}
 {"t":"2026-12-04T10:58:42Z","source":"build-customs-monthly","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
 {"t":"2026-12-04T10:58:43Z","source":"build-changes","outcome":"ok","note":"updated","records":12,"data_to":"2026-12-04","consecutive_failures":0}
+{"t":"2026-12-08T18:07:33Z","source":"usda-psd","outcome":"ok","note":"unchanged","records":2095339,"data_to":"2027","consecutive_failures":0}
+{"t":"2026-12-08T18:07:38Z","source":"usgs-mcs","outcome":"ok","note":"unchanged","records":8886,"data_to":"2026","consecutive_failures":0}
+{"t":"2026-12-08T18:07:39Z","source":"eia-intl","outcome":"ok","note":"unchanged","records":105082,"data_to":"2026-11-19","consecutive_failures":0}
+{"t":"2026-12-08T18:07:40Z","source":"baci","outcome":"ok","note":"no newer version","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-08T18:23:05Z","source":"customs-comext","outcome":"ok","note":"updated","records":248784,"data_to":"2026-09","consecutive_failures":0}
+{"t":"2026-12-08T18:23:05Z","source":"customs-census","outcome":"ok","note":"updated","records":22344,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-08T18:23:05Z","source":"build-customs-monthly","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-08T18:23:05Z","source":"build-changes","outcome":"ok","note":"updated","records":13,"data_to":"2026-12-08","consecutive_failures":0}

@@ -190,17 +190,11 @@
   {
    "id": "customs-census",
    "name": "US Census Bureau, USA Trade Online: monthly export files (EXDB) and import files (IMDB), by commodity, country and district",
-   "data_to": "2026-09",
-   "t": "2026-12-04T10:58:42Z"
-  },
-  {
-   "id": "customs-comext",
-   "name": "Eurostat Comext, EU trade since 1988 by HS2-4-6 and CN8 (dataset DS-045409), customised by reporter, product and partner",
-   "data_to": "2026-09",
-   "t": "2026-12-04T10:58:42Z"
+   "data_to": "2026-10",
+   "t": "2026-12-08T18:23:05Z"
   }
  ],
- "sourcesOn": "2026-12-04",
+ "sourcesOn": "2026-12-08",
  "jobs": [
   {
    "id": "update-prices",
@@ -278,7 +272,7 @@
   "sources": {
    "baci": "None||V202601|None|None",
    "bls": "2026-10||None|None|None",
-   "customs-census": "2026-09||None|None|None",
+   "customs-census": "2026-10||None|None|None",
    "customs-comext": "2026-09||None|None|None",
    "dallasfed": "2026-10||None|None|None",
    "ecb-fx": "2026-11||None|None|None",
@@ -295,6 +289,15 @@
   }
  },
  "entries": [
+  {
+   "id": "2026-12-08-sources",
+   "kind": "sources",
+   "t": "2026-12-08T18:23:05Z",
+   "title": "Sources that published new data",
+   "lines": [
+    "US Census Bureau, USA Trade Online: monthly export files (EXDB) and import files (IMDB), by commodity, country and district: data to Oct 2026, checked on 8 Dec 2026"
+   ]
+  },
   {
    "id": "2026-12-04-sources",
    "kind": "sources",
@@ -445,5 +448,5 @@
    ]
   }
  ],
- "generated": "2026-12-04T10:58:42Z"
+ "generated": "2026-12-08T18:23:05Z"
 }
