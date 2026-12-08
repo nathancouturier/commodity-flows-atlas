@@ -4454,3 +4454,41 @@ rows (2Q26 and 3Q26, and 4Q25 for Hormuz), and three of them (Hormuz, the Suez C
 passage page (tankers, dry bulk, containers and other, in Mt, at three significant digits) is PortWatch's estimate of the trade volume carried, read from
 `annual.vol` of the passage's weekly file; the four types add up to the year's total within 0.5% plus 0.01 Mt, and a passage whose file lacks `annual.vol` prints the
 first line only.
+
+**Official notices** (the block "Official notices" of the Panama Canal and Suez Canal pages) are dated sentences of the atlas about a page of the canal's own authority,
+each with the page's address, the page's name and the date the page carries, or the month the atlas read it when the page carries none. They are kept by hand in
+`pipeline/freight/passage_notices.json` (a passage id, then up to six records, newest first by the date of the page), checked by
+`pipeline/freight/build_passage_notices.py` and written to `data/freight/passage-notices.json`, which a passage page fetches when it opens (the list of the first view
+does not load it). A record has a kind (`statistics`, `operations`, `listing`, `season` or `link`), a text and a page (`s`, `url`, `label` and exactly one of `y`,
+`published`, `updated` or `read`, as the pages of `PagesLine`). The build stops, naming the record, when the source id is not in the registry, when the host of the
+address is neither the registry entry's own nor named in its licence text, when a date is not a real day (or month or year) or lies after the day of the build,
+when the list is not newest first, when a text holds one of the words that make a sentence read as the state of the world today (current, currently, now, latest,
+until further notice), or when a text of kind `link` holds a digit: a link says what a page holds and prints no value of it. A notice says what the page said on its
+date, and the block never says that this is still so.
+
+What the two pages hold. For the Panama Canal, the Authority's advisory of 2 December 2026 on the maximum authorized draft of the Neopanamax locks (49 feet, 14.94 m, from
+27 December, with the reasons the Authority gives) and the Authority's results for its fiscal year 2026 (13,951 transits, with the 13,404 of the year before, and 521
+million PC/UMS tons, with its share through the Neopanamax locks); the transits are also the `trafficRef` of the page (fiscal year 2026, the Authority's own figure,
+beside PortWatch's weekly count, which counts the calendar year). The tonnage is in the Authority's own unit (PC/UMS tons) and is not converted to tonnes of cargo.
+Two links, to the Gatun Lake indicators page and to the tolls page, state that those pages hold water levels and tariff documents; the Gatun page asks for the
+Authority's written consent before any copy or display of its content, so the atlas shows none of its values, and it shows no toll. For the Suez Canal the
+block holds two links only (the navigation circulars and the navigation statistics pages): the Authority's web server refused the atlas's reading of the circulars and of
+its robots file, the atlas did not try another route, and it prints no value and no rebate of the Suez Canal. The licence of the three registry entries (`pca-stats`,
+`pca-notices`, `sca-notices`) says what is taken: a dated fact and the page's address, in the atlas's own words, with no shared run of more than five words with the
+page (`test_passage_notices.py` compares each text with the quotations of its page (the few sentences relied on, in `pipeline/tests/fixtures/passage_notices_quotations.json`)
+and, on a machine that holds the saved pages, the quotations with the pages).
+
+The two counts of transits are not one. The Authority's transits are all the vessels that went through the canal in its fiscal year (October to 30 September), and
+the Kpi of the page prints them with that year and the Authority as source; PortWatch's transits are the calendar-year count of the ship types it counts, and the
+weekly chart and the "Calendar years" lines print them with PortWatch as source. The page names each count beside its figure and does not subtract one from the
+other. No Gatun Lake level and no toll value is printed: the Gatun page asks for the Authority's written consent before any copy or display of its content and calls
+its content an estimate for information, and the tolls page states no terms of reuse; the atlas links both and says what each holds. The Suez statistics are embedded
+reports with no table and no file, and the atlas does not look for the data behind the viewer.
+
+*Looked at and not used* (page, day read, reason). The Authority's news listing (read on 8 December 2026, its five newest posts): the posts of 26 November (a pilot
+auction round) and of 26 and 29 October (the advisory board meeting) are not used: the listing gives their titles only, and the atlas did not open them; the post of 2 December and
+the one of 21 October are the two records above. The Gatun Lake indicators page (1 December 2026): its water levels, as a dashboard and as files, are not shown (written
+consent asked). The tolls page (1 December 2026): no toll value is shown. The Suez Canal Authority's home page and statistics page (1 December 2026): nothing is taken; the
+statistics are embedded reports. The Suez navigation circulars page and the robots file of the Suez Canal Authority's site (8 December 2026): the server answered
+403 to each request, the atlas asked once and did not ask again, and used no other route, so no circular and no rebate of the Suez Canal is printed and the block holds
+links only. Pages of these two authorities read later are added to this list.

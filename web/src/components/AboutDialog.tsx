@@ -287,6 +287,10 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
           {lic('portwatch') ? `. ${lic('portwatch')}` : ''}.
         </li>
         <li>
+          <b>Canal authorities.</b> Panama Canal Authority and Suez Canal Authority: dated facts and links to the pages named on the passage pages; nothing is
+          copied; terms to be confirmed.
+        </li>
+        <li>
           <b>Port traffic.</b> The daily port table of IMF PortWatch, <Ext href={sources.value['portwatch-port-traffic']?.url ?? 'https://portwatch.imf.org/'}>portwatch.imf.org</Ext>.
           {credit('portwatch-port-traffic') ? ` Credit: ${credit('portwatch-port-traffic')}.` : ''} The weekly sums of the "Weekly port traffic" block of a port
           page are the atlas's own: PortWatch's daily port calls and its estimated tonnes added into weeks (Monday to Sunday, complete weeks only), the ship

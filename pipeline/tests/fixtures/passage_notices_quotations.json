@@ -1,0 +1,69 @@
+{
+ "_": "The sentences of the pages that pipeline/freight/passage_notices.json rests on, word for word, with the day each page was read (read: the day of the copy kept by the maintainer; saved: the file name in the folder that the variable SAVED_PAGES names, which holds the copies when the comparison with the pages is made). pipeline/tests/test_passage_notices.py holds each figure of a statistics or operations text to the quotations of its page here, and the atlas's sentence to no run of more than five words in common with them. The Panama Canal Authority's terms forbid copying its text: the quotations are the few sentences relied on, kept to compare against, never printed.",
+ "pages": [
+  {
+   "url": "https://pancanal.com/en/panama-canal-reports-growth-in-transits-and-tonnage-in-fiscal-year-2026/",
+   "saved": "release_fy2026-2026-12-08.html",
+   "read": "2026-12-08",
+   "published": "2026-10-21",
+   "quotes": [
+    "21 October 2026",
+    "The Panama Canal recorded growth in both vessel transits and tonnage in Fiscal Year 2026, which ran from October 2025 through September 2026.",
+    "The Panama Canal handled 13,951 transits in FY2026, up 4.1% from 13,404 in FY2025.",
+    "Tonnage reached 521 million Panama Canal Universal Measurement System (PC/UMS) tons, an increase of 6.5% from 489.2 million PC/UMS tons the previous fiscal year.",
+    "Vessels transiting the Neopanamax locks accounted for 52.2% of total tonnage, with tonnage through these locks rising 8.2% year over year."
+   ]
+  },
+  {
+   "url": "https://pancanal.com/en/the-panama-canal-announces-draft-adjustment-as-part-of-its-operational-water-strategy/",
+   "saved": "draft_adjust-2026-12-08.html",
+   "read": "2026-12-08",
+   "published": "2026-12-02",
+   "quotes": [
+    "02 December 2026",
+    "Today, the Panama Canal announced through an Advisory to Shipping that the maximum authorized draft for vessels transiting the Neopanamax locks will be 49 feet (14.94 meters) beginning December 27.",
+    "The measure reflects current and projected levels of water at Gatun Lake for the coming weeks, as well as the low rainfall totals recorded in November 2026."
+   ]
+  },
+  {
+   "url": "https://evtms-rpts.pancanal.com/eng/h2o/index.html",
+   "saved": "gatun_indicators-2026-12-01.html",
+   "read": "2026-12-01",
+   "quotes": [
+    "Gatun Water Level Indicators",
+    "Gatun Lake Water Levels Dashboard",
+    "The content displayed on this website and on any link herein is an estimate provided for information purposes only",
+    "You shall not copy, modify, distribute, transmit, display, publish, or create derivative works from the content without the prior written consent of the ACP."
+   ]
+  },
+  {
+   "url": "https://pancanal.com/en/tolls/",
+   "saved": "tolls_page_record-2026-12-01.json",
+   "read": "2026-12-01",
+   "quotes": [
+    "Tolls"
+   ],
+   "note": "The reading of 1 December 2026: the page lists the tariff of tolls and maritime services and links the tariff document and the notes on tolls; the saved copy holds the page's record (its address and its title) only, so the one quotation is its title."
+  },
+  {
+   "url": "https://www.suezcanal.gov.eg/English/Navigation/NavigationCirculars/Pages/default.aspx",
+   "saved": "suez_statistics-2026-12-01.html",
+   "read": "2026-12-01",
+   "quotes": [
+    "Navigation Circulars"
+   ],
+   "note": "Read on 1 December 2026 (the page was saved from the Authority's statistics page, which links it); the atlas's own request of 8 December 2026 for the circulars page and for the site's robots file was refused with HTTP 403 and nothing was read round it."
+  },
+  {
+   "url": "https://www.suezcanal.gov.eg/English/Navigation/Pages/NavigationStatistics.aspx",
+   "saved": "suez_statistics-2026-12-01.html",
+   "read": "2026-12-01",
+   "quotes": [
+    "Navigation Statistics",
+    "Yearly Statistics",
+    "Copyright 2017 | All Right Reserved Suez Canal Authority",
+    "app.powerbi.com/view"
+   ]
+  }
+ ]
+}

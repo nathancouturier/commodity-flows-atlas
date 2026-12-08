@@ -83,7 +83,7 @@ export function sourceReason(id: string, sources: Registry): Reason | null {
  * and lists an entry the pattern does not name. "Baltic" names the Baltic Exchange; the sea of that name ("Baltic Sea") and the region of a
  * generated corridor ("Baltic (loading)", "from Baltic already holds") are not it.
  */
-const NAMES_HELD_SOURCE = /\b(Baltic(?!\s+Sea\b|\s*\((?:loading|discharge)\)|\s+already\s+holds)|Wilhelmsen|PortWatch|USDA|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|SeaRoute|Shanghai Shipping|World Port Index|Panama Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa|IMF|International Monetary Fund|PCPS)\b/i;
+const NAMES_HELD_SOURCE = /\b(Baltic(?!\s+Sea\b|\s*\((?:loading|discharge)\)|\s+already\s+holds)|Wilhelmsen|PortWatch|USDA|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|SeaRoute|Shanghai Shipping|World Port Index|Panama Canal Authority|Suez Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa|IMF|International Monetary Fund|PCPS)\b/i;
 
 /** True when the text names a source that the rule leaves out. */
 export function namesHeldSource(text: string): boolean {

@@ -252,6 +252,46 @@ assert.ok(!/public domain/i.test(security.licence.replace('"U.S. government publ
 assert.ok(!/\bopen\b|free to reuse|open licen[cs]e/i.test(`${security.name} ${security.licence} ${security.access} ${security.use}`), 'eia-steo-security: the totals are not called open or free to reuse');
 assert.ok(!/decided|accepted/i.test(security.licence), 'eia-steo-security: nobody decided anything, a page was read');
 assert.notEqual(licenceShort(security.licence), 'Public domain');
+// The Panama Canal Authority's pages and the Suez Canal Authority's pages, cited by dated sentences of the atlas and by links (pipeline/freight/passage_notices.json).
+// No page read settles their reuse: the registry quotes the Authority's own sentences with the address and the day read, ends "(terms to be confirmed)", and calls
+// nothing public domain, open, free to reuse, decided or accepted. No file of them is offered. The quotations are kept in
+// pipeline/tests/fixtures/passage_notices_quotations.json and compared with the registry by pipeline/tests/test_passage_notices.py.
+const noWord = (e, label) => assert.ok(!/public domain|\bopen\b|free to reuse|\bdecided\b|\baccepted\b/i.test(`${e.name} ${e.licence} ${e.update} ${e.access} ${e.use}`), `${label}: no text calls the pages public domain, open, free to reuse, decided or accepted`);
+
+const pcaFiscal = registry.find((s) => s.id === 'pca-stats');
+assert.ok(pcaFiscal && refused.includes('pca-stats'), 'pca-stats: no permission, so no file');
+assert.equal(licenceAllows(pcaFiscal.licence), false);
+assert.ok(!allowed.has('pca-stats'), 'pca-stats is not in the list of sources that may be downloaded');
+assert.ok(pcaFiscal.licence.startsWith("The site's terms"), 'pca-stats: the text starts with the site\'s terms');
+assert.ok(pcaFiscal.licence.trimEnd().endsWith('(terms to be confirmed)'), 'pca-stats: the text ends with "(terms to be confirmed)"');
+assert.ok(pcaFiscal.licence.includes('https://pancanal.com/en/terms-of-use/, read on 25 November 2026'), 'pca-stats: the Terms of Use, with the day read');
+assert.ok(pcaFiscal.licence.includes('copies no text of either page and offers no download'), 'pca-stats: says what the atlas does with the pages');
+assert.ok(pcaFiscal.url === 'https://pancanal.com/en/panama-canal-reports-growth-in-transits-and-tonnage-in-fiscal-year-2026/', 'pca-stats: the address of the news release of fiscal year 2026');
+noWord(pcaFiscal, 'pca-stats');
+
+const pcaNotices = registry.find((s) => s.id === 'pca-notices');
+assert.ok(pcaNotices && refused.includes('pca-notices'), 'pca-notices: no permission, so no file');
+assert.equal(licenceAllows(pcaNotices.licence), false);
+assert.ok(!allowed.has('pca-notices'), 'pca-notices is not in the list of sources that may be downloaded');
+assert.ok(pcaNotices.licence.startsWith("The site's terms"), 'pca-notices: the text starts with the site\'s terms');
+assert.ok(pcaNotices.licence.trimEnd().endsWith('(terms to be confirmed)'), 'pca-notices: the text ends with "(terms to be confirmed)"');
+assert.ok(pcaNotices.licence.includes('You shall not copy, modify, distribute, transmit, display, publish, or create derivative works from the content without the prior written consent of the ACP.'), 'pca-notices: the Gatun Lake page\'s sentence, word for word');
+assert.ok(pcaNotices.licence.includes('https://evtms-rpts.pancanal.com/eng/h2o/index.html, read on 1 December 2026'), 'pca-notices: the address of the Gatun Lake page and the day it was read');
+assert.ok(pcaNotices.licence.includes('states no reuse terms'), 'pca-notices: the tolls page states no reuse terms');
+noWord(pcaNotices, 'pca-notices');
+
+const scaNotices = registry.find((s) => s.id === 'sca-notices');
+assert.ok(scaNotices && refused.includes('sca-notices'), 'sca-notices: no permission, so no file');
+assert.equal(licenceAllows(scaNotices.licence), false);
+assert.ok(!allowed.has('sca-notices'), 'sca-notices is not in the list of sources that may be downloaded');
+assert.ok(scaNotices.licence.startsWith('Suez Canal Authority'), 'sca-notices: the text starts with the publisher\'s name');
+assert.ok(scaNotices.licence.trimEnd().endsWith('(terms to be confirmed)'), 'sca-notices: the text ends with "(terms to be confirmed)"');
+assert.ok(scaNotices.licence.includes('"Copyright 2017 | All Right Reserved Suez Canal Authority"') && scaNotices.licence.includes('read on 1 December 2026'), 'sca-notices: the footer, as read, with the day');
+assert.ok(scaNotices.licence.includes('no statement of reuse'), 'sca-notices: no statement of reuse on the pages read');
+noWord(scaNotices, 'sca-notices');
+assert.notEqual(licenceShort(pcaFiscal.licence), 'Public domain');
+assert.notEqual(licenceShort(pcaNotices.licence), 'Public domain');
+assert.notEqual(licenceShort(scaNotices.licence), 'Public domain');
 // the entry that cited the same flows through a news article is gone: nothing cites it
 assert.ok(!registry.some((s) => s.id === 'eia-tie'), 'eia-tie is not in the registry (no row, event or note cites it)');
 

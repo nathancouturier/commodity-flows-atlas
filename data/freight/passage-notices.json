@@ -1,0 +1,66 @@
+{
+"panama": [
+{
+"kind": "operations",
+"text": "In an Advisory to Shipping announced on 2 December 2026, the Authority sets the maximum authorized draft in the Neopanamax locks at 49 feet (14.94 m) from 27 December. It gives the lake's water levels and the low rainfall of November 2026 as the reasons.",
+"page": {
+"s": "pca-stats",
+"url": "https://pancanal.com/en/the-panama-canal-announces-draft-adjustment-as-part-of-its-operational-water-strategy/",
+"label": "Panama Canal Authority, news release",
+"published": "2026-12-02"
+}
+},
+{
+"kind": "link",
+"text": "The Authority's Gatun Lake indicators page holds the lake's water levels, past and projected, as a dashboard and as files. The page asks for the Authority's written consent before any copy or display of its content, so the atlas shows none of its values.",
+"page": {
+"s": "pca-notices",
+"url": "https://evtms-rpts.pancanal.com/eng/h2o/index.html",
+"label": "Panama Canal Authority, Gatun Lake indicators",
+"read": "2026-12"
+}
+},
+{
+"kind": "link",
+"text": "The Authority's tolls page carries its tariff documents and its notes on tolls. The atlas shows no toll value.",
+"page": {
+"s": "pca-notices",
+"url": "https://pancanal.com/en/tolls/",
+"label": "Panama Canal Authority, tolls",
+"read": "2026-12"
+}
+},
+{
+"kind": "statistics",
+"text": "For its fiscal year 2026, from October 2025 to September 2026, the Authority reports 13,951 vessel transits, 4.1% more than the 13,404 of the year before. Its tonnage is 521 million PC/UMS tons, the Authority's own unit, which the atlas does not convert to tonnes of cargo; that is 6.5% above the 489.2 million of the year before, and 52.2% of it went through the Neopanamax locks.",
+"page": {
+"s": "pca-stats",
+"url": "https://pancanal.com/en/panama-canal-reports-growth-in-transits-and-tonnage-in-fiscal-year-2026/",
+"label": "Panama Canal Authority, news release",
+"published": "2026-10-21"
+}
+}
+],
+"suez": [
+{
+"kind": "link",
+"text": "The Authority publishes its navigation circulars on this page. The atlas shows no toll and no rebate rate.",
+"page": {
+"s": "sca-notices",
+"url": "https://www.suezcanal.gov.eg/English/Navigation/NavigationCirculars/Pages/default.aspx",
+"label": "Suez Canal Authority, navigation circulars",
+"read": "2026-12"
+}
+},
+{
+"kind": "link",
+"text": "The Authority's navigation statistics page offers reports shown through an embedded viewer, with no table or file to read. The atlas takes nothing from them.",
+"page": {
+"s": "sca-notices",
+"url": "https://www.suezcanal.gov.eg/English/Navigation/Pages/NavigationStatistics.aspx",
+"label": "Suez Canal Authority, navigation statistics",
+"read": "2026-12"
+}
+}
+]
+}

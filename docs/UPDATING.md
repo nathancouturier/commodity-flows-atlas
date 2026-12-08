@@ -354,6 +354,57 @@ them). A statement that a page no longer holds is removed, never kept for the lo
 the test only on a machine that holds the saved pages (GitHub's machines do not: the test skips it there), so the January reading is also the check that the
 quotations are on the pages.
 
+### Official notices of the passage pages (by hand)
+
+The block "Official notices" of the Panama Canal and Suez Canal pages is `pipeline/freight/passage_notices.json`, read by hand with the other pages of the
+authorities, each autumn after the Panama Canal Authority's fiscal-year results (the fiscal year ends on 30 September) and whenever one of the pages below changes.
+For each record: open the page, check that the sentence of the atlas is what the page says on the date the page carries (keep a copy of the page in a folder named by SAVED_PAGES, and put its few relied-on sentences in `pipeline/tests/fixtures/passage_notices_quotations.json`: `url`, `saved`, `read`, `published` and the
+`quotes`; the test compares them only on a machine where SAVED_PAGES names the folder that holds the copies: `SAVED_PAGES=<folder> .venv/bin/python -I -m unittest discover -s pipeline/tests -p test_passage_notices.py`), move the date (`published` or `updated`, or `read` as `YYYY-MM` for a page that carries none), keep the list newest first, and run
+
+    .venv/bin/python -I pipeline/freight/build_passage_notices.py
+
+(`build_freight.py` runs it too). Rules: at most six records per passage; the text says what the page said, never that it is so today (the words current, currently, now,
+latest and until further notice are refused); a record of kind `link` holds no digit; a text shares no run of more than five words with the page; the address has a
+host that the registry entry (`pca-stats`, `pca-notices`, `sca-notices`) names in its address or its licence text. When a new fiscal year is out, the new statistics
+record goes first, the figure of `trafficRef` of Panama in `pipeline/freight/chokepoints.json` moves with it (same year, same page), and the tonnage stays in the
+Authority's own unit. Before adding a page, read its terms and its robots file (a refusal of a host stops that host: no other route); the Gatun Lake indicators page asks
+for written consent, so only a link to it is printed. The Authority's robots file asks for ten seconds between requests: read its pages one at a time, ten seconds apart, and stop at the first 403 or 429 of a host (the Suez Canal
+Authority's server answered 403 to the circulars page and to its robots file on 8 December 2026, so its block holds links only; when a later sitting can read the page,
+a dated sentence of the atlas may be added). Nothing is scheduled for these pages: the notices are few, a notice is the atlas's own sentence about a page and a person checks
+it against the page, and the Authority's pages change without a fixed date.
+
+A new fiscal year (or a new advisory) changes values that are typed by hand in several files. These texts are typed by hand and read whole at each update: read each
+one again against the page, never search and replace a figure alone. The places, and what each holds:
+
+- `pipeline/freight/passage_notices.json`: the records (the sentences with their figures, kinds, dates and addresses).
+- `pipeline/tests/fixtures/passage_notices_quotations.json`: the relied-on sentences of each page, with the address, the day read and the date the page carries.
+- `pipeline/freight/chokepoints.json`: the `trafficRef` of Panama (the transits of the fiscal year, `y` "FY2026", the note with the year before and the tonnage).
+- `data/sources.json` and `pipeline/freight/sources_chokepoints.json` (the same objects, byte for byte): the entries `pca-stats` (name, address of the release, the
+  licence text with the release addresses and the days read), `pca-notices` and `sca-notices` (licence texts with the addresses of the pages and the days read).
+- `NOTICE.md`: the row "Panama Canal Authority, Suez Canal Authority, port authorities" (it names the fiscal year of the results) and the paragraph under "Canal
+  authorities (toll tariffs)" (the release addresses, the days read, the refusal of the Suez Canal Authority's server).
+- `METHODOLOGY.md` section 24, "Official notices" and the list "Looked at and not used": the transits, the tonnage and the draft figures with their dates, the
+  fiscal year, and the pages read with their days.
+- The tests that type the year, an address or a figure: `web/scripts/licence.test.mjs` (the address of the release in `pca-stats`, the Terms of Use day, the
+  wording of the three entries), `pipeline/tests/test_passage_notices.py` (the release address used as the key into the fixture, the draft test with its
+  date and its figure, the registry sample), `web/scripts/passage-notices.test.mjs` (the order of the kinds of the Panama records and `trafficRef.y` "FY2026") and
+  `pipeline/tests/test_vessel_classes.py` (the assertion that the `NOTICE.md` row says "fiscal year 2026 and its tonnage").
+
+Three files are written by a builder and never edited by hand: `data/freight/passage-notices.json` (by `build_passage_notices.py`, which `build_freight.py` also runs),
+`data/freight/chokepoints.json` (by `build_freight.py`, which copies the `trafficRef` of `pipeline/freight/chokepoints.json`) and `DATA_SOURCES.md` (by `sources_table.py`).
+After the hand-typed files are changed, run from the repository root:
+
+    .venv/bin/python -I pipeline/freight/build_passage_notices.py
+    .venv/bin/python -I pipeline/freight/build_freight.py
+    .venv/bin/python -I pipeline/common/sources_table.py
+    .venv/bin/python -I pipeline/common/sources_table.py --check
+    .venv/bin/python -I pipeline/common/notice_lists.py --check
+    node web/scripts/validate-freight.mjs data
+    .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_passage_notices.py"
+    node --test web/scripts/passage-notices.test.mjs web/scripts/licence.test.mjs
+
+(`build_freight.py` also takes about a minute; the second run must change nothing.)
+
 ### Company filings on sec.gov (by hand, after the annual reports)
 
 The company lists (`pipeline/companies/`) are written by hand; no job reads them. An annual report filed with the SEC
