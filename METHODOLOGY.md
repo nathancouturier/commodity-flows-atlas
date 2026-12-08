@@ -3360,6 +3360,48 @@ no file of the Bureau, and a missing or unreadable cache leaves the row as it is
   Atlas calc: an estimate of the atlas's own made from the Bureau's quantities, under its Public-Use Statement, which asks that the Bureau be cited as the source of the
   original data; no row of the file is printed or offered.
 
+### Coal by type, by port and by rank
+
+The Thermal coal page and the Metallurgical coal page carry folded blocks that give thermal and metallurgical coal side by side: "Coal exports by type",
+"Thermal and metallurgical coal by pair", "Coal exported by port" and, on the Thermal coal page only, "Production by rank". They are read from one file,
+`data/commodities/coal/blocks.json`, which `pipeline/commodities/coal_blocks.py` writes in the run of `build_commodities.py` and which a coal page loads when it
+opens (no other page asks for it). The file names the years it was built from (`inputs`). A block that cannot be built is left out of a first file; when the file
+exists, one block that cannot be built keeps the whole file as it is, and the build prints one warning and goes on. The flows, lanes and routes of both pages,
+the customs group `coal` and the tables of the pages do not change, and no figure of these blocks is subtracted from a customs figure.
+
+- **By type.** The 14 largest exporters of all coal in EIA International's own report, with the metallurgical coal each reports. EIA has no thermal series: the
+  thermal coal of a row is its all coal minus its metallurgical coal, country by country (Atlas calc), as the thermal coal tables of the page are made. A country with
+  no metallurgical series has no metallurgical coal in the file, and a metallurgical figure above the total leaves no thermal coal (set to 0, as in those tables).
+  The share of a row is its metallurgical coal as a share of the exporter's own coal; it is not a share of any pair. The split is the exporter's own report: no source
+  the atlas has read splits the coal of Russia, Canada, Mongolia, Mozambique or Colombia by destination, so those exporters are in this block and not in the next.
+- **By pair.** Three groups, each with its own source, year, definition and rows: Australia as a whole (calendar year; table 41 of the Australian Government's Resources
+  and Energy Quarterly, five principal markets for each of the two coals, as the table gives them), the United States (EIA's file of exports as declared: steam coal and
+  coal of rank metallurgical, by destination country) and Queensland (the producers' sales to export, by destination as the file gives it). The three count differently
+  and are never added to one another: the page prints no total across the groups and no key of the file adds one. A destination of the United States and of Queensland
+  is listed from 0.5 Mt of either kind (an atlas choice, as the floor of a lane); a kind the source has no row for is a dash, never a zero. Under the Australian group
+  the page prints one comparison with customs data, written from the numbers: for how many of the five markets the Department's two figures, added, are within 2% of
+  the customs record of all coal of the same pair on the Thermal coal page (an atlas choice of tolerance). The count and its word are computed, and a market with no
+  customs row on the page says so. A second sentence reads EIA's metallurgical coal exports of Australia and the Department's, in the same year, with the total of all
+  coal each gives, and says that the atlas does not explain the difference.
+- **By port.** Queensland by port of loading as the file names the ports, and the United States by customs district (the five largest, then one row for the others
+  with their number), each with thermal coal, metallurgical coal and the two together. The file names Hay Point and Dalrymple Bay as two ports and the table keeps
+  two rows, while the map draws one port for the two. No file read gives a port by destination. New South Wales has no figure in this table: the Port of
+  Newcastle's monthly reports give no split by type and no page read states terms of reuse, so the block says so and links the reports; the atlas prints no Newcastle
+  or Port Kembla tonnage. A customs district is not a port.
+- **By rank.** The ten largest producers of all coal and the world, with the ranks EIA publishes for each country (anthracite, bituminous coal, subbituminous coal,
+  lignite and metallurgical coal), in the latest year in which EIA gives all of them. A rank that EIA gives as zero, or does not give for the country, is a dash. The five ranks add up to the
+  production of all coal within 0.5% (an atlas check); a row that does not carries a note with its own sum and is never altered. Under the block, the quoted grades of the
+  two priced coals are the first sentences of the definitions of their series in the price file, read from it and credited to the World Bank Pink Sheet.
+- **The Department's workbook.** `pipeline/trade/aus_req_coal.py` reads table 41 of the workbook the LNG table reads (`aus_req_lng.py`, where the attribution line, the
+  address and the edition are typed once) into `pipeline/cache/aus_req_coal.json`: the latest calendar year of the blocks "Metallurgical coal" and "Thermal coal", each a
+  total and five fixed markets in Mt, and the table's own source line, which the block prints because the years of the table before 2022 come from a third party. The
+  licence is the registry entry's (`disr-req`). The script stops when the About sheet no longer gives the attribution line, a column of the header is a financial year, a
+  block is missing, the label of a coal total carries a footnote letter (a letter marks an estimate, and none of the coal rows carries one: the page does not call them
+  estimates), a row is not in Mt, a block has not five markets, or a total is smaller than the sum of its five markets. The workbook is downloaded by hand and read by no
+  scheduled job; without it the script leaves the cache as it is. The table is a table of calendar years, not a monthly one.
+- **Limits.** The Department's table has five markets for each coal, and Queensland's sales are those of Queensland only. Russia, Canada, Mongolia, Mozambique and
+  Colombia have no pair by destination in any source read; their coal is in the customs flows of the Thermal coal page, all types together.
+
 ## 11. Infrastructure layer
 
 The mines, smelters, ports, storage hubs, fields, refineries, LNG terminals and pipelines of

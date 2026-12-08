@@ -149,6 +149,7 @@ import history as HI  # noqa: E402  (series by country and year, data/commoditie
 import metals as MET  # noqa: E402  (metals pages: apparent consumption, concentration, value, six-digit split)
 import monthly as MO  # noqa: E402  (monthly EIA series of the energy pages, data/commodities/monthly)
 import oil_products as OP  # noqa: E402  (products by country, data/commodities/products)
+import coal_blocks as CB  # noqa: E402  (coal by type, by pair, by port and by rank, data/commodities/coal)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "freight"))
 import modes as MD  # noqa: E402  (the mode rule of the lanes: sea, transit, mixed or land)
 import us_lpg  # noqa: E402  (United States LPG exports to Mexico and Canada: EIA volumes and the Census Bureau's export file)
@@ -2881,6 +2882,20 @@ def main():
         if docs["lng"].get(sec, {}).get("caveat"):
             docs["lng"][sec]["caveatShort"] = short
 
+    # ------------------------------------------------------------ coal by type, by pair, by port and by rank (loaded on demand by the two coal pages)
+    # built here, in the run that rebuilds the files it reads; a block that cannot be built leaves the file as it is (one warning, the exit status is unchanged)
+    coal_problems = []
+    try:
+        CB.build(docs, eia, BACI_YEAR, os.path.join(OUT, "coal"), coal_problems)
+    except Exception as e:  # noqa: BLE001
+        warn(f"coal blocks NOT rebuilt, data/commodities/coal/blocks.json keeps its previous content: {e.__class__.__name__}: {e}"[:400])
+    else:
+        for w in coal_problems:
+            warn(f"coal blocks: {w}")
+    if os.path.exists(os.path.join(OUT, "coal", "blocks.json")):
+        for cid in ("thermal-coal", "met-coal"):
+            docs[cid]["notes"] = (docs[cid].get("notes") or []) + [CB.page_note(cid)]
+
     # ------------------------------------------------------------ series by country and year
     known = {k: set(v) for k, v in UNKNOWN.items()}
     QUIET[0] = True
@@ -3286,6 +3301,10 @@ CENSUS_ACCESS = ("EXDB2412.ZIP downloaded by hand; the LPG codes are read into a
                  "and by pipeline/trade/us_crude_districts.py for crude oil")
 DISR_LICENCE = ("CC BY 4.0 (Creative Commons Attribution 4.0 International, as the About sheet of the workbook states); attribution as it asks: \"Department of "
                 "Industry, Science, and Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025.\"")
+DISR_USE = ("Australia's LNG, metallurgical coal and thermal coal exports by principal market in 2024, beside the customs figures of the LNG page and the pairs "
+            "of the coal pages")
+DISR_ACCESS = ("Historical data workbook downloaded by hand (the site refuses scripted downloads); table 41 read by pipeline/trade/aus_req_lng.py and "
+               "pipeline/trade/aus_req_coal.py into small caches, never by a scheduled job")
 
 QLD_COAL_LICENCE = ("CC BY 4.0 (Creative Commons Attribution 4.0, as the dataset page states); credit as the workbook's About sheet gives it: \"Source: Department of Natural "
                     "Resources and Mines, Manufacturing and Regional and Rural Development (NRMMRRD)\"; the sheet adds that the data may be revised and that derived "
@@ -3355,8 +3374,8 @@ def update_sources():
          "url": "https://www.industry.gov.au/sites/default/files/2025-12/resources-and-energy-quarterly-december-2025-historical-data.xlsx",
          "licence": DISR_LICENCE,
          "update": "quarterly (the workbook of December 2025: calendar years to 2024)",
-         "access": "Historical data workbook downloaded by hand (the site refuses scripted downloads); table 41 read by pipeline/trade/aus_req_lng.py into a small cache, never by a scheduled job",
-         "use": "Australia's LNG exports in 2024 by principal market, beside the customs figures of the LNG page"},
+         "access": DISR_ACCESS,
+         "use": DISR_USE},
         {"id": "comtrade", "name": "UN Comtrade (public preview): China's imports of tin ores and concentrates, HS 260900",
          "publisher": "United Nations Statistics Division, UN Comtrade", "url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
          "licence": "UN Comtrade's policy on re-dissemination (https://uncomtrade.org/docs/re-dissemination-of-data/): permission is not required for the "
@@ -3392,7 +3411,7 @@ def update_sources():
          "update": f"quarterly and annual (the file read is dated {_iso_date(metcoal.meta('eia-coal')['file_date'])})",
          "access": "Bulk file COAL.zip downloaded by hand, series COAL.EXPORT_QTY and COAL.EXPORT_PRICE.MET-TOT-TOT.A read by pipeline/trade/extract_metcoal.py "
                    "into small tracked files in pipeline/cache, never by a scheduled job",
-         "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page, and the annual export unit value "
+         "use": "Exports of metallurgical coal and steam coal of the United States by destination and customs district, on the coal pages, and the annual export unit value "
                 "of metallurgical coal (the EIA's series \"Export price : metallurgical : total world : all terminals : annual\") in the price drawer"},
         {"id": "wilhelmsen-lpg-sizes", "name": "Wilhelmsen: LPG vessel management (size categories of LPG carriers)", "publisher": "Wilh. Wilhelmsen",
          "url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management", "licence": "Public web page; a size band is cited with attribution (terms to be confirmed)",
@@ -3414,7 +3433,7 @@ def update_sources():
                             "use": "World crude steel production in 2025 (1,848.9 Mt, World Steel in Figures 2026), beside the USGS table of the steel page"},
              "giignl-2026": {"use": "World LNG trade in 2025 and 2024, the United States as the largest exporter, and LNG liquefaction and regasification capacities",
                              "licence": GIIGNL_LICENCE},
-             "disr-req": {"licence": DISR_LICENCE},
+             "disr-req": {"licence": DISR_LICENCE, "use": DISR_USE, "access": DISR_ACCESS},
              "census-exports": {"licence": CENSUS_LICENCE, "use": CENSUS_USE, "access": CENSUS_ACCESS},
              "comtrade": {"use": COMTRADE_USE}}
     retired = {"igu-lng-report-2025": "the 2026 edition of the IGU report (igu-lng-report-2026) is the one the LNG page cites"}

@@ -22,6 +22,7 @@ import '../../styles/history-year.css';
 import { PRICE_COVERAGE_NOTE, loadPriceFigures, lowerName, openPrices, priceFigures } from '../../lib/prices';
 import { PriceFigure } from '../PriceFigure';
 import { EnergyMonthly } from '../EnergyMonthly';
+import { CoalBlocks } from '../CoalBlocks';
 import { ProductBalance } from '../ProductBalance';
 import { CommodityMonthly } from '../MonthlyTrade';
 import AgriBlocks from '../AgriBlocks';
@@ -611,6 +612,7 @@ export default function CommodityView({ id }: { id: string }) {
             {/* the secondary blocks, folded to their title: the commodity's family first */}
             <ProductBalance id={id} />
             <EnergyMonthly id={id} />
+            <CoalBlocks id={id} />
             <AgriBlocks d={d} color={color} part="balance" />
             {tables!.stocks.map((t) => tableEl(t, true))}
             {tables!.eu.length > 0 && (

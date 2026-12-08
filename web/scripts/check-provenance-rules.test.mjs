@@ -182,6 +182,9 @@ test('the pages are read from the data and chosen by a rule: the same twice, eve
   assert.ok(withProducts.length > 0);
   assert.deepEqual(full.filter((p) => p.kind === 'commodity-products').map((p) => p.id), withProducts);
   for (const p of full.filter((x) => x.kind === 'commodity-products')) assert.equal(p.h, `#c=${p.id}&sel=commodity:${p.id}`);
+  // the two coal pages that read the coal blocks file
+  assert.deepEqual(full.filter((p) => p.kind === 'commodity-coal').map((p) => p.id), ['thermal-coal', 'met-coal']);
+  for (const p of full.filter((x) => x.kind === 'commodity-coal')) assert.equal(p.h, `#c=${p.id}&sel=commodity:${p.id}`);
   const lanes = fs.readdirSync(path.join(data, 'freight/lanes')).filter((f) => f.endsWith('.json')).length;
   assert.equal(full.filter((p) => p.kind === 'lane').length, Math.ceil(lanes / LANE_EVERY), 'the first lane of every third customs group');
   assert.equal(full.filter((p) => p.kind === 'vessel').length, JSON.parse(fs.readFileSync(path.join(data, 'freight/vessel-classes.json'), 'utf8')).length);

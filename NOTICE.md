@@ -42,7 +42,7 @@ It does not cover data. Data files kept in the repository follow the terms of th
   Government's coal sales (CC BY 4.0) and EIA's exports of United States coal (public domain), credited below; `us_lpg_volumes.json` holds figures of
   the US Census Bureau's export detail file (its Public-Use Statement, credited below) and of EIA's exports by destination (public domain), `comtrade_tin_china.json` figures of UN Comtrade for the tin page
   (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them; "Source: UN Comtrade",
-  no answer of the service is published as a file) and `aus_req_lng.json` one table of the Australian Department of
+  no answer of the service is published as a file) and `aus_req_lng.json` and `aus_req_coal.json` two readings of one table of the Australian Department of
   Industry, Science and Resources' Resources and Energy Quarterly (CC BY 4.0), all three credited below; `wna_uranium.json` is World Nuclear Association data
   (terms to be confirmed); `adjacency.json` is derived from Natural Earth ("in the public domain", as its terms of use say); `geom_cache.json` and
   `route_cache.json` hold computed routes (see the next section); `trade_checks.json` holds the findings of the atlas's
@@ -471,19 +471,24 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   2026 to keep the first eight, saying where they come from; the four read since (US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles
   reformulated RBOB gasoline and CARB diesel) carry the same credit and the same reservation, a choice made without the owner, listed in PROGRESS.md. Terms to be confirmed; the pages read, with their quotations, are in the registry
   entry `eia-spot` and in DATA_SOURCES.md.
-- **Queensland Government** (the Metallurgical coal page): the dataset "Quarterly coal reports", workbook "Quarterly Coal Sales" (exports by country and
+- **Queensland Government** (the Metallurgical coal page, and the coal blocks of both coal pages): the dataset "Quarterly coal reports", workbook "Quarterly Coal Sales" (exports by country and
   by port), CC BY 4.0. Credit as the workbook gives it: "Source: Department of Natural Resources and Mines, Manufacturing and Regional and Rural
   Development (NRMMRRD)". The workbook reads "Data through to 30 June 2026" and "Current as at October 2026", and says that the data may be revised and
   that "Derived conclusions and analysis generated from this data are not to be considered attributable to the Department": the figures of the page are the
-  atlas's sums of its quarters. The workbook is downloaded by hand (the site refuses scripts) and is not refreshed by the scheduled updates.
-- **EIA coal exports** (the Metallurgical coal page): the bulk file COAL.zip (exports by rank, destination and customs district; underlying source: U.S.
+  atlas's sums of its quarters. The workbook is downloaded by hand (the site refuses scripts) and is not refreshed by the scheduled updates. The blocks "Thermal and
+  metallurgical coal by pair" and "Coal exported by port" of both coal pages print its destinations and ports of loading, thermal and metallurgical coal side by side, with the same
+  credit and disclaimer, as a group of their own that is not added to the groups of the other sources.
+- **EIA coal exports** (the Metallurgical coal page, and the coal blocks of both coal pages): the bulk file COAL.zip (exports by rank, destination and customs district; underlying source: U.S.
   Census Bureau, Monthly Report EM 545), public domain. "Source: U.S. Energy Information Administration", file dated 1 October 2026.
   The same file gives the series COAL.EXPORT_PRICE.MET-TOT-TOT.A, which the EIA titles an export price of metallurgical coal and which the price drawer shows as the
-  annual export unit value, not as a market price.
-- **Department of Industry, Science and Resources, Commonwealth of Australia** (the LNG page): table 41 of the historical data workbook of the Resources and Energy
+  annual export unit value, not as a market price. The blocks "Thermal and metallurgical coal by pair" and "Coal exported by port" of both coal pages print the
+  same file's steam coal and coal of rank metallurgical by destination and by customs district, in a group of their own that is not added to the groups of the other sources.
+- **Department of Industry, Science and Resources, Commonwealth of Australia** (the LNG page, and the coal blocks of both coal pages): table 41 of the historical data workbook of the Resources and Energy
   Quarterly, December 2025, CC BY 4.0 as the About sheet of the workbook states. Credit as the department asks: "Department of Industry, Science, and
   Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025." The workbook is downloaded by hand (the site refuses scripts) and is not
-  refreshed by the scheduled updates.
+  refreshed by the scheduled updates. The coal blocks print the same table's rows "Metallurgical coal" and "Thermal coal" (a total and five principal markets for each, in
+  Mt, calendar year) with its own source line, which names the Australian Bureau of Statistics and the International Trade Centre for the years before 2022; the coal
+  rows carry no footnote letter, and the atlas does not call them estimates.
 - **UN Comtrade** (the tin page, and the flow of tin ores from Myanmar to China): China's imports of tin ores and concentrates (HS 260900), read from
   the public preview of the service. Credit: "Source: UN Comtrade." UN Comtrade's page on re-dissemination says that permission is not required for
   the publication of limited amounts of its data in a few tables, graphs and visualisations; the atlas prints a few figures with that credit, keeps them in

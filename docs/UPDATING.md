@@ -534,6 +534,38 @@ files do not have. From the repository root, with `raw/` on disk:
    EIA changed it. The last year is shown as estimated, because the EIA says that the most current periods are preliminary. The extractor stops when the series is
    missing, its units are not "$/short ton", its years are not consecutive or a value is not a positive number.
 
+### Coal by type, by port and by rank (by hand, when the Department's workbook or the coal caches are newer)
+
+The four blocks of the two coal pages ("Coal exports by type", "Thermal and metallurgical coal by pair", "Coal exported by port", "Production by rank") are one file,
+`data/commodities/coal/blocks.json`, written by `build_commodities.py` from the EIA International file in `raw/` and from three tracked caches: `pipeline/cache/metcoal_*`
+(the subsection above), `pipeline/cache/aus_req_coal.json` and the customs year of the thermal coal flows. The file names the years it was built from (`inputs`). The
+annual job rewrites it, in its commodity build, whenever it has downloaded a newer source (the types and rank blocks follow the new EIA International file, the pairs and
+ports blocks the tracked caches as they stand); no scheduled job reads the Department's workbook or renews the `metcoal_*` caches, and no staleness entry watches them.
+From the repository root:
+
+1. **The Department's workbook.** Download the historical data workbook of the newer edition of the Resources and Energy Quarterly in a browser (the site refuses
+   scripts) into `raw/australia/disr-req/`, and write its name, address, edition and attribution line in `pipeline/trade/aus_req_lng.py` (`RAW`, `URL`, `EDITION`,
+   `ATTRIBUTION`: the one place they are typed; `aus_req_coal.py` reads them there). Then `.venv/bin/python -I pipeline/trade/aus_req_lng.py` (the LNG table) and
+   `.venv/bin/python -I pipeline/trade/aus_req_coal.py` (the coal blocks of the same sheet). The second stops, with one message each, when the About sheet has lost the
+   attribution line, the header has a financial year, a block is missing, a coal total carries a footnote letter (a letter marks an estimate: the page would have to say
+   so), a row is not in Mt, a block has not five markets or a total is below the sum of its markets; without the workbook it exits 0 and leaves the cache.
+2. **The coal caches.** Renew `pipeline/cache/metcoal_*` as the subsection above says (`.venv/bin/python -I pipeline/trade/extract_metcoal.py`). A customs year that the
+   caches do not hold stops the commodity build; a block that cannot be built keeps the previous `blocks.json` byte for byte, with one warning in the build's output.
+3. **What a person still types.** The values below are not read from a file; each is changed by hand, in this order, when an edition or a cache changes:
+   - `pipeline/trade/aus_req_lng.py`: `RAW`, `URL`, `EDITION`, `ATTRIBUTION` (step 1);
+   - `pipeline/commodities/build_commodities.py`: the entry `disr-req` of the registry (its name, address, `update` text), `DISR_LICENCE`, `DISR_USE`, `DISR_ACCESS`, and the `use`
+     text of `eia-coal`; the run rewrites `data/sources.json` from them, so `data/sources.json` is not edited by hand;
+   - `NOTICE.md`: the bullets "Queensland Government", "EIA coal exports" and the Department's workbook (the edition and the credit line, the dates of the files);
+   - `METHODOLOGY.md`: the figures of section 10 that the notes quote (the paragraph on metallurgical coal by pair types Australia's figure for thermal coal to India and the
+     edition), and the sentence on the edition in the LNG paragraph;
+   - the tests that pin the edition and the credit line: `test_w3a.py` and `test_fw3a.py` (the attribution line, the licence text of `disr-req`) and the date pins of
+     `test_metcoal.py` (step 4 of the subsection above). `test_coal_blocks.py` and `test_aus_req_coal.py` type no figure: the first compares the file with the caches only when
+     `inputs` names the years the caches give, and always checks its structure; the second builds its own workbook.
+4. **Rebuild and check.** `.venv/bin/python -I pipeline/commodities/build_commodities.py` twice (the second run must change nothing), `.venv/bin/python -I pipeline/common/sources_table.py`
+   and `.venv/bin/python -I pipeline/common/notice_lists.py` (they rewrite `DATA_SOURCES.md` and the lists of `NOTICE.md`), `node web/scripts/validate-data.mjs`, and the unit suite.
+   `validate-data.mjs` holds the file to its rules (sources in the registry, the years of `inputs`, thermal and metallurgical coal adding up, the ranks adding up within 0.5%, no
+   key `total` in the pair block).
+
 ### Proved reserves of oil and gas (by hand, once a year)
 
 The "Reserves" table of the Crude oil and Natural gas pages reads `pipeline/cache/reserves_oil_gas.json`, which

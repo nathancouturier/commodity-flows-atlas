@@ -389,6 +389,7 @@
     "element": "line",
     "pages": [
       "commodity",
+      "commodity-coal",
       "lane-table"
     ],
     "textHas": "ranked within each type among figures of the same kind",
@@ -396,5 +397,17 @@
       "line-year"
     ],
     "reason": "The block credit line of the infrastructure lists of a commodity page: each row carries its own year or the month it was read (entries C-067 and C-028 of the audit)."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "commodity-coal"
+    ],
+    "textStart": "Australia rows are Queensland only",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The definitions of the rows of the Main flows block of the Metallurgical coal page (the words of the exporters' own files, built from pipeline/cache/metcoal_meta.json): a description under the flows, not a credit line; the flows above it carry their year and their source. The page was not in the sample of the browser check before the coal blocks were added to it."
   }
 ]

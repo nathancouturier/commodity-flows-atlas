@@ -822,6 +822,150 @@ function checkProducts() {
   }
 }
 
+/**
+ * The coal blocks of the two coal pages (data/commodities/coal/blocks.json, pipeline/commodities/coal_blocks.py): by type, by pair, by port, by rank.
+ * The sources of the blocks are in the registry and their years are those of `inputs`; a figure is a number of at least 0, or null where the source has
+ * no row; the rows are listed once each, largest first; thermal and metallurgical coal add up to the coal of the row (a thermal figure the atlas
+ * clamped to 0 is the one exception); the five ranks add up to a row's production within 0.5%, unless the row says why not; the three groups of the pair
+ * block are three sources, each its own, and no key `total` is anywhere in the block (the atlas adds no figure of one source to another's).
+ */
+function checkCoalBlocks() {
+  const file = path.join(root, 'commodities', 'coal', 'blocks.json');
+  if (!fs.existsSync(file)) return;
+  let d;
+  try {
+    d = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return; // reported by walk()
+  }
+  const w = 'commodities/coal/blocks.json';
+  const index = new Set(JSON.parse(fs.readFileSync(path.join(root, 'countries', 'index.json'), 'utf8')).map((c) => c.c));
+  const isYear = (y) => Number.isInteger(y) && y >= 1950 && y <= new Date().getFullYear() + 1;
+  const isFig = (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+  const orNull = (x) => x === null || isFig(x);
+  const at = (x) => x ?? 0;
+  if (d.id !== 'coal') errors.push(`${w}: id ${d.id}`);
+  for (const id of ['thermal-coal', 'met-coal']) if (!fs.existsSync(path.join(root, 'commodities', `${id}.json`))) errors.push(`${w}: no commodity file ${id}.json`);
+  const inp = d.inputs ?? {};
+  for (const k of ['eia', 'customs', 'aus']) if (inp[k] != null && !isYear(inp[k])) errors.push(`${w} inputs: ${k} ${inp[k]} is not a year`);
+  const source = (where, b) => {
+    if (!sources.has(b.s)) errors.push(`${where}: unknown source "${b.s}"`);
+    if (!isYear(b.y)) errors.push(`${where}: y ${b.y} is not a year`);
+  };
+  const same = (where, y, input) => {
+    if (input != null && y !== input) errors.push(`${where}: y ${y} is not the year ${input} that inputs gives`);
+  };
+  const sortedBy = (where, rows, key) => {
+    for (let i = 1; i < rows.length; i++) if (key(rows[i]) > key(rows[i - 1]) + 1e-9) errors.push(`${where}: rows not sorted, largest first (${rows[i].c ?? rows[i].d ?? rows[i].p})`);
+  };
+  const once = (where, rows, key) => {
+    const seen = new Set();
+    for (const r of rows) {
+      const k = key(r);
+      if (seen.has(k)) errors.push(`${where} ${k}: listed twice`);
+      seen.add(k);
+    }
+  };
+  const country = (where, c) => {
+    if (!index.has(c)) errors.push(`${where} ${c}: not a country of the index`);
+  };
+  const t = d.types;
+  if (t) {
+    const where = `${w} types`;
+    source(where, t);
+    same(where, t.y, inp.eia);
+    for (const k of ['all', 'met']) if (!isFig(t.world?.[k])) errors.push(`${where} world: ${k} is ${t.world?.[k]}`);
+    once(where, t.rows ?? [], (r) => r.c);
+    sortedBy(where, t.rows ?? [], (r) => r.all);
+    for (const r of t.rows ?? []) {
+      const here = `${where} ${r.c}`;
+      country(where, r.c);
+      for (const k of ['all', 'thermal', 'met']) if (!isFig(r[k])) errors.push(`${here}: ${k} is ${r[k]}, a figure of at least 0`);
+      if (![r.all, r.thermal, r.met].every(isFig)) continue;
+      // thermal coal is the exporter's all coal minus its metallurgical coal; one the atlas clamped to 0 has more metallurgical than all coal
+      const adds = Math.abs(r.thermal + r.met - r.all) <= 0.002 || (r.thermal === 0 && r.met > r.all);
+      if (!adds) errors.push(`${here}: thermal and metallurgical coal do not add up to the coal of the row`);
+      if (!(typeof r.share === 'number' && Math.abs(r.share - (r.all > 0 ? Math.min(r.met / r.all, 1) : 0)) <= 5e-4)) errors.push(`${here}: share ${r.share} is not metallurgical coal over all coal (at most 1)`);
+    }
+  }
+  const pr = d.pairs;
+  if (pr) {
+    const where = `${w} pairs`;
+    const groups = pr.groups ?? [];
+    if (!Array.isArray(groups) || groups.length === 0) errors.push(`${where}: no group`);
+    if (new Set(groups.map((g) => g.s)).size !== groups.length) errors.push(`${where}: the groups must come from distinct sources: one source is never added to another`);
+    if (new Set(groups.map((g) => g.id)).size !== groups.length) errors.push(`${where}: the groups must have distinct ids`);
+    for (const g of groups) {
+      const here = `${where} ${g.id}`;
+      source(here, g);
+      if (g.id === 'aus') same(here, g.y, inp.aus);
+      else same(here, g.y, inp.customs);
+      once(here, g.rows ?? [], (r) => r.d);
+      sortedBy(here, g.rows ?? [], (r) => at(r.met) + at(r.thermal));
+      for (const r of g.rows ?? []) {
+        country(here, r.d);
+        for (const k of ['met', 'thermal']) if (!orNull(r[k])) errors.push(`${here} ${r.d}: ${k} is ${r[k]}, a figure of at least 0 or null`);
+        if (r.met == null && r.thermal == null) errors.push(`${here} ${r.d}: no figure of either kind`);
+        if (g.id !== 'aus' && Math.max(at(r.met), at(r.thermal)) < pr.min - 1e-9) errors.push(`${here} ${r.d}: below the ${pr.min} Mt a destination needs to be listed`);
+      }
+      if (g.check) {
+        const c = g.check;
+        if (!Number.isInteger(c.within) || c.within < 0 || c.of !== (g.rows ?? []).length || c.within > c.of) errors.push(`${here}: the check counts ${c.within} of ${c.of} markets, the group lists ${(g.rows ?? []).length}`);
+        if (typeof c.text !== 'string' || !c.text || !(c.tolerance > 0 && c.tolerance <= 0.1)) errors.push(`${here}: the check needs its sentence and a tolerance`);
+      }
+    }
+    if (JSON.stringify(pr).includes('"total"')) errors.push(`${where}: a key "total": the three groups are three sources and are not added`);
+  }
+  const po = d.ports;
+  if (po) {
+    const where = `${w} ports`;
+    if (!isYear(po.y)) errors.push(`${where}: y ${po.y} is not a year`);
+    same(where, po.y, inp.customs);
+    for (const g of po.groups ?? []) {
+      const here = `${where} ${g.id}`;
+      source(here, g);
+      same(here, g.y, inp.customs);
+      const rows = g.rows ?? [];
+      once(here, rows, (r) => r.p);
+      sortedBy(here, rows.filter((r) => !r.other), (r) => r.all);
+      if (rows.filter((r) => r.other).length > 1 || rows.findIndex((r) => r.other) > -1 && rows.findIndex((r) => r.other) !== rows.length - 1) errors.push(`${here}: the row of the other districts is one, and the last`);
+      for (const r of rows) {
+        for (const k of ['met', 'thermal']) if (!orNull(r[k])) errors.push(`${here} ${r.p}: ${k} is ${r[k]}, a figure of at least 0 or null`);
+        if (!isFig(r.all)) errors.push(`${here} ${r.p}: all is ${r.all}, a figure of at least 0`);
+        else if (orNull(r.met) && orNull(r.thermal) && Math.abs(at(r.met) + at(r.thermal) - r.all) > 0.002) errors.push(`${here} ${r.p}: thermal and metallurgical coal do not add up to the coal of the row`);
+        if (r.other && !(Number.isInteger(r.count) && r.count >= 1)) errors.push(`${here} ${r.p}: the other districts need their count`);
+      }
+    }
+    if (po.nsw && !(typeof po.nsw.text === 'string' && po.nsw.text && /^https:\/\//.test(po.nsw.url ?? '') && po.nsw.label)) errors.push(`${where}: nsw needs its sentence, an https address and a label`);
+  }
+  const rk = d.rank;
+  if (rk) {
+    const where = `${w} rank`;
+    source(where, rk);
+    same(where, rk.y, inp.eia);
+    const ranks = rk.ranks ?? [];
+    if (JSON.stringify(ranks) !== JSON.stringify(['anthracite', 'bituminous', 'subbituminous', 'lignite', 'metallurgical'])) errors.push(`${where}: ranks ${JSON.stringify(ranks)}`);
+    for (const k of ['all', ...ranks]) if (!orNull(rk.world?.[k])) errors.push(`${where} world: ${k} is ${rk.world?.[k]}`);
+    once(where, rk.rows ?? [], (r) => r.c);
+    sortedBy(where, rk.rows ?? [], (r) => r.all);
+    for (const r of rk.rows ?? []) {
+      const here = `${where} ${r.c}`;
+      country(where, r.c);
+      if (!isFig(r.all)) errors.push(`${here}: all is ${r.all}, a figure of at least 0`);
+      for (const k of ranks) if (!orNull(r[k])) errors.push(`${here}: ${k} is ${r[k]}, a figure of at least 0 or null`);
+      if (isFig(r.all) && ranks.every((k) => orNull(r[k])) && !r.n) {
+        const sum = ranks.reduce((s, k) => s + at(r[k]), 0);
+        if (Math.abs(sum - r.all) > 0.005 * r.all + 0.002) errors.push(`${here}: the ranks do not add up to the production within 0.5%`);
+      }
+    }
+  }
+  const g = d.grades;
+  if (g) {
+    if (!sources.has(g.s)) errors.push(`${w} grades: unknown source "${g.s}"`);
+    if (!isYear(g.y) || typeof g.text !== 'string' || !g.text || typeof g.credit !== 'string' || !g.credit) errors.push(`${w} grades: needs a year, its sentence and its credit`);
+  }
+}
+
 /** The country profiles: one file per entry of the index (and the EU27 aggregate), and the years of their series (one file). */
 function checkCountryProfiles() {
   const dir = path.join(root, 'countries', 'profiles');
@@ -957,6 +1101,7 @@ checkPortTraffic();
 checkCommodityTables();
 checkCommodityMonthly();
 checkProducts();
+checkCoalBlocks();
 checkPrices();
 checkPriceTools();
 checkFxRates();

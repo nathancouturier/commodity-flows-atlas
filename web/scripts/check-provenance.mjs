@@ -138,6 +138,8 @@ export function buildPages(dataDir, quick = false) {
   const productsDir = path.join(dataDir, 'commodities/products');
   if (fs.existsSync(productsDir))
     for (const f of fs.readdirSync(productsDir).filter((x) => x.endsWith('.json')).sort()) add('commodity-products', f.slice(0, -5), `#c=${f.slice(0, -5)}&sel=commodity:${f.slice(0, -5)}`);
+  // the two coal pages that read the coal blocks file (data/commodities/coal/blocks.json): the file's folded blocks are on them
+  if (fs.existsSync(path.join(dataDir, 'commodities/coal/blocks.json'))) for (const id of ['thermal-coal', 'met-coal']) add('commodity-coal', id, `#c=${id}&sel=commodity:${id}`);
   const country = readJson(dataDir, 'countries/index.json')[0];
   if (country) add('country', country.c, `#sel=country:${country.c}`);
   const event = readJson(dataDir, 'freight/events.json')[0];

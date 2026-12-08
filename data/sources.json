@@ -631,8 +631,8 @@
   "url": "https://www.industry.gov.au/sites/default/files/2025-12/resources-and-energy-quarterly-december-2025-historical-data.xlsx",
   "licence": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the About sheet of the workbook states); attribution as it asks: \"Department of Industry, Science, and Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025.\"",
   "update": "quarterly (the workbook of December 2025: calendar years to 2024)",
-  "access": "Historical data workbook downloaded by hand (the site refuses scripted downloads); table 41 read by pipeline/trade/aus_req_lng.py into a small cache, never by a scheduled job",
-  "use": "Australia's LNG exports in 2024 by principal market, beside the customs figures of the LNG page"
+  "access": "Historical data workbook downloaded by hand (the site refuses scripted downloads); table 41 read by pipeline/trade/aus_req_lng.py and pipeline/trade/aus_req_coal.py into small caches, never by a scheduled job",
+  "use": "Australia's LNG, metallurgical coal and thermal coal exports by principal market in 2024, beside the customs figures of the LNG page and the pairs of the coal pages"
  },
  {
   "id": "comtrade",
@@ -682,7 +682,7 @@
   "licence": "Public domain (US Government); acknowledgment: \"Source: U.S. Energy Information Administration\"",
   "update": "quarterly and annual (the file read is dated 1 October 2026)",
   "access": "Bulk file COAL.zip downloaded by hand, series COAL.EXPORT_QTY and COAL.EXPORT_PRICE.MET-TOT-TOT.A read by pipeline/trade/extract_metcoal.py into small tracked files in pipeline/cache, never by a scheduled job",
-  "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page, and the annual export unit value of metallurgical coal (the EIA's series \"Export price : metallurgical : total world : all terminals : annual\") in the price drawer",
+  "use": "Exports of metallurgical coal and steam coal of the United States by destination and customs district, on the coal pages, and the annual export unit value of metallurgical coal (the EIA's series \"Export price : metallurgical : total world : all terminals : annual\") in the price drawer",
   "cite": "Source: U.S. Energy Information Administration (Oct 2026)"
  },
  {

@@ -1,0 +1,85 @@
+/* coal blocks of the two coal pages (CoalBlocks.tsx): by type, by pair, by port, by rank. The tables are grids of one name and 2 to 6 figures. */
+.cnl-table {
+  margin: 0 -2px;
+}
+.cnl-row {
+  display: grid;
+  align-items: center;
+  gap: 2px 4px;
+  padding: 4px 2px;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--fs-xs);
+  color: var(--ink-1);
+}
+.cnl-types .cnl-row {
+  grid-template-columns: minmax(0, 1fr) 50px 50px 44px 44px;
+}
+.cnl-pair .cnl-row {
+  grid-template-columns: minmax(0, 1fr) 82px 82px;
+}
+.cnl-port .cnl-row {
+  grid-template-columns: minmax(0, 1fr) 76px 76px 50px;
+}
+.cnl-rank .cnl-row {
+  grid-template-columns: minmax(0, 1fr) 44px repeat(5, 40px);
+}
+.cnl-head {
+  border-top: 0;
+  padding-top: 0;
+  color: var(--ink-2);
+  line-height: 1.15;
+  align-items: end;
+}
+.cnl-head > span:not(:first-child) {
+  text-align: right;
+  font-size: 10px;
+}
+.cnl-world {
+  color: var(--ink-0);
+  font-weight: 600;
+}
+.cnl-rh {
+  min-width: 0;
+  display: block;
+}
+.cnl-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+button.cnl-name:hover {
+  color: var(--ink-0);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cnl-cell {
+  text-align: right;
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-0);
+}
+.cnl-strong {
+  font-weight: 600;
+}
+.cnl-cell.cnl-none {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.cnl-group + .cnl-group {
+  margin-top: 10px;
+}
+.cnl-note {
+  margin-top: 6px;
+}
+/* a phone's detail panel is as wide as the screen but the figures are the same width: the rank table keeps its six columns with a narrower name */
+@media (max-width: 430px) {
+  .cnl-rank .cnl-row {
+    grid-template-columns: minmax(0, 1fr) 42px repeat(5, 38px);
+  }
+}
