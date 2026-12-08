@@ -5,15 +5,18 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import type { BasketRow, CountryProfile, FreightProduct, InfraType, Passage, ProfileBalance, ProfileEntry, ProfilePartners } from '../../types';
+import type { BasketRow, CountryProfile, FreightProduct, InfraType, Passage, PortSplitFile, ProfileBalance, ProfileEntry, ProfilePartners } from '../../types';
 import { commodityMeta, countryName, isCountry } from '../../lib/data';
 import { fmt, fmtEst, pct } from '../../lib/format';
 import { BASIS_QUALIFIER, GROUP_LABEL, SOURCED_BASES, chokepointName } from '../../lib/freight';
+import { loadPortSplit } from '../../lib/infra';
+import { allEntry, kindLabel, topRows, unitLine } from '../../lib/portSplit';
 import { commodity, select } from '../../lib/store';
 import { EstMark, Section, SourceLine, SourcesLine, shortSource } from '../ui';
 import { useFreightCatalogue, useLoaded } from './shared';
 import { loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import '../../styles/country.css';
+import '../../styles/port-split.css';
 
 /** A block whose title folds it. It starts folded at every width: the panel is as narrow on a desktop as on a phone. */
 export function FoldSection(props: { title: string; aside?: ComponentChildren; children: ComponentChildren }) {
@@ -330,7 +333,30 @@ function shareBasisText(est: number, vol: number | undefined, fmtv: (v: number) 
 }
 const estBasisText = (estKt: number, volKt?: number) => shareBasisText(estKt, volKt, (v) => `${fmt(v / 1000)} Mt`);
 
-function FreightRow({ x, side }: { x: FreightProduct; side: 'exports' | 'imports' }) {
+/** The line of customs districts (or terminals) under the "Load" line of a group of the United States' exports: the shares of the file's places over all destinations, five at most. */
+function SplitLine({ x, split }: { x: FreightProduct; split: PortSplitFile }) {
+  const entry = allEntry(split, x.g);
+  const g = split.groups[x.g];
+  if (!entry || !g) return null;
+  const rows = topRows(entry, split.places).filter((r) => !r.other);
+  if (!rows.length) return null;
+  // the basis of a group whose source has no destination (crude oil) is printed in a title
+  const title = g.basis === 'barrels' ? unitLine({ kind: g.kind, basis: g.basis, y: g.y, group: x.g, name: groupName(x.g, x.k), country: '', scope: 'all' }) : undefined;
+  return (
+    <div class="cp-sub" title={title} data-src="atlas" data-y={String(g.y)}>
+      <span class="cp-k">{kindLabel(g.kind)}</span>{' '}
+      {rows.map((r, i) => (
+        <span key={r.key}>
+          {i > 0 && ' · '}
+          {r.name} <span class="num">{r.pct}%</span>
+        </span>
+      ))}{' '}
+      <span class="muted">({g.inputs.map(shortSource).join(' and ')}, {g.y}; shares computed by the atlas)</span>
+    </div>
+  );
+}
+
+function FreightRow({ x, side, split }: { x: FreightProduct; side: 'exports' | 'imports'; split?: PortSplitFile | null }) {
   const via = (x.via ?? []).slice(0, 4);
   return (
     <div class="cp-fr">
@@ -368,6 +394,7 @@ function FreightRow({ x, side }: { x: FreightProduct; side: 'exports' | 'imports
           ))}
         </div>
       )}
+      {split && side === 'exports' && <SplitLine x={x} split={split} />}
       {x.seaKt != null && x.seaKt > 0 && (
         <div class="cp-sub">
           <span class="cp-k">Passages</span> <Passages via={via} />
@@ -378,7 +405,7 @@ function FreightRow({ x, side }: { x: FreightProduct; side: 'exports' | 'imports
   );
 }
 
-function FreightSide({ p, side }: { p: CountryProfile; side: 'exports' | 'imports' }) {
+function FreightSide({ p, side, split }: { p: CountryProfile; side: 'exports' | 'imports'; split?: PortSplitFile | null }) {
   const fr = p.freight!;
   const rows = fr[side];
   const tot = fr[side === 'exports' ? 'exportsTotal' : 'importsTotal'];
@@ -396,7 +423,7 @@ function FreightSide({ p, side }: { p: CountryProfile; side: 'exports' | 'import
         </div>
       )}
       <div class="cp-list">
-        <ShowAll rows={rows} first={5} render={(x) => <FreightRow key={x.g} x={x} side={side} />} />
+        <ShowAll rows={rows} first={5} render={(x) => <FreightRow key={x.g} x={x} side={side} split={p.c === 'USA' ? split : null} />} />
       </div>
     </div>
   );
@@ -404,6 +431,8 @@ function FreightSide({ p, side }: { p: CountryProfile; side: 'exports' | 'import
 
 export function FreightBlock({ p }: { p: CountryProfile }) {
   useFreightCatalogue();
+  // the districts of the United States' exports: asked for by its country page only
+  const split = useLoaded<PortSplitFile>(() => (p.c === 'USA' ? loadPortSplit() : Promise.resolve(null)), [p.c]);
   if (!p.freight || (!p.freight.exports.length && !p.freight.imports.length)) return null;
   const fr = p.freight;
   const capped = [...fr.exports, ...fr.imports, fr.exportsTotal, fr.importsTotal].some((x) => x?.via?.some((v) => v.capped));
@@ -413,7 +442,7 @@ export function FreightBlock({ p }: { p: CountryProfile }) {
   const added = [...new Set([...fr.exports, ...fr.imports].filter((x) => x.added).map((x) => `${groupName(x.g, x.k)}: part of the tonnes from ${shortSource(x.added!.s)}`))];
   return (
     <FoldSection title="Freight" aside={<span class="muted num">{fr.exports.length + fr.imports.length} · {fr.y}</span>}>
-      <FreightSide p={p} side="exports" />
+      <FreightSide p={p} side="exports" split={split} />
       <FreightSide p={p} side="imports" />
       <div class="muted small cp-fr-note">
         Typical ports (Atlas assumption). {fr.note ?? 'The port of each recorded pair.'} A port with no mention: a page read names this cargo at this port. The others say what they

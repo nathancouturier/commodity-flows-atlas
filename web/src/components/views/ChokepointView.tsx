@@ -16,11 +16,10 @@ import { publisher, useFreightCatalogue, useLoaded } from './shared';
 import { sources } from '../../lib/data';
 import { ATLAS_LICENCE, csvCell, downloadCsv, licenceColumn, licenceTexts, publisherOf, slug, sourceColumn, sourceName, toCsv } from '../../lib/csv';
 import { CsvAction } from '../CsvAction';
+// `mt3` is the one rule for the atlas's own tonnages on this page (estimates, cargo rows, the yearly volumes by ship type): three significant digits
+import { calendarYearLines, mt3 } from '../../lib/calendarYears';
 import '../../styles/lane-table.css';
 
-/** The one rule for the atlas's own tonnages on this page (estimates and cargo rows): three significant digits. */
-const nf3 = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 3 });
-const mt3 = (v: number) => nf3.format(v);
 /** A tonnage (Mt) of a group: in kt with one decimal for a group under 1 Mt a year, as its lane file and commodity page print it. */
 const tonnes = (v: number, small: boolean) => (small ? `${nf1.format(v * 1e3)} kt` : `${mt3(v)} Mt`);
 const nf1 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -415,7 +414,7 @@ export default function ChokepointView({ id }: { id: string }) {
   const trafficVol = cp.seriesFrom ? pw?.headlineVol : cp.trafficVol;
   const counter = cp.seriesFrom ? pw?.name : cp.portwatchLabel ? cp.portwatchName : undefined;
   const seriesLabel = cp.seriesFrom ? (pw?.name ? `${pw.name} (PortWatch)` : undefined) : cp.portwatchLabel;
-  const lastYears = pw?.annual ? pw.annual.years.map((y, i) => ({ y, n: pw.annual!.transits[i], mt: pw.annual!.mt[i] })).slice(-3).reverse() : [];
+  const lastYears = calendarYearLines(pw?.annual);
   const laneRows = lanes ? lanes.chokepoints[cp.id] : undefined;
   // estimates written with a ceiling or a tonnage (the "at least" / "up to" form) replace the old "mapped lanes" figures
   const estimatesNew = !!cp.estimates?.some((e) => e.hi || e.mt);
@@ -476,7 +475,10 @@ export default function ChokepointView({ id }: { id: string }) {
                 {lastYears.map((r) => (
                   <div class="ft-row" key={r.y}>
                     <span class="ft-k num">{r.y}</span>
-                    <span class="num">{r.n.toLocaleString('en-US')} transits · {fmtNum(r.mt)} Mt</span>
+                    <span>
+                      <span class="num">{r.n.toLocaleString('en-US')} transits · {fmtNum(r.mt)} Mt</span>
+                      {r.split && <span class="muted small num" style={{ display: 'block' }}>{r.split}</span>}
+                    </span>
                   </div>
                 ))}
               </div>

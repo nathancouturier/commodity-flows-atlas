@@ -42,6 +42,23 @@
     "note": "Atlas note: 4Q25 is the last full quarter before the strikes of {date:iran-war-hormuz-2026}"
    },
    {
+    "k": "lng",
+    "from": {
+     "table": "4",
+     "row": "LNG flows through the Strait of Hormuz",
+     "quarter": "3Q26"
+    },
+    "note": "The EIA writes: \"For 2026 Hormuz volumes, tanker tracking data are being revised frequently based on the best available information.\""
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "4",
+     "row": "LNG flows through the Strait of Hormuz",
+     "quarter": "3Q25"
+    }
+   },
+   {
     "k": "crude-oil",
     "f": {
      "v": 14.7,
@@ -122,6 +139,38 @@
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Malaccamax", "label": "Wikipedia, Malaccamax", "read": "2026-11"}
   ],
   "shares": [
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Strait of Malacca",
+     "quarter": "3Q26"
+    }
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "3",
+     "row": "LNG flows through the Strait of Malacca",
+     "quarter": "3Q26"
+    }
+   },
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Strait of Malacca",
+     "quarter": "3Q25"
+    }
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "3",
+     "row": "LNG flows through the Strait of Malacca",
+     "quarter": "3Q25"
+    }
+   },
    {
     "k": "crude-oil",
     "f": {
@@ -265,6 +314,24 @@
      "quarter": "2Q26"
     },
     "note": "Suez Canal and SUMED pipeline together, as the table's row reads"
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "5",
+     "row": "LNG flows through the Suez Canal",
+     "quarter": "3Q26"
+    },
+    "note": "The table's row is the Suez Canal alone; the oil rows of this passage are the canal and the SUMED pipeline together"
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "5",
+     "row": "LNG flows through the Suez Canal",
+     "quarter": "3Q25"
+    },
+    "note": "The table's row is the Suez Canal alone; the oil rows of this passage are the canal and the SUMED pipeline together"
    },
    {
     "k": "crude-oil",
@@ -428,6 +495,40 @@
   },
   "shares": [
    {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Panama Canal",
+     "quarter": "3Q26"
+    },
+    "note": "EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data, as the source line of the table says"
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "9",
+     "row": "LNG flows through the Panama Canal",
+     "quarter": "3Q26"
+    }
+   },
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Panama Canal",
+     "quarter": "3Q25"
+    },
+    "note": "EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data, as the source line of the table says"
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "9",
+     "row": "LNG flows through the Panama Canal",
+     "quarter": "3Q25"
+    }
+   },
+   {
     "k": "refined-products",
     "f": {
      "v": 2.2,
@@ -504,6 +605,42 @@
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Bosporus", "label": "Wikipedia, Bosporus", "read": "2026-12"}
   ],
   "shares": [
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Turkish Straits (Dardanelles)",
+     "quarter": "3Q26"
+    },
+    "note": "The table's row for the Turkish Straits (Dardanelles)"
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "8",
+     "row": "LNG flows through the Turkish Straits (Dardanelles)",
+     "quarter": "3Q26"
+    },
+    "note": "The table's row for the Turkish Straits (Dardanelles)"
+   },
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Turkish Straits (Dardanelles)",
+     "quarter": "3Q25"
+    },
+    "note": "The table's row for the Turkish Straits (Dardanelles)"
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "8",
+     "row": "LNG flows through the Turkish Straits (Dardanelles)",
+     "quarter": "3Q25"
+    },
+    "note": "The table's row for the Turkish Straits (Dardanelles)"
+   },
    {
     "k": "crude-oil",
     "f": {
@@ -583,6 +720,40 @@
    {"s": "wikipedia-vessel-classes", "url": "https://en.wikipedia.org/wiki/Drogden", "label": "Wikipedia, Drogden", "read": "2026-12"}
   ],
   "shares": [
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Danish Straits",
+     "quarter": "3Q26"
+    },
+    "note": "The row excludes the flows through the Kiel Canal, as the table's footnote says"
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "7",
+     "row": "LNG flows through the Danish Straits",
+     "quarter": "3Q26"
+    }
+   },
+   {
+    "k": "petroleum-liquids",
+    "from": {
+     "table": "2",
+     "row": "Danish Straits",
+     "quarter": "3Q25"
+    },
+    "note": "The row excludes the flows through the Kiel Canal, as the table's footnote says"
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "7",
+     "row": "LNG flows through the Danish Straits",
+     "quarter": "3Q25"
+    }
+   },
    {
     "k": "crude-oil",
     "f": {
@@ -687,6 +858,24 @@
      "row": "Cape of Good Hope",
      "quarter": "2Q26"
     }
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "10",
+     "row": "LNG flows around the Cape",
+     "quarter": "3Q26"
+    },
+    "note": "The table's own row for the Cape, read under its own label"
+   },
+   {
+    "k": "lng",
+    "from": {
+     "table": "10",
+     "row": "LNG flows around the Cape",
+     "quarter": "3Q25"
+    },
+    "note": "The table's own row for the Cape, read under its own label"
    },
    {
     "k": "crude-oil",

@@ -1,0 +1,14 @@
+/* The block "Customs districts of export" of a lane page of the United States and the line of districts of its country page. */
+.psp-parts {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink-0);
+  overflow-wrap: anywhere;
+}
+.psp-parts .num {
+  color: var(--ink-0);
+}
+.psp-note {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,313 @@
+/**
+ * The block "Customs districts of export" of the lane pages and the line of districts of the country page of the United States
+ * (src/lib/portSplit.ts, pure): `node --test web/scripts/port-split.test.mjs`.
+ *
+ * Every share is recomputed here from the real file data/freight/port-split/usa-load.json (a row's value over the sum of its list), never typed. The
+ * module is also loaded with one line changed, in a folder of the system's temporary files, to show that each check catches the mistake it is written for:
+ *   - the shares summed over the first six rows twice (they stop summing to 1);
+ *   - the rows sorted ascending (the order of the file is lost);
+ *   - the rows beyond the fifth not folded into "Other" (their share vanishes);
+ *   - a destination-specific group falling back to its `all` rows (a lane with no entry gets the whole country's shares);
+ *   - a key with no name printed as its code;
+ *   - a share cut down instead of rounded.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { test } from 'node:test';
+import * as real from '../src/lib/portSplit.ts';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const file = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/port-split/usa-load.json'), 'utf8'));
+const source = fs.readFileSync(path.join(here, '../src/lib/portSplit.ts'), 'utf8');
+
+/** The module with one exact piece of its text replaced (the piece must be there once). */
+async function mutant(from, to, tag) {
+  assert.equal(source.split(from).length - 1, 1, `the piece to change is in the module once: ${from}`);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `port-split-${tag}-`));
+  const target = path.join(dir, 'portSplit.ts');
+  fs.writeFileSync(target, source.replace(from, to));
+  try {
+    return await import(pathToFileURL(target).href);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The module with several exact pieces replaced. */
+async function mutantAll(pairs, tag) {
+  let text = source;
+  for (const [from, to] of pairs) {
+    assert.equal(text.split(from).length - 1, 1, `the piece to change is in the module once: ${from}`);
+    text = text.replace(from, to);
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `port-split-${tag}-`));
+  const target = path.join(dir, 'portSplit.ts');
+  fs.writeFileSync(target, text);
+  try {
+    return await import(pathToFileURL(target).href);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** Every list of rows of the real file: the `all` list of each group and every `to` list, with where it is. */
+const lists = [];
+for (const [g, v] of Object.entries(file.groups)) {
+  lists.push({ where: `${g} all`, group: g, to: null, rows: v.all });
+  for (const [c, rows] of Object.entries(v.to ?? {})) lists.push({ where: `${g} to ${c}`, group: g, to: c, rows });
+}
+
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} is not ${b}`);
+const total = (rows) => rows.reduce((a, r) => a + r[1], 0);
+const entryOf = (l) => ({ group: l.group, scope: l.to ? 'destination' : 'all', rows: l.rows });
+/** The names of the real file, and a copy of it with one key left out of the names. */
+const places = file.places;
+
+/** What `topRows` must give for a list, worked out here: the first n rows in the file's order, "Other" holding the star row and the cut rows. */
+function expected(rows, n = 5) {
+  const t = total(rows);
+  const first = rows.filter((r) => r[0] !== '*').slice(0, n);
+  const cut = rows.filter((r) => r[0] !== '*').slice(n);
+  const star = rows.filter((r) => r[0] === '*');
+  const other = [...cut, ...star].reduce((a, r) => a + r[1], 0) / t;
+  return { first: first.map((r) => [r[0], r[1] / t]), other, hasOther: cut.length > 0 || Math.round(other * 100) > 0 };
+}
+
+/** The checks on the real file that the module must pass: run against the real module and, to show they catch a mistake, against the mutants. */
+function checkRows(mod) {
+  assert.ok(lists.length > 0, 'the file has lists to read');
+  for (const l of lists) {
+    const s = mod.shares(l.rows);
+    near(s.reduce((a, x) => a + x.share, 0), 1, `${l.where}: the shares sum to 1`);
+    const t = total(l.rows);
+    l.rows.forEach(([k, v], i) => {
+      assert.equal(s[i].key, k);
+      near(s[i].share, v / t, `${l.where} ${k}: a share is the value over the sum of the list`);
+    });
+    const top = mod.topRows(entryOf(l), places);
+    const want = expected(l.rows);
+    const shown = top.filter((r) => !r.other);
+    assert.deepEqual(shown.map((r) => r.key), want.first.map((r) => r[0]), `${l.where}: the rows are the first five, in the order of the file (largest first)`);
+    shown.forEach((r, i) => {
+      near(r.share, want.first[i][1], `${l.where} ${r.key}`);
+      assert.equal(r.name, places[r.key], `${l.where} ${r.key}: the name is the file's`);
+    });
+    for (let i = 1; i < shown.length; i++) assert.ok(shown[i - 1].share >= shown[i].share, `${l.where}: largest first`);
+    const other = top.find((r) => r.other);
+    assert.equal(!!other, want.hasOther, `${l.where}: "Other" is there when rows were cut or it does not round to nothing`);
+    if (other) {
+      assert.equal(top[top.length - 1], other, 'Other is the last row');
+      assert.equal(other.name, 'Other');
+      near(other.share, want.other, `${l.where}: "Other" is the star row plus the rows beyond five`);
+    }
+    near(top.reduce((a, r) => a + r.share, 0), other ? 1 : 1 - want.other, `${l.where}: the printed rows and Other sum to the whole`);
+  }
+}
+
+test('the shares of every list of the real file sum to 1; the rows shown are the first five in the file order and "Other" is the star row plus the cut rows', () => {
+  checkRows(real);
+});
+
+test('mutation: the shares summed over the first six rows twice stop summing to 1', async () => {
+  const m = await mutant('const total = rows.reduce((a, [, v]) => a + v, 0);', 'const total = rows.reduce((a, [, v]) => a + v, 0) + rows.slice(0, 6).reduce((a, [, v]) => a + v, 0);', 'twice');
+  assert.throws(() => checkRows(m));
+});
+
+test('mutation: rows sorted ascending are caught', async () => {
+  const m = await mutant('for (const r of shares(entry.rows)) {', 'for (const r of shares([...entry.rows].reverse())) {', 'asc');
+  assert.throws(() => checkRows(m));
+});
+
+test('mutation: the rows beyond the fifth not folded into "Other" are caught', async () => {
+  const m = await mutant('      rest += r.share;\n      folded = true;\n    }', '      folded = true;\n    }', 'fold');
+  assert.ok(lists.some((l) => l.rows.filter((r) => r[0] !== '*').length > 5), 'the real file has a list with more than five rows, so that the check can see it');
+  assert.throws(() => checkRows(m));
+});
+
+test('a key with no name is not printed and its share goes to "Other"; no code is ever printed', async () => {
+  const l = lists.find((x) => x.rows.length >= 3 && x.rows[0][0] !== '*');
+  const entry = entryOf(l);
+  const gone = l.rows[0][0];
+  const named = { ...places };
+  delete named[gone];
+  const top = real.topRows(entry, named);
+  assert.ok(!top.some((r) => r.key === gone || r.name === gone), 'the key is not printed, as a name or as a code');
+  const t = total(l.rows);
+  const want = expected(l.rows);
+  // the first row is dropped: the next four are shown, then the fifth row of the file is shown too only if it is within the first five (it is not: it goes to "Other")
+  const first5 = l.rows.filter((r) => r[0] !== '*').slice(0, 5);
+  const keep = first5.filter((r) => r[0] !== gone);
+  assert.deepEqual(top.filter((r) => !r.other).map((r) => r.key), keep.map((r) => r[0]));
+  const other = top.find((r) => r.other);
+  assert.ok(other, 'Other holds the dropped row');
+  near(other.share, want.other + l.rows[0][1] / t, 'the share of the dropped key goes to Other');
+  for (const r of top) assert.ok(!/^[0-9]+$/.test(r.name), `no district code is printed: ${r.name}`);
+  // the same file with no name at all prints one row: Other, all of it
+  const none = real.topRows(entry, {});
+  assert.deepEqual(none.map((r) => r.name), ['Other']);
+  near(none[0].share, 1, 'with no name, Other is the whole');
+  // mutation: the code printed in the place of the name
+  const m = await mutantAll([["if (at++ < n && places[r.key]) {", "if (at++ < n) {"], ['name: places[r.key], share', 'name: places[r.key] ?? r.key, share']], 'code');
+  assert.ok(m.topRows(entry, named).some((r) => r.name === gone), 'the mutant prints the code');
+});
+
+test('shares: a list with no total has none; a star row counts in the sum', () => {
+  assert.deepEqual(real.shares([]), []);
+  assert.deepEqual(real.shares([['a', 0], ['*', 0]]), []);
+  const s = real.shares([['a', 3], ['*', 1]]);
+  near(s[0].share, 0.75, 'a');
+  near(s[1].share, 0.25, 'the star row');
+});
+
+test('"Other" is absent when it rounds to nothing and no row was cut; present, as "<1", when rows were cut', () => {
+  const nm = { a: 'A', b: 'B', c: 'C', d: 'D', e: 'E', f: 'F' };
+  const few = real.topRows({ group: 'g', scope: 'all', rows: [['a', 996], ['b', 3], ['*', 1]] }, nm);
+  assert.deepEqual(few.map((r) => r.name), ['A', 'B'], 'a star row of 0.1% with no cut row is not shown');
+  const cut = real.topRows({ group: 'g', scope: 'all', rows: [['a', 1000], ['b', 1], ['c', 1], ['d', 1], ['e', 1], ['f', 1], ['*', 0]] }, nm);
+  assert.deepEqual(cut.map((r) => r.name), ['A', 'B', 'C', 'D', 'E', 'Other']);
+  assert.equal(cut[cut.length - 1].pct, '<1', 'a row cut away that holds a sliver prints <1');
+  const plain = real.topRows({ group: 'g', scope: 'all', rows: [['a', 50], ['b', 50]] }, nm);
+  assert.deepEqual(plain.map((r) => r.name), ['A', 'B'], 'nothing to put in Other');
+});
+
+test('the rounding is by value: each share rounds to a whole percent by itself, a positive share that rounds to nothing is "<1"', async () => {
+  // three equal shares print 33 each (the sum of the printed parts is 99: they may differ from 100 by one unit)
+  const t = real.topRows({ group: 'g', scope: 'all', rows: [['a', 1], ['b', 1], ['c', 1]] }, { a: 'A', b: 'B', c: 'C' });
+  assert.deepEqual(t.map((r) => r.pct), ['33', '33', '33']);
+  const u = real.topRows({ group: 'g', scope: 'all', rows: [['a', 2], ['b', 1]] }, { a: 'A', b: 'B' });
+  assert.deepEqual(u.map((r) => r.pct), ['67', '33']);
+  assert.equal(real.sharePct(0.004), '<1');
+  assert.equal(real.sharePct(0.005), '1');
+  assert.equal(real.sharePct(0), '0');
+  assert.equal(real.sharePct(1), '100');
+  for (const l of lists) for (const r of real.topRows(entryOf(l), places)) assert.equal(r.pct, r.share > 0 && Math.round(r.share * 100) === 0 ? '<1' : String(Math.round(r.share * 100)), `${l.where} ${r.key}`);
+  // the printed parts of a list differ from 100 by at most the number of rows over two
+  for (const l of lists) {
+    const top = real.topRows(entryOf(l), places);
+    const sum = top.reduce((a, r) => a + (r.pct === '<1' ? 0 : Number(r.pct)), 0);
+    assert.ok(Math.abs(sum - 100) <= top.length, `${l.where}: the printed parts sum to ${sum}`);
+  }
+  // mutation: a share cut down instead of rounded
+  const m = await mutant('const p = Math.round(share * 100);', 'const p = Math.floor(share * 100);', 'floor');
+  assert.deepEqual(m.topRows({ group: 'g', scope: 'all', rows: [['a', 2], ['b', 1]] }, { a: 'A', b: 'B' }).map((r) => r.pct), ['66', '33'], 'the mutant cuts 66.7 to 66');
+  assert.notDeepEqual(m.topRows({ group: 'g', scope: 'all', rows: [['a', 2], ['b', 1]] }, { a: 'A', b: 'B' }).map((r) => r.pct), u.map((r) => r.pct));
+});
+
+/** The real file with a group made all-destinations (its `to` emptied), to read the case that no group of the file has when it is built. */
+const withAllOnly = (g) => ({ ...file, groups: { ...file.groups, [g]: { ...file.groups[g], to: {} } } });
+
+test('entryFor: a destination with no entry in a destination-specific group has none; a group with no `to` at all gives its `all` rows; an absent group gives none', async () => {
+  const dest = Object.entries(file.groups).filter(([, v]) => Object.keys(v.to ?? {}).length > 0);
+  assert.ok(dest.length > 0, 'the file has destination-specific groups');
+  for (const [g, v] of dest) {
+    for (const [c, rows] of Object.entries(v.to)) {
+      const e = real.entryFor(file, g, c);
+      assert.deepEqual(e, { group: g, scope: 'destination', rows }, `${g} to ${c}`);
+    }
+    assert.equal(real.entryFor(file, g, 'ZZZ'), null, `${g}: a destination with no entry has none, not the whole country's rows`);
+    assert.equal(real.entryFor(file, g, ''), null);
+    assert.equal(real.entryFor(file, g, 'constructor'), null, 'a name of Object.prototype is no destination');
+  }
+  const g = dest[0][0];
+  const only = withAllOnly(g);
+  assert.deepEqual(real.entryFor(only, g, 'CHN'), { group: g, scope: 'all', rows: file.groups[g].all }, 'a group whose source has no destination: all destinations');
+  const noTo = { ...file, groups: { ...file.groups, [g]: { ...file.groups[g], to: undefined } } };
+  assert.equal(real.entryFor(noTo, g, 'CHN')?.scope, 'all', 'a group with no `to` key is all-destinations too');
+  assert.equal(real.entryFor(file, 'no-such-group', 'CHN'), null);
+  assert.equal(real.entryFor(file, 'crude-oil', 'CHN') === null || file.groups['crude-oil'] !== undefined, true);
+  assert.equal(real.entryFor(null, g, 'CHN'), null);
+  assert.equal(real.entryFor(undefined, g, 'CHN'), null);
+  // mutation: falling back to `all` for a destination-specific group
+  const m = await mutant("return rows && rows.length > 0 ? { group, scope: 'destination', rows } : null;", "return rows && rows.length > 0 ? { group, scope: 'destination', rows } : { group, scope: 'all', rows: g.all };", 'fallback');
+  assert.notEqual(m.entryFor(file, g, 'ZZZ'), null, 'the mutant gives a lane with no entry the whole country\'s rows');
+  assert.throws(() => assert.equal(m.entryFor(file, g, 'ZZZ'), null));
+});
+
+test('allEntry gives the all-destinations rows of a group, or none', () => {
+  for (const [g, v] of Object.entries(file.groups)) assert.deepEqual(real.allEntry(file, g), { group: g, scope: 'all', rows: v.all });
+  assert.equal(real.allEntry(file, 'no-such-group'), null);
+  assert.equal(real.allEntry(null, 'corn'), null);
+});
+
+test('every group of the real file: its kind is in the list, its lists are rows [key, number] largest first with at most six places and a star row last, every place key has a name', () => {
+  assert.ok(Object.keys(file.groups).length > 0);
+  for (const [g, v] of Object.entries(file.groups)) {
+    assert.ok(['customs district', 'terminal'].includes(v.kind), `${g}: kind ${v.kind}`);
+    assert.ok(typeof v.basis === 'string' && v.basis.length > 0, `${g}: a basis`);
+    assert.ok(Number.isInteger(v.y), `${g}: a year`);
+    assert.equal(v.s, 'atlas', `${g}: the shares are the atlas's`);
+    assert.ok(Array.isArray(v.inputs) && v.inputs.length > 0, `${g}: the registry ids of the original data`);
+  }
+  for (const l of lists) {
+    l.rows.forEach(([k, v], i) => {
+      assert.equal(typeof v, 'number', l.where);
+      assert.ok(v >= 0, l.where);
+      if (k === '*') assert.equal(i, l.rows.length - 1, `${l.where}: the star row is last`);
+      else assert.ok(typeof places[k] === 'string' && places[k].length > 0, `${l.where}: the key ${k} has a name`);
+    });
+  }
+});
+
+// ---------------------------------------------------------------- the words
+
+/** The first words of a sentence that tell the visitor what to do. */
+const IMPERATIVES = ['open', 'click', 'select', 'tap', 'press', 'choose', 'see', 'use', 'check', 'read', 'compare', 'note', 'look', 'find', 'go', 'show', 'hover', 'try', 'switch', 'toggle', 'view', 'download', 'copy', 'browse', 'visit', 'consult', 'refer', 'expand', 'collapse', 'scroll', 'zoom', 'filter', 'sort', 'search', 'move', 'drag'];
+/** The sentences of a text: cut after a full stop (a sentence may hold semicolons). */
+const sentences = (t) => t.split(/(?<=\.)\s+/).map((s) => s.trim()).filter(Boolean);
+
+test('the words contain "district" or "terminal", never an imperative, never "public domain", "largest" or "main", and name the year and the country', () => {
+  const kinds = [...new Set(Object.values(file.groups).map((v) => v.kind))];
+  assert.ok(kinds.length > 0);
+  const texts = [];
+  for (const [g, v] of Object.entries(file.groups)) {
+    for (const scope of ['destination', 'all']) {
+      const line = real.unitLine({ kind: v.kind, basis: v.basis, y: v.y, group: g, name: `Name of ${g}`, country: 'Testland', scope });
+      assert.ok(/district|terminal/i.test(line), `${g}: the unit line says district or terminal: ${line}`);
+      assert.ok(line.includes(String(v.y)), `${g}: the unit line states its own year`);
+      if (scope === 'destination' && v.basis !== 'barrels') assert.ok(line.includes('Testland'), `${g}: the unit line names the country`);
+      if (scope === 'all') assert.ok(line.includes('all destinations'), `${g}: the unit line says all destinations`);
+      assert.ok(line.startsWith('Share of '), `${g}: ${line}`);
+      texts.push(line);
+    }
+    texts.push(real.title(v.kind), real.kindLabel(v.kind));
+    assert.ok(/district|terminal/i.test(real.title(v.kind)), 'the title says district or terminal');
+  }
+  for (const basis of ['single', 'open', 'rule', 'measured', undefined]) for (const mixed of [false, true]) texts.push(real.gatewayLine(basis, ['Alpha', 'Beta'], mixed));
+  // the sentences of the block for each wording that the pages print
+  const sample = real.unitLine({ kind: 'customs district', basis: 'vessel shipping weight', y: 2000, group: 'soymeal', name: 'Soybean meal', country: 'Testland', scope: 'destination' });
+  assert.equal(sample, 'Share of the vessel shipping weight of United States soybean meal exports to Testland, 2000. A district groups several ports.');
+  assert.equal(real.unitLine({ kind: 'customs district', basis: 'barrels', y: 2000, group: 'crude-oil', name: 'Crude oil', country: 'Testland', scope: 'all' }), 'Share of United States crude oil exports to all destinations, 2000, in barrels. A district groups several ports.');
+  assert.equal(real.unitLine({ kind: 'customs district', basis: 'tonnes', y: 2000, group: 'coal', name: 'Coal (all types)', country: 'Testland', scope: 'destination' }), 'Share of the tonnes of United States coal exports to Testland, 2000. A district groups several ports.');
+  assert.equal(real.unitLine({ kind: 'terminal', basis: 'volume', y: 2000, group: 'lng', name: 'LNG', country: 'Testland', scope: 'destination' }), 'Share of the volume of United States LNG exports to Testland, 2000, by terminal.');
+  assert.equal(real.unitLine({ kind: 'customs district', basis: 'vessel shipping weight', y: 2000, group: 'lpg', name: 'LPG', country: 'Testland', scope: 'destination' }).includes('United States LPG exports'), true, 'an acronym keeps its capitals');
+  for (const t of texts) {
+    for (const s of sentences(t)) {
+      const first = s.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '');
+      assert.ok(!IMPERATIVES.includes(first), `a sentence starts with an imperative: ${s}`);
+    }
+    assert.ok(!/public domain|largest|\bmain\b/i.test(t), `a word that is never printed: ${t}`);
+  }
+});
+
+test('the sentence about the gateway: one for a lane drawn through its principal gateway, one for a lane a page names, the overland part told for a mixed lane', () => {
+  const open = real.gatewayLine('open', ['Alpha'], false);
+  assert.equal(open, "The split above is a statistic of the whole country's exports, not of this lane's cargo; the lane is drawn through its principal gateway, the first port listed, the atlas's choice.");
+  assert.equal(real.gatewayLine('rule', ['Alpha'], false), open, 'a lane drawn by a coast rule says the same');
+  const single = real.gatewayLine('single', ['Alpha'], false);
+  assert.equal(single, "The lane is drawn through Alpha, the port a page names for this cargo (Atlas assumption); the shares above are a statistic of the whole country's exports.");
+  assert.ok(real.gatewayLine('single', ['Alpha', 'Beta'], false).includes('Alpha and Beta'));
+  assert.equal(real.gatewayLine('single', [], false), open, 'with no gateway named, the general sentence');
+  assert.equal(real.gatewayLine('open', ['Alpha'], true), `${open} The weight is the sea part only; this trade also moves overland.`);
+  assert.equal(real.gatewayLine('single', ['Alpha'], true), `${single} The weight is the sea part only; this trade also moves overland.`);
+  assert.ok(!/No source says/.test(open + single), 'the old sentence is not among the new ones');
+});
+
+test('the title and the label of the line follow the kind', () => {
+  assert.equal(real.title('customs district'), 'Customs districts of export');
+  assert.equal(real.title('terminal'), 'Terminals of loading');
+  assert.equal(real.kindLabel('customs district'), 'Districts');
+  assert.equal(real.kindLabel('terminal'), 'Terminals');
+});

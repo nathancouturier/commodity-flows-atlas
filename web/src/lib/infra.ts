@@ -2,7 +2,7 @@
  * What an infrastructure asset says, read from the schema of pipeline/infrastructure/README.md: its figures
  * (capacity and output, each with its own year), its status, and what the History year changes.
  */
-import type { InfraFigure, InfraOutput, InfraProps, Route, WpiFile } from '../types';
+import type { InfraFigure, InfraOutput, InfraProps, PortSplitFile, Route, WpiFile } from '../types';
 import { loadOptional } from './data';
 
 /**
@@ -12,6 +12,10 @@ import { loadOptional } from './data';
 export interface PortIndexRow { id: string; name: string; c: string; g: string[]; lane: string | null; lanes?: string[]; asset?: string; aka?: string[] }
 let portIndex: Promise<PortIndexRow[]> | null = null;
 export const loadPortIndex = () => (portIndex ??= loadOptional<{ ports: PortIndexRow[] }>('freight/ports.json').then((d) => d?.ports ?? []));
+
+/** The split of the United States' exports between customs districts and terminals (data/freight/port-split/usa-load.json): asked for by the lane pages of the United States and by its country page only; null when the file is not there. */
+let portSplit: Promise<PortSplitFile | null> | null = null;
+export const loadPortSplit = () => (portSplit ??= loadOptional<PortSplitFile>('freight/port-split/usa-load.json'));
 
 /** The World Port Index entries of the ports (data/infrastructure/wpi.json), read once when a port page first needs them; null when the file is not there. */
 let wpiFile: Promise<WpiFile | null> | null = null;
