@@ -3,9 +3,9 @@
   "baci": {
    "consecutive_failures": 0,
    "data_to": null,
-   "last_attempt": "2026-12-04T10:49:42Z",
+   "last_attempt": "2026-12-08T18:07:40Z",
    "last_error": null,
-   "last_success": "2026-12-04T10:49:42Z",
+   "last_success": "2026-12-08T18:07:40Z",
    "records": null,
    "state": {
     "available": null,
@@ -32,11 +32,11 @@
   },
   "build-changes": {
    "consecutive_failures": 0,
-   "data_to": "2026-12-04",
-   "last_attempt": "2026-12-04T10:58:43Z",
+   "data_to": "2026-12-08",
+   "last_attempt": "2026-12-08T18:23:05Z",
    "last_error": null,
-   "last_success": "2026-12-04T10:58:43Z",
-   "records": 12,
+   "last_success": "2026-12-08T18:23:05Z",
+   "records": 13,
    "state": {
     "refused": []
    }
@@ -62,9 +62,9 @@
   "build-customs-monthly": {
    "consecutive_failures": 0,
    "data_to": null,
-   "last_attempt": "2026-12-04T10:58:42Z",
+   "last_attempt": "2026-12-08T18:23:05Z",
    "last_error": null,
-   "last_success": "2026-12-04T10:58:42Z",
+   "last_success": "2026-12-08T18:23:05Z",
    "records": null,
    "state": {
     "not_domestic": [],
@@ -100,29 +100,29 @@
   },
   "customs-census": {
    "consecutive_failures": 0,
-   "data_to": "2026-09",
-   "last_attempt": "2026-12-04T10:58:42Z",
+   "data_to": "2026-10",
+   "last_attempt": "2026-12-08T18:23:05Z",
    "last_error": null,
-   "last_success": "2026-12-04T10:58:42Z",
-   "records": 21394,
+   "last_success": "2026-12-08T18:23:05Z",
+   "records": 22344,
    "state": {
-    "files": 44,
-    "read": 0,
-    "read_on": "2026-12-04",
-    "requests": 46,
-    "stale": 0
+    "files": 46,
+    "read": 8,
+    "read_on": "2026-12-08",
+    "requests": 56,
+    "stale": 12
    }
   },
   "customs-comext": {
    "consecutive_failures": 0,
    "data_to": "2026-09",
-   "last_attempt": "2026-12-04T10:58:42Z",
+   "last_attempt": "2026-12-08T18:23:05Z",
    "last_error": null,
-   "last_success": "2026-12-04T10:58:42Z",
+   "last_success": "2026-12-08T18:23:05Z",
    "records": 248784,
    "state": {
     "codes": 60,
-    "read": "2026-12-04",
+    "read": "2026-12-08",
     "requests": 60
    }
   },
@@ -149,9 +149,9 @@
   "eia-intl": {
    "consecutive_failures": 0,
    "data_to": "2026-11-19",
-   "last_attempt": "2026-12-04T10:49:40Z",
+   "last_attempt": "2026-12-08T18:07:39Z",
    "last_error": null,
-   "last_success": "2026-12-04T10:49:40Z",
+   "last_success": "2026-12-08T18:07:39Z",
    "records": 105082,
    "state": {
     "sha256": "2a79be689b8d93787745b129630b1a5a97365ecb4528381d02da490264628857"
@@ -244,9 +244,9 @@
   "usda-psd": {
    "consecutive_failures": 0,
    "data_to": "2027",
-   "last_attempt": "2026-12-04T10:49:12Z",
+   "last_attempt": "2026-12-08T18:07:33Z",
    "last_error": null,
-   "last_success": "2026-12-04T10:49:12Z",
+   "last_success": "2026-12-08T18:07:33Z",
    "records": 2095339,
    "state": {
     "sha256": "a293f2b05b1b7b185d7fdb7e1a562c43e6a0f190c6bf0e03fbe3df876286bd32"
@@ -255,9 +255,9 @@
   "usgs-mcs": {
    "consecutive_failures": 0,
    "data_to": "2026",
-   "last_attempt": "2026-12-04T10:49:39Z",
+   "last_attempt": "2026-12-08T18:07:38Z",
    "last_error": null,
-   "last_success": "2026-12-04T10:49:39Z",
+   "last_success": "2026-12-08T18:07:38Z",
    "records": 8886,
    "state": {
     "item": "696a75d5d4be0228872d3bf8",
@@ -282,5 +282,5 @@
    }
   }
  },
- "updated": "2026-12-04T10:58:43Z"
+ "updated": "2026-12-08T18:23:05Z"
 }

@@ -5,9 +5,16 @@
   <link rel="self" type="application/atom+xml" href="https://nathancouturier.github.io/commodity-flows-atlas/changes.atom"/>
   <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
   <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:feed</id>
-  <updated>2026-12-04T10:58:42Z</updated>
+  <updated>2026-12-08T18:23:05Z</updated>
   <author><name>Commodity Flows Atlas</name></author>
   <rights>Figures: see the sources and licences in the About window of the atlas.</rights>
+  <entry>
+    <title>Sources that published new data</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-08-sources</id>
+    <updated>2026-12-08T18:23:05Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">US Census Bureau, USA Trade Online: monthly export files (EXDB) and import files (IMDB), by commodity, country and district: data to Oct 2026, checked on 8 Dec 2026</content>
+  </entry>
   <entry>
     <title>Sources that published new data</title>
     <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-04-sources</id>
