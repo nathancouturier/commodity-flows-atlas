@@ -412,7 +412,7 @@ class G9Methodology(unittest.TestCase):
         self.assertGreater(whole, 100)  # the 138 of the review: the estimates of the types under the whole-volume regime
         size = os.path.getsize(os.path.join(DATA, "freight", "chokepoints.json"))
         # the weekly job rewrites the headline figures of the file and moves its size by a few bytes: the text gives the size it had at a release
-        given = re.search(r"was 882,538 bytes and was ([\d,]+) at the twelfth release; the weekly job, which rewrites its headline figures, moves the size by a few bytes", self.text)
+        given = re.search(r"was 882,538 bytes and was ([\d,]+) (?:at the twelfth release|once the EIA's quarterly rows of section 24 were added to it); the weekly job, which rewrites its headline figures, moves the size by a few bytes", self.text)
         self.assertIsNotNone(given, "METHODOLOGY gives the size the file had and says that the weekly job moves it")
         self.assertLess(size, 882_538)
         self.assertAlmostEqual(int(given.group(1).replace(",", "")), size, delta=0.01 * size)

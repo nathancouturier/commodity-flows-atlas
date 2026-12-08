@@ -1,15 +1,18 @@
 /** Seaborne lane (origin -> destination for one commodity group). */
 import { useEffect } from 'preact/hooks';
-import type { CaveatsFile, HistFlag, LaneFile, Lane, LaneTransit, Route } from '../../types';
+import type { CaveatsFile, HistFlag, LaneFile, Lane, LaneTransit, PortSplitFile, Route } from '../../types';
 import { countryName, commodityMeta, sources } from '../../lib/data';
 import { editionYear, ladenSub, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
+import { loadPortSplit } from '../../lib/infra';
+import { entryFor, gatewayLine } from '../../lib/portSplit';
 import { inkOf } from '../../lib/palette';
 import { select, year } from '../../lib/store';
 import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack } from '../ui';
 import { LaneMonthly } from '../MonthlyTrade';
+import LanePortSplit from './LanePortSplit';
 import { AltBox, CommodityChips, DistancesNote, HistoryChart, PortSource, PortsRead, RiverNotes, ViaSection, VesselChip, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
 import '../../styles/lane-engine.css';
 
@@ -67,6 +70,8 @@ export default function LaneView({ id }: { id: string }) {
 
   const [, pair = ''] = id.split(':');
   const [o, dd] = pair.split('-');
+  // the split of the United States' exports between customs districts and terminals: asked for by the lanes of the United States only
+  const split = useLoaded<PortSplitFile>(() => (o === 'USA' ? loadPortSplit() : Promise.resolve(null)), [o]);
   const head = (kicker: string) => (
     <div class="detail-head">
       <div class="detail-kicker">{kicker}</div>
@@ -132,8 +137,11 @@ export default function LaneView({ id }: { id: string }) {
         ...opts.map((o) => ({ nm: o.nm, at: where([o.load], [o.discharge]), w: o.w })),
       ]
     : [];
-  const basisNote =
-    lane.portBasis === 'open'
+  // a lane that has a split by customs district or terminal: the sentence under the shares replaces the one that says no source splits the trade
+  const splitEntry = entryFor(split, file.group, lane.d);
+  const basisNote = splitEntry
+    ? gatewayLine(lane.portBasis, loadP, mixed)
+    : lane.portBasis === 'open'
       ? `No source says how this trade splits between ports: the first of each is the principal gateway, drawn on the map${lane.portRule ? ', chosen by a coast rule of the atlas' : ''}.`
       : lane.portBasis === 'measured'
         ? 'The split between ports comes from a measured source.'
@@ -235,10 +243,11 @@ export default function LaneView({ id }: { id: string }) {
               </div>
             )}
             {distances.length > 0 && <DistancesNote />}
-            {basisNote && <div class="muted small" style={{ marginTop: '6px' }}>{basisNote}</div>}
+            {basisNote && !splitEntry && <div class="muted small" style={{ marginTop: '6px' }}>{basisNote}</div>}
             <RiverNotes rivers={[...lane.load, ...lane.discharge, ...opts.flatMap((o) => [o.load, o.discharge])].map((id) => file.ports[id]?.river)} />
           </Section>
         )}
+        {split && splitEntry && <LanePortSplit split={split} entry={splitEntry} groupName={groupName} country={countryName(lane.d)} note={basisNote} />}
         <ViaSection from={loadP[0] ?? countryName(lane.o)} to={disP[0] ?? countryName(lane.d)} via={lane.via} viaAlt={lane.viaAlt} />
         <AltBox alts={lane.alts} alt={lane.alt} note={lane.altNote} />
         {lane.hist.length > 1 && (

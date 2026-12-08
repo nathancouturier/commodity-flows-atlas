@@ -80,6 +80,7 @@ function write(root, d) {
     for (const [g, doc] of Object.entries(d.monthlyDocs)) put(`freight/lanes-monthly/${g}.json`, doc);
     if (d.monthlyIndex !== false) put('freight/lanes-monthly/index.json', d.monthlyIndex ?? { groups: Object.keys(d.monthlyDocs).sort(), to: Object.values(d.monthlyDocs).map((x) => x.to).sort().pop() });
   }
+  if (d.split) put('freight/port-split/usa-load.json', d.split);
   if (d.assets) put('infrastructure/ports.geojson', { type: 'FeatureCollection', features: d.assets.map((id) => ({ properties: { id } })) });
 }
 
@@ -930,6 +931,94 @@ test('the index lists the groups in the order of their names, not of their file 
 test('a tree whose monthly files have no index is refused', () => {
   const { errors } = run(withMonthly(null, (d) => (d.monthlyIndex = false)));
   assert.ok(errors.some((e) => e.includes('lanes-monthly/index.json: unreadable') || e.includes('lanes-monthly/index.json: missing')), JSON.stringify(errors));
+});
+
+// ---- the split of the United States' exports by customs district or terminal (freight/port-split/usa-load.json): its shape only
+const split = () => ({
+  o: 'USA', side: 'load', note: 'A place is the unit of the source\'s file.',
+  places: { 20: 'New Orleans, LA', 29: 'Columbia-Snake, OR', 30: 'Seattle, WA' },
+  groups: {
+    soybeans: {
+      kind: 'customs district', basis: 'vessel shipping weight', y: 2024, s: 'atlas', inputs: ['census-exports'], read: '2026-11',
+      all: [['20', 30.5], ['29', 7.25], ['*', 8]],
+      to: { CHN: [['20', 15], ['29', 7], ['30', 3.5]] },
+    },
+  },
+});
+const withSplit = (mutate) => (d) => {
+  d.sources = [{ id: 'atlas' }, { id: 'census-exports' }, { id: 'eia-coal' }];
+  d.split = split();
+  mutate?.(d.split);
+};
+test('a split file of the United States passes, and so does a folder with none', () => {
+  assert.deepEqual(run(withSplit()).errors, []);
+  assert.deepEqual(run().errors, []);
+});
+test('a group with no destination of its own (crude oil, all destinations) and a terminal group pass', () => {
+  assert.deepEqual(run(withSplit((f) => {
+    f.places.sabine = 'Sabine Pass LNG';
+    f.groups['crude-oil'] = { ...f.groups.soybeans, basis: 'barrels', to: {} };
+    f.groups.lng = { ...f.groups.soybeans, kind: 'terminal', basis: 'volume', all: [['sabine', 12]], to: { JPN: [['sabine', 5]] } };
+  })).errors, []);
+});
+test('rows that tie, and a "*" row larger than every row before it, pass', () => {
+  assert.deepEqual(run(withSplit((f) => (f.groups.soybeans.all = [['20', 5], ['29', 5], ['*', 50]]))).errors, []);
+});
+test('a folder with no registry is not checked for source ids of the split file', () => {
+  const { errors } = run((d) => { withSplit((f) => (f.groups.soybeans.inputs = ['nowhere']))(d); delete d.sources; });
+  assert.deepEqual(errors, []);
+});
+const splitRejects = (name, mutate, expected) => rejects(`split file: ${name}`, withSplit(mutate), expected);
+splitRejects('another exporter', (f) => (f.o = 'CAN'), 'o is "CAN"');
+splitRejects('another side', (f) => (f.side = 'discharge'), 'side is "discharge"');
+splitRejects('places that is a list', (f) => (f.places = []), 'places is not an object');
+splitRejects('a place with no name', (f) => (f.places['20'] = ''), 'places.20: no display name');
+splitRejects('groups that is a list', (f) => (f.groups = []), 'groups is not an object');
+splitRejects('a kind outside the list', (f) => (f.groups.soybeans.kind = 'port'), 'kind is "port"');
+splitRejects('an empty basis', (f) => (f.groups.soybeans.basis = ' '), 'basis is not a non-empty string');
+splitRejects('a year that is a string', (f) => (f.groups.soybeans.y = '2024'), 'y is not an integer');
+splitRejects('a source that is not in the registry', (f) => (f.groups.soybeans.s = 'census-exports-district'), 's "census-exports-district" is not a source id');
+splitRejects('an input that is not in the registry', (f) => (f.groups.soybeans.inputs = ['nowhere']), 'inputs: "nowhere" is not a source id');
+splitRejects('no inputs', (f) => (f.groups.soybeans.inputs = []), 'inputs is not a non-empty list');
+splitRejects('a month read that is a day', (f) => (f.groups.soybeans.read = '2026-11-24'), 'read "2026-11-24" is not a month');
+splitRejects('a row that is not a pair', (f) => (f.groups.soybeans.all[0] = ['20']), 'all[0]: not [place key, finite number from 0]');
+splitRejects('a row with a figure that is a string', (f) => (f.groups.soybeans.all[0] = ['20', '30.5']), 'all[0]: not [place key, finite number from 0]');
+splitRejects('a negative figure', (f) => (f.groups.soybeans.all[1] = ['29', -1]), 'all[1]: not [place key, finite number from 0]');
+splitRejects('a figure that is not finite', (f) => (f.groups.soybeans.to.CHN[0] = ['20', null]), 'to.CHN[0]: not [place key, finite number from 0]');
+splitRejects('rows sorted the wrong way', (f) => (f.groups.soybeans.all = [['29', 7.25], ['20', 30.5], ['*', 8]]), 'all[1]: 30.5 is above the row before it');
+splitRejects('the "*" row not last', (f) => (f.groups.soybeans.all = [['20', 30.5], ['*', 8], ['29', 7.25]]), 'the "*" row of the others is not the last');
+splitRejects('eight rows', (f) => (f.groups.soybeans.all = Array.from({ length: 8 }, (_, i) => ['20', 8 - i])), 'all: 8 rows, at most 7');
+splitRejects('no rows', (f) => (f.groups.soybeans.all = []), 'all: not a non-empty list of rows');
+splitRejects('a place key that places does not name', (f) => (f.groups.soybeans.to.CHN[1] = ['99', 7]), 'to.CHN[1]: the place key "99" is not in places');
+splitRejects('a destination in lower case', (f) => (f.groups.soybeans.to.chn = f.groups.soybeans.to.CHN), 'the key "chn" is not three capital letters');
+splitRejects('a destination of two letters', (f) => (f.groups.soybeans.to.CN = f.groups.soybeans.to.CHN), 'the key "CN" is not three capital letters');
+splitRejects('to that is a list', (f) => (f.groups.soybeans.to = []), 'to is not an object');
+for (const key of ['usd', 'val', 'cnt', 'container', 'vessel_kg']) {
+  splitRejects(`a key "${key}" on a group`, (f) => (f.groups.soybeans[key] = 1), `groups.soybeans.${key}: a key that would carry`);
+}
+splitRejects('a key "usd" in the file', (f) => (f.usd = 1), 'file.usd: a key that would carry');
+test('the split file is not held to a lane: an entry for a destination that no lane has, and a lane with no entry, pass', () => {
+  assert.deepEqual(run(withSplit((f) => (f.groups.soybeans.to.ZZZ = [['20', 1]]))).errors, []);
+  assert.deepEqual(run(withSplit((f) => (f.groups.soybeans.to = {}))).errors, []);
+});
+test('a split file that is not JSON is reported', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'freight-validate-'));
+  try {
+    write(root, base());
+    fs.mkdirSync(path.join(root, 'freight/port-split'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'freight/port-split/usa-load.json'), '{');
+    const errors = [];
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      validateFreight(root, errors);
+    } finally {
+      console.warn = warn;
+    }
+    assert.ok(errors.some((e) => e.includes('freight/port-split/usa-load.json: unreadable')), JSON.stringify(errors));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 if (failed) {

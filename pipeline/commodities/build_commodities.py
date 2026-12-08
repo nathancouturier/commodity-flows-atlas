@@ -3326,7 +3326,8 @@ def update_sources():
          "access": "Bulk file COAL.zip downloaded by hand, series COAL.EXPORT_QTY and COAL.EXPORT_PRICE.MET-TOT-TOT.A read by pipeline/trade/extract_metcoal.py "
                    "into small tracked files in pipeline/cache, never by a scheduled job",
          "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page, and the annual export unit value "
-                "of metallurgical coal (the EIA's series \"Export price : metallurgical : total world : all terminals : annual\") in the price drawer"},
+                "of metallurgical coal (the EIA's series \"Export price : metallurgical : total world : all terminals : annual\") in the price drawer, and the lane and "
+                "country pages' block of customs districts of export"},
         {"id": "wilhelmsen-lpg-sizes", "name": "Wilhelmsen: LPG vessel management (size categories of LPG carriers)", "publisher": "Wilh. Wilhelmsen",
          "url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management", "licence": "Public web page; a size band is cited with attribution (terms to be confirmed)",
          "update": "irregular", "access": "Web page, read by hand", "use": "Size band of the mid-size gas carrier class"},
@@ -3348,7 +3349,14 @@ def update_sources():
              "giignl-2026": {"use": "World LNG trade in 2025 and 2024, the United States as the largest exporter, and LNG liquefaction and regasification capacities",
                              "licence": GIIGNL_LICENCE},
              "disr-req": {"licence": DISR_LICENCE},
-             "census-exports": {"licence": CENSUS_LICENCE},
+             "census-exports": {"licence": CENSUS_LICENCE,
+                                "use": "Quantity and vessel shipping weight of United States LPG exports in 2024: the tonnage of the pair United States to Mexico and its share by sea; "
+                                       "and the shares of the vessel shipping weight of United States exports of corn, soybeans, wheat, sorghum, soybean meal, rice, cotton, "
+                                       "ferrous scrap, refined products and LPG by customs district and destination country, 2024, on the lane pages and the United States "
+                                       "country page (computed by the atlas)",
+                                "access": "EXDB2412.ZIP downloaded by hand; only the LPG codes are read, by pipeline/trade/us_lpg.py, into a small cache; and by "
+                                          "pipeline/trade/us_districts.py for those groups, into a tracked cache of sums by group, destination and district "
+                                          "(no row of the file is kept)"},
              "comtrade": {"use": COMTRADE_USE}}
     retired = {"igu-lng-report-2025": "the 2026 edition of the IGU report (igu-lng-report-2026) is the one the LNG page cites"}
     changed = False

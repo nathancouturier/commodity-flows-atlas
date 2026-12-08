@@ -1,0 +1,71 @@
+{
+ "bytes": 78410456,
+ "file": "EXDB2412.ZIP",
+ "groups": {
+  "corn": {
+   "headings": [
+    "1005"
+   ],
+   "kt": 43478.2
+  },
+  "cotton": {
+   "headings": [
+    "5201"
+   ],
+   "kt": 2362.3
+  },
+  "ferrous-scrap": {
+   "headings": [
+    "7204"
+   ],
+   "kt": 12892.3
+  },
+  "lpg": {
+   "headings": [
+    "271112",
+    "271113"
+   ],
+   "kt": 58274.9
+  },
+  "refined-products": {
+   "headings": [
+    "2710"
+   ],
+   "kt": 125501.8
+  },
+  "rice": {
+   "headings": [
+    "1006"
+   ],
+   "kt": 3340.8
+  },
+  "sorghum": {
+   "headings": [
+    "1007"
+   ],
+   "kt": 5222.5
+  },
+  "soybeans": {
+   "headings": [
+    "1201"
+   ],
+   "kt": 48324.7
+  },
+  "soymeal": {
+   "headings": [
+    "2304"
+   ],
+   "kt": 8269.5
+  },
+  "wheat": {
+   "headings": [
+    "1001"
+   ],
+   "kt": 18826.8
+  }
+ },
+ "layout": 2024,
+ "read": "2026-11-24",
+ "sha256": "04f4df056082b8873af17a8413f7c4900f639ad934b66fe6e63691a1d9666672",
+ "year": 2024
+}

@@ -24,11 +24,39 @@
    "quotation": "EIA volumes are based on Vortexa data with additional EIA analysis."
   },
   {
+   "key": "page-source-line-passage-tables",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text",
+   "quotation": "U.S. Energy Information Administration analysis based on Vortexa tanker tracking data"
+  },
+  {
    "key": "page-hormuz-revised",
    "registry": "eia-steo-security",
    "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
    "kind": "page text",
    "quotation": "For 2026 Hormuz volumes, tanker tracking data are being revised frequently based on the best available information."
+  },
+  {
+   "key": "page-danish-straits-kiel-canal",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text, footnote a of Table 2",
+   "quotation": "The Danish Straits do not include flows through the Kiel Canal."
+  },
+  {
+   "key": "page-chokepoints-vortexa-estimates",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text, under Global Chokepoints",
+   "quotation": "Volumes for the Danish Straits (Great Belt or Oresund), Turkish Straits (Dardanelles), the Panama Canal, and the Cape of Good Hope are EIA estimates based on Vortexa data."
+  },
+  {
+   "key": "page-panama-previous-publications",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text, under Global Chokepoints",
+   "quotation": "In previous EIA publications, data for the Panama Canal were sourced from the Panama Canal Authority."
   },
   {
    "key": "reuse-public-domain",

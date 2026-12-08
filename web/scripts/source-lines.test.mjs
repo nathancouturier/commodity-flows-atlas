@@ -403,3 +403,27 @@ test('the allow list holds no stale entry, and every entry has a reason', () => 
   for (const e of allow) assert.ok(kinds.has(e.kind), `${e.file}: unknown kind ${e.kind}`);
   assert.equal(new Set(allow.map((e) => `${e.file}|${e.kind}|${e.label ?? ''}|${e.text ?? ''}`)).size, allow.length, 'an entry is listed twice');
 });
+
+// ---------------------------------------------------------------- the block of customs districts of the lane pages
+
+test('the block of customs districts is in the scanned lists, and its source line has s and y', () => {
+  const f = 'components/views/LanePortSplit.tsx';
+  assert.ok(SCANNED.includes(f), `${f} is scanned for tiles and source lines`);
+  assert.ok(LINE_SCANNED.includes(f), `${f} is scanned for lines written with the class of a source line`);
+  const lines = elements(read(f), ['SourceLine'], f);
+  assert.equal(lines.length, 1, 'the block prints one source line');
+  assert.ok(lines[0].attrs.s && !lines[0].attrs.s.missing, 'the source line has s');
+  assert.ok(lines[0].attrs.y && !lines[0].attrs.y.missing, 'the source line has y');
+  assert.equal(findings().filter((x) => x.file === f).length, 0, `no finding in ${f}`);
+  // the line of districts under the "Load" line of the country page carries its source and year as attributes
+  assert.match(read('components/views/CountryBlocks.tsx'), /data-src="atlas" data-y=\{String\(g\.y\)\}/);
+});
+
+test('mutation: a source line of the block with its y left out is a finding', () => {
+  const f = 'components/views/LanePortSplit.tsx';
+  const text = read(f);
+  assert.ok(text.includes('<SourceLine s="atlas" y={g.y} '), 'the source line is written as the test expects');
+  const bad = text.replace('<SourceLine s="atlas" y={g.y} ', '<SourceLine s="atlas" ');
+  assert.ok(tileFindings(bad, f).some((x) => x.kind === 'SourceLine'), 'the scan finds the source line with no year');
+  assert.equal(tileFindings(text, f).length, 0, 'the real block has none');
+});
