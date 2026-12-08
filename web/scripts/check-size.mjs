@@ -15,10 +15,10 @@ import { fileURLToPath } from 'node:url';
 const KB = 1000;
 export const BUDGET = {
   mapChunk: 1300 * KB,
-  // The other JavaScript measured 697 kB at the release of 4 December 2026 (the light style), under a budget of 700 kB that had been set on
-  // 1 December from a measure of 578 kB plus a fifth. The energy pages that follow add scripts on purpose (blocks of the crude oil, refined
-  // products, gas, coal and uranium pages: about 58 kB by their designs), which takes the total past 700 kB. The budget is the next multiple
-  // of 100 kB above that sum: 800 kB. What a visitor waits for at the start is guarded by the first-view measures, not by this total.
+  // The other JavaScript measured 702 kB at the release of 8 December 2026, over the budget of 700 kB that had been set on 1 December from a
+  // measure of 578 kB plus a fifth (it measured 697 kB at the release of 4 December 2026, the light style). The budget is now 800 kB, the next
+  // multiple of 100 kB above that measure, and the room is for the energy pages that follow, which add scripts on purpose (new blocks of the
+  // energy pages). What a visitor waits for at the start is guarded by the first-view measures, not by this total.
   otherJs: 800 * KB,
   css: 220 * KB,
   // The font files of dist/assets (Inter Tight and Source Serif 4, `woff2`; a browser fetches the Latin subsets, about 96 kB, and the other subsets only

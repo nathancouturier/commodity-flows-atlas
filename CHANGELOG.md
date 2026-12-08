@@ -4,6 +4,58 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 18 (2026-12-08)
+
+### Added
+- The Crude oil and Natural gas pages have a table of proved reserves by country, a key figure "World reserves" and a
+  "Reserves" choice in "Colour countries by" that colours the map by the table, each figure with its source and its
+  year. There is no download of these two tables.
+- The oil table has 42 countries, 2024, in billion barrels (Gbbl), from the column of OPEC's Annual Statistical Bulletin
+  2025 as Wikipedia's list of proven oil reserves gives it. That column leaves out oil sands. Canada is therefore not in
+  the table, is not coloured and has no crude oil reserves line on its country page. The world figure (1,566.9 Gbbl) is
+  the column's own line and leaves oil sands out too; the row "Not given by country" holds the rest of that line, among
+  it the figure that the column gives for Canada.
+- The gas table has 101 countries, 2021, in billion cubic metres (bcm), from the column headed "U.S. EIA (2021)" of
+  Wikipedia's list of natural gas proven reserves. Its world figure is the sum of the rows, not a published total.
+- The country pages show each country's proved reserves of oil and gas with its share of the world total (102 pages)
+  and, in the section "Capacity, share of world", its LNG capacity with its share and its rank (72 pages). The source
+  line of that section names Global Energy Monitor and says that the data are adapted.
+- The LNG page has four folded tables of capacity by country, in million tonnes a year (Mtpa), from Global Energy
+  Monitor's Global Gas Infrastructure Tracker, October 2026 release (CC BY 4.0; the atlas sums the unit rows of the
+  workbook by country and says so): liquefaction 527.43 Mtpa in operation in 24 countries and 265.49 Mtpa under
+  construction in 14; regasification 1,198.32 Mtpa in operation in 50 countries and 222.35 Mtpa under construction in
+  21. The notes say that a capacity is not output or exports, that a country's sum is a floor where the workbook gives
+  no capacity for some of its units, and which assets the atlas's own layer records as damaged or suspended although the
+  workbook lists their country's units as operating. The page's note says that customs tonnage is 91% of the 406 Mt that
+  GIIGNL gives for 2024.
+- The Refined products page has a folded table "Products by country": the demand for motor gasoline, jet fuel and
+  kerosene, gas oil and diesel, fuel oil, LPG and other products, and the total, in thousand barrels a day (kb/d), for
+  the 25 largest consumers and the world in 2025, from the EIA's International Energy Data. Each row also shows the
+  share of clean products against fuel oil: gasoline, jet fuel and kerosene, and gas oil and diesel as a share of those
+  and fuel oil. LPG, other products and naphtha (the EIA has no series for it) are not in it. The grouping is the
+  atlas's own and the text under the table says what the share is against.
+- The table of products has a CSV file with the product figures and the total of each row, their source and licence.
+- The Guide explains the two new units, Gbbl (billion barrels) and Mtpa (million tonnes a year).
+
+### Changed
+- The notes of the Crude oil and Natural gas pages say where the reserves table comes from. The notes of the Refined
+  products page say that the product series add up to total oil demand, where they said that four products do not, and
+  that the lanes of the page are one customs commodity, HS 2710, and do not say whether a lane carries gasoline, diesel
+  or fuel oil. The note of the LNG page adds that its capacity tables are nameplate capacity and not output.
+- The paragraph of the About window on Wikipedia lists the proved reserves of oil and gas among the figures credited to
+  it, and the Sources tab lists the three new sources.
+- The update guide describes the yearly reading of the two reserves lists and the reading of a newer Global Energy
+  Monitor workbook, with the commands to run after each.
+- The size budget of the scripts of the site is raised from 700 kB to 800 kB, for the energy pages that follow.
+
+### Corrected
+- The notes of the LNG page said that country pages show no world rank for LNG, which the new capacity lines make
+  untrue. The notes now say that country pages show no world rank for LNG trade and that their capacity lines show one.
+- The update guide gave the command that writes the table of sources, in its section on the World Port Index, without
+  the interpreter that runs it.
+- The Guide's lists of units left out two that pages already used: GW (gigawatts), in a table of the Uranium page, and
+  Fe (iron), in "Mt Fe" on the Iron ore page. Both are now in the lists.
+
 ## Release 17 (2026-12-04)
 
 ### Changed
