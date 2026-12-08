@@ -1423,6 +1423,30 @@ export interface WpiFile {
   ports: Record<string, WpiEntry>;
 }
 
+/**
+ * data/freight/port-split/usa-load.json: the split of the United States' exports between the places of its sources' files (customs districts of the Census
+ * Bureau and the EIA, terminals), per lane group. A row is [place key, value] in the source's own unit, in thousands, largest first, the last row
+ * `"*"` for the places not listed; no share is stored. `all` is every destination; `to` has an entry only for a destination with a lane, and is empty for a
+ * group whose source has no destination (crude oil). `s` is `atlas` (the sums and the shares are the atlas's); `inputs` are the registry ids of the original data.
+ */
+export interface PortSplitGroup {
+  kind: 'customs district' | 'terminal';
+  basis: string;
+  y: number;
+  s: string;
+  inputs: string[];
+  read: string;
+  all: [string, number][];
+  to?: Record<string, [string, number][]>;
+}
+export interface PortSplitFile {
+  o: string;
+  side: string;
+  note: string;
+  places: Record<string, string>;
+  groups: Record<string, PortSplitGroup>;
+}
+
 /** A change of basis read from the source's own description: `now` starts at `at` ("YYYY-MM"), replacing `before`. */
 export interface PriceBreak {
   at: string;

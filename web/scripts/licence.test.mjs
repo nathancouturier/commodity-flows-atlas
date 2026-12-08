@@ -334,4 +334,33 @@ assert.notEqual(licenceShort(imf.licence), 'IMF terms of use for statistical dat
 assert.equal(licenceAllows(imf.licence.replace('(terms to be confirmed)', '')), true, 'only the closing words refuse the text; the sentence of the IMF itself would give the permission');
 // PortWatch, which the owner decided on, stays a permission
 for (const id of ['portwatch', 'portwatch-ports', 'portwatch-port-traffic']) assert.ok(allowed.has(id) && licenceAllows(registry.find((x) => x.id === id).licence), `${id} keeps its permission`);
+// The block "Customs districts of export" and the line of districts of the country page are estimates of the atlas made from the Census Bureau's and the EIA's
+// data: the block offers no CSV, no download and no copy of the shares, and the new files store nothing in the browser. A static check of their source.
+const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const code = (f) => fs.readFileSync(path.join(web, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+/** What of a text brings in or calls a CSV or a download: an import from a csv module or of a csv name, or any use of one. */
+const offersCsv = (text) => /\bimport\b[^;]*\bfrom\s+['"][^'"]*csv[^'"]*['"]/i.test(text) || /\b(CsvAction|downloadCsv|toCsv|blockCsv|rankedCsv)\b/.test(text) || /\bimport\b[^;]*\bcsv\b/i.test(text);
+const storesInBrowser = (text) => /\b(localStorage|sessionStorage|indexedDB)\b/.test(text);
+const splitLine = (() => {
+  const t = code('src/components/views/CountryBlocks.tsx');
+  const a = t.indexOf('function SplitLine');
+  const b = t.indexOf('function FreightRow', a);
+  assert.ok(a > 0 && b > a, 'the line of districts of the country page is found in CountryBlocks.tsx');
+  return t.slice(a, b);
+})();
+assert.equal(offersCsv('import { CsvAction } from \'../CsvAction\';'), true, 'the check sees an import of CsvAction');
+assert.equal(offersCsv('import { downloadCsv, toCsv } from \'../../lib/csv\';'), true, 'the check sees an import of the csv module');
+assert.equal(offersCsv('const a = <CsvAction />;'), true, 'the check sees a call');
+assert.equal(offersCsv('import { Section } from \'../ui\';'), false);
+for (const [f, text] of [['LanePortSplit.tsx', code('src/components/views/LanePortSplit.tsx')], ['portSplit.ts', code('src/lib/portSplit.ts')], ['the line of districts of CountryBlocks.tsx', splitLine]]) {
+  assert.equal(offersCsv(text), false, `${f}: no CsvAction, downloadCsv or csv module is imported or called (the block offers no file)`);
+  assert.ok(!/\bdownload\b/i.test(text), `${f}: no download`);
+}
+for (const f of ['src/components/views/LanePortSplit.tsx', 'src/lib/portSplit.ts', 'src/styles/port-split.css']) assert.equal(storesInBrowser(code(f)), false, `${f}: nothing is stored in the browser`);
+// mutation: the import of CsvAction added to the block (or to the line of the country page) is found
+assert.equal(offersCsv(`${code('src/components/views/LanePortSplit.tsx')}\nimport { CsvAction } from '../CsvAction';`), true, 'the import added to LanePortSplit.tsx is found');
+assert.equal(offersCsv(`${splitLine}\n<CsvAction rows={rows} />`), true, 'a CsvAction added to the line of districts is found');
+assert.equal(storesInBrowser(`${code('src/components/views/LanePortSplit.tsx')}\nlocalStorage.getItem('a');`), true, 'a storage added to the block is found');
+assert.equal(storesInBrowser(splitLine), false, 'the line of districts stores nothing in the browser');
+assert.equal(storesInBrowser('localStorage.setItem("a", "b")'), true, 'the check sees a storage');
 console.log('licence: all checks passed; no download for', refused.join(', '));

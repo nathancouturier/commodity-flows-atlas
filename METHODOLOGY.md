@@ -1437,6 +1437,30 @@ government (<https://www.census.gov/about/policies/open-gov.html>, "Page Last Re
 meaning it is freely available for use and re-use by the public." That sentence is about the Bureau's data in general: no public domain, no open licence and no "free to reuse"
 is stated of the export file on any page read, and none of those words is used of it. The results are not endorsed or certified by the Census Bureau.
 
+**The block on the pages.** On the page of a lane whose exporter is the United States, directly under "Typical ports (Atlas assumption)", a block "Customs districts of export"
+(for LNG, "Terminals of loading") prints one wrapped line of the places of the group's list with their shares, five at most and then "Other", under it a line that says what
+a share is a share of and in which year, then one sentence on the gateway, then the source line. The block states its own year (A5), and in a History year of the timeline
+it stays, with the tag "latest" on its title, as the other blocks that do not follow the timeline do. The groups it
+shows are those the file holds for the lane's group and destination: the groups of the table of A1 and coal, and crude oil (all destinations) and LNG when their source files
+were present at the release; a lane whose group or destination has no entry shows nothing, and the page then keeps the sentence "No source says how this trade splits
+between ports ...", byte for byte. On the United States country page, under the "Load" line of each export group that has an entry over all destinations, one line
+"Districts" (or "Terminals") gives the five largest shares and the source in a muted clause; the imports side and every other country are unchanged. What the block
+shows is a share: of the vessel shipping weight for the Census groups, of the tonnes for coal, of the barrels for crude oil, of the volume for LNG; the three bases are
+named in the line under the shares and never mixed. It does not show the tonnes of the file beside the lane's tonnage, a value in dollars, a row of the Bureau's file or
+a download, and it links no district to a port. The gateway sentence replaces, for these lanes only, the sentence that says no source splits the trade. For a lane
+drawn through its principal gateway (the lane files' basis `open` or `rule`) it says that the split above is a statistic of the whole country's exports, not of this lane's
+cargo, and that the lane is drawn through its principal gateway, the first port listed, the atlas's choice. For a lane whose cargo a page names at its gateway (`single`)
+it says that the lane is drawn through that port, the port a page names for this cargo (Atlas assumption), and that the shares above are a statistic of the whole
+country's exports. For a mixed lane it adds that the weight is the sea part only and that the trade also moves overland (A9). The shares are rounded to whole percent each by
+its own value, so that the printed parts of a list can differ from 100 by a unit; a share above zero that rounds to nothing is printed "<1"; a place whose key has no
+name in the file is never printed as a code and its share is put with "Other".
+
+The words that are printed: "customs district" (the Bureau's and the EIA's word for the unit of their files), "vessel shipping weight", "share", "A district groups several
+ports", "Commodity Flows Atlas estimate (derived; method in About)" on the source line (which names the Bureau, or the EIA, as the source of the original data and says that the shares are computed by the atlas) and
+"Atlas assumption" on the gateway sentence of a lane whose cargo a page names at its gateway. The words that are never printed: "public domain" of the Census file, and "largest" or "main" of a district (a district is a region of
+the Bureau's geography, not a port). The block is an estimate of the atlas made from the Bureau's data under its Public-Use Statement, quoted above: if the owner reads the
+Statement otherwise (open question 27 of `PROGRESS.md`), only a CSV would have to be withheld, and the block offers none, so nothing on the pages changes.
+
 ## 4. Vessel classes per lane
 
 Typical classes follow standard practice: cargo size, loading and discharge port draft, and canal
