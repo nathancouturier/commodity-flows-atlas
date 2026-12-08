@@ -287,6 +287,11 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
           {lic('portwatch') ? `. ${lic('portwatch')}` : ''}.
         </li>
         <li>
+          <b>Weekly export inspections.</b> Source: USDA Agricultural Marketing Service, Federal Grain Inspection Service, Export Grain Inspection reports. The atlas
+          sums the certificates by grain and week, shows no row, destination or port, and offers no download (terms to be confirmed); the AMS web site&apos;s
+          statement that its information may be distributed or copied is read as covering this publication.
+        </li>
+        <li>
           <b>Port traffic.</b> The daily port table of IMF PortWatch, <Ext href={sources.value['portwatch-port-traffic']?.url ?? 'https://portwatch.imf.org/'}>portwatch.imf.org</Ext>.
           {credit('portwatch-port-traffic') ? ` Credit: ${credit('portwatch-port-traffic')}.` : ''} The weekly sums of the "Weekly port traffic" block of a port
           page are the atlas's own: PortWatch's daily port calls and its estimated tonnes added into weeks (Monday to Sunday, complete weeks only), the ship

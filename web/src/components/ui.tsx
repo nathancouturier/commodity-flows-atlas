@@ -109,6 +109,7 @@ const SHORT_SOURCE: Record<string, string> = {
   baci: 'CEPII BACI',
   'usgs-mcs': 'USGS',
   'usda-psd': 'USDA',
+  'usda-fgis': 'USDA (FGIS)',
   'eia-intl': 'EIA',
   'eia-spot': 'EIA (source: Refinitiv)',
   'eia-steo-security': 'EIA',

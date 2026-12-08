@@ -22,6 +22,7 @@ import '../../styles/history-year.css';
 import { PRICE_COVERAGE_NOTE, loadPriceFigures, lowerName, openPrices, priceFigures } from '../../lib/prices';
 import { PriceFigure } from '../PriceFigure';
 import { EnergyMonthly } from '../EnergyMonthly';
+import { PaceBlock } from '../PaceBlock';
 import { CommodityMonthly } from '../MonthlyTrade';
 import AgriBlocks from '../AgriBlocks';
 import { reportMonth } from '../CropBalance';
@@ -608,6 +609,7 @@ export default function CommodityView({ id }: { id: string }) {
             <LaneSummary id={id} color={color} />
             <CommodityMonthly id={id} color={color} />
             {/* the secondary blocks, folded to their title: the commodity's family first */}
+            <PaceBlock id={id} />
             <EnergyMonthly id={id} />
             <AgriBlocks d={d} color={color} part="balance" />
             {tables!.stocks.map((t) => tableEl(t, true))}

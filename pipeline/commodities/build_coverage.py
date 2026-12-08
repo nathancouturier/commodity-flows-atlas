@@ -45,6 +45,7 @@ BLOCKS = [
     ("companies", "Companies", None, "At least one company entry."),
     ("monthly", "Monthly", ["energy"], "A monthly series."),
     ("balance", "Balance", ["softs"], "A balance of stocks and use, with at least one row."),
+    ("pace", "Pace", ["softs"], "A weekly series of this year's export inspections, with the previous years' to compare."),
 ]
 BLOCK_IDS = [b[0] for b in BLOCKS]
 STATES = {"na": "na", "nofree": "nf"}  # status of a reason -> prefix of the cell
@@ -107,6 +108,13 @@ def read_presence(root=ROOT):
         if any(v for k, v in m.items() if k not in ("id", "s", "gaps")):
             monthly.add(os.path.basename(path)[:-5])
 
+    # the weekly export inspections: a file of data/commodities/pace/ with a marketing year that has at least one week
+    pace = set()
+    for path in sorted(glob.glob(os.path.join(root, "data", "commodities", "pace", "*.json"))):
+        f = read_json(root, os.path.relpath(path, root))
+        if any(y.get("w") for y in f.get("my") or []):
+            pace.add(os.path.basename(path)[:-5])
+
     presence = {}
     for page in pages:
         pid = page["id"]
@@ -131,10 +139,11 @@ def read_presence(root=ROOT):
             "companies": pid in companies,
             "monthly": pid in monthly,
             "balance": rows(d.get("balance")) > 0,
+            "pace": pid in pace,
         }
         presence[pid] = {b[0]: have[b[0]] for b in BLOCKS if applicable(b, page["family"])}
     # a price series may belong to a product that has no page (coconut oil, freight indices): not an error there
-    unknown = (lanes | routes | assets | companies | monthly) - ids
+    unknown = (lanes | routes | assets | companies | monthly | pace) - ids
     return pages, presence, unknown
 
 
@@ -231,7 +240,7 @@ def build(root=ROOT, warnings=None, table=None):
     warnings = [] if warnings is None else warnings
     pages, presence, unknown = read_presence(root)
     if unknown:
-        raise CoverageError(f"a lane, route, asset, company or monthly file names pages that are not in "
+        raise CoverageError(f"a lane, route, asset, company, monthly or pace file names pages that are not in "
                             f"commodities/index.json: {sorted(unknown)}")
     release = read_json(root, "release.json").get("release")
     if not isinstance(release, int) or isinstance(release, bool):

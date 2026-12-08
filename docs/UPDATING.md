@@ -176,8 +176,9 @@ nothing to GitHub before the click. A GitHub account is needed to submit: the fo
 
 ## The coverage matrix
 
-`data/coverage.json` says which of eleven blocks (production, reserves, consumption, trade, lanes, routes, price, assets,
-companies, and for the families that have them monthly series and the crop balance) each commodity page has. The annual
+`data/coverage.json` says which of twelve blocks (production, reserves, consumption, trade, lanes, routes, price, assets,
+companies, and for the families that have them monthly series, the crop balance and the weekly export inspections, the
+block `pace`) each commodity page has. The annual
 job rebuilds it with the step `build-coverage` (`pipeline/commodities/build_coverage.py`), after the pages and before the
 country profiles, whenever a step before it ran or its own last run failed. It reads only tracked files, so it needs no
 download. Two hand-typed tables sit beside it: `coverage_reasons.json` (why a block a page lacks is not applicable to
