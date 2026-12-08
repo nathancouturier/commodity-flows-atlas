@@ -1,0 +1,35 @@
+{
+ "about": "The sentences and addresses that the registry entries of the season items (pace of the grain exports, climate, rivers) quote, each with the day its page was read and the path of the saved copy of the page. test_season_sources.py compares every registry text, NOTICE.md and DATA_SOURCES.md with them and, when a saved copy is on the machine, the fixture with the page. Each later item adds its pages under `pages`.",
+ "pages": {
+  "ams_privacy": {
+   "item": "usda-fgis",
+   "address": "https://www.ams.usda.gov/about-ams/privacy",
+   "read": "2026-12-01",
+   "saved": "/tmp/claude-0/audit/work/W3L/U5A/fetched/oecd/ams_priv.html",
+   "saved_note": "the saved copy no longer exists: the sentences are those the registry entry has quoted since the page was read on 1 December 2026 and are not read again (no request to the AMS web site)",
+   "sentences": [
+    "Information presented on the AMS web site is considered public information and may be distributed or copied.",
+    "Use of appropriate byline/photo/image credits is requested."
+   ]
+  },
+  "fgis_listing": {
+   "item": "usda-fgis",
+   "address": "https://fgisonline.ams.usda.gov/ExportGrainReport/",
+   "read": ["2026-12-01", "2026-12-08"],
+   "saved": "raw/fgis/listing.html",
+   "saved_note": "the answer of the listing request of the first load, kept under raw/ (not tracked)",
+   "states_no_terms": true,
+   "carriers": ["SHIP", "RAIL (SINGLE LOT)", "RAIL (CU-SUM)", "TRUCK", "BARGE", "CONTAINER", "OTHER", "RAIL (COMPOSITE)"]
+  },
+  "fgis_robots": {
+   "item": "usda-fgis",
+   "address": "https://fgisonline.ams.usda.gov/robots.txt",
+   "answer": 404,
+   "read": ["2026-12-01", "2026-12-08"]
+  },
+  "fgis_byline": {
+   "item": "usda-fgis",
+   "text": "Source: USDA Agricultural Marketing Service, Federal Grain Inspection Service, Export Grain Inspection reports"
+  }
+ }
+}

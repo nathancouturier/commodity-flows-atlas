@@ -715,5 +715,15 @@
   "access": "UN Comtrade API (data/v1/get/C/M/HS) with the key of a free account, which is kept outside the repository; no script, file or command holds the key; one request at a time, at least ten seconds apart, by hand",
   "use": "India's declared imports by partner in net weight, monthly, summed by the atlas into the series of the lanes that end in India (shown on the lane pages and, as sums of twelve months, in the table of India's origins under \"Latest months, as declared\" on a commodity page), with the part of each figure that UN Comtrade marks as an estimate kept apart; the answers are not published",
   "key": "A free UN Comtrade account is needed for a reading by hand; the key is kept outside the repository and written in no file"
+ },
+ {
+  "id": "usda-fgis",
+  "name": "USDA Agricultural Marketing Service, Federal Grain Inspection Service: Export Grain Inspections (yearly files)",
+  "publisher": "USDA Agricultural Marketing Service",
+  "url": "https://fgisonline.ams.usda.gov/ExportGrainReport/",
+  "licence": "The page of the Federal Grain Inspection Service that lists the yearly files of export grain inspections (https://fgisonline.ams.usda.gov/ExportGrainReport/, read on 1 December 2026 and again on 8 December 2026) states no terms of use, and the host has no robots file (https://fgisonline.ams.usda.gov/robots.txt answered 404 on both days). The privacy page of the AMS web site says: \"Information presented on the AMS web site is considered public information and may be distributed or copied. Use of appropriate byline/photo/image credits is requested.\" (https://www.ams.usda.gov/about-ams/privacy, read on 1 December 2026 from a saved copy that no longer exists). The sentence names the AMS web site: the atlas reads it as covering this publication, on a host of the AMS domain, and no page read confirms that reading; the same sentence is not read as covering the AgTransport datasets (see usda-ams). The atlas shows weekly totals by grain and the share of each month in a year, summed by the atlas from the files, and never a row, a destination, a port or a file; it offers no download of them. The byline requested is given where the totals are shown: \"Source: USDA Agricultural Marketing Service, Federal Grain Inspection Service, Export Grain Inspection reports\". (terms to be confirmed)",
+  "update": "weekly (the files change on Mondays; the listing gives each year's last update)",
+  "access": "the listing page and the yearly files CY<year>.csv, read by pipeline/season/fgis.py: each weekly run reads the listing and downloads a year's file only when its 'last updated' text changed; the first load of six years by hand into raw/fgis; only sums by grain and week are kept (pipeline/cache/fgis_weekly.csv)",
+  "use": "Cumulative weekly inspections of wheat, corn, soybeans and sorghum for export, beside the USDA's export figure"
  }
 ]

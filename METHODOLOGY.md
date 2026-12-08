@@ -4345,3 +4345,35 @@ this, so that a reader of the checks does not take the list of the first view fo
 The list of the first view is the list the layers ask for, read from their source by a test; a layer that asks for a new file at the start fails that test until the
 list is changed on purpose. The slow profile of the measures is the audit's, an assumption about a typical weak phone and not a measure of the site's visitors: the atlas
 stores nothing and counts nothing.
+
+## 23. The season: pace, climate, rivers and what they are not
+
+*What the counts are.* The weekly inspections on the wheat, corn, soybeans and sorghum pages come from the yearly files of the Federal Grain Inspection
+Service of the USDA (`CY<year>.csv`, listed at <https://fgisonline.ams.usda.gov/ExportGrainReport/>; registry entry `usda-fgis`). A file has one row for each
+certificate of an inspection of grain for export, by the calendar year of the certificate's date, with the grain, the marketing year, the Thursday that ends
+the week of the certificate, the date of the certificate, and the weight in metric tons and in pounds. The atlas adds up the metric tons of every row of the
+four grains (all carriers and all service types of the file; the codes of the listing page's carrier table are 1 to 8, ship, rail in three kinds, truck,
+barge, container and other) by grain, marketing year and Thursday, and by calendar month, and keeps only those sums (`pipeline/cache/fgis_weekly.csv`,
+`pipeline/cache/fgis_monthly.csv`): no row, destination, port or carrier of a file is kept or shown, and the files themselves stay under `raw/fgis/`,
+outside the repository. `pipeline/season/fgis.py` reads them; it refuses a file that lacks a named column, that is a web page saved as a file, whose
+tonnes differ from its pounds (converted at 2,204.62 pounds to the tonne) by more than the tolerance written next to the constant in the script, that holds
+fewer than half the rows its cache holds for the same year, or whose latest Thursday is older than the cache's. Rows of one calendar year replace the cache's
+rows of that year and are never appended to them; a year's file is read again only when the listing's "last updated" text of the year has changed (the text
+is kept as the page gives it, with no time zone, and compared for equality). The counts are inspections, not sales and not customs exports: a certificate is
+not a loading, and the files say nothing of what the service types (IW, I, PS) and the shipment types (BU, SA) mean, which no page read defines.
+
+*The week.* A week ends on a Thursday. Week 1 of a marketing year ends on the first Thursday on or after the year's first day (1 June for wheat, 1 September for
+corn, soybeans and sorghum, as the USDA counts the years of those crops), and week *i* ends 7 (*i* - 1) days later. The first week holds seven days of
+the year or fewer (fewer unless the year's first day is a Friday, as 1 September 2023 was), and so does the last week of the year before: when the first day is
+not a Friday, the files split that week between two marketing years by the date of the certificate, so that one Thursday carries the certificates of two marketing years. A week can also hold certificates of two calendar years (the week of New Year), so one Thursday can be found in the files of two calendar years. The cache holds the sums for each calendar-year file and the pace files add them. A week in which the file has no
+row of a grain is 0: it is a week with no inspection of that grain, not a gap, and a cumulative total stands still in it. `through` is the latest Thursday of the
+whole latest file, all grains together, and is kept in `pipeline/cache/fgis_meta.json`; every series runs from `first` to `through` (a year that has ended, to its
+own last Thursday, the first Thursday on or after its last day), so that the series of the four grains end on the same date and a grain that is quiet in the
+latest week is not read as one that stopped. Nothing is stored after `through`. A marketing year is listed when its first day is on or after 1 January of the
+earliest year of the cache, so that a year whose first months are missing is not shown as complete; it is `done` when `through` is on or after its last Thursday.
+
+*The shares of the months.* `months` in a pace file is the mean, over the five latest complete calendar years of the monthly cache, of the share of each
+calendar month in the year's inspections of the grain, rounded to one decimal so that the twelve values sum to 100. A year is complete when all twelve months
+are present and it is before the year of `through`. The shares are derived by the atlas from the dates of the certificates; they describe when certificates were
+dated, not a crop calendar or a loading season. The gap between these counts and the USDA's export figures of the same marketing year is computed where the two
+are shown together, not written here.

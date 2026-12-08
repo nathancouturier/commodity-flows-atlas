@@ -656,6 +656,17 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   (15 March 2026) are recorded in the registry (`data/sources.json`, `eurostat-searoute`); the package states no date for
   the network itself. Its README says: "Not for routing purposes! This library was developed to generate
   realistic-looking sea routes for visualizations of maritime routes, not for mariners to route their ships."
+- **USDA Agricultural Marketing Service, Federal Grain Inspection Service, Export Grain Inspections** (the yearly files CY<year>.csv listed at
+  <https://fgisonline.ams.usda.gov/ExportGrainReport/>; the block of weekly inspections on the wheat, corn, soybeans and sorghum pages, source id `usda-fgis`): the atlas adds up
+  the column "Metric Ton" of every certificate of the files by grain and by the Thursday that ends the week, and by the month of the certificate's date, and it keeps and shows
+  only those sums (`pipeline/cache/fgis_weekly.csv`, `pipeline/cache/fgis_monthly.csv`, `data/commodities/pace/`), never a row of a file, a destination, a port or a carrier; the
+  files themselves stay outside the repository. The counts are inspections for export, not sales and not customs exports. The listing page states no terms and the host has no
+  robots file (read on 1 and 8 December 2026). The privacy page of the AMS web site (<https://www.ams.usda.gov/about-ams/privacy>, read on 1 December 2026 from a saved copy that
+  no longer exists) says: "Information presented on the AMS web site is considered public information and may be distributed or copied. Use of appropriate byline/photo/image
+  credits is requested." The sentence names the AMS web site; the atlas reads it as covering this publication on a host of the AMS domain, a reading that no page confirms, and it
+  does not read the same sentence as covering the AgTransport datasets (registry entry `usda-ams`). No decision of the owner names this source. The byline requested is given
+  with the totals: "Source: USDA Agricultural Marketing Service, Federal Grain Inspection Service, Export Grain Inspection reports". No file of these totals is offered, and no
+  static page prints them (terms to be confirmed).
 
 The use of data from the U.S. Bureau of Labor Statistics, the IMF, the FAO or any other publisher does not mean that
 they endorse the atlas.
@@ -884,3 +895,5 @@ heading and the release.
 - The terms of use, and the edition, of the World Port Index file used: the statement read is on the 2017 edition of the
   publication and not on the file, the publisher's page held no text in the archived copies, and the file is the Internet Archive's
   copy of 29 September 2026, for which no terms of the archive's own were read.
+- Whether the sentence of the AMS web site's privacy page covers the yearly files of export grain inspections on the host of the Federal Grain Inspection Service, whose
+  listing page states no terms (registry entry `usda-fgis`): the atlas shows weekly totals by grain only, offers no file of them and prints none on a static page.
