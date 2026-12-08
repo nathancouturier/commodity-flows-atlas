@@ -20,7 +20,7 @@ import { licenceAllows, licenceShort } from '../src/lib/licence.ts';
 import { isLinkOnly, LINK_ONLY_MARK } from '../src/lib/linkOnly.ts';
 import { pageTables } from '../src/lib/commodityTables.ts';
 import {
-  altKpi, CLAUSE_TAKEN, clausesOf, commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, exportsLabel, factSource, firstSentence, HELD_BACK, hashFor, metaDescription, namesHeldSource, NOT_REPRINTED, pageTitle, passageFacts, passageWhy, printable,
+  altKpi, SOURCE_SHORT_NAME, CLAUSE_TAKEN, clausesOf, commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, exportsLabel, factSource, firstSentence, HELD_BACK, hashFor, metaDescription, namesHeldSource, NOT_REPRINTED, pageTitle, passageFacts, passageWhy, printable,
   printableReason, proseCredit, sourceReason, reprint, routeFacts, withoutPointer, routesList, routeTitle, shareAlike, slug, uniqueSlugs, vesselFacts,
 } from '../src/lib/pageFacts.ts';
 import { dataCheck, warnOnly } from './pages-checks.mjs';
@@ -1099,7 +1099,7 @@ test('the links of a page name pages of the data', () => {
 
 test('the key figure of the app prints its source line through factSource and holds no second publisher-and-year template', () => {
   const ui = text('components/ui.tsx');
-  assert.match(ui, /import \{ factSource \} from '\.\.\/lib\/pageFacts'/);
+  assert.match(ui, /import \{ SOURCE_SHORT_NAME, factSource \} from '\.\.\/lib\/pageFacts'/);
   assert.match(ui, /props\.sub \?\? factSource\(f!, sources\.value\)/);
   assert.doesNotMatch(ui, /\.publisher \?\? [\w!.]+\.s\}\s*·/, 'the template `publisher · year` is written once, in pageFacts.ts');
   assert.doesNotMatch(ui, /`\$\{sources\.value\[[^`]*publisher[^`]*\}\s*·\s*\$\{/);
@@ -1110,6 +1110,25 @@ test('the key figure of the app prints its source line through factSource and ho
   assert.equal(factSource({ s: 'baci', y: 2024 }, reg), 'CEPII · 2024');
   // the real registry: every figure of every page
   for (const { r } of allRows) if (r.fig && r.kind !== 'tile' && !r.fact.endsWith(':speed')) assert.equal(r.source, old({ ...r.fig, s: resolve(r.fact).table?.s ?? r.fig.s }, registry));
+});
+
+test('the key figure "World reserves" prints the short name that the reserves tables print, and the long publisher text is the title of the line', () => {
+  const ui = text('components/ui.tsx');
+  // one entry per id, in one map that the tables' `shortSource` reads (spread into SHORT_SOURCE) and the tile's `factSource` reads
+  assert.match(ui, /\.\.\.SOURCE_SHORT_NAME,/);
+  assert.doesNotMatch(ui, /'wikipedia-reserves-(oil|gas)':/, 'the two names are typed once, in pageFacts.ts');
+  assert.deepEqual(Object.keys(SOURCE_SHORT_NAME).sort(), ['wikipedia-reserves-gas', 'wikipedia-reserves-oil']);
+  assert.match(ui, /title=\{!props\.sub && f && SOURCE_SHORT_NAME\[f\.s\] \? sources\.value\[f\.s\]\?\.publisher : undefined\}/);
+  for (const [page, id] of [['crude-oil', 'wikipedia-reserves-oil'], ['natural-gas', 'wikipedia-reserves-gas']]) {
+    const f = commodityFile(page).summary.reserves;
+    assert.equal(f.s, id);
+    const line = factSource(f, registry);
+    assert.equal(line, `${SOURCE_SHORT_NAME[id]} \u00b7 ${f.y}`);
+    assert.ok(line.length < 40, `${page}: the line of the tile is one short line, not the registry's ${registry[id].publisher.length} characters`);
+    assert.ok(registry[id].publisher.length > 40 && !line.includes(registry[id].publisher), 'the long text stays out of the line');
+  }
+  // every other source is as before
+  assert.equal(factSource({ s: 'baci', y: 2024 }, { baci: { publisher: 'CEPII' } }), 'CEPII \u00b7 2024');
 });
 
 test('the commodity page of the app and the pages share altKpi and exportsLabel: the view imports them and no longer defines them', () => {
@@ -1142,7 +1161,7 @@ test('pageFacts.ts reaches the app only through factSource, altKpi and exportsLa
     const t = fs.readFileSync(f, 'utf8');
     for (const m of t.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[^']*pageFacts(?:\.ts)?'/g)) importers[path.relative(src, f)] = m[1].split(',').map((x) => x.trim()).filter(Boolean).sort();
   }
-  assert.deepEqual(importers, { 'components/ui.tsx': ['factSource'], 'components/views/CommodityView.tsx': ['altKpi', 'exportsLabel'] });
+  assert.deepEqual(importers, { 'components/ui.tsx': ['SOURCE_SHORT_NAME', 'factSource'], 'components/views/CommodityView.tsx': ['altKpi', 'exportsLabel'] });
   // its own imports: the pure modules and types
   const own = text('lib/pageFacts.ts');
   const froms = [...own.matchAll(/^import\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms)].map((m) => [!!m[1], m[2]]);

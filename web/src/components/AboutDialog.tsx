@@ -294,8 +294,8 @@ function SourcesTabView(props: { status: StatusView | null; vintages: Record<str
           statistic; no daily figure, vessel or position is kept. The IMF's terms of use apply (see the table above).
         </li>
         <li>
-          <b>Wikipedia.</b> Figures and notes credited to Wikipedia (infrastructure assets, companies, events, vessel classes and chokepoint
-          limits) are adapted from English Wikipedia articles, written by Wikipedia contributors and licensed{' '}
+          <b>Wikipedia.</b> Figures and notes credited to Wikipedia (infrastructure assets, companies, events, vessel classes, chokepoint
+          limits and proved reserves of oil and gas) are adapted from English Wikipedia articles, written by Wikipedia contributors and licensed{' '}
           <Ext href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</Ext>. Changes were made: passages were shortened and
           rewritten, figures converted to the atlas's units, and entries combined with other sources. Each entry links its article, and the files
           that contain this material are shared under the same licence (see <Ext href={`${DOC}NOTICE.md`}>NOTICE.md</Ext>).

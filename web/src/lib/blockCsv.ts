@@ -9,7 +9,7 @@ import { sig2 } from './format';
 import { ATLAS_LICENCE, downloadCsv, licenceColumn, licenceOf, licenceTexts, publisherOf, slug, sourceColumn, sourceName, toCsv } from './csv';
 import { licenceShort } from './licence';
 import { mixedModeText } from './flowMode';
-import { colName } from './products';
+import { JET_TITLE, colName } from './products';
 
 type Cell = string | number | null | undefined;
 
@@ -136,8 +136,12 @@ export function downloadMonthly(
 }
 
 
-/** The demand table of the Products by country block: one row per country (and the world, "World"), product and year; a product EIA has no series for is left empty and says so. */
-export function downloadProducts(commodity: string, title: string, b: DemandBlock, products: ProductDef[]) {
+/**
+ * The demand table of the Products by country block: one row per country (and the world, "World"), product and year; a product EIA has no series for is left empty
+ * and says so. The note column: the jet column says that it is two EIA series added (a country may report one only), the World row carries the table's own note.
+ * The clean share is not a line: it is the atlas's own ratio, not a figure of the EIA file that the file credits.
+ */
+export function productsCsv(commodity: string, title: string, b: DemandBlock, products: ProductDef[]): { name: string; text: string } {
   const src = sourceColumn();
   const lic = licenceColumn();
   const out: Cell[][] = [];
@@ -145,8 +149,14 @@ export function downloadProducts(commodity: string, title: string, b: DemandBloc
   for (const r of rows)
     for (const k of b.cols) {
       const v = r.v[k] ?? null;
-      out.push([commodity, title, r.code, r.name, colName(k, products), v, b.u, b.y, v == null ? 'no figure in the EIA file' : '', src(sourceName(b.s), publisherOf(b.s)), lic(...licenceTexts([b.s]))]);
+      const note = [v == null ? 'no figure in the EIA file' : '', k === 'jet' ? JET_TITLE : '', r.code === 'WLD' ? b.n : ''].filter(Boolean).join('; ');
+      out.push([commodity, title, r.code, r.name, colName(k, products), v, b.u, b.y, note, src(sourceName(b.s), publisherOf(b.s)), lic(...licenceTexts([b.s]))]);
     }
   const head = ['commodity', 'table', 'code', 'name', 'product', 'value', 'unit', 'year', 'note', 'source', 'licence'];
-  downloadCsv(file([commodity, title, b.y]), toCsv(head, out));
+  return { name: file([commodity, title, b.y]), text: toCsv(head, out) };
+}
+
+export function downloadProducts(commodity: string, title: string, b: DemandBlock, products: ProductDef[]) {
+  const { name, text } = productsCsv(commodity, title, b, products);
+  downloadCsv(name, text);
 }

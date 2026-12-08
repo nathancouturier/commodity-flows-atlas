@@ -28,10 +28,12 @@ import build_commodities as B  # noqa: E402
 from shared_text_runs import MAX_SHARED, longest_shared_run  # noqa: E402
 
 CACHE = os.path.join(ROOT, "pipeline", "cache", "reserves_oil_gas.json")
-# the folder that holds the two pages as a person saved them (oil.html, gas.html); unset on GitHub: the two tests that need them skip
+# the folder that holds the two saved pages (oil.html, gas.html); unset on GitHub: the two tests that need them skip
 SAVED = os.environ.get("RESERVES_SAVED_PAGES", "")
 PAGES = {"crude-oil": "oil", "natural-gas": "gas"}
 SOURCES = {"oil": "wikipedia-reserves-oil", "gas": "wikipedia-reserves-gas"}
+SKIP_PAGES = ("the variable RESERVES_SAVED_PAGES does not name the folder that holds oil.html and gas.html: set it to run this test "
+              "(docs/UPDATING.md, \"Proved reserves of oil and gas\", step 5)")
 FORBIDDEN = re.compile(r"(?i)public domain|free to reuse|open licen[cs]e|decided|accepted")
 
 
@@ -368,7 +370,7 @@ class CacheShape(unittest.TestCase):
         """Mutation: the unit prefix not divided, an alias changed, a value edited: the cache no longer equals what the reader makes of the pages."""
         oil, gas = os.path.join(SAVED, "oil.html"), os.path.join(SAVED, "gas.html")
         if not (SAVED and os.path.exists(oil) and os.path.exists(gas)):
-            self.skipTest("the saved pages of the two articles are not on this machine")
+            self.skipTest(SKIP_PAGES)
         built = R.build(read(oil), read(gas), self.cache["read"])
         self.assertEqual(built, self.cache)
 
@@ -410,6 +412,35 @@ class PageTables(unittest.TestCase):
         self.assertRegex(t["n"], r"oil sands")
         # the other table keeps Canada: its column leaves nothing out
         self.assertIn("CAN", {r["c"] for r in self.files["natural-gas"]["reserves"]["rows"]})
+
+    def test_the_oil_note_says_what_the_world_line_leaves_out_and_that_the_last_row_holds_canada_as_the_cache_gives_it(self):
+        """Mutation: the old note (only "Canada is not shown"); the 4.3 typed instead of read from the cache."""
+        t = self.files["crude-oil"]["reserves"]
+        canada = next(r["v"] for r in self.cache["oil"]["rows"] if r["c"] == "CAN")
+        for text in (t["n"], self.files["crude-oil"]["summary"]["reserves"]["n"]):
+            self.assertIn("The world figure is that column's own world line, which leaves out oil sands as well, so the shares are of a smaller total than other publishers' world figures.", text)
+            self.assertIn(f'it also holds the {canada:.1f} Gbbl that the column gives for Canada', text)
+            self.assertIn('The last row, "Not given by country", is that line less the rows shown', text)
+        self.assertNotIn("Gbbl that the column gives for Canada", B.reserves_table("natural-gas")["n"])
+        # the figure follows the cache: another value for Canada, another number in the note
+        changed = copy.deepcopy(self.cache)
+        for r in changed["oil"]["rows"]:
+            if r["c"] == "CAN":
+                r["v"] = 12.34
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "c.json")
+            write(p, json.dumps(changed))
+            self.assertIn("it also holds the 12.3 Gbbl that the column gives for Canada", B.reserves_table("crude-oil", path=p)["n"])
+        # the last row of the table is the world line less the rows shown, and it holds Canada's figure
+        shown = sum(r["v"] for r in t["rows"])
+        self.assertGreater(t["world"] - shown, canada)
+
+    def test_the_gas_note_names_the_heading_as_the_source_of_the_year(self):
+        """Mutation: the sentence on the heading dropped."""
+        y = self.cache["gas"]["y"]
+        for text in (self.files["natural-gas"]["reserves"]["n"], self.files["natural-gas"]["summary"]["reserves"]["n"]):
+            self.assertIn(f"the year, {y}, is the one in the heading of that column", text)
+        self.assertEqual(self.cache["gas"]["yBasis"], "the column's heading")
 
     def test_no_row_of_a_table_carries_a_note_that_was_not_in_the_cache(self):
         for cid in PAGES:
@@ -548,6 +579,38 @@ class Registry(unittest.TestCase):
             self.assertEqual(REGISTRY[i], mirror[i])
             self.assertNotRegex(" ".join(str(v) for v in REGISTRY[i].values()), FORBIDDEN, i)
 
+    def test_the_access_of_the_two_entries_says_how_the_pages_were_read_and_not_that_a_person_saved_them(self):
+        """Mutation: the old words back ("saved by a person"): the two pages of this cache were fetched once, on the day the cache's `read` holds."""
+        read_day = load("pipeline", "cache", "reserves_oil_gas.json")["read"]
+        y, m, d = (int(x) for x in read_day.split("-"))
+        month = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]
+        for i in SOURCES.values():
+            a = REGISTRY[i]["access"]
+            self.assertNotIn("saved by a person", a, i)
+            self.assertIn(f"as fetched on {d} {month} {y} (one request, after the site's robots file)", a, i)
+            self.assertIn("no scheduled job and no request by a script of the repository", a, i)
+            self.assertIn("a refresh starts from a page saved by hand (docs/UPDATING.md)", a, i)
+
+    def test_the_gas_licence_says_why_the_eia_own_terms_are_not_relied_on_and_the_oil_licence_does_not(self):
+        sentence = ("The figures are the EIA's as the article gives them; the atlas has not taken them from an EIA file (the EIA file it uses holds no such series), "
+                    "so the EIA's own terms are not relied on here.")
+        self.assertIn(sentence, REGISTRY["wikipedia-reserves-gas"]["licence"])
+        self.assertNotIn("the EIA's own terms", REGISTRY["wikipedia-reserves-oil"]["licence"])
+        self.assertTrue(REGISTRY["wikipedia-reserves-gas"]["licence"].rstrip().endswith("(terms to be confirmed)"))
+
+    def test_no_use_of_the_entries_of_the_energy_release_looks_ahead_to_a_later_release(self):
+        for i in list(SOURCES.values()) + ["gem-ggit-lng"]:
+            self.assertNotRegex(REGISTRY[i]["use"], r"(?i)later release|will be|future", i)
+        self.assertEqual(REGISTRY["gem-ggit-lng"]["use"], "Liquefaction and regasification capacity by country and status (sums of unit rows), as adapted material")
+
+    def test_no_public_text_about_the_gem_extract_announces_a_later_release(self):
+        """Mutation: "a later release can draw them" back in pipeline/infrastructure/README.md (or in one of the other texts that describe the extract)."""
+        for rel in ("pipeline/infrastructure/README.md", "METHODOLOGY.md", "pipeline/infrastructure/gem_lng.py", "DATA_SOURCES.md"):
+            with open(os.path.join(ROOT, *rel.split("/")), encoding="utf-8") as f:
+                self.assertNotRegex(f.read(), r"(?i)later release", rel)
+        with open(os.path.join(ROOT, "pipeline", "infrastructure", "README.md"), encoding="utf-8") as f:
+            self.assertIn("every status, so that the terminals could be drawn from it.", f.read())
+
     def test_neither_entry_is_a_permission_by_the_rule_of_the_csv_download(self):
         """Mutation: the licence text losing "(terms to be confirmed)": the rule then finds CC BY-SA 4.0 and says yes."""
         texts = [REGISTRY[i]["licence"] for i in SOURCES.values()]
@@ -573,7 +636,7 @@ class WordsAreOurOwn(unittest.TestCase):
     def test_no_sentence_of_the_notes_or_labels_shares_a_run_of_more_than_five_words_with_the_saved_articles(self):
         saved = {"crude-oil": os.path.join(SAVED, "oil.html"), "natural-gas": os.path.join(SAVED, "gas.html")}
         if not (SAVED and all(os.path.exists(p) for p in saved.values())):
-            self.skipTest("the saved pages of the two articles are not on this machine")
+            self.skipTest(SKIP_PAGES)
         for cid, path in saved.items():
             d = load("data", "commodities", cid + ".json")
             sentences = [d["reserves"]["n"], d["labels"]["reserves"], d["kpis"]["reserves"], d["summary"]["reserves"]["n"]]

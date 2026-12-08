@@ -11,8 +11,11 @@ import { Section, SourceLine } from './ui';
 import { useLoaded } from './views/shared';
 import { CsvAction } from './CsvAction';
 import { downloadProducts } from '../lib/blockCsv';
-import { CLEAN_TITLE, COL_HEAD, JET_TITLE, PRODUCT_PAGES, cleanShare, colName, figureText, shareText, slateLine, totalTitle } from '../lib/products';
+import { CLEAN_TITLE, COL_HEAD, JET_TITLE, NARROW_LINE, PRODUCT_PAGES, cleanShare, colName, csvTitle, figureText, shareText, slateLine, totalTitle } from '../lib/products';
 import '../styles/products.css';
+
+/** A head that holds a slash ("Jet/kero") may break after it: a column of 30 px is narrower than the word in capitals. */
+const headText = (t: string) => t.split('/').flatMap((part, i, all) => (i < all.length - 1 ? [part, '/', <wbr />] : [part]));
 
 /** The demand table: the world first (EIA's own figure, not the sum of the rows), then the countries, largest first. */
 function Demand({ id, f, b }: { id: string; f: ProductsFile; b: DemandBlock }) {
@@ -26,24 +29,24 @@ function Demand({ id, f, b }: { id: string; f: ProductsFile; b: DemandBlock }) {
           <span role="columnheader">{b.u}</span>
           {b.cols.map((k) => (
             <span role="columnheader" class={`prp-${k}`} key={k} title={k === 'jet' ? `${colName(k, products)}: ${JET_TITLE}` : colName(k, products)} aria-label={colName(k, products)}>
-              {COL_HEAD[k] ?? k}
+              {headText(COL_HEAD[k] ?? k)}
             </span>
           ))}
-          <span role="columnheader" class="prp-clean" title={CLEAN_TITLE} aria-label="Clean share">
+          <span role="columnheader" class="prp-clean" title={CLEAN_TITLE} aria-label={CLEAN_TITLE}>
             Clean
           </span>
         </div>
         {lines.map((l) => (
           <div class={`prp-row${l.c ? '' : ' prp-world'}`} role="row" key={l.c || 'world'}>
-            {l.c && isCountry(l.c) ? (
-              <button class="prp-name" role="rowheader" title={l.name} onClick={() => select({ kind: 'country', id: l.c })}>
-                {l.name}
-              </button>
-            ) : (
-              <span class="prp-name" role="rowheader" title={l.name}>
-                {l.name}
-              </span>
-            )}
+            <span class="prp-name" role="rowheader" title={l.name}>
+              {l.c && isCountry(l.c) ? (
+                <button class="prp-link" onClick={() => select({ kind: 'country', id: l.c })}>
+                  {l.name}
+                </button>
+              ) : (
+                l.name
+              )}
+            </span>
             {b.cols.map((k) => {
               const v = l.v[k];
               return (
@@ -60,8 +63,9 @@ function Demand({ id, f, b }: { id: string; f: ProductsFile; b: DemandBlock }) {
       </div>
       <SourceLine s={b.s} y={b.y} n={b.n} />
       <div class="muted small prp-note">{slateLine(b)}</div>
+      <div class="muted small prp-note prp-narrow">{NARROW_LINE}</div>
       <div class="lt-foot">
-        <CsvAction sources={[b.s]} onClick={() => downloadProducts(commodityMeta(id)?.name ?? id, 'Demand by product', b, products)} title="Every figure of this table, with its source and licence, as a CSV file" />
+        <CsvAction sources={[b.s]} onClick={() => downloadProducts(commodityMeta(id)?.name ?? id, 'Demand by product', b, products)} title={csvTitle(b)} />
       </div>
     </>
   );

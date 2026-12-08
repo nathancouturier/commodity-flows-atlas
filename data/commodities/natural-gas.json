@@ -34,7 +34,7 @@
    "u": "bcm",
    "y": 2021,
    "s": "wikipedia-reserves-gas",
-   "n": "Proved reserves of natural gas, billion cubic metres, as the column headed 2021 of Wikipedia's list gives them; the world total is the sum of the rows listed, not a published total"
+   "n": "Proved reserves of natural gas, billion cubic metres, as the EIA column of Wikipedia's list gives them; the year, 2021, is the one in the heading of that column; the world total is the sum of the rows listed, not a published total"
   }
  },
  "kpis": {
@@ -852,7 +852,7 @@
     "v": 0.11
    }
   ],
-  "n": "Proved reserves of natural gas, billion cubic metres, as the column headed 2021 of Wikipedia's list gives them; the world total is the sum of the rows listed, not a published total"
+  "n": "Proved reserves of natural gas, billion cubic metres, as the EIA column of Wikipedia's list gives them; the year, 2021, is the one in the heading of that column; the world total is the sum of the rows listed, not a published total"
  },
  "consumption": {
   "y": 2025,

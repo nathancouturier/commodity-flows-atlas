@@ -376,6 +376,7 @@
     "element": "line",
     "pages": [
       "commodity",
+      "commodity-products",
       "lane-table"
     ],
     "textStart": "EIA International Energy Data, petroleum and other liquids consumption",
@@ -389,6 +390,7 @@
     "element": "line",
     "pages": [
       "commodity",
+      "commodity-products",
       "lane-table"
     ],
     "textHas": "ranked within each type among figures of the same kind",

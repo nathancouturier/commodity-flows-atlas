@@ -3191,8 +3191,9 @@ source; where the atlas converts a figure or estimates it, the figure says so.
 The "Reserves" colouring of the Crude oil and Natural gas pages rests on one column of one list each, both in
 Wikipedia, which is accepted for now; the EIA file still has no proved-reserves series for either, and the test that
 repeats the search stays as it is. The two columns are read from the saved pages of the articles by
-`pipeline/commodities/read_reserves.py`, which makes no request: a person saves the two pages in a browser and
-the reader writes `pipeline/cache/reserves_oil_gas.json` (`docs/UPDATING.md`). The cache holds the revision id of each
+`pipeline/commodities/read_reserves.py`, which makes no request: the pages of this cache were fetched once, on
+2 December 2026, after the site's robots file, and a refresh starts from the two pages saved by a person in a browser
+(`docs/UPDATING.md`); the reader writes `pipeline/cache/reserves_oil_gas.json`. The cache holds the revision id of each
 page and the date of that revision, the date the pages were read (`--read`), the unit, the year, and a row per country
 with its figure; `build_commodities.py` reads that cache and nothing else, so that a build needs neither the pages nor
 `raw/`.
@@ -3212,12 +3213,13 @@ with its figure; `build_commodities.py` reads that cache and nothing else, so th
   uncoloured under "Reserves" for crude oil. The Natural gas table keeps Canada. The reader refuses the page if the
   column's note no longer says oil sands, so a change of the column is looked at by a person.
 - **World totals**: the oil table's world figure is the line the page gives for the column. The page's gas world
-  line is of another year (2020) and is kept in the cache only as `worldPublished` and never used; the gas world
+  line is of another year than the column and is kept in the cache only as `worldPublished` and never used; the gas world
   figure of the page is the sum of the rows listed, and the note of the table says that it is a sum and not a
   published total. A country not in the list adds nothing to it.
 - **Years of production are not computed**: the reserves of these two tables and the production of the pages come
-  from different publishers (for crude oil the reserves are in billion barrels and the production in thousand barrels
-  a day; for natural gas both are in billion cubic metres, but of two publishers and two years), so no ratio is formed. The country pages show the figure, its unit, its year and its share
+  from different series (for crude oil the reserves are in billion barrels and the production in thousand barrels
+  a day; for natural gas both are EIA figures in billion cubic metres, but the reserves are the article's column and of
+  another year than the production the atlas reads in the EIA file), so no ratio is formed. The country pages show the figure, its unit, its year and its share
   of the world total, and the rule of the profile builder that computes years of production only where both lines
   are the same source and unit leaves these two lines without one (a test asserts it).
 - **No permission**: the two registry entries (`wikipedia-reserves-oil`, `wikipedia-reserves-gas`) quote the licence of
@@ -3226,9 +3228,9 @@ with its figure; `build_commodities.py` reads that cache and nothing else, so th
   CSV download (`licenceAllows` is false, a test calls it) and the static pages print no tile for them. The words of
   the notes and labels are the atlas's own and a test checks that they share no run of more than five words with the
   saved articles.
-- **The better table**: BGR's table by country is cleaner than these two columns, but it states no licence the atlas
-  could rely on; whether to ask for one is a question for the owner, listed in PROGRESS.md. Until then these two
-  columns are a choice made without the owner, listed in PROGRESS.md under "Choices made without the owner".
+- **The better table**: BGR's table by country is cleaner than these two columns, but its pages state no terms of reuse
+  for the tables, and the atlas asks nobody for a permission. These two columns are a choice made without the owner,
+  listed in PROGRESS.md under "Choices made without the owner".
 
 ### LNG capacity by country
 
@@ -3276,8 +3278,8 @@ the note of each table says "data adapted".
   industry total of the same year: customs tonnage divided by the GIIGNL world-trade figure of that year, both of which the page already cites
   (an Atlas calc, to the whole percent: 91% of the 406 Mt of 2024 in this release). It is written only when a GIIGNL row of the year exists in
   the reference list of the builder, and no GIIGNL figure is added by it.
-- **What is not done.** No utilisation, no start year, no point on the map and no status filter (the extract keeps every status for a later
-  release that draws the terminals), no GIIGNL capacity, no figure of spot and short-term trade.
+- **What is not done.** No utilisation, no start year, no point on the map and no status filter (the extract keeps every status, so that the
+  terminals could be drawn from it), no GIIGNL capacity, no figure of spot and short-term trade.
 
 ### Products by country
 
@@ -3285,8 +3287,9 @@ The Refined products page carries a folded table "Products by country": the oil 
 by product, in thousand barrels a day (kb/d), as EIA's International Energy Data gives it (annual series; 2025 in this release, the latest year in which
 every series of the table has a value). It sits in its own file, `data/commodities/products/refined-products.json`, which the page reads when it opens
 and no other page asks for; the block is built by `pipeline/commodities/oil_products.py`, which `build_commodities.py` calls, and which also runs alone
-(`.venv/bin/python -I pipeline/commodities/oil_products.py`) with neither `raw/` nor the network: a run without the EIA file keeps the block of the file
-already written, so a build on GitHub never drops it.
+(`.venv/bin/python -I pipeline/commodities/oil_products.py`) with neither `raw/` nor the network: run alone without `raw/`, it keeps the block
+already written. The monthly job (`.github/workflows/update-annual.yml`) downloads EIA's file and, when one of its sources changed or the last run of the step failed, runs
+`build_commodities.py`, which builds the block again from that file: the table follows EIA's newest file, and its year is the latest in which every series of the table has a value.
 
 - **The series.** One EIA series for each column: motor gasoline (62-2), gas oil and diesel (65-2), fuel oil (66-2), LPG (67-2), other products
   (68-2) and the total, "petroleum and other liquids" consumption (5-2). The column "Jet fuel and kerosene" is the sum of two EIA series, jet fuel (63-2)
@@ -3301,21 +3304,24 @@ already written, so a build on GitHub never drops it.
 - **The world is EIA's own.** The world row is EIA's world figure of each series (the sum of the two for jet fuel and kerosene), never the sum of the
   25 rows: the rows together are 84,501.0 kb/d of the world's 104,800.5 kb/d of total demand in this release. The world products add up to the total
   within the same 0.5%.
-- **Naphtha has no column.** EIA has no series for naphtha, which is inside "other products" as far as EIA says; the atlas says no more, and the
-  note under the table says that EIA does not say what "other" holds.
+- **Naphtha has no column.** EIA has no series for naphtha; where it is counted, EIA does not say, and the note of the table says that EIA does not
+  say what "other" holds.
 - **Clean and dirty are the atlas's grouping.** The file says "Atlas grouping" and the page says it too: clean is motor gasoline, naphtha, jet fuel and
   kerosene, and gas oil and diesel; dirty is fuel oil; LPG and other products are in neither group. The grouping rests on no source: no sentence
   of a source is quoted for it, and it is not a figure of EIA. The "clean share" column is an Atlas calc: gasoline plus jet fuel and kerosene plus gas
   oil and diesel, over those three and fuel oil, in per cent to one decimal. Naphtha, LPG and other products are not counted, and the share is "no
-  figure" when a term is missing or the denominator is zero. It is not the share of the clean products in the total demand.
+  figure" when a term is missing or the denominator is zero. It is not the share of the clean products in the total demand, and the sentence under the table says so in words (clean against
+  clean and fuel oil), so that the base is read on a phone, where a title cannot be seen.
 - **Demand, not trade.** The table is consumption. It does not give what a country produces, refines or exports by product, and no ratio of demand to
   the customs tonnes of the page is formed: the units, the years and the publishers differ. The customs flows of the page remain one commodity (HS 2710)
   and the notes of the page say so.
 - **The CSV of the table.** `downloadProducts` writes one row for each country (and the world) and each column, with the unit, the year, a note "no
-  figure in the EIA file" where a product has none, and the source and licence columns that the other tables' downloads carry; the button follows
+  figure in the EIA file" where a product has none, the note that the jet column is two EIA series added (on every row of that column), the table's own
+  note on the rows of the world, and the source and licence columns that the other tables' downloads carry; the clean share is not a line, being the
+  atlas's own ratio and not a figure of the EIA file; the button follows
   the same rule as theirs (the registry entry `eia-intl`), and no new permission is added.
-- **Narrow screens.** In the detail panel of a small screen the LPG and Other columns are hidden; the Total cell's title lists every figure of the row,
-  and the CSV holds them all.
+- **Narrow screens.** In the detail panel of a small screen the LPG and Other columns are hidden; a line under the table says that they are in the total
+  and in the CSV file, the Total cell's title lists every figure of the row, and the CSV holds them all.
 
 ## 11. Infrastructure layer
 
@@ -3469,8 +3475,8 @@ million barrels (`Mb`, a stock: it is never ranked with a flow).
 `pipeline/infrastructure/gem_lng.py` reads the sheet "LNG Terminals" of Global Energy Monitor's workbook (Global Gas Infrastructure Tracker, one row per
 unit, every status) into `pipeline/cache/gem_lng_units.csv.gz`, and writes `pipeline/cache/gem_lng_meta.json` (the release, the file name and
 its date, the day it was downloaded, its sha256, the citation, the licence and its address, the number of rows, the columns). Neither file is served
-to the browser, and nothing in `data/infrastructure/` is written by the reader: the layer above stays hand-made, and a later release can draw
-the terminals from the extract as points without another download.
+to the browser, and nothing in `data/infrastructure/` is written by the reader: the layer above stays hand-made, and the extract keeps every unit and status, so that the
+terminals could be drawn from it as points without another download.
 
 - **The columns** are 21 of the workbook's columns, by their own header names, in this order: `ProjectID`, `UnitID`, `Country/Area`, `Wiki`, `TerminalName`, `UnitName`,
   `FacilityType`, `Status`, `Capacity`, `CapacityUnits`, `CapacityinMtpa`, `ActualStartYear`, `LatestPlannedStartYear`, `ConstructionYear`, `StopYear`, `Latitude`,
@@ -3486,7 +3492,7 @@ the terminals from the extract as points without another download.
 - **The same workbook gives the same bytes**: no time stamp, a gzip header with a modification time of 0 and a fixed level, and the file is
   written through a temporary file. The day of the download is read from the name of the folder that holds the workbook (a day, `raw/gem/YYYY-MM-DD/`) or
   given with `--downloaded`, never from the clock.
-- **Functions a later release imports**: `load_units()` (the rows as dictionaries, numbers as numbers), `meta()`, and `country_table(units, kind,
+- **Functions other modules can import**: `load_units()` (the rows as dictionaries, numbers as numbers), `meta()`, and `country_table(units, kind,
   status)` (the sums by country with the units that give no figure and the places outside the atlas's list).
 
 ## 12. Companies layer

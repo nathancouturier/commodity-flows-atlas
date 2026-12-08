@@ -230,6 +230,17 @@ test('the Guide has no heading above the third level, no table, no button, no li
 
 const dataDir = path.join(here, '..', '..', 'data', 'commodities');
 const indexUnits = () => [...new Set(JSON.parse(fs.readFileSync(path.join(dataDir, 'index.json'), 'utf8')).map((c) => c.unit).filter(Boolean))];
+/** The units of the tables of the commodity files: the `u` of each table of `extra` and of `reserves` (a unit that stands only in a table, such as Mtpa, is a unit the Guide must explain too). */
+const tableUnits = () => {
+  const out = new Set();
+  for (const f of fs.readdirSync(dataDir)) {
+    if (!f.endsWith('.json') || f === 'index.json') continue;
+    const d = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8'));
+    for (const e of d.extra ?? []) if (e?.table && typeof e.table.u === 'string') out.add(e.table.u);
+    if (d.reserves && typeof d.reserves.u === 'string') out.add(d.reserves.u);
+  }
+  return [...out];
+};
 const profileUnits = () => {
   const out = new Set();
   for (const f of fs.readdirSync(dataDir)) {
@@ -250,16 +261,18 @@ export function unitProblems(unit) {
   return out;
 }
 
-test('every unit of the commodity menu and of the tiles of the commodity pages is a base and a symbol of the tables', (t) => {
+test('every unit of the commodity menu, of the tiles and of the tables of the commodity pages is a base and a symbol of the tables', (t) => {
   const menu = indexUnits();
   const tiles = profileUnits();
-  assert.ok(menu.length > 0 && tiles.length > 0, 'the units were read from the files');
-  const problems = [...menu, ...tiles].flatMap(unitProblems);
+  const tables = tableUnits();
+  assert.ok(menu.length > 0 && tiles.length > 0 && tables.length > 0, 'the units were read from the files');
+  assert.ok(tables.includes('Mtpa'), 'the four LNG capacity tables are read');
+  const problems = [...menu, ...tiles, ...tables].flatMap(unitProblems);
   assert.deepEqual(problems, [], 'every unit is explained; add its base or symbol to web/src/lib/guide.ts');
-  const used = new Set([...menu, ...tiles].flatMap((u) => [splitUnit(u).base, splitUnit(u).symbol]));
+  const used = new Set([...menu, ...tiles, ...tables].flatMap((u) => [splitUnit(u).base, splitUnit(u).symbol]));
   const unused = [...Object.keys(UNIT_BASE), ...Object.keys(UNIT_SYMBOL)].filter((k) => !used.has(k));
-  t.diagnostic(`checked ${menu.length} units of the menu and ${tiles.length} units of the tiles of the pages; ${unused.length} entries of the tables are used by none of them${unused.length ? `: ${unused.join(', ')}` : ''}`);
-  console.log(`units: ${menu.length} of the menu, ${tiles.length} of the tiles; table entries no unit uses: ${unused.join(', ') || 'none'}`);
+  t.diagnostic(`checked ${menu.length} units of the menu, ${tiles.length} units of the tiles and ${tables.length} units of the tables of the pages; ${unused.length} entries of the tables are used by none of them${unused.length ? `: ${unused.join(', ')}` : ''}`);
+  console.log(`units: ${menu.length} of the menu, ${tiles.length} of the tiles, ${tables.length} of the tables; table entries no unit uses: ${unused.join(', ') || 'none'}`);
 });
 
 test('the unit splitter reads the forms of the atlas, and the check sees a unit the tables lack', () => {

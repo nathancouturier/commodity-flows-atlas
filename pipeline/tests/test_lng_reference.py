@@ -6,7 +6,7 @@ world total of GIIGNL's annual report for the same year (`LNG_REFERENCE` in buil
 row of the year, the clause is not written. The head is also the discrepancy sentence that the page prints once (CommodityView seenAbove): it stays one piece.
 
 The strings of the forbidden set are typed here and nowhere else: they are the figures of the GIIGNL report that the page does not cite (capacities and the
-spot and short-term total), kept out by the owner's standing choice to cite one headline figure of each industry report and copy no table. A bare number such as
+spot and short-term total), kept out by the atlas's rule (one headline figure of an industry report, no table: a choice made without the owner, listed in PROGRESS.md). A bare number such as
 12.0 is not forbidden: it would match unrelated figures.
 
 Mutations caught: the clause built from IGU's row (another percentage); the share rounded to another digit; the clause written when no GIIGNL row has the year;
@@ -28,7 +28,7 @@ for sub in ("infrastructure", "commodities", "trade"):
 
 import build_commodities as B  # noqa: E402
 
-# the owner's standing choice (one headline figure of an industry report, no table): these figures of the GIIGNL report are not cited anywhere
+# the atlas's rule (one headline figure of an industry report, no table: a choice made without the owner, listed in PROGRESS.md): these figures of the GIIGNL report are not cited anywhere
 FORBIDDEN = ["524 MTPA", "1,247", "182.6"]
 CLAUSE = re.compile(r"\(customs tonnage is (\d+)% of the (\S+) (\S+) that (\S+) gives for (\d{4})\)")
 
@@ -108,7 +108,24 @@ class TheShare(unittest.TestCase):
     def test_the_other_sentences_of_the_caveat_are_still_there(self):
         _, text = head_for(371.32, 2024)
         self.assertIn("dominant LNG exporter", text)
-        self.assertIn("Country profiles show no world rank for LNG.", text)
+        self.assertIn("Country profiles show no world rank for LNG trade; their capacity lines show one.", text)
+        self.assertNotIn("no world rank for LNG.", text)
+
+
+class NoteOnWorldRankAgreesWithTheProfiles(unittest.TestCase):
+    def test_no_note_of_the_lng_page_denies_a_rank_that_a_profile_shows(self):
+        """Mutation: the old sentence back ("Country profiles show no world rank for LNG."), which the capacity lines of the profiles make false."""
+        profiles = os.path.join(ROOT, "data", "countries", "profiles")
+        ranked = []
+        for name in sorted(os.listdir(profiles)):
+            if name.endswith(".json"):
+                lines = load("data", "countries", "profiles", name).get("capacity") or []
+                if any(x.get("k") == "lng" and x.get("rank") for x in lines):
+                    ranked.append(name)
+        self.assertTrue(ranked, "the profiles carry LNG capacity lines with a world rank")
+        text = json.dumps(load("data", "commodities", "lng.json"), ensure_ascii=False)
+        self.assertNotIn("no world rank for LNG.", text)
+        self.assertEqual(text.count("Country profiles show no world rank for LNG trade; their capacity lines show one."), 3)
 
 
 class NoGiignlFigureBeyondTheOnesTheReferenceHolds(unittest.TestCase):

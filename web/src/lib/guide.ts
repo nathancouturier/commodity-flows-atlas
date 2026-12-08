@@ -480,6 +480,8 @@ export const UNIT_BASE: Record<string, string> = {
   t: 'tonnes',
   kt: 'thousand tonnes',
   Mt: 'million tonnes',
+  Mtpa: 'million tonnes a year',
+  GW: 'gigawatts',
   'kb/d': 'thousand barrels a day',
   bcm: 'billion cubic metres',
   Gbbl: 'billion barrels',
@@ -488,6 +490,7 @@ export const UNIT_BASE: Record<string, string> = {
 /** The symbol after a base: what is counted. */
 export const UNIT_SYMBOL: Record<string, string> = {
   Cu: 'copper',
+  Fe: 'iron',
   Ni: 'nickel',
   Zn: 'zinc',
   Pb: 'lead',
@@ -513,7 +516,7 @@ export const UNIT_SYMBOL: Record<string, string> = {
  */
 export function splitUnit(unit: string): { base: string; symbol: string | null } | null {
   if (unit === 'tU') return { base: 't', symbol: 'U' };
-  const m = /^(t|kt|Mt|kb\/d|bcm|Gbbl)(?: (\S+))?$/.exec(unit);
+  const m = /^(t|kt|Mt|Mtpa|GW|kb\/d|bcm|Gbbl)(?: (\S+))?$/.exec(unit);
   return m ? { base: m[1], symbol: m[2] ?? null } : null;
 }
 

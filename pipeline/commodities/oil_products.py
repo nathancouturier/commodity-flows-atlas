@@ -37,8 +37,8 @@ PRODUCTS = [
 ]
 
 # Demand by product: the series of EIA's international file, (family, unit) as the `Eia` class of build_commodities.py keys them.
-# Jet fuel and kerosene are two EIA series (63-2 and 64-2) that the table adds; EIA has no series for naphtha, which is inside "other"
-# as far as EIA says (and the atlas says no more); the total is EIA's "petroleum and other liquids consumption" (all liquids).
+# Jet fuel and kerosene are two EIA series (63-2 and 64-2) that the table adds; EIA has no series for naphtha (where it is counted, EIA
+# does not say: the atlas says no more); the total is EIA's "petroleum and other liquids consumption" (all liquids).
 DEMAND_KEYS = {
     "gasoline": [("62-2", "TBPD")],
     "jet": [("63-2", "TBPD"), ("64-2", "TBPD")],

@@ -40,3 +40,10 @@ test('the Sources tab prints the citation of an entry that carries one, under it
   assert.match(src, /<LicenceText text=\{s\.licence\} \/>\s*\{s\.cite && <small>Citation: \{s\.cite\}<\/small>\}/, 'the citation is the next line of the licence cell');
   assert.equal((src.match(/s\.cite/g) ?? []).length, 2, 'it is read once and printed once, nowhere typed');
 });
+
+test('the paragraph "Wikipedia." of the Data tab lists the proved reserves of oil and gas among what is credited to Wikipedia, as the registry holds two entries for them', () => {
+  const src = fs.readFileSync(path.join(here, '../src/components/AboutDialog.tsx'), 'utf8').replace(/\s+/g, ' ');
+  const paragraph = src.slice(src.indexOf('<b>Wikipedia.</b>'), src.indexOf('</li>', src.indexOf('<b>Wikipedia.</b>')));
+  assert.match(paragraph, /Figures and notes credited to Wikipedia \(infrastructure assets, companies, events, vessel classes, chokepoint limits and proved reserves of oil and gas\)/);
+  assert.deepEqual(registry.filter((s) => /^wikipedia-reserves-/.test(s.id)).map((s) => s.id).sort(), ['wikipedia-reserves-gas', 'wikipedia-reserves-oil']);
+});

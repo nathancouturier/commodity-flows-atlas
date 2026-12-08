@@ -18,7 +18,7 @@ pipeline/trade/aus_req_lng.py). If either is missing, or names another release t
 sheet also holds the name and the e-mail address of a person: no cell of it is stored, printed or copied except the two sentences' own words (the
 citation goes to the meta file), and the file creation date, read by a pattern.
 
-Later releases import from this module (the tracked extract is the input of every table and point drawn from this workbook):
+Other modules import from this module (the tracked extract is the input of every table drawn from this workbook, and the terminals could be drawn from it):
     load_units()                                  the rows of the extract as dicts, numbers as numbers
     meta()                                        the meta file as a dict
     country_table(units, kind, status)            the sums of CapacityinMtpa by country for one kind of facility and one status

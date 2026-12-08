@@ -48,7 +48,7 @@
    "u": "Gbbl",
    "y": 2024,
    "s": "wikipedia-reserves-oil",
-   "n": "Proved reserves of crude oil, billion barrels, as the OPEC column of Wikipedia's list gives them (the unit is a change of prefix from millions of barrels, not an Atlas conversion). The year is that of the 2025 edition's data, inferred. Canada is not shown: the OPEC column leaves out oil sands."
+   "n": "Proved reserves of crude oil, billion barrels, as the OPEC column of Wikipedia's list gives them (the unit is a change of prefix from millions of barrels, not an Atlas conversion). The year is that of the 2025 edition's data, inferred. Canada is not shown: the OPEC column leaves out oil sands. The world figure is that column's own world line, which leaves out oil sands as well, so the shares are of a smaller total than other publishers' world figures. The last row, \"Not given by country\", is that line less the rows shown; it also holds the 4.3 Gbbl that the column gives for Canada."
   }
  },
  "kpis": {
@@ -639,7 +639,7 @@
     "v": 0.15
    }
   ],
-  "n": "Proved reserves of crude oil, billion barrels, as the OPEC column of Wikipedia's list gives them (the unit is a change of prefix from millions of barrels, not an Atlas conversion). The year is that of the 2025 edition's data, inferred. Canada is not shown: the OPEC column leaves out oil sands."
+  "n": "Proved reserves of crude oil, billion barrels, as the OPEC column of Wikipedia's list gives them (the unit is a change of prefix from millions of barrels, not an Atlas conversion). The year is that of the 2025 edition's data, inferred. Canada is not shown: the OPEC column leaves out oil sands. The world figure is that column's own world line, which leaves out oil sands as well, so the shares are of a smaller total than other publishers' world figures. The last row, \"Not given by country\", is that line less the rows shown; it also holds the 4.3 Gbbl that the column gives for Canada."
  },
  "consumption": {
   "y": 2025,
