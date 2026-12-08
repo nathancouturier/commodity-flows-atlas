@@ -156,6 +156,8 @@ import aus_req_lng  # noqa: E402  (Australia's LNG exports by market, Resources 
 import comtrade_tin  # noqa: E402  (China's declared imports of tin ores and concentrates, UN Comtrade: the tin page's table)
 import metcoal  # noqa: E402  (metallurgical coal by pair from the exporters' own statistics: the Metallurgical coal page's Main flows)
 import ports as PT  # noqa: E402  (sourced transit ports of landlocked countries)
+from gateways import energy as GATEWAYS_ENERGY  # noqa: E402  (the engine's energy gateways: the rows of the two ends of the Trans-Panama pipeline)
+import us_crude_districts as USD  # noqa: E402  (United States crude oil exports by customs district, from the Census Bureau's export file: the tracked cache)
 import vessel_rules as VR  # noqa: E402
 from build_lanes import FIRST_YEAR as LANE_FIRST_YEAR  # noqa: E402  (first year a page supports the reading of a group, with the reason)
 sys.path.insert(0, os.path.join(HERE, "..", "infrastructure"))
@@ -338,6 +340,70 @@ def reserves_note(cid, table):
         return base + "."
     what = "Wikipedia's list of OPEC's figures" if RESERVES_KIND[cid] == "oil" else "the EIA column of Wikipedia's list"
     return f"{base}; the reserves table is {what} (the source line links the revision read)."
+
+
+# Importers of crude oil whose customs tonnage is large against their own oil demand get a note on their row of the importers table. Both limits are
+# assumptions of the Atlas (a rule of thumb for where a customs figure is worth a second look, not a published threshold): the tonnage, converted to
+# barrels a day, is above this many times the country's total oil demand (EIA), and the tonnage is above this many million tonnes.
+IMPORT_DEMAND_RATIO = 3
+IMPORT_DEMAND_MIN_MT = 10
+
+
+def trans_panama_pipeline_carries_crude():
+    """True while the engine's two rows of Panama's crude gateways (PACHG, PACHA) both name crude and the pipeline, and the first says that it carries crude."""
+    rows = {r[0]: r for r in GATEWAYS_ENERGY.G.get("PAN", [])}
+    a, b = rows.get("PACHG"), rows.get("PACHA")
+    return bool(a and b and "crude" in a[2] and "crude" in b[2] and "Trans-Panama pipeline" in a[6] and "Trans-Panama pipeline" in b[6] and "carries crude" in a[6])
+
+
+def import_over_demand(d, bpt):
+    """The importers of the crude oil page whose customs tonnage, in barrels a day (at `bpt` barrels per tonne, the page's own factor, and the days of the
+    table's year), is above IMPORT_DEMAND_RATIO times the same country's row of the consumption table (EIA, total oil demand, all liquids) and above
+    IMPORT_DEMAND_MIN_MT: each gets a note on its row of `d["imports"]`, after any note it has. Every figure is computed from the tables of the page; "the
+    EIA table of production has no row for it" is written only while `d["production"]` has none. The cause is worded as a hypothesis. Returns the
+    countries noted."""
+    imp, con = d.get("imports"), d.get("consumption")
+    if not imp or not con:
+        return []
+    days = 366 if _isleap(imp["y"]) else 365
+    demand = {r["c"]: r["v"] for r in con["rows"]}
+    exports = {r["c"]: r["v"] for r in (d.get("exports") or {}).get("rows", [])}
+    producers = {r["c"] for r in (d.get("production") or {}).get("rows", [])}
+    noted = []
+    for r in imp["rows"]:
+        dem = demand.get(r["c"])
+        if not dem or r["v"] <= IMPORT_DEMAND_MIN_MT:
+            continue
+        kbd = r["v"] * 1e6 * bpt / days / 1e3
+        if kbd / dem <= IMPORT_DEMAND_RATIO:
+            continue
+        pipe = " (the Trans-Panama pipeline, which the atlas's port pages say carries crude oil)" if r["c"] == "PAN" and trans_panama_pipeline_carries_crude() else ""
+        out = f"{exports[r['c']]:g} Mt of exports" if r["c"] in exports else "no row in the exports table"
+        text = (f"Customs data record {r['v']:g} Mt of crude oil imports by {cname(r['c'])} in {imp['y']} (CEPII BACI), {kbd:,.0f} thousand barrels a day at "
+                f"{bpt:.2f} barrels per tonne, {kbd / dem:.1f} times its total oil demand of {dem:,.0f} thousand barrels a day (EIA, {con['y']}), and {out}"
+                + ("" if r["c"] in producers else "; the EIA table of production has no row for it")
+                + f". Crude oil that passes through the country{pipe} or is stored there and is declared as imports {CV.HYPOTHESIS}")
+        r["n"] = joinn(r.get("n"), text)
+        noted.append(r["c"])
+    return noted
+
+
+def us_crude_note(d, doc="load"):
+    """The United States row of the crude oil exports table gets the note on where the crude leaves: the three largest customs districts of the Census
+    Bureau's export file and their shares of the quantity in barrels, from the cache (a missing or unreadable cache leaves the row as it is). The shares are
+    an estimate of the atlas's own made from the Bureau's quantities; no row of the file is printed. Returns the note, or None."""
+    doc = USD.load() if doc == "load" else doc
+    row = next((r for r in (d.get("exports") or {}).get("rows", []) if r["c"] == "USA"), None)
+    if not doc or not row:
+        return None
+    top = doc["rows"][:3]
+    share = lambda x: f"{USD.sentence_case(x['name'])} {x['v'] / doc['total']:.1%}"  # noqa: E731
+    text = (f"Census Bureau export file, {doc['y']}, crude petroleum (HS {doc['hs']}), quantity in barrels by customs district: "
+            f"{share(top[0])} of {doc['total'] / 1e6:,.0f} million barrels, " + ", ".join(share(x) for x in top[1:])
+            + ". A district is the unit of the file; it gives no port. The atlas loads United States crude at Corpus Christi, a choice of its own that these "
+              "figures neither confirm nor contradict. The shares are Atlas calc from the quantities of the file.")
+    row["n"] = joinn(row.get("n"), text)
+    return text
 
 
 def rice_adjust(psd, baci):
@@ -1926,6 +1992,8 @@ def main():
             seaborne(d, g)
             reserves(d, "oil")
             bpt = round(K.barrels_per_tonne(eia.s), 2)  # the factor as printed: every converted figure reproduces from it
+            import_over_demand(d, bpt)
+            us_crude_note(d)
             conv = (f"{bpt:.2f} barrels per tonne, the ratio of EIA's series for United States crude oil production in thousand "
                     "barrels per day and in thousand metric tons (1980 to 1999); other grades and other countries differ")
             p, x = d["summary"]["production"], d["summary"]["exports"]
@@ -3211,6 +3279,11 @@ CENSUS_LICENCE = ("U.S. Census Bureau Public-Use Statement (own estimates from t
                   "responsibility of the performing party.\" The data-products page says that all international trade data products previously available by "
                   "subscription are now available to the public at no cost. No statement of copyright was found on the pages read (that page and \"Policies and "
                   "Notices\"). The site publishes no row of the Census file and offers none for download: it prints an estimate of its own made from the data and a few totals of the file by product and country (quantity, weight by vessel), each credited to the Census Bureau, and the repository keeps a small cache of those totals. Not endorsed or certified by the Census Bureau")
+# what the registry says the Census export file is used for: the LPG codes (us_lpg.py) and the crude oil codes by customs district (us_crude_districts.py)
+CENSUS_USE = ("Quantity and vessel shipping weight of United States LPG exports in 2024: the tonnage of the pair United States to Mexico and its share by sea, "
+              "and the quantity of United States crude oil exports (HS 2709) by customs district in 2024, as shares")
+CENSUS_ACCESS = ("EXDB2412.ZIP downloaded by hand; the LPG codes are read into a small cache by pipeline/trade/us_lpg.py, "
+                 "and by pipeline/trade/us_crude_districts.py for crude oil")
 DISR_LICENCE = ("CC BY 4.0 (Creative Commons Attribution 4.0 International, as the About sheet of the workbook states); attribution as it asks: \"Department of "
                 "Industry, Science, and Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025.\"")
 
@@ -3299,8 +3372,8 @@ def update_sources():
          "publisher": "U.S. Census Bureau, Foreign Trade Division", "url": "https://www.census.gov/foreign-trade/data/dataproducts.html",
          "licence": CENSUS_LICENCE,
          "update": "monthly (the December file holds the calendar year)",
-         "access": "EXDB2412.ZIP downloaded by hand; only the LPG codes are read, by pipeline/trade/us_lpg.py, into a small cache",
-         "use": "Quantity and vessel shipping weight of United States LPG exports in 2024: the tonnage of the pair United States to Mexico and its share by sea"},
+         "access": CENSUS_ACCESS,
+         "use": CENSUS_USE},
         {"id": "eia-exports-destination", "name": "EIA Exports by Destination: propane, normal butane and isobutane (annual, thousand barrels per day)",
          "publisher": "U.S. Energy Information Administration", "url": "https://www.eia.gov/dnav/pet/pet_move_expc_a_EPLLPA_EEX_mbblpd_a.htm",
          "licence": "Public domain (US Government)", "update": "annual (release of 30 October 2026)",
@@ -3342,7 +3415,7 @@ def update_sources():
              "giignl-2026": {"use": "World LNG trade in 2025 and 2024, the United States as the largest exporter, and LNG liquefaction and regasification capacities",
                              "licence": GIIGNL_LICENCE},
              "disr-req": {"licence": DISR_LICENCE},
-             "census-exports": {"licence": CENSUS_LICENCE},
+             "census-exports": {"licence": CENSUS_LICENCE, "use": CENSUS_USE, "access": CENSUS_ACCESS},
              "comtrade": {"use": COMTRADE_USE}}
     retired = {"igu-lng-report-2025": "the 2026 edition of the IGU report (igu-lng-report-2026) is the one the LNG page cites"}
     changed = False

@@ -531,7 +531,7 @@
   "licence": "Public domain, as the EIA states on its \"Copyrights and Reuse\" page (https://www.eia.gov/about/copyrights_reuse.php, read on 25 November 2026): \"U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data, files, databases, reports, graphs, charts, and other information products that are on our website or that you receive through our email distribution service. However, if you use or reproduce any of our information products, you should use an acknowledgment, which includes the publication date, such as: \"Source: U.S. Energy Information Administration (Oct 2008).\"\" The same page says that documents, illustrations, photographs or other information resources \"contributed or licensed by private individuals, companies, or organizations\" may be protected.",
   "update": "daily articles",
   "access": "Web pages, read by hand and linked per asset (url)",
-  "use": "Production figures of a shale play (Vaca Muerta, Argentina: natural gas, September 2024)"
+  "use": "Production figures of a shale play (Vaca Muerta, Argentina: natural gas, September 2024), and the cause that EIA states for the gap between China's imports from Malaysia and Malaysia's production (11 February 2025)"
  },
  {
   "id": "operator-reports",
@@ -599,10 +599,10 @@
   "name": "EIA International Country Analysis Briefs",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/international/analysis/country",
-  "licence": "Public domain (US Government publications are in the public domain and not subject to copyright, EIA Copyrights and Reuse)",
+  "licence": "Public domain (US Government publications are in the public domain and not subject to copyright, EIA Copyrights and Reuse). One use is reserved: the figures of the Iran brief that EIA bases on Vortexa tanker tracking data are quoted singly, with their date, in a warning of the crude oil page; no page read says whether such estimates may be redistributed in a table or a file, and the atlas offers none.",
   "update": "irregular (each brief carries its own date)",
   "access": "Web page, read by hand",
-  "use": "A port named for a cargo in a country's brief (Taiwan's crude oil import ports, Singapore's refined product exports)"
+  "use": "A port named for a cargo in a country's brief (Taiwan's crude oil import ports, Singapore's refined product exports), and Iran's crude oil exports and their share to China, beside the customs figures"
  },
  {
   "id": "eia-company-imports",
@@ -651,8 +651,8 @@
   "url": "https://www.census.gov/foreign-trade/data/dataproducts.html",
   "licence": "U.S. Census Bureau Public-Use Statement (own estimates from the data, with the Census Bureau cited as the source of the original data). The statement, on \"Citing our Data, Tools, Technical Documents and Research\" (https://www.census.gov/about/policies/citation.html, page last revised 24 February 2026), reads: \"Data users who create their own estimates using data from disseminated tables and other data should cite the Census Bureau as the source of the original data only.\" and \"Conclusions drawn from any analysis of these data are the sole responsibility of the performing party.\" The data-products page says that all international trade data products previously available by subscription are now available to the public at no cost. No statement of copyright was found on the pages read (that page and \"Policies and Notices\"). The site publishes no row of the Census file and offers none for download: it prints an estimate of its own made from the data and a few totals of the file by product and country (quantity, weight by vessel), each credited to the Census Bureau, and the repository keeps a small cache of those totals. Not endorsed or certified by the Census Bureau",
   "update": "monthly (the December file holds the calendar year)",
-  "access": "EXDB2412.ZIP downloaded by hand; only the LPG codes are read, by pipeline/trade/us_lpg.py, into a small cache",
-  "use": "Quantity and vessel shipping weight of United States LPG exports in 2024: the tonnage of the pair United States to Mexico and its share by sea"
+  "access": "EXDB2412.ZIP downloaded by hand; the LPG codes are read into a small cache by pipeline/trade/us_lpg.py, and by pipeline/trade/us_crude_districts.py for crude oil",
+  "use": "Quantity and vessel shipping weight of United States LPG exports in 2024: the tonnage of the pair United States to Mexico and its share by sea, and the quantity of United States crude oil exports (HS 2709) by customs district in 2024, as shares"
  },
  {
   "id": "eia-exports-destination",

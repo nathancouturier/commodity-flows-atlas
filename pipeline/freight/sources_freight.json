@@ -54,10 +54,10 @@
   "name": "EIA International Country Analysis Briefs",
   "publisher": "U.S. Energy Information Administration",
   "url": "https://www.eia.gov/international/analysis/country",
-  "licence": "Public domain (US Government publications are in the public domain and not subject to copyright, EIA Copyrights and Reuse)",
+  "licence": "Public domain (US Government publications are in the public domain and not subject to copyright, EIA Copyrights and Reuse). One use is reserved: the figures of the Iran brief that EIA bases on Vortexa tanker tracking data are quoted singly, with their date, in a warning of the crude oil page; no page read says whether such estimates may be redistributed in a table or a file, and the atlas offers none.",
   "update": "irregular (each brief carries its own date)",
   "access": "Web page, read by hand",
-  "use": "A port named for a cargo in a country's brief (Taiwan's crude oil import ports, Singapore's refined product exports)"
+  "use": "A port named for a cargo in a country's brief (Taiwan's crude oil import ports, Singapore's refined product exports), and Iran's crude oil exports and their share to China, beside the customs figures"
  },
  {
   "id": "eia-company-imports",

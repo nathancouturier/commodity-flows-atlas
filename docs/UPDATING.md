@@ -252,6 +252,19 @@ download from your machine too, download the archive by hand from the BACI page
 (http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), put it in `raw/baci/`, and run the same command:
 a complete archive already on disk is not downloaded again.
 
+After a new BACI year, download the matching December export file of the US Census Bureau (`EXDB<yy>12.ZIP`) into `raw/census/exdb<yy>12` (the archive and its
+unpacked folder `extracted`, with `EXP_DETL.txt` and `DOCUMENTATION__EXP_DETL.STR`) and run `.venv/bin/python -I pipeline/trade/us_crude_districts.py`, which
+rewrites `pipeline/cache/us_crude_districts.json` (crude oil exports by customs district). The name of the file and its year are typed by hand in
+`pipeline/trade/us_crude_districts.py` (`RAW_DIR`, `ARCHIVE`, `DETAIL`, `LAYOUT`, `READ`), in `pipeline/trade/us_lpg.py` (`RAW_CENSUS`, `CENSUS_YEAR`) and in the registry
+entry `census-exports` (its `name`, `use` and `access`: edit `CENSUS_USE`, `CENSUS_ACCESS` and the entry of `update_sources()` in
+`pipeline/commodities/build_commodities.py`, never `data/sources.json` alone, and run `.venv/bin/python -I pipeline/common/sources_table.py` for `DATA_SOURCES.md`).
+Where else the file or its year is typed by hand: the registry entry's `name` ("December 2024", in the `update_sources()` entry of `build_commodities.py`), the `RAW_DIR`
+and `ARCHIVE` constants and the docstring of each of the two readers, the bullet "US Census Bureau" of `NOTICE.md` ("EXDB, December 2024") and item 10 of section 1 of
+`METHODOLOGY.md` ("EXDB, December 2024" and the year of the figures); these are read whole, so edit each by hand. The tests type no year: `pipeline/tests/test_crude_notes.py`
+(`TheRegistry`) builds the year of `use` and the file name of `access` from the cache (`y` and `src` of `pipeline/cache/us_crude_districts.json`) and from `CENSUS_YEAR` of
+`us_lpg.py`, and compares the registry entry with `CENSUS_USE` and `CENSUS_ACCESS`: it turns red when the cache has moved to a new year and `CENSUS_USE` or `CENSUS_ACCESS` has not.
+The cache holds its own year, file name and reading day, and `build_commodities.py` reads the cache only.
+
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
 `build-customs-monthly`, after `build-freight` (when the lanes were rebuilt, or when its own last run failed), and puts the previous files back
 when it fails; `git add pipeline/cache data` takes them. The `base` of the monthly files is the year of the lane files, which the new

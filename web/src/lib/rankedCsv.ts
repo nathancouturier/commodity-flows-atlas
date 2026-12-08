@@ -41,6 +41,17 @@ function methodOf(data: Ranked): string {
   return n.replace(/\s*·\s*$/, '').trim();
 }
 
+/**
+ * The warning that goes into the CSV, in the note of the total row. The estimates that EIA bases on Vortexa tanker tracking data (Iran's crude oil exports) are quoted
+ * singly in a warning of the page, and no table or file of them is offered (registry entry `eia-cab`): a caveat that holds them gives way to its short form, or to
+ * nothing where the table has none.
+ */
+const RESERVED = /Vortexa|tanker tracking/i;
+export function csvCaveat(data: Pick<Ranked, 'caveat' | 'caveatShort'>): string | undefined {
+  if (!data.caveat || !RESERVED.test(data.caveat)) return data.caveat;
+  return data.caveatShort && !RESERVED.test(data.caveatShort) ? data.caveatShort : undefined;
+}
+
 export function rankedCsv(data: Ranked, title: string): { file: string; text: string } {
   const kind = atlasKind(data);
   const eu = data.scope === 'EU';
@@ -91,7 +102,7 @@ export function rankedCsv(data: Ranked, title: string): { file: string; text: st
   if (world && gap > world * 5e-4) line('', '', gapLabel(data, true), gap, false, eu ? 'the EU total minus the member states listed' : gapNote(data));
   // the total row also carries the warning that holds for the whole table (trade hubs, re-exports), which the page prints apart from the note
   const base = eu ? 'sum of the 27 member states, the base of the shares' : 'sum the shares are of';
-  if (world) line('', eu ? 'EU27' : data.shareOf ? 'TOTAL' : 'WLD', eu ? 'EU total' : (data.shareOf ?? 'World'), world, false, [base, data.caveat].filter(Boolean).join(' | '), !!data.convWorld);
+  if (world) line('', eu ? 'EU27' : data.shareOf ? 'TOTAL' : 'WLD', eu ? 'EU total' : (data.shareOf ?? 'World'), world, false, [base, csvCaveat(data)].filter(Boolean).join(' | '), !!data.convWorld);
   // the title of a table often ends with its year ("Apparent consumption, 2024 (Atlas estimate)"): the file name does not say it twice
   const name = [commodity, title || 'table', title.includes(String(data.y)) ? '' : data.y].filter((x) => x !== '').join(' ');
   return { file: `commodity-flows-atlas-${slug(name)}.csv`, text: toCsv(head, out) };

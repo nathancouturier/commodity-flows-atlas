@@ -17,6 +17,7 @@ Rules of writing (binding for every entry):
 build_lanes.py writes the active entries to data/freight/caveats.json and tags lanes and pairs;
 build_commodities.py feeds them to its caveats() / annotate() mechanism.
 """
+import calendar
 import json
 import os
 import sys
@@ -29,6 +30,9 @@ from clean import S19_UNSPECIFIED, XAS  # noqa: E402
 
 HYPOTHESIS = "is a plausible cause; it is not established here."
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+# the sentences and figures of two EIA pages that the crude oil texts quote, with their provenance (pipeline/cache/eia_crude_statements.json)
+STATEMENTS_FILE = os.path.join(ROOT, "pipeline", "cache", "eia_crude_statements.json")
+_STATEMENTS = {}
 TROY_OZ_G = CN.GRAMS_PER_TROY_OZ  # grams in a troy ounce, exact by definition (pipeline/common/constants.py)
 
 
@@ -98,7 +102,10 @@ def _unrecorded(g, o, ref_year):
     return text
 
 
-def _above_production(o, level, hypothesis):
+def _above_production(o, level, hypothesis, stated=None):
+    """Customs exports above production (check K3). The cause is worded as a hypothesis, unless `stated` is given: a function that returns the
+    sentence of a cited source that states the cause, with its source (None while the file that holds it cannot be read: the hypothesis is
+    written then, as before)."""
     def text(c):
         r = c.finding("K3", country=o)
         if not r or (level == "flag" and r["level"] != "flag"):
@@ -107,7 +114,8 @@ def _above_production(o, level, hypothesis):
              f"production ({mt(r['reference'])}, EIA International Energy Data).")
         if r.get("est"):
             s += f" {mt(r['est'])} of these exports are Atlas estimates from declared value."
-        return f"{s} {hypothesis} {HYPOTHESIS}"
+        cause = stated() if stated else None
+        return f"{s} {cause}" if cause else f"{s} {hypothesis} {HYPOTHESIS}"
     return text
 
 
@@ -460,14 +468,74 @@ def _no_production(r):
             "Neither is established here.")
 
 
+def _statements():
+    """The statements file of the crude oil texts, read once ({} while it is missing or cannot be parsed: the texts say what they said before)."""
+    if "s" not in _STATEMENTS:
+        try:
+            with open(STATEMENTS_FILE, encoding="utf-8") as f:
+                s = json.load(f)
+        except (OSError, ValueError):
+            s = {}
+        _STATEMENTS["s"] = s if isinstance(s, dict) else {}
+    return _STATEMENTS["s"]
+
+
+def _day(iso):
+    """"2024-10-10" -> "10 October 2024"."""
+    y, m, d = (int(x) for x in iso.split("-"))
+    return f"{d} {calendar.month_name[m]} {y}"
+
+
+def _figure(f):
+    """A figure of the statements file as the page words it: "nearly 1.4", "around 0.6", "1.5" (the page's own qualifier, then the number)."""
+    return (f"{f['approx']} " if f.get("approx") else "") + f"{f['v']:g}"
+
+
+def _iran_statement():
+    """The one sentence that cites EIA's estimates of Iran's crude oil exports (a single cited estimate: never a table, never a flow), restated in
+    the atlas's words from the statements file; None while the file cannot give every figure."""
+    try:
+        i = _statements()["iran"]
+        ex, tr, cn = i["exports"], i["tracked"], i["china"]
+        return (f"EIA estimates that Iran's {ex['what']} recovered to {_figure(ex)} {ex['u']} by {ex['y']}, with {_figure(cn)}{cn['u']} of them going to China "
+                f"on tanker tracking data, and, from {tr['basis']} data, that its {tr['what']} averaged {_figure(tr)} {tr['u']} in {tr['y']} "
+                f"(EIA Country Analysis Brief: Iran, last updated {_day(i['lastUpdated'])}); customs data record none of this under Iran, "
+                "and the atlas does not put these figures in the flows.")
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+
+
+def _malaysia_statement():
+    """EIA's stated cause of the gap between China's imports from Malaysia and Malaysia's production, worded as EIA's and about China's side (its own
+    customs data, not the atlas's figures); None while the statements file cannot give every part."""
+    try:
+        m = _statements()["malaysia"]
+        im, pr = m["imports"], m["production"]
+        if "Bloomberg" not in m["dataSource"]:
+            return None
+        return (f"EIA states, of China's imports from Malaysia in {im['y']} ({_figure(im)} {im['u']}, from China's customs data and Bloomberg) against "
+                f"Malaysian production of {_figure(pr)} {pr['u']}, that \"{m['cause']}\" (EIA, Today in Energy, {_day(m['date'])}).")
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+
+
+def _with_statement(base, statement):
+    """`base` and, after its last sentence, the sentence `statement()` returns (the base alone where it returns None)."""
+    def text(c):
+        s = base(c)
+        extra = statement() if s else None
+        return f"{s} {extra}" if extra else s
+    return text
+
+
 REF_YEAR = min(S19_UNSPECIFIED.values()) - 1  # the last year before Iran's crude was recorded under "Other Asia"
 
 # id, kind, group, origin, destination (None = any), check it depends on, text
 REGISTRY = [
-    ("crude-irn", "unrecorded", "crude-oil", "IRN", None, None, _unrecorded("crude-oil", "IRN", REF_YEAR)),
+    ("crude-irn", "unrecorded", "crude-oil", "IRN", None, None, _with_statement(_unrecorded("crude-oil", "IRN", REF_YEAR), _iran_statement)),
     ("crude-ven", "unrecorded", "crude-oil", "VEN", None, None, _unrecorded("crude-oil", "VEN", REF_YEAR)),
     ("crude-mys", "above-production", "crude-oil", "MYS", None, "K3", _above_production(
-        "MYS", "flag", "Blending, or crude of other origins declared as Malaysian after ship-to-ship transfers,")),
+        "MYS", "flag", "Blending, or crude of other origins declared as Malaysian after ship-to-ship transfers,", stated=_malaysia_statement)),
     ("crude-are", "above-production", "crude-oil", "ARE", None, "K3", _above_production(
         "ARE", "watch", "Crude of other origins loaded or blended in the country and declared as Emirati")),
     ("crude-mex-s19", "destination", "crude-oil", "MEX", "TWN", None, _mex_s19),

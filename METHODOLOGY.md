@@ -274,6 +274,26 @@ is called one where it is shown. The figures below are those of the build from C
   hypothesis ("a plausible cause; it is not established here") unless a cited source states it; an
   entry tied to a check is shown only while the check fires; an external figure keeps its own
   source and year and is never mixed into a table.
+- **Causes stated by a source, and figures given beside a gap (crude oil).** The rule above has one exception, and it has conditions. A cause is a
+  hypothesis unless a cited source states it; where a source does, the sentence is that source's, in quotation marks and in its words, with the source and its date, and it
+  says whose data the statement is about. Two statements of the U.S. Energy Information Administration are used, and the sentences and figures of both are
+  kept with their address, date and reading day in `pipeline/cache/eia_crude_statements.json`, which `caveats.py` reads (a figure is typed nowhere else);
+  `pipeline/tests/fixtures/eia_crude_quotations.json` holds the sentences as the pages print them and a test compares the two.
+  *Malaysia*: the article of 11 February 2025 on China's imports says that the large difference between China's imports from Malaysia and Malaysia's production
+  stems from cargoes initially shipped from Iran and then relabeled or transferred to avoid sanctions. The figures of that sentence are China's customs data
+  and Bloomberg's, as the article's data source line gives them, not the atlas's CEPII BACI figures; the Malaysia caveat prints the atlas's own figures first
+  and EIA's sentence after them, and no sentence says that the tonnes of the atlas's table are Iranian. The Emirates caveat has no such statement and keeps
+  its hypothesis, word for word. *Iran*: the country analysis brief of 10 October 2024 gives EIA's estimates of Iran's exports, of their share going to China
+  (on tanker tracking data) and, from Vortexa data, of its oil exports in the first eight months of 2024; they are aggregates, no vessel position, and the year of
+  each is the brief's, not the customs year of the table. The caveat cites them in one sentence, after the customs figures, as a single cited estimate: they are
+  not a table, are never in a flow, a lane, a total or a rank, and no file of them is offered (registry entry `eia-cab`). *Panama*: the importers table of the
+  crude oil page carries a note on the row of an importer whose customs tonnage, converted to barrels a day with the page's own barrels per tonne and the days of
+  the table's year, is above `IMPORT_DEMAND_RATIO` times its total oil demand (EIA petroleum and other liquids consumption, all liquids, not crude alone) and
+  above `IMPORT_DEMAND_MIN_MT` million tonnes. Both limits are assumptions of the Atlas, 3 times and 10 Mt, not published thresholds; every figure of the
+  note is computed from the tables of the page; the cause is a hypothesis (crude that passes through the country or is stored there and is declared as imports), and the
+  Trans-Panama pipeline is named only while the engine's gateway rows of Panama say that it carries crude. The note is not a registry entry: it tags no lane,
+  has no text in the Route finder and no check, and no flow, lane, total or rank changes. The customs year of the tonnage and the year of the demand differ
+  and are both printed. The United States note is described in section 10 ("United States crude, by customs district").
 - **Pipeline gas tonnage** in customs data is often estimated from value. North American flows
   (Canada → US, US → Mexico) are understated about fivefold, so EIA bcm figures are used for
   production and consumption.
@@ -3316,6 +3336,29 @@ already written, so a build on GitHub never drops it.
   the same rule as theirs (the registry entry `eia-intl`), and no new permission is added.
 - **Narrow screens.** In the detail panel of a small screen the LPG and Other columns are hidden; the Total cell's title lists every figure of the row,
   and the CSV holds them all.
+
+### United States crude, by customs district
+
+The row of the United States in the exports table of the Crude oil page carries a note on where the crude leaves, from the U.S. Census Bureau's export detail
+file (registry entry `census-exports`, which names the file and its year). `pipeline/trade/us_crude_districts.py` reads it by hand, once for each December
+release (`docs/UPDATING.md`), and writes `pipeline/cache/us_crude_districts.json`; `build_commodities.py` reads that cache and nothing else, so that a build needs
+no file of the Bureau, and a missing or unreadable cache leaves the row as it is.
+
+- **A district is not a port.** The file's unit is the customs district (Houston-Galveston, Port Arthur, New Orleans and the others, with the names of the file's own list),
+  not a port. The Bureau's port file has codes whose names are on no page read, and no page read says whether the port of Corpus Christi lies inside the
+  Houston-Galveston district. The atlas loads United States crude at Corpus Christi in its lanes, a choice of its own that these shares neither confirm nor contradict, and
+  the note says so. The split of the lanes between ports waits for the names of the port codes; no lane, flow, total or rank changes.
+- **The unit is the barrel.** The quantity of the file is "quantity 1" of the Schedule B codes that start 2709 (crude petroleum), in barrels (the reader checks the unit of
+  every such code in the file's concordance and writes nothing if it is not the barrel). The atlas's barrels per tonne is not applied: the note gives shares and the
+  total in million barrels, and no tonnage.
+- **December records only.** A record of December holds in its year-to-date fields the calendar year; a record of another month holds a part of it and is never added.
+  The reader takes the positions of the fields from the layout file that comes with the data (`QTY1_YR`, the year-to-date quantity) and refuses a layout that has no
+  such field or a file whose December records are of two years. It sums every record of the codes, whether the file marks it as a domestic export or as the export of foreign
+  goods, and keeps every district with a positive quantity, largest first.
+- **What the note does not say.** No value in dollars and no shipping weight is read or kept (the cache has neither), so the note is about quantity and says
+  nothing of value or of the share that goes by vessel, and a district on a land border is a district like another. The shares are
+  Atlas calc: an estimate of the atlas's own made from the Bureau's quantities, under its Public-Use Statement, which asks that the Bureau be cited as the source of the
+  original data; no row of the file is printed or offered.
 
 ## 11. Infrastructure layer
 

@@ -459,7 +459,10 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the EIA's own analysis: the atlas
   publishes the EIA's quarterly totals through a passage, not vessel positions, and the totals are not covered by this line either:
   no page read says whether EIA's analysis of those inputs may be redistributed, so no download of them is offered (terms to be
-  confirmed; the pages read, with their quotations, are in the registry entry `eia-steo-security` and in DATA_SOURCES.md).
+  confirmed; the pages read, with their quotations, are in the registry entry `eia-steo-security` and in DATA_SOURCES.md). The country analysis
+  brief of Iran (last updated 10 October 2024) gives EIA's estimates of Iran's crude oil and condensate exports, of their share to China (on tanker tracking
+  data) and of its oil exports in 2024 (from Vortexa data): they are quoted singly, with their date, in a warning of the crude oil page, and no page read says
+  whether such estimates may be redistributed in a table or a file, so the atlas offers none (terms to be confirmed; registry entry `eia-cab`).
   The EIA's daily spot prices (Brent, WTI, Henry Hub and the nine other series of the price drawer) are not covered by this line:
   the EIA's pages give Refinitiv, an LSEG business, as their source, and no page read says whether they may be redistributed. The
   twelve series are published in full in `data/prices/*-d.json`, which the charts read. They are shown with the credit "EIA (source:
@@ -487,10 +490,10 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   a small tracked file (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them)
   and publishes none of the answers as a file. UN Comtrade's licence agreement and the United Nations' general terms of use, read on 3 December 2026, permit no publication; the
   atlas relies on the policy page named here, and the full statement is in the registry entry `comtrade-monthly` and in the entry below.
-- **US Census Bureau** (the LPG page): the USA Trade Online export detail file (EXDB, December 2024), for the quantity and the vessel shipping weight of LPG
-  exports to Mexico, Canada and three Asian buyers. The Census Bureau's Public-Use Statement (https://www.census.gov/about/policies/citation.html, page last revised
+- **US Census Bureau** (the LPG page, the Crude oil page and the United States country page): the USA Trade Online export detail file (EXDB, December 2024), for the quantity and the vessel shipping weight of LPG
+  exports to Mexico, Canada and three Asian buyers, and, for crude petroleum (HS 2709), the quantity in barrels by customs district in 2024. The Census Bureau's Public-Use Statement (https://www.census.gov/about/policies/citation.html, page last revised
   24 February 2026) says that "Data users who create their own estimates using data from disseminated tables and other data should cite the Census Bureau as the source of the
-  original data only." The site publishes no row of the file and offers none for download: it prints an estimate of its own made from the data, citing the Census Bureau as the source of the original data, and a few totals of the file by product and country (quantity, weight by vessel), each credited to the Census Bureau, and the repository keeps a small cache of those totals; the pages
+  original data only." The site publishes no row of the file and offers none for download: it prints an estimate of its own made from the data, citing the Census Bureau as the source of the original data, and a few totals of the file by product, country and customs district (for LPG the quantity and the weight by vessel; for crude petroleum the quantity in barrels, in all and by district, of which the Crude oil page and the United States country page print the shares of the three largest districts and the total), each credited to the Census Bureau, and the repository keeps a small cache of those totals; the pages
   read state no copyright and no public domain. The figures derived from it are the atlas's and are not endorsed or certified by the Census Bureau. EIA's exports by destination (propane and butanes, public domain) give the volumes of the years before.
 - **US Census Bureau, monthly export files** (USA Trade Online, EXDB, one ZIP for each month): the domestic exports of the United States (goods of
   foreign origin that leave again are left out) by country of destination, in net mass (the codes whose unit is the kilogram or the tonne), summed by

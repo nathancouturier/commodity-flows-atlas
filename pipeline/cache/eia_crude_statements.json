@@ -1,0 +1,51 @@
+{
+ "read": "2026-12-02",
+ "iran": {
+  "page": "EIA, Country Analysis Brief: Iran",
+  "url": "https://www.eia.gov/international/analysis/country/IRN",
+  "lastUpdated": "2024-10-10",
+  "exports": {
+   "v": 1.4,
+   "approx": "nearly",
+   "u": "million b/d",
+   "y": 2023,
+   "what": "crude oil and condensate exports",
+   "quote": "After Iran’s crude oil and condensate exports reached a low of 0.4 million b/d in 2020 due to the United States’ reimposition of sanctions in November 2018 and the decline in demand because of the COVID-19 pandemic, exports recovered to nearly 1.4 million b/d by 2023 (Figure 8)."
+  },
+  "tracked": {
+   "v": 1.5,
+   "u": "million b/d",
+   "y": "the first eight months of 2024",
+   "what": "oil exports",
+   "basis": "Vortexa",
+   "quote": "Estimates based on Vortexa show that Iran’s oil exports continued to increase and averaged 1.5 million b/d in the first eight months of 2024."
+  },
+  "china": {
+   "v": 90,
+   "approx": "nearly",
+   "u": "%",
+   "y": 2023,
+   "what": "of Iran's crude oil and condensate exports, on tanker tracking data",
+   "quote": "Based on tanker tracking data, China took nearly 90% of Iran’s crude oil and condensate exports in 2023 (Figure 5), up from 25% in 2017, the year before sanctions were re-imposed."
+  }
+ },
+ "malaysia": {
+  "page": "EIA, Today in Energy: China's crude oil imports decreased from a record as refinery activity slowed",
+  "url": "https://www.eia.gov/todayinenergy/detail.php?id=64544",
+  "date": "2025-02-11",
+  "dataSource": "China General Administration of Customs, Bloomberg L.P.",
+  "imports": {
+   "v": 1.4,
+   "u": "million b/d",
+   "y": 2024,
+   "of": "China, from Malaysia",
+   "quote": "Imports from Malaysia increased significantly last year to 1.4 million b/d, which is more than Malaysia’s domestic crude oil production of around 0.6 million b/d."
+  },
+  "production": {
+   "v": 0.6,
+   "approx": "around",
+   "u": "million b/d"
+  },
+  "cause": "The large difference stems from crude oil cargoes that were initially shipped from Iran but were then relabeled or transferred to avoid sanctions."
+ }
+}

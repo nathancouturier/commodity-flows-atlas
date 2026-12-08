@@ -1512,7 +1512,8 @@
    },
    {
     "c": "USA",
-    "v": 202.01
+    "v": 202.01,
+    "n": "Census Bureau export file, 2024, crude petroleum (HS 2709), quantity in barrels by customs district: Houston-Galveston, TX 85.7% of 1,497 million barrels, Port Arthur, TX 5.6%, New Orleans, LA 5.6%. A district is the unit of the file; it gives no port. The atlas loads United States crude at Corpus Christi, a choice of its own that these figures neither confirm nor contradict. The shares are Atlas calc from the quantities of the file."
    },
    {
     "c": "ARE",
@@ -1546,7 +1547,7 @@
    {
     "c": "MYS",
     "v": 54.247,
-    "n": "Crude oil exports of Malaysia in customs data (54.2 Mt in 2024, CEPII BACI) are 227% of its production (23.9 Mt, EIA International Energy Data). Blending, or crude of other origins declared as Malaysian after ship-to-ship transfers, is a plausible cause; it is not established here."
+    "n": "Crude oil exports of Malaysia in customs data (54.2 Mt in 2024, CEPII BACI) are 227% of its production (23.9 Mt, EIA International Energy Data). EIA states, of China's imports from Malaysia in 2024 (1.4 million b/d, from China's customs data and Bloomberg) against Malaysian production of around 0.6 million b/d, that \"The large difference stems from crude oil cargoes that were initially shipped from Iran but were then relabeled or transferred to avoid sanctions.\" (EIA, Today in Energy, 11 February 2025)."
    },
    {
     "c": "MEX",
@@ -1903,8 +1904,8 @@
     "v": 0.0016
    }
   ],
-  "n": "CEPII BACI HS92 crude oil (HS 2709), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 1% of world tonnage estimated from value where missing or inconsistent · Iran has no row. Customs data record no crude oil exports from Iran in 2024, against 88.9 Mt in 2018 (CEPII BACI). From 2019 to 2022, 75.4 Mt of them were recorded under \"Other Asia, not elsewhere specified\" and are shown as \"Asia, not specified\". Unrecorded shipments, or cargoes declared under other origins, are a plausible cause; it is not established here.",
-  "caveat": "Iran has no row. Customs data record no crude oil exports from Iran in 2024, against 88.9 Mt in 2018 (CEPII BACI). From 2019 to 2022, 75.4 Mt of them were recorded under \"Other Asia, not elsewhere specified\" and are shown as \"Asia, not specified\". Unrecorded shipments, or cargoes declared under other origins, are a plausible cause; it is not established here.",
+  "n": "CEPII BACI HS92 crude oil (HS 2709), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 1% of world tonnage estimated from value where missing or inconsistent · Iran has no row. Customs data record no crude oil exports from Iran in 2024, against 88.9 Mt in 2018 (CEPII BACI). From 2019 to 2022, 75.4 Mt of them were recorded under \"Other Asia, not elsewhere specified\" and are shown as \"Asia, not specified\". Unrecorded shipments, or cargoes declared under other origins, are a plausible cause; it is not established here. EIA estimates that Iran's crude oil and condensate exports recovered to nearly 1.4 million b/d by 2023, with nearly 90% of them going to China on tanker tracking data, and, from Vortexa data, that its oil exports averaged 1.5 million b/d in the first eight months of 2024 (EIA Country Analysis Brief: Iran, last updated 10 October 2024); customs data record none of this under Iran, and the atlas does not put these figures in the flows.",
+  "caveat": "Iran has no row. Customs data record no crude oil exports from Iran in 2024, against 88.9 Mt in 2018 (CEPII BACI). From 2019 to 2022, 75.4 Mt of them were recorded under \"Other Asia, not elsewhere specified\" and are shown as \"Asia, not specified\". Unrecorded shipments, or cargoes declared under other origins, are a plausible cause; it is not established here. EIA estimates that Iran's crude oil and condensate exports recovered to nearly 1.4 million b/d by 2023, with nearly 90% of them going to China on tanker tracking data, and, from Vortexa data, that its oil exports averaged 1.5 million b/d in the first eight months of 2024 (EIA Country Analysis Brief: Iran, last updated 10 October 2024); customs data record none of this under Iran, and the atlas does not put these figures in the flows.",
   "caveatYears": [
    2024
   ],
@@ -1981,7 +1982,7 @@
    {
     "c": "PAN",
     "v": 26.95,
-    "n": "16% of tonnage estimated from value"
+    "n": "16% of tonnage estimated from value; Customs data record 26.95 Mt of crude oil imports by Panama in 2024 (CEPII BACI), 540 thousand barrels a day at 7.33 barrels per tonne, 3.3 times its total oil demand of 165 thousand barrels a day (EIA, 2025), and 0.0545 Mt of exports; the EIA table of production has no row for it. Crude oil that passes through the country (the Trans-Panama pipeline, which the atlas's port pages say carries crude oil) or is stored there and is declared as imports is a plausible cause; it is not established here."
    },
    {
     "c": "POL",
@@ -2577,9 +2578,9 @@
   "Oil demand is EIA petroleum and other liquids consumption: all liquids, not crude alone. The same table is shown under refined products.",
   "The EIA international data the atlas uses have no proved-reserves series; the reserves table is Wikipedia's list of OPEC's figures (the source line links the revision read).",
   "Crude oil (HS 2709): the tables hold 2,264 Mt, 95% of the 2,388 Mt that the customs file records for these codes in 2024 (gross weight). The difference: 0.00918 Mt are pairs under the threshold of the extract (1,000 t and USD 1 million; 795 of the 1,267 pairs of the file are kept); 124 Mt are taken out by the cleaning rules (tonnage re-estimated from value, or flows left out); most of it is one row, United Arab Emirates to Thailand: 152 Mt reported for USD 14,749 million, 24.5 Mt after the rule.",
-  "Customs data record no crude oil exports from Iran in 2024, against 88.9 Mt in 2018 (CEPII BACI). From 2019 to 2022, 75.4 Mt of them were recorded under \"Other Asia, not elsewhere specified\" and are shown as \"Asia, not specified\". Unrecorded shipments, or cargoes declared under other origins, are a plausible cause; it is not established here.",
+  "Customs data record no crude oil exports from Iran in 2024, against 88.9 Mt in 2018 (CEPII BACI). From 2019 to 2022, 75.4 Mt of them were recorded under \"Other Asia, not elsewhere specified\" and are shown as \"Asia, not specified\". Unrecorded shipments, or cargoes declared under other origins, are a plausible cause; it is not established here. EIA estimates that Iran's crude oil and condensate exports recovered to nearly 1.4 million b/d by 2023, with nearly 90% of them going to China on tanker tracking data, and, from Vortexa data, that its oil exports averaged 1.5 million b/d in the first eight months of 2024 (EIA Country Analysis Brief: Iran, last updated 10 October 2024); customs data record none of this under Iran, and the atlas does not put these figures in the flows.",
   "Customs data record 21.7 Mt of crude oil exports from Venezuela in 2024, against 60.3 Mt in 2018 (CEPII BACI). Unrecorded shipments, or cargoes declared under other origins, are a plausible cause; it is not established here.",
-  "Crude oil exports of Malaysia in customs data (54.2 Mt in 2024, CEPII BACI) are 227% of its production (23.9 Mt, EIA International Energy Data). Blending, or crude of other origins declared as Malaysian after ship-to-ship transfers, is a plausible cause; it is not established here.",
+  "Crude oil exports of Malaysia in customs data (54.2 Mt in 2024, CEPII BACI) are 227% of its production (23.9 Mt, EIA International Energy Data). EIA states, of China's imports from Malaysia in 2024 (1.4 million b/d, from China's customs data and Bloomberg) against Malaysian production of around 0.6 million b/d, that \"The large difference stems from crude oil cargoes that were initially shipped from Iran but were then relabeled or transferred to avoid sanctions.\" (EIA, Today in Energy, 11 February 2025).",
   "Crude oil exports of the United Arab Emirates in customs data (184 Mt in 2024, CEPII BACI) are 100% of its production (183 Mt, EIA International Energy Data). 24.5 Mt of these exports are Atlas estimates from declared value. Crude of other origins loaded or blended in the country and declared as Emirati is a plausible cause; it is not established here.",
   "Crude oil from Mexico to \"Other Asia, not elsewhere specified\" (BACI code S19), shown here as Taiwan: 2.78 Mt in 2018, 13.1 Mt in 2019, 12.7 Mt in 2020, 15.2 Mt in 2021, 9.99 Mt in 2022, 8.43 Mt in 2023, 7.88 Mt in 2024 (CEPII BACI). No source read for the atlas confirms the destination.",
   "No crude oil from Russia to Turkey is recorded in customs data for 2022 to 2024 (4.2 Mt in 2021, CEPII BACI). Incomplete declarations by both sides may be the cause; it is not established here.",

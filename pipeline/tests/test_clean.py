@@ -5,6 +5,7 @@ Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_*.py"
 The lane and commodity-file forms of D04, D08, D09, D12 and D14 belong to later packages (E5, E6).
 Checks that read raw/ are skipped when the file they need is absent.
 """
+import json
 import os
 import sys
 import tempfile
@@ -23,6 +24,23 @@ import clean as C  # noqa: E402
 RAW = os.path.join(ROOT, "raw")
 HAS_PSD = os.path.exists(os.path.join(RAW, "usda", "psd_csv", "psd_alldata.csv"))
 HAS_EIA = os.path.exists(os.path.join(RAW, "eia", "INTL.txt"))
+STATEMENTS = os.path.join(ROOT, "pipeline", "cache", "eia_crude_statements.json")
+
+
+def stated_cause():
+    """The cause sentence (no closing full stop) that the statements file gives for Malaysia, or None while the file is missing or has none."""
+    try:
+        with open(STATEMENTS, encoding="utf-8") as f:
+            return json.load(f)["malaysia"]["cause"].rstrip(".")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def allowed_cause_wording(sentence, cause):
+    """True for a sentence that words a cause as a hypothesis ("plausible", "may"), or that holds the cause sentence a cited source states and names that source (EIA)."""
+    s = sentence.lower()
+    return "plausible" in s or "may" in s or (cause is not None and cause.lower() in s and "eia" in s)
+
 
 _raw = None
 _frames = {}
@@ -476,7 +494,15 @@ class CaveatTests(unittest.TestCase):
         text = self.active()[cid]["text"]
         self.assertIn("54.2 Mt", text)
         self.assertIn("23.9 Mt", text)
-        self.assertIn("plausible", text)
+        # the cause is the one that a cited source states (the statements file), not a hypothesis of the atlas
+        cause = stated_cause()
+        if cause is None:
+            self.skipTest("pipeline/cache/eia_crude_statements.json absent or without a cause")
+        self.assertIn(cause, text)
+        self.assertIn("EIA states", text)
+        self.assertNotIn("Blending", text)
+        self.assertNotIn("ship-to-ship transfers,", text)
+        self.assertNotIn("plausible", text)
 
     def test_registry_entries(self):
         a = self.active()
@@ -491,12 +517,24 @@ class CaveatTests(unittest.TestCase):
         self.assertIsNone(caveats.lookup(a, "crude-oil", "NOR", "GBR"))
 
     def test_V06_causes_worded_as_hypotheses(self):
+        cause = stated_cause()
         for cid, e in self.active().items():
             for sentence in e["text"].split(". "):
                 s = sentence.lower()
                 if any(p in s for p in ("relabel", "declared under other origins", "ship-to-ship", "re-export")):
-                    self.assertTrue("plausible" in s or "may" in s, (cid, sentence))
+                    self.assertTrue(allowed_cause_wording(sentence, cause), (cid, sentence))
             self.assertTrue(e["kind"] and e["text"], cid)
+
+    def test_V06_the_exemption_is_the_stated_cause_and_its_source_only(self):
+        cause = stated_cause()
+        if cause is None:
+            self.skipTest("pipeline/cache/eia_crude_statements.json absent or without a cause")
+        self.assertTrue(allowed_cause_wording(f"EIA states, of China's imports, that \"{cause}.\" (EIA, Today in Energy, a date)", cause))
+        # a quoted sentence of "EIA states" that is not the cause of the file, a cause without its source, and a loose cause are all refused
+        self.assertFalse(allowed_cause_wording("Cargoes relabeled in the country, EIA states \"x\"", cause))
+        self.assertFalse(allowed_cause_wording(f"{cause}.", cause))
+        self.assertFalse(allowed_cause_wording("Cargoes relabeled in the country are declared under other origins", cause))
+        self.assertFalse(allowed_cause_wording(f"EIA states \"{cause}\"", None))
 
     def test_no_number_typed_in_the_registry(self):
         import re
