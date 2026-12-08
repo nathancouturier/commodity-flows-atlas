@@ -408,6 +408,13 @@ USGS_EXTRA = [  # USGS tables of the file that the page's own tables do not hold
     {"page": "ferro-alloys", "key": "ferro-silicon-production", "title": "Ferrosilicon producers — kt, as published by USGS",
      "commodity": "Silicon", "detail": "Ferrosilicon", "u": "kt", "factor": 1.0, "label": "ferrosilicon production",
      "rkind": "production", "basis": "silicon content"},  # the file's own words: "Data in thousand metric tons, silicon content, unless otherwise specified"
+    # the two tables that the production table of the platinum-group page adds up (the file is in kilograms, the tables in tonnes); the page reads these keys
+    {"page": "pgm", "key": "platinum-production", "title": "Platinum mine production — t of platinum, as published by USGS",
+     "commodity": "Platinum", "detail": "Mine production: Platinum", "u": "t", "factor": 1e-3, "label": "platinum mine production (kg converted to t)",
+     "rkind": "production", "basis": "platinum content"},
+    {"page": "pgm", "key": "palladium-production", "title": "Palladium mine production — t of palladium, as published by USGS",
+     "commodity": "Palladium", "detail": "Mine production: Palladium", "u": "t", "factor": 1e-3, "label": "palladium mine production (kg converted to t)",
+     "rkind": "production", "basis": "palladium content"},
 ]
 
 

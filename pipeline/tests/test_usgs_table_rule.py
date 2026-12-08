@@ -30,13 +30,11 @@ ABS_TOL = 0.05    # of the unit
 SECTIONS = ("production", "refinery", "reserves")
 
 # Tables that are not a USGS world total of one statistic, listed by (page, key) with the reason. The rule's checks of `worldPublished`
-# and `hidden` still apply to them; only the comparison of the world total with the lines is not made.
-EXCEPTIONS = {
-    # The platinum-group production table adds platinum and palladium, whose two world totals USGS publishes rounded: its `worldPublished`
-    # is the sum of those two published totals, not a USGS world total of this table, and it has no line "Other countries" yet.
-    # The exception goes when the table is given an `other` (the test below then fails, to say so).
-    ("pgm", "production"): "world is the sum of two published totals",
-}
+# and `hidden` still apply to them; only the comparison of the world total with the lines is not made. None is listed today.
+# (The platinum-group production table adds platinum and palladium, whose two world totals USGS publishes rounded: its `worldPublished`
+# is the sum of those two published totals, not a USGS world total of this table. It has the line "Other countries", the sum of the two
+# lines of that name, so it falls under the first branch like every other table.)
+EXCEPTIONS = {}
 
 
 def metals_pages():
@@ -181,9 +179,16 @@ class Mutations(unittest.TestCase):
         t["rows"][0]["v"] += t["world"]
         self.assertTrue(violations(t))
 
-    def test_the_exception_table_is_caught_without_its_listing(self):
-        # the platinum-group production table has countries and no 'Other countries' line: without its listing it is read by the first
-        # two branches too, and a world total far from its lines would be caught
+    def test_the_platinum_group_production_table_falls_under_the_first_branch(self):
+        # the table adds two USGS tables and keeps their two 'Other countries' lines as one: it is read like every other table with `other`
+        t = self.table("pgm", "production")
+        self.assertIsNotNone(t.get("other"))
+        self.assertEqual(violations(t), [])
+        self.assertNotIn(("pgm", "production"), EXCEPTIONS)
+        # mutation: the table without its `other` (the reason of the exception that was listed) is caught: its countries are far from its world total
+        del t["other"]
+        self.assertTrue(violations(t))
+        # mutation: a world total far from its lines is caught
         t = self.table("pgm", "production")
         t["world"] = sum(r["v"] for r in t["rows"]) * 0.9
         self.assertTrue(violations(t))

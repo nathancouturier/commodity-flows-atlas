@@ -595,7 +595,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 29
  },

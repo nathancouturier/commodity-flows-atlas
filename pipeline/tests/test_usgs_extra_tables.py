@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -25,6 +26,7 @@ for sub in ("freight", "trade", "geo", "commodities"):
         sys.path.insert(0, p)
 
 import build_commodities as B  # noqa: E402
+import history as H  # noqa: E402
 import metals as M  # noqa: E402
 
 COMMOD = os.path.join(ROOT, "data", "commodities")
@@ -230,11 +232,11 @@ class FewTablesAreNeverLeftHalfWritten(unittest.TestCase):
         return us
 
     def test_a_statistic_that_is_gone_is_a_warning_and_the_build_goes_on(self):
-        docs = {"aluminium": {"extra": []}, "ferro-alloys": {"extra": []}}
+        docs = {e["page"]: {"extra": []} for e in M.USGS_EXTRA}
         warned = []
         with mock.patch.object(B, "warn", side_effect=warned.append):
             M.usgs_extra_tables(B, docs, self.raising_us())  # mutation: without the `try`, the SystemExit leaves here
-        self.assertEqual(docs, {"aluminium": {"extra": []}, "ferro-alloys": {"extra": []}})
+        self.assertEqual(docs, {e["page"]: {"extra": []} for e in M.USGS_EXTRA})
         self.assertEqual(len(warned), len(M.USGS_EXTRA))
         for e, w in zip(M.USGS_EXTRA, warned):
             self.assertIn(f"{e['page']}/{e['key']}", w)
@@ -389,6 +391,248 @@ class TablesFollowTheYearOfTheEdition(unittest.TestCase):
             vals, other, _ = usgs_lines(self.f, "Aluminum", "Yearend capacity", year)
             self.assertEqual(compare(t, vals, other), {})
             self.assertEqual(extra(docs["ferro-alloys"], "ferro-silicon-production")["y"], int(year))
+
+
+def platinum_group_sum(pt, pd_):
+    """{iso: [value per year]} of two series by year added country by country: the production series that platinum plus palladium must give."""
+    out = {}
+    for c in set(pt["c"]) | set(pd_["c"]):
+        out[c] = [(a or 0) + (b or 0) for a, b in zip(pt["c"].get(c, [None] * len(pt["years"])), pd_["c"].get(c, [None] * len(pd_["years"])))]
+    return out
+
+
+def sum_differences(series, want, delta=0.01):
+    """The countries and years at which the series is not the wanted sum, within the rounding of the table (a figure above 1 keeps three decimals)."""
+    return {(c, i): (series["c"].get(c, [None] * len(series["years"]))[i], v) for c, vs in want.items() for i, v in enumerate(vs)
+            if abs((series["c"].get(c, [None] * len(series["years"]))[i] or 0) - v) > delta}
+
+
+@unittest.skipUnless(HAS_PAGES and os.path.exists(os.path.join(COMMOD, "history", "pgm.json")), "data/commodities/history/pgm.json is absent")
+class PlatinumGroupProduction(unittest.TestCase):
+    """The platinum-group page: its production table is platinum plus palladium, shown with the two tables it adds up and with two years."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pgm = page("pgm")
+        cls.pt, cls.pd = extra(cls.pgm, "platinum-production"), extra(cls.pgm, "palladium-production")
+        cls.prod = cls.pgm["production"]
+        cls.h = history("pgm")
+
+    def test_the_two_tables_have_the_keys_titles_and_words_that_other_blocks_read(self):
+        keys = [x["key"] for x in self.pgm["extra"]]
+        self.assertEqual(keys, ["platinum-production", "palladium-production"])
+        self.assertEqual([x["title"] for x in self.pgm["extra"]],
+                         ["Platinum mine production — t of platinum, as published by USGS", "Palladium mine production — t of palladium, as published by USGS"])
+        for t, what in ((self.pt, "platinum"), (self.pd, "palladium")):
+            self.assertEqual((t["s"], t["u"], t["y"]), ("usgs-mcs", "t", self.prod["y"]))
+            self.assertIn("kg converted to t", t["n"])
+            self.assertEqual(t["basis"], f"{what} content")
+            self.assertIsNotNone(t.get("other"))
+        entries = {e["key"]: e for e in M.USGS_EXTRA if e["page"] == "pgm"}
+        self.assertEqual(set(entries), set(keys))
+        for key, com in (("platinum-production", "Platinum"), ("palladium-production", "Palladium")):
+            e = entries[key]
+            self.assertEqual((e["commodity"], e["detail"], e["u"], e["factor"], e["rkind"]), (com, f"Mine production: {com}", "t", 1e-3, "production"))
+
+    def test_the_production_table_has_the_other_line_the_hidden_rule_and_the_flags_of_every_usgs_table(self):
+        p = self.prod
+        self.assertAlmostEqual(p["other"], self.pt["other"] + self.pd["other"], places=6)  # the two lines of that name, added
+        self.assertAlmostEqual(p["world"], sum(r["v"] for r in p["rows"]) + p["other"], delta=0.0005 * p["world"] + 0.05)
+        self.assertTrue(p["n"].startswith("USGS MCS"))
+        self.assertIn("world = sum of the USGS rounded world totals for platinum and palladium", p["n"])
+        self.assertIn("excludes rhodium, ruthenium, iridium and osmium", p["n"])
+        # the published total is the sum of the two published totals, and it is kept apart from the sum that the shares rest on
+        published = sum(t.get("worldPublished", t["world"]) for t in (self.pt, self.pd))
+        self.assertAlmostEqual(p.get("worldPublished", p["world"]), published, places=6)
+        if "hidden" in p:
+            self.assertEqual(p["hidden"]["k"], len(p["rows"]) - p["hidden"]["from"])
+
+    def test_every_country_row_is_the_sum_of_the_two_tables(self):
+        a, b = {r["c"]: r["v"] for r in self.pt["rows"]}, {r["c"]: r["v"] for r in self.pd["rows"]}
+        got = {r["c"]: r["v"] for r in self.prod["rows"]}
+        self.assertEqual(set(got), set(a) | set(b))
+        for c, v in got.items():
+            self.assertAlmostEqual(v, a.get(c, 0) + b.get(c, 0), delta=0.01, msg=c)
+
+    def test_the_series_has_two_years_and_ends_on_the_table_of_the_page(self):
+        for key, t in (("production", self.prod), ("platinum-production", self.pt), ("palladium-production", self.pd)):
+            h = self.h[key]
+            self.assertEqual(len(h["years"]), 2, key)
+            self.assertEqual(h["years"][-1], t["y"], key)  # the validator's rule: the series ends on the table of the page
+            self.assertEqual(h["years"][0], t["y"] - 1, key)
+            self.assertEqual(H.check(t, h), [], key)
+
+    def test_mutation_a_series_that_ends_on_the_other_year_is_caught(self):
+        h = copy.deepcopy(self.h["production"])
+        h["years"].reverse()  # the builder returning the other year for the latest one
+        h["c"] = {c: list(reversed(v)) for c, v in h["c"].items()}
+        h["world"].reverse()
+        self.assertNotEqual(h["years"][-1], self.prod["y"])
+        self.assertTrue(H.check(self.prod, h))
+
+    def test_the_production_series_is_platinum_plus_palladium_year_by_year(self):
+        want = platinum_group_sum(self.h["platinum-production"], self.h["palladium-production"])
+        self.assertTrue(want)
+        self.assertEqual(sum_differences(self.h["production"], want), {})
+        # the line "Other countries" of each year is the sum of the two lines of each year
+        for i in range(2):
+            self.assertAlmostEqual(self.h["production"]["other"][i], self.h["platinum-production"]["other"][i] + self.h["palladium-production"]["other"][i], places=6)
+
+    def test_mutation_the_series_without_palladium_is_caught(self):
+        want = platinum_group_sum(self.h["platinum-production"], {"years": self.h["palladium-production"]["years"], "c": {}})  # palladium dropped from the sum
+        self.assertTrue(sum_differences(self.h["production"], want))
+
+    def test_mutation_without_its_other_line_the_production_table_is_far_from_its_world_total(self):
+        p = copy.deepcopy(self.prod)
+        del p["other"]
+        self.assertGreater(abs(p["world"] - sum(r["v"] for r in p["rows"])), 0.0005 * p["world"] + 0.05)
+
+    def test_the_index_says_the_page_has_a_history(self):
+        with open(os.path.join(COMMOD, "index.json"), encoding="utf-8") as f:
+            e = next(x for x in json.load(f) if x["id"] == "pgm")
+        self.assertIn("history", e["has"])
+        self.assertIn("production", e["has"])
+
+
+@unittest.skipUnless(HAS_USGS and HAS_PAGES and os.path.exists(os.path.join(COMMOD, "history", "pgm.json")), "raw/usgs is not on disk")
+class PlatinumGroupTablesAreTheFilesLines(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.f = usgs_frame()
+        cls.pgm, cls.h = page("pgm"), history("pgm")
+        cls.entries = {e["key"]: e for e in M.USGS_EXTRA if e["page"] == "pgm"}
+
+    def lines(self, key, year):
+        """{iso: value in the table's unit}, other of one of the two statistics for one year, read from the file as the entry converts it."""
+        e = self.entries[key]
+        vals, other, _ = usgs_lines(self.f, e["commodity"], e["detail"], year)
+        return {c: B.rnd(v * e["factor"]) for c, v in vals.items()}, (B.rnd(other * e["factor"]) if other is not None else None)
+
+    def test_the_two_tables_equal_the_lines_of_the_file_for_their_year(self):
+        for key in self.entries:
+            t = extra(self.pgm, key)
+            vals, other = self.lines(key, t["y"])
+            self.assertTrue(vals, key)
+            self.assertEqual(compare(t, vals, other), {}, key)
+
+    def test_mutation_two_swapped_countries_are_caught(self):
+        t = copy.deepcopy(extra(self.pgm, "platinum-production"))
+        vals, other = self.lines("platinum-production", t["y"])
+        a, b = next((x, y) for x in t["rows"] for y in t["rows"] if x["v"] != y["v"])
+        a["v"], b["v"] = b["v"], a["v"]
+        self.assertEqual(set(compare(t, vals, other)), {a["c"], b["c"]})
+
+    def test_the_column_of_each_year_is_platinum_plus_palladium_of_the_file_country_by_country(self):
+        y = self.pgm["production"]["y"]
+        for i, year in enumerate((y - 1, y)):
+            pv, po = self.lines("platinum-production", year)
+            dv, do = self.lines("palladium-production", year)
+            want = {c: pv.get(c, 0) + dv.get(c, 0) for c in set(pv) | set(dv)}
+            got = {c: v[i] for c, v in self.h["production"]["c"].items() if v[i] is not None}
+            self.assertEqual(set(got), set(want), year)
+            for c, v in want.items():
+                self.assertAlmostEqual(got[c], v, delta=0.01, msg=f"{c} {year}")
+            self.assertAlmostEqual(self.h["production"]["other"][i], po + do, places=6, msg=year)
+
+    def test_mutation_the_latest_column_used_for_the_earlier_year_is_caught(self):
+        y = self.pgm["production"]["y"]
+        pv, _ = self.lines("platinum-production", y)  # the table's own year
+        dv, _ = self.lines("palladium-production", y)
+        want = {c: pv.get(c, 0) + dv.get(c, 0) for c in set(pv) | set(dv)}
+        earlier = {c: v[0] for c, v in self.h["production"]["c"].items() if v[0] is not None}
+        self.assertTrue([c for c in want if abs(earlier.get(c, 0) - want[c]) > 0.01])
+
+
+class FakeUsgs:
+    """What `Usgs.table` gives for the two platinum-group statistics: no file is read, so the proofs of the builder run without `raw/`."""
+
+    PT = {"rows": [("ZAF", 100.0), ("RUS", 20.0)], "world": 125.0, "other": 3.0, "est": {"RUS"}}
+    PD = {"rows": [("RUS", 80.0), ("ZAF", 50.0)], "world": 140.0, "other": 2.0, "est": {"ZAF"}}
+
+    def __init__(self, failing=()):
+        self.asked, self.failing = [], set(failing)
+
+    def table(self, commodity, detail, year=None, factor=1.0):
+        self.asked.append((detail, None if year is None else str(year)))
+        if year is not None and str(year) in self.failing:
+            raise SystemExit(f"USGS: no rows for {commodity} / {detail} / {year}")
+        if detail == "PGM reserves":
+            return {"rows": [("ZAF", 90.0)], "world": 100.0, "wnote": None, "missing": [], "other": 5.0, "estimated": False, "est_isos": set(), "other_est": False}
+        s = self.PT if detail.endswith("Platinum") else self.PD
+        return {"rows": list(s["rows"]), "world": s["world"], "wnote": None, "missing": [], "other": s["other"], "estimated": True,
+                "est_isos": set(s["est"]), "other_est": detail.endswith("Platinum")}
+
+
+def build_pgm_page(us):
+    """The page document as `_pgm` leaves it for a given `us`; the trade and fine-metal parts are replaced by stubs (they read `raw/`)."""
+    d, notes, disc = {}, [], []
+
+    def add_baci_trade(doc, cid, nn, dd):
+        doc["exports"] = {"rows": []}
+        return "group"
+    with mock.patch.object(B, "_fine_metal", return_value=False), mock.patch.object(B, "_prec_disc", return_value={}):
+        B._pgm(d, us, None, notes, lambda *a, **k: None, lambda *a, **k: None, add_baci_trade, disc, "pgm")
+    return d
+
+
+class PlatinumGroupBuilder(unittest.TestCase):
+    """`_pgm` on a stand-in for the file: the fields, the two years, the year that is skipped, and the year that moves."""
+
+    def test_the_production_table_has_the_fields_of_a_usgs_table_with_other_and_the_two_estimate_marks(self):
+        t = build_pgm_page(FakeUsgs())["production"]
+        self.assertEqual(t["other"], 5.0)  # 3 + 2
+        self.assertEqual(t["rows"][0]["c"], "ZAF")
+        self.assertEqual([r["v"] for r in t["rows"]], [150.0, 100.0])
+        self.assertEqual(t["world"], 255.0)  # the countries and the two lines: the lines are the whole
+        self.assertEqual(t["worldPublished"], 265.0)  # 125 + 140, the two published totals
+        self.assertIn("shares are computed on the sum", t["n"])
+        self.assertEqual(t["_srcest"], {"RUS", "ZAF"})  # the union of the two tables'
+        self.assertTrue(t["_otherest"])
+        self.assertEqual(sorted(t["_hist"][0]), [int(B.USGS_YEAR) - 1, int(B.USGS_YEAR)])
+        self.assertEqual(sorted(t["_yl"]), [int(B.USGS_YEAR) - 1, int(B.USGS_YEAR)])
+        self.assertEqual(t["y"], int(B.USGS_YEAR))
+        self.assertEqual(H.check(t, H.series(t)), [])  # the series ends on the table
+
+    def test_the_reserves_table_and_the_rest_of_the_page_are_as_before(self):
+        d = build_pgm_page(FakeUsgs())
+        self.assertEqual(d["reserves"]["rows"][0]["c"], "ZAF")
+        self.assertNotIn("_hist", d["reserves"])  # the reserves table is built as it was: no series by year
+
+    def test_a_year_whose_rows_are_absent_leaves_one_year_a_warning_and_no_history_file(self):
+        earlier = str(int(B.USGS_YEAR) - 1)
+        us = FakeUsgs(failing={earlier})  # mutation: without the `warn` and the skip, the SystemExit stops the build or the series
+        warned = []
+        with mock.patch.object(B, "warn", side_effect=warned.append):
+            d = build_pgm_page(us)
+            self.assertEqual(d["production"]["y"], int(B.USGS_YEAR))  # the page still has its one-year table
+            self.assertIsNone(H.series(d["production"]))  # a series below two years is None
+            with tempfile.TemporaryDirectory() as tmp:
+                lines, mism = H.write_all({"pgm": {"production": d["production"]}}, tmp)
+                self.assertEqual(os.listdir(tmp), [])  # and no file of history
+                self.assertEqual(mism, [])
+        self.assertTrue([w for w in warned if "pgm" in w and earlier in w], warned)
+
+    def test_a_missing_year_of_the_page_itself_still_stops_the_build(self):
+        # the page's own year is not optional: as before, a file without it is not built
+        with self.assertRaises(SystemExit):
+            build_pgm_page(FakeUsgs(failing={B.USGS_YEAR}))
+
+    def test_a_moved_usgs_year_moves_both_years(self):
+        moved = str(int(B.USGS_YEAR) + 3)
+        us = FakeUsgs()
+        with mock.patch.object(B, "USGS_YEAR", moved):
+            d = build_pgm_page(us)
+            h = H.series(d["production"])
+        self.assertEqual(d["production"]["y"], int(moved))
+        self.assertEqual(h["years"], [int(moved) - 1, int(moved)])
+        asked = {y for det, y in us.asked if det.startswith("Mine production") and y}
+        self.assertEqual(asked, {moved, str(int(moved) - 1)})
+
+    def test_no_year_is_typed_in_the_page_builder(self):
+        with open(os.path.join(ROOT, "pipeline", "commodities", "build_commodities.py"), encoding="utf-8") as f:
+            src = f.read()
+        body =src[src.index("def _pgm("):src.index("# ====================================================================== sources, QA")]
+        self.assertFalse(re.search(r"\b(19|20)\d\d\b", body))
 
 
 if __name__ == "__main__":

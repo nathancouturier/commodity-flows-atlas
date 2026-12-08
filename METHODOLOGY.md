@@ -2972,8 +2972,23 @@ source; where the atlas converts a figure or estimates it, the figure says so.
     column of the customs year would be a change of method.
   - **Smelter capacity** of primary aluminium (USGS "Yearend capacity", the aluminium page, a table of its own beside the smelter production
     table) is the USGS table as published: year-end capacity by country, for the year of the edition and the one before, so that it appears in the
-    fold of the two USGS years. USGS marks the later year as its estimate, and the table's note says so. It is not an output rate: no ratio of
-    output to capacity is stored.
+    fold of the two USGS years. USGS marks the later year as its estimate, and the table's note says so. No ratio of output to capacity is stored in
+    a file. The fold "Output against capacity" of the page (`web/src/lib/capacityUse.ts`) divides the page's production table by this table, country
+    by country, in the browser, and only when the two tables are of the same year and in the same unit: it is the arithmetic of two USGS figures, not
+    an estimate by the atlas, and it is "output against year-end capacity, estimates": the output is a USGS estimate and the capacity is a year-end
+    figure, so a ratio can exceed 100% and is not a measure of use during the year. A country that is in one table only is not a row; the world line
+    is the ratio of the two world totals, which include the lines USGS calls "Other countries", not shown in the fold (the sums of the lines of
+    each table, the sums the shares rest on); a ratio is printed as a whole percent.
+  - **Platinum and palladium production** (the platinum-group metals page) are two USGS tables as published, "Mine production: Platinum" and "Mine
+    production: Palladium", by country: the file is in kilograms and the tables are in tonnes ("kg converted to t"), each with its line "Other
+    countries" and each with the two years of the file in the fold of the two USGS years. The page's production table is their sum, country by
+    country, with the fields of every other USGS table: its line "Other countries" is the sum of the two lines of that name, its world total is the
+    sum of the two published rounded world totals, replaced by the sum of the lines when the lines add up to more than that, or to less by more than
+    a rounding margin (the shares rest on it), and `worldPublished` is **the sum of the two published rounded world totals** (not a USGS world total of
+    this table). Its series by year has the year of the edition and the year before it, the later one being the table the page shows; the year before
+    the edition's own year, when its rows are absent from the file, is left out of the series with a warning and the build goes on; the edition's own
+    year is the page's table, and a file without it stops the build. The tables hold no rhodium, ruthenium,
+    iridium or osmium: USGS gives none of them by country.
   - **Ferrosilicon production** (the ferro-alloys page) is the USGS table as published, in thousand metric tons of silicon content, the file's own words for
     the chapter. **USGS's world total excludes the production of the United States** (the file withholds it, "W"), and the note says both,
     in USGS's words ("Excludes U.S. production") and by naming the United States among the countries not given as a number.
@@ -2990,8 +3005,9 @@ source; where the atlas converts a figure or estimates it, the figure says so.
     total is the sum of the countries and that line within the rounding of USGS's figures (0.05% of it and 0.05 of the unit); **(2)** without it, the
     world total is the sum of the countries (the published total, when it differs, is `worldPublished`), or the countries add up to no more than
     the world total plus 0.05%, the difference being what the source does not list by country; **(3)** the countries that USGS names beyond the
-    rows drawn are counted in `hidden`, with their number and their sum. `worldPublished`, where present, always differs from `world`. A table
-    that is the sum of two published totals (the production of the platinum-group metals page) is listed as an exception in the test.
+    rows drawn are counted in `hidden`, with their number and their sum. `worldPublished`, where present, always differs from `world`. The
+    production table of the platinum-group metals page, which adds two USGS tables, follows the first branch like the others: its `worldPublished`
+    is the sum of two published totals, not a USGS world total of that table.
   - **Importer in transit** (`transit_notes` in `metals.py`). The hub rule above needs the country in the export table too, so
     it never fired for Mozambique, which customs data record as the second importer of chromium ore and of ferro-chromium (South African ore and alloy,
     received overland) with no production and no material export. A row of an import table gets a note when the country has at least 10% of the

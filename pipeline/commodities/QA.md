@@ -987,7 +987,7 @@ Not restricted by any strait for want of a sourced draught: aframax, container, 
 
 ## Series by country and year (data/commodities/history)
 
-50 files, 3.22 MB in all.
+51 files, 3.22 MB in all.
 
 - aluminium (production 2024-2025, exports 2005-2024, imports 2005-2024, capacity 2024-2025)
 - barley (production 2005-2026, consumption 2005-2026, exports 2005-2026, imports 2005-2026, stocks 2005-2026)
@@ -1016,6 +1016,7 @@ Not restricted by any strait for want of a sourced draught: aframax, container, 
 - nickel (production 2024-2025, exports 2005-2024, imports 2005-2024, int-exports 2005-2024, int-imports 2005-2024, ferro-exports 2005-2024, ferro-imports 2005-2024)
 - npk (exports 2005-2024, imports 2005-2024, two-nutrient-exports 2005-2024, two-nutrient-imports 2005-2024)
 - palm-oil (production 2005-2026, consumption 2005-2026, exports 2005-2026, imports 2005-2026, stocks 2005-2026)
+- pgm (production 2024-2025, platinum-production 2024-2025, palladium-production 2024-2025)
 - phosphate (production 2024-2025, exports 2005-2024, imports 2005-2024, dap-exports 2005-2024, dap-imports 2005-2024, map-exports 2005-2024, map-imports 2005-2024, superphosphates-exports 2005-2024, superphosphates-imports 2005-2024, phosphoric-acid-exports 2005-2024, phosphoric-acid-imports 2005-2024)
 - pig-iron (production 2024-2025, exports 2005-2024, imports 2005-2024, dri-exports 2005-2024, dri-imports 2005-2024)
 - potash (exports 2005-2024, imports 2005-2024, sop-exports 2005-2024, sop-imports 2005-2024, k2o-production 2024-2025)
@@ -1046,3 +1047,4 @@ Not restricted by any strait for want of a sourced draught: aframax, container, 
 
 - Manganese/Reserves: sum of countries 1798000 > world 1700000
 - Molybdenum/Reserves (thousand metric tons): sum of countries 17421 > world 17000
+- Palladium/Mine production: Palladium: sum of countries 194 > world 190

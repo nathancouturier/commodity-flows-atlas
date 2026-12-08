@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { CommodityData, CommodityHistory, Concentration, HistTable, Ranked, UsFigures } from '../../types';
 import { commodityMeta, countryName, isCountry } from '../../lib/data';
 import { fmt, fmtEst, pct } from '../../lib/format';
+import { capacityUse } from '../../lib/capacityUse';
 import { select } from '../../lib/store';
 import { Section, SourceLine, EstMark, FoldNote } from '../ui';
 import '../../styles/metal-figures.css';
@@ -135,6 +136,72 @@ function YearsTable({ commodity, title, h, color }: { commodity: string; title: 
       </div>
       <SourceLine s={h.s} y={`${h.years[0]} and ${h.years[1]}`} n={`${h.u} · ${h.years[0]}: ${h.yl?.[0] ?? ''}; ${h.years[1]}: ${h.yl?.[1] ?? ''}. "e": a value USGS marks as estimated`} />
     </div>
+  );
+}
+
+// ------------------------------------------------------------------ output against year-end capacity
+/** The page's output and its year-end capacity table, both from USGS and of the same year: the ratio is arithmetic of two published figures. */
+function CapacityUse({ d, hist, color }: { d: CommodityData; hist?: CommodityHistory | null; color?: string }) {
+  const cap = d.extra?.find((e) => e.key === 'capacity')?.table;
+  const use = capacityUse(d.production, cap);
+  // the values USGS marks "Estimated." are read from the series of the two tables, which carry the marks: without it the figures would go unmarked
+  if (!use || !hist?.t.production || !hist.t.capacity) return null;
+  const idx = (k: 'production' | 'capacity') => hist.t[k].years.indexOf(Number(use.y));
+  const est = (k: 'production' | 'capacity', c: string) => idx(k) >= 0 && !!hist.t[k].srcEst?.[c]?.includes(idx(k));
+  // the sum of the lines holds an estimate when one of its lines is one
+  const worldEst = (k: 'production' | 'capacity') => {
+    const h = hist.t[k];
+    const i = idx(k);
+    return i >= 0 && (!!h.otherEst?.includes(i) || Object.values(h.srcEst ?? {}).some((ix) => ix.includes(i)));
+  };
+  const mark = (on: boolean, title: string) => on && <i class="mf-e" title={title}>e</i>;
+  const whole = (r: number) => `${Math.round(r * 100)}%`;
+  return (
+    <Section fold latest title={`Output against capacity, ${use.y}`}>
+      <div class="mf-block" style={{ '--bar-color': color }}>
+        <div class="mf-head">Output and capacity, {cap?.u}</div>
+        <div class="mf-row mf-cap mf-th">
+          <span />
+          <span class="num" title="Year-end capacity">Capacity</span>
+          <span class="num" title="Output">Output</span>
+          <span class="num" title="Output as a percent of capacity">% of cap.</span>
+        </div>
+        {use.rows.map((r) => {
+          const Row = isCountry(r.c) ? 'button' : 'div';
+          return (
+            <Row class="mf-row mf-cap" key={r.c} onClick={Row === 'button' ? () => select({ kind: 'country', id: r.c }) : undefined}>
+              <span class="mf-name">{countryName(r.c)}</span>
+              <span class="num">
+                {fmt(r.cap)}
+                {mark(est('capacity', r.c), 'USGS marks this value as an estimate')}
+              </span>
+              <span class="num">
+                {fmt(r.out)}
+                {mark(est('production', r.c), 'USGS marks this value as an estimate')}
+              </span>
+              <span class="num mf-chg">{whole(r.ratio)}</span>
+            </Row>
+          );
+        })}
+        <div class="mf-row mf-cap mf-other">
+          <span class="mf-name">World, with other countries</span>
+          <span class="num">
+            {fmt(use.world.cap)}
+            {mark(worldEst('capacity'), 'The sum holds values that USGS marks as estimates')}
+          </span>
+          <span class="num">
+            {fmt(use.world.out)}
+            {mark(worldEst('production'), 'The sum holds values that USGS marks as estimates')}
+          </span>
+          <span class="num mf-chg">{whole(use.world.ratio)}</span>
+        </div>
+        <FoldNote
+          class="mf-note"
+          text="Arithmetic of two USGS figures of the same year, not an estimate by the atlas: the output is a USGS estimate and the capacity is a year-end figure, so a ratio can exceed 100% and is not a measure of use during the year."
+        />
+        <SourceLine s="usgs-mcs" y={use.y} n="smelter output and year-end capacity, as the Mineral Commodity Summaries state them" />
+      </div>
+    </Section>
   );
 }
 
@@ -342,6 +409,7 @@ export function MetalFigures({ id, d, hist, color }: { id: string; d: CommodityD
   return (
     <>
       {hist && <UsgsYears d={d} hist={hist} color={color} />}
+      <CapacityUse d={d} hist={hist} color={color} />
       {metal && <TradeValue d={d} color={color} />}
       <ConcentrationBlock d={d} />
       {metal && <UnitedStates d={d} />}

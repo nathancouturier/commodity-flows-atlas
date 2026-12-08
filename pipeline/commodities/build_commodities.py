@@ -3084,19 +3084,52 @@ FINE_NOTE = ("Trade tables and flows are in fine-metal equivalent, an Atlas esti
 
 
 def _pgm(d, us, baci, notes, summ, seaborne, add_baci_trade, disc, cid):
-    pt = us.table("Platinum", "Mine production: Platinum", factor=1e-3)
-    pdl = us.table("Palladium", "Mine production: Palladium", factor=1e-3)
-    ptd, pdd = dict(pt["rows"]), dict(pdl["rows"])
-    rows = []
-    for c in sorted(set(ptd) | set(pdd)):
-        a, b = ptd.get(c, 0.0), pdd.get(c, 0.0)
-        rows.append((c, a + b, f"platinum {rnd(a)} t + palladium {rnd(b)} t"))
-    world = pt["world"] + pdl["world"]
-    n = (f"USGS MCS {USGS_EDITION}, platinum plus palladium mine production, PGM content (kg converted to t); {USGS_YEAR} values are USGS estimates; "
-         "world = sum of the USGS rounded world totals for platinum and palladium; excludes rhodium, ruthenium, iridium and osmium")
-    if total_of(rows) + pt["other"] + pdl["other"] > world * 1.05:
-        warn("pgm: country sum above world")
-    d["production"] = ranked(rows, int(USGS_YEAR), "usgs-mcs", "t", world=world, n=n, other=pt["other"] + pdl["other"])
+    def production_at(year):
+        """The production table of one year of the file: platinum plus palladium, with the fields of every other USGS table (`Usgs.ranked`)."""
+        pt = us.table("Platinum", "Mine production: Platinum", year=str(year), factor=1e-3)
+        pdl = us.table("Palladium", "Mine production: Palladium", year=str(year), factor=1e-3)
+        ptd, pdd = dict(pt["rows"]), dict(pdl["rows"])
+        rows = []
+        for c in sorted(set(ptd) | set(pdd)):
+            a, b = ptd.get(c, 0.0), pdd.get(c, 0.0)
+            rows.append((c, a + b, f"platinum {rnd(a)} t + palladium {rnd(b)} t"))
+        world = published = pt["world"] + pdl["world"]
+        other = pt["other"] + pdl["other"]
+        n = [f"USGS MCS {USGS_EDITION}, platinum plus palladium mine production, PGM content (kg converted to t); {USGS_YEAR} values are USGS estimates; "
+             "world = sum of the USGS rounded world totals for platinum and palladium; excludes rhodium, ruthenium, iridium and osmium"]
+        sumrows = total_of(rows) + other
+        if sumrows > world * 1.05:
+            warn("pgm: country sum above world")
+        elif other and sumrows < world * (1 - LINES_OVER_WORLD):  # "Other countries" covers every other producer: the lines are the whole
+            n.append(f"the countries and USGS 'Other countries' add up to {_nf(sumrows)} t, while the sum of the rounded world totals of {_nf(world)} t "
+                     f"is {world / sumrows - 1:.1%} above that sum: shares are computed on the sum")
+            world = sumrows
+        out = ranked(rows, int(year), "usgs-mcs", "t", world=world, n="; ".join(n), other=other)
+        if other:
+            out["other"] = rnd(other)  # USGS's own "Other countries" lines, added: as published
+            hid = out["rows"][SHOWN_ROWS:]
+            if hid:  # countries USGS names in the tables that the page does not draw as a row of their own
+                out["hidden"] = {"v": rnd(sum(r["v"] for r in hid)), "k": len(hid), "from": SHOWN_ROWS,
+                                 "n": f"{len(hid)} further countr{'y' if len(hid) == 1 else 'ies'} named by USGS ({_and([cname(r['c']) for r in hid])}), "
+                                      "listed after the first rows; not part of USGS's 'Other countries' line"}
+            if "worldPublished" not in out and world != published:
+                out["worldPublished"] = rnd(published)  # the sum of the two published totals; `world` is the sum the shares are computed on
+        out["_srcest"] = pt["est_isos"] | pdl["est_isos"]
+        out["_otherest"] = pt["other_est"] or pdl["other_est"]
+        return out
+
+    def production_for_series(year):
+        try:
+            return production_at(year)
+        except SystemExit as err:  # a year whose rows are absent is left out of the series (history.series skips it): the build goes on
+            warn(f"pgm: production of {year} is not in the USGS file, left out of the series by year ({err})")
+            raise
+
+    d["production"] = production_at(USGS_YEAR)  # the page's own year: as before, a file without it stops the build
+    # the file holds the year before the edition's own year too: the series by year has both, and ends on the table of the page
+    d["production"]["_hist"] = ([int(USGS_YEAR) - 1, int(USGS_YEAR)], production_for_series)
+    d["production"]["_yl"] = {int(USGS_YEAR) - 1: f"as published in USGS MCS {USGS_EDITION}",
+                              int(USGS_YEAR): f"as published in USGS MCS {USGS_EDITION}; the values it marks 'Estimated.' are its estimates"}
     res = us.table("Platinum-Group Metals", "PGM reserves", factor=1e-3)
     rn = f"USGS MCS {USGS_EDITION}, platinum-group metals reserves, PGM content (kg converted to t); USGS world total is rounded"
     if res["wnote"]:
