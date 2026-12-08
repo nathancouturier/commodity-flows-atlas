@@ -592,6 +592,64 @@ try {
     });
     assert.equal(good.status, 0, good.stderr.slice(0, 300));
   });
+  // data/commodities/products/<id>.json (the table "Products by country"): a passing file, then one mutated file for each rule of checkProducts (before the cases that remove freight/port-traffic from the copy)
+  const productsDir = path.join(data, 'commodities', 'products');
+  const productsRel = `commodities/products/${fs.readdirSync(productsDir).filter((f) => f.endsWith('.json'))[0]}`;
+  const productsFails = (change, pattern) => {
+    const undo = edit(productsRel, change);
+    const r = run();
+    undo();
+    assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+    assert.match(r.stderr, pattern);
+  };
+  ok('a products file that adds up passes, also with a product that has no figure when the rest adds up to the total', () => {
+    const undo = edit(productsRel, (doc) => {
+      const v = doc.demand.rows[3].v;
+      v.total = Math.round((v.total - v.lpg) * 10) / 10; // the product is dropped and the total follows: the rest still adds up
+      v.lpg = null;
+      doc.demand.rows.sort((a, b) => b.v.total - a.v.total);
+    });
+    const r = run();
+    undo();
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+  });
+  ok('a row whose products do not add up to its total within 0.5% is refused, the row and the world alike (mutation: the check removed)', () => {
+    productsFails((doc) => (doc.demand.rows[2].v.gasoil += doc.demand.rows[2].v.total * 0.02), /demand [A-Z]{3}: the products do not add up to the total within 0.5%/);
+    productsFails((doc) => (doc.demand.world.gasoline += doc.demand.world.total * 0.02), /demand world: the products do not add up to the total within 0.5%/);
+    productsFails((doc) => (doc.demand.rows[2].v.jet = null), /demand [A-Z]{3}: the products do not add up to the total within 0.5%/);
+  });
+  ok("a world row that is the sum of the rows is refused: the world is the source's own figure", () => {
+    productsFails((doc) => {
+      for (const k of doc.demand.cols) doc.demand.world[k] = Math.round(doc.demand.rows.reduce((s, r) => s + r.v[k], 0) * 10) / 10;
+    }, /demand world: the total is the sum of the rows, not the source's own figure/);
+    productsFails((doc) => {
+      for (const k of doc.demand.cols) doc.demand.world[k] = Math.round(doc.demand.rows[0].v[k] * 10) / 10;
+    }, /demand world: the total is below the sum of its rows/);
+  });
+  ok('rows that are not sorted by total, a country twice, a code that is not a country, a negative or non-numeric figure are refused', () => {
+    productsFails((doc) => doc.demand.rows.reverse(), /rows not sorted by total, largest first/);
+    productsFails((doc) => (doc.demand.rows[1].c = doc.demand.rows[0].c), /listed twice/);
+    productsFails((doc) => (doc.demand.rows[0].c = 'ZZZ'), /ZZZ: not a country of the index/);
+    productsFails((doc) => (doc.demand.rows[0].v.lpg = -1), /lpg is -1, a figure of at least 0 or null/);
+    productsFails((doc) => (doc.demand.rows[0].v.other = 'x'), /other is x, a figure of at least 0 or null/);
+    productsFails((doc) => (doc.demand.world.fueloil = -5), /demand world: fueloil is -5/);
+  });
+  ok('a products file with another id, an unknown source, no year, another unit or a column that is no product is refused', () => {
+    productsFails((doc) => (doc.id = 'lpg'), /products\/.+\.json: id lpg/);
+    productsFails((doc) => (doc.demand.s = 'nowhere'), /demand: unknown source "nowhere"/);
+    productsFails((doc) => (doc.demand.y = '2025'), /demand: y 2025 is not a year/);
+    productsFails((doc) => (doc.demand.u = 'Mt'), /the unit is Mt, expected kb\/d/);
+    productsFails((doc) => (doc.products = doc.products.filter((p) => p.k !== 'lpg')), /cols must be products of the file and the total/); // a column with no product behind it
+    productsFails((doc) => doc.products.push(doc.products[0]), /products must be a list of distinct keys/);
+  });
+  ok('a products file of a page that has no commodity file is refused', () => {
+    const stray = path.join(productsDir, 'no-such-page.json');
+    fs.writeFileSync(stray, JSON.stringify({ id: 'no-such-page', grouping: 'Atlas grouping', products: [] }));
+    const r = run();
+    fs.rmSync(stray);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /products\/no-such-page.json: no commodity file no-such-page.json/);
+  });
   // the weekly port traffic folder: the cases build their own folder in the copy, from the PortWatch ids of its port assets
   const ptDir = path.join(data, 'freight', 'port-traffic');
   const ptIds = [...new Set(JSON.parse(fs.readFileSync(path.join(data, 'infrastructure', 'ports.geojson'), 'utf8')).features.map((f) => f.properties.portwatch).filter(Boolean))].sort();

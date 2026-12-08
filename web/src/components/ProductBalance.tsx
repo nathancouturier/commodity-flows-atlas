@@ -1,0 +1,79 @@
+/**
+ * Products by country of the Refined products page (data/commodities/products/<id>.json, loaded on demand): demand by product of the
+ * 25 largest consumers and the world, EIA's own figures with the clean share of each row (the atlas's grouping, never a source's).
+ * Nothing is printed while the file loads or when it is absent; a product EIA has no series for is "no figure", never a zero.
+ */
+import type { DemandBlock, ProductsFile } from '../types';
+import { commodityMeta, countryName, isCountry, loadOptional } from '../lib/data';
+import { fmt } from '../lib/format';
+import { select } from '../lib/store';
+import { Section, SourceLine } from './ui';
+import { useLoaded } from './views/shared';
+import { CsvAction } from './CsvAction';
+import { downloadProducts } from '../lib/blockCsv';
+import { CLEAN_TITLE, COL_HEAD, JET_TITLE, PRODUCT_PAGES, cleanShare, colName, figureText, shareText, slateLine, totalTitle } from '../lib/products';
+import '../styles/products.css';
+
+/** The demand table: the world first (EIA's own figure, not the sum of the rows), then the countries, largest first. */
+function Demand({ id, f, b }: { id: string; f: ProductsFile; b: DemandBlock }) {
+  const lines = [{ c: '', name: 'World', v: b.world }, ...b.rows.map((r) => ({ c: r.c, name: countryName(r.c), v: r.v }))];
+  const products = f.products;
+  return (
+    <>
+      <h4 class="route-sub">Demand by product, {b.y}</h4>
+      <div class="prp-table" role="table" aria-label={`Oil demand by product, ${b.u}, ${b.y}`}>
+        <div class="prp-row prp-head" role="row">
+          <span role="columnheader">{b.u}</span>
+          {b.cols.map((k) => (
+            <span role="columnheader" class={`prp-${k}`} key={k} title={k === 'jet' ? `${colName(k, products)}: ${JET_TITLE}` : colName(k, products)} aria-label={colName(k, products)}>
+              {COL_HEAD[k] ?? k}
+            </span>
+          ))}
+          <span role="columnheader" class="prp-clean" title={CLEAN_TITLE} aria-label="Clean share">
+            Clean
+          </span>
+        </div>
+        {lines.map((l) => (
+          <div class={`prp-row${l.c ? '' : ' prp-world'}`} role="row" key={l.c || 'world'}>
+            {l.c && isCountry(l.c) ? (
+              <button class="prp-name" role="rowheader" title={l.name} onClick={() => select({ kind: 'country', id: l.c })}>
+                {l.name}
+              </button>
+            ) : (
+              <span class="prp-name" role="rowheader" title={l.name}>
+                {l.name}
+              </span>
+            )}
+            {b.cols.map((k) => {
+              const v = l.v[k];
+              return (
+                <span role="cell" class={`prp-cell prp-${k}${v == null ? ' prp-none' : ''}${k === 'total' ? ' prp-total' : ''}`} key={k} title={k === 'total' ? totalTitle(l.v, b.cols, products, b.u, fmt) : undefined}>
+                  {figureText(v, fmt)}
+                </span>
+              );
+            })}
+            <span role="cell" class={`prp-cell prp-clean${cleanShare(l.v) == null ? ' prp-none' : ''}`} title={CLEAN_TITLE}>
+              {shareText(cleanShare(l.v))}
+            </span>
+          </div>
+        ))}
+      </div>
+      <SourceLine s={b.s} y={b.y} n={b.n} />
+      <div class="muted small prp-note">{slateLine(b)}</div>
+      <div class="lt-foot">
+        <CsvAction sources={[b.s]} onClick={() => downloadProducts(commodityMeta(id)?.name ?? id, 'Demand by product', b, products)} title="Every figure of this table, with its source and licence, as a CSV file" />
+      </div>
+    </>
+  );
+}
+
+/** The block of one commodity page: nothing for a page that has no products file, nothing while it loads. */
+export function ProductBalance({ id }: { id: string }) {
+  const f = useLoaded<ProductsFile>(() => (PRODUCT_PAGES.has(id) ? loadOptional<ProductsFile>(`commodities/products/${id}.json`) : Promise.resolve(null)), [id]);
+  if (!f?.demand) return null;
+  return (
+    <Section fold title="Products by country" aside={<span class="year-tag">latest: {f.demand.y}</span>}>
+      <Demand id={id} f={f} b={f.demand} />
+    </Section>
+  );
+}

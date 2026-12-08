@@ -1,0 +1,69 @@
+/**
+ * Products by country of the Refined products page (data/commodities/products/<id>.json): which pages ask for the file, the clean share
+ * of a row, and the words of the table. Pure (no import but types), so that a node test loads it as it is
+ * (`web/scripts/product-table.test.mjs`).
+ *
+ * "Clean" and "dirty" are the atlas's grouping of the products, not a source's: the file says so ("Atlas grouping").
+ */
+import type { DemandBlock, ProductDef } from '../types';
+
+/** The commodity pages that have a products file: no other page asks for it. */
+export const PRODUCT_PAGES = new Set(['refined-products']);
+
+/** The products of the clean group that the demand table has a column for (naphtha is in "other" as far as EIA says: the table has no column for it). */
+export const CLEAN = ['gasoline', 'jet', 'gasoil'];
+/** The dirty product. */
+const DIRTY = 'fueloil';
+
+/** What a product with no series for a country is called, never a zero. */
+export const NO_FIGURE = 'no figure';
+
+/**
+ * The clean share of a row, in per cent (0 to 100): (gasoline + jet fuel and kerosene + gas oil and diesel) divided by those and fuel oil.
+ * LPG and other products are in neither group. A share needs its four terms: `null` when one is missing or the denominator is zero.
+ */
+export function cleanShare(v: Record<string, number | null | undefined>): number | null {
+  const terms = [...CLEAN, DIRTY].map((k) => v[k]);
+  if (terms.some((x) => x == null || !Number.isFinite(x))) return null;
+  const clean = CLEAN.reduce((s, k) => s + (v[k] as number), 0);
+  const all = clean + (v[DIRTY] as number);
+  return all > 0 ? (clean / all) * 100 : null;
+}
+
+/** "no figure" for a missing figure, the figure as the page prints figures otherwise (`fmt` of lib/format, passed in so that this module imports nothing). */
+export function figureText(v: number | null | undefined, fmt: (n: number) => string): string {
+  return v == null ? NO_FIGURE : fmt(v);
+}
+
+/** A share as printed: one decimal and a per cent sign, "no figure" for a row that has none. */
+export function shareText(p: number | null): string {
+  return p == null ? NO_FIGURE : `${p.toFixed(1)}%`;
+}
+
+/** The title of the share column and of each share cell. */
+export const CLEAN_TITLE =
+  'Clean products (gasoline, jet fuel and kerosene, gas oil and diesel) as a share of those and fuel oil. Atlas grouping: naphtha, LPG and other products are not counted';
+
+/** The title of the "Jet fuel and kerosene" column: EIA gives two series. */
+export const JET_TITLE = "EIA's two series added; a country that reports one only shows that one";
+
+/** The short head of each column (the full name of the product is its title). */
+export const COL_HEAD: Record<string, string> = { gasoline: 'Gasol.', jet: 'Jet fuel', gasoil: 'Diesel', fueloil: 'Fuel oil', lpg: 'LPG', other: 'Other', total: 'Total' };
+
+/** The full name of a column: the product's, or "Total oil demand, all liquids". */
+export function colName(k: string, products: ProductDef[]): string {
+  return k === 'total' ? 'Total oil demand, all liquids' : (products.find((p) => p.k === k)?.name ?? k);
+}
+
+/** The title of the Total cell: every figure of the row, so that a column hidden on a narrow screen is still read. */
+export function totalTitle(v: Record<string, number | null | undefined>, cols: string[], products: ProductDef[], u: string, fmt: (n: number) => string): string {
+  return cols.map((k) => `${colName(k, products)} ${figureText(v[k], fmt)}`).join('; ') + ` ${u}`;
+}
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+/** The sentence under the table, built from the block: the EIA series of the columns add up to the total of each row. */
+export function slateLine(b: DemandBlock): string {
+  const n = new Set(Object.entries(b.series).filter(([k]) => k !== 'total').flatMap(([, ks]) => ks)).size;
+  return `The ${WORDS[n] ?? n} EIA product series add up to total oil demand, all liquids. EIA does not say what 'other' holds.`;
+}

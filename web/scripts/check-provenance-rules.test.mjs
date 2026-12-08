@@ -177,6 +177,11 @@ test('the pages are read from the data and chosen by a rule: the same twice, eve
     assert.equal(c.has.length, richest, `${p.id} is the richest of ${p.family}`);
     assert.equal(p.h, `#c=${p.id}&sel=commodity:${p.id}`);
   }
+  // the commodity pages that have a products file: one page for each file of the folder, its id read from the file name
+  const withProducts = fs.readdirSync(path.join(data, 'commodities/products')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+  assert.ok(withProducts.length > 0);
+  assert.deepEqual(full.filter((p) => p.kind === 'commodity-products').map((p) => p.id), withProducts);
+  for (const p of full.filter((x) => x.kind === 'commodity-products')) assert.equal(p.h, `#c=${p.id}&sel=commodity:${p.id}`);
   const lanes = fs.readdirSync(path.join(data, 'freight/lanes')).filter((f) => f.endsWith('.json')).length;
   assert.equal(full.filter((p) => p.kind === 'lane').length, Math.ceil(lanes / LANE_EVERY), 'the first lane of every third customs group');
   assert.equal(full.filter((p) => p.kind === 'vessel').length, JSON.parse(fs.readFileSync(path.join(data, 'freight/vessel-classes.json'), 'utf8')).length);

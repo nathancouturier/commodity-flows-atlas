@@ -1398,6 +1398,10 @@ limits. The rules are in `pipeline/freight/vessel_rules.py`. Examples:
   by mid-size gas carriers (25,000 to 50,000 cbm), with the VLGC second when the lane is large;
   medium hauls (under 3,000 nm) of small lanes by mid-size carriers, then VLGCs; long hauls and
   large lanes by VLGCs. The two distances are Atlas assumptions.
+- Refined products: the lane is one commodity (HS 2710), so the rule cannot tell gasoline from diesel or fuel oil and
+  names no product. A haul of more than 5,000 nm on a lane of more than 3 Mt a year: LR2 first, then LR1 and MR; any other
+  lane: MR first, then LR1. The two thresholds are Atlas assumptions. The table "Products by country" (section 10) is a
+  demand table: it does not say which product a lane carries.
 - Palm oil and soybean oil: MR first, chemical tanker second. Vegetable oils move in chemical tankers, and the Baltic
   Exchange assesses their freight basis 40,000 t shipments (Baltic Chemical and Agricultural Oil Assessments), the
   size of the MR benchmark cargoes (37,000 to 40,000 t) and more than the largest chemical tanker of the Wikipedia
@@ -3274,6 +3278,44 @@ the note of each table says "data adapted".
   the reference list of the builder, and no GIIGNL figure is added by it.
 - **What is not done.** No utilisation, no start year, no point on the map and no status filter (the extract keeps every status for a later
   release that draws the terminals), no GIIGNL capacity, no figure of spot and short-term trade.
+
+### Products by country
+
+The Refined products page carries a folded table "Products by country": the oil demand of the 25 largest consuming countries and of the world, split
+by product, in thousand barrels a day (kb/d), as EIA's International Energy Data gives it (annual series; 2025 in this release, the latest year in which
+every series of the table has a value). It sits in its own file, `data/commodities/products/refined-products.json`, which the page reads when it opens
+and no other page asks for; the block is built by `pipeline/commodities/oil_products.py`, which `build_commodities.py` calls, and which also runs alone
+(`.venv/bin/python -I pipeline/commodities/oil_products.py`) with neither `raw/` nor the network: a run without the EIA file keeps the block of the file
+already written, so a build on GitHub never drops it.
+
+- **The series.** One EIA series for each column: motor gasoline (62-2), gas oil and diesel (65-2), fuel oil (66-2), LPG (67-2), other products
+  (68-2) and the total, "petroleum and other liquids" consumption (5-2). The column "Jet fuel and kerosene" is the sum of two EIA series, jet fuel (63-2)
+  and kerosene (64-2); a country that reports one of them only shows that one (Mexico reports jet fuel and no kerosene, and its figure is the jet
+  fuel). No conversion is made: the unit is EIA's. The file lists the series of each column (`series`) and the page prints the same count.
+- **A country row is kept when its products add up.** The products of a row must add up to its total within 0.5% (the series are rounded and a country
+  may leave a product out); a row that disagrees by more is left out and the build warns. None is left out in this release. The tolerance is an Atlas
+  assumption, and the validator holds every row, and the world, to it again. A product with no series for a country is printed "no figure", never zero.
+- **A figure of zero or less is no figure.** The builder reads the countries with the helper that the other EIA tables use, which drops a value of
+  zero or less. EIA's kerosene series for Germany is slightly negative in the latest year (-0.07 kb/d; EIA does not say why), so the Germany row shows
+  its jet fuel (192.6 kb/d) without that term. The figure is the series' own value, not one the atlas changed.
+- **The world is EIA's own.** The world row is EIA's world figure of each series (the sum of the two for jet fuel and kerosene), never the sum of the
+  25 rows: the rows together are 84,501.0 kb/d of the world's 104,800.5 kb/d of total demand in this release. The world products add up to the total
+  within the same 0.5%.
+- **Naphtha has no column.** EIA has no series for naphtha, which is inside "other products" as far as EIA says; the atlas says no more, and the
+  note under the table says that EIA does not say what "other" holds.
+- **Clean and dirty are the atlas's grouping.** The file says "Atlas grouping" and the page says it too: clean is motor gasoline, naphtha, jet fuel and
+  kerosene, and gas oil and diesel; dirty is fuel oil; LPG and other products are in neither group. The grouping rests on no source: no sentence
+  of a source is quoted for it, and it is not a figure of EIA. The "clean share" column is an Atlas calc: gasoline plus jet fuel and kerosene plus gas
+  oil and diesel, over those three and fuel oil, in per cent to one decimal. Naphtha, LPG and other products are not counted, and the share is "no
+  figure" when a term is missing or the denominator is zero. It is not the share of the clean products in the total demand.
+- **Demand, not trade.** The table is consumption. It does not give what a country produces, refines or exports by product, and no ratio of demand to
+  the customs tonnes of the page is formed: the units, the years and the publishers differ. The customs flows of the page remain one commodity (HS 2710)
+  and the notes of the page say so.
+- **The CSV of the table.** `downloadProducts` writes one row for each country (and the world) and each column, with the unit, the year, a note "no
+  figure in the EIA file" where a product has none, and the source and licence columns that the other tables' downloads carry; the button follows
+  the same rule as theirs (the registry entry `eia-intl`), and no new permission is added.
+- **Narrow screens.** In the detail panel of a small screen the LPG and Other columns are hidden; the Total cell's title lists every figure of the row,
+  and the CSV holds them all.
 
 ## 11. Infrastructure layer
 

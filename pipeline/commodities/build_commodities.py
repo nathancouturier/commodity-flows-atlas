@@ -148,6 +148,7 @@ sys.path.insert(0, HERE)
 import history as HI  # noqa: E402  (series by country and year, data/commodities/history)
 import metals as MET  # noqa: E402  (metals pages: apparent consumption, concentration, value, six-digit split)
 import monthly as MO  # noqa: E402  (monthly EIA series of the energy pages, data/commodities/monthly)
+import oil_products as OP  # noqa: E402  (products by country, data/commodities/products)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "freight"))
 import modes as MD  # noqa: E402  (the mode rule of the lanes: sea, transit, mixed or land)
 import us_lpg  # noqa: E402  (United States LPG exports to Mexico and Canada: EIA volumes and the Census Bureau's export file)
@@ -503,7 +504,9 @@ class Eia:
             ("14-1", "MT"), ("14-2", "MT"), ("26-4", "BCM"), ("26-3", "BCM"), ("57-1", "MT"),
             # refined products and LPG by country, natural gas plant liquids, nuclear capacity, coke, coal by rank (E1b)
             ("54-1", "TBPD"), ("67-1", "TBPD"), ("67-2", "TBPD"), ("58-1", "TBPD"), ("27-7", "MK"),
-            ("21-1", "MT"), ("21-3", "MT"), ("21-4", "MT"), ("11-1", "MT"), ("12-1", "MT"), ("119-1", "MT")}
+            ("21-1", "MT"), ("21-3", "MT"), ("21-4", "MT"), ("11-1", "MT"), ("12-1", "MT"), ("119-1", "MT"),
+            # demand of kerosene and of the other products, for the table "Products by country"
+            ("64-2", "TBPD"), ("68-2", "TBPD")}
 
     def __init__(self):
         self.s = defaultdict(dict)  # (prefix, unit) -> code -> {year: value}
@@ -1943,7 +1946,7 @@ def main():
             for key, nm in [(("65-2", "TBPD"), "distillate fuel oil"), (("62-2", "TBPD"), "motor gasoline"),
                             (("63-2", "TBPD"), "jet fuel"), (("66-2", "TBPD"), "residual fuel oil")]:
                 parts.append(f"{nm} {eia.s[key]['WORL'][y] / 1000:.1f} mb/d")
-            notes.append(f"World consumption by product, {y} (EIA, eia-intl): " + ", ".join(parts) + ". The four products do not add up to total oil demand: the other liquids are not listed.")
+            notes.append(f"World consumption by product, {y} (EIA, eia-intl): " + ", ".join(parts) + ". The four products, kerosene, LPG and other products add up to total oil demand, all liquids; the table \"Products by country\" gives all of them for the 25 largest consumers and the world.")
             # production by country: EIA's series end in 2014, so the table is that year's and says so; consumption by product, every country
             pt = eia.ranked(("54-1", "TBPD"), "kb/d", 1.0, "refined petroleum products production",
                             n_extra=f"EIA's refined-product production series end in {eia.latest_year(('54-1', 'TBPD'))}")
@@ -1954,7 +1957,12 @@ def main():
                 t = eia.ranked(key, "kb/d", 1.0, f"{nm} consumption")
                 extra_first.append({"key": nm.replace(" ", "-") + "-consumption", "title": f"Top consumers — {nm}, EIA {t['y']}", "table": t})
             notes.append(f"Production by country is EIA's refined petroleum products production for {pt['y']}, the last year of its series; consumption by product is shown "
-                         "for gasoline, distillates, jet fuel and residual fuel oil (the other products are in total oil demand only).")
+                         "for gasoline, distillates, jet fuel and residual fuel oil (the table \"Products by country\" holds the other products).")
+            notes.append("Customs flows, lanes and routes of this page are one commodity, HS 2710: customs data have one code for refined products, so a lane does not say "
+                         "whether it carries gasoline, diesel or fuel oil, and the tanker class shown on a lane (LR2, LR1, MR) is the atlas's rule from the lane's size and "
+                         "distance. The table \"Products by country\" gives the split by product where a source gives it.")
+            notes.append("The atlas groups motor gasoline, naphtha, jet fuel and kerosene, and gas oil and diesel as clean products and fuel oil as dirty (\"Atlas grouping\"); "
+                         "LPG and other products are in neither group. The grouping is the atlas's own, not a figure of any source.")
             # Russia's exports as customs data show them, beside what the EIA says (its own unit and year: no conversion)
             ru = baci.df[(baci.df["group"] == g) & (baci.df["o"] == "RUS") & (baci.df["d"] == "ARE")].groupby("year")["t"].sum() / 1e6
             gone = [(yr, v) for yr, v in ru.items() if yr < BACI_YEAR and v > 0.05] if ru.get(BACI_YEAR, 0) == 0 else []
@@ -2839,6 +2847,13 @@ def main():
                 gaps = json.load(f).get("gaps") or []
             if gaps:
                 d["notes"] = (d.get("notes") or []) + gaps
+
+    # products by country of the Refined products page (data/commodities/products): a run without the EIA file keeps the block already written
+    lines, warns = OP.build_and_write(eia, docs["refined-products"].get("exports"), ROOT)
+    for line in lines:
+        print(line)
+    for w in warns:
+        warn(w)
 
     # ------------------------------------------------------------ write
     HAS = ["production", "reserves", "consumption", "exports", "imports", "flows"]

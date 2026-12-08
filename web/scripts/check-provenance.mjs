@@ -134,6 +134,10 @@ export function buildPages(dataDir, quick = false) {
     const rich = index.filter((c) => c.family === family && c.id !== commodityId).reduce((a, c) => ((c.has?.length ?? 0) > (a?.has?.length ?? -1) ? c : a), null);
     if (rich) add('commodity', rich.id, `#c=${rich.id}&sel=commodity:${rich.id}`, { family });
   }
+  // the commodity pages that have a products file (the table "Products by country" is on them): read from the folder, no page named here
+  const productsDir = path.join(dataDir, 'commodities/products');
+  if (fs.existsSync(productsDir))
+    for (const f of fs.readdirSync(productsDir).filter((x) => x.endsWith('.json')).sort()) add('commodity-products', f.slice(0, -5), `#c=${f.slice(0, -5)}&sel=commodity:${f.slice(0, -5)}`);
   const country = readJson(dataDir, 'countries/index.json')[0];
   if (country) add('country', country.c, `#sel=country:${country.c}`);
   const event = readJson(dataDir, 'freight/events.json')[0];

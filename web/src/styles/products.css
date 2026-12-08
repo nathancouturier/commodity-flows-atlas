@@ -1,0 +1,79 @@
+/* products by country of the Refined products page (ProductBalance.tsx): demand by product, the clean share of each row */
+.prp-table {
+  margin: 0 -2px;
+}
+.prp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(6, 31px) 41px 36px;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--fs-xs);
+  color: var(--ink-1);
+}
+.prp-head {
+  border-top: 0;
+  padding-top: 0;
+  color: var(--ink-2);
+  line-height: 1.15;
+  align-items: end;
+}
+.prp-head > span:not(:first-child) {
+  text-align: right;
+  font-size: 10px;
+}
+.prp-world {
+  color: var(--ink-0);
+  font-weight: 600;
+}
+.prp-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+button.prp-name:hover {
+  color: var(--ink-0);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prp-cell {
+  text-align: right;
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-0);
+}
+.prp-cell.prp-none {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  line-height: 1.1;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.prp-total {
+  font-weight: 600;
+}
+.prp-clean {
+  color: var(--ink-1);
+}
+.prp-note {
+  margin-top: 6px;
+}
+/* below 430 px the columns LPG and Other are hidden: the Total cell's title lists every figure of the row, the CSV has them all */
+@media (max-width: 430px) {
+  .prp-row {
+    grid-template-columns: minmax(0, 1fr) repeat(4, 38px) 44px 40px;
+    font-size: var(--fs-sm);
+  }
+  .prp-head > span:not(:first-child) {
+    font-size: var(--fs-xs);
+  }
+  .prp-lpg,
+  .prp-other {
+    display: none;
+  }
+}
