@@ -2919,7 +2919,7 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   and reserves in Cr2O3 content (the file also gives reserves in ore, for 2024, an earlier year than the rest of the table: not
   shown), pig iron production by country (Iron And Steel, world production), and molybdenum (contained molybdenum) and natural
   graphite mine production and reserves; it gives ferrous scrap for the United States only (the United States block of the
-  scrap page), and no world table of the ferro-alloys or of direct-reduced iron: those pages say "No production table". The
+  scrap page), a world table of ferrosilicon production only (the ferro-alloys page; none for the other ferro-alloys), and none for direct-reduced iron (that page says "No production table for it"). The
   figures of the steel industry's associations are not loaded (their terms are not settled). The World Bank Pink Sheet has no
   series for any of these products (its steel series is an index of steel products). The USGS annual prices of chromite, ferro-chromium,
   heavy melting scrap, molybdenum and natural graphite are on their pages (section 7), each with a note saying which product of the page it is the price of; the
@@ -3035,6 +3035,62 @@ source; where the atlas converts a figure or estimates it, the figure says so.
     (`caveats.py`), with the metal's Pink Sheet price beside it where the repository has one.
     Unwrought aluminium is shown by code, HS 760110 (not alloyed) and HS 760120 (alloys).
   - **Iron content** of iron ore (production and reserves) is the USGS table as published.
+  - **Apparent consumption of alumina** (the bauxite page) is built as that of copper, aluminium and steel above, for one more product whose
+    production and trade are in one unit: alumina refinery output (USGS, calcined-equivalent weight, the file's own words) plus imports minus
+    exports of alumina (HS 281820, gross weight, CEPII BACI), by country, for the year of both the USGS column and the customs data. Its unit
+    is "Mt alumina", so that the map's legend and the tooltips do not read as bauxite, and it is an Atlas estimate (`atlas`) that is not a
+    ranking. Trade in HS 281820 includes alumina sold for chemicals and other non-metallurgical uses and production is refinery output, so
+    the result is alumina taken up by smelters and chemical plants, not metal and not the use of aluminium. A country with a refinery line
+    and no customs row on one side is left out and named in the note with the same words as for copper (Russia and the United Arab Emirates are
+    among them in the file read); a country whose result is negative is left out and named. The map's measure "Consumption" is enabled for the
+    page and colours the countries of the table. The page's key figures do not change (`summary.consumption` is not added).
+    **Products tried and not built**: iron ore, chromite, natural graphite and bauxite itself, because for a large exporter the result is a
+    small difference of two large numbers measured on different bases (marketed or usable ore against declared tonnage), so that an exporter's
+    "consumption" is not informative and the countries left after the rule are few; and pig iron, because trade is under 1% of production
+    and the result would equal production.
+    **One year guard for four tables**: the tables of apparent consumption exist only when the USGS year before the edition's own year is the
+    customs year (the USGS column and the customs data must be one year). When it is not, which happens when a new USGS edition comes out before
+    the customs file of its year, **the four consumption tables (copper, aluminium, steel and alumina) vanish together** and the coverage
+    file's floor warns. This is the known behaviour of the builder and is not changed here: the USGS file holds both columns, so using the
+    column of the customs year would be a change of method.
+  - **Smelter capacity** of primary aluminium (USGS "Yearend capacity", the aluminium page, a table of its own beside the smelter production
+    table) is the USGS table as published: year-end capacity by country, for the year of the edition and the one before, so that it appears in the
+    fold of the two USGS years. USGS marks the later year as its estimate, and the table's note says so. No ratio of output to capacity is stored in
+    a file. The fold "Output against capacity" of the page (`web/src/lib/capacityUse.ts`) divides the page's production table by this table, country
+    by country, in the browser, and only when the two tables are of the same year and in the same unit: it is the arithmetic of two USGS figures, not
+    an estimate by the atlas, and it is "output against year-end capacity, estimates": the output is a USGS estimate and the capacity is a year-end
+    figure, so a ratio can exceed 100% and is not a measure of use during the year. A country that is in one table only is not a row; the world line
+    is the ratio of the two world totals, which include the lines USGS calls "Other countries", not shown in the fold (the sums of the lines of
+    each table, the sums the shares rest on); a ratio is printed as a whole percent.
+  - **Platinum and palladium production** (the platinum-group metals page) are two USGS tables as published, "Mine production: Platinum" and "Mine
+    production: Palladium", by country: the file is in kilograms and the tables are in tonnes ("kg converted to t"), each with its line "Other
+    countries" and each with the two years of the file in the fold of the two USGS years. The page's production table is their sum, country by
+    country, with the fields of every other USGS table: its line "Other countries" is the sum of the two lines of that name, its world total is the
+    sum of the two published rounded world totals, replaced by the sum of the lines when the lines add up to more than that, or to less by more than
+    a rounding margin (the shares rest on it), and `worldPublished` is **the sum of the two published rounded world totals** (not a USGS world total of
+    this table). Its series by year has the year of the edition and the year before it, the later one being the table the page shows; the year before
+    the edition's own year, when its rows are absent from the file, is left out of the series with a warning and the build goes on; the edition's own
+    year is the page's table, and a file without it stops the build. The tables hold no rhodium, ruthenium,
+    iridium or osmium: USGS gives none of them by country.
+  - **Ferrosilicon production** (the ferro-alloys page) is the USGS table as published, in thousand metric tons of silicon content, the file's own words for
+    the chapter. **USGS's world total excludes the production of the United States** (the file withholds it, "W"), and the note says both,
+    in USGS's words ("Excludes U.S. production") and by naming the United States among the countries not given as a number.
+  - **The United States blocks of molybdenum and natural graphite**: the apparent consumption that USGS states for the United States (2024 and
+    2025, with the file's own definition) and, for graphite, its net import reliance (Fig2). Molybdenum has no reliance line in that file, so its
+    block holds the consumption lines only. The line "Consumption, reported" of gold is a different statistic and is not added.
+  - **Countries a USGS table marks NA.** The file marks a value "W" (withheld to avoid disclosing company proprietary data) or "NA" (not
+    available): different words for different facts, and the reader keeps both as the file gives them (the default reading of "NA" as a missing
+    cell is off). The note of a table names the countries that have no number with the code the file gives: "(W = withheld)", "(NA = not
+    available)" or, where both occur, "(W = withheld, NA = not available)". A country whose value is neither a number, W nor NA keeps its own text.
+    The line "Other countries" with NA is not a country and is not named.
+  - **One rule for the tables of USGS.** Every table of source `usgs-mcs` of the 23 metal and mineral pages (production, refinery, reserves and
+    the further tables) follows one rule, which a test reads from the published files: **(1)** with a line "Other countries" (`other`), the world
+    total is the sum of the countries and that line within the rounding of USGS's figures (0.05% of it and 0.05 of the unit); **(2)** without it, the
+    world total is the sum of the countries (the published total, when it differs, is `worldPublished`), or the countries add up to no more than
+    the world total plus 0.05%, the difference being what the source does not list by country; **(3)** the countries that USGS names beyond the
+    rows drawn are counted in `hidden`, with their number and their sum. `worldPublished`, where present, always differs from `world`. The
+    production table of the platinum-group metals page, which adds two USGS tables, follows the first branch like the others: its `worldPublished`
+    is the sum of two published totals, not a USGS world total of that table.
   - **Importer in transit** (`transit_notes` in `metals.py`). The hub rule above needs the country in the export table too, so
     it never fired for Mozambique, which customs data record as the second importer of chromium ore and of ferro-chromium (South African ore and alloy,
     received overland) with no production and no material export. A row of an import table gets a note when the country has at least 10% of the
@@ -3107,6 +3163,28 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   production) and the International Cocoa Organization (world cocoa bean production and world grindings per crop
   year). Each figure carries its publisher, year and link and stands beside the atlas's table; their
   tables are not copied.
+- **World totals cited from the study groups**: the copper page shows three figures of the International Copper Study
+  Group's monthly press release (world refined production, refined usage and the balance of the two, for the period each
+  names), and the lead and zinc pages show the International Lead and Zinc Study Group's forecast of refined and mine
+  supply for the year, each with its period, its release date and a link to the group, in a folded block that
+  stands below the country tables, the lanes and the latest months and above the two years of USGS figures.
+  Each row carries a word: *preliminary* for the ICSG figures (the release says its data "should be
+  considered preliminary, as some figures are currently based on estimates and could change") and *forecast* for the
+  ILZSG figures (they are the Group's forecasts of its sessions, not reported production). The atlas prints no row as
+  "reported". A forecast is never in a table of production, in a key figure, in a share or in a sum; the atlas does not
+  convert, round or combine these figures, and prints each as the release prints it. The one computed row, refined lead
+  supply over lead mine supply, is arithmetic of two published figures of the same forecast, to two significant digits,
+  and not an estimate. A row disappears when its release is older than its `maxAgeDays` (copper 75 days, lead and zinc
+  200 days; the numbers are in `data/reference/metals.json`, which `pipeline/commodities/build_reference.py` writes), so a
+  figure never stands for a year after the group has moved on. Each figure is typed in one place,
+  `pipeline/commodities/cited_totals.json`, as the sentence or table row copied from the release (`quote`) and the number as
+  it is printed (`find`, which stands once in the quote); the value is parsed from that number, and the registry texts of
+  both groups take their date and count from the same file. The permission is the groups' own: "Reasonable extracts are
+  permitted for the purpose of comment or review provided the International Copper Study Group is acknowledged as the
+  source" (https://icsg.org/copyright/, read 1 December 2026) and the same sentence with the International Lead and Zinc
+  Study Group (https://www.ilzsg.org/copyright/, read 2 December 2026); their disclaimer pages (copies saved by hand on
+  8 December 2026) disclaim warranty and liability and have no sentence on reuse. No file of these figures is offered, no
+  table is copied, and the Bulletins, which the groups sell, are not used.
 - **Full lists and "Rest of world"**: every table stores every country the source gives a value for
   (a value that rounds to 0 in the table's unit is left to the world total). The page draws the
   first ten rows, then "Rest of world": the world total minus the rows drawn and the source's own

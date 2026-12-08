@@ -817,6 +817,28 @@
    "uv": 37800
   }
  ],
+ "us": {
+  "s": "usgs-mcs",
+  "consumption": [
+   {
+    "label": "Consumption: Apparent",
+    "u": "t",
+    "vals": [
+     {
+      "y": 2024,
+      "v": 28500.0,
+      "est": false
+     },
+     {
+      "y": 2025,
+      "v": 34000.0,
+      "est": true
+     }
+    ],
+    "n": "Defined as production + imports - exports ± adjustments for all industry stock changes."
+   }
+  ]
+ },
  "concentration": {
   "production": {
    "top1": {

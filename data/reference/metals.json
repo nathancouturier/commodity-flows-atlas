@@ -1,0 +1,115 @@
+{
+ "version": 1,
+ "cited": {
+  "copper": {
+   "title": "World refined copper, as ICSG reports it",
+   "s": "icsg",
+   "released": "2026-11-23",
+   "url": "https://icsg.org/press-releases/",
+   "maxAgeDays": 75,
+   "note": "The release's data \"should be considered preliminary, as some figures are currently based on estimates and could change\"; usage is based on Chinese and EU apparent usage; the balance is refined production minus refined usage",
+   "rows": [
+    {
+     "id": "copper-refined",
+     "label": "World refined copper production, primary and secondary",
+     "v": 28578,
+     "t": "28,578",
+     "u": "kt Cu",
+     "y": "2025",
+     "s": "icsg",
+     "kind": "preliminary"
+    },
+    {
+     "id": "copper-usage",
+     "label": "World refined copper usage",
+     "v": 28159,
+     "t": "28,159",
+     "u": "kt Cu",
+     "y": "2025",
+     "s": "icsg",
+     "kind": "preliminary"
+    },
+    {
+     "id": "copper-balance",
+     "label": "World refined copper balance",
+     "v": 222,
+     "t": "222",
+     "u": "kt Cu",
+     "y": "Jan-Sep 2026",
+     "s": "icsg",
+     "kind": "preliminary",
+     "n": "refined production minus refined usage; a positive figure is a surplus"
+    }
+   ]
+  },
+  "lead": {
+   "title": "World lead supply, as ILZSG forecasts it",
+   "s": "ilzsg",
+   "released": "2026-10-19",
+   "url": "https://www.ilzsg.org/press-releases/",
+   "maxAgeDays": 200,
+   "note": "Group forecasts; supply and usage are the Group's own definitions",
+   "rows": [
+    {
+     "id": "lead-refined",
+     "label": "World refined lead supply",
+     "v": 13.88,
+     "t": "13.88",
+     "u": "Mt",
+     "y": "2026",
+     "s": "ilzsg",
+     "kind": "forecast"
+    },
+    {
+     "id": "lead-mine",
+     "label": "World lead mine supply",
+     "v": 4.44,
+     "t": "4.44",
+     "u": "Mt",
+     "y": "2026",
+     "s": "ilzsg",
+     "kind": "forecast"
+    }
+   ],
+   "ratio": {
+    "label": "Refined supply over mine supply",
+    "of": [
+     "lead-refined",
+     "lead-mine"
+    ],
+    "digits": 2,
+    "n": "same forecast, ILZSG"
+   }
+  },
+  "zinc": {
+   "title": "World zinc supply, as ILZSG forecasts it",
+   "s": "ilzsg",
+   "released": "2026-10-19",
+   "url": "https://www.ilzsg.org/press-releases/",
+   "maxAgeDays": 200,
+   "note": "Group forecasts; supply and usage are the Group's own definitions",
+   "rows": [
+    {
+     "id": "zinc-refined",
+     "label": "World refined zinc production",
+     "v": 13.93,
+     "t": "13.93",
+     "u": "Mt",
+     "y": "2026",
+     "s": "ilzsg",
+     "kind": "forecast"
+    },
+    {
+     "id": "zinc-mine",
+     "label": "World zinc mine production",
+     "v": 12.4,
+     "t": "12.40",
+     "u": "Mt",
+     "y": "2026",
+     "s": "ilzsg",
+     "kind": "forecast"
+    }
+   ]
+  }
+ }
+}

@@ -27,7 +27,7 @@
   "licence": "Public domain, as the USGS states on the page at https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits (read on 25 November 2026): \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" The same page asks that \"proper credit be given\", and says that some material on the USGS sites is not in the public domain. The atlas uses the USGS's own tables and figures.",
   "update": "annual (late January)",
   "access": "Data release (CSV) found through the ScienceBase search API, monthly check",
-  "use": "Mine, refinery and smelter production and reserves of metals, minerals and fertilisers; annual average prices (lithium, manganese, rare earths, bauxite and alumina, cobalt, palladium, rhodium); the annual producer price index of steel mill products (the row names the BLS and the NAICS codes 331100 and 332100)"
+  "use": "Mine, refinery and smelter production and reserves of metals, minerals and fertilisers; annual average prices (lithium, manganese, rare earths, bauxite and alumina, cobalt, palladium, rhodium); the annual producer price index of steel mill products (the row names the BLS and the NAICS codes 331100 and 332100); smelter capacity of aluminium and ferrosilicon production by country, apparent consumption and net import reliance of the United States"
  },
  {
   "id": "usgs-myb",
@@ -745,5 +745,25 @@
   "update": "several times a year; the atlas reads the workbook of the October 2026 release",
   "access": "Workbook downloaded by hand through the publisher's download form, read by pipeline/infrastructure/gem_lng.py into a tracked extract; no scheduled job and no request",
   "use": "Liquefaction and regasification capacity by country and status (sums of unit rows), as adapted material"
+ },
+ {
+  "id": "icsg",
+  "name": "ICSG press release: world refined copper usage and supply trends (monthly)",
+  "publisher": "International Copper Study Group",
+  "url": "https://icsg.org/press-releases/",
+  "licence": "Copyright International Copper Study Group. No part of this site may be reproduced by any means without the prior permission of the International Copper Study Group. Reasonable extracts are permitted for the purpose of comment or review provided the International Copper Study Group is acknowledged as the source. (The group's copyright page, https://icsg.org/copyright/, read 1 December 2026.) The site's disclaimer page (https://icsg.org/index.php/disclaimer/, a copy saved by hand on 8 December 2026) disclaims warranty and liability and has no sentence on reuse. The atlas shows three figures of the group's press release, each with its period and release date, and no table; none is offered as a file. The Bulletin, which the release says \"is available for sale\", is not used.",
+  "update": "monthly",
+  "access": "Press release PDFs read by hand (the site answers a verification page first); no scheduled job",
+  "use": "World refined copper production, usage and balance, each with its period, as extracts of the release of 23 November 2026, on the copper page"
+ },
+ {
+  "id": "ilzsg",
+  "name": "ILZSG press release: forecasts of lead and zinc supply and usage (after each session)",
+  "publisher": "International Lead and Zinc Study Group",
+  "url": "https://www.ilzsg.org/press-releases/",
+  "licence": "Copyright International Lead and Zinc Study Group. No part of this site may be reproduced by any means without the prior permission of the International Lead and Zinc Study Group. Reasonable extracts are permitted for the purpose of comment or review provided the International Lead and Zinc Study Group is acknowledged as the source. (The group's copyright page, https://www.ilzsg.org/copyright/, read 2 December 2026.) The site's disclaimer page (https://www.ilzsg.org/disclaimer/, a copy saved by hand on 8 December 2026) disclaims warranty and liability and has no sentence on reuse. The atlas shows four figures of the group's press release, each with its period and release date, and no table; none is offered as a file. The group's page for its Bulletin & Data Spreadsheet (https://www.ilzsg.org/monthly-bulletin-data-spreadsheet/, read 1 December 2026) says they \"are available by subscription\": the country series are not used.",
+  "update": "after each session of the Group",
+  "access": "Press release PDFs read by hand (the site answers a verification page first); no scheduled job",
+  "use": "World refined and mine supply forecasts of lead and zinc, each with its period, as extracts of the release of 19 October 2026, on the lead and zinc pages"
  }
 ]

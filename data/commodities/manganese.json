@@ -13,7 +13,7 @@
    "u": "kt Mn",
    "y": 2025,
    "s": "usgs-mcs",
-   "n": "USGS MCS 2026, manganese reserves, section titled 'manganese content'; USGS world total is rounded; the country lines of the source add up to 1,798,000 kt Mn, more than the published world total of 1,700,000 kt Mn: shares are computed on the sum"
+   "n": "USGS MCS 2026, manganese reserves, section titled 'manganese content'; USGS world total is rounded; not given as a number by USGS (NA = not available): Côte d'Ivoire (NA); the country lines of the source add up to 1,798,000 kt Mn, more than the published world total of 1,700,000 kt Mn: shares are computed on the sum"
   },
   "exports": {
    "v": 43.305,
@@ -110,7 +110,7 @@
     "v": 13000.0
    }
   ],
-  "n": "USGS MCS 2026, manganese reserves, section titled 'manganese content'; USGS world total is rounded; the country lines of the source add up to 1,798,000 kt Mn, more than the published world total of 1,700,000 kt Mn: shares are computed on the sum",
+  "n": "USGS MCS 2026, manganese reserves, section titled 'manganese content'; USGS world total is rounded; not given as a number by USGS (NA = not available): Côte d'Ivoire (NA); the country lines of the source add up to 1,798,000 kt Mn, more than the published world total of 1,700,000 kt Mn: shares are computed on the sum",
   "basis": "manganese content"
  },
  "exports": {

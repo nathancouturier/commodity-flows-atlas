@@ -315,7 +315,7 @@
    "cells": {
     "production": "p",
     "reserves": "p",
-    "consumption": "m",
+    "consumption": "p",
     "trade": "p",
     "lanes": "p",
     "routes": "p",
@@ -453,7 +453,7 @@
   {
    "id": "ferro-alloys",
    "cells": {
-    "production": "m",
+    "production": "p",
     "reserves": "na:reserves-made-from-ore",
     "consumption": "m",
     "trade": "p",
@@ -862,9 +862,6 @@
    "consumption",
    "monthly"
   ],
-  "bauxite": [
-   "consumption"
-  ],
   "ferrous-scrap": [
    "production",
    "consumption",
@@ -937,7 +934,6 @@
    "routes"
   ],
   "ferro-alloys": [
-   "production",
    "consumption",
    "assets",
    "companies"

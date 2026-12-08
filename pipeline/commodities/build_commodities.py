@@ -389,8 +389,9 @@ def rice_adjust(psd, baci):
 # ====================================================================== USGS
 class Usgs:
     def __init__(self):
-        d = pd.read_csv(USGS_FILE, encoding="latin-1", dtype=str)
-        d = d[d["Section"].str.startswith("World") & d["Statistics"].isin(["Production", "Reserves"])]
+        # keep_default_na=False: the file's "NA" (not available) stays a text and is not read as a missing cell; a blank cell stays ""
+        d = pd.read_csv(USGS_FILE, encoding="latin-1", dtype=str, keep_default_na=False)
+        d = d[d["Section"].str.startswith("World") & d["Statistics"].isin(["Production", "Reserves", "Capacity"])]
         d["Value"] = d["Value"].fillna("").str.strip()
         d["Country"] = d["Country"].str.strip()
         self.d = d
@@ -428,7 +429,7 @@ class Usgs:
             if kind == "num":
                 rows.append((iso, v * factor))
             elif re.search(r"\w", r["Value"]):  # blank = no figure at all (e.g. refiners that are not miners); W / ranges / words are listed
-                missing.append(f"{r['Country']} ({r['Value']})")
+                missing.append(f"{r['Country'].replace(chr(0x92), chr(39))} ({r['Value']})")  # the file's apostrophe is a cp1252 byte, read as a control character
             if isinstance(r["Notes"], str) and "Estimated" in r["Notes"]:
                 estimated = True
                 if iso and kind == "num":
@@ -476,7 +477,9 @@ class Usgs:
             n.append(t["wnote"].rstrip(". "))
         if t["missing"]:
             names = sorted(set(t["missing"]))
-            n.append("not given as a number by USGS (W = withheld): " + ", ".join(names[:8]) + ("..." if len(names) > 8 else ""))
+            codes = {m[m.rfind("(") + 1:-1] for m in names}  # the code the file gives, as table() wrote it in the brackets
+            words = ("W = withheld, NA = not available" if {"W", "NA"} <= codes else "NA = not available" if "NA" in codes else "W = withheld")
+            n.append(f"not given as a number by USGS ({words}): " + ", ".join(names[:8]) + ("..." if len(names) > 8 else ""))
         out = ranked(t["rows"], int(year), "usgs-mcs", u, world=world, n="; ".join(n), other=t["other"])
         if t["other"]:
             out["other"] = rnd(t["other"])  # USGS's own "Other countries" line, as published
@@ -2248,7 +2251,7 @@ def main():
             summ(d, "exports", d["exports"], "dried pulses, shelled (HS 0713), BACI, gross weight")
             seaborne(d, g)
         elif cid in ("ferrous-scrap", "ferro-alloys"):
-            # trade only: the USGS file has no world table by country for ferrous scrap (United States figures only) nor for the ferro-alloys (A-010)
+            # trade only: the USGS file has no world table by country for ferrous scrap (United States figures only) nor for the ferro-alloys other than ferrosilicon, whose table is built in metals.py (A-010)
             g = add_baci_trade(d, cid, notes, disc)
             summ(d, "exports", d["exports"], f"{TRADE[cid][2]}, BACI, gross weight")
             seaborne(d, g)
@@ -2711,7 +2714,7 @@ def main():
             for g2, _, _, what2 in [("ferro-chromium", None, None, TRADE[cid][2])] + EXTRA_GROUPS[cid]:
                 notes.append(_note_group(baci, g2, what2[0].upper() + what2[1:]))
             notes.append("Ferro-nickel and nickel pig iron (HS 720260) are on the nickel page, where their group already was: no tonne is counted twice. The steel page leaves out HS 7201 to 7205.")
-            notes.append("No production table: USGS has no world table of the ferro-alloys. Price: the World Bank Pink Sheet has none for them. The only prices on the page are the USGS "
+            notes.append("Production: USGS gives a world table of ferrosilicon only (the only production table of this page; its world total excludes the United States); it has no world table of the other ferro-alloys. Price: the World Bank Pink Sheet has none for them. The only prices on the page are the USGS "
                          "annual averages of ferro-chromium, per pound of chromium content, and of 75% ferrosilicon, in US cents per pound of silicon (United States salient statistics); "
                          "no price series for the other alloys was loaded.")
             see.append({"k": "nickel", "text": "ferro-nickel and nickel pig iron (HS 720260)"})
@@ -2863,6 +2866,7 @@ def main():
 
     # ------------------------------------------------------------ write
     HAS = ["production", "reserves", "consumption", "exports", "imports", "flows"]
+    reference = _reference_pages()
     for e in index:
         d = docs[e["id"]]
         for k in ("production", "reserves", "consumption", "exports", "imports", "flows"):
@@ -2875,7 +2879,10 @@ def main():
         # `history`: the page has a file of tables by country and year (written above by history.write_all, which removes the file of a page that has none)
         if os.path.exists(os.path.join(OUT, "history", e["id"] + ".json")):
             mine.append("history")
-        e["has"] = mine + [h for h in e.get("has", []) if h not in HAS and h != "history"]
+        # `reference`: the page has a block of figures that a study group's press release gives (data/reference/metals.json, written by build_reference.py)
+        if e["id"] in reference:
+            mine.append("reference")
+        e["has"] = mine + [h for h in e.get("has", []) if h not in HAS and h not in ("history", "reference")]
         if e["id"] in INDEX_SUB:
             e["sub"] = INDEX_SUB[e["id"]]
         # field order
@@ -3167,19 +3174,52 @@ FINE_NOTE = ("Trade tables and flows are in fine-metal equivalent, an Atlas esti
 
 
 def _pgm(d, us, baci, notes, summ, seaborne, add_baci_trade, disc, cid):
-    pt = us.table("Platinum", "Mine production: Platinum", factor=1e-3)
-    pdl = us.table("Palladium", "Mine production: Palladium", factor=1e-3)
-    ptd, pdd = dict(pt["rows"]), dict(pdl["rows"])
-    rows = []
-    for c in sorted(set(ptd) | set(pdd)):
-        a, b = ptd.get(c, 0.0), pdd.get(c, 0.0)
-        rows.append((c, a + b, f"platinum {rnd(a)} t + palladium {rnd(b)} t"))
-    world = pt["world"] + pdl["world"]
-    n = (f"USGS MCS {USGS_EDITION}, platinum plus palladium mine production, PGM content (kg converted to t); {USGS_YEAR} values are USGS estimates; "
-         "world = sum of the USGS rounded world totals for platinum and palladium; excludes rhodium, ruthenium, iridium and osmium")
-    if total_of(rows) + pt["other"] + pdl["other"] > world * 1.05:
-        warn("pgm: country sum above world")
-    d["production"] = ranked(rows, int(USGS_YEAR), "usgs-mcs", "t", world=world, n=n, other=pt["other"] + pdl["other"])
+    def production_at(year):
+        """The production table of one year of the file: platinum plus palladium, with the fields of every other USGS table (`Usgs.ranked`)."""
+        pt = us.table("Platinum", "Mine production: Platinum", year=str(year), factor=1e-3)
+        pdl = us.table("Palladium", "Mine production: Palladium", year=str(year), factor=1e-3)
+        ptd, pdd = dict(pt["rows"]), dict(pdl["rows"])
+        rows = []
+        for c in sorted(set(ptd) | set(pdd)):
+            a, b = ptd.get(c, 0.0), pdd.get(c, 0.0)
+            rows.append((c, a + b, f"platinum {rnd(a)} t + palladium {rnd(b)} t"))
+        world = published = pt["world"] + pdl["world"]
+        other = pt["other"] + pdl["other"]
+        n = [f"USGS MCS {USGS_EDITION}, platinum plus palladium mine production, PGM content (kg converted to t); {USGS_YEAR} values are USGS estimates; "
+             "world = sum of the USGS rounded world totals for platinum and palladium; excludes rhodium, ruthenium, iridium and osmium"]
+        sumrows = total_of(rows) + other
+        if sumrows > world * 1.05:
+            warn("pgm: country sum above world")
+        elif other and sumrows < world * (1 - LINES_OVER_WORLD):  # "Other countries" covers every other producer: the lines are the whole
+            n.append(f"the countries and USGS 'Other countries' add up to {_nf(sumrows)} t, while the sum of the rounded world totals of {_nf(world)} t "
+                     f"is {world / sumrows - 1:.1%} above that sum: shares are computed on the sum")
+            world = sumrows
+        out = ranked(rows, int(year), "usgs-mcs", "t", world=world, n="; ".join(n), other=other)
+        if other:
+            out["other"] = rnd(other)  # USGS's own "Other countries" lines, added: as published
+            hid = out["rows"][SHOWN_ROWS:]
+            if hid:  # countries USGS names in the tables that the page does not draw as a row of their own
+                out["hidden"] = {"v": rnd(sum(r["v"] for r in hid)), "k": len(hid), "from": SHOWN_ROWS,
+                                 "n": f"{len(hid)} further countr{'y' if len(hid) == 1 else 'ies'} named by USGS ({_and([cname(r['c']) for r in hid])}), "
+                                      "listed after the first rows; not part of USGS's 'Other countries' line"}
+            if "worldPublished" not in out and world != published:
+                out["worldPublished"] = rnd(published)  # the sum of the two published totals; `world` is the sum the shares are computed on
+        out["_srcest"] = pt["est_isos"] | pdl["est_isos"]
+        out["_otherest"] = pt["other_est"] or pdl["other_est"]
+        return out
+
+    def production_for_series(year):
+        try:
+            return production_at(year)
+        except SystemExit as err:  # a year whose rows are absent is left out of the series (history.series skips it): the build goes on
+            warn(f"pgm: production of {year} is not in the USGS file, left out of the series by year ({err})")
+            raise
+
+    d["production"] = production_at(USGS_YEAR)  # the page's own year: as before, a file without it stops the build
+    # the file holds the year before the edition's own year too: the series by year has both, and ends on the table of the page
+    d["production"]["_hist"] = ([int(USGS_YEAR) - 1, int(USGS_YEAR)], production_for_series)
+    d["production"]["_yl"] = {int(USGS_YEAR) - 1: f"as published in USGS MCS {USGS_EDITION}",
+                              int(USGS_YEAR): f"as published in USGS MCS {USGS_EDITION}; the values it marks 'Estimated.' are its estimates"}
     res = us.table("Platinum-Group Metals", "PGM reserves", factor=1e-3)
     rn = f"USGS MCS {USGS_EDITION}, platinum-group metals reserves, PGM content (kg converted to t); USGS world total is rounded"
     if res["wnote"]:
@@ -3244,6 +3284,59 @@ FAOSTAT_LICENCE = ("CC BY 4.0, as the FAO states in its Statistical Database Ter
                    "The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, say that the citation must follow a format they give "
                    "(\"FAO. [YYYY (year of last update)]. [Name of database: Name of dataset]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0.\"), "
                    "and say that a database may hold data of third parties under other terms.")
+
+
+# The two study groups whose press releases the copper, lead and zinc pages cite (pipeline/commodities/cited_totals.json). Each group's copyright page
+# permits "reasonable extracts ... for the purpose of comment or review" with an acknowledgement; its disclaimer page has no sentence on reuse (the copies the
+# owner saved on 8 December 2026). The registry text starts with "Copyright", so web/src/lib/licence.ts reads it as no permission and no file is offered.
+STUDY_GROUPS = {
+    "icsg": {"group": "International Copper Study Group", "copyright": "https://icsg.org/copyright/", "read": "1 December 2026",
+             "disclaimer": "https://icsg.org/index.php/disclaimer/",
+             "sold": "The Bulletin, which the release says \"is available for sale\", is not used."},
+    "ilzsg": {"group": "International Lead and Zinc Study Group", "copyright": "https://www.ilzsg.org/copyright/", "read": "2 December 2026",
+              "disclaimer": "https://www.ilzsg.org/disclaimer/",
+              "sold": "The group's page for its Bulletin & Data Spreadsheet (https://www.ilzsg.org/monthly-bulletin-data-spreadsheet/, read 1 December 2026) says they "
+                      "\"are available by subscription\": the country series are not used."},
+}
+_NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+_MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def _study_facts(sid):
+    """(the number of figures the atlas draws from this group's release, the release's day as "23 November 2026"), read from the file of cited figures;
+    (None, None) when the file cannot be read, so that a builder run never stops on it (build_reference.py is the one that validates it)."""
+    try:
+        with open(os.path.join(HERE, "cited_totals.json"), encoding="utf-8") as f:
+            es = [e for e in json.load(f)["entries"] if e["s"] == sid and e["kind"] in ("preliminary", "forecast")]
+        y, m, d = (int(x) for x in max(e["released"] for e in es).split("-"))
+        return len(es), f"{d} {_MONTH_NAMES[m - 1]} {y}"
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None, None
+
+
+def _study_licence(sid):
+    g = STUDY_GROUPS[sid]
+    n, _ = _study_facts(sid)
+    shown = f"{_NUMBER_WORDS.get(n, n)} figures" if n else "a few figures"
+    return (f"Copyright {g['group']}. No part of this site may be reproduced by any means without the prior permission of the {g['group']}. "
+            f"Reasonable extracts are permitted for the purpose of comment or review provided the {g['group']} is acknowledged as the source. "
+            f"(The group's copyright page, {g['copyright']}, read {g['read']}.) The site's disclaimer page ({g['disclaimer']}, a copy saved by hand on 8 December 2026) "
+            f"disclaims warranty and liability and has no sentence on reuse. The atlas shows {shown} of the group's press release, each with its period and release date, "
+            f"and no table; none is offered as a file. {g['sold']}")
+
+
+def _study_use(sid, what, pages):
+    _, day = _study_facts(sid)
+    return f"{what}, each with its period, as extracts of the release of {day}, on the {pages}" if day else f"{what}, each with its period, as extracts of the group's latest release, on the {pages}"
+
+
+def _reference_pages():
+    """The pages that have a block in data/reference/metals.json (written by build_reference.py): their `has` says `reference`."""
+    try:
+        with open(os.path.join(DATA, "reference", "metals.json"), encoding="utf-8") as f:
+            return set(json.load(f).get("cited") or {})
+    except (OSError, ValueError, AttributeError):
+        return set()
 
 
 def update_sources():
@@ -3331,6 +3424,14 @@ def update_sources():
         {"id": "wilhelmsen-lpg-sizes", "name": "Wilhelmsen: LPG vessel management (size categories of LPG carriers)", "publisher": "Wilh. Wilhelmsen",
          "url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management", "licence": "Public web page; a size band is cited with attribution (terms to be confirmed)",
          "update": "irregular", "access": "Web page, read by hand", "use": "Size band of the mid-size gas carrier class"},
+        {"id": "icsg", "name": "ICSG press release: world refined copper usage and supply trends (monthly)", "publisher": "International Copper Study Group",
+         "url": "https://icsg.org/press-releases/", "licence": _study_licence("icsg"), "update": "monthly",
+         "access": "Press release PDFs read by hand (the site answers a verification page first); no scheduled job",
+         "use": _study_use("icsg", "World refined copper production, usage and balance", "copper page")},
+        {"id": "ilzsg", "name": "ILZSG press release: forecasts of lead and zinc supply and usage (after each session)", "publisher": "International Lead and Zinc Study Group",
+         "url": "https://www.ilzsg.org/press-releases/", "licence": _study_licence("ilzsg"), "update": "after each session of the Group",
+         "access": "Press release PDFs read by hand (the site answers a verification page first); no scheduled job",
+         "use": _study_use("ilzsg", "World refined and mine supply forecasts of lead and zinc", "lead and zinc pages")},
     ]
     # fields of an existing entry that the builder corrects (the registry is otherwise only added to)
     fixes = {"baci": {"licence": BACI_LICENCE},
@@ -3357,7 +3458,14 @@ def update_sources():
                                 "access": "EXDB2412.ZIP downloaded by hand; only the LPG codes are read, by pipeline/trade/us_lpg.py, into a small cache; and by "
                                           "pipeline/trade/us_districts.py for those groups, into a tracked cache of sums by group, destination and district "
                                           "(no row of the file is kept)"},
-             "comtrade": {"use": COMTRADE_USE}}
+             "comtrade": {"use": COMTRADE_USE},
+             # the release day and the number of figures come from the file of cited figures: a refreshed release changes the text
+             "icsg": {"licence": _study_licence("icsg"), "use": _study_use("icsg", "World refined copper production, usage and balance", "copper page")},
+             "ilzsg": {"licence": _study_licence("ilzsg"), "use": _study_use("ilzsg", "World refined and mine supply forecasts of lead and zinc", "lead and zinc pages")},
+             "usgs-mcs": {"use": "Mine, refinery and smelter production and reserves of metals, minerals and fertilisers; annual average prices (lithium, manganese, rare earths, "
+                                 "bauxite and alumina, cobalt, palladium, rhodium); the annual producer price index of steel mill products (the row names the BLS and the "
+                                 "NAICS codes 331100 and 332100); smelter capacity of aluminium and ferrosilicon production by country, apparent consumption and net "
+                                 "import reliance of the United States"}}
     retired = {"igu-lng-report-2025": "the 2026 edition of the IGU report (igu-lng-report-2026) is the one the LNG page cites"}
     changed = False
     for s in new:
@@ -3369,6 +3477,10 @@ def update_sources():
         changed = True
     # the two sources of the Metallurgical coal page are described from their meta files (the dates, the file name): a refreshed file changes the text
     built = {s["id"]: s for s in new if s["id"] in ("qld-coal-sales", "eia-coal")}
+    # the name and the rhythm of the two study groups' releases are corrected in an entry already written, from the same strings as the new one
+    for s in new:
+        if s["id"] in ("icsg", "ilzsg"):
+            fixes.setdefault(s["id"], {}).update({k: s[k] for k in ("name", "update")})
     for s in src:
         if s["id"] in built:
             fixes.setdefault(s["id"], {}).update({k: built[s["id"]][k] for k in ("update", "access", "use")})

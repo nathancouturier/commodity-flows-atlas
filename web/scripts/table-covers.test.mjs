@@ -31,7 +31,8 @@ test('pulses: the total tables and the tables of its kinds are tables of exporte
 });
 
 test('ferro-alloys, urea, pig iron: tables of further products are not said to split the main one', () => {
-  assert.equal(all('ferro-alloys'), 'Series by year of exporters and importers');
+  // the USGS ferrosilicon table is the page's production table: it is a table of producers, not of a further product
+  assert.equal(all('ferro-alloys'), 'Series by year of production, exporters and importers');
   assert.equal(all('urea'), 'Series by year of production, exporters and importers');
   assert.equal(all('pig-iron'), 'Series by year of production, exporters and importers');
 });

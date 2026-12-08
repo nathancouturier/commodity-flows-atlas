@@ -751,6 +751,52 @@ try {
     assert.equal(r.status, 1);
     assert.match(r.stderr, /says it has a history but commodities\/history\/.+\.json does not exist/);
   });
+  ok('reference/metals.json: a row without a year, a forecast on the wrong group, a bad release day or age, and a ratio that names no row are each refused', () => {
+    const refDoc = JSON.parse(fs.readFileSync(path.join(data, 'reference', 'metals.json'), 'utf8'));
+    const clean = run();
+    const page = Object.keys(refDoc.cited)[0];
+    const withRatio = Object.keys(refDoc.cited).find((k) => refDoc.cited[k].ratio);
+    const refused = (fn, re, label) => {
+      const undo = edit('reference/metals.json', fn);
+      const r = run();
+      undo();
+      assert.equal(r.status, 1, label);
+      assert.match(r.stderr, re, label);
+    };
+    refused((d) => (d.cited[page].rows[0].y = 'preliminary'), /holds no year/, 'a period with no year');
+    refused((d) => (d.cited[page].rows[0].y = '12345'), /holds no year/, 'a number of five digits is no year');
+    refused((d) => (d.cited[page].rows[0].kind = 'reported'), /kind "reported"/, 'the word reported');
+    refused((d) => {
+      d.cited[page].rows[0].kind = 'forecast';
+      d.cited[page].rows[0].s = 'icsg';
+    }, /a forecast on the source "icsg"/, 'a forecast of the copper group');
+    refused((d) => (d.cited[page].rows[0].v = null), /is not a finite number/, 'no value');
+    refused((d) => (d.cited[page].released = '2026-02-30'), /not an ISO day/, 'a day that does not exist');
+    refused((d) => (d.cited[page].maxAgeDays = 0), /maxAgeDays 0/, 'no age');
+    refused((d) => (d.cited[page].s = 'no-such-source'), /is not in the registry/, 'a source outside the registry');
+    refused((d) => (d.version = 2), /version 2, expected 1/, 'another version');
+    refused((d) => delete d.cited[page], /says reference but the file has no block/, 'a page that says reference with no block');
+    if (withRatio) refused((d) => (d.cited[withRatio].ratio.of = ['nothing', 'else']), /does not name two rows/, 'a ratio that names no row');
+    // the other way: a block on a page whose has does not say reference
+    let undo = edit('commodities/index.json', (doc) => {
+      const e = doc.find((x) => x.id === page);
+      e.has = e.has.filter((h) => h !== 'reference');
+    });
+    let r = run();
+    undo();
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`${page}: has a block but the has of ${page}`));
+    // and a page that says reference with no file at all
+    const file = path.join(data, 'reference', 'metals.json');
+    const before = fs.readFileSync(file);
+    fs.rmSync(file);
+    r = run();
+    fs.writeFileSync(file, before);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /reference\/metals\.json: missing, and the has of/);
+    const again = run();
+    assert.equal(again.status, clean.status, `the copy gives its first verdict again once restored:\n${again.stderr.slice(0, 1500)}`);
+  });
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
