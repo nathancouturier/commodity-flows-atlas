@@ -55,6 +55,26 @@
 }
 },
 {
+"k": "lng",
+"f": {
+"v": 1.4,
+"u": "bcf/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 4. The EIA writes: \"For 2026 Hormuz volumes, tanker tracking data are being revised frequently based on the best available information.\""
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 10.9,
+"u": "bcf/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 4"
+}
+},
+{
 "k": "crude-oil",
 "f": {
 "v": 14.7,
@@ -850,6 +870,46 @@
 }
 ],
 "shares": [
+{
+"k": "petroleum-liquids",
+"f": {
+"v": 19.4,
+"u": "mb/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 5.5,
+"u": "bcf/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 3"
+}
+},
+{
+"k": "petroleum-liquids",
+"f": {
+"v": 23.5,
+"u": "mb/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 9.0,
+"u": "bcf/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 3"
+}
+},
 {
 "k": "crude-oil",
 "f": {
@@ -6414,6 +6474,26 @@
 }
 },
 {
+"k": "lng",
+"f": {
+"v": 2.3,
+"u": "bcf/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 5. The table's row is the Suez Canal alone; the oil rows of this passage are the canal and the SUMED pipeline together"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 2.1,
+"u": "bcf/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 5. The table's row is the Suez Canal alone; the oil rows of this passage are the canal and the SUMED pipeline together"
+}
+},
+{
 "k": "crude-oil",
 "f": {
 "v": 2.8,
@@ -9060,6 +9140,46 @@
 },
 "shares": [
 {
+"k": "petroleum-liquids",
+"f": {
+"v": 3.0,
+"u": "mb/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data, as the source line of the table says"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 1.1,
+"u": "bcf/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 9"
+}
+},
+{
+"k": "petroleum-liquids",
+"f": {
+"v": 2.8,
+"u": "mb/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data, as the source line of the table says"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 0.4,
+"u": "bcf/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 9"
+}
+},
+{
 "k": "refined-products",
 "f": {
 "v": 2.2,
@@ -9999,6 +10119,46 @@
 ],
 "shares": [
 {
+"k": "petroleum-liquids",
+"f": {
+"v": 3.4,
+"u": "mb/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. The table's row for the Turkish Straits (Dardanelles)"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 0.2,
+"u": "bcf/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 8. The table's row for the Turkish Straits (Dardanelles)"
+}
+},
+{
+"k": "petroleum-liquids",
+"f": {
+"v": 3.7,
+"u": "mb/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. The table's row for the Turkish Straits (Dardanelles)"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 0.2,
+"u": "bcf/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 8. The table's row for the Turkish Straits (Dardanelles)"
+}
+},
+{
 "k": "crude-oil",
 "f": {
 "v": 2.1,
@@ -10861,6 +11021,46 @@
 }
 ],
 "shares": [
+{
+"k": "petroleum-liquids",
+"f": {
+"v": 4.5,
+"u": "mb/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. The row excludes the flows through the Kiel Canal, as the table's footnote says"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 1.1,
+"u": "bcf/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 7"
+}
+},
+{
+"k": "petroleum-liquids",
+"f": {
+"v": 5.0,
+"u": "mb/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. The row excludes the flows through the Kiel Canal, as the table's footnote says"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 1.5,
+"u": "bcf/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 7"
+}
+},
 {
 "k": "crude-oil",
 "f": {
@@ -14079,6 +14279,26 @@
 "y": "2Q26",
 "s": "eia-steo-security",
 "n": "EIA, Global Energy Security Data, 16 November 2026, Table 2"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 7.7,
+"u": "bcf/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 10. The table's own row for the Cape, read under its own label"
+}
+},
+{
+"k": "lng",
+"f": {
+"v": 6.3,
+"u": "bcf/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 10. The table's own row for the Cape, read under its own label"
 }
 },
 {

@@ -1,5 +1,5 @@
-"""The sources of the chokepoint flows (data/freight/chokepoints.json, `shares`): the five rows that cite the EIA's own table equal the cells of
-its cache (pipeline/cache/eia_steo_security.json, written by pipeline/freight/read_eia_security.py), no note names a third party the figure was
+"""The sources of the chokepoint flows (data/freight/chokepoints.json, `shares`): the rows that cite the EIA's own tables (oil through eight passages,
+LNG through seven, two or three quarters each) equal the cells of its cache (pipeline/cache/eia_steo_security.json, written by pipeline/freight/read_eia_security.py), no note names a third party the figure was
 read through, the registry entry that replaces the news article is tied to the pages quoted in it, the sentences of the two events that quote the
 table agree with the cache, and the documents say where the figures come from. The numbers are typed nowhere: the cache is the only place they stand.
 
@@ -147,6 +147,78 @@ class TheRowsEqualTheCache(unittest.TestCase):
             f = row["f"]
             self.assertEqual((f["v"], f["u"], f["y"], f["s"]), (v, u, spec["from"]["quarter"], self.cache["s"]), f"{cid}: {spec['from']}")
             self.assertTrue(f["n"].startswith(f"EIA, Global Energy Security Data, {released}, Table {spec['from']['table']}"), f["n"])
+            # the unit of a row is the unit of its own label: billion cubic feet a day for an LNG row, million barrels a day for a total of oil
+            self.assertEqual(u, "bcf/d" if spec["from"]["row"].startswith("LNG flows") else "mb/d", f"{cid}: {spec['from']}")
+            self.assertEqual(spec["k"], "lng" if u == "bcf/d" else "petroleum-liquids", f"{cid}: the key of a row says what the row is")
+            self.assertIsNotNone(v, f"{cid}: a dash is no figure and no row names it")
+
+    def test_the_unit_of_a_row_is_the_unit_of_its_label_in_the_cache_and_a_row_swapped_between_the_two_units_is_found(self):
+        for key, t in self.cache["tables"].items():
+            for name in t["rows"]:
+                unit = t.get("rowUnits", {}).get(name, t["u"])
+                self.assertEqual(unit, "bcf/d" if name.startswith("LNG flows") else "mb/d", f"Table {key}, {name}")
+        # a published row whose unit is the other one is not a cell of the cache: the comparison above fails on it
+        oil = next((cid, s) for cid, _, s in self.spec if s["k"] == "petroleum-liquids")
+        lng = next((cid, s) for cid, _, s in self.spec if s["k"] == "lng")
+        self.assertNotEqual(self.cell(oil[1]["from"])[1], self.cell(lng[1]["from"])[1])
+
+    def test_the_new_rows_are_the_latest_quarter_and_the_same_quarter_a_year_earlier_and_the_old_rows_are_as_they_were(self):
+        last = self.cache["tables"]["2"]["quarters"][-1]
+        year_earlier = last[:2] + f"{int(last[2:]) - 1:02d}"
+        self.assertEqual((last, year_earlier), ("3Q26", "3Q25"))
+        quarters = {}
+        for cid, _, spec in self.spec:
+            quarters.setdefault((cid, spec["k"]), []).append(spec["from"]["quarter"])
+        for cid in ("malacca", "danish-straits", "bosphorus", "panama"):
+            self.assertEqual(quarters[(cid, "petroleum-liquids")], [last, year_earlier], cid)
+        for cid in ("hormuz", "malacca", "suez", "danish-straits", "bosphorus", "panama", "cape-good-hope"):
+            self.assertEqual(sorted(quarters[(cid, "lng")]), sorted([last, year_earlier]), cid)
+        # the oil rows that were shown before are the same rows
+        self.assertEqual(quarters[("hormuz", "petroleum-liquids")], ["3Q26", "2Q26", "4Q25"])
+        for cid in ("suez", "bab-el-mandeb", "cape-good-hope"):
+            self.assertEqual(quarters[(cid, "petroleum-liquids")], ["3Q26", "2Q26"], cid)
+
+    def test_no_bab_el_mandeb_lng_row_exists_its_cells_of_the_quarters_shown_are_dashes(self):
+        for path in (SPEC, DATA):
+            self.assertEqual([s for cid, _, s in shares(path) if cid == "bab-el-mandeb" and s["k"] == "lng"], [], path)
+        for cid, _, spec in self.spec:
+            self.assertNotIn("Bab el-Mandeb Strait", spec["from"]["row"], cid)
+        self.assertNotIn("6", self.cache["tables"], "no cell of the Bab el-Mandeb table is kept")
+        # the page's dashes: the quarters the other passages show are dashes in this row (read from the saved page when it is on the machine)
+        saved = os.path.join(SAVED, "eia_energysecurity.html")
+        if not os.path.exists(saved):
+            self.skipTest("the saved page is not on this machine")
+        import sys
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "freight"))
+        import read_eia_security as R
+        with open(saved, encoding="utf-8", errors="replace") as f:
+            doc = R.parse(f.read(), "2026-11")
+        row = dict(zip(doc["tables"]["6"]["quarters"], doc["tables"]["6"]["rows"]["LNG flows through the Bab el-Mandeb Strait"]))
+        self.assertIsNone(row[self.cache["tables"]["2"]["quarters"][-1]])
+        self.assertIsNone(row["3Q25"])
+
+    def test_the_danish_oil_row_says_it_excludes_the_kiel_canal_and_the_page_footnote_says_it(self):
+        quotes = {q["key"]: q["quotation"] for q in load(FIXTURE)["quotations"]}
+        footnote = quotes["page-danish-straits-kiel-canal"]
+        self.assertEqual(footnote, "The Danish Straits do not include flows through the Kiel Canal.")
+        oil = [r for cid, _, r in self.data if cid == "danish-straits" and r["k"] == "petroleum-liquids"]
+        self.assertEqual([r["f"]["y"] for r in oil], ["3Q26", "3Q25"])
+        for r in oil:
+            self.assertIn("Kiel Canal", r["f"]["n"])
+            self.assertRegex(r["f"]["n"], r"excludes? the flows? through the Kiel Canal")
+            self.assertNotIn(footnote, r["f"]["n"], "the note is in the atlas's words, not the page's")
+        # the sentence is on the saved page where the page is on the machine (the comparison of every quotation is in TheRegistryEntry)
+        path = os.path.join(SAVED, "eia_energysecurity.html")
+        require_saved(self, {"eia_energysecurity.html": path if os.path.exists(path) else None})
+        self.assertIn(footnote, plain(path))
+
+    def test_the_turkish_and_panama_rows_say_which_row_of_the_table_they_are(self):
+        by = {(cid, r["k"], r["f"]["y"]): r["f"]["n"] for cid, _, r in self.data}
+        for q in ("3Q26", "3Q25"):
+            self.assertIn("the Turkish Straits (Dardanelles)", by[("bosphorus", "petroleum-liquids", q)])
+            self.assertIn("the Turkish Straits (Dardanelles)", by[("bosphorus", "lng", q)])
+            self.assertIn("Vortexa tanker tracking and Panama Canal Authority data", by[("panama", "petroleum-liquids", q)])
+            self.assertIn("source line", by[("panama", "petroleum-liquids", q)])
 
     def test_no_published_row_keeps_the_specification(self):
         for cid, i, s in shares(DATA):
@@ -158,18 +230,25 @@ class TheRowsEqualTheCache(unittest.TestCase):
             self.assertIn(spec["from"]["quarter"], self.cache["tables"][spec["from"]["table"]]["quarters"], cid)
             self.assertIn(spec["from"]["row"], self.cache["tables"][spec["from"]["table"]]["rows"], cid)
 
-    def test_the_suez_row_says_it_is_the_canal_and_the_pipeline_together(self):
+    def test_the_suez_oil_row_says_it_is_the_canal_and_the_pipeline_together_and_the_lng_row_says_it_is_the_canal_alone(self):
         suez = [r for cid, _, r in self.data if cid == "suez"]
         self.assertTrue(suez)
         for r in suez:
-            self.assertIn("Suez Canal and SUMED pipeline", r["f"]["n"])
+            self.assertIn("Suez Canal and SUMED pipeline" if r["k"] == "petroleum-liquids" else "the Suez Canal alone", r["f"]["n"])
+            if r["k"] == "lng":
+                self.assertIn("the canal and the SUMED pipeline together", r["f"]["n"], "it says what the oil rows of the passage are")
 
     def test_the_hormuz_rows_of_2026_carry_the_pages_caution_word_for_word_and_the_pre_war_row_is_the_atlas_own_note_with_the_date_of_the_event(self):
         quotes = {q["key"]: q["quotation"] for q in load(FIXTURE)["quotations"]}
-        hormuz = {r["f"]["y"]: r["f"] for cid, _, r in self.data if cid == "hormuz"}
+        hormuz = {r["f"]["y"]: r["f"] for cid, _, r in self.data if cid == "hormuz" and r["k"] == "petroleum-liquids"}
         self.assertEqual(sorted(hormuz), ["2Q26", "3Q26", "4Q25"])
         for y in ("2Q26", "3Q26"):
             self.assertIn(f'"{quotes["page-hormuz-revised"]}"', hormuz[y]["n"], y)
+        # the LNG row of the quarter that is in 2026 carries the same caution (it is a 2026 Hormuz volume); the quarter a year earlier does not
+        lng = {r["f"]["y"]: r["f"] for cid, _, r in self.data if cid == "hormuz" and r["k"] == "lng"}
+        self.assertEqual(sorted(lng), ["3Q25", "3Q26"])
+        self.assertIn(f'"{quotes["page-hormuz-revised"]}"', lng["3Q26"]["n"])
+        self.assertNotIn("revised", lng["3Q25"]["n"])
         war = next(e for e in load(EVENTS) if e["id"] == "iran-war-hormuz-2026")
         inside, before = quarter_of(war["date"])
         self.assertEqual(before, "4Q25")
@@ -183,11 +262,11 @@ class TheRowsEqualTheCache(unittest.TestCase):
         """The page tags the latest period of a passage 'latest' (ChokepointView.tsx; chokepoint-flows.test.mjs holds that rule to the view's code): a
         passage whose rows stop before the table's last quarter would say 'latest' of a quarter the table has passed."""
         last = {k: t["quarters"][-1] for k, t in self.cache["tables"].items()}
-        self.assertEqual(last, {"2": "3Q26", "4": "3Q26"})
+        self.assertEqual(set(last.values()), {"3Q26"}, "every table the cache keeps ends on the same quarter")
         by = {}
         for cid, i, spec in self.spec:
             by.setdefault((cid, spec["from"]["table"]), set()).add(spec["from"]["quarter"])
-        self.assertEqual(sorted(c for c, _ in by), ["bab-el-mandeb", "cape-good-hope", "hormuz", "suez"])
+        self.assertEqual(sorted({c for c, _ in by}), ["bab-el-mandeb", "bosphorus", "cape-good-hope", "danish-straits", "hormuz", "malacca", "panama", "suez"])
         for (cid, table), quarters in by.items():
             self.assertIn(last[table], quarters, f"{cid}: a row for {last[table]}, the last quarter of Table {table}")
 
@@ -265,13 +344,27 @@ class TheRegistryEntry(unittest.TestCase):
     def test_the_licence_text_holds_every_quotation_with_its_address_and_the_day_it_was_read(self):
         licence = self.entry["licence"]
         for q in self.fixture["quotations"]:
-            if q["key"] == "page-hormuz-revised":
-                continue  # it belongs to the note of the row, tested with the rows
+            if q["key"] in ("page-hormuz-revised", "page-danish-straits-kiel-canal", "page-chokepoints-vortexa-estimates", "page-panama-previous-publications"):
+                continue  # they belong to the notes of the rows and to METHODOLOGY, tested with them
             self.assertIn(f'"{q["quotation"]}"', licence, q["key"])
         self.assertIn(self.fixture["quotations"][0]["address"], licence)
         self.assertIn("https://www.eia.gov/about/copyrights_reuse.php", licence)
         self.assertIn(READ[len("read "):], licence)
         self.assertIn(f"Read on {READ[len('read '):]}", licence)
+
+    def test_the_use_and_the_licence_say_what_the_atlas_shows_of_the_tables_now(self):
+        use, licence = self.entry["use"], self.entry["licence"]
+        for passage in ("Strait of Hormuz", "Suez Canal and SUMED pipeline", "Bab el-Mandeb", "Cape of Good Hope", "Strait of Malacca", "Danish Straits",
+                        "Turkish Straits (Dardanelles)", "Panama Canal"):
+            self.assertIn(passage, use)
+        self.assertIn("LNG", use)
+        self.assertIn("billion cubic feet a day", use)
+        self.assertIn("the oil totals of eight passages", licence)
+        self.assertIn("the LNG row of seven of them", licence)
+        self.assertIn("without the Bab el-Mandeb", licence)
+        self.assertIn("never converted", licence)
+        self.assertNotIn("quarterly totals of this table", licence)
+        self.assertNotRegex(use, r"^Quarterly volumes of oil through chokepoints \(Strait of Hormuz, Suez Canal and SUMED pipeline, Bab el-Mandeb, Cape of Good Hope\)$")
 
     def test_the_licence_is_not_settled_and_offers_no_download(self):
         licence = self.entry["licence"]
@@ -375,6 +468,62 @@ class TheDocumentsSayWhereTheFiguresComeFrom(unittest.TestCase):
             self.assertIn(needle, block)
         self.assertIn(long_date(self.cache["steo"]).rsplit(" ", 1)[0], block)  # the outlook's day and month, "10 November"
 
+    def test_section_24_of_methodology_describes_the_eia_rows_and_the_dash_rule(self):
+        m = text(os.path.join(ROOT, "METHODOLOGY.md"))
+        self.assertEqual(m.count("\n## 24. Passages and risks at sea\n"), 1)
+        section = squash(m[m.index("\n## 24. Passages and risks at sea\n"):])
+        i = section.index("**The EIA's quarterly rows**")
+        block = section[i:i + 6000]
+        for needle in ("tanker tracking", "not a customs statistic", "not a canal statistic", "Kiel Canal", self.fixture["page-danish-straits-kiel-canal"],
+                       "Vortexa tanker tracking and Panama Canal Authority data",
+                       "EIA estimates based on Vortexa data", self.fixture["page-panama-previous-publications"].rstrip("."),
+                       "dash is no figure", "never zero", "Bab el-Mandeb has no LNG row",
+                       "billion cubic feet a day", "never converted", "the latest quarter", "the same quarter a year earlier", "Before",
+                       "yearly breakdown by ship type", "PortWatch's estimate", "read_eia_security.py"):
+            self.assertIn(needle, block)
+
+    def test_the_documents_say_which_passages_show_which_quarters_as_the_data_does(self):
+        """The quarters of each EIA row are read from data/freight/chokepoints.json, never typed: the passages that METHODOLOGY section 24 and the NOTICE
+        bullet name for a group of rows are the passages whose rows of the data are in that group, and no other."""
+        names = {"hormuz": "Strait of Hormuz", "malacca": "Strait of Malacca", "suez": "Suez Canal and SUMED pipeline", "bab-el-mandeb": "Bab el-Mandeb",
+                 "danish-straits": "Danish Straits", "bosphorus": "Turkish Straits", "panama": "Panama Canal", "cape-good-hope": "Cape of Good Hope"}
+        oil, lng = {}, {}
+        for c in load(DATA):
+            for share in c.get("shares", []):
+                f = share.get("f", {})
+                if f.get("s") == ID:
+                    (lng if share["k"] == "lng" else oil).setdefault(c["id"], []).append(f["y"])
+        with_3q25 = sorted(p for p, q in oil.items() if "3Q25" in q)
+        without_3q25 = sorted(p for p, q in oil.items() if "3Q25" not in q)
+        self.assertEqual(with_3q25, ["bosphorus", "danish-straits", "malacca", "panama"])
+        self.assertEqual(without_3q25, ["bab-el-mandeb", "cape-good-hope", "hormuz", "suez"])
+        self.assertEqual(sorted(lng), ["bosphorus", "cape-good-hope", "danish-straits", "hormuz", "malacca", "panama", "suez"])
+        self.assertTrue(all(q == ["3Q26", "3Q25"] for q in lng.values()), "every LNG row is 3Q26 and 3Q25")
+        # NOTICE: the clause on the quarters, cut at the supplement's date
+        n = squash(text(os.path.join(ROOT, "NOTICE.md")))
+        clause = n[n.index('for the latest quarter of the "Global Energy Security Data"'):n.index("the supplement of " + self.date)]
+        shown, others = clause.split(" and in every LNG row; ")
+        for p in with_3q25:
+            self.assertIn(names[p], shown, p)
+        for p in without_3q25:
+            self.assertIn(names[p], others, p)
+            self.assertNotIn(names[p], shown, p)
+        self.assertIn("(3Q25)", shown)
+        self.assertIn("those of 3Q26 and 2Q26, and of 4Q25 for Hormuz", others)
+        self.assertNotIn("first four passages", n)
+        # METHODOLOGY: the passages that keep their first rows and show LNG beside them, and the one that has none
+        m = text(os.path.join(ROOT, "METHODOLOGY.md"))
+        section = squash(m[m.index("\n## 24. Passages and risks at sea\n"):])
+        i = section.index("the four passages whose oil rows were shown first")
+        sentence = section[i:section.index(". The yearly breakdown", i)]
+        first_four = sorted(without_3q25)
+        with_lng = [p for p in first_four if p in lng]
+        self.assertEqual(with_lng, ["cape-good-hope", "hormuz", "suez"])
+        self.assertIn("and three of them (Hormuz, the Suez Canal and the Cape of Good Hope) show the LNG of 3Q26 and 3Q25 beside them", sentence)
+        self.assertIn("the Bab el-Mandeb has none", sentence)
+        self.assertEqual([p for p in first_four if p not in lng], ["bab-el-mandeb"])
+        self.assertNotIn("and show the LNG of 3Q26 and 3Q25 beside them", section)
+
     def test_notice_quotes_the_acknowledgment_whole_with_its_address_and_the_day_read_and_lists_the_table(self):
         n = squash(text(os.path.join(ROOT, "NOTICE.md")))
         self.assertIn(f'"{self.fixture["reuse-acknowledgment"]}"', n)
@@ -384,12 +533,20 @@ class TheDocumentsSayWhereTheFiguresComeFrom(unittest.TestCase):
         self.assertIn(f"the supplement of {self.date}", n)
         self.assertIn("Vortexa tanker tracking and Panama Canal Authority data", n)
         self.assertIn("not vessel positions", n)
+        for passage in ("Strait of Malacca", "Danish Straits", "Turkish Straits (Dardanelles)", "Panama Canal", "Strait of Hormuz", "Suez Canal and SUMED pipeline",
+                        "Bab el-Mandeb", "Cape of Good Hope"):
+            self.assertIn(passage, n[n.index("the supplement of " + self.date) - 700:n.index("the supplement of " + self.date) + 900], passage)
+        self.assertIn("billion cubic feet a day", n)
         self.assertIn("eia-steo-security", n)
 
     def test_the_updating_guide_and_the_watcher_header_name_the_page_and_the_script(self):
         u = squash(text(os.path.join(ROOT, "docs", "UPDATING.md")))
         for needle in ("EIA Global Energy Security Data page", ".venv/bin/python -I pipeline/freight/read_eia_security.py", "robots file",
                        "build_freight.py", "--from-file PAGE.html --read YYYY-MM", "nothing is scheduled"):
+            self.assertIn(needle, u)
+        # the tables the reading keeps, the dash rule, the watcher and the stop of the build when a quarter has moved
+        for needle in ("Tables 2 to 10", "Table 1 is not read", "a dash", "never zero", "no figure", "the monthly watcher says when the next supplement is out", "total of each passage's table equals",
+                       "Bab el-Mandeb has no LNG row", "billion cubic feet a day"):
             self.assertIn(needle, u)
         self.assertIn("EIA Global Energy Security Data page", squash(text(os.path.join(ROOT, ".github", "workflows", "watch-releases.yml"))))
 

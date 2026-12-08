@@ -293,20 +293,31 @@ updated, and the issue closes. Not watched, because there is no fixed page to wa
 fiscal-year results (a new press release each year, after the fiscal year ends on 30 September) and the Baltic
 Exchange route changes (circulars). Look for them each autumn.
 
-The quarterly oil flows through the chokepoints (Strait of Hormuz, Suez Canal and SUMED pipeline, Bab el-Mandeb, Cape of
-Good Hope) are the EIA's own table, Table 2 of its Global Energy Security Data, and nothing is scheduled for them. After a
+The quarterly oil and LNG flows through the passages (the total oil of the Strait of Hormuz, Suez Canal and SUMED pipeline, Bab el-Mandeb, Cape of
+Good Hope, Strait of Malacca, Danish Straits, Turkish Straits (Dardanelles) and Panama Canal, and the LNG of seven of them) are the EIA's own tables, Tables 2 to 10 of its
+Global Energy Security Data, and nothing is scheduled for them: the monthly watcher says when the next supplement is out (see above). After a
 release run `.venv/bin/python -I pipeline/freight/read_eia_security.py` by hand: it asks for the robots file of
 `www.eia.gov` first, requests the page only if its path is allowed (through the shared downloader, so with its pause and its plain
-identification), parses Tables 2 and 4, checks the whole of both and keeps in `pipeline/cache/eia_steo_security.json` only the cells
+identification), parses Tables 2 to 10 (each found by its caption, not by its number; Table 1 is not read: it holds the strategic oil inventories), checks the whole of every table and keeps in `pipeline/cache/eia_steo_security.json` only the cells
 the build uses (the rows of `pipeline/freight/chokepoints.json` written as a table, a row and a quarter, and the cells the sentences of the two
 events below quote: `EVENT_CELLS` in the script), and writes it only if every check passes; otherwise it prints the reason and the old file
-stays (`--from-file PAGE.html --read YYYY-MM` reads a saved copy and requests nothing). The registry says that no page read settles whether these
+stays (`--from-file PAGE.html --read YYYY-MM` reads a saved copy and requests nothing). The checks include that every table has the six quarters of Table 2
+and that the total of each passage's table equals Table 2's row for the same passage (within 0.05): a column that slipped stops the reading. A cell that is a dash
+is read as no figure, and only in a row whose own label gives billion cubic feet a day (the LNG rows): it is never zero, and a dash in Table 2 or in an oil row is
+a refusal. A row of `pipeline/freight/chokepoints.json` that names a dash cell stops the reading and names the cell (the Bab el-Mandeb has no LNG row for that
+reason: its cells of the quarters shown are dashes). LNG is shown in billion cubic feet a day and never converted. The registry says that no page read settles whether these
 totals may be redistributed, so the tracked cache holds no more of the tables than the site shows. Then
 rebuild the chokepoint data with `.venv/bin/python -I pipeline/freight/build_freight.py`: each row of
 `pipeline/freight/chokepoints.json` written as a table, a row and a quarter takes its value from the cache, and the build stops if
 a cell is missing (a cell added to that file is kept by reading the page again). A newer quarter is one more line of that file for each
 passage that shows a row of the table: a passage whose rows stop before the last quarter of the table would be tagged "latest" on a
-quarter the table has passed, and a test fails (`web/scripts/chokepoint-flows.test.mjs`). Set the `released` field of `eia-steo-security` in
+quarter the table has passed, and a test fails (`web/scripts/chokepoint-flows.test.mjs`); when a quarter moves, the build stops naming the cell the cache lacks
+(`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), and a new quarter is two lines for each passage (the latest quarter and the same quarter a year earlier,
+so that the "Before" line compares like with like) in `pipeline/freight/chokepoints.json`, with the notes of the Danish, Turkish, Panama and Suez rows kept. The texts typed by hand that name the
+supplement are read whole by tests: the registry entry (`licence`, `use`, `released`: `data/sources.json` and `pipeline/freight/sources_chokepoints.json`, identical), the quotations of
+`pipeline/tests/fixtures/eia_steo_security_quotations.json` (the sentences, with the address and the day read, compared with the saved page where it is on the machine),
+the fixture `pipeline/tests/fixtures/eia_steo_security_tables.html` (Tables 2 to 10 cut from the saved page: cut it again from the new page, in the page's order), the bullet of `NOTICE.md`
+(the supplement's date and the passages), section 3 and the paragraph "The EIA's quarterly rows" of section 24 of `METHODOLOGY.md`, and the sentences of the events. Set the `released` field of `eia-steo-security` in
 `data/sources.json` and in `pipeline/freight/sources_chokepoints.json` to the cache's date, and `known` in
 `pipeline/common/release_watch.json` to the page's date. A test fails if they differ. The impact sentences of the events
 `iran-war-hormuz-2026` and `houthi-saudi-2026` (`pipeline/freight/events.json`) quote figures of this table; a test compares them

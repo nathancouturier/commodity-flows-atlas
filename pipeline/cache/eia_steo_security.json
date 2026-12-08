@@ -17,6 +17,10 @@
     "3Q26"
    ],
    "rows": {
+    "Strait of Malacca": {
+     "3Q25": 23.5,
+     "3Q26": 19.4
+    },
     "Strait of Hormuz": {
      "4Q25": 21.6,
      "2Q26": 5.1,
@@ -31,10 +35,43 @@
      "2Q26": 8.1,
      "3Q26": 6.3
     },
+    "Danish Straits": {
+     "3Q25": 5.0,
+     "3Q26": 4.5
+    },
+    "Turkish Straits (Dardanelles)": {
+     "3Q25": 3.7,
+     "3Q26": 3.4
+    },
+    "Panama Canal": {
+     "3Q25": 2.8,
+     "3Q26": 3.0
+    },
     "Cape of Good Hope": {
      "2Q26": 9.5,
      "3Q26": 8.7
     }
+   }
+  },
+  "3": {
+   "title": "Table 3. Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported through the Strait of Malacca, 2Q25–3Q26",
+   "u": "mb/d",
+   "quarters": [
+    "2Q25",
+    "3Q25",
+    "4Q25",
+    "1Q26",
+    "2Q26",
+    "3Q26"
+   ],
+   "rows": {
+    "LNG flows through the Strait of Malacca": {
+     "3Q25": 9.0,
+     "3Q26": 5.5
+    }
+   },
+   "rowUnits": {
+    "LNG flows through the Strait of Malacca": "bcf/d"
    }
   },
   "4": {
@@ -50,6 +87,7 @@
    ],
    "rows": {
     "LNG flows through the Strait of Hormuz": {
+     "3Q25": 10.9,
      "4Q25": 10.5,
      "2Q26": 0.8,
      "3Q26": 1.4
@@ -57,6 +95,111 @@
    },
    "rowUnits": {
     "LNG flows through the Strait of Hormuz": "bcf/d"
+   }
+  },
+  "5": {
+   "title": "Table 5. Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported through the Suez Canal and SUMED pipeline, 2Q25–3Q26",
+   "u": "mb/d",
+   "quarters": [
+    "2Q25",
+    "3Q25",
+    "4Q25",
+    "1Q26",
+    "2Q26",
+    "3Q26"
+   ],
+   "rows": {
+    "LNG flows through the Suez Canal": {
+     "3Q25": 2.1,
+     "3Q26": 2.3
+    }
+   },
+   "rowUnits": {
+    "LNG flows through the Suez Canal": "bcf/d"
+   }
+  },
+  "7": {
+   "title": "Table 7. Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported through the Danish Straits, 2Q25–3Q26",
+   "u": "mb/d",
+   "quarters": [
+    "2Q25",
+    "3Q25",
+    "4Q25",
+    "1Q26",
+    "2Q26",
+    "3Q26"
+   ],
+   "rows": {
+    "LNG flows through the Danish Straits": {
+     "3Q25": 1.5,
+     "3Q26": 1.1
+    }
+   },
+   "rowUnits": {
+    "LNG flows through the Danish Straits": "bcf/d"
+   }
+  },
+  "8": {
+   "title": "Table 8. Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported through the Turkish Straits (Dardanelles), 2Q25–3Q26",
+   "u": "mb/d",
+   "quarters": [
+    "2Q25",
+    "3Q25",
+    "4Q25",
+    "1Q26",
+    "2Q26",
+    "3Q26"
+   ],
+   "rows": {
+    "LNG flows through the Turkish Straits (Dardanelles)": {
+     "3Q25": 0.2,
+     "3Q26": 0.2
+    }
+   },
+   "rowUnits": {
+    "LNG flows through the Turkish Straits (Dardanelles)": "bcf/d"
+   }
+  },
+  "9": {
+   "title": "Table 9. Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported through the Panama Canal, 2Q25–3Q26",
+   "u": "mb/d",
+   "quarters": [
+    "2Q25",
+    "3Q25",
+    "4Q25",
+    "1Q26",
+    "2Q26",
+    "3Q26"
+   ],
+   "rows": {
+    "LNG flows through the Panama Canal": {
+     "3Q25": 0.4,
+     "3Q26": 1.1
+    }
+   },
+   "rowUnits": {
+    "LNG flows through the Panama Canal": "bcf/d"
+   }
+  },
+  "10": {
+   "title": "Table 10. Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported around the Cape of Good Hope, 2Q25–3Q26",
+   "u": "mb/d",
+   "quarters": [
+    "2Q25",
+    "3Q25",
+    "4Q25",
+    "1Q26",
+    "2Q26",
+    "3Q26"
+   ],
+   "rows": {
+    "LNG flows around the Cape": {
+     "3Q25": 6.3,
+     "3Q26": 7.7
+    }
+   },
+   "rowUnits": {
+    "LNG flows around the Cape": "bcf/d"
    }
   }
  }

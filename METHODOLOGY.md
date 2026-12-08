@@ -1563,7 +1563,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     **The note of a ship type** is written once on the passage record (`typeNotes` of `chokepoints.json`, one object by ship type that has
     something to say: the 'at least' sum of the type, PortWatch's volume of the year and its best year, the regime of the cap, the number of groups of
     the type and of those that the cap cuts, a line `line` and its reason `n`), and not in the note of each estimate, where it had been repeated (the same
-    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and was 737,558 at the twelfth release; the weekly job, which rewrites its headline figures, moves the size by a few bytes). The passage page prints the line above the
+    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and was 747,590 once the EIA's quarterly rows of section 24 were added to it; the weekly job, which rewrites its headline figures, moves the size by a few bytes). The passage page prints the line above the
     list of estimates, and the reason folds. A type has a note where its 'at least' tonnage is above PortWatch's volume of the year, or from 85% of it. PortWatch's
     volume is an estimate made from ship movements, and the atlas's groups are not all the cargo these ships carry: where the atlas's own sum is above it, the ports,
     routes or ship types the atlas assumes probably overstate the passage (Bosphorus and Gibraltar dry bulk, Torres Strait tankers: 207 against 203 Mt, 394 against 384 Mt,
@@ -1625,7 +1625,9 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     the rows of 2026 say so. The table's source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the
     EIA's own analysis, and the page says that the data rest on information that ships broadcast through AIS signals: the atlas
     publishes the EIA's quarterly totals through a passage, no vessel position, and the registry entry says that no page read settles
-    whether these totals may be redistributed, so no download of them is offered.
+    whether these totals may be redistributed, so no download of them is offered. The same table's rows for four more passages (the
+    Strait of Malacca, the Danish Straits, the Turkish Straits and the Panama Canal) and the LNG rows of Tables 3 to 5 and 7 to 10 are
+    described in section 24.
   - 2024 examples: Hormuz crude oil at least 27.2% (509 Mt) and up to 40.1% (751 Mt, not capped: it is under PortWatch's 915 Mt of tankers; Saudi
     crude for westbound buyers and Emirati crude may load outside the strait); Hormuz LPG 31.3% (32.3% in the released file: its 40.6 Mt are the same, the seaborne LPG total grows by 3.8 Mt);
     Malacca crude 31.0% to 41.9%.
@@ -4345,3 +4347,33 @@ this, so that a reader of the checks does not take the list of the first view fo
 The list of the first view is the list the layers ask for, read from their source by a test; a layer that asks for a new file at the start fails that test until the
 list is changed on purpose. The slow profile of the measures is the audit's, an assumption about a typical weak phone and not a measure of the site's visitors: the atlas
 stores nothing and counts nothing.
+
+## 24. Passages and risks at sea
+
+This section describes what the atlas shows on the passage pages beyond the traffic of the weekly chart and the cargo of its mapped lanes.
+
+**The EIA's quarterly rows** (the rows of `shares` of `data/freight/chokepoints.json` whose source is `eia-steo-security`) are the EIA's analysis of tanker
+tracking, read from its "Global Energy Security Data", the supplement released on 16 November 2026 to the Short-Term Energy Outlook. They are not a customs
+statistic and not a canal statistic: no customs office and no canal authority counted these barrels or cubic feet, and a canal authority's own figures (the Panama
+Canal Authority's transits of a fiscal year, for instance) are another count that the page names with its own source. Table 2 gives the total oil through eight
+passages and Tables 3 to 10 give, for each passage, its total, its crude oil and condensate, its petroleum products and an LNG row; the atlas shows the totals of
+Table 2 and the LNG row of Tables 3 to 5 and 7 to 10, never the crude and product rows, the world's supply or the older quarters. The page is read by hand with
+`pipeline/freight/read_eia_security.py` into `pipeline/cache/eia_steo_security.json`, which keeps only the cells that a row names; the reading checks the whole of
+every table, that each table has the six quarters of Table 2 and that the total of each passage's table equals Table 2's row for the same passage, and
+`build_freight.py` copies each cell into its row, so that no figure of these rows is typed. The Danish Straits' row excludes the Kiel Canal: the page's footnote a reads
+"The Danish Straits do not include flows through the Kiel Canal.", and the row's note says so in the atlas's words. Panama's oil row carries the source
+line of Table 2, which names Vortexa tanker tracking and Panama Canal Authority data; the page's text on the chokepoints says that the volumes of the Panama Canal are "EIA estimates based on
+Vortexa data" and that "In previous EIA publications, data for the Panama Canal were sourced from the Panama Canal Authority", and the atlas reports both texts without choosing between them;
+its LNG row (Table 9) is under the source line of Vortexa tanker tracking only. The
+Turkish Straits' row is the table's row for the Turkish Straits (Dardanelles), and the passage's page covers the Bosphorus and the Dardanelles. The Suez oil row is
+the canal and the SUMED pipeline together and the Suez LNG row is the canal alone, and each note says so. The EIA writes that tanker tracking data for the 2026
+volumes of Hormuz "are being revised frequently": the Hormuz rows of 2026 carry that sentence. A dash is no figure: Table 6 gives the Bab el-Mandeb's LNG as a dash
+in four of its six quarters, including the latest and the same quarter a year earlier, and the EIA does not say whether a dash is zero or a missing value, so the
+atlas reads a dash in an LNG row as no figure, which is never zero, and the reading stops, naming the cell, if a row names a dash cell. Bab el-Mandeb has no LNG row
+for that reason, and a dash in an oil row or in Table 2 is a refusal of the page. LNG is in billion cubic feet a day, the unit of the row's own label, and is never
+converted to tonnes or barrels. The quarters shown for the passages added here are the latest quarter of the table (3Q26) and the same quarter a year earlier
+(3Q25), so that the "Before" line of a row compares a quarter with the same quarter of the year before; the four passages whose oil rows were shown first keep their
+rows (2Q26 and 3Q26, and 4Q25 for Hormuz), and three of them (Hormuz, the Suez Canal and the Cape of Good Hope) show the LNG of 3Q26 and 3Q25 beside them; the Bab el-Mandeb has none. The yearly breakdown by ship type under each "Calendar years" line of a
+passage page (tankers, dry bulk, containers and other, in Mt, at three significant digits) is PortWatch's estimate of the trade volume carried, read from
+`annual.vol` of the passage's weekly file; the four types add up to the year's total within 0.5% plus 0.01 Mt, and a passage whose file lacks `annual.vol` prints the
+first line only.

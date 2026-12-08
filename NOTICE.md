@@ -454,7 +454,11 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   schedule, as "Data to" and "Last successful update" in the About window. The EIA material used includes the International
   Energy Data, the country analysis briefs (refinery towns and ports of entry of the gateway tables, the Saudi coast
   rule), the company-level crude and products imports, the refinery capacity report and the natural gas data, and the
-  quarterly oil flows through four chokepoints (the quarters 2Q26 and 3Q26, and 4Q25 for Hormuz) of Table 2 of the "Global Energy Security Data" (the supplement of 16 November 2026 to the
+  quarterly oil flows through eight passages (the Strait of Hormuz, the Suez Canal and SUMED pipeline, the Bab el-Mandeb, the Cape of Good Hope, the Strait of Malacca, the Danish Straits,
+  the Turkish Straits (Dardanelles) and the Panama Canal: Table 2, in million barrels a day) and the quarterly LNG flows through seven of them (Tables 3 to 5 and 7 to 10, in billion cubic
+  feet a day), for the latest quarter of the "Global Energy Security Data" (3Q26) and the same quarter a year earlier (3Q25) in the oil rows of the Strait of Malacca, the Danish Straits,
+  the Turkish Straits and the Panama Canal and in every LNG row; the oil rows of the Strait of Hormuz, the Suez Canal and SUMED pipeline, the Bab el-Mandeb and the Cape of Good Hope are those of 3Q26 and 2Q26, and of 4Q25 for Hormuz
+  (the supplement of 16 November 2026 to the
   Short-Term Energy Outlook, https://www.eia.gov/outlooks/steo/report/energysecurity/article.php, read 25 November 2026). That table's
   source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the EIA's own analysis: the atlas
   publishes the EIA's quarterly totals through a passage, not vessel positions, and the totals are not covered by this line either:

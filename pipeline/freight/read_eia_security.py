@@ -1,4 +1,4 @@
-"""Read two tables of the EIA's "Global Energy Security Data" page by hand, and fill the chokepoint flows that cite it.
+"""Read the tables of the EIA's "Global Energy Security Data" page by hand, and fill the chokepoint flows that cite it.
 
     .venv/bin/python -I pipeline/freight/read_eia_security.py                      # the live page (robots file first)
     .venv/bin/python -I pipeline/freight/read_eia_security.py --from-file PAGE.html --read 2026-11
@@ -7,9 +7,16 @@ The page is the supplement of the U.S. Energy Information Administration's Short
 STEO (https://www.eia.gov/outlooks/steo/report/energysecurity/article.php). Table 2 gives the volume of crude oil and
 petroleum liquids through the chokepoints and around the Cape of Good Hope, by quarter, in million barrels a day; Table 4 gives
 the Strait of Hormuz by product, and its LNG row is in billion cubic feet a day (the unit of a row is read from its own
-label, not from the title of the table). Nothing else of the page is read.
+label, not from the title of the table). Tables 3 and 5 to 10 give, for one passage each (the Strait of Malacca, the Suez Canal and SUMED pipeline,
+the Bab el-Mandeb Strait, the Danish Straits, the Turkish Straits (Dardanelles), the Panama Canal, the Cape of Good Hope), the total oil, the crude
+oil and condensate, the petroleum products and the LNG row, which is in billion cubic feet a day. Nothing else of the page is read.
 
-The whole of both tables is read and validated (the checks below), but the cache keeps only the cells the build uses: the cells that
+A cell of an LNG row (a row whose own label says "billion cubic feet per day") may be a dash: the EIA gives no figure for that quarter, and the
+reader keeps it as no figure (None), never as zero. A dash anywhere else is a refusal. A cell that the build names and that is a dash stops the
+reading and names the cell. The total of each passage's table must equal Table 2's row for the same passage, and every table must cover the
+quarters of Table 2.
+
+The whole of the tables is read and validated (the checks below), but the cache keeps only the cells the build uses: the cells that
 the share rows of pipeline/freight/chokepoints.json name (`from`: a table, a row and a quarter) and the cells that the sentences of
 data/freight/events.json quote (EVENT_CELLS), each with its row's unit, the title of its table, the quarters of the table's header, the
 release dates of the supplement and of the outlook, and the month the page was read. The other passages, the world total, the Hormuz
@@ -45,11 +52,27 @@ URL = "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php"
 ROBOTS = "https://www.eia.gov/robots.txt"
 SOURCE_ID = "eia-steo-security"
 
-# the tables read, found by their captions (the number alone is not trusted: the page renumbers when it adds a table)
+_LIQUIDS = "Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported "
+
+
+def _caption(number, where):
+    """The caption of a passage's table: "Table N. Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported
+    <where>"; the words after the table's number are what the page gives each table, so a table the page renumbers is still found."""
+    return re.compile(rf"^Table {number}\. " + re.escape(_LIQUIDS + where))
+
+
+# the tables read, found by their captions (the number alone is not trusted: the page renumbers when it adds a table); the keys are the
+# numbers the page gives them today, and the cache and the `from.table` of a share row use these strings
 CAPTIONS = {
     "2": re.compile(r"^Table 2\. Volume of crude oil and petroleum liquids transported through world chokepoints"),
-    "4": re.compile(r"^Table 4\. Volume of crude oil, condensate, petroleum products, and liquefied natural gas transported "
-                    r"through the Strait of Hormuz"),
+    "3": _caption(3, "through the Strait of Malacca"),
+    "4": _caption(4, "through the Strait of Hormuz"),
+    "5": _caption(5, "through the Suez Canal and SUMED pipeline"),
+    "6": _caption(6, "through the Bab el-Mandeb Strait"),
+    "7": _caption(7, "through the Danish Straits"),
+    "8": _caption(8, "through the Turkish Straits (Dardanelles)"),
+    "9": _caption(9, "through the Panama Canal"),
+    "10": _caption(10, "around the Cape of Good Hope"),
 }
 # the unit sentences the page uses, and the short form the atlas writes
 UNITS = {"million barrels per day": "mb/d", "billion cubic feet per day": "bcf/d"}
@@ -58,6 +81,26 @@ PASSAGES = ["Strait of Malacca", "Strait of Hormuz", "Suez Canal and SUMED Pipel
 WORLD = "World total oil supply"
 HORMUZ_ROWS = ["Total oil flows through the Strait of Hormuz", "Crude oil and condensate", "Petroleum products",
                "LNG flows through the Strait of Hormuz"]
+# the rows each table of a passage must have, as `_label` reads them, typed once; the total row of each table equals Table 2's row of the same passage
+# (TOTAL_OF). The LNG row of a table is the only row whose own label gives the unit billion cubic feet per day.
+PASSAGE_ROWS = {
+    "3": ["Total oil flows through the Strait of Malacca", "Crude oil and condensate", "Petroleum products",
+          "LNG flows through the Strait of Malacca"],
+    "4": HORMUZ_ROWS,
+    "5": ["Total oil flows through the Suez Canal and SUMED pipeline", "Crude oil and condensate", "Petroleum products",
+          "LNG flows through the Suez Canal"],
+    "6": ["Total oil flows through the Bab el-Mandeb Strait", "Crude oil and condensate", "Petroleum products",
+          "LNG flows through the Bab el-Mandeb Strait"],
+    "7": ["Total oil flows through the Danish Straits", "Crude oil and condensate", "Petroleum products",
+          "LNG flows through the Danish Straits"],
+    "8": ["Total oil flows through the Turkish Straits (Dardanelles)", "Crude oil and condensate", "Petroleum products",
+          "LNG flows through the Turkish Straits (Dardanelles)"],
+    "9": ["Total oil flows through the Panama Canal", "Crude oil and condensate", "Petroleum products",
+          "LNG flows through the Panama Canal"],
+    "10": ["Total oil flows around the Cape", "Crude oil and condensate", "Petroleum products", "LNG flows around the Cape"],
+}
+TOTAL_OF = {"3": "Strait of Malacca", "4": "Strait of Hormuz", "5": "Suez Canal and SUMED Pipeline", "6": "Bab el-Mandeb",
+            "7": "Danish Straits", "8": "Turkish Straits (Dardanelles)", "9": "Panama Canal", "10": "Cape of Good Hope"}
 # the cells the sentences of data/freight/events.json quote (the Hormuz and Bab el-Mandeb events: test_chokepoints_sources.py compares each
 # figure of the sentence with the cache): (table, row, quarter)
 EVENT_CELLS = [("2", "Strait of Hormuz", q) for q in ("4Q25", "2Q26", "3Q26")] + \
@@ -206,8 +249,14 @@ def read_table(key, tab, expected):
         vals = cells[1:]
         if len(vals) != 6:
             raise Refused(f"{where}, row {name!r}: {len(vals)} cells, not six")
+        # the unit of the row is the one its own label states, else the table's: a dash is "no figure" (None, never zero) in a row of
+        # billion cubic feet a day (the LNG rows) and a refusal in every other row
+        row_unit = UNITS[unit] if unit is not None else out["u"]
         nums = []
         for q, c in zip(quarters, vals):
+            if c == "-" and row_unit == "bcf/d":
+                nums.append(None)
+                continue
             if not re.fullmatch(r"\d+(?:\.\d+)?", c):
                 raise Refused(f"{where}, row {name!r}, {q}: {c!r} is not a number")
             v = float(c)
@@ -238,15 +287,19 @@ def parse(page, read):
         if key not in found:
             raise Refused(f"Table {key} was not found by its caption (the page's layout changed?)")
     released, steo = release_dates(page)
-    tables = {"2": read_table("2", found["2"], PASSAGES + [WORLD]), "4": read_table("4", found["4"], HORMUZ_ROWS)}
-    if tables["2"]["quarters"] != tables["4"]["quarters"]:
-        raise Refused("Tables 2 and 4 do not cover the same quarters")
+    tables = {"2": read_table("2", found["2"], PASSAGES + [WORLD])}
+    for key in sorted(PASSAGE_ROWS, key=int):
+        tables[key] = read_table(key, found[key], PASSAGE_ROWS[key])
+        if tables[key]["quarters"] != tables["2"]["quarters"]:
+            raise Refused(f"Tables 2 and {key} do not cover the same quarters")
     r2 = tables["2"]["rows"]
     if not any(r2["Strait of Hormuz"]) and not any(r2["Strait of Malacca"]):
         raise Refused("Hormuz and Malacca are both zero in every quarter")
-    # the two tables give the same figure for Hormuz: a column that slipped would make them differ
-    if any(abs(a - b) > 0.05 for a, b in zip(r2["Strait of Hormuz"], tables["4"]["rows"][HORMUZ_ROWS[0]])):
-        raise Refused("Table 4's total for Hormuz differs from Table 2's row for Hormuz")
+    # each passage's table gives the same total as Table 2's row for the passage: a column that slipped would make them differ
+    for key in sorted(PASSAGE_ROWS, key=int):
+        total, row2 = tables[key]["rows"][PASSAGE_ROWS[key][0]], TOTAL_OF[key]
+        if any(abs(a - b) > 0.05 for a, b in zip(r2[row2], total)):
+            raise Refused(f"Table {key}'s total for {row2} differs from Table 2's row for {row2}")
     return {"s": SOURCE_ID, "url": URL, "released": released, "steo": steo, "read": read, "tables": tables}
 
 
@@ -266,23 +319,32 @@ def wanted_cells(spec_path=SPEC):
 
 def keep(doc, cells):
     """The cache document: the tables of `doc` (as parse() returns them, validated whole) cut down to the cells named, each row as
-    {quarter: value}. A cell named that the tables lack is a refusal, so that nothing is written."""
-    lacking = []
+    {quarter: value}. A cell named that the tables lack, or that the page gives as a dash (no figure, never zero), is a refusal, so that
+    nothing is written."""
+    lacking, dashes = [], []
     tables = {}
     for key, t in doc["tables"].items():
         rows = {}
         for name, vals in t["rows"].items():
-            mine = {q: v for q, v in zip(t["quarters"], vals) if (key, name, q) in cells}
+            mine = {q: v for q, v in zip(t["quarters"], vals) if (key, name, q) in cells and v is not None}
             if mine:
                 rows[name] = mine
-        tables[key] = {"title": t["title"], "u": t["u"], "quarters": t["quarters"], "rows": rows}
-        units = {n: u for n, u in t.get("rowUnits", {}).items() if n in rows}
-        if units:
-            tables[key]["rowUnits"] = units
+        if rows:  # a table no row of which is named is not kept at all
+            tables[key] = {"title": t["title"], "u": t["u"], "quarters": t["quarters"], "rows": rows}
+            units = {n: u for n, u in t.get("rowUnits", {}).items() if n in rows}
+            if units:
+                tables[key]["rowUnits"] = units
         lacking += [c for c in cells if c[0] == key and (c[1] not in t["rows"] or c[2] not in t["quarters"])]
+        dashes += [c for c in cells if c[0] == key and c[1] in t["rows"] and c[2] in t["quarters"]
+                   and t["rows"][c[1]][t["quarters"].index(c[2])] is None]
     lacking += [c for c in cells if c[0] not in doc["tables"]]
-    if lacking:
-        raise Refused(f"cells that the build names are not on the page: {sorted(set(lacking))}")
+    if lacking or dashes:
+        said = []
+        if lacking:
+            said.append(f"cells that the build names are not on the page: {sorted(set(lacking))}")
+        for c in sorted(set(dashes)):
+            said.append(f"the cell {c} is a dash on the page (no figure, and never zero)")
+        raise Refused("; ".join(said))
     return {**{k: v for k, v in doc.items() if k != "tables"}, "tables": tables}
 
 
@@ -400,9 +462,10 @@ def main(argv=None):
         return 1
     t2 = doc["tables"]["2"]
     n = sum(len(r) for t in doc["tables"].values() for r in t["rows"].values())
+    rows = sum(len(t["rows"]) for t in doc["tables"].values())
     print(f"read_eia_security: {os.path.relpath(CACHE, ROOT)} written; supplement of {doc['released']} (STEO of {doc['steo']}), "
           f"read {doc['read']}, quarters {t2['quarters'][0]} to {t2['quarters'][-1]}; "
-          f"{n} cells kept ({len(t2['rows'])} rows of Table 2, {len(doc['tables']['4']['rows'])} of Table 4)")
+          f"{n} cells kept ({rows} rows of {len(doc['tables'])} tables)")
     return 0
 
 

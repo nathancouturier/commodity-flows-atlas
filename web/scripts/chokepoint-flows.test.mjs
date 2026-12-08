@@ -49,13 +49,35 @@ const lastQuarter = cache.tables['2'].quarters.at(-1);
 /** the period a page would tag "latest": the one that ends last among the figures of the passage */
 const latestOf = (shares) => shares.map((s) => String(s.f.y)).reduce((best, y) => (periodEnd(y) > periodEnd(best) ? y : best));
 const withTable = chokepoints.filter((c) => (c.shares ?? []).some((s) => s.f.s === 'eia-steo-security'));
-assert.deepEqual(withTable.map((c) => c.id).sort(), ['bab-el-mandeb', 'cape-good-hope', 'hormuz', 'suez']);
+// the eight passages of Table 2: the four whose oil rows were shown first, then the four whose total oil the table gives and the atlas did not show
+assert.deepEqual(withTable.map((c) => c.id).sort(), ['bab-el-mandeb', 'bosphorus', 'cape-good-hope', 'danish-straits', 'hormuz', 'malacca', 'panama', 'suez']);
 for (const c of withTable) {
   assert.equal(latestOf(c.shares), lastQuarter, `${c.id}: the page tags ${latestOf(c.shares)} latest while the EIA's table holds ${lastQuarter}`);
   // the same rule on a passage whose last quarter is left out is broken: the test would fail
   const without = c.shares.filter((s) => s.f.y !== lastQuarter);
   assert.notEqual(latestOf(without), lastQuarter, `${c.id}: leaving ${lastQuarter} out is detected`);
 }
+
+// The LNG rows come free from the walk above (every row of the source is a row of the page, with a quarter and the release date): they are in billion cubic
+// feet a day, the unit of their own label in the table, and never converted; the oil rows are in mb/d. A row that has the quarter a year earlier shows it as
+// "Before" (the page's `earlier`: the same key and the same unit, an older period), so that the latest quarter reads as a year-on-year comparison.
+const lng = rows.filter((r) => r.k === 'lng');
+const oil = rows.filter((r) => r.k === 'petroleum-liquids');
+assert.ok(lng.length > 0 && oil.length > 0, 'the EIA rows are oil and LNG');
+assert.equal(lng.length + oil.length, rows.length, 'every EIA row is the total oil or the LNG of a passage');
+for (const r of lng) assert.equal(r.f.u, 'bcf/d', `${r.id} ${r.f.y}: an LNG row is in billion cubic feet a day`);
+for (const r of oil) assert.equal(r.f.u, 'mb/d', `${r.id} ${r.f.y}: an oil row is in million barrels a day`);
+const yearEarlier = (q) => q.replace(/\d\d$/, (y) => String(Number(y) - 1).padStart(2, '0'));
+assert.equal(yearEarlier('3Q26'), '3Q25');
+const hasBefore = (id, k, u) => {
+  const mine = rows.filter((r) => r.id === id && r.k === k && r.f.u === u);
+  return mine.some((r) => r.f.y === lastQuarter) && mine.some((r) => r.f.y === yearEarlier(lastQuarter));
+};
+for (const id of [...new Set(lng.map((r) => r.id))]) assert.ok(hasBefore(id, 'lng', 'bcf/d'), `${id}: the LNG row of ${lastQuarter} has ${yearEarlier(lastQuarter)} as its "Before"`);
+for (const id of ['malacca', 'danish-straits', 'bosphorus', 'panama']) assert.ok(hasBefore(id, 'petroleum-liquids', 'mb/d'), `${id}: the oil row of ${lastQuarter} has ${yearEarlier(lastQuarter)} as its "Before"`);
+// Bab el-Mandeb has no LNG row: its cells for the quarters shown are dashes in the EIA's table (no figure, never zero)
+assert.ok(!lng.some((r) => r.id === 'bab-el-mandeb'), 'no LNG row for the Bab el-Mandeb');
+console.log(`chokepoint flows: ${rows.length} rows of the EIA's table (${oil.length} total oil in mb/d, ${lng.length} LNG in bcf/d) on ${withTable.length} passages`);
 
 // the pages a summary rests on are printed right under it
 assert.ok(/<p class="prose"[^>]*>\{cp\.summary\}<\/p>\s*<PagesLine pages=\{cp\.summarySrc\} \/>/.test(view), 'the pages of the summary are printed under it');
