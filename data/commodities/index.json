@@ -252,7 +252,8 @@
    "exports",
    "imports",
    "flows",
-   "history"
+   "history",
+   "reference"
   ],
   "rank": 12
  },
@@ -288,6 +289,7 @@
   "has": [
    "production",
    "reserves",
+   "consumption",
    "exports",
    "imports",
    "flows",
@@ -333,7 +335,8 @@
    "exports",
    "imports",
    "flows",
-   "history"
+   "history",
+   "reference"
   ],
   "rank": 16
  },
@@ -353,7 +356,8 @@
    "exports",
    "imports",
    "flows",
-   "history"
+   "history",
+   "reference"
   ],
   "rank": 17
  },
@@ -596,7 +600,8 @@
    "reserves",
    "exports",
    "imports",
-   "flows"
+   "flows",
+   "history"
   ],
   "rank": 29
  },

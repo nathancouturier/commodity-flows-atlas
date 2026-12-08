@@ -1,0 +1,27 @@
+/* the blocks of world figures cited from a study group's press release (ReferenceBlocks.tsx): they use the rows of metal-figures.css and add what those lack.
+   The side panel is about 350 px wide at every screen size, so a row is a single column: the label on a line of its own, the figure under it. */
+.rb-row {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 0;
+}
+/* a long label ("World refined copper production, primary and secondary") wraps rather than being cut */
+.rb-row .mf-name {
+  grid-column: 1 / -1;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+/* the period and the word of the kind sit beside the figure, on its line */
+.rb-meta {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+/* what a row's figure is, where the release's table needs a word more */
+.rb-n {
+  grid-column: 1 / -1;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}

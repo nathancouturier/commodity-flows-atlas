@@ -3831,6 +3831,76 @@
     "usd": 39780030342,
     "uv": 2590
    }
+  },
+  {
+   "key": "capacity",
+   "title": "Primary aluminium smelter capacity at year-end — kt, as published by USGS",
+   "table": {
+    "y": 2025,
+    "s": "usgs-mcs",
+    "u": "kt",
+    "world": 79740.0,
+    "worldPublished": 79700.0,
+    "rows": [
+     {
+      "c": "CHN",
+      "v": 45000.0
+     },
+     {
+      "c": "IND",
+      "v": 4200.0
+     },
+     {
+      "c": "RUS",
+      "v": 4080.0
+     },
+     {
+      "c": "CAN",
+      "v": 3310.0
+     },
+     {
+      "c": "ARE",
+      "v": 2790.0
+     },
+     {
+      "c": "AUS",
+      "v": 1730.0
+     },
+     {
+      "c": "BHR",
+      "v": 1620.0
+     },
+     {
+      "c": "NOR",
+      "v": 1460.0
+     },
+     {
+      "c": "USA",
+      "v": 1310.0
+     },
+     {
+      "c": "BRA",
+      "v": 1280.0
+     },
+     {
+      "c": "MYS",
+      "v": 1080.0
+     },
+     {
+      "c": "ISL",
+      "v": 880.0
+     }
+    ],
+    "n": "USGS MCS 2026, primary aluminium smelter capacity, year-end; 2025 values are USGS estimates; USGS world total is rounded; the country lines of the source add up to 79,740 kt, more than the published world total of 79,700 kt: shares are computed on the sum",
+    "other": 11000.0,
+    "hidden": {
+     "v": 1960.0,
+     "k": 2,
+     "from": 10,
+     "n": "2 further countries named by USGS (Malaysia and Iceland), listed after the first rows; not part of USGS's 'Other countries' line"
+    },
+    "basis": "year-end capacity"
+   }
   }
  ],
  "flows": [
@@ -4183,6 +4253,17 @@
    "eq": 20.7,
    "k": 98,
    "cov": 1.0
+  },
+  "capacity": {
+   "top1": {
+    "c": "CHN",
+    "p": 0.5643
+   },
+   "top3": 0.6682,
+   "hhi": 3289,
+   "eq": 3.0,
+   "k": 12,
+   "cov": 0.8621
   }
  },
  "notes": [

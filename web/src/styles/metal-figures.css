@@ -46,6 +46,16 @@ button.mf-row:hover {
 .mf-trade {
   grid-template-columns: minmax(0, 1fr) 52px 88px 52px;
 }
+/* output against capacity: name, capacity, output, output as a percent of capacity */
+.mf-cap {
+  grid-template-columns: minmax(0, 1fr) 62px 62px 56px;
+}
+/* a long name ("World, with other countries", "United Arab Emirates") wraps rather than being cut */
+.mf-cap .mf-name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
 /* the side panel is about 350 px wide at every screen size: the name of a concentration row ("Refined and blister copper exports", with its
    estimate mark) takes a line of its own and the three figures ("Chile 23.4%") sit under it, so that nothing is cut */
 .mf-conc {
@@ -146,6 +156,9 @@ button.mf-row:hover {
 @media (max-width: 480px) {
   .mf-years {
     grid-template-columns: minmax(0, 1fr) 56px 56px 46px;
+  }
+  .mf-cap {
+    grid-template-columns: minmax(0, 1fr) 56px 56px 52px;
   }
   .mf-trade {
     grid-template-columns: 1fr 1fr 1fr;

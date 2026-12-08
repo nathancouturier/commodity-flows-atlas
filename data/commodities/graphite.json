@@ -706,6 +706,38 @@
    "uv": 257
   }
  ],
+ "us": {
+  "s": "usgs-mcs",
+  "consumption": [
+   {
+    "label": "Consumption, apparent",
+    "u": "t",
+    "vals": [
+     {
+      "y": 2024,
+      "v": 65200.0,
+      "est": false
+     },
+     {
+      "y": 2025,
+      "v": 71000.0,
+      "est": true
+     }
+    ],
+    "n": "Defined as imports - exports."
+   }
+  ],
+  "reliance": [
+   {
+    "what": "Graphite (natural)",
+    "pct": "100",
+    "y": 2025,
+    "src": "China, Canada, Mozambique, Mexico",
+    "srcYears": "2021 to 2024",
+    "n": "Descending order of import share. Imports from Hong Kong are included with China."
+   }
+  ]
+ },
  "concentration": {
   "production": {
    "top1": {

@@ -73,6 +73,7 @@
    }
   ],
   "n": "USGS MCS 2026, platinum plus palladium mine production, PGM content (kg converted to t); 2025 values are USGS estimates; world = sum of the USGS rounded world totals for platinum and palladium; excludes rhodium, ruthenium, iridium and osmium; the country lines of the source add up to 363 t, more than the published world total of 360 t: shares are computed on the sum",
+  "other": 6.8,
   "basis": "platinum and palladium content"
  },
  "reserves": {
@@ -772,6 +773,80 @@
   "caveat": "Customs trade, not final demand: countries that refine or trade these metals may rank high through re-exports, which the atlas does not measure.",
   "usd": 45677521000
  },
+ "extra": [
+  {
+   "key": "platinum-production",
+   "title": "Platinum mine production — t of platinum, as published by USGS",
+   "table": {
+    "y": 2025,
+    "s": "usgs-mcs",
+    "u": "t",
+    "world": 168.7,
+    "rows": [
+     {
+      "c": "ZAF",
+      "v": 120.0
+     },
+     {
+      "c": "RUS",
+      "v": 20.0
+     },
+     {
+      "c": "ZWE",
+      "v": 18.0
+     },
+     {
+      "c": "CAN",
+      "v": 5.0
+     },
+     {
+      "c": "USA",
+      "v": 1.8
+     }
+    ],
+    "n": "USGS MCS 2026, platinum mine production (kg converted to t); 2025 values are USGS estimates; USGS world total is rounded; the countries and USGS 'Other countries' add up to 169 t, while the rounded world total of 170 t is 0.8% above that sum: shares are computed on the sum",
+    "other": 3.9,
+    "worldPublished": 170.0,
+    "basis": "platinum content"
+   }
+  },
+  {
+   "key": "palladium-production",
+   "title": "Palladium mine production — t of palladium, as published by USGS",
+   "table": {
+    "y": 2025,
+    "s": "usgs-mcs",
+    "u": "t",
+    "world": 194.1,
+    "worldPublished": 190.0,
+    "rows": [
+     {
+      "c": "RUS",
+      "v": 84.0
+     },
+     {
+      "c": "ZAF",
+      "v": 70.0
+     },
+     {
+      "c": "CAN",
+      "v": 16.0
+     },
+     {
+      "c": "ZWE",
+      "v": 15.0
+     },
+     {
+      "c": "USA",
+      "v": 6.2
+     }
+    ],
+    "n": "USGS MCS 2026, palladium mine production (kg converted to t); 2025 values are USGS estimates; USGS world total is rounded; the country lines of the source add up to 194 t, more than the published world total of 190 t: shares are computed on the sum",
+    "other": 2.9,
+    "basis": "palladium content"
+   }
+  }
+ ],
  "flows": [
   {
    "o": "ZAF",
@@ -1112,6 +1187,28 @@
    "k": 52,
    "cov": 0.9966,
    "est": true
+  },
+  "platinum-production": {
+   "top1": {
+    "c": "ZAF",
+    "p": 0.7113
+   },
+   "top3": 0.9366,
+   "hhi": 5324,
+   "eq": 1.9,
+   "k": 5,
+   "cov": 0.9769
+  },
+  "palladium-production": {
+   "top1": {
+    "c": "RUS",
+    "p": 0.4328
+   },
+   "top3": 0.8758,
+   "hhi": 3311,
+   "eq": 3.0,
+   "k": 5,
+   "cov": 0.9851
   }
  },
  "notes": [
