@@ -405,6 +405,39 @@ export interface CommodityMonthly {
   gaps?: string[];
 }
 
+/** A product of data/commodities/products/<id>.json; `g` is the atlas's grouping ("clean", "dirty", "gas" or "other"), not a source's. */
+export interface ProductDef {
+  k: string;
+  name: string;
+  g: string;
+}
+
+/** A country of the demand table: its figure of each product (kb/d), `null` where EIA has no series for it. */
+export interface DemandRow {
+  c: string;
+  v: Record<string, number | null>;
+}
+
+/** Demand by product, the 25 largest consumers and the world: the columns `cols` of every row, the EIA series each column adds in `series`. */
+export interface DemandBlock {
+  s: string;
+  y: number;
+  u: string;
+  cols: string[];
+  series: Record<string, string[]>;
+  n: string;
+  world: Record<string, number | null>;
+  rows: DemandRow[];
+}
+
+/** data/commodities/products/<id>.json, loaded by the commodity page on demand. */
+export interface ProductsFile {
+  id: string;
+  grouping: string;
+  products: ProductDef[];
+  demand?: DemandBlock;
+}
+
 export interface CountryMeta {
   c: Iso3;
   name: string;

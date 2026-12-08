@@ -3,12 +3,13 @@
  * the balance of a USDA crop and the monthly EIA series. The conventions of rankedCsv.ts: one row per value, its year, source and
  * licence on every row; an Atlas estimate is written to two significant digits, says so, carries its method and adds the atlas licence.
  */
-import type { CropBalance, Flow, HistTable, ImportRow, MonthlyRow } from '../types';
+import type { CropBalance, DemandBlock, Flow, HistTable, ImportRow, MonthlyRow, ProductDef } from '../types';
 import { countryName, sourceLabel } from './data';
 import { sig2 } from './format';
 import { ATLAS_LICENCE, downloadCsv, licenceColumn, licenceOf, licenceTexts, publisherOf, slug, sourceColumn, sourceName, toCsv } from './csv';
 import { licenceShort } from './licence';
 import { mixedModeText } from './flowMode';
+import { colName } from './products';
 
 type Cell = string | number | null | undefined;
 
@@ -134,3 +135,18 @@ export function downloadMonthly(
   downloadCsv(file([commodity, title, last]), toCsv(head, out));
 }
 
+
+/** The demand table of the Products by country block: one row per country (and the world, "World"), product and year; a product EIA has no series for is left empty and says so. */
+export function downloadProducts(commodity: string, title: string, b: DemandBlock, products: ProductDef[]) {
+  const src = sourceColumn();
+  const lic = licenceColumn();
+  const out: Cell[][] = [];
+  const rows = [{ code: 'WLD', name: 'World', v: b.world }, ...b.rows.map((r) => ({ code: r.c, name: countryName(r.c), v: r.v }))];
+  for (const r of rows)
+    for (const k of b.cols) {
+      const v = r.v[k] ?? null;
+      out.push([commodity, title, r.code, r.name, colName(k, products), v, b.u, b.y, v == null ? 'no figure in the EIA file' : '', src(sourceName(b.s), publisherOf(b.s)), lic(...licenceTexts([b.s]))]);
+    }
+  const head = ['commodity', 'table', 'code', 'name', 'product', 'value', 'unit', 'year', 'note', 'source', 'licence'];
+  downloadCsv(file([commodity, title, b.y]), toCsv(head, out));
+}

@@ -22,6 +22,8 @@
  *    month from `start` to `to`, positive numbers or `null`, the US dollar without a `null`, `asof` in a later month than `to`,
  *  - the commodity tables list every country once, largest first, within the world total, and the series by year of
  *    data/commodities/history have one entry per year and end on the table of the page (3.9 MB budget for them all),
+ *  - the products files of data/commodities/products: a row's products add up to its total within 0.5%, no figure is negative, rows are
+ *    listed once each, largest total first, and the world is the source's own figure, not the sum of the rows,
  *  - every country of the index has a profile file (data/countries/profiles/<ISO3>.json), and no other file is there,
  *    with data or with the words for a territory that has none; shares, ranks, series by year (their years in the one
  *    shared file countries/years.json), partners, passages and the basket are within their bounds; a country file stays
@@ -758,6 +760,68 @@ function checkCommodityMonthly() {
   }
 }
 
+/**
+ * The products files of the commodity pages (data/commodities/products/<id>.json, read by the page when it opens): demand by product of the
+ * largest consumers. A row's products add up to its total within 0.5% (a product EIA has no series for is null), no figure is negative, the rows
+ * are listed once each, largest total first, and the world is the source's own figure, never the sum of the rows.
+ */
+function checkProducts() {
+  const dir = path.join(root, 'commodities', 'products');
+  if (!fs.existsSync(dir)) return;
+  const index = new Set(JSON.parse(fs.readFileSync(path.join(root, 'countries', 'index.json'), 'utf8')).map((c) => c.c));
+  const adds = (v, cols, tol) => {
+    const total = v.total;
+    const have = cols.filter((k) => k !== 'total' && v[k] != null).reduce((s, k) => s + v[k], 0);
+    return typeof total === 'number' && Math.abs(have - total) <= tol * total;
+  };
+  for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith('.json')) continue;
+    let d;
+    try {
+      d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    } catch {
+      continue; // reported by walk()
+    }
+    const id = f.slice(0, -5);
+    const w = `commodities/products/${f}`;
+    if (d.id !== id) errors.push(`${w}: id ${d.id}`);
+    if (!fs.existsSync(path.join(root, 'commodities', `${id}.json`))) errors.push(`${w}: no commodity file ${id}.json`);
+    const keys = new Set((d.products ?? []).map((p) => p.k));
+    if (!Array.isArray(d.products) || keys.size !== d.products.length) errors.push(`${w}: products must be a list of distinct keys`);
+    const b = d.demand;
+    if (!b) continue;
+    if (!sources.has(b.s)) errors.push(`${w} demand: unknown source "${b.s}"`);
+    if (!Number.isInteger(b.y) || b.y < 1950 || b.y > new Date().getFullYear() + 1) errors.push(`${w} demand: y ${b.y} is not a year`);
+    if (b.u !== 'kb/d') errors.push(`${w} demand: the unit is ${b.u}, expected kb/d`);
+    const cols = b.cols ?? [];
+    if (!cols.includes('total') || cols.some((k) => k !== 'total' && !keys.has(k))) errors.push(`${w} demand: cols must be products of the file and the total`);
+    const seen = new Set();
+    let prev = Infinity;
+    let sum = 0;
+    for (const r of b.rows ?? []) {
+      const where = `${w} demand ${r.c}`;
+      if (!index.has(r.c)) errors.push(`${where}: not a country of the index`);
+      if (seen.has(r.c)) errors.push(`${where}: listed twice`);
+      seen.add(r.c);
+      for (const k of cols) {
+        const x = r.v?.[k];
+        if (x !== null && (typeof x !== 'number' || !Number.isFinite(x) || x < 0)) errors.push(`${where}: ${k} is ${x}, a figure of at least 0 or null`);
+      }
+      if (typeof r.v?.total !== 'number') continue;
+      if (!adds(r.v, cols, 0.005)) errors.push(`${where}: the products do not add up to the total within 0.5%`);
+      if (r.v.total > prev) errors.push(`${w} demand: rows not sorted by total, largest first (${r.c})`);
+      prev = r.v.total;
+      sum += r.v.total;
+    }
+    const world = b.world ?? {};
+    for (const k of cols) if (world[k] !== null && (typeof world[k] !== 'number' || !Number.isFinite(world[k]) || world[k] < 0)) errors.push(`${w} demand world: ${k} is ${world[k]}`);
+    if (!adds(world, cols, 0.005)) errors.push(`${w} demand world: the products do not add up to the total within 0.5%`);
+    // the world is EIA's own figure: the rows are the 25 largest, so a world equal to their sum would be a figure the atlas made
+    if (typeof world.total === 'number' && Math.abs(world.total - sum) <= 0.5) errors.push(`${w} demand world: the total is the sum of the rows, not the source's own figure`);
+    if (typeof world.total === 'number' && world.total < sum) errors.push(`${w} demand world: the total is below the sum of its rows`);
+  }
+}
+
 /** The country profiles: one file per entry of the index (and the EU27 aggregate), and the years of their series (one file). */
 function checkCountryProfiles() {
   const dir = path.join(root, 'countries', 'profiles');
@@ -892,6 +956,7 @@ checkChokepoints();
 checkPortTraffic();
 checkCommodityTables();
 checkCommodityMonthly();
+checkProducts();
 checkPrices();
 checkPriceTools();
 checkFxRates();
