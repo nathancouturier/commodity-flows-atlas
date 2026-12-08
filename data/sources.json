@@ -651,8 +651,8 @@
   "url": "https://www.census.gov/foreign-trade/data/dataproducts.html",
   "licence": "U.S. Census Bureau Public-Use Statement (own estimates from the data, with the Census Bureau cited as the source of the original data). The statement, on \"Citing our Data, Tools, Technical Documents and Research\" (https://www.census.gov/about/policies/citation.html, page last revised 24 February 2026), reads: \"Data users who create their own estimates using data from disseminated tables and other data should cite the Census Bureau as the source of the original data only.\" and \"Conclusions drawn from any analysis of these data are the sole responsibility of the performing party.\" The data-products page says that all international trade data products previously available by subscription are now available to the public at no cost. No statement of copyright was found on the pages read (that page and \"Policies and Notices\"). The site publishes no row of the Census file and offers none for download: it prints an estimate of its own made from the data and a few totals of the file by product and country (quantity, weight by vessel), each credited to the Census Bureau, and the repository keeps a small cache of those totals. Not endorsed or certified by the Census Bureau",
   "update": "monthly (the December file holds the calendar year)",
-  "access": "EXDB2412.ZIP downloaded by hand; only the LPG codes are read, by pipeline/trade/us_lpg.py, into a small cache",
-  "use": "Quantity and vessel shipping weight of United States LPG exports in 2024: the tonnage of the pair United States to Mexico and its share by sea"
+  "access": "EXDB2412.ZIP downloaded by hand; only the LPG codes are read, by pipeline/trade/us_lpg.py, into a small cache; and by pipeline/trade/us_districts.py for those groups, into a tracked cache of sums by group, destination and district (no row of the file is kept)",
+  "use": "Quantity and vessel shipping weight of United States LPG exports in 2024: the tonnage of the pair United States to Mexico and its share by sea; and the shares of the vessel shipping weight of United States exports of corn, soybeans, wheat, sorghum, soybean meal, rice, cotton, ferrous scrap, refined products and LPG by customs district and destination country, 2024, on the lane pages and the United States country page (computed by the atlas)"
  },
  {
   "id": "eia-exports-destination",
@@ -682,7 +682,7 @@
   "licence": "Public domain (US Government); acknowledgment: \"Source: U.S. Energy Information Administration\"",
   "update": "quarterly and annual (the file read is dated 1 October 2026)",
   "access": "Bulk file COAL.zip downloaded by hand, series COAL.EXPORT_QTY and COAL.EXPORT_PRICE.MET-TOT-TOT.A read by pipeline/trade/extract_metcoal.py into small tracked files in pipeline/cache, never by a scheduled job",
-  "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page, and the annual export unit value of metallurgical coal (the EIA's series \"Export price : metallurgical : total world : all terminals : annual\") in the price drawer",
+  "use": "Exports of metallurgical coal of the United States by destination and customs district, on the Metallurgical coal page, and the annual export unit value of metallurgical coal (the EIA's series \"Export price : metallurgical : total world : all terminals : annual\") in the price drawer, and the lane and country pages' block of customs districts of export",
   "cite": "Source: U.S. Energy Information Administration (Oct 2026)"
  },
  {

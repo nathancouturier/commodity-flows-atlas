@@ -39,7 +39,8 @@ It does not cover data. Data files kept in the repository follow the terms of th
   derived from CEPII BACI (Etalab Open Licence 2.0); `faostat_cocoa_production.csv`, `faostat_eu_crops.csv` (crop production
   of the 27 member states of the European Union and the world, FAOSTAT QCL) and
   `faostat_fertilizer_production.csv` are FAOSTAT data (CC BY 4.0); `metcoal_pairs.csv`, `metcoal_ports.csv` and `metcoal_meta.json` hold the Queensland
-  Government's coal sales (CC BY 4.0) and EIA's exports of United States coal (public domain), credited below; `us_lpg_volumes.json` holds figures of
+  Government's coal sales (CC BY 4.0) and EIA's exports of United States coal (public domain), credited below; `us_district_exports.csv.gz`, `us_district_names.csv` and `us_district_exports_meta.json` hold sums of the US Census Bureau's export detail file by group, destination country and
+  customs district, and no row of it (its Public-Use Statement, credited below); `us_lpg_volumes.json` holds figures of
   the US Census Bureau's export detail file (its Public-Use Statement, credited below) and of EIA's exports by destination (public domain), `comtrade_tin_china.json` figures of UN Comtrade for the tin page
   (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them; "Source: UN Comtrade",
   no answer of the service is published as a file) and `aus_req_lng.json` one table of the Australian Department of
@@ -480,7 +481,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
 - **EIA coal exports** (the Metallurgical coal page): the bulk file COAL.zip (exports by rank, destination and customs district; underlying source: U.S.
   Census Bureau, Monthly Report EM 545), public domain. "Source: U.S. Energy Information Administration", file dated 1 October 2026.
   The same file gives the series COAL.EXPORT_PRICE.MET-TOT-TOT.A, which the EIA titles an export price of metallurgical coal and which the price drawer shows as the
-  annual export unit value, not as a market price.
+  annual export unit value, not as a market price. The lane pages and the United States country page also sum the same file's exports of coal of both ranks
+  (metallurgical and steam) by customs district and destination into shares of the atlas's own, beside the lane's gateway port; no row of the file is published.
 - **Department of Industry, Science and Resources, Commonwealth of Australia** (the LNG page): table 41 of the historical data workbook of the Resources and Energy
   Quarterly, December 2025, CC BY 4.0 as the About sheet of the workbook states. Credit as the department asks: "Department of Industry, Science, and
   Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025." The workbook is downloaded by hand (the site refuses scripts) and is not
@@ -495,7 +497,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   exports to Mexico, Canada and three Asian buyers. The Census Bureau's Public-Use Statement (https://www.census.gov/about/policies/citation.html, page last revised
   24 February 2026) says that "Data users who create their own estimates using data from disseminated tables and other data should cite the Census Bureau as the source of the
   original data only." The site publishes no row of the file and offers none for download: it prints an estimate of its own made from the data, citing the Census Bureau as the source of the original data, and a few totals of the file by product and country (quantity, weight by vessel), each credited to the Census Bureau, and the repository keeps a small cache of those totals; the pages
-  read state no copyright and no public domain. The figures derived from it are the atlas's and are not endorsed or certified by the Census Bureau. EIA's exports by destination (propane and butanes, public domain) give the volumes of the years before.
+  read state no copyright and no public domain. The figures derived from it are the atlas's and are not endorsed or certified by the Census Bureau. EIA's exports by destination (propane and butanes, public domain) give the volumes of the years before. The lane pages and the United States country page use the same file for a second purpose: for corn, soybeans, wheat, sorghum, soybean meal, rice, cotton, ferrous scrap, refined products and LPG, the atlas sums the vessel shipping weight of the file's December 2024 records by group, destination country and customs district into a small tracked cache (the containerised vessel weight is a part of the vessel weight and is never added) and shows the shares beside the lane's gateway port, as estimates of its own made from the data under the Public-Use Statement quoted above, which asks that the Census Bureau be cited as the source of the original data only. No row of the file is published, none is offered for download, and no value in dollars is kept.
 - **US Census Bureau, monthly export files** (USA Trade Online, EXDB, one ZIP for each month): the domestic exports of the United States (goods of
   foreign origin that leave again are left out) by country of destination, in net mass (the codes whose unit is the kilogram or the tonne), summed by
   the atlas by group, country and month and shown beside the yearly CEPII BACI flows, never added to them. The Bureau's page "Citing our Data, Tools,

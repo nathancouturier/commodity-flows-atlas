@@ -61,6 +61,11 @@
  *    runs past it. `x` and `xk` come together (the ratio to the yearly CEPII BACI figure and that figure in kt, one decimal, above zero); `e12` and `eb`
  *    (India: the share of the mass, over the last twelve months and over the base year, whose net weight UN Comtrade estimated) are on the series of a
  *    reporter read by hand, from 0.005 to 1, three decimals at most; no file of the folder over `MAX_FILE_BYTES`;
+ *  - the split of the United States' exports by customs district or terminal (freight/port-split/usa-load.json, written by pipeline/freight/build_port_split.py), when
+ *    the file exists: its shape only, never that a lane exists for an entry or that every lane has one (the annual job can remove a lane, and its finish step would
+ *    discard the whole update): `o` USA, `side` load, per group a `kind` of the closed list, a `basis`, a year, a source and inputs that are registry ids, a month read,
+ *    rows [place key, figure] sorted by size with the "*" row last and at most seven rows, every place key named in `places`, every destination three capital letters,
+ *    and none of the keys that would carry a row, a value in dollars or a container weight of the Census Bureau's file;
  * Called by validate-data.mjs; `node validate-freight.mjs [data folder]` runs it alone.
  * A tree from before the pairs table (no data/freight/pairs folder) is checked by the rules that its lane files
  * can meet; once the folder exists every lane file must also meet the rules of the new shape.
@@ -347,6 +352,95 @@ export function validateFreight(root, errors) {
   else validateMarketNow(read('freight/market-now.json'), read('sources.json'), errors);
   // a port that no gateway row sources (the typical ports of the older tables) is allowed with s = null, and said once
   if (unsourced.size) console.warn(`freight: ${unsourced.size} lane ports have no source yet (s = null): ${[...unsourced].sort().slice(0, 12).join(', ')}...`);
+  validatePortSplit(root, errors);
+}
+
+const SPLIT_KINDS = ['customs district', 'terminal'];
+/** Keys that would carry a row of the Census Bureau's file, a value in dollars or the container weight: none of them is in the split file, at any depth. */
+const SPLIT_FORBIDDEN_KEYS = ['usd', 'val', 'cnt', 'container', 'vessel_kg'];
+const SPLIT_MAX_ROWS = 7; // six places and the "*" row of the others
+
+/**
+ * The split of the United States' exports (freight/port-split/usa-load.json): the shape of the file, nothing else. That a lane exists for an entry of `to`, or that
+ * every lane has an entry, is not checked here: the annual job rebuilds the lane files and a rule of that kind would discard the whole update at its finish step.
+ * pipeline/freight/build_port_split.py prints those two facts at each release.
+ */
+export function validatePortSplit(root, errors) {
+  const file = 'freight/port-split/usa-load.json';
+  const at = `freight/port-split/usa-load.json`;
+  const full = path.join(root, file);
+  if (!fs.existsSync(full)) return;
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(full, 'utf8'));
+  } catch {
+    errors.push(`${at}: unreadable`);
+    return;
+  }
+  const bad = (m) => errors.push(`${at}: ${m}`);
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return bad('is not an object');
+  let registryIds = null;
+  try {
+    const registry = JSON.parse(fs.readFileSync(path.join(root, 'sources.json'), 'utf8'));
+    if (Array.isArray(registry)) registryIds = new Set(registry.map((x) => x?.id));
+  } catch {
+    // a folder with no registry is not checked for source ids
+  }
+  const forbidden = (v, where) => {
+    if (Array.isArray(v)) v.forEach((x, i) => forbidden(x, `${where}[${i}]`));
+    else if (v && typeof v === 'object') {
+      for (const [k, x] of Object.entries(v)) {
+        if (SPLIT_FORBIDDEN_KEYS.includes(k)) bad(`${where}.${k}: a key that would carry a row, a value in dollars or a container weight of the Bureau's file`);
+        forbidden(x, `${where}.${k}`);
+      }
+    }
+  };
+  forbidden(doc, 'file');
+  if (doc.o !== 'USA') bad(`o is ${JSON.stringify(doc.o)}, not "USA"`);
+  if (doc.side !== 'load') bad(`side is ${JSON.stringify(doc.side)}, not "load"`);
+  const places = doc.places;
+  if (!places || typeof places !== 'object' || Array.isArray(places)) bad('places is not an object');
+  else for (const [k, v] of Object.entries(places)) if (typeof v !== 'string' || !v) bad(`places.${k}: no display name`);
+  if (!doc.groups || typeof doc.groups !== 'object' || Array.isArray(doc.groups)) return bad('groups is not an object');
+  const rowsProblem = (rows, where) => {
+    if (!Array.isArray(rows) || !rows.length) return bad(`${where}: not a non-empty list of rows`);
+    if (rows.length > SPLIT_MAX_ROWS) bad(`${where}: ${rows.length} rows, at most ${SPLIT_MAX_ROWS}`);
+    let last = Infinity;
+    rows.forEach((r, i) => {
+      if (!Array.isArray(r) || r.length !== 2 || typeof r[0] !== 'string' || !r[0] || typeof r[1] !== 'number' || !Number.isFinite(r[1]) || r[1] < 0) {
+        return bad(`${where}[${i}]: not [place key, finite number from 0]`);
+      }
+      if (r[0] === '*') {
+        if (i !== rows.length - 1) bad(`${where}[${i}]: the "*" row of the others is not the last`);
+        return;
+      }
+      if (r[1] > last) bad(`${where}[${i}]: ${r[1]} is above the row before it: rows are sorted by size, largest first`);
+      last = r[1];
+      if (places && typeof places === 'object' && !(r[0] in places)) bad(`${where}[${i}]: the place key "${r[0]}" is not in places`);
+    });
+  };
+  for (const [g, e] of Object.entries(doc.groups)) {
+    const w = `groups.${g}`;
+    if (!e || typeof e !== 'object' || Array.isArray(e)) {
+      bad(`${w}: not an object`);
+      continue;
+    }
+    if (!SPLIT_KINDS.includes(e.kind)) bad(`${w}.kind is ${JSON.stringify(e.kind)}, not one of ${SPLIT_KINDS.join(', ')}`);
+    if (typeof e.basis !== 'string' || !e.basis.trim()) bad(`${w}.basis is not a non-empty string`);
+    if (!Number.isInteger(e.y)) bad(`${w}.y is not an integer`);
+    if (typeof e.s !== 'string' || (registryIds && !registryIds.has(e.s))) bad(`${w}.s ${JSON.stringify(e.s)} is not a source id of the registry`);
+    if (!Array.isArray(e.inputs) || !e.inputs.length) bad(`${w}.inputs is not a non-empty list of source ids`);
+    else for (const id of e.inputs) if (typeof id !== 'string' || (registryIds && !registryIds.has(id))) bad(`${w}.inputs: ${JSON.stringify(id)} is not a source id of the registry`);
+    if (!MONTH.test(String(e.read))) bad(`${w}.read ${JSON.stringify(e.read)} is not a month (YYYY-MM)`);
+    rowsProblem(e.all, `${w}.all`);
+    if (!e.to || typeof e.to !== 'object' || Array.isArray(e.to)) bad(`${w}.to is not an object`);
+    else {
+      for (const [iso, rows] of Object.entries(e.to)) {
+        if (!/^[A-Z]{3}$/.test(iso)) bad(`${w}.to: the key "${iso}" is not three capital letters`);
+        rowsProblem(rows, `${w}.to.${iso}`);
+      }
+    }
+  }
 }
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;

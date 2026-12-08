@@ -486,6 +486,47 @@ Until a person reads a newer answer the four series stop at the month of the las
 month (as it does any monthly series); nothing is recorded in the status file, no issue opens and no e-mail is sent. No download (CSV) of these series is offered: the terms
 of the sources the IMF names for them are not confirmed.
 
+### United States customs districts (by hand, when a newer December file is downloaded)
+
+The block "customs districts of export" of the lane pages and of the United States country page reads `data/freight/port-split/usa-load.json`, which
+`pipeline/freight/build_port_split.py` writes from tracked files only: the Census Bureau's cache (`pipeline/cache/us_district_exports.csv.gz`,
+`us_district_names.csv`, `us_district_exports_meta.json`, written by `pipeline/trade/us_districts.py` from the December export file), the EIA's coal cache
+(`metcoal_ports.csv`), the cache of crude oil by district and the cache of LNG by terminal when they exist, and the lane files. **Nothing scheduled reads any of this**:
+no job, no staleness entry, no request. The files are a release step; the checks on GitHub run without `raw/` and read the tracked files. From the repository root:
+
+1. **Download the file** in a browser from the Census Bureau's page on its data products (<https://www.census.gov/foreign-trade/data/dataproducts.html>), the
+   December export file (EXDB) of the new year, into `raw/census/exdb<yy>12/EXDB<yy>12.ZIP` (`raw/` is not tracked; the program downloads nothing). Read the page's terms first
+   and the Public-Use Statement quoted in `NOTICE.md`; write down the day you took the file.
+2. **A new year needs its layout first.** The program stops, writing nothing, when the file's year has no entry in `LAYOUTS` of `pipeline/trade/us_districts.py`. Look at the head of
+   the file (`unzip -p raw/census/exdb<yy>12/EXDB<yy>12.ZIP EXP_DETL.txt | head -3`) and at the Bureau's layout page (the address is in the program's docstring), and check each
+   position of the 2024 entry against the new file: the order of the vessel value and the vessel weight is the file's own, not the one its `DOCUMENTATION/EXP_DETL.STR` lists. Add
+   the entry for the new year beside the old ones (keep them) and change `DEFAULT_ZIP`, or give `--zip`. The program also stops when a record is not the December record of that year, when a container
+   weight is above the vessel weight or a vessel value above the total value (the layout is then wrong), when a group of `SCHEDULE_B` has no row, when a country code or a district of the rows
+   is not in the file's own `COUNTRY.txt` and `DISTRICT.txt`, and, unless `--accept` is given, when the cache would lose a fifth of its rows.
+3. **Extract.** `.venv/bin/python -I pipeline/trade/us_districts.py --zip raw/census/exdb<yy>12/EXDB<yy>12.ZIP --read YYYY-MM-DD`, the day you took the file (the program never reads the
+   clock: two runs write the same bytes). Read its report: the totals by group, and the Census country codes with weight that no ISO3 of the atlas matches. A code that
+   `pipeline/cache/census_country_iso.csv` does not list is added there by `pipeline/trade/census_countries.py`, not here. Run it a second time: nothing changes.
+   Without the zip it prints a line and exits 0.
+4. **Build the file.** `.venv/bin/python -I pipeline/freight/build_port_split.py`, a second time (nothing changes), and read its report: the groups left out by the check of a factor of two
+   against the lanes, the lanes of the United States with an entry and without, the lane groups with a lane of the United States and no split, the entries of `to` whose lane no longer
+   exists. A group of the Census table whose cache year is after its lane file's year is left out and printed: run the lane builder first, or wait. Run it again after any run of the
+   lane builder. Commit the three cache files and `usa-load.json` together.
+5. **What a refresh still makes a person write.** A text typed by hand is read whole; the files that hold one are:
+   - `data/sources.json` and `update_sources()` of `pipeline/commodities/build_commodities.py`, the same strings in both: the entry `census-exports` (its `name` and `access` name the file
+     "December 2024" and `EXDB2412.ZIP`; its `use` says 2024), and `DATA_SOURCES.md`, which `.venv/bin/python -I pipeline/common/sources_table.py` writes from it. The test of the registry strings
+     in `test_port_split.py` compares the two places;
+   - `NOTICE.md`: the bullet "US Census Bureau" (the file named "December 2024" and its use for the lane and country pages) and the bullet "EIA coal exports"; then
+     `.venv/bin/python -I pipeline/common/notice_lists.py --check`;
+   - `METHODOLOGY.md`, section 3, "Ports of loading and discharge from official statistics": the table `SCHEDULE_B` as A1 lists it, the factor of two, and the date the two pages of the
+     Census Bureau were read;
+   - `pipeline/trade/us_districts.py`: `LAYOUTS`, `DEFAULT_ZIP`, `SCHEDULE_B` and the constants of the guards; `pipeline/trade/us_lpg.py` (`RAW_CENSUS`, `CENSUS_YEAR`) reads the same file
+     for the LPG page and has its own, which this procedure does not change;
+   - `pipeline/tests/test_us_districts.py`: the list of district names that the sentence-case rule cannot place (names with no state: a new district of the Bureau is a new line of that list, after
+     a person has read it).
+   The cache files, `usa-load.json` and the year of each group are written by the programs; no text types them.
+6. **Check.** `node web/scripts/validate-data.mjs`, `node web/scripts/validate-freight.mjs`, `node web/scripts/licence.test.mjs`, `node web/scripts/validate-freight.test.mjs`, and
+   `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_us_districts.py"` and the same with `test_port_split.py`.
+
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 
 The Main flows block of the Metallurgical coal page reads `pipeline/cache/metcoal_pairs.csv`, `metcoal_ports.csv` and

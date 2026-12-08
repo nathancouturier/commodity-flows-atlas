@@ -1384,6 +1384,59 @@ the speed and fuel fields empty. The `baltic` entry of the registry names this u
 - The block says "not a Baltic Exchange assessment", and its tiles are named "Freight to cover the hire" and "Time-charter
   equivalent" of the figure typed; they cite no source because they are calculations.
 
+### Ports of loading and discharge from official statistics
+
+The paragraph "Typical ports (Atlas assumption)" above gives every lane one port of loading and one of discharge, and the lane page says that no source splits the trade
+between ports. For the exports of the United States, official statistics say more, and the lane pages and the United States country page show it beside the gateway
+port: the share of each customs district or terminal in the group's exports, in the year the source holds. The gateway port stays the routing point: the lane is drawn
+through it, and the shares are a statistic of the whole country, not a second route. The file is `data/freight/port-split/usa-load.json`, written by
+`pipeline/freight/build_port_split.py` at a release (nothing scheduled runs it); the builder prints, at each run, the groups it built with their year, the number of
+places and destinations and the ratio of the check below, the groups it left out and why, the lanes of the United States with an entry and without, and the lane
+groups with a lane of the United States and no split. A row of the file is `[place, figure]`, largest first, at most six places and one row `*` for the others; no
+share is stored, the page computes it from the rows. Every object of the file has the source id `atlas` (the sums and the shares are the atlas's) and names the
+registry entries of the original data in `inputs`: `census-exports` for the Census Bureau's export detail file, `eia-coal` for the EIA's coal file.
+
+- **A1. The groups and the headings.** The lane groups are CEPII BACI's, in HS 1992 six-digit codes (`pipeline/trade/hs_map.py`); the Census Bureau's file holds Schedule B
+  of its year, which is HS 2022 (soybeans 120100 became 120190 and others, refined products 271000 became several codes of heading 2710). One typed table,
+  `SCHEDULE_B` of `pipeline/trade/us_districts.py`, gives each group the headings that a code of the file starts with: refined products 2710, LPG 271112 and 271113,
+  corn 1005, soybeans 1201, wheat 1001, sorghum 1007, soybean meal 2304, rice 1006, cotton 5201 and ferrous scrap 7204. A test checks that no heading of the table
+  starts a code of another group of `hs_map.py` and that LPG matches 271112 and 271113 and not 271121. A group that the table does not name has no split: crude oil, coal
+  and LNG come from their own sources (A8), and the fertiliser groups are left out because their headings are shared by several groups, so that a split would count a
+  code twice. The check of a group is an Atlas assumption: the vessel weight of the cache over all destinations must be between 0.5 and 2.0 times the tonnage of the
+  group's main lanes of the United States in the lane files (the two are two measures of one trade, the Bureau's shipping weight and CEPII BACI's customs tonnage); a
+  group outside is left out and printed with its ratio, because a share of the wrong cargo is worse than none.
+- **A2. Vessel shipping weight only.** The weight is the Census Bureau's vessel shipping weight (`VES_WGT_YR`, in kilograms). The containerised vessel weight
+  (`CNT_WGT_YR`) is a part of it and is never added: adding it counts every container cargo twice. The air weight is not read. A shipping weight is not a net tonne and
+  is not CEPII's tonnage, so only shares are printed, never the Bureau's tonnes beside a lane's. The extractor checks on every record of the file that the container
+  weight is not above the vessel weight and that the vessel value is not above the total value (which is what shows that the two vessel fields are read in the order the
+  file has them, not the order its layout member lists), and stops, writing nothing, on a file whose year has no layout entry.
+- **A3. A district is not a port.** A customs district is a region of the Bureau's geography that holds several ports, and the file gives nothing finer. A place of the
+  file names its district or terminal as the source writes it (district names in sentence case: the rule, `sentence_case` of `us_districts.py`, adds no word the file
+  lacks), and no page links a district to a port asset.
+- **A4. One table of Census countries.** A destination of the file is a Census country code, matched to the atlas's ISO3 by the one table of the atlas
+  (`pipeline/cache/census_country_iso.csv`, built by `pipeline/trade/census_countries.py`). A code that names an aggregate, an area or no country of the atlas has no
+  entry in `to`; the builder prints the codes with weight that no ISO3 matches.
+- **A5. The year.** The year of a group is the latest year its source holds that is not after the lane file's year, and the block states its own year, which may be
+  earlier than the lane's.
+- **A6. No entry, no block.** `to` has an entry only for a destination of a lane that exists when the file is built and for which the source gives a weight. A lane
+  without an entry shows no block and no placeholder. A later run of the lane builder can remove a lane: the entry of a lane that no longer exists is ignored by the
+  pages and printed by the builder, and no check of the validators requires that a lane has an entry.
+- **A7. The gateway stays the routing point.** The lane's load port is unchanged; the split is not carried into the geometry, the distance, the days or the vessel class.
+- **A8. Three sources, three bases.** Crude oil comes from the cache of the Census Bureau's crude oil quantity by district (all destinations, in barrels, no destination
+  in it, so the block says "all destinations"); coal from the EIA's file by customs district and destination, both ranks added (the lane group `coal` is all coal), in
+  tonnes; LNG from the Department of Energy's file by terminal and destination, in MMcf. Where the file of a source is absent the group is skipped and printed. The three
+  bases differ and only shares are shown.
+- **A9. A mixed lane.** A lane whose `mode` is `mixed` (the United States to Canada and Mexico) is carried partly by rail and road: the weight of the file is the vessel
+  part only, and the block says so.
+
+The Census Bureau's Public-Use Statement, on "Citing our Data, Tools, Technical Documents and Research" (<https://www.census.gov/about/policies/citation.html>, "Page Last
+Revised - February 24, 2026", read again on 2 December 2026), says: "Data users who create their own estimates using data from disseminated tables and other data should cite
+the Census Bureau as the source of the original data only." The shares here are such estimates: the atlas cites the Bureau as the source of the original data, says that the
+sums and the shares are its own, and publishes no row of the file, no value in dollars and no container weight, and offers no download. The Bureau's page on open
+government (<https://www.census.gov/about/policies/open-gov.html>, "Page Last Revised - July 8, 2026") says: "The U.S. Census Bureau publishes its data as open data,
+meaning it is freely available for use and re-use by the public." That sentence is about the Bureau's data in general: no public domain, no open licence and no "free to reuse"
+is stated of the export file on any page read, and none of those words is used of it. The results are not endorsed or certified by the Census Bureau.
+
 ## 4. Vessel classes per lane
 
 Typical classes follow standard practice: cargo size, loading and discharge port draft, and canal
