@@ -110,9 +110,26 @@ scheduled job builds again.
 The whole web suite was run on the last commit of code (`4b0e7dd`): 1,339 tests, 1,338 pass and 1 skipped, none fails;
 the size check gives 702 kB for the other scripts (budget 800).
 
-The whole unit suite, the rehearsal of GitHub's checks on a fresh clone and the checks of the published site come after
-this record was written: their results are written in the record of the publication, which is added to this section once
-they have ended.
+**Published on 8 December 2026 at 16:40 UTC** (commit `35f0465`; GitHub's checks and deployment green in 29 minutes).
+Before the push the checks that GitHub runs on a commit were rehearsed on a fresh clone that holds that commit alone:
+the TypeScript check, 1,339 web tests (1,338 pass and 1 skipped), the validator of the data, 3,918 unit tests (139
+skipped), the build, the size budget and the validator of the static pages. None fails. In the work tree, which also
+holds the files downloaded from the publishers, the whole unit suite passes (3,918 tests, 20 skipped), and the 18 unit
+files and the 7 web files that hold the record to its rules pass (1,224 unit tests and 159 web tests) as the tree is and
+with the variables of a machine of GitHub. The first step of the monthly update job was rehearsed on a fresh clone of
+that commit with the downloads that job makes: every step ended without error and no data file changed outside the
+status files (`usda-psd`, `usgs-mcs` and `eia-intl` delivered updated files; `baci` answered: no newer version;
+`faostat-wna` was not asked (checked recently)). On a served copy of the build of that commit the four browser scripts
+of a release pass (126 checks), the scripts of the fourteenth and of the fifteenth release pass (52 and 153 checks), the
+script of this release passes (96 checks), and so does the script that sets nothing but the clock of the page (32
+checks; the About window says release 18). Two of the 96 checks of the script of this release were reworded after a
+first run on the served copy, in which they failed: each asked for the exact words of a sentence that the page gives in
+other words (the note that the column "Clean" leaves naphtha out, and the sentence of the gas reserves entry on the
+EIA's terms). The build was not changed, and on the build made before the corrections of this release the two reworded
+checks fail, as they should. On the public site the same scripts make the same checks and none fails: 126 for the four,
+52 and 153 for those of the fourteenth and of the fifteenth release, 96 for that of this release and 32 for the clock.
+The list of released route and lane ids was renewed from that commit (the same 168 generated routes and 3,792 main lanes
+of 71 groups).
 
 ## Seventeenth release (4 December 2026): what changed
 
