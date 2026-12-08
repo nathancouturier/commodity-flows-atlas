@@ -309,6 +309,65 @@ for each file it downloads and the yearly job records it as `state.fao_updated` 
 `pipeline/cache/source_editions.json`; it counts only for a download made between the date of the header and the day it was read, so the first download after that day is
 cited from its own header. The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
 
+### Cited totals of the study groups (by hand, after each press release)
+
+The copper, lead and zinc pages show a few figures of the International Copper Study Group's and the International Lead and Zinc
+Study Group's press releases (METHODOLOGY.md, section 10, "World totals cited from the study groups"). Nothing is scheduled: no
+workflow reads either site. The ICSG issues a monthly release (the one read was issued on 23 November 2026); the ILZSG issues one after each
+session of the Group (the one read, of 19 October 2026, follows its seventy-first Session). Open the list page to see whether a newer one
+exists. Every figure is typed in one file, `pipeline/commodities/cited_totals.json`; the texts that repeat a count, an age, an entry id or a day
+read are typed by hand in the other files listed after the steps, and a release changes some of them.
+
+1. Open the list page of the group (the `url` of the entries: https://icsg.org/press-releases/ or https://www.ilzsg.org/press-releases/)
+   in a browser. Each site answers a verification page first: wait for it, and retry once if it does not pass. Save the PDF of the
+   newest release by hand; between two requests to the same site leave at least 20 seconds, and read nothing by script.
+2. Run `pdftotext -layout` on the PDF and copy the sentence or the table row of each figure into the `quote` of its entry. `find` is
+   the number as the release prints it ("28,578", "13.88"); it must stand exactly once as a number in `quote`, and the value is
+   parsed from it. Change `released` (the day of the release), `read` (the day the PDF was read) and `period`; never type a
+   value apart from `find`.
+3. Run `.venv/bin/python -I pipeline/commodities/build_reference.py`. It checks every entry, prints the reason and writes nothing
+   when one is wrong, and rewrites `data/reference/metals.json` otherwise.
+4. Read whole each text typed by hand (list below) that the update touches: an entry added or removed, a `maxAgeDays` changed, a new
+   page, a new group.
+5. Run `.venv/bin/python -I pipeline/commodities/build_commodities.py` (the registry texts of `icsg` and `ilzsg` take the release day
+   and the count of figures from the file) and `.venv/bin/python -I pipeline/common/sources_table.py`.
+6. Run, from the repository root, the checks:
+   - `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_cited_totals.py"`
+   - `node --test web/scripts/reference.test.mjs`
+   - `node --test web/scripts/validate-data.test.mjs`
+   - `node web/scripts/validate-data.mjs` and `node web/scripts/guard-data.mjs`
+   - `.venv/bin/python -I pipeline/common/notice_lists.py --check` and `.venv/bin/python -I pipeline/common/sources_table.py --check`
+   - before a release, against a built site that is served (see "Before a release" under "Releasing" below):
+     `BASE=<address of the built site, with the slash> node web/scripts/check-provenance.mjs`.
+7. Commit.
+
+Texts typed by hand that hold a value of the next update, each read whole after a change:
+
+- `pipeline/commodities/cited_totals.json`: for each figure its `find` and `quote`, `period`, `released`, `read`, `url` and `maxAgeDays`.
+- `NOTICE.md`, the row "International Copper Study Group, International Lead and Zinc Study Group" of "Cited, not redistributed": the
+  count of figures ("Seven figures"), the kinds of figure it lists (copper's refined production, usage and balance; lead's and zinc's
+  refined and mine supply forecasts) and the days the copyright pages were read.
+- `METHODOLOGY.md`, section 10, the bullet "World totals cited from the study groups": the count of figures of each page ("three figures"
+  for copper), the ages of its rule (copper 75 days, lead and zinc 200 days), the kinds of figure and the days the copyright pages were read.
+- `pipeline/commodities/build_reference.py`: `TITLES` (one per page), `NOTES` (by registry id), `ROW_NOTES` and `RATIOS` (by entry id, with
+  the words "same forecast, ILZSG"). An entry id that is renamed or removed, or a page that is added, changes them.
+- `STUDY_GROUPS` in `pipeline/commodities/build_commodities.py`: the copyright address and the day each copyright page was read, the
+  disclaimer address and the Bulletin sentences. A new release does not change them; change them only when a copyright or a disclaimer
+  page is read again.
+- `SOLD` in `web/src/lib/reference.ts`: what each group sells ("the Bulletin is sold"), printed in the source line of the block.
+- `docs/UPDATING.md`, this subsection: in its first paragraph the day of the release read of each group and the session of the Group that the
+  ILZSG's release follows, in its last paragraph the count of figures shown ("the seven figures").
+- `pipeline/tests/test_cited_totals.py`: the two copyright sentences and the disclaimer sentences with their dates; they change only with
+  the pages they quote.
+
+Files that a builder writes, never edited by hand: `data/reference/metals.json` (`build_reference.py`), `data/sources.json` and
+`data/commodities/index.json` (the `reference` token in `has`) (`build_commodities.py`), `DATA_SOURCES.md` (`sources_table.py`).
+
+A block that is not renewed disappears by itself: a row is drawn only while its release is no older than its `maxAgeDays`
+(the number of days is in each entry of the file: shorter for the monthly copper release, longer for the twice-yearly forecasts), and
+the file keeps the figures either way. The ILZSG's and ICSG's tables, Bulletins and databases are not used; only the seven figures listed in
+`cited_totals.json` are shown; more rows of each release are not part of this block.
+
 ### Pages read by hand
 
 `pipeline/common/release_watch.json` lists the yearly pages whose figures are entered by hand and the release each

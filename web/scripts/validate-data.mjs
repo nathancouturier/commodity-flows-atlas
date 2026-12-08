@@ -479,6 +479,72 @@ function checkPriceTools() {
   }
 }
 
+/** reference/metals.json (pipeline/commodities/build_reference.py): the figures a study group's press release gives for the world, cited on the copper, lead and zinc pages.
+ * Version 1; every block has a title, a registry source, a real release day, a whole number of days to keep it (`maxAgeDays`) and an https address; every row a finite value,
+ * a unit, a period that holds a year, a registry source and one of the two kinds a block draws (`preliminary`, `forecast`), `forecast` only on the Lead and Zinc Study Group's
+ * own release; a ratio names two rows of its block. The pages that have a block are exactly the pages whose `has` in commodities/index.json says `reference`. */
+function checkReference() {
+  const at = 'reference/metals.json';
+  const file = path.join(root, 'reference', 'metals.json');
+  let index = [];
+  try {
+    index = JSON.parse(fs.readFileSync(path.join(root, 'commodities', 'index.json'), 'utf8'));
+  } catch {
+    return; // reported by walk()
+  }
+  const flagged = new Set(index.filter((c) => c.has?.includes('reference')).map((c) => c.id));
+  if (!fs.existsSync(file)) {
+    for (const id of flagged) errors.push(`${at}: missing, and the has of ${id} says reference`);
+    return;
+  }
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return; // reported by walk()
+  }
+  if (doc.version !== 1) errors.push(`${at}: version ${JSON.stringify(doc.version)}, expected 1`);
+  const cited = doc.cited && typeof doc.cited === 'object' && !Array.isArray(doc.cited) ? doc.cited : null;
+  if (!cited) {
+    errors.push(`${at}: no cited`);
+    return;
+  }
+  const KINDS = ['preliminary', 'forecast'];
+  for (const [page, b] of Object.entries(cited)) {
+    const where = `${at}: ${page}`;
+    if (!filled(b?.title)) errors.push(`${where}: no title`);
+    if (!sources.has(b?.s)) errors.push(`${where}: source ${JSON.stringify(b?.s)} is not in the registry`);
+    if (!isoDay(b?.released)) errors.push(`${where}: released ${JSON.stringify(b?.released)} is not an ISO day (YYYY-MM-DD)`);
+    if (!Number.isInteger(b?.maxAgeDays) || b.maxAgeDays < 1) errors.push(`${where}: maxAgeDays ${JSON.stringify(b?.maxAgeDays)} is not a whole number of days`);
+    if (!filled(b?.url) || !/^https:\/\//.test(b.url)) errors.push(`${where}: no https address`);
+    if (!Array.isArray(b?.rows) || !b.rows.length) {
+      errors.push(`${where}: no rows`);
+      continue;
+    }
+    const ids = new Set();
+    for (const r of b.rows) {
+      const w = `${where}, row ${r?.id}`;
+      if (!filled(r?.id) || ids.has(r.id)) errors.push(`${where}: a row without an id, or an id used twice (${JSON.stringify(r?.id)})`);
+      ids.add(r?.id);
+      if (!filled(r?.label)) errors.push(`${w}: no label`);
+      if (!(typeof r?.v === 'number' && Number.isFinite(r.v))) errors.push(`${w}: v ${JSON.stringify(r?.v)} is not a finite number`);
+      if (!filled(r?.u)) errors.push(`${w}: no unit`);
+      if (typeof r?.y !== 'string' || !/(?<!\d)\d{4}(?!\d)/.test(r.y)) errors.push(`${w}: y ${JSON.stringify(r?.y)} holds no year`);
+      if (!sources.has(r?.s)) errors.push(`${w}: source ${JSON.stringify(r?.s)} is not in the registry`);
+      if (!KINDS.includes(r?.kind)) errors.push(`${w}: kind ${JSON.stringify(r?.kind)}, expected ${KINDS.join(' or ')}`);
+      else if (r.kind === 'forecast' && r.s !== 'ilzsg') errors.push(`${w}: a forecast on the source ${JSON.stringify(r.s)}, which is not the Lead and Zinc Study Group's`);
+    }
+    if (b.ratio !== undefined) {
+      const x = b.ratio;
+      if (!Array.isArray(x?.of) || x.of.length !== 2 || !x.of.every((i) => ids.has(i))) errors.push(`${where}: the ratio does not name two rows of the block`);
+      if (!filled(x?.label) || !filled(x?.n)) errors.push(`${where}: the ratio has no label or no note`);
+      if (!Number.isInteger(x?.digits) || x.digits < 1) errors.push(`${where}: the ratio's digits ${JSON.stringify(x?.digits)} is not a positive whole number`);
+    }
+    if (!flagged.has(page)) errors.push(`${where}: has a block but the has of ${page} in commodities/index.json does not say reference`);
+  }
+  for (const id of flagged) if (!(id in cited)) errors.push(`${at}: the has of ${id} says reference but the file has no block for it`);
+}
+
 /** price-tools/fx-monthly.json (pipeline/prices/fx.py): the monthly mean rates of the ECB's reference rates, in units of a currency per euro. Checked when the file
  * exists: its source is the registry's `ecb-fx`, its base the euro, its first month 1999-01; each of the six currencies has one entry for every month from `start` to
  * `to`, a positive number or `null`; the US dollar, in which every price is, has no `null`; a currency has no `null` after its first rate; `asof` is a day in a later
@@ -893,6 +959,7 @@ checkPortTraffic();
 checkCommodityTables();
 checkCommodityMonthly();
 checkPrices();
+checkReference();
 checkPriceTools();
 checkFxRates();
 validateFreight(root, errors);

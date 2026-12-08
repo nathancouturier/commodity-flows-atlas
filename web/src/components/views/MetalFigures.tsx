@@ -10,6 +10,7 @@ import { Section, SourceLine, EstMark, FoldNote } from '../ui';
 import '../../styles/metal-figures.css';
 import { CsvAction } from '../CsvAction';
 import { downloadTradeValue, downloadYears } from '../../lib/blockCsv';
+import { ReferenceBlocks } from './ReferenceBlocks';
 
 /** "554 bn", "845 M", "12.3 k": a customs value in USD to three significant digits (the column says USD). */
 export function fmtUsd(v: number): string {
@@ -408,6 +409,7 @@ export function MetalFigures({ id, d, hist, color }: { id: string; d: CommodityD
   const metal = commodityMeta(id)?.family === 'metals';
   return (
     <>
+      <ReferenceBlocks id={id} />
       {hist && <UsgsYears d={d} hist={hist} color={color} />}
       <CapacityUse d={d} hist={hist} color={color} />
       {metal && <TradeValue d={d} color={color} />}

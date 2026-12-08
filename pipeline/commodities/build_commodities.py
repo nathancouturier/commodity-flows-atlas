@@ -2780,6 +2780,7 @@ def main():
 
     # ------------------------------------------------------------ write
     HAS = ["production", "reserves", "consumption", "exports", "imports", "flows"]
+    reference = _reference_pages()
     for e in index:
         d = docs[e["id"]]
         for k in ("production", "reserves", "consumption", "exports", "imports", "flows"):
@@ -2792,7 +2793,10 @@ def main():
         # `history`: the page has a file of tables by country and year (written above by history.write_all, which removes the file of a page that has none)
         if os.path.exists(os.path.join(OUT, "history", e["id"] + ".json")):
             mine.append("history")
-        e["has"] = mine + [h for h in e.get("has", []) if h not in HAS and h != "history"]
+        # `reference`: the page has a block of figures that a study group's press release gives (data/reference/metals.json, written by build_reference.py)
+        if e["id"] in reference:
+            mine.append("reference")
+        e["has"] = mine + [h for h in e.get("has", []) if h not in HAS and h not in ("history", "reference")]
         if e["id"] in INDEX_SUB:
             e["sub"] = INDEX_SUB[e["id"]]
         # field order
@@ -3196,6 +3200,59 @@ FAOSTAT_LICENCE = ("CC BY 4.0, as the FAO states in its Statistical Database Ter
                    "and say that a database may hold data of third parties under other terms.")
 
 
+# The two study groups whose press releases the copper, lead and zinc pages cite (pipeline/commodities/cited_totals.json). Each group's copyright page
+# permits "reasonable extracts ... for the purpose of comment or review" with an acknowledgement; its disclaimer page has no sentence on reuse (the copies the
+# owner saved on 8 December 2026). The registry text starts with "Copyright", so web/src/lib/licence.ts reads it as no permission and no file is offered.
+STUDY_GROUPS = {
+    "icsg": {"group": "International Copper Study Group", "copyright": "https://icsg.org/copyright/", "read": "1 December 2026",
+             "disclaimer": "https://icsg.org/index.php/disclaimer/",
+             "sold": "The Bulletin, which the release says \"is available for sale\", is not used."},
+    "ilzsg": {"group": "International Lead and Zinc Study Group", "copyright": "https://www.ilzsg.org/copyright/", "read": "2 December 2026",
+              "disclaimer": "https://www.ilzsg.org/disclaimer/",
+              "sold": "The group's page for its Bulletin & Data Spreadsheet (https://www.ilzsg.org/monthly-bulletin-data-spreadsheet/, read 1 December 2026) says they "
+                      "\"are available by subscription\": the country series are not used."},
+}
+_NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+_MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def _study_facts(sid):
+    """(the number of figures the atlas draws from this group's release, the release's day as "23 November 2026"), read from the file of cited figures;
+    (None, None) when the file cannot be read, so that a builder run never stops on it (build_reference.py is the one that validates it)."""
+    try:
+        with open(os.path.join(HERE, "cited_totals.json"), encoding="utf-8") as f:
+            es = [e for e in json.load(f)["entries"] if e["s"] == sid and e["kind"] in ("preliminary", "forecast")]
+        y, m, d = (int(x) for x in max(e["released"] for e in es).split("-"))
+        return len(es), f"{d} {_MONTH_NAMES[m - 1]} {y}"
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None, None
+
+
+def _study_licence(sid):
+    g = STUDY_GROUPS[sid]
+    n, _ = _study_facts(sid)
+    shown = f"{_NUMBER_WORDS.get(n, n)} figures" if n else "a few figures"
+    return (f"Copyright {g['group']}. No part of this site may be reproduced by any means without the prior permission of the {g['group']}. "
+            f"Reasonable extracts are permitted for the purpose of comment or review provided the {g['group']} is acknowledged as the source. "
+            f"(The group's copyright page, {g['copyright']}, read {g['read']}.) The site's disclaimer page ({g['disclaimer']}, a copy saved by hand on 8 December 2026) "
+            f"disclaims warranty and liability and has no sentence on reuse. The atlas shows {shown} of the group's press release, each with its period and release date, "
+            f"and no table; none is offered as a file. {g['sold']}")
+
+
+def _study_use(sid, what, pages):
+    _, day = _study_facts(sid)
+    return f"{what}, each with its period, as extracts of the release of {day}, on the {pages}" if day else f"{what}, each with its period, as extracts of the group's latest release, on the {pages}"
+
+
+def _reference_pages():
+    """The pages that have a block in data/reference/metals.json (written by build_reference.py): their `has` says `reference`."""
+    try:
+        with open(os.path.join(DATA, "reference", "metals.json"), encoding="utf-8") as f:
+            return set(json.load(f).get("cited") or {})
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
 def update_sources():
     p = os.path.join(DATA, "sources.json")
     src = json.load(open(p, encoding="utf-8"))
@@ -3280,6 +3337,14 @@ def update_sources():
         {"id": "wilhelmsen-lpg-sizes", "name": "Wilhelmsen: LPG vessel management (size categories of LPG carriers)", "publisher": "Wilh. Wilhelmsen",
          "url": "https://wilhelmsen.com/ship-management/technical-management/lpg-vessel-management", "licence": "Public web page; a size band is cited with attribution (terms to be confirmed)",
          "update": "irregular", "access": "Web page, read by hand", "use": "Size band of the mid-size gas carrier class"},
+        {"id": "icsg", "name": "ICSG press release: world refined copper usage and supply trends (monthly)", "publisher": "International Copper Study Group",
+         "url": "https://icsg.org/press-releases/", "licence": _study_licence("icsg"), "update": "monthly",
+         "access": "Press release PDFs read by hand (the site answers a verification page first); no scheduled job",
+         "use": _study_use("icsg", "World refined copper production, usage and balance", "copper page")},
+        {"id": "ilzsg", "name": "ILZSG press release: forecasts of lead and zinc supply and usage (after each session)", "publisher": "International Lead and Zinc Study Group",
+         "url": "https://www.ilzsg.org/press-releases/", "licence": _study_licence("ilzsg"), "update": "after each session of the Group",
+         "access": "Press release PDFs read by hand (the site answers a verification page first); no scheduled job",
+         "use": _study_use("ilzsg", "World refined and mine supply forecasts of lead and zinc", "lead and zinc pages")},
     ]
     # fields of an existing entry that the builder corrects (the registry is otherwise only added to)
     fixes = {"baci": {"licence": BACI_LICENCE},
@@ -3300,6 +3365,9 @@ def update_sources():
              "disr-req": {"licence": DISR_LICENCE},
              "census-exports": {"licence": CENSUS_LICENCE},
              "comtrade": {"use": COMTRADE_USE},
+             # the release day and the number of figures come from the file of cited figures: a refreshed release changes the text
+             "icsg": {"licence": _study_licence("icsg"), "use": _study_use("icsg", "World refined copper production, usage and balance", "copper page")},
+             "ilzsg": {"licence": _study_licence("ilzsg"), "use": _study_use("ilzsg", "World refined and mine supply forecasts of lead and zinc", "lead and zinc pages")},
              "usgs-mcs": {"use": "Mine, refinery and smelter production and reserves of metals, minerals and fertilisers; annual average prices (lithium, manganese, rare earths, "
                                  "bauxite and alumina, cobalt, palladium, rhodium); the annual producer price index of steel mill products (the row names the BLS and the "
                                  "NAICS codes 331100 and 332100); smelter capacity of aluminium and ferrosilicon production by country, apparent consumption and net "
@@ -3315,6 +3383,10 @@ def update_sources():
         changed = True
     # the two sources of the Metallurgical coal page are described from their meta files (the dates, the file name): a refreshed file changes the text
     built = {s["id"]: s for s in new if s["id"] in ("qld-coal-sales", "eia-coal")}
+    # the name and the rhythm of the two study groups' releases are corrected in an entry already written, from the same strings as the new one
+    for s in new:
+        if s["id"] in ("icsg", "ilzsg"):
+            fixes.setdefault(s["id"], {}).update({k: s[k] for k in ("name", "update")})
     for s in src:
         if s["id"] in built:
             fixes.setdefault(s["id"], {}).update({k: built[s["id"]][k] for k in ("update", "access", "use")})

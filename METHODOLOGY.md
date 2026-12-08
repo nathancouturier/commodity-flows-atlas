@@ -3080,6 +3080,28 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   production) and the International Cocoa Organization (world cocoa bean production and world grindings per crop
   year). Each figure carries its publisher, year and link and stands beside the atlas's table; their
   tables are not copied.
+- **World totals cited from the study groups**: the copper page shows three figures of the International Copper Study
+  Group's monthly press release (world refined production, refined usage and the balance of the two, for the period each
+  names), and the lead and zinc pages show the International Lead and Zinc Study Group's forecast of refined and mine
+  supply for the year, each with its period, its release date and a link to the group, in a folded block that
+  stands below the country tables, the lanes and the latest months and above the two years of USGS figures.
+  Each row carries a word: *preliminary* for the ICSG figures (the release says its data "should be
+  considered preliminary, as some figures are currently based on estimates and could change") and *forecast* for the
+  ILZSG figures (they are the Group's forecasts of its sessions, not reported production). The atlas prints no row as
+  "reported". A forecast is never in a table of production, in a key figure, in a share or in a sum; the atlas does not
+  convert, round or combine these figures, and prints each as the release prints it. The one computed row, refined lead
+  supply over lead mine supply, is arithmetic of two published figures of the same forecast, to two significant digits,
+  and not an estimate. A row disappears when its release is older than its `maxAgeDays` (copper 75 days, lead and zinc
+  200 days; the numbers are in `data/reference/metals.json`, which `pipeline/commodities/build_reference.py` writes), so a
+  figure never stands for a year after the group has moved on. Each figure is typed in one place,
+  `pipeline/commodities/cited_totals.json`, as the sentence or table row copied from the release (`quote`) and the number as
+  it is printed (`find`, which stands once in the quote); the value is parsed from that number, and the registry texts of
+  both groups take their date and count from the same file. The permission is the groups' own: "Reasonable extracts are
+  permitted for the purpose of comment or review provided the International Copper Study Group is acknowledged as the
+  source" (https://icsg.org/copyright/, read 1 December 2026) and the same sentence with the International Lead and Zinc
+  Study Group (https://www.ilzsg.org/copyright/, read 2 December 2026); their disclaimer pages (copies saved by hand on
+  8 December 2026) disclaim warranty and liability and have no sentence on reuse. No file of these figures is offered, no
+  table is copied, and the Bulletins, which the groups sell, are not used.
 - **Full lists and "Rest of world"**: every table stores every country the source gives a value for
   (a value that rounds to 0 in the table's unit is left to the world total). The page draws the
   first ten rows, then "Rest of world": the world total minus the rows drawn and the source's own
