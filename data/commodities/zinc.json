@@ -13,7 +13,7 @@
    "u": "kt Zn",
    "y": 2025,
    "s": "usgs-mcs",
-   "n": "USGS MCS 2026, zinc reserves, contained zinc; USGS world total is rounded; the country lines of the source add up to 240,800 kt Zn, more than the published world total of 240,000 kt Zn: shares are computed on the sum"
+   "n": "USGS MCS 2026, zinc reserves, contained zinc; USGS world total is rounded; not given as a number by USGS (NA = not available): Bolivia (NA); the country lines of the source add up to 240,800 kt Zn, more than the published world total of 240,000 kt Zn: shares are computed on the sum"
   },
   "exports": {
    "v": 11.424,
@@ -126,7 +126,7 @@
     "v": 4100.0
    }
   ],
-  "n": "USGS MCS 2026, zinc reserves, contained zinc; USGS world total is rounded; the country lines of the source add up to 240,800 kt Zn, more than the published world total of 240,000 kt Zn: shares are computed on the sum",
+  "n": "USGS MCS 2026, zinc reserves, contained zinc; USGS world total is rounded; not given as a number by USGS (NA = not available): Bolivia (NA); the country lines of the source add up to 240,800 kt Zn, more than the published world total of 240,000 kt Zn: shares are computed on the sum",
   "other": 25000.0,
   "basis": "contained zinc"
  },

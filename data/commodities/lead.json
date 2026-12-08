@@ -13,7 +13,7 @@
    "u": "kt Pb",
    "y": 2025,
    "s": "usgs-mcs",
-   "n": "USGS MCS 2026, lead reserves, contained lead; USGS world total is rounded; the countries and USGS 'Other countries' add up to 94,800 kt Pb, while the rounded world total of 95,000 kt Pb is 0.2% above that sum: shares are computed on the sum"
+   "n": "USGS MCS 2026, lead reserves, contained lead; USGS world total is rounded; the countries and USGS 'Other countries' add up to 94,800 kt Pb, while the rounded world total of 95,000 kt Pb is 0.2% above that sum: shares are computed on the sum; not given as a number by USGS (NA = not available): Tajikistan (NA)"
   },
   "exports": {
    "v": 3.173,
@@ -147,7 +147,7 @@
     "v": 1600.0
    }
   ],
-  "n": "USGS MCS 2026, lead reserves, contained lead; USGS world total is rounded; the countries and USGS 'Other countries' add up to 94,800 kt Pb, while the rounded world total of 95,000 kt Pb is 0.2% above that sum: shares are computed on the sum",
+  "n": "USGS MCS 2026, lead reserves, contained lead; USGS world total is rounded; the countries and USGS 'Other countries' add up to 94,800 kt Pb, while the rounded world total of 95,000 kt Pb is 0.2% above that sum: shares are computed on the sum; not given as a number by USGS (NA = not available): Tajikistan (NA)",
   "other": 5900.0,
   "hidden": {
    "v": 1600.0,

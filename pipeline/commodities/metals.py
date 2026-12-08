@@ -111,6 +111,8 @@ US_NAMES = {  # atlas id -> (salient statistics names of the USGS file, names of
     "pgm": (["Platinum", "Palladium"], ["PLATINUM", "PALLADIUM"]),
     # the metal bulks (A-010): the United States figures of the USGS file, where it has them (scrap: the only figures it gives of scrap)
     "chromium": (["Chromium"], ["CHROMIUM, all forms"]), "ferrous-scrap": (["Iron And Steel Scrap"], []),
+    # molybdenum (no net import reliance line in the file) and natural graphite
+    "molybdenum": (["Molybdenum"], []), "graphite": (["Graphite (Natural)"], ["GRAPHITE (NATURAL)"]),
 }
 US_UNIT = {"thousand metric tons": "kt", "metric tons": "t", "million metric tons": "Mt", "kilograms": "kg"}
 _USGS_CACHE = {}
@@ -248,6 +250,12 @@ CONSUMPTION = {  # id -> (USGS production table, trade source, words)
                       title="Apparent consumption — primary aluminium and unwrought trade, {y} (Atlas estimate)", what="primary aluminium",
                       caveat="Trade is unwrought aluminium, alloyed or not (HS 7601), which includes alloys made from scrap; production is primary smelter output only. "
                              "The result is smelter output plus net trade in unwrought metal, not the use of primary metal alone."),
+    # the product of the bauxite page whose production and trade are in one unit: alumina (the ore is tried and not built, METHODOLOGY section 10)
+    "bauxite": dict(prod=("Alumina", "Alumina, refinery production", 1e-3, "Mt"), prod_label="alumina refinery production, calcined-equivalent weight (USGS)",
+                    trade=("alumina", "alumina (HS 281820)"), unit="Mt", ulabel="Mt alumina", basis="alumina, apparent consumption",
+                    title="Apparent consumption — alumina, {y} (Atlas estimate)", what="alumina", us_label="Alumina",
+                    caveat="Trade is alumina (HS 281820, gross weight), which includes alumina sold for chemicals and other non-metallurgical uses; production is USGS "
+                           "alumina refinery output in calcined-equivalent weight. The result is alumina taken up by smelters and chemical plants, not metal."),
     "steel": dict(prod=("Iron And Steel", "Raw steel", 1.0, "Mt"), prod_label="raw steel production (USGS)",
                   trade=("steel", "steel products, HS 72 without 7201 to 7205"), unit="Mt", basis="crude steel and steel products, apparent consumption",
                   title="Apparent consumption — crude steel and steel products, {y} (Atlas estimate)", what="steel",
@@ -346,7 +354,7 @@ def consumption_tables(B, docs, us, baci):
         n.append(f"World: the world production of the same product in {y} as USGS gives it ({_n(world)} {u}, the sum of its countries and its 'Other countries' line): "
                  "trade nets out in the world, so apparent consumption of the world is its production apart from changes in stocks, which are not known. "
                  "The shares are computed on it, and 'Countries not listed' is the world total minus the countries listed.")
-        tab = B.ranked(out_rows, int(y), "atlas", u, world=world, n=" ".join(n), digits=3)
+        tab = B.ranked(out_rows, int(y), "atlas", spec.get("ulabel", u), world=world, n=" ".join(n), digits=3)
         tab["est"] = True
         tab["norank"] = True
         B.set_basis(tab, spec["basis"])
@@ -371,7 +379,8 @@ def us_blocks(B, docs, us):
         # the Atlas estimate of the United States, beside the figure USGS states
         t = d.get("consumption")
         if t and cons and t.get("s") == "atlas":
-            main = cons[0]
+            lab = CONSUMPTION.get(cid, {}).get("us_label")
+            main = next((c for c in cons if c["label"].startswith(lab)), cons[0]) if lab else cons[0]
             y = str(B.BACI_YEAR)
             v = next((x for x in main["vals"] if str(x["y"]) == y), None)
             r = next((r for r in t["rows"] if r["c"] == "USA"), None)
@@ -390,6 +399,33 @@ def iron_content(B, docs, us):
         t, _ = us.ranked("Iron Ore", det, "Mt Fe", fac, label, kind=kind)
         B.set_basis(t, "iron content")
         d.setdefault("extra", []).append({"key": key, "title": title, "table": t})
+
+
+USGS_EXTRA = [  # USGS tables of the file that the page's own tables do not hold: one table of the extra list of the page each
+    {"page": "aluminium", "key": "capacity", "title": "Primary aluminium smelter capacity at year-end — kt, as published by USGS",
+     "commodity": "Aluminum", "detail": "Yearend capacity", "u": "kt", "factor": 1.0, "label": "primary aluminium smelter capacity, year-end",
+     "rkind": "production", "basis": "year-end capacity"},
+    {"page": "ferro-alloys", "key": "ferro-silicon-production", "title": "Ferrosilicon producers — kt, as published by USGS",
+     "commodity": "Silicon", "detail": "Ferrosilicon", "u": "kt", "factor": 1.0, "label": "ferrosilicon production",
+     "rkind": "production", "basis": "silicon content"},  # the file's own words: "Data in thousand metric tons, silicon content, unless otherwise specified"
+]
+
+
+def usgs_extra_tables(B, docs, us):
+    """The tables of USGS_EXTRA, for the year of the edition (`B.USGS_YEAR`, read when the function runs: no year is typed here). A statistic that the file
+    no longer holds under that name (Usgs.table stops the build with SystemExit) is a warning and the entry is skipped: a renamed
+    statistic never stops the monthly rebuild."""
+    for e in USGS_EXTRA:
+        d = docs.get(e["page"])
+        if not d:
+            continue
+        try:
+            t, _ = us.ranked(e["commodity"], e["detail"], e["u"], e["factor"], e["label"], kind=e["rkind"], year=B.USGS_YEAR)
+        except SystemExit as err:
+            B.warn(f"{e['page']}/{e['key']}: the USGS table is not in the file, left out ({err})")
+            continue
+        B.set_basis(t, e["basis"])
+        d.setdefault("extra", []).append({"key": e["key"], "title": e["title"], "table": t})
 
 
 def hs_split_tables(B, docs, baci, years):
@@ -670,6 +706,7 @@ def metal_pages(B, docs, us, baci, index):
     pulse_tables(B, docs, baci, years)
     rep = consumption_tables(B, docs, us, baci)
     iron_content(B, docs, us)
+    usgs_extra_tables(B, docs, us)
     us_blocks(B, docs, us)
     hubs = hub_notes(B, docs)
     transit = transit_notes(B, docs)

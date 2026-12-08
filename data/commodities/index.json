@@ -286,6 +286,7 @@
   "has": [
    "production",
    "reserves",
+   "consumption",
    "exports",
    "imports",
    "flows",

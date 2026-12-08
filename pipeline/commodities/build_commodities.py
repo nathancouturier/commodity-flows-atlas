@@ -338,8 +338,9 @@ def rice_adjust(psd, baci):
 # ====================================================================== USGS
 class Usgs:
     def __init__(self):
-        d = pd.read_csv(USGS_FILE, encoding="latin-1", dtype=str)
-        d = d[d["Section"].str.startswith("World") & d["Statistics"].isin(["Production", "Reserves"])]
+        # keep_default_na=False: the file's "NA" (not available) stays a text and is not read as a missing cell; a blank cell stays ""
+        d = pd.read_csv(USGS_FILE, encoding="latin-1", dtype=str, keep_default_na=False)
+        d = d[d["Section"].str.startswith("World") & d["Statistics"].isin(["Production", "Reserves", "Capacity"])]
         d["Value"] = d["Value"].fillna("").str.strip()
         d["Country"] = d["Country"].str.strip()
         self.d = d
@@ -377,7 +378,7 @@ class Usgs:
             if kind == "num":
                 rows.append((iso, v * factor))
             elif re.search(r"\w", r["Value"]):  # blank = no figure at all (e.g. refiners that are not miners); W / ranges / words are listed
-                missing.append(f"{r['Country']} ({r['Value']})")
+                missing.append(f"{r['Country'].replace(chr(0x92), chr(39))} ({r['Value']})")  # the file's apostrophe is a cp1252 byte, read as a control character
             if isinstance(r["Notes"], str) and "Estimated" in r["Notes"]:
                 estimated = True
                 if iso and kind == "num":
@@ -425,7 +426,9 @@ class Usgs:
             n.append(t["wnote"].rstrip(". "))
         if t["missing"]:
             names = sorted(set(t["missing"]))
-            n.append("not given as a number by USGS (W = withheld): " + ", ".join(names[:8]) + ("..." if len(names) > 8 else ""))
+            codes = {m[m.rfind("(") + 1:-1] for m in names}  # the code the file gives, as table() wrote it in the brackets
+            words = ("W = withheld, NA = not available" if {"W", "NA"} <= codes else "NA = not available" if "NA" in codes else "W = withheld")
+            n.append(f"not given as a number by USGS ({words}): " + ", ".join(names[:8]) + ("..." if len(names) > 8 else ""))
         out = ranked(t["rows"], int(year), "usgs-mcs", u, world=world, n="; ".join(n), other=t["other"])
         if t["other"]:
             out["other"] = rnd(t["other"])  # USGS's own "Other countries" line, as published
@@ -2169,7 +2172,7 @@ def main():
             summ(d, "exports", d["exports"], "dried pulses, shelled (HS 0713), BACI, gross weight")
             seaborne(d, g)
         elif cid in ("ferrous-scrap", "ferro-alloys"):
-            # trade only: the USGS file has no world table by country for ferrous scrap (United States figures only) nor for the ferro-alloys (A-010)
+            # trade only: the USGS file has no world table by country for ferrous scrap (United States figures only) nor for the ferro-alloys other than ferrosilicon, whose table is built in metals.py (A-010)
             g = add_baci_trade(d, cid, notes, disc)
             summ(d, "exports", d["exports"], f"{TRADE[cid][2]}, BACI, gross weight")
             seaborne(d, g)
@@ -2632,7 +2635,7 @@ def main():
             for g2, _, _, what2 in [("ferro-chromium", None, None, TRADE[cid][2])] + EXTRA_GROUPS[cid]:
                 notes.append(_note_group(baci, g2, what2[0].upper() + what2[1:]))
             notes.append("Ferro-nickel and nickel pig iron (HS 720260) are on the nickel page, where their group already was: no tonne is counted twice. The steel page leaves out HS 7201 to 7205.")
-            notes.append("No production table: USGS has no world table of the ferro-alloys. Price: the World Bank Pink Sheet has none for them. The only prices on the page are the USGS "
+            notes.append("Production: USGS gives a world table of ferrosilicon only (the only production table of this page; its world total excludes the United States); it has no world table of the other ferro-alloys. Price: the World Bank Pink Sheet has none for them. The only prices on the page are the USGS "
                          "annual averages of ferro-chromium, per pound of chromium content, and of 75% ferrosilicon, in US cents per pound of silicon (United States salient statistics); "
                          "no price series for the other alloys was loaded.")
             see.append({"k": "nickel", "text": "ferro-nickel and nickel pig iron (HS 720260)"})
@@ -3263,7 +3266,11 @@ def update_sources():
                              "licence": GIIGNL_LICENCE},
              "disr-req": {"licence": DISR_LICENCE},
              "census-exports": {"licence": CENSUS_LICENCE},
-             "comtrade": {"use": COMTRADE_USE}}
+             "comtrade": {"use": COMTRADE_USE},
+             "usgs-mcs": {"use": "Mine, refinery and smelter production and reserves of metals, minerals and fertilisers; annual average prices (lithium, manganese, rare earths, "
+                                 "bauxite and alumina, cobalt, palladium, rhodium); the annual producer price index of steel mill products (the row names the BLS and the "
+                                 "NAICS codes 331100 and 332100); smelter capacity of aluminium and ferrosilicon production by country, apparent consumption and net "
+                                 "import reliance of the United States"}}
     retired = {"igu-lng-report-2025": "the 2026 edition of the IGU report (igu-lng-report-2026) is the one the LNG page cites"}
     changed = False
     for s in new:

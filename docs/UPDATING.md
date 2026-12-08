@@ -274,6 +274,32 @@ the new `edition` (the version as the status file writes it, "V202601"), the `up
 sentence in `how`. Until it does, the citation of CEPII's entry is not built (the pages print the publisher and the data year, and the licence text says why):
 the date of the previous version is never used for the new one.
 
+### USGS Mineral Commodity Summaries (the yearly job reads the newest file)
+
+`build_commodities.py` takes the file and its year from the newest `raw/usgs/MCS<year>_Commodities_Data.csv` (`USGS_YEAR`, the year of the edition's own column), so the
+tables built from it follow a new edition with no edit: the table of aluminium smelter capacity and the table of ferrosilicon production (`USGS_EXTRA` in `metals.py`) take the
+statistic by its name in the file, never a year. A statistic of `USGS_EXTRA` that a new edition renames or drops is **a warning, not a stop of the build**: the build prints
+"WARN: <page>/<key>: the USGS table is not in the file, left out", the table is missing from that run, and the other tables are built (the statistics that the pages' own
+tables and the consumption tables read are not covered by this: `Usgs.table` stops the build with "USGS: no rows for ...", as it did before).
+
+**The update itself can still be
+refused.** `pipeline/commodities/coverage_floor.json` lists two blocks that one of these tables alone supplies: the production block of the ferro-alloys page (only the
+ferrosilicon table; USGS gives no other world table of the ferro-alloys) and the consumption block of the bauxite page (only the alumina estimate). When the table is left
+out, `data/coverage.json` loses the block and the before-and-after guard refuses the whole update by name ("page ferro-alloys lost the block production"; see "The
+before-and-after guard" and "The coverage matrix"). The cure: read the new name of the statistic in `raw/usgs/MCS<year>_Commodities_Data.csv`, correct `commodity` and
+`detail` of the entry in `USGS_EXTRA` (`pipeline/commodities/metals.py`), run `.venv/bin/python -I pipeline/commodities/build_commodities.py` again; or lower the floor by hand,
+as described under "The coverage matrix". The same names are typed in `pipeline/tests/test_usgs_extra_tables.py` (it reads the file with them, and is skipped where
+`raw/usgs` is absent), and `US_NAMES` of `metals.py` types the names of the United States blocks. Some words are typed by hand and read whole, never compared with the
+file by a check: the `basis` of the two `USGS_EXTRA` entries (they copy the file's own words for the chapter, "year-end capacity" and "silicon content"), and `prod_label` and
+`caveat` of `CONSUMPTION["bauxite"]`: check them against the chapter notes of a new edition.
+
+The file marks a value "NA" (not available)
+as well as "W" (withheld); both are read as they are written, and a note names the countries of each (see "Metals pages" of `METHODOLOGY.md`, section 10).
+
+The four tables of apparent consumption (refined copper, primary aluminium, crude steel, alumina) share one guard: they are built only when the year before `USGS_YEAR` is the
+customs year (`BACI_YEAR`). When a new edition comes before the customs file of its year, **all four disappear together**, the coverage floor warns and the before-and-after guard of
+the yearly job refuses the loss; this is the known behaviour and the cure is the new customs version (see "CEPII BACI" above), not an edit of the tables.
+
 ### Citations the FAO's and CEPII's terms ask for
 
 `pipeline/common/cite.py` builds each citation from recorded facts, and `update_sources()` of `pipeline/commodities/build_commodities.py` writes it into `data/sources.json`

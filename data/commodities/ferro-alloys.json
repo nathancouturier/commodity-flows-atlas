@@ -3385,6 +3385,80 @@
     "usd": 8193669000,
     "uv": 11800
    }
+  },
+  {
+   "key": "ferro-silicon-production",
+   "title": "Ferrosilicon producers — kt, as published by USGS",
+   "table": {
+    "y": 2025,
+    "s": "usgs-mcs",
+    "u": "kt",
+    "world": 4968.0,
+    "rows": [
+     {
+      "c": "CHN",
+      "v": 3500.0
+     },
+     {
+      "c": "RUS",
+      "v": 420.0
+     },
+     {
+      "c": "BRA",
+      "v": 170.0
+     },
+     {
+      "c": "NOR",
+      "v": 150.0
+     },
+     {
+      "c": "KAZ",
+      "v": 120.0
+     },
+     {
+      "c": "MYS",
+      "v": 120.0
+     },
+     {
+      "c": "BTN",
+      "v": 98.0
+     },
+     {
+      "c": "ISL",
+      "v": 72.0
+     },
+     {
+      "c": "IND",
+      "v": 59.0
+     },
+     {
+      "c": "ESP",
+      "v": 40.0
+     },
+     {
+      "c": "ZAF",
+      "v": 35.0
+     },
+     {
+      "c": "CAN",
+      "v": 23.0
+     },
+     {
+      "c": "FRA",
+      "v": 21.0
+     }
+    ],
+    "n": "USGS MCS 2026, ferrosilicon production; 2025 values are USGS estimates; USGS world total is rounded; the countries and USGS 'Other countries' add up to 4,968 kt, while the rounded world total of 5,000 kt is 0.6% above that sum: shares are computed on the sum; Excludes U.S. production; not given as a number by USGS (W = withheld): United States (W)",
+    "other": 140.0,
+    "hidden": {
+     "v": 79.0,
+     "k": 3,
+     "from": 10,
+     "n": "3 further countries named by USGS (South Africa, Canada and France), listed after the first rows; not part of USGS's 'Other countries' line"
+    },
+    "worldPublished": 5000.0,
+    "basis": "silicon content"
+   }
   }
  ],
  "flows": [
@@ -3743,6 +3817,17 @@
    "eq": 18.3,
    "k": 65,
    "cov": 0.9999
+  },
+  "ferro-silicon-production": {
+   "top1": {
+    "c": "CHN",
+    "p": 0.7045
+   },
+   "top3": 0.8233,
+   "hhi": 5076,
+   "eq": 2.0,
+   "k": 13,
+   "cov": 0.9718
   }
  },
  "see": [
@@ -3767,7 +3852,7 @@
   "Ferro-silicon (HS 720221, 720229), 2024 (CEPII BACI): world 2.46 Mt gross weight; top exporters China 0.46 Mt, Norway 0.25 Mt, Malaysia 0.24 Mt.",
   "The other ferro-alloys of heading 7202: ferro-silico-chromium, ferro-molybdenum, ferro-tungsten and ferro-silico-tungsten, ferro-titanium and ferro-silico-titanium, ferro-vanadium, ferro-niobium and the ferro-alloys not elsewhere specified (HS 720250, 720270, 720280, 720291, 720292, 720293, 720299), 2024 (CEPII BACI): world 0.69 Mt gross weight; top exporters China 0.17 Mt, Brazil 0.16 Mt, South Korea 0.03 Mt.",
   "Ferro-nickel and nickel pig iron (HS 720260) are on the nickel page, where their group already was: no tonne is counted twice. The steel page leaves out HS 7201 to 7205.",
-  "No production table: USGS has no world table of the ferro-alloys. Price: the World Bank Pink Sheet has none for them. The only prices on the page are the USGS annual averages of ferro-chromium, per pound of chromium content, and of 75% ferrosilicon, in US cents per pound of silicon (United States salient statistics); no price series for the other alloys was loaded.",
+  "Production: USGS gives a world table of ferrosilicon only (the only production table of this page; its world total excludes the United States); it has no world table of the other ferro-alloys. Price: the World Bank Pink Sheet has none for them. The only prices on the page are the USGS annual averages of ferro-chromium, per pound of chromium content, and of 75% ferrosilicon, in US cents per pound of silicon (United States salient statistics); no price series for the other alloys was loaded.",
   "Ferro-manganese (HS 720211, 720219): the tables hold 1.74 Mt, 96% of the 1.82 Mt that the customs file records for these codes in 2024 (gross weight). The difference: 0.0765 Mt are pairs under the threshold of the extract (1,000 t and USD 1 million; 173 of the 912 pairs of the file are kept).",
   "Ferro-silicon (HS 720221, 720229): the tables hold 2.46 Mt, 95% of the 2.59 Mt that the customs file records for these codes in 2024 (gross weight). The difference: 0.121 Mt are pairs under the threshold of the extract (1,000 t and USD 1 million; 338 of the 1,351 pairs of the file are kept).",
   "The other ferro-alloys of heading 7202: ferro-silico-chromium, ferro-molybdenum, ferro-tungsten and ferro-silico-tungsten, ferro-titanium and ferro-silico-titanium, ferro-vanadium, ferro-niobium and the ferro-alloys not elsewhere specified (HS 720250, 720270, 720280, 720291, 720292, 720293, 720299): the tables hold 0.693 Mt, 94% of the 0.736 Mt that the customs file records for these codes in 2024 (gross weight). The difference: 0.0404 Mt are pairs under the threshold of the extract (1,000 t and USD 1 million; 483 of the 1,507 pairs of the file are kept).",

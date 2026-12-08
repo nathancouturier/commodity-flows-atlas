@@ -30,6 +30,9 @@
    "n": "seaborne subset of BACI flows (bauxite) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; main bulk group used: bauxite"
   }
  },
+ "labels": {
+  "consumption": "Apparent consumption — alumina, 2024 (Atlas estimate)"
+ },
  "production": {
   "y": 2025,
   "s": "usgs-mcs",
@@ -262,6 +265,114 @@
   },
   "worldPublished": 29000.0,
   "basis": "dry tonnes"
+ },
+ "consumption": {
+  "y": 2024,
+  "s": "atlas",
+  "u": "Mt alumina",
+  "world": 142,
+  "rows": [
+   {
+    "c": "CHN",
+    "v": 84.9,
+    "n": "Atlas estimate: production 85.5 Mt (USGS MCS 2026 2024) + imports 1.28 Mt - exports 1.9 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "IND",
+    "v": 8.06,
+    "n": "Atlas estimate: production 8 Mt (USGS MCS 2026 2024) + imports 1.91 Mt - exports 1.84 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "CAN",
+    "v": 6.49,
+    "n": "Atlas estimate: production 1.46 Mt (USGS MCS 2026 2024) + imports 5.07 Mt - exports 0.0405 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "AUS",
+    "v": 3.13,
+    "n": "Atlas estimate: production 17.1 Mt (USGS MCS 2026 2024) + imports 0.19 Mt - exports 14.2 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "BRA",
+    "v": 3.09,
+    "n": "Atlas estimate: production 10.6 Mt (USGS MCS 2026 2024) + imports 0.0121 Mt - exports 7.53 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "USA",
+    "v": 1.72,
+    "n": "Atlas estimate: production 0.7 Mt (USGS MCS 2026 2024) + imports 1.09 Mt - exports 0.0727 Mt (CEPII BACI 2024); USGS states the apparent consumption of the United States for 2024 as 1,900 thousand metric dry tons (Alumina: Consumption, apparent; a different definition: see the United States block)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "SAU",
+    "v": 1.67,
+    "n": "Atlas estimate: production 1.87 Mt (USGS MCS 2026 2024) + imports 0.0205 Mt - exports 0.22 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "KAZ",
+    "v": 0.41,
+    "n": "Atlas estimate: production 1.4 Mt (USGS MCS 2026 2024) + imports 0.00754 Mt - exports 0.997 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "TUR",
+    "v": 0.32,
+    "n": "Atlas estimate: production 0.3 Mt (USGS MCS 2026 2024) + imports 0.0261 Mt - exports 0.00575 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "DEU",
+    "v": 0.309,
+    "n": "Atlas estimate: production 0.45 Mt (USGS MCS 2026 2024) + imports 0.406 Mt - exports 0.548 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "ESP",
+    "v": 0.234,
+    "n": "Atlas estimate: production 0.8 Mt (USGS MCS 2026 2024) + imports 0.0404 Mt - exports 0.607 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   },
+   {
+    "c": "VNM",
+    "v": 0.231,
+    "n": "Atlas estimate: production 1.41 Mt (USGS MCS 2026 2024) + imports 0.0128 Mt - exports 1.19 Mt (CEPII BACI 2024)",
+    "est": true,
+    "s": "atlas",
+    "y": 2024
+   }
+  ],
+  "n": "Atlas estimate: apparent consumption of alumina in 2024, by country: production plus imports minus exports of the same product and year, in Mt. Production: alumina refinery production, calcined-equivalent weight (USGS), USGS MCS 2026 2024 column. Imports and exports: CEPII BACI 2024, alumina (HS 281820), gross weight, with the atlas's cleaning rules, summed before any rounding. Trade is alumina (HS 281820, gross weight), which includes alumina sold for chemicals and other non-metallurgical uses; production is USGS alumina refinery output in calcined-equivalent weight. The result is alumina taken up by smelters and chemical plants, not metal. Stock changes are not known, so this is apparent consumption, not measured use. Only the countries for which USGS gives production are listed (19); this is not a ranking of the world's consumers. 6 of them are left out for want of a customs row (no import row: Greece, Guinea, Ireland, Jamaica; no export row: Russia, United Arab Emirates): the extract omits flows below 1,000 t and 1 million USD, so this is a small flow or none, not a gap in USGS production, and it is not counted as zero; 1 are left out because the result is negative (Indonesia). Not listed because USGS names no production for them: the largest of them by customs net imports (imports minus exports) are Bahrain 3 Mt, Norway 2.49 Mt, Malaysia 1.89 Mt, Iceland 1.62 Mt, South Africa 1.45 Mt, Oman 1.39 Mt. Their apparent consumption is that plus their own production, which USGS does not name (it may sit in its 'Other countries' line): they are absent because the table needs a production figure, not because they consume less than the countries listed. World: the world production of the same product in 2024 as USGS gives it (142 Mt, the sum of its countries and its 'Other countries' line): trade nets out in the world, so apparent consumption of the world is its production apart from changes in stocks, which are not known. The shares are computed on it, and 'Countries not listed' is the world total minus the countries listed.",
+  "est": true,
+  "norank": true,
+  "basis": "alumina, apparent consumption"
  },
  "exports": {
   "y": 2024,
