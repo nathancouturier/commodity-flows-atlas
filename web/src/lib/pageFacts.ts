@@ -219,9 +219,18 @@ export function proseCredit(url: string | null | undefined, sources: Registry): 
 
 // ---------------------------------------------------------------- what the app prints too
 
+/**
+ * The short name of a source whose registry publisher is a sentence, which would make a key figure taller than its neighbours: the tables print it too
+ * (`shortSource` of components/ui.tsx reads this map), and the long text stays the title of the line.
+ */
+export const SOURCE_SHORT_NAME: Record<string, string> = {
+  'wikipedia-reserves-oil': 'Wikipedia (OPEC figures)',
+  'wikipedia-reserves-gas': 'Wikipedia (EIA figures)',
+};
+
 /** The line `publisher · year` under a figure: the app's key figure and the static page print this one string. */
 export function factSource(f: { s: string; y: number | string }, sources: Record<string, { publisher?: string }>): string {
-  return `${sources[f.s]?.publisher ?? f.s} · ${f.y}`;
+  return `${SOURCE_SHORT_NAME[f.s] ?? sources[f.s]?.publisher ?? f.s} · ${f.y}`;
 }
 
 /** "World exports (concentrate, gross wt)" when the figure counts ore or concentrate rather than metal. */

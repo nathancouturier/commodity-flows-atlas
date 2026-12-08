@@ -10,7 +10,7 @@ import type { DemandBlock, ProductDef } from '../types';
 /** The commodity pages that have a products file: no other page asks for it. */
 export const PRODUCT_PAGES = new Set(['refined-products']);
 
-/** The products of the clean group that the demand table has a column for (naphtha is in "other" as far as EIA says: the table has no column for it). */
+/** The products of the clean group that the demand table has a column for (EIA's file has no series for naphtha: the table has no column for it). */
 export const CLEAN = ['gasoline', 'jet', 'gasoil'];
 /** The dirty product. */
 const DIRTY = 'fueloil';
@@ -40,7 +40,7 @@ export function shareText(p: number | null): string {
   return p == null ? NO_FIGURE : `${p.toFixed(1)}%`;
 }
 
-/** The title of the share column and of each share cell. */
+/** The title of the share column and of each share cell; the head's accessible name is the same text. */
 export const CLEAN_TITLE =
   'Clean products (gasoline, jet fuel and kerosene, gas oil and diesel) as a share of those and fuel oil. Atlas grouping: naphtha, LPG and other products are not counted';
 
@@ -48,7 +48,7 @@ export const CLEAN_TITLE =
 export const JET_TITLE = "EIA's two series added; a country that reports one only shows that one";
 
 /** The short head of each column (the full name of the product is its title). */
-export const COL_HEAD: Record<string, string> = { gasoline: 'Gasol.', jet: 'Jet fuel', gasoil: 'Diesel', fueloil: 'Fuel oil', lpg: 'LPG', other: 'Other', total: 'Total' };
+export const COL_HEAD: Record<string, string> = { gasoline: 'Gasol.', jet: 'Jet/kero', gasoil: 'Diesel', fueloil: 'Fuel oil', lpg: 'LPG', other: 'Other', total: 'Total' };
 
 /** The full name of a column: the product's, or "Total oil demand, all liquids". */
 export function colName(k: string, products: ProductDef[]): string {
@@ -62,8 +62,23 @@ export function totalTitle(v: Record<string, number | null | undefined>, cols: s
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
-/** The sentence under the table, built from the block: the EIA series of the columns add up to the total of each row. */
+/** The number of EIA series of the block's product columns (the total's own series is not one of them). */
+const seriesCount = (b: DemandBlock) => new Set(Object.entries(b.series).filter(([k]) => k !== 'total').flatMap(([, ks]) => ks)).size;
+
+/**
+ * The sentence under the table, built from the block: the EIA series of the columns add up to the total of each row, and what the
+ * "Clean" column is a share of (its base, which a title cannot give on a phone). What EIA does not say about "other" is the block's note.
+ */
 export function slateLine(b: DemandBlock): string {
-  const n = new Set(Object.entries(b.series).filter(([k]) => k !== 'total').flatMap(([, ks]) => ks)).size;
-  return `The ${WORDS[n] ?? n} EIA product series add up to total oil demand, all liquids. EIA does not say what 'other' holds.`;
+  const n = seriesCount(b);
+  return `The ${WORDS[n] ?? n} EIA product series add up to total oil demand, all liquids. Clean is gasoline, jet fuel and kerosene, and gas oil and diesel as a share of those and fuel oil; LPG, other products and naphtha (EIA has no series for it) are not in it (Atlas grouping).`;
+}
+
+/** The line shown on a narrow screen only, where the LPG and Other columns are hidden. */
+export const NARROW_LINE = 'LPG and other products are in the total and in the CSV file.';
+
+/** The title of the CSV button: what the file holds (the products of the block's columns and the total of each row), not "every figure" (the clean share is the atlas's own ratio). */
+export function csvTitle(b: DemandBlock): string {
+  const n = b.cols.filter((k) => k !== 'total').length;
+  return `The ${WORDS[n] ?? n} product figures and the total of each row, with source and licence, as a CSV file`;
 }

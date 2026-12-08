@@ -318,12 +318,17 @@ def reserves_table(cid, path=RESERVES_CACHE):
         if kind == "oil":
             # the year is the data year of the edition the column cites, which the cache infers; the table says so
             world = t["world"]
+            # what the column gives for the countries left out, read from the cache: the last row of the table (the world line less the rows shown) holds it
+            left = [r["v"] for r in t["rows"] if r["c"] in LEFT_OUT.get(cid, {})]
+            held = f"; it also holds the {sum(left):.1f} Gbbl that the column gives for Canada" if left else ""
             n = (f"Proved reserves of crude oil, billion barrels, as the OPEC column of Wikipedia's list gives them (the unit is a change of prefix from "
                  f"millions of barrels, not an Atlas conversion). The year is that of the {y + 1} edition's data, inferred. "
-                 "Canada is not shown: the OPEC column leaves out oil sands.")
+                 "Canada is not shown: the OPEC column leaves out oil sands. "
+                 "The world figure is that column's own world line, which leaves out oil sands as well, so the shares are of a smaller total than other publishers' world figures. "
+                 f"The last row, \"Not given by country\", is that line less the rows shown{held}.")
         else:
             world = total_of(rows)  # the page's world line is of another year: the sum of the rows listed is the table's total
-            n = (f"Proved reserves of natural gas, billion cubic metres, as the column headed {y} of Wikipedia's list gives them; "
+            n = (f"Proved reserves of natural gas, billion cubic metres, as the EIA column of Wikipedia's list gives them; the year, {y}, is the one in the heading of that column; "
                  "the world total is the sum of the rows listed, not a published total")
         return ranked(rows, y, s, u, world=world, n=n)
     except (OSError, ValueError, KeyError, TypeError) as e:
@@ -1962,7 +1967,8 @@ def main():
                          "whether it carries gasoline, diesel or fuel oil, and the tanker class shown on a lane (LR2, LR1, MR) is the atlas's rule from the lane's size and "
                          "distance. The table \"Products by country\" gives the split by product where a source gives it.")
             notes.append("The atlas groups motor gasoline, naphtha, jet fuel and kerosene, and gas oil and diesel as clean products and fuel oil as dirty (\"Atlas grouping\"); "
-                         "LPG and other products are in neither group. The grouping is the atlas's own, not a figure of any source.")
+                         "LPG and other products are in neither group. The column \"Clean\" of the table \"Products by country\" leaves naphtha out because EIA has no series for it. "
+                         "The grouping is the atlas's own, not a figure of any source.")
             # Russia's exports as customs data show them, beside what the EIA says (its own unit and year: no conversion)
             ru = baci.df[(baci.df["group"] == g) & (baci.df["o"] == "RUS") & (baci.df["d"] == "ARE")].groupby("year")["t"].sum() / 1e6
             gone = [(yr, v) for yr, v in ru.items() if yr < BACI_YEAR and v > 0.05] if ru.get(BACI_YEAR, 0) == 0 else []
@@ -4127,7 +4133,7 @@ def caveats(docs, eia):
         bcf = EIA_US_LNG["mmcf"] / 1e3
         text += (f" EIA (U.S. liquefied natural gas exports, series {EIA_US_LNG['series']}, public domain) gives {bcf:,.0f} bcf in {EIA_US_LNG['year']}, "
                  f"about {bcf / BCF_PER_MT_LNG:.1f} Mt (Atlas conversion at {BCF_PER_MT_LNG:.2f} bcf per Mt), against {_fmt(rows[pos - 1]['v'])} Mt in the customs table.")
-    text += " Country profiles show no world rank for LNG."
+    text += " Country profiles show no world rank for LNG trade; their capacity lines show one."
     # the discrepancy is the head of the caveat, word for word: the page prints it once, with the key figure (CommodityView seenAbove)
     out["lng"] = {"exports": text, "discrepancies": [head],
                   # both caveats compare the customs figures of the latest year: a past-year table shows the short caveat (`caveatShort`)

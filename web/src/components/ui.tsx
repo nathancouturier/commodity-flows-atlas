@@ -15,7 +15,8 @@ import { pageDateText, pageDateToken } from '../lib/provenance';
 import { CsvAction } from './CsvAction';
 import { openAbout } from './AboutHost';
 import { checkedLabel } from '../lib/events';
-import { factSource } from '../lib/pageFacts';
+import { SOURCE_SHORT_NAME, factSource } from '../lib/pageFacts';
+import { sourceCredit } from '../lib/sourceCredit';
 import '../styles/lane-table.css';
 import '../styles/tables-by-year.css';
 import '../styles/section-fold.css';
@@ -134,8 +135,7 @@ const SHORT_SOURCE: Record<string, string> = {
   'qld-coal-sales': 'Queensland Government',
   'trade-press': 'trade press',
   wikipedia: 'Wikipedia',
-  'wikipedia-reserves-oil': 'Wikipedia (OPEC figures)',
-  'wikipedia-reserves-gas': 'Wikipedia (EIA figures)',
+  ...SOURCE_SHORT_NAME,
   'gem-ggit-lng': 'GEM',
 };
 /** One short label per publisher, so that two sources of one publisher share an entry of a sources line. */
@@ -168,20 +168,20 @@ export function SourcesLine(props: { items: { s: string; y?: number | string }[]
       {list.length > 1 ? 'Sources: ' : 'Source: '}
       {list.map(([label, e], i) => {
         const src = sources.value[e.s];
-        const ys = [...e.ys].sort();
+        const credit = sourceCredit(e.s, label, [...e.ys].sort());
         return (
           <>
             {i > 0 && ' · '}
             {e.s === 'atlas' ? (
-              <MethodLink label={label} />
+              <MethodLink label={credit.name} />
             ) : src ? (
               <a href={src.url} target="_blank" rel="noopener" title={src.name}>
-                {label}
+                {credit.name}
               </a>
             ) : (
-              label
+              credit.name
             )}
-            {ys.length > 0 && <> {ys.join(', ')}</>}
+            {credit.tail}
           </>
         );
       })}
@@ -592,7 +592,9 @@ export function Kpi(props: {
       <div class="kpi-label">{props.label}</div>
       <div class="kpi-value" ref={valueRef}>{valueText}</div>
       {(f || props.sub) && (
-        <div class="kpi-src">{props.sub ?? factSource(f!, sources.value)}</div>
+        <div class="kpi-src" title={!props.sub && f && SOURCE_SHORT_NAME[f.s] ? sources.value[f.s]?.publisher : undefined}>
+          {props.sub ?? factSource(f!, sources.value)}
+        </div>
       )}
       {note &&
         (long ? (

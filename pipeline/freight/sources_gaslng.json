@@ -7,6 +7,6 @@
   "licence": "CC BY 4.0. Global Energy Monitor distributes the workbook under a Creative Commons Attribution 4.0 International License (About sheet of the workbook, read on 2 December 2026: \"Copyright © Global Energy Monitor. Global Gas Infrastructure Tracker, October 2026 release. Distributed under a Creative Commons Attribution 4.0 International License.\") and asks for the citation \"Global Energy Monitor, Global Gas Infrastructure Tracker, October 2026 release.\" The licence page https://globalenergymonitor.org/creative-commons-license (read on 1 December 2026) says that a user must \"indicate if You modified the Licensed Material and retain an indication of any previous modifications; and indicate the Licensed Material is licensed under this Public License, and include the text of, or the URI or hyperlink to, this Public License.\" The atlas's tables are adapted material (sums of unit rows by country) and say so.",
   "update": "several times a year; the atlas reads the workbook of the October 2026 release",
   "access": "Workbook downloaded by hand through the publisher's download form, read by pipeline/infrastructure/gem_lng.py into a tracked extract; no scheduled job and no request",
-  "use": "Liquefaction and regasification capacity by country and status (sums of unit rows), as adapted material; the extract also feeds the LNG terminal points of a later release"
+  "use": "Liquefaction and regasification capacity by country and status (sums of unit rows), as adapted material"
  }
 ]

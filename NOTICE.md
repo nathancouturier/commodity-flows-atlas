@@ -658,7 +658,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   realistic-looking sea routes for visualizations of maritime routes, not for mariners to route their ships."
 - **Proved reserves of crude oil and natural gas** (the "Reserves" table of the Crude oil and Natural gas pages and the map's
   "Reserves" colouring; registry entries `wikipedia-reserves-oil` and `wikipedia-reserves-gas`): read from two articles of
-  English Wikipedia, whose text is CC BY-SA 4.0 (see above), by a person who saved the pages on 2 December 2026: "List of
+  English Wikipedia, whose text is CC BY-SA 4.0 (see above), from the pages as fetched on 2 December 2026: "List of
   countries by proven oil reserves", revision 1373322550, last edited 5 September 2026
   (<https://en.wikipedia.org/w/index.php?title=List_of_countries_by_proven_oil_reserves&oldid=1373322550>), and "List of
   countries by natural gas proven reserves", revision 1367322361, last edited 2 August 2026

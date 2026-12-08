@@ -1,12 +1,13 @@
 """
-Reads the two Wikipedia lists of proved reserves, saved by a person from the pages' own address, into the tracked cache
+Reads the two Wikipedia lists of proved reserves, from the pages' own address, into the tracked cache
 pipeline/cache/reserves_oil_gas.json that build_commodities.py reads (the `reserves` table of the Crude oil and Natural gas pages).
+The pages of the cache were fetched once, on 2 December 2026, after the site's robots file; a refresh starts from two pages saved by a person.
 
     python pipeline/commodities/read_reserves.py --from-file OIL.html GAS.html --read YYYY-MM-DD
 
 OIL.html is the page "List of countries by proven oil reserves", GAS.html the page "List of countries by natural gas proven reserves".
-`--read` is the day a person saved them: it is given on the command line and never taken from the clock. The program makes no request
-and imports no code that does: the pages are saved by hand, in a browser, with their revision id (docs/UPDATING.md).
+`--read` is the day the pages were fetched or saved: it is given on the command line and never taken from the clock. The program makes no request
+and imports no code that does: a refresh starts from pages saved by hand, in a browser, with their revision id (docs/UPDATING.md).
 
 What is read: the table whose caption starts "Proven reserves"; of its columns, one per publisher, the column of OPEC's Annual Statistical
 Bulletin for oil (header "OPEC") and the column of the U.S. Energy Information Administration for gas (header "U.S. EIA"), with the year the

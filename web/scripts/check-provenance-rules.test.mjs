@@ -149,6 +149,22 @@ test('an entry of the allow file needs its element, page kinds, checks, a name a
   assert.equal(new Set(real.map(key)).size, real.length, 'an entry is listed twice');
 });
 
+test('the lines of the commodity page that the allow file excuses are excused on every kind of page that visits it: commodity, lane-table and commodity-products', () => {
+  const real = JSON.parse(fs.readFileSync(path.join(here, 'provenance-allow.json'), 'utf8')).filter((e) => e.kind === 'page' && e.element === 'line');
+  const words = ['EIA International Energy Data, petroleum and other liquids consumption', 'ranked within each type among figures of the same kind'];
+  const entries = words.map((w) => real.find((e) => (e.textStart ?? e.textHas) === w));
+  for (const [i, e] of entries.entries()) assert.ok(e, `the entry of "${words[i]}" is in the allow file`);
+  // the Refined products page is visited a second time as a page of kind commodity-products: its older lines are the same lines
+  const kinds = new Set(buildPages(data).map((p) => p.kind));
+  assert.ok(kinds.has('commodity-products') && kinds.has('commodity') && kinds.has('lane-table'));
+  for (const e of entries) assert.deepEqual([...e.pages].sort(), ['commodity', 'commodity-products', 'lane-table'], e.textStart ?? e.textHas);
+  // and the entry excuses the line on a page of that kind, and only the check it names
+  const products = { kind: 'commodity-products', id: 'refined-products' };
+  const text = `${entries[0].textStart} (kb/d)`;
+  assert.ok(excuses(entries[0], products, { element: 'line', text }, 'line-year'));
+  assert.ok(!excuses(entries[0], products, { element: 'line', text }, 'line-source'));
+});
+
 test('the address: the page opened must stay, the site may rewrite its own state, nothing may be added under another key', () => {
   assert.deepEqual(hashDiff('#c=alumina&sel=lane:alumina:BRA-CAN', '#sel=lane%3Aalumina%3ABRA-CAN'), { lost: [], added: [] });
   assert.deepEqual(hashDiff('#sel=lane:x', '#m=exports&sel=lane%3Ax'), { lost: [], added: [] });

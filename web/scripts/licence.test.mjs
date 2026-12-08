@@ -341,7 +341,7 @@ for (const id of ['portwatch', 'portwatch-ports', 'portwatch-port-traffic']) ass
 // so each text ends "(terms to be confirmed)", which refuses it although it names CC BY-SA 4.0: no CSV button and no figure on a static page. The sentences are the pages' own.
 const reserves = {
   'wikipedia-reserves-oil': { revision: '1373322550', quoted: ['"2025 OPEC Annual Statistical Bulletin"', '"Excludes oil sands"', 'last edited 5 September 2026'] },
-  'wikipedia-reserves-gas': { revision: '1367322361', quoted: ['"U.S. EIA (2021)"', '"International Energy Statistics". U.S. Energy Information Administration. Retrieved 17 January 2019.', 'last edited 2 August 2026'] },
+  'wikipedia-reserves-gas': { revision: '1367322361', quoted: ['"U.S. EIA (2021)"', '"International Energy Statistics". U.S. Energy Information Administration. Retrieved 17 January 2019.', 'last edited 2 August 2026', "The figures are the EIA's as the article gives them; the atlas has not taken them from an EIA file (the EIA file it uses holds no such series), so the EIA's own terms are not relied on here."] },
 };
 for (const [id, want] of Object.entries(reserves)) {
   const e = registry.find((x) => x.id === id);

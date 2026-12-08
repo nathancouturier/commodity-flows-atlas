@@ -326,6 +326,9 @@ class Notes(unittest.TestCase):
         self.assertIn("fuel oil as dirty", grouping)
         self.assertIn("LPG and other products are in neither group", grouping)
         self.assertIn("not a figure of any source", grouping)
+        # the table has no column for naphtha, so its "Clean" column leaves it out, and the note says why (EIA's file has no series for it)
+        self.assertIn('The column "Clean" of the table "Products by country" leaves naphtha out because EIA has no series for it', grouping)
+        self.assertNotIn("inside other", grouping)
         for n in (world, prod, one_code, grouping):
             self.assertNotRegex(n, r"\b(see|click|choose|select)\b", "no sentence tells the visitor what to do")
         self.assertNotIn("public domain", " ".join((one_code, grouping)).lower())

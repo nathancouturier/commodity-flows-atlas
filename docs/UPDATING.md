@@ -510,8 +510,8 @@ files do not have. From the repository root, with `raw/` on disk:
    - `EIA_FILE_DATE` and, when the workbook is renamed, `RAW_QLD` in `pipeline/trade/extract_metcoal.py` (steps 1 and 2), and `GUARD_2024` when the extractor stops beyond 2%.
    The cache of the export unit value carries its own dates (`file`, `last_updated`, the year range) and no text types them. The registry's `update`, `access` and `use` text of the two sources (`DATA_SOURCES.md`, the file name, the dates) is built from the meta file by
    `build_commodities.py` and replaces the text already in `data/sources.json`.
-5. **Rebuild and check.** `.venv/bin/python -I pipeline/commodities/build_commodities.py`, then `pipeline/common/sources_table.py` and
-   `pipeline/common/notice_lists.py` (they rewrite `DATA_SOURCES.md` and the lists of `NOTICE.md`), `node web/scripts/validate-data.mjs`, and the unit suite.
+5. **Rebuild and check.** `.venv/bin/python -I pipeline/commodities/build_commodities.py`, then `.venv/bin/python -I pipeline/common/sources_table.py` and
+   `.venv/bin/python -I pipeline/common/notice_lists.py` (they rewrite `DATA_SOURCES.md` and the lists of `NOTICE.md`), `node web/scripts/validate-data.mjs`, and the unit suite.
    The words that describe each source under the block ("by destination as the file gives it", "by destination country") come from the definition in
    the meta file, and the test of the definitions reads it there.
 6. **Export unit value.** After step 2, `.venv/bin/python -I pipeline/trade/extract_metcoal.py --price` (with `--zip <path>` for a zip kept elsewhere), then
@@ -525,7 +525,7 @@ files do not have. From the repository root, with `raw/` on disk:
 
 The "Reserves" table of the Crude oil and Natural gas pages reads `pipeline/cache/reserves_oil_gas.json`, which
 `pipeline/commodities/read_reserves.py` writes from two saved pages of Wikipedia. No scheduled job refreshes them and
-no script asks Wikipedia for anything (the reader holds no network code, and `test_update_jobs.py` would fail on it);
+no script asks Wikipedia for anything (the reader holds no network code, and `test_reserves.py` would fail on it);
 look for a newer edition once a year, when the column of the oil list names a new edition of OPEC's bulletin. When
 nothing is done, the cache is in git and the pages keep their tables. The cache and the two registry entries
 (`wikipedia-reserves-oil`, `wikipedia-reserves-gas`) are one unit: the revision ids of the entries must equal those of the
@@ -560,7 +560,9 @@ cache (`test_crude_sources.py` and `test_reserves.py` fail when they differ). Fr
    answer of OPEC's site with the day it was asked, which the `licence` of the oil entry also says). Read again the section "Proved reserves of oil and gas" of
    METHODOLOGY.md, which names the edition, the years of the two tables, the retrieval date and Canada's figure. Then run
    `.venv/bin/python -I pipeline/common/sources_table.py` (it writes DATA_SOURCES.md again), `node --test web/scripts/licence.test.mjs`, and
-   `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_reserves.py"`, then the same command for `test_crude_sources.py`. The entries
+   `RESERVES_SAVED_PAGES=<the folder that holds oil.html and gas.html> .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_reserves.py"`
+   (without the variable two tests are skipped: the one that compares the cache with the saved pages and the one that compares the atlas's own words with the
+   articles), then the same command for `test_crude_sources.py`. The entries
    keep their closing words "(terms to be confirmed)": they are what makes them no permission for a CSV download.
 
 ### World Port Index (by hand, when a newer file is downloaded)
@@ -586,7 +588,7 @@ file holds no date inside it, so `CAPTURED` and `CAPTURED_FROM` say which copy i
    "read <month>"), `EDITION` and `EDITION_PAGE` (the edition as the page states it, and its address; when `EDITION` is typed the source line of the
    page prints it in place of "read <month>"), and `TERMS_QUOTE`, `TERMS_PAGE`, `TERMS_READ_ON` and `TERMS_SCOPE` when the page states the
    terms of the file (quote the sentence, with its address and the day read). The extractor does not write the registry: change the `licence` text of the
-   entry `nga-wpi` of `data/sources.json` by hand, run `pipeline/common/sources_table.py`, and edit the NOTICE.md bullet on the World Port Index. `Registry` and
+   entry `nga-wpi` of `data/sources.json` by hand, run `.venv/bin/python -I pipeline/common/sources_table.py`, and edit the NOTICE.md bullet on the World Port Index. `Registry` and
    `Documents` of `test_wpi.py` fail while the quoted sentence, its address or the day read differ between the constants, the registry and NOTICE.md; they
    also pin the words that say the sentence is on the 2017 edition and not on the file, which are edited by the person who has read the page. Write nothing
    that the page does not say, and take nothing about what may be done with the figures from the statement on another edition.
@@ -1193,7 +1195,8 @@ until the workbook of a newer release is downloaded and the steps below are done
   `gem_lng.py` is not refused by the reader but stops `build_commodities.py`, with the name, so that no country is lost silently. A newer release is therefore a decision made on
   purpose: read the new About sheet and the licence page again before changing `EXPECTED_RELEASE`.
 - **After.** Rebuild the pages and the files that read the extract, in this order:
-  `.venv/bin/python -I pipeline/commodities/build_commodities.py`, `.venv/bin/python -I pipeline/commodities/build_profiles.py` and `.venv/bin/python -I pipeline/common/sources_table.py`
+  `.venv/bin/python -I pipeline/commodities/build_commodities.py`, `.venv/bin/python -I pipeline/commodities/build_profiles.py`, `.venv/bin/python -I pipeline/commodities/build_coverage.py`
+  and `build_coverage.py --raise-floor` of the same folder, and `.venv/bin/python -I pipeline/common/sources_table.py`
   (the last writes `DATA_SOURCES.md`; `.venv/bin/python -I pipeline/common/notice_lists.py --check` and `.venv/bin/python -I pipeline/common/sources_table.py --check` confirm it).
   The title, the year printed on the tables ("Oct 2026"), the world totals of the page's notes, the file date and the damaged or suspended assets named in the notes are read from the extract, the meta
   file and `data/infrastructure/lng.geojson` by these builders: they are never typed.

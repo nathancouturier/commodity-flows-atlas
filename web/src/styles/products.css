@@ -4,7 +4,8 @@
 }
 .prp-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(6, 31px) 41px 36px;
+  /* each figure column is the widest bold figure of the World row (33.5 px at this size) and 2 px more, so that two figures never touch (4 px between the texts at the least); the Total column holds 104,801 in bold */
+  grid-template-columns: minmax(0, 1fr) 36px 30px 36px 30px 36px 36px 42px 35px;
   align-items: center;
   gap: 2px;
   padding: 4px 2px;
@@ -18,25 +19,35 @@
   color: var(--ink-2);
   line-height: 1.15;
   align-items: end;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 .prp-head > span:not(:first-child) {
   text-align: right;
   font-size: 10px;
 }
+/* the first head is the unit (kb/d), written as the unit is */
+.prp-head > span:first-child {
+  text-transform: none;
+}
 .prp-world {
   color: var(--ink-0);
   font-weight: 600;
 }
+/* a long name (United Arab Emirates) takes a second line rather than losing its end; the full name is also the cell's title */
 .prp-name {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  min-width: 0;
+  overflow-wrap: break-word;
+  line-height: 1.2;
+  text-align: left;
+}
+.prp-link {
   text-align: left;
   color: inherit;
   font: inherit;
   padding: 0;
 }
-button.prp-name:hover {
+.prp-link:hover {
   color: var(--ink-0);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -63,14 +74,21 @@ button.prp-name:hover {
 .prp-note {
   margin-top: 6px;
 }
-/* below 430 px the columns LPG and Other are hidden: the Total cell's title lists every figure of the row, the CSV has them all */
+.prp-narrow {
+  display: none;
+}
+/* below 430 px the columns LPG and Other are hidden: a line under the table says so, the Total cell's title lists every figure of the row, the CSV has them all */
 @media (max-width: 430px) {
   .prp-row {
-    grid-template-columns: minmax(0, 1fr) repeat(4, 38px) 44px 40px;
+    /* the widest bold figure of the World row here is 38 px (a product) and 44.9 px (the total) */
+    grid-template-columns: minmax(0, 1fr) repeat(4, 41px) 48px 40px;
     font-size: var(--fs-sm);
   }
   .prp-head > span:not(:first-child) {
     font-size: var(--fs-xs);
+  }
+  .prp-narrow {
+    display: block;
   }
   .prp-lpg,
   .prp-other {
