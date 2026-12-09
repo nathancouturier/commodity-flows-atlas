@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PORT_DEEP_WEEKS, compareCoverage, compareFile, compareLanesMonthly, comparePortTraffic, comparePrice, guardRepo, laneKeys } from './guard-data.mjs';
+import { GROWING, PORT_DEEP_WEEKS, compareCoverage, compareFile, compareGrowing, compareLanesMonthly, comparePortTraffic, comparePrice, growingRule, guardRepo, laneKeys } from './guard-data.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const table = (n) => ({ id: 'wheat', production: Array.from({ length: n }, (_, i) => ({ c: `C${i}`, v: 100 - i, y: 2024, s: 'usda-psd' })) });
@@ -545,5 +545,120 @@ ok('a monthly file removed from the folder is refused by the command while its l
   fs.rmSync(path.join(mrepo, `data/freight/lanes-monthly/${G}.json`));
   assert.ok(guardRepo(mrepo, JOBM).some((x) => /the file was removed with \d+ lane series/.test(x)));
 });
+
+// ---- the files of series that only grow (the table GROWING): the pace files of the grain pages, from the real files and from made ones
+const paceDir = path.resolve(here, '../../data/commodities/pace');
+const paceNames = fs.readdirSync(paceDir).filter((f) => f.endsWith('.json')).sort();
+const PACE_REL = (f) => `commodities/pace/${f}`;
+const paceText = (f) => fs.readFileSync(path.join(paceDir, f), 'utf8');
+const paceDoc = (f) => JSON.parse(paceText(f));
+const weeksOf2 = (doc) => doc.my.map((y) => y.w.length);
+// a made file: marketing years of the lengths given (a week counts one), the latest Thursday of the file
+const madePace = (lengths, through = '2026-12-03') => ({ id: 'corn', through, my: lengths.map((len, i) => ({ y: `20${20 + i}/${21 + i}`, k: `${20 + i}${21 + i}`, first: '2020-09-03', w: Array.from({ length: len }, (_, j) => 10 + j), done: i < lengths.length - 1 })) });
+const growing = (before, after) => compareFile(PACE_REL('corn.json'), JSON.stringify(before), JSON.stringify(after));
+ok('the table of the series that only grow names the pace folder, and a path is matched by its folder and its extension', () => {
+  assert.ok(GROWING['commodities/pace'].arrays.includes('w'));
+  assert.equal(growingRule('commodities/pace/corn.json'), GROWING['commodities/pace']);
+  assert.equal(growingRule('commodities/pace/index.html'), null);
+  assert.equal(growingRule('commodities/pace/sub/corn.json'), null);
+  assert.equal(growingRule('commodities/corn.json'), null);
+  assert.ok(paceNames.length > 0);
+});
+ok('an unchanged pace file passes, one that gained weeks or a marketing year passes, a revised value passes', () => {
+  assert.deepEqual(growing(madePace([6, 5, 3]), madePace([6, 5, 3])), []);
+  assert.deepEqual(growing(madePace([6, 5, 3]), madePace([6, 5, 4], '2026-12-10')), [], 'a week more');
+  assert.deepEqual(growing(madePace([6, 5, 3]), madePace([6, 5, 3, 1], '2026-12-10')), [], 'a marketing year more');
+  const revised = madePace([6, 5, 3]);
+  revised.my[0].w[0] += 5;
+  revised.my[1].w[2] -= 3;
+  assert.deepEqual(growing(madePace([6, 5, 3]), revised), [], 'a June revision changes values, never lengths');
+});
+ok('a pace file whose marketing year lost a week is refused, and the message names the year', () => {
+  const p = growing(madePace([6, 5, 3]), madePace([6, 4, 3]));
+  assert.equal(p.length, 1, p.join('\n'));
+  assert.match(p[0], /commodities\/pace\/corn\.json: 2021\/22: w has 4 values, 5 in the last commit/);
+  assert.ok(growing(madePace([6, 5, 3]), madePace([6, 5, 0])).some((x) => x.includes('w has 0 values, 3 in the last commit')), 'the latest year emptied');
+  assert.ok(growing(madePace([6, 5, 3]), { ...madePace([6, 5, 3]), my: madePace([6, 5, 3]).my.map((y, i) => (i === 0 ? { ...y, w: undefined } : y)) }).some((x) => x.includes('w has 0 values, 6 in the last commit')), 'an array that is gone');
+});
+ok('a pace file whose through went back, or that lost a marketing year, or whose list of years is gone, is refused', () => {
+  const back = growing(madePace([6, 5, 3], '2026-12-10'), madePace([6, 5, 3], '2026-12-03'));
+  assert.equal(back.length, 1, back.join('\n'));
+  assert.match(back[0], /through went back from 2026-12-10 to 2026-12-03/);
+  const gone = growing(madePace([6, 5, 3]), { ...madePace([6, 5, 3]), my: madePace([6, 5, 3]).my.slice(1) });
+  assert.ok(gone.some((x) => /2020\/21 of the last commit is gone/.test(x)), gone.join('\n'));
+  assert.ok(growing(madePace([6, 5, 3]), { id: 'corn', through: '2026-12-03' }).some((x) => /my is gone/.test(x)));
+  assert.deepEqual(growing(madePace([6, 5, 3]), { id: 'corn' }).filter((x) => x.includes('went back')), [], 'a missing date is the validator\'s finding');
+});
+ok('the real pace files pass against themselves, and each fails when its latest marketing year loses its last week, when a year is gone and when through goes back', () => {
+  for (const f of paceNames) {
+    const text = paceText(f);
+    assert.deepEqual(compareFile(PACE_REL(f), text, text), [], f);
+    const doc = paceDoc(f);
+    const last = doc.my.length - 1;
+    assert.ok(last >= 1 && doc.my[last].w.length > 1, f);
+    const shorter = paceDoc(f);
+    shorter.my[last].w.pop();
+    assert.ok(compareFile(PACE_REL(f), text, JSON.stringify(shorter)).some((x) => x.includes(`${doc.my[last].y}: w has ${doc.my[last].w.length - 1} values, ${doc.my[last].w.length} in the last commit`)), `${f}: a week less`);
+    const fewer = paceDoc(f);
+    fewer.my.shift();
+    assert.ok(compareFile(PACE_REL(f), text, JSON.stringify(fewer)).some((x) => x.includes(`${doc.my[0].y} of the last commit is gone`)), `${f}: a year gone`);
+    const earlier = paceDoc(f);
+    earlier.through = doc.my[0].first;
+    assert.ok(compareFile(PACE_REL(f), text, JSON.stringify(earlier)).some((x) => x.includes('through went back')), `${f}: through back`);
+    // the longest of the real years that a revision could touch: every value changed by a tenth, no length moved
+    const revised = paceDoc(f);
+    for (const y of revised.my) y.w = y.w.map((v) => Math.round(v * 11) / 10);
+    assert.deepEqual(compareFile(PACE_REL(f), text, JSON.stringify(revised)), [], `${f}: a revision of the values`);
+    assert.deepEqual(weeksOf2(revised), weeksOf2(doc));
+  }
+});
+ok('a table line is all a new folder needs: the same function holds a flat file with one array and a date', () => {
+  const rule = { date: 'to', arrays: ['v'] };
+  assert.deepEqual(compareGrowing('x/a.json', { to: '2026-10', v: [1, 2, 3] }, { to: '2026-11', v: [1, 2, 3, 4] }, rule), []);
+  assert.equal(compareGrowing('x/a.json', { to: '2026-10', v: [1, 2, 3] }, { to: '2026-10', v: [1, 2] }, rule).length, 1);
+  assert.equal(compareGrowing('x/a.json', { to: '2026-10', v: [1, 2, 3] }, { to: '2026-09', v: [1, 2, 3] }, rule).length, 1);
+  assert.match(compareGrowing('x/a.json', { v: [1] }, null, rule)[0], /the file was removed/);
+});
+// the command, in a small repository: HEAD holds the pace files, the working tree what the step gave
+const paceRepo = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-pace-'));
+const pcg = (...a) => execFileSync('git', a, { cwd: paceRepo, stdio: 'ignore' });
+const pcwrite = (rel, text) => {
+  fs.mkdirSync(path.dirname(path.join(paceRepo, rel)), { recursive: true });
+  fs.writeFileSync(path.join(paceRepo, rel), text);
+};
+pcg('init', '-q');
+pcg('config', 'user.email', ['test', 'example.invalid'].join('@'));
+pcg('config', 'user.name', 'test');
+pcg('config', 'commit.gpgsign', 'false');
+for (const f of paceNames) pcwrite(`data/commodities/pace/${f}`, paceText(f));
+pcg('add', '-A');
+pcg('commit', '-q', '-m', 'last update');
+const JOBPACE = ['data/commodities/pace', 'data/_status'];
+ok('a weekly step that added a week to every pace file passes the command', () => {
+  for (const f of paceNames) {
+    const doc = paceDoc(f);
+    const y = doc.my.at(-1);
+    y.w.push(y.w.at(-1));
+    pcwrite(`data/commodities/pace/${f}`, JSON.stringify(doc));
+  }
+  assert.deepEqual(guardRepo(paceRepo, JOBPACE), []);
+});
+ok('a file that lost a week, one whose through went back and one that was removed are each refused by the command', () => {
+  const [a, b, c] = paceNames;
+  pcg('checkout', '--', '.');
+  const doc = paceDoc(a);
+  doc.my.at(-1).w.pop();
+  pcwrite(`data/commodities/pace/${a}`, JSON.stringify(doc));
+  const back = paceDoc(b);
+  back.through = doc.my[0].first;
+  pcwrite(`data/commodities/pace/${b}`, JSON.stringify(back));
+  fs.rmSync(path.join(paceRepo, `data/commodities/pace/${c}`));
+  const p = guardRepo(paceRepo, JOBPACE);
+  assert.ok(p.some((x) => x.startsWith(PACE_REL(a)) && x.includes('w has')), p.join('\n'));
+  assert.ok(p.some((x) => x.startsWith(PACE_REL(b)) && x.includes('through went back')), p.join('\n'));
+  assert.ok(p.some((x) => x.startsWith(PACE_REL(c)) && x.includes('the file was removed')), p.join('\n'));
+});
+fs.rmSync(paceRepo, { recursive: true, force: true });
+
 fs.rmSync(mrepo, { recursive: true, force: true });
 console.log(`guard-data: ${n} checks passed`);

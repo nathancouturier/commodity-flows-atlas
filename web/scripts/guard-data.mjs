@@ -21,6 +21,10 @@
  *    is gone. index.json of that folder lists the ports not read yet and those with no rows: its lists shrink as ports are
  *    read, so they are not held to the row rule. A first load or a reading in full by hand (`--full`) is accepted the way
  *    any real move is (DATA_GUARD=off).
+ *  - a file of a series that only grows (GROWING, the table of folders: data/commodities/pace/<page>.json today): an array of the table that is shorter than in the
+ *    last commit for the same item (a marketing year's weeks), a date of the table that went back (`through`), an item that is gone, or a file that is gone, is
+ *    refused. A revision of the source changes values and never the number of weeks, so a legitimate revision does not fire the rule; a rule on the total of a
+ *    year is not made, because a revision could then discard the whole weekly update. A folder is added to the table by one line.
  *  - a monthly customs file (data/freight/lanes-monthly/<group>.json), for its lane series only: a series that matches a lane of the
  *    working tree's data/freight/lanes/<group>.json (in the right direction: the reporter is the destination for an import, the origin for
  *    an export) and was in the last commit's file must still be there with at least as many leading months, `from` must not move, and
@@ -57,6 +61,14 @@ export const PORT_TRAFFIC_DIR = 'freight/port-traffic';
 export const PORT_DEEP_WEEKS = 52; // pipeline/freight/portwatch_ports.py DEEP_WEEKS: the weeks before the last one that a run reads again
 export const LANES_MONTHLY_DIR = 'freight/lanes-monthly';
 export const MONTHLY_BLOCS = ['EU27']; // a reporter that is a bloc: the origins of its series are the largest of the moment, and change
+/**
+ * The series that only grow: {folder under data/: rule}. A rule says where a file keeps its arrays: `items` the name of the list of sub-documents that hold them
+ * (absent: the arrays are in the document itself), `id` the field that names a sub-document, `label` the field its message calls it by, `arrays` the names of
+ * the arrays that may not get shorter, `date` the field of a date that may not go back.
+ */
+export const GROWING = {
+  'commodities/pace': { date: 'through', items: 'my', id: 'k', label: 'y', arrays: ['w'] },
+};
 export const COVERAGE_FILE = 'data/coverage.json';
 export const COVERAGE_FLOOR = 'pipeline/commodities/coverage_floor.json';
 
@@ -203,6 +215,7 @@ export function compareFile(rel, beforeText, afterText, units = new Map(), lanes
       if (n >= MIN_ROWS && m < (1 - ROW_LOSS) * n) out.push(`${rel}: ${place} lost ${n - m} of its ${n} rows, more than a tenth`);
     }
   if (PORT_FILE.test(rel)) out.push(...comparePortTraffic(rel, before, after));
+  if (growingRule(rel)) out.push(...compareGrowing(rel, before, after, growingRule(rel)));
   if (monthlyGroup(rel)) out.push(...compareLanesMonthly(rel, before, after, lanes));
   if (/^prices\/[^/]+\.json$/.test(rel) && !/\/(index|figures)\.json$/.test(rel))
     out.push(...comparePrice(rel, before, after, units.get(path.posix.basename(rel, '.json'))));
@@ -273,6 +286,45 @@ export function comparePortTraffic(rel, before, after) {
         out.push(`${rel}: week ${i + 1} (${k} ${t}) is older than the ${PORT_DEEP_WEEKS} weeks a run reads again and was rewritten`);
         break;
       }
+    }
+  }
+  return out;
+}
+
+/** The rule of GROWING for a path under data/ (a .json file directly in one of its folders), or null. */
+export const growingRule = (rel) => {
+  const dir = path.posix.dirname(rel);
+  return rel.endsWith('.json') && Object.hasOwn(GROWING, dir) ? GROWING[dir] : null;
+};
+
+/**
+ * Problems of a file of a series that only grows between two versions, by the rule of its folder (GROWING): the date that went back, an item of the last commit
+ * that is gone, an array that is shorter. `after` null is a file that was removed. Documents that do not have the shape of the rule give no finding: the shape is
+ * the validator's.
+ */
+export function compareGrowing(rel, before, after, rule) {
+  if (after === null) return [`${rel}: the file was removed (a series only grows)`];
+  const out = [];
+  const d = rule.date;
+  if (d && typeof before?.[d] === 'string' && typeof after?.[d] === 'string' && after[d] < before[d]) out.push(`${rel}: ${d} went back from ${before[d]} to ${after[d]}`);
+  const holders = (doc) => (rule.items ? (Array.isArray(doc?.[rule.items]) ? doc[rule.items] : null) : [doc]);
+  const was = holders(before);
+  const now = holders(after);
+  if (was === null) return out;
+  if (now === null) return [...out, `${rel}: ${rule.items} is gone (a series only grows)`];
+  const byId = new Map(now.map((h) => [rule.id ? h?.[rule.id] : '', h]));
+  for (const b of was) {
+    const key = rule.id ? b?.[rule.id] : '';
+    const name = rule.id ? `${rule.label ? (b?.[rule.label] ?? key) : key}` : 'the series';
+    const a = byId.get(key);
+    if (!a) {
+      out.push(`${rel}: ${name} of the last commit is gone (a series only grows)`);
+      continue;
+    }
+    for (const array of rule.arrays) {
+      if (!Array.isArray(b?.[array])) continue;
+      const n = Array.isArray(a[array]) ? a[array].length : 0;
+      if (n < b[array].length) out.push(`${rel}: ${name}: ${array} has ${n} values, ${b[array].length} in the last commit (a series only grows)`);
     }
   }
   return out;
@@ -393,6 +445,7 @@ export function guardRepo(repo, paths = []) {
     const dir = path.posix.dirname(f);
     if (!fs.existsSync(path.join(repo, f))) {
       if (PORT_FILE.test(rel)) problems.push(`${rel}: the port file was removed (weekly files only grow)`);
+      if (growingRule(rel)) problems.push(...compareGrowing(rel, null, null, growingRule(rel)));
       if (monthlyGroup(rel)) {
         try {
           problems.push(...compareLanesMonthly(rel, JSON.parse(git(['show', `HEAD:${f}`], repo)), null, lanesOf(repo, rel)));

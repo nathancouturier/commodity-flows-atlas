@@ -1018,6 +1018,137 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
         self.assertNotIn("min_interval=1.5", reader)
 
 
+class SeasonStepInTheJob(unittest.TestCase):
+    """The prices job has a step that reads the weekly export grain inspections. Its shape is read from the workflow (as PortStepInTheJob and
+    MonthlyCustomsStepInTheJob do); what the step does is tested in test_season_step.py with a stand-in for the host."""
+
+    WF = ".github/workflows/update-prices.yml"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.wf = _text(".github", "workflows", "update-prices.yml")
+        cls.steps, cls.job_limit = workflow_steps(cls.wf)
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "season"))
+        import fetch_season
+        cls.driver = fetch_season
+
+    def step(self, step_id):
+        return next(x for x in self.steps if x.get("id") == step_id)
+
+    def test_the_step_runs_after_the_prices_and_before_the_digest_and_cannot_turn_the_job_red(self):
+        ids = [x.get("id") or x.get("name") for x in self.steps]
+        self.assertLess(ids.index("update"), ids.index("season"))
+        self.assertLess(ids.index("season"), ids.index("changes"))
+        self.assertLess(ids.index("changes"), ids.index("finish"))
+        season = self.step("season")
+        self.assertEqual(season["continue-on-error"], "true")
+        self.assertRegex(season["timeout-minutes"], r"^\d+$", "the step has a limit of its own")
+        self.assertEqual(season["run"], "python pipeline/season/fetch_season.py")
+        self.assertTrue(os.path.exists(os.path.join(ROOT, "pipeline", "season", "fetch_season.py")))
+        self.assertNotIn("--", season["run"], "the scheduled step takes no option")
+        self.assertNotIn("if", season, "the step runs whatever the price step did")
+        for x in self.steps:
+            if x.get("run") and "timeout-minutes" in x:
+                self.assertEqual(x.get("continue-on-error"), "true", x.get("name"))
+
+    def test_the_limit_of_the_job_holds_the_limits_of_its_steps_and_fifteen_minutes_more(self):
+        limits = [int(x["timeout-minutes"]) for x in self.steps if "timeout-minutes" in x]
+        self.assertIn(int(self.step("season")["timeout-minutes"]), limits)
+        self.assertGreaterEqual(self.job_limit, sum(limits) + 15, "a job limit that is hit is a red run and an e-mail")
+        self.assertIn("plus 15 minutes", self.wf, "the comment above the limit says how it is made")
+        # the steps that were there keep the limits they had
+        self.assertEqual(self.step("update")["timeout-minutes"], "25")
+        self.assertEqual(self.step("changes")["timeout-minutes"], "5")
+        self.assertLess(int(self.step("season")["timeout-minutes"]), self.job_limit)
+
+    def test_the_finish_step_records_validates_and_commits_the_source_and_the_files_of_the_step(self):
+        sources = re.search(r'^\s+sources: "([^"]+)"', self.wf, re.M).group(1).split()
+        for source, _reader in self.driver.READERS:
+            self.assertIn(source, sources)
+        for s in ("wb-pink", "eia-spot", "bls", "dallasfed", "nyfed", "ecb-fx", "build-changes"):
+            self.assertIn(s, sources, "the sources the job had are still there")
+        self.assertEqual(len(sources), len(set(sources)))
+        steps_arg = re.search(r"steps: \|\n((?:\s+\$\{\{.*\n)+)", self.wf).group(1).split("\n")
+        lines = [ln.strip() for ln in steps_arg if ln.strip()]
+        self.assertIn("${{ steps.season.outcome }} " + " ".join(source for source, _r in self.driver.READERS), lines)
+        # every step that writes data has its outcome line: a step that does not finish is recorded as failed
+        outcomes = [re.search(r"steps\.(\w+)\.outcome", ln).group(1) for ln in lines]
+        self.assertTrue({"update", "season", "changes"} <= set(outcomes))
+        self.assertTrue(set(outcomes) <= {x["id"] for x in self.steps if x.get("id")}, "a line names a step of the job")
+        self.assertEqual(len(outcomes), len(set(outcomes)))
+        for ln in lines:
+            for s in re.sub(r"^\$\{\{[^}]*\}\}\s*", "", ln).split():
+                self.assertIn(s.lstrip("?"), sources, ln)
+        # every file the step writes is under a path that the finish step commits, and a refusal discards
+        import fgis
+        import pace
+        paths = re.search(r'^\s+paths: "([^"]+)"', self.wf, re.M).group(1).split()
+        written = [os.path.relpath(os.path.join(fgis.CACHE_DIR, n), ROOT) for n in (fgis.WEEKLY_NAME, fgis.MONTHLY_NAME, fgis.META_NAME)]
+        written += [os.path.relpath(os.path.join(pace.OUT_DIR, page + ".json"), ROOT) for page, _g, _m in pace.PAGES]
+        written.append("data/_status/updates.json")
+        for f in written:
+            self.assertTrue(any(f == p or f.startswith(p.rstrip("/") + "/") for p in paths), f"{f} is under no path of the finish step")
+        for p in paths:
+            self.assertTrue(os.path.exists(os.path.join(ROOT, p)) or p == "web/public/changes.atom", p)
+
+    def test_the_calendar_of_the_about_window_names_the_source_of_the_step_with_the_job(self):
+        import changes
+        for source, _reader in self.driver.READERS:
+            self.assertIn(source, changes.JOBS["update-prices"])
+
+    def test_the_freshness_table_and_its_family_list_name_the_source_of_the_step(self):
+        fresh = _text("web", "src", "components", "AboutFresh.tsx")
+        family = re.search(r"\{ name: 'Season and climate', keys: \[([^\]]*)\] \}", fresh)
+        self.assertIsNotNone(family, "the family of the season sources is in the list of the About window")
+        keys = re.findall(r"'([^']+)'", family.group(1))
+        status = _text("web", "src", "lib", "status.ts")
+        for source, _reader in self.driver.READERS:
+            self.assertIn(source, keys)
+            self.assertRegex(status, r"\{ key: '%s', sources: \['%s'\]" % (re.escape(source), re.escape(source)))
+        self.assertEqual(len(keys), len(set(keys)))
+
+    def test_the_schedule_is_the_one_it_was_and_no_workflow_and_no_input_was_added(self):
+        self.assertEqual(re.findall(r'cron: "([^"]+)"', self.wf), ["43 21 * * 3", "43 9 * * 4"])
+        self.assertEqual(self.wf.count("cron:"), 2)
+        self.assertEqual(sorted(os.listdir(os.path.join(ROOT, ".github", "workflows"))),
+                         ["check-staleness.yml", "ci.yml", "deploy.yml", "update-annual.yml", "update-portwatch.yml", "update-prices.yml", "watch-releases.yml"])
+        inputs = re.search(r"workflow_dispatch:\n\s+inputs:\n((?:\s{6,}.*\n)+)", self.wf).group(1)
+        self.assertEqual(re.findall(r"^\s{6}([\w-]+):", inputs, re.M), ["accept-large-moves"])
+
+    def test_the_workflow_parses(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("no YAML reader on this machine (none is a dependency of the pipeline); the text reader of these tests read the steps above")
+        doc = yaml.safe_load(self.wf)
+        steps = doc["jobs"]["update"]["steps"]
+        ids = [s.get("id") for s in steps]
+        self.assertEqual([i for i in ids if i in ("update", "season", "changes", "finish")], ["update", "season", "changes", "finish"])
+        m = steps[ids.index("season")]
+        self.assertEqual((m["continue-on-error"], m["run"]), (True, "python pipeline/season/fetch_season.py"))
+        self.assertIsInstance(m["timeout-minutes"], int)
+        self.assertGreaterEqual(doc["jobs"]["update"]["timeout-minutes"], sum(s["timeout-minutes"] for s in steps if "timeout-minutes" in s) + 15)
+
+    def test_the_header_of_the_workflow_says_what_the_step_does(self):
+        head = self.wf.split("name: Update prices")[0]
+        self.assertIn("fetch_season.py", head)
+        self.assertIn("the listing page", head)
+
+    def test_the_step_asks_through_the_shared_downloader_at_a_slow_pace(self):
+        for name in ("fetch_season.py", "fgis.py"):
+            src = _text("pipeline", "season", name)
+            for bad in ("urllib.request", "urlopen(", "requests.get(", "requests.Session(", "import requests", "curl", "wget"):
+                self.assertNotIn(bad, src, name)
+        import fgis
+        self.assertGreaterEqual(fgis.STEP_PAUSE, 3)
+        self.assertGreaterEqual(self.driver.MIN_INTERVAL, 3)
+        self.assertLessEqual(fgis.ATTEMPTS, 2)
+        reader = _text("pipeline", "season", "fgis.py")
+        weekly = reader[reader.index("# ------------------------------------------------------------------------------------------------------------------ the weekly step"):]
+        for call in re.findall(r"fetch\.(?:get_text|download)\b[^\n]*|_logged\(log, fetch\.[a-z_]+,[^\n]*", weekly):
+            self.assertNotIn("min_interval=PAUSE", call)
+
+
 class MonthlyBuildInTheChain(unittest.TestCase):
     """update_annual.py rebuilds the monthly files after the lanes, so that a hand refresh of BACI leaves none behind (the files follow the base year
     of the lane files)."""

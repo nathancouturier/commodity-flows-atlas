@@ -8,7 +8,7 @@ reach with the cadence the atlas expects. It uses the same rules as the "Data fr
   last successful check   none yet, once the source has failed as many runs as its alert threshold (before that it is retrying),
                           or older than 16 days for a weekly source, 64 days for a monthly one (two runs missed plus a
                           margin), 80 + 64 days for FAOSTAT/WNA (checked every 80 days)
-  daily data (EIA spot, PortWatch)   the last day is more than 21 days old
+  daily data (EIA spot, PortWatch, the grain inspections)   the last day is more than 21 days old
   monthly data (Pink Sheet, and the BLS, Dallas Fed and New York Fed freight indicators)
                                      month M is late once month M+1 should have been published: the 15th of M+2
   monthly data read once a month a month late (kinds month-lag3 and month-lag4)
@@ -72,6 +72,9 @@ TRACKED = {
     # the ECB's monthly exchange rates, read by the same job: one request a month when the month comes on time (a run that finds the cache
     # complete records "up to date" without a request; a run that finds no complete new month, or fails, is followed by a request at the next run)
     "ecb-fx": ("month", WEEKLY),
+    # the weekly export inspections of the grains (pipeline/season/fetch_season.py, a step of the weekly prices job): data_to is the latest Thursday of the
+    # latest file, which the files give a few days after it; a reading that finds nothing new is a success whose data_to stays
+    "usda-fgis": ("day", WEEKLY),
     "usda-psd": ("none", MONTHLY),
     "usgs-mcs": ("edition", MONTHLY),
     "eia-intl": ("none", MONTHLY),

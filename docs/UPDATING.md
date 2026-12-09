@@ -8,7 +8,7 @@ one GitHub issue.
 
 | Workflow | When (UTC) | What |
 |---|---|---|
-| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve files), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
+| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve files), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); then, a step of its own, the weekly export grain inspections (the listing page of the Federal Grain Inspection Service, a year's file only when its "last updated" text changed) -> `pipeline/cache/fgis_*` and `data/commodities/pace` (see "US export inspections" below); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
 | `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL, FAOSTAT and WNA (every 80 days), a check of the CEPII BACI version, then the rebuilds that depend on them; then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
@@ -63,6 +63,7 @@ and files on purpose, the site never copies it, and the test that no published t
 | a source fails (download refused, file malformed, a column, commodity or series missing) | a failure of that source; the previous files are kept | "Data update failing: <source>" after 3 runs in a row for a weekly source, 2 for a monthly one |
 | the monthly customs step: a code is refused by one of its checks, the host refuses or stops, or the time is up | a failure of `customs-comext` that names the first code and its check; the codes that passed are written, the others keep their rows | "Data update failing: customs-comext" after 2 runs in a row |
 | the monthly Census step: the host refuses the robots file, the listing page, a head or a file, a file fails a check of the reader (a layout, a unit, a mark, a month), three requests in a row fail, or the time is up | a failure of `customs-census` whose message gives why the run stopped and the first files refused, each with its month, its status and its reason; the files already read are written, the others keep their rows, and a file the Bureau posted again and that was not read yet is listed as `stale` in the meta of the cache and read at the next run | "Data update failing: customs-census" after 2 runs in a row |
+| the weekly season step: the host refuses or stops (the listing page or a year's file), the listing names no year file, a file is not what was read (a column missing, a web page in place of the file, tonnes that disagree with pounds, fewer than half of the weekly rows the cache holds for the year, a latest Thursday older than the cache's, a certificate dated in another year), or the caches are empty | a failure of `usda-fgis` whose message says which; the three caches and the four pace files stay exactly as they were (a year's file that is not published yet, an answer 404, is not a failure: nothing new) | "Data update failing: usda-fgis" after 3 runs in a row |
 | the monthly files fail their own validation or the guard, or the builder fails | the previous files are put back, and so is the reading they were built from (the two caches); `customs-comext` and `customs-census` are recorded as sources that answered, with the mark `set_aside` in their state; a failure of `build-customs-monthly` | "Data update failing: build-customs-monthly" at once |
 | a build step fails (`build-freight`, `build-commodities`, `build-coverage`, ...) | a failure of the step; its previous outputs are restored (for `build-coverage`: the previous `data/coverage.json`; the other steps still run). `build-freight` also stops, with a message that names the passage and the year, when a passage that carries estimates and a PortWatch counter of its own has no full year for the year of the estimates (a revised PortWatch table with fewer than 365 days of that year): the previous files are kept, and a CEPII BACI refresh made in the same run is taken back (its previous caches put back, the steps after `build-freight` recorded as not run) and waits until PortWatch's table is whole. The step also stops, with a message that names the passage, the share and the quarter (`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), when the cache of the EIA's table (`pipeline/cache/eia_steo_security.json`) no longer holds a quarter that a row of `pipeline/freight/chokepoints.json` names: the previous files are kept, and the row is changed or removed by hand (see "Pages read by hand") | at the first failure (`build-market-now`: after 3 runs in a row, see "Freight market digest") |
 | a step times out, crashes (an import error after a failed `pip install`) or is cancelled | the finish action records a failure for each source the step had begun and not recorded (`status.py interrupted`); when it had begun none, for each source it always runs | as above |
@@ -94,6 +95,9 @@ repository, and the owner must watch it to be notified.
   a quarter of the ports, and no older week), or a port file that is gone. The lists of `index.json` of that folder (the
   ports not read yet, the ports with no rows) shrink as the ports are read and are left out of the rows rule. A reading in
   full by hand (`--full`) that changes old weeks, or the first load, is a real move: accept it as below;
+- a pace file of the grain pages (`data/commodities/pace/<page>.json`; the folders of this kind are the table `GROWING` of the guard, one line each) that does not only grow: a marketing year whose array of
+  weeks (`w`) is shorter than in the last commit, a `through` that went back, a marketing year that is gone, or a file that is gone. A source's revision changes values and never the number of weeks, so a
+  legitimate revision is not refused; no rule is made on the total of a year, because a revision could then discard the whole weekly update;
 - a monthly customs file (`data/freight/lanes-monthly/<group>.json`), for its lane series only: a series that is a lane of the working
   tree's `data/freight/lanes/<group>.json` (in the right direction: the reporter is the destination of an import) and was in the last commit
   must still be there with at least as many leading months, the first month (`from`) must not move, and the file's last month (`to`) must
@@ -855,6 +859,72 @@ is published: it finds the cache a month short, downloads the file and, when the
 January 2027 (the 6th: the 1st is a closed day) adds December. After a run, `data/_status/updates.json` holds `ecb-fx` with `data_to` the last complete month, or a failure
 with the downloader's words. That first request is the one thing only a real run answers (see "Only confirmed by a real run on GitHub").
 
+### US export inspections (the weekly step, the first load by hand)
+
+The grain pages show the weekly inspections for export of wheat, corn, soybeans and sorghum, from the yearly files `CY<year>.csv` of the Federal Grain Inspection Service
+(registry entry `usda-fgis`; METHODOLOGY, section 23, says what the counts are). `pipeline/season/fgis.py` reduces the files to three caches, `pipeline/cache/fgis_weekly.csv`,
+`fgis_monthly.csv` and `fgis_meta.json`, and `pipeline/season/pace.py` builds the four pace files `data/commodities/pace/{wheat,corn,soybeans,sorghum}.json` from them alone.
+
+**The step.** The prices job has a step `season` ("Read the season sources (US export inspections)"), after the price step and before the digest of what changed. It runs
+`pipeline/season/fetch_season.py`, which runs the readers of its list `READERS` one after the other (one line today) and records each source in `data/_status/updates.json`. The
+step is `continue-on-error`, has a limit of its own, and the script exits 0 whatever happens; the limit of the job is the sum of the limits of its steps plus 15 minutes (a test
+checks it). A reader that fails never stops the next one. `fetch_season.py --dry-run` prints what each reader would ask for (the most requests it can make, the pause between them) and asks
+for nothing. No workflow, no schedule and no input was added for it: it runs on the two runs of the week (the Wednesday evening one and the Thursday morning one).
+
+**What it asks for.** One request, for the listing page `https://fgisonline.ams.usda.gov/ExportGrainReport/`, through `common/fetch.py` (the same plain identification as every other source, at
+least three seconds between two requests, one retry after a refusal). The page gives, for each year, a "last updated" text with no time zone; the meta file keeps the text it saw when it last
+read each year, and the two are compared for equality only, never converted to a date. The step then asks for the file of a year when
+
+- the text the listing gives for a year of the cache differs from the one the meta file holds (the host rewrote the file: the current year every week it publishes, an older year when
+  the host revises it); or
+- the listing names a year after the cache's latest (a new calendar year: the file of the new year); a file that the host does not have yet answers 404, which is "nothing new" and not a failure.
+
+A year of the listing that the cache does not hold (the listing goes back many years before the files the atlas reads) is never asked for. When no text changed the run is one request, writes no byte,
+and records a success, "unchanged", with the figures it had. The robots file is not asked for by the step: it is asked for once, by the first load, and the host had none (an answer 404, on the two days the pages were read, as the registry entry says). The two runs of
+the week are therefore one request each in most weeks, and a few more (at most the number the dry run prints) in a week the host rewrote a file. The six files read so far weigh between ten and twelve and a half megabytes each; the file of a new calendar year is small at first (it holds a few days of certificates) and grows through the year. A file is saved in a
+temporary folder of the run that is gone when it ends.
+
+**What it writes, and what it refuses.** Every file asked for is read and checked, and only when all of them passed are the three caches and the four pace files written, together: each changed file
+is written next to its place under a temporary name and then moved into place, and when anything fails during the moving the files as they were are put back (a stopped step may leave a `.tmp`
+file; the next run removes it). A refusal keeps all seven files byte for byte and is recorded as a failure of `usda-fgis` with its reason:
+
+- the host refuses, resets the connection after the retry, or answers with something else than the listing (a page with no link of the form `CY<year>.csv`); the listing names a year that skips one after the cache's latest;
+- the file lacks a named column, or is a web page saved as a file, or its tonnes disagree with its pounds beyond the tolerance written next to the constants of `fgis.py`;
+- the file holds fewer than half the weekly rows the cache holds for the same year, or its latest Thursday is older than the cache's, or it holds a certificate dated in another calendar year than its own;
+- the caches are empty (the first load has not been made);
+- a write that fails (the files are put back).
+
+Three failures in a row (the Wednesday run, the Thursday run, the next Wednesday's) open "Data update failing: usda-fgis", the weekly rule. A source that is not updated without failing
+(the host never changes its listing text, or answers 404 for every file it lists) shows in the freshness table of the About window, in the family "Season and climate", as late when the latest
+Thursday (`data_to`) is older than the limit of `pipeline/common/staleness.py`, and in the weekly staleness check.
+
+**The first load, by hand.** Only when the caches are empty or have to be built again (a file of a year in the past that the host revised more than the step may take, a refusal that lasts):
+
+```bash
+.venv/bin/python -I pipeline/season/fgis.py --first-load --read YYYY-MM-DD     # the robots file, the listing, six files (about eight requests, five seconds apart), then the caches
+.venv/bin/python -I pipeline/season/pace.py                                    # the four pace files, from the caches
+node web/scripts/validate-data.mjs
+```
+
+(`--read` is the day of the reading, recorded in the meta file: no clock is read. `fgis.py --from-dir <folder>` builds the caches from files saved by hand under their names, with a `listing.html` beside
+them, and asks for nothing.) The files stay under `raw/fgis/`, outside the repository. The first run of the step on GitHub is the one thing only a real run answers (see "Only confirmed by a real run on GitHub").
+
+**If the host changes its files.** A new address, a renamed column, another unit or another listing page makes the step fail each week with a reason, and the caches keep what they hold. A person reads
+the pages again (the listing page and one file), then changes, by hand, the files that type what changed, and each of them is read whole by a test:
+
+- `pipeline/season/fgis.py`: the address (`HOST`, `LISTING`, `FILE_URL`), the pattern of a link and its "last updated" text (`LISTING_PATTERN`), the names of the columns it needs (`REQUIRED`), the
+  tolerances and their measures (written next to the constants), the default years of the first load;
+- `data/sources.json` (the entry `usda-fgis`: the address, the licence sentences with the days the pages were read) and its mirror `pipeline/freight/sources_season.json` (the same object; a test compares them);
+- `NOTICE.md` (two bullets of the entry, typed by hand; its lists are written by `.venv/bin/python -I pipeline/common/notice_lists.py`, then `--check`) and section 23 of `METHODOLOGY.md`;
+- `pipeline/tests/fixtures/season_sources_quotations.json` (the sentences and addresses of the pages as read, with the day) and the test that compares them with the registry (`test_season_sources.py`), and `web/scripts/licence.test.mjs` (the licence rule applied to the entry, which says no download of these figures is offered: `node --test web/scripts/licence.test.mjs`);
+- `pipeline/tests/fixtures/fgis_listing.html` (the listing page as read) and `fgis_sample.csv` (rows of two files as read), read by `test_season_fgis.py`, `test_season_step.py` and `test_pace_files.py`.
+
+`DATA_SOURCES.md` is written by `.venv/bin/python -I pipeline/common/sources_table.py` from the registry (then `--check`), not by hand. The pace files are never edited by hand: `pipeline/season/pace.py` writes them from
+the caches, and the guard refuses a file that got shorter. The three caches are written by `fgis.py`, never by hand. The commands run from the repository root, with their interpreter, as above. A later reader of
+the season (a weather or a river source) is added by one line of `READERS` in `fetch_season.py`, an entry of its own in `data/sources.json` and its mirror, a line in `pipeline/common/staleness.py`
+(`TRACKED`), in `web/src/lib/status.ts` and in the family list of `web/src/components/AboutFresh.tsx`, the source's id in the `sources:` and `steps:` of the step in `update-prices.yml` and in `JOBS` of
+`pipeline/common/changes.py`, and, for a source whose files only grow, a line in the table `GROWING` of `web/scripts/guard-data.mjs`.
+
 ### Latest months of trade: the monthly customs step
 
 A step of the annual job (`update-annual.yml`, "Read the monthly customs statistics", after the update of the other sources and before the digest
@@ -1354,7 +1424,7 @@ downloader from GitHub's machines, and how long its requests take), the upload a
 `issues: write` permission it is granted, the issue calls with the real API and permissions, the runner's Python with
 `setup-python` in the watchers, whether commits made with the workflow token keep the schedules alive, and the
 downloads from GitHub's runners with the new identification (checked from a development machine only), and the first request to the ECB for the exchange rates (the first
-weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates"). Also only confirmed by a real run: the first weekly
+weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates"). The weekly season step is confirmed only by a real run as well: the listing page and the file of a year, asked for from GitHub's runners (a host may turn them away; see "US export inspections"), the time a year's file takes, and whether the host rewrites the current year's file every week as its listing says. In the log of the first weekly prices run after the release, step "Read the season sources (US export inspections)": the line `GET https://fgisonline.ams.usda.gov/ExportGrainReport/ -> ok ...`, then a line `usda-fgis: unchanged ...` or `usda-fgis: updated ...` and `done`; and in `data/_status/updates.json` an entry `usda-fgis` with `consecutive_failures` 0 and `data_to` the latest Thursday. Also only confirmed by a real run: the first weekly
 prices run after the release that adds them downloads the four additional EIA spot files (Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB diesel)
 from GitHub's runners for the first time, so that the weekly job reads twelve files; they were downloaded once, from a development machine, on 2 December 2026. A file of the twelve
 that is refused is a failure of the source `eia-spot` like any other file of it, and its error names every file refused ("4 of 12 files refused: <the file codes, comma separated> (<the first reason>)";

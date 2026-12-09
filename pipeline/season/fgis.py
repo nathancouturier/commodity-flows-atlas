@@ -7,6 +7,9 @@ weekly and monthly sums by grain that the pace files of the commodity pages are 
         again), then the three caches. Eight requests with the default years, one at a time, at least five seconds apart, through common/fetch.py.
     .venv/bin/python -I pipeline/season/fgis.py --from-dir <folder> --read YYYY-MM-DD [--cache-dir <folder>]
         the same caches from the files CY<year>.csv of a folder on disk (and its listing.html, when it has one); no request
+    run(stage_dir, read)
+        the weekly step (pipeline/season/fetch_season.py calls it): the listing page, then the file of each year whose "last updated" text is not the one the
+        meta file recorded, and the caches and the four pace files rewritten together only when every file passed its checks. One request when nothing changed.
 
 What a file is. One row per inspection certificate: the Thursday that ends the week (`Thursday`), the date of the certificate (`Cert Date`), the
 grain, the marketing year the file gives (`MKT YR`), the weight in metric tons and in pounds. The files are named for the calendar year of the
@@ -41,6 +44,10 @@ LISTING = HOST + "/ExportGrainReport/"
 FILE_URL = HOST + "/ExportGrainReport/CY{year}.csv"
 PAUSE = 5.0     # seconds between two requests to the host: the least that is kept
 ATTEMPTS = 2    # one retry after a refusal or a reset, then stop
+STEP_PAUSE = 3.0   # seconds between two requests of the weekly step (the helper's 1.5 raised): the listing and at most a few files, once a week
+# MIN_FILE_BYTES: the least a year file may weigh. The first file of a new calendar year holds the certificates of a few days, so it is small; an error page or a
+# stub is smaller still (the atlas's own limit; the checks of check_new then judge the content).
+MIN_FILE_BYTES = 10_000
 
 CACHE_DIR = os.path.join(ROOT, "pipeline", "cache")
 STAGE = os.path.join(ROOT, "raw", "fgis")
@@ -454,6 +461,161 @@ def from_dir(folder, read, cache_dir=CACHE_DIR, years=None, log=print):
     written = write_cache(cache, cache_dir)
     log("caches written: " + (", ".join(written) if written else "none (no byte moved)"))
     return cache
+
+
+# ------------------------------------------------------------------------------------------------------------------ the weekly step
+def _pace():
+    """The module that builds the pace files (it imports this one, so it is imported when the step runs)."""
+    import pace
+    return pace
+
+
+def is_not_found(error):
+    """True when a download failed because the host has no such file (an answer 404): a year that is not published yet."""
+    return str(error).startswith("HTTP 404")
+
+
+def years_to_read(meta, listing):
+    """The calendar years whose file the weekly step asks for, in ascending order: a year of the cache whose "last updated" text in the listing is not the one
+    the meta file recorded, and the years after the cache's latest year that the listing names (the file of a new year). A year that the listing does not
+    name is not asked for, nor is a year that the cache does not hold and that comes before its latest year (the listing goes back to years the atlas does not
+    read). The text is compared for equality, as the page gives it."""
+    have = meta.get("listed", {})
+    latest = latest_year(meta)
+    if latest is None:
+        raise SeasonError("the caches are empty: the first load is made by hand (fgis.py --first-load)")
+    new = sorted(int(y) for y in listing if int(y) > latest)
+    if new != list(range(latest + 1, latest + 1 + len(new))):
+        raise SeasonError(f"the listing names the years {', '.join(str(y) for y in new)} after {latest}, with a year missing between them")
+    return sorted([int(y) for y in listing if y in have and listing[y] != have[y]] + new)
+
+
+def plan(cache_dir=None):
+    """What the step asks for, without asking: {"max_requests", "pause", "attempts", "text"}. The most it can ask: the listing page and one file for each
+    year of the cache and for the next year."""
+    years = len(load_cache(cache_dir or CACHE_DIR).meta.get("listed", {}))
+    most = 1 + years + 1
+    return {"max_requests": most, "pause": STEP_PAUSE, "attempts": ATTEMPTS,
+            "text": f"{HOST}: the listing page (1 request), then one file for each year whose 'last updated' text changed, at most {most} requests in all; "
+                    f"at least {STEP_PAUSE:g} s apart; {ATTEMPTS - 1} retry after a refusal; the robots file is not asked for"}
+
+
+def _differs(path, text):
+    try:
+        with open(path, encoding="utf-8", newline="") as fh:
+            return fh.read() != text
+    except OSError:
+        return True
+
+
+def _paths(cache_dir, out_dir):
+    """The paths of the three caches and of the four pace files, in the order they are moved into place."""
+    return ([os.path.join(cache_dir, n) for n in (WEEKLY_NAME, MONTHLY_NAME, META_NAME)]
+            + [os.path.join(out_dir, page + ".json") for page, _g, _m in _pace().PAGES])
+
+
+def _targets(cache, docs, cache_dir, out_dir):
+    """[(path, text)] of the three caches and the pace files, in the order they are moved into place."""
+    pace = _pace()
+    out = [(os.path.join(cache_dir, name), text) for name, text in cache_texts(cache).items()]
+    out.extend((os.path.join(out_dir, page + ".json"), pace.text_of(doc)) for page, doc in docs.items())
+    return out
+
+
+def commit(cache, docs, cache_dir, out_dir):
+    """Write the caches and the pace files together: each file that changes is written to a temporary file next to it, then every temporary file is moved into
+    place; when anything raises, the files as they were before are put back (and a file that did not exist is removed). Returns the names written."""
+    changed = [(p, t) for p, t in _targets(cache, docs, cache_dir, out_dir) if _differs(p, t)]
+    snapshot = {}
+    for path, _text in changed:
+        try:
+            with open(path, "rb") as fh:
+                snapshot[path] = fh.read()
+        except OSError:
+            snapshot[path] = None
+    temps = []
+    try:
+        for path, text in changed:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            temp = path + ".tmp"
+            temps.append(temp)
+            with open(temp, "w", encoding="utf-8", newline="") as fh:
+                fh.write(text)
+        for (path, _text), temp in zip(changed, temps):
+            os.replace(temp, path)
+    except BaseException:
+        for path, old in snapshot.items():
+            try:
+                if old is None:
+                    if os.path.exists(path):
+                        os.remove(path)
+                else:
+                    with open(path, "wb") as fh:
+                        fh.write(old)
+            except OSError:
+                pass
+        raise
+    finally:
+        for temp in temps:
+            try:
+                os.remove(temp)
+            except OSError:
+                pass
+    return [os.path.basename(p) for p, _t in changed]
+
+
+def run(stage_dir, read=None, cache_dir=None, out_dir=None, fetch=fetch, log=print):
+    """The weekly step of the grain inspections. Reads the listing page (one request); asks for the file of a year only when its "last updated" text is not the
+    one the meta file holds, or when it is the file of a year after the cache's latest (a 404 for that one is "nothing new": the file does not exist yet);
+    judges each file with accept_year (the checks of check_new); and only when every file asked for was accepted writes the three caches and the four pace
+    files together (commit). A source that is down, resets the connection, changes its shape or gives less than before leaves every file as it was and
+    raises SeasonError; the driver records it. ``stage_dir`` is a temporary folder for the downloads, ``read`` the day of the run (YYYY-MM-DD), ``fetch`` the
+    module that downloads. Returns {"records", "data_to", "note", "changed"}."""
+    _validate_day(read, "the day of the reading")
+    pace = _pace()
+    cache_dir, out_dir = cache_dir or CACHE_DIR, out_dir or pace.OUT_DIR
+    cache = load_cache(cache_dir)
+    if not cache.weekly or not cache.meta.get("through"):
+        raise SeasonError("the caches are empty: the first load is made by hand (fgis.py --first-load)")
+    for path in _paths(cache_dir, out_dir):
+        try:
+            os.remove(path + ".tmp")   # left by a step that was stopped while it wrote
+        except OSError:
+            pass
+    try:
+        html = _logged(log, fetch.get_text, LISTING, min_interval=STEP_PAUSE, attempts=ATTEMPTS)
+    except fetch.FetchError as e:
+        raise SeasonError(f"the listing page could not be read ({e})")
+    listing = parse_listing(html)
+    todo = years_to_read(cache.meta, listing)
+    notes, taken, new = [], [], cache
+    if todo:
+        os.makedirs(stage_dir, exist_ok=True)
+    for year in todo:
+        dest = os.path.join(stage_dir, f"CY{year}.csv")
+        try:
+            size = _logged(log, fetch.download, FILE_URL.format(year=year), dest, kind="csv", min_bytes=MIN_FILE_BYTES, resume=True, min_interval=STEP_PAUSE,
+                           attempts=ATTEMPTS)
+        except fetch.FetchError as e:
+            if is_not_found(e):
+                notes.append(f"CY{year}.csv answered 404: nothing new")
+                log(notes[-1])
+                continue
+            raise SeasonError(f"CY{year}.csv could not be downloaded ({e})")
+        problems, new = accept_year(new, year, dest, listing, read, size)
+        if problems:
+            raise SeasonError(f"CY{year}.csv is refused: " + "; ".join(problems))
+        taken.append(year)
+    if not taken:
+        why = "; ".join(notes) if notes else "the listing's texts are those of the last reading"
+        return {"records": len(cache.weekly), "data_to": cache.meta["through"], "note": f"unchanged: {why}", "changed": False}
+    written = commit(new, pace.build(new), cache_dir, out_dir)
+    log("written: " + (", ".join(written) if written else "none (no byte moved)"))
+    return {"records": len(new.weekly), "data_to": new.meta["through"],
+            "note": "updated: " + ", ".join(f"CY{y}.csv" for y in taken) + " read" + ("; " + "; ".join(notes) if notes else ""), "changed": bool(written)}
+
+
+run.plan = plan
 
 
 def main(argv=None):

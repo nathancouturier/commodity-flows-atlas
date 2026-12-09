@@ -99,6 +99,7 @@ const TRACKED: Tracked[] = [
   { key: 'dallasfed', sources: ['dallasfed'], kind: 'month', maxAge: WEEKLY },
   { key: 'nyfed', sources: ['nyfed'], kind: 'month', maxAge: WEEKLY },
   { key: 'ecb-fx', sources: ['ecb-fx'], kind: 'month', maxAge: WEEKLY },
+  { key: 'usda-fgis', sources: ['usda-fgis'], kind: 'day', maxAge: WEEKLY },
   { key: 'portwatch', sources: ['portwatch'], kind: 'day', maxAge: WEEKLY },
   { key: 'portwatch-port-traffic', sources: ['portwatch-port-traffic'], kind: 'day', maxAge: WEEKLY },
   { key: 'baci', sources: ['baci'], kind: 'year', maxAge: MONTHLY, manual: true },
