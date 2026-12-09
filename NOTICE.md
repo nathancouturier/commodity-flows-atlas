@@ -43,7 +43,7 @@ It does not cover data. Data files kept in the repository follow the terms of th
   customs district, and no row of it (its Public-Use Statement, credited below); `us_lpg_volumes.json` holds figures of
   the US Census Bureau's export detail file (its Public-Use Statement, credited below) and of EIA's exports by destination (public domain), `comtrade_tin_china.json` figures of UN Comtrade for the tin page
   (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them; "Source: UN Comtrade",
-  no answer of the service is published as a file) and `aus_req_lng.json` one table of the Australian Department of
+  no answer of the service is published as a file) and `aus_req_lng.json` and `aus_req_coal.json` two readings of one table of the Australian Department of
   Industry, Science and Resources' Resources and Energy Quarterly (CC BY 4.0), all three credited below; `wna_uranium.json` is World Nuclear Association data
   (terms to be confirmed); `adjacency.json` is derived from Natural Earth ("in the public domain", as its terms of use say); `geom_cache.json` and
   `route_cache.json` hold computed routes (see the next section); `trade_checks.json` holds the findings of the atlas's
@@ -464,7 +464,10 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   source line names Vortexa tanker tracking and Panama Canal Authority data as the inputs of the EIA's own analysis: the atlas
   publishes the EIA's quarterly totals through a passage, not vessel positions, and the totals are not covered by this line either:
   no page read says whether EIA's analysis of those inputs may be redistributed, so no download of them is offered (terms to be
-  confirmed; the pages read, with their quotations, are in the registry entry `eia-steo-security` and in DATA_SOURCES.md).
+  confirmed; the pages read, with their quotations, are in the registry entry `eia-steo-security` and in DATA_SOURCES.md). The country analysis
+  brief of Iran (last updated 10 October 2024) gives EIA's estimates of Iran's crude oil and condensate exports, of their share to China (on tanker tracking
+  data) and of its oil exports in 2024 (from Vortexa data): they are quoted singly, with their date, in a warning of the crude oil page, and no page read says
+  whether such estimates may be redistributed in a table or a file, so the atlas offers none (terms to be confirmed; registry entry `eia-cab`).
   The EIA's daily spot prices (Brent, WTI, Henry Hub and the nine other series of the price drawer) are not covered by this line:
   the EIA's pages give Refinitiv, an LSEG business, as their source, and no page read says whether they may be redistributed. The
   twelve series are published in full in `data/prices/*-d.json`, which the charts read. They are shown with the credit "EIA (source:
@@ -473,31 +476,37 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   2026 to keep the first eight, saying where they come from; the four read since (US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles
   reformulated RBOB gasoline and CARB diesel) carry the same credit and the same reservation, a choice made without the owner, listed in PROGRESS.md. Terms to be confirmed; the pages read, with their quotations, are in the registry
   entry `eia-spot` and in DATA_SOURCES.md.
-- **Queensland Government** (the Metallurgical coal page): the dataset "Quarterly coal reports", workbook "Quarterly Coal Sales" (exports by country and
+- **Queensland Government** (the Metallurgical coal page, and the coal blocks of both coal pages): the dataset "Quarterly coal reports", workbook "Quarterly Coal Sales" (exports by country and
   by port), CC BY 4.0. Credit as the workbook gives it: "Source: Department of Natural Resources and Mines, Manufacturing and Regional and Rural
   Development (NRMMRRD)". The workbook reads "Data through to 30 June 2026" and "Current as at October 2026", and says that the data may be revised and
   that "Derived conclusions and analysis generated from this data are not to be considered attributable to the Department": the figures of the page are the
-  atlas's sums of its quarters. The workbook is downloaded by hand (the site refuses scripts) and is not refreshed by the scheduled updates.
-- **EIA coal exports** (the Metallurgical coal page): the bulk file COAL.zip (exports by rank, destination and customs district; underlying source: U.S.
+  atlas's sums of its quarters. The workbook is downloaded by hand (the site refuses scripts) and is not refreshed by the scheduled updates. The blocks "Thermal and
+  metallurgical coal by pair" and "Coal exported by port" of both coal pages print its destinations and ports of loading, thermal and metallurgical coal side by side, with the same
+  credit and disclaimer, as a group of their own that is not added to the groups of the other sources.
+- **EIA coal exports** (the Metallurgical coal page, and the coal blocks of both coal pages): the bulk file COAL.zip (exports by rank, destination and customs district; underlying source: U.S.
   Census Bureau, Monthly Report EM 545), public domain. "Source: U.S. Energy Information Administration", file dated 1 October 2026.
   The same file gives the series COAL.EXPORT_PRICE.MET-TOT-TOT.A, which the EIA titles an export price of metallurgical coal and which the price drawer shows as the
   annual export unit value, not as a market price. The lane pages and the United States country page also sum the same file's exports of coal of both ranks
   (metallurgical and steam) by customs district and destination into shares of the atlas's own, beside the lane's gateway port; no row of the file is published.
-- **Department of Industry, Science and Resources, Commonwealth of Australia** (the LNG page): table 41 of the historical data workbook of the Resources and Energy
+  The blocks "Thermal and metallurgical coal by pair" and "Coal exported by port" of both coal pages print the
+  same file's steam coal and coal of rank metallurgical by destination and by customs district, in a group of their own that is not added to the groups of the other sources.
+- **Department of Industry, Science and Resources, Commonwealth of Australia** (the LNG page, and the coal blocks of both coal pages): table 41 of the historical data workbook of the Resources and Energy
   Quarterly, December 2025, CC BY 4.0 as the About sheet of the workbook states. Credit as the department asks: "Department of Industry, Science, and
   Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025." The workbook is downloaded by hand (the site refuses scripts) and is not
-  refreshed by the scheduled updates.
+  refreshed by the scheduled updates. The coal blocks print the same table's rows "Metallurgical coal" and "Thermal coal" (a total and five principal markets for each, in
+  Mt, calendar year) with its own source line, which names the Australian Bureau of Statistics and the International Trade Centre for the years before 2022; the coal
+  rows carry no footnote letter, and the atlas does not call them estimates.
 - **UN Comtrade** (the tin page, and the flow of tin ores from Myanmar to China): China's imports of tin ores and concentrates (HS 260900), read from
   the public preview of the service. Credit: "Source: UN Comtrade." UN Comtrade's page on re-dissemination says that permission is not required for
   the publication of limited amounts of its data in a few tables, graphs and visualisations; the atlas prints a few figures with that credit, keeps them in
   a small tracked file (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them)
   and publishes none of the answers as a file. UN Comtrade's licence agreement and the United Nations' general terms of use, read on 3 December 2026, permit no publication; the
   atlas relies on the policy page named here, and the full statement is in the registry entry `comtrade-monthly` and in the entry below.
-- **US Census Bureau** (the LPG page): the USA Trade Online export detail file (EXDB, December 2024), for the quantity and the vessel shipping weight of LPG
-  exports to Mexico, Canada and three Asian buyers. The Census Bureau's Public-Use Statement (https://www.census.gov/about/policies/citation.html, page last revised
+- **US Census Bureau** (the LPG page, the Crude oil page and the United States country page): the USA Trade Online export detail file (EXDB, December 2024), for the quantity and the vessel shipping weight of LPG
+  exports to Mexico, Canada and three Asian buyers, and, for crude petroleum (HS 2709), the quantity in barrels by customs district in 2024. The Census Bureau's Public-Use Statement (https://www.census.gov/about/policies/citation.html, page last revised
   24 February 2026) says that "Data users who create their own estimates using data from disseminated tables and other data should cite the Census Bureau as the source of the
-  original data only." The site publishes no row of the file and offers none for download: it prints an estimate of its own made from the data, citing the Census Bureau as the source of the original data, and a few totals of the file by product and country (quantity, weight by vessel), each credited to the Census Bureau, and the repository keeps a small cache of those totals; the pages
-  read state no copyright and no public domain. The figures derived from it are the atlas's and are not endorsed or certified by the Census Bureau. EIA's exports by destination (propane and butanes, public domain) give the volumes of the years before. The lane pages and the United States country page use the same file for a second purpose: for corn, soybeans, wheat, sorghum, soybean meal, rice, cotton, ferrous scrap, refined products and LPG, the atlas sums the vessel shipping weight of the file's December 2024 records by group, destination country and customs district into a small tracked cache (the containerised vessel weight is a part of the vessel weight and is never added) and shows the shares beside the lane's gateway port, as estimates of its own made from the data under the Public-Use Statement quoted above, which asks that the Census Bureau be cited as the source of the original data only. No row of the file is published, none is offered for download, and no value in dollars is kept.
+  original data only." The site publishes no row of the file and offers none for download: it prints an estimate of its own made from the data, citing the Census Bureau as the source of the original data, and a few totals of the file by product, country and customs district (for LPG the quantity and the weight by vessel; for crude petroleum the quantity in barrels, in all and by district, of which the Crude oil page and the United States country page print the shares of the three largest districts and the total), each credited to the Census Bureau, and the repository keeps a small cache of those totals; the pages
+  read state no copyright and no public domain. The figures derived from it are the atlas's and are not endorsed or certified by the Census Bureau. EIA's exports by destination (propane and butanes, public domain) give the volumes of the years before. The lane pages and the United States country page use the same file for a second purpose: for corn, soybeans, wheat, sorghum, soybean meal, rice, cotton, ferrous scrap, refined products and LPG, the atlas sums the vessel shipping weight of the file's December 2024 records by group, destination country and customs district into a small tracked cache (the containerised vessel weight is a part of the vessel weight and is never added) and shows the shares beside the lane's gateway port, as estimates of its own made from the data under the Public-Use Statement quoted above, which asks that the Census Bureau be cited as the source of the original data only. No row of the file is published, none is offered for download, and no value in dollars is kept. The same shares of the crude oil quantity by district (all destinations) are printed on the lane pages of United States crude oil and in the Freight block of the United States country page.
 - **US Census Bureau, monthly export files** (USA Trade Online, EXDB, one ZIP for each month): the domestic exports of the United States (goods of
   foreign origin that leave again are left out) by country of destination, in net mass (the codes whose unit is the kilogram or the tonne), summed by
   the atlas by group, country and month and shown beside the yearly CEPII BACI flows, never added to them. The Bureau's page "Citing our Data, Tools,

@@ -4225,9 +4225,10 @@ class TheCensusDocuments(unittest.TestCase):
 
     def test_notice_has_a_bullet_for_the_files_next_to_the_one_of_the_lpg_page(self):
         raw = slurp(os.path.join(ROOT, "NOTICE.md"))
-        a, b = raw.index("- **US Census Bureau** (the LPG page)"), raw.index("- **US Census Bureau, monthly export files**")
+        a, b = raw.index("- **US Census Bureau** (the LPG page,"), raw.index("- **US Census Bureau, monthly export files**")
         self.assertLess(a, b)
-        self.assertLess(b - a, 2200, "the two Census bullets are next to each other")
+        self.assertLess(b - a, 2500, "the two Census bullets are next to each other")
+        self.assertNotIn("\n- **", raw[a + 4:b], "no other bullet stands between the two Census bullets")
         bullet = flat(raw[b:raw.index("- **Wikidata**", b)])
         for key in ("citation", "open_government", "data_products"):
             q = self.quotes[key]

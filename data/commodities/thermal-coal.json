@@ -3481,6 +3481,7 @@
  "notes": [
   "Export and import rankings are thermal coal only (EIA). Bilateral flows, the all-coal tables and seaborne lanes are customs data (HS 2701/2702), which cover all coal including metallurgical coal.",
   "Production and consumption are all coal minus metallurgical coal (EIA), computed country by country, and so include lignite; reserves are for all coal.",
-  "World coal production by rank, 2025 (EIA, eia-intl): bituminous 4,413 Mt, subbituminous 1,759 Mt, lignite 963.4 Mt, anthracite 596.1 Mt; with metallurgical coal (1,059 Mt) they make the world total of 8,791 Mt."
+  "World coal production by rank, 2025 (EIA, eia-intl): bituminous 4,413 Mt, subbituminous 1,759 Mt, lignite 963.4 Mt, anthracite 596.1 Mt; with metallurgical coal (1,059 Mt) they make the world total of 8,791 Mt.",
+  "The blocks \"Coal exports by type\", \"Thermal and metallurgical coal by pair\", \"Coal exported by port\" and \"Production by rank\" give, from the exporters' own statistics, thermal and metallurgical coal side by side; the flows, lanes and routes of this page are customs data for all coal."
  ]
 }

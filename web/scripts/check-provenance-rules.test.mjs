@@ -149,15 +149,17 @@ test('an entry of the allow file needs its element, page kinds, checks, a name a
   assert.equal(new Set(real.map(key)).size, real.length, 'an entry is listed twice');
 });
 
-test('the lines of the commodity page that the allow file excuses are excused on every kind of page that visits it: commodity, lane-table and commodity-products', () => {
+test('the lines of the commodity page that the allow file excuses are excused on every kind of page that visits it: commodity, lane-table, commodity-products and commodity-coal', () => {
   const real = JSON.parse(fs.readFileSync(path.join(here, 'provenance-allow.json'), 'utf8')).filter((e) => e.kind === 'page' && e.element === 'line');
   const words = ['EIA International Energy Data, petroleum and other liquids consumption', 'ranked within each type among figures of the same kind'];
   const entries = words.map((w) => real.find((e) => (e.textStart ?? e.textHas) === w));
   for (const [i, e] of entries.entries()) assert.ok(e, `the entry of "${words[i]}" is in the allow file`);
   // the Refined products page is visited a second time as a page of kind commodity-products: its older lines are the same lines
   const kinds = new Set(buildPages(data).map((p) => p.kind));
-  assert.ok(kinds.has('commodity-products') && kinds.has('commodity') && kinds.has('lane-table'));
-  for (const e of entries) assert.deepEqual([...e.pages].sort(), ['commodity', 'commodity-products', 'lane-table'], e.textStart ?? e.textHas);
+  assert.ok(kinds.has('commodity-products') && kinds.has('commodity') && kinds.has('lane-table') && kinds.has('commodity-coal'));
+  // the credit line of the infrastructure lists is on the two coal pages too, which the check visits as kind commodity-coal
+  const visited = [['commodity', 'commodity-products', 'lane-table'], ['commodity', 'commodity-coal', 'commodity-products', 'lane-table']];
+  for (const [i, e] of entries.entries()) assert.deepEqual([...e.pages].sort(), visited[i], e.textStart ?? e.textHas);
   // and the entry excuses the line on a page of that kind, and only the check it names
   const products = { kind: 'commodity-products', id: 'refined-products' };
   const text = `${entries[0].textStart} (kb/d)`;
@@ -198,6 +200,9 @@ test('the pages are read from the data and chosen by a rule: the same twice, eve
   assert.ok(withProducts.length > 0);
   assert.deepEqual(full.filter((p) => p.kind === 'commodity-products').map((p) => p.id), withProducts);
   for (const p of full.filter((x) => x.kind === 'commodity-products')) assert.equal(p.h, `#c=${p.id}&sel=commodity:${p.id}`);
+  // the two coal pages that read the coal blocks file
+  assert.deepEqual(full.filter((p) => p.kind === 'commodity-coal').map((p) => p.id), ['thermal-coal', 'met-coal']);
+  for (const p of full.filter((x) => x.kind === 'commodity-coal')) assert.equal(p.h, `#c=${p.id}&sel=commodity:${p.id}`);
   const lanes = fs.readdirSync(path.join(data, 'freight/lanes')).filter((f) => f.endsWith('.json')).length;
   assert.equal(full.filter((p) => p.kind === 'lane').length, Math.ceil(lanes / LANE_EVERY), 'the first lane of every third customs group');
   assert.equal(full.filter((p) => p.kind === 'vessel').length, JSON.parse(fs.readFileSync(path.join(data, 'freight/vessel-classes.json'), 'utf8')).length);

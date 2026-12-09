@@ -438,6 +438,100 @@ export interface ProductsFile {
   demand?: DemandBlock;
 }
 
+/** data/commodities/coal/blocks.json (pipeline/commodities/coal_blocks.py), loaded by the two coal pages on demand. Every block may be missing. */
+export interface CoalTypesRow {
+  c: Iso3;
+  all: number;
+  thermal: number;
+  met: number;
+  share: number;
+}
+export interface CoalTypesBlock {
+  y: number;
+  s: string;
+  u: string;
+  world: { all: number; met: number };
+  rows: CoalTypesRow[];
+  n: string;
+}
+/** A pair row: a figure is `null` when the source has no row of that kind for the destination. */
+export interface CoalPairRow {
+  d: Iso3;
+  met: number | null;
+  thermal: number | null;
+}
+export interface CoalPairGroup {
+  id: string;
+  s: string;
+  y: number;
+  u: string;
+  title: string;
+  labels: { thermal: string; met: string };
+  def: string;
+  rows: CoalPairRow[];
+  n?: string;
+  check?: { text: string; within: number; of: number; tolerance: number };
+  compare?: string;
+}
+export interface CoalPairsBlock {
+  min: number;
+  groups: CoalPairGroup[];
+}
+export interface CoalPortRow {
+  p: string;
+  met: number | null;
+  thermal: number | null;
+  all: number;
+  /** the row that holds the districts not listed: how many */
+  count?: number;
+  other?: boolean;
+}
+export interface CoalPortGroup {
+  id: string;
+  s: string;
+  y: number;
+  u: string;
+  title: string;
+  def: string;
+  labels: { thermal: string; met: string };
+  rows: CoalPortRow[];
+  n?: string;
+}
+export interface CoalPortsBlock {
+  y: number;
+  groups: CoalPortGroup[];
+  nsw?: { text: string; url: string; label: string };
+}
+export type CoalRank = 'anthracite' | 'bituminous' | 'subbituminous' | 'lignite' | 'metallurgical';
+export interface CoalRankRow {
+  c: Iso3;
+  all: number;
+  anthracite: number | null;
+  bituminous: number | null;
+  subbituminous: number | null;
+  lignite: number | null;
+  metallurgical: number | null;
+  /** a row whose ranks do not add up to its production within 0.5% */
+  n?: string;
+}
+export interface CoalRankBlock {
+  y: number;
+  s: string;
+  u: string;
+  ranks: CoalRank[];
+  world: Record<string, number | null>;
+  rows: CoalRankRow[];
+  n: string;
+}
+export interface CoalBlocksFile {
+  id: string;
+  types?: CoalTypesBlock;
+  pairs?: CoalPairsBlock;
+  ports?: CoalPortsBlock;
+  rank?: CoalRankBlock;
+  grades?: { text: string; credit: string; s: string; y: number };
+}
+
 export interface CountryMeta {
   c: Iso3;
   name: string;

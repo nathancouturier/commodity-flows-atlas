@@ -1,0 +1,30 @@
+{
+ "attribution": "Department of Industry, Science, and Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025.",
+ "edition": "December 2025",
+ "licence": "CC BY 4.0",
+ "met": {
+  "markets": {
+   "CHN": 9.8695,
+   "IND": 38.0851,
+   "JPN": 35.7767,
+   "KOR": 20.1349,
+   "TWN": 8.6585
+  },
+  "total": 153.0435
+ },
+ "source": "Department of Industry, Science and Resources, Resources and Energy Quarterly",
+ "table_source": "Source: ABS, International Trade in Goods and Services, Australia, cat. no. 5368.0; International Trade Centre International Trade Statistics 2001\u20132021.",
+ "thermal": {
+  "markets": {
+   "CHN": 74.3832,
+   "IND": 3.7795,
+   "JPN": 74.6131,
+   "KOR": 11.9208,
+   "TWN": 18.2504
+  },
+  "total": 208.9983
+ },
+ "unit": "Mt",
+ "url": "https://www.industry.gov.au/sites/default/files/2025-12/resources-and-energy-quarterly-december-2025-historical-data.xlsx",
+ "y": 2024
+}
