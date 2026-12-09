@@ -305,6 +305,74 @@ try {
   });
   const geo =fs.readdirSync(path.join(data, 'infrastructure')).find((f) => f.endsWith('.geojson'));
   const findPoint = (doc) => doc.features.find((f) => f.geometry?.type === 'Point');
+  // data/commodities/pace/<page>.json (pipeline/season/pace.py): the weekly inspections of a grain by marketing year. Written by the weekly job; the samples
+  // below are made from the files of the copy, whatever they hold, so they stay true when the job rewrites them.
+  const paceDir = path.join(data, 'commodities', 'pace');
+  const paceFiles = () => fs.readdirSync(paceDir).filter((f) => f.endsWith('.json')).sort();
+  const paceFailsWith = (change, pattern, name) => {
+    const undo = edit(`commodities/pace/${name ?? paceFiles()[0]}`, change);
+    const r = run();
+    undo();
+    assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+    assert.match(r.stderr, pattern);
+  };
+  ok('the pace files of the copy pass, and the copy without them passes as well', () => {
+    assert.ok(paceFiles().length > 0, 'no pace file in the data folder');
+    const moved = `${paceDir}.moved`;
+    fs.renameSync(paceDir, moved);
+    const r = run();
+    fs.renameSync(moved, paceDir);
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+  });
+  ok('a pace file whose id is not its name, or whose source is not in the registry, is refused', () => {
+    paceFailsWith((doc) => (doc.id = 'barley'), /pace\/\S+\.json: id "barley" is not the file name/);
+    paceFailsWith((doc) => (doc.s = 'no-such-source'), /pace\/\S+\.json: unknown source "no-such-source"/);
+    paceFailsWith((doc) => (doc.u = 'Mt'), /u is "Mt", expected "kt"/);
+  });
+  ok('a through or a first week that is not a Thursday is refused', () => {
+    const friday = (iso) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+    paceFailsWith((doc) => (doc.through = friday(doc.through)), /through "\d{4}-\d{2}-\d{2}" is not a Thursday/);
+    paceFailsWith((doc) => (doc.my[0].first = friday(doc.my[0].first)), /first "\d{4}-\d{2}-\d{2}" is not a Thursday/);
+    paceFailsWith((doc) => (doc.through = '2026-02-30'), /is not a Thursday/);
+  });
+  ok('a year whose code, label and first week do not agree is refused, and so is a first week that is not the first Thursday of its month', () => {
+    paceFailsWith((doc) => (doc.my[0].k = '9900'), /the code "9900", the label and the first week do not name the same marketing year/);
+    paceFailsWith((doc) => (doc.my[0].y = '1999/00'), /do not name the same marketing year/);
+    paceFailsWith((doc) => {
+      const t = new Date(Date.parse(`${doc.my[0].first}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10);
+      doc.my[0].first = t;
+    }, /is not the first Thursday of its month/);
+  });
+  ok('a week list with a week too many or too few, a negative week or a week with two decimals is refused', () => {
+    paceFailsWith((doc) => doc.my[doc.my.length - 1].w.push(0), /\d+ weeks for the \d+ Thursdays from/);
+    paceFailsWith((doc) => doc.my[doc.my.length - 1].w.pop(), /\d+ weeks for the \d+ Thursdays from/);
+    paceFailsWith((doc) => (doc.my[0].w[2] = -0.1), /a week that is not a non-negative number/);
+    paceFailsWith((doc) => (doc.my[0].w[2] = '12.0'), /a week that is not a non-negative number/);
+    paceFailsWith((doc) => (doc.my[0].w[2] = 12.34), /a week with more than one decimal/);
+    paceFailsWith((doc) => (doc.my[0].w = 'x'), /w is not a list/);
+  });
+  ok('a year marked done when through is before its last Thursday, or not done when it is after, is refused', () => {
+    paceFailsWith((doc) => (doc.my[doc.my.length - 1].done = !doc.my[doc.my.length - 1].done), /done is (true|false), but through \d{4}-\d{2}-\d{2} (is|is not) on or after the last Thursday/);
+    paceFailsWith((doc) => (doc.my[0].done = !doc.my[0].done), /done is (true|false), but through/);
+  });
+  ok('twelve shares that do not sum to 100, one too few, or one above 100, are refused', () => {
+    const name = paceFiles().find((f) => JSON.parse(fs.readFileSync(path.join(paceDir, f), 'utf8')).months);
+    assert.ok(name, 'no pace file with a months block');
+    paceFailsWith((doc) => (doc.months.v[0] += 0.5), /the twelve shares of months\.v sum to \d+\.\d+, not 100/, name);
+    paceFailsWith((doc) => doc.months.v.pop(), /months\.v must be twelve values in \[0, 100\]/, name);
+    paceFailsWith((doc) => (doc.months.v[3] = 100.5), /months\.v must be twelve values in \[0, 100\]/, name);
+    paceFailsWith((doc) => (doc.months.from = doc.months.to + 1), /months\.from and months\.to are not years in order/, name);
+  });
+  ok('a pace file with another through than the others is refused', () => {
+    const files = paceFiles();
+    assert.ok(files.length > 1, 'one pace file only');
+    // the last Thursday a week later, with one more (zero) week in every year that is not done, so that only the difference between the files is refused
+    paceFailsWith((doc) => {
+      const through = new Date(Date.parse(`${doc.through}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10);
+      doc.through = through;
+      for (const y of doc.my) if (!y.done) y.w.push(0);
+    }, /through is not the same in every file/, files[0]);
+  });
   ok('a point with longitude and latitude swapped is refused', () => {
     const undo = edit(`infrastructure/${geo}`, (doc) => {
       const f = findPoint(doc);

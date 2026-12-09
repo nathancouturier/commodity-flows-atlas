@@ -3565,6 +3565,39 @@ the customs group `coal` and the tables of the pages do not change, and no figur
 - **Limits.** The Department's table has five markets for each coal, and Queensland's sales are those of Queensland only. Russia, Canada, Mongolia, Mozambique and
   Colombia have no pair by destination in any source read; their coal is in the customs flows of the Thermal coal page, all types together.
 
+### US export inspections
+
+The block "US export inspections" is folded on the wheat, corn, soybeans and sorghum pages, after the lane summary. It
+shows the weekly inspections of grain for export that the Federal Grain Inspection Service certifies (what the counts are, and how the files are read, is in section 23), as a running total
+of the marketing year in million tonnes, drawn against the year before and against the average of earlier years, beside the USDA's number for the year. It is read from
+`data/commodities/pace/<page>.json` (thousand tonnes) and from the page's own history file, and the file of the pace is asked for only when one of the four pages opens.
+The code is `web/src/lib/pace.ts` (pure functions) and `web/src/components/PaceBlock.tsx`.
+
+- **The curves.** Week *i* of a year is the *i*-th Thursday from the year's first week, and the earlier years are drawn at the same week number, not on the same date, so that the
+  curves of years that begin on different days of the week lie one over the other. A week with no inspection adds 0 to the running total, which then stands still. The year drawn is
+  the newest one of the file; the year before it is the one listed just before.
+- **The average.** The mean, at each week number, of the running totals of the complete years (`done`) before the newest, at most the latest five of them. It is drawn only when at
+  least three such years have the week, and is absent otherwise: a mean of one or two years is not offered as an average. The label counts the years it used. Both numbers, five and three, are the
+  atlas's choices, not a rule of the USDA's, and are written once in `pace.ts`.
+- **The USDA's number.** The USDA's exports of the United States for the marketing year, as the Production, Supply and Distribution database gives them in the page's history file
+  (`exports`, `USA`, in million tonnes), found by the label of the year ("2026/27") and never by the position or by the kind of a figure. It is drawn as a flat line, named by the kind the history file gives it (the USDA's
+  forecast for a year it still forecasts, its estimate for the year it has estimated, its latest figure when the file gives no kind), with the month of the report that the page's balance gives for that year. A year the
+  history file does not hold has no line, no share and no headline percentage: the block then says so and shows the tonnes only.
+- **The share.** The share of a year is that year's own running total at the week, over that year's own number of the USDA; the share of the average is the mean of the shares of the years
+  of the average, not the average divided by the newest year's number. The headline of the folded block reads "to <Thursday>: <share>% of the USDA forecast" (or "estimate"); without a number it gives the tonnes.
+- **The calibration.** One sentence under the table sets the whole of the latest complete year's inspections against the USDA's number for that year, as a per cent and in million tonnes. It is a computed fact of
+  two series that count different things (certificates of inspection, and the USDA's exports), not a claim that one measures the other; the gap is shown so that the reader can judge how far the
+  inspections stand for the exports.
+- **The months.** The strip under the table gives the share of each calendar month in a year's inspections: the mean over the five latest complete calendar years of the atlas's monthly sums,
+  as the pace file holds it. It is derived by the atlas from the dates of the certificates, says so in its title, and describes when certificates were dated, not a harvest or a loading calendar.
+- **For assistive technology.** The image of the chart is named by the series it draws and the years it compares, and says that the earlier years are drawn at the same week number. It has no summary paragraph,
+  which would date the values of the earlier years with this year's dates; it carries instead the hidden table of every week (with this year's Thursday as its date) whose Note column gives the week number, and the
+  table under the chart gives the figures of the latest week in text. A note under the chart says that the earlier years are drawn under this year's dates.
+- **What it is not.** The counts are called inspections, never exports, shipments or sales: a certificate is not a loading, and the files do not say what every service type means. The block shows no row of the files,
+  no destination, no port and no carrier, and offers neither a CSV file nor a citation of a table: the registry entry `usda-fgis` says "terms to be confirmed" (the AMS web site says its information may be
+  distributed or copied, and the atlas reads that as covering this publication; no page read confirms it), so the licence rule gives no download of these figures. The credit the AMS asks for stands under the block, with the
+  USDA's own line for the number it is set against.
+
 ## 11. Infrastructure layer
 
 The mines, smelters, ports, storage hubs, fields, refineries, LNG terminals and pipelines of
@@ -3796,9 +3829,10 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   Atlas assumption (GitHub gives no figure): past it, the page address keeps only the keys that define the page
   (family, commodity, colouring, year, selection, company, route finder) and is cut if that is still too long.
 
-- **Coverage.** `data/coverage.json` lists, for every commodity page, which of eleven blocks it has: production, reserves,
+- **Coverage.** `data/coverage.json` lists, for every commodity page, which of twelve blocks it has: production, reserves,
   consumption, trade, sea lanes, routes, price, assets, companies, and, for the pages of the families that have them,
-  the monthly series (energy) and the crop balance (softs). A block a family cannot have is not a cell of its pages and
+  the monthly series (energy), the crop balance (softs) and the weekly export inspections (softs, present on the pages
+  that have a file of them). A block a family cannot have is not a cell of its pages and
   is not counted. A block is present when the files hold at least one row, lane, route, series, asset or company for
   the page: present means there is something, not that it is complete. The routes block counts the corridors that the
   atlas generates from customs pairs as well as the benchmark routes and those written by hand, and says so. The
@@ -4753,6 +4787,41 @@ this, so that a reader of the checks does not take the list of the first view fo
 The list of the first view is the list the layers ask for, read from their source by a test; a layer that asks for a new file at the start fails that test until the
 list is changed on purpose. The slow profile of the measures is the audit's, an assumption about a typical weak phone and not a measure of the site's visitors: the atlas
 stores nothing and counts nothing.
+
+## 23. The season: pace, climate, rivers and what they are not
+
+*What the counts are.* The weekly inspections on the wheat, corn, soybeans and sorghum pages come from the yearly files of the Federal Grain Inspection
+Service of the USDA (`CY<year>.csv`, listed at <https://fgisonline.ams.usda.gov/ExportGrainReport/>; registry entry `usda-fgis`). A file has one row for each
+certificate of an inspection of grain for export, by the calendar year of the certificate's date, with the grain, the marketing year, the Thursday that ends
+the week of the certificate, the date of the certificate, and the weight in metric tons and in pounds. The atlas adds up the metric tons of every row of the
+four grains (all carriers and all service types of the file; the codes of the listing page's carrier table are 1 to 8, ship, rail in three kinds, truck,
+barge, container and other) by grain, marketing year and Thursday, and by calendar month, and keeps only those sums (`pipeline/cache/fgis_weekly.csv`,
+`pipeline/cache/fgis_monthly.csv`): no row, destination, port or carrier of a file is kept or shown, and the files themselves are never part of the repository (the first load keeps them under `raw/fgis/`, on the machine that made it; the weekly step saves the file of a year in a temporary folder that is gone when its run ends). `pipeline/season/fgis.py` reads them; it refuses a file that lacks a named column, that is a web page saved as a file, whose
+tonnes differ from its pounds (converted at 2,204.62 pounds to the tonne) by more than the tolerance written next to the constant in the script, that holds
+fewer than half the rows its cache holds for the same year, or whose latest Thursday is older than the cache's. Rows of one calendar year replace the cache's
+rows of that year and are never appended to them; a year's file is read again only when the listing's "last updated" text of the year has changed (the text
+is kept as the page gives it, with no time zone, and compared for equality). The counts are inspections, not sales and not customs exports: a certificate is
+not a loading, and the files say nothing of what the service types (IW, I, PS) and the shipment types (BU, SA) mean, which no page read defines.
+
+*When the files are read.* The weekly update of the prices reads the listing page of the service on its two runs of the week (Wednesday evening and Thursday morning, UTC), in a step of its own after the prices. The page gives, for each year, a "last updated" text; the atlas keeps the text it saw when it last read the year, and asks for a year's file only when the text is not the same (and, in the first days of a calendar year, for the file of the new year when the page names it; a file the service does not have yet is not an error). The texts read so far for the three newest years all fall on a Monday, so the Wednesday run is expected to find the week that ended on the Thursday before, and the Thursday run, as a rule, to find the text unchanged and ask for nothing more; the days on which the service rewrites its files are not stated on the page. The three cache files and the four pace files are written together, and only when every file asked for passed its checks: a file that is not what was read before (a column gone, a web page in place of the file, fewer than half the rows the cache holds for its year, a latest Thursday older than the cache's, tonnes that disagree with pounds) leaves all seven files as they were and is recorded as a failure of the source, whose message says which check refused it. A week that is not read, for that reason or because the host did not answer, is not filled: the pace block goes on showing the latest Thursday it has (`through`, which the freshness table of the About window gives as the date of the data), and the table marks the source late once that date is older than its limit; the weeks are added at the next run that reads the file. The guard that compares each update with the last commit refuses a pace file that has a shorter marketing year, a `through` that went back, or a year that is gone, and accepts a revision of values.
+
+*The week.* A week ends on a Thursday. Week 1 of a marketing year ends on the first Thursday on or after the year's first day (1 June for wheat, 1 September for
+corn, soybeans and sorghum, as the USDA counts the years of those crops), and week *i* ends 7 (*i* - 1) days later. The first week holds seven days of
+the year or fewer (fewer unless the year's first day is a Friday, as 1 September 2023 was), and so does the last week of the year before: when the first day is
+not a Friday, the files split that week between two marketing years by the date of the certificate, so that one Thursday carries the certificates of two marketing years. A week can also hold certificates of two calendar years (the week of New Year), so one Thursday can be found in the files of two calendar years. The cache holds the sums for each calendar-year file and the pace files add them. A week in which the file has no
+row of a grain is 0: it is a week with no inspection of that grain, not a gap, and a cumulative total stands still in it. `through` is the latest Thursday of the
+whole latest file, all grains together, and is kept in `pipeline/cache/fgis_meta.json`; every series runs from `first` to `through` (a year that has ended, to its
+own last Thursday, the first Thursday on or after its last day), so that the series of the four grains end on the same date and a grain that is quiet in the
+latest week is not read as one that stopped. Nothing is stored after `through`. A marketing year is listed when its first day is on or after 1 January of the
+earliest year of the cache, so that a year whose first months are missing is not shown as complete; it is `done` when `through` is on or after its last Thursday.
+
+*The shares of the months.* `months` in a pace file is the mean, over the five latest complete calendar years of the monthly cache, of the share of each
+calendar month in the year's inspections of the grain, rounded to one decimal so that the twelve values sum to 100. A year is complete when all twelve months
+are present and it is before the year of `through`. The shares are derived by the atlas from the dates of the certificates; they describe when certificates were
+dated, not a crop calendar or a loading season. The gap between these counts and the USDA's export figures of the same marketing year is computed where the two
+are shown together, not written here.
+
+*The months strip, and what the other exporters' pace lacks.* The strip of months under the block of each of the four pages is the `months` of its pace file, derived by the atlas from the dates of the certificates and not published by the USDA, so it carries the word "derived" in its title. The same weekly pace of the other large exporters is not shown, for reasons read on 2 December 2026: Canada's file on the site ended at week 9 of 2026-27 and the host reset the connection, the European Union's weekly trade is an interactive dashboard that gives no file, Brazil's Comex Stat is licensed CC BY-ND (no derivative of its data may be shared) and is not used while that licence stands, Malaysia's board reserves its rights over its figures, and Australia's statistics office was not reached. None of the five is shown, estimated or filled from another series.
 
 ## 24. Passages and risks at sea
 

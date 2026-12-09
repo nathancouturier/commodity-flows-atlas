@@ -325,7 +325,9 @@ class WeeklyJobRegistration(unittest.TestCase):
     def test_the_workflow_lists_the_source_in_sources_in_steps_and_both_paths(self):
         wf = self.workflow()
         sources = re.search(r'^\s*sources:\s*"([^"]+)"', wf, re.M).group(1).split()
-        self.assertEqual(sources, ["wb-pink", "eia-spot", "bls", "dallasfed", "nyfed", SOURCE, "build-changes"])
+        # the sources of the other steps of the job come between the rates and the digest, in the order of the steps
+        self.assertEqual(sources[:6], ["wb-pink", "eia-spot", "bls", "dallasfed", "nyfed", SOURCE])
+        self.assertEqual(sources[-1], "build-changes")
         paths = re.search(r'^\s*paths:\s*"([^"]+)"', wf, re.M).group(1).split()
         self.assertIn("data/price-tools", paths)
         self.assertIn("pipeline/cache/fx", paths)

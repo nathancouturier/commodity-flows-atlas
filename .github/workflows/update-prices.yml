@@ -6,6 +6,11 @@
 # new month. A run that comes before that rate ("not yet"), or whose download fails, leaves the cache as it was and the
 # next run asks again; a run that finds the cache complete records "up to date" without a request (docs/UPDATING.md,
 # "When it asks"). A fault in the rates is recorded for `ecb-fx` only, never for a price source.
+# The step after it (pipeline/season/fetch_season.py) reads the weekly export grain inspections of the USDA's Federal Grain Inspection Service
+# (pipeline/season/fgis.py): one request for the listing page, and a year's file only when the "last updated" text the listing gives for it has changed. The
+# "last updated" texts of the listing read so far all fall on a Monday, so the Wednesday 21:43 run is expected to read what was published two days before,
+# and the Thursday run, as a rule, to find the listing unchanged and ask for nothing more. A host that is down, a file that is not what was expected or that holds less than before keeps the caches and the
+# four pace files as they were and is a failure of `usda-fgis` only (docs/UPDATING.md, "US export inspections").
 # Why Wednesday: EIA publishes its spot-price files once a week, on Wednesday, with data to the Tuesday before.
 # Pages read on 23 Nov 2026: https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=RBRTE&f=D and
 # https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm ("Release Date: 11/18/2026, Next Release Date: 11/25/2026", both
@@ -43,8 +48,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    # the limits of the steps (10 + 25 + 5) plus 15 minutes for the steps that have none: a job limit that is hit is a red run
-    timeout-minutes: 55
+    # the limits of the steps (10 + 25 + 10 + 5) plus 15 minutes for the steps that have none: a job limit that is hit is a red run
+    timeout-minutes: 65
     outputs:
       deploy: ${{ steps.finish.outputs.deploy }}
     steps:
@@ -72,6 +77,12 @@ jobs:
         # the step is stopped, recorded as failed by the next step, and the job still finishes green
         timeout-minutes: 25
         run: python pipeline/prices/fetch_prices.py
+      - name: Read the season sources (US export inspections)
+        id: season
+        continue-on-error: true
+        # the listing page, then a year's file (about 12 MB) only when its text changed, three seconds apart; the step ends in a few minutes at most
+        timeout-minutes: 10
+        run: python pipeline/season/fetch_season.py
       - name: Update the "what changed" digest and feed
         id: changes
         continue-on-error: true
@@ -83,13 +94,15 @@ jobs:
         env:
           DATA_GUARD: ${{ inputs.accept-large-moves && 'off' || 'on' }}
         with:
-          sources: "wb-pink eia-spot bls dallasfed nyfed ecb-fx build-changes"
+          sources: "wb-pink eia-spot bls dallasfed nyfed ecb-fx usda-fgis build-changes"
           # pipeline/cache/bls: the history of the BLS series, completed a few years at each run (keyless quota)
           # data/price-tools and pipeline/cache/fx: the monthly rates of the ECB and the cache they are built from (they change together)
-          paths: "data/prices data/price-tools data/_status pipeline/cache/bls pipeline/cache/fx web/public/changes.atom"
+          # data/commodities/pace and the three caches they are built from (pipeline/cache/fgis_*): the weekly grain inspections, changed together
+          paths: "data/prices data/price-tools data/_status pipeline/cache/bls pipeline/cache/fx data/commodities/pace pipeline/cache/fgis_weekly.csv pipeline/cache/fgis_monthly.csv pipeline/cache/fgis_meta.json web/public/changes.atom"
           message: "data: update prices"
           steps: |
             ${{ steps.update.outcome }} wb-pink eia-spot bls dallasfed nyfed ecb-fx
+            ${{ steps.season.outcome }} usda-fgis
             ${{ steps.changes.outcome }} build-changes
           since: ${{ steps.start.outputs.t }}
 

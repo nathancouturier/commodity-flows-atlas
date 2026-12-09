@@ -1032,6 +1032,87 @@ function checkCoalBlocks() {
   }
 }
 
+/** The pace files of the grain pages (data/commodities/pace, pipeline/season/pace.py): the weekly inspections of a grain by marketing year. The file's
+ * `id` is its name and its `s` a source of the registry; `through` and every `first` are Thursdays (a week ends on a Thursday), `through` is the same
+ * in every file; a year's `first` is the first Thursday on or after the first day of the month its code says (so the 1st to the 7th); each `w` is a list
+ * of non-negative numbers with at most one decimal, one for each Thursday from `first` to `through` (to the year's last Thursday when the year is done);
+ * `done` says whether `through` is on or after that last Thursday; the twelve shares of the months are in [0, 100] and sum to 100 within 0.1. */
+function validatePace() {
+  const dir = path.join(root, 'commodities', 'pace');
+  if (!fs.existsSync(dir)) return;
+  const DAY = 86400000;
+  const day = (s) => Date.parse(`${s}T00:00:00Z`);
+  const thursday = (s) => isoDay(s) && new Date(`${s}T00:00:00Z`).getUTCDay() === 4;
+  const throughs = new Set();
+  for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith('.json')) continue;
+    let d;
+    try {
+      d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    } catch {
+      continue; // reported by walk()
+    }
+    const at = `commodities/pace/${f}`;
+    if (d.id !== f.slice(0, -5)) errors.push(`${at}: id ${JSON.stringify(d.id)} is not the file name`);
+    if (!sources.has(d.s)) errors.push(`${at}: unknown source "${d.s}"`);
+    if (d.u !== 'kt') errors.push(`${at}: u is ${JSON.stringify(d.u)}, expected "kt"`);
+    if (d.dp !== 1) errors.push(`${at}: dp is ${JSON.stringify(d.dp)}, expected 1`);
+    if (!filled(d.grain)) errors.push(`${at}: no grain`);
+    if (!filled(d.listed)) errors.push(`${at}: no listing text`);
+    if (!isoDay(d.read)) errors.push(`${at}: read ${JSON.stringify(d.read)} is not an ISO day`);
+    if (!thursday(d.through)) {
+      errors.push(`${at}: through ${JSON.stringify(d.through)} is not a Thursday`);
+      continue;
+    }
+    throughs.add(d.through);
+    if (!Array.isArray(d.my) || d.my.length < 1) {
+      errors.push(`${at}: no marketing year`);
+      continue;
+    }
+    let prev = null;
+    for (const y of d.my) {
+      const w = `${at} ${y.y}`;
+      if (!thursday(y.first)) {
+        errors.push(`${w}: first ${JSON.stringify(y.first)} is not a Thursday`);
+        continue;
+      }
+      const m = /^(\d{2})(\d{2})$/.exec(y.k ?? '');
+      const first = new Date(`${y.first}T00:00:00Z`);
+      if (!m || Number(m[2]) !== (Number(m[1]) + 1) % 100 || y.y !== `20${m[1]}/${m[2]}` || first.getUTCFullYear() !== 2000 + Number(m[1])) {
+        errors.push(`${w}: the code ${JSON.stringify(y.k)}, the label and the first week do not name the same marketing year`);
+        continue;
+      }
+      if (first.getUTCDate() > 7) errors.push(`${w}: first ${y.first} is not the first Thursday of its month, so not the first Thursday on or after the first day of a marketing year`);
+      if (prev !== null && y.first <= prev) errors.push(`${w}: the years are not in order`);
+      prev = y.first;
+      // the last Thursday of the year: the first Thursday on or after its last day (the day before the first day of the next year)
+      const lastDay = Date.UTC(first.getUTCFullYear() + 1, first.getUTCMonth(), 1) - DAY;
+      const last = lastDay + ((4 - new Date(lastDay).getUTCDay() + 7) % 7) * DAY;
+      const through = day(d.through);
+      if (y.done !== through >= last) errors.push(`${w}: done is ${y.done}, but through ${d.through} ${through >= last ? 'is' : 'is not'} on or after the last Thursday of the year`);
+      const end = Math.min(last, through);
+      const weeks = Math.floor((end - day(y.first)) / (7 * DAY)) + 1;
+      if (!Array.isArray(y.w)) {
+        errors.push(`${w}: w is not a list`);
+        continue;
+      }
+      if (y.w.length !== weeks) errors.push(`${w}: ${y.w.length} weeks for the ${weeks} Thursdays from ${y.first} to ${new Date(end).toISOString().slice(0, 10)}`);
+      if (y.w.some((x) => typeof x !== 'number' || !Number.isFinite(x) || x < 0)) errors.push(`${w}: a week that is not a non-negative number`);
+      else if ((decimalsOf(y.w) ?? 9) > 1) errors.push(`${w}: a week with more than one decimal`);
+    }
+    if (d.months !== undefined) {
+      const mo = d.months;
+      const v = mo?.v;
+      if (!Array.isArray(v) || v.length !== 12 || v.some((x) => typeof x !== 'number' || !(x >= 0 && x <= 100))) errors.push(`${at}: months.v must be twelve values in [0, 100]`);
+      else if (Math.abs(v.reduce((a, b) => a + b, 0) - 100) > 0.1) errors.push(`${at}: the twelve shares of months.v sum to ${v.reduce((a, b) => a + b, 0).toFixed(2)}, not 100`);
+      if (!Number.isInteger(mo?.from) || !Number.isInteger(mo?.to) || mo.from > mo.to) errors.push(`${at}: months.from and months.to are not years in order`);
+      if (!filled(mo?.n)) errors.push(`${at}: months has no note`);
+    }
+    if (!filled(d.n)) errors.push(`${at}: no note`);
+  }
+  if (throughs.size > 1) errors.push(`commodities/pace: through is not the same in every file (${[...throughs].join(', ')})`);
+}
+
 /** The country profiles: one file per entry of the index (and the EU27 aggregate), and the years of their series (one file). */
 function checkCountryProfiles() {
   const dir = path.join(root, 'countries', 'profiles');
@@ -1168,6 +1249,7 @@ checkCommodityTables();
 checkCommodityMonthly();
 checkProducts();
 checkCoalBlocks();
+validatePace();
 checkPrices();
 checkReference();
 checkPriceTools();

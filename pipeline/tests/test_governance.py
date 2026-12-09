@@ -392,6 +392,10 @@ class CoverageRecount(unittest.TestCase):
         for p in glob.glob(os.path.join(data, "commodities", "monthly", "*.json")):
             with open(p, encoding="utf-8") as f:
                 cls.monthly[os.path.basename(p)[:-5]] = json.load(f)
+        cls.pace = {}
+        for p in glob.glob(os.path.join(data, "commodities", "pace", "*.json")):
+            with open(p, encoding="utf-8") as f:
+                cls.pace[os.path.basename(p)[:-5]] = json.load(f)
 
     @staticmethod
     def table_rows(d):
@@ -416,6 +420,7 @@ class CoverageRecount(unittest.TestCase):
             "companies": sum(len(v) for v in self.companies.get(page, {}).values()) > 0,
             "monthly": any(v for k, v in series.items() if k not in ("id", "s", "gaps")),
             "balance": bool((d.get("balance") or {}).get("rows")),
+            "pace": any(len(y["w"]) > 0 for y in self.pace.get(page, {}).get("my", [])),
         }
 
     @drift

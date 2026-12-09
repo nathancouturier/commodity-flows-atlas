@@ -59,7 +59,7 @@ EPOCH = date(1970, 1, 1)
 SOURCES_OF = {"faostat-wna": ["faostat", "wna"], "customs-comext": ["eurostat-comext"], "customs-census": ["census-trade-monthly"]}
 # the workflow (.github/workflows/<id>.yml) that reads each registry source; every other source is entered by hand
 JOBS = {
-    "update-prices": ["eia-spot", "wb-pink", "bls", "dallasfed", "nyfed", "ecb-fx"],
+    "update-prices": ["eia-spot", "wb-pink", "bls", "dallasfed", "nyfed", "ecb-fx", "usda-fgis"],
     "update-portwatch": ["portwatch", "portwatch-port-traffic"],
     "update-annual": ["usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat", "wna", "eurostat-comext", "census-trade-monthly"],
 }

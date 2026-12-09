@@ -725,6 +725,44 @@ export interface ProfileEntry {
   hcl?: (string | null)[];
 }
 
+/** One marketing year of a pace file: `w` is the weekly inspections for export in thousand tonnes, week 1 ending on the Thursday `first`, one value
+ * for each Thursday up to `through` of the file (or up to the year's last Thursday when the year is `done`); a week with no inspection of the grain is 0. */
+export interface PaceYear {
+  /** "2025/26" */
+  y: string;
+  /** the code of the files, "2526" */
+  k: string;
+  /** the first Thursday on or after the first day of the marketing year (YYYY-MM-DD) */
+  first: string;
+  w: number[];
+  /** `through` is on or after the year's last Thursday */
+  done: boolean;
+}
+
+/** data/commodities/pace/<page>.json (pipeline/season/pace.py, from the caches of pipeline/season/fgis.py): the weekly inspections of one grain by
+ * marketing year, and the share of each calendar month. */
+export interface PaceFile {
+  /** the page id, as the file name */
+  id: string;
+  /** registry id of the source */
+  s: string;
+  grain: string;
+  /** unit of `w`, "kt" */
+  u: string;
+  /** decimals of a weekly value */
+  dp: number;
+  /** the latest Thursday of the latest file, all grains (YYYY-MM-DD) */
+  through: string;
+  /** the day the files were read */
+  read: string;
+  /** the text of the listing page for the latest year's file, as the page gave it */
+  listed: string;
+  my: PaceYear[];
+  /** the mean share of each calendar month (per cent, twelve values summing to 100) over the complete years `from` to `to` of the monthly cache */
+  months?: { from: number; to: number; v: number[]; n: string };
+  n: string;
+}
+
 // ---------------------------------------------------------------- freight
 
 export type Segment = 'dry' | 'tanker' | 'gas' | 'container';
