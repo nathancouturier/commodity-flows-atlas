@@ -19,7 +19,8 @@
  *  - `coord` is required; a pipeline has `cs`, starting with its country `c`; a feature sits in the file of its type;
  *    a unit fits the type (a refinery in kb/d, an LNG terminal in Mtpa, ...); a status "not-stated" has no `statusAsOf`;
  *    `capacity.planned`, when present, is `true` and belongs to a capacity;
- *  - ports: `locode` is a five-character code and `portwatch` a PortWatch port id that is a row of
+ *  - ports: `locode` is a five-character code, `engine` (a port only) a list of other such codes of the trade engine that name the same place, none the
+ *    port's own `locode`, none the `locode` or an `engine` code of another asset, and `portwatch` a PortWatch port id that is a row of
  *    pipeline/cache/portwatch_ports.csv, in the asset's country, and used by one asset only, and `portwatchNote` (a short text) only on a port that has the id; `limits` (a port only) give at least
  *    one of draught, loa, beam (metres) and dwt, with `n`, `s`, `url` and an optional year, `seg` (a segment), `cls` (a
  *    class of that segment), `depth` (true: the draught is a water depth) and `at` (the berth); `maxClass` needs `limits`,
@@ -191,6 +192,8 @@ export async function validateInfra(root, errors, warnings, opts = {}) {
   const portwatchRows = portwatchPorts(opts.portwatchPorts ?? path.join(root, '../pipeline/cache/portwatch_ports.csv'));
   const portwatchUsed = new Map();
   const priced = []; // the assets that list price series, for the two-way check of `at` below
+  const codeOf = new Map(); // trade-engine code -> the asset whose `locode` it is
+  const engines = []; // the ports that list other engine codes, for the check across the files below
   let portwatchUnchecked = false;
   let skipped = new Set();
   let legacyFiles = 0;
@@ -281,6 +284,16 @@ export async function validateInfra(root, errors, warnings, opts = {}) {
       // ports: one identity with the trade engine and PortWatch, limits as a page states them, the class derived from them
       if (p.locode !== undefined && !(typeof p.locode === 'string' && LOCODE.test(p.locode))) shape(`${at}: "locode" must be a five-character code (country + place, "RUPRI")`);
       else if (p.locode !== undefined && p.locode.slice(0, 2) === 'XX') shape(`${at}: "locode" has no country`);
+      if (typeof p.locode === 'string' && !codeOf.has(p.locode)) codeOf.set(p.locode, at);
+      // other codes of the trade engine that name this place: a port only, distinct codes, none that is the port's own locode; across the files below
+      // none is another asset's locode or engine code (a code names one asset)
+      if (p.engine !== undefined) {
+        if (p.type !== 'port') shape(`${at}: "engine" belongs to a port`);
+        else if (!Array.isArray(p.engine) || !p.engine.length || p.engine.some((c) => typeof c !== 'string' || !LOCODE.test(c))) shape(`${at}: "engine" must be a non-empty list of five-character codes (country + place, "USHNV")`);
+        else if (new Set(p.engine).size !== p.engine.length) shape(`${at}: "engine" lists a code twice`);
+        else if (p.engine.includes(p.locode)) shape(`${at}: "engine" lists the port's own "locode" ${p.locode}`);
+        else engines.push({ rel, at, codes: p.engine, shape });
+      }
       if (p.portwatch !== undefined && !(typeof p.portwatch === 'string' && PORTWATCH_ID.test(p.portwatch))) shape(`${at}: "portwatch" must be a PortWatch port id ("port1020")`);
       else if (p.portwatch !== undefined) {
         // one PortWatch port serves one asset; the id is a row of the ports table, in the asset's country
@@ -411,6 +424,15 @@ export async function validateInfra(root, errors, warnings, opts = {}) {
         if (m && !(Array.isArray(m.at) && m.at.some((x) => x?.t === a.t && x?.id === a.id)))
           errors.push(`infrastructure: ${a.id} lists the price series "${sid}", which has no "at" naming it in prices/index.json (build_prices.py --only writes it)`);
       }
+    }
+  }
+  // a code names one asset: an `engine` code is not the `locode` of another asset, nor in another asset's `engine`
+  const engineUsed = new Map();
+  for (const e of engines) {
+    for (const code of e.codes) {
+      if (codeOf.has(code)) e.shape(`${e.at}: "engine" code ${code} is the "locode" of ${codeOf.get(code)}: a code names one asset`);
+      else if (engineUsed.has(code)) e.shape(`${e.at}: "engine" code ${code} is also an engine code of ${engineUsed.get(code)}: a code names one asset`);
+      else engineUsed.set(code, e.at);
     }
   }
   if (portwatchUnchecked) warnings.push('infrastructure: the PortWatch ports table (pipeline/cache/portwatch_ports.csv) is not available, the "portwatch" ids are not checked against it');

@@ -1096,6 +1096,19 @@ export interface PageRef {
   read?: string;
 }
 
+/**
+ * A dated sentence of the atlas about a page of an authority (data/freight/passage-notices.json, written by pipeline/freight/build_passage_notices.py): what the
+ * page said on the date it carries, with its address. `link` records say what a page holds and carry no figure.
+ */
+export interface PassageNotice {
+  kind: 'statistics' | 'operations' | 'listing' | 'season' | 'link';
+  text: string;
+  page: PageRef;
+}
+
+/** The notices of the passage pages, by passage id (newest first, at most six each); a passage with none has no key. */
+export type PassageNotices = Record<string, PassageNotice[]>;
+
 export interface Chokepoint {
   id: string;
   name: string;
@@ -1485,6 +1498,8 @@ export interface InfraProps {
   url?: string;
   /** ports: the code of the place in the trade engine (pipeline/freight/ports.py), a UN/LOCODE where it has one */
   locode?: string;
+  /** ports: other codes of the trade engine that name this place */
+  engine?: string[];
   /** ports: the IMF PortWatch port id */
   portwatch?: string;
   /** ports with a `portwatch` id: one sentence for a series that is not quite the port's own (the port page prints it under the name of the PortWatch port) */

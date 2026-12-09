@@ -11,7 +11,7 @@
   "iron-ore": ["production", "reserves", "trade", "lanes", "routes", "price", "assets", "companies"],
   "met-coal": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies"],
   "steel": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies"],
-  "ferrous-scrap": ["trade", "lanes", "routes", "price"],
+  "ferrous-scrap": ["trade", "lanes", "routes", "price", "assets"],
   "pig-iron": ["production", "trade", "lanes", "routes"],
   "copper": ["production", "reserves", "consumption", "trade", "lanes", "routes", "price", "assets", "companies"],
   "aluminium": ["production", "consumption", "trade", "lanes", "price", "assets", "companies"],
@@ -24,7 +24,7 @@
   "cobalt": ["production", "reserves", "trade", "lanes", "price", "assets", "companies"],
   "rare-earths": ["production", "reserves", "trade", "lanes", "price", "assets", "companies"],
   "manganese": ["production", "reserves", "trade", "lanes", "routes", "price", "assets", "companies"],
-  "chromium": ["production", "reserves", "trade", "lanes", "routes", "price"],
+  "chromium": ["production", "reserves", "trade", "lanes", "routes", "price", "assets"],
   "ferro-alloys": ["production", "trade", "lanes", "routes", "price"],
   "molybdenum": ["production", "reserves", "trade", "price"],
   "graphite": ["production", "reserves", "trade", "price"],
@@ -33,7 +33,7 @@
   "pgm": ["production", "reserves", "trade", "price", "assets", "companies"],
   "wheat": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies", "balance", "pace"],
   "corn": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies", "balance", "pace"],
-  "barley": ["production", "consumption", "trade", "lanes", "routes", "price", "balance"],
+  "barley": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "balance"],
   "sorghum": ["production", "consumption", "trade", "lanes", "routes", "price", "balance", "pace"],
   "soybeans": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies", "balance", "pace"],
   "soymeal": ["production", "consumption", "trade", "lanes", "routes", "price", "assets", "companies", "balance"],
@@ -50,7 +50,7 @@
   "potash": ["production", "reserves", "trade", "lanes", "routes", "price", "assets", "companies"],
   "phosphate": ["production", "reserves", "trade", "lanes", "routes", "price", "assets", "companies"],
   "urea": ["production", "trade", "lanes", "routes", "price", "assets", "companies"],
-  "sulphur": ["production", "trade", "lanes", "routes", "price"],
+  "sulphur": ["production", "trade", "lanes", "routes", "price", "assets"],
   "npk": ["trade", "lanes", "routes"]
  }
 }

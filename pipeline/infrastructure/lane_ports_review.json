@@ -1,0 +1,209 @@
+{
+ "alias": {
+  "IDTPP": {
+   "asset": "jakarta",
+   "why": "Tanjung Priok is the port of Jakarta: the asset is named Jakarta (Tanjung Priok) and holds the PortWatch row of that name, while the engine codes the two names apart."
+  },
+  "LYRLA": {
+   "asset": "ras-lanuf",
+   "why": "The asset is the oil terminal of Ras Lanuf and has no UN/LOCODE, so the engine's code is added to it. Its own portwatchNote says that PortWatch and the World Port Index place it differently, and this entry does not settle that."
+  },
+  "NGAPP": {
+   "asset": "lagos",
+   "why": "Apapa is a part of the port of Lagos, which the asset covers."
+  },
+  "NLEUR": {
+   "asset": "rotterdam",
+   "why": "Europoort is a part of the port of Rotterdam, which the asset covers."
+  },
+  "USEWR": {
+   "asset": "new-york-new-jersey",
+   "why": "Newark is a part of the port of New York and New Jersey, which the asset covers (its PortWatch row is named New York-New Jersey)."
+  },
+  "USHNV": {
+   "asset": "hampton-roads",
+   "why": "The engine names the harbour Hampton Roads; the asset of that name is coded by the engine with the code of Norfolk, so the engine's code is added to it as another code of the same place."
+  }
+ },
+ "groups": {
+  "alumina": {
+   "k": [
+    "bauxite"
+   ],
+   "why": "The page of bauxite lists the customs group alumina in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "ammonia": {
+   "k": [
+    "urea"
+   ],
+   "why": "The page of urea lists the customs group ammonia in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "ammonium-nitrate": {
+   "k": [
+    "urea"
+   ],
+   "why": "The page of urea lists the customs group ammonium-nitrate in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "ammonium-sulphate": {
+   "k": [
+    "urea"
+   ],
+   "why": "The page of urea lists the customs group ammonium-sulphate in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "chromium-ore": {
+   "k": [
+    "chromium"
+   ],
+   "why": "The page of chromium lists the customs group chromium-ore in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "coal": {
+   "k": [
+    "thermal-coal",
+    "met-coal"
+   ],
+   "why": "The page of thermal coal and the page of metallurgical coal both list the customs group coal in LANE_GROUPS (web/src/lib/laneGroups.ts), and GROUPS_OF in web/src/lib/infra.ts and in pipeline/freight/build_freight.py gives the group to both."
+  },
+  "coke": {
+   "k": [
+    "met-coal"
+   ],
+   "why": "The page of metallurgical coal lists the customs group coke in LANE_GROUPS (web/src/lib/laneGroups.ts)."
+  },
+  "copper-ore": {
+   "k": [
+    "copper"
+   ],
+   "why": "The page of copper lists the customs group copper-ore in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "copper-refined": {
+   "k": [
+    "copper"
+   ],
+   "why": "The page of copper lists the customs group copper-refined in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "dri": {
+   "k": [
+    "pig-iron"
+   ],
+   "why": "The page of pig-iron lists the customs group dri in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "lead-ore": {
+   "k": [
+    "lead"
+   ],
+   "why": "The page of lead lists the customs group lead-ore in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "monoammonium-phosphate": {
+   "k": [
+    "phosphate"
+   ],
+   "why": "The page of phosphate lists the customs group monoammonium-phosphate in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "nickel-fe": {
+   "k": [
+    "nickel"
+   ],
+   "why": "The page of nickel lists the customs group nickel-fe in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "nickel-ore": {
+   "k": [
+    "nickel"
+   ],
+   "why": "The page of nickel lists the customs group nickel-ore in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "npk-two-nutrient": {
+   "k": [
+    "npk"
+   ],
+   "why": "The page of npk lists the customs group npk-two-nutrient in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "phosphate-rock": {
+   "k": [
+    "phosphate"
+   ],
+   "why": "The page of phosphate lists the customs group phosphate-rock in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "phosphoric-acid": {
+   "k": [
+    "phosphate"
+   ],
+   "why": "The page of phosphate lists the customs group phosphoric-acid in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "rapeseed-oil": {
+   "k": [
+    "rapeseed"
+   ],
+   "why": "The page of rapeseed lists the customs group rapeseed-oil in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "spodumene": {
+   "k": [
+    "lithium"
+   ],
+   "why": "The page of lithium lists the customs group spodumene in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "sunflower-oil": {
+   "k": [
+    "sunflower"
+   ],
+   "why": "The page of sunflower lists the customs group sunflower-oil in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "uan": {
+   "k": [
+    "urea"
+   ],
+   "why": "The page of urea lists the customs group uan in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "zinc-metal": {
+   "k": [
+    "zinc"
+   ],
+   "why": "The page of zinc lists the customs group zinc-metal in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  },
+  "zinc-ore": {
+   "k": [
+    "zinc"
+   ],
+   "why": "The page of zinc lists the customs group zinc-ore in LANE_GROUPS (web/src/lib/laneGroups.ts), and the lane files of the group name that page as their `k`."
+  }
+ },
+ "hold": {
+  "AOCAB": "No PortWatch row is named Cabinda: the nearest row, Malongo, has another name and lies beyond the distance the rule allows.",
+  "AUKWI": "The only PortWatch row near Kwinana is the Fremantle row that the Fremantle asset holds, and no page read says that Kwinana is a part of Fremantle.",
+  "BHMSN": "The nearest PortWatch rows, Mina Salman and Sitrah, lie beyond the distance the rule allows from the engine's point.",
+  "DZBSF": "No PortWatch row of the country lies within the distance the rule allows from the engine's point.",
+  "GYGEO": "Floating production vessels at sea: PortWatch's offshore rows are never offered and no port row lies near the engine's point.",
+  "HRSEN": "No PortWatch row of the country lies within the distance the rule allows from the engine's point.",
+  "ITPRI": "The PortWatch rows near Priolo are Augusta, which the Augusta asset holds, and Santa Panagia, whose name and code are not Priolo's; no page read says that Priolo is a part of either.",
+  "MYKUA": "The PortWatch row Kuantan has the same code but lies beyond the distance the rule allows from the engine's point, which is not moved.",
+  "OMSOH": "The only PortWatch row of Sohar, Port of Sohar, lies beyond the distance the rule allows from the engine's point.",
+  "RUPRG": "No PortWatch row carries the name; the nearest row is named Korsakov.",
+  "SLPEP": "The nearest PortWatch row, Freetown, lies beyond the distance the rule allows from the engine's point.",
+  "THSRI": "No PortWatch row carries the name or the code of Siracha, and no page read says that the nearest rows, Siam Seaport and Laem Chabang, are its place."
+ },
+ "pair": {
+  "CGPNR": {
+   "portwatch": "port919",
+   "why": "PortWatch spells the name Point Noire; it is the only row of that name and the two spellings differ by one letter."
+  },
+  "CNHUA": {
+   "portwatch": "port2401",
+   "why": "PortWatch lists the port of Huangpu as Guangzhou (Huangpu); that row is not the one the Guangzhou asset holds (its row is Guangzhou (Nansha))."
+  },
+  "CNTSN": {
+   "portwatch": "port1297",
+   "why": "The only PortWatch row for the port of Tianjin is Tianjin Xin Gang, and the table has no row named Tianjin."
+  },
+  "DOHAI": {
+   "portwatch": "port1042",
+   "why": "The only PortWatch row named Haina is this one, and the engine's Rio Haina is the same name with Rio added."
+  },
+  "IDMOR": {
+   "portwatch": "port496",
+   "why": "The engine's Morowali (IMIP) gives the initials of the PortWatch row Indonesia Morowali Industrial Park, the only Morowali row."
+  },
+  "USSAB": {
+   "portwatch": "port2388",
+   "why": "The engine's Sabine serves the lng group, and the only PortWatch row named Sabine is Sabine Pass."
+  }
+ }
+}

@@ -275,6 +275,12 @@ for (const [name, [edit, re]] of Object.entries(breaks)) {
   assert.deepEqual(withNote.errors, [], withNote.all);
   const cases = {
     'bad locode': [{ locode: 'RU PRI' }, /"locode" must be/],
+    'engine not a list': [{ engine: 'USHNV' }, /"engine" must be a non-empty list of five-character codes/],
+    'engine empty': [{ engine: [] }, /"engine" must be a non-empty list of five-character codes/],
+    'engine with a bad code': [{ engine: ['US HNV'] }, /"engine" must be a non-empty list of five-character codes/],
+    'engine with a code that is no text': [{ engine: [5] }, /"engine" must be a non-empty list of five-character codes/],
+    'engine lists a code twice': [{ engine: ['PEHNV', 'PEHNV'] }, /"engine" lists a code twice/],
+    'engine lists the port\'s own locode': [{ engine: ['PEMRI'] }, /"engine" lists the port's own "locode" PEMRI/],
     'bad portwatch id': [{ portwatch: '1020' }, /"portwatch" must be/],
     'portwatch id not in the table': [{ portwatch: 'port999' }, /port999 is not in the PortWatch ports table/],
     'portwatch id of another country': [{ portwatch: 'port90' }, /port90 is a port of CHL, the asset is in PER/],
@@ -315,6 +321,22 @@ for (const [name, [edit, re]] of Object.entries(breaks)) {
   });
   assert.equal(twice.errors.length, 1, twice.all);
   assert.match(twice.errors[0], /port-two: "portwatch" port89 is also the id of port-test/);
+  // `engine`: other codes of the trade engine for the same place, on a port only; a code names one asset (never another asset's locode or engine code),
+  // whichever of the two assets comes first in the file
+  const withEngine = await run((fs) => (fs[0] = feat(port({ engine: ['PEHNV', 'PEHNW'] }), [-72.1, -17.0])));
+  assert.deepEqual(withEngine.errors, [], withEngine.all);
+  const other = (extra) => feat(port({ id: 'port-two', name: 'Port two', locode: 'PECLL', portwatch: 'port89', ...extra }), [-72.2, -17.0]);
+  const sharing = {
+    'engine code that is another asset\'s locode': [(fs) => { fs[0] = feat(port({ engine: ['PECLL'] }), [-72.1, -17.0]); fs.push(other()); }, /port-test: "engine" code PECLL is the "locode" of port-two: a code names one asset/],
+    'engine code that is another asset\'s locode, the other first': [(fs) => { fs[0] = other(); fs.push(feat(port({ id: 'port-three', name: 'Port three', portwatch: 'port90', c: 'CHL', locode: 'CLANF', engine: ['PECLL'] }), [-70.4, -23.6])); }, /port-three: "engine" code PECLL is the "locode" of port-two/],
+    'engine code that is another asset\'s engine code': [(fs) => { fs[0] = feat(port({ engine: ['PEHNV'] }), [-72.1, -17.0]); fs.push(other({ engine: ['PEHNV'] })); }, /port-two: "engine" code PEHNV is also an engine code of port-test: a code names one asset/],
+  };
+  for (const [name, [mutate, re]] of Object.entries(sharing)) {
+    const r = await run(mutate);
+    assert.ok(r.errors.some((e) => re.test(e)), `${name}: expected an error matching ${re}, got ${JSON.stringify(r.errors)}`);
+  }
+  const mineWithEngine = await run((fs) => (fs[0] = feat({ ...mine(), engine: ['PEHNV'] })));
+  assert.ok(mineWithEngine.errors.some((e) => /"engine" belongs to a port/.test(e)), mineWithEngine.all);
   const noTable = await run((fs) => (fs[0] = feat(port({ portwatch: 'port999' }), [-72.1, -17.0])), false, true, { portwatchPorts: path.join(os.tmpdir(), 'no-such-table.csv') });
   assert.deepEqual(noTable.errors, [], noTable.all);
   assert.ok(noTable.warnings.some((w) => /PortWatch ports table .* not available/.test(w)), noTable.all);

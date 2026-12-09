@@ -1,12 +1,13 @@
 /** Chokepoint: PortWatch traffic chart, published flows, cargo on mapped lanes, events. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Chokepoint, ChokepointLanes, Fig, FreightEvent, PortwatchSeries } from '../../types';
+import type { Chokepoint, ChokepointLanes, Fig, FreightEvent, PassageNotices, PortwatchSeries } from '../../types';
 import { commodityMeta, countryName, load } from '../../lib/data';
 import { fig as fmtFig, fmt as fmtNum, pctText } from '../../lib/format';
-import { ESTIMATE_DEFINITION, GROUP_LABEL, chokepointName, loadChokepoints, loadEvents, loadLaneFile, loadPortwatch, SHARE_LABEL } from '../../lib/freight';
+import { ESTIMATE_DEFINITION, GROUP_LABEL, chokepointName, loadChokepoints, loadEvents, loadLaneFile, loadPassageNotices, loadPortwatch, SHARE_LABEL } from '../../lib/freight';
 import { getMap, isTabletLayout, viewPadding } from '../../map/controller';
 import { centerForPadding, passagePadding } from '../../map/camera';
 import { select } from '../../lib/store';
+import { pageDateText } from '../../lib/provenance';
 import { Section, SourceLine, SourcesLine, PagesLine, Kpi, Skeleton, Placeholder, AlertBanners, FoldNote, WayBack } from '../ui';
 import { TimeChart, DAY, parseDate, parseEnd } from '../charts/TimeChart';
 import type { TimeMarker } from '../charts/TimeChart';
@@ -315,6 +316,8 @@ export default function ChokepointView({ id }: { id: string }) {
   const seriesId = cp ? (cp.seriesFrom ?? (cp.portwatch ? cp.id : null)) : null;
   const pw = useLoaded<PortwatchSeries>(() => (seriesId ? loadPortwatch(seriesId) : Promise.resolve(null)), [seriesId]);
   const lanes = useLoaded<ChokepointLanes>(() => loadChokepointLanes(id), [id]);
+  // fetched when a passage page opens, never at the start (the first view's list does not hold it); a file that cannot be read is no notices
+  const notices = useLoaded<PassageNotices>(() => loadPassageNotices().catch(() => null), []);
   const [mode, setMode] = useState<'count' | 'vol'>('count');
   // the chart's visible window survives the vessels / Mt toggle; a new chokepoint starts from the default again
   const win = useRef<{ min: number; max: number } | null>(null);
@@ -519,6 +522,18 @@ export default function ChokepointView({ id }: { id: string }) {
                   </div>
                 )}
                 {p.rows.map((s, i) => <FlowRow key={i} k={s.k} f={s.f} before={pi === 0 ? earlier(s.k, s.f) : undefined} />)}
+              </div>
+            ))}
+          </Section>
+        )}
+        {/* dated sentences about a page of an authority, each with the page's address and date: nothing is drawn while the file loads or when the passage has none */}
+        {notices?.[cp.id] && notices[cp.id].length > 0 && (
+          <Section title="Official notices">
+            {notices[cp.id].map((n, i) => (
+              <div class="psg-notice" key={i} style={{ marginBottom: i < notices[cp.id].length - 1 ? '10px' : 0 }}>
+                <div class="small num" style={{ color: 'var(--ink-1)' }}>{pageDateText(n.page)}</div>
+                <p class="prose" style={{ margin: '2px 0 0' }}>{n.text}</p>
+                <PagesLine pages={[n.page]} />
               </div>
             ))}
           </Section>

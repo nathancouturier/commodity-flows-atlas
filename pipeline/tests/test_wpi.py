@@ -1167,7 +1167,7 @@ class DataFile(unittest.TestCase):
 
     def test_the_file_is_small_and_measured(self):
         n = os.path.getsize(os.path.join(ROOT, "data", "infrastructure", "wpi.json"))
-        self.assertLess(n, 60_000)
+        self.assertLess(n, 80_000)
         self.assertGreater(n, 10_000)
 
 

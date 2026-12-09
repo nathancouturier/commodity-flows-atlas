@@ -272,7 +272,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "p",
-    "assets": "m",
+    "assets": "p",
     "companies": "m"
    }
   },
@@ -454,7 +454,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "p",
-    "assets": "m",
+    "assets": "p",
     "companies": "m"
    }
   },
@@ -584,7 +584,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "p",
-    "assets": "m",
+    "assets": "p",
     "companies": "m",
     "balance": "p",
     "pace": "m"
@@ -856,7 +856,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "p",
-    "assets": "m",
+    "assets": "p",
     "companies": "m",
     "balance": "na:balance-fertiliser",
     "pace": "m"
@@ -894,7 +894,6 @@
   "ferrous-scrap": [
    "production",
    "consumption",
-   "assets",
    "companies"
   ],
   "soymeal": [
@@ -916,7 +915,6 @@
   "sulphur": [
    "reserves",
    "consumption",
-   "assets",
    "companies",
    "pace"
   ],
@@ -935,7 +933,6 @@
    "pace"
   ],
   "barley": [
-   "assets",
    "companies",
    "pace"
   ],
@@ -950,7 +947,6 @@
   ],
   "chromium": [
    "consumption",
-   "assets",
    "companies"
   ],
   "pulses": [

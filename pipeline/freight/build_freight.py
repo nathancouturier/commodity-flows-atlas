@@ -39,6 +39,7 @@ import build_port_index as BPI  # noqa: E402
 import routing as RT  # noqa: E402
 import routing_edition as RE  # noqa: E402
 import read_eia_security as ES  # noqa: E402
+import build_passage_notices as PN  # noqa: E402
 import vessel_rules as VR  # noqa: E402
 import route_countries as RC  # noqa: E402
 import generated_routes as GR  # noqa: E402
@@ -1195,6 +1196,8 @@ def main():
     # traffic figures always come from the tracked series files, with or without raw/ on this machine
     BW.apply_headlines(chk, os.path.join(OUT, "portwatch"))
     json.dump(chk, open(os.path.join(OUT, "chokepoints.json"), "w"), indent=0)
+    # the official notices of the passage pages, checked against the catalogue just written and the registry
+    print("passage notices: " + str(sum(len(v) for v in PN.build().values())) + " records written to data/freight/passage-notices.json")
 
     # K9 (passages against PortWatch, thresholds of the parallel rule, EIA beside the atlas): a report in
     # trade_checks.json for QA.md, never a failure of the build
