@@ -171,3 +171,37 @@ test('after the monthly step has run, each customs source has a row that names i
     assert.equal((await row(key, failed(2, { alert_after: 2 }))).health, 'failing', key);
   }
 });
+
+// ---- the weekly export inspections (usda-fgis): a daily kind read every week, whose data end on the latest Thursday of the files
+const FGIS = 'usda-fgis';
+// the two ages of the staleness check (pipeline/common/staleness.py), read from the file so that no number is typed twice
+const staleness = fs.readFileSync(path.join(here, '../../pipeline/common/staleness.py'), 'utf8');
+const ageOf = (name) => Number(new RegExp(`^${name} = (\\d+)`, 'm').exec(staleness)[1]);
+const [DAY_LAG, WEEKLY] = [ageOf('DAY_LAG'), ageOf('WEEKLY')];
+const daysBack = (n) => new Date(NOW - n * 86400e3).toISOString();
+const dayBack = (n) => daysBack(n).slice(0, 10);
+
+test('the weekly export inspections have no row before the step has first run, and a row that names the source once it has', async () => {
+  assert.equal(await row(FGIS, null), undefined);
+  const good = { consecutive_failures: 0, last_success: daysBack(1), data_to: dayBack(DAY_LAG - 1), state: {} };
+  const r = await row(FGIS, good);
+  assert.deepEqual([r.sources, r.dataTo, r.retrying], [[FGIS], fmtDate(good.data_to), false]);
+  assert.equal(r.health, 'ok', r.why);
+});
+
+test('the weekly export inspections are judged by their latest Thursday against the age of a daily source, and by the age of their last check', async () => {
+  const good = { consecutive_failures: 0, last_success: daysBack(1), data_to: dayBack(1), state: {} };
+  assert.equal((await row(FGIS, good)).health, 'ok');
+  assert.equal((await row(FGIS, { ...good, data_to: dayBack(DAY_LAG + 1) })).health, 'stale', 'data older than the lag of a daily source');
+  assert.equal((await row(FGIS, { ...good, last_success: daysBack(WEEKLY + 1) })).health, 'stale', 'no successful check for longer than a weekly source may wait');
+});
+
+test('a failing weekly export inspection step is retrying until its alert threshold, and failing at it, like the other weekly sources', async () => {
+  const threshold = failed(0).alert_after;
+  for (let n = 1; n < threshold; n++) assert.equal((await row(FGIS, failed(n))).health, 'retrying', `${n} failure(s)`);
+  assert.equal((await row(FGIS, failed(threshold))).health, 'failing');
+  // a failed run after a good one leaves the row judged by the last good one, retrying
+  const after = { consecutive_failures: 1, alert_after: threshold, last_success: daysBack(1), data_to: dayBack(1), state: {} };
+  const r = await row(FGIS, after);
+  assert.deepEqual([r.health, r.retrying], ['ok', true]);
+});

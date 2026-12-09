@@ -221,7 +221,8 @@
     "bls",
     "dallasfed",
     "nyfed",
-    "ecb-fx"
+    "ecb-fx",
+    "usda-fgis"
    ]
   },
   {

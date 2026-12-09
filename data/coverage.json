@@ -62,6 +62,14 @@
    "families": [
     "softs"
    ]
+  },
+  {
+   "id": "pace",
+   "label": "Pace",
+   "text": "A weekly series of this year's export inspections, with the previous years' to compare.",
+   "families": [
+    "softs"
+   ]
   }
  ],
  "reasons": {
@@ -546,7 +554,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "p"
    }
   },
   {
@@ -561,7 +570,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "p"
    }
   },
   {
@@ -576,7 +586,8 @@
     "price": "p",
     "assets": "m",
     "companies": "m",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -591,7 +602,8 @@
     "price": "p",
     "assets": "m",
     "companies": "m",
-    "balance": "p"
+    "balance": "p",
+    "pace": "p"
    }
   },
   {
@@ -606,7 +618,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "p"
    }
   },
   {
@@ -621,7 +634,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -636,7 +650,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -651,7 +666,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -666,7 +682,8 @@
     "price": "m",
     "assets": "m",
     "companies": "m",
-    "balance": "m"
+    "balance": "m",
+    "pace": "m"
    }
   },
   {
@@ -681,7 +698,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -696,7 +714,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -711,7 +730,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "m"
+    "balance": "m",
+    "pace": "m"
    }
   },
   {
@@ -726,7 +746,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -741,7 +762,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -756,7 +778,8 @@
     "price": "p",
     "assets": "m",
     "companies": "m",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -771,7 +794,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "p"
+    "balance": "p",
+    "pace": "m"
    }
   },
   {
@@ -786,7 +810,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "na:balance-fertiliser"
+    "balance": "na:balance-fertiliser",
+    "pace": "m"
    }
   },
   {
@@ -801,7 +826,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "na:balance-fertiliser"
+    "balance": "na:balance-fertiliser",
+    "pace": "m"
    }
   },
   {
@@ -816,7 +842,8 @@
     "price": "p",
     "assets": "p",
     "companies": "p",
-    "balance": "na:balance-fertiliser"
+    "balance": "na:balance-fertiliser",
+    "pace": "m"
    }
   },
   {
@@ -831,7 +858,8 @@
     "price": "p",
     "assets": "m",
     "companies": "m",
-    "balance": "na:balance-fertiliser"
+    "balance": "na:balance-fertiliser",
+    "pace": "m"
    }
   },
   {
@@ -846,7 +874,8 @@
     "price": "m",
     "assets": "m",
     "companies": "m",
-    "balance": "na:balance-fertiliser"
+    "balance": "na:balance-fertiliser",
+    "pace": "m"
    }
   }
  ],
@@ -868,36 +897,56 @@
    "assets",
    "companies"
   ],
+  "soymeal": [
+   "pace"
+  ],
+  "sugar": [
+   "pace"
+  ],
   "nickel": [
    "consumption"
   ],
+  "rice": [
+   "pace"
+  ],
   "urea": [
-   "consumption"
+   "consumption",
+   "pace"
   ],
   "sulphur": [
    "reserves",
    "consumption",
    "assets",
-   "companies"
+   "companies",
+   "pace"
   ],
   "manganese": [
    "consumption"
   ],
   "potash": [
-   "consumption"
+   "consumption",
+   "pace"
+  ],
+  "palm-oil": [
+   "pace"
   ],
   "phosphate": [
-   "consumption"
+   "consumption",
+   "pace"
   ],
   "barley": [
    "assets",
-   "companies"
+   "companies",
+   "pace"
   ],
   "met-coal": [
    "reserves"
   ],
   "aluminium": [
    "routes"
+  ],
+  "rapeseed": [
+   "pace"
   ],
   "chromium": [
    "consumption",
@@ -910,14 +959,19 @@
    "price",
    "assets",
    "companies",
-   "balance"
+   "balance",
+   "pace"
   ],
   "npk": [
    "production",
    "consumption",
    "price",
    "assets",
-   "companies"
+   "companies",
+   "pace"
+  ],
+  "soyoil": [
+   "pace"
   ],
   "pig-iron": [
    "consumption",
@@ -933,6 +987,12 @@
    "consumption",
    "routes"
   ],
+  "cotton": [
+   "pace"
+  ],
+  "coffee": [
+   "pace"
+  ],
   "ferro-alloys": [
    "consumption",
    "assets",
@@ -940,7 +1000,8 @@
   ],
   "cocoa": [
    "consumption",
-   "balance"
+   "balance",
+   "pace"
   ],
   "lead": [
    "consumption",
@@ -948,7 +1009,8 @@
   ],
   "sunflower": [
    "assets",
-   "companies"
+   "companies",
+   "pace"
   ],
   "cobalt": [
    "consumption",

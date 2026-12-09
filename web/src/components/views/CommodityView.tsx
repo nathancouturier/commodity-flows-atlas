@@ -24,6 +24,7 @@ import { PriceFigure } from '../PriceFigure';
 import { EnergyMonthly } from '../EnergyMonthly';
 import { CoalBlocks } from '../CoalBlocks';
 import { ProductBalance } from '../ProductBalance';
+import { PaceBlock } from '../PaceBlock';
 import { CommodityMonthly } from '../MonthlyTrade';
 import AgriBlocks from '../AgriBlocks';
 import { reportMonth } from '../CropBalance';
@@ -611,6 +612,7 @@ export default function CommodityView({ id }: { id: string }) {
             <CommodityMonthly id={id} color={color} />
             {/* the secondary blocks, folded to their title: the commodity's family first */}
             <ProductBalance id={id} />
+            <PaceBlock id={id} />
             <EnergyMonthly id={id} />
             <CoalBlocks id={id} />
             <AgriBlocks d={d} color={color} part="balance" />

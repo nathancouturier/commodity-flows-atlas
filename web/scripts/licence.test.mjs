@@ -176,6 +176,29 @@ for (const id of ['eia-intl', 'eia-ng', 'eia-chokepoints']) {
   assert.ok(e && licenceAllows(e.licence) && !/Refinitiv/.test(`${e.name} ${e.use}`), `${id} stays an EIA statistic with a permission`);
 }
 
+// The FGIS's yearly files of export grain inspections: the listing page states no terms and the AMS privacy page's sentence names the AMS web site, which the
+// registry reads as covering this publication without any page confirming it. The text says "terms to be confirmed", the quotation is typed here once and
+// compared with the registry text, and no file of these figures is offered.
+const fgis = registry.find((s) => s.id === 'usda-fgis');
+assert.ok(fgis, 'usda-fgis is in the registry');
+assert.ok(!allowed.has('usda-fgis') && refused.includes('usda-fgis'), 'usda-fgis: no permission, so no file');
+assert.equal(licenceAllows(fgis.licence), false);
+assert.ok(fgis.licence.trimEnd().endsWith('(terms to be confirmed)'), 'usda-fgis: the text ends with "(terms to be confirmed)"');
+assert.equal(licenceShort(fgis.licence).startsWith('Not settled') || !/^Public domain/.test(licenceShort(fgis.licence)), true, 'usda-fgis: never shortened to a permission');
+for (const q of [
+  'https://fgisonline.ams.usda.gov/ExportGrainReport/',
+  'states no terms of use',
+  '"Information presented on the AMS web site is considered public information and may be distributed or copied. Use of appropriate byline/photo/image credits is requested."',
+  'https://www.ams.usda.gov/about-ams/privacy',
+  'The sentence names the AMS web site',
+  'no page read confirms that reading',
+  'it offers no download of them',
+  '"Source: USDA Agricultural Marketing Service, Federal Grain Inspection Service, Export Grain Inspection reports"',
+]) assert.ok(fgis.licence.includes(q), `usda-fgis: the registry text carries ${q.slice(0, 60)}`);
+assert.ok(!/CC BY|CC0|Etalab|ODbL/i.test(fgis.licence), 'usda-fgis: the text names none of the licences of the rule');
+assert.ok(!/decided|accepted/i.test(fgis.licence), 'usda-fgis: nobody decided anything, a page was read');
+assert.equal(registry.find((s) => s.id === 'usda-psd')?.licence === fgis.licence, false, 'usda-fgis: its own text, not the PSD one');
+
 // The USGS's two entries quote the USGS's own page: its address, the day it was read and its sentence on its own data, each typed here once and compared
 // with the registry text; the sentence is claimed for no other source.
 const usgsPage = 'https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits';

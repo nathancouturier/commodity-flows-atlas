@@ -823,7 +823,7 @@ test('the table behind an annual chart is a plain table in a clipped wrapper: no
   assert.doesNotMatch(t, /class="num"|class=\{/);
 });
 
-test('only the annual history and the two monthly charts ask for a table: HistoryChart passes it with its notes, the monthly charts with theirs, no other chart does', () => {
+test('only the annual history, the two monthly charts and the inspections chart ask for a table: HistoryChart passes it with its notes, the monthly charts and the inspections chart with theirs, no other chart does', () => {
   let seen = 0;
   let asking = [];
   for (const [file, text] of ALL) {
@@ -834,7 +834,11 @@ test('only the annual history and the two monthly charts ask for a table: Histor
   }
   assert.ok(seen >= 4, 'the callers of the chart were not found');
   // the monthly blocks ask for the table of their points too: one chart of one reporter, one of two
-  assert.deepEqual(asking, ['components/MonthlyTrade.tsx', 'components/MonthlyTrade.tsx', 'components/views/shared.tsx']);
+  assert.deepEqual(asking, ['components/MonthlyTrade.tsx', 'components/MonthlyTrade.tsx', 'components/PaceBlock.tsx', 'components/views/shared.tsx']);
+  // the inspections chart writes its week number in the Note column of every point, because the earlier years are drawn under this year's dates
+  const pace = elements(src('components/PaceBlock.tsx'), 'TimeChart');
+  assert.equal(pace.length, 1);
+  assert.match(pace[0].tag, /\stable\s+notes=\{notes\}/);
   const shared = src('components/views/shared.tsx');
   const at = shared.indexOf('export function HistoryChart(');
   assert.ok(at > 0);

@@ -1,0 +1,116 @@
+/* "US export inspections" (PaceBlock.tsx): the chart, the table of the latest week, the line of calibration, the months strip */
+.pace-head {
+  font-size: var(--fs-xs);
+  text-transform: none;
+}
+.pace-wait {
+  margin: 0 0 8px;
+  font-size: var(--fs-sm);
+  color: var(--ink-1);
+}
+.pace-tab {
+  width: 100%;
+  margin: 8px 0 0;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  table-layout: fixed;
+}
+.pace-tab th,
+.pace-tab td {
+  padding: 4px 2px;
+  border-top: 1px solid var(--hairline);
+  font-weight: 400;
+  color: var(--ink-1);
+}
+.pace-tab thead th,
+.pace-tab thead td {
+  border-top: 0;
+  padding-top: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+  text-align: right;
+  white-space: nowrap;
+}
+.pace-tab tbody th {
+  text-align: left;
+  width: auto;
+  line-height: 1.25;
+  color: var(--ink-1);
+}
+.pace-tab th:not(:first-child),
+.pace-tab td:not(:first-child) {
+  width: 58px;
+}
+.pace-tab td.num {
+  text-align: right;
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-0);
+}
+.pace-nofig {
+  margin: 4px 0 0;
+}
+.pace-cal {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--ink-1);
+}
+.pace-note {
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+.pace-months {
+  margin: 12px 0 6px;
+}
+.pace-months-t {
+  margin: 0 0 6px;
+  font-size: var(--fs-sm);
+  color: var(--ink-0);
+}
+.pace-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  align-items: end;
+}
+.pace-bar {
+  display: grid;
+  grid-template-rows: auto 56px auto;
+  justify-items: center;
+  row-gap: 2px;
+  min-width: 0;
+}
+.pace-bar-v {
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: var(--fs-xs);
+  color: var(--ink-1);
+}
+.pace-bar-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.pace-bar-fill {
+  display: block;
+  width: 70%;
+  min-height: 1px;
+  background: var(--positive-line);
+  border-top: 2px solid var(--softs);
+  border-radius: 2px 2px 0 0;
+}
+.pace-bar-m {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+@media (max-width: 420px) {
+  .pace-tab th:not(:first-child),
+  .pace-tab td:not(:first-child) {
+    width: 52px;
+  }
+}
