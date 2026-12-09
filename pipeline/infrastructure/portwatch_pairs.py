@@ -24,6 +24,9 @@ asset's position was copied from that row is by construction the same place.
 
 Not paired: "no row" when the table has no `port` row of the asset's country within 15 km; "rule gives none" when it has a
 row but neither R1 nor R2 pairs it, or the row is claimed twice.
+
+A port that lane_ports.py added (see `is_lane_port`) is never paired: it is placed by a PortWatch row and carries no `portwatch` id on purpose, because the
+weekly port-traffic job reads every port that has one. The rule leaves it out, so that --apply never gives it an id.
 """
 import argparse
 import csv
@@ -42,6 +45,13 @@ PORTS = os.path.join(ROOT, "data", "infrastructure", "ports.geojson")
 TABLE = os.path.join(ROOT, "pipeline", "cache", "portwatch_ports.csv")
 MAX_KM = 15.0
 STOP_WORDS = r"\b(port|of|de|terminal|harbor|oil|marine|international)\b"
+# The last sentence of the note that lane_ports.py writes in the ports it adds; with `s` "portwatch-ports" and no `portwatch` id it marks such a port.
+LANE_NOTE_TAIL = "Commodities: the lane pages of the atlas that name this port."
+
+
+def is_lane_port(props):
+    """A port that lane_ports.py added: placed by PortWatch alone, with no PortWatch id on purpose."""
+    return props.get("s") == "portwatch-ports" and "portwatch" not in props and str(props.get("note", "")).endswith(LANE_NOTE_TAIL)
 
 
 def km_between(lat1, lon1, lat2, lon2):
@@ -102,7 +112,7 @@ def pair_all(assets, table):
     results = []
     for a in assets:
         p = a["properties"]
-        r = rule(a, table)
+        r = None if is_lane_port(p) else rule(a, table)
         results.append({"id": p["id"], "name": p["name"], "have": p.get("portwatch"), "rule": r["rule"] if r else None,
                         "row": r["row"] if r else None, "km": r["km"] if r else None,
                         "gives": r["row"]["portid"] if r else None, "outcome": None, "why": ""})
@@ -122,7 +132,10 @@ def pair_all(assets, table):
             x["why"] = "%s is also claimed by %s" % (x["gives"], ", ".join(i for i in claims[x["gives"]] if i != x["id"]))
         else:
             near = [t for t in candidates(by_id[x["id"]], table) if t[0] <= MAX_KM]
-            if near:
+            if is_lane_port(by_id[x["id"]]["properties"]):
+                x["outcome"] = "unpaired"
+                x["why"] = "added by lane_ports.py, which gives no PortWatch id on purpose (the weekly job reads every port that has one)"
+            elif near:
                 x["outcome"] = "unpaired"
                 x["why"] = "nearest row %s %s at %.1f km: neither LOCODE nor name pairs it" % (near[0][1]["portid"], near[0][1]["name"], near[0][0])
             else:

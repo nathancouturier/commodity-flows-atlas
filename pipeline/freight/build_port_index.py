@@ -38,7 +38,7 @@ LANES_PER_PORT = 5  # the largest lane pages that use a port, listed on its asse
 
 
 def port_assets(path=INFRA_PORTS):
-    """{trade-engine code: "port:<id>"} of the port assets that carry a ``locode``."""
+    """{trade-engine code: "port:<id>"} of the port assets that carry a ``locode``, then of the codes of their ``engine`` arrays."""
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as fh:
@@ -48,6 +48,11 @@ def port_assets(path=INFRA_PORTS):
         p = f["properties"]
         if p.get("locode"):
             out.setdefault(p["locode"], f"port:{p['id']}")
+    # the other codes of the trade engine that name a place (`engine`), after every `locode`: an alias never takes a code that is some asset's locode
+    for f in feats:
+        p = f["properties"]
+        for code in p.get("engine") or []:
+            out.setdefault(code, f"port:{p['id']}")
     return out
 
 

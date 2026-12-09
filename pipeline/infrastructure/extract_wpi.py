@@ -140,6 +140,10 @@ REVIEW = {
     "los-angeles-long-beach": {"action": "hold", "why": "the file has one row for each of the two harbours, Los Angeles and Long Beach, with different channel "
                                                         "depths; a single entry would show the figures of one of them for a port that counts both"},
     "rosario-up-river": {"action": "hold", "why": "the atlas port is the up-river hub of several terminals (its note) and the row is the port of the city of Rosario"},
+    "aqaba": {"action": "hold", "why": "the row is found by its alternate name Aqaba only (its main name is Al Aqabah, its code is not the atlas port's), and it lies farther "
+                                        "from the atlas point, the position of the IMF PortWatch table, than a match by name alone is kept for a port that the lanes name"},
+    "laem-chabang": {"action": "hold", "why": "the row gives an LNG terminal depth of 399, which no berth has (no other depth of a published entry reaches 100), so the entry is not "
+                                              "shown rather than printed with that figure; its other depths are not read in its place"},
 }
 
 

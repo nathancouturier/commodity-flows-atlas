@@ -699,7 +699,7 @@ class TheLicenceTextsOfTheCanalPages(unittest.TestCase):
             row = next(line for line in f if line.startswith("| Panama Canal Authority, Suez Canal Authority"))
         self.assertIn(SOURCES["pca-stats"]["url"], row)
         self.assertIn("the vessel pages and the Panama Canal page cite one figure of its news release", row)
-        self.assertIn("the Panama Canal page cites the transits of fiscal year 2025", row)
+        self.assertIn("the Panama Canal page cites the transits of fiscal year 2026 and its tonnage", row)
 
     def test_no_statement_and_no_registry_text_copies_a_run_of_six_words_of_the_authoritys_release_when_the_page_is_on_the_machine(self):
         """The registry says that the atlas "copies no text of" the Panama Canal Authority's news release of 14 June 2021 and cites one figure of it (the

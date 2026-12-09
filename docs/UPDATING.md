@@ -458,6 +458,57 @@ them). A statement that a page no longer holds is removed, never kept for the lo
 the test only on a machine that holds the saved pages (GitHub's machines do not: the test skips it there), so the January reading is also the check that the
 quotations are on the pages.
 
+### Official notices of the passage pages (by hand)
+
+The block "Official notices" of the Panama Canal and Suez Canal pages is `pipeline/freight/passage_notices.json`, read by hand with the other pages of the
+authorities, each autumn after the Panama Canal Authority's fiscal-year results (the fiscal year ends on 30 September) and whenever one of the pages below changes.
+For each record: open the page, check that the sentence of the atlas is what the page says on the date the page carries (keep a copy of the page in a folder named by SAVED_PAGES, and put its few relied-on sentences in `pipeline/tests/fixtures/passage_notices_quotations.json`: `url`, `saved`, `read`, `published` and the
+`quotes`; the test compares them only on a machine where SAVED_PAGES names the folder that holds the copies: `SAVED_PAGES=<folder> .venv/bin/python -I -m unittest discover -s pipeline/tests -p test_passage_notices.py`), move the date (`published` or `updated`, or `read` as `YYYY-MM` for a page that carries none), keep the list newest first, and run
+
+    .venv/bin/python -I pipeline/freight/build_passage_notices.py
+
+(`build_freight.py` runs it too). Rules: at most six records per passage; the text says what the page said, never that it is so today (the words current, currently, now,
+latest and until further notice are refused); a record of kind `link` holds no digit; a text shares no run of more than five words with the page; the address has a
+host that the registry entry (`pca-stats`, `pca-notices`, `sca-notices`) names in its address or its licence text. When a new fiscal year is out, the new statistics
+record goes first, the figure of `trafficRef` of Panama in `pipeline/freight/chokepoints.json` moves with it (same year, same page), and the tonnage stays in the
+Authority's own unit. Before adding a page, read its terms and its robots file (a refusal of a host stops that host: no other route); the Gatun Lake indicators page asks
+for written consent, so only a link to it is printed. The Authority's robots file asks for ten seconds between requests: read its pages one at a time, ten seconds apart, and stop at the first 403 or 429 of a host (the Suez Canal
+Authority's server answered 403 to the circulars page and to its robots file on 8 December 2026, so its block holds links only; when a later sitting can read the page,
+a dated sentence of the atlas may be added). Nothing is scheduled for these pages: the notices are few, a notice is the atlas's own sentence about a page and a person checks
+it against the page, and the Authority's pages change without a fixed date.
+
+A new fiscal year (or a new advisory) changes values that are typed by hand in several files. These texts are typed by hand and read whole at each update: read each
+one again against the page, never search and replace a figure alone. The places, and what each holds:
+
+- `pipeline/freight/passage_notices.json`: the records (the sentences with their figures, kinds, dates and addresses).
+- `pipeline/tests/fixtures/passage_notices_quotations.json`: the relied-on sentences of each page, with the address, the day read and the date the page carries.
+- `pipeline/freight/chokepoints.json`: the `trafficRef` of Panama (the transits of the fiscal year, `y` "FY2026", the note with the year before and the tonnage).
+- `data/sources.json` and `pipeline/freight/sources_chokepoints.json` (the same objects, byte for byte): the entries `pca-stats` (name, address of the release, the
+  licence text with the release addresses and the days read), `pca-notices` and `sca-notices` (licence texts with the addresses of the pages and the days read).
+- `NOTICE.md`: the row "Panama Canal Authority, Suez Canal Authority, port authorities" (it names the fiscal year of the results) and the paragraph under "Canal
+  authorities (toll tariffs)" (the release addresses, the days read, the refusal of the Suez Canal Authority's server).
+- `METHODOLOGY.md` section 24, "Official notices" and the list "Looked at and not used": the transits, the tonnage and the draft figures with their dates, the
+  fiscal year, and the pages read with their days.
+- The tests that type the year, an address or a figure: `web/scripts/licence.test.mjs` (the address of the release in `pca-stats`, the Terms of Use day, the
+  wording of the three entries), `pipeline/tests/test_passage_notices.py` (the release address used as the key into the fixture, the draft test with its
+  date and its figure, the registry sample), `web/scripts/passage-notices.test.mjs` (the order of the kinds of the Panama records and `trafficRef.y` "FY2026") and
+  `pipeline/tests/test_vessel_classes.py` (the assertion that the `NOTICE.md` row says "fiscal year 2026 and its tonnage").
+
+Three files are written by a builder and never edited by hand: `data/freight/passage-notices.json` (by `build_passage_notices.py`, which `build_freight.py` also runs),
+`data/freight/chokepoints.json` (by `build_freight.py`, which copies the `trafficRef` of `pipeline/freight/chokepoints.json`) and `DATA_SOURCES.md` (by `sources_table.py`).
+After the hand-typed files are changed, run from the repository root:
+
+    .venv/bin/python -I pipeline/freight/build_passage_notices.py
+    .venv/bin/python -I pipeline/freight/build_freight.py
+    .venv/bin/python -I pipeline/common/sources_table.py
+    .venv/bin/python -I pipeline/common/sources_table.py --check
+    .venv/bin/python -I pipeline/common/notice_lists.py --check
+    node web/scripts/validate-freight.mjs data
+    .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_passage_notices.py"
+    node --test web/scripts/passage-notices.test.mjs web/scripts/licence.test.mjs
+
+(`build_freight.py` also takes about a minute; the second run must change nothing.)
+
 ### Company filings on sec.gov (by hand, after the annual reports)
 
 The company lists (`pipeline/companies/`) are written by hand; no job reads them. An annual report filed with the SEC
@@ -631,6 +682,46 @@ no job, no staleness entry, no request. The files are a release step; the checks
    The cache files, `usa-load.json` and the year of each group are written by the programs; no text types them.
 6. **Check.** `node web/scripts/validate-data.mjs`, `node web/scripts/validate-freight.mjs`, `node web/scripts/licence.test.mjs`, `node web/scripts/validate-freight.test.mjs`, and
    `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_us_districts.py"` and the same with `test_port_split.py`.
+
+### Ports of the lanes (by hand, when the lanes change)
+
+The ports that the lanes name and the atlas has no page for are added by `pipeline/infrastructure/lane_ports.py`; the rule, the threshold of `THRESHOLD_KT` and the
+reviewed table `pipeline/infrastructure/lane_ports_review.json` are in METHODOLOGY.md, section 11 ("Ports of the lanes"). The scheduled annual job reads the result: its `build-freight` step (run when the customs archive changed or when its last run failed) runs
+`build_freight.py`, which reads `data/infrastructure/ports.geojson`, rewrites `data/freight/ports.json` and sets the `assets` of the route ends in `data/freight/routes.json`, and its
+`build-coverage` step rewrites `data/coverage.json`. None of the commands below downloads or asks anything; steps 5 and 6 are what the annual job runs in its `build-freight` and `build-coverage` steps, and step 4 runs inside `build_freight.py`, so the job redoes them at its next run; the other steps are not part of any scheduled job. Run them after a lane run (`build_lanes.py`) and at a release, from the repository root, in this order:
+
+1. `.venv/bin/python -I pipeline/infrastructure/lane_ports.py --report`. It prints the threshold, the number of ports by class (rule, pair, alias, held,
+   undecided), each R2 and each pair with both names and the distance, the coverage of the pair-end tonnage and of the countries before and after, the review
+   entries whose code is no longer a port of the lanes, and the customs groups dropped from `k`. **The list of undecided ports is the release step**: read each one,
+   then add a line to the review file (a pair, an alias or a hold, each with a sentence and no figure in it) or leave it.
+2. `.venv/bin/python -I pipeline/infrastructure/lane_ports.py --apply`. It inserts the planned features at the end of `data/infrastructure/ports.geojson` and the
+   `engine` arrays, changes no other byte, refuses an id that exists and writes nothing when anything is wrong. Run it twice: the second run does nothing. Never run
+   `portwatch_pairs.py --apply` after it for these ports: a new port has no `portwatch` id on purpose, and `portwatch_pairs.py` leaves such a port out (`is_lane_port`).
+3. `.venv/bin/python -I pipeline/infrastructure/extract_wpi.py`, then `.venv/bin/python -I pipeline/infrastructure/wpi_limits.py`, so that the new ports are matched to the
+   World Port Index (the first needs `raw/nga/UpdatedPub150.csv` and, without it, says so and leaves the cache as it is; see the section below for the three files that
+   are committed together and for the counts that METHODOLOGY.md quotes and that `test_wpi.py` compares with the meta file).
+4. `.venv/bin/python -I pipeline/freight/build_port_index.py`, so that `data/freight/ports.json` gives each lane port its asset (an `engine` code names the asset it is on).
+5. `.venv/bin/python -I pipeline/freight/build_freight.py` (about a minute), so that `data/freight/routes.json` gives each route port that is now an asset its `assets` (the route page
+   opens the same links without it, because the port index is its fallback, but the file then differs from what the annual job writes). Run it only if the lane files are
+   current; otherwise leave it to the annual job and expect that difference in its commit (`data/freight` is one of the paths the job commits).
+6. `.venv/bin/python -I pipeline/commodities/build_coverage.py`, so that `data/coverage.json` matches the files: a new port page can turn a cell of the assets block of a
+   commodity page from missing to present, and `test_governance.py` compares the file with the builder's bytes. Then, when a cell turned to present,
+   `.venv/bin/python -I pipeline/commodities/build_coverage.py --raise-floor`: it adds the blocks present now to the hand-kept `pipeline/commodities/coverage_floor.json` and never
+   removes one (a second run changes nothing); the annual job does not run it. Commit the floor file with the coverage file: without it `test_coverage_pace.py` fails ("the floor holds what the matrix shows")
+   and the page is not protected against losing the block (see "Raising the floor" in the section "The coverage matrix").
+7. Check: `node web/scripts/validate-infra.mjs`, `node web/scripts/validate-data.mjs`, `node --test web/scripts/validate-infra.test.mjs`, and
+   `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_lane_ports.py"` and the same with `test_port_assets.py`, `test_port_index.py`, `test_wpi.py`,
+   `test_portwatch_pairs.py`, `test_port_traffic_texts.py`, `test_governance.py` and `test_coverage_pace.py`.
+8. **What a run still makes a person write.** `data/infrastructure/ports.geojson` (by `lane_ports.py --apply`), `data/freight/ports.json` (by `build_port_index.py`, which `build_freight.py` also runs),
+   `data/freight/routes.json` (by `build_freight.py`), `data/coverage.json` (by `build_coverage.py`), `pipeline/commodities/coverage_floor.json` (raised by `build_coverage.py --raise-floor`; the section "The coverage matrix" says when it is lowered) and the three World Port Index files are written by builders and never by hand. Four texts type a value by hand and are read whole by a person:
+   - `METHODOLOGY.md`, section 5, the port-traffic bullet: its sentence "Of the N ports, M have an id ... Of the K without an id, J have a row near them ..." is compared with the files
+     by `test_port_traffic_texts.py`, but its clause "Of the J, H are the ports added for the lanes" is read by no test: H is the number of ports that `lane_ports.py --apply` added.
+   - `METHODOLOGY.md`, section 11, the World Port Index counts (the ports with an entry and how they were matched, the doubtful, the ports without a match, the ports whose maximum
+     vessel is held back): compared with the meta file by `test_wpi.py` (see the World Port Index section below, step 6).
+   - `METHODOLOGY.md`, section 11, the paragraph "Ports of the lanes": its counts (the ports added by the rule, by the review table, the aliases, the ports held back, the coverage of
+     the pair-end tonnage and of the countries, the ports that gained a World Port Index entry) are a record of the day that its text names, and no test reads them. Re-date them
+     from the new `--report` or leave them with their date; they are not recomputed by a later run.
+   - `NOTICE.md`, the World Port Index bullet: "for N ports" is typed and no test reads it; set it to `published` of `pipeline/cache/wpi_meta.json`.
 
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 

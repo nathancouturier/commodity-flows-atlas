@@ -81,6 +81,7 @@ function write(root, d) {
     if (d.monthlyIndex !== false) put('freight/lanes-monthly/index.json', d.monthlyIndex ?? { groups: Object.keys(d.monthlyDocs).sort(), to: Object.values(d.monthlyDocs).map((x) => x.to).sort().pop() });
   }
   if (d.split) put('freight/port-split/usa-load.json', d.split);
+  if (d.notices) put('freight/passage-notices.json', d.notices);
   if (d.assets) put('infrastructure/ports.geojson', { type: 'FeatureCollection', features: d.assets.map((id) => ({ properties: { id } })) });
 }
 
@@ -1019,6 +1020,44 @@ test('a split file that is not JSON is reported', () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+// ---- the official notices of the passage pages (freight/passage-notices.json): its shape; the order and the hosts are the builder's checks (pipeline/tests/test_passage_notices.py)
+const noticePage = (extra = {}) => ({ s: 'pca-stats', url: 'https://pancanal.com/en/some-release/', label: 'Panama Canal Authority, news release', published: '2026-10-21', ...extra });
+const withNotices = (mutate) => (d) => {
+  d.sources = [{ id: 'pca-stats' }, { id: 'pca-notices' }];
+  d.notices = {
+    panama: [
+      { kind: 'operations', text: 'The Authority announced a draft.', page: noticePage({ published: '2026-12-02' }) },
+      { kind: 'link', text: 'The page holds levels and asks for consent.', page: noticePage({ s: 'pca-notices', url: 'https://evtms-rpts.pancanal.com/eng/h2o/index.html', published: undefined, read: '2026-12' }) },
+    ],
+    suez: [{ kind: 'link', text: 'The page lists circulars.', page: noticePage({ s: 'pca-notices', url: 'https://example.org/circulars/', published: undefined, read: '2026-12' }) }],
+  };
+  mutate?.(d.notices, d);
+};
+const noticeRejects = (name, mutate, expected) => rejects(`notices: ${name}`, withNotices(mutate), expected);
+test('notices: a valid file passes', () => {
+  assert.deepEqual(run(withNotices()).errors, []);
+});
+test('notices: no file is no error', () => {
+  assert.deepEqual(run().errors, []);
+});
+noticeRejects('a key that is not a passage', (n) => (n.atlantis = n.suez), 'atlantis: not a passage of freight/chokepoints.json');
+noticeRejects('an empty list', (n) => (n.suez = []), 'suez: not a non-empty list of notices');
+noticeRejects('seven records', (n) => (n.panama = Array.from({ length: 7 }, () => n.panama[0])), 'panama: 7 notices, at most 6');
+noticeRejects('an unknown kind', (n) => (n.panama[0].kind = 'rumour'), 'panama[0]: kind "rumour" is not one of statistics, operations, listing, season, link');
+noticeRejects('a record with another key', (n) => (n.panama[0].date = '2026-12-02'), 'panama[0]: keys are date,kind,page,text');
+noticeRejects('a page with an unknown source id', (n) => (n.panama[0].page.s = 'pca-nonsense'), 'panama[0]: page source id "pca-nonsense" is not in sources.json');
+noticeRejects('a page with no date', (n) => delete n.panama[0].page.published, 'panama[0]: page has none of y, published, updated and read');
+noticeRejects('a page with two dates', (n) => (n.panama[0].page.read = '2026-12'), 'panama[0]: page has published and read');
+noticeRejects('a date that is not a day', (n) => (n.panama[0].page.published = '2026-02-30'), 'published "2026-02-30" is not an ISO date');
+noticeRejects('a page with no label', (n) => delete n.panama[0].page.label, 'panama[0]: page has no label');
+noticeRejects('a figure in the text of a link', (n) => (n.panama[1].text = 'The page holds 3 tables.'), 'panama[1]: the text of a link holds a digit');
+noticeRejects('the word "currently"', (n) => (n.panama[0].text = 'The draft is currently 49 feet.'), 'panama[0]: the text holds "currently"');
+noticeRejects('the words "until further notice"', (n) => (n.panama[0].text = 'A draft until further notice.'), 'the text holds "until further notice"');
+noticeRejects('the word "latest"', (n) => (n.panama[0].text = 'The latest draft.'), 'the text holds "latest"');
+test('notices: a figure in a text that is not a link passes', () => {
+  assert.deepEqual(run(withNotices((n) => (n.panama[0].text = 'The draft is 49 feet.'))).errors, []);
 });
 
 if (failed) {

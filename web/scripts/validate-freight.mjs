@@ -66,6 +66,8 @@
  *    discard the whole update): `o` USA, `side` load, per group a `kind` of the closed list, a `basis`, a year, a source and inputs that are registry ids, a month read,
  *    rows [place key, figure] sorted by size with the "*" row last and at most seven rows, every place key named in `places`, every destination three capital letters,
  *    and none of the keys that would carry a row, a value in dollars or a container weight of the Census Bureau's file;
+ *  - the official notices of the passage pages (freight/passage-notices.json, written by pipeline/freight/build_passage_notices.py), when the file exists: keys are passages of the
+ *    catalogue, at most six per passage, a kind of the five, no word that reads as a present state, no digit in the text of a link, and a page of each that passes the rules of `limitsSrc`.
  * Called by validate-data.mjs; `node validate-freight.mjs [data folder]` runs it alone.
  * A tree from before the pairs table (no data/freight/pairs folder) is checked by the rules that its lane files
  * can meet; once the folder exists every lane file must also meet the rules of the new shape.
@@ -353,6 +355,65 @@ export function validateFreight(root, errors) {
   // a port that no gateway row sources (the typical ports of the older tables) is allowed with s = null, and said once
   if (unsourced.size) console.warn(`freight: ${unsourced.size} lane ports have no source yet (s = null): ${[...unsourced].sort().slice(0, 12).join(', ')}...`);
   validatePortSplit(root, errors);
+  validatePassageNotices(root, errors);
+}
+
+const NOTICE_KINDS = ['statistics', 'operations', 'listing', 'season', 'link'];
+const NOTICE_MAX = 6;
+/** Words that make a notice read as the state of the world today (pipeline/freight/build_passage_notices.py, FORBIDDEN): a notice is what a page said on its date. */
+const NOTICE_FORBIDDEN = /\b(current|currently|now|latest|until further notice)\b/i;
+
+/**
+ * The official notices of the passage pages (freight/passage-notices.json, written by pipeline/freight/build_passage_notices.py), when the file exists: keys are passages of
+ * the catalogue, at most six records each, a kind of the five, a text with none of the words that read as a present state and, for a `link`, no digit, and a `page` that
+ * passes `pageRefProblem` with the registry's ids. The order of the records and the hosts of the addresses are the builder's checks (it stops the build); this is the shape.
+ */
+export function validatePassageNotices(root, errors) {
+  const at = 'freight/passage-notices.json';
+  const full = path.join(root, at);
+  if (!fs.existsSync(full)) return;
+  const bad = (m) => errors.push(`${at}: ${m}`);
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(full, 'utf8'));
+  } catch {
+    return bad('unreadable');
+  }
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return bad('is not an object keyed by passage id');
+  const read = (rel) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  const catalogue = read('freight/chokepoints.json');
+  const ids = Array.isArray(catalogue) ? new Set(catalogue.map((c) => c?.id)) : null;
+  const registry = read('sources.json');
+  const registryIds = Array.isArray(registry) ? new Set(registry.map((x) => x?.id)) : null;
+  for (const [pid, records] of Object.entries(doc)) {
+    if (ids && !ids.has(pid)) bad(`${pid}: not a passage of freight/chokepoints.json`);
+    if (!Array.isArray(records) || !records.length) {
+      bad(`${pid}: not a non-empty list of notices`);
+      continue;
+    }
+    if (records.length > NOTICE_MAX) bad(`${pid}: ${records.length} notices, at most ${NOTICE_MAX}`);
+    records.forEach((r, i) => {
+      const w = `${pid}[${i}]`;
+      if (!r || typeof r !== 'object' || Array.isArray(r)) return bad(`${w}: is not an object`);
+      const keys = Object.keys(r).sort().join(',');
+      if (keys !== 'kind,page,text') bad(`${w}: keys are ${keys}, not kind, page and text`);
+      if (!NOTICE_KINDS.includes(r.kind)) bad(`${w}: kind ${JSON.stringify(r.kind)} is not one of ${NOTICE_KINDS.join(', ')}`);
+      if (typeof r.text !== 'string' || !r.text.trim()) bad(`${w}: no text`);
+      else {
+        const word = NOTICE_FORBIDDEN.exec(r.text);
+        if (word) bad(`${w}: the text holds "${word[1]}": a notice is what a page said on its date, not a state of the world`);
+        if (r.kind === 'link' && /\d/.test(r.text)) bad(`${w}: the text of a link holds a digit`);
+      }
+      const why = pageRefProblem(r.page, registryIds);
+      if (why) bad(`${w}: page ${why}`);
+    });
+  }
 }
 
 const SPLIT_KINDS = ['customs district', 'terminal'];

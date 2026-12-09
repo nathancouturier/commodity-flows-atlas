@@ -247,13 +247,33 @@
  },
  {
   "id": "pca-stats",
-  "name": "Panama Canal Authority fiscal-year statistics and results",
+  "name": "Panama Canal Authority fiscal-year results (news release of 21 October 2026)",
   "publisher": "Autoridad del Canal de Panama",
-  "url": "https://pancanal.com/en/panama-canal-maintains-operational-and-financial-strength/",
-  "licence": "The site's terms restrict commercial use. The Panama Canal Authority's Terms of Use (https://pancanal.com/en/terms-of-use/, read on 25 November 2026) say: \"Copyright @ Panama Canal Authority 2021 – The information, documents, reports, maps and photographs appearing on this site are the property of the Panama Canal Authority; therefore, their modification or alteration, as well as their copying, distribution, transmission, reproduction or publication for commercial or lucrative purposes is prohibited. Their use for commercial or lucrative purposes requires prior express authorization from the Panama Canal Authority.\" The atlas cites the transits of one fiscal year from this page as facts, with the page's address and the fiscal year, and copies no text of it; it offers no download of this material (terms to be confirmed)",
+  "url": "https://pancanal.com/en/panama-canal-reports-growth-in-transits-and-tonnage-in-fiscal-year-2026/",
+  "licence": "The site's terms restrict commercial use. The Panama Canal Authority's Terms of Use (https://pancanal.com/en/terms-of-use/, read on 25 November 2026) say: \"Copyright @ Panama Canal Authority 2021 – The information, documents, reports, maps and photographs appearing on this site are the property of the Panama Canal Authority; therefore, their modification or alteration, as well as their copying, distribution, transmission, reproduction or publication for commercial or lucrative purposes is prohibited. Their use for commercial or lucrative purposes requires prior express authorization from the Panama Canal Authority.\" The atlas cites the transits of one fiscal year (fiscal year 2026) and its tonnage from the Authority's news release of 21 October 2026 (https://pancanal.com/en/panama-canal-reports-growth-in-transits-and-tonnage-in-fiscal-year-2026/, read on 8 December 2026), and one statement on the maximum draft from its news release of 2 December 2026 (https://pancanal.com/en/the-panama-canal-announces-draft-adjustment-as-part-of-its-operational-water-strategy/, read on 8 December 2026), as facts in its own words, with the page's address and the fiscal year or the date the page carries; it copies no text of either page and offers no download of this material (terms to be confirmed)",
   "update": "annual (fiscal year ends 30 Sep)",
   "access": "Web pages, read by hand",
-  "use": "Panama Canal transits"
+  "use": "Panama Canal transits and tonnage of the fiscal year, and one dated statement of its news releases on the maximum draft"
+ },
+ {
+  "id": "pca-notices",
+  "name": "Panama Canal Authority pages cited by link (Gatun Lake indicators, tolls) and advisories",
+  "publisher": "Panama Canal Authority",
+  "url": "https://pancanal.com/en/tolls/",
+  "licence": "The site's terms restrict commercial use. The Panama Canal Authority's Terms of Use (https://pancanal.com/en/terms-of-use/, read on 25 November 2026) say: \"Copyright @ Panama Canal Authority 2021 – The information, documents, reports, maps and photographs appearing on this site are the property of the Panama Canal Authority; therefore, their modification or alteration, as well as their copying, distribution, transmission, reproduction or publication for commercial or lucrative purposes is prohibited. Their use for commercial or lucrative purposes requires prior express authorization from the Panama Canal Authority.\" Its Gatun Lake indicators page (https://evtms-rpts.pancanal.com/eng/h2o/index.html, read on 1 December 2026) says: \"You shall not copy, modify, distribute, transmit, display, publish, or create derivative works from the content without the prior written consent of the ACP.\" and, in its disclaimer, that the content \"is an estimate provided for information purposes only\". Its tolls page (https://pancanal.com/en/tolls/, read on 1 December 2026) states no reuse terms. The atlas links these pages and prints no value of them and no table, and offers no download (terms to be confirmed)",
+  "update": "irregular",
+  "access": "Web pages, read by hand",
+  "use": "Links to the Authority's pages of operations, with one sentence of the atlas on what each holds"
+ },
+ {
+  "id": "sca-notices",
+  "name": "Suez Canal Authority navigation circulars and statistics pages",
+  "publisher": "Suez Canal Authority",
+  "url": "https://www.suezcanal.gov.eg/English/Navigation/NavigationCirculars/Pages/default.aspx",
+  "licence": "Suez Canal Authority: the footer of its pages reads \"Copyright 2017 | All Right Reserved Suez Canal Authority\" (https://www.suezcanal.gov.eg/English/Navigation/Pages/NavigationStatistics.aspx, read on 1 December 2026) and no statement of reuse is on the pages read. On 8 December 2026 the site's robots file and its circulars page answered this machine with a refusal (HTTP 403), and no page was read another way. The atlas links the circulars page and the statistics page and prints no table, no series, no toll and no rebate rate, and offers no download (terms to be confirmed)",
+  "update": "irregular",
+  "access": "Web pages, read by hand",
+  "use": "Links to the Authority's pages of navigation circulars and statistics, with one sentence of the atlas on what each holds"
  },
  {
   "id": "baltic-circulars",

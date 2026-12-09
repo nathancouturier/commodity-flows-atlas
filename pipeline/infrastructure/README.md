@@ -5,9 +5,11 @@ terminals and pipelines that the atlas draws on the map and lists on commodity a
 
 **This layer is a hand-curated sample, not an inventory.** Each asset was picked because it is large, well known or
 needed to read a flow (an LNG terminal that the trade engine reads, a port that a lane starts from). The layer does not
-list every mine, port or pipeline of a country, and an absent asset means nothing about whether it exists. Nothing
-rebuilds these files and no scheduled job touches them: they change only when a person edits them and runs the check
-below. The atlas shows each figure with the source it came from and the year it refers to, as it does everywhere else.
+list every mine, port or pipeline of a country, and an absent asset means nothing about whether it exists. Part of the
+port layer is added by rule, not picked by hand: `pipeline/infrastructure/lane_ports.py` adds a port that the lanes name,
+whose pair-end tonnage is at least `THRESHOLD_KT` and that the IMF PortWatch ports table places (see "Ports of the lanes"
+below). Nothing rebuilds these files and no scheduled job touches them: they change only when a person edits them or runs
+that command, and runs the check below. The atlas shows each figure with the source it came from and the year it refers to, as it does everywhere else.
 
 ## Files
 
@@ -55,6 +57,7 @@ figures; what another page supplies (operator, status, a production figure) is n
 | `note` | text | Reader-facing text only: no working notes ("via search summary", "figures were stripped", "latest on page"). |
 | `product`, `length_km` | text, number | Pipelines: what they carry and their length. The site shows both. |
 | `locode` | text | Ports: the code of the place in the trade engine (`pipeline/freight/ports.py`, the key of its table): the UN/LOCODE without its space ("RUPRI"), or the engine's own code for a terminal that has none. A route port, a lane port and the asset are then one place: the route page links the port to the asset, the asset page lists the lanes of its code, and the search finds the place as the asset. Where the engine does not know the place, the UN/LOCODE of the PortWatch database. |
+| `engine` | list of text | Ports: other codes of the trade engine that name this place (the same form as `locode`, five characters), for a lane port that is a part of the asset's place (Newark is a part of New York-New Jersey). `build_port_index.py` gives each of them the asset, after every `locode`: a code names one asset, never another asset's `locode` or `engine` code, and never the port's own `locode`. Written by `lane_ports.py` from its review file, not by hand. `validate-infra.mjs` checks the shape and the uniqueness across the file. |
 | `portwatch` | text | Ports: the IMF PortWatch port id ("port1020"), the row of `pipeline/cache/portwatch_ports.csv` that is this port, for the join with PortWatch's port traffic. A port takes the position of its row (and has the id) when the table gave its position; for any other port `pipeline/infrastructure/portwatch_pairs.py` gives the id by one rule, never by hand: a row of the same country, at most 15 km from the point, whose UN/LOCODE equals the port's `locode` (the nearest where several share it) or, failing that, whose name equals the port's once accents, parentheses and the words port, terminal, harbor, oil, marine, of, de and international are removed. A nearer row of another name, or a name with a parenthesis in the table, pairs nothing. One PortWatch port serves one asset: where two assets would take the same row, neither new one takes it. `python pipeline/infrastructure/portwatch_pairs.py --report` prints the pair of every port, or why it has none (the ports it cannot pair, those with no row within 15 km); `--apply` inserts the ids the rule gives, as lines of the file. `validate-infra.mjs` checks that the id is a row of the table, in the port's country, used once. |
 | `portwatchNote` | text | Ports that have a `portwatch` id, and only where the series of the PortWatch port is not quite the port's own (a port whose extent, against the asset's, no page read settles, a position that PortWatch and the World Port Index place differently): one sentence of at most 400 characters, each statement of it one a reader can check against the asset's own note, the PortWatch table or the World Port Index, or the statement that no page read settles a point, naming PortWatch's port as the table writes its name, typed once here. The port page prints it under the name of the PortWatch port, above the chart of the weekly port traffic. Four ports have one (the `rosario-up-river`, `richards-bay`, `ras-lanuf` and `itaqui` assets); none says what PortWatch's port covers, only what no page read settles or the distances the files give. `validate-infra.mjs` checks that it is text and that the port has the id. |
 | `limits` | `{draught?, loa?, beam?, dwt?, depth?, seg?, cls?, at?, n, s, url, y?}` | Ports: what a page states as the largest ship or the deepest berth, in metres (draught, length overall, beam) and deadweight tonnes. `n` says which berth or channel and at which tide when stated, `s` and `url` the page, `y` the year of the statement when the page gives one. At least one of the four figures. A water depth is entered as `draught` with `depth: true` and `n` saying "depth" (the page then labels it "Depth"). Only the page's maximum is entered: a stated minimum (the least depth of a channel) is never a limit. `seg` (`dry`, `tanker` or `gas`) when the page states the limits for one kind of berth (an oil berth of a port that also loads grain); `cls`, a class id of `data/freight/vessel-classes.json`, when the page itself names the class the berths take ("for Capesize ships"); `at`, a short name of the berth or terminal when the limits are not the whole port's ("Jurong Port bulk berths"), shown on each tile. |
@@ -156,7 +159,7 @@ the wrong country is still caught.
    that coordinates are in range and near the stated country, that `coord` is given, that a pipeline has `cs` starting with
    its country, that a feature sits in the file of its type and uses a unit that fits it (refinery kb/d, LNG Mtpa, ...), that a
    `not-stated` status has no `statusAsOf`, that `planned` is `true` on a capacity only, that a port's `locode`,
-   `portwatch`, `limits`, `maxClass` and `prices` have their shape (a class id of `data/freight/vessel-classes.json`, a
+   `portwatch`, `engine`, `limits`, `maxClass` and `prices` have their shape (a class id of `data/freight/vessel-classes.json`, a
    price id of `data/prices/index.json`), and that no note, status note or `n`
    holds a working phrase ("via search summary", "could not be re-read"). Every finding is
    an error. Only `INFRA_OLD_SHAPE=1` turns the findings about a file that still has the old shape (a feature-level `y`)
@@ -191,6 +194,23 @@ once by `pipeline/infrastructure/fetch_portwatch_ports.py`; IMF terms, credited 
 does not list takes its position from OpenStreetMap or from the Wikipedia article of the terminal, and its note says
 which. The limits of a port (`limits`) come from the page its `limits.url` names; the World Port Index entry of a port is
 a separate file, described next, and the two are never merged.
+
+## Ports of the lanes (`lane_ports.py`)
+
+A port of `data/freight/ports.json` (the ports of the lanes) that no asset holds, by `locode` or by `engine`, and whose pair-end tonnage (each row of the
+pairs files counted at both ends) is at least `THRESHOLD_KT` (10 Mt, an assumption of the Atlas), becomes a `port` feature when the PortWatch ports table
+holds a `port` row of its country that the pairing rule above gives it (R1 or R2, at most 15 km from the engine's point, one asset per row: a row that an asset holds by its `portwatch` id, or that a port added by this rule holds by the page in its `url`, is taken). The file
+`lane_ports_review.json` holds the decisions of a person, each with a sentence: `pair` (a row the rule does not give), `alias` (an engine code that
+becomes an `engine` code of an existing asset), `hold` (a port with no page, and why) and `groups` (the commodity ids of each customs group, for `k`).
+`python pipeline/infrastructure/lane_ports.py --report` prints the plan, the coverage before and after, and the ports left undecided (read each one: a
+release step); `--apply` inserts the planned features at the end of `ports.geojson` and the `engine` arrays, changes no other byte and writes nothing when
+anything is wrong. The feature has the properties of the ports that PortWatch alone places and no figure: its `locode` is the engine's code, its position
+and `url` those of the PortWatch row, its status `not-stated`.
+
+**Warning: the ports added by rule have no `portwatch` id on purpose** (the weekly port-traffic job reads every port that has one, and a new series is a
+decision of the owner). The same rule would pair them, so `portwatch_pairs.py` leaves out a port that `lane_ports.py` added (`is_lane_port`: the source
+`portwatch-ports`, no `portwatch` id and the closing sentence of the note) and its `--apply` gives such a port no id; an id is given to one only by changing that
+function, once the decision is made.
 
 ## World Port Index entries (`wpi.json`)
 
