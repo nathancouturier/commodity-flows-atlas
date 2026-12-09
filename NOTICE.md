@@ -635,7 +635,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   with the publication's name, the entry's name and number and a link. A person took the CSV (UpdatedPub150.csv) on 24 November 2026 from the Internet Archive's copy, captured on 29 September 2026,
   of the publisher's download address
   (<https://web.archive.org/web/20260929232408id_/https://msi.nga.mil/api/publications/download?type=view&key=16920959%2FSFH00000%2FUpdatedPub150.csv>),
-  the publisher's page being <https://msi.nga.mil/Publications/WPI>; the repository keeps 23 of its 109 columns, for 138 ports, in
+  the publisher's page being <https://msi.nga.mil/Publications/WPI>; the repository keeps 23 of its 109 columns, for 210 ports, in
   `pipeline/cache/wpi_ports.csv` and `data/infrastructure/wpi.json`, and offers no file of the figures for download. Terms of
   the file used: not read; the file is an archived copy, and no terms of the Internet Archive's own for it were read (none is
   claimed). The publisher's site was in maintenance on 24 and 25 November 2026 and its page of the publication

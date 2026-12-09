@@ -1795,10 +1795,11 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     accents, parentheses and the words port, terminal, harbor, oil, marine, of, de and international are removed (R2; a row whose
     own name has a parenthesis is not offered). Nothing else pairs a port: a nearer row of another name is not evidence, and one
     PortWatch port serves at most one port of the atlas in this release (a choice made without the owner, listed in
-    `PROGRESS.md`). Of the 190 ports, 163 have an id: the rule reproduces 146 of them (117 by UN/LOCODE, 29 by name), and the other
+    `PROGRESS.md`). Of the 273 ports, 163 have an id: the rule reproduces 146 of them (117 by UN/LOCODE, 29 by name), and the other
     17 were paired when their position was taken from the row of the ports table, so each stands at the row's own point
-    (0.0 km). Of the 27 without an id, 18 have a row near them that the rule cannot pair and 9 have no PortWatch port of their
-    country within 15 km; they show no block and no sentence. The rule is a test of plausibility, not a proof that the PortWatch
+    (0.0 km). Of the 110 without an id, 101 have a row near them that the rule cannot pair and 9 have no PortWatch port of their
+    country within 15 km; they show no block and no sentence. Of the 101, 83 are the ports added for the lanes (see **Ports of the
+    lanes** below): the rule leaves them out on purpose, so they have no id. The rule is a test of plausibility, not a proof that the PortWatch
     port and the asset have the same boundary.
   - **The scope of a PortWatch port is not always the scope of the asset.** PortWatch counts a call when a ship enters "the port
     boundary" and no page read says what that boundary covers, so every series is that of PortWatch's own boundary of the port,
@@ -3264,9 +3265,9 @@ source; where the atlas converts a figure or estimates it, the figure says so.
 ## 11. Infrastructure layer
 
 The mines, smelters, ports, storage hubs, fields, refineries, LNG terminals and pipelines of
-`data/infrastructure/` are a hand-curated sample, not an inventory: each asset was picked because it
-is large, well known or needed to read a flow, and an absent asset means nothing about whether it
-exists. No script rebuilds the files. Capacity (nameplate) and output (a measured figure of a year)
+`data/infrastructure/` are a sample, not an inventory: each asset was picked by hand because it
+is large, well known or needed to read a flow, except the ports that the lanes name and that `pipeline/infrastructure/lane_ports.py` adds by rule (see **Ports of the lanes** below), and an absent asset means nothing about whether it
+exists. No script rebuilds the files; that one only appends those ports and the `engine` codes of existing ports. Capacity (nameplate) and output (a measured figure of a year)
 are separate fields, each with its own year; a figure whose source gives no year is shown with the
 year the page was read, as such ("Wikipedia · read 2026"), never as the year of the figure. The status of an asset is "operating" only when a dated page says it runs, and
 "not stated" when no page read says so; it is never assumed. The rules, units and sources are in
@@ -3326,7 +3327,7 @@ date of the figures (Assumption A6). The terms of use of the file are not settle
 for it were read (`NOTICE.md`): the block gives the publication's name, the entry's name and number and a link, offers no
 download of the figures, and is a choice made without the owner, listed in `PROGRESS.md`.
 
-The match. Each of the 190 ports of the atlas is compared with the rows of the file, and a match is sure in two cases.
+The match. Each of the 273 ports of the atlas is compared with the rows of the file, and a match is sure in two cases.
 By code: exactly one row carries the port's UN/LOCODE, the code's country is the port's, the row lies within 15 km of the
 atlas point, and its name shares a form with the atlas name or it lies within 10 km. By name: no row carries the code and
 exactly one row of the same country has a main or alternate name equal to the atlas name within 15 km. Either way the
@@ -3338,9 +3339,9 @@ country carries an equal name within 60 km (the atlas's Forcados terminal is an 
 port Forcados 9.1 km away and a row Forcados Oil Terminal 27.5 km away, which carry the same name once its stop words are
 dropped, so the row found by name may be either and neither is shown), or a row within 10 km with no code or name in common. The distances are constants of `pipeline/infrastructure/extract_wpi.py`; the meta file
 `pipeline/cache/wpi_meta.json` writes them with the counts, the reason of every doubtful port and the farthest match kept
-and the nearest refused for its distance, which is how the radius by code was chosen. Of the 190 ports, 138 have an entry
-(115 by code, 18 by name and 5 by review), 35 are doubtful and 17 have no match; the 52 without an entry have no block
-and nothing in its place. Among the doubtful, 7 ports have another row of their country nearer to the atlas point than the
+and the nearest refused for its distance, which is how the radius by code was chosen. Of the 273 ports, 210 have an entry
+(183 by code, 22 by name and 5 by review), 42 are doubtful and 21 have no match; the 63 without an entry have no block
+and nothing in its place. Among the doubtful, 10 ports have another row of their country nearer to the atlas point than the
 matched one. A short table of the extractor, written by a person who opened the two rows, promotes a doubtful match or
 holds a sure one, each with a sentence that says why (Assumption A7); nothing is promoted without it. A sure match is the
 same place, not necessarily the same scope of berths, which is why the block names the entry (its name and number).
@@ -3381,12 +3382,12 @@ Assumptions of the block. The atlas names them as such; none is a figure of a so
 
 A plausibility check on the maximum vessel. A port's maximum vessel, or its offshore one, is left out when its beam is
 more than 40% of its length or more than 70 m, when a beam is given with no length to compare it with, or when its draught
-is more than 25% of its length: it holds back the maximum vessel of 7 ports, listed with the group and the reason in the meta
+is more than 25% of its length: it holds back the maximum vessel of 8 ports, listed with the group and the reason in the meta
 file (`held_vessel`), and their depths stay; a port's berth figures and its offshore figures are judged apart (Tema's offshore
 berths, a 275 m length with a 275 m draught, are held and its berth figures stay). The 25% is read from the file: of the
 846 groups of its rows that give a length and a draught, the median is 0.049 of the length and the largest is 0.182 apart from
 Tema's 1.00 (the meta file's `rule_basis` has them). It is a check on the publication's figures, not an estimate: the atlas
-does not correct a figure that passes it, and some figures that pass it disagree with others of the same entry. In 4 ports a
+does not correct a figure that passes it, and some figures that pass it disagree with others of the same entry. In 7 ports a
 maximum vessel's draught is above the deepest depth printed for the port plus its tidal range (the upper edge of a band
 counts as printed; the top band has none), and the page shows them as the publication gives them.
 
@@ -3403,6 +3404,28 @@ No class from this publication. The "Largest class" line under "Limits" is deriv
 no class is derived from the World Port Index in this release: its depths are bands, and a depth alone gives no class;
 its maximum vessel figures are limits of unknown basis, and applying the rule above to them gave classes that
 contradict the page's for most of the ports that have both. Whether to derive one is a question for the owner, in `PROGRESS.md`.
+
+**Ports of the lanes.** A port that the lanes name and the atlas has no page for is added to the infrastructure layer by
+`pipeline/infrastructure/lane_ports.py` (`--report` prints the plan and writes nothing; `--apply` inserts it into
+`data/infrastructure/ports.geojson`). A port of `data/freight/ports.json` that no asset holds, by its `locode` or by an `engine` code, is considered when its
+pair-end tonnage (each row of a pairs file counted at both of its ends) is at least `THRESHOLD_KT`, 10,000 kt or 10 Mt. That threshold is an assumption of
+the Atlas, not a figure of a source, and the tonnage is measured on the pairs files of 2024, so it is a size of the port in the atlas's lanes and not the
+port's own traffic. The page of such a port takes its position and its `url` from the IMF PortWatch ports table that the repository already holds
+(`pipeline/cache/portwatch_ports.csv`), by the pairing rule of `portwatch_pairs.py` described above: a `port` row of the port's own country, at most 15 km from
+the point of the trade engine, that has the port's UN/LOCODE (R1) or an equal name once normalised (R2), and that no asset and no larger port of the plan
+holds. A port with no PortWatch row within 15 km gets no page: no position is taken from the routing table and none is typed. A reviewed table,
+`pipeline/infrastructure/lane_ports_review.json`, with a sentence for each entry, does three things the rule does not: it pairs a port with a row (for
+example Sabine with the row Sabine Pass), it adds the engine's code to an existing asset as an `engine` code where the lanes name a part of a place that the
+asset covers (Newark for New York-New Jersey, Europoort for Rotterdam), and it holds a port back with the reason it has no page. The commodity pages
+(`k`) of a new port are those of the customs groups that name it in the lanes, at most three, through a table of the review file with a sentence per group
+that follows `LANE_GROUPS` of the commodity pages. The note of a new port says where its position comes from. On the files of this release, printed by
+`lane_ports.py --report` on 9 December 2026 and measured on the pairs files of 2024: 77 ports were added by the rule (69 by R1, 8 by R2), 6 by the review
+table, 6 aliases were added and 12 ports are held back; one port, Gibraltar, is left undecided because its country is not in `data/countries/index.json`.
+Pair-end tonnage that has a page went from 72.94% to 94.12% of 17,088,189 kt, and the countries that have a lane and a port asset from 55 to 83 of 146. What a
+port added this way does not have, said once: no PortWatch id (the weekly job reads every port that has one, and these have none on purpose, so there is
+no series and no block "Weekly port traffic"), no limits, no output, no capacity and no status other than "not stated". The World Port Index block grew
+with the layer: the match rule of the extractor ran again on the 273 ports and 72 more of them have an entry (the terms of the file are still to be
+confirmed, as above), the 138 rows of the earlier file unchanged.
 
 Storage hubs. Cushing (Oklahoma) and Mont Belvieu (Texas), the delivery points of the atlas's WTI and propane
 prices, are assets of their own type. Cushing's figure is the EIA's working storage capacity of 31 March 2024, in

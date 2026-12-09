@@ -269,6 +269,26 @@ class PortIndexAsset(unittest.TestCase):
         self.assertEqual(ports["KRPUS"]["aka"], ["Pusan"])  # the engine's and the route's name for port:busan
         self.assertNotIn("aka", ports["BRSSZ"])  # the asset's own name is not repeated
 
+    def test_an_engine_code_of_an_asset_is_that_asset_and_a_locode_wins_over_it(self):
+        COLS = ["o", "d", "kt", "m", "load", "dis", "nm", "cls", "via", "alt", "f"]
+        pairs = {"group": "coal", "k": "coal", "y": 2024, "s": "baci", "unit": "kt", "cols": COLS,
+                 "ports": [["USEWR", "Newark", "USA", "useast", 0, None], ["USNYC", "New York", "USA", "useast", 0, None], ["USPHL", "Philadelphia", "USA", "useast", 0, None]],
+                 "rows": [["USA", "CHN", 500, 0, 0, -1, 1, 0, 0, 0, 4], ["USA", "CHN", 400, 0, 1, -1, 1, 0, 0, 0, 4], ["USA", "CHN", 300, 0, 2, -1, 1, 0, 0, 0, 4]]}
+        with tempfile.TemporaryDirectory() as d:
+            for sub in ("pairs", "lanes"):
+                os.mkdir(os.path.join(d, sub))
+            with open(os.path.join(d, "pairs", "coal.json"), "w") as fh:
+                json.dump(pairs, fh)
+            infra = os.path.join(d, "ports.geojson")
+            # the first asset lists USPHL as an engine code; the second asset has it as its locode: the locode wins, whichever comes first
+            write(infra, [point("port", "new-york", "New York", "USA", locode="USNYC", engine=["USEWR", "USPHL"]),
+                          point("port", "philadelphia", "Philadelphia", "USA", locode="USPHL")])
+            self.assertEqual(BPI.port_assets(infra), {"USNYC": "port:new-york", "USPHL": "port:philadelphia", "USEWR": "port:new-york"})
+            doc = BPI.build(pairs_dir=os.path.join(d, "pairs"), out=os.path.join(d, "p.json"), infra_ports=infra)
+        ports = {p["id"]: p for p in doc["ports"]}
+        self.assertEqual(ports["USEWR"]["asset"], "port:new-york")
+        self.assertEqual(ports["USPHL"]["asset"], "port:philadelphia")
+
 
 if __name__ == "__main__":
     unittest.main()

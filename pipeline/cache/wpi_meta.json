@@ -77,14 +77,18 @@
   }
  },
  "counts": {
-  "sure_code": 115,
-  "sure_name": 18,
+  "sure_code": 183,
+  "sure_name": 22,
   "sure_review": 5,
-  "doubtful": 35,
-  "none": 17,
-  "ports": 190
+  "doubtful": 42,
+  "none": 21,
+  "ports": 273
  },
  "review": {
+  "aqaba": {
+   "action": "hold",
+   "why": "the row is found by its alternate name Aqaba only (its main name is Al Aqabah, its code is not the atlas port's), and it lies farther from the atlas point, the position of the IMF PortWatch table, than a match by name alone is kept for a port that the lanes name"
+  },
   "basrah-oil-terminal": {
    "action": "promote",
    "wpi": 48392,
@@ -96,6 +100,10 @@
    "wpi": 48262,
    "name": "Al Fujayrah",
    "why": "Atlas point 25.12 N, 56.36 E, row no. 48262 Al Fujayrah at 25.17 N, 56.37 E. The names are two spellings of Fujairah (the row's alternate name is Fujayrah Harbor) and the next row of the country, Khawr Fakkan, is another port; the page the atlas cites is about the Fujairah oil terminal and the entry is the harbour."
+  },
+  "laem-chabang": {
+   "action": "hold",
+   "why": "the row gives an LNG terminal depth of 399, which no berth has (no other depth of a published entry reaches 100), so the entry is not shown rather than printed with that figure; its other depths are not read in its place"
   },
   "loop": {
    "action": "promote",
@@ -439,6 +447,69 @@
     "name": "Dunkerque Port Ouest",
     "km": 7.7
    }
+  },
+  {
+   "id": "huangpu",
+   "reason": "another row of the country is nearer to the atlas point: no. 57825 Huangpuxingang, 1.5 km, against 10.8 km for no. 57822 Huangpu",
+   "candidate": {
+    "wpi": 57822,
+    "name": "Huangpu",
+    "km": 10.8
+   }
+  },
+  {
+   "id": "tianjin",
+   "reason": "position only: no code or name in common (2 row(s) within 10 km)",
+   "candidate": {
+    "wpi": 60180,
+    "name": "Dagu Tanggu",
+    "km": 6.5
+   }
+  },
+  {
+   "id": "ho-chi-minh-city",
+   "reason": "another row of the country is nearer to the atlas point: no. 57575 Cat Lai, 2.4 km, against 6.4 km for no. 57580 Thanh Ho Chi Minh",
+   "candidate": {
+    "wpi": 57580,
+    "name": "Thanh Ho Chi Minh",
+    "km": 6.4
+   }
+  },
+  {
+   "id": "cai-mep",
+   "reason": "position only: no code or name in common (1 row(s) within 10 km)",
+   "candidate": {
+    "wpi": 57572,
+    "name": "Phu My",
+    "km": 1.5
+   }
+  },
+  {
+   "id": "laem-chabang",
+   "reason": "the row gives an LNG terminal depth of 399, which no berth has (no other depth of a published entry reaches 100), so the entry is not shown rather than printed with that figure; its other depths are not read in its place",
+   "candidate": {
+    "wpi": 57462,
+    "name": "Laem Chabang",
+    "km": 1.9
+   }
+  },
+  {
+   "id": "cartagena",
+   "reason": "another row of the country is nearer to the atlas point: no. 11905 Mamonal, 2.1 km, against 9.4 km for no. 11910 Cartagena",
+   "candidate": {
+    "wpi": 11910,
+    "name": "Cartagena",
+    "km": 9.4
+   }
+  },
+  {
+   "id": "aqaba",
+   "reason": "the row is found by its alternate name Aqaba only (its main name is Al Aqabah, its code is not the atlas port's), and it lies farther from the atlas point, the position of the IMF PortWatch table, than a match by name alone is kept for a port that the lanes name",
+   "candidate": {
+    "wpi": 48090,
+    "name": "Al Aqabah",
+    "km": 8.3
+   }
   }
  ],
  "none": [
@@ -509,6 +580,22 @@
   {
    "id": "roberts-bank",
    "reason": "no row of the file by code, by name or by position"
+  },
+  {
+   "id": "dongjiakou-qingdao-lng-terminal",
+   "reason": "no row of the file by code, by name or by position"
+  },
+  {
+   "id": "morowali-imip",
+   "reason": "no row of the file by code, by name or by position"
+  },
+  {
+   "id": "ngqura-coega",
+   "reason": "no row of the file by code, by name or by position"
+  },
+  {
+   "id": "sabetta-yamal-lng",
+   "reason": "no row of the file by code, by name or by position"
   }
  ],
  "held_vessel": [
@@ -546,6 +633,11 @@
    "id": "pontianak",
    "group": "maximum",
    "reason": "a beam is given with no length to compare it with"
+  },
+  {
+   "id": "bontang-kl",
+   "group": "maximum",
+   "reason": "the beam is above 40% of the length"
   }
  ],
  "columns_used": [
@@ -573,5 +665,5 @@
   "Pilotage - Compulsory",
   "Entrance Restriction - Tide"
  ],
- "published": 138
+ "published": 210
 }

@@ -578,6 +578,43 @@ no job, no staleness entry, no request. The files are a release step; the checks
 6. **Check.** `node web/scripts/validate-data.mjs`, `node web/scripts/validate-freight.mjs`, `node web/scripts/licence.test.mjs`, `node web/scripts/validate-freight.test.mjs`, and
    `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_us_districts.py"` and the same with `test_port_split.py`.
 
+### Ports of the lanes (by hand, when the lanes change)
+
+The ports that the lanes name and the atlas has no page for are added by `pipeline/infrastructure/lane_ports.py`; the rule, the threshold of `THRESHOLD_KT` and the
+reviewed table `pipeline/infrastructure/lane_ports_review.json` are in METHODOLOGY.md, section 11 ("Ports of the lanes"). The scheduled annual job reads the result: its `build-freight` step (run when the customs archive changed or when its last run failed) runs
+`build_freight.py`, which reads `data/infrastructure/ports.geojson`, rewrites `data/freight/ports.json` and sets the `assets` of the route ends in `data/freight/routes.json`, and its
+`build-coverage` step rewrites `data/coverage.json`. None of the commands below downloads or asks anything; steps 5 and 6 are what the annual job runs in its `build-freight` and `build-coverage` steps, and step 4 runs inside `build_freight.py`, so the job redoes them at its next run; the other steps are not part of any scheduled job. Run them after a lane run (`build_lanes.py`) and at a release, from the repository root, in this order:
+
+1. `.venv/bin/python -I pipeline/infrastructure/lane_ports.py --report`. It prints the threshold, the number of ports by class (rule, pair, alias, held,
+   undecided), each R2 and each pair with both names and the distance, the coverage of the pair-end tonnage and of the countries before and after, the review
+   entries whose code is no longer a port of the lanes, and the customs groups dropped from `k`. **The list of undecided ports is the release step**: read each one,
+   then add a line to the review file (a pair, an alias or a hold, each with a sentence and no figure in it) or leave it.
+2. `.venv/bin/python -I pipeline/infrastructure/lane_ports.py --apply`. It inserts the planned features at the end of `data/infrastructure/ports.geojson` and the
+   `engine` arrays, changes no other byte, refuses an id that exists and writes nothing when anything is wrong. Run it twice: the second run does nothing. Never run
+   `portwatch_pairs.py --apply` after it for these ports: a new port has no `portwatch` id on purpose, and `portwatch_pairs.py` leaves such a port out (`is_lane_port`).
+3. `.venv/bin/python -I pipeline/infrastructure/extract_wpi.py`, then `.venv/bin/python -I pipeline/infrastructure/wpi_limits.py`, so that the new ports are matched to the
+   World Port Index (the first needs `raw/nga/UpdatedPub150.csv` and, without it, says so and leaves the cache as it is; see the section below for the three files that
+   are committed together and for the counts that METHODOLOGY.md quotes and that `test_wpi.py` compares with the meta file).
+4. `.venv/bin/python -I pipeline/freight/build_port_index.py`, so that `data/freight/ports.json` gives each lane port its asset (an `engine` code names the asset it is on).
+5. `.venv/bin/python -I pipeline/freight/build_freight.py` (about a minute), so that `data/freight/routes.json` gives each route port that is now an asset its `assets` (the route page
+   opens the same links without it, because the port index is its fallback, but the file then differs from what the annual job writes). Run it only if the lane files are
+   current; otherwise leave it to the annual job and expect that difference in its commit (`data/freight` is one of the paths the job commits).
+6. `.venv/bin/python -I pipeline/commodities/build_coverage.py`, so that `data/coverage.json` matches the files: a new port page can turn a cell of the assets block of a
+   commodity page from missing to present, and `test_governance.py` compares the file with the builder's bytes.
+7. Check: `node web/scripts/validate-infra.mjs`, `node web/scripts/validate-data.mjs`, `node --test web/scripts/validate-infra.test.mjs`, and
+   `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_lane_ports.py"` and the same with `test_port_assets.py`, `test_port_index.py`, `test_wpi.py`,
+   `test_portwatch_pairs.py`, `test_port_traffic_texts.py` and `test_governance.py`.
+8. **What a run still makes a person write.** `data/infrastructure/ports.geojson` (by `lane_ports.py --apply`), `data/freight/ports.json` (by `build_port_index.py`, which `build_freight.py` also runs),
+   `data/freight/routes.json` (by `build_freight.py`), `data/coverage.json` (by `build_coverage.py`) and the three World Port Index files are written by builders and never by hand. Four texts type a value by hand and are read whole by a person:
+   - `METHODOLOGY.md`, section 5, the port-traffic bullet: its sentence "Of the N ports, M have an id ... Of the K without an id, J have a row near them ..." is compared with the files
+     by `test_port_traffic_texts.py`, but its clause "Of the J, H are the ports added for the lanes" is read by no test: H is the number of ports that `lane_ports.py --apply` added.
+   - `METHODOLOGY.md`, section 11, the World Port Index counts (the ports with an entry and how they were matched, the doubtful, the ports without a match, the ports whose maximum
+     vessel is held back): compared with the meta file by `test_wpi.py` (see the World Port Index section below, step 6).
+   - `METHODOLOGY.md`, section 11, the paragraph "Ports of the lanes": its counts (the ports added by the rule, by the review table, the aliases, the ports held back, the coverage of
+     the pair-end tonnage and of the countries, the ports that gained a World Port Index entry) are a record of the day that its text names, and no test reads them. Re-date them
+     from the new `--report` or leave them with their date; they are not recomputed by a later run.
+   - `NOTICE.md`, the World Port Index bullet: "for N ports" is typed and no test reads it; set it to `published` of `pipeline/cache/wpi_meta.json`.
+
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 
 The Main flows block of the Metallurgical coal page reads `pipeline/cache/metcoal_pairs.csv`, `metcoal_ports.csv` and

@@ -264,7 +264,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "p",
-    "assets": "m",
+    "assets": "p",
     "companies": "m"
    }
   },
@@ -446,7 +446,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "p",
-    "assets": "m",
+    "assets": "p",
     "companies": "m"
    }
   },
@@ -574,7 +574,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "p",
-    "assets": "m",
+    "assets": "p",
     "companies": "m",
     "balance": "p"
    }
@@ -829,7 +829,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "p",
-    "assets": "m",
+    "assets": "p",
     "companies": "m",
     "balance": "na:balance-fertiliser"
    }
@@ -871,7 +871,6 @@
   "ferrous-scrap": [
    "production",
    "consumption",
-   "assets",
    "companies"
   ],
   "nickel": [
@@ -883,7 +882,6 @@
   "sulphur": [
    "reserves",
    "consumption",
-   "assets",
    "companies"
   ],
   "manganese": [
@@ -896,7 +894,6 @@
    "consumption"
   ],
   "barley": [
-   "assets",
    "companies"
   ],
   "met-coal": [
@@ -907,7 +904,6 @@
   ],
   "chromium": [
    "consumption",
-   "assets",
    "companies"
   ],
   "pulses": [
