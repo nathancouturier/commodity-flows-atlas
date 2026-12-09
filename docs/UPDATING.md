@@ -252,6 +252,20 @@ download from your machine too, download the archive by hand from the BACI page
 (http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), put it in `raw/baci/`, and run the same command:
 a complete archive already on disk is not downloaded again.
 
+After a new BACI year, download the matching December export file of the US Census Bureau (`EXDB<yy>12.ZIP`) into `raw/census/exdb<yy>12` (the archive and its
+unpacked folder `extracted`, with `EXP_DETL.txt` and `DOCUMENTATION__EXP_DETL.STR`) and run `.venv/bin/python -I pipeline/trade/us_crude_districts.py`, which
+rewrites `pipeline/cache/us_crude_districts.json` (crude oil exports by customs district). The name of the file and its year are typed by hand in
+`pipeline/trade/us_crude_districts.py` (`RAW_DIR`, `ARCHIVE`, `DETAIL`, `LAYOUT`, `READ`), in `pipeline/trade/us_lpg.py` (`RAW_CENSUS`, `CENSUS_YEAR`) and in the registry
+entry `census-exports` (its `name`, `use` and `access`: edit `CENSUS_USE`, `CENSUS_ACCESS` and the entry of `update_sources()` in
+`pipeline/commodities/build_commodities.py`, never `data/sources.json` alone, and run `.venv/bin/python -I pipeline/common/sources_table.py` for `DATA_SOURCES.md`).
+Where else the file or its year is typed by hand: the registry entry's `name` ("December 2024", in the `update_sources()` entry of `build_commodities.py`), the `RAW_DIR`
+and `ARCHIVE` constants and the docstring of each of the two readers, the bullet "US Census Bureau" of `NOTICE.md` ("EXDB, December 2024") and item 10 of section 1 of
+`METHODOLOGY.md` ("EXDB, December 2024" and the year of the figures); these are read whole, so edit each by hand. The tests type no year: `pipeline/tests/test_crude_notes.py`
+(`TheRegistry`) builds the year of `use` and the file name of `access` from the cache (`y` and `src` of `pipeline/cache/us_crude_districts.json`) and from `CENSUS_YEAR` of
+`us_lpg.py`, and compares the registry entry with `CENSUS_USE` and `CENSUS_ACCESS`: it turns red when the cache has moved to a new year and `CENSUS_USE` or `CENSUS_ACCESS` has not.
+The cache holds its own year, file name and reading day, and `build_commodities.py` reads the cache only. `pipeline/freight/build_port_split.py` reads the same cache for the crude oil
+entry of `data/freight/port-split/usa-load.json` (the subsection "United States customs districts" below): run it again after this reader.
+
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
 `build-customs-monthly`, after `build-freight` (when the lanes were rebuilt, or when its own last run failed), and puts the previous files back
 when it fails; `git add pipeline/cache data` takes them. The `base` of the monthly files is the year of the lane files, which the new
@@ -597,8 +611,9 @@ no job, no staleness entry, no request. The files are a release step; the checks
    exists. A group of the Census table whose cache year is after its lane file's year is left out and printed: run the lane builder first, or wait. Run it again after any run of the
    lane builder. Commit the three cache files and `usa-load.json` together.
 5. **What a refresh still makes a person write.** A text typed by hand is read whole; the files that hold one are:
-   - `data/sources.json` and `update_sources()` of `pipeline/commodities/build_commodities.py`, the same strings in both: the entry `census-exports` (its `name` and `access` name the file
-     "December 2024" and `EXDB2412.ZIP`; its `use` says 2024), and `DATA_SOURCES.md`, which `.venv/bin/python -I pipeline/common/sources_table.py` writes from it. The test of the registry strings
+   - the entry `census-exports` of the registry: its `name` is typed in `update_sources()` of `pipeline/commodities/build_commodities.py`; its `use` and `access` are the constants `CENSUS_USE` and
+     `CENSUS_ACCESS` of the same file (they name the file "December 2024", `EXDB2412.ZIP` and the year 2024); edit those, then write the registry with
+     `.venv/bin/python -I pipeline/commodities/build_commodities.py`, never `data/sources.json` by hand; and `DATA_SOURCES.md`, which `.venv/bin/python -I pipeline/common/sources_table.py` writes from it. The test of the registry strings
      in `test_port_split.py` compares the two places;
    - `NOTICE.md`: the bullet "US Census Bureau" (the file named "December 2024" and its use for the lane and country pages) and the bullet "EIA coal exports"; then
      `.venv/bin/python -I pipeline/common/notice_lists.py --check`;
@@ -657,6 +672,38 @@ files do not have. From the repository root, with `raw/` on disk:
    `PRICE_DEFINITION` holds), is read again at each download (the report's page first, robots file read before, one request each) and `PRICE_DEFINITION` is rewritten if the
    EIA changed it. The last year is shown as estimated, because the EIA says that the most current periods are preliminary. The extractor stops when the series is
    missing, its units are not "$/short ton", its years are not consecutive or a value is not a positive number.
+
+### Coal by type, by port and by rank (by hand, when the Department's workbook or the coal caches are newer)
+
+The four blocks of the two coal pages ("Coal exports by type", "Thermal and metallurgical coal by pair", "Coal exported by port", "Production by rank") are one file,
+`data/commodities/coal/blocks.json`, written by `build_commodities.py` from the EIA International file in `raw/` and from three tracked caches: `pipeline/cache/metcoal_*`
+(the subsection above), `pipeline/cache/aus_req_coal.json` and the customs year of the thermal coal flows. The file names the years it was built from (`inputs`). The
+annual job rewrites it, in its commodity build, whenever it has downloaded a newer source (the types and rank blocks follow the new EIA International file, the pairs and
+ports blocks the tracked caches as they stand); no scheduled job reads the Department's workbook or renews the `metcoal_*` caches, and no staleness entry watches them.
+From the repository root:
+
+1. **The Department's workbook.** Download the historical data workbook of the newer edition of the Resources and Energy Quarterly in a browser (the site refuses
+   scripts) into `raw/australia/disr-req/`, and write its name, address, edition and attribution line in `pipeline/trade/aus_req_lng.py` (`RAW`, `URL`, `EDITION`,
+   `ATTRIBUTION`: the one place they are typed; `aus_req_coal.py` reads them there). Then `.venv/bin/python -I pipeline/trade/aus_req_lng.py` (the LNG table) and
+   `.venv/bin/python -I pipeline/trade/aus_req_coal.py` (the coal blocks of the same sheet). The second stops, with one message each, when the About sheet has lost the
+   attribution line, the header has a financial year, a block is missing, a coal total carries a footnote letter (a letter marks an estimate: the page would have to say
+   so), a row is not in Mt, a block has not five markets or a total is below the sum of its markets; without the workbook it exits 0 and leaves the cache.
+2. **The coal caches.** Renew `pipeline/cache/metcoal_*` as the subsection above says (`.venv/bin/python -I pipeline/trade/extract_metcoal.py`). A customs year that the
+   caches do not hold stops the commodity build; a block that cannot be built keeps the previous `blocks.json` byte for byte, with one warning in the build's output.
+3. **What a person still types.** The values below are not read from a file; each is changed by hand, in this order, when an edition or a cache changes:
+   - `pipeline/trade/aus_req_lng.py`: `RAW`, `URL`, `EDITION`, `ATTRIBUTION` (step 1);
+   - `pipeline/commodities/build_commodities.py`: the entry `disr-req` of the registry (its name, address, `update` text), `DISR_LICENCE`, `DISR_USE`, `DISR_ACCESS`, and the `use`
+     text of `eia-coal`; the run rewrites `data/sources.json` from them, so `data/sources.json` is not edited by hand;
+   - `NOTICE.md`: the bullets "Queensland Government", "EIA coal exports" and the Department's workbook (the edition and the credit line, the dates of the files);
+   - `METHODOLOGY.md`: the figures of section 10 that the notes quote (the paragraph on metallurgical coal by pair types Australia's figure for thermal coal to India and the
+     edition), and the sentence on the edition in the LNG paragraph;
+   - the tests that pin the edition and the credit line: `test_w3a.py` and `test_fw3a.py` (the attribution line, the licence text of `disr-req`) and the date pins of
+     `test_metcoal.py` (step 4 of the subsection above). `test_coal_blocks.py` and `test_aus_req_coal.py` type no figure: the first compares the file with the caches only when
+     `inputs` names the years the caches give, and always checks its structure; the second builds its own workbook.
+4. **Rebuild and check.** `.venv/bin/python -I pipeline/commodities/build_commodities.py` twice (the second run must change nothing), `.venv/bin/python -I pipeline/common/sources_table.py`
+   and `.venv/bin/python -I pipeline/common/notice_lists.py` (they rewrite `DATA_SOURCES.md` and the lists of `NOTICE.md`), `node web/scripts/validate-data.mjs`, and the unit suite.
+   `validate-data.mjs` holds the file to its rules (sources in the registry, the years of `inputs`, thermal and metallurgical coal adding up, the ranks adding up within 0.5%, no
+   key `total` in the pair block).
 
 ### Proved reserves of oil and gas (by hand, once a year)
 

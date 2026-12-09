@@ -1,0 +1,698 @@
+{
+ "id": "coal",
+ "inputs": {
+  "eia": 2025,
+  "customs": 2024,
+  "aus": 2024,
+  "metcoal": {
+   "qld": [
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "us": [
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  }
+ },
+ "types": {
+  "y": 2025,
+  "s": "eia-intl",
+  "u": "Mt",
+  "world": {
+   "all": 1482.872,
+   "met": 363.378
+  },
+  "rows": [
+   {
+    "c": "IDN",
+    "all": 523.925,
+    "thermal": 521.667,
+    "met": 2.258,
+    "share": 0.0043
+   },
+   {
+    "c": "AUS",
+    "all": 356.0,
+    "thermal": 187.461,
+    "met": 168.539,
+    "share": 0.4734
+   },
+   {
+    "c": "RUS",
+    "all": 189.29,
+    "thermal": 148.808,
+    "met": 40.482,
+    "share": 0.2139
+   },
+   {
+    "c": "USA",
+    "all": 84.101,
+    "thermal": 38.582,
+    "met": 45.518,
+    "share": 0.5412
+   },
+   {
+    "c": "ZAF",
+    "all": 72.899,
+    "thermal": 72.793,
+    "met": 0.106,
+    "share": 0.0015
+   },
+   {
+    "c": "MNG",
+    "all": 70.818,
+    "thermal": 17.351,
+    "met": 53.468,
+    "share": 0.755
+   },
+   {
+    "c": "COL",
+    "all": 40.455,
+    "thermal": 38.767,
+    "met": 1.688,
+    "share": 0.0417
+   },
+   {
+    "c": "CAN",
+    "all": 37.136,
+    "thermal": 6.554,
+    "met": 30.581,
+    "share": 0.8235
+   },
+   {
+    "c": "KAZ",
+    "all": 32.539,
+    "thermal": 31.955,
+    "met": 0.584,
+    "share": 0.0179
+   },
+   {
+    "c": "NLD",
+    "all": 19.154,
+    "thermal": 11.355,
+    "met": 7.799,
+    "share": 0.4072
+   },
+   {
+    "c": "MOZ",
+    "all": 13.807,
+    "thermal": 7.31,
+    "met": 6.498,
+    "share": 0.4706
+   },
+   {
+    "c": "PHL",
+    "all": 7.691,
+    "thermal": 7.691,
+    "met": 0.0,
+    "share": 0.0
+   },
+   {
+    "c": "CHN",
+    "all": 6.549,
+    "thermal": 5.374,
+    "met": 1.175,
+    "share": 0.1794
+   },
+   {
+    "c": "POL",
+    "all": 4.803,
+    "thermal": 2.04,
+    "met": 2.763,
+    "share": 0.5753
+   }
+  ],
+  "n": "EIA's split is the exporter's own report: a share of the exporter's coal, not of any pair. No source read splits Russia's, Canada's or Mongolia's coal by destination. Thermal coal is EIA's all coal minus its metallurgical coal, country by country (Atlas calc); EIA has no thermal series."
+ },
+ "pairs": {
+  "min": 0.5,
+  "groups": [
+   {
+    "id": "aus",
+    "s": "disr-req",
+    "y": 2024,
+    "u": "Mt",
+    "title": "Australia, national, calendar year, gross",
+    "labels": {
+     "thermal": "Thermal",
+     "met": "Metallurgical"
+    },
+    "def": "The Department's table of principal markets for Australia's commodity exports, by volume, calendar year 2024: five principal markets for each coal, as the table gives them",
+    "rows": [
+     {
+      "d": "JPN",
+      "met": 35.7767,
+      "thermal": 74.6131
+     },
+     {
+      "d": "CHN",
+      "met": 9.8695,
+      "thermal": 74.3832
+     },
+     {
+      "d": "IND",
+      "met": 38.0851,
+      "thermal": 3.7795
+     },
+     {
+      "d": "KOR",
+      "met": 20.1349,
+      "thermal": 11.9208
+     },
+     {
+      "d": "TWN",
+      "met": 8.6585,
+      "thermal": 18.2504
+     }
+    ],
+    "n": "Source: ABS, International Trade in Goods and Services, Australia, cat. no. 5368.0; International Trade Centre International Trade Statistics 2001–2021.",
+    "check": {
+     "text": "For three of the five markets the Department's two figures add to within 2% of the customs record of all coal (Japan 110.4 against 109.0 Mt); the others: South Korea 5% below, India 28% below (Atlas calc)",
+     "within": 3,
+     "of": 5,
+     "tolerance": 0.02
+    },
+    "compare": "Australia 2024: EIA's metallurgical coal exports are 171.1 Mt and the Department's 153.0 Mt; the two add to the same 362.0 Mt of all coal (Atlas calc). The atlas does not explain the difference."
+   },
+   {
+    "id": "us",
+    "s": "eia-coal",
+    "y": 2024,
+    "u": "Mt",
+    "title": "United States, exports as declared",
+    "labels": {
+     "thermal": "Steam",
+     "met": "Metallurgical"
+    },
+    "def": "Exports as declared at export (U.S. Census Bureau, through EIA), by destination country: steam coal and coal of rank metallurgical, in tonnes converted from short tons; the file does not define the rank. A destination is listed from 0.5 Mt of either kind",
+    "rows": [
+     {
+      "d": "IND",
+      "met": 9.292,
+      "thermal": 13.339
+     },
+     {
+      "d": "CHN",
+      "met": 7.976,
+      "thermal": 3.937
+     },
+     {
+      "d": "JPN",
+      "met": 3.871,
+      "thermal": 4.431
+     },
+     {
+      "d": "BRA",
+      "met": 6.318,
+      "thermal": 1.316
+     },
+     {
+      "d": "NLD",
+      "met": 4.594,
+      "thermal": 2.631
+     },
+     {
+      "d": "MAR",
+      "met": 0.107,
+      "thermal": 5.284
+     },
+     {
+      "d": "KOR",
+      "met": 1.092,
+      "thermal": 3.257
+     },
+     {
+      "d": "EGY",
+      "met": 0.015,
+      "thermal": 4.233
+     },
+     {
+      "d": "CAN",
+      "met": 2.564,
+      "thermal": 1.318
+     },
+     {
+      "d": "TUR",
+      "met": 2.27,
+      "thermal": 0.259
+     },
+     {
+      "d": "IDN",
+      "met": 1.939,
+      "thermal": 0.241
+     },
+     {
+      "d": "DEU",
+      "met": 1.204,
+      "thermal": 0.761
+     },
+     {
+      "d": "ITA",
+      "met": 1.027,
+      "thermal": 0.61
+     },
+     {
+      "d": "POL",
+      "met": 1.211,
+      "thermal": 0.259
+     },
+     {
+      "d": "DOM",
+      "met": 0.01,
+      "thermal": 1.263
+     },
+     {
+      "d": "AUT",
+      "met": 1.147,
+      "thermal": null
+     },
+     {
+      "d": "FRA",
+      "met": 1.04,
+      "thermal": 0.051
+     },
+     {
+      "d": "ESP",
+      "met": 0.673,
+      "thermal": 0.339
+     },
+     {
+      "d": "SGP",
+      "met": 0.211,
+      "thermal": 0.799
+     },
+     {
+      "d": "BEL",
+      "met": 0.682,
+      "thermal": 0.255
+     },
+     {
+      "d": "HRV",
+      "met": 0.867,
+      "thermal": 0.001
+     },
+     {
+      "d": "PAK",
+      "met": null,
+      "thermal": 0.693
+     },
+     {
+      "d": "FIN",
+      "met": 0.639,
+      "thermal": null
+     },
+     {
+      "d": "SWE",
+      "met": 0.572,
+      "thermal": null
+     },
+     {
+      "d": "UKR",
+      "met": 0.535,
+      "thermal": null
+     },
+     {
+      "d": "MYS",
+      "met": 0.516,
+      "thermal": 0.004
+     }
+    ]
+   },
+   {
+    "id": "qld",
+    "s": "qld-coal-sales",
+    "y": 2024,
+    "u": "Mt",
+    "title": "Queensland producers' sales to export",
+    "labels": {
+     "thermal": "Thermal",
+     "met": "Metallurgical"
+    },
+    "def": "Sales to export by the producers of Queensland, by destination as the file gives it: thermal coal, and metallurgical coal as hard coking, semi-soft coking and PCI together; the calendar year is the sum of its four quarters. Queensland only: New South Wales has no destinations in the file. A destination is listed from 0.5 Mt of either kind",
+    "rows": [
+     {
+      "d": "JPN",
+      "met": 29.658,
+      "thermal": 12.297
+     },
+     {
+      "d": "IND",
+      "met": 35.419,
+      "thermal": 3.144
+     },
+     {
+      "d": "CHN",
+      "met": 9.439,
+      "thermal": 28.209
+     },
+     {
+      "d": "KOR",
+      "met": 18.313,
+      "thermal": 5.257
+     },
+     {
+      "d": "VNM",
+      "met": 4.763,
+      "thermal": 9.107
+     },
+     {
+      "d": "TWN",
+      "met": 5.451,
+      "thermal": 3.238
+     },
+     {
+      "d": "IDN",
+      "met": 5.987,
+      "thermal": null
+     },
+     {
+      "d": "NLD",
+      "met": 5.795,
+      "thermal": null
+     },
+     {
+      "d": "BRA",
+      "met": 5.145,
+      "thermal": 0.018
+     },
+     {
+      "d": "SGP",
+      "met": 1.659,
+      "thermal": 2.567
+     },
+     {
+      "d": "FRA",
+      "met": 2.758,
+      "thermal": null
+     },
+     {
+      "d": "DEU",
+      "met": 2.62,
+      "thermal": 0.077
+     },
+     {
+      "d": "TUR",
+      "met": 2.48,
+      "thermal": null
+     },
+     {
+      "d": "HKG",
+      "met": 0.266,
+      "thermal": 1.192
+     },
+     {
+      "d": "MYS",
+      "met": 0.979,
+      "thermal": 0.398
+     },
+     {
+      "d": "ARE",
+      "met": null,
+      "thermal": 1.294
+     },
+     {
+      "d": "SWE",
+      "met": 1.266,
+      "thermal": null
+     },
+     {
+      "d": "BEL",
+      "met": 1.073,
+      "thermal": null
+     },
+     {
+      "d": "ESP",
+      "met": 0.902,
+      "thermal": null
+     },
+     {
+      "d": "ZAF",
+      "met": 0.675,
+      "thermal": null
+     },
+     {
+      "d": "LUX",
+      "met": 0.551,
+      "thermal": null
+     }
+    ]
+   }
+  ]
+ },
+ "ports": {
+  "y": 2024,
+  "groups": [
+   {
+    "id": "qld",
+    "s": "qld-coal-sales",
+    "y": 2024,
+    "u": "Mt",
+    "title": "Queensland, by port of loading",
+    "def": "Sales to export by the producers of Queensland, by port of loading",
+    "labels": {
+     "thermal": "Thermal",
+     "met": "Metallurgical"
+    },
+    "rows": [
+     {
+      "p": "Gladstone Port",
+      "met": 43.331,
+      "thermal": 23.786,
+      "all": 67.117
+     },
+     {
+      "p": "Dalrymple Bay",
+      "met": 41.564,
+      "thermal": 18.195,
+      "all": 59.759
+     },
+     {
+      "p": "Hay Point",
+      "met": 36.899,
+      "thermal": 0.063,
+      "all": 36.961
+     },
+     {
+      "p": "Abbot Point",
+      "met": 15.192,
+      "thermal": 21.348,
+      "all": 36.54
+     },
+     {
+      "p": "Port of Brisbane",
+      "met": null,
+      "thermal": 4.105,
+      "all": 4.105
+     }
+    ],
+    "n": "The file names Hay Point and Dalrymple Bay as two ports, and the table keeps them as two rows; the atlas draws one port on the map for the two. The file gives the port of loading in total and the destination in total: it has no port by destination."
+   },
+   {
+    "id": "us",
+    "s": "eia-coal",
+    "y": 2024,
+    "u": "Mt",
+    "title": "United States, by customs district",
+    "def": "Exports as declared at export, by customs district",
+    "labels": {
+     "thermal": "Steam",
+     "met": "Metallurgical"
+    },
+    "rows": [
+     {
+      "p": "Norfolk, VA",
+      "met": 30.128,
+      "thermal": 7.851,
+      "all": 37.979
+     },
+     {
+      "p": "Baltimore, MD",
+      "met": 8.696,
+      "thermal": 14.792,
+      "all": 23.488
+     },
+     {
+      "p": "New Orleans, LA",
+      "met": 1.182,
+      "thermal": 12.693,
+      "all": 13.875
+     },
+     {
+      "p": "Mobile, AL",
+      "met": 8.764,
+      "thermal": 2.694,
+      "all": 11.458
+     },
+     {
+      "p": "Seattle, WA",
+      "met": null,
+      "thermal": 6.175,
+      "all": 6.175
+     },
+     {
+      "p": "All other districts",
+      "count": 27,
+      "met": 2.565,
+      "thermal": 2.732,
+      "all": 5.297,
+      "other": true
+     }
+    ],
+    "n": "A customs district as the EIA names it; a district is not a port."
+   }
+  ],
+  "nsw": {
+   "text": "New South Wales ports (Newcastle, Port Kembla) are not in this table: the Port of Newcastle's monthly reports give no split by type and no page read states terms of reuse.",
+   "url": "https://pon.com.au/trade-and-business/trade-overview-reports/",
+   "label": "Port of Newcastle, trade overview reports"
+  }
+ },
+ "rank": {
+  "y": 2025,
+  "s": "eia-intl",
+  "u": "Mt",
+  "ranks": [
+   "anthracite",
+   "bituminous",
+   "subbituminous",
+   "lignite",
+   "metallurgical"
+  ],
+  "world": {
+   "all": 8790.572,
+   "anthracite": 596.146,
+   "bituminous": 4412.791,
+   "subbituminous": 1758.76,
+   "lignite": 963.376,
+   "metallurgical": 1059.499
+  },
+  "rows": [
+   {
+    "c": "CHN",
+    "all": 4440.218,
+    "anthracite": 492.049,
+    "bituminous": 3192.364,
+    "subbituminous": null,
+    "lignite": 232.361,
+    "metallurgical": 523.444
+   },
+   {
+    "c": "IND",
+    "all": 1006.463,
+    "anthracite": 0.101,
+    "bituminous": 38.56,
+    "subbituminous": 867.279,
+    "lignite": 40.671,
+    "metallurgical": 59.852
+   },
+   {
+    "c": "IDN",
+    "all": 790.386,
+    "anthracite": null,
+    "bituminous": 86.842,
+    "subbituminous": 540.47,
+    "lignite": 156.877,
+    "metallurgical": 6.197
+   },
+   {
+    "c": "USA",
+    "all": 479.416,
+    "anthracite": 2.683,
+    "bituminous": 167.006,
+    "subbituminous": 215.579,
+    "lignite": 35.639,
+    "metallurgical": 58.509
+   },
+   {
+    "c": "RUS",
+    "all": 475.975,
+    "anthracite": 24.514,
+    "bituminous": 218.478,
+    "subbituminous": 56.275,
+    "lignite": 75.474,
+    "metallurgical": 101.234
+   },
+   {
+    "c": "AUS",
+    "all": 458.08,
+    "anthracite": 1.783,
+    "bituminous": 221.771,
+    "subbituminous": 20.427,
+    "lignite": 38.657,
+    "metallurgical": 175.442
+   },
+   {
+    "c": "ZAF",
+    "all": 236.501,
+    "anthracite": 2.517,
+    "bituminous": 225.803,
+    "subbituminous": 6.421,
+    "lignite": null,
+    "metallurgical": 1.76
+   },
+   {
+    "c": "KAZ",
+    "all": 120.139,
+    "anthracite": null,
+    "bituminous": 103.876,
+    "subbituminous": 7.319,
+    "lignite": 4.529,
+    "metallurgical": 4.415
+   },
+   {
+    "c": "MNG",
+    "all": 95.54,
+    "anthracite": 0.06,
+    "bituminous": 14.071,
+    "subbituminous": 1.894,
+    "lignite": 14.154,
+    "metallurgical": 65.36
+   },
+   {
+    "c": "DEU",
+    "all": 84.403,
+    "anthracite": null,
+    "bituminous": null,
+    "subbituminous": null,
+    "lignite": 84.403,
+    "metallurgical": null
+   }
+  ],
+  "n": "The ranks are those EIA publishes for each country; the five ranks of a row add to its production of all coal within 0.5% (Atlas calc), and a row that does not carries its own note."
+ },
+ "grades": {
+  "text": "Quoted grades: Coal (Australia), port thermal, f.o.b. Newcastle, 6000 kcal/kg futures price. Coal (South Africa), f.o.b. Richards Bay, NAR, 6,000 kcal/kg, sulfur less than 1%, forward month 1.",
+  "credit": "World Bank Pink Sheet",
+  "s": "wb-pink",
+  "y": 2026
+ }
+}

@@ -591,7 +591,10 @@ class CaveatLanes(unittest.TestCase):
         text = self.caveats()[ln["caveat"]]["text"]
         self.assertIn("54.2", text)
         self.assertIn("23.9", text)
-        self.assertIn("plausible", text)
+        # the cause is the one that a cited source states, quoted with its source and date (not a hypothesis of the atlas)
+        self.assertIn("EIA states", text)
+        self.assertIn("11 February 2025", text)
+        self.assertNotIn("plausible", text)
 
     def test_V03_caveated_origins(self):
         seen = set()

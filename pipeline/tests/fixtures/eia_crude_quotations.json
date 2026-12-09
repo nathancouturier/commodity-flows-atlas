@@ -1,0 +1,20 @@
+{
+ "about": "Verbatim sentences of two pages of the U.S. Energy Information Administration, copied from the pages as read; pipeline/cache/eia_crude_statements.json must hold each of them word for word, and every figure it carries must be in its sentence.",
+ "read": "2 December 2026",
+ "iran": {
+  "url": "https://www.eia.gov/international/analysis/country/IRN",
+  "lastUpdated": "October 10, 2024",
+  "read": "2 December 2026",
+  "exports": "After Iran’s crude oil and condensate exports reached a low of 0.4 million b/d in 2020 due to the United States’ reimposition of sanctions in November 2018 and the decline in demand because of the COVID-19 pandemic, exports recovered to nearly 1.4 million b/d by 2023 (Figure 8).",
+  "tracked": "Estimates based on Vortexa show that Iran’s oil exports continued to increase and averaged 1.5 million b/d in the first eight months of 2024.",
+  "china": "Based on tanker tracking data, China took nearly 90% of Iran’s crude oil and condensate exports in 2023 (Figure 5), up from 25% in 2017, the year before sanctions were re-imposed."
+ },
+ "malaysia": {
+  "url": "https://www.eia.gov/todayinenergy/detail.php?id=64544",
+  "date": "February 11, 2025",
+  "dataSource": "China General Administration of Customs, Bloomberg L.P.",
+  "read": "2 December 2026",
+  "imports": "Imports from Malaysia increased significantly last year to 1.4 million b/d, which is more than Malaysia’s domestic crude oil production of around 0.6 million b/d.",
+  "cause": "The large difference stems from crude oil cargoes that were initially shipped from Iran but were then relabeled or transferred to avoid sanctions."
+ }
+}

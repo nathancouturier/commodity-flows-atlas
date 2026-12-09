@@ -1,0 +1,106 @@
+{
+ "s": "census-exports",
+ "hs": "2709",
+ "src": "EXDB2412.ZIP",
+ "y": 2024,
+ "u": "barrels",
+ "read": "2026-12-02",
+ "total": 1497436811,
+ "rows": [
+  {
+   "d": "53",
+   "name": "HOUSTON-GALVESTON, TX",
+   "v": 1282735382
+  },
+  {
+   "d": "21",
+   "name": "PORT ARTHUR, TX",
+   "v": 83989546
+  },
+  {
+   "d": "20",
+   "name": "NEW ORLEANS, LA",
+   "v": 83819413
+  },
+  {
+   "d": "38",
+   "name": "DETROIT, MI",
+   "v": 36347631
+  },
+  {
+   "d": "31",
+   "name": "ANCHORAGE, AK",
+   "v": 4748530
+  },
+  {
+   "d": "34",
+   "name": "PEMBINA, ND",
+   "v": 3432718
+  },
+  {
+   "d": "11",
+   "name": "PHILADELPHIA, PA",
+   "v": 1708656
+  },
+  {
+   "d": "10",
+   "name": "NEW YORK CITY, NY",
+   "v": 314542
+  },
+  {
+   "d": "36",
+   "name": "DULUTH, MN",
+   "v": 196297
+  },
+  {
+   "d": "09",
+   "name": "BUFFALO, NY",
+   "v": 106872
+  },
+  {
+   "d": "17",
+   "name": "SAVANNAH, GA",
+   "v": 34096
+  },
+  {
+   "d": "30",
+   "name": "SEATTLE, WA",
+   "v": 915
+  },
+  {
+   "d": "07",
+   "name": "OGDENSBURG, NY",
+   "v": 711
+  },
+  {
+   "d": "52",
+   "name": "MIAMI, FL",
+   "v": 666
+  },
+  {
+   "d": "27",
+   "name": "LOS ANGELES, CA",
+   "v": 322
+  },
+  {
+   "d": "33",
+   "name": "GREAT FALLS, MT",
+   "v": 233
+  },
+  {
+   "d": "70",
+   "name": "LOW VALUE",
+   "v": 156
+  },
+  {
+   "d": "28",
+   "name": "SAN FRANCISCO, CA",
+   "v": 74
+  },
+  {
+   "d": "18",
+   "name": "TAMPA, FL",
+   "v": 51
+  }
+ ]
+}

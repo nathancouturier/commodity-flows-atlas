@@ -478,21 +478,35 @@ class Layout(unittest.TestCase):
         self.assertEqual(len(layout_differences(lpg_positions(renamed), U.LAYOUTS[2024])), 1)
 
     def test_the_other_reader_of_the_same_file_reads_the_same_positions_in_the_fields_both_read(self):
-        """Mutation: one position moved by one in either module. The reader of crude oil by district (pipeline/trade/us_crude_districts.py) reads the same member of the same file. Where
-        its module exposes its layout as a dict of the same field names (LAYOUT), every field both modules read is the same position; where the module is not in the tree the test
-        is skipped."""
+        """Mutation: one position moved by one in either module. The reader of crude oil by district (pipeline/trade/us_crude_districts.py) reads the same member of the same file. It
+        types no position: it reads them from the layout file that comes with the data (`read_layout`, 0-based, the end excluded), so the positions are read here from the tracked
+        excerpt of that layout (and from the file itself where raw/ holds it), turned into this module's 1-based first and last positions, and every field both modules read is the
+        same position; where the module is not in the tree the test is skipped."""
         path = os.path.join(ROOT, "pipeline", "trade", "us_crude_districts.py")
         if not os.path.exists(path):
             self.skipTest("pipeline/trade/us_crude_districts.py is not in this tree: the two readers cannot disagree yet")
         spec = importlib.util.spec_from_file_location("us_crude_districts", path)
         other = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(other)
-        theirs = getattr(other, "LAYOUT", None)
-        self.assertIsInstance(theirs, dict, "us_crude_districts.py must expose the positions it reads as LAYOUT (field name to 1-based start and end), or call us_districts.py, so that this test can compare them")
-        shared = set(theirs) & set(U.LAYOUTS[2024])
-        self.assertTrue({"commodity", "district", "year", "month"} <= shared, f"the two modules share these fields: {sorted(shared)}")
-        for field in sorted(shared):
-            self.assertEqual(tuple(theirs[field]), U.LAYOUTS[2024][field], field)
+        self.assertTrue(callable(getattr(other, "read_layout", None)), "us_crude_districts.py must expose read_layout, the positions it reads from the layout file, so that this test can compare them")
+        sources = [os.path.join(ROOT, "pipeline", "tests", "fixtures", "exdb_crude_layout.str")]
+        if os.path.isfile(getattr(other, "LAYOUT", "")):
+            sources.append(other.LAYOUT)
+
+        def positions(lines):
+            return {k.lower(): (a + 1, b) for k, (a, b) in other.read_layout(lines).items()}
+        for src in sources:
+            with open(src, encoding="ascii") as f:
+                lines = f.read().splitlines()
+            theirs = positions(lines)
+            shared = set(theirs) & set(U.LAYOUTS[2024])
+            self.assertTrue({"commodity", "district", "year", "month"} <= shared, f"the two modules share these fields: {sorted(shared)}")
+            for field in sorted(shared):
+                self.assertEqual(theirs[field], U.LAYOUTS[2024][field], (os.path.basename(src), field))
+            # the comparison does fail when one position moves by one: a first field one character wider moves every position after it
+            self.assertEqual(lines[0][:2], "DF")
+            widened = positions(["DF        C  2  0N"] + lines[1:])
+            self.assertEqual([f for f in sorted(shared) if widened[f] != U.LAYOUTS[2024][f]], sorted(shared))
 
 
 class TrackedCache(unittest.TestCase):

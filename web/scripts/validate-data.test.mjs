@@ -650,6 +650,76 @@ try {
     assert.equal(r.status, 1);
     assert.match(r.stderr, /products\/no-such-page.json: no commodity file no-such-page.json/);
   });
+  // data/commodities/coal/blocks.json (the coal blocks of the two coal pages): a passing file, then one mutated file for each rule of checkCoalBlocks
+  const coalRel = 'commodities/coal/blocks.json';
+  const coalRun = (change) => {
+    const undo = edit(coalRel, change);
+    const r = run();
+    undo();
+    return r;
+  };
+  const coalFails = (change, pattern) => {
+    const r = coalRun(change);
+    assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+    assert.match(r.stderr, pattern);
+  };
+  ok('the coal blocks pass as built, also with a missing kind (null), a thermal figure clamped to 0 and a rank row that explains its sum', () => {
+    const r = coalRun((doc) => {
+      doc.pairs.groups[1].rows[0].met = null; // a kind the source has no row for
+      const row = doc.types.rows[3];
+      row.thermal = 0;
+      row.met = row.all + 1; // the exporter reports more metallurgical coal than all coal: the thermal figure is clamped to 0
+      row.share = 1; // a share is at most 1
+      doc.rank.rows[1].subbituminous = (doc.rank.rows[1].subbituminous ?? 0) + doc.rank.rows[1].all * 0.05;
+      doc.rank.rows[1].n = 'the ranks add up to more than the production';
+    });
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+  });
+  ok('a block with an unknown source, a year that is no year, or a year that is not the one `inputs` gives is refused', () => {
+    coalFails((doc) => (doc.types.s = 'nowhere'), /coal\/blocks.json types: unknown source "nowhere"/);
+    coalFails((doc) => (doc.rank.s = 'nowhere'), /coal\/blocks.json rank: unknown source "nowhere"/);
+    coalFails((doc) => (doc.pairs.groups[0].s = 'nowhere'), /pairs aus: unknown source "nowhere"/);
+    coalFails((doc) => (doc.grades.s = 'nowhere'), /grades: unknown source "nowhere"/);
+    coalFails((doc) => (doc.types.y = '2025'), /types: y 2025 is not a year/);
+    coalFails((doc) => (doc.inputs.customs = 'x'), /inputs: customs x is not a year/);
+    coalFails((doc) => (doc.types.y -= 1), /types: y \d+ is not the year \d+ that inputs gives/);
+    coalFails((doc) => (doc.pairs.groups[0].y -= 1), /pairs aus: y \d+ is not the year \d+ that inputs gives/);
+    coalFails((doc) => (doc.ports.groups[0].y -= 1), /ports qld: y \d+ is not the year \d+ that inputs gives/);
+    coalFails((doc) => (doc.id = 'thermal-coal'), /coal\/blocks.json: id thermal-coal/);
+  });
+  ok('by type: thermal and metallurgical coal that do not add up to the coal, a wrong share, unsorted rows, a country twice, an unknown country, a negative figure are refused', () => {
+    coalFails((doc) => (doc.types.rows[2].thermal += 5), /types [A-Z]{3}: thermal and metallurgical coal do not add up to the coal of the row/);
+    coalFails((doc) => (doc.types.rows[2].share = 0.9), /types [A-Z]{3}: share 0.9 is not metallurgical coal over all coal/);
+    coalFails((doc) => doc.types.rows.reverse(), /types: rows not sorted, largest first/);
+    coalFails((doc) => (doc.types.rows[1].c = doc.types.rows[0].c), /types [A-Z]{3}: listed twice/);
+    coalFails((doc) => (doc.types.rows[0].c = 'ZZZ'), /types ZZZ: not a country of the index/);
+    coalFails((doc) => (doc.types.rows[0].met = -1), /types [A-Z]{3}: met is -1, a figure of at least 0/);
+    coalFails((doc) => (doc.types.world.all = null), /types world: all is null/);
+  });
+  ok('by pair: two groups of one source, a key "total", a row with no figure, a destination under the floor, unsorted rows, a check that counts the wrong number of markets are refused', () => {
+    coalFails((doc) => (doc.pairs.groups[2].s = doc.pairs.groups[1].s), /pairs: the groups must come from distinct sources/);
+    coalFails((doc) => (doc.pairs.groups[0].total = 123), /pairs: a key "total": the three groups are three sources and are not added/);
+    coalFails((doc) => (doc.pairs.groups[1].rows[0].total = 1), /pairs: a key "total"/);
+    coalFails((doc) => ((doc.pairs.groups[1].rows[0].met = null), (doc.pairs.groups[1].rows[0].thermal = null)), /pairs us [A-Z]{3}: no figure of either kind/);
+    coalFails((doc) => doc.pairs.groups[1].rows.push({ d: 'FRA', met: 0.1, thermal: 0.2 }), /pairs us FRA: below the 0.5 Mt a destination needs to be listed/);
+    coalFails((doc) => doc.pairs.groups[2].rows.reverse(), /pairs qld: rows not sorted, largest first/);
+    coalFails((doc) => (doc.pairs.groups[0].check.of = 4), /pairs aus: the check counts \d+ of 4 markets, the group lists 5/);
+    coalFails((doc) => (doc.pairs.groups[0].check.within = 6), /pairs aus: the check counts 6 of 5 markets/);
+    coalFails((doc) => (doc.pairs.groups[1].rows[0].d = 'ZZZ'), /pairs us ZZZ: not a country of the index/);
+  });
+  ok('by port: a row whose kinds do not add up, the other districts not last, a negative figure, an address that is not https are refused', () => {
+    coalFails((doc) => (doc.ports.groups[0].rows[0].all += 3), /ports qld Gladstone Port: thermal and metallurgical coal do not add up to the coal of the row/);
+    coalFails((doc) => doc.ports.groups[1].rows.reverse(), /ports us: (rows not sorted|the row of the other districts is one, and the last)/);
+    coalFails((doc) => (doc.ports.groups[0].rows[0].thermal = -2), /ports qld Gladstone Port: thermal is -2/);
+    coalFails((doc) => (doc.ports.nsw.url = 'http://example.org'), /ports: nsw needs its sentence, an https address and a label/);
+    coalFails((doc) => delete doc.ports.groups[1].rows.find((r) => r.other).count, /the other districts need their count/);
+  });
+  ok('by rank: ranks that do not add up to the production within 0.5%, a different list of ranks, a country twice are refused', () => {
+    coalFails((doc) => (doc.rank.rows[2].bituminous = (doc.rank.rows[2].bituminous ?? 0) + doc.rank.rows[2].all * 0.05), /rank [A-Z]{3}: the ranks do not add up to the production within 0.5%/);
+    coalFails((doc) => doc.rank.ranks.pop(), /rank: ranks \[/);
+    coalFails((doc) => (doc.rank.rows[1].c = doc.rank.rows[0].c), /rank [A-Z]{3}: listed twice/);
+    coalFails((doc) => doc.rank.rows.reverse(), /rank: rows not sorted, largest first/);
+  });
   // the weekly port traffic folder: the cases build their own folder in the copy, from the PortWatch ids of its port assets
   const ptDir = path.join(data, 'freight', 'port-traffic');
   const ptIds = [...new Set(JSON.parse(fs.readFileSync(path.join(data, 'infrastructure', 'ports.geojson'), 'utf8')).features.map((f) => f.properties.portwatch).filter(Boolean))].sort();

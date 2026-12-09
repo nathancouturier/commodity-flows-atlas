@@ -742,14 +742,18 @@ def registry_strings():
     with open(path, encoding="utf-8") as f:
         tree = ast.parse(f.read())
     fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "update_sources")
+    # a text may stand in `fixes` as the name of a constant of the module (CENSUS_USE, CENSUS_ACCESS): it is read from its assignment, which is one string
+    consts = {t.id: n.value.value for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)
+              for t in n.targets if isinstance(t, ast.Name)}
+    text_of = lambda v: v.value if isinstance(v, ast.Constant) else (consts[v.id] if isinstance(v, ast.Name) and v.id in consts else None)  # noqa: E731
     out = {}
     for n in ast.walk(fn):
         if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "fixes" for t in n.targets) and isinstance(n.value, ast.Dict):
             for k, v in zip(n.value.keys, n.value.values):
                 if isinstance(k, ast.Constant) and k.value == "census-exports":
                     for kk, vv in zip(v.keys, v.values):
-                        if isinstance(kk, ast.Constant) and kk.value in ("use", "access") and isinstance(vv, ast.Constant):
-                            out[("census-exports", kk.value)] = vv.value
+                        if isinstance(kk, ast.Constant) and kk.value in ("use", "access") and text_of(vv) is not None:
+                            out[("census-exports", kk.value)] = text_of(vv)
         if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "new" for t in n.targets) and isinstance(n.value, ast.List):
             for d in n.value.elts:
                 if isinstance(d, ast.Dict):
