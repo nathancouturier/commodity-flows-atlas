@@ -4,6 +4,7 @@ R1  release.json has the number and the date of the published release, and CHANG
 R2  the entries run from the newest to release 1 with no gap, their dates never increase downwards, each has at least one bullet
 R3  there is one entry per release section of PROGRESS.md, with the same date
 R4  an entry is written for a visitor: it names no package, review, finding, agent, round or test count
+M1  METHODOLOGY.md: a number that no `## N.` section uses is named by the introduction
 R8  the "Report an error" form exists, sets no label, never names the label of the update jobs, and its fields are the ones the address fills
 C2  data/coverage.json is what the builder makes from the files (same bytes twice, no time of day, the data validator's own keys unused)
 C3  every block of every page is recounted by a second reading of the files, and the one difference between the web's lane groups and the lane files is named
@@ -145,6 +146,41 @@ class Changelog(unittest.TestCase):
         self.assertEqual(sorted(es), sorted(s[0] for s in secs), "CHANGELOG.md and PROGRESS.md do not list the same releases")
         for n, d in secs:
             self.assertEqual(es[n], d, f"release {n}: PROGRESS.md says {d}, CHANGELOG.md says {es[n]}")
+
+
+class MethodologyNumbering(unittest.TestCase):
+    """M1  the numbered sections of METHODOLOGY.md run from the first to the last number; a number that no section uses is named by the introduction, which says
+    that the sections keep their numbers so that references to them stay valid. The numbers are read from the `## N.` headings of the file and every number missing
+    between the first and the last is computed; the sentence must name exactly that range. A later section that takes a missing number makes the test fail until
+    the sentence is corrected with it, and a gap that the sentence does not name fails it too."""
+
+    @staticmethod
+    def ranges(numbers):
+        """'19 to 22' for a run of several numbers, '19' for one, joined by ' and ' (the form of the sentence)."""
+        runs, run = [], []
+        for n in numbers:
+            if run and n == run[-1] + 1:
+                run.append(n)
+            else:
+                run = [n]
+                runs.append(run)
+        return " and ".join(f"{r[0]} to {r[-1]}" if len(r) > 1 else str(r[0]) for r in runs)
+
+    def test_the_numbers_that_no_section_uses_are_named_in_the_introduction(self):
+        text = read("METHODOLOGY.md")
+        first = re.search(r"(?m)^## \d+\. ", text)
+        introduction = " ".join(text[:first.start()].split())
+        numbers = [int(n) for n in re.findall(r"(?m)^## (\d+)\. ", text)]
+        self.assertEqual(numbers, sorted(set(numbers)), "the sections are numbered once each, in order")
+        missing = [n for n in range(numbers[0], numbers[-1] + 1) if n not in numbers]
+        self.assertTrue(missing, "the file has a gap today (19 to 22): without one the sentence is to be taken out and this test with it")
+        self.assertIn(f"The numbers {self.ranges(missing)} are not in use: the sections keep their numbers, so that every reference to a section stays valid.",
+                      introduction)
+
+    def test_the_range_is_written_as_the_sentence_writes_it(self):
+        self.assertEqual(self.ranges([19, 20, 21, 22]), "19 to 22")
+        self.assertEqual(self.ranges([19, 22, 23]), "19 and 22 to 23")
+        self.assertEqual(self.ranges([19]), "19")
 
 
 class ReportForm(unittest.TestCase):

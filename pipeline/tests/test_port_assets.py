@@ -51,6 +51,54 @@ class RoutePorts(unittest.TestCase):
     def test_the_name_itself_wins_over_a_word_in_brackets(self):
         self.assertEqual(RA.asset_of("Novorossiysk", "RUS", ["wheat"], self.feats), "port:novorossiysk")
 
+    def test_a_route_that_carries_lng_tries_the_lng_terminals_before_a_port_of_the_same_name(self):
+        """Mutation: take the LNG pass out of asset_of (or put the port first): "X" is the port for every cargo but LNG, whose end is the terminal "Y LNG (X)".
+        A hand-made set of features: a port "X" and an LNG terminal "Y LNG (X)" of one country, and a terminal of another country that answers to the same name."""
+        feats = {("port", "x"): {"id": "x", "name": "X", "type": "port", "c": "AAA"},
+                 ("lng-export", "y-lng"): {"id": "y-lng", "name": "Y LNG (X)", "type": "lng-export", "c": "AAA"},
+                 ("lng-import", "z-lng"): {"id": "z-lng", "name": "Z LNG (X)", "type": "lng-import", "c": "BBB"}}
+        self.assertEqual(RA.asset_of("X", "AAA", ["lng"], feats), "lng-export:y-lng")
+        self.assertEqual(RA.asset_of("X", "AAA", ["corn"], feats), "port:x")
+        self.assertEqual(RA.asset_of("X", "AAA", ["corn", "lng"], feats), "lng-export:y-lng")
+        self.assertEqual(RA.asset_of("X", "AAA", None, feats), "port:x")
+        self.assertEqual(RA.asset_of("X", "BBB", ["lng"], feats), "lng-import:z-lng")  # the terminal of its own country only
+        self.assertIsNone(RA.asset_of("X", "CCC", ["lng"], feats))
+        # a terminal named exactly as the place wins in the first pass, and a port is still the asset when no terminal of the country answers
+        feats[("lng-export", "x-lng")] = {"id": "x-lng", "name": "X", "type": "lng-export", "c": "AAA"}
+        self.assertEqual(RA.asset_of("X", "AAA", ["lng"], feats), "lng-export:x-lng")
+        self.assertEqual(RA.asset_of("X", "AAA", ["wheat"], feats), "port:x")
+        feats = {("port", "w"): {"id": "w", "name": "W", "type": "port", "c": "AAA"}}
+        self.assertEqual(RA.asset_of("W", "AAA", ["lng"], feats), "port:w")
+
+    def test_the_lng_ends_of_the_served_routes_link_to_the_terminal_that_answers_to_their_name(self):
+        """Mutation: the end "Qalhat" of the LNG route from the Gulf of Oman linked to the port of the same name instead of "Oman LNG (Qalhat)".
+        For every end of a route with an LNG cargo that has an asset: if an LNG terminal of that asset's country answers to the end's name (its whole name, the part
+        before the bracket or the word in the brackets), the end is one of those terminals."""
+        feats = RA.load_assets()
+        with open(os.path.join(HERE, "..", "..", "data", "freight", "routes.json"), encoding="utf-8") as fh:
+            doc = json.load(fh)
+        routes = doc if isinstance(doc, list) else doc["routes"]
+        seen = checked = 0
+        for r in routes:
+            if "lng" not in (r.get("cargoes") or []):
+                continue
+            for side in ("from", "to"):
+                for name, asset in zip(r[side]["ports"], r[side]["assets"]):
+                    if asset is None:
+                        continue
+                    seen += 1
+                    t, _, i = asset.partition(":")
+                    country = feats[(t, i)]["c"]
+                    answering = [f"{ft}:{fid}" for (ft, fid), p in feats.items()
+                                 if ft in ("lng-export", "lng-import") and p.get("c") == country and RA._norm(name) in RA._names(p["name"])]
+                    if answering:
+                        checked += 1
+                        self.assertIn(asset, answering, f"{r['id']} {side} {name}")
+        self.assertGreater(seen, 0)
+        self.assertGreater(checked, 0, "at least one LNG end is a terminal that answers to its name")
+        end = next(r for r in routes if r["id"] == "gen-lng-gulf-of-oman-japan-korea")["from"]
+        self.assertEqual((end["ports"], end["assets"]), (["Qalhat"], ["lng-export:oman-lng"]))
+
     def test_an_alias_points_to_an_asset_that_exists_only(self):
         self.assertEqual(RA.asset_of("Sabine Pass", "USA", ["lng"], self.feats), "lng-export:sabine-pass-lng")
         self.assertIsNone(RA.asset_of("Ningbo", "CHN", ["crude-oil"], self.feats))  # its alias names no asset of the fixture

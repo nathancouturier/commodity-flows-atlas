@@ -654,6 +654,19 @@ class UpdatingGuide(unittest.TestCase):
         self.assertIn("import build_port_index as BPI", self.freight)
         self.assertIn('"pipeline", "commodities", "build_coverage.py"', self.annual)
 
+    def test_the_guide_does_not_say_that_the_job_redoes_the_steps_at_every_run(self):
+        """Mutation: put back "so the job redoes them at its next run", or take away the two conditions. The job's `build-freight` step runs only when the customs
+        archive changed or its last run failed, and `build-coverage` only when another step ran or its last run failed: both conditions are read in the job."""
+        self.assertIn('if "baci" in changed or pending("build-freight"):', self.annual)
+        self.assertIn('(chain or pending("build-coverage"))', self.annual)
+        self.assertNotIn("at its next run", self.section)
+        self.assertIn("so the job redoes them whenever it runs those two steps (the first when the customs archive changed or its last run failed, "
+                      "the second when another step ran or its last run failed), not at every run", self.section)
+        self.assertIn("run when the customs archive changed or when its last run failed", self.section)
+        # step 5: when the lane files change by hand and the customs archive does not, routes.json keeps its old `assets` until the next customs release
+        self.assertIn("leave it to the annual job, which writes that difference in its commit at the next customs release, and the file stays as it is until then", self.steps[5])
+        self.assertNotIn("expect that difference in its commit", self.steps[5])
+
     def test_what_the_guide_says_the_annual_job_runs_is_what_the_job_runs(self):
         # the freight step of the job runs build_freight.py, which reads ports.geojson, writes ports.json (through build_port_index) and sets `assets` on the route ends
         self.assertIn('"pipeline", "freight", "build_freight.py"', self.annual)

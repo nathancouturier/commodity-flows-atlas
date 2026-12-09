@@ -82,11 +82,17 @@ class CensusRegistry(unittest.TestCase):
     def test_the_text_says_what_the_site_prints_and_the_repository_keeps(self):
         t = self.src["licence"]
         self.assertIn("The site publishes no row of the Census file and offers none for download: it prints an estimate of its own made from the data and a few totals "
-                      "of the file by product and country (quantity, weight by vessel), each credited to the Census Bureau, and the repository keeps a small cache of those totals.", t)
+                      "of the file by product, country and customs district (for LPG the quantity and the weight by vessel; for crude petroleum the quantity in barrels), "
+                      "each credited to the Census Bureau, and the repository keeps a small cache of those totals.", t)
+        # the registry gives the scope that NOTICE.md states: the shares by customs district and the crude oil quantity in barrels are printed since the district block
+        self.assertIn("customs district", t)
+        self.assertIn("barrels", t)
         self.assertNotIn("The atlas publishes no row", t)
         notice = " ".join(read("NOTICE.md").split())
         self.assertIn("The site publishes no row of the file and offers none for download", notice)
         self.assertIn("the repository keeps a small cache of those totals", notice)
+        # the two texts give the same scope (by product, country and customs district; the LPG quantity and weight; the crude petroleum quantity in barrels)
+        self.assertIn("a few totals of the file by product, country and customs district (for LPG the quantity and the weight by vessel; for crude petroleum the quantity in barrels", notice)
         cache = json.loads(read("pipeline", "cache", "us_lpg_volumes.json"))  # the cache the sentence speaks of
         self.assertIn("census", cache)
 

@@ -116,6 +116,14 @@ export function unitLine(a: { kind: Kind; basis: string; y: number | string; gro
   return `Share of the ${a.basis} of United States ${what} exports to ${dest}, ${a.y}. A district groups several ports.`;
 }
 
+/**
+ * What a share of the line of the country page is a share of, as words for the muted clause: the vessel shipping weight of the Census Bureau's file, the tonnes of
+ * the EIA's, the barrels of the crude oil quantity (a source that has no destination: all destinations). The component prints it and types no basis itself.
+ */
+export function basisPhrase(basis: string): string {
+  return basis === 'barrels' ? 'share in barrels, all destinations' : `share of the ${basis}`;
+}
+
 const list = (names: string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? ''));
 
 /**

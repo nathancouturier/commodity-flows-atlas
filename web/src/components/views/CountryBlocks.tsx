@@ -10,7 +10,7 @@ import { commodityMeta, countryName, isCountry } from '../../lib/data';
 import { fmt, fmtEst, pct } from '../../lib/format';
 import { BASIS_QUALIFIER, GROUP_LABEL, SOURCED_BASES, chokepointName } from '../../lib/freight';
 import { loadPortSplit } from '../../lib/infra';
-import { allEntry, kindLabel, topRows, unitLine } from '../../lib/portSplit';
+import { allEntry, basisPhrase, kindLabel, topRows } from '../../lib/portSplit';
 import { commodity, select } from '../../lib/store';
 import { EstMark, Section, SourceLine, SourcesLine, shortSource } from '../ui';
 import { useFreightCatalogue, useLoaded } from './shared';
@@ -340,10 +340,8 @@ function SplitLine({ x, split }: { x: FreightProduct; split: PortSplitFile }) {
   if (!entry || !g) return null;
   const rows = topRows(entry, split.places).filter((r) => !r.other);
   if (!rows.length) return null;
-  // the basis of a group whose source has no destination (crude oil) is printed in a title
-  const title = g.basis === 'barrels' ? unitLine({ kind: g.kind, basis: g.basis, y: g.y, group: x.g, name: groupName(x.g, x.k), country: '', scope: 'all' }) : undefined;
   return (
-    <div class="cp-sub" title={title} data-src="atlas" data-y={String(g.y)}>
+    <div class="cp-sub" data-src="atlas" data-y={String(g.y)}>
       <span class="cp-k">{kindLabel(g.kind)}</span>{' '}
       {rows.map((r, i) => (
         <span key={r.key}>
@@ -351,7 +349,7 @@ function SplitLine({ x, split }: { x: FreightProduct; split: PortSplitFile }) {
           {r.name} <span class="num">{r.pct}%</span>
         </span>
       ))}{' '}
-      <span class="muted">({g.inputs.map(shortSource).join(' and ')}, {g.y}; shares computed by the atlas)</span>
+      <span class="muted">({g.inputs.map(shortSource).join(' and ')}, {g.y}, {basisPhrase(g.basis)}; shares computed by the atlas)</span>
     </div>
   );
 }

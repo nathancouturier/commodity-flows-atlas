@@ -742,6 +742,26 @@ class Step(Case):
             sys.path.pop(0)
         self.assertEqual(staleness.TRACKED[SOURCE], ("day", staleness.WEEKLY))
 
+    def test_the_lists_of_what_the_weekly_job_reads_name_the_grain_inspections(self):
+        """Mutation: take the inspections out of the first paragraph of the Data freshness tab of the About window, or out of the bullet of the weekly prices
+        job in the update schedule of DATA_SOURCES.md. Both lists are read where they stand and say what the job's step reads (the step is a reader of the table above)."""
+        def flat(text):
+            return " ".join(text.split())
+        with open(os.path.join(ROOT, "web", "src", "components", "AboutDialog.tsx"), encoding="utf-8") as fh:
+            about = flat(fh.read())
+        start = about.index("Scheduled jobs check each source and rebuild the data:")
+        paragraph = about[start:about.index("</p>", start)]
+        self.assertIn("prices, the US grain export inspections, chokepoint traffic and port traffic every week", paragraph)
+        with open(os.path.join(ROOT, "DATA_SOURCES.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        start = text.index("- `update-prices.yml`, weekly:")
+        bullet = flat(text[start:text.index("\n- `", start + 4)])
+        for words in ("World Bank Pink Sheet", "the monthly euro reference rates of the European Central Bank",
+                      "as a step of its own, the weekly export grain inspections of the USDA's Federal Grain Inspection Service",
+                      "a year's file only when its \"last updated\" text changed"):
+            self.assertIn(words, bullet)
+        self.assertIn(SOURCE, [source for source, _reader in fetch_season.READERS])
+
 
 def row_note(case):
     """The note the driver printed for the source."""

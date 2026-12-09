@@ -355,7 +355,7 @@ function FreshnessTabView(props: { status: StatusView | null; failed: boolean; v
   return (
     <>
       <p>
-        Scheduled jobs check each source and rebuild the data: prices, chokepoint traffic and port traffic every week, the annual statistics and the monthly customs statistics every month (FAOSTAT and WNA about every 80 days). A
+        Scheduled jobs check each source and rebuild the data: prices, the US grain export inspections, chokepoint traffic and port traffic every week, the annual statistics and the monthly customs statistics every month (FAOSTAT and WNA about every 80 days). A
         source is marked stale when its last check, or its latest data, is later than that rhythm allows.
       </p>
       {props.failed ? (

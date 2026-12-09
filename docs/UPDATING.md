@@ -383,7 +383,7 @@ Files that a builder writes, never edited by hand: `data/reference/metals.json` 
 `data/commodities/index.json` (the `reference` token in `has`) (`build_commodities.py`), `DATA_SOURCES.md` (`sources_table.py`).
 
 A block that is not renewed disappears by itself: a row is drawn only while its release is no older than its `maxAgeDays`
-(the number of days is in each entry of the file: shorter for the monthly copper release, longer for the twice-yearly forecasts), and
+(the number of days is in each entry of the file: shorter for the monthly copper release, longer for the lead and zinc forecasts), and
 the file keeps the figures either way. The ILZSG's and ICSG's tables, Bulletins and databases are not used; only the seven figures listed in
 `cited_totals.json` are shown; more rows of each release are not part of this block.
 
@@ -688,7 +688,7 @@ no job, no staleness entry, no request. The files are a release step; the checks
 The ports that the lanes name and the atlas has no page for are added by `pipeline/infrastructure/lane_ports.py`; the rule, the threshold of `THRESHOLD_KT` and the
 reviewed table `pipeline/infrastructure/lane_ports_review.json` are in METHODOLOGY.md, section 11 ("Ports of the lanes"). The scheduled annual job reads the result: its `build-freight` step (run when the customs archive changed or when its last run failed) runs
 `build_freight.py`, which reads `data/infrastructure/ports.geojson`, rewrites `data/freight/ports.json` and sets the `assets` of the route ends in `data/freight/routes.json`, and its
-`build-coverage` step rewrites `data/coverage.json`. None of the commands below downloads or asks anything; steps 5 and 6 are what the annual job runs in its `build-freight` and `build-coverage` steps, and step 4 runs inside `build_freight.py`, so the job redoes them at its next run; the other steps are not part of any scheduled job. Run them after a lane run (`build_lanes.py`) and at a release, from the repository root, in this order:
+`build-coverage` step rewrites `data/coverage.json`. None of the commands below downloads or asks anything; steps 5 and 6 are what the annual job runs in its `build-freight` and `build-coverage` steps, and step 4 runs inside `build_freight.py`, so the job redoes them whenever it runs those two steps (the first when the customs archive changed or its last run failed, the second when another step ran or its last run failed), not at every run; the other steps are not part of any scheduled job. Run them after a lane run (`build_lanes.py`) and at a release, from the repository root, in this order:
 
 1. `.venv/bin/python -I pipeline/infrastructure/lane_ports.py --report`. It prints the threshold, the number of ports by class (rule, pair, alias, held,
    undecided), each R2 and each pair with both names and the distance, the coverage of the pair-end tonnage and of the countries before and after, the review
@@ -703,7 +703,7 @@ reviewed table `pipeline/infrastructure/lane_ports_review.json` are in METHODOLO
 4. `.venv/bin/python -I pipeline/freight/build_port_index.py`, so that `data/freight/ports.json` gives each lane port its asset (an `engine` code names the asset it is on).
 5. `.venv/bin/python -I pipeline/freight/build_freight.py` (about a minute), so that `data/freight/routes.json` gives each route port that is now an asset its `assets` (the route page
    opens the same links without it, because the port index is its fallback, but the file then differs from what the annual job writes). Run it only if the lane files are
-   current; otherwise leave it to the annual job and expect that difference in its commit (`data/freight` is one of the paths the job commits).
+   current; otherwise leave it to the annual job, which writes that difference in its commit at the next customs release, and the file stays as it is until then (`data/freight` is one of the paths the job commits).
 6. `.venv/bin/python -I pipeline/commodities/build_coverage.py`, so that `data/coverage.json` matches the files: a new port page can turn a cell of the assets block of a
    commodity page from missing to present, and `test_governance.py` compares the file with the builder's bytes. Then, when a cell turned to present,
    `.venv/bin/python -I pipeline/commodities/build_coverage.py --raise-floor`: it adds the blocks present now to the hand-kept `pipeline/commodities/coverage_floor.json` and never

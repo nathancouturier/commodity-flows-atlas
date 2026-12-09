@@ -179,7 +179,8 @@ the wrong country is still caught.
 Most ports that the routes of `pipeline/freight/routes_def.json` name are assets; `route_assets.py` lists those that are
 not (Boke, Guinea, names the river terminals of the Boke region rather than one port). `pipeline/infrastructure/route_assets.py` finds the asset of
 each route port (same country, same name, or a name of its `ALIAS` table, which also holds the trade engine's spellings
-that the generated routes use: "Pusan" is Busan); `build_freight.py` publishes it on each route (`from.assets`,
+that the generated routes use: "Pusan" is Busan; for a route that carries LNG, the LNG terminals of the country are tried first, so that the end "Qalhat"
+of an LNG route is the terminal "Oman LNG (Qalhat)" and not the port of the same name); `build_freight.py` publishes it on each route (`from.assets`,
 `to.assets`, "type:id" or null) and the route page links the port to its page. A port of a generated route that is not
 an asset is a port of the lane index (`data/freight/ports.json`): the route page links it to the largest lane through it
 of a customs group the route carries (a steel route never opens a coal lane; the index row lists the five largest lanes of

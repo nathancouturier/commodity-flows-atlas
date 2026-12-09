@@ -239,6 +239,45 @@ class FileFigures(unittest.TestCase):
         if top:
             self.assertIn(f"{CB.name_of(top['d'])} {top['met'] + top['thermal']:.1f} against {flows[top['d']]:.1f} Mt", text)
 
+    def test_the_whole_check_sentence_is_the_two_files(self):
+        """Mutation: a percentage, the word below/above or a market name changed in the clause after '; the others: ' (South Korea 5% -> 6% below,
+        India 28% below -> 38% above). The whole sentence is rebuilt here, with this file's own arithmetic, from the Department's cache, the customs
+        flows of the thermal coal page and the country names, and compared with the file's."""
+        g = BLOCKS["pairs"]["groups"][0]
+        names = {c["c"]: c["name"] for c in load("countries", "index.json")}
+        flows = {f["d"]: f["v"] for f in the_flows() if f["o"] == "AUS" and f["y"] == INPUTS["customs"]}
+        markets = aus_req_coal.load()
+        met, thermal = markets["met"]["markets"], markets["thermal"]["markets"]
+        within, others = [], []
+        for d in met:
+            both = met[d] + thermal[d]
+            if d not in flows:
+                others.append((float("inf"), f"{names[d]}: no customs row on the page"))
+                continue
+            gap = both / flows[d] - 1
+            if abs(gap) <= 0.02:
+                within.append((flows[d], f"{names[d]} {both:.1f} against {flows[d]:.1f} Mt"))
+            else:
+                others.append((abs(gap), f"{names[d]} {abs(gap):.0%} {'above' if gap > 0 else 'below'}"))
+        n, m = len(within), len(met)
+        self.assertTrue(0 < n < m and others, "the three clauses of the sentence are all there to compare")
+        want = (f"For {NUMBER_WORDS[n]} of the {NUMBER_WORDS[m]} markets the Department's two figures add to within 2% of the customs record of all coal "
+                f"({max(within)[1]}); the others: " + ", ".join(t for _, t in sorted(others)) + " (Atlas calc)")
+        c = g["check"]
+        self.assertEqual(c["text"], want)
+        self.assertEqual((c["within"], c["of"]), (n, m))
+
+    def test_the_blocks_other_than_the_compare_sentence_are_rebuilt_from_the_tracked_files(self):
+        """Mutation: any word, figure or link of the port block or of the United States and Queensland groups changed in the file ('six principal' in
+        the Australian definition, 'one row' in a port note, a changed url, a changed group title, 'bituminous +1 Mt' in a rank row). Rebuilt here by the
+        builder's functions on the tracked inputs alone (no EIA, no raw/)."""
+        y = INPUTS["customs"]
+        self.assertEqual(CB.ports_block(y), BLOCKS["ports"])
+        built = CB.pairs_block(y, the_flows(), aus_req_coal.load(), None)
+        self.assertEqual(built["groups"][1:], BLOCKS["pairs"]["groups"][1:])
+        own = {k: v for k, v in BLOCKS["pairs"]["groups"][0].items() if k != "compare"}
+        self.assertEqual(built["groups"][0], own)
+
     def test_the_compare_sentence_is_the_two_tables(self):
         """Mutation: a figure of the sentence under the Australian group changed in the file (EIA's metallurgical 171.1, the Department's 153.0 or the all coal
         362.0). Recomputed here from the Department's cache and the exports tables of the two coal histories (EIA's metallurgical, and its thermal coal = all minus metallurgical)."""
