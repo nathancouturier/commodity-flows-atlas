@@ -425,7 +425,7 @@ class Registry(unittest.TestCase):
 
     def test_the_freshness_tab_names_the_series_with_the_weekly_jobs(self):
         about = flat(read("web", "src", "components", "AboutDialog.tsx"))
-        self.assertIn("prices, chokepoint traffic and port traffic every week", about)
+        self.assertIn("prices, the US grain export inspections, chokepoint traffic and port traffic every week", about)
         fresh = read("web", "src", "components", "AboutFresh.tsx")
         self.assertIn("{ name: 'Port traffic', keys: ['portwatch-port-traffic'] },", fresh)
         status = read("web", "src", "lib", "status.ts")

@@ -9,6 +9,12 @@ A route port ({"name", "c"} in pipeline/freight/routes_def.json) is the asset of
 of it (before " (", either side of " / ", or inside the brackets), is the route's name for the port: "Tubarao" is
 "Tubarao (Vitoria)", "Shanghai" is "Shanghai". ALIAS names the assets whose name differs from the routes' word for the
 place ("Basra" is the Basrah Oil Terminal, "Barrow Island" is Gorgon LNG). A port that is no asset gets None.
+
+The order in which the types are tried depends on the cargo. For a route that carries LNG the LNG terminals of the
+country are tried first, by the name itself and then by a part of it (so "Qalhat" is "Oman LNG (Qalhat)" for an LNG
+cargo, though the atlas also holds a port named "Qalhat"); a port is tried only when no LNG terminal answers. For any
+other cargo the types are tried in the order of PORT_TYPES, the name itself over every type before a part of the name
+(a port named as the place wins over a terminal that names the place inside brackets).
 """
 import glob
 import json
@@ -22,8 +28,9 @@ INFRA = os.path.join(ROOT, "data", "infrastructure")
 ROUTES_DEF = os.path.join(ROOT, "pipeline", "freight", "routes_def.json")
 ROUTES_PUB = os.path.join(ROOT, "data", "freight", "routes.json")  # the published routes, the generated ones included
 PORT_INDEX = os.path.join(ROOT, "data", "freight", "ports.json")
-# the types a route port can be, in the order they are tried (an LNG cargo tries the LNG terminals first)
+# the types a route port can be, in the order they are tried for a cargo that is not LNG; a route that carries LNG tries LNG_TYPES first, in both passes of asset_of
 PORT_TYPES = ("port", "lng-export", "lng-import", "storage", "field", "refinery")
+LNG_TYPES = ("lng-export", "lng-import")
 
 # (name in the routes, country) -> "type:id", where the asset's name is not the routes' word for the place
 ALIAS = {
@@ -110,11 +117,9 @@ def asset_of(name, c, cargoes, feats):
         t, _, i = key.partition(":")
         return key if (t, i) in feats else None
     n = _norm(name)
-    order = PORT_TYPES if "lng" not in (cargoes or []) else ("lng-export", "lng-import") + PORT_TYPES
-    # the name itself, or the part before " (", wins over a word inside the brackets ("Novorossiysk" is the port of
-    # Novorossiysk, not the "CPC terminal (Novorossiysk)")
-    for strict in (True, False):
-        for t in order:
+
+    def find(types, strict):
+        for t in types:
             if t in ("field", "refinery"):
                 continue  # a field or a refinery is a route port only through ALIAS
             for (ft, fid), p in sorted(feats.items()):
@@ -123,6 +128,20 @@ def asset_of(name, c, cargoes, feats):
                 words = {_norm(p["name"]), _norm(p["name"].partition(" (")[0])} if strict else _names(p["name"])
                 if n in words:
                     return f"{ft}:{fid}"
+        return None
+
+    # a route that carries LNG: the LNG terminals of the country first, in both passes (the name itself, then a part of it)
+    if "lng" in (cargoes or []):
+        for strict in (True, False):
+            found = find(LNG_TYPES, strict)
+            if found:
+                return found
+    # the name itself, or the part before " (", wins over a word inside the brackets ("Novorossiysk" is the port of
+    # Novorossiysk, not the "CPC terminal (Novorossiysk)")
+    for strict in (True, False):
+        found = find(PORT_TYPES, strict)
+        if found:
+            return found
     return None
 
 

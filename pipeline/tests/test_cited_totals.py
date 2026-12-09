@@ -441,6 +441,9 @@ class TheDocuments(unittest.TestCase):
         text = procedure()
         for bad in ("23rd of each month", "April and October", "waits for the owner", "owner's decision", "nothing more is added before"):
             self.assertNotIn(bad, text, bad)
+        # no rhythm of the ILZSG is saved on a page that the repository holds: the forecasts follow the sessions of the Group, whatever their number a year
+        for bad in ("twice-yearly", "twice yearly", "twice a year", "twice per year"):
+            self.assertNotIn(bad, text.lower(), bad)
         es = [e for e in cited.load() if e["kind"] in cited.DRAWN]
         for sid, word in (("icsg", "ICSG"), ("ilzsg", "ILZSG")):
             day = max(e["released"] for e in es if e["s"] == sid)

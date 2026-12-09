@@ -311,3 +311,39 @@ test('the title and the label of the line follow the kind', () => {
   assert.equal(real.kindLabel('customs district'), 'Districts');
   assert.equal(real.kindLabel('terminal'), 'Terminals');
 });
+
+test('the line of the country page says what its shares are a share of: the words come from one function and name the basis of every group of the real file', () => {
+  const bases = new Set();
+  for (const [g, v] of Object.entries(file.groups)) {
+    const words = real.basisPhrase(v.basis);
+    bases.add(v.basis);
+    assert.ok(typeof words === 'string' && words.trim().length > 0, `${g}: the phrase for the basis is not empty`);
+    assert.match(words, /^share /, `${g}: it says what a share is`);
+    if (v.basis === 'barrels') assert.match(words, /barrels/, `${g}: a basis in barrels says barrels`);
+    if (v.basis === 'tonnes') assert.match(words, /tonnes/, `${g}: a basis in tonnes says tonnes`);
+    if (v.basis === 'vessel shipping weight') assert.match(words, /weight/, `${g}: the vessel shipping weight says weight`);
+    assert.ok(words.includes(v.basis) || (v.basis === 'barrels' && /barrels/.test(words)), `${g}: the phrase names the basis '${v.basis}' of the file`);
+  }
+  for (const basis of ['barrels', 'tonnes', 'vessel shipping weight']) assert.ok(bases.has(basis), `the real file holds a group with the basis ${basis}`);
+  // a source with no destination says "all destinations" (the shares of crude oil are over all of them)
+  assert.match(real.basisPhrase('barrels'), /all destinations/);
+});
+
+test('mutation: a phrase that names no basis fails the check above', async () => {
+  const m = await mutant("`share of the ${basis}`", "'share'", 'basis');
+  assert.equal(m.basisPhrase('tonnes'), 'share');
+  assert.doesNotMatch(m.basisPhrase('tonnes'), /tonnes/);
+});
+
+test('SplitLine of the country page prints the basis from basisPhrase() as visible text and carries no title attribute', () => {
+  const src = fs.readFileSync(path.join(here, '../src/components/views/CountryBlocks.tsx'), 'utf8');
+  const start = src.indexOf('function SplitLine(');
+  assert.ok(start > 0, 'SplitLine is in the component file');
+  const body = src.slice(start, src.indexOf('\nfunction ', start + 10));
+  assert.match(body, /basisPhrase\(g\.basis\)/, 'the line calls the function of portSplit.ts with the group\'s basis');
+  assert.match(body, /<span class="muted">\([^<]*basisPhrase\(g\.basis\)[^<]*shares computed by the atlas\)<\/span>/, 'the basis is in the muted clause, as text');
+  assert.doesNotMatch(body, /\btitle\s*=/, 'a title attribute is not reachable on a phone or by keyboard: the line sets none');
+  assert.doesNotMatch(body, /unitLine\(/, 'the basis is not built in the component');
+  assert.doesNotMatch(body, /['"`](?:share of the|in barrels|vessel shipping weight|tonnes)/i, 'the component types no basis itself');
+  assert.match(src, /import \{[^}]*\bbasisPhrase\b[^}]*\} from '\.\.\/\.\.\/lib\/portSplit'/, 'the function is imported from portSplit.ts');
+});

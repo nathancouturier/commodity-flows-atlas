@@ -8,6 +8,8 @@ sets by judgement (a typical port, a mode list, a routing threshold) is an **Atl
 is called one where it is shown. The figures below are those of the build from CEPII BACI V202601
 (latest year 2024).
 
+The numbers 19 to 22 are not in use: the sections keep their numbers, so that every reference to a section stays valid.
+
 ## 1. Bilateral trade flows
 
 - **Source**: CEPII BACI, HS 1992 version (the database covers 1995–2024), which reconciles
@@ -1408,7 +1410,7 @@ the speed and fuel fields empty. The `baltic` entry of the registry names this u
 
 The paragraph "Typical ports (Atlas assumption)" above gives every lane one port of loading and one of discharge, and the lane page says that no source splits the trade
 between ports. For the exports of the United States, official statistics say more, and the lane pages and the United States country page show it beside the gateway
-port: the share of each customs district or terminal in the group's exports, in the year the source holds. The gateway port stays the routing point: the lane is drawn
+port: the share of each customs district in the group's exports, in the year the source holds. The gateway port stays the routing point: the lane is drawn
 through it, and the shares are a statistic of the whole country, not a second route. The file is `data/freight/port-split/usa-load.json`, written by
 `pipeline/freight/build_port_split.py` at a release (nothing scheduled runs it); the builder prints, at each run, the groups it built with their year, the number of
 places and destinations and the ratio of the check below, the groups it left out and why, the lanes of the United States with an entry and without, and the lane
@@ -1420,8 +1422,8 @@ registry entries of the original data in `inputs`: `census-exports` for the Cens
   of its year, which is HS 2022 (soybeans 120100 became 120190 and others, refined products 271000 became several codes of heading 2710). One typed table,
   `SCHEDULE_B` of `pipeline/trade/us_districts.py`, gives each group the headings that a code of the file starts with: refined products 2710, LPG 271112 and 271113,
   corn 1005, soybeans 1201, wheat 1001, sorghum 1007, soybean meal 2304, rice 1006, cotton 5201 and ferrous scrap 7204. A test checks that no heading of the table
-  starts a code of another group of `hs_map.py` and that LPG matches 271112 and 271113 and not 271121. A group that the table does not name has no split: crude oil, coal
-  and LNG come from their own sources (A8), and the fertiliser groups are left out because their headings are shared by several groups, so that a split would count a
+  starts a code of another group of `hs_map.py` and that LPG matches 271112 and 271113 and not 271121. A group that the table does not name has no split: crude oil and coal
+  come from their own sources (A8), and the fertiliser groups are left out because their headings are shared by several groups, so that a split would count a
   code twice. The check of a group is an Atlas assumption: the vessel weight of the cache over all destinations must be between 0.5 and 2.0 times the tonnage of the
   group's main lanes of the United States in the lane files (the two are two measures of one trade, the Bureau's shipping weight and CEPII BACI's customs tonnage); a
   group outside is left out and printed with its ratio, because a share of the wrong cargo is worse than none.
@@ -1442,10 +1444,10 @@ registry entries of the original data in `inputs`: `census-exports` for the Cens
   without an entry shows no block and no placeholder. A later run of the lane builder can remove a lane: the entry of a lane that no longer exists is ignored by the
   pages and printed by the builder, and no check of the validators requires that a lane has an entry.
 - **A7. The gateway stays the routing point.** The lane's load port is unchanged; the split is not carried into the geometry, the distance, the days or the vessel class.
-- **A8. Three sources, three bases.** Crude oil comes from the cache of the Census Bureau's crude oil quantity by district (all destinations, in barrels, no destination
-  in it, so the block says "all destinations"); coal from the EIA's file by customs district and destination, both ranks added (the lane group `coal` is all coal), in
-  tonnes; LNG from the Department of Energy's file by terminal and destination, in MMcf. Where the file of a source is absent the group is skipped and printed. The three
-  bases differ and only shares are shown.
+- **A8. Three bases.** The groups of the table of A1 are the Census Bureau's vessel shipping weight; crude oil comes from the cache of the Census Bureau's crude oil
+  quantity by district (all destinations, in barrels, no destination in it, so the block says "all destinations"); coal from the EIA's file by customs district and
+  destination, both ranks added (the lane group `coal` is all coal), in tonnes. Where the file of a source is absent the group is skipped and printed. The three bases
+  differ and only shares are shown. The builder can also take a group by terminal from a cache that is not in the repository, so that no page shows one.
 - **A9. A mixed lane.** A lane whose `mode` is `mixed` (the United States to Canada and Mexico) is carried partly by rail and road: the weight of the file is the vessel
   part only, and the block says so.
 
@@ -1458,15 +1460,14 @@ meaning it is freely available for use and re-use by the public." That sentence 
 is stated of the export file on any page read, and none of those words is used of it. The results are not endorsed or certified by the Census Bureau.
 
 **The block on the pages.** On the page of a lane whose exporter is the United States, directly under "Typical ports (Atlas assumption)", a block "Customs districts of export"
-(for LNG, "Terminals of loading") prints one wrapped line of the places of the group's list with their shares, five at most and then "Other", under it a line that says what
+prints one wrapped line of the places of the group's list with their shares, five at most and then "Other", under it a line that says what
 a share is a share of and in which year, then one sentence on the gateway, then the source line. The block states its own year (A5), and in a History year of the timeline
 it stays, with the tag "latest" on its title, as the other blocks that do not follow the timeline do. The groups it
-shows are those the file holds for the lane's group and destination: the groups of the table of A1 and coal, and crude oil (all destinations) and LNG when their source files
-were present at the release; a lane whose group or destination has no entry shows nothing, and the page then keeps the sentence "No source says how this trade splits
+shows are those the file holds for the lane's group and destination: the groups of the table of A1 and coal, and crude oil (all destinations); a lane whose group or destination has no entry shows nothing, and the page then keeps the sentence "No source says how this trade splits
 between ports ...", byte for byte. On the United States country page, under the "Load" line of each export group that has an entry over all destinations, one line
-"Districts" (or "Terminals") gives the five largest shares and the source in a muted clause; the imports side and every other country are unchanged. What the block
-shows is a share: of the vessel shipping weight for the Census groups, of the tonnes for coal, of the barrels for crude oil, of the volume for LNG; the three bases are
-named in the line under the shares and never mixed. It does not show the tonnes of the file beside the lane's tonnage, a value in dollars, a row of the Bureau's file or
+"Districts" gives the five largest shares and, in a muted clause, the source, the year and what a share is a share of; the imports side and every other country are
+unchanged. What the block shows is a share: of the vessel shipping weight for the Census groups, of the tonnes for coal, of the barrels for crude oil; the three bases are
+named in the line under the shares (on the country page, in the muted clause of the line of districts) and never mixed. It does not show the tonnes of the file beside the lane's tonnage, a value in dollars, a row of the Bureau's file or
 a download, and it links no district to a port. The gateway sentence replaces, for these lanes only, the sentence that says no source splits the trade. For a lane
 drawn through its principal gateway (the lane files' basis `open` or `rule`) it says that the split above is a statistic of the whole country's exports, not of this lane's
 cargo, and that the lane is drawn through its principal gateway, the first port listed, the atlas's choice. For a lane whose cargo a page names at its gateway (`single`)

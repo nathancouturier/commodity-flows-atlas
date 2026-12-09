@@ -16,8 +16,9 @@ It reads
   pipeline/cache/us_crude_districts.json                     crude oil by customs district in barrels, all destinations, if the file exists;
   pipeline/cache/us_lng_doe.json and data/infrastructure/lng.geojson   LNG by terminal and destination in MMcf, if the file exists;
   data/freight/lanes/*.json                                  the lanes of the United States (`o` USA) and the year of each file.
-A source that is absent is skipped and printed, never an error. A group is built from one source only; the Census file is never read for crude oil, coal or
-LNG, and no source is read for a group the Census table does not name.
+A source that is absent is skipped and printed, never an error. A group is built from one source only: the cache of `us_districts.py` (the Census file's ten
+groups) is never read for crude oil, coal or LNG; crude oil has a cache of its own, made from the same Census file by `us_crude_districts.py`; and no source is
+read for a lane group that none of the sources names.
 
 The year of a group is the latest year its source holds that is not after the lane file's year; the block states its own year, which may be earlier.
 

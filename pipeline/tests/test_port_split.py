@@ -808,6 +808,38 @@ class Docs(unittest.TestCase):
         for g in U.SCHEDULE_B:
             self.assertIn(g.replace("-", " ").replace("soymeal", "soybean meal").replace("lpg", "LPG"), section, g)
 
+    def test_the_method_text_names_the_kinds_and_the_bases_that_the_published_file_holds(self):
+        """Mutation: put back "(for LNG, "Terminals of loading")", "of the volume for LNG" or "LNG from the Department of Energy's file by terminal and destination,
+        in MMcf" in the method text while no group of the file has the kind `terminal` or the basis `volume`. Everything is read from the served file: the bases and
+        the kinds that the file holds, and the words of A8 and of the paragraph "The block on the pages" that say which the pages show."""
+        with open(TRACKED, encoding="utf-8") as f:
+            groups = json.load(f)["groups"]
+        kinds, bases = {g["kind"] for g in groups.values()}, {g["basis"] for g in groups.values()}
+        with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
+            text = f.read()
+        a8 = " ".join(text[text.index("- **A8."):text.index("- **A9.")].split())
+        start = text.index("**The block on the pages.**")
+        block = " ".join(text[start:text.index("\n\n", start)].split())
+        # every basis that the method text says the pages show is the basis of at least one group of the file
+        said = {"vessel shipping weight": "vessel shipping weight", "tonnes": "tonnes", "barrels": "barrels", "volume": "volume", "MMcf": "MMcf"}
+        for word, basis in said.items():
+            if word in a8 or word in block:
+                self.assertIn(basis, bases, f"the method text says the pages show a basis '{basis}' that no group of the file has")
+        for basis in bases:  # and every basis of the file is named in the paragraph of the block
+            self.assertIn(basis, block, basis)
+        # the number of bases is counted from the file, never typed
+        words = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight"]
+        self.assertIn(f"**A8. {words[len(bases)].capitalize()} bases.**", a8)
+        self.assertIn(f"the {words[len(bases)]} bases are named in the line", block)
+        # a kind or a title for terminals only where a group has the kind `terminal`
+        if "terminal" not in kinds:
+            self.assertNotIn("Terminals of loading", block)
+            self.assertNotIn("Terminals", block)
+            self.assertNotIn("LNG", block)
+            self.assertNotIn("Department of Energy", a8)
+            self.assertNotIn("MMcf", a8)
+            self.assertIn("a cache that is not in the repository", a8)
+
     def test_the_module_says_where_it_runs_and_what_it_reads(self):
         self.assertIn("release step, not a job", BPS.__doc__)
         self.assertIn("tracked files only", BPS.__doc__)

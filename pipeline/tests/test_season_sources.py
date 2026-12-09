@@ -166,7 +166,11 @@ class Registry(unittest.TestCase):
         self.assertIn("pipeline/season/fgis.py", ENTRY["access"])
         self.assertIn("pipeline/cache/fgis_weekly.csv", ENTRY["access"])
         self.assertIn("only when its 'last updated' text changed", ENTRY["access"])
-        self.assertIn("the files change on Mondays", ENTRY["update"])
+        # the listing page states no day of rewriting: the registry gives the rhythm (weekly) and what the page does give, never a weekday as a fact of the publisher.
+        # No test ties a text to the weekday of the dates of the cache: the weekly job rewrites that cache, and a file rewritten on a Tuesday must not stop a deployment.
+        self.assertEqual(ENTRY["update"], "weekly (the listing gives each year's last update; the page states no day of the week)")
+        self.assertNotIn("change on Mondays", ENTRY["update"])
+        self.assertNotRegex(ENTRY["update"], r"(?i)\b(?:Mondays?|Tuesdays?|Wednesdays?|Thursdays?|Fridays?|Saturdays?|Sundays?)\b")
 
 
 class Mirror(unittest.TestCase):
