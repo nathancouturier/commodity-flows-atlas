@@ -17,24 +17,24 @@
 {
 "chokepoint": "hormuz",
 "name": "Strait of Hormuz",
-"to": "2026-11-29",
+"to": "2026-12-06",
 "days": 28,
-"yearAgoTo": "2025-11-30",
+"yearAgoTo": "2025-12-07",
 "refYear": 2023,
 "transits": {
-"now": 74.0,
-"yearAgo": 1887.0,
+"now": 66.0,
+"yearAgo": 1756.0,
 "avg2023": 2585.0
 },
 "mt": {
-"now": 1.45,
-"yearAgo": 71.85,
+"now": 1.6,
+"yearAgo": 69.39,
 "avg2023": 103.42
 },
-"gapYear": -96.1,
-"gap2023": -97.1,
-"gapMtYear": -98.0,
-"gapMt2023": -98.6,
+"gapYear": -96.2,
+"gap2023": -97.4,
+"gapMtYear": -97.7,
+"gapMt2023": -98.5,
 "s": "portwatch"
 }
 ],
@@ -112,7 +112,7 @@
 "decidedBy": {
 "chokepoint": "hormuz",
 "name": "Strait of Hormuz",
-"gap": -97.1,
+"gap": -97.4,
 "refYear": 2023
 },
 "override": {
@@ -142,51 +142,51 @@
 {
 "chokepoint": "bab-el-mandeb",
 "name": "Bab el-Mandeb",
-"to": "2026-11-29",
+"to": "2026-12-06",
 "days": 28,
-"yearAgoTo": "2025-11-30",
+"yearAgoTo": "2025-12-07",
 "refYear": 2023,
 "transits": {
-"now": 730.0,
-"yearAgo": 1065.0,
+"now": 756.0,
+"yearAgo": 1042.0,
 "avg2023": 2072.0
 },
 "mt": {
-"now": 26.02,
-"yearAgo": 39.67,
+"now": 25.65,
+"yearAgo": 38.32,
 "avg2023": 94.33
 },
-"gapYear": -31.5,
-"gap2023": -64.8,
-"gapMtYear": -34.4,
-"gapMt2023": -72.4,
+"gapYear": -27.4,
+"gap2023": -63.5,
+"gapMtYear": -33.1,
+"gapMt2023": -72.8,
 "s": "portwatch"
 },
 {
 "chokepoint": "suez",
 "name": "Suez Canal",
-"to": "2026-11-29",
+"to": "2026-12-06",
 "days": 28,
-"yearAgoTo": "2025-11-30",
+"yearAgoTo": "2025-12-07",
 "refYear": 2023,
 "transits": {
-"now": 1248.0,
-"yearAgo": 1207.0,
+"now": 1270.0,
+"yearAgo": 1182.0,
 "avg2023": 2063.0
 },
 "mt": {
-"now": 53.37,
-"yearAgo": 44.52,
+"now": 52.28,
+"yearAgo": 44.34,
 "avg2023": 93.84
 },
-"gapYear": 3.4,
-"gap2023": -39.5,
-"gapMtYear": 19.9,
-"gapMt2023": -43.1,
+"gapYear": 7.4,
+"gap2023": -38.4,
+"gapMtYear": 17.9,
+"gapMt2023": -44.3,
 "s": "portwatch"
 }
 ],
-"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Bab el-Mandeb: 65% below.",
+"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Bab el-Mandeb: 64% below.",
 "commodities": [
 "phosphate",
 "sunflower",
@@ -316,7 +316,7 @@
 "decidedBy": {
 "chokepoint": "bab-el-mandeb",
 "name": "Bab el-Mandeb",
-"gap": -64.8,
+"gap": -63.5,
 "refYear": 2023
 },
 "override": {
@@ -345,28 +345,28 @@
 {
 "chokepoint": "bosphorus",
 "name": "Turkish Straits (Bosphorus and Dardanelles)",
-"to": "2026-11-29",
+"to": "2026-12-06",
 "days": 28,
-"yearAgoTo": "2025-11-30",
+"yearAgoTo": "2025-12-07",
 "refYear": 2023,
 "transits": {
-"now": 1305.0,
-"yearAgo": 2810.0,
+"now": 1236.0,
+"yearAgo": 2704.0,
 "avg2023": 2707.0
 },
 "mt": {
-"now": 14.69,
-"yearAgo": 34.18,
+"now": 14.92,
+"yearAgo": 34.77,
 "avg2023": 31.93
 },
-"gapYear": -53.6,
-"gap2023": -51.8,
-"gapMtYear": -57.0,
-"gapMt2023": -54.0,
+"gapYear": -54.3,
+"gap2023": -54.3,
+"gapMtYear": -57.1,
+"gapMt2023": -53.3,
 "s": "portwatch"
 }
 ],
-"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Turkish Straits (Bosphorus and Dardanelles): 52% below.",
+"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Turkish Straits (Bosphorus and Dardanelles): 54% below.",
 "commodities": [
 "sunflower",
 "wheat",
@@ -434,7 +434,7 @@
 "decidedBy": {
 "chokepoint": "bosphorus",
 "name": "Turkish Straits (Bosphorus and Dardanelles)",
-"gap": -51.8,
+"gap": -54.3,
 "refYear": 2023
 }
 }
