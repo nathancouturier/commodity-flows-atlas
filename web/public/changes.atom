@@ -5,16 +5,29 @@
   <link rel="self" type="application/atom+xml" href="https://nathancouturier.github.io/commodity-flows-atlas/changes.atom"/>
   <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
   <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:feed</id>
-  <updated>2026-12-10T08:21:38Z</updated>
+  <updated>2026-12-10T09:58:56Z</updated>
   <author><name>Commodity Flows Atlas</name></author>
   <rights>Figures: see the sources and licences in the About window of the atlas.</rights>
   <entry>
     <title>Sources that published new data</title>
     <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-10-sources</id>
-    <updated>2026-12-10T08:21:38Z</updated>
+    <updated>2026-12-10T09:58:56Z</updated>
     <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
-    <content type="text">IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 6 Dec 2026, checked on 10 Dec 2026
+    <content type="text">EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 8 Dec 2026, checked on 10 Dec 2026
+Global Supply Chain Pressure Index (GSCPI): data to Nov 2026, checked on 10 Dec 2026
+IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 6 Dec 2026, checked on 10 Dec 2026
 IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures): data to 4 Dec 2026, checked on 10 Dec 2026</content>
+  </entry>
+  <entry>
+    <title>Price moves, week to 8 Dec 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-10-prices</id>
+    <updated>2026-12-10T09:58:56Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Ultra-low sulphur diesel, US Gulf Coast, daily spot: −13.9% in the week to 8 Dec 2026 (3.74 to 3.22 USD/gal; EIA, source: Refinitiv)
+Ultra-low sulphur CARB diesel, Los Angeles, daily spot: −11.9% in the week to 8 Dec 2026 (4.00 to 3.52 USD/gal; EIA, source: Refinitiv)
+Jet fuel (kerosene), US Gulf Coast, daily spot: −11.4% in the week to 8 Dec 2026 (3.34 to 2.96 USD/gal; EIA, source: Refinitiv)
+Ultra-low sulphur diesel, New York Harbor, daily spot: −10.9% in the week to 8 Dec 2026 (3.82 to 3.41 USD/gal; EIA, source: Refinitiv)
+No. 2 heating oil, New York Harbor, daily spot: −9.4% in the week to 8 Dec 2026 (3.65 to 3.31 USD/gal; EIA, source: Refinitiv)</content>
   </entry>
   <entry>
     <title>Chokepoint traffic to 6 Dec 2026</title>
