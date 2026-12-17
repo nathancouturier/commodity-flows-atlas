@@ -139,3 +139,8 @@
 {"t":"2026-12-16T10:04:20Z","source":"build-profiles","outcome":"fail","note":"update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth","records":null,"data_to":null,"consecutive_failures":1}
 {"t":"2026-12-16T10:04:20Z","source":"build-prices","outcome":"fail","note":"update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth","records":null,"data_to":null,"consecutive_failures":1}
 {"t":"2026-12-16T10:04:20Z","source":"build-changes","outcome":"fail","note":"update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth","records":16,"data_to":"2026-12-10","consecutive_failures":1}
+{"t":"2026-12-17T00:56:16Z","source":"portwatch","outcome":"ok","note":"updated","records":81312,"data_to":"2026-12-13","consecutive_failures":0}
+{"t":"2026-12-17T01:01:38Z","source":"portwatch-port-traffic","outcome":"ok","note":"updated","records":163,"data_to":"2026-12-11","consecutive_failures":0}
+{"t":"2026-12-17T01:01:38Z","source":"build-alerts","outcome":"ok","note":"updated","records":3,"data_to":"2026-12-13","consecutive_failures":0}
+{"t":"2026-12-17T01:01:39Z","source":"build-market-now","outcome":"ok","note":"updated","records":10,"data_to":"2026-12-13","consecutive_failures":0}
+{"t":"2026-12-17T01:01:40Z","source":"build-changes","outcome":"ok","note":"updated","records":18,"data_to":"2026-12-17","consecutive_failures":0}
