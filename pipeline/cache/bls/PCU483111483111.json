@@ -461,13 +461,14 @@
   "2026-07": 521.184,
   "2026-08": 544.261,
   "2026-09": 573.44,
-  "2026-10": 572.968
+  "2026-10": 571.125,
+  "2026-11": 587.672
  },
  "prelim": [
-  "2026-07",
   "2026-08",
   "2026-09",
-  "2026-10"
+  "2026-10",
+  "2026-11"
  ],
  "bls_years": [
   2024,
@@ -475,5 +476,5 @@
   2026
  ],
  "seed": "values retrieved through FRED, the St. Louis Fed's copy of this BLS series, until the BLS API answers for these years",
- "fetched": "2026-11-25T20:38:15Z"
+ "fetched": "2026-12-17T01:56:40Z"
 }
