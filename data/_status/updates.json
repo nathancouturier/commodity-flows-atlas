@@ -1,10 +1,11 @@
 {
  "sources": {
   "baci": {
-   "consecutive_failures": 0,
+   "alert_after": 2,
+   "consecutive_failures": 1,
    "data_to": null,
-   "last_attempt": "2026-12-08T18:07:40Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-08T18:07:40Z",
    "records": null,
    "state": {
@@ -14,56 +15,59 @@
   },
   "bls": {
    "consecutive_failures": 0,
-   "data_to": "2026-10",
-   "last_attempt": "2026-12-04T07:00:42Z",
+   "data_to": "2026-11",
+   "last_attempt": "2026-12-17T16:02:46Z",
    "last_error": null,
-   "last_success": "2026-12-04T07:00:42Z",
-   "records": 461,
+   "last_success": "2026-12-17T16:02:46Z",
+   "records": 462,
    "state": {}
   },
   "build-alerts": {
    "consecutive_failures": 0,
-   "data_to": "2026-11-29",
-   "last_attempt": "2026-12-03T20:17:01Z",
+   "data_to": "2026-12-13",
+   "last_attempt": "2026-12-17T01:01:38Z",
    "last_error": null,
-   "last_success": "2026-12-03T20:17:01Z",
+   "last_success": "2026-12-17T01:01:38Z",
    "records": 3,
    "state": {}
   },
   "build-changes": {
    "consecutive_failures": 0,
-   "data_to": "2026-12-08",
-   "last_attempt": "2026-12-08T18:23:05Z",
+   "data_to": "2026-12-17",
+   "last_attempt": "2026-12-17T16:02:46Z",
    "last_error": null,
-   "last_success": "2026-12-08T18:23:05Z",
-   "records": 13,
+   "last_success": "2026-12-17T16:02:46Z",
+   "records": 19,
    "state": {
     "refused": []
    }
   },
   "build-commodities": {
-   "consecutive_failures": 0,
+   "alert_after": 1,
+   "consecutive_failures": 1,
    "data_to": null,
-   "last_attempt": "2026-12-04T10:52:34Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-04T10:52:34Z",
    "records": null,
    "state": {}
   },
   "build-coverage": {
-   "consecutive_failures": 0,
+   "alert_after": 1,
+   "consecutive_failures": 1,
    "data_to": null,
-   "last_attempt": "2026-12-04T10:52:35Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-04T10:52:35Z",
    "records": null,
    "state": {}
   },
   "build-customs-monthly": {
-   "consecutive_failures": 0,
+   "alert_after": 1,
+   "consecutive_failures": 1,
    "data_to": null,
-   "last_attempt": "2026-12-08T18:23:05Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-08T18:23:05Z",
    "records": null,
    "state": {
@@ -71,38 +75,61 @@
     "unnamed": []
    }
   },
+  "build-freight": {
+   "alert_after": 1,
+   "consecutive_failures": 1,
+   "data_to": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
+   "last_success": null,
+   "records": null,
+   "state": {}
+  },
   "build-market-now": {
    "consecutive_failures": 0,
-   "data_to": "2026-11-29",
-   "last_attempt": "2026-12-03T20:17:02Z",
+   "data_to": "2026-12-13",
+   "last_attempt": "2026-12-17T01:01:39Z",
    "last_error": null,
-   "last_success": "2026-12-03T20:17:02Z",
+   "last_success": "2026-12-17T01:01:39Z",
    "records": 10,
    "state": {}
   },
-  "build-prices": {
-   "consecutive_failures": 0,
+  "build-monthly": {
+   "alert_after": 1,
+   "consecutive_failures": 1,
    "data_to": null,
-   "last_attempt": "2026-12-04T10:49:43Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
+   "last_success": null,
+   "records": null,
+   "state": {}
+  },
+  "build-prices": {
+   "alert_after": 1,
+   "consecutive_failures": 1,
+   "data_to": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-04T10:49:43Z",
    "records": null,
    "state": {}
   },
   "build-profiles": {
-   "consecutive_failures": 0,
+   "alert_after": 1,
+   "consecutive_failures": 1,
    "data_to": null,
-   "last_attempt": "2026-12-04T10:53:11Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-04T10:53:11Z",
    "records": null,
    "state": {}
   },
   "customs-census": {
-   "consecutive_failures": 0,
+   "alert_after": 2,
+   "consecutive_failures": 1,
    "data_to": "2026-10",
-   "last_attempt": "2026-12-08T18:23:05Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-08T18:23:05Z",
    "records": 22344,
    "state": {
@@ -114,10 +141,11 @@
    }
   },
   "customs-comext": {
-   "consecutive_failures": 0,
+   "alert_after": 2,
+   "consecutive_failures": 1,
    "data_to": "2026-09",
-   "last_attempt": "2026-12-08T18:23:05Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-08T18:23:05Z",
    "records": 248784,
    "state": {
@@ -128,29 +156,30 @@
   },
   "dallasfed": {
    "consecutive_failures": 0,
-   "data_to": "2026-10",
-   "last_attempt": "2026-12-04T07:00:42Z",
+   "data_to": "2026-11",
+   "last_attempt": "2026-12-17T16:02:46Z",
    "last_error": null,
-   "last_success": "2026-12-04T07:00:42Z",
-   "records": 706,
+   "last_success": "2026-12-17T16:02:46Z",
+   "records": 707,
    "state": {}
   },
   "ecb-fx": {
    "consecutive_failures": 0,
    "data_to": "2026-11",
-   "last_attempt": "2026-12-04T07:00:42Z",
+   "last_attempt": "2026-12-17T16:02:46Z",
    "last_error": null,
-   "last_success": "2026-12-04T07:00:42Z",
+   "last_success": "2026-12-17T16:02:46Z",
    "records": 335,
    "state": {
     "asof": "2026-12-02"
    }
   },
   "eia-intl": {
-   "consecutive_failures": 0,
+   "alert_after": 2,
+   "consecutive_failures": 1,
    "data_to": "2026-11-19",
-   "last_attempt": "2026-12-08T18:07:39Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-08T18:07:39Z",
    "records": 105082,
    "state": {
@@ -159,34 +188,35 @@
   },
   "eia-spot": {
    "consecutive_failures": 0,
-   "data_to": "2026-12-01",
-   "last_attempt": "2026-12-04T07:00:42Z",
+   "data_to": "2026-12-15",
+   "last_attempt": "2026-12-17T16:02:46Z",
    "last_error": null,
-   "last_success": "2026-12-04T07:00:42Z",
-   "records": 90652,
+   "last_success": "2026-12-17T16:02:46Z",
+   "records": 90772,
    "state": {
     "closed": {},
     "last": {
-     "EER_EPD2DC_PF4_Y05LA_DPGd": "2026-12-01",
-     "EER_EPD2DXL0_PF4_RGC_DPGd": "2026-12-01",
-     "EER_EPD2DXL0_PF4_Y35NY_DPGd": "2026-12-01",
-     "EER_EPD2F_PF4_Y35NY_DPGd": "2026-12-01",
-     "EER_EPJK_PF4_RGC_DPGd": "2026-12-01",
-     "EER_EPLLPA_PF4_Y44MB_DPGd": "2026-12-01",
-     "EER_EPMRR_PF4_Y05LA_DPGd": "2026-12-01",
-     "EER_EPMRU_PF4_RGC_DPGd": "2026-12-01",
-     "EER_EPMRU_PF4_Y35NY_DPGd": "2026-12-01",
-     "RBRTEd": "2026-12-01",
-     "RNGWHHDd": "2026-12-01",
-     "RWTCd": "2026-12-01"
+     "EER_EPD2DC_PF4_Y05LA_DPGd": "2026-12-15",
+     "EER_EPD2DXL0_PF4_RGC_DPGd": "2026-12-15",
+     "EER_EPD2DXL0_PF4_Y35NY_DPGd": "2026-12-15",
+     "EER_EPD2F_PF4_Y35NY_DPGd": "2026-12-15",
+     "EER_EPJK_PF4_RGC_DPGd": "2026-12-15",
+     "EER_EPLLPA_PF4_Y44MB_DPGd": "2026-12-15",
+     "EER_EPMRR_PF4_Y05LA_DPGd": "2026-12-15",
+     "EER_EPMRU_PF4_RGC_DPGd": "2026-12-15",
+     "EER_EPMRU_PF4_Y35NY_DPGd": "2026-12-15",
+     "RBRTEd": "2026-12-15",
+     "RNGWHHDd": "2026-12-15",
+     "RWTCd": "2026-12-15"
     }
    }
   },
   "faostat-wna": {
-   "consecutive_failures": 0,
+   "alert_after": 2,
+   "consecutive_failures": 1,
    "data_to": null,
-   "last_attempt": "2026-11-22T12:04:55Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-11-22T12:04:55Z",
    "records": null,
    "state": {}
@@ -202,22 +232,22 @@
   },
   "nyfed": {
    "consecutive_failures": 0,
-   "data_to": "2026-10",
-   "last_attempt": "2026-12-04T07:00:42Z",
+   "data_to": "2026-11",
+   "last_attempt": "2026-12-17T16:02:46Z",
    "last_error": null,
-   "last_success": "2026-12-04T07:00:42Z",
-   "records": 346,
+   "last_success": "2026-12-17T16:02:46Z",
+   "records": 347,
    "state": {}
   },
   "portwatch": {
    "consecutive_failures": 0,
-   "data_to": "2026-11-29",
-   "last_attempt": "2026-12-03T20:11:16Z",
+   "data_to": "2026-12-13",
+   "last_attempt": "2026-12-17T00:56:16Z",
    "last_error": null,
-   "last_success": "2026-12-03T20:11:16Z",
-   "records": 80920,
+   "last_success": "2026-12-17T00:56:16Z",
+   "records": 81312,
    "state": {
-    "downloaded": 392,
+    "downloaded": 588,
     "full_refresh": "2026-11-25",
     "full_refresh_failed": null,
     "mode": "incremental"
@@ -225,10 +255,10 @@
   },
   "portwatch-port-traffic": {
    "consecutive_failures": 0,
-   "data_to": "2026-11-27",
-   "last_attempt": "2026-12-03T20:17:01Z",
+   "data_to": "2026-12-11",
+   "last_attempt": "2026-12-17T01:01:38Z",
    "last_error": null,
-   "last_success": "2026-12-03T20:17:01Z",
+   "last_success": "2026-12-17T01:01:38Z",
    "records": 163,
    "state": {
     "deferred": 0,
@@ -236,16 +266,17 @@
     "mode": "weekly",
     "none": 0,
     "requests": 23,
-    "size_kb": 2685,
+    "size_kb": 2698,
     "skipped": 0,
-    "written": 0
+    "written": 163
    }
   },
   "usda-psd": {
-   "consecutive_failures": 0,
+   "alert_after": 2,
+   "consecutive_failures": 1,
    "data_to": "2027",
-   "last_attempt": "2026-12-08T18:07:33Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-08T18:07:33Z",
    "records": 2095339,
    "state": {
@@ -253,10 +284,11 @@
    }
   },
   "usgs-mcs": {
-   "consecutive_failures": 0,
+   "alert_after": 2,
+   "consecutive_failures": 1,
    "data_to": "2026",
-   "last_attempt": "2026-12-08T18:07:38Z",
-   "last_error": null,
+   "last_attempt": "2026-12-16T10:04:20Z",
+   "last_error": "update discarded: data validation failed: countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth",
    "last_success": "2026-12-08T18:07:38Z",
    "records": 8886,
    "state": {
@@ -269,9 +301,9 @@
   "wb-pink": {
    "consecutive_failures": 0,
    "data_to": "2026-11",
-   "last_attempt": "2026-12-04T07:00:42Z",
+   "last_attempt": "2026-12-17T16:02:46Z",
    "last_error": null,
-   "last_success": "2026-12-04T07:00:42Z",
+   "last_success": "2026-12-17T16:02:46Z",
    "records": 803,
    "state": {
     "closed": {
@@ -282,5 +314,5 @@
    }
   }
  },
- "updated": "2026-12-08T18:23:05Z"
+ "updated": "2026-12-17T16:02:46Z"
 }

@@ -1,66 +1,66 @@
 {
  "weekly": {
-  "to": "2026-12-01",
+  "to": "2026-12-15",
   "moves": [
-   {
-    "id": "la-rbob-d",
-    "name": "Reformulated RBOB gasoline, Los Angeles, daily spot",
-    "k": "refined-products",
-    "unit": "USD/gal",
-    "s": "eia-spot",
-    "from": "2026-11-24",
-    "to": "2026-12-01",
-    "v0": 2.769,
-    "v1": 2.977,
-    "pct": 7.5
-   },
    {
     "id": "brent-d",
     "name": "Brent crude, daily spot (FOB)",
     "k": "crude-oil",
     "unit": "USD/bbl",
     "s": "eia-spot",
-    "from": "2026-11-24",
-    "to": "2026-12-01",
-    "v0": 91.8,
-    "v1": 98.28,
-    "pct": 7.1
+    "from": "2026-12-08",
+    "to": "2026-12-15",
+    "v0": 101.36,
+    "v1": 83.33,
+    "pct": -17.8
    },
    {
-    "id": "wti-d",
-    "name": "WTI crude, daily spot (Cushing)",
-    "k": "crude-oil",
-    "unit": "USD/bbl",
-    "s": "eia-spot",
-    "from": "2026-11-24",
-    "to": "2026-12-01",
-    "v0": 82.24,
-    "v1": 86.72,
-    "pct": 5.4
-   },
-   {
-    "id": "usgc-gasoline-d",
-    "name": "Gasoline, US Gulf Coast, daily spot",
+    "id": "la-rbob-d",
+    "name": "Reformulated RBOB gasoline, Los Angeles, daily spot",
     "k": "refined-products",
     "unit": "USD/gal",
     "s": "eia-spot",
-    "from": "2026-11-24",
-    "to": "2026-12-01",
-    "v0": 2.409,
-    "v1": 2.532,
-    "pct": 5.1
+    "from": "2026-12-08",
+    "to": "2026-12-15",
+    "v0": 2.969,
+    "v1": 2.65,
+    "pct": -10.7
    },
    {
-    "id": "propane-mb-d",
-    "name": "Propane, Mont Belvieu, daily spot",
-    "k": "lpg",
+    "id": "la-carb-d",
+    "name": "Ultra-low sulphur CARB diesel, Los Angeles, daily spot",
+    "k": "refined-products",
     "unit": "USD/gal",
     "s": "eia-spot",
-    "from": "2026-11-24",
-    "to": "2026-12-01",
-    "v0": 0.974,
-    "v1": 1.023,
-    "pct": 5.0
+    "from": "2026-12-08",
+    "to": "2026-12-15",
+    "v0": 3.522,
+    "v1": 3.228,
+    "pct": -8.3
+   },
+   {
+    "id": "usgc-jet-d",
+    "name": "Jet fuel (kerosene), US Gulf Coast, daily spot",
+    "k": "refined-products",
+    "unit": "USD/gal",
+    "s": "eia-spot",
+    "from": "2026-12-08",
+    "to": "2026-12-15",
+    "v0": 2.958,
+    "v1": 2.712,
+    "pct": -8.3
+   },
+   {
+    "id": "nyh-heatingoil-d",
+    "name": "No. 2 heating oil, New York Harbor, daily spot",
+    "k": "refined-products",
+    "unit": "USD/gal",
+    "s": "eia-spot",
+    "from": "2026-12-08",
+    "to": "2026-12-15",
+    "v0": 3.309,
+    "v1": 3.051,
+    "pct": -7.8
    }
   ],
   "refused": []
@@ -132,69 +132,93 @@
   "refused": []
  },
  "passages": {
-  "to": "2026-11-29",
+  "to": "2026-12-13",
   "moves": [
    {
-    "id": "hormuz",
-    "name": "Strait of Hormuz",
-    "to": "2026-11-29",
-    "week": 1.71,
-    "prior28": 3.32,
-    "prior365": 21.2,
-    "gap28": -48.5,
-    "gap365": -91.9
+    "id": "bosphorus",
+    "name": "Turkish Straits",
+    "to": "2026-12-13",
+    "week": 49.57,
+    "prior28": 44.14,
+    "prior365": 72.43,
+    "gap28": 12.3,
+    "gap365": -31.6
    },
    {
     "id": "tsugaru",
     "name": "Tsugaru Strait",
-    "to": "2026-11-29",
-    "week": 25.71,
-    "prior28": 33.93,
-    "prior365": 46.77,
-    "gap28": -24.2,
-    "gap365": -45.0
+    "to": "2026-12-13",
+    "week": 32.71,
+    "prior28": 33.89,
+    "prior365": 46.59,
+    "gap28": -3.5,
+    "gap365": -29.8
    },
    {
-    "id": "bosphorus",
-    "name": "Turkish Straits",
-    "to": "2026-11-29",
-    "week": 43.43,
-    "prior28": 46.86,
-    "prior365": 74.7,
-    "gap28": -7.3,
-    "gap365": -41.9
+    "id": "luzon",
+    "name": "Luzon Strait",
+    "to": "2026-12-13",
+    "week": 104.29,
+    "prior28": 100.71,
+    "prior365": 80.39,
+    "gap28": 3.6,
+    "gap365": 29.7
    },
    {
     "id": "bab-el-mandeb",
     "name": "Bab el-Mandeb",
-    "to": "2026-11-29",
-    "week": 25.43,
-    "prior28": 26.54,
-    "prior365": 32.73,
-    "gap28": -4.2,
-    "gap365": -22.3
+    "to": "2026-12-13",
+    "week": 26.29,
+    "prior28": 27.0,
+    "prior365": 32.35,
+    "gap28": -2.6,
+    "gap365": -18.7
    },
    {
-    "id": "torres",
-    "name": "Torres Strait",
-    "to": "2026-11-29",
-    "week": 7.29,
-    "prior28": 9.21,
-    "prior365": 8.89,
-    "gap28": -20.8,
-    "gap365": -18.0
+    "id": "cape-good-hope",
+    "name": "Cape of Good Hope",
+    "to": "2026-12-13",
+    "week": 72.29,
+    "prior28": 71.04,
+    "prior365": 88.33,
+    "gap28": 1.8,
+    "gap365": -18.2
    }
   ]
  },
  "sources": [
   {
-   "id": "customs-census",
-   "name": "US Census Bureau, USA Trade Online: monthly export files (EXDB) and import files (IMDB), by commodity, country and district",
-   "data_to": "2026-10",
-   "t": "2026-12-08T18:23:05Z"
+   "id": "bls",
+   "name": "BLS Producer Price Index, deep sea freight transportation (series PCU483111483111)",
+   "data_to": "2026-11",
+   "t": "2026-12-17T01:56:44Z"
+  },
+  {
+   "id": "dallasfed",
+   "name": "Federal Reserve Bank of Dallas, index of global real economic activity (Kilian index)",
+   "data_to": "2026-11",
+   "t": "2026-12-17T01:56:44Z"
+  },
+  {
+   "id": "eia-spot",
+   "name": "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source)",
+   "data_to": "2026-12-15",
+   "t": "2026-12-17T01:56:44Z"
+  },
+  {
+   "id": "portwatch",
+   "name": "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts)",
+   "data_to": "2026-12-13",
+   "t": "2026-12-17T00:56:16Z"
+  },
+  {
+   "id": "portwatch-port-traffic",
+   "name": "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures)",
+   "data_to": "2026-12-11",
+   "t": "2026-12-17T01:01:38Z"
   }
  ],
- "sourcesOn": "2026-12-08",
+ "sourcesOn": "2026-12-17",
  "jobs": [
   {
    "id": "update-prices",
@@ -267,29 +291,106 @@
   }
  ],
  "seen": {
-  "weekly": "2026-12-01",
+  "weekly": "2026-12-15",
   "monthly": "2026-11",
-  "passages": "2026-11-29",
+  "passages": "2026-12-13",
   "sources": {
    "baci": "None||V202601|None|None",
-   "bls": "2026-10||None|None|None",
+   "bls": "2026-11||None|None|None",
    "customs-census": "2026-10||None|None|None",
    "customs-comext": "2026-09||None|None|None",
-   "dallasfed": "2026-10||None|None|None",
+   "dallasfed": "2026-11||None|None|None",
    "ecb-fx": "2026-11||None|None|None",
    "eia-intl": "2026-11-19|2a79be689b8d|None|None|None",
-   "eia-spot": "2026-12-01||None|None|None",
+   "eia-spot": "2026-12-15||None|None|None",
    "faostat-wna": "None||None|None|None",
    "fred": "None||None|None|None",
-   "nyfed": "2026-10||None|None|None",
-   "portwatch": "2026-11-29||None|None|None",
-   "portwatch-port-traffic": "2026-11-27||None|None|None",
+   "nyfed": "2026-11||None|None|None",
+   "portwatch": "2026-12-13||None|None|None",
+   "portwatch-port-traffic": "2026-12-11||None|None|None",
    "usda-psd": "2027|a293f2b05b1b|None|None|None",
    "usgs-mcs": "2026|582a0aa231ae|None|696a75d5d4be0228872d3bf8|None",
    "wb-pink": "2026-11||None|None|https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
   }
  },
  "entries": [
+  {
+   "id": "2026-12-17-sources",
+   "kind": "sources",
+   "t": "2026-12-17T01:56:44Z",
+   "title": "Sources that published new data",
+   "lines": [
+    "BLS Producer Price Index, deep sea freight transportation (series PCU483111483111): data to Nov 2026, checked on 17 Dec 2026",
+    "Federal Reserve Bank of Dallas, index of global real economic activity (Kilian index): data to Nov 2026, checked on 17 Dec 2026",
+    "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 15 Dec 2026, checked on 17 Dec 2026",
+    "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 13 Dec 2026, checked on 17 Dec 2026",
+    "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures): data to 11 Dec 2026, checked on 17 Dec 2026"
+   ]
+  },
+  {
+   "id": "2026-12-17-prices",
+   "kind": "prices",
+   "t": "2026-12-17T01:56:44Z",
+   "title": "Price moves, week to 15 Dec 2026",
+   "lines": [
+    "Brent crude, daily spot (FOB): −17.8% in the week to 15 Dec 2026 (101.4 to 83.33 USD/bbl; EIA, source: Refinitiv)",
+    "Reformulated RBOB gasoline, Los Angeles, daily spot: −10.7% in the week to 15 Dec 2026 (2.97 to 2.65 USD/gal; EIA, source: Refinitiv)",
+    "Ultra-low sulphur CARB diesel, Los Angeles, daily spot: −8.3% in the week to 15 Dec 2026 (3.52 to 3.23 USD/gal; EIA, source: Refinitiv)",
+    "Jet fuel (kerosene), US Gulf Coast, daily spot: −8.3% in the week to 15 Dec 2026 (2.96 to 2.71 USD/gal; EIA, source: Refinitiv)",
+    "No. 2 heating oil, New York Harbor, daily spot: −7.8% in the week to 15 Dec 2026 (3.31 to 3.05 USD/gal; EIA, source: Refinitiv)"
+   ]
+  },
+  {
+   "id": "2026-12-17-passages",
+   "kind": "passages",
+   "t": "2026-12-17T01:01:40Z",
+   "title": "Chokepoint traffic to 13 Dec 2026",
+   "lines": [
+    "Turkish Straits: 49.6 vessels a day in the last week, +12% on the 4 weeks before and −32% on the 365 days before (IMF PortWatch, to 13 Dec 2026)",
+    "Tsugaru Strait: 32.7 vessels a day in the last week, −4% on the 4 weeks before and −30% on the 365 days before (IMF PortWatch, to 13 Dec 2026)",
+    "Luzon Strait: 104.3 vessels a day in the last week, +4% on the 4 weeks before and +30% on the 365 days before (IMF PortWatch, to 13 Dec 2026)",
+    "Bab el-Mandeb: 26.3 vessels a day in the last week, −3% on the 4 weeks before and −19% on the 365 days before (IMF PortWatch, to 13 Dec 2026)",
+    "Cape of Good Hope: 72.3 vessels a day in the last week, +2% on the 4 weeks before and −18% on the 365 days before (IMF PortWatch, to 13 Dec 2026)"
+   ]
+  },
+  {
+   "id": "2026-12-10-sources",
+   "kind": "sources",
+   "t": "2026-12-10T09:58:56Z",
+   "title": "Sources that published new data",
+   "lines": [
+    "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 8 Dec 2026, checked on 10 Dec 2026",
+    "Global Supply Chain Pressure Index (GSCPI): data to Nov 2026, checked on 10 Dec 2026",
+    "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 6 Dec 2026, checked on 10 Dec 2026",
+    "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures): data to 4 Dec 2026, checked on 10 Dec 2026"
+   ]
+  },
+  {
+   "id": "2026-12-10-prices",
+   "kind": "prices",
+   "t": "2026-12-10T09:58:56Z",
+   "title": "Price moves, week to 8 Dec 2026",
+   "lines": [
+    "Ultra-low sulphur diesel, US Gulf Coast, daily spot: −13.9% in the week to 8 Dec 2026 (3.74 to 3.22 USD/gal; EIA, source: Refinitiv)",
+    "Ultra-low sulphur CARB diesel, Los Angeles, daily spot: −11.9% in the week to 8 Dec 2026 (4.00 to 3.52 USD/gal; EIA, source: Refinitiv)",
+    "Jet fuel (kerosene), US Gulf Coast, daily spot: −11.4% in the week to 8 Dec 2026 (3.34 to 2.96 USD/gal; EIA, source: Refinitiv)",
+    "Ultra-low sulphur diesel, New York Harbor, daily spot: −10.9% in the week to 8 Dec 2026 (3.82 to 3.41 USD/gal; EIA, source: Refinitiv)",
+    "No. 2 heating oil, New York Harbor, daily spot: −9.4% in the week to 8 Dec 2026 (3.65 to 3.31 USD/gal; EIA, source: Refinitiv)"
+   ]
+  },
+  {
+   "id": "2026-12-10-passages",
+   "kind": "passages",
+   "t": "2026-12-10T08:21:38Z",
+   "title": "Chokepoint traffic to 6 Dec 2026",
+   "lines": [
+    "Turkish Straits: 35.6 vessels a day in the last week, −24% on the 4 weeks before and −52% on the 365 days before (IMF PortWatch, to 6 Dec 2026)",
+    "Balabac Strait: 14.7 vessels a day in the last week, +35% on the 4 weeks before and +42% on the 365 days before (IMF PortWatch, to 6 Dec 2026)",
+    "Luzon Strait: 110.1 vessels a day in the last week, +13% on the 4 weeks before and +38% on the 365 days before (IMF PortWatch, to 6 Dec 2026)",
+    "Magellan Strait: 2.9 vessels a day in the last week, −37% on the 4 weeks before and −35% on the 365 days before (IMF PortWatch, to 6 Dec 2026)",
+    "Tsugaru Strait: 41.3 vessels a day in the last week, +26% on the 4 weeks before and −11% on the 365 days before (IMF PortWatch, to 6 Dec 2026)"
+   ]
+  },
   {
    "id": "2026-12-08-sources",
    "kind": "sources",
@@ -449,5 +550,5 @@
    ]
   }
  ],
- "generated": "2026-12-08T18:23:05Z"
+ "generated": "2026-12-17T01:56:44Z"
 }
