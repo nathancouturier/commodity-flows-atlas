@@ -231,7 +231,7 @@ class Methodology(unittest.TestCase):
 
     def test_the_gap_of_the_cross_rate_is_said_with_the_file_it_was_measured_on(self):
         b = currencies_bullet()
-        self.assertIn("On the file of 30 November 2026 (the daily rates are not kept, so no test holds the figure)", b)
+        self.assertIn("On the file of 30 November 2026 (the daily rates are not kept beyond those 65 rows, so no test holds the figure)", b)
         self.assertIn("by at most 0.21%", b)
 
     def test_the_first_month_of_each_currency_is_the_one_the_cache_gives(self):

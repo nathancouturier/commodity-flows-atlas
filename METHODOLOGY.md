@@ -319,7 +319,7 @@ India (its imports, from UN Comtrade).
   for instead, with the reason. The quantity is the net mass, all modes of transport, which Comext gives in hundreds of kilograms: the atlas converts
   it to thousand tonnes (one unit is a tenth of a tonne). A partner code that the atlas cannot name is listed by the reader with its tonnage and
   nothing of it is kept; the aggregates of Comext's partner dimension (totals inside and outside the Union, the world, stores and countries not
-  specified) are not kept. The places that the reader drops on purpose are of four kinds, each named with its reason in
+  specified) are not kept in the working file (the cuts of Eurostat's answers that the tests read keep them as received, see NOTICE.md). The places that the reader drops on purpose are of four kinds, each named with its reason in
   `pipeline/trade/monthly_codes.py` and listed with its weight in the report of each reading: the overseas departments of France and the territories of Spain outside
   the customs union, the territories of other countries that the atlas's country list has no entry for, the codes of countries that no longer exist, and the regions
   that are no country. The reader keeps every row of every partner that the table names, whatever the size of its series, so that
@@ -489,7 +489,7 @@ India (its imports, from UN Comtrade).
   quantity in the unit of the code. It is a second reporter of the layer, beside the member states of the Union: a series is what the United States
   declared as its exports to one country of destination, in net mass, and the same rules apply (a month with no figure adds nothing to a sum and is never zero, and
   the series is never added to the yearly CEPII BACI figure). The fields read are the code, the country, the mark of domestic or foreign export, the month and the quantity of the month, and,
-  for the base year, the quantity from January to the month; the value fields of the file are not read and nothing of them is kept (the one exception, the vessel rows that give a density to a volume group, is under **Volume units**). The layout is read
+  for the base year, the quantity from January to the month; the value fields of the file are not read and nothing of them is kept (the one exception, the vessel rows that give a density to a volume group, is under **Volume units**; for the tests the repository keeps a cut of the records of one monthly file, with every field as the Bureau gives it: `pipeline/tests/fixtures/census_export_records_2609.zip`, named in NOTICE.md). The layout is read
   from the file itself at each reading and checked against the positions the reader uses: a layout that differs refuses the file. **Domestic and foreign exports.**
   The Bureau marks each record of its export file as a domestic export (goods grown, produced or manufactured in the United States) or as a foreign export (goods of
   foreign origin that leave the United States again). A lane of the atlas starts in the country of origin, so only the domestic exports are added: to the sums of the months, to the sum of the base year, to the volume
@@ -2346,7 +2346,7 @@ totals of the series by year are the same for every country: they are in one fil
   array), one value for each month from January 1999: the arithmetic mean of the daily rates published in that month (a day with no rate, `N/A`, is left out), in units of the
   currency for one euro, kept to five significant digits. A month is in the file only when it is complete, that is when the ECB's file holds a rate dated in a later month: `to`
   is the month before the month of the newest rate, `asof`. The repository keeps the same means at full precision, with the number of rates behind each, in
-  `pipeline/cache/fx/ecb-monthly.json`, and no copy of the ECB's file. *Why these six.* The euro is the audit's own ask and the ECB's base. For the others, the atlas's own
+  `pipeline/cache/fx/ecb-monthly.json`, and no copy of the ECB's file beyond the header and 65 daily rows of it that the tests read (`pipeline/tests/fixtures/eurofxref_hist_excerpt.csv`). *Why these six.* The euro is the audit's own ask and the ECB's base. For the others, the atlas's own
   commodity tables were counted as they stood on 1 December 2026: in the 102 import and export tables of the 51 commodity files of `data/commodities`, how many times a country was among the three largest importers or exporters of
   the table. China was one of the three largest importers 38 times, the United States 17, India 14, Japan 13, the EU 8 and Korea 8; Russia was one of the three largest
   exporters 14 times, the United States 14, Australia 13, Brazil 11, Canada 9 and China 7. The tables move with each monthly update of the data and the count is not made again with them;
@@ -2357,7 +2357,7 @@ totals of the series by year are the same for every country: they are in one fil
   them in the file). *A month with no rate* is not converted: a converted series starts at the first month of its currency and stops at `to`, and nothing is interpolated or
   carried forward. *The cross rate is an assumption.* A price in US dollars becomes a price in euros by division by the month's US dollar entry, and a price in another currency by
   multiplication by that currency's entry over the US dollar entry: a quotient of two monthly means, which is not the mean of the daily quotients. On the file of 30 November
-  2026 (the daily rates are not kept, so no test holds the figure) the two differ, over every month since 1999, by at most 0.21% (the Australian dollar in October 2008; the
+  2026 (the daily rates are not kept beyond those 65 rows, so no test holds the figure) the two differ, over every month since 1999, by at most 0.21% (the Australian dollar in October 2008; the
   yen and the real 0.11%, the rupee 0.04%, the yuan 0.02%), and a converted price is shown to four significant digits at most, so that the difference is at the last digit.
   *A converted price* is the monthly price times the monthly rate (or over it); it is not the mean of the daily prices converted day by day, and it is the atlas's modification of
   the ECB's rates, as the conversions of the drawer say. A daily series and an annual series are not converted: a monthly rate applied to the price of one day would be wrong by
@@ -4816,17 +4816,21 @@ stores nothing and counts nothing.
 ## 23. The season: pace, climate, rivers and what they are not
 
 *What the counts are.* The weekly inspections on the wheat, corn, soybeans and sorghum pages come from the yearly files of the Federal Grain Inspection
-Service of the USDA (`CY<year>.csv`, listed at <https://fgisonline.ams.usda.gov/ExportGrainReport/>; registry entry `usda-fgis`). A file has one row for each
-certificate of an inspection of grain for export, by the calendar year of the certificate's date, with the grain, the marketing year, the Thursday that ends
-the week of the certificate, the date of the certificate, and the weight in metric tons and in pounds. The atlas adds up the metric tons of every row of the
-four grains (all carriers and all service types of the file; the codes of the listing page's carrier table are 1 to 8, ship, rail in three kinds, truck,
-barge, container and other) by grain, marketing year and Thursday, and by calendar month, and keeps only those sums (`pipeline/cache/fgis_weekly.csv`,
-`pipeline/cache/fgis_monthly.csv`): no row, destination, port or carrier of a file is kept or shown, and the files themselves are never part of the repository (the first load keeps them under `raw/fgis/`, on the machine that made it; the weekly step saves the file of a year in a temporary folder that is gone when its run ends). `pipeline/season/fgis.py` reads them; it refuses a file that lacks a named column, that is a web page saved as a file, whose
-tonnes differ from its pounds (converted at 2,204.62 pounds to the tonne) by more than the tolerance written next to the constant in the script, that holds
-fewer than half the rows its cache holds for the same year, or whose latest Thursday is older than the cache's. Rows of one calendar year replace the cache's
-rows of that year and are never appended to them; a year's file is read again only when the listing's "last updated" text of the year has changed (the text
-is kept as the page gives it, with no time zone, and compared for equality). The counts are inspections, not sales and not customs exports: a certificate is
-not a loading, and the files say nothing of what the service types (IW, I, PS) and the shipment types (BU, SA) mean, which no page read defines.
+Service of the USDA (`CY<year>.csv`, listed at <https://fgisonline.ams.usda.gov/ExportGrainReport/>; registry entry `usda-fgis`). A file has one row for
+each certificate of an inspection of grain for export, by the calendar year of the certificate's date, with the grain, the marketing year, the Thursday that
+ends the week of the certificate, the date of the certificate, and the weight in metric tons and in pounds. The atlas adds up the metric tons of every row
+of the four grains (all carriers and all service types of the file; the codes of the listing page's carrier table are 1 to 8, ship, rail in three kinds,
+truck, barge, container and other) by grain, marketing year and Thursday, and by calendar month, and keeps only those sums
+(`pipeline/cache/fgis_weekly.csv`, `pipeline/cache/fgis_monthly.csv`): no row, destination, port or carrier of a file is kept for the pages or shown, and
+the files themselves are never part of the repository, apart from a cut that the tests read (`pipeline/tests/fixtures/fgis_sample.csv`: 112 rows of the
+files of 2025 and 2026, eleven columns of each, with no destination and no port). The first load keeps the files under `raw/fgis/`, on the machine that made
+it, and the weekly step saves the file of a year in a temporary folder that is gone when its run ends. `pipeline/season/fgis.py` reads them; it refuses a
+file that lacks a named column, that is a web page saved as a file, whose tonnes differ from its pounds (converted at 2,204.62 pounds to the tonne) by more
+than the tolerance written next to the constant in the script, that holds fewer than half the rows its cache holds for the same year, or whose latest
+Thursday is older than the cache's. Rows of one calendar year replace the cache's rows of that year and are never appended to them; a year's file is read
+again only when the listing's "last updated" text of the year has changed (the text is kept as the page gives it, with no time zone, and compared for
+equality). The counts are inspections, not sales and not customs exports: a certificate is not a loading, and the files say nothing of what the service
+types (IW, I, PS) and the shipment types (BU, SA) mean, which no page read defines.
 
 *When the files are read.* The weekly update of the prices reads the listing page of the service on its two runs of the week (Wednesday evening and Thursday morning, UTC), in a step of its own after the prices. The page gives, for each year, a "last updated" text; the atlas keeps the text it saw when it last read the year, and asks for a year's file only when the text is not the same (and, in the first days of a calendar year, for the file of the new year when the page names it; a file the service does not have yet is not an error). The texts read so far for the three newest years all fall on a Monday, so the Wednesday run is expected to find the week that ended on the Thursday before, and the Thursday run, as a rule, to find the text unchanged and ask for nothing more; the days on which the service rewrites its files are not stated on the page. The three cache files and the four pace files are written together, and only when every file asked for passed its checks: a file that is not what was read before (a column gone, a web page in place of the file, fewer than half the rows the cache holds for its year, a latest Thursday older than the cache's, tonnes that disagree with pounds) leaves all seven files as they were and is recorded as a failure of the source, whose message says which check refused it. A week that is not read, for that reason or because the host did not answer, is not filled: the pace block goes on showing the latest Thursday it has (`through`, which the freshness table of the About window gives as the date of the data), and the table marks the source late once that date is older than its limit; the weeks are added at the next run that reads the file. The guard that compares each update with the last commit refuses a pace file that has a shorter marketing year, a `through` that went back, or a year that is gone, and accepts a revision of values.
 

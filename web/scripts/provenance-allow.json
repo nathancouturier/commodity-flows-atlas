@@ -339,18 +339,6 @@
     "kind": "page",
     "element": "line",
     "pages": [
-      "chokepoint"
-    ],
-    "text": "Source: Panama Canal Authority fiscal-year statistics and results",
-    "skip": [
-      "line-year"
-    ],
-    "reason": "The page-level credit for the passage record, printed where the page shows no PortWatch series. It names a record, not a figure: every figure of the page (the flow rows, the traffic, the limits and alternatives) carries its own source, year or date. Left as the design had it; a year here would have to choose among the several years of those figures."
-  },
-  {
-    "kind": "page",
-    "element": "line",
-    "pages": [
       "infra"
     ],
     "text": "Source: Wikipedia",

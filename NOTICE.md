@@ -49,6 +49,54 @@ It does not cover data. Data files kept in the repository follow the terms of th
   `route_cache.json` hold computed routes (see the next section); `trade_checks.json` holds the findings of the atlas's
   checks, which quote CEPII BACI, USDA PSD, EIA, USGS and IMF PortWatch figures under the terms of each. `source_editions.json` records the version, the date of last update and the header text that CEPII's page and the FAO's two bulk files give, with where and when each
   was read: dates the publishers state, noted by the atlas for the citations their terms ask for.
+- the files that the tests read, under `pipeline/tests/fixtures/`. No page shows them and no build copies them into the
+  site: they are public as files of this repository only, kept so that a test can compare what the atlas says, or how
+  one of its readers reads a file, with the source itself. Every quotation and every cut keeps the terms of its
+  publisher (the sections below give them for the sources that the atlas uses), and nothing in this notice changes them.
+  Where this notice, METHODOLOGY.md or the registry of sources says that the atlas copies no text of a page, or keeps no
+  row or no copy of a file, it speaks of what the atlas shows, serves and computes its figures from: the files of this
+  folder are the exception, said here once for all of them (seven of the Wikipedia passages also stand word for word in
+  two test scripts, `pipeline/tests/test_vessel_classes.py` and `pipeline/tests/test_chokepoints_sources.py`, as the
+  copies that their tests must catch: there too they are CC BY-SA 4.0, like their articles, not MIT). They are of four
+  kinds:
+  - quotations (the files named `*_quotations.json`, and `eia_export_price_quotation.json`): sentences, titles, table
+    rows and code-list entries of the pages, documents and terms of use that the atlas cites or looked at, word for
+    word, each with the address of its page (for one footer line, the address of its site) or the name of its file and
+    with a date (the day or the month it was read, or the date or the year that the page or the document carries);
+    beside some of them stands the sentence of the atlas that a test compares with the passage. Four records of the
+    vessel statements are not passages: under the address of the Baltic Exchange's guide to its benchmarks, which was
+    not saved, they hold the route definitions that the atlas keeps in `data/freight/routes.json`, with the year of the
+    guide. Among the quotations are passages of Wikipedia articles (CC BY-SA 4.0; the words are unchanged, the spacing
+    is normalised, footnote marks are left out and the cells of a table or a list are joined in one line; each with its
+    article's address), the sentences of terms of use, of licences, of legal notices and of other pages that this notice
+    and METHODOLOGY.md quote, with a few more of UN Comtrade's licence agreement and of the United Nations' terms of
+    use, and a few sentences, a line or a title each of pages whose terms restrict copying or state no terms of reuse:
+    three news releases and two other pages of the Panama Canal Authority, two pages of the Suez Canal Authority, pages
+    of the Baltic Exchange, of Wilhelmsen, of Ship & Bunker, of the Shanghai Shipping Exchange, of JOGMEC and of
+    Indonesia's Ministry of Energy and Mineral Resources, and two press articles on the first Simandou cargo. These are
+    kept only as the passages that the tests hold the atlas's own sentences and figures to;
+  - cuts of publishers' files, pages and answers, as received: of the US Census Bureau, `census_export_records_2609.zip`
+    (the 156 records of its export file of September 2026 that are described below, with its layout file, a cut of its
+    concordance file and its country file), `census_listing_excerpt.html` (the two lists of its page of data products),
+    `district_excerpt.txt` (three lines of its file of district names), `exdb_crude_layout.str` (the layout lines of its
+    export file) and `census_robots.txt` (the robots file of its host); of Eurostat, `comext_coal_answer.json`,
+    `comext_crude_oil_answer.json`, `comext_lng_answer.json`, `comext_first_load_answers.json` and
+    `comext_cut_two_reporters_2025.json` (cuts of answers of its Comext service) and `eurostat_robots.txt` (the robots
+    file of its host); of the EIA, `eia_steo_security_tables.html` (the release dates and Tables 2 to 10 of its page on
+    energy security); of the European Central Bank, `eurofxref_hist_excerpt.csv` (the header and 65 daily rows of its
+    file of reference rates); of the Federal Grain Inspection Service, `fgis_listing.html` and `fgis_sample.csv` (a part
+    of its listing page and 112 rows of its files); of the IMF, `imf_pcps_answer.json` (four series and two months of an
+    answer of its data service); of the World Port Index, `wpi_ras_lanuf_entries.json` (the names and positions of two
+    entries); of Natural Earth, `border_probes.json` (the records of its layer of breakaway and disputed areas and
+    places of its populated-places file, with points that the atlas computed or placed by hand);
+  - rows made up for the tests in the layout of a publisher's file, none of them a row of that file:
+    `census_synthetic_rows.json` and `census_import_rows.json` (with the layout lines of the Census Bureau's export and
+    import files), `exdb_crude_excerpt.txt`, `exdb_district_excerpt.txt`, and `comtrade_answer_shape.json` (the field
+    names of UN Comtrade's public interface, with every value made up);
+  - the atlas's own records: `month_lag_cases.json` (cases of the rule that dates a monthly source),
+    `released_pairs_digest.json` and `released_routes_digest.json` (fingerprints of the pair files and of the route
+    records of an earlier release), `commodity_top3_2026_12_01.json` (the three largest importers and exporters of each
+    commodity table on 1 December 2026) and `eurofxref_hist_excerpt_about.json` (what the cut of the ECB's file is).
 
 ## The atlas's own figures: CC BY 4.0
 
@@ -112,8 +160,9 @@ articles and their infoboxes):
   East–West Crude Oil Pipeline, Habshan–Fujairah oil pipeline, Lombok Strait, Malaccamax, Panamax, Singapore Strait, Strait of
   Dover, Strait of Hormuz, Strait of Magellan, Strait of Malacca, Suezmax, Sunda Strait), each with its address and the month it
   was read. The atlas restates the facts of these articles in its own words, each with its article named and linked under the
-  text, and reproduces no sentence of an article word for word (a test holds that no sentence shares a run of more than five
-  words with the passage it rests on);
+  text, and its texts reproduce no sentence of an article word for word (a test holds that no sentence shares a run of more than five
+  words with the passage it rests on; the passages themselves are kept word for word for that test, among the files that the tests
+  read, listed under "Source code: MIT");
 - the notes of `data/freight/routes.json` that say they take a fact from a Wikipedia article (Handysize);
 - the port tables of `data/freight/lanes/*.json` (the typical ports, transit ports and their notes whose source id is
   `wikipedia`, each with the `url` of its article) and the same ports in `data/freight/pairs/*.json`;
@@ -526,8 +575,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   barrels and cubic metres, the quantity in the file's own unit by group, ten-digit code, country and month, with the weight and quantity of the
   vessel rows by code in the meta of each file; the atlas adds the records over the customs districts, and no value in dollars is kept. For tests the
   repository also keeps a fixture of twenty synthetic rows of the layout of the file, with made-up codes, countries and quantities, none of them a row
-  of a file of the Bureau, and a further fixture of 156 records of two ten-digit codes cut from the file of September 2026, with the Bureau's layout,
-  concordance and country files (the Bureau's own records, kept for tests only; the terms for republishing records of the trade files are not settled,
+  of a file of the Bureau, and a further fixture of 156 records of two ten-digit codes cut from the file of September 2026, with the Bureau's layout file,
+  a cut of its concordance file and its country file (the Bureau's own records with every field of the file, the values in dollars among them, kept for tests only; the terms for republishing records of the trade files are not settled,
   as said above: a choice made without the owner, listed in PROGRESS.md). The monthly import files (IMDB, one ZIP for each month) are read the same
   way and on the same terms: the imports of the United States by country of origin, summed by the atlas into the same cache, with the same citation
   and the same limits, and a second fixture of synthetic rows, of the layout of the import file, with made-up codes, countries and quantities, none of
@@ -615,7 +664,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   monthly average of the daily rates and, for a currency other than the euro, the quotient of two monthly averages, and it says so on each converted line. The rates page (the
   address that opens this paragraph, read on 1 December 2026) says: "The reference rates are published for information purposes only. Using the rates for transaction purposes is strongly
   discouraged." A converted price is therefore an indication and not a quotation. The repository keeps the monthly averages (`pipeline/cache/fx/ecb-monthly.json`,
-  `data/price-tools/fx-monthly.json`) and no copy of the ECB's file, and the site offers no file of the rates.
+  `data/price-tools/fx-monthly.json`) and no copy of the ECB's file beyond the header and 65 daily rows of it that the tests read
+  (`pipeline/tests/fixtures/eurofxref_hist_excerpt.csv`), and the site offers no file of the rates.
 - **Unit definitions** (the units the price drawer shows a price in: US dollars per pound, US cents per pound, per bushel, per gram, per
   megawatt hour, per tonne): each factor is the definition of a unit, written in `pipeline/common/constants.py` with its page and the day it was
   read, and from there in `data/price-tools/units.json`; no table of any of these pages is copied. NIST, Guide to the SI (SP 811), appendix B.8
@@ -637,7 +687,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   (https://en.wikipedia.org/wiki/Short_ton) and "Troy weight" (the article that https://en.wikipedia.org/wiki/Troy_ounce opens), both read on 23
   November 2026 and again on 3 December 2026, under the same licence, give the short ton as 2,000 pounds and the troy ounce as 480 grains, that is
   31.1034768 grams: the Units window credits the grams of the troy ounce to Wikipedia (NIST's page prints the troy ounce to seven digits) and the
-  pounds of the short ton to NIST SP 811, whose appendix B.8 lists the "ton, short (2000 lb)". The few sentences of these pages that the tests
+  pounds of the short ton to NIST SP 811, whose appendix B.8 lists the "ton, short (2000 lb)". The few sentences and table rows of these pages that the tests
   compare with the constants are in `pipeline/tests/fixtures/unit_factors_quotations.json`.
 - **World Port Index (Pub. 150), US National Geospatial-Intelligence Agency (NGA)** (the "World Port Index" block of the port
   pages): depths, maximum vessel size, harbour size and type, tidal range and pilotage of the entry that matches a port, shown
@@ -645,7 +695,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   of the publisher's download address
   (<https://web.archive.org/web/20260929232408id_/https://msi.nga.mil/api/publications/download?type=view&key=16920959%2FSFH00000%2FUpdatedPub150.csv>),
   the publisher's page being <https://msi.nga.mil/Publications/WPI>; the repository keeps 23 of its 109 columns, for 210 ports, in
-  `pipeline/cache/wpi_ports.csv` and `data/infrastructure/wpi.json`, and offers no file of the figures for download. Terms of
+  `pipeline/cache/wpi_ports.csv` and `data/infrastructure/wpi.json` (and, for a test, the names and positions of two further entries,
+  `pipeline/tests/fixtures/wpi_ras_lanuf_entries.json`), and offers no file of the figures for download. Terms of
   the file used: not read; the file is an archived copy, and no terms of the Internet Archive's own for it were read (none is
   claimed). The publisher's site was in maintenance on 24 and 25 November 2026 and its page of the publication
   holds no text in the archived copies; the edition of the file is not stated and the file holds no date inside it (terms to be
@@ -699,9 +750,12 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   owner, parent, operator or contact). The tables carry the citation and "data adapted" in their notes, and the licence is CC BY 4.0.
 - **USDA Agricultural Marketing Service, Federal Grain Inspection Service, Export Grain Inspections** (the yearly files CY<year>.csv listed at
   <https://fgisonline.ams.usda.gov/ExportGrainReport/>; the block of weekly inspections on the wheat, corn, soybeans and sorghum pages, source id `usda-fgis`): the atlas adds up
-  the column "Metric Ton" of every certificate of the files by grain and by the Thursday that ends the week, and by the month of the certificate's date, and it keeps and shows
+  the column "Metric Ton" of every certificate of the files by grain and by the Thursday that ends the week, and by the month of the certificate's date, and what it keeps for the pages and shows is
   only those sums (`pipeline/cache/fgis_weekly.csv`, `pipeline/cache/fgis_monthly.csv`, `data/commodities/pace/`), never a row of a file, a destination, a port or a carrier; the
-  files themselves stay outside the repository. The counts are inspections for export, not sales and not customs exports. The listing page states no terms and the host has no
+  files themselves stay outside the repository, except for what the tests read: a part of the listing page as the host answered it (`pipeline/tests/fixtures/fgis_listing.html`) and
+  112 rows of the files of 2025 and 2026, cut to eleven columns (`pipeline/tests/fixtures/fgis_sample.csv`: the week, the kinds of shipment, of service and of carrier, the certificate's
+  date, the grain, the weight in pounds and in tonnes, the marketing year and the columns "HT" and "BCFM"; no destination and no port). These are the Service's own rows, kept for
+  the tests only, and no page serves them. The counts are inspections for export, not sales and not customs exports. The listing page states no terms and the host has no
   robots file (read on 1 and 8 December 2026). The privacy page of the AMS web site (<https://www.ams.usda.gov/about-ams/privacy>, read on 1 December 2026 from a saved copy that
   no longer exists) says: "Information presented on the AMS web site is considered public information and may be distributed or copied. Use of appropriate byline/photo/image
   credits is requested." The sentence names the AMS web site; the atlas reads it as covering this publication on a host of the AMS domain, a reading that no page confirms, and it
@@ -715,7 +769,9 @@ they endorse the atlas.
 ## Cited, not redistributed
 
 Some third-party material is cited rather than copied. For each, the position the atlas takes; the owner can change a
-verdict (redistribute, cite a few facts, link only).
+verdict (redistribute, cite a few facts, link only). What is said here is said of what the atlas shows and serves: the tests
+keep short passages of the pages of some of these sources, word for word, as the entry on the files that the tests read
+says under "Source code: MIT".
 
 | Source | Position |
 |---|---|
@@ -727,11 +783,11 @@ verdict (redistribute, cite a few facts, link only).
 | GIIGNL and other association reports | A few cited figures with attribution. No table, text or file is redistributed. |
 | World Steel Association, World Gold Council, International Cocoa Organization, International Gas Union | One world total each (crude steel production, gold mine production, cocoa bean production, LNG trade), with publisher, year and link, beside the atlas's own table. Their tables are not copied. |
 | International Copper Study Group, International Lead and Zinc Study Group | Seven figures of their press releases (copper's refined production, usage and balance; lead's and zinc's refined and mine supply forecasts), each with period, release date and link, as the reasonable extracts their copyright pages permit for comment or review ("Reasonable extracts are permitted for the purpose of comment or review provided the [group] is acknowledged as the source", https://icsg.org/copyright/ read 1 December 2026, https://www.ilzsg.org/copyright/ read 2 December 2026). Their disclaimer pages (copies saved by hand on 8 December 2026) say nothing on reuse. Their Bulletins and databases, which they sell, are not used. No file. |
-| Natural Resources Canada (conversion factors), Wilhelmsen (LPG carrier sizes) | A conversion factor and a size band, cited with attribution. Reuse terms to be confirmed. |
+| Natural Resources Canada (conversion factors), Wilhelmsen (LPG carrier sizes) | A conversion factor, cited with attribution. Of Wilhelmsen's page, the size bands of three classes of LPG carriers and what the page says of the trades of two of them, with attribution; two statements of the vessel pages, on the very large and on the mid-size gas carriers, follow the page's wording closely (runs of 15 and of 10 words in common with it). Reuse terms to be confirmed. |
 | Norwegian Offshore Directorate (FactMaps) | The outline and status of two fields, cited with attribution. Its licence page could not be read: terms not read. |
 | Cochilco (Chilean copper export tables) | Used only to check the atlas's estimate of Chilean copper concentrate (METHODOLOGY.md, section 1); none of its figures is published. Licence not confirmed. |
-| Press reports (Bloomberg via gCaptain, Cyprus Mail, GMK Center and others) | Short facts with a link to the article. No article text is copied. |
-| Panama Canal Authority, Suez Canal Authority, port authorities | Published statistics and transit limits are cited as facts with attribution; terms to be confirmed. The Panama Canal Authority's Terms of Use (https://pancanal.com/en/terms-of-use/, read on 25 November 2026) say that "their copying, distribution, transmission, reproduction or publication for commercial or lucrative purposes is prohibited" and that their use for such purposes "requires prior express authorization from the Panama Canal Authority"; the vessel pages and the Panama Canal page cite one figure of its news release of 14 June 2021 (the 15.24 m draft in the Neopanamax locks) as a fact, with its address and date, and the Panama Canal page cites the transits of fiscal year 2026 and its tonnage from its news release of 21 October 2026 (https://pancanal.com/en/panama-canal-reports-growth-in-transits-and-tonnage-in-fiscal-year-2026/) as facts, with its address and the fiscal year, and one statement on the maximum draft from its news release of 2 December 2026, with its address and date, and the event of fiscal year 2025 on the same page cites that year's results page (https://pancanal.com/en/panama-canal-maintains-operational-and-financial-strength/, read on 23 November 2026) as facts, with its address and date; the atlas copies no text of these pages and offers no download of them. No licence is stated on the pages of the Suez Canal Authority and of the port authorities. The Suez limits rest on the EIA's Today in Energy article of 17 September 2014 (the EIA's "Copyrights and Reuse" page, read on 25 November 2026, says that "U.S. government publications are in the public domain and are not subject to copyright protection") and on Wikipedia's Suezmax article, not on a page of the Suez Canal Authority. Their toll tariffs are linked from the voyage calculator of the route pages and not copied (see below). |
+| Press reports (Bloomberg via gCaptain, Cyprus Mail, GMK Center and others) | Short facts with a link to the article. No sentence of an article is shown: a title is shown where it is the name of a source in the registry, and two restated facts on the first Simandou cargo each keep a short run of their article's words (six words in one, eight in the other). For the tests, the repository keeps the title, the date, three sentences and part of a fourth of one article on the first Simandou cargo, and one sentence of a second with its date (`pipeline/tests/fixtures/simandou_news_quotations.json`). |
+| Panama Canal Authority, Suez Canal Authority, port authorities | Published statistics and transit limits are cited as facts with attribution; terms to be confirmed. The Panama Canal Authority's Terms of Use (https://pancanal.com/en/terms-of-use/, read on 25 November 2026) say that "their copying, distribution, transmission, reproduction or publication for commercial or lucrative purposes is prohibited" and that their use for such purposes "requires prior express authorization from the Panama Canal Authority"; the vessel pages and the Panama Canal page cite one figure of its news release of 14 June 2021 (the 15.24 m draft in the Neopanamax locks) as a fact, with its address and date, and the Panama Canal page cites the transits of fiscal year 2026 and its tonnage from its news release of 21 October 2026 (https://pancanal.com/en/panama-canal-reports-growth-in-transits-and-tonnage-in-fiscal-year-2026/) as facts, with its address and the fiscal year, and one statement on the maximum draft from its news release of 2 December 2026, with its address and date, and the event of fiscal year 2025 on the same page cites that year's results page (https://pancanal.com/en/panama-canal-maintains-operational-and-financial-strength/, read on 23 November 2026) as facts, with its address and date; the atlas shows no text of these pages beyond the title of the release of 14 June 2021, which is the name of its entry in the registry of sources, and the passage of the terms that is quoted in part here and in full in the registry, and offers no download of them; the sentences of the releases that its figures and statements are held to are kept word for word for the tests (the files that the tests read, under "Source code: MIT"). No licence is stated on the pages of the Suez Canal Authority and of the port authorities. The Suez limits rest on the EIA's Today in Energy article of 17 September 2014 (the EIA's "Copyrights and Reuse" page, read on 25 November 2026, says that "U.S. government publications are in the public domain and are not subject to copyright protection") and on Wikipedia's Suezmax article, not on a page of the Suez Canal Authority. Their toll tariffs are linked from the voyage calculator of the route pages and not copied (see below). |
 | Company reports | Facts cited with a link to the report. |
 | SEC EDGAR filings (annual reports on Form 10-K and 20-F) | Facts (production, capacity and fleet figures) cited with a link to the filing; no text is copied beyond short quotations of the figures' own sentences, with their link. The SEC's privacy page (https://www.sec.gov/about/privacy-information, read 26 November 2026) says: "Information presented on sec.gov is considered public information and may be copied or further distributed by users of the web site without the SEC’s permission. Please consider appropriate citation to the SEC as the source." Not affiliated with the SEC. |
 | World Nuclear Association | Annual uranium production figures cited with attribution. Terms to be confirmed. |
@@ -859,7 +915,7 @@ The "Freight market now" page links to the Baltic Exchange's page of indices (th
 
 The "Freight market now" page links to three publications and shows no value of any of them: the China Import Dry Bulk Freight Index and the China Import Crude Oil
 Tanker Freight Index of the Shanghai Shipping Exchange (registry id `sse`), and the weekly count of grain vessels and the grain ocean freight rates of the USDA
-Agricultural Marketing Service (`usda-ams`). Nothing of them is fetched, stored or offered for download, and a link has no source line. What the pages say, read on 25 November 2026:
+Agricultural Marketing Service (`usda-ams`). No value of them is fetched, stored or offered for download, and a link has no source line (for the tests, the repository keeps a few lines of the pages' own text, `pipeline/tests/fixtures/link_only_sources_quotations.json`). What the pages say, read on 25 November 2026:
 
 - Shanghai Shipping Exchange, home page (https://en.sse.net.cn/): "© 2001-2026 Shanghai Shipping Exchange Institute(Prep.) All Rights Reserved." (spacing
   normalised). It is the only statement read on its pages; the list of indices and the two index pages
@@ -891,8 +947,8 @@ reuse. Terms to be confirmed.
 The passage pages of the Panama Canal and of Suez also carry dated sentences of the atlas about these authorities' pages, each with the page's address and the
 date the page carries or the month it was read (registry entries `pca-stats`, `pca-notices` and `sca-notices`; METHODOLOGY section 24). Panama Canal Authority:
 the same Terms of Use (read on 25 November 2026) apply to the news releases of 21 October 2026 and 2 December 2026, from which the atlas states the transits
-and the tonnage of fiscal year 2026 (the tonnage in the Authority's own unit, PC/UMS tons, not converted) and one maximum draft, in its own words and with
-no text copied; its Gatun Lake indicators page (https://evtms-rpts.pancanal.com/eng/h2o/index.html, read on 1 December 2026) says "You shall not copy, modify,
+and the tonnage of fiscal year 2026 (the tonnage in the Authority's own unit, PC/UMS tons, not converted) and one maximum draft, in its own words (the sentences of the
+releases that these are held to are kept for the tests only, in `pipeline/tests/fixtures/passage_notices_quotations.json`); its Gatun Lake indicators page (https://evtms-rpts.pancanal.com/eng/h2o/index.html, read on 1 December 2026) says "You shall not copy, modify,
 distribute, transmit, display, publish, or create derivative works from the content without the prior written consent of the ACP." and describes its content
 as "an estimate provided for information purposes only", so the atlas links the page and shows no value of it; its tolls page (https://pancanal.com/en/tolls/,
 read on 1 December 2026) states no reuse terms, and the atlas links it and shows no toll value. Suez Canal Authority: the circulars page
