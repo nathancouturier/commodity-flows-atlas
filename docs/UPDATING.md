@@ -159,6 +159,13 @@ for a scheduled run, to the person who last changed its schedule.
   the repository). A data update that calls the deploy passes `soft: true`: a failed check, a failed build or a failed
   Pages deployment skips the publication without failing the run, and opens "Site not republished: a check failed".
   A watcher whose own script fails opens "Watcher failing: <workflow name>".
+- **A test must not hold a value that a scheduled update moves.** The USDA revises its file every month, and the checks that follow a scheduled data
+  update include the whole unit suite: a test that types a figure, a rank, a share or a count read from the pages that the update rebuilds (the tables
+  and series of the USDA, the country profiles, the index and the coverage file) fails on the next revision, the data stay on `main` and the site is not
+  republished. A test of such a page compares it with another file (the table with the series of the same page, the summary with the table) or states
+  a rule that the data obey whatever the month; a sentence of a document that records a day is held to a record of that day kept beside the tests
+  (`pipeline/tests/fixtures/`), not to the tables of today. The tests of a source that only a yearly edition moves (the USGS summaries, CEPII BACI,
+  the lists read by hand) keep their figures, and the maintainer who brings the edition rewrites them.
 - **Still possible:** a failure of GitHub itself before the steps (a runner that does not start, the checkout or the
   Python and Node set-up of a data job failing; the watchers' Python set-up is allowed to fail), or a job that runs past its own
   time limit (the steps have shorter limits so that this should not happen). These runs are red and GitHub e-mails as

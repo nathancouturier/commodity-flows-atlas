@@ -703,6 +703,10 @@ class YearAloneDataTo(unittest.TestCase):
             shapes.add(shape)
             self.assertEqual(by_id[i["id"]], f"{i['name']}: {want}, checked on {C.day_label(i['t'])}", i["id"])
         self.assertEqual(shapes, {"none", "day", "month", "year"}, "the status file records the four shapes")
+        # The shapes are a rule of the kinds of source that every job keeps, not a state that a monthly update moves: the annual job writes the largest
+        # marketing year of the file (usda-psd) and the year of the edition (usgs-mcs) as a year alone (update_annual.py: src_usda and src_usgs), the
+        # weekly jobs a day or a month, and a job that reads no date (a builder, a file that holds none) records none. A new edition of the USDA
+        # file changes the year, never its shape.
         # the two sources that record a year alone
         psd = next(i for i in items if i["id"] == "usda-psd")
         usgs = next(i for i in items if i["id"] == "usgs-mcs")

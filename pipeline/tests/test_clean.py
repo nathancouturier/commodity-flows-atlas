@@ -372,6 +372,16 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual((s, f), ([10.0, 1.0, 1.0, 10.0], {}))
 
 
+def psd_mt(commodity, attribute, country, years):
+    """The USDA PSD values, in Mt, of one country and attribute for market years, read from the file by code of this test (the USDA revises the file
+    every month, so no value of it is typed in a test)."""
+    p = pd.read_csv(os.path.join(RAW, "usda", "psd_csv", "psd_alldata.csv"), encoding="latin-1",
+                    usecols=["Commodity_Description", "Country_Name", "Market_Year", "Attribute_Description", "Unit_Description", "Value"])
+    p = p[(p["Commodity_Description"] == commodity) & (p["Attribute_Description"] == attribute) & (p["Country_Name"] == country)]
+    assert set(p["Unit_Description"]) == {"(1000 MT)"}, set(p["Unit_Description"])
+    return [float(p[p["Market_Year"] == y]["Value"].sum()) / 1e3 for y in years]
+
+
 class CheckTests(unittest.TestCase):
     def of(self, check, lpg_dedup="drop"):
         return [r for r in findings(lpg_dedup) if r["check"] == check]
@@ -388,21 +398,25 @@ class CheckTests(unittest.TestCase):
     @unittest.skipUnless(HAS_PSD, "raw/usda/psd_csv/psd_alldata.csv absent")
     def test_D11_psd_trader_totals(self):
         k1 = {(r["group"], r["side"], r["country"]): r for r in self.of("K1")}
+        # the finding's reference is the file's own figures of the market years either side of the customs year (a smaller and a larger one)
         r = k1[("corn", "imports", "MEX")]
-        self.assertAlmostEqual(r["value"], 7.80, delta=0.02)
-        self.assertAlmostEqual(r["reference"][0], 24.22, delta=0.01)
-        self.assertAlmostEqual(r["reference"][1], 25.93, delta=0.01)
+        self.assertAlmostEqual(r["value"], 7.80, delta=0.02)  # CEPII BACI, a yearly source
+        want = sorted(psd_mt("Corn", "Imports", "Mexico", (r["year"] - 1, r["year"])))
+        self.assertAlmostEqual(r["reference"][0], want[0], delta=0.0006)
+        self.assertAlmostEqual(r["reference"][1], want[1], delta=0.0006)
         r = k1[("wheat", "exports", "TUR")]
         self.assertAlmostEqual(r["value"], 1.76, delta=0.02)
-        self.assertAlmostEqual(r["reference"][0], 7.28, delta=0.01)
-        self.assertAlmostEqual(r["reference"][1], 9.95, delta=0.01)
+        want = sorted(psd_mt("Wheat", "Exports", "Turkey", (r["year"] - 1, r["year"])))
+        self.assertAlmostEqual(r["reference"][0], want[0], delta=0.0006)
+        self.assertAlmostEqual(r["reference"][1], want[1], delta=0.0006)
 
     @unittest.skipUnless(HAS_PSD, "raw/usda/psd_csv/psd_alldata.csv absent")
     def test_K2_bilateral_above_importer_total(self):
         k2 = {(r["group"], r["o"], r["d"], r["year"]): r for r in self.of("K2")}
         r = k2[("wheat", "RUS", "EGY", 2018)]
-        self.assertAlmostEqual(r["value"], 17.56, delta=0.02)
-        self.assertAlmostEqual(r["reference"], 12.41, delta=0.02)
+        self.assertAlmostEqual(r["value"], 17.56, delta=0.02)  # CEPII BACI, a yearly source
+        # the reference is the larger of the importer's PSD totals of the two market years that straddle the customs year, read from the file
+        self.assertAlmostEqual(r["reference"], max(psd_mt("Wheat", "Imports", "Egypt", (2017, 2018))), delta=0.0006)
 
     @unittest.skipUnless(HAS_EIA, "raw/eia/INTL.txt absent")
     def test_D13_crude_exports_against_production(self):
