@@ -82,7 +82,16 @@ repository, and the owner must watch it to be notified.
 `web/scripts/guard-data.mjs` compares each data file a job changed with its version in the last commit and refuses:
 
 - a table (any list of 10 or more entries) that lost more than a tenth of its rows, a file of 1 kB or more that shrank
-  to less than half, a folder of 10 or more files that lost more than a tenth of them;
+  to less than half, a folder of 10 or more files that lost more than a tenth of them. The country profiles
+  (`data/countries/profiles/`) are judged in two steps: per file only the lists of rows themselves (`$.exports`,
+  `$.imports`, `$.production`, `$.balance` ...), as above; what the rows hold (the yearly histories `$.exports[].hv`,
+  `$.balance[].customers.rows` ...) is judged once over the folder, the sum of its entries over all the profiles of the
+  last commit against the sum over all the profiles of the working tree (a file that did not change counts on both
+  sides), with the same tenth: "countries/profiles/: $.exports[].hv lost N of its M rows over the folder's files, more
+  than a tenth". Why: a source that revises one row to zero (a country's exports of one product in the latest year)
+  takes that row out of its profile, and its whole history with it, which in a profile of a few rows is more than a
+  tenth of the histories of the file; the row that leaves is judged by the list of rows, and histories cut short or
+  dropped across the board are still refused. Every other family of files keeps the rule per file and per place;
 - a price series whose shape broke: its frequency changed, its days are not one per value in increasing order, or a
   value of the last commit is gone (a hole, or a series that now ends earlier; a 0 of a price series is not a value: the World Bank's sheet writes 0 where it has no
   quotation and the builder reads it as a missing value, so a 0 that becomes a hole is not refused, unless the series is a deviation or the 0 stands after the last value of the series that is not 0: the end of a series is never given up by this rule. The rule rests on the fact that no price series of the atlas holds a true zero: a series that can be 0 without being a deviation, such as a share or a spread, has to be added to the exception when it is added to the atlas). This is the only test of the two
@@ -1383,7 +1392,10 @@ the months after its end are months with no figure; the validator accepts a seri
 
 **When the source is late.** `pipeline/common/staleness.py` and `web/src/lib/status.ts` date the source by the kind `month-lag4`: the row is
 late from 00:00 UTC of the 18th of the fourth month after the latest month, one month later than the other monthly series (`month`, for series that
-are read every week: late from the 15th of the second month). Eurostat publishes a month's figures well after the month ends and the job reads on the 15th,
+are read every week: late from 00:00 UTC of the 25th of the second month after the latest month, which is the 15th plus `WEEKLY_READ_DAYS`, the seven days that a
+month posted just after a weekly read waits for the next one, plus the same `READ_MARGIN_DAYS`; the issue says "the month after it should have been published by the 15th of <month> and read by the 25th", and the row of the table
+"A newer month should have been published by the 15th of <month> and read by the 25th": the check that was made on the 15th called a series late that had been
+read the week before with its latest month and was read with the next month two days later). Eurostat publishes a month's figures well after the month ends and the job reads on the 15th,
 so month M is on the site from the run of the 15th of M+2 or of M+3. The job is scheduled for 22:17 UTC on the 15th, and the new month is on the site only
 after the job's commit and the publication that follows it, so the source is on time through the 15th, the 16th and the 17th: `READ_MARGIN_DAYS`, an Atlas assumption
 defined in both files, is the three days from 00:00 UTC of the 15th that the job has to read the source and republish the site. GitHub starts scheduled jobs of this

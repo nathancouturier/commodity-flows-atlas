@@ -294,6 +294,17 @@ def no_row_words(missing, imports, exports, name):
     return "; ".join(parts)
 
 
+def left_out_words(listed, missing, gap, negative):
+    """The sentence that says how many countries USGS names are left out of an apparent-consumption table and why: `listed` countries have a
+    production figure, `missing` of them have no customs row (`gap` says which, or ''), `negative` is the list of the names of those whose
+    result is negative. One is "1 of them is left out", any other count "N of them are left out"; with none the clause is as it always was."""
+    verb = lambda n: "is" if n == 1 else "are"
+    return (f"Only the countries for which USGS gives production are listed ({listed}); this is not a ranking of the world's consumers. "
+            f"{missing} of them {verb(missing)} left out for want of a customs row" + (f" ({gap}): the extract omits flows below 1,000 t and 1 million USD, "
+            "so this is a small flow or none, not a gap in USGS production, and it is not counted as zero" if missing else "")
+            + f"; {len(negative)} {verb(len(negative))} left out because the result is negative" + (f" ({', '.join(negative)})" if negative else "") + ".")
+
+
 def not_listed(production, imports, exports, k=6):
     """The largest countries that have customs rows and no USGS production line, by net imports (imports minus exports, tonnes of the
     same product and year): [(iso, net)] largest first, net positive only. Their production is not known, and is not counted as zero
@@ -336,15 +347,11 @@ def consumption_tables(B, docs, us, baci):
             note = (f"production {_n(p)} {u} ({USGS} {y}) + imports {_n(imp)} {u} - exports {_n(exp)} {u} (CEPII BACI {y})"
                     + ("; the tonnage of its exports or imports is itself an Atlas estimate from the declared value" if est(ex_t, c) or est(im_t, c) else ""))
             out_rows.append((c, v, "Atlas estimate: " + note, True))
-        names = lambda l: ", ".join(B.cname(c) for c in sorted(l, key=B.cname))
         n = [f"Atlas estimate: apparent consumption of {spec['what']} in {y}, by country: production plus imports minus exports of the same product and year, in {u}. "
              f"Production: {spec['prod_label']}, {USGS} {y} column. Imports and exports: CEPII BACI {y}, {trade_label}, gross weight, "
              f"with the atlas's cleaning rules, summed before any rounding. {spec['caveat']} Stock changes are not known, so this is apparent consumption, not measured use."]
         gap = no_row_words(missing, i, e, B.cname)
-        n.append(f"Only the countries for which USGS gives production are listed ({len(prod)}); this is not a ranking of the world's consumers. "
-                 f"{len(missing)} of them are left out for want of a customs row" + (f" ({gap}): the extract omits flows below 1,000 t and 1 million USD, "
-                 "so this is a small flow or none, not a gap in USGS production, and it is not counted as zero" if missing else "")
-                 + f"; {len(negative)} are left out because the result is negative" + (f" ({names(negative)})" if negative else "") + ".")
+        n.append(left_out_words(len(prod), len(missing), gap, [B.cname(c) for c in sorted(negative, key=B.cname)]))
         nl = not_listed(prod, i, e)
         if nl:
             n.append("Not listed because USGS names no production for them: the largest of them by customs net imports (imports minus exports) are "

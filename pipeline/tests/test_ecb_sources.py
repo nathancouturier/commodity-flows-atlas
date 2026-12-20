@@ -383,11 +383,14 @@ class WeeklyJobRegistration(unittest.TestCase):
         ok = {"last_success": stamp("2026-12-23"), "data_to": "2026-11", "consecutive_failures": 0}
         self.assertIn(SOURCE, S.check({"sources": {SOURCE: ok}}, now=at("2026-12-30"))["fresh"])
         self.assertIn(SOURCE, S.check({"sources": {SOURCE: dict(ok, last_success=stamp("2027-01-06"), data_to="2026-12")}}, now=at("2027-01-13"))["fresh"])
-        # a source that stopped being read is stale after 16 days, and one whose month did not come by the 15th of the month after the next is stale
+        # a source that stopped being read is stale after 16 days, and one that is read every week whose month did not come by the 25th of the month after the next is stale
+        # (the 15th, when the month is published, and the seven days of the week that may pass before the next reading, with the margin of the job)
         self.assertIn("no successful check for 23 days", S.check({"sources": {SOURCE: ok}}, now=at("2027-01-16"))["stale"][SOURCE])
         late = dict(ok, last_success=stamp("2027-01-13"))
         self.assertIn(SOURCE, S.check({"sources": {SOURCE: late}}, now=at("2027-01-14"))["fresh"])
-        self.assertIn("the latest month is 2026-11", S.check({"sources": {SOURCE: late}}, now=at("2027-01-16"))["stale"][SOURCE])
+        self.assertIn(SOURCE, S.check({"sources": {SOURCE: late}}, now=at("2027-01-16"))["fresh"], "read on the 13th: not late on the 16th")
+        self.assertIn(SOURCE, S.check({"sources": {SOURCE: dict(ok, last_success=stamp("2027-01-24"))}}, now=at("2027-01-24"))["fresh"], "the 24th is still on time")
+        self.assertIn("the latest month is 2026-11", S.check({"sources": {SOURCE: dict(ok, last_success=stamp("2027-01-24"))}}, now=at("2027-01-25"))["stale"][SOURCE], "from 00:00 UTC of the 25th it is late")
 
 
 class WeeklyJobDocuments(unittest.TestCase):

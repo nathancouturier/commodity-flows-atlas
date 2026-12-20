@@ -2,7 +2,18 @@
  * Before-and-after guard of a data update: compares each data file the job changed with its version in the last
  * commit, and refuses the update (exit 1) when a rebuild looks broken rather than new:
  *  - a table lost more than a tenth of its rows (any list of 10 or more entries, counted per place in the file: the
- *    lines of a country table, the features of a GeoJSON file, the entries of an index),
+ *    lines of a country table, the features of a GeoJSON file, the entries of an index). One family is judged in two
+ *    steps: the country profiles (data/countries/profiles/). Per file only the lists of rows themselves are held
+ *    (`$.exports`, `$.balance`, `$.basket.exports.rows`: a place with no `[]`), as everywhere. What the rows hold (a
+ *    place with `[]`: `$.exports[].hv`, the histories of the rows) is not judged per file: a source that revises one
+ *    row to zero takes that row out of a profile, and its whole history with it, which in a profile of a few rows is
+ *    more than a tenth of the histories and would discard the whole monthly update (16 December 2026: the December
+ *    edition of the PSD file, one row of Ethiopia). The row that leaves is judged by the list of rows. Instead each
+ *    nested place is judged once over the folder (compareProfileFolder): the sum of its entries over all the profiles
+ *    of the last commit against the sum over all the profiles of the working tree, so that histories cut short or
+ *    dropped across the board are still refused. Every other family keeps the row rule per file and per place,
+ *    nested places included: in a lane file or a commodity page a sub-table that vanishes among a few is what the
+ *    summed count catches,
  *  - a file shrank to less than half its size (files of 1 kB or more),
  *  - a folder lost more than a tenth of its files (folders of 10 or more files),
  *  - a price series (data/prices/<id>.json) whose shape broke: its frequency changed, its days are not one per value
@@ -69,6 +80,7 @@ export const MONTHLY_BLOCS = ['EU27']; // a reporter that is a bloc: the origins
 export const GROWING = {
   'commodities/pace': { date: 'through', items: 'my', id: 'k', label: 'y', arrays: ['w'] },
 };
+export const PROFILE_DIR = 'countries/profiles';
 export const COVERAGE_FILE = 'data/coverage.json';
 export const COVERAGE_FLOOR = 'pipeline/commodities/coverage_floor.json';
 
@@ -86,6 +98,14 @@ export function rowCounts(doc) {
   visit(doc, '$');
   return out;
 }
+
+const PROFILE_FILE = new RegExp(`^${PROFILE_DIR}/[^/]+\\.json$`); // a path under data/
+
+/** Whether a path under data/ is a country profile (the family whose nested lists are judged over the folder). */
+export const isProfile = (rel) => PROFILE_FILE.test(rel);
+
+/** A place of rowCounts that is inside the rows of a list (`$.exports[].hv`), not a list of rows itself. */
+const isNested = (place) => place.includes('[]');
 
 const lastIndex = (v) => {
   for (let i = v.length - 1; i >= 0; i--) if (typeof v[i] === 'number') return i;
@@ -209,8 +229,10 @@ export function compareFile(rel, beforeText, afterText, units = new Map(), lanes
   const rb = rowCounts(before);
   const ra = rowCounts(after);
   // the lists of freight/port-traffic/index.json (the ports not read yet, those with no rows) shrink as the ports are read
+  // the nested places of a country profile are judged over the folder (compareProfileFolder), not file by file
   if (rel !== `${PORT_TRAFFIC_DIR}/index.json`)
     for (const [place, n] of rb) {
+      if (isProfile(rel) && isNested(place)) continue;
       const m = ra.get(place) ?? 0;
       if (n >= MIN_ROWS && m < (1 - ROW_LOSS) * n) out.push(`${rel}: ${place} lost ${n - m} of its ${n} rows, more than a tenth`);
     }
@@ -395,6 +417,40 @@ export function compareFolders(counts) {
   return out;
 }
 
+/** {place: number of entries} of the nested places (inside the rows of a list) of a profile's text; null when it does not parse. */
+function nestedCounts(text) {
+  if (text === null) return new Map();
+  try {
+    return new Map([...rowCounts(JSON.parse(text))].filter(([place]) => isNested(place)));
+  } catch {
+    return null; // a file that does not parse is the validator's finding
+  }
+}
+
+/**
+ * Problems of the nested places of the country profiles, judged ONCE over the folder (see the header): `changed` is
+ * [{before, after}] of the profiles the job changed, as texts (`before` null for a file that is new, `after` null for a
+ * file that was removed); `kept` is {place: entries} summed over the profiles that did not change, which count on both
+ * sides. A nested place that held MIN_ROWS entries or more over the folder and lost more than ROW_LOSS of them is refused.
+ */
+export function compareProfileFolder(changed, kept = new Map()) {
+  const was = new Map(kept);
+  const now = new Map(kept);
+  for (const { before, after } of changed) {
+    const b = nestedCounts(before);
+    const a = nestedCounts(after);
+    if (b === null || a === null) continue;
+    for (const [place, k] of b) was.set(place, (was.get(place) ?? 0) + k);
+    for (const [place, k] of a) now.set(place, (now.get(place) ?? 0) + k);
+  }
+  const out = [];
+  for (const [place, n] of was) {
+    const m = now.get(place) ?? 0;
+    if (n >= MIN_ROWS && m < (1 - ROW_LOSS) * n) out.push(`${PROFILE_DIR}/: ${place} lost ${n - m} of its ${n} rows over the folder's files, more than a tenth`);
+  }
+  return out;
+}
+
 function git(args, cwd) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
 }
@@ -425,6 +481,34 @@ function lanesOf(repo, rel) {
   }
 }
 
+/** {place: entries} of the nested places summed over the country profiles that are not in `changed` (paths from the repository root): the files that count on both sides. */
+function keptProfileCounts(repo, changed) {
+  const dir = `data/${PROFILE_DIR}`;
+  let tracked = [];
+  try {
+    tracked = git(['ls-tree', '--name-only', 'HEAD', `${dir}/`], repo).split('\n').filter(Boolean);
+  } catch {
+    // no such folder in the last commit
+  }
+  const present = fs.existsSync(path.join(repo, dir)) ? fs.readdirSync(path.join(repo, dir)).map((n) => `${dir}/${n}`) : [];
+  const kept = new Map();
+  for (const f of new Set([...tracked, ...present])) {
+    if (changed.has(f) || !isProfile(f.slice('data/'.length))) continue;
+    let text = null;
+    try {
+      text = fs.readFileSync(path.join(repo, f), 'utf8');
+    } catch {
+      try {
+        text = git(['show', `HEAD:${f}`], repo);
+      } catch {
+        continue;
+      }
+    }
+    for (const [place, k] of nestedCounts(text) ?? []) kept.set(place, (kept.get(place) ?? 0) + k);
+  }
+  return kept;
+}
+
 /** Compare the data/ folder of the working tree at `repo` (or the part of it under `paths`) with HEAD; returns the list of problems. */
 export function guardRepo(repo, paths = []) {
   try {
@@ -439,11 +523,23 @@ export function guardRepo(repo, paths = []) {
   const units = priceUnits(repo);
   const problems = [];
   const folders = {};
+  const profiles = []; // the changed country profiles, each read from the last commit once: {before, after} for compareProfileFolder
+  const profilePaths = new Set();
   for (const f of changed) {
     if (f.startsWith('data/_status/') || !/\.(json|geojson)$/.test(f)) continue;
     const rel = f.slice('data/'.length);
     const dir = path.posix.dirname(f);
     if (!fs.existsSync(path.join(repo, f))) {
+      if (isProfile(rel)) {
+        let was = null;
+        try {
+          was = git(['show', `HEAD:${f}`], repo);
+        } catch {
+          // not in the last commit either
+        }
+        profiles.push({ before: was, after: null });
+        profilePaths.add(f);
+      }
       if (PORT_FILE.test(rel)) problems.push(`${rel}: the port file was removed (weekly files only grow)`);
       if (growingRule(rel)) problems.push(...compareGrowing(rel, null, null, growingRule(rel)));
       if (monthlyGroup(rel)) {
@@ -471,8 +567,13 @@ export function guardRepo(repo, paths = []) {
       const floor = path.join(repo, COVERAGE_FLOOR);
       if (fs.existsSync(floor)) problems.push(...compareCoverage(after, fs.readFileSync(floor, 'utf8'), before));
     }
+    if (isProfile(rel)) {
+      profiles.push({ before, after });
+      profilePaths.add(f);
+    }
     if (before !== null) problems.push(...compareFile(rel, before, after, units, lanesOf(repo, rel)));
   }
+  if (profiles.length) problems.push(...compareProfileFolder(profiles, keptProfileCounts(repo, profilePaths)));
   return [...problems, ...compareFolders(folders)];
 }
 

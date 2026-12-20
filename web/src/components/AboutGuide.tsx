@@ -217,7 +217,7 @@ function UnitsSection(props: { section: GuideSection }) {
         ))}
       </dl>
       <UnitList label="Bases" units={UNIT_BASE} />
-      <UnitList label="Symbols" units={UNIT_SYMBOL} />
+      <UnitList label="Symbols and words" units={UNIT_SYMBOL} />
       <UnitList label="Prices per" units={PRICE_PER} />
     </section>
   );

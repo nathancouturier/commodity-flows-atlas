@@ -129,6 +129,16 @@ export function fmtDate(s: string | null | undefined): string {
   return m[3] ? `${Number(m[3])} ${mon} ${m[1]}` : `${mon} ${m[1]}`;
 }
 
+/** How the "What changed" list says what a source's data reach: "data to 17 Nov 2026" for a day, "data to Oct 2026" for a month. A year alone is not a
+ *  date that the data reach (the largest marketing year of the PSD file is a forecast year, the USGS year is the edition): a source kept by edition says
+ *  "the 2026 edition", any other value that is neither a day nor a month, or none, "new release". Mirrors data_to_words in pipeline/common/changes.py. */
+export function dataToWords(source: string, dataTo: string | null | undefined): string {
+  const s = dataTo ?? '';
+  if (/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/.test(s.slice(0, 10))) return `data to ${fmtDate(s)}`;
+  if (/^\d{4}$/.test(s) && TRACKED.find((t) => t.key === source)?.kind === 'edition') return `the ${s} edition`;
+  return 'new release';
+}
+
 function ageDays(iso: string, now: number): number {
   const t = Date.parse(iso);
   return Number.isFinite(t) ? (now - t) / DAY_MS : Infinity;
@@ -148,14 +158,39 @@ const READ_ON_THE_15TH: Kind[] = ['month-lag3', 'month-lag4'];
  *  READ_MARGIN_DAYS in pipeline/common/staleness.py. */
 export const READ_MARGIN_DAYS = 3;
 
-/** A monthly series of ``kind`` ending in month M is late once month M+1 should have been published (the kind `month`, read every week: from the 15th
- *  of M+2), or, for a source that the job reads on the 15th and that is read a month late by design, from the 18th of M+``MONTH_LAG[kind]``. */
-export function monthLate(ym: string, now: number, kind: Kind = 'month'): boolean {
+/** The kind `month` is read by the weekly prices job (Wednesday evening and Thursday morning UTC): a month that the publisher posts between the last weekly
+ *  read and the 15th reaches the site only with the next one, up to this many days later (the longest wait for the next weekly run). Added, with
+ *  READ_MARGIN_DAYS, to the 15th of M+2: late from 00:00 UTC of the 25th. Mirrored by WEEKLY_READ_DAYS in pipeline/common/staleness.py. */
+export const WEEKLY_READ_DAYS = 7;
+
+/** The first instant at which a monthly series of ``kind`` ending in month M is late, as a time (ms), or null when ``ym`` or ``kind`` is not one of a
+ *  monthly source: from 00:00 UTC of the 25th of M+2 for the kind `month` (read every week: the 15th, one more weekly read, the margin), from the 18th of
+ *  M+``MONTH_LAG[kind]`` for a source that the job reads on the 15th and that is read a month late by design. */
+function lateFrom(ym: string, kind: Kind): number | null {
   const m = /^(\d{4})-(\d{2})$/.exec(ym);
   const lag = MONTH_LAG[kind];
-  if (!m || lag === undefined) return false;
+  if (!m || lag === undefined) return null;
   const mid = Date.UTC(Number(m[1]), Number(m[2]) - 1 + lag, 15);
-  return READ_ON_THE_15TH.includes(kind) ? now >= mid + READ_MARGIN_DAYS * DAY_MS : now > mid;
+  return mid + (READ_ON_THE_15TH.includes(kind) ? READ_MARGIN_DAYS : WEEKLY_READ_DAYS + READ_MARGIN_DAYS) * DAY_MS;
+}
+
+/** A monthly series of ``kind`` ending in month M is late once month M+1 should have been published and read (see ``lateFrom``). */
+export function monthLate(ym: string, now: number, kind: Kind = 'month'): boolean {
+  const from = lateFrom(ym, kind);
+  return from !== null && now >= from;
+}
+
+/** The words of the row of a monthly source that is late: for the kind `month` the same rule as the issue of the weekly check
+ *  (reason in pipeline/common/staleness.py): published by the 15th of M+2 and read by the 25th. */
+function monthLateWhy(ym: string, kind: Kind): string {
+  if (kind !== 'month') return 'A newer month should have been published by now.';
+  const m = /^(\d{4})-(\d{2})$/.exec(ym);
+  const lag = MONTH_LAG[kind];
+  if (!m || lag === undefined) return 'A newer month should have been published by now.';
+  const due = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1 + lag, 15));
+  const limit = new Date(due.getTime() + (WEEKLY_READ_DAYS + READ_MARGIN_DAYS) * DAY_MS);
+  const ym2 = `${due.getUTCFullYear()}-${String(due.getUTCMonth() + 1).padStart(2, '0')}`;
+  return `A newer month should have been published by the 15th of ${ym2} and read by the ${limit.getUTCDate()}th.`;
 }
 
 /** End of the data, for the series the status file dates itself (daily and monthly series). */
@@ -219,7 +254,7 @@ function clean(raw: RawStatus, now: number): StatusView {
       why = `The latest data are more than ${DAY_LAG} days old.`;
     } else if (dataTo && t.kind in MONTH_LAG && monthLate(dataTo, now, t.kind)) {
       health = 'stale';
-      why = 'A newer month should have been published by now.';
+      why = monthLateWhy(dataTo, t.kind);
     }
     rows.push({
       key: t.key,

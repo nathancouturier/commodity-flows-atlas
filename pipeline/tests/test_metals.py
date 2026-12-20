@@ -6,6 +6,7 @@ The classes that read the data files are skipped when they are absent.
 """
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -246,6 +247,41 @@ class SixDigitSplit(unittest.TestCase):
 
 
 @unittest.skipUnless(os.path.exists(os.path.join(COMMOD, "copper.json")), "data/commodities is absent")
+class LeftOutWords(unittest.TestCase):
+    """The sentence of the note of a consumption table that counts the countries left out: its verb agrees with its count."""
+
+    def words(self, missing, negative, gap="no import row: Greece"):
+        return M.left_out_words(19, missing, gap if missing else "", negative)
+
+    def test_none_one_and_two_negative_results(self):
+        self.assertTrue(self.words(6, []).endswith("; 0 are left out because the result is negative."))
+        self.assertTrue(self.words(6, ["Indonesia"]).endswith("; 1 is left out because the result is negative (Indonesia)."))
+        self.assertTrue(self.words(6, ["Indonesia", "Peru"]).endswith("; 2 are left out because the result is negative (Indonesia, Peru)."))
+
+    def test_the_clause_on_the_missing_customs_rows_agrees_too(self):
+        self.assertIn("0 of them are left out for want of a customs row; ", self.words(0, []))
+        self.assertIn("1 of them is left out for want of a customs row (no import row: Greece): the extract omits flows below 1,000 t", self.words(1, []))
+        self.assertIn("6 of them are left out for want of a customs row (no import row: Greece): ", self.words(6, []))
+
+    def test_the_rest_of_the_sentence_is_as_it_was(self):
+        self.assertTrue(self.words(2, ["Indonesia"]).startswith("Only the countries for which USGS gives production are listed (19); this is not a ranking of the world's consumers. "))
+        self.assertIn("so this is a small flow or none, not a gap in USGS production, and it is not counted as zero; 1 is left out", self.words(2, ["Indonesia"]))
+
+    def test_every_served_consumption_note_has_a_verb_that_agrees_with_its_count(self):
+        seen = 0
+        for cid in ("copper", "aluminium", "steel", "bauxite"):
+            with open(os.path.join(COMMOD, cid + ".json"), encoding="utf-8") as fh:
+                note = json.load(fh)["consumption"]["n"]
+            found = re.findall(r"(\d+)( of them)? (is|are) left out", note)
+            self.assertEqual(len(found), 2, f"{cid}: the two clauses are in the note")
+            for count, _, verb in found:
+                self.assertEqual(verb, "is" if count == "1" else "are", f"{cid}: {count} {verb} left out")
+            seen += len(found)
+        self.assertEqual(seen, 8)
+        bauxite = json.load(open(os.path.join(COMMOD, "bauxite.json"), encoding="utf-8"))["consumption"]["n"]
+        self.assertIn("; 1 is left out because the result is negative (Indonesia).", bauxite)
+
+
 class BuiltFiles(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

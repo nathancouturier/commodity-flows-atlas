@@ -94,9 +94,11 @@ test('a source that succeeded is judged by its last check and its data, failing 
 const { monthLate, MONTH_LAG, fmtDate } = await import(`${out}?lag`);
 const lagCases = JSON.parse(fs.readFileSync(path.join(here, '../../pipeline/tests/fixtures/month_lag_cases.json'), 'utf8')).cases;
 const atNoon = (day) => Date.parse(`${day}T12:00:00Z`);
+/** The instant a case is judged at: its own `at`, or noon UTC of its `judged` day. */
+const instantOf = (c) => (c.at ? Date.parse(c.at) : atNoon(c.judged));
 /** The row of `key` with an entry that succeeded an hour before `now`, whose data end at `latest`. */
-const rowAtNoon = async (key, latest, judged) => {
-  const now = atNoon(judged);
+const rowAtNoon = async (key, latest, judged, at) => {
+  const now = at ? Date.parse(at) : atNoon(judged);
   const entry = { consecutive_failures: 0, last_success: new Date(now - 3600e3).toISOString().replace('.000Z', 'Z'), data_to: latest, state: {} };
   globalThis.fetch = async () => ({ ok: true, json: async () => ({ updated: '2026-12-02T00:00:00Z', sources: { [key]: entry } }) });
   return (await (await loadFresh())(now)).rows.find((r) => r.key === key);
@@ -118,22 +120,30 @@ test('the table of cases of the monthly kinds holds the cases that decided the l
   assert.ok(has('month-lag4', '2026-09', '2026-12-18', false));
   for (const c of lagCases) assert.ok(c.kind in MONTH_LAG, c.kind);
   assert.deepEqual({ ...MONTH_LAG }, { month: 2, 'month-lag3': 3, 'month-lag4': 4 });
+  // the instants on both sides of the limit of the kind read every week
+  const at = (latest, when, stale) => lagCases.some((c) => c.kind === 'month' && c.latest === latest && c.at === when && c.stale === stale);
+  assert.ok(at('2026-10', '2026-12-15T10:58:34Z', false));
+  assert.ok(at('2026-10', '2026-12-24T23:59:59Z', false));
+  assert.ok(at('2026-10', '2026-12-25T00:00:00Z', true));
+  assert.ok(at('2026-11', '2027-01-24T23:59:59Z', false));
+  assert.ok(at('2026-11', '2027-01-25T00:00:00Z', true));
 });
 
 test('monthLate agrees with every case of the table', () => {
-  for (const c of lagCases) assert.equal(monthLate(c.latest, atNoon(c.judged), c.kind), c.stale, `${c.kind}: latest ${c.latest}, judged ${c.judged}`);
-  // the kind is `month` (a lag of two months) when none is given
-  assert.equal(monthLate('2026-10', atNoon('2026-12-16')), true);
+  for (const c of lagCases) assert.equal(monthLate(c.latest, instantOf(c), c.kind), c.stale, `${c.kind}: latest ${c.latest}, judged ${c.at ?? c.judged}`);
+  // the kind is `month` (a lag of two months) when none is given: late from the 25th
+  assert.equal(monthLate('2026-10', atNoon('2026-12-26')), true);
+  assert.equal(monthLate('2026-10', atNoon('2026-12-16')), false);
   assert.equal(monthLate('2026-10', atNoon('2026-12-14')), false);
 });
 
-test('the rows of the freshness table follow the table of cases: Eurostat is late from the 18th of the fourth month, a monthly price source from the 15th of the second', async () => {
+test('the rows of the freshness table follow the table of cases: Eurostat is late from the 18th of the fourth month, a monthly price source from the 25th of the second', async () => {
   for (const [key, kind] of [['wb-pink', 'month'], ['customs-comext', 'month-lag4'], ['customs-census', 'month-lag3']]) {
     const cases = lagCases.filter((c) => c.kind === kind);
     assert.ok(cases.length >= 3, kind);
     for (const c of cases) {
-      const r = await rowAtNoon(key, c.latest, c.judged);
-      assert.equal(r.health, c.stale ? 'stale' : 'ok', `${key}: latest ${c.latest}, judged ${c.judged}: ${r.why}`);
+      const r = await rowAtNoon(key, c.latest, c.judged, c.at);
+      assert.equal(r.health, c.stale ? 'stale' : 'ok', `${key}: latest ${c.latest}, judged ${c.at ?? c.judged}: ${r.why}`);
     }
   }
   const c = lagCases.find((x) => x.kind === 'month-lag4');

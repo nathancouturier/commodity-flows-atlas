@@ -5,9 +5,74 @@
   <link rel="self" type="application/atom+xml" href="https://nathancouturier.github.io/commodity-flows-atlas/changes.atom"/>
   <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
   <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:feed</id>
-  <updated>2026-12-08T18:23:05Z</updated>
+  <updated>2026-12-17T01:56:44Z</updated>
   <author><name>Commodity Flows Atlas</name></author>
   <rights>Figures: see the sources and licences in the About window of the atlas.</rights>
+  <entry>
+    <title>Sources that published new data</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-17-sources</id>
+    <updated>2026-12-17T01:56:44Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">BLS Producer Price Index, deep sea freight transportation (series PCU483111483111): data to Nov 2026, checked on 17 Dec 2026
+Federal Reserve Bank of Dallas, index of global real economic activity (Kilian index): data to Nov 2026, checked on 17 Dec 2026
+EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 15 Dec 2026, checked on 17 Dec 2026
+IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 13 Dec 2026, checked on 17 Dec 2026
+IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures): data to 11 Dec 2026, checked on 17 Dec 2026</content>
+  </entry>
+  <entry>
+    <title>Price moves, week to 15 Dec 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-17-prices</id>
+    <updated>2026-12-17T01:56:44Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Brent crude, daily spot (FOB): −17.8% in the week to 15 Dec 2026 (101.4 to 83.33 USD/bbl; EIA, source: Refinitiv)
+Reformulated RBOB gasoline, Los Angeles, daily spot: −10.7% in the week to 15 Dec 2026 (2.97 to 2.65 USD/gal; EIA, source: Refinitiv)
+Ultra-low sulphur CARB diesel, Los Angeles, daily spot: −8.3% in the week to 15 Dec 2026 (3.52 to 3.23 USD/gal; EIA, source: Refinitiv)
+Jet fuel (kerosene), US Gulf Coast, daily spot: −8.3% in the week to 15 Dec 2026 (2.96 to 2.71 USD/gal; EIA, source: Refinitiv)
+No. 2 heating oil, New York Harbor, daily spot: −7.8% in the week to 15 Dec 2026 (3.31 to 3.05 USD/gal; EIA, source: Refinitiv)</content>
+  </entry>
+  <entry>
+    <title>Chokepoint traffic to 13 Dec 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-17-passages</id>
+    <updated>2026-12-17T01:01:40Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Turkish Straits: 49.6 vessels a day in the last week, +12% on the 4 weeks before and −32% on the 365 days before (IMF PortWatch, to 13 Dec 2026)
+Tsugaru Strait: 32.7 vessels a day in the last week, −4% on the 4 weeks before and −30% on the 365 days before (IMF PortWatch, to 13 Dec 2026)
+Luzon Strait: 104.3 vessels a day in the last week, +4% on the 4 weeks before and +30% on the 365 days before (IMF PortWatch, to 13 Dec 2026)
+Bab el-Mandeb: 26.3 vessels a day in the last week, −3% on the 4 weeks before and −19% on the 365 days before (IMF PortWatch, to 13 Dec 2026)
+Cape of Good Hope: 72.3 vessels a day in the last week, +2% on the 4 weeks before and −18% on the 365 days before (IMF PortWatch, to 13 Dec 2026)</content>
+  </entry>
+  <entry>
+    <title>Sources that published new data</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-10-sources</id>
+    <updated>2026-12-10T09:58:56Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 8 Dec 2026, checked on 10 Dec 2026
+Global Supply Chain Pressure Index (GSCPI): data to Nov 2026, checked on 10 Dec 2026
+IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 6 Dec 2026, checked on 10 Dec 2026
+IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures): data to 4 Dec 2026, checked on 10 Dec 2026</content>
+  </entry>
+  <entry>
+    <title>Price moves, week to 8 Dec 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-10-prices</id>
+    <updated>2026-12-10T09:58:56Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Ultra-low sulphur diesel, US Gulf Coast, daily spot: −13.9% in the week to 8 Dec 2026 (3.74 to 3.22 USD/gal; EIA, source: Refinitiv)
+Ultra-low sulphur CARB diesel, Los Angeles, daily spot: −11.9% in the week to 8 Dec 2026 (4.00 to 3.52 USD/gal; EIA, source: Refinitiv)
+Jet fuel (kerosene), US Gulf Coast, daily spot: −11.4% in the week to 8 Dec 2026 (3.34 to 2.96 USD/gal; EIA, source: Refinitiv)
+Ultra-low sulphur diesel, New York Harbor, daily spot: −10.9% in the week to 8 Dec 2026 (3.82 to 3.41 USD/gal; EIA, source: Refinitiv)
+No. 2 heating oil, New York Harbor, daily spot: −9.4% in the week to 8 Dec 2026 (3.65 to 3.31 USD/gal; EIA, source: Refinitiv)</content>
+  </entry>
+  <entry>
+    <title>Chokepoint traffic to 6 Dec 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-10-passages</id>
+    <updated>2026-12-10T08:21:38Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Turkish Straits: 35.6 vessels a day in the last week, −24% on the 4 weeks before and −52% on the 365 days before (IMF PortWatch, to 6 Dec 2026)
+Balabac Strait: 14.7 vessels a day in the last week, +35% on the 4 weeks before and +42% on the 365 days before (IMF PortWatch, to 6 Dec 2026)
+Luzon Strait: 110.1 vessels a day in the last week, +13% on the 4 weeks before and +38% on the 365 days before (IMF PortWatch, to 6 Dec 2026)
+Magellan Strait: 2.9 vessels a day in the last week, −37% on the 4 weeks before and −35% on the 365 days before (IMF PortWatch, to 6 Dec 2026)
+Tsugaru Strait: 41.3 vessels a day in the last week, +26% on the 4 weeks before and −11% on the 365 days before (IMF PortWatch, to 6 Dec 2026)</content>
+  </entry>
   <entry>
     <title>Sources that published new data</title>
     <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-08-sources</id>

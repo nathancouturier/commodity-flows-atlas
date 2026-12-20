@@ -216,7 +216,7 @@ test('the legend entries of GUIDE are the ones AboutGuide places, and the rest o
   assert.match(aboutGuide, /GUIDE\.map\(/, 'the other sections are printed from GUIDE');
   assert.match(aboutGuide, /props\.section\.entries\.map\(/, 'entry by entry');
   assert.match(aboutGuide, /<UnitList label="Bases" units=\{UNIT_BASE\}/);
-  assert.match(aboutGuide, /<UnitList label="Symbols" units=\{UNIT_SYMBOL\}/);
+  assert.match(aboutGuide, /<UnitList label="Symbols and words" units=\{UNIT_SYMBOL\}/);
 });
 
 test('the Guide has no heading above the third level, no table, no button, no link, no tab stop, no storage and no request', () => {
@@ -230,15 +230,32 @@ test('the Guide has no heading above the third level, no table, no button, no li
 
 const dataDir = path.join(here, '..', '..', 'data', 'commodities');
 const indexUnits = () => [...new Set(JSON.parse(fs.readFileSync(path.join(dataDir, 'index.json'), 'utf8')).map((c) => c.unit).filter(Boolean))];
-/** The units of the tables of the commodity files: the `u` of each table of `extra` and of `reserves` (a unit that stands only in a table, such as Mtpa, is a unit the Guide must explain too). */
+/**
+ * The units of the tables of the commodity files, read from the files: the `u` of every table (an object with a string `u` and a list of `rows`, at any depth, so
+ * "Mt alumina" of the bauxite consumption table is read as well as the `extra` tables and `reserves`) and the `u` of every quantity of the flows of the choke points
+ * (mb/d, bcf/d). A share in per cent is not a unit of a quantity and is left out. A unit that stands only in a table, such as Mtpa, is a unit the Guide must explain too.
+ */
 const tableUnits = () => {
   const out = new Set();
+  const walk = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if (typeof o.u === 'string' && Array.isArray(o.rows)) out.add(o.u);
+    for (const v of Object.values(o)) walk(v);
+  };
   for (const f of fs.readdirSync(dataDir)) {
     if (!f.endsWith('.json') || f === 'index.json') continue;
-    const d = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8'));
-    for (const e of d.extra ?? []) if (e?.table && typeof e.table.u === 'string') out.add(e.table.u);
-    if (d.reserves && typeof d.reserves.u === 'string') out.add(d.reserves.u);
+    walk(JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8')));
   }
+  return [...out, ...chokepointUnits()];
+};
+const chokepointUnits = () => {
+  const out = new Set();
+  const walk = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if (o.f && typeof o.f.u === 'string' && o.f.u !== '%') out.add(o.f.u);
+    for (const v of Object.values(o)) walk(v);
+  };
+  walk(JSON.parse(fs.readFileSync(path.join(here, '..', '..', 'data', 'freight', 'chokepoints.json'), 'utf8')));
   return [...out];
 };
 const profileUnits = () => {
@@ -267,6 +284,7 @@ test('every unit of the commodity menu, of the tiles and of the tables of the co
   const tables = tableUnits();
   assert.ok(menu.length > 0 && tiles.length > 0 && tables.length > 0, 'the units were read from the files');
   assert.ok(tables.includes('Mtpa'), 'the four LNG capacity tables are read');
+  for (const u of ['Mt alumina', 'mb/d', 'bcf/d']) assert.ok(tables.includes(u), `${u} is read from the files`);
   const problems = [...menu, ...tiles, ...tables].flatMap(unitProblems);
   assert.deepEqual(problems, [], 'every unit is explained; add its base or symbol to web/src/lib/guide.ts');
   const used = new Set([...menu, ...tiles, ...tables].flatMap((u) => [splitUnit(u).base, splitUnit(u).symbol]));
@@ -280,6 +298,10 @@ test('the unit splitter reads the forms of the atlas, and the check sees a unit 
   assert.deepEqual(splitUnit('Mt'), { base: 'Mt', symbol: null });
   assert.deepEqual(splitUnit('kb/d'), { base: 'kb/d', symbol: null });
   assert.deepEqual(splitUnit('kt Cu'), { base: 'kt', symbol: 'Cu' });
+  assert.deepEqual(splitUnit('mb/d'), { base: 'mb/d', symbol: null });
+  assert.deepEqual(splitUnit('bcf/d'), { base: 'bcf/d', symbol: null });
+  assert.deepEqual(splitUnit('Mt alumina'), { base: 'Mt', symbol: 'alumina' });
+  for (const b of Object.keys(UNIT_BASE)) assert.deepEqual(splitUnit(b), { base: b, symbol: null }, `${b}, a base of the table, is read as a unit`);
   assert.deepEqual(splitUnit('Mt Cr2O3'), { base: 'Mt', symbol: 'Cr2O3' });
   for (const odd of ['', 'kt  Cu', 'kt Cu Ni', 'Gt', 'tonnes', ' Mt', 'Mt ', 'tUU', 'kT']) assert.equal(splitUnit(odd), null, `"${odd}" is not a unit of the tables`);
   assert.deepEqual(unitProblems('kt Cu'), []);
