@@ -268,17 +268,21 @@ class Notice(unittest.TestCase):
         self.assertIn("except for what the tests read", p)
         self.assertIn("`pipeline/tests/fixtures/fgis_listing.html`", p)
         self.assertIn("%d rows of the files of 2025 and 2026, cut to %s columns (`pipeline/tests/fixtures/fgis_sample.csv`" % (len(rows) - 1, words[len(rows[0])]), p)
-        self.assertEqual(sorted({r[0][:4] for r in rows[1:]}), ["2025", "2026"])
+        # a file is named for the calendar year of the certificate's date, not for the year of the week's Thursday
+        self.assertEqual(sorted({r[rows[0].index("Cert Date")][:4] for r in rows[1:]}), ["2025", "2026"])
         self.assertIn("no destination and no port", p)
         self.assertEqual([c for c in rows[0] if re.search(r"dest|port|country|city", c, re.I)], [])
         self.assertIn("no page serves them", p)
         served = []
-        for base, _dirs, files in os.walk(os.path.join(ROOT, "data")):
+        for base, _dirs, files in list(os.walk(os.path.join(ROOT, "data"))) + list(os.walk(os.path.join(ROOT, "web", "public"))):
             served += [n for n in files if n.startswith("fgis_sample") or n.startswith("fgis_listing")]
         self.assertEqual(served, [])
         methodology = flat(read("METHODOLOGY.md"))
-        self.assertIn("apart from a cut that the tests read (`pipeline/tests/fixtures/fgis_sample.csv`: %d rows of the files of 2025 and 2026, %s columns of each"
-                      % (len(rows) - 1, words[len(rows[0])]), methodology)
+        self.assertIn("apart from a cut that the tests read (`pipeline/tests/fixtures/fgis_sample.csv`: %d rows of the files of 2025 and 2026, %s columns of each, "
+                      "with no destination and no port)" % (len(rows) - 1, words[len(rows[0])]), methodology)
+        # the registry says the same of what is kept: the sums of the two caches for the pages, the rows of the fixture for the tests
+        self.assertIn("pipeline/cache/fgis_monthly.csv", ENTRY["access"])
+        self.assertIn("%d rows of them for the tests (pipeline/tests/fixtures/fgis_sample.csv)" % (len(rows) - 1), ENTRY["access"])
 
     def test_the_question_of_the_host_is_among_the_questions_still_open(self):
         text = flat(read("NOTICE.md"))
