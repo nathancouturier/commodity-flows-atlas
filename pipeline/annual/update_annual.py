@@ -295,9 +295,17 @@ def src_eia(opts):
                 if m and m.group(1) > last:
                     last = m.group(1)
                 found |= inputs.eia_found([line])
+        # The content is tested first and the count second, and a file that fails both says both, what is missing first: the count alone does not
+        # say what the pages lose, which is what decides between waiting for the EIA and changing the pages. The file is refused either way.
+        problems = []
+        try:
+            inputs.eia_content(found)
+        except ValueError as e:
+            problems.append(str(e))
         if n < 10_000 or (prev.get("records") and n < 0.9 * prev["records"]):
-            raise ValueError(f"only {n} series (previous {prev.get('records')})")
-        inputs.eia_content(found)
+            problems.append(f"only {n} series (previous {prev.get('records')})")
+        if problems:
+            raise ValueError("; ".join(problems))
         install(z, os.path.join(RAW, "eia", "INTL.zip"))
         install(txt, os.path.join(RAW, "eia", "INTL.txt"))
     return {"changed": True, "records": n, "data_to": last or None, "state": {"sha256": digest}}

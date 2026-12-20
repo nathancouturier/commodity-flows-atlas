@@ -2,7 +2,7 @@
  * The day a monthly source is called late (src/lib/status.ts, monthLate and the rows of the freshness table): a source that the annual job reads on the
  * evening of the 15th (the two customs sources, kinds month-lag3 and month-lag4) is on time through the 15th, the 16th and the 17th and late from 00:00 UTC
  * of the 18th (READ_MARGIN_DAYS, the days from 00:00 UTC of the 15th that the job has to read the source and republish the site); a series that is read every week
- * (kind month) is late from the 15th. The instants are tested on both sides of each limit, and the weekly check's own time (Monday 13:37 UTC) on the
+ * (kind month) is late from the 25th: the 15th, plus WEEKLY_READ_DAYS, plus the margin. The instants are tested on both sides of each limit, and the weekly check's own time (Monday 13:37 UTC) on the
  * Mondays that are the 15th, the 16th, the 17th and the 18th. The same instants are tested in Python in pipeline/tests/test_staleness_late_day.py.
  *
  *     node --test web/scripts/status-late-day.test.mjs
@@ -28,7 +28,7 @@ await build({
   nodePaths: [path.join(here, '../node_modules')],
 });
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
-const { monthLate, MONTH_LAG, READ_MARGIN_DAYS } = await import(out);
+const { monthLate, MONTH_LAG, READ_MARGIN_DAYS, WEEKLY_READ_DAYS } = await import(out);
 let n = 0;
 const at = (iso) => Date.parse(iso);
 
@@ -66,16 +66,36 @@ test('the margin is a named constant of three days, and the 18th at 00:00 UTC is
   assert.equal(monthLate('2026-10', limit, 'month-lag3'), true);
 });
 
-test('the kind read every week is late from the 15th, as it was: on time at 00:00:00 UTC of the 15th itself and late a second after', () => {
+test('the kind read every week is late from the 25th: the 15th, plus one more weekly read, plus the margin', () => {
+  assert.equal(WEEKLY_READ_DAYS, 7);
+  assert.equal(at('2026-12-15T00:00:00Z') + (WEEKLY_READ_DAYS + READ_MARGIN_DAYS) * 86400e3, at('2026-12-25T00:00:00Z'));
+  // the instant at which the weekly check wrongly opened "Data stale: bls" and "Data stale: dallasfed" on 15 December 2026
+  assert.equal(monthLate('2026-10', at('2026-12-15T10:58:34Z'), 'month'), false);
   assert.equal(monthLate('2026-10', at('2026-12-14T23:59:59Z'), 'month'), false);
-  assert.equal(monthLate('2026-10', at('2026-12-15T00:00:00Z'), 'month'), false);
-  assert.equal(monthLate('2026-10', at('2026-12-15T00:00:01Z'), 'month'), true);
-  assert.equal(monthLate('2026-10', at('2026-12-15T12:00:00Z'), 'month'), true);
-  assert.equal(monthLate('2026-10', at('2026-12-16T23:59:59Z'), 'month'), true);
-  assert.equal(monthLate('2026-10', at('2026-12-17T00:00:00Z'), 'month'), true);
+  assert.equal(monthLate('2026-10', at('2026-12-15T00:00:01Z'), 'month'), false);
+  assert.equal(monthLate('2026-10', at('2026-12-17T00:00:00Z'), 'month'), false);
+  assert.equal(monthLate('2026-10', at('2026-12-24T23:59:59Z'), 'month'), false);
+  assert.equal(monthLate('2026-10', at('2026-12-25T00:00:00Z'), 'month'), true);
+  assert.equal(monthLate('2026-10', at('2026-12-26T12:00:00Z'), 'month'), true);
+  // across a year end
+  assert.equal(monthLate('2026-11', at('2027-01-24T23:59:59Z'), 'month'), false);
+  assert.equal(monthLate('2026-11', at('2027-01-25T00:00:00Z'), 'month'), true);
   // with no kind given it is the kind `month`
-  assert.equal(monthLate('2026-10', at('2026-12-15T12:00:00Z')), true);
-  assert.equal(monthLate('2026-10', at('2026-12-14T12:00:00Z')), false);
+  assert.equal(monthLate('2026-10', at('2026-12-26T12:00:00Z')), true);
+  assert.equal(monthLate('2026-10', at('2026-12-15T12:00:00Z')), false);
+});
+
+test('the row of a monthly price source that is late says the rule of the weekly check in its words', async () => {
+  const week = await row('wb-pink', '2026-10', at('2026-12-25T00:00:00Z') + 3600e3);
+  assert.equal(week.health, 'stale');
+  assert.equal(week.why, 'A newer month should have been published by the 15th of 2026-12 and read by the 25th.');
+  const year = await row('bls', '2026-11', at('2027-01-25T00:00:00Z') + 3600e3);
+  assert.equal(year.why, 'A newer month should have been published by the 15th of 2027-01 and read by the 25th.');
+  const early = await row('bls', '2026-10', at('2026-12-15T10:58:34Z'));
+  assert.equal(early.health, 'ok', early.why);
+  // the customs sources keep their words
+  const census = await row('customs-census', '2026-10', at('2027-01-18T00:00:00Z') + 3600e3);
+  assert.equal(census.why, 'A newer month should have been published by now.');
 });
 
 test('a kind with no lag, and a text that is not a month, are never late', () => {
@@ -143,9 +163,10 @@ test('the weekly check, Monday 18 January 2027 at 13:37 UTC: both customs rows a
   assert.equal((await row('customs-comext', '2026-10', monday)).health, 'ok');
 });
 
-test('a price series read every week is late on that Monday at 13:37 UTC: the 15th is its limit day', async () => {
-  const r = await row('wb-pink', '2026-12', at('2027-02-15T13:37:00Z'));
-  assert.equal(r.health, 'stale');
-  const before = await row('wb-pink', '2026-12', at('2027-02-14T13:37:00Z'));
-  assert.equal(before.health, 'ok', before.why);
+test('a price series read every week is on time on the Mondays of the 15th and the 22nd and late on Monday the 1st of the next month: the 25th is its limit day', async () => {
+  for (const [when, late] of [['2027-02-14T13:37:00Z', false], ['2027-02-15T13:37:00Z', false], ['2027-02-22T13:37:00Z', false], ['2027-02-24T23:59:59Z', false], ['2027-02-25T00:00:00Z', true], ['2027-03-01T13:37:00Z', true]]) {
+    const r = await row('wb-pink', '2026-12', at(when));
+    assert.equal(r.health, late ? 'stale' : 'ok', `${when}: ${r.why}`);
+  }
+  assert.equal(new Date(at('2027-03-01T13:37:00Z')).getUTCDay(), 1, 'it is a Monday');
 });

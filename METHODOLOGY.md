@@ -461,7 +461,7 @@ India (its imports, from UN Comtrade).
   the reading they were built from, so that the files and the cache always agree and the page keeps the last good figures. A
   month with no figure adds nothing to a sum on the page and is never a zero, and a month that a reporter's series stops short of is a gap, not a decline. The
   freshness table of the About window dates this source a month later than the other monthly series (late from the eighteenth of the fourth month after its
-  latest month, three days after the monthly reading, and not from the fifteenth of the second), because the publisher's lag and the monthly reading add up.
+  latest month, three days after the monthly reading, and not from the twenty-fifth of the second, where the series read every week are late), because the publisher's lag and the monthly reading add up.
 - **Terms.** Eurostat's copyright notice (<https://ec.europa.eu/eurostat/web/main/help/copyright-notice>, read 1 December 2026) says: "Reuse of
   statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is
   authorised provided the source is acknowledged." and "When reuse involves translations of publications or modifications to the data or text, this

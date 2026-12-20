@@ -37,7 +37,7 @@ from xml.sax.saxutils import escape
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 
-from common import status  # noqa: E402
+from common import staleness, status  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
 CHANGES = os.path.join(DATA, "_status", "changes.json")
@@ -77,11 +77,28 @@ def load(*parts, default=None):
 
 
 def day_label(iso):
-    """"2026-11-17" -> "17 Nov 2026"; "2026-10" -> "Oct 2026"."""
-    p = iso[:10].split("-")
-    if len(p) == 3:
-        return f"{int(p[2])} {MON[int(p[1]) - 1]} {p[0]}"
-    return f"{MON[int(p[1]) - 1]} {p[0]}"
+    """"2026-11-17" -> "17 Nov 2026"; "2026-10" -> "Oct 2026"; a year alone, or anything that is not a day or a month, comes back as it is."""
+    p = str(iso)[:10].split("-")
+    try:
+        if len(p) == 3:
+            return f"{int(p[2])} {MON[int(p[1]) - 1]} {p[0]}"
+        if len(p) == 2:
+            return f"{MON[int(p[1]) - 1]} {p[0]}"
+    except (ValueError, IndexError):
+        pass
+    return str(iso)
+
+
+def data_to_words(source, data_to):
+    """How a digest line says what a source's data reach: "data to 17 Nov 2026" for a day, "data to Oct 2026" for a month. A year alone is not a date
+    that the data reach (the largest marketing year of the PSD file is a forecast year, the USGS year is the edition): a source that
+    staleness.TRACKED keeps by edition says "the 2026 edition", any other value that is neither a day nor a month, or none, "new release"."""
+    value = str(data_to or "")
+    if re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?", value[:10]):
+        return f"data to {day_label(value)}"
+    if re.fullmatch(r"\d{4}", value) and staleness.TRACKED.get(source, (None,))[0] == "edition":
+        return f"the {value} edition"
+    return "new release"
 
 
 def num(v):
@@ -311,8 +328,7 @@ def renamed_names(prev_items, registry):
 
 
 def lines_sources(items):
-    return [f"{i['name']}: " + (f"data to {day_label(i['data_to'])}" if i.get("data_to") else "new release") + f", checked on {day_label(i['t'])}"
-            for i in items]
+    return [f"{i['name']}: {data_to_words(i['id'], i.get('data_to'))}, checked on {day_label(i['t'])}" for i in items]
 
 
 def build(prices_dir=os.path.join(DATA, "prices"), series_dir=os.path.join(DATA, "freight", "portwatch"), now=None, previous=None,

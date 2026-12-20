@@ -40,6 +40,11 @@ def utc(text):
     return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
 
+def instant(case):
+    """The instant a case of the table is judged at: its `at`, or noon UTC of its `judged` day."""
+    return utc(case["at"]) if case.get("at") else datetime.strptime(case["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+
+
 def mondays_on_day(day, first=(2027, 1), count=2):
     """The first ``count`` Mondays that are the ``day``th of a month, from the month ``first``: [(year, month)], from the calendar."""
     out, (y, m) = [], first
@@ -114,10 +119,33 @@ class TheInstantOfTheLimit(unittest.TestCase):
                                ("2027-01-18T00:00:00Z", True), ("2027-01-18T12:00:00Z", True), ("2027-01-19T12:00:00Z", True)):
                 self.assertEqual(stale(kind, latest, utc(when)) is not None, late, f"{kind} at {when}")
 
-    def test_the_kind_read_every_week_is_late_from_the_15th_as_it_was(self):
-        for when, late in (("2026-12-14T23:59:59Z", False), ("2026-12-15T00:00:00Z", False), ("2026-12-15T00:00:01Z", True), ("2026-12-15T12:00:00Z", True),
-                           ("2026-12-16T23:59:59Z", True), ("2026-12-17T00:00:00Z", True)):
+    def test_the_kind_read_every_week_is_late_from_the_25th_the_15th_plus_one_weekly_read_plus_the_margin(self):
+        # the instant at which the weekly check wrongly opened "Data stale: bls" and "Data stale: dallasfed" on 15 December 2026 (latest month 2026-10)
+        for when, late in (("2026-12-14T23:59:59Z", False), ("2026-12-15T00:00:00Z", False), ("2026-12-15T00:00:01Z", False), ("2026-12-15T10:58:34Z", False),
+                           ("2026-12-17T00:00:00Z", False), ("2026-12-18T00:00:00Z", False), ("2026-12-24T23:59:59Z", False),
+                           ("2026-12-25T00:00:00Z", True), ("2026-12-25T00:00:01Z", True), ("2026-12-26T12:00:00Z", True)):
             self.assertEqual(stale("month", "2026-10", utc(when)) is not None, late, when)
+        # across a year end: the latest month 2026-11 is on time through 24 January 2027 and late from the first instant of the 25th
+        self.assertIsNone(stale("month", "2026-11", utc("2027-01-24T23:59:59Z")))
+        self.assertIsNotNone(stale("month", "2026-11", utc("2027-01-25T00:00:00Z")))
+        # the two kinds read on the 15th are unchanged: late from the 18th
+        self.assertIsNone(stale("month-lag3", "2026-10", utc("2027-01-17T23:59:59Z")))
+        self.assertIsNotNone(stale("month-lag3", "2026-10", utc("2027-01-18T00:00:00Z")))
+        self.assertIsNone(stale("month-lag4", "2026-09", utc("2027-01-17T23:59:59Z")))
+        self.assertIsNotNone(stale("month-lag4", "2026-09", utc("2027-01-18T00:00:00Z")))
+
+    def test_the_weekly_read_is_one_named_constant_in_each_language_and_the_two_are_equal(self):
+        ts = slurp("web", "src", "lib", "status.ts")
+        web = re.findall(r"^export const WEEKLY_READ_DAYS = (\d+);$", ts, re.M)
+        self.assertEqual(len(web), 1)
+        self.assertEqual(int(web[0]), S.WEEKLY_READ_DAYS)
+        self.assertEqual(S.WEEKLY_READ_DAYS, 7, "the longest wait for the next weekly run")
+        self.assertEqual(S.WEEKLY_READ_DAYS + S.READ_MARGIN_DAYS, 10, "from the 15th to the 25th")
+        for text_, name in ((slurp("pipeline", "common", "staleness.py"), "WEEKLY_READ_DAYS = "), (ts, "export const WEEKLY_READ_DAYS = ")):
+            self.assertIn("weekly", comment_above(text_, name).lower(), name)
+        # the two rules read the constant, with the margin, and nowhere else hold a number of days for the kind month
+        self.assertIn("WEEKLY_READ_DAYS + READ_MARGIN_DAYS", slurp("pipeline", "common", "staleness.py"))
+        self.assertIn("WEEKLY_READ_DAYS + READ_MARGIN_DAYS", ts)
 
     def test_the_limit_day_in_the_next_year(self):
         for kind, latest in (("month-lag4", "2026-11"), ("month-lag3", "2026-12")):
@@ -141,8 +169,8 @@ class TheInstantOfTheLimit(unittest.TestCase):
         self.assertEqual(int(web[0]), S.READ_MARGIN_DAYS)
         self.assertEqual(S.READ_MARGIN_DAYS, 3)
         # the constant is the only place that holds the number of days: the two rules read it
-        self.assertIn("READ_MARGIN_DAYS * DAY_MS", ts)
-        self.assertIn("timedelta(days=READ_MARGIN_DAYS)", slurp("pipeline", "common", "staleness.py"))
+        self.assertIn("READ_MARGIN_DAYS : WEEKLY_READ_DAYS + READ_MARGIN_DAYS) * DAY_MS", ts)
+        self.assertIn("timedelta(days=READ_MARGIN_DAYS if kind in READ_ON_THE_15TH else WEEKLY_READ_DAYS + READ_MARGIN_DAYS)", slurp("pipeline", "common", "staleness.py"))
         # each says that it is an assumption of the Atlas where it is defined: in the comment lines just above the definition
         for text_, name in ((slurp("pipeline", "common", "staleness.py"), "READ_MARGIN_DAYS = "), (ts, "export const READ_MARGIN_DAYS = ")):
             self.assertIn("Atlas assumption", comment_above(text_, name), name)
@@ -150,6 +178,12 @@ class TheInstantOfTheLimit(unittest.TestCase):
     def test_the_reason_still_names_the_15th_as_the_day_it_should_have_been_read_by(self):
         why = stale("month-lag4", "2026-09", utc("2027-01-18T00:00:00Z"))
         self.assertEqual(why, "the latest month is 2026-09; the month after it should have been read by the 15th of 2027-01")
+
+    def test_the_reason_of_the_kind_read_every_week_names_the_15th_and_the_25th(self):
+        self.assertEqual(stale("month", "2026-10", utc("2026-12-25T00:00:00Z")),
+                         "the latest month is 2026-10; the month after it should have been published by the 15th of 2026-12 and read by the 25th")
+        self.assertEqual(stale("month", "2026-11", utc("2027-01-25T00:00:00Z")),
+                         "the latest month is 2026-11; the month after it should have been published by the 15th of 2027-01 and read by the 25th")
 
 
 class TheWeeklyCheckOnTheMondaysAroundTheReading(unittest.TestCase):
@@ -234,11 +268,15 @@ class TheWeeklyCheckOnTheMondaysAroundTheReading(unittest.TestCase):
             read = {**held18, "last_success": f"{y18}-{m18:02d}-19T00:40:00Z", "data_to": minus_months(y18, m18, lag - 1)}
             self.assertEqual(S.check({"sources": {source: read}}, now=on18 + timedelta(days=7)), {"stale": {}, "fresh": [source]})
 
-    def test_a_series_read_every_week_is_late_at_that_check_as_the_documents_say(self):
-        monday = utc("2027-02-15T13:37:00Z")
+    def test_a_series_read_every_week_is_late_at_the_first_check_after_the_25th_as_the_documents_say(self):
+        # Monday 15 and Monday 22 February 2027: the month after December may not have reached the site yet; Monday 1 March: it should have
         entry = {"last_success": "2027-02-12T12:00:00Z", "data_to": "2026-12", "consecutive_failures": 0}
-        self.assertIsNotNone(S.reason("wb-pink", entry, monday))
-        self.assertIsNone(S.reason("wb-pink", entry, monday - timedelta(days=1)))
+        for day, late in (("2027-02-15", False), ("2027-02-22", False), ("2027-03-01", True)):
+            monday = utc(f"{day}T13:37:00Z")
+            self.assertEqual(monday.weekday(), 0)
+            self.assertEqual(S.reason("wb-pink", entry, monday) is not None, late, day)
+        self.assertIsNone(S.reason("wb-pink", entry, utc("2027-02-24T23:59:59Z")))
+        self.assertIsNotNone(S.reason("wb-pink", entry, utc("2027-02-25T00:00:00Z")))
 
 
 class TheTableOfCases(unittest.TestCase):
@@ -251,21 +289,27 @@ class TheTableOfCases(unittest.TestCase):
             for day in ("15", "16", "17", "18"):
                 on_day = [c for c in CASES if c["kind"] == kind and c["judged"].endswith("-" + day)]
                 self.assertTrue(on_day, f"{kind} on the {day}th")
-                if day == "18":
+                if day == "18" and kind != "month":
                     self.assertIn(True, {c["stale"] for c in on_day}, f"{kind} on the 18th: a source whose limit day was the 15th is late")
                 else:
-                    self.assertEqual({c["stale"] for c in on_day}, {kind == "month"}, f"{kind} on the {day}th: the lag kinds are not late, the kind month is")
+                    self.assertEqual({c["stale"] for c in on_day}, {False}, f"{kind} on the {day}th: no kind is late before the 18th")
+        # the 25th is the day of the lateness of the kind read every week
+        for latest, first, last in (("2026-10", "2026-12-24", "2026-12-25"), ("2026-11", "2027-01-24", "2027-01-25")):
+            before = [c for c in CASES if c["kind"] == "month" and c["latest"] == latest and c["judged"] == first]
+            after = [c for c in CASES if c["kind"] == "month" and c["latest"] == latest and c["judged"] == last]
+            self.assertEqual({c["stale"] for c in before}, {False}, f"month {latest} on {first}")
+            self.assertEqual({c["stale"] for c in after}, {True}, f"month {latest} on {last}")
+            self.assertTrue(any(c.get("at") for c in before + after), f"month {latest}: the instants on both sides of the limit are cases")
 
     def test_every_case_agrees_with_the_rule_written_out_from_its_date(self):
         """The limit day is the 15th of the month of the latest month plus the lag; a lag kind is late from READ_MARGIN_DAYS days after it, at 00:00 UTC,
-        and the kind month from the 15th itself. The cases are judged at noon."""
+        and the kind month from WEEKLY_READ_DAYS plus READ_MARGIN_DAYS days after it. The cases are judged at noon, or at their own instant."""
         for c in CASES:
             y, m = map(int, c["latest"].split("-"))
             k = y * 12 + (m - 1) + S.MONTH_LAG[c["kind"]]
             limit = datetime(k // 12, k % 12 + 1, 15, tzinfo=timezone.utc)
-            first_late = limit + timedelta(days=S.READ_MARGIN_DAYS if c["kind"] in LAG_KINDS else 0)
-            judged = datetime.strptime(c["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
-            self.assertEqual(judged >= first_late, c["stale"], c)
+            first_late = limit + timedelta(days=S.READ_MARGIN_DAYS if c["kind"] in LAG_KINDS else S.WEEKLY_READ_DAYS + S.READ_MARGIN_DAYS)
+            self.assertEqual(instant(c) >= first_late, c["stale"], c)
 
     def test_the_case_that_the_lag_of_four_months_keeps_fresh_for_eurostat_keeps_its_meaning(self):
         three, four = self.has("month-lag3", "2026-09", "2026-12-18"), self.has("month-lag4", "2026-09", "2026-12-18")
@@ -286,12 +330,12 @@ class TheTableOfCases(unittest.TestCase):
             if day != 15 or (y, m) == (2027, 2):
                 case = self.has("month", minus_months(y, m, S.MONTH_LAG["month"]), judged)
                 self.assertIsNotNone(case, f"month on Monday {judged}")
-                self.assertTrue(case["stale"], case)
+                self.assertFalse(case["stale"], f"the kind read every week is not late before the 25th: {case}")
 
     def test_the_about_of_the_table_says_the_rule_as_it_is(self):
         about = TABLE["about"]
         for words in ("late from the 15th of month M plus the lag of its kind", "month-lag3, month-lag4", "on time through the 15th, the 16th and the 17th",
-                      "late from 00:00 UTC of the 18th", "READ_MARGIN_DAYS"):
+                      "late from 00:00 UTC of the 18th", "READ_MARGIN_DAYS", "late from 00:00 UTC of the 25th", "WEEKLY_READ_DAYS"):
             self.assertIn(words, about)
         self.assertNotIn("has passed", about)
         self.assertNotIn("late from the 16th", about)
@@ -311,7 +355,8 @@ class TheSentencesThatStateTheRule(unittest.TestCase):
 
     def test_the_paragraph_of_updating_says_the_18th_the_15th_to_the_17th_on_time_and_what_a_late_job_does(self):
         p = self.paragraph
-        for words in ("late from 00:00 UTC of the 18th of the fourth month after the latest month", "late from the 15th of the second month",
+        for words in ("late from 00:00 UTC of the 18th of the fourth month after the latest month", "late from 00:00 UTC of the 25th of the second month",
+                      "`WEEKLY_READ_DAYS`", "the month after it should have been published by the 15th of <month> and read by the 25th", "A newer month should have been published by the 15th of <month> and read by the 25th",
                       "on time through the 15th, the 16th and the 17th", "on a Monday that is the 15th comes before the reading",
                       "`READ_MARGIN_DAYS`, an Atlas assumption", "`month-lag3`", "is late from the 18th as well", "would call the source late",
                       "would close at the next weekly check", "month_lag_cases.json", "the Mondays that are the 15th, the 16th, the 17th and the 18th",
@@ -366,7 +411,7 @@ class TheSentencesThatStateTheRule(unittest.TestCase):
     def test_the_docstring_and_the_comments_of_the_two_implementations_say_the_18th(self):
         doc = re.sub(r"\s+", " ", slurp("pipeline", "common", "staleness.py"))
         self.assertIn("late from 00:00 UTC of the 18th of M+3 (month-lag3), or of M+4 (month-lag4", doc)
-        self.assertIn("is late from 00:00 UTC of the 15th of M+2", doc)
+        self.assertIn("The source is late from 00:00 UTC of the 25th of M+2", doc)
         self.assertIn("on time through the 15th, the 16th and the 17th", doc)
         self.assertNotIn("16th of M+", doc)
         self.assertNotIn("17th of M+", doc)

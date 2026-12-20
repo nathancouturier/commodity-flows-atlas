@@ -9,8 +9,13 @@ reach with the cadence the atlas expects. It uses the same rules as the "Data fr
                           or older than 16 days for a weekly source, 64 days for a monthly one (two runs missed plus a
                           margin), 80 + 64 days for FAOSTAT/WNA (checked every 80 days)
   daily data (EIA spot, PortWatch, the grain inspections)   the last day is more than 21 days old
-  monthly data (Pink Sheet, and the BLS, Dallas Fed and New York Fed freight indicators)
-                                     month M is late once month M+1 should have been published: the 15th of M+2
+  monthly data (Pink Sheet, the BLS, Dallas Fed and New York Fed freight indicators, the ECB's monthly rates)
+                                     month M is late once month M+1 should have been published and read: the 15th of M+2 is the day by which
+                                     it should have been published, and these sources are read once a week (the prices job, on Wednesday evening
+                                     and Thursday morning UTC), so that a month posted just after a read reaches the site only with the next one:
+                                     WEEKLY_READ_DAYS (7 days, the longest wait for the next weekly run) plus READ_MARGIN_DAYS (3 days, what a
+                                     scheduled run may start late) are added. The source is late from 00:00 UTC of the 25th of M+2 (the first
+                                     instant of the 25th), and on time before it
   monthly data read once a month a month late (kinds month-lag3 and month-lag4)
                                      late from 00:00 UTC of the 18th of M+3 (month-lag3), or of M+4 (month-lag4: Eurostat's Comext,
                                      which publishes a month about 46 days after it ends, so that the run of the 15th reads it from the
@@ -22,7 +27,7 @@ reach with the cadence the atlas expects. It uses the same rules as the "Data fr
                                      17th does not call the source late; on a Monday that is the 18th, 63 hours 20 minutes after the scheduled
                                      start, it does if the job has not committed by then, opens "Data stale: <source>", and closes it at the next
                                      weekly check that finds the source read. The kind `month`, read every week, is late from 00:00 UTC of
-                                     the 15th of M+2. One table of cases, in
+                                     the 25th of M+2, as above. One table of cases, in
                                      pipeline/tests/fixtures/month_lag_cases.json, is read by this module's test and by the test of
                                      web/src/lib/status.ts, so that the two never disagree.
   USGS MCS edition Y                 late after 31 March of Y+1 (the edition comes out at the end of January)
@@ -58,6 +63,10 @@ READ_ON_THE_15TH = ("month-lag3", "month-lag4")
 # would have called a source late that was read in time. Three days make 00:00 UTC of the 18th the first moment of the lateness; mirrored by
 # READ_MARGIN_DAYS in web/src/lib/status.ts
 READ_MARGIN_DAYS = 3
+# the kind `month` is read by the weekly prices job (Wednesday evening and Thursday morning UTC): a month that the publisher posts between the last weekly
+# read and the 15th reaches the site only with the next one, up to this many days later (the longest wait for the next weekly run). Added, with
+# READ_MARGIN_DAYS, to the 15th of M+2: late from 00:00 UTC of the 25th. Mirrored by WEEKLY_READ_DAYS in web/src/lib/status.ts
+WEEKLY_READ_DAYS = 7
 # source -> (kind of its data_to, days without a successful check before it is stale)
 TRACKED = {
     "eia-spot": ("day", WEEKLY),
@@ -124,10 +133,13 @@ def reason(source, entry, now):
         y, mo = int(m.group(1)), int(m.group(2)) + MONTH_LAG[kind]
         y, mo = y + (mo - 1) // 12, (mo - 1) % 12 + 1
         due = datetime(y, mo, 15, tzinfo=timezone.utc)
-        late = now >= due + timedelta(days=READ_MARGIN_DAYS) if kind in READ_ON_THE_15TH else now > due
-        if late:
-            what = "published" if kind == "month" else "read"
-            return f"the latest month is {to}; the month after it should have been {what} by the 15th of {y}-{mo:02d}"
+        # a source read on the 15th is late from the 18th; a source read every week from the 25th (the 15th, one more weekly read, the margin)
+        limit = due + timedelta(days=READ_MARGIN_DAYS if kind in READ_ON_THE_15TH else WEEKLY_READ_DAYS + READ_MARGIN_DAYS)
+        if now >= limit:
+            if kind == "month":
+                return (f"the latest month is {to}; the month after it should have been published by the 15th of {y}-{mo:02d} "
+                        f"and read by the {limit.day}th")
+            return f"the latest month is {to}; the month after it should have been read by the 15th of {y}-{mo:02d}"
     if kind == "edition" and to and re.fullmatch(r"\d{4}", str(to)) and now > datetime(int(to) + 1, 3, 31, tzinfo=timezone.utc):
         return f"the {to} edition is in use; the {int(to) + 1} edition was due at the end of January {int(to) + 1}"
     if kind == "version":

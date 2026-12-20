@@ -1,6 +1,6 @@
 /** "What changed" at the top of the About window: the digest of the weekly update jobs (data/_status/changes.json). */
 import type { Changes, PriceMove } from '../lib/status';
-import { fmtDate } from '../lib/status';
+import { dataToWords, fmtDate } from '../lib/status';
 import { fmtPct } from '../lib/prices';
 import { shortSource } from './ui';
 import '../styles/changes.css';
@@ -78,7 +78,7 @@ export function WhatChanged({ changes }: { changes: Changes | null | undefined }
                 <li key={s.id}>
                   <b>{s.name}</b>{' '}
                   <span class="chg-when num">
-                    {s.data_to ? `data to ${fmtDate(s.data_to)}` : 'new release'} · checked {fmtDate(s.t)}
+                    {dataToWords(s.id, s.data_to)} · checked {fmtDate(s.t)}
                   </span>
                 </li>
               ))}

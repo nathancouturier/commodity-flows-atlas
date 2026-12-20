@@ -250,6 +250,34 @@ class PublishedSeries(unittest.TestCase):
         self.assertEqual([x[:2] for x in P.check_freshness(metas, date(2026, 11, 23))], [("dallasfed", "igrea-m")])
 
 
+def older_than_the_series(local, served):
+    """True when the publisher's file held on this machine ends before the published series: the weekly job downloaded a newer file (and
+    the publisher revises the earlier months with each release), so the two cannot be compared month by month here. A file that holds the
+    same number of months, or more, is compared in full."""
+    return len(local) < len(served)
+
+
+class OlderFileRule(unittest.TestCase):
+    """The rule that lets a stale local copy of a publisher's file be left out of the month-by-month comparison, and nothing else."""
+
+    def test_only_a_file_that_ends_before_the_series_is_left_out(self):
+        served = [1.0, 2.0, 3.0]
+        self.assertTrue(older_than_the_series([1.0, 2.0], served))
+        self.assertTrue(older_than_the_series([], served))
+        self.assertFalse(older_than_the_series([1.0, 2.0, 3.0], served), "the same months: compared in full, a different value fails")
+        self.assertFalse(older_than_the_series([1.0, 2.0, 3.0, 4.0], served), "a file with more months than the series: compared, and it fails")
+
+    def test_the_published_series_and_the_file_of_this_machine_are_judged_by_length_only_when_the_file_is_shorter(self):
+        for sid, path in (("igrea-m", FI.DALLASFED_FILE), ("gscpi-m", FI.NYFED_FILE)):
+            if not os.path.exists(path):
+                continue
+            reader = FI.read_igrea if sid == "igrea-m" else FI.read_gscpi
+            start, vals = reader(path)
+            doc = jload(os.path.join(DATA, f"{sid}.json"))
+            self.assertEqual(doc["start"], start)
+            self.assertLessEqual(len(vals), len(doc["v"]), f"{sid}: the series is never behind the file")
+
+
 @unittest.skipUnless(os.path.exists(FI.DALLASFED_FILE) and os.path.exists(FI.NYFED_FILE), "raw/ is not tracked: the Dallas Fed and New York Fed files are not on this machine")
 class PublishersFiles(unittest.TestCase):
     """The published series are the publishers' files, month by month."""
@@ -258,6 +286,8 @@ class PublishersFiles(unittest.TestCase):
         start, vals = reader(path)
         doc = jload(os.path.join(DATA, f"{sid}.json"))
         self.assertEqual(doc["start"], start)
+        if older_than_the_series(vals, doc["v"]):
+            self.skipTest(f"the file on this machine ends {len(doc['v']) - len(vals)} month(s) before the published series {sid}: a newer file was downloaded by the weekly job")
         self.assertEqual(doc["v"], vals)
         FI.check_monthly(start, vals, 300)  # no missing month
 

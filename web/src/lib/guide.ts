@@ -179,7 +179,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'units-reading',
         term: 'Reading a unit',
-        text: 'A unit is a base, optionally followed by a symbol that names what is counted: “kt Cu” counts copper in thousand tonnes. Uranium is written “tU”, tonnes of uranium, with no space.',
+        text: 'A unit is a base, optionally followed by a symbol, or a word, that names what is counted: “kt Cu” counts copper in thousand tonnes and “Mt alumina” counts alumina in million tonnes. Uranium is written “tU”, tonnes of uranium, with no space.',
         covers: 'units:reading',
       },
       {
@@ -483,11 +483,13 @@ export const UNIT_BASE: Record<string, string> = {
   Mtpa: 'million tonnes a year',
   GW: 'gigawatts',
   'kb/d': 'thousand barrels a day',
+  'mb/d': 'million barrels a day',
   bcm: 'billion cubic metres',
+  'bcf/d': 'billion cubic feet a day',
   Gbbl: 'billion barrels',
 };
 
-/** The symbol after a base: what is counted. */
+/** The symbol after a base, or a word where the thing counted has no symbol ("alumina"): what is counted. */
 export const UNIT_SYMBOL: Record<string, string> = {
   Cu: 'copper',
   Fe: 'iron',
@@ -508,7 +510,11 @@ export const UNIT_SYMBOL: Record<string, string> = {
   K2O: 'potassium oxide',
   KCl: 'potassium chloride',
   Cr2O3: 'chromium oxide',
+  alumina: 'alumina (aluminium oxide)',
 };
+
+/** A base, then optionally one space and one symbol: made from the keys of UNIT_BASE, so a base added to the table is read at once. */
+const UNIT_FORM = new RegExp(`^(${Object.keys(UNIT_BASE).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|')})(?: (\\S+))?$`);
 
 /**
  * A unit as the atlas writes it, in a base and a symbol: "Mt" is a base, "kt Cu" a base and a symbol. "tU" is the one form with no space (tonnes of
@@ -516,7 +522,7 @@ export const UNIT_SYMBOL: Record<string, string> = {
  */
 export function splitUnit(unit: string): { base: string; symbol: string | null } | null {
   if (unit === 'tU') return { base: 't', symbol: 'U' };
-  const m = /^(t|kt|Mt|Mtpa|GW|kb\/d|bcm|Gbbl)(?: (\S+))?$/.exec(unit);
+  const m = UNIT_FORM.exec(unit);
   return m ? { base: m[1], symbol: m[2] ?? null } : null;
 }
 

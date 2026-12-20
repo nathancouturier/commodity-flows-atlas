@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zipfile
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
@@ -282,6 +283,55 @@ class DownloadedInputs(unittest.TestCase):
             I.eia_content(I.eia_found(lines[1:]), need)
         self.assertIn("expected EIA series missing", str(e.exception))
         self.assertEqual(I.eia_found(['{"series_id":"INTL.57-1-USA-TBPD.M","name":"monthly"}']), set())
+
+
+class EiaFileRefusal(unittest.TestCase):
+    """What `src_eia` says when it refuses the bulk file of the EIA: the missing families first, the count after, and the file is refused either way."""
+
+    NEED = sorted(I.eia_expected())
+
+    def lines(self, drop=(), padding=0):
+        out = ['{"series_id":"INTL.%s-USA-%s.A","name":"x","last_updated":"2026-12-18T00:00:00-05:00"}' % (f, u) for f, u in self.NEED if (f, u) not in drop]
+        return out + ['{"series_id":"INTL.1-%d-USA-QBTU.A","name":"pad"}' % k for k in range(padding)]
+
+    def refuse(self, lines, previous):
+        """Run `src_eia` on a zip holding `lines` as INTL.txt, with `previous` records recorded: -> the message of the refusal, and what it installed."""
+        import update_annual as UA
+        with tempfile.TemporaryDirectory() as tmp:
+            def fake_download(url, dest, **kw):
+                with zipfile.ZipFile(dest, "w") as zf:
+                    zf.writestr("INTL.txt", "\n".join(lines) + "\n")
+                return os.path.getsize(dest)
+            installed = []
+            with mock.patch.object(UA, "RAW", tmp), mock.patch.object(UA.fetch, "download", fake_download), \
+                    mock.patch.object(UA.status, "get", return_value={"records": previous}), mock.patch.object(UA, "install", lambda *a: installed.append(a)):
+                with self.assertRaises(ValueError) as e:
+                    UA.src_eia({})
+        self.assertEqual(installed, [], "the file is refused: nothing is installed over the previous files")
+        return str(e.exception)
+
+    def test_a_file_that_lacks_a_family_and_holds_too_few_series_says_both_with_the_family_first(self):
+        gone = [self.NEED[0], self.NEED[1]]
+        msg = self.refuse(self.lines(drop=gone), 105082)
+        self.assertEqual(msg.count("; "), 1, msg)
+        missing, count = msg.split("; ")
+        self.assertTrue(missing.startswith("expected EIA series missing: "), msg)
+        for f, u in gone:
+            self.assertIn(f"INTL.{f}-*-{u}.A", missing)
+        self.assertEqual(count, f"only {len(self.NEED) - 2} series (previous 105082)")
+
+    def test_a_file_with_every_family_and_too_few_series_gives_the_count_message_alone(self):
+        msg = self.refuse(self.lines(), 105082)
+        self.assertEqual(msg, f"only {len(self.NEED)} series (previous 105082)")
+
+    def test_a_file_that_lacks_a_family_and_holds_enough_series_gives_the_family_message_alone(self):
+        gone = [self.NEED[2]]
+        msg = self.refuse(self.lines(drop=gone, padding=10_000), 10_000)
+        self.assertEqual(msg, f"expected EIA series missing: INTL.{gone[0][0]}-*-{gone[0][1]}.A")
+
+    def test_the_count_alone_is_judged_against_the_previous_file_too(self):
+        msg = self.refuse(self.lines(padding=10_000), 100_000)
+        self.assertEqual(msg, f"only {len(self.NEED) + 10_000} series (previous 100000)")
 
 
 class SourceTimeLimit(unittest.TestCase):
@@ -1282,8 +1332,15 @@ class MonthLagCases(unittest.TestCase):
 
     CASES = json.load(open(os.path.join(ROOT, "pipeline", "tests", "fixtures", "month_lag_cases.json"), encoding="utf-8"))["cases"]
 
-    def judge(self, kind, latest, judged):
-        now = datetime.strptime(judged, "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+    @staticmethod
+    def instant(case):
+        """The instant of a case: its `at`, or noon UTC of its `judged` day."""
+        if case.get("at"):
+            return datetime.strptime(case["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        return datetime.strptime(case["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+
+    def judge(self, kind, latest, judged, at=None):
+        now = self.instant({"judged": judged, "at": at})
         entry = {"last_success": (now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "data_to": latest, "consecutive_failures": 0}
         with mock.patch.dict(S.TRACKED, {"zz-test": (kind, S.MONTHLY)}):
             return S.reason("zz-test", entry, now)
@@ -1291,7 +1348,7 @@ class MonthLagCases(unittest.TestCase):
     def test_every_case_of_the_table(self):
         self.assertGreaterEqual(len(self.CASES), 5)
         for c in self.CASES:
-            why = self.judge(c["kind"], c["latest"], c["judged"])
+            why = self.judge(c["kind"], c["latest"], c["judged"], c.get("at"))
             self.assertEqual(why is not None, c["stale"], f"{c['kind']}: latest {c['latest']}, judged {c['judged']}: {why}")
             if c["stale"]:
                 self.assertIn(f"the latest month is {c['latest']}", why)
@@ -1311,16 +1368,29 @@ class MonthLagCases(unittest.TestCase):
         self.assertTrue(has("month-lag3", "2026-09", "2026-12-18", True))
         self.assertTrue(has("month-lag4", "2026-09", "2026-12-18", False))
 
+    def test_the_cases_that_decide_the_weekly_read_are_in_the_table(self):
+        """The kind read every week is on time at the instant of the false alarm of 15 December 2026 and through 24 December, and late from the first instant
+        of the 25th, also across a year end."""
+        has = lambda latest, at, stale: any(c["kind"] == "month" and c["latest"] == latest and c.get("at") == at and c["stale"] == stale for c in self.CASES)  # noqa: E731
+        self.assertTrue(has("2026-10", "2026-12-15T10:58:34Z", False))
+        self.assertTrue(has("2026-10", "2026-12-24T23:59:59Z", False))
+        self.assertTrue(has("2026-10", "2026-12-25T00:00:00Z", True))
+        self.assertTrue(has("2026-11", "2027-01-24T23:59:59Z", False))
+        self.assertTrue(has("2026-11", "2027-01-25T00:00:00Z", True))
+        for c in self.CASES:
+            if c.get("at"):
+                self.assertEqual(c["at"][:10], c["judged"], c)
+
     def test_eurostat_is_judged_by_the_fourth_month_and_the_other_monthly_sources_by_the_second(self):
         self.assertEqual(S.TRACKED["customs-comext"][0], "month-lag4")
         self.assertEqual(S.TRACKED["wb-pink"][0], "month")
         for c in self.CASES:
             if c["kind"] == "month-lag4":
-                now = datetime.strptime(c["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+                now = self.instant(c)
                 entry = {"last_success": (now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "data_to": c["latest"]}
                 self.assertEqual(S.reason("customs-comext", entry, now) is not None, c["stale"], c)
             if c["kind"] == "month":
-                now = datetime.strptime(c["judged"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+                now = self.instant(c)
                 entry = {"last_success": (now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "data_to": c["latest"]}
                 self.assertEqual(S.reason("wb-pink", entry, now) is not None, c["stale"], c)
 

@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GROWING, PORT_DEEP_WEEKS, compareCoverage, compareFile, compareGrowing, compareLanesMonthly, comparePortTraffic, comparePrice, growingRule, guardRepo, laneKeys } from './guard-data.mjs';
+import { GROWING, PORT_DEEP_WEEKS, compareCoverage, compareFile, compareGrowing, compareLanesMonthly, comparePortTraffic, comparePrice, compareProfileFolder, growingRule, guardRepo, isProfile, laneKeys } from './guard-data.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const table = (n) => ({ id: 'wheat', production: Array.from({ length: n }, (_, i) => ({ c: `C${i}`, v: 100 - i, y: 2024, s: 'usda-psd' })) });
@@ -659,6 +659,107 @@ ok('a file that lost a week, one whose through went back and one that was remove
   assert.ok(p.some((x) => x.startsWith(PACE_REL(c)) && x.includes('the file was removed')), p.join('\n'));
 });
 fs.rmSync(paceRepo, { recursive: true, force: true });
+
+// the country profiles: a row that leaves takes its history with it, which is judged by the list of rows; the histories are judged once over the folder
+const HIST = [20, 21, 22, 20, 21, 22]; // the lengths of the yearly histories (hv, hr) of the six rows that carry one
+const years = (k) => Array.from({ length: k }, (_, i) => 100 + i);
+const profile = (c, { drop = [], cut = 1, grow = 0, extra = 0 } = {}) => ({
+  c,
+  exports: [
+    ...HIST.map((k, i) => ({ p: `P${i}`, v: 10 + i, hv: years(Math.floor(k * cut) + grow), hr: years(Math.floor(k * cut) + grow) })).filter((_, i) => !drop.includes(i)),
+    ...Array.from({ length: 5 + extra }, (_, i) => ({ p: `Q${i}`, v: 1 + i })),
+  ],
+});
+ok('a row that leaves a profile with its history is no problem for the profile, and still two for another family', () => {
+  const before = JSON.stringify(profile('ETH'));
+  const after = JSON.stringify(profile('ETH', { drop: [2] }));
+  assert.deepEqual(compareFile('countries/profiles/ETH.json', before, after), []);
+  const other = compareFile('commodities/x.json', before, after);
+  assert.equal(other.length, 2, other.join('\n'));
+  assert.ok(other.some((x) => x === 'commodities/x.json: $.exports[].hv lost 22 of its 126 rows, more than a tenth'), other.join('\n'));
+  assert.ok(other.some((x) => x === 'commodities/x.json: $.exports[].hr lost 22 of its 126 rows, more than a tenth'), other.join('\n'));
+  // a path that only looks like a profile is another family
+  assert.equal(isProfile('countries/profiles/ETH.json'), true);
+  assert.equal(isProfile('countries/profiles/sub/ETH.json'), false);
+  assert.equal(isProfile('countries/index.json'), false);
+  assert.equal(compareFile('countries/profiles/sub/ETH.json', before, after).length, 2);
+});
+ok('a profile that loses 2 of the 11 rows of its list of rows is refused: the rule on the lists of rows is kept', () => {
+  const p = compareFile('countries/profiles/ETH.json', JSON.stringify(profile('ETH')), JSON.stringify(profile('ETH', { drop: [0], extra: -1 })));
+  assert.ok(p.some((x) => x === 'countries/profiles/ETH.json: $.exports lost 2 of its 11 rows, more than a tenth'), p.join('\n'));
+  assert.equal(p.length, 1, p.join('\n'));
+  // one row of the 11 is under a tenth
+  assert.deepEqual(compareFile('countries/profiles/ETH.json', JSON.stringify(profile('ETH')), JSON.stringify(profile('ETH', { drop: [0] }))), []);
+});
+ok('compareProfileFolder counts a file that was added or removed, a file that does not parse is left to the validator', () => {
+  const doc = JSON.stringify(profile('ETH'));
+  assert.deepEqual(compareProfileFolder([{ before: doc, after: doc }]), []);
+  assert.deepEqual(compareProfileFolder([{ before: null, after: doc }]), []);
+  const gone = compareProfileFolder([{ before: doc, after: null }]);
+  assert.equal(gone.length, 2, gone.join('\n'));
+  assert.deepEqual(compareProfileFolder([{ before: doc, after: 'not json' }]), []);
+  // the files that did not change count on both sides: a small loss among many is not a tenth of the folder
+  const kept = new Map([['$.exports[].hv', 1000], ['$.exports[].hr', 1000]]);
+  assert.deepEqual(compareProfileFolder([{ before: doc, after: JSON.stringify(profile('ETH', { drop: [2] })) }], kept), []);
+});
+const prepoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-profiles-'));
+const prg = (...a) => execFileSync('git', a, { cwd: prepoDir, stdio: 'ignore' });
+const PROFILES = Array.from({ length: 12 }, (_, i) => `C${String(i).padStart(2, '0')}`);
+const prwrite = (c, doc) => {
+  fs.mkdirSync(path.join(prepoDir, 'data/countries/profiles'), { recursive: true });
+  fs.writeFileSync(path.join(prepoDir, `data/countries/profiles/${c}.json`), JSON.stringify(doc));
+};
+prg('init', '-q');
+prg('config', 'user.email', ['test', 'example.invalid'].join('@'));
+prg('config', 'user.name', 'test');
+prg('config', 'commit.gpgsign', 'false');
+for (const c of PROFILES) prwrite(c, profile(c));
+prg('add', '-A');
+prg('commit', '-q', '-m', 'last update');
+const reset = () => PROFILES.forEach((c) => prwrite(c, profile(c)));
+ok('through the command: a profile that loses a row and its history is accepted, in a folder of twelve', () => {
+  prwrite('C03', profile('C03', { drop: [2] }));
+  assert.deepEqual(guardRepo(prepoDir), []);
+  assert.deepEqual(guardRepo(prepoDir, ['data/countries/profiles']), []);
+  reset();
+});
+ok('through the command: histories cut to half in every profile are refused, with a message that names the folder', () => {
+  for (const c of PROFILES) prwrite(c, profile(c, { cut: 0.5 }));
+  const p = guardRepo(prepoDir);
+  const total = PROFILES.length * HIST.reduce((a, k) => a + k, 0);
+  const lost = PROFILES.length * HIST.reduce((a, k) => a + k - Math.floor(k * 0.5), 0);
+  assert.deepEqual(p, [
+    `countries/profiles/: $.exports[].hv lost ${lost} of its ${total} rows over the folder's files, more than a tenth`,
+    `countries/profiles/: $.exports[].hr lost ${lost} of its ${total} rows over the folder's files, more than a tenth`,
+  ]);
+  assert.ok(p.every((x) => /\blost\b/.test(x)));
+  reset();
+});
+ok('through the command: one changed profile whose nested lists grew is accepted among unchanged ones, and a removed profile is counted', () => {
+  prwrite('C07', profile('C07', { grow: 3 }));
+  assert.deepEqual(guardRepo(prepoDir), []);
+  reset();
+  fs.rmSync(path.join(prepoDir, 'data/countries/profiles/C01.json'));
+  assert.deepEqual(guardRepo(prepoDir), [], 'one file of twelve is under a tenth of the files and of the histories');
+  fs.rmSync(path.join(prepoDir, 'data/countries/profiles/C02.json'));
+  const p = guardRepo(prepoDir);
+  assert.ok(p.includes("countries/profiles/: $.exports[].hv lost 252 of its 1512 rows over the folder's files, more than a tenth"), p.join('\n'));
+  assert.ok(p.includes('data/countries/profiles/: 2 of its 12 files were removed, more than a tenth'), p.join('\n'));
+  reset();
+});
+ok('through the command: a loss of 3 rows of one profile is refused by the file, the folder is not asked', () => {
+  prwrite('C05', profile('C05', { drop: [0, 1, 2] }));
+  const p = guardRepo(prepoDir);
+  assert.deepEqual(p, ['countries/profiles/C05.json: $.exports lost 3 of its 11 rows, more than a tenth']);
+  reset();
+});
+ok('through the command: a changed profile that the paths leave out judges nothing', () => {
+  for (const c of PROFILES) prwrite(c, profile(c, { cut: 0.5 }));
+  assert.equal(guardRepo(prepoDir).length, 2);
+  assert.deepEqual(guardRepo(prepoDir, ['data/prices', 'data/_status']), []);
+  reset();
+});
+fs.rmSync(prepoDir, { recursive: true, force: true });
 
 fs.rmSync(mrepo, { recursive: true, force: true });
 console.log(`guard-data: ${n} checks passed`);

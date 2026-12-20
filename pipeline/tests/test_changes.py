@@ -661,6 +661,100 @@ def xml_parse(text):
     return xml.dom.minidom.parseString(text.encode("utf-8"))
 
 
+class YearAloneDataTo(unittest.TestCase):
+    """A source that is dated by a year alone (usda-psd: the largest marketing year of the file; usgs-mcs: the year of the edition) that publishes new data
+    must not stop the digest: it crashed the run of 16 December 2026, the first with new annual data, which then announced nothing."""
+
+    def status_file(self):
+        with open(os.path.join(ROOT, "data", "_status", "updates.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def registry(self):
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def everything_published(self):
+        upd = self.status_file()
+        seen = {k: "an earlier print" for k, e in upd["sources"].items() if e.get("last_success") and not k.startswith("build-")}
+        items, _ = C.published(upd, self.registry(), seen)
+        self.assertEqual(sorted(i["id"] for i in items), sorted(seen), "every source of the status file is taken as having published")
+        return upd, items
+
+    def test_every_shape_of_data_to_that_the_status_file_records_has_a_sentence(self):
+        upd, items = self.everything_published()
+        lines = C.lines_sources(items)  # no exception, whatever the shape
+        self.assertEqual(len(lines), len(items))
+        by_id = dict(zip((i["id"] for i in items), lines))
+        shapes = set()
+        for i in items:
+            to = i.get("data_to")
+            if to is None:
+                want, shape = "new release", "none"
+            elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", to):
+                y, m, d = to.split("-")
+                want, shape = f"data to {int(d)} {C.MON[int(m) - 1]} {y}", "day"
+            elif re.fullmatch(r"\d{4}-\d{2}", to):
+                y, m = to.split("-")
+                want, shape = f"data to {C.MON[int(m) - 1]} {y}", "month"
+            else:
+                self.assertRegex(to, r"^\d{4}$", f"{i['id']}: a shape that this test does not know")
+                want = f"the {to} edition" if i["id"] == "usgs-mcs" else "new release"
+                shape = "year"
+            shapes.add(shape)
+            self.assertEqual(by_id[i["id"]], f"{i['name']}: {want}, checked on {C.day_label(i['t'])}", i["id"])
+        self.assertEqual(shapes, {"none", "day", "month", "year"}, "the status file records the four shapes")
+        # the two sources that record a year alone
+        psd = next(i for i in items if i["id"] == "usda-psd")
+        usgs = next(i for i in items if i["id"] == "usgs-mcs")
+        self.assertRegex(psd["data_to"], r"^\d{4}$")
+        self.assertRegex(usgs["data_to"], r"^\d{4}$")
+        self.assertIn(": new release, checked on ", by_id["usda-psd"])
+        self.assertIn(f": the {usgs['data_to']} edition, checked on ", by_id["usgs-mcs"])
+
+    def test_a_year_alone_is_the_edition_only_for_a_source_that_staleness_keeps_by_edition(self):
+        from common import staleness
+        editions = sorted(k for k, (kind, _) in staleness.TRACKED.items() if kind == "edition")
+        self.assertEqual(editions, ["usgs-mcs"])
+        self.assertEqual(C.data_to_words("usgs-mcs", "2026"), "the 2026 edition")
+        self.assertEqual(C.data_to_words("usda-psd", "2027"), "new release")
+        self.assertEqual(C.data_to_words("bls", "2026"), "new release")
+        self.assertEqual(C.data_to_words("bls", "2026-10"), "data to Oct 2026")
+        self.assertEqual(C.data_to_words("eia-spot", "2026-11-17"), "data to 17 Nov 2026")
+        for odd in (None, "", "junk", "2026-13", "2026-00-10", "20261117"):
+            self.assertEqual(C.data_to_words("usgs-mcs", odd), "new release", repr(odd))
+
+    def test_day_label_does_not_raise_on_a_year_alone(self):
+        self.assertEqual(C.day_label("2027"), "2027")
+        self.assertEqual(C.day_label("2026-10"), "Oct 2026")
+        self.assertEqual(C.day_label("2026-11-17"), "17 Nov 2026")
+        self.assertEqual(C.day_label("2026-11-17T22:00:00Z"), "17 Nov 2026")
+        for odd in ("", "junk", "2026-13"):
+            self.assertEqual(C.day_label(odd), odd)
+
+    def test_the_run_that_brings_a_new_psd_year_is_announced_in_the_digest_and_the_feed(self):
+        reg = [{"id": "usda-psd", "name": "USDA Production, Supply and Distribution"}, {"id": "usgs-mcs", "name": "USGS Mineral Commodity Summaries"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            prices = os.path.join(tmp, "prices")
+            os.makedirs(prices)
+            prices_folder(prices)
+            empty = os.path.join(tmp, "none")
+            os.makedirs(empty)
+            before = {"sources": {"usda-psd": {"last_success": "2026-11-15T22:30:00Z", "data_to": "2026", "state": {}},
+                                  "usgs-mcs": {"last_success": "2026-11-15T22:30:00Z", "data_to": "2026", "state": {}}}}
+            t0 = datetime(2026, 11, 15, 23, 0, tzinfo=timezone.utc)
+            first, _ = C.build(prices_dir=prices, series_dir=empty, now=t0, previous={}, updates=before, registry=reg)
+            after = {"sources": {"usda-psd": {"last_success": "2026-12-16T22:30:00Z", "data_to": "2027", "state": {"rows": 1}},
+                                 "usgs-mcs": before["sources"]["usgs-mcs"]}}
+            t1 = datetime(2026, 12, 16, 23, 0, tzinfo=timezone.utc)
+            doc, changed = C.build(prices_dir=prices, series_dir=empty, now=t1, previous=first, updates=after, registry=reg)
+            self.assertTrue(changed)
+            entry = next(e for e in doc["entries"] if e["kind"] == "sources" and e["t"].startswith("2026-12-16"))
+            self.assertEqual(entry["title"], "Sources that published new data")
+            self.assertEqual(entry["lines"], ["USDA Production, Supply and Distribution: new release, checked on 16 Dec 2026"])
+            self.assertEqual([s["id"] for s in doc["sources"]], ["usda-psd"])
+            self.assertIn("USDA Production, Supply and Distribution: new release, checked on 16 Dec 2026", C.atom(doc))
+
+
 class Calendar(unittest.TestCase):
     def test_cron_forms(self):
         self.assertEqual(C.parse_cron("17 19 * * 3")["text"], "every Wednesday at 19:17 UTC")
