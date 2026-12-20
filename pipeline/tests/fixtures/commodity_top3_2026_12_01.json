@@ -1,0 +1,619 @@
+{
+ "about": "The three largest importers and the three largest exporters (the country codes of the first three rows) of each import and each export table of the commodity files of data/commodities, as the tables stood on 1 December 2026. METHODOLOGY.md, in the bullet Currencies, counts them to say why the six currencies were chosen; test_ecb_sources.py holds the counts of that sentence to this record. The tables move with each monthly update of the data: this file is a record of one day and is never written again with the tables of another day.",
+ "commit": "9df5e0d0e93ecbdc0098ab9e93241c7d44f8376f",
+ "command": "python3 -I - 9df5e0d0e93ecbdc0098ab9e93241c7d44f8376f <<'EOF'\nimport json, subprocess, sys\ncommit = sys.argv[1]\ngit = lambda *a: subprocess.run([\"git\", *a], capture_output=True, check=True).stdout.decode()\ntables = {}\nfor path in sorted(git(\"ls-tree\", \"-r\", \"--name-only\", commit, \"data/commodities/\").split(\"\\n\")):\n    if path.count(\"/\") != 2 or not path.endswith(\".json\"):\n        continue\n    doc = json.loads(git(\"show\", commit + \":\" + path))\n    if not isinstance(doc, dict) or \"imports\" not in doc:\n        continue\n    tables[path[len(\"data/commodities/\"):-len(\".json\")]] = {\n        key: [row[\"c\"] for row in ((doc.get(key) or {}).get(\"rows\") or [])[:3]] for key in (\"imports\", \"exports\")}\nprint(json.dumps(tables, indent=1))\nEOF",
+ "tables": {
+  "aluminium": {
+   "imports": [
+    "USA",
+    "CHN",
+    "DEU"
+   ],
+   "exports": [
+    "CAN",
+    "RUS",
+    "ARE"
+   ]
+  },
+  "barley": {
+   "imports": [
+    "CHN",
+    "SAU",
+    "IRN"
+   ],
+   "exports": [
+    "AUS",
+    "EU27",
+    "CAN"
+   ]
+  },
+  "bauxite": {
+   "imports": [
+    "CHN",
+    "IRL",
+    "IND"
+   ],
+   "exports": [
+    "GIN",
+    "AUS",
+    "BRA"
+   ]
+  },
+  "chromium": {
+   "imports": [
+    "CHN",
+    "MOZ",
+    "IDN"
+   ],
+   "exports": [
+    "ZAF",
+    "TUR",
+    "ZWE"
+   ]
+  },
+  "cobalt": {
+   "imports": [
+    "CHN",
+    "MYS",
+    "USA"
+   ],
+   "exports": [
+    "COD",
+    "CAN",
+    "PHL"
+   ]
+  },
+  "cocoa": {
+   "imports": [
+    "NLD",
+    "MYS",
+    "DEU"
+   ],
+   "exports": [
+    "CIV",
+    "ECU",
+    "NGA"
+   ]
+  },
+  "coffee": {
+   "imports": [
+    "EU27",
+    "USA",
+    "JPN"
+   ],
+   "exports": [
+    "BRA",
+    "VNM",
+    "COL"
+   ]
+  },
+  "copper": {
+   "imports": [
+    "CHN",
+    "JPN",
+    "KOR"
+   ],
+   "exports": [
+    "CHL",
+    "PER",
+    "IDN"
+   ]
+  },
+  "corn": {
+   "imports": [
+    "MEX",
+    "EU27",
+    "JPN"
+   ],
+   "exports": [
+    "USA",
+    "BRA",
+    "ARG"
+   ]
+  },
+  "cotton": {
+   "imports": [
+    "VNM",
+    "BGD",
+    "CHN"
+   ],
+   "exports": [
+    "BRA",
+    "USA",
+    "AUS"
+   ]
+  },
+  "crude-oil": {
+   "imports": [
+    "CHN",
+    "USA",
+    "IND"
+   ],
+   "exports": [
+    "SAU",
+    "CAN",
+    "RUS"
+   ]
+  },
+  "ferro-alloys": {
+   "imports": [
+    "CHN",
+    "MOZ",
+    "IDN"
+   ],
+   "exports": [
+    "ZAF",
+    "KAZ",
+    "IND"
+   ]
+  },
+  "ferrous-scrap": {
+   "imports": [
+    "TUR",
+    "IND",
+    "ITA"
+   ],
+   "exports": [
+    "USA",
+    "GBR",
+    "DEU"
+   ]
+  },
+  "gold": {
+   "imports": [
+    "CHE",
+    "CHN",
+    "HKG"
+   ],
+   "exports": [
+    "CHE",
+    "ARE",
+    "HKG"
+   ]
+  },
+  "graphite": {
+   "imports": [
+    "USA",
+    "CHN",
+    "IND"
+   ],
+   "exports": [
+    "CHN",
+    "MDG",
+    "MOZ"
+   ]
+  },
+  "iron-ore": {
+   "imports": [
+    "CHN",
+    "JPN",
+    "KOR"
+   ],
+   "exports": [
+    "AUS",
+    "BRA",
+    "ZAF"
+   ]
+  },
+  "lead": {
+   "imports": [
+    "CHN",
+    "KOR",
+    "DEU"
+   ],
+   "exports": [
+    "PER",
+    "USA",
+    "RUS"
+   ]
+  },
+  "lithium": {
+   "imports": [
+    "CHN",
+    "KOR",
+    "JPN"
+   ],
+   "exports": [
+    "CHL",
+    "CHN",
+    "ARG"
+   ]
+  },
+  "lng": {
+   "imports": [
+    "CHN",
+    "JPN",
+    "KOR"
+   ],
+   "exports": [
+    "AUS",
+    "USA",
+    "QAT"
+   ]
+  },
+  "lpg": {
+   "imports": [
+    "CHN",
+    "IND",
+    "JPN"
+   ],
+   "exports": [
+    "USA",
+    "ARE",
+    "QAT"
+   ]
+  },
+  "manganese": {
+   "imports": [
+    "CHN",
+    "IND",
+    "NOR"
+   ],
+   "exports": [
+    "ZAF",
+    "GAB",
+    "GHA"
+   ]
+  },
+  "met-coal": {
+   "imports": [
+    "CHN",
+    "IND",
+    "JPN"
+   ],
+   "exports": [
+    "AUS",
+    "MNG",
+    "USA"
+   ]
+  },
+  "molybdenum": {
+   "imports": [
+    "CHN",
+    "KOR",
+    "CHL"
+   ],
+   "exports": [
+    "PER",
+    "CHL",
+    "USA"
+   ]
+  },
+  "natural-gas": {
+   "imports": [
+    "CHN",
+    "USA",
+    "JPN"
+   ],
+   "exports": [
+    "USA",
+    "RUS",
+    "QAT"
+   ]
+  },
+  "nickel": {
+   "imports": [
+    "CHN",
+    "IDN",
+    "KOR"
+   ],
+   "exports": [
+    "PHL",
+    "NCL",
+    "CIV"
+   ]
+  },
+  "npk": {
+   "imports": [
+    "IND",
+    "BRA",
+    "CHN"
+   ],
+   "exports": [
+    "RUS",
+    "NOR",
+    "BEL"
+   ]
+  },
+  "palm-oil": {
+   "imports": [
+    "IND",
+    "CHN",
+    "PAK"
+   ],
+   "exports": [
+    "IDN",
+    "MYS",
+    "THA"
+   ]
+  },
+  "pgm": {
+   "imports": [
+    "USA",
+    "CHN",
+    "GBR"
+   ],
+   "exports": [
+    "ZAF",
+    "RUS",
+    "GBR"
+   ]
+  },
+  "phosphate": {
+   "imports": [
+    "IND",
+    "USA",
+    "CHN"
+   ],
+   "exports": [
+    "MAR",
+    "JOR",
+    "PER"
+   ]
+  },
+  "pig-iron": {
+   "imports": [
+    "USA",
+    "TUR",
+    "ITA"
+   ],
+   "exports": [
+    "BRA",
+    "RUS",
+    "UKR"
+   ]
+  },
+  "potash": {
+   "imports": [
+    "USA",
+    "BRA",
+    "CHN"
+   ],
+   "exports": [
+    "CAN",
+    "RUS",
+    "BLR"
+   ]
+  },
+  "pulses": {
+   "imports": [
+    "IND",
+    "CHN",
+    "BGD"
+   ],
+   "exports": [
+    "CAN",
+    "AUS",
+    "RUS"
+   ]
+  },
+  "rapeseed": {
+   "imports": [
+    "EU27",
+    "CHN",
+    "JPN"
+   ],
+   "exports": [
+    "CAN",
+    "AUS",
+    "UKR"
+   ]
+  },
+  "rare-earths": {
+   "imports": [
+    "CHN",
+    "MYS",
+    "JPN"
+   ],
+   "exports": [
+    "CHN",
+    "MMR",
+    "AUS"
+   ]
+  },
+  "refined-products": {
+   "imports": [
+    "USA",
+    "SGP",
+    "AUS"
+   ],
+   "exports": [
+    "USA",
+    "SGP",
+    "RUS"
+   ]
+  },
+  "rice": {
+   "imports": [
+    "PHL",
+    "VNM",
+    "CHN"
+   ],
+   "exports": [
+    "IND",
+    "VNM",
+    "THA"
+   ]
+  },
+  "silver": {
+   "imports": [
+    "USA",
+    "GBR",
+    "HKG"
+   ],
+   "exports": [
+    "CHN",
+    "MEX",
+    "KOR"
+   ]
+  },
+  "sorghum": {
+   "imports": [
+    "CHN",
+    "MEX",
+    "EU27"
+   ],
+   "exports": [
+    "USA",
+    "AUS",
+    "BRA"
+   ]
+  },
+  "soybeans": {
+   "imports": [
+    "CHN",
+    "EU27",
+    "MEX"
+   ],
+   "exports": [
+    "BRA",
+    "USA",
+    "PRY"
+   ]
+  },
+  "soymeal": {
+   "imports": [
+    "EU27",
+    "IDN",
+    "VNM"
+   ],
+   "exports": [
+    "ARG",
+    "BRA",
+    "USA"
+   ]
+  },
+  "soyoil": {
+   "imports": [
+    "IND",
+    "BGD",
+    "EU27"
+   ],
+   "exports": [
+    "ARG",
+    "BRA",
+    "CHN"
+   ]
+  },
+  "steel": {
+   "imports": [
+    "USA",
+    "VNM",
+    "TUR"
+   ],
+   "exports": [
+    "CHN",
+    "JPN",
+    "KOR"
+   ]
+  },
+  "sugar": {
+   "imports": [
+    "IDN",
+    "CHN",
+    "USA"
+   ],
+   "exports": [
+    "BRA",
+    "THA",
+    "AUS"
+   ]
+  },
+  "sulphur": {
+   "imports": [
+    "MAR",
+    "CHN",
+    "IDN"
+   ],
+   "exports": [
+    "ARE",
+    "SAU",
+    "KAZ"
+   ]
+  },
+  "sunflower": {
+   "imports": [
+    "EU27",
+    "TUR",
+    "BLR"
+   ],
+   "exports": [
+    "ARG",
+    "CHN",
+    "RUS"
+   ]
+  },
+  "thermal-coal": {
+   "imports": [
+    "CHN",
+    "IND",
+    "JPN"
+   ],
+   "exports": [
+    "IDN",
+    "AUS",
+    "RUS"
+   ]
+  },
+  "tin": {
+   "imports": [
+    "CHN",
+    "USA",
+    "JPN"
+   ],
+   "exports": [
+    "IDN",
+    "PER",
+    "BOL"
+   ]
+  },
+  "uranium": {
+   "imports": [
+    "CHN",
+    "USA",
+    "FRA"
+   ],
+   "exports": [
+    "KAZ",
+    "CAN",
+    "NAM"
+   ]
+  },
+  "urea": {
+   "imports": [
+    "BRA",
+    "IND",
+    "USA"
+   ],
+   "exports": [
+    "RUS",
+    "OMN",
+    "QAT"
+   ]
+  },
+  "wheat": {
+   "imports": [
+    "IDN",
+    "EGY",
+    "DZA"
+   ],
+   "exports": [
+    "RUS",
+    "EU27",
+    "CAN"
+   ]
+  },
+  "zinc": {
+   "imports": [
+    "CHN",
+    "KOR",
+    "ESP"
+   ],
+   "exports": [
+    "PER",
+    "AUS",
+    "USA"
+   ]
+  }
+ }
+}

@@ -124,8 +124,18 @@ class UnitTests(unittest.TestCase):
             self.assertEqual(d["flows"][0]["u"], "Mt", cid)
         idx = {e["id"]: e for e in load("commodities/index.json")}
         self.assertEqual([idx[c]["unit"] for c in ("coffee", "cocoa", "cotton")], ["Mt"] * 3)
-        # was 10,730 kt (2025/26, USDA's estimate); the page now shows 2026/27, USDA's forecast of 11,380 kt (A1)
-        self.assertEqual(round(load("commodities/coffee.json")["summary"]["production"]["v"], 1), 11.4)
+        # The page shows the latest marketing year, USDA's forecast, not the year before it (the estimate, 10,730 kt when the page was changed to the
+        # forecast of 11,380 kt). The edition of the USDA file moves the value every month, so the test reads it from the files: the summary is the
+        # production table's world total, which is the history's last year.
+        coffee = load("commodities/coffee.json")
+        hist = load("commodities/history/coffee.json")["t"]["production"]
+        last = len(hist["years"]) - 1
+        self.assertEqual(hist["kinds"][last], "forecast")
+        self.assertEqual(hist["kinds"][last - 1], "estimate")
+        self.assertEqual(coffee["production"]["y"], hist["labels"][last])
+        self.assertEqual(coffee["summary"]["production"]["y"], hist["labels"][last] + " forecast")
+        self.assertEqual(coffee["summary"]["production"]["v"], coffee["production"]["world"])
+        self.assertEqual(coffee["summary"]["production"]["v"], hist["world"][last])
 
 
 class MyanmarGatewayTests(unittest.TestCase):

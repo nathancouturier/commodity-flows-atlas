@@ -25,6 +25,8 @@ DATA = os.path.join(ROOT, "data")
 PSD_FILE = os.path.join(ROOT, "raw", "usda", "psd_csv", "psd_alldata.csv")
 EU_CACHE = os.path.join(ROOT, "pipeline", "cache", "faostat_eu_crops.csv")
 HAS_PSD = os.path.exists(PSD_FILE)
+FC = B.PSD_MY  # the marketing year of USDA's forecast: the newest year of the file for most crops, and the year of every table
+EST = FC - 1  # the estimate, the year before it
 CROPS = {"wheat": "Wheat", "corn": "Corn", "sugar": "Sugar, Centrifugal", "soybeans": "Oilseed, Soybean", "rice": "Rice, Milled", "cotton": "Cotton"}
 
 
@@ -37,11 +39,11 @@ _PSD = {}
 
 
 def psd():
-    """The PSD rows of the market years 2025 and 2026 for the crops above, read here with no help from the builder."""
+    """The PSD rows of the estimate and forecast market years for the crops above, read here with no help from the builder."""
     if not _PSD:
         d = pd.read_csv(PSD_FILE, encoding="latin-1", usecols=["Commodity_Description", "Country_Name", "Market_Year", "Calendar_Year", "Month",
                                                                 "Attribute_Description", "Value"])
-        _PSD["d"] = d[d["Market_Year"].isin([2025, 2026]) & d["Commodity_Description"].isin(CROPS.values())]
+        _PSD["d"] = d[d["Market_Year"].isin([EST, FC]) & d["Commodity_Description"].isin(CROPS.values())]
     return _PSD["d"]
 
 
@@ -56,43 +58,44 @@ def total(com, attr, my, country=None):
 @unittest.skipUnless(HAS_PSD, "raw USDA PSD file not on disk")
 class YearRule(unittest.TestCase):
     def test_tables_show_the_forecast_year_and_say_so(self):
-        self.assertEqual(B.PSD_MY, 2026)
-        self.assertEqual(B.PSD_LABEL, "2026/27")
-        self.assertEqual(B.PSD_EST_LABEL, "2025/26")
+        # the labels are the two marketing years that the builder reads from the file (it moves to the next year when the file holds one for most crops)
+        self.assertEqual(B.PSD_LABEL, f"{FC}/{(FC + 1) % 100:02d}")
+        self.assertEqual(B.PSD_EST_LABEL, f"{EST}/{FC % 100:02d}")
         for cid in CROPS:
             d = load(f"commodities/{cid}.json")
             for sec in ("production", "exports", "imports", "consumption"):
                 if sec in d:
-                    self.assertEqual(d[sec]["y"], "2026/27", f"{cid} {sec}")
+                    self.assertEqual(d[sec]["y"], B.PSD_LABEL, f"{cid} {sec}")
                     self.assertEqual(d[sec]["yk"], "forecast", f"{cid} {sec}")
                     self.assertRegex(d[sec]["rel"], r"^\d{4}-\d{2}$")
-            self.assertEqual(d["summary"]["production"]["y"], "2026/27 forecast")
+            self.assertEqual(d["summary"]["production"]["y"], B.PSD_LABEL + " forecast")
 
     def test_world_production_of_both_years_is_the_file_sum(self):
-        # wheat 827.5 and 844.0 Mt, corn 1,291.6 and 1,334.7 Mt, sugar 178.1 and 187.1 Mt (the figures the audit entry quotes), read from the file
+        # the audit entry quoted wheat 827.5 and 844.0 Mt, corn 1,291.6 and 1,334.7 Mt, sugar 178.1 and 187.1 Mt: figures of one edition of the file, which the
+        # USDA revises every month, so the test reads the sums from the file
         for cid, com in (("wheat", "Wheat"), ("corn", "Corn"), ("sugar", "Sugar, Centrifugal")):
             d = load(f"commodities/{cid}.json")
-            fc, est = total(com, "Production", 2026) / 1000, total(com, "Production", 2025) / 1000
+            fc, est = total(com, "Production", FC) / 1000, total(com, "Production", EST) / 1000
             self.assertAlmostEqual(d["production"]["world"], fc, delta=0.06, msg=cid)  # the files keep 1 decimal from 1,000
             prod = next(r for r in d["balance"]["rows"] if r["k"] == "production")
             self.assertAlmostEqual(prod["v"][0], est, delta=0.06, msg=cid)
             self.assertAlmostEqual(prod["v"][1], fc, delta=0.06, msg=cid)
         w = load("commodities/wheat.json")["balance"]
         self.assertEqual([y["yk"] for y in w["years"]], ["estimate", "forecast"])
-        self.assertEqual([y["y"] for y in w["years"]], ["2025/26", "2026/27"])
+        self.assertEqual([y["y"] for y in w["years"]], [B.PSD_EST_LABEL, B.PSD_LABEL])
 
     def test_report_month_is_read_from_the_file(self):
         x = psd()
         for cid, com in CROPS.items():
-            rows = x[(x["Commodity_Description"] == com) & (x["Market_Year"] == 2026)]
+            rows = x[(x["Commodity_Description"] == com) & (x["Market_Year"] == FC)]
             last = rows.sort_values(["Calendar_Year", "Month"]).iloc[-1]
             want = f"{int(last['Calendar_Year'])}-{int(last['Month']):02d}"
             self.assertEqual(load(f"commodities/{cid}.json")["production"]["rel"], want, cid)
 
     def test_history_files_follow_the_rule(self):
         h = load("commodities/history/wheat.json")["t"]["production"]
-        self.assertEqual(h["years"][-1], 2026)
-        self.assertEqual(h["labels"][-2:], ["2025/26", "2026/27"])
+        self.assertEqual(h["years"][-1], FC)
+        self.assertEqual(h["labels"][-2:], [B.PSD_EST_LABEL, B.PSD_LABEL])
         self.assertEqual(h["kinds"][-2:], ["estimate", "forecast"])
         self.assertIsNone(h["kinds"][-3])
         # the latest year of the series is the table of the page
@@ -106,18 +109,16 @@ class Balance(unittest.TestCase):
         return next(r for r in load(f"commodities/{cid}.json")["balance"]["rows"] if r["k"] == k)
 
     def test_stocks_to_use_by_hand(self):
-        # wheat 2025/26: ending stocks 282,858 kt over domestic consumption 817,930 kt = 34.58%
-        self.assertEqual(round(282858 / 817930 * 100, 1), 34.6)
-        self.assertEqual(self.row("wheat", "stu")["v"][0], 34.6)
-        self.assertEqual(total("Wheat", "Ending Stocks", 2025), 282858)
-        self.assertEqual(total("Wheat", "Domestic Consumption", 2025), 817930)
-        # corn 2025/26: 308,310 over 1,306,348 = 23.6%
-        self.assertEqual(self.row("corn", "stu")["v"][0], round(total("Corn", "Ending Stocks", 2025) / total("Corn", "Domestic Consumption", 2025) * 100, 1))
-        self.assertEqual(self.row("corn", "stu")["v"][0], 23.6)
+        # the estimate year, by hand from the file's two totals: ending stocks over domestic consumption (wheat 2025/26 was 282,858 kt over 817,930 kt =
+        # 34.6% and corn 308,310 over 1,306,348 = 23.6% in the edition that the audit read; the USDA revises the file every month)
+        for cid, com in (("wheat", "Wheat"), ("corn", "Corn")):
+            stocks, use = total(com, "Ending Stocks", EST), total(com, "Domestic Consumption", EST)
+            self.assertGreater(use, 0, cid)
+            self.assertEqual(self.row(cid, "stu")["v"][0], round(stocks / use * 100, 1), cid)
 
     def test_world_excluding_china(self):
         for cid, com, use in (("wheat", "Wheat", "Domestic Consumption"), ("sugar", "Sugar, Centrifugal", "Total Disappearance"), ("cotton", "Cotton", "Domestic Use")):
-            for i, my in enumerate((2025, 2026)):
+            for i, my in enumerate((EST, FC)):
                 es, esc = total(com, "Ending Stocks", my), total(com, "Ending Stocks", my, "China")
                 u, uc = total(com, use, my), total(com, use, my, "China")
                 self.assertAlmostEqual(self.row(cid, "stocks-x")["v"][i], (es - esc) * (0.001 if cid != "cotton" else 0.00021772434), delta=0.006, msg=cid)
@@ -135,14 +136,14 @@ class Balance(unittest.TestCase):
     def test_area_and_yield_where_the_file_has_them(self):
         w = load("commodities/wheat.json")["balance"]["rows"]
         area = next(r for r in w if r["k"] == "area")
-        self.assertAlmostEqual(area["v"][1], total("Wheat", "Area Harvested", 2026) / 1000, delta=0.01)
+        self.assertAlmostEqual(area["v"][1], total("Wheat", "Area Harvested", FC) / 1000, delta=0.01)
         yld = next(r for r in w if r["k"] == "yield")
-        self.assertAlmostEqual(yld["v"][1], total("Wheat", "Production", 2026) / total("Wheat", "Area Harvested", 2026), delta=0.01)
+        self.assertAlmostEqual(yld["v"][1], total("Wheat", "Production", FC) / total("Wheat", "Area Harvested", FC), delta=0.01)
         sugar = [r["k"] for r in load("commodities/sugar.json")["balance"]["rows"]]
         self.assertNotIn("area", sugar)  # the file has no area for sugar
 
     def test_thai_sugar_stock_is_stated_with_both_figures(self):
-        es25, pr25 = total("Sugar, Centrifugal", "Ending Stocks", 2025, "Thailand"), total("Sugar, Centrifugal", "Production", 2025, "Thailand")
+        es25, pr25 = total("Sugar, Centrifugal", "Ending Stocks", EST, "Thailand"), total("Sugar, Centrifugal", "Production", EST, "Thailand")
         self.assertGreater(es25, pr25)  # the file really shows more stock than production
         t = next(x["table"] for x in load("commodities/sugar.json")["extra"] if x["key"] == "stocks")
         row = next(r for r in t["rows"] if r["c"] == "THA")
@@ -214,7 +215,8 @@ class EuMembers(unittest.TestCase):
     def test_the_usda_row_is_untouched(self):
         d = load("commodities/wheat.json")
         eu = next(r for r in d["production"]["rows"] if r["c"] == "EU27")
-        self.assertAlmostEqual(eu["v"], total("Wheat", "Production", 2026, "European Union") / 1000, delta=0.001) if HAS_PSD else None
+        # the file's total in Mt, kept to the decimals that the builder keeps for a figure of that size (rnd)
+        self.assertEqual(eu["v"], B.rnd(total("Wheat", "Production", FC, "European Union") / 1000)) if HAS_PSD else None
         self.assertNotIn("FRA", [r["c"] for r in d["production"]["rows"]])
 
     def test_trade_split_sums_to_the_eu27_trade(self):

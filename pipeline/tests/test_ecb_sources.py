@@ -27,11 +27,13 @@ from datetime import datetime, timezone
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "common"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "prices"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import changes as C  # noqa: E402
 import fx  # noqa: E402
 import sources_table  # noqa: E402
 import staleness as S  # noqa: E402
+from test_governance import drift  # noqa: E402
 
 SOURCE = "ecb-fx"
 OLD_COPYRIGHT_ADDRESS = "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html"
@@ -243,34 +245,80 @@ class Methodology(unittest.TestCase):
         self.assertEqual(first["USD"], first["JPY"])
         self.assertEqual(first["USD"], first["AUD"])
 
-    def test_the_counts_that_choose_the_six_are_the_ones_the_commodity_tables_give(self):
-        """The importers and exporters counted in the tables of data/commodities (the three largest of each table), as the bullet writes them. A table
-        added later changes the counts and this test then asks for the text to be written again."""
-        import glob
+    @staticmethod
+    def day_of_the_count():
+        """The three largest of each import and export table on the day the bullet counts (pipeline/tests/fixtures/commodity_top3_2026_12_01.json), and
+        the counts that they give: how many tables each country is among the three largest of."""
+        record = json.loads(read("pipeline", "tests", "fixtures", "commodity_top3_2026_12_01.json"))
         imp, exp = {}, {}
-        files = tables = 0
-        for path in sorted(glob.glob(os.path.join(ROOT, "data", "commodities", "*.json"))):
-            doc = json.loads(read_abs(path))
-            if not isinstance(doc, dict) or "imports" not in doc:
-                continue
-            files += 1
+        tables = 0
+        for name, doc in record["tables"].items():
             for key, count in (("imports", imp), ("exports", exp)):
-                rows = (doc.get(key) or {}).get("rows") or []
-                tables += 1 if rows else 0
-                for row in rows[:3]:
-                    count[row["c"]] = count.get(row["c"], 0) + 1
+                tables += 1 if doc[key] else 0
+                for c in doc[key]:
+                    count[c] = count.get(c, 0) + 1
+        return record, len(record["tables"]), tables, imp, exp
+
+    def test_the_counts_that_choose_the_six_are_the_ones_the_record_of_the_day_gives(self):
+        """The bullet records a count made on 1 December 2026 on the tables of that day. The USDA revises its file every month and moves the three largest
+        of some tables, so the sentence is held to the record of that day, not to the tables of today (the next test looks at today with a wide margin)."""
+        record, files, tables, imp, exp = self.day_of_the_count()
         b = currencies_bullet()
+        self.assertIn("were counted as they stood on 1 December 2026", b)
+        self.assertIn("The tables move with each monthly update of the data and the count is not made again with them", b)
+        self.assertIn("`pipeline/tests/fixtures/commodity_top3_2026_12_01.json`", b)
         self.assertIn("in the %d import and export tables of the %d commodity files of `data/commodities`" % (tables, files), b)
-        for code, word in (("CHN", "China is one of the three largest importers %d times"), ("USA", "the United States %d"), ("IND", "India %d"), ("JPN", "Japan %d"),
+        for code, word in (("CHN", "China was one of the three largest importers %d times"), ("USA", "the United States %d"), ("IND", "India %d"), ("JPN", "Japan %d"),
                            ("KOR", "Korea %d")):
             self.assertIn(word % imp[code], b, code)
-        for code, word in (("RUS", "Russia is one of the three largest exporters %d times"), ("AUS", "Australia %d"), ("BRA", "Brazil %d"), ("CAN", "Canada %d")):
+        for code, word in (("RUS", "Russia was one of the three largest exporters %d times"), ("AUS", "Australia %d"), ("BRA", "Brazil %d"), ("CAN", "Canada %d")):
             self.assertIn(word % exp[code], b, code)
         self.assertIn("the United States %d" % exp["USA"], b)
         self.assertIn("China %d." % exp["CHN"], b)
         self.assertIn("the EU %d" % imp["EU27"], b)
         self.assertIn("The Canadian dollar (%d times among the exporters), the Korean won (%d among the importers) and the Indonesian rupiah (%d among the importers)"
                       % (exp["CAN"], imp["KOR"], imp["IDN"]), b)
+
+    def test_the_record_of_the_day_is_one_entry_for_each_table_with_its_commit(self):
+        record, files, tables, imp, exp = self.day_of_the_count()
+        self.assertRegex(record["commit"], r"^[0-9a-f]{40}$")
+        self.assertIn(record["commit"], record["command"])
+        self.assertIn("1 December 2026", record["about"])
+        for name, doc in record["tables"].items():
+            self.assertEqual(sorted(doc), ["exports", "imports"], name)
+            for key, codes in doc.items():
+                self.assertLessEqual(len(codes), 3, (name, key))
+                self.assertEqual(len(set(codes)), len(codes), (name, key))
+                for code in codes:
+                    self.assertRegex(code, r"^[A-Z0-9]{3,4}$", (name, key))
+        # the record was written by its command from the history of the repository: where the commit is there, the command writes it again
+        try:
+            there = subprocess.run(["git", "-C", ROOT, "cat-file", "-e", record["commit"] + "^{commit}"], capture_output=True).returncode == 0
+        except OSError:
+            there = False
+        if not there:
+            self.skipTest("the commit of the record is not in this clone")
+        done = subprocess.run(["bash", "-c", record["command"]], cwd=ROOT, capture_output=True, check=True)
+        self.assertEqual(json.loads(done.stdout), record["tables"])
+
+    @drift
+    def test_the_six_economies_are_still_among_the_largest_of_the_commodity_tables_of_today(self):
+        """A look at today's tables with a wide margin: each country of the bullet is still among the three largest of at least half as many tables as on the
+        day of the count. After a data update a failure here is a warning (COVERAGE_CHECKS=warn): the sentence does not depend on it."""
+        import glob
+        record, files, tables, imp, exp = self.day_of_the_count()
+        live_imp, live_exp = {}, {}
+        for path in sorted(glob.glob(os.path.join(ROOT, "data", "commodities", "*.json"))):
+            doc = json.loads(read_abs(path))
+            if not isinstance(doc, dict) or "imports" not in doc:
+                continue
+            for key, count in (("imports", live_imp), ("exports", live_exp)):
+                for row in ((doc.get(key) or {}).get("rows") or [])[:3]:
+                    count[row["c"]] = count.get(row["c"], 0) + 1
+        for code in ("CHN", "USA", "IND", "JPN", "EU27", "KOR"):
+            self.assertGreaterEqual(2 * live_imp.get(code, 0), imp[code], ("importers", code))
+        for code in ("RUS", "USA", "AUS", "BRA", "CAN", "CHN"):
+            self.assertGreaterEqual(2 * live_exp.get(code, 0), exp[code], ("exporters", code))
 
 
 def stamp(day):

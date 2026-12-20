@@ -2347,11 +2347,12 @@ totals of the series by year are the same for every country: they are in one fil
   currency for one euro, kept to five significant digits. A month is in the file only when it is complete, that is when the ECB's file holds a rate dated in a later month: `to`
   is the month before the month of the newest rate, `asof`. The repository keeps the same means at full precision, with the number of rates behind each, in
   `pipeline/cache/fx/ecb-monthly.json`, and no copy of the ECB's file. *Why these six.* The euro is the audit's own ask and the ECB's base. For the others, the atlas's own
-  commodity tables were counted on 1 December 2026: in the 102 import and export tables of the 51 commodity files of `data/commodities`, how many times a country is among the three largest importers or exporters of
-  the table. China is one of the three largest importers 38 times, the United States 17, India 14, Japan 13, the EU 8 and Korea 8; Russia is one of the three largest
-  exporters 14 times, the United States 14, Australia 13, Brazil 11, Canada 9 and China 7. The ECB quotes the yuan, the rupee, the yen, the Australian dollar and the real, and
+  commodity tables were counted as they stood on 1 December 2026: in the 102 import and export tables of the 51 commodity files of `data/commodities`, how many times a country was among the three largest importers or exporters of
+  the table. China was one of the three largest importers 38 times, the United States 17, India 14, Japan 13, the EU 8 and Korea 8; Russia was one of the three largest
+  exporters 14 times, the United States 14, Australia 13, Brazil 11, Canada 9 and China 7. The tables move with each monthly update of the data and the count is not made again with them;
+  the three largest of each table on that day are kept in `pipeline/tests/fixtures/commodity_top3_2026_12_01.json`, and the tests hold these counts to that record. The ECB quotes the yuan, the rupee, the yen, the Australian dollar and the real, and
   has suspended its rate for the Russian rouble (its rates page, read on 1 December 2026; the last rouble rate in its file is of 1 March 2022). The Canadian dollar (9 times
-  among the exporters), the Korean won (8 among the importers) and the Indonesian rupiah (7 among the importers) come next of the currencies that the ECB quotes, and each is
+  among the exporters), the Korean won (8 among the importers) and the Indonesian rupiah (7 among the importers) came next of the currencies that the ECB quotes, and each is
   one more array of the file if it is wanted. *The first month of each.* The US dollar, the yen and the Australian dollar from January 1999; the real from January 2008; the yuan from April 2005; the rupee from January 2009 (the tests read
   them in the file). *A month with no rate* is not converted: a converted series starts at the first month of its currency and stops at `to`, and nothing is interpolated or
   carried forward. *The cross rate is an assumption.* A price in US dollars becomes a price in euros by division by the month's US dollar entry, and a price in another currency by

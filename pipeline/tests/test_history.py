@@ -99,15 +99,36 @@ class FullLists(unittest.TestCase):
                 self.assertGreaterEqual(rest + 1e-6, sum(r["v"] for r in t["rows"][B.SHOWN_ROWS:]) - t["world"] * B.LINES_OVER_WORLD, (cid, k))
 
     def test_the_quoted_tables(self):
+        """The page's table of wheat imports and the history file are one series, whatever the edition of the USDA file: the table is the history's
+        last marketing year, row by row, and the ten largest, the rest of the world and the source's own other line add up to the world. The audit's
+        figures were the ten largest holding 38.3% of the world in the 2026/27 forecast and 38.8% in the 2025/26 estimate; they belong to one edition
+        of the file, which the USDA revises every month, so no share is typed here."""
         d = dict(docs())
         w = d["wheat"]["imports"]
-        # the table is USDA's 2026/27 forecast since package A1: 38.3% (the audit's 38.8% was the 2025/26 table, below)
-        self.assertAlmostEqual(sum(r["v"] for r in w["rows"][:10]) / w["world"], 0.383, places=3)
-        self.assertAlmostEqual(rest_of_world(w) / w["world"], 0.617, places=3)
         h = load("commodities/history/wheat.json")["t"]["imports"]
-        i = h["years"].index(2025)  # 2025/26, the estimate: 38.8% (audit SOFT-26, PV-07)
-        top = sorted((v[i] for v in h["c"].values() if v[i]), reverse=True)[:10]
-        self.assertAlmostEqual(sum(top) / h["world"][i], 0.388, places=3)
+        last = len(h["years"]) - 1
+        # the table is the latest marketing year and the year before it is the estimate
+        self.assertEqual(w["y"], h["labels"][last])
+        self.assertEqual(w["yk"], h["kinds"][last])
+        self.assertEqual(h["kinds"][last - 1], "estimate")
+        self.assertEqual(w["world"], h["world"][last])
+        # every row is the history's value of that country for the table's year, and no country with a value is left out
+        for r in w["rows"]:
+            self.assertEqual(r["v"], h["c"][r["c"]][last], r["c"])
+        self.assertEqual({r["c"] for r in w["rows"]}, {c for c, v in h["c"].items() if v[last]})
+        # the rows are the ten largest first
+        values = [r["v"] for r in w["rows"]]
+        self.assertEqual(values, sorted(values, reverse=True))
+        top = sorted((v[last] for v in h["c"].values() if v[last]), reverse=True)[:B.SHOWN_ROWS]
+        self.assertEqual(values[:B.SHOWN_ROWS], top)
+        # the ten largest, the rest of the world and the other line add up to the world; the rest is the countries after the tenth and what no country row holds
+        rest = rest_of_world(w)
+        self.assertAlmostEqual((sum(top) + rest + (w.get("other") or 0)) / w["world"], 1.0, places=9)
+        self.assertGreaterEqual(rest + 1e-6, sum(values[B.SHOWN_ROWS:]) - w["world"] * B.LINES_OVER_WORLD)
+        self.assertTrue(0 < sum(top) / w["world"] < 1)
+        # the year before: the same ten-largest rule on the history alone
+        before = sorted((v[last - 1] for v in h["c"].values() if v[last - 1]), reverse=True)[:B.SHOWN_ROWS]
+        self.assertTrue(0 < sum(before) / h["world"][last - 1] < 1)
 
     def test_usgs_other_countries_stays_its_own_line(self):
         d = dict(docs())
@@ -252,15 +273,22 @@ class Series(unittest.TestCase):
             self.assertNotIn(s["years"].index(y), (s.get("out") or {}).get(c, []), (cid, k, c, y))
         self.assertNotIn("out", self.hist["potash"]["t"]["exports"])
         flagged = {(cid, k) for cid, h in self.hist.items() for k, s in h["t"].items() if s.get("out")}
-        # a rule for breaks, not for the ups and downs of trade: nine tables, each named. Four are older (cobalt and uranium trade: Congo's cobalt
-        # exports and China's cobalt imports of 2016, Namibia's uranium exports and Canada's uranium imports of 2009); the PSD and customs tables of
-        # package NC2 add three, real swings of one country in the source's own figures (M-023: China's and the EU's sorghum imports, Ukraine's sunflower seed
-        # exports and stocks); the metal bulks add two (A-010): North Korea's graphite exports and China's graphite imports, each one year (2016). Mozambique's
-        # coke exports and India's coke imports of 2016 (A-010, 65 Mt at 4 USD per tonne) were flagged too until package FNCB made coke a homogeneous group:
-        # the row is now a flagged Atlas estimate and the series has no break
-        self.assertEqual(flagged, {("cobalt", "exports"), ("cobalt", "imports"), ("uranium", "exports"), ("uranium", "imports"),
-                                   ("sorghum", "imports"), ("sunflower", "exports"), ("sunflower", "stocks"),
-                                   ("graphite", "exports"), ("graphite", "imports")})
+        # a rule for breaks, not for the ups and downs of trade. The tables of the yearly sources are named: four are older (cobalt and uranium trade:
+        # Congo's cobalt exports and China's cobalt imports of 2016, Namibia's uranium exports and Canada's uranium imports of 2009); the metal bulks
+        # add two (A-010): North Korea's graphite exports and China's graphite imports, each one year (2016). Mozambique's coke exports and India's
+        # coke imports of 2016 (A-010, 65 Mt at 4 USD per tonne) were flagged too until coke became a homogeneous group: the row is now a
+        # flagged Atlas estimate and the series has no break. The USDA revises its file every month, so the tables of that source are not named: the
+        # PSD tables held three at one edition (China's and the EU's sorghum imports, Ukraine's sunflower seed exports and stocks, real
+        # swings of one country in the source's own figures, M-023), and a revision can add one or take one away. Each of them holds what the rule
+        # gives on the series in its own file.
+        usda = {(cid, k) for cid, h in self.hist.items() for k, s in h["t"].items() if s["s"] == "usda-psd"}
+        self.assertGreater(len(usda), 50)
+        self.assertEqual(flagged - usda, {("cobalt", "exports"), ("cobalt", "imports"), ("uranium", "exports"), ("uranium", "imports"),
+                                          ("graphite", "exports"), ("graphite", "imports")})
+        for cid, k in sorted(usda):
+            s = self.hist[cid]["t"][k]
+            self.assertEqual(s.get("out", {}), H.out_of_line(s["world"], s["c"]), (cid, k))
+            self.assertEqual(s.get("worldOut", []), sorted({i for ix in s.get("out", {}).values() for i in ix}), (cid, k))
         self.assertNotIn("met-coal", {cid for cid, _ in flagged})
 
     def test_spodumene_series_starts_with_the_lanes(self):

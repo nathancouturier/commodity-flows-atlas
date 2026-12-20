@@ -52,5 +52,8 @@ test('every shape of data_to that the status file records has words, and a year 
     } else if (/^\d{4}-\d{2}-\d{2}/.test(String(e.data_to ?? ''))) shapes.add('day');
     else if (/^\d{4}-\d{2}$/.test(String(e.data_to ?? ''))) shapes.add('month');
   }
+  // A rule of the kinds of source that every job keeps, not a state that a monthly update moves: the annual job writes the largest marketing year of
+  // the USDA file and the year of the USGS edition as a year alone (pipeline/annual/update_annual.py), the weekly jobs a day or a month. A new edition
+  // changes the year, never its shape.
   assert.deepEqual([...shapes].sort(), ['day', 'month', 'year'], 'the status file records the three shapes');
 });
