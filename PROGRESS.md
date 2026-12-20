@@ -341,9 +341,29 @@ part (8) above: they change documents, test files and, in the registry of source
 access of two, the licence of two), on which no figure of a data update depends; the tests that read these documents and
 the web suite were run on the last of them, and the whole unit suite comes after this record, as said below.
 
-The whole unit suite, the rehearsal of GitHub's checks on a fresh clone and the checks of the published site come after
-this record was written: their results are written in the record of the publication, which is added to this section once
-they have ended.
+**Published on 20 December 2026 at 21:13 UTC** (commit `56fb294`; GitHub's checks and deployment green in 32 minutes).
+Before the push the checks that GitHub runs on a commit were rehearsed on a fresh clone that holds that commit alone:
+the TypeScript check, 1,438 web tests (1,437 pass and 1 skipped), the validator of the data, 4,597 unit tests (162
+skipped), the build, the size budget and the validator of the static pages. None fails. In the work tree, which also
+holds the files downloaded from the publishers, the whole unit suite passes (4,597 tests, 22 skipped), and the 24 unit
+files and the 8 web files that hold the record to its rules pass (1,482 unit tests and 178 web tests) as the tree is and
+with the variables of a machine of GitHub. The first step of the monthly update job was rehearsed on a fresh clone of
+that commit with the downloads that job makes: every step ended without error, and 168 data files changed outside the
+status files, with three other files that the job rebuilds (`pipeline/cache/trade_checks.json`,
+`pipeline/commodities/QA.md` and `web/public/changes.atom`); the validator and the guard of the data accepted them
+(`usda-psd` delivered an updated file; `usgs-mcs` answered: unchanged; `baci` answered: no newer version; `faostat-wna`
+was not asked (checked recently); the file of `eia-intl` was refused by its reader, which kept the earlier files (see
+Known limits)). On a served copy of the build of that commit the four browser scripts of a release pass (126 checks),
+the scripts of the fourteenth, of the fifteenth and of the eighteenth release pass (52, 153 and 96 checks), the script
+of this release passes (292 checks), and so does the script that sets nothing but the clock of the page (33 checks; the
+About window says release 19). On the public site the same scripts make the same checks and none fails: 126 for the
+four, 52, 153 and 96 for those of the fourteenth, of the fifteenth and of the eighteenth release, 292 for that of this
+release and 33 for the clock. The script of the Freight market now page was run twice on the public site: its first run,
+two minutes after the deployment ended, failed one check and stopped, because the site did not answer one of its 28
+requests for the weekly files of the passages with the file; the 28 files of the public site were then compared byte for
+byte with those of the commit (no difference), and its second run, about twenty minutes later, passes in full. The list
+of released route and lane ids was renewed from that commit (the same 168 generated routes and 3,792 main lanes of 71
+groups).
 
 ## Eighteenth release (8 December 2026): what changed
 
