@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-08, after the eighteenth release, proved reserves, LNG capacity and refined products by product_
+_Last updated: 2026-12-20, after the nineteenth release, ports, canal notices, customs districts, metals, coal and grain inspections_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -15,12 +15,335 @@ reviewer and corrected before it is released. This file is updated at each relea
 |---|---|---|
 | 1 | Visible defects of the site and quick data fixes | done, released on 22 November |
 | 2 | Trade-flow engine: sea or land rule, lane selection, typical ports, routing, chokepoint shares, Route finder | done, released on 23 November |
-| 3 | Wrong figures per commodity (gas, LNG, copper, precious metals, lithium, nickel, steel, fertilisers, cocoa) | corrections done, released on 23 November; the points that needed a new source (LPG from the United States to Mexico, tin ores from Myanmar, the steel and LNG cross-checks, metallurgical coal by pair of countries) in the seventh release, on 25 November. Left: the lanes and route shares of metallurgical coal, thermal coal by destination |
-| 4 | Data already downloaded and unused | done, released on 23 November in the third and fourth releases. Left: cocoa and coffee product tables (the customs groups exist now), refining capacity (not in the EIA file on disk), metals history before 2024. The proved reserves of oil and gas came with the eighteenth release (8 December 2026), from Wikipedia's lists |
+| 3 | Wrong figures per commodity (gas, LNG, copper, precious metals, lithium, nickel, steel, fertilisers, cocoa) | corrections done, released on 23 November; the points that needed a new source (LPG from the United States to Mexico, tin ores from Myanmar, the steel and LNG cross-checks, metallurgical coal by pair of countries) in the seventh release, on 25 November. Left: the lanes and route shares of metallurgical coal, and thermal coal by destination for the exporters other than Australia and the United States (the pair tables of the coal pages, released with the nineteenth release, cover those two) |
+| 4 | Data already downloaded and unused | done, released on 23 November in the third and fourth releases. Left: cocoa and coffee product tables (the customs groups exist now), refining capacity (not in the EIA file on disk), metals history before 2024. The proved reserves of oil and gas came with the eighteenth release (8 December 2026), from Wikipedia's lists; three USGS tables that no page showed (smelter capacity of primary aluminium, ferrosilicon production, the molybdenum and graphite blocks of the United States) and the platinum-group production tables came with the nineteenth release (20 December 2026) |
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
-| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Proved reserves of crude oil and natural gas by country, with a "Reserves" colouring of the map (42 and 101 countries, one column of a Wikipedia list each); four tables of LNG capacity by country, in operation and under construction (Global Energy Monitor, October 2026 release); the demand for refined products by product for the 25 largest consumers and the world in 2025 (EIA), with the share of clean products against fuel oil (eighteenth release, 8 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
+| 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Proved reserves of crude oil and natural gas by country, with a "Reserves" colouring of the map (42 and 101 countries, one column of a Wikipedia list each); four tables of LNG capacity by country, in operation and under construction (Global Energy Monitor, October 2026 release); the demand for refined products by product for the 25 largest consumers and the world in 2025 (EIA), with the share of clean products against fuel oil (eighteenth release, 8 December 2026). Pages for 83 more of the ports that the lanes name, official notices on the Panama Canal and Suez Canal pages, the EIA's quarterly flows through eight passages, the share of the United States' exports by customs district, coal by type, pair, port and rank, the study groups' world totals of copper, lead and zinc, output against capacity for aluminium, and the pace of the weekly export inspections of wheat, corn, soybeans and sorghum (nineteenth release, 20 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026). The site has one light style, and two test files hold its rules by reading the style sheets and the small files of the shell: every colour that is set as text reaches 4.5:1 on the grounds it is set on, no style sheet but the token file holds a colour, nothing glows and nothing blurs what is behind a panel, and the page, the manifest, the icons and the page for a missing address carry the colours of the tokens; the web suite has 1,313 tests (seventeenth release, 4 December 2026). The budget of the scripts of the site is 800 kB since the eighteenth release (they measure 702 kB), and the web suite has 1,339 tests (eighteenth release, 8 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026). The site has one light style, and two test files hold its rules by reading the style sheets and the small files of the shell: every colour that is set as text reaches 4.5:1 on the grounds it is set on, no style sheet but the token file holds a colour, nothing glows and nothing blurs what is behind a panel, and the page, the manifest, the icons and the page for a missing address carry the colours of the tokens; the web suite has 1,313 tests (seventeenth release, 4 December 2026). The budget of the scripts of the site is 800 kB since the eighteenth release (they measured 702 kB then), and the web suite had 1,339 tests (eighteenth release, 8 December 2026). The weekly prices job reads the US grain export inspections in a step of its own, which can fail without failing the job, and the job's limit is 65 minutes; the before-and-after guard judges the histories inside the rows of the country profiles once over the folder; a monthly series that the weekly job reads is called late from the 25th of the second month after its latest month, not the 15th; the scripts measure 729 kB and the web suite has 1,438 tests (nineteenth release, 20 December 2026) |
+
+## Nineteenth release (20 December 2026): what changed
+
+A release of freight, metals, energy and agriculture data. Freight: pages for 83 more ports, official notices on the
+Panama Canal and Suez Canal pages, the EIA's quarterly flows through eight passages and the share of the United States'
+exports by customs district. Metals: the study groups' totals for copper, lead and zinc, three USGS tables that no page
+showed, platinum-group production and the output of aluminium against its capacity. Energy: coal by type, pair, port and
+rank on the two coal pages (by rank on the Thermal coal page only), and notes on the Crude oil page. Agriculture: the
+pace of the weekly export inspections of four grains. Every figure shows its source and its year. The pages keep their
+earlier tables and figures, with two exceptions: the transit figure of the Panama Canal moves to the Authority's newer
+fiscal year, and the platinum-group production table gains a second year and a line for the other countries. Some counts
+move with the additions: the "Key infrastructure" block of 23 commodity pages counts the new ports (four of them,
+chromium, sulphur, ferrous scrap and barley, had no such block before), the country pages list the new ports and the
+lines of the new tables, the tile "World top-10 in" of Spain counts 17 commodities, not 16, and the block
+"Concentration" of the aluminium, ferro-alloys and platinum-group pages gains a line for each of the new tables (smelter
+capacity, ferrosilicon producers, platinum and palladium mine production). The notes that changed are named below.
+
+What it does not do: it adds no commodity and no layer, no workflow, no job and no `cron` line, and no script of the
+repository makes a new request but the one new step of the existing weekly prices job (the US grain export inspections:
+one request for the listing page, and a file only when the listing says it changed). The same reader has a first load
+that a maintainer runs by hand (`pipeline/season/fgis.py --first-load`: the robots file, the listing and the six yearly
+files, about eight requests), and no job runs it. The other sources were read once, by hand or by a program, on the
+dates that the source lines and the notes give. No step, job or outside request is added to the job of the 15th of each
+month, which reads the yearly and the monthly sources: when it rebuilds the commodity pages and the freight files, its
+builders also write the coal blocks, the new USGS tables and the passage notices again, from the files that the job
+already downloads and from files kept in the repository. The port layer, the file of the customs districts and the file
+of the study groups' figures are written by commands that a maintainer runs (`docs/UPDATING.md`), and the pace files by
+the weekly step: the job of the 15th leaves them as they are.
+
+The work on this release stopped on 9 December 2026 and was taken up again on 20 December 2026. The scheduled jobs went
+on in between and their data are in the tree (the updates of 10, 11 and 17 December 2026): the transits of the passages
+to 13 December, the weekly traffic of the ports to 11 December, the daily prices to 15 December and the monthly series
+to November 2026. The weekly inspections did not move in those days: the step that reads them is new in this release and
+no job has run it, so the pace files are those of the reading of 8 December 2026 and end with the week that ended on 3
+December 2026. A week that the Service has published since then is expected to be read by the first run of the new step
+once the release is published (the job runs on Wednesdays at 21:43 UTC and on Thursdays at 09:43 UTC, and can be started
+by hand), and to be on the site once that run has committed it and the site has been published again. Three things went
+wrong in those days, all faults of the atlas's own jobs and checks and not of the data, and all are corrected here: the
+monthly update of 16 December 2026 was discarded whole for one row that had rightly left a country page; in the same run
+the digest "What changed" could not be rebuilt, because the USDA's file, the one source that had new data, is dated by a
+year alone; and the freshness check of 15 December opened two issues "Data stale" for series whose new month was read
+two days later. A fourth fault of the same kind was found before it could happen, by rebuilding the discarded update
+offline and running on it the checks that GitHub runs after a data update: two tests held figures of the November
+edition of the USDA's file, one of them through a sentence of `METHODOLOGY.md`, so that the December figures would have
+reached `main` without the site being republished. The tests and the sentence are corrected too. One more thing is not
+the atlas's to correct: the EIA's international file, as the EIA served it on 20 December 2026 (its data file is dated
+18 December), lacks two families of series that the pages read; no monthly update has met it yet, and the reader of that
+update refuses such a file, so the next one is expected to keep the edition of 19 November 2026 (see Known limits).
+
+Three issues that the jobs opened in those days were still open on 20 December 2026: "Data stale: bls" and "Data stale:
+dallasfed" (15 December), expected to close at the next weekly check (Mondays at 13:37 UTC) now that both sources have
+been read with November 2026 (on 17 December 2026), and "Data update discarded by the data checks" (16 December),
+expected to close at the next monthly update that the checks accept. Until that update (the job scheduled for 15 January
+2027, or a run started by hand before it) the site keeps the figures of the November edition of the USDA's file, and the
+Data freshness tab says "The last check did not complete. The site keeps the last good data." under six rows, those of
+the sources that the monthly job reads (the USGS, the USDA, the EIA's international data, FAOSTAT and the World Nuclear
+Association, Eurostat and the Census Bureau). Seven sources of that job (those of these six rows and CEPII's BACI, whose
+row reads "Checked by hand"), not only `eia-intl`, stand at one failure each: a failure of one of them at the next run
+is its second in a row, the count from which an issue names it.
+
+- **Freight: pages for the ports that the lanes name.** 83 ports were added to the port layer, which has 273 ports now:
+  the ports of the lanes that had no asset and carry at least 10 Mt of pair-end tonnage (`THRESHOLD_KT`, an Atlas
+  assumption), placed at the position of the IMF PortWatch ports table by `pipeline/infrastructure/lane_ports.py` (77 by
+  its rule, 6 by the table of `lane_ports_review.json`; 6 aliases add the engine's code to an existing asset; 12 ports
+  are held back, each with a sentence, and Gibraltar is undecided because its country is not in the country list). A new
+  port shows the commodities of its largest customs groups (at most three, by the tonnage of the pairs whose typical
+  port it is, so that a lane that names the port only among its options adds none: Huangpu lists two soybean lanes and
+  Tianjin four LNG lanes without that commodity), its lanes and a note that says where its position comes from; 72 of
+  them also carry a World Port Index block, which then has 210 ports. They have no PortWatch id on purpose, so no weekly
+  series, and no figure of output or capacity and no limits of their own; their pages read "Status not stated". The
+  share of the lanes' pair-end tonnage that ends at a port with a page goes from 72.94% to 94.12%, and the countries
+  that have a lane and a port page from 55 to 83 of 146. The ends of the routes in `data/freight/routes.json` link to
+  the new port assets where the route names one (82 ends of 71 routes do, and 20 ends carry no link; an LNG route whose
+  end names an LNG terminal keeps the terminal, as the route from Qalhat does), with one exception: the 16 ends named
+  Tianjin of routes that carry no LNG still open the page of the LNG terminal Tianjin LNG (Sinopec, Nangang) and not the
+  new port page, by an entry of `ALIAS` in `pipeline/infrastructure/route_assets.py` that is older than this release
+  (see Known limits). The country profiles list the new pages. For the maintainer, `docs/UPDATING.md` gives the steps,
+  among them `lane_ports.py` and, after a block of the coverage matrix turns present, `build_coverage.py --raise-floor`.
+- **Freight: official notices on the Panama Canal and Suez Canal pages.** Each page has a block "Official notices" made
+  of dated notices, each of two sentences of the atlas about a page of the canal's own authority, with the page's
+  address and the date it carries or the month it was read (`data/freight/passage-notices.json`, written by
+  `pipeline/freight/build_passage_notices.py`): 4 for Panama (among them the advisory of 2 December 2026 on the maximum
+  draft, and the results of the fiscal year) and 2 for Suez, both links. The Panama Canal Authority's terms restrict
+  commercial copying, so the sentences are the atlas's own words, with no lake level and no toll; the registry entries
+  `pca-stats`, `pca-notices` and `sca-notices` end "terms to be confirmed". The Suez Canal Authority's site refused the
+  atlas's request for its circulars page on 8 December 2026 (HTTP 403), so no Suez circular and no rebate is printed.
+  The transit figure of the Panama Canal page is the fiscal year 2026 count of the Authority (13,951 transits, 13,404
+  the year before), with its tonnage (521 million PC/UMS tons) in the Authority's own unit. The note of that figure no
+  longer gives the count of transits by set of locks, which it gave for the year before; the notice of the fiscal year
+  gives the share of the tonnage that went through the Neopanamax locks.
+- **Freight: the EIA's quarterly flows through eight passages.** The passage pages of Malacca, the Danish Straits, the
+  Bosphorus (the Turkish Straits) and the Panama Canal show oil, and seven passages show LNG (Hormuz, Suez, Malacca, the
+  Danish Straits, the Turkish Straits, Panama and the Cape), from the EIA's Global Energy Security Data of 16 November
+  2026: 31 quarterly entries in all. The 22 new ones give the third quarter of 2026 beside the same quarter of the year
+  before, so that the "Before" line compares like with like; the 9 oil entries that Hormuz, Suez, the Bab el-Mandeb and
+  the Cape already showed keep their quarters (the second quarter of 2026 as "Before", and the fourth quarter of 2025
+  for Hormuz). The Bab el-Mandeb has no LNG entry: its cells for the third quarters of 2026 and of 2025 are dashes, the
+  EIA does not say whether a dash is zero or missing, and the atlas never reads a dash as zero. No world total, no
+  series of quarters, no download and no conversion of billion cubic feet. The "Calendar years" lines of the passage
+  pages carry a second line by ship type, from PortWatch's yearly volumes.
+- **Freight: the United States by customs district.** `data/freight/port-split/usa-load.json` holds 12 groups: ten of
+  the Census Bureau's export file of December 2024 (vessel shipping weight, by customs district and destination), coal
+  from the EIA's file in tonnes, and crude oil from the Census Bureau's quantity in barrels, for all destinations only.
+  It is written by `pipeline/freight/build_port_split.py` from tracked caches (the reader is
+  `pipeline/trade/us_districts.py`). The block "Customs districts of export" on the lane pages and the line "Districts"
+  in the folded section "Freight" of the country page (the five largest districts, with no "Other") are estimates of the
+  atlas made from the Bureau's data and, for coal, from the EIA's file, with no CSV and no download; the gateway port
+  stays the routing point of the lane. A Census group is built only if its vessel weight is between 0.5 and 2 times the
+  tonnage of the group's main lanes; the groups of crude oil and coal come from their own sources, and no group by
+  terminal is published. The line "Districts" names the basis of its shares in its own text (in barrels for crude oil,
+  of the vessel shipping weight for the Census groups, of the tonnes for coal). The registry text of the Census file
+  says that the site prints totals by product, country and customs district. On the lane pages that show the block, the
+  sentence that said that no source splits the trade between ports gives way to one that says that the split is a
+  statistic of the whole country's exports, not of the lane's cargo; the lanes that have no block (LNG among them) keep
+  the earlier sentence.
+- **Energy: coal by type, pair, port and rank.** New folded blocks on the two coal pages, three on both and a fourth on
+  the Thermal coal page (`data/commodities/coal/blocks.json`, written inside the run of `build_commodities.py` by
+  `pipeline/commodities/coal_blocks.py`): exports by type for 14 exporters (EIA, 2025), pairs in 3 groups, one for each
+  source and never added (the table of Australia's Department of Industry, Science and Resources, the United States as
+  declared, Queensland producers' sales; 2024), exports by port, and, on the Thermal coal page, production by rank for
+  10 countries (EIA, 2025), with a line under it that names the two quoted grades (the Pink Sheet's Newcastle and
+  Richards Bay coals, 2026). The Australian figures come from table 41 of the Department's workbook, downloaded by hand
+  and read into `pipeline/cache/aus_req_coal.json` by `pipeline/trade/aus_req_coal.py`. The destinations of the United
+  States and Queensland groups keep a floor of 0.5 Mt. The validator refuses a total across the groups. The coal blocks
+  offer no CSV file.
+- **Energy: notes of the Crude oil page.** The Malaysia note quotes the cause that the EIA states (Today in Energy); the
+  Iran note cites the EIA's estimates of its exports beside the customs figures and keeps them out of every flow, lane
+  and table; the importers table notes the imports of a country above 3 times its oil demand and above 10 Mt (Panama
+  only, in 2024; the two thresholds are Atlas assumptions, `IMPORT_DEMAND_RATIO` and `IMPORT_DEMAND_MIN_MT` in
+  `build_commodities.py`); the United States exports row gives the share by customs district. The CSV file of the
+  exporters table no longer carries the Iran warning, so that the EIA's estimates of Iran's exports are in no cell of
+  the file: a short warning, which names no country and sends to the notes of the commodity page, stands in the note of
+  its total row (`csvCaveat` in `web/src/lib/rankedCsv.ts`). The same notes changed where the atlas repeats them: on the
+  country pages of Iran, Malaysia, Panama and the United States, on the lane pages that carry the Malaysia warning and
+  in the Route finder, which prints the Iran and the Malaysia warnings.
+- **Metals: the study groups' totals.** The copper page shows three figures of the ICSG's press release of 23 November
+  2026, marked preliminary; the lead and zinc pages show two figures each of the ILZSG's forecast of 19 October 2026,
+  marked forecast, and the ratio of refined to mine lead supply (3.1) computed from them. The block is folded and
+  disappears when its release is older than 75 days (copper) or 200 days (lead and zinc). The figures are kept in
+  `pipeline/commodities/cited_totals.json` (the number as printed, found once in the quoted sentence), read by
+  `pipeline/commodities/cited.py` and written to `data/reference/metals.json`. They rest on the groups' sentence that
+  allows reasonable extracts to be quoted for comment; no file is offered and the bulletins that the groups sell are not
+  used.
+- **Metals: the USGS tables that no page showed.** Primary aluminium smelter capacity at year-end (12 countries, 2025,
+  USGS estimates for the later year), ferrosilicon production (13 countries, 2025; the USGS world total excludes the
+  United States and the note says so) and the molybdenum and natural graphite blocks of the United States. The apparent
+  consumption of alumina by country (12 countries in 2024, with their shares of the world; the table's source line
+  prints that world as 140 Mt and its note gives the USGS's figure, 142 Mt of alumina) is an estimate of the atlas built
+  as copper's is: USGS alumina output plus imports minus exports; "Consumption" is a choice of "Colour countries by" on
+  the bauxite and alumina page. The file's "NA" is no longer read as a blank: the notes of six pages (rare earths, tin,
+  silver, zinc, lead and manganese) name the countries marked NA, in words that differ from those of a withheld figure
+  ("W"), which the note of the ferro-alloys page now names. A statistic of the capacity and ferrosilicon tables that the
+  USGS renames is a warning, not a stop, of the monthly rebuild (`USGS_EXTRA` in `pipeline/commodities/metals.py`),
+  while a renamed statistic of the alumina estimate, or of the platinum or palladium mine production that the production
+  table of the platinum-group page adds up, stops it; and the guard of the update refuses the whole update when a page
+  loses a block of the coverage floor (ferro-alloys production, bauxite consumption).
+- **Metals: platinum-group production and aluminium output against capacity.** Two tables of mine production in 2025,
+  platinum and palladium (USGS, converted from kg), whose world lines are the sums of the USGS's lines (168.7 t and
+  194.1 t; their notes give the USGS's rounded world totals, 170 t and 190 t), and a second year in the table of the
+  metals together, with the line of the producers that the USGS does not name. The aluminium page has a folded block
+  "Output against capacity": the USGS output divided by the USGS year-end capacity of the same year, for the 12
+  countries that both tables list, with a world line of 93%. It is arithmetic of two USGS figures, not an estimate, and
+  a ratio can exceed 100%.
+- **Agriculture: the pace of the season on four pages.** The pages of wheat, corn, soybeans and sorghum have a folded
+  block "US export inspections" (`web/src/components/PaceBlock.tsx`, `web/src/lib/pace.ts`): the cumulative weekly
+  inspections of the marketing year against the year before, the average of up to five complete earlier years (three are
+  needed, the atlas's own choice) and the USDA's forecast or estimate of the year's exports, and a strip of the share of
+  each calendar month. The data are the four pace files of `data/commodities/pace/`, written from three caches
+  (`pipeline/cache/fgis_weekly.csv`, `fgis_monthly.csv` and `fgis_meta.json`): the atlas keeps the sums of the weight by
+  grain, week and month, never a destination or a port, and offers no download; the only rows of the files in the
+  repository are the 112 of a test fixture (`pipeline/tests/fixtures/fgis_sample.csv`: 11 columns of each row, cut from
+  the files of 2025 and 2026, with no destination and no port), which `NOTICE.md` names. The weeks run to the one that
+  ended on 3 December 2026 (read on 8 December 2026). They are inspections, not sales and not customs exports. The
+  coverage matrix has 12 blocks: the new one, "Pace", applies to the softs and agriculture family only, and its cell
+  reads "Missing" on the pages of that family that have no pace file.
+- **Agriculture: one new step of the weekly prices job.** `pipeline/season/fetch_season.py` reads the listing page of
+  the Federal Grain Inspection Service on the two weekly runs of the job, and a year's file only when its "last updated"
+  text changed. The step is no new workflow, no new job and no new `cron` line; it has a limit of 10 minutes of its own
+  and can fail without failing the job, whose limit rises from 55 to 65 minutes. The Monday check watches the source by
+  the rule of the daily data once the first run has recorded it (until then the check says nothing of it): it is late
+  when its latest day is more than 21 days old. A refusal keeps the caches and the pace files and is a failure of the
+  source `usda-fgis` only; the guard refuses a pace file whose weeks got shorter, whose last Thursday went back or whose
+  marketing year is gone. The Data freshness tab tracks the source and has a family "Season and climate" for it, but
+  both appear only when the site is next published after the first run of the step on the published code has written the
+  entry of `usda-fgis` in `data/_status` (a run that changes nothing but the status files pushes them without publishing
+  the site again); until then the tab shows no row for it and the block of each page gives the week of its last figure.
+  The Data freshness tab of the About window and `DATA_SOURCES.md` name the weekly inspections among what the job reads.
+  The first run on GitHub (what the runners are served, and how long the yearly files take) is confirmed only by a real
+  run.
+- **The update jobs, the Guide and the documents: corrections made on 20 December 2026.** (1) The before-and-after guard
+  (`web/scripts/guard-data.mjs`) counts the entries of a list that sits inside the rows of a file as one sum over those
+  rows, so that a row that leaves takes its whole history out of the sum. In `data/countries/profiles/ETH.json` the
+  exports went from 11 rows to 10, under a tenth, and the histories inside them from 130 entries to 108, more than a
+  tenth: the guard refused, and the job discarded the whole update. The row that left is Ethiopia's corn exports of
+  2026/27: the December edition of the USDA's file sets them to zero, a row of zero is not listed, and the row held a
+  history of 22 entries. In the country profiles the guard now judges such lists once over the folder
+  (`compareProfileFolder`) and the lists of rows file by file as before; the other files keep the rule per file and per
+  list. (2) The digest (`pipeline/common/changes.py`) dated a source's new data with a function that reads a day or a
+  month; `usda-psd` and `usgs-mcs` record a year alone. `data_to_words` now writes the sentence for any value ("the 2026
+  edition" for a source kept by edition, "new release" for another year alone), and the About window uses the same words
+  (`dataToWords` in `web/src/lib/status.ts`). (3) The lateness of a monthly series that the weekly job reads: late from
+  00:00 UTC of the 25th of the second month after its latest month, which is the 15th plus `WEEKLY_READ_DAYS` (7 days)
+  plus `READ_MARGIN_DAYS` (3 days), in `pipeline/common/staleness.py` and its mirror `web/src/lib/status.ts`; the two
+  customs sources keep their rule (late from the 18th), and the Price board, the price drawer and the line under the
+  charts keep their own mark (`isLate` in `web/src/lib/prices.ts`: late from the 15th of the second month, which says
+  that the atlas holds no newer value yet). (4) The Guide (`web/src/lib/guide.ts`) lists mb/d, bcf/d and the word
+  "alumina" after a unit (its second list of units is headed "Symbols and words" for it), and its expression that splits
+  a unit is made from the list of the base units, so that the two cannot drift apart. (5) The note of the alumina
+  consumption table agrees with its count ("1 is left out", `left_out_words` in `pipeline/commodities/metals.py`). (6)
+  The reader of the EIA's international file (`src_eia` in `pipeline/annual/update_annual.py`) names the families of
+  series that a refused file lacks before it gives the count of series. (7) The checks that follow a data update include
+  the whole unit suite, and two of its tests held figures of one edition of the USDA's file, which the USDA revises
+  every month. One recomputed, from the tables of the day, the sentence of `METHODOLOGY.md` (bullet "Currencies") that
+  gives the counts behind the choice of the six currencies: how many of the 102 import and export tables of the 51
+  commodity files each country is among the three largest of. The other typed three shares of the wheat import tables.
+  The sentence now says that the tables were counted as they stood on 1 December 2026 and that the count is not made
+  again with them; the three largest of each table on that day are kept in
+  `pipeline/tests/fixtures/commodity_top3_2026_12_01.json`, written from the commit that brought the sentence
+  (`9df5e0d`) by the command that the file records, and the tests hold the sentence to that record
+  (`pipeline/tests/test_ecb_sources.py`). The test of the wheat imports now compares the page's table with the history
+  file: the same marketing year and the same world total, every row equal to the history's value for that year, no
+  country left out and the largest first (`pipeline/tests/test_history.py`). A search for the same fault found the
+  coffee production typed in `test_agri_pages.py`, the list of the USDA's tables that the out-of-line rule flags, typed
+  in `test_history.py`, and figures and marketing years of the USDA typed in `test_agriculture_balance.py` and
+  `test_clean.py`, whose tests of that file run only where the downloaded file is present; each now reads the files or
+  states a rule. `docs/UPDATING.md` gives the rule: a test must not hold a value that a scheduled update moves. (8)
+  `NOTICE.md` and `METHODOLOGY.md` said that no row of the grain inspection files is kept and that the files stay
+  outside the repository. That is true of the caches and of the pages, not of the tests: two fixtures hold a part of the
+  listing page (`pipeline/tests/fixtures/fgis_listing.html`) and 112 rows of the files of 2025 and 2026, cut to eleven
+  columns, with no destination and no port (`pipeline/tests/fixtures/fgis_sample.csv`). `NOTICE.md` now names both and
+  `METHODOLOGY.md` names the rows, and a test holds the sentence of `NOTICE.md` to the fixture
+  (`pipeline/tests/test_season_sources.py`). A second reading, the same day, found the same in older sentences:
+  `NOTICE.md` said of several sources that the atlas copies no text of their pages, and of the European Central Bank's
+  file that the repository keeps no copy of it, while the files that the tests read (`pipeline/tests/fixtures/`) keep
+  short passages of the cited pages, word for word, and cuts of a few publishers' files, pages and answers. `NOTICE.md`
+  now has one entry, in its list of the data files kept in the repository, that says what the folder holds by kind
+  (quotations, cuts of publishers' files, rows made up for the tests, the atlas's own records), that no page shows these
+  files and that each keeps its publisher's terms; the sentences of `NOTICE.md` and of `METHODOLOGY.md` that said
+  otherwise (on the Wikipedia passages, the European Central Bank's file, the unit definitions, the World Port Index,
+  the Census Bureau's records, the press reports, the Panama Canal Authority's pages and the two sources that are only
+  linked) say what the tests keep, and so does the field on access of two entries of the registry of sources
+  (`usda-fgis`, `census-trade-monthly`). A new test holds the entry to the folder: every file is named, no name is
+  without a file, and no file of the folder stands under `data/` or `web/public`
+  (`pipeline/tests/test_fixtures_notice.py`). Independent readers of this record found both on 20 December 2026, and
+  three more read the second correction before it was committed. What these three found is in it: the entry also says
+  that four records hold the atlas's own route definitions in place of passages of a guide of the Baltic Exchange that
+  was not saved, that the Wikipedia passages are kept with their spacing normalised and their footnote marks left out,
+  and that seven of them also stand in two test scripts, which the test counts; the row of the press reports says what
+  is shown of an article's own words (a title where it is the name of a source, and a run of six words and one of eight
+  in two restated facts on the first Simandou cargo); the row of Wilhelmsen says that two statements of the vessel pages
+  follow its page's wording closely, which is a known limit below; the registry says that the title of the Panama Canal
+  Authority's release of 14 June 2021 is the name of its entry (`pca-vessel-requirements`), and that the concordance
+  file kept with the Census records of the tests is a cut (`census-trade-monthly`). The registry's other sentence that
+  the atlas copies no text of pages of the Authority (`pca-stats`) is unchanged: it is said of the atlas's own texts,
+  which a test holds to that rule, and the new entry of `NOTICE.md` says so. Of what a page of the site shows, two
+  sentences change with these two commits, both in the list of sources of the About window: the licence texts of
+  `pca-vessel-requirements` and of `census-trade-monthly`. The field on access is served in `data/sources.json` and
+  shown on no page.
+
+### Checks
+
+The whole web suite was run on the last commit of code (`9859990`): 1,438 tests, 1,437 pass and 1 skipped, none fails;
+the size check gives 729 kB for the other scripts (budget 800).
+
+On 9 December 2026 two independent readers who had built none of this release read the joined tree as it stood that day
+(`1d0e1d3`): before the corrections that followed their reading, before the data updates of 10 to 17 December 2026 were
+merged into it and before the corrections of 20 December 2026, none of which they read. One looked for what the joining
+of the parts may have broken: the 5 merge commits against both of their sides (no added line lost), the registry of 79
+entries against its mirror files (no difference), and every tracked file derived from the port layer or from the
+registry, rebuilt by its builder on a scratch copy and compared byte for byte (the country profiles, the coverage file
+and its floor, the World Port Index files, the port-split file, the price index, the routes: none stale). The other
+looked at what a visitor sees, in a browser at three sizes (1440x900, 820x1180 and 390x844): about 60 views and the tabs
+of the About window, with no console error, no failed request and no page or block overflowing; the CSV downloads of the
+new tables were opened and read, search found the three new port pages that were tried (Trieste, Huangpu and Ras Laffan,
+at two of the three sizes), and three older pages (Copper, the port of Rotterdam and the world view) were opened again
+at the three sizes to see that nothing broke.
+
+A third reader looked for what the two had left out and compared the printed figures of 6 blocks with the publishers'
+saved files: the weekly inspections (every week of the four pace files re-summed from the 6 yearly files of the USDA, 24
+marketing years, no mismatch), the 31 quarterly entries of the EIA's passage tables, coal by type and by rank for 8
+countries and the world against the EIA's file (equal to within 0.001 Mt), the platinum and palladium rows and the 12
+aluminium capacities against the USGS file, and the figures of the Panama Canal notices against the saved pages. The
+yearly sums by ship type of the passage files were compared with the yearly totals of the same files, not with a
+publisher's file: they agree to the rounding. No printed figure was found wrong. The readers found no blocking and no
+serious point, and 4 small ones: 3 are corrected in this release (a sentence of METHODOLOGY.md on the section numbers
+that are not in use; the paragraphs of METHODOLOGY.md that described LNG by terminal as if the pages showed it; the
+basis of the shares on the "Districts" line of the country page of the United States), and the fourth is the missing row
+of the Data freshness tab, under Known limits. Not compared with a saved publisher file by this reading: ferrosilicon,
+the alumina consumption table, the totals of the study groups for copper, zinc and lead, the crude oil rows for Iran,
+Malaysia and Panama, the Australian coal pairs and ports, the district shares (those of crude oil were checked only
+against the total of the atlas's own cache of the Bureau's quantities, 1,497 million barrels), the positions and codes
+of the 83 new ports, and the texts of the Suez Canal notices. Nor did these readers judge the drawing of the world map
+with its 273 ports (density, overlap, names): the world view was opened only as one of the three older pages. The code
+of the weekly step of the grain inspections was read by them and not run. Nor did they run the tests that this release
+adds or changes (one test file of the data checks was started and not seen to its end) or try whether those tests can
+fail: the whole suites are run apart from this reading, the web suite above and the unit suite after this record. The
+corrections that followed (those of 9 December 2026 and the two sets of 20 December 2026) were each read against the
+files, and their tests run and tried, by two or more readers who had not written them, before they were committed.
+
+The discarded update was rebuilt offline, in clones of this tree, from the files that the job of 16 December 2026 had
+saved (its artifact `raw-annual`). Before the correction the guard refuses the rebuilt files with two lines:
+"countries/profiles/ETH.json: $.exports[].hv lost 22 of its 130 rows, more than a tenth", which is the line that the job
+of 16 December 2026 wrote in the status file and in its issue (the job's log does not show the guard's output when the
+guard refuses), and the same for `$.exports[].hr`; after it the guard accepts them (165 files change). The same rebuild
+from the files of November changes no file. The checks that GitHub runs after a data update (the type check, the web
+suite, the validator of the data, the unit suite in a clone without the downloaded files, the build) were then run on
+the rebuilt December files: the unit suite failed on the two tests of part (7) above, and with their correction every
+step passes. To look for other tests of that kind, the same was done on synthetic revisions of the USDA's file, which
+are test inputs and are never committed: every non-zero figure of the marketing years from 2024/25 on, then of every
+marketing year, multiplied by a factor between 0.93 and 1.07, and a third file with factors between 0.80 and 1.20,
+rebuilt with the file itself in place so that the tests that need it run. Before the correction the first two failed the
+two tests and the test of the coffee production, and nothing else; the third, made once those were corrected, failed
+three more, among the tests that need the file. With the correction every step passes on the second of them, and the
+tests that were changed pass on all three. The rebuilds and runs before the correction were made on the tree as it stood
+before it (the commit `cd3d34f`), those with the correction on the tree of the commit `8a6cda8`, and those on the third
+synthetic file in the working copy of the correction, before it was committed. The two commits that follow `8a6cda8` are
+part (8) above: they change documents, test files and, in the registry of sources, texts of four entries (the field on
+access of two, the licence of two), on which no figure of a data update depends; the tests that read these documents and
+the web suite were run on the last of them, and the whole unit suite comes after this record, as said below.
+
+The whole unit suite, the rehearsal of GitHub's checks on a fresh clone and the checks of the published site come after
+this record was written: their results are written in the record of the publication, which is added to this section once
+they have ended.
 
 ## Eighteenth release (8 December 2026): what changed
 
@@ -4430,7 +4753,8 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
 
 - **Freight (the core)**
   - 20 vessel classes (dry bulk, tankers, gas carriers, and one container class for the bagged and
-    boxed cargoes), 14 with a standard vessel, each with the world fleet of its ship type.
+    boxed cargoes), 14 with a standard vessel, 16 with the world fleet of their ship type (the chemical tanker and
+    the three gas carrier classes have none).
   - 301 routes: 90 Baltic benchmarks (85 active, 5 ended) with their definition, 43 heavy
     non-benchmark routes written by hand and 168 Atlas corridors generated from customs pairs. 255 have
     a corridor share of seaborne trade and 261 a 2005 to 2024 volume history; the others say why.
@@ -4439,10 +4763,11 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     port, 108 mixed, 7,316 overland). Two ports up a river (Rouen, Bremen) carry a river leg.
   - Metallurgical coal by pair of countries from the exporters' own statistics (Queensland and the United
     States, 63 flows of 2024), beside the customs flows of all coal.
-  - The latest months of trade as the reporting countries declare them: 53 group files, 355 reporters and 1,549 series on 3 December 2026
-    (Eurostat Comext 314 reporters and 1,018 series, the US Census Bureau 36 and 470, UN Comtrade 5 and 61), the latest month being
-    September 2026 (August 2026 for India), a block on the lane pages and a folded table on the commodity pages, beside the yearly
-    flows and never added to them, with the comparison with the yearly figure of the pair where it lies outside the usual range.
+  - The latest months of trade as the reporting countries declare them: 53 group files, 355 reporters and 1,557 series on 8 December
+    2026 (Eurostat Comext 314 reporters and 1,018 series, the US Census Bureau 36 and 478, UN Comtrade 5 and 61), the latest month
+    being September 2026 (October 2026 for the United States, August 2026 for India), a block on the lane pages and a folded table
+    on the commodity pages, beside the yearly flows and never added to them, with the comparison with the yearly figure of the pair
+    where it lies outside the usual range.
   - A route finder for every recorded pair, and a voyage calculator on the 259 routes that are laden voyages
     (freight that covers a typed hire, time-charter equivalent of a typed freight; no rate is printed).
   - 30 chokepoint pages: the 28 passages counted by IMF PortWatch (weekly series since 2019,
@@ -4453,9 +4778,15 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     commodities, countries and assets, and three alert banners whose severity and lists follow the
     data.
   - 31 shipping companies by segment.
+  - The shares of the largest customs districts of export on the lane pages of the United States' exports, for 12
+    customs groups (a statistic of the country's exports, not of the lane's cargo); official notices on the Panama
+    Canal and Suez Canal pages; the EIA's quarterly flows through eight passages.
 - **51 commodities**: production and reserves (USGS, EIA), agriculture (USDA PSD, FAOSTAT), trade
   and flows (CEPII BACI 2024, and the latest months as declared), every country in every table, series by country and year, monthly
   energy series, crop balances, metals consumption estimates, 435 company entries (120 with a dated figure).
+  On their pages since the nineteenth release: coal by type, by pair and by port on the two coal pages and production
+  by rank on the Thermal coal page, the pace of the weekly US export inspections of wheat, corn, soybeans and sorghum,
+  the study groups' seven world figures of copper, lead and zinc, and output against capacity for aluminium.
   Energy (7): Crude oil, Refined products, LNG, Natural gas, LPG, Thermal coal, Uranium.
   Metals and minerals (23): Iron ore, Metallurgical coal, Steel, Ferrous scrap, Pig iron & DRI, Copper,
   Aluminium, Bauxite & alumina, Nickel, Zinc, Lead, Tin, Lithium, Cobalt, Rare earths, Manganese, Chromium,
@@ -4463,11 +4794,14 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
   Agriculture and fertilisers (21): Wheat, Corn, Barley, Sorghum, Soybeans, Soybean meal, Soybean oil, Rice,
   Pulses, Sugar, Coffee, Cocoa, Cotton, Palm oil, Sunflower, Rapeseed & canola, Potash, Phosphate, Urea &
   nitrogen, Sulphur, NPK fertilisers.
-- **657 infrastructure assets**: 190 ports, 175 mines, 108 LNG terminals, 68 refineries, 44 smelters,
-  39 fields, 31 pipelines, 2 storage hubs. 138 ports carry the facts of their World Port Index entry (depths,
-  maximum vessel, harbour, tide, pilotage) beside the limits of the page they cite, and 163 ports their weekly
-  traffic as IMF PortWatch counts it (port calls and estimated tonnes by ship type since 2019, read each week).
-- **Country pages** for 239 countries and territories and for the European Union (227 with figures).
+- **740 infrastructure assets**: 273 ports, 175 mines, 108 LNG terminals, 68 refineries, 44 smelters, 39 fields, 31
+  pipelines, 2 storage hubs. 210 ports carry the facts of their World Port Index entry (depths, maximum vessel,
+  harbour, tide, pilotage) beside the limits of the page they cite, and 163 ports their weekly traffic as IMF
+  PortWatch counts it (port calls and estimated tonnes by ship type since 2019, read each week). The 83 ports added
+  for the lanes have a page, a position and commodities, 72 of them the facts of their World Port Index entry, and no
+  figure of output or capacity, no status and no weekly series.
+- **Country pages** for 239 countries and territories and for the European Union (of these 240 pages, 227 with
+  data, 226 of them with a figure).
 - **Prices**: 164 series, 116 of them listed (World Bank monthly since 1960, annual averages and annual
   real prices, World Bank price indices, EIA daily (twelve series), the IMF's monthly uranium, cobalt,
   palladium and molybdenum, USGS annual (among them an index of steel mill products), the EIA's annual
@@ -4477,15 +4811,21 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
 - **Search** over every kind of page, companies included, with trade names and abbreviations; CSV
   downloads with source and licence on each row, copy link and copy citation.
 - **History**: a 2005 to 2024 timeline of flows, with events to 2026.
-- **73 registered third-party sources**: every figure shown comes from one that is free to read, and two of
-  them (the Shanghai Shipping Exchange, the USDA Agricultural Marketing Service) are only linked, with no value
-  shown; plus the atlas's own entry for its estimates and conversions. The three of the latest months of trade (Eurostat
-  Comext, the US Census Bureau's monthly files and UN Comtrade's monthly imports of India) keep "terms to be confirmed" and no download.
+- **78 registered third-party sources**: every figure shown comes from one that is free to read, and two of
+  them (the Shanghai Shipping Exchange, the Grain Transportation Report datasets of the USDA Agricultural Marketing
+  Service) are only linked, with no value shown; plus the atlas's own entry for its estimates and conversions. The
+  three of the latest months of trade (Eurostat Comext, the US Census Bureau's monthly files and UN Comtrade's monthly
+  imports of India) keep "terms to be confirmed" and no download.
   The two lists of proved reserves of oil and gas (Wikipedia's lists, read since the eighteenth release) carry the
-  same mark and have no download.
+  same mark and have no download. So do the weekly grain export inspections of the USDA, and the pages of the Panama
+  Canal Authority and the Suez Canal Authority that the passage pages cite; of these, the two entries of the pages
+  that the atlas links and describes in its own words (Panama's lake and tolls pages, Suez's circulars and statistics
+  pages) show no value of those pages either: counted with the two named above, four entries are linked with no value
+  shown. The study groups' press releases (ICSG, ILZSG) are shown as reasonable extracts, each marked preliminary or
+  forecast, and offer no download.
 - **A release number and release notes** in the About window, a "Report an error" button on every page, and a
-  "Quality" tab that shows which blocks each commodity page holds (367 of the 448 that apply).
-- **The map**: names of 239 countries, of 68 oceans, seas, bays and gulfs and, from zoom 4.2, of the 626 point
+  "Quality" tab that shows which blocks each commodity page holds (377 of the 469 that apply).
+- **The map**: names of 239 countries, of 68 oceans, seas, bays and gulfs and, from zoom 4.2, of the 709 point
   assets; a "Reset view" button; a scale bar in nautical miles from zoom 4; particles on every copy of the
   world in view; three layouts (phone, tablet from 761 to 1,024 px wide, desktop); a notice on the boundaries
   the map draws.
@@ -4598,6 +4938,29 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
   - **The repository secret for the weekly reading of gas storage.** The owner created the repository secret `GIE_API_KEY`, for a
     weekly reading of gas storage that no release has built yet: no step of the update jobs reads it. The list of secrets cannot
     be read from here, so this is his word.
+  - **The study groups' disclaimer pages.** The site of the copper study group refused the atlas's request for its robots file on
+    8 December 2026 (HTTP 403, twice), and nothing was read from it by another route. The owner then saved, in his own browser,
+    the disclaimer pages of the copper group and of the lead and zinc group, and handed them over as files. Neither page holds a
+    sentence on reuse: each disclaims warranty and liability. They restrict nothing that the groups' copyright pages allow
+    (reasonable extracts for the purpose of comment, the group acknowledged as the source), and the figures of the study groups
+    that this release shows stand on that permission. These are readings that he made possible, not a decision on what the atlas
+    may publish: see the choice on the study groups' figures.
+- 9 December 2026:
+  - **What this release holds.** The owner said how far the work should go. His words, translated: "you can finish freight,
+    agriculture, the nineteenth release and the final tidying that was missing; in short, carry on where you were, just enough to
+    put the nineteenth release online; for the rest we will take everything up again later". It was read as follows. The release
+    holds the work of the freight and agriculture lines that he names and the work of the metals and energy lines that was
+    already finished, all of it joined, with the corrections that the reading of the joined tree asked for; no further piece of
+    those lines is begun for it. The tidying that he names is of working notes kept outside the repository. The rest waits for
+    his word. He did not name the small points that the reading of the eighteenth release left: leaving them for later is a
+    choice made without him (see the choices of this release).
+- 20 December 2026:
+  - **The work is taken up again.** The work on the atlas had stopped on 9 December 2026. On 20 December 2026 the owner wrote,
+    translated: "you can pick up where you were and continue", and, a few minutes later, asked that nothing that had happened
+    between the two days be forgotten. It was read as follows. This release comes first, with what those days ask of it: the data
+    updates of 10 to 17 December are joined to it, the three faults that they showed are corrected, and the EIA's changed file is
+    recorded under Known limits. Then the work that waited for his word since 9 December goes on. The owner may read his words
+    otherwise.
 
 ## Choices made without the owner, to confirm
 
@@ -4726,7 +5089,7 @@ These were needed to finish the work; each is reversible.
      source, with its address.
    - A port of a route that is not an asset links to the largest lane through it of a cargo the route carries,
      or stays plain text.
-   - Ports are drawn at every zoom like every other asset: with 190 of them the world view is crowded,
+   - Ports are drawn at every zoom like every other asset: with 273 of them the world view is crowded,
      especially on a phone. Nothing was hidden or shrunk.
    - Companies: a figure covers one commodity only (a volume that covers several is in the text); a share in
      `parent` is the one the cited page states; a former owner is not matched to an asset. Sanction marks come
@@ -5597,7 +5960,7 @@ These were needed to finish the work; each is reversible.
      dollars. It answers open question 27 by a page read, for the monthly series. This is the choice that two texts call
      "listed in PROGRESS.md": `METHODOLOGY.md` (the lead of the Bureau's bullet) and `NOTICE.md` (the bullet on the
      imports) say "This reading is a choice made without the owner, listed in PROGRESS.md." A "no" stops the Census layer:
-     the 36 Census reporters, the cache and the 470 series are removed (the work that read the exports and the imports
+     the 36 Census reporters, the cache and the 478 series are removed (the work that read the exports and the imports
      is undone); the Eurostat and UN Comtrade readings do not depend on it.
    - **A fixture of 156 records of the Bureau's own file stays in the tests.** Two ten-digit codes cut from the file of
      September 2026, with the Bureau's layout, concordance and country files, are kept for tests only, although the terms for
@@ -6045,6 +6408,110 @@ These were needed to finish the work; each is reversible.
      fit, and the other budgets do not change. A "no" lowers it again and cuts what does not fit (one line of
      `web/scripts/check-size.mjs`).
 
+24. Nineteenth release, each reversible:
+   - **Ports that the lanes name get a page from 10 Mt of pair-end tonnage.** The threshold (`THRESHOLD_KT` in
+     `pipeline/infrastructure/lane_ports.py`), the pairing with a PortWatch port within 15 km by UN/LOCODE or by name,
+     the table of decisions made by hand (pairs, aliases and holds, each with a sentence) and the choice that a new port
+     gets no PortWatch id, so no series, are the atlas's. A "no" to the threshold or to a pairing is one constant or one
+     entry of `lane_ports_review.json`; as `lane_ports.py --apply` only adds ports, a port already added is then taken
+     out of `data/infrastructure/ports.geojson` by hand, and the builders that read the port layer are run again.
+   - **The Census shares of the United States are shown beside the gateway port, as estimates of the atlas.** A customs
+     district is not a port and is never linked to a port asset; a group is built only if the Bureau's vessel weight is
+     between 0.5 and 2 times the tonnage of the group's main lanes (the ten groups were between 0.80 and 1.28); only the
+     vessel shipping weight is summed, never the containerised weight or the air weight; crude oil is for all
+     destinations because the atlas's cache of that quantity is summed by district and keeps no destination; the shares
+     are rounded to whole percent each, so that the printed parts can differ from 100 by one or two units; the line of
+     the country page names the five largest districts and has no "Other"; no CSV and no download is offered and no
+     value in dollars is published, but the file that the pages read (`data/freight/port-split/usa-load.json`) is served
+     with the site and holds the atlas's sums in thousand units (at most six districts and the rest, for all
+     destinations and for each destination of a lane). The line "Districts" on the country page can be cut first, with
+     the block of the lane page staying. The Bureau's terms are the owner's open question 27 and the default followed
+     offers no CSV.
+   - **The Panama Canal and Suez Canal blocks state facts in the atlas's words.** The Panama Canal Authority's terms
+     restrict commercial copying, so no text, no lake level and no toll value is printed, and every registry text ends
+     "terms to be confirmed". A "no" is a longer block, once the terms are read.
+   - **The EIA's quarterly rows show the latest quarter and the same quarter of the year before.** The four passages
+     whose oil rows were shown first keep their own quarters; the Cape's LNG row is the table's own row "around the
+     Cape", read under its own label; the Bab el-Mandeb has no LNG row. A "no" is one more quarter for each, in
+     `pipeline/freight/chokepoints.json`.
+   - **Coal: three groups, a floor and a tolerance.** The pairs of the three sources are never added and no total is
+     stored; the Australian group is compared with the customs record of all coal for the same pair and a market counts
+     as agreeing within 2% (`PAIR_TOLERANCE`, the atlas's own); the thermal coal of an exporter is the EIA's all coal
+     minus its metallurgical coal, clamped at zero; the destinations of the United States and Queensland groups keep the
+     floor of 0.5 Mt of a lane; Hay Point and Dalrymple Bay are two rows of the Queensland port table, as the source
+     names them, and one port on the map; the port table of the coal pages shows no Newcastle figure, only a sentence
+     and a link to the port's reports (the page of the port keeps its own figure). A "no" is one constant each.
+   - **The notes of the Crude oil page.** The Malaysia caveat quotes the cause that the EIA states rather than a
+     hypothesis of the atlas; the Iran estimates of the EIA stay out of every flow, lane and table because no page read
+     allows a table or a file (the registry entry `eia-cab` reserves that use); the note on Panama's imports rests on
+     two thresholds of the atlas. A "no" is one note each.
+   - **The study groups' figures are 7 of the press releases that the groups publish free, as reasonable extracts.** The
+     owner's general answer of 4 December 2026 (the option that adds information, and nothing sent to anyone) is the
+     basis. Each figure has its period, its release date and its mark (preliminary or forecast), and more rows of a
+     release are not part of the block (question 51 (b)). The bulletins that the groups sell are not used. A "no"
+     removes the block or some of its figures (`cited_totals.json`).
+   - **The USGS tables that no page showed, and the alumina estimate.** The tables follow the year of the USGS file. The
+     alumina consumption is an estimate of the atlas (USGS output plus imports minus exports of alumina, in tonnes of
+     alumina) built as copper's is; iron ore, chromite, graphite and bauxite itself were tried and not built
+     (differences of large numbers on different bases), and pig iron was left out because its trade is under 1% of its
+     production. The static page of the ferro-alloys prints the producers table without its note that the world total
+     leaves out the United States. The sum of the lines of the capacity table (79,740 kt) is shown, with the published
+     total (79,700 kt) in the source line. A "no" is one table or one estimate fewer.
+   - **The aluminium fold divides two USGS figures and makes no estimate.** Output against capacity is shown for the 12
+     countries that both tables list, with a world line of 93%; a ratio can exceed 100%. A "no" removes the fold.
+   - **The pace of the season rests on the atlas's own reading of the AMS privacy sentence.** The sentence "Information
+     presented on the AMS web site is considered public information and may be distributed or copied" names the AMS web
+     site; the atlas reads it as covering the Federal Grain Inspection Service's files on a host of the AMS domain, and
+     no page read confirms that. The listing page states no terms and the host has no robots file. The atlas keeps sums
+     only on its pages and in its data files (its tests keep 112 rows of the files, cut to 11 columns, with no
+     destination and no port), offers no download and ends the registry text with "terms to be confirmed". A "no"
+     removes the four blocks and the weekly step (question 51 (a)).
+   - **The average needs three complete years and uses at most five** (`MIN_AVERAGE_YEARS` and `AVERAGE_YEARS` in
+     `web/src/lib/pace.ts`); the chart has no summary paragraph, a hidden table with the week number replaces it. A "no"
+     is one constant each.
+   - **The small points that the reading of the eighteenth release left are not corrected in this release.** There are
+     19 of them, all small: on the LNG capacity tables (a sum that is only a floor says "at least" in a note that only a
+     mouse-over shows; three countries with a terminal being built have no row; the construction tables count units that
+     their source marks as not yet sanctioned; on a country page the line of the units being built comes before the line
+     of the units in service; the lines of Qatar and Russia do not name the damaged or suspended plants), on the Refined
+     products table (its sentence and its CSV button count the series differently; Germany's jet fuel and kerosene
+     figure is jet fuel alone; a note lists naphtha among the clean products and then says that the column leaves it
+     out), on other pages (several rows of the same name in a Concentration block; the tall tile "World reserves"; two
+     rows of the Sources tab without a data year; the registry text on how the IMF's price answers were read) and in the
+     checks (tests that hold too little or that depend on the layout or the bytes of a file, a data check that accepts
+     an emptied table, a browser check that opens neither gas page, no reminder of the yearly reading of the two
+     reserves lists). A few of them were already written under Known limits (among them the "at least" note and
+     Germany's figure); the others are recorded here. The owner's word of 9 December 2026 (see the decisions) was read
+     as leaving everything but the release for later. A "no" is a later release for them.
+   - **The guard judges the histories inside the rows of the country profiles over the whole folder.** One row that
+     leaves a country profile takes its history with it, and in a short list that is more than a tenth of the histories
+     of the file: the rule per file refused a right update on 16 December 2026 and would have refused others. Over the
+     folder a tenth is a loss that no revision of a source makes, and a builder that drops the histories is still
+     caught. The lists of rows keep the rule per file, and so do all the other files. A "no" is `PROFILE_DIR` and
+     `compareProfileFolder` in `web/scripts/guard-data.mjs`.
+   - **A monthly series that the weekly job reads is late from the 25th of the second month after its latest month, not
+     the 15th.** The publishers post the month by the 15th; the atlas reads once a week, so ten days are added: seven
+     for the next weekly reading (`WEEKLY_READ_DAYS`) and three for a scheduled run that starts late
+     (`READ_MARGIN_DAYS`). The cost is that a series that really stopped is called late ten days later, and that from
+     the 15th to the 24th the Price board can mark late a series that the Data freshness tab calls on time: the board's
+     mark was left as it is, because it says something else (no newer value on the site yet). A "no" is one constant in
+     `pipeline/common/staleness.py` and its mirror in `web/src/lib/status.ts`.
+   - **The reader keeps its rules, which refuse the EIA's changed file, and nothing is rebuilt from that file.** The
+     reader could have been made to accept a file without the two families and with a fifth fewer records, with the two
+     production tables kept at their last year or removed. Neither was done without the owner, because both change what
+     the pages show (see Known limits and the open questions of this release).
+   - **The count behind the six currencies is kept as a record of its day.** The sentence of `METHODOLOGY.md` could have
+     been written again with the counts of each month, or its test left to warn. The count is the reason for a choice
+     made on 1 December 2026, so it stays as it was made, with the three largest of each table on that day kept beside
+     the tests. A look at today's tables remains, with a wide margin (each country of the sentence must still be among
+     the three largest of at least half as many tables as on that day), and after a data update it only warns. The cost
+     is that the sentence no longer follows the tables, which it says. A "no" is to count again and to choose again.
+   - **The release carries the day of its publication.** It was first expected for 10 December 2026, the day after its
+     parts were joined; the work stopped on 9 December 2026 and was taken up again on 20 December 2026. The release is
+     dated 20 December 2026, the day it is published. A "no" is one date: in `release.json`, at the top of this file and
+     in the headings of this release here and in `CHANGELOG.md`, and in the three rows of the first table of this file
+     that date the release.
+
 ## Known limits
 
 - Baltic Exchange index values are proprietary and are not shown.
@@ -6144,8 +6611,8 @@ These were needed to finish the work; each is reversible.
 - Events: 37 of the 80 events still cite a Wikipedia article as one of their pages; one (the cobalt export
   suspension of the Democratic Republic of the Congo) rests on a trade-press page that asks for a free account
   after three articles.
-- Infrastructure: 394 of 657 assets have no status (most of the new ports); 30 of the 190 ports have a figure and
-  20 have limits; two storage hubs only; refineries, pipelines, fields, alumina refineries, steel plants and
+- Infrastructure: 477 of 740 assets have no status (248 of the 273 ports, among them all 83 added for the lanes); 30
+  of the 273 ports have a figure and 20 have limits; two storage hubs only; refineries, pipelines, fields, alumina refineries, steel plants and
   nitrogen plants remain a sample; 95 mines and smelters are placed on the nearest town.
 - Benchmark routes: TD32 and TC24 are not in the atlas (their definition could not be read, or names no port);
   there is no page per index (the route page lists the index, its members and weights); a line starts up to
@@ -6174,17 +6641,21 @@ These were needed to finish the work; each is reversible.
 - 61.2 Mt of 2024 seaborne tonnage is not routed: 40.6 Mt between a landlocked country without a sourced
   transit port and its overseas partners, 15.2 Mt with no sea route or one under 50 nm (mostly Malaysian
   refined products to Singapore), 5.5 Mt for which no page supports a port on the right coast.
-- World Port Index: 52 of the 190 ports have no block (35 doubtful matches, 17 without an entry);
-  7 of the doubtful have another entry of the country nearer than the matched one (Coveñas, Amsterdam, Lagos,
-  Portland, Mumbai, Ain Sokhna, Arzew) and Rotterdam is refused for distance. Four of the depths are bands of the
+- World Port Index: 63 of the 273 ports have no block (42 doubtful matches, 21 without an entry); 10 of the
+  doubtful have another entry of the country nearer than the matched one (Coveñas, Amsterdam, Lagos, Portland,
+  Mumbai, Ain Sokhna, Arzew, Huangpu, Ho Chi Minh City and Cartagena) and Rotterdam is refused for distance. Four
+  of the depths are bands of the
   key of the 2017 edition; the edition of the file is not stated. Some rows are shown as the publication gives them
   although their own figures disagree with one another (a maximum draught above the deepest depth printed plus
-  the tide, at Hay Point, Santos, Seria and Ust-Luga; a beam of 68 m for a length of 210 m at Ulsan; an
-  anchorage of 54 m at Tema). A sure match is the same place, not always the same extent as the atlas's asset.
+  the tide, at Aarhus, Coatzacoalcos, Gdansk, Hay Point, Santos, Seria and Ust-Luga; a beam of 68 m for a length of
+  210 m at Ulsan; an anchorage of 54 m at Tema). A sure match is the same place, not always the same extent as
+  the atlas's asset.
 - One port entry of the atlas disagrees with the World Port Index and with IMF PortWatch about where it is, and is left as it
   is in this release: Ras Lanuf is drawn at the position of PortWatch's port "Ras Lanuf (Al Burayqah)", about 100 km east of
-  the World Port Index's Ras Lanuf: its traffic block says so, and the asset, which no lane, route or event uses, is to be
-  moved to Ras Lanuf's own position and unpaired. Pengerang, which carried the code of Penang in the freight engine, carries
+  the World Port Index's Ras Lanuf: its traffic block says so, and the asset, which no route or event uses and
+  which the trade engine's code LYRLA names (the port index gives it to the lane port Ras Lanuf, and 6 lanes of
+  crude oil from Libya load there), is to be moved to Ras Lanuf's own position and unpaired. Pengerang, which
+  carried the code of Penang in the freight engine, carries
   MYPGG, the code of PortWatch's table, since the fifteenth release.
 - Voyage calculator: the laden distance has no year (the SeaRoute network gives none); no weather allowance and
   no commission; a number typed with a thousands comma shows the warning until its last three digits are typed; five eligible routes have no standard vessel, so the speed is the class's (an Atlas assumption)
@@ -6193,10 +6664,12 @@ These were needed to finish the work; each is reversible.
   earths show their routes as missing, because a named route is expected wherever lanes exist.
 - "Report an error": the owner tried it and it works; the longest address GitHub's form accepts is not known
   (the atlas cuts the address at 2,000 characters).
-- Weekly traffic per port: 27 ports have no PortWatch port (18 that the rule cannot pair, 9 without one within
-  15 km). PortWatch's port is not always the asset (the source line of every series says so, and four pairings carry a
+- Weekly traffic per port: 110 ports have no PortWatch port (101 that the rule cannot pair, of which 83 were added
+  for the lanes and have none on purpose, and 9 without one within 15 km). PortWatch's port is not always the asset
+  (the source line of every series says so, and four pairings carry a
   sentence of their own). Some series read
-  very low (2 calls in a year at Odesa, 3 at Chornomorsk, 5 at Pivdennyi, 23 at Jask, 41 at Kharg Island):
+  very low (in the 52 weeks to 6 December 2026: 2 calls at Odesa, 3 at Chornomorsk, 5 at Pivdennyi, 24 at Jask, 42
+  at Kharg Island; the counts move with each weekly reading):
   PortWatch says that ships can switch their transponder off, and the atlas cannot tell that cause from a narrow
   port boundary or from little traffic. Revisions that PortWatch makes to weeks older than the
   year the job reads again are not seen (a port can be read again in full by hand). The weekly step ran on GitHub
@@ -6399,7 +6872,7 @@ These were needed to finish the work; each is reversible.
 - **What the static pages do not hold.** No figure of the USDA, of IMF PortWatch, of the Baltic Exchange or of a source
   whose terms are in no registry entry; no distance and no laden days; no page for 17 of the 30 passages, for the
   vessel classes vlgc and mgc, for 37 of the 80 events (33 sources that no registry entry names, 3 texts that name a source
-  the rule leaves out, 1 title over 80 characters) or for 16 of the 239 countries; none for the lanes, the 657 assets, the
+  the rule leaves out, 1 title over 80 characters) or for 16 of the 239 countries; none for the lanes, the 740 assets, the
   prices or the status board; no image for a link preview; no month of reading for the Wikipedia quotations of the handy-tanker and lr2 pages; the
   kicker of a passage page still reads "Chokepoint · cape" (an earlier point, left). A reader who wants more is sent to the application by the
   link "Open on the map".
@@ -6559,7 +7032,7 @@ These were needed to finish the work; each is reversible.
 - **What the monthly layer reaches.** The importing member states of the European Union and the Union as a bloc (Eurostat
   Comext, imports by country of origin, 41 groups, 314 reporters), the United States as exporter and as importer (the US Census
   Bureau, 35 groups, 20 reporters of exports and 16 of imports) and India as importer of crude oil, LNG, coal, LPG and refined
-  products (UN Comtrade, 5 reporters), 1,549 series in 53 group files. Nothing is read for China (UN Comtrade has no month of
+  products (UN Comtrade, 5 reporters), 1,557 series in 53 group files. Nothing is read for China (UN Comtrade has no month of
   China after December 2024 and its customs office is not read), Japan, Korea, Canada, Australia, Argentina, Brazil (the
   licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion) or Turkey (not a Comext
   reporter), nor for the exporters' own statistics other than the United States'. The audit's claims on the bauxite of 2025,
@@ -6766,6 +7239,80 @@ These were needed to finish the work; each is reversible.
   and the name of a series in the chip of the price drawer is cut ("Brent crude, daily spot (FOB)" needs 154 px and has 140).
   The buttons of the top bar are 34 px on a phone, under the 44 px that touch guidelines ask for; the text of the legend is
   about 10 px; the share pills of a colouring pile on each other in Europe and in the Middle East.
+- **The Data freshness tab has no row for the weekly inspections until the site is published again after the first
+  weekly run on the published code.** The row "usda-fgis" and its family "Season and climate" are drawn from
+  `data/_status/updates.json`, which has no entry for the source until the step `season` of the weekly prices job has
+  run once (Wednesdays at 21:43 UTC and Thursdays at 09:43 UTC; the scheduled trigger of GitHub can be hours late). The
+  published site shows the row only at its next publication after that run: a run that changes nothing but the status
+  files pushes them without publishing the site again. Until then the block of each page gives the week of its last
+  figure and its source, the tab names the inspections in its first sentence and in its calendar, and the Sources tab
+  lists the source.
+- **The weekly inspections and the pace of the season.** Four grains only (wheat, corn, soybeans, sorghum); the other
+  exporters have no pace: Canada's file ended early and the host reset the connection, the EU's weekly trade is a
+  dashboard, Brazil's statistics are CC BY-ND, Malaysia's board reserves its rights, and Australia's statistics office
+  was not reached. The codes of the service type (IW, I and PS, and the rarer OT and W) and BU and SA of the shipment
+  type are defined on no page read. The weeks are inspections, not sales; the last week of a year is read when the
+  service rewrites its file.
+- **Ports added for the lanes are pages of a position and a name.** 12 ports above the threshold have no page: seven for
+  want of a PortWatch port within 15 km of the point that the lanes use (Kuantan, Sohar, Cabinda, Mina Sulman, Beni Saf,
+  Senj and Pepel) and five because the PortWatch rows near them carry another name, are held by another asset or are
+  offshore vessels (Priolo, Siracha, Kwinana, the Liza FPSOs and Prigorodnoye); Gibraltar is undecided, and 146
+  countries have a lane but only 83 a port page. The positions and codes of the 83 new ports were not compared with the
+  PortWatch table by the independent readers.
+- **The ends of the routes.** On 16 routes that carry no LNG (steel, sugar, sulphur, potash, palm oil, cotton, ammonium
+  sulphate, NPK and ferro-chromium), the end named Tianjin opens the page of the LNG terminal Tianjin LNG (Sinopec,
+  Nangang) and not the new port page of Tianjin, which lists no route: an entry of `ALIAS` in
+  `pipeline/infrastructure/route_assets.py`, older than this release, is read before the cargo. 20 route ends carry no
+  link, among them the held ports Kuantan, Kwinana, Mina Sulman, Beni Saf and Siracha, and two names whose port has a
+  page under another name (Apapa, a part of Lagos, and Samarinda, Kalimantan).
+- **The split by customs district is of the United States only.** No other country has an equivalent file in the atlas.
+  The lane is drawn through one gateway port, with one distance and one vessel class; the shares are a statistic of the
+  whole country's exports for the group and destination, not of the lane's cargo, and a district groups several ports.
+  Lanes of groups with no split, and two without weight to their destination in the file, have no block; Guadeloupe,
+  Martinique and French Guiana are in no destination list, having no entry in the country list. The Census Bureau's
+  terms are the owner's open question 27.
+- **Passage notices and tables.** No Suez circular and no rebate rate is printed, because the Suez Canal Authority's
+  server refused the request; the Panama Canal Authority asks for written consent before a copy of its lake indicators,
+  so none is shown. The Bab el-Mandeb has no LNG row while the EIA's cells for the two quarters shown are dashes.
+- **Coal.** No source read splits the coal of Russia, Canada, Mongolia, Mozambique or Colombia into thermal and
+  metallurgical coal by destination (the customs data give their pairs for all coal); the types block gives only their
+  own split. The port table of the coal pages has no Newcastle figure (the port's reports give no split by type and no
+  terms of reuse were found); the page of the port keeps its own figure.
+- **Metals.** The study groups' totals are seven preliminary or forecast figures, not a series; a fuller set would need
+  the owner's reading of the groups' sentence on reasonable extracts (question 51 (b)). The static page of the
+  ferro-alloys prints its producers table without the note about the United States. The USGS's own world total of the
+  capacity table is rounded and smaller than the sum of its lines. The world lines of the platinum and palladium tables
+  are the sums of the USGS's lines (168.7 t and 194.1 t), not its rounded world totals (170 t and 190 t).
+- **The EIA's international file.** The file that the EIA served on 20 December 2026 (the data file inside its archive
+  is dated 18 December 2026) holds 82,023 series where the file of 19 November 2026 held 104,434: 22,411 are gone and
+  none is added. Two families of annual series that the pages read are among them: the production of refined petroleum
+  products (`INTL.54-1-*-TBPD.A`, the production table of the Refined products page) and of liquefied petroleum gases
+  (`INTL.67-1-*-TBPD.A`, the production table of the LPG page). Both tables are of 2014, the last year of the EIA's
+  series, as their titles say ("Top producers — refined petroleum products, EIA 2014" and "Top producers — LPG, EIA
+  2014"), and what a refusal holds back is whatever the new file revises in the EIA's other figures. No monthly update
+  has met this file yet: the job of 16 December 2026 ran two days before its date and found the edition of 19 November
+  2026 unchanged. The reader of the monthly update refuses a file that lacks these families, and also one that holds
+  fewer than nine tenths of the records of the last file it accepted (105,082 records, 104,434 of them series; the new
+  file holds 82,579, of which 82,023 series), so the EIA's international figures of the site do not move until the EIA
+  restores most of what it removed, the two families among it, or the reader is changed. If the EIA still serves such a
+  file at the next monthly update (scheduled for 15 January 2027), that update is expected to keep the edition of 19
+  November 2026, to record the second failure in a row of `eia-intl` (the discarded update of 16 December 2026 counts as
+  the first, and the issue opens at the second) and to open an issue "Data update failing: eia-intl", which stays open
+  while the file is refused.
+- **The log and the issue of a refused update.** When the data checks refuse an update, the step that runs them ends
+  before it prints their output (`.github/actions/finish-data-update/action.yml`, step "Validate data"), so the job's
+  log shows nothing of it. The first line that names the fault is kept in the status file and in the issue, and by the
+  action's code the issue is opened with the first twelve lines of that output (the body of 16 December 2026 is not on
+  record); the next data update that runs while the issue is open then replaces those lines with its own output, as an
+  update of 17 December 2026 did. That is why the second line of 16 December 2026 can be read today only in the offline
+  rebuild. Not corrected in this release.
+- **Statements that follow a source's wording.** The statements of the vessel pages on the very large and on the
+  mid-size gas carriers repeat most of the words of the two sentences of Wilhelmsen's page that they rest on (runs of 15
+  and of 10 words in common), with the page named and linked, and two restated facts on the first Simandou cargo keep a
+  run of six and of eight words of their articles. The tests that bound such runs at five words cover other passages
+  (those of Wikipedia and of the Panama Canal Authority's releases among them), not these. `NOTICE.md` now says both, in
+  its rows for Wilhelmsen and for the press reports. The statements are to be restated and the tests extended to every
+  page whose terms restrict copying or state no terms of reuse. Not corrected in this release.
 
 ## Open questions for the owner
 
@@ -6790,7 +7337,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
    of its coke production reads 399 kt in 2022, 5 kt in 2023 and nothing since. The tonnes are kept, with a
    note that the two sources disagree; Mozambique's, with no production in any year of the EIA series and
    large coal exports, were dropped as coal declared under the coke code. Keep the two treatments?
-5. **The map with 190 ports.** Every asset is drawn at every zoom and every type is on by default, as the owner
+5. **The map with 273 ports.** Every asset is drawn at every zoom and every type is on by default, as the owner
    decided; the world view is crowded, most of all on a phone. One option inside those decisions: draw the
    port icons smaller at the lowest zooms. Nothing was changed.
 6. **Dependabot pull requests** are switched off (each one is a notification e-mail). Turn them on (one grouped
@@ -6878,12 +7425,12 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     COPYRIGHT CLAIMED UNDER TITLE 17 U.S.C." as the 2017 edition does), and which edition or date does it show?
     Until then the block is shown with credit and a link, without download. Should its source line give the
     date of the copy (the choice made) or the month the atlas read it? Should the maximum vessel held back for
-    seven ports be printed as listed? Should the rows whose own figures disagree with one another be held back
+    eight ports be printed as listed? Should the rows whose own figures disagree with one another be held back
     too?
 30. **The voyage calculator and the Baltic Exchange.** May it start from the speed and fuel of the Baltic
     standard vessels that the class pages already state (the default followed), or should those fields start
     empty? Should the two canal authorities be asked for permission to link their tariff pages (not asked)?
-31. **What a commodity page should hold** (audit point M-116). The Quality tab shows which of eleven blocks each
+31. **What a commodity page should hold** (audit point M-116). The Quality tab shows which of twelve blocks each
     page has; which are the minimum for every page? Should a page also list its missing blocks (today only
     those that cannot apply)? Do the ten reasons read right?
 32. **A page that loses a block** stops the next annual update (the one that rebuilds the table), whichever
@@ -6896,7 +7443,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     series is low. Answered on 25 November 2026: they stay as PortWatch publishes them, with its warning (see
     the decisions). Still open: should eight pairings where PortWatch's port and the asset may not cover the same
     thing (Johor, Hay Point, Manzanillo, Guangzhou, Hampton Roads, Houston, Qingdao, Zhangjiagang) carry a
-    sentence of their own, as four do, or does the line under every series suffice? (b) 27 ports have no series (18 that no rule can pair, 9 without a PortWatch port within 15 km): leave
+    sentence of their own, as four do, or does the line under every series suffice? (b) 110 ports have no series (101 that no rule can pair, of which 83 are the ports added for the lanes and have none on purpose, and 9 without a PortWatch port within 15 km): leave
     them so, or pair them by hand, port by port, from PortWatch's own pages? (c) The folder of the weekly files
     may not exceed 3,500 kB; at the growth measured it warns in 2028 and would stop in 2029: raise the limit when
     the warning comes, or now? (d) Is "retrying" the right word for a source whose first runs fail, before it is
@@ -7042,7 +7589,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     of the 30 passages, because the only sentence that remains names PortWatch; the vessel classes vlgc and mgc, which
     have no description the rule lets through; 37 of the 80 events (33 whose source's terms are in no registry entry,
     3 whose text names a source the rule leaves out, 1 whose title is over 80 characters); 16 of the 239 countries; and
-    no page for the 657 assets, the lanes, the prices or the status board. Should a passage or a class with only a name and
+    no page for the 740 assets, the lanes, the prices or the status board. Should a passage or a class with only a name and
     links be written? Should a country whose first five lines of every list were all held back (none today) be left out
     of the pages although a later line would pass? Default: left out. Should the four canal statements of vessel classes that read "No restriction applied by the
     Atlas rules" and have no page behind them be printed? Default: no page, nothing printed. (n) **The EIA's acknowledgement.**
@@ -7323,9 +7870,10 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     reporter, while a file of the United States or of India carries each lane partner and the twelve largest of the last twelve
     months, and only the bloc's list has the least total of 1 kt. Reword the opening for the reporters other than the bloc? Default: as
     it is (the entry says the rule of the bloc's list where it applies).
-    (ae) **The size of the site's script.** On the final code state the scripts of the production build are 694,495 bytes in a copy
-    without history and 694,657 in a build made inside a clone, of a budget of 700,000; the margin is about 5 kB, and the first
-    release that adds to the scripts has to deal with it (a lighter component, or a larger budget). Default: the budget as it is.
+    (ae) **The size of the site's script.** The scripts of the production build, the map library apart, measure 729 kB at
+    the nineteenth release, of a budget of 800 kB (raised from 700 kB with the eighteenth release): the margin is 71 kB, and
+    the releases that add to the scripts will use it (a lighter component, or a larger budget, when it is gone). Default:
+    the budget as it is.
 
 50. **The eighteenth release.** (a) **Canada's oil reserves.** The oil table leaves Canada out because OPEC's column leaves
     out oil sands; the column gives 4.3 Gbbl for it. Should Canada be listed and coloured from another column of another
@@ -7341,14 +7889,33 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     zero or less in an EIA series.** The table treats it as no figure (the EIA's kerosene series for Germany is slightly
     negative in 2025, so Germany's jet fuel and kerosene figure is the jet fuel series alone). Keep that, or show a negative
     figure as the EIA gives it? Default: no figure.
-51. The choices listed above, each reversible.
+51. **The nineteenth release.** (a) **The AMS privacy sentence and the inspections.** Does the sentence cover the yearly
+    files of the Federal Grain Inspection Service? The atlas reads it so (and says that no page confirms it), shows sums
+    only and offers no download. A reply from the publisher, if the owner chooses to ask, would settle it. Default: as
+    built. (b) **A fuller set of the study groups' figures.** May the atlas show more rows of each press release, not only
+    the 7 now shown? They stand on the groups' sentence that allows reasonable extracts to be quoted for comment; a fuller
+    set would need the owner's reading of that sentence. Default: 7. (c) **Guadeloupe, Martinique and French Guiana.** They
+    have weight in the Census Bureau's file but no entry in the atlas's country list. Should they be listed as places of
+    their own, or stay in "all destinations" only? Default: left out of the destination lists. (d) **The Suez Canal
+    Authority's pages.** Its site refused the atlas's requests on 8 December 2026. The atlas does not ask again a site that
+    refused it. Should the owner save the Authority's circulars page in his own browser and hand it over, as he did for
+    other pages that refused the atlas, or does the block stay as two links? Default: two links. (e) **The EIA's
+    international file.** As the EIA served it on 20 December 2026 (its data file is dated 18 December), it lacks the
+    production of refined petroleum products and of LPG by country, the series of two production tables that are both of
+    2014. Should the atlas wait for the EIA to restore them (the pages keep the edition of 19 November 2026 and an issue is
+    expected to stay open), read the new file and keep the two production tables at their last year with a note, or remove
+    the two tables? Default: wait.
+52. The choices listed above, each reversible.
 
 ## Update jobs
 
 - Prices (World Bank, twelve EIA files, the three freight indicators, and, when a new month is due, the ECB's
   reference rates, read last): Wednesdays at 21:43 UTC, after the EIA's weekly release, with a retry on
-  Thursdays at 09:43 UTC. The IMF's four series, the USGS's steel index, the EIA's metallurgical coal unit value
-  and the table of units are read by hand: no job reads them. PortWatch: Wednesdays at 19:17 UTC. Yearly sources
+  Thursdays at 09:43 UTC; then, in a step of its own, the weekly export grain inspections of the USDA's
+  Federal Grain Inspection Service (the listing page, and a year's file only when its "last updated" text
+  changed; a refusal keeps the caches and is a failure of that source only). The IMF's four series, the USGS's
+  steel index, the EIA's metallurgical coal unit value and the table of units are read by hand: no job reads
+  them. PortWatch: Wednesdays at 19:17 UTC. Yearly sources
   and the check of the CEPII BACI version: the 15th of each month at 22:17 UTC, followed by a step that reads Eurostat's
   monthly customs statistics and the US Census Bureau's monthly export and import files and rebuilds the monthly lane files
   (it reads for at most 30 minutes inside a limit of 40, ends with success whatever happens, checks its lane files with the
@@ -7356,7 +7923,8 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
   the guard refuses the files or when it is stopped by a signal; the freshness table calls these two sources late only from the 18th, three days after the
   day of the reading). India's monthly imports from UN Comtrade are read by hand: no job reads them. Each job also writes the "What
   changed" digest and its Atom feed.
-- Data freshness check: Mondays at 13:37 UTC. Watcher of the yearly pages read by hand: the 3rd of each month.
+- Data freshness check: Mondays at 13:37 UTC (a monthly series that the weekly job reads is late from the 25th of the
+  second month after its latest month). Watcher of the yearly pages read by hand: the 3rd of each month.
 - The three update jobs share one queue and commit only the paths they write; the checks run before each
   publication; a data job always ends green.
 - Signals, all as GitHub issues, never an e-mail from a failed run of a data job: "Data update failing: <source>"

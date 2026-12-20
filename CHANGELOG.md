@@ -4,6 +4,145 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 19 (2026-12-20)
+
+### Added
+- 83 more ports have a page of their own: the ports that the freight lanes name, that carry at least 10 Mt of the lanes'
+  tonnage and that the IMF PortWatch table places within 15 km of the point that the lanes use for the port (13 ports of
+  that size have no page: 12 are held back, each for a stated reason, and Gibraltar, which is not in the atlas's list of
+  countries, is left undecided). Each page shows the commodities and the lanes that name the port and, for 72 of them, a
+  block of the World Port Index; search finds them, and the end of a route at one of them links to its page (an LNG
+  route keeps the LNG terminal where its end names one, as at Qalhat; on 16 routes that carry no LNG the end named
+  Tianjin still opens the page of an LNG terminal, Tianjin LNG, and not the new port page). Six names that the lanes use
+  (Hampton Roads, Tanjung Priok, Newark, Ras Lanuf, Apapa and Europoort) now open the page of the port that carries
+  their code. The share of the lanes' tonnage that ends at a port with a page goes from 72.94% to 94.12%, and the
+  countries with a port page from 55 to 83 of the 146 that have a lane. These ports have no figure of output or
+  capacity, no limits of their own and no weekly traffic series; their pages read "Status not stated".
+- The Panama Canal and Suez Canal pages have a block "Official notices": 4 dated notices for Panama and 2 for Suez, each
+  of two sentences about a page of the canal's own authority, with the page's address and the date it carries (or the
+  month it was read). The atlas states facts in its own words, copies no text and shows no lake level and no toll.
+- The quarterly flows of oil and LNG through passages, from the EIA's Global Energy Security Data of 16 November 2026,
+  now cover eight passages: the Strait of Malacca, the Danish Straits, the Turkish Straits (on the Bosphorus page) and
+  the Panama Canal join Hormuz, Suez, the Bab el-Mandeb and the Cape of Good Hope. The new entries (the oil of these
+  four passages and every LNG entry) give the third quarter of 2026 beside the same quarter of the year before; the oil
+  entries that Hormuz, Suez, the Bab el-Mandeb and the Cape already showed keep their quarters (the third quarter of
+  2026 beside the second, and the fourth quarter of 2025 for Hormuz). The Bab el-Mandeb has no LNG entry, because the
+  EIA's cells for it are dashes in the third quarters of 2026 and of 2025, and the atlas never reads a dash as zero.
+- The "Calendar years" lines of the passage pages have a second line by ship type (tankers, dry bulk, containers and
+  other), from IMF PortWatch's yearly volumes.
+- The lane pages of the United States and its country page show where the cargo left: a block "Customs districts of
+  export" on the lane page (the five largest districts, then the others, with what a share is a share of and the year)
+  and a line "Districts" under "Load", in the folded section "Freight" of the country page, which names the five largest
+  districts and the basis of its shares. The shares are the atlas's own estimates from the Census Bureau's export file
+  of December 2024 (corn, soybeans, wheat, sorghum, soybean meal, rice, cotton, ferrous scrap, refined products and LPG,
+  by vessel shipping weight), from the EIA's coal file by district (coal) and from the Census Bureau's crude oil
+  quantity in barrels by district (crude oil, all destinations). A customs district groups several ports, and the lane
+  is still drawn through its gateway port.
+- The two coal pages have new folded blocks, three on both and a fourth on the Thermal coal page: coal exports by type,
+  thermal and metallurgical side by side for the 14 largest exporters (2025); thermal and metallurgical coal by pair of
+  countries, in 3 groups that are never added (the table of Australia's Department of Industry, Science and Resources,
+  United States exports as declared, Queensland producers' sales); coal exported by port, in 2 groups (Queensland ports
+  and United States customs districts); and, on the Thermal coal page, production by rank for 10 countries, with a line
+  under it on the two grades whose prices the atlas quotes (Newcastle and Richards Bay, World Bank Pink Sheet, 2026).
+- The copper, lead and zinc pages show 7 figures of the study groups' press releases (the ICSG's of 23 November 2026 for
+  copper, marked preliminary; the ILZSG's forecasts of 19 October 2026 for lead and zinc, marked forecast), each with
+  its period and its release date, in a folded block that disappears when its release is older than 75 days (copper) or
+  200 days (lead and zinc). A ratio of refined to mine lead supply (3.1) is computed from the two forecasts. No file of
+  these figures is offered.
+- Three USGS tables that were on disk and that no page showed are now built: primary aluminium smelter capacity at
+  year-end (12 countries, 2025), ferrosilicon production (13 countries, 2025), and the blocks of the United States for
+  molybdenum and natural graphite (apparent consumption, and the net import reliance of graphite). The aluminium page
+  has a folded block "Output against capacity" for the 12 countries that both USGS tables list, with a world line of
+  93%.
+- The bauxite and alumina page has the apparent consumption of alumina by country as an estimate of the atlas (12
+  countries in 2024, with their shares of the world; the table's source line prints that world as 140 Mt and its note
+  gives the USGS's figure, 142 Mt of alumina), and "Consumption" is a choice of "Colour countries by" for the page.
+- The platinum-group page has two tables of mine production in 2025, platinum and palladium, from the USGS Mineral
+  Commodity Summaries (their world lines, 168.7 t and 194.1 t, are the sums of the USGS's lines, and their notes give
+  the USGS's rounded world totals, 170 t and 190 t), and a second year in the table of the metals together, with the
+  line that the USGS publishes for the producers it does not name.
+- The pages of wheat, corn, soybeans and sorghum have a folded block "US export inspections": the cumulative weekly
+  inspections of the marketing year against the year before, the average of the complete years before it (five at most)
+  and the USDA's forecast or estimate of the year's exports, and the share of each calendar month. The Quality tab has a
+  twelfth column, "Pace", for the block. The weeks come from the Federal Grain Inspection Service's yearly files, summed
+  by the atlas, up to the week that ended on 3 December 2026. They are inspections, not sales and not customs exports.
+
+### Changed
+- The transit figure of the Panama Canal page is the Authority's fiscal year 2026 count (13,951 transits, against 13,404
+  the year before), with its tonnage in the Authority's own unit, 521 million PC/UMS tons, not converted. The note of
+  the figure no longer gives the count of transits by set of locks (Neopanamax and Panamax), which it gave for the year
+  before.
+- On the lane pages of the United States that show the customs districts, the sentence that said that no source splits
+  the trade between ports is replaced by one that says that the split is a statistic of the whole country's exports, not
+  of the lane's cargo; the lanes that have no such block (LNG among them) keep the earlier sentence.
+- The notes of the Crude oil page changed: the Malaysia note quotes the cause that the EIA states for the gap between
+  customs data and production; the Iran note cites the EIA's own estimates of Iran's exports beside the customs figures;
+  the importers table notes Panama's imports against its oil demand; the United States exports row gives the share by
+  customs district. The CSV file of the exporters table no longer carries the Iran warning, so that the EIA's estimates
+  of Iran's exports are in no cell of the file: a short warning, which names no country and sends to the notes of the
+  commodity page, stands in the note of its total row. The same notes changed where the atlas repeats them: on the
+  country pages of Iran, Malaysia, Panama and the United States, on the lane pages that carry the Malaysia warning and
+  in the Route finder, which prints the Iran and the Malaysia warnings.
+- The notes of the pages of rare earths, tin, silver, zinc, lead and manganese now name the countries that the USGS
+  marks "NA" (not available), in words that differ from those of a figure marked "W" (withheld); the notes of bauxite,
+  graphite, lithium and potash already named the withheld figures, and the note of the ferro-alloys page now names one.
+  The note of the ferro-alloys page no longer says that it has no production table.
+- The weekly update of the prices reads the US grain export inspections in a step of its own; the Data freshness tab
+  gets a family "Season and climate" for them when the site is next published after the first run of the step on the
+  published code (a run that changes nothing but the status files does not publish the site again).
+- The update guide has a section for each source or table that this release reads or builds: the USGS Mineral Commodity
+  Summaries, the study groups' figures, the notices of the passage pages, the United States customs districts, the ports
+  of the lanes, coal by type, by port and by rank, and the weekly grain inspections, each with the commands to run and
+  what to check afterwards. The data checks read the new files (the study groups' figures, the coal blocks, the pace
+  files, the notices and the district file), and the guard that compares a rebuild with the last commit refuses a pace
+  file whose weeks got shorter or whose last week went back.
+- METHODOLOGY.md has two new sections, "The season: pace, climate, rivers and what they are not" (23) and "Passages and
+  risks at sea" (24), and four new subsections ("Ports of loading and discharge from official statistics", "United
+  States crude, by customs district", "Coal by type, by port and by rank" and "US export inspections"); NOTICE.md
+  credits the new sources.
+- The Sources list of the About window has 79 entries: five were added (the ICSG, the ILZSG, the USDA's inspections, and
+  the pages of the Panama Canal Authority and the Suez Canal Authority). The entry of the Census Bureau's export file in
+  that list now says that the site prints totals of the file by product, country and customs district (for LPG the
+  quantity and the weight by vessel; for crude petroleum the quantity in barrels). Three other entries of that list
+  changed: the entry of the Panama Canal Authority's results is now named after the news release of 21 October 2026 and
+  links to it; the entry of the EIA's country analyses says that the EIA's estimates of Iran's exports are quoted
+  singly, with their date, and that the atlas offers no table or file of them; and the entry of the EIA's Global Energy
+  Security Data quotes the source line of its Tables 3 to 10.
+
+### Corrected
+- The monthly update of 16 December 2026 was discarded whole by the data checks, and the site kept the figures it had.
+  The December edition of the USDA's Production, Supply and Distribution file sets Ethiopia's corn exports of 2026/27 to
+  zero; the row left the exports of Ethiopia's country page with its history of 22 years, and the check that compares
+  the files before and after an update read the lost history as a table that had lost more than a tenth of its rows. The
+  check now counts the histories inside the rows of the country pages over all those pages together, and the rows
+  themselves page by page as before; every other file is checked as before. The USDA's newer figures are expected to
+  reach the site with the next monthly update (scheduled for 15 January 2027, or a run started by hand before it):
+  rebuilt offline, the December file passes the corrected checks.
+- The About window's "What changed" and its feed could not be rebuilt by an update that brings new data of a source that
+  is dated by a year alone (the USDA file, the USGS Mineral Commodity Summaries): the sentence that dates the new data
+  stopped on the year. It now says "the 2026 edition" for the USGS summaries and "new release" for the USDA file.
+- The Data freshness tab and the weekly check called a monthly series that the weekly job reads (the World Bank's Pink
+  Sheet, the indicators of the BLS, of the Dallas Fed and of the New York Fed, the ECB's monthly rates) late from the
+  15th of the second month after its latest month. A month that its publisher posts around the 15th reaches the site
+  only with the next weekly reading: on 15 December 2026 the check opened two issues "Data stale", for the BLS and the
+  Dallas Fed, whose November figures were read on 17 December. In the Data freshness tab and in the weekly check such a
+  series is now late from the 25th. The Price board keeps its own mark: there a monthly series is marked late from the
+  15th, which says that the atlas holds no newer value yet.
+- The Guide's lists of units left out mb/d (million barrels a day), which the passage pages already printed. It is in
+  the lists now, with the two that this release brings: bcf/d (billion cubic feet a day) on the passage pages and the
+  word "alumina" after a unit ("Mt alumina", on the bauxite and alumina page); the list that holds the word is now
+  headed "Symbols and words".
+- NOTICE.md and METHODOLOGY.md said of several sources that no text of their pages is copied, or that no row or copy of
+  their files is kept. That was true of what the site shows and serves, not of the files that the tests read
+  (`pipeline/tests/fixtures/`), which keep short passages of the cited pages, word for word, and cuts of a few
+  publishers' files, the rows of the grain inspection files among them. NOTICE.md now has an entry that says what these
+  files hold and that each keeps its publisher's terms, the sentences concerned say what the tests keep, and a test
+  holds the entry to the folder. No page shows these files. NOTICE.md also says what is shown of the words of a press
+  article and of Wilhelmsen's page: two statements of the vessel pages on gas carriers follow that page's wording
+  closely (a known limit in PROGRESS.md). Of what a page shows, two sentences of the list of sources change: the licence
+  of the Panama Canal Authority's release of 14 June 2021 says that the title of the release is the name of its entry,
+  and the licence of the monthly Census files that the concordance file kept with the records of the tests is a cut.
+
 ## Release 18 (2026-12-08)
 
 ### Added
