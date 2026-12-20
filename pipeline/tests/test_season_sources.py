@@ -11,6 +11,7 @@ list is read from the source in another test.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_season_sources.py"
 """
+import csv
 import json
 import os
 import re
@@ -256,6 +257,28 @@ class Notice(unittest.TestCase):
         self.assertIn("not sales and not customs exports", p)
         self.assertTrue(p.rstrip().endswith(ENDING + "."))
         self.assertIsNone(FORBIDDEN.search(p.replace(QUOTED, "")), FORBIDDEN.search(p.replace(QUOTED, "")))
+
+    def test_the_paragraph_names_the_rows_of_the_files_that_the_tests_keep(self):
+        """The paragraph says that the files stay outside the repository: the cut that the tests read is named with its size."""
+        p = self.paragraph()
+        with open(os.path.join(ROOT, "pipeline", "tests", "fixtures", "fgis_sample.csv"), encoding="utf-8", newline="") as f:
+            rows = list(csv.reader(f))
+        words = {11: "eleven"}
+        self.assertIn(len(rows[0]), words, "the count of columns changed: write the new word here and in NOTICE.md")
+        self.assertIn("except for what the tests read", p)
+        self.assertIn("`pipeline/tests/fixtures/fgis_listing.html`", p)
+        self.assertIn("%d rows of the files of 2025 and 2026, cut to %s columns (`pipeline/tests/fixtures/fgis_sample.csv`" % (len(rows) - 1, words[len(rows[0])]), p)
+        self.assertEqual(sorted({r[0][:4] for r in rows[1:]}), ["2025", "2026"])
+        self.assertIn("no destination and no port", p)
+        self.assertEqual([c for c in rows[0] if re.search(r"dest|port|country|city", c, re.I)], [])
+        self.assertIn("no page serves them", p)
+        served = []
+        for base, _dirs, files in os.walk(os.path.join(ROOT, "data")):
+            served += [n for n in files if n.startswith("fgis_sample") or n.startswith("fgis_listing")]
+        self.assertEqual(served, [])
+        methodology = flat(read("METHODOLOGY.md"))
+        self.assertIn("apart from a cut that the tests read (`pipeline/tests/fixtures/fgis_sample.csv`: %d rows of the files of 2025 and 2026, %s columns of each"
+                      % (len(rows) - 1, words[len(rows[0])]), methodology)
 
     def test_the_question_of_the_host_is_among_the_questions_still_open(self):
         text = flat(read("NOTICE.md"))

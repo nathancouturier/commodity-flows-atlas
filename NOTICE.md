@@ -699,9 +699,12 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   owner, parent, operator or contact). The tables carry the citation and "data adapted" in their notes, and the licence is CC BY 4.0.
 - **USDA Agricultural Marketing Service, Federal Grain Inspection Service, Export Grain Inspections** (the yearly files CY<year>.csv listed at
   <https://fgisonline.ams.usda.gov/ExportGrainReport/>; the block of weekly inspections on the wheat, corn, soybeans and sorghum pages, source id `usda-fgis`): the atlas adds up
-  the column "Metric Ton" of every certificate of the files by grain and by the Thursday that ends the week, and by the month of the certificate's date, and it keeps and shows
+  the column "Metric Ton" of every certificate of the files by grain and by the Thursday that ends the week, and by the month of the certificate's date, and what it keeps for the pages and shows is
   only those sums (`pipeline/cache/fgis_weekly.csv`, `pipeline/cache/fgis_monthly.csv`, `data/commodities/pace/`), never a row of a file, a destination, a port or a carrier; the
-  files themselves stay outside the repository. The counts are inspections for export, not sales and not customs exports. The listing page states no terms and the host has no
+  files themselves stay outside the repository, except for what the tests read: a part of the listing page as the host answered it (`pipeline/tests/fixtures/fgis_listing.html`) and
+  112 rows of the files of 2025 and 2026, cut to eleven columns (`pipeline/tests/fixtures/fgis_sample.csv`: the week, the kinds of shipment, of service and of carrier, the certificate's
+  date, the grain, the weight in pounds and in tonnes, the marketing year and the columns "HT" and "BCFM"; no destination and no port). These are the Service's own rows, kept for
+  the tests only, and no page serves them. The counts are inspections for export, not sales and not customs exports. The listing page states no terms and the host has no
   robots file (read on 1 and 8 December 2026). The privacy page of the AMS web site (<https://www.ams.usda.gov/about-ams/privacy>, read on 1 December 2026 from a saved copy that
   no longer exists) says: "Information presented on the AMS web site is considered public information and may be distributed or copied. Use of appropriate byline/photo/image
   credits is requested." The sentence names the AMS web site; the atlas reads it as covering this publication on a host of the AMS domain, a reading that no page confirms, and it
