@@ -80,3 +80,27 @@ export function priceWords(m: PriceWordsSeries, opts: PriceWordsOptions = {}): P
     tip: m.freq === 'D' ? 'daily spot' : m.freq === 'A' ? annual : 'monthly average',
   };
 }
+
+/*
+ * The words of a late price. A series that a job reads is late when its source has published nothing new by the date it is due. A series that
+ * no scheduled job reads carries the day it was fetched (`read` of its entry: the IMF's prices): the atlas cannot know whether the publisher
+ * has published since, so its words say that day instead. `fetched` is that day as the page writes dates, absent for every other series.
+ */
+
+/** What the drawer's line under the chart says of a series, after its frequency and months. */
+export function lateLine(late: boolean, fetched?: string): string {
+  if (!fetched) return late ? ' · late: no new value yet' : '';
+  return late ? ` · late: not fetched again since ${fetched}; no scheduled job reads it` : ` · fetched on ${fetched}; no scheduled job reads it`;
+}
+
+/** The title of a late price on the Price board; `since` is the day or month of its last value. */
+export function lateTitle(since: string, fetched?: string): string {
+  const late = `No value since ${since}: this series is late`;
+  return fetched ? `${late}, not fetched again since ${fetched}; no scheduled job reads it` : late;
+}
+
+/** The sentence of the Data freshness tab on the series that no scheduled job reads: their source, what they are, when fetched, where they end. */
+export function fetchedSentence(source: string, names: string[], fetched: string, to: string): string {
+  const what = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
+  return `No scheduled job reads the ${source} monthly prices of ${what}: they were fetched on ${fetched} and run to ${to}.`;
+}

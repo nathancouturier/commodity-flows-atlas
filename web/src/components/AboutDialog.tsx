@@ -11,7 +11,7 @@ import { isLinkOnly, linkOnlyClause } from '../lib/linkOnly';
 import { BUILD, HEALTH_LABEL, RELEASE, fmtDate, loadChanges, loadStatus, loadVintages, type Changes, type Freshness, type StatusView } from '../lib/status';
 import type { Alert } from '../types';
 import { aboutTab, closeAbout, type AboutTab } from './AboutHost';
-import { CloseIcon, Skeleton } from './ui';
+import { CloseIcon, Skeleton, shortSource } from './ui';
 import { WhatChanged } from './WhatChanged';
 import { Calendar, FamilySummary } from './AboutFresh';
 import { ReportLink } from './ReportLink';
@@ -22,6 +22,8 @@ import { scopeLine } from '../lib/scope';
 import { loadInfra } from '../map/modules/infrastructure';
 import { AboutGuide } from './AboutGuide';
 import { MONTHLY_DISCLAIMER } from '../lib/monthlyTrade';
+import { loadPriceIndex, type PriceMeta } from '../lib/prices';
+import { fetchedSentence } from '../lib/priceWords';
 
 const TABS: { id: AboutTab; label: string }[] = [
   { id: 'about', label: 'About' },
@@ -352,6 +354,17 @@ const HEALTH_BADGE: Record<Freshness['health'], string> = { ok: 'badge-ok', retr
 function FreshnessTabView(props: { status: StatusView | null; failed: boolean; vintages: Record<string, string>; changes: Changes | null | undefined; alerts: Alert[] }) {
   const st = props.status;
   const name = (id: string) => sources.value[id]?.name ?? id;
+  // the series that no scheduled job reads carry the day they were fetched (`read` of their entry in the price index: the IMF's prices)
+  const [unread, setUnread] = useState<PriceMeta[]>([]);
+  useEffect(() => {
+    let live = true;
+    loadPriceIndex().then((idx) => live && setUnread(idx.filter((m) => m.read)), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  const alike = new Map<string, PriceMeta[]>();
+  for (const m of unread) alike.set(`${m.s} ${m.read} ${m.end}`, [...(alike.get(`${m.s} ${m.read} ${m.end}`) ?? []), m]);
   return (
     <>
       <p>
@@ -415,7 +428,12 @@ function FreshnessTabView(props: { status: StatusView | null; failed: boolean; v
           </p>
         </>
       )}
-      <Calendar changes={props.changes} />
+      {[...alike].map(([key, list]) => (
+        <p class="about-foot-note" key={key} data-unread={list[0].s}>
+          {fetchedSentence(shortSource(list[0].s), list.map((m) => m.name.split(',')[0].toLowerCase()), fmtDate(list[0].read), fmtDate(list[0].end))}
+        </p>
+      ))}
+      <Calendar changes={props.changes} fetched={Object.fromEntries(unread.map((m) => [m.s, m.read!]))} />
       <p class="about-foot-note">
         The same news, as they come: <a href="changes.atom" type="application/atom+xml">Atom feed</a> of the weekly digest.
       </p>

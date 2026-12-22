@@ -645,7 +645,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   newyorkfed.org. The GSCPI is not an official estimate of the Federal Reserve Bank of New York, its President, the
   Federal Reserve System, or the Federal Open Market Committee.
 - **International Monetary Fund** (the Primary Commodity Price System, https://data.imf.org/en/datasets/IMF.RES:PCPS; the uranium, cobalt, palladium and molybdenum prices): four monthly
-  series, packed from answers of the IMF's data service that a person saved by hand (no script asks the IMF for them and no scheduled job reads it). The IMF's terms of use for
+  series, packed from answers of the IMF's data service fetched on 1 December 2026 (no script asks the IMF for them and no scheduled job reads it). The IMF's terms of use for
   statistical data (https://www.imf.org/en/About/Copyright-and-Terms, read on 1 December 2026) list "Primary Commodity Prices;" among the Data and say: "Users may download, extract,
   copy, create derivative works, publish, distribute, and use Data obtained from IMF Sites subject to these conditions: Distributed or reproduced Data must appear accurately with
   attribution to the IMF as the source, e.g. “Source: International Monetary Fund, Database Name, <<link to the dataset>>.”" and "If material transformation occurs, it must be

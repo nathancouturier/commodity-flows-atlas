@@ -118,6 +118,20 @@ test('a source line with no year fails; "year not stated", undefined, a console 
   assert.deepEqual(rules(judge(page, dom({ loadFailed: 'empty' }), [])), ['load']);
 });
 
+test('two figures of a row of the products table closer than 4 px, or a text wider than its cell, fail; a page without the table passes', () => {
+  const gaps = (o) => dom({ figureGaps: [{ row: 'World', at: '11,059 | 22,520', gap: 6, wide: [], ...o }] });
+  const close = judge(page, gaps({ gap: 2.1 }), []);
+  assert.deepEqual(rules(close), ['figure-gap']);
+  assert.match(close[0].detail, /World/);
+  assert.match(close[0].detail, /11,059 \| 22,520/);
+  assert.deepEqual(judge(page, gaps({ gap: 4.0 }), []), []);
+  assert.deepEqual(judge(page, dom(), []), []);
+  assert.deepEqual(judge(page, dom({ figureGaps: [] }), []), []);
+  const wide = judge(page, gaps({ at: '', wide: ['104,801'] }), []);
+  assert.deepEqual(rules(wide), ['figure-gap']);
+  assert.match(wide[0].detail, /104,801/);
+});
+
 test('the lane table must carry its distances note', () => {
   const t = { kind: 'lane-table', id: 'c', h: '#c=c', expectNote: true };
   assert.deepEqual(rules(judge(t, dom(), [])), ['expect']);
@@ -149,22 +163,84 @@ test('an entry of the allow file needs its element, page kinds, checks, a name a
   assert.equal(new Set(real.map(key)).size, real.length, 'an entry is listed twice');
 });
 
-test('the lines of the commodity page that the allow file excuses are excused on every kind of page that visits it: commodity, lane-table, commodity-products and commodity-coal', () => {
+test('the lines of the commodity page that the allow file excuses are excused on every kind of page that visits it: commodity, lane-table, commodity-products, commodity-coal and commodity-tables', () => {
   const real = JSON.parse(fs.readFileSync(path.join(here, 'provenance-allow.json'), 'utf8')).filter((e) => e.kind === 'page' && e.element === 'line');
   const words = ['EIA International Energy Data, petroleum and other liquids consumption', 'ranked within each type among figures of the same kind'];
   const entries = words.map((w) => real.find((e) => (e.textStart ?? e.textHas) === w));
   for (const [i, e] of entries.entries()) assert.ok(e, `the entry of "${words[i]}" is in the allow file`);
   // the Refined products page is visited a second time as a page of kind commodity-products: its older lines are the same lines
   const kinds = new Set(buildPages(data).map((p) => p.kind));
-  assert.ok(kinds.has('commodity-products') && kinds.has('commodity') && kinds.has('lane-table') && kinds.has('commodity-coal'));
-  // the credit line of the infrastructure lists is on the two coal pages too, which the check visits as kind commodity-coal
-  const visited = [['commodity', 'commodity-products', 'lane-table'], ['commodity', 'commodity-coal', 'commodity-products', 'lane-table']];
+  assert.ok(kinds.has('commodity-products') && kinds.has('commodity') && kinds.has('lane-table') && kinds.has('commodity-coal') && kinds.has('commodity-tables'));
+  // the credit line of the infrastructure lists is on the two coal pages too, which the check visits as kind commodity-coal, on the pages visited for their
+  // reserves and capacity tables (commodity-tables), and on the country page chosen for its capacity lines, which lists its assets the same way
+  const visited = [['commodity', 'commodity-products', 'lane-table'], ['commodity', 'commodity-coal', 'commodity-products', 'commodity-tables', 'country-capacity', 'lane-table']];
   for (const [i, e] of entries.entries()) assert.deepEqual([...e.pages].sort(), visited[i], e.textStart ?? e.textHas);
   // and the entry excuses the line on a page of that kind, and only the check it names
   const products = { kind: 'commodity-products', id: 'refined-products' };
   const text = `${entries[0].textStart} (kb/d)`;
   assert.ok(excuses(entries[0], products, { element: 'line', text }, 'line-year'));
   assert.ok(!excuses(entries[0], products, { element: 'line', text }, 'line-source'));
+});
+
+test('the notes folded under a table and the credit line of the operators of a country are excused on the pages that show them, and for the year only', () => {
+  const real = JSON.parse(fs.readFileSync(path.join(here, 'provenance-allow.json'), 'utf8')).filter((e) => e.kind === 'page' && e.element === 'line');
+  // the note of the LNG page is named by its first words only: what follows them in the note may be reworded
+  const lng = (x) => x.textStart?.startsWith('Exports of LNG');
+  const named = (words) => (x) => (x.textStart ?? x.textHas) === words;
+  const cases = [
+    [lng, ['commodity-tables']],
+    [named('EIA International Energy Data, nuclear electricity installed capacity'), ['commodity-tables']],
+    [named('the operator field of each asset as the infrastructure layer of the atlas gives it'), ['country-capacity']],
+  ];
+  const reworded = { element: 'line', text: 'Exports of LNG as another wording of the note goes on' };
+  assert.ok(excuses(real.find(lng), { kind: 'commodity-tables', id: 'x' }, reworded, 'line-year'), 'a note reworded after its first words is still excused');
+  for (const [is, pages] of cases) {
+    const e = real.find(is);
+    assert.ok(e, pages.join());
+    const words = (e.textStart ?? e.textHas).trim();
+    assert.deepEqual(e.pages, pages, words);
+    const line = { element: 'line', text: `${words}, and the rest of the line` };
+    assert.ok(excuses(e, { kind: pages[0], id: 'x' }, line, 'line-year'), words);
+    assert.ok(!excuses(e, { kind: 'commodity', id: 'x' }, line, 'line-year'), `${words}: not on another kind of page`);
+    assert.ok(!excuses(e, { kind: pages[0], id: 'x' }, line, 'line-source'), `${words}: the year only`);
+  }
+});
+
+test('the tile "World top-10 in" is excused for kpi-data on the country page chosen for its capacity lines, as on the other country page', () => {
+  const real = JSON.parse(fs.readFileSync(path.join(here, 'provenance-allow.json'), 'utf8')).filter((e) => e.kind === 'page' && e.element === 'kpi');
+  const entry = real.find((e) => e.label === 'World top-10 in');
+  assert.ok(entry, 'the entry of the tile is in the allow file');
+  const tile = { element: 'kpi', label: 'World top-10 in' };
+  for (const kind of ['country', 'country-capacity']) assert.ok(excuses(entry, { kind, id: 'x' }, tile, 'kpi-data'), kind);
+});
+
+test('every family of reserves and capacity tables, by source, is on a commodity page of the list, and the country with the most capacity lines is opened', () => {
+  const full = buildPages(data);
+  const json = (rel) => JSON.parse(fs.readFileSync(path.join(data, rel), 'utf8'));
+  const index = json('commodities/index.json');
+  // the pairs (family, source id) of one commodity file, by the test's own reading of the keys
+  const pairs = (id) => {
+    const doc = json(`commodities/${id}.json`);
+    return [...Object.entries(doc), ...(doc.extra ?? []).map((x) => [x.key, x.table])]
+      .filter(([k, t]) => t?.s && /(^|-)(reserves|capacity)$/.test(k))
+      .map(([k, t]) => `${k.endsWith('reserves') ? 'reserves' : 'capacity'} ${t.s}`);
+  };
+  const opened = full.filter((p) => p.h.includes('sel=commodity:')).map((p) => p.id);
+  const all = [...new Set(index.flatMap((c) => pairs(c.id)))];
+  assert.ok(all.length >= 5, `${all.join(', ')}: at least five pairs`);
+  assert.deepEqual(all.filter((x) => !opened.some((id) => pairs(id).includes(x))), [], 'a pair no page of the list carries');
+  for (const id of ['natural-gas', 'lng', 'uranium', 'aluminium']) assert.ok(opened.includes(id), id);
+  for (const p of full.filter((x) => x.kind === 'commodity-tables')) assert.equal(p.h, `#c=${p.id}&sel=commodity:${p.id}`);
+
+  const lines = (c) => json(`countries/profiles/${c.c}.json`).capacity?.length ?? 0;
+  const countries = json('countries/index.json');
+  const most = Math.max(...countries.map(lines));
+  assert.ok(most > 0);
+  const page = full.filter((p) => p.kind === 'country-capacity');
+  assert.equal(page.length, 1);
+  assert.equal(page[0].id, countries.find((c) => lines(c) === most).c, 'the first in index order of those with the most lines');
+  assert.equal(page[0].h, `#sel=country:${page[0].id}`);
+  assert.ok(full.some((p) => p.kind === 'country'), 'the country page of the list stays');
 });
 
 test('the address: the page opened must stay, the site may rewrite its own state, nothing may be added under another key', () => {

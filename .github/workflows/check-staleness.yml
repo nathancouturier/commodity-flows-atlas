@@ -4,7 +4,9 @@
 # source and closed when it is fresh again. It also opens one issue when GitHub disabled a workflow of this repository.
 # When the check itself cannot run (Python or its script failing), one issue "Watcher failing: Check data freshness"
 # says so, closed at the next run that succeeds.
-# Reads the status file only, writes nothing to the repository, and never fails (no failure e-mail).
+# A source read by hand (the two reserves lists) has no entry there: the day written in its tracked cache is judged, and its
+# issue says to read the pages again.
+# Reads the status file and that cache only, writes nothing to the repository, and never fails (no failure e-mail).
 name: Check data freshness
 
 on:
@@ -28,9 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          # patterns, not directories (cone mode off): of pipeline/cache, one file only
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            data/_status
-            pipeline/common
+            /data/_status/
+            /pipeline/common/
+            /pipeline/cache/reserves_oil_gas.json
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         id: setup
         # not fatal: a failure here is reported by the "Watcher failing" issue, not by a red run
@@ -70,12 +75,21 @@ jobs:
                 await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body: comment });
                 await github.rest.issues.update({ ...context.repo, issue_number: existing.number, state: 'closed', state_reason: 'completed' });
               };
+              // a source read by hand has two sentences of its own: no job reads it and the site's table has no row for it
+              const byHandAdvice = (read) => [
+                'The site keeps the tables read at that time.',
+                `The pages are read by hand once a year; ${read ? `the last reading is of ${read}` : 'no reading date is recorded'}. See docs/UPDATING.md.`,
+              ];
+              const byHand = res.by_hand || {};
               for (const [source, why] of Object.entries(res.stale || {})) {
+                const advice = source in byHand ? byHandAdvice(byHand[source]) : [
+                  'The site keeps serving the last good data and shows the source as late in its "Data freshness" table.',
+                  'Check that the update workflow of this source is enabled and ran (Actions tab), then see docs/UPDATING.md.',
+                ];
                 await upsert(`Data stale: ${source}`, [
                   `The data source \`${source}\` is stale: ${why}.`,
                   '',
-                  'The site keeps serving the last good data and shows the source as late in its "Data freshness" table.',
-                  'Check that the update workflow of this source is enabled and ran (Actions tab), then see docs/UPDATING.md.',
+                  ...advice,
                   '',
                   `- Latest check: ${runUrl}`,
                   '',

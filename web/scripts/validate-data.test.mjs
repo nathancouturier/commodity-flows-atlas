@@ -718,6 +718,39 @@ try {
     assert.equal(r.status, 1);
     assert.match(r.stderr, /products\/no-such-page.json: no commodity file no-such-page.json/);
   });
+  ok('a products file without its demand block, with under 10 rows, a row without a total, or without its series, note or world total is refused', () => {
+    productsFails((doc) => delete doc.demand, /products\/refined-products.json: no demand block/);
+    productsFails((doc) => (doc.demand.rows = []), /demand: 0 rows, under 10/);
+    productsFails((doc) => (doc.demand.rows = doc.demand.rows.slice(0, 9)), /demand: 9 rows, under 10/);
+    productsFails((doc) => (doc.demand.rows[5].v.total = null), /demand [A-Z]{3}: no total/);
+    productsFails((doc) => delete doc.demand.series, /demand: series holds no list for gasoline/);
+    productsFails((doc) => (doc.demand.series.jet = []), /demand: series holds no list for jet/);
+    productsFails((doc) => delete doc.demand.n, /demand: no note/);
+    productsFails((doc) => (doc.demand.n = ' '), /demand: no note/);
+    productsFails((doc) => (doc.demand.world.total = null), /demand world: the total is not a positive number/);
+  });
+  // a reserves or capacity table has no floor of rows of its own in the guard when it is short, and the guard can be off: emptied, the validator refuses it.
+  // None of these three tables has a series by year or folded rows, so only the two rules on the table itself can refuse the cases.
+  const tableFails = (rel, change, pattern) => {
+    const undo = edit(rel, change);
+    const r = run();
+    undo();
+    assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+    assert.match(r.stderr, pattern);
+  };
+  ok('a reserves or capacity table with no row, or without a world total above 0, is refused', () => {
+    tableFails('commodities/crude-oil.json', (doc) => (doc.reserves.rows = []), /commodities\/crude-oil.json reserves: no row/);
+    tableFails('commodities/crude-oil.json', (doc) => delete doc.reserves.world, /commodities\/crude-oil.json reserves: the world total is not a positive number/);
+    tableFails(
+      'commodities/lng.json',
+      (doc) => {
+        const t = doc.extra.find((x) => x.key === 'lng-liquefaction-operating-capacity').table;
+        t.rows = [];
+        t.world = 0;
+      },
+      /commodities\/lng.json lng-liquefaction-operating-capacity: no row[\s\S]*lng-liquefaction-operating-capacity: the world total is not a positive number/,
+    );
+  });
   // data/commodities/coal/blocks.json (the coal blocks of the two coal pages): a passing file, then one mutated file for each rule of checkCoalBlocks
   const coalRel = 'commodities/coal/blocks.json';
   const coalRun = (change) => {

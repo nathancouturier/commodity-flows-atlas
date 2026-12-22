@@ -98,8 +98,8 @@ export function FamilySummary(props: { status: StatusView; vintages: Record<stri
   );
 }
 
-/** When each source is read: the job, when it runs, the next run, and the cadence the publisher states. */
-export function Calendar({ changes }: { changes: Changes | null | undefined }) {
+/** When each source is read: the job, when it runs, the next run, and the cadence the publisher states. `fetched` holds, for a source that no job reads and whose data say it, the day they were fetched. */
+export function Calendar({ changes, fetched = {} }: { changes: Changes | null | undefined; fetched?: Record<string, string> }) {
   const list = Object.values(sources.value).filter((s) => s.id !== 'atlas');
   if (!list.length) return null;
   const jobs = changes?.jobs ?? [];
@@ -166,7 +166,7 @@ export function Calendar({ changes }: { changes: Changes | null | undefined }) {
             <tr key={s.id} data-source={s.id}>
               <th scope="row">{s.name}</th>
               <td data-label="Published">{s.update}</td>
-              <td data-label="Read by">By hand<small>No scheduled job: read when the entry is added or revised</small></td>
+              <td data-label="Read by">By hand<small>{fetched[s.id] ? `No scheduled job: fetched on ${fmtDate(fetched[s.id])}` : 'No scheduled job: read when the entry is added or revised'}</small></td>
               <td data-label="Next check">—</td>
             </tr>
           ))}

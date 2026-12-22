@@ -70,6 +70,27 @@ class RoutePorts(unittest.TestCase):
         feats = {("port", "w"): {"id": "w", "name": "W", "type": "port", "c": "AAA"}}
         self.assertEqual(RA.asset_of("W", "AAA", ["lng"], feats), "port:w")
 
+    def test_an_alias_that_names_an_lng_terminal_applies_only_to_a_route_that_carries_lng(self):
+        """Mutation: return the alias before the cargo is looked at. The port "Tianjin" is then listed by no route and a steel route opens a gas terminal."""
+        feats = {("port", "tianjin"): {"id": "tianjin", "name": "Tianjin", "type": "port", "c": "CHN"},
+                 ("lng-import", "tianjin-sinopec-lng"): {"id": "tianjin-sinopec-lng", "name": "Tianjin LNG (Sinopec, Nangang)", "type": "lng-import", "c": "CHN"}}
+        self.assertEqual(RA.asset_of("Tianjin", "CHN", ["steel"], feats), "port:tianjin")
+        self.assertEqual(RA.asset_of("Tianjin", "CHN", None, feats), "port:tianjin")
+        self.assertEqual(RA.asset_of("Tianjin", "CHN", ["lng"], feats), "lng-import:tianjin-sinopec-lng")
+
+    def test_no_end_of_a_served_route_without_lng_opens_an_lng_terminal_and_the_places_with_a_page_are_linked(self):
+        with open(os.path.join(HERE, "..", "..", "data", "freight", "routes.json"), encoding="utf-8") as fh:
+            doc = json.load(fh)
+        routes = doc if isinstance(doc, list) else doc["routes"]
+        ends = [(r["id"], name, asset, "lng" in (r.get("cargoes") or [])) for r in routes for side in ("from", "to")
+                for name, asset in zip(r[side]["ports"], r[side]["assets"])]
+        self.assertEqual([(i, n, a) for i, n, a, lng in ends if not lng and (a or "").startswith("lng-")], [])
+        tianjin = {a for _, n, a, lng in ends if n == "Tianjin" and not lng}
+        self.assertEqual(tianjin, {"port:tianjin"})
+        for name, asset in (("Apapa", "port:lagos"), ("Samarinda, Kalimantan", "port:samarinda"), ("Jurong", "lng-import:jurong-slng")):
+            found = {a for _, n, a, _ in ends if n == name}
+            self.assertEqual(found, {asset}, name)
+
     def test_the_lng_ends_of_the_served_routes_link_to_the_terminal_that_answers_to_their_name(self):
         """Mutation: the end "Qalhat" of the LNG route from the Gulf of Oman linked to the port of the same name instead of "Oman LNG (Qalhat)".
         For every end of a route with an LNG cargo that has an asset: if an LNG terminal of that asset's country answers to the end's name (its whole name, the part
