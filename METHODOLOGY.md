@@ -1854,7 +1854,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     PortWatch; no ship name or number, no position or track, no time finer than a day and no signal is read, stored or shown, and
     no daily row is kept in the repository, in a cache or as a workflow artifact: the published weekly files are the only state the
     weekly step reads back.
-  - **Pace** (the owner's decision of 25 November 2026, in his words, translated: "behave like a human, download little by little,
+  - **Pace** (the owner's decision of 25 November 2026, in the owner's words, translated: "behave like a human, download little by little,
     move slowly on the page, one request at a time, and we will mention them"). The script asks one request at a time, with a pause
     of 8 to 14 seconds before the next (the chokepoint script's figures, read from its code; the seconds are the script's reading of
     "slowly", not the owner's figure), and waits out a quota answer of the service for the delay it names. The weekly run of the job
@@ -4023,7 +4023,7 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   and the citation name the brand there). The title, the description and the label of the phone's sheet ("Commodities, freight,
   route finder, map layers") are a choice made without the owner, listed in PROGRESS.md. Nothing is stored in the browser: the owner
   decided that nothing about the Controls and the Legend is kept between visits, and the atlas holds to that for everything else (a
-  choice made without him, listed in PROGRESS.md). `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service
+  choice made without the owner, listed in PROGRESS.md). `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service
   worker or `window.name` in any file of `web/src`, and its list of exceptions is empty. After a new deploy an open tab may ask for a script chunk that no longer exists; it
   then reloads once, by asking the page's own navigation entry whether the page is itself the result of a reload
   (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the part
@@ -4549,7 +4549,7 @@ page as it was.
 A second form exists and is off: the same block as an ordinary element under the app, invisible for half a second and then shown until
 the app has painted its first screen, which then removes it. It would put a sentence on the first screen of the visitors who run
 scripts, so it is the owner's to accept, and it is built behind one constant (`INTRO_WHILE_LOADING` in `site-build.mjs`) and tested in both
-forms. Its measure is given to him with the question. This is a choice made without the owner, listed in PROGRESS.md: the block is
+forms. Its measure is given to the owner with the question. This is a choice made without the owner, listed in PROGRESS.md: the block is
 inside `<noscript>`.
 
 *Assumption, named as such.* Whether a search engine reads the links of a `<noscript>` block in the first document, and whether it
@@ -4628,7 +4628,7 @@ publisher's own terms page with its address and the date it was read. A test app
 wording, "read 25 November 2026" or "read on 25 November 2026"), and fails when the registry and the list disagree, so that the list is not
 kept by habit. `portwatch`, `portwatch-ports` and `portwatch-port-traffic` (IMF
 PortWatch): the owner decided how the atlas reads PortWatch, not that its figures may be printed on pages that a search engine copies;
-they stay in the app and leave the list only by his answer. This is a choice made without the owner, listed in PROGRESS.md. What it costs
+they stay in the app and leave the list only by the owner's answer. This is a choice made without the owner, listed in PROGRESS.md. What it costs
 is counted from the data by `web/scripts/page-facts.test.mjs`, which prints, by source, the figures the pages leave out; no count is
 written here.
 

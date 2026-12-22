@@ -627,7 +627,7 @@ Four monthly series of the IMF (uranium `PURAN`, cobalt `PCOBA`, palladium `PPAL
 service fetched on 1 December 2026. No script of the repository makes a request to the IMF's data service or to any host of imf.org, and no workflow reads these series (IMF PortWatch, a different service of the IMF, has its own weekly job: see "Port traffic" below): the IMF's terms of use "prohibit bulk
 download of information by automated technology without explicit permission" and list "Copying or downloading IMF Content in any systematic way" among the uses that need
 written permission, no page read says what the two words mean, and the owner has not said whether a scheduled monthly request is acceptable. A scheduled job is not built
-until he does (the choice is listed in `PROGRESS.md`).
+until the owner does (the choice is listed in `PROGRESS.md`).
 
 1. **Ask once.** One request for the four codes, made by a person, from three months before the last month of the cache (`pipeline/cache/imf/pcps.json`: its `obs` hold each
    code's months), so that the months the IMF revises come with it:
@@ -1559,7 +1559,7 @@ and no script, log or command prints it; a job on GitHub has none. A reading is 
 
 Global Energy Monitor publishes the Global Gas Infrastructure Tracker in releases; the atlas reads the workbook of its LNG terminals, one row per unit, into the four capacity tables of
 the LNG page and the "capacity" lines of the country pages. Nothing is scheduled and nothing is fetched by a script: the project page
-(`https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker`) gives the workbook behind a download form, and **the owner opens it and fills the form himself; no script and no tool fills it**.
+(`https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker`) gives the workbook behind a download form, and **the owner opens it and fills the form in person; no script and no tool fills it**.
 `pipeline/common/release_watch.json` holds no entry for Global Energy Monitor (the site refuses scripts), so no watcher tells anyone that a release is out, and the page says "Oct 2026"
 until the workbook of a newer release is downloaded and the steps below are done. The workbook's licence is CC BY 4.0 (the sentence of its About sheet): the atlas's tables are adapted material and say so.
 
