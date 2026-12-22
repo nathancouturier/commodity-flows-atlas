@@ -857,7 +857,7 @@ cache (`test_crude_sources.py` and `test_reserves.py` fail when they differ). Fr
    constants at the head of the reader (`KINDS`) only for what the page now says, and run the reader again. Read the lines of rows moved and check them against the page.
 5. **Rebuild.** `.venv/bin/python -I pipeline/commodities/build_commodities.py`, then `build_profiles.py`, `build_coverage.py` and
    `build_coverage.py --raise-floor` of the same folder (each twice: the second run changes no byte). Edit by hand the two entries of
-   `data/sources.json` and of `pipeline/freight/sources_crude_oil.json` (the two files hold the same objects). The `url` holds the revision id. The
+   `data/sources.json` and of `pipeline/freight/sources_crude_oil.json` (the two files hold the same objects). The `url` holds the revision id. `access` names the day the pages were read and how they were obtained ("as fetched on <day> (one request, after the site's robots file)"): write the new day; for pages saved by hand in a browser (step 1), say that instead, and change with it the words that `test_reserves.py` expects (`test_the_access_of_the_two_entries_says_how_the_pages_were_read_and_not_that_a_person_saved_them`), in both entries of both files. The
    `licence` is typed by hand from its first word to its last: read all of it against the saved page, and edit the revision id, the dates, the quoted
    words, the number of the article's reference ("reference 10" for oil, "reference 6" for gas: the reference that the column's heading cites) and
    the sentences on the publisher's own terms (what was requested and what no page read gives). The `name` holds the edition or the column's year.
