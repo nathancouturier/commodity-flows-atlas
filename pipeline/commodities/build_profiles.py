@@ -533,6 +533,18 @@ def no_code_note(iso, name):
             "its name, and its lanes and partners, if any, are those of another code.")
 
 
+def order_capacity(entries):
+    """A country's capacity lines with what is in service before what is being built. The two LNG lines of one kind (liquefaction, regasification)
+    form a group, placed by the share of its operating line (of its only line when it has one); every other line is a group of its own. Ties keep
+    the order given."""
+    groups = {}
+    for i, e in enumerate(entries):
+        m = re.fullmatch(r"lng-(.+)-(operating|construction)-capacity", e["t"])
+        groups.setdefault((e["k"], m.group(1)) if m else i, []).append((bool(m) and m.group(2) == "construction", i, e))
+    ordered = [sorted(g, key=lambda x: x[:2]) for g in groups.values()]
+    return [e for g in sorted(ordered, key=lambda g: (-(g[0][2]["share"] or 0), g[0][1])) for _, _, e in g]
+
+
 def main():
     data = os.path.join(ROOT, "data")
     idx = load_json(os.path.join(data, "commodities", "index.json"))
@@ -663,6 +675,7 @@ def main():
         p["imports"] = by_value(p["imports"])
         for sec in ("production", "consumption", "reserves", "stocks", "capacity"):
             p[sec] = sorted(p[sec], key=lambda e: -(e["share"] or 0))
+        p["capacity"] = order_capacity(p["capacity"])
         if top10.get(iso):
             p["top10"] = len(top10[iso])
 

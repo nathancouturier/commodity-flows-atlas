@@ -1557,7 +1557,7 @@ until the workbook of a newer release is downloaded and the steps below are done
 - **What it refuses.** It prints "refused, nothing written" and writes nothing when the About sheet no longer holds the licence sentence (Creative Commons Attribution 4.0 International) or the
   recommended citation, or no longer gives the file creation date; when either sentence names a release other than `EXPECTED_RELEASE` of `gem_lng.py`; when a column of the extract is not in the
   header row or holds a value of the wrong kind (text where a number is). A country of a unit that a table counts and that is neither in the atlas's list, nor in `ALIAS`, nor in `OUTSIDE` of
-  `gem_lng.py` is not refused by the reader but stops `build_commodities.py`, with the name, so that no country is lost silently. A newer release is therefore a decision made on
+  `gem_lng.py` is not refused by the reader but stops `build_commodities.py`, with the name, so that no country is lost silently. So does a `FIDStatus` other than FID, Pre-FID or an empty cell on a unit of a construction table, with the value, because the table's note has no words for it. A newer release is therefore a decision made on
   purpose: read the new About sheet and the licence page again before changing `EXPECTED_RELEASE`.
 - **After.** Rebuild the pages and the files that read the extract, in this order:
   `.venv/bin/python -I pipeline/commodities/build_commodities.py`, `.venv/bin/python -I pipeline/commodities/build_profiles.py`, `.venv/bin/python -I pipeline/commodities/build_coverage.py`
@@ -1575,10 +1575,17 @@ until the workbook of a newer release is downloaded and the steps below are done
   - `METHODOLOGY.md`, sections 10 ("LNG capacity by country") and 11 ("LNG terminals of Global Energy Monitor: the tracked extract"): the release, the file's date, the day it was downloaded, the world
     totals of the four tables, the numbers of countries and the numbers of units that give no capacity figure. These are counted from the extract by hand: read them against
     `data/commodities/lng.json` after the rebuild.
-  - `pipeline/tests/test_gem_lng.py` builds its own small workbooks and types the release in them; it reads `EXPECTED_RELEASE` for the tracked extract and needs no change.
+  - `pipeline/tests/test_gem_lng.py` builds its own small workbooks and types the release in them, and reads `EXPECTED_RELEASE` for the tracked extract. Some of its tests of the tracked extract and of the
+    served files also type what the October 2026 release and the atlas's layer of LNG terminals hold, and fail when they hold something else: in one construction table, more than one country without a row,
+    each with one unit that gives no figure; in one construction table, a single country without a row, whose only unit has a capacity that the Mtpa column gives as 0; at most three Pre-FID units in a
+    table; the Pre-FID units on the lines of Indonesia (Abadi LNG Terminal) and Viet Nam (Son My LNG Terminal, after the count of its one unit with no figure); at least one row that is a floor in the
+    operating regasification table; and at least one damaged or suspended asset of the layer in a country with an operating row. Read them against the rebuilt files and change those that no longer hold.
+  - `web/scripts/country-capacity.test.mjs` types that Qatar and the United States each have a liquefaction line in operation and one under construction, and that Ras Laffan LNG is damaged on Qatar's
+    operating line: change it when the rebuilt profiles no longer say so. `web/scripts/ranked-floor.test.mjs` needs at least one row that is a floor, and at least one row with a note that is not one.
 - **Written by the builders, not by hand:** `pipeline/cache/gem_lng_units.csv.gz` and `gem_lng_meta.json` (the reader), `data/commodities/lng.json`, `pipeline/commodities/QA.md`, the "capacity" lines of
   `data/countries/profiles/*.json`, and `DATA_SOURCES.md`.
-- **The tests.** `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_gem_lng.py"` (and `test_gas_sources.py`, `test_lng_reference.py`), and `node --test web/scripts/licence.test.mjs`.
+- **The tests.** `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_gem_lng.py"` (and `test_gas_sources.py`, `test_lng_reference.py`, `test_profiles.py`), and
+  `node --test web/scripts/licence.test.mjs web/scripts/country-capacity.test.mjs web/scripts/ranked-floor.test.mjs`.
 
 ## Releasing
 

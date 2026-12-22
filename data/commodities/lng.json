@@ -700,11 +700,13 @@
      },
      {
       "c": "QAT",
-      "v": 77.1
+      "v": 77.1,
+      "n": "Qatar: Ras Laffan LNG (Qatargas / RasGas) is damaged in the atlas's own layer (2026-03), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"
      },
      {
       "c": "RUS",
-      "v": 41.7
+      "v": 41.7,
+      "n": "Russia: Vysotsk LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets. Russia: Portovaya LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"
      },
      {
       "c": "MYS",
@@ -737,7 +739,8 @@
      {
       "c": "OMN",
       "v": 11.4,
-      "n": "at least: 1 operating unit has no capacity figure in the workbook"
+      "n": "at least: 1 operating unit has no capacity figure in the workbook",
+      "floor": true
      },
      {
       "c": "PNG",
@@ -788,7 +791,7 @@
       "v": 0.2
      }
     ],
-    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as operating, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 1 operating unit gives no capacity figure in the workbook and adds nothing, so a country's sum is a floor; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-04-09 and 2026-09-17): a unit it lists as operating may be damaged or idle; Qatar: Ras Laffan LNG (Qatargas / RasGas) is damaged in the atlas's own layer (2026-03), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets; Russia: Vysotsk LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets; Russia: Portovaya LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"
+    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as operating, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 1 operating unit gives no capacity figure in the workbook and adds nothing, so a row whose country has such a unit is a floor and is marked ≥; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-04-09 and 2026-09-17): a unit it lists as operating may be damaged or idle; Qatar: Ras Laffan LNG (Qatargas / RasGas) is damaged in the atlas's own layer (2026-03), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets; Russia: Vysotsk LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets; Russia: Portovaya LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"
    }
   },
   {
@@ -826,7 +829,8 @@
      },
      {
       "c": "IDN",
-      "v": 10.7
+      "v": 10.7,
+      "n": "includes 1 unit that GEM marks Pre-FID: Abadi LNG Terminal, 9.5 Mtpa"
      },
      {
       "c": "ARE",
@@ -857,7 +861,7 @@
       "v": 0.7
      }
     ],
-    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as under construction, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-05-19 and 2026-09-30); 'Construction' is GEM's status for a unit being built; the start years are GEM's latest plans and are not part of this table"
+    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as under construction, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-05-19 and 2026-09-30); 'Construction' is GEM's status for a unit being built, whether or not a final investment decision has been taken: of the 44 units counted 34 are marked FID, 1 Pre-FID (decision not yet taken: Abadi LNG Terminal, Indonesia, 9.5 Mtpa) and 9 carry no FID information; the start years are GEM's latest plans and are not part of this table"
    }
   },
   {
@@ -876,7 +880,8 @@
      {
       "c": "CHN",
       "v": 159.77,
-      "n": "at least: 6 operating units have no capacity figure in the workbook"
+      "n": "at least: 6 operating units have no capacity figure in the workbook",
+      "floor": true
      },
      {
       "c": "KOR",
@@ -893,7 +898,8 @@
      {
       "c": "IND",
       "v": 57.7,
-      "n": "at least: 1 operating unit has no capacity figure in the workbook"
+      "n": "at least: 1 operating unit has no capacity figure in the workbook",
+      "floor": true
      },
      {
       "c": "GBR",
@@ -910,7 +916,8 @@
      {
       "c": "FRA",
       "v": 25.35,
-      "n": "at least: 2 operating units have no capacity figure in the workbook"
+      "n": "at least: 2 operating units have no capacity figure in the workbook",
+      "floor": true
      },
      {
       "c": "KWT",
@@ -919,7 +926,8 @@
      {
       "c": "ITA",
       "v": 21.77,
-      "n": "at least: 1 operating unit has no capacity figure in the workbook"
+      "n": "at least: 1 operating unit has no capacity figure in the workbook",
+      "floor": true
      },
      {
       "c": "TWN",
@@ -1040,7 +1048,8 @@
      {
       "c": "LTU",
       "v": 2.9,
-      "n": "at least: 1 operating unit has no capacity figure in the workbook"
+      "n": "at least: 1 operating unit has no capacity figure in the workbook",
+      "floor": true
      },
      {
       "c": "SLV",
@@ -1075,7 +1084,7 @@
       "v": 0.5
      }
     ],
-    "n": "Nameplate capacity of the regasification units that Global Energy Monitor lists as operating, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 11 operating units give no capacity figure in the workbook and add nothing, so a country's sum is a floor; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2024-02-01 and 2026-08-19): a unit it lists as operating may be damaged or idle; 0.1 Mtpa in Gibraltar, not in the atlas's list of countries, is not in the table"
+    "n": "Nameplate capacity of the regasification units that Global Energy Monitor lists as operating, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 11 operating units give no capacity figure in the workbook and add nothing, so a row whose country has such a unit is a floor and is marked ≥; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2024-02-01 and 2026-08-19): a unit it lists as operating may be damaged or idle; 0.1 Mtpa in Gibraltar, not in the atlas's list of countries, is not in the table"
    }
   },
   {
@@ -1090,7 +1099,8 @@
      {
       "c": "CHN",
       "v": 110.08,
-      "n": "at least: 1 construction unit has no capacity figure in the workbook"
+      "n": "at least: 1 construction unit has no capacity figure in the workbook",
+      "floor": true
      },
      {
       "c": "DEU",
@@ -1115,7 +1125,8 @@
      {
       "c": "VNM",
       "v": 6.7,
-      "n": "at least: 1 construction unit has no capacity figure in the workbook"
+      "n": "at least: 1 construction unit has no capacity figure in the workbook. Includes 1 unit that GEM marks Pre-FID: Son My LNG Terminal, 2.4 Mtpa",
+      "floor": true
      },
      {
       "c": "JOR",
@@ -1174,7 +1185,7 @@
       "v": 0.3
      }
     ],
-    "n": "Nameplate capacity of the regasification units that Global Energy Monitor lists as under construction, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 5 construction units give no capacity figure in the workbook and add nothing, so a country's sum is a floor; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-03-10 and 2026-08-20); 'Construction' is GEM's status for a unit being built; the start years are GEM's latest plans and are not part of this table"
+    "n": "Nameplate capacity of the regasification units that Global Energy Monitor lists as under construction, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 5 construction units give no capacity figure in the workbook and add nothing, so a row whose country has such a unit is a floor and is marked ≥; no row for Estonia, Honduras and Japan: their only units under construction give no capacity figure in the workbook; no row for Antigua and Barb.: its only unit under construction has a capacity of 100 tpa, which GEM's Mtpa column gives as 0; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-03-10 and 2026-08-20); 'Construction' is GEM's status for a unit being built, whether or not a final investment decision has been taken: of the 60 units counted 9 are marked FID, 1 Pre-FID (decision not yet taken: Son My LNG Terminal, Vietnam, 2.4 Mtpa) and 50 carry no FID information; the start years are GEM's latest plans and are not part of this table"
    }
   }
  ],

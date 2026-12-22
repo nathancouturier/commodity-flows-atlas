@@ -2065,7 +2065,7 @@ totals of the series by year are the same for every country: they are in one fil
   The page prints two key figures. **"Largest export, all goods"** is the first heading of the basket
   below (four-digit HS, every chapter), with its share of the country's merchandise exports.
   **"Largest raw-material export"** is the largest of the export lines, among the atlas's commodities
-  only. Production, consumption and reserves are ordered by share of the world total. Exports that
+  only. Production, consumption and reserves are ordered by share of the world total. Stocks and capacity are too, except that the LNG capacity lines of one kind stand together, the operating one before the one under construction, at the place of the operating line's share. Exports that
   customs data do not record are not estimated: the caveat the engine writes for that origin is shown
   under the exports (Iranian crude oil, for example), and the basket and both key figures say that
   their totals and shares leave those exports out.
@@ -3425,14 +3425,14 @@ the note of each table says "data adapted".
   words, "operating" and "construction"), the column `CapacityinMtpa` of the unit rows, by country. That column is GEM's own conversion into
   Mtpa of a capacity it publishes in another unit (bcm a year, million cubic feet a day); the atlas takes it as given. A unit of another
   status (proposed, shelved, cancelled, idled, mothballed, retired) is never counted, and the tables show no start year: GEM's start years
-  are its latest plans, not dates.
+  are its latest plans, not dates. "Construction" does not say that a final investment decision has been taken: the note of a construction table counts the units that make its rows by GEM's `FIDStatus` (FID, Pre-FID, which is a decision not yet taken, or no information), and that note and the note of the country's row name the Pre-FID ones, or give their total when there are more than three.
 - **A capacity, not output or exports.** The tables are nameplate capacity; the notes of the page say so, and the page's note on production
   says that liquefaction output is not in the loaded sources. There is no utilisation (output over capacity): the page holds no production table, and the nameplate
   of October 2026 and the customs tonnes of a past year do not share a year or a basis.
-- **Units that give no figure.** A unit with no capacity figure in the workbook adds nothing, and a country that has some is a floor: its row says
-  "at least" and how many units give no figure, and the note of the table gives the total, counted from the extract (1 operating liquefaction
-  unit, 11 operating and 5 under construction regasification units, none under construction for liquefaction, in this release). A unit
-  whose capacity is 0 enters no table. The workbook's name for a place that is not in the atlas's list of countries (Gibraltar: 0.1 Mtpa of
+- **Units that give no figure.** A unit with no capacity figure in the workbook adds nothing, and a country that has some is a floor: its row carries ≥
+  on the page and, in its mouse-over, "at least" and how many units give no figure (the CSV note column and the country-page line say it in words), and the note of the table gives the total, counted from the extract (1 operating liquefaction
+  unit, 11 operating and 5 under construction regasification units, none under construction for liquefaction, in this release). The note also names the countries that are left with no row, either because the units they have give no figure or because the capacity of one is above 0 in the workbook's own unit and 0 in the Mtpa column. A unit
+  whose capacity is 0 in that column enters no table. The workbook's name for a place that is not in the atlas's list of countries (Gibraltar: 0.1 Mtpa of
   operating regasification) is not added and is not an error: the note of the table says how much capacity it leaves out. A name that is
   neither in the list, nor in the table of four aliases (Antigua and Barbuda, Dominican Republic, Republic of the Congo, Türkiye), nor in the
   list of places left out stops the build, so that a country is never lost silently.
@@ -3445,7 +3445,7 @@ the note of each table says "data adapted".
   LNG terminals (`data/infrastructure/lng.geojson`) records some assets as `damaged` or `suspended` with a date; for every such asset of a country
   whose GEM capacity is counted as operating, of the same kind (a liquefaction table reads the export assets, a regasification table the import
   assets), the note says "{country}: {asset} is {status} in the atlas's own layer ({date}), and the country's figure counts the units that GEM lists as
-  operating, which the atlas does not match to the layer's assets". The statuses and dates are read from the layer at build time. The atlas never
+  operating, which the atlas does not match to the layer's assets". The same sentence is the note of that country's operating row, and so of its line on the country page. The statuses and dates are read from the layer at build time. The atlas never
   matches a GEM unit to an asset: the sentence names the country and the layer's asset, says only that the country's figure counts the units GEM
   lists as operating, and does not say in its own voice that any unit, or any unit of that asset, operates.
 - **Files.** `pipeline/infrastructure/gem_lng.py` reads the workbook and writes the tracked extract (`pipeline/cache/gem_lng_units.csv.gz`,
@@ -3453,7 +3453,7 @@ the note of each table says "data adapted".
   so a build on GitHub, which has no `raw/`, gives the same tables. The title and the year of the tables ("Oct 2026") are read from the meta
   file. The country profiles take the four tables as lines "Liquefaction capacity (operating)", "Regasification capacity (construction)" and so on
   in their "capacity" section (the share of the world total and the rank among the countries of the table); the series by year of
-  the pages draws none for them (a table of one release has no past year).
+  the pages draws none for them (a table of one release has no past year). There the two lines of one kind (liquefaction or regasification) stand together, the operating one first, at the place that the operating line's share gives them.
 - **The share of customs tonnage.** The head sentence of the customs caveat of the LNG page now says what share the customs world total is of the
   industry total of the same year: customs tonnage divided by the GIIGNL world-trade figure of that year, both of which the page already cites
   (an Atlas calc, to the whole percent: 91% of the 406 Mt of 2024 in this release). It is written only when a GIIGNL row of the year exists in
