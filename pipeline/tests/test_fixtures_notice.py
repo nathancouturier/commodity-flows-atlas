@@ -5,6 +5,8 @@ the files. No file of the folder is served: none has its name or its bytes under
 A file added to the folder is named in that entry, with its publisher and what was cut or quoted (a quotation file named `<subject>_quotations.json`
 is covered by the pattern); a file removed from the folder is removed from the entry.
 
+No file of the tests, fixtures included, and no script of web/scripts names a place in the temporary folder or in a home folder of one machine.
+
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_fixtures_notice.py"
 """
 import csv
@@ -133,6 +135,11 @@ class Entry(unittest.TestCase):
         self.assertIsNone(re.search(r"public domain|free to (?:re)?use|\bopen\b|\bfreely\b|\bmay\b|\bpermission\b|\ballowed\b|\bpermitted\b", self.flat, re.I),
                           "the entry says what is kept, it grants nothing and reads no terms")
 
+    def test_the_entry_claims_no_bound_on_the_words_shared_with_a_passage(self):
+        """METHODOLOGY.md and this notice quote many of these pages word for word (test_price_references.py holds them to it): the entry may not say
+        that the atlas's sentences share only a few words with the passages."""
+        self.assertIsNone(re.search(r"\bmore than \w+ words\b|\bwords in a row\b", self.flat))
+
 
 def wikipedia_passages():
     """The strings of 40 characters or more that the quotation files hold under an address of en.wikipedia.org."""
@@ -205,6 +212,47 @@ class NotServed(unittest.TestCase):
                                 digests[fixture] = sha256(os.path.join(FIXTURES, fixture))
                             self.assertNotEqual(sha256(path), digests[fixture], f"{os.path.relpath(path, ROOT)} is {fixture}")
         self.assertGreater(seen, 500, "the published files were walked")
+
+
+# a text that begins with the temporary folder of a machine or with the home folder of a user; the pattern is written so that no line of this file holds one
+PLACE = re.compile(r"(?<![\w.~%/-])(?:file://)?/(?:tmp|var/tmp|home|root|Users)/[\w.~-]")
+
+
+def texts_of(top):
+    """(name, text) of every file under `top`, the members of a zip file among them; the caches of Python and installed libraries are left out."""
+    for base, dirs, found in os.walk(os.path.join(ROOT, top)):
+        dirs[:] = sorted(d for d in dirs if d not in ("__pycache__", "node_modules"))
+        for name in sorted(found):
+            path = os.path.join(base, name)
+            rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+            if zipfile.is_zipfile(path):
+                with zipfile.ZipFile(path) as z:
+                    for member in z.namelist():
+                        yield f"{rel}!{member}", z.read(member).decode("latin-1")
+            else:
+                with open(path, "rb") as f:
+                    yield rel, f.read().decode("latin-1")
+
+
+class NoPlaceOfOneMachine(unittest.TestCase):
+    """A copy of a page saved outside the repository is named by its file name and found through SAVED_PAGES (saved_pages.py): a path typed in a test, a
+    fixture or a script would be read on one machine only."""
+
+    def test_no_file_of_the_tests_or_of_the_web_scripts_holds_a_path_of_a_working_folder(self):
+        found, read = [], 0
+        for top in ("pipeline/tests", "web/scripts"):
+            for name, text in texts_of(top):
+                read += 1
+                found += [f"{name}:{text.count(chr(10), 0, m.start()) + 1}" for m in PLACE.finditer(text)]
+        self.assertGreater(read, 200, "the two folders were walked")
+        self.assertEqual(found, [], "name the copy by its file name and find it with saved_pages.py")
+
+    def test_the_pattern_finds_a_typed_path_and_no_address_of_a_site(self):
+        temporary, home = "/t" "mp/", "/ho" "me/"
+        for text in ('"' + temporary + 'work/page.html"', "saved under " + home + "someone/pages", "SAVED=" + temporary + "x", "file://" + temporary + "x"):
+            self.assertTrue(PLACE.search(text), text)
+        for text in ("https://example.org" + home + "page.html", "pipeline" + temporary + "x", "Disallow: " + temporary):
+            self.assertIsNone(PLACE.search(text), text)
 
 
 if __name__ == "__main__":

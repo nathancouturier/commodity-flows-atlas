@@ -1,20 +1,23 @@
 """
 The documents that say which references the atlas looked at and did not use, and how far its histories go: what they quote of the pages is word for word what the fixture
 holds (each sentence with its address and the day it was read), the oldest dates they name are those of the price index, and the places where they stand are the places the
-decisions of the item give them. The saved copies of the pages are compared with the fixture where they are on the machine (the checks of the repository run without them).
+decisions of the item give them. The saved copies of the pages are compared with the fixture where SAVED_PAGES names a folder that holds them (saved_pages.py; the
+checks of the repository run without them).
 
     .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_price_references.py"
 """
-import glob
 import html
 import json
 import os
 import re
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import saved_pages  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "references_quotations.json")
-SAVED = os.environ.get("PRICE_REFERENCES_PAGES", "/tmp/claude-0/audit/work/W3L/U1/fetched")
 
 
 def read(*parts):
@@ -95,26 +98,23 @@ class SavedPages(unittest.TestCase):
     """The fixture against the copies of the pages saved when they were read; skipped where the copies are not on the machine."""
 
     @staticmethod
-    def text(name):
-        with open(os.path.join(SAVED, name), encoding="utf-8", errors="ignore") as fh:
+    def text(path):
+        with open(path, encoding="utf-8", errors="ignore") as fh:
             t = fh.read()
-        if name.endswith(".json"):
+        if path.endswith(".json"):
             t = t.replace('\\"', '"')
         t = re.sub(r"<script.*?</script>|<style.*?</style>", "", t, flags=re.S)
         t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace(" ", " ")
         return re.sub(r"\s+", " ", t)
 
     def test_each_sentence_is_on_the_saved_page(self):
-        if not os.path.isdir(SAVED) or not glob.glob(os.path.join(SAVED, "*")):
-            self.skipTest("the saved pages are not on this machine")
         with open(FIXTURE, encoding="utf-8") as fh:
             doc = json.load(fh)
+        names = sorted({e["saved"] for e in doc["quotations"]})
+        paths = dict(zip(names, saved_pages.require(self, *names)))
         missing = []
         for e in doc["quotations"]:
-            path = os.path.join(SAVED, e["saved"])
-            if not os.path.exists(path):
-                self.skipTest(f"{e['saved']} is not on this machine")
-            page = self.text(e["saved"])
+            page = self.text(paths[e["saved"]])
             s = re.sub(r"\s+", " ", e["sentence"]).strip()
             # a link that ends a sentence leaves a space before its full stop in the page's text: compare without the space
             if s not in page and s not in page.replace(" .", "."):

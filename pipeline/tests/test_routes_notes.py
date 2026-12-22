@@ -16,6 +16,9 @@ between thousands; "Mt", "million tonnes", "tonnes", "t"):
 * a draft or a length in feet or metres, a temperature in degrees Fahrenheit, a duration in weeks or days ("43 ft", "13 m",
   "135 F", "2 weeks") is refused: no field of a route holds one except its distance and its days, which a note does not repeat.
 
+The route and the event of the first Simandou cargo are also held to the rule of shared_text_runs.py against the sentences kept of the two
+articles they rest on (class NoTextOfTheNewsCopiesItsArticle).
+
 It does not look at percentages (the weights of an index are in the definition), dates, circular numbers, versions, or a count
 written in words. The notes of the generated corridors are written by the yearly build and legitimately carry "6.1 Mt, 18.2% of the
 167 Mt": they are not in routes_def.json and the test does not read them.
@@ -23,12 +26,17 @@ written in words. The notes of the generated corridors are written by the yearly
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_routes_notes.py"
 """
 import datetime
+import html
 import json
 import os
 import re
+import sys
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
+import saved_pages  # noqa: E402
+from shared_text_runs import copies  # noqa: E402
 
 
 def load(rel):
@@ -151,9 +159,10 @@ class ThePatternOverEveryNote(unittest.TestCase):
 
 
 QUOTATIONS = load("pipeline/tests/fixtures/simandou_news_quotations.json")
-SAVED_PAGE = "/tmp/claude-0/audit/work/FG13B/dl/page.html"
-# the copy of the Maritime Executive's article of 21 January 2026 that the arrival of the first cargo rests on (saved on 23 November 2026)
-SAVED_ARRIVAL = "/tmp/claude-0/audit/work/EV2/p2/maritime_executive_com_article_first_cargo_of_iron_ore_from_giant_simandou_mine__5557d6.txt"
+# the copies of the two articles saved outside the repository, found through SAVED_PAGES (saved_pages.py): the news item, and the Maritime Executive's
+# article of 21 January 2026 that the arrival of the first cargo rests on (saved on 23 November 2026)
+SAVED_PAGE = "page.html"
+SAVED_ARRIVAL = "maritime_executive_com_article_first_cargo_of_iron_ore_from_giant_simandou_mine__5557d6.txt"
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
@@ -199,13 +208,12 @@ class TheNewsRoute(unittest.TestCase):
         self.assertIn("earlier this week", QUOTATIONS["arrival"]["statement"])
 
     def test_the_quotations_are_in_the_saved_page_when_it_is_on_the_machine(self):
-        if not os.path.exists(SAVED_PAGE):
-            self.skipTest("the saved copy of the page is not on this machine")
-        with open(SAVED_PAGE, encoding="utf-8", errors="replace") as f:
-            html = f.read()
-        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).replace("&#8217;", "’")
+        path, = saved_pages.require(self, SAVED_PAGE)
+        with open(path, encoding="utf-8", errors="replace") as f:
+            raw = f.read()
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)).replace("&#8217;", "’")
         item = QUOTATIONS["item"]
-        self.assertIn(item["metadata_published"], html)
+        self.assertIn(item["metadata_published"], raw)
         self.assertIn(item["visible_date"], text)
         for key in ("title", "destination", "ramp_up"):
             self.assertIn(item[key].replace("’", "’"), text, key)
@@ -214,9 +222,8 @@ class TheNewsRoute(unittest.TestCase):
     def test_the_sentence_of_the_arrival_is_in_the_saved_article_when_it_is_on_the_machine(self):
         """The note names the Maritime Executive of 21 January 2026 for the arrival; the route's closing line links the news item only (a route
         record carries one source), and the article is linked from the event page. Its sentence, its address and its date are compared with the copy."""
-        if not os.path.exists(SAVED_ARRIVAL):
-            self.skipTest("the saved copy of the Maritime Executive's article is not on this machine")
-        with open(SAVED_ARRIVAL, encoding="utf-8") as f:
+        path, = saved_pages.require(self, SAVED_ARRIVAL)
+        with open(path, encoding="utf-8") as f:
             saved = f.read()
         arrival = QUOTATIONS["arrival"]
         self.assertTrue(saved.startswith(f"URL: {arrival['url']}"), "the copy is the article the fixture names")
@@ -228,6 +235,71 @@ class TheNewsRoute(unittest.TestCase):
     def test_no_route_carries_a_field_date(self):
         self.assertEqual([rid for rid, r in ROUTES.items() if "date" in r], [])
         self.assertEqual([rid for rid, r in ROUTES.items() if "pageDate" in r and rid != self.NEWS], [])
+
+
+def strings_of(value, name):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from strings_of(v, f"{name}.{k}")
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from strings_of(v, f"{name}.{i}")
+    elif isinstance(value, str) and not value.startswith("http"):
+        yield name, value
+
+
+def texts_of_the_news(files=("pipeline/freight", "data/freight")):
+    """(name, text) of every text of the route and of the event of the first Simandou cargo, hand-kept and built; an address is not a text."""
+    for folder in files:
+        routes = load(folder + ("/routes_def.json" if folder == "pipeline/freight" else "/routes.json"))
+        route = next(r for r in routes if r["id"] == TheNewsRoute.NEWS)
+        event = next(e for e in load(folder + "/events.json") if e["id"] == "simandou-first-2025")
+        yield from strings_of(route, f"{folder} route")
+        yield from strings_of(event, f"{folder} event")
+
+
+def sentences_kept():
+    """(address, sentences) of the two articles as the fixture keeps them."""
+    item, arrival = QUOTATIONS["item"], QUOTATIONS["arrival"]
+    return [(item["url"], [item[k] for k in ("title", "departure", "destination", "ramp_up")]), (arrival["url"], [arrival["statement"]])]
+
+
+def beside(texts, articles):
+    return ((name, text, address, passages) for name, text in texts for address, passages in articles)
+
+
+class NoTextOfTheNewsCopiesItsArticle(unittest.TestCase):
+    """The rule of shared_text_runs.py for the route and the event of the first Simandou cargo: no text of either shares a run of more than five words
+    with a sentence kept of the two articles, nor with the saved articles where they are on the machine."""
+
+    def test_no_text_shares_a_run_of_six_words_with_a_sentence_kept_of_the_two_articles(self):
+        texts = list(texts_of_the_news())
+        self.assertIn("pipeline/freight route.notes", [name for name, _ in texts])
+        self.assertIn("data/freight event.impact", [name for name, _ in texts])
+        self.assertEqual(copies(beside(texts, sentences_kept())), [])
+
+    def test_the_note_put_back_as_it_stood_is_found_by_name(self):
+        today = "The news item reports that 2.5 years are planned for the ramp-up."
+        former = "The news item says the ramp-up is planned over the next 2.5 years."
+        name, note = next(x for x in texts_of_the_news() if x[0] == "pipeline/freight route.notes")
+        self.assertIn(today, note)
+        found = copies(beside([(name, note.replace(today, former))], sentences_kept()))
+        self.assertEqual([line.split(":")[0] for line in found], [name])
+
+    def test_no_text_shares_a_run_of_six_words_with_a_saved_article_when_the_articles_are_on_the_machine(self):
+        """Run only where the articles are saved: neither saved, skipped; one saved, failed with the missing one named."""
+        names = {QUOTATIONS["item"]["url"]: SAVED_PAGE, QUOTATIONS["arrival"]["url"]: SAVED_ARRIVAL}
+        paths = {address: saved_pages.find(name) for address, name in names.items()}
+        missing = [names[a] for a, p in paths.items() if p is None]
+        if len(missing) == len(paths):
+            self.skipTest(saved_pages.message(*missing))
+        self.assertEqual(missing, [], "only one of the two saved articles is on this machine")
+        articles = []
+        for address, path in paths.items():
+            with open(path, encoding="utf-8", errors="replace") as f:
+                raw = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", " ", f.read())
+            articles.append((address, [html.unescape(re.sub(r"<[^>]+>", " ", raw))]))
+        self.assertEqual(copies(beside(texts_of_the_news(), articles)), [])
 
 
 if __name__ == "__main__":

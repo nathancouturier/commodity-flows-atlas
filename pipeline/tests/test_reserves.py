@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
 
 import read_reserves as R  # noqa: E402
 import build_commodities as B  # noqa: E402
-from shared_text_runs import MAX_SHARED, longest_shared_run  # noqa: E402
+from shared_text_runs import copies  # noqa: E402
 
 CACHE = os.path.join(ROOT, "pipeline", "cache", "reserves_oil_gas.json")
 # the folder that holds the two saved pages (oil.html, gas.html); unset on GitHub: the two tests that need them skip
@@ -632,23 +632,30 @@ def article_text(path):
     return re.sub(r"<[^>]+>", " ", html)
 
 
+def beside_the_article(cid, articles):
+    """(name, text, address, passages) of every sentence that the page of a commodity writes on its proved reserves, beside the article it rests on."""
+    d = load("data", "commodities", cid + ".json")
+    sentences = [d["reserves"]["n"], d["labels"]["reserves"], d["kpis"]["reserves"], d["summary"]["reserves"]["n"]]
+    sentences += [n for n in d["notes"] if "proved-reserves series" in n]
+    for s in sentences:
+        yield f"{cid} {s[:60]!r}", s, REGISTRY[SOURCES[PAGES[cid]]]["url"], [articles[cid]]
+
+
 class WordsAreOurOwn(unittest.TestCase):
     def test_no_sentence_of_the_notes_or_labels_shares_a_run_of_more_than_five_words_with_the_saved_articles(self):
         saved = {"crude-oil": os.path.join(SAVED, "oil.html"), "natural-gas": os.path.join(SAVED, "gas.html")}
         if not (SAVED and all(os.path.exists(p) for p in saved.values())):
             self.skipTest(SKIP_PAGES)
-        for cid, path in saved.items():
-            d = load("data", "commodities", cid + ".json")
-            sentences = [d["reserves"]["n"], d["labels"]["reserves"], d["kpis"]["reserves"], d["summary"]["reserves"]["n"]]
-            sentences += [n for n in d["notes"] if "proved-reserves series" in n]
-            article = article_text(path)
-            for s in sentences:
-                n, run = longest_shared_run(s, article)
-                self.assertLessEqual(n, MAX_SHARED, f"{cid}: {n} words in common with the article: {run!r} in {s[:60]!r}")
+        articles = {cid: article_text(path) for cid, path in saved.items()}
+        self.assertEqual(copies(item for cid in saved for item in beside_the_article(cid, articles)), [])
 
     def test_a_sentence_that_copies_the_article_is_found(self):
-        self.assertGreater(longest_shared_run("this list shows the proven reserves from some widely used sources of the field",
-                                              "a comparison of the proven reserves from some widely used sources of the field today")[0], MAX_SHARED)
+        """With a made-up article that holds the reserves note of each page: the article's host is not one whose text may be reused, so the copy is found."""
+        for cid in PAGES:
+            note = load("data", "commodities", cid + ".json")["reserves"]["n"]
+            found = copies(beside_the_article(cid, {cid: "Before the note. " + note + " After it."}))
+            self.assertTrue(found, cid)
+            self.assertIn("words in common with en.wikipedia.org", found[0])
 
 
 if __name__ == "__main__":

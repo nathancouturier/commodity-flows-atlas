@@ -154,7 +154,7 @@
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Bulk_carrier",
 "read": "2026-11",
-"n": "Wikipedia (Bulk carrier, read in November 2026) defines Newcastlemax by the port of Newcastle, Australia: at most 50 m beam and 300 m length overall, the largest vessel able to enter the port at about 185,000 dwt. That figure is the typical size. The band, 185,000 to 210,000 dwt, is an Atlas convention for ships built to the port's beam and length limits (no page read gives a band). The class sits inside the Capesize and VLOC bands: it is defined by a port, not by a size step."
+"n": "Wikipedia (Bulk carrier, read in November 2026) defines Newcastlemax by the Australian port of Newcastle: at most 50 m beam and 300 m length overall, and about 185,000 dwt for the biggest ship the port can admit. That figure is the typical size. The band, 185,000 to 210,000 dwt, is an Atlas convention for ships built to the port's beam and length limits (no page read gives a band). The class sits inside the Capesize and VLOC bands: it is defined by a port, not by a size step."
 },
 "cargoes": [
 "iron-ore",
@@ -1692,7 +1692,7 @@
 "phosphate": "Phosphoric acid"
 },
 "constraints": [
-"The Baltic's TC6, TC23 and TD18 routes carry 30,000 t of clean petroleum products or fuel oil; TC9, which carried the same, ceased from 24 December 2025"
+"The Baltic's TC6, TC23 and TD18 routes carry clean petroleum products or fuel oil in 30,000 t cargoes; TC9, which carried the same, ceased from 24 December 2025"
 ],
 "constraintsSrc": [
 {
@@ -1761,7 +1761,7 @@
 "s": "wikipedia",
 "url": "https://en.wikipedia.org/wiki/Chemical_tanker",
 "y": 2024,
-"n": "Wikipedia (Chemical tanker, version of 2024 read in November 2026): oceangoing chemical tankers range from 5,000 to 35,000 dwt. A chemical tanker is a type of ship (tanks built, coated and cleaned for the cargoes of the International Bulk Chemical Code), not a size step, so its band overlaps the Handy tanker band. The typical size is the middle of the band, an Atlas convention."
+"n": "Wikipedia (Chemical tanker, version of 2024 read in November 2026): the size of oceangoing chemical tankers runs from 5,000 to 35,000 dwt. A chemical tanker is a type of ship (tanks built, coated and cleaned for the cargoes of the International Bulk Chemical Code), not a size step, so its band overlaps the Handy tanker band. The typical size is the middle of the band, an Atlas convention."
 },
 "cargoes": [
 "palm-oil",
@@ -1779,7 +1779,7 @@
 },
 "constraints": [
 "Separate cargo tanks, either made of stainless steel or coated (for example with zinc paint or phenolic epoxy); the tank material decides which types of cargo a tank can carry. Besides clean petroleum products and industrial chemicals, these ships often carry sensitive cargoes whose tanks must be cleaned to a high standard, such as methanol, caustic soda, tallow, vegetable oils and palm oil",
-"The Baltic's chemical and agricultural oil assessments are basis 5,000 mt or 10,000 mt shipments, and 40,000 mt for vegetable oils, more than the 35,000 dwt at the upper end of the range given for oceangoing chemical tankers"
+"The Baltic's chemical and agricultural oil assessments are for shipments of 5,000 mt or of 10,000 mt, with 40,000 mt for vegetable oils, more than the 35,000 dwt at the upper end of the range given for oceangoing chemical tankers"
 ],
 "constraintsSrc": [
 {
@@ -2000,7 +2000,7 @@
 "urea": "Ammonia"
 },
 "constraints": [
-"Very Large Gas Carriers are LPG vessels of 70,000 cbm and above, usually fully refrigerated and employed on long-haul trade routes, particularly from the US and Middle East Gulf to Asia"
+"LPG ships of 70,000 cbm or more rank as Very Large Gas Carriers; usually fully refrigerated, they work long-haul trades, in particular to Asia from the US and from the Middle East Gulf"
 ],
 "constraintsSrc": [
 {
@@ -2080,7 +2080,7 @@
 "urea": "Ammonia"
 },
 "constraints": [
-"Mid-size gas carriers are fully refrigerated LPG ships of 25,000 to 50,000 cbm, commonly used for intra-regional routes within the Americas or Asia and medium-haul cross-trades in the North Sea and Europe"
+"Mid-size gas carriers are LPG ships of 25,000 to 50,000 cbm, fully refrigerated, often used on regional trades inside the Americas or inside Asia and on medium-haul cross-trades in Europe and the North Sea"
 ],
 "constraintsSrc": [
 {

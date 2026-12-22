@@ -470,8 +470,10 @@ the Baltic's service pages are their `read`; the ship manager's page its `update
 17 September 2014 and the Panama Canal Authority's release of 14 June 2021 their own dates), and the passage of each page that holds a statement with a figure
 (`pipeline/tests/fixtures/vessel_statements_quotations.json`). A statement that says how the Atlas rules treat a class stands for `NO_PANAMA`
 and `NO_SUEZ` in `pipeline/freight/routing.py`: when a list changes, the texts of the classes change with it (`test_vessel_classes.py` compares
-them). A statement that a page no longer holds is removed, never kept for the look of it. The comparison of each quotation with its saved page is made by
-the test only on a machine that holds the saved pages (GitHub's machines do not: the test skips it there), so the January reading is also the check that the
+them). A statement that a page no longer holds is removed, never kept for the look of it. A statement is written in the atlas's own words:
+`test_vessel_classes.py` fails when it shares a run of more than five words with its passage (the rule, for this and the other restated texts, and the
+pages that may be repeated are in `pipeline/tests/shared_text_runs.py`). The comparison of each quotation with its saved page is made by
+the test only on a machine where SAVED_PAGES names the folders that hold the saved pages (GitHub's machines have none: the test skips it there), so the January reading is also the check that the
 quotations are on the pages.
 
 ### Official notices of the passage pages (by hand)

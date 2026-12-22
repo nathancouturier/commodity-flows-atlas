@@ -3,6 +3,7 @@ segment follow each other, the lane rules name classes that exist, and the world
 
     python -m unittest discover -s pipeline/tests -p "test_vessel_classes.py"
 """
+import copy
 import decimal
 import html
 import json
@@ -17,7 +18,8 @@ sys.path.insert(0, FREIGHT)
 import fleet  # noqa: E402
 import vessel_rules as VR  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
-from shared_text_runs import MAX_SHARED, longest_shared_run  # noqa: E402
+import saved_pages  # noqa: E402
+from shared_text_runs import MAX_SHARED, copies, longest_shared_run, may_be_quoted, run_words  # noqa: E402
 
 
 def load(*p):
@@ -286,8 +288,6 @@ class TheYearOfAFigure(unittest.TestCase):
 # month it was read, or says how the Atlas rules treat the class (source `atlas`, label "Atlas rules").
 
 QUOTATIONS = load("pipeline", "tests", "fixtures", "vessel_statements_quotations.json")["quotations"]
-SAVED_IN = [os.path.join("/tmp/claude-0/audit/work", d) for d in
-            ("review/GE2/wp", "VC1/wp", "VC1/pages", "review/GVC1/pages", "7A/C111/dl", "CF8/pca")]
 DATE_FIELDS = ("y", "published", "updated", "read")
 ISO_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ROUTE_CODE = re.compile(r"\b[A-Z]{2,4}\d+(?:_\d+)?\b")
@@ -313,12 +313,7 @@ def squash(s):
 
 
 def saved_path(names):
-    for n in names:
-        for d in SAVED_IN:
-            p = os.path.join(d, n)
-            if os.path.isfile(p):
-                return p
-    return None
+    return next((p for p in map(saved_pages.find, names) if p), None)
 
 
 def saved_page(names):
@@ -544,8 +539,8 @@ class TheStatementsOfTheBlocks(unittest.TestCase):
 
     def test_the_quotations_are_on_the_saved_pages_when_the_pages_are_on_the_machine(self):
         """The link between a statement and its page: each quotation is looked for on the saved copy of its page. The copies are on the machine that
-        read the pages (the paths of SAVED_IN) and are not in the repository, so on GitHub's machines this test finds none and is skipped: there the
-        suite holds only what needs no page (each figure of a statement is in the quotations of that statement, the Baltic's quotations are in the
+        read the pages (SAVED_PAGES names their folders, see saved_pages.py) and are not in the repository, so on GitHub's machines this test finds none
+        and is skipped: there the suite holds only what needs no page (each figure of a statement is in the quotations of that statement, the Baltic's quotations are in the
         route definitions of data/freight/routes.json). The comparison of the quotations with the pages is then made by hand, at the January reading
         of the pages (docs/UPDATING.md); METHODOLOGY.md says the same."""
         found = 0
@@ -559,7 +554,7 @@ class TheStatementsOfTheBlocks(unittest.TestCase):
             for quote in q["quotations"]:
                 self.assertIn(squash(quote), page, f"{q['class']} {q['field']}: {quote[:80]}")
         if not found:
-            self.skipTest("the saved pages are not on this machine")
+            self.skipTest(saved_pages.message(*sorted({n for q in QUOTATIONS for n in q.get("saved", [])})))
 
     def test_the_baltic_guide_quotations_are_the_route_definitions_the_atlas_holds(self):
         text = squash(" ".join(str(v) for r in load("data", "freight", "routes.json") for v in (r.get("definition") or {}).values()
@@ -582,11 +577,40 @@ def words_of_saved_page(path):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", "", t)).replace("\xa0", " ").split())
 
 
-class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
-    """A statement of a vessel page that rests on a Wikipedia article states the article's fact in the atlas's own words (the article is licensed CC BY-SA 4.0
-    and NOTICE.md says that its facts are restated, each with the article named and linked): it shares no run of more than MAX_SHARED words with the
-    passage quoted for it in the fixture, nor, where the article is saved on the machine, with the article. The pages of the Baltic Exchange, of the EIA
-    and of the other sources are not held to this: the Baltic's facts are kept with attribution, the EIA's pages are public domain."""
+def records_of(quotations):
+    """(name, sentence, address, passages) of every record of the fixture. The records that quote the atlas's own route definitions (`checkedAgainst`) are
+    held like the others: the definitions are the Baltic Exchange's text as the atlas holds it."""
+    for q in quotations:
+        yield f"{q['class']}.{q['field']}.{q['index']}", q["sentence"], q["address"], q["quotations"]
+
+
+def strings_of(value, name):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from strings_of(v, f"{name}.{k}")
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from strings_of(v, f"{name}.{i}")
+    elif isinstance(value, str):
+        yield name, value
+
+
+def texts_beside_passages(classes, quotations):
+    """(name, text, address, passages) of every text of six words or more of the vessel file beside every page that the fixture quotes."""
+    pages = {}
+    for q in quotations:
+        pages.setdefault(q["address"], []).extend(q["quotations"])
+    for c in classes:
+        for name, text in strings_of(c, c["id"]):
+            if not text.startswith("http") and len(run_words(text)) > MAX_SHARED:
+                for address, passages in pages.items():
+                    yield name, text, address, passages
+
+
+class NoTextOfAVesselPageCopiesItsPage(unittest.TestCase):
+    """The rule of shared_text_runs.py for the vessel pages: a statement shares no run of more than MAX_SHARED words with the passage quoted for it in
+    the fixture, nor, where the page is saved on the machine, with the saved page, whatever the page, unless its publisher lets its text be reused; and no
+    other text of the vessel file (a size note, a note of a class) shares such a run with any passage of the fixture."""
     # statements as they stood before they were restated: each shares a long run with its quotation (the mutation of this test)
     COPIES = [
         ("The large dimensions and deep draughts of capesize vessels mean that only the largest deep-water terminals can accommodate them",
@@ -599,19 +623,41 @@ class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
          "Due to their favorable size, Aframax tankers can serve most ports in the world."),
     ]
 
+    # other statements as they stood before they were restated, each in its place (class, field, index)
+    FORMER_STATEMENTS = [
+        ("vlgc", "constraints", 0, "Very Large Gas Carriers are LPG vessels of 70,000 cbm and above, usually fully refrigerated and employed on long-haul "
+                                   "trade routes, particularly from the US and Middle East Gulf to Asia"),
+        ("mgc", "constraints", 0, "Mid-size gas carriers are fully refrigerated LPG ships of 25,000 to 50,000 cbm, commonly used for intra-regional routes "
+                                  "within the Americas or Asia and medium-haul cross-trades in the North Sea and Europe"),
+        ("chemical-tanker", "constraints", 1, "The Baltic's chemical and agricultural oil assessments are basis 5,000 mt or 10,000 mt shipments, and 40,000 "
+                                              "mt for vegetable oils, more than the 35,000 dwt at the upper end of the range given for oceangoing chemical "
+                                              "tankers"),
+        ("handy-tanker", "constraints", 0, "The Baltic's TC6, TC23 and TD18 routes carry 30,000 t of clean petroleum products or fuel oil; TC9, which "
+                                           "carried the same, ceased from 24 December 2025"),
+    ]
+    # two size notes: (class, the words of the note today, the words they replace)
+    FORMER_NOTES = [
+        ("newcastlemax", "and about 185,000 dwt for the biggest ship the port can admit",
+         "the largest vessel able to enter the port at about 185,000 dwt"),
+        ("chemical-tanker", "the size of oceangoing chemical tankers runs from", "oceangoing chemical tankers range from"),
+    ]
+
     @classmethod
     def setUpClass(cls):
         cls.entries = [q for q in QUOTATIONS if q["address"].startswith("https://en.wikipedia.org/wiki/")]
+        cls.built = load("data", "freight", "vessel-classes.json")
 
     def test_the_fixture_holds_wikipedia_statements_to_check(self):
         self.assertGreater(len(self.entries), 30)
         self.assertGreater(len({q["class"] for q in self.entries}), 10)
 
     def test_no_statement_shares_a_run_of_six_words_with_the_passage_quoted_for_it(self):
-        for q in self.entries:
-            for quote in q["quotations"]:
-                n, run = longest_shared_run(q["sentence"], quote)
-                self.assertLessEqual(n, MAX_SHARED, f"{q['class']} {q['field']}: {n} words in common with the article: {run!r}")
+        self.assertEqual(copies(records_of(QUOTATIONS)), [])
+
+    def test_no_text_of_the_vessel_file_shares_a_run_of_six_words_with_a_passage_of_the_fixture(self):
+        items = list(texts_beside_passages(self.built, QUOTATIONS))
+        self.assertGreater(len({name for name, *_ in items}), 100)
+        self.assertEqual(copies(items), [])
 
     def test_a_statement_that_copies_its_quotation_is_found(self):
         by = {q["sentence"]: q for q in QUOTATIONS}
@@ -620,19 +666,48 @@ class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
             self.assertNotIn(sentence, by)  # the published statement is no longer this sentence
         self.assertLessEqual({quotation for _, quotation in self.COPIES}, {x for q in self.entries for x in q["quotations"]})
 
-    def test_no_statement_shares_a_run_of_six_words_with_the_saved_article_when_the_article_is_on_the_machine(self):
-        """Run only where the articles are saved (SAVED_IN): none saved, skipped; some saved and some not, failed with the missing ones named."""
-        paths = {q["address"]: saved_path(q["saved"]) for q in self.entries}
+    def test_a_statement_put_back_as_it_stood_is_found_by_name(self):
+        for cid, field, index, former in self.FORMER_STATEMENTS:
+            records = copy.deepcopy(QUOTATIONS)
+            put = [q for q in records if (q["class"], q["field"], q["index"]) == (cid, field, index)]
+            self.assertTrue(put, (cid, field, index))
+            for q in put:
+                q["sentence"] = former
+            self.assertEqual({line.split(":")[0] for line in copies(records_of(records))}, {f"{cid}.{field}.{index}"}, former)
+            classes = copy.deepcopy(self.built)
+            next(c for c in classes if c["id"] == cid)[field][index] = former
+            found = copies(texts_beside_passages(classes, QUOTATIONS))
+            self.assertEqual({line.split(":")[0] for line in found}, {f"{cid}.{field}.{index}"}, former)
+
+    def test_a_size_note_put_back_as_it_stood_is_found_by_name(self):
+        for cid, today, former in self.FORMER_NOTES:
+            classes = copy.deepcopy(self.built)
+            size = next(c for c in classes if c["id"] == cid)["size"]
+            self.assertIn(today, size["n"], cid)
+            size["n"] = size["n"].replace(today, former)
+            found = copies(texts_beside_passages(classes, QUOTATIONS))
+            self.assertEqual({line.split(":")[0] for line in found}, {f"{cid}.size.n"}, former)
+
+    def test_no_statement_shares_a_run_of_six_words_with_a_saved_page_when_the_page_is_on_the_machine(self):
+        """Run only where the pages are saved (saved_pages.py): none saved, skipped; some saved and some not, failed with the missing ones named."""
+        records = [q for q in QUOTATIONS if "saved" in q and not may_be_quoted(q["address"])]
+        paths = {q["address"]: saved_path(q["saved"]) for q in records}
         missing = sorted(a for a, p in paths.items() if p is None)
         if missing and len(missing) == len(paths):
-            self.skipTest("none of the saved articles is on this machine: the comparison with the articles is not made here")
-        self.assertEqual(missing, [], "some saved articles are missing, so the comparison with them was not made")
-        pages = {}
-        for q in self.entries:
-            path = paths[q["address"]]
-            pages.setdefault(path, words_of_saved_page(path))
-            n, run = longest_shared_run(q["sentence"], pages[path])
-            self.assertLessEqual(n, MAX_SHARED, f"{q['class']} {q['field']}: {n} words in common with the saved article: {run!r}")
+            self.skipTest(saved_pages.message(*sorted({n for q in records for n in q["saved"]})))
+        self.assertEqual(missing, [], "some saved pages are missing, so the comparison with them was not made")
+        pages = {path: words_of_saved_page(path) for path in set(paths.values())}
+        self.assertEqual(copies((f"{q['class']}.{q['field']}.{q['index']}", q["sentence"], q["address"], [pages[paths[q["address"]]]])
+                                for q in records), [])
+
+    def test_the_notice_row_of_the_ship_manager_speaks_of_the_test_of_its_own_statements(self):
+        """The row of NOTICE.md says what this class checks for the statements of that page. No test compares every page of the atlas, so the row
+        may not say or imply that one does."""
+        with open(os.path.join(ROOT, "NOTICE.md"), encoding="utf-8") as f:
+            row = next(line for line in f if line.startswith("| Natural Resources Canada (conversion factors), Wilhelmsen"))
+        words = {5: "five"}[MAX_SHARED]
+        self.assertIn(f"(a test holds each statement to runs of {words} words at most with the sentences quoted from the page)", row)
+        self.assertNotIn("every page", row)
 
 
 class TheLicenceTextsOfTheCanalPages(unittest.TestCase):
@@ -641,21 +716,21 @@ class TheLicenceTextsOfTheCanalPages(unittest.TestCase):
     confirmed) and the EIA's "Copyrights and Reuse" page for the 2014 article."""
     PCA_TERMS = ["their copying, distribution, transmission, reproduction or publication for commercial or lucrative purposes is prohibited",
                  "requires prior express authorization from the Panama Canal Authority"]
-    TERMS_SAVED = ["/tmp/claude-0/audit/work/6B/VOYAGE/dl/pancanal-terms.txt"]
-    EIA_SAVED = ["/tmp/claude-0/audit/work/7A/C111/dl/eia_copyright.txt"]
-    RELEASE_SAVED = ["/tmp/claude-0/audit/work/CF8/pca/page-2026-12-01.txt"]
+    TERMS_SAVED = "pancanal-terms.txt"  # copies saved outside the repository, found through SAVED_PAGES
+    EIA_SAVED = "eia_copyright.txt"
+    RELEASE_SAVED = "page-2026-12-01.txt"
 
     @staticmethod
     def file_text(*parts):
         with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
             return squash(f.read())
 
-    def saved_text(self, paths):
-        for p in paths:
-            if os.path.isfile(p):
-                with open(p, encoding="utf-8") as f:
-                    return squash(f.read())
-        return None
+    def saved_text(self, name):
+        path = saved_pages.find(name)
+        if path is None:
+            return None
+        with open(path, encoding="utf-8") as f:
+            return squash(f.read())
 
     def test_the_panama_canal_authoritys_terms_are_quoted_with_their_address_and_date_and_no_download_is_offered(self):
         lic = SOURCES["pca-vessel-requirements"]["licence"]
@@ -727,9 +802,7 @@ class TheLicenceTextsOfTheCanalPages(unittest.TestCase):
             texts["NOTICE row"] = next(line for line in f if line.startswith("| Panama Canal Authority, Suez Canal Authority"))
         for where, text in texts.items():
             self.assertNotIn(phrase, text, where)
-        page = next((p for p in self.RELEASE_SAVED if os.path.isfile(p)), None)
-        if page is None:
-            self.skipTest("the saved copy of the release is not on this machine")
+        page, = saved_pages.require(self, self.RELEASE_SAVED)
         with open(page, encoding="utf-8") as f:
             release = f.read()
         self.assertIn(" ".join(tail.split()[1:]), release)
