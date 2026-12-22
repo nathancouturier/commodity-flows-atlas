@@ -28,11 +28,14 @@ import caveats as C  # noqa: E402
 import checks as K  # noqa: E402
 import us_crude_districts as USD  # noqa: E402
 import us_lpg as LPG  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
+import saved_pages  # noqa: E402
 
 STATEMENTS = os.path.join(ROOT, "pipeline", "cache", "eia_crude_statements.json")
-# the two EIA pages were saved under these paths when they were read; they are not in the repository, so the comparison with them runs only where they are
-SAVED_IRAN = "/tmp/claude-0/audit/work/9A/OILCRUDE/s/eia/iran_cab.html"
-SAVED_MALAYSIA = "/tmp/claude-0/audit/work/9A/OILCRUDE/s/eia/tie64544.html"
+# the file names of the two EIA pages as saved when they were read; they are not in the repository, so the comparison with them runs only where SAVED_PAGES
+# names a folder that holds them (saved_pages.py)
+SAVED_IRAN = "iran_cab.html"
+SAVED_MALAYSIA = "tie64544.html"
 QUOTATIONS = os.path.join(ROOT, "pipeline", "tests", "fixtures", "eia_crude_quotations.json")
 CRUDE = os.path.join(ROOT, "data", "commodities", "crude-oil.json")
 CAVEATS = os.path.join(ROOT, "data", "freight", "caveats.json")
@@ -171,9 +174,9 @@ class TheStatementsFile(unittest.TestCase):
 
     def test_the_quotations_are_in_the_saved_pages_when_they_are_on_the_machine(self):
         pages = {"iran": SAVED_IRAN, "malaysia": SAVED_MALAYSIA}
-        found = {k: v for k, v in pages.items() if os.path.exists(v)}
+        found = {k: path for k, path in ((k, saved_pages.find(name)) for k, name in pages.items()) if path}
         if not found:
-            self.skipTest("the saved pages of the two EIA articles are not on this machine")
+            self.skipTest(saved_pages.message(*pages.values()))
         for k, path in found.items():
             with open(path, encoding="utf-8", errors="replace") as f:
                 t = f.read()

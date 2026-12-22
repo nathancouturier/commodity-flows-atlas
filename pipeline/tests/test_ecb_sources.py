@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import changes as C  # noqa: E402
 import fx  # noqa: E402
+import saved_pages  # noqa: E402
 import sources_table  # noqa: E402
 import staleness as S  # noqa: E402
 from test_governance import drift  # noqa: E402
@@ -81,9 +82,8 @@ class Quotations(unittest.TestCase):
 
     def test_the_fixture_is_what_the_saved_pages_say(self):
         for page in (COPYRIGHT, RATES):
-            if not os.path.exists(page["saved"]):
-                self.skipTest("the saved page is not on this machine: " + page["saved"])
-            text = flat(read_abs(page["saved"]))
+            path, = saved_pages.require(self, page["saved"])
+            text = flat(read_abs(path))
             for s in page["sentences"] + ([page["rouble"]] if "rouble" in page else []):
                 self.assertIn(s, text)
 

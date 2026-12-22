@@ -67,15 +67,15 @@
 "value": 0.2,
 "reference": [
 0.299,
-0.305
+0.307
 ],
 "ratio": 0.669,
 "psd": {
 "2023/24": 0.299,
-"2024/25": 0.305
+"2024/25": 0.307
 },
 "level": "flag",
-"text": "CEPII BACI 2024: 0.2 Mt of coffee imports for Canada; USDA PSD: 0.299 Mt (2023/24) and 0.305 Mt (2024/25)"
+"text": "CEPII BACI 2024: 0.2 Mt of coffee imports for Canada; USDA PSD: 0.299 Mt (2023/24) and 0.307 Mt (2024/25)"
 },
 {
 "check": "K1",

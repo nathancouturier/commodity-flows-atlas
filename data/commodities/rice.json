@@ -2,25 +2,25 @@
  "id": "rice",
  "summary": {
   "production": {
-   "v": 533.19,
+   "v": 531.34,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Rice, Milled, milled rice production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Rice, Milled, milled rice production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 535.9,
+   "v": 535.94,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Rice, Milled, milled rice domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries"
+   "n": "USDA PSD, Rice, Milled, milled rice domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries"
   },
   "exports": {
-   "v": 60.232,
+   "v": 59.832,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Rice, Milled, milled rice exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 60.3 Mt"
+   "n": "USDA PSD, Rice, Milled, milled rice exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 59.9 Mt"
   },
   "seaborne": {
    "v": 49.88,
@@ -37,7 +37,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 533.19,
+  "world": 531.34,
   "rows": [
    {
     "c": "CHN",
@@ -45,7 +45,7 @@
    },
    {
     "c": "IND",
-    "v": 147.0
+    "v": 144.0
    },
    {
     "c": "BGD",
@@ -73,7 +73,7 @@
    },
    {
     "c": "PAK",
-    "v": 9.4
+    "v": 10.2
    },
    {
     "c": "KHM",
@@ -105,7 +105,7 @@
    },
    {
     "c": "KOR",
-    "v": 3.49
+    "v": 3.52
    },
    {
     "c": "LKA",
@@ -116,15 +116,15 @@
     "v": 2.688
    },
    {
+    "c": "TZA",
+    "v": 2.64
+   },
+   {
     "c": "GIN",
     "v": 2.459
    },
    {
     "c": "PER",
-    "v": 2.4
-   },
-   {
-    "c": "TZA",
     "v": 2.4
    },
    {
@@ -236,6 +236,10 @@
     "v": 0.29
    },
    {
+    "c": "ETH",
+    "v": 0.273
+   },
+   {
     "c": "KAZ",
     "v": 0.27
    },
@@ -274,10 +278,6 @@
    {
     "c": "LBR",
     "v": 0.208
-   },
-   {
-    "c": "ETH",
-    "v": 0.195
    },
    {
     "c": "MEX",
@@ -332,12 +332,12 @@
     "v": 0.039
    },
    {
-    "c": "CRI",
-    "v": 0.035
+    "c": "AGO",
+    "v": 0.038
    },
    {
-    "c": "AGO",
-    "v": 0.032
+    "c": "CRI",
+    "v": 0.035
    },
    {
     "c": "GTM",
@@ -368,19 +368,19 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Rice, Milled, milled rice production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Rice, Milled, milled rice production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 535.9,
+  "world": 535.94,
   "rows": [
    {
     "c": "CHN",
-    "v": 147.3
+    "v": 146.8
    },
    {
     "c": "IND",
@@ -396,7 +396,7 @@
    },
    {
     "c": "VNM",
-    "v": 22.1
+    "v": 21.9
    },
    {
     "c": "PHL",
@@ -424,31 +424,31 @@
    },
    {
     "c": "PAK",
-    "v": 4.7
-   },
-   {
-    "c": "USA",
-    "v": 4.698
-   },
-   {
-    "c": "NPL",
-    "v": 4.6
+    "v": 5.0
    },
    {
     "c": "KHM",
-    "v": 4.575
+    "v": 4.85
+   },
+   {
+    "c": "USA",
+    "v": 4.699
+   },
+   {
+    "c": "NPL",
+    "v": 4.55
    },
    {
     "c": "EGY",
     "v": 4.175
    },
    {
-    "c": "KOR",
-    "v": 3.775
+    "c": "EU27",
+    "v": 3.8
    },
    {
-    "c": "EU27",
-    "v": 3.725
+    "c": "KOR",
+    "v": 3.775
    },
    {
     "c": "LKA",
@@ -476,7 +476,7 @@
    },
    {
     "c": "TZA",
-    "v": 2.75
+    "v": 2.89
    },
    {
     "c": "PER",
@@ -492,7 +492,7 @@
    },
    {
     "c": "COL",
-    "v": 2.025
+    "v": 2.05
    },
    {
     "c": "GHA",
@@ -512,7 +512,7 @@
    },
    {
     "c": "COD",
-    "v": 1.597
+    "v": 1.697
    },
    {
     "c": "PRK",
@@ -563,12 +563,8 @@
     "v": 0.815
    },
    {
-    "c": "YEM",
-    "v": 0.775
-   },
-   {
-    "c": "CMR",
-    "v": 0.746
+    "c": "ETH",
+    "v": 0.773
    },
    {
     "c": "DOM",
@@ -587,8 +583,12 @@
     "v": 0.701
    },
    {
-    "c": "ETH",
-    "v": 0.695
+    "c": "YEM",
+    "v": 0.7
+   },
+   {
+    "c": "CMR",
+    "v": 0.696
    },
    {
     "c": "GBR",
@@ -600,7 +600,7 @@
    },
    {
     "c": "AGO",
-    "v": 0.582
+    "v": 0.588
    },
    {
     "c": "HTI",
@@ -648,7 +648,7 @@
    },
    {
     "c": "GMB",
-    "v": 0.38
+    "v": 0.375
    },
    {
     "c": "OMN",
@@ -716,10 +716,6 @@
    },
    {
     "c": "ISR",
-    "v": 0.19
-   },
-   {
-    "c": "MAR",
     "v": 0.175
    },
    {
@@ -731,12 +727,16 @@
     "v": 0.155
    },
    {
-    "c": "DZA",
-    "v": 0.15
-   },
-   {
     "c": "GTM",
     "v": 0.148
+   },
+   {
+    "c": "MAR",
+    "v": 0.13
+   },
+   {
+    "c": "DZA",
+    "v": 0.12
    },
    {
     "c": "CHE",
@@ -791,15 +791,15 @@
     "v": 0.025
    }
   ],
-  "n": "USDA PSD, Rice, Milled, milled rice domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-  "rel": "2026-11",
+  "n": "USDA PSD, Rice, Milled, milled rice domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 60.232,
+  "world": 59.832,
   "rows": [
    {
     "c": "IND",
@@ -807,7 +807,7 @@
    },
    {
     "c": "VNM",
-    "v": 8.1
+    "v": 7.7
    },
    {
     "c": "THA",
@@ -815,11 +815,11 @@
    },
    {
     "c": "PAK",
-    "v": 4.8
+    "v": 5.2
    },
    {
     "c": "KHM",
-    "v": 3.6
+    "v": 3.2
    },
    {
     "c": "USA",
@@ -983,8 +983,8 @@
     "v": 0.005
    }
   ],
-  "n": "USDA PSD, Rice, Milled, milled rice exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 60.3 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 1.8 Mt of exports, of which 1.48 Mt to other member states and 0.322 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Rice, Milled, milled rice exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 59.9 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 1.8 Mt of exports, of which 1.48 Mt to other member states and 0.322 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -999,19 +999,19 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 57.935,
+  "world": 57.135,
   "rows": [
    {
     "c": "PHL",
-    "v": 5.6
+    "v": 6.0
    },
    {
     "c": "VNM",
-    "v": 3.6
+    "v": 3.1
    },
    {
     "c": "CHN",
-    "v": 3.5
+    "v": 3.0
    },
    {
     "c": "NGA",
@@ -1095,10 +1095,6 @@
     "v": 0.8
    },
    {
-    "c": "YEM",
-    "v": 0.775
-   },
-   {
     "c": "GBR",
     "v": 0.725
    },
@@ -1107,12 +1103,16 @@
     "v": 0.7
    },
    {
-    "c": "NPL",
+    "c": "SOM",
     "v": 0.7
    },
    {
-    "c": "SOM",
+    "c": "YEM",
     "v": 0.7
+   },
+   {
+    "c": "NPL",
+    "v": 0.65
    },
    {
     "c": "AGO",
@@ -1127,11 +1127,11 @@
     "v": 0.52
    },
    {
-    "c": "CMR",
+    "c": "CAN",
     "v": 0.5
    },
    {
-    "c": "CAN",
+    "c": "COD",
     "v": 0.5
    },
    {
@@ -1143,8 +1143,8 @@
     "v": 0.5
    },
    {
-    "c": "TZA",
-    "v": 0.5
+    "c": "CMR",
+    "v": 0.45
    },
    {
     "c": "SLE",
@@ -1175,7 +1175,7 @@
     "v": 0.4
    },
    {
-    "c": "COD",
+    "c": "TZA",
     "v": 0.4
    },
    {
@@ -1207,6 +1207,10 @@
     "v": 0.3
    },
    {
+    "c": "COL",
+    "v": 0.27
+   },
+   {
     "c": "JOR",
     "v": 0.265
    },
@@ -1225,10 +1229,6 @@
    {
     "c": "RUS",
     "v": 0.225
-   },
-   {
-    "c": "COL",
-    "v": 0.22
    },
    {
     "c": "KWT",
@@ -1271,10 +1271,6 @@
     "v": 0.16
    },
    {
-    "c": "DZA",
-    "v": 0.15
-   },
-   {
     "c": "HND",
     "v": 0.15
    },
@@ -1283,7 +1279,7 @@
     "v": 0.13
    },
    {
-    "c": "MAR",
+    "c": "DZA",
     "v": 0.12
    },
    {
@@ -1316,6 +1312,10 @@
    },
    {
     "c": "MUS",
+    "v": 0.075
+   },
+   {
+    "c": "MAR",
     "v": 0.075
    },
    {
@@ -1395,8 +1395,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Rice, Milled, milled rice imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 58.2 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 3.87 Mt of imports, of which 1.48 Mt from other member states and 2.39 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Rice, Milled, milled rice imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 57.4 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 3.87 Mt of imports, of which 1.48 Mt from other member states and 2.39 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -1760,7 +1760,7 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 199.82,
+    "world": 196.92,
     "rows": [
      {
       "c": "CHN",
@@ -1768,7 +1768,7 @@
      },
      {
       "c": "IND",
-      "v": 58.0
+      "v": 55.0
      },
      {
       "c": "THA",
@@ -1780,47 +1780,47 @@
      },
      {
       "c": "PHL",
-      "v": 2.598
-     },
-     {
-      "c": "PAK",
-      "v": 2.563
+      "v": 2.998
      },
      {
       "c": "JPN",
-      "v": 2.472
+      "v": 2.437
      },
      {
       "c": "NGA",
-      "v": 2.188
+      "v": 2.263
+     },
+     {
+      "c": "PAK",
+      "v": 2.128
      },
      {
       "c": "VNM",
-      "v": 1.797
+      "v": 1.847
      },
      {
       "c": "BGD",
       "v": 1.767
      },
      {
+      "c": "KHM",
+      "v": 1.36
+     },
+     {
       "c": "USA",
-      "v": 1.267
+      "v": 1.266
      },
      {
       "c": "MMR",
       "v": 1.205
      },
      {
-      "c": "KHM",
-      "v": 1.185
+      "c": "LKA",
+      "v": 0.88
      },
      {
       "c": "EU27",
-      "v": 0.918
-     },
-     {
-      "c": "LKA",
-      "v": 0.88
+      "v": 0.873
      },
      {
       "c": "SAU",
@@ -1828,15 +1828,15 @@
      },
      {
       "c": "BRA",
-      "v": 0.689
-     },
-     {
-      "c": "CIV",
-      "v": 0.553
+      "v": 0.671
      },
      {
       "c": "KOR",
-      "v": 0.55
+      "v": 0.58
+     },
+     {
+      "c": "CIV",
+      "v": 0.579
      },
      {
       "c": "IRN",
@@ -1851,28 +1851,20 @@
       "v": 0.315
      },
      {
-      "c": "GHA",
-      "v": 0.3
+      "c": "GIN",
+      "v": 0.303
      },
      {
-      "c": "GIN",
-      "v": 0.278
+      "c": "GHA",
+      "v": 0.3
      },
      {
       "c": "IRQ",
       "v": 0.27
      },
      {
-      "c": "MYS",
-      "v": 0.266
-     },
-     {
       "c": "DOM",
       "v": 0.26
-     },
-     {
-      "c": "ECU",
-      "v": 0.249
      },
      {
       "c": "KEN",
@@ -1880,7 +1872,15 @@
      },
      {
       "c": "COL",
+      "v": 0.241
+     },
+     {
+      "c": "MYS",
       "v": 0.216
+     },
+     {
+      "c": "ECU",
+      "v": 0.214
      },
      {
       "c": "TUR",
@@ -1889,10 +1889,6 @@
      {
       "c": "ARG",
       "v": 0.2
-     },
-     {
-      "c": "SEN",
-      "v": 0.175
      },
      {
       "c": "PER",
@@ -1905,6 +1901,10 @@
      {
       "c": "MLI",
       "v": 0.158
+     },
+     {
+      "c": "SEN",
+      "v": 0.14
      },
      {
       "c": "MEX",
@@ -1943,24 +1943,12 @@
       "v": 0.096
      },
      {
-      "c": "GBR",
-      "v": 0.083
-     },
-     {
       "c": "BFA",
       "v": 0.082
      },
      {
-      "c": "GMB",
-      "v": 0.078
-     },
-     {
       "c": "UZB",
       "v": 0.076
-     },
-     {
-      "c": "CRI",
-      "v": 0.07
      },
      {
       "c": "LBR",
@@ -1969,6 +1957,14 @@
      {
       "c": "CHL",
       "v": 0.066
+     },
+     {
+      "c": "GBR",
+      "v": 0.066
+     },
+     {
+      "c": "GMB",
+      "v": 0.065
      },
      {
       "c": "NIC",
@@ -1983,12 +1979,16 @@
       "v": 0.057
      },
      {
+      "c": "CRI",
+      "v": 0.056
+     },
+     {
       "c": "SYR",
       "v": 0.056
      },
      {
       "c": "ISR",
-      "v": 0.042
+      "v": 0.037
      },
      {
       "c": "GNB",
@@ -2027,8 +2027,8 @@
       "v": 0.005
      }
     ],
-    "n": "USDA PSD, Rice, Milled, milled rice ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Rice, Milled, milled rice ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -2039,12 +2039,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -2053,8 +2053,8 @@
     "label": "Harvested area",
     "u": "Mha",
     "v": [
-     173.81,
-     170.03
+     173.66,
+     170.12
     ]
    },
    {
@@ -2062,8 +2062,8 @@
     "label": "Yield",
     "u": "t/ha",
     "v": [
-     3.14,
-     3.14
+     3.15,
+     3.12
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -2074,8 +2074,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     545.65,
-     533.19
+     546.87,
+     531.34
     ]
    },
    {
@@ -2083,8 +2083,8 @@
     "label": "Beginning stocks",
     "u": "Mt",
     "v": [
-     191.86,
-     204.84
+     191.77,
+     204.22
     ]
    },
    {
@@ -2092,8 +2092,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     530.51,
-     535.9
+     532.08,
+     535.94
     ]
    },
    {
@@ -2101,8 +2101,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     58.198,
-     60.232
+     57.817,
+     59.832
     ]
    },
    {
@@ -2110,8 +2110,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     204.84,
-     199.82
+     204.22,
+     196.92
     ]
    },
    {
@@ -2119,8 +2119,8 @@
     "label": "Stocks-to-use",
     "u": "%",
     "v": [
-     38.6,
-     37.3
+     38.4,
+     36.7
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -2141,8 +2141,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     99.336,
-     93.319
+     98.715,
+     90.422
     ],
     "sub": true,
     "s": "atlas",
@@ -2155,7 +2155,7 @@
     "u": "%",
     "v": [
      71.6,
-     72.3
+     72.5
     ],
     "sub": true,
     "s": "atlas",
@@ -2167,8 +2167,8 @@
     "label": "Stocks-to-use, world excluding China",
     "u": "%",
     "v": [
-     25.9,
-     24.0
+     25.7,
+     23.2
     ],
     "sub": true,
     "s": "atlas",
@@ -2422,43 +2422,43 @@
   "production": {
    "top1": {
     "c": "CHN",
-    "p": 0.2757
+    "p": 0.2767
    },
-   "top3": 0.6206,
-   "hhi": 1671,
-   "eq": 6.0,
+   "top3": 0.6171,
+   "hhi": 1652,
+   "eq": 6.1,
    "k": 82,
    "cov": 1.0
   },
   "exports": {
    "top1": {
     "c": "IND",
-    "p": 0.3819
+    "p": 0.3844
    },
-   "top3": 0.6375,
-   "hhi": 1940,
-   "eq": 5.2,
+   "top3": 0.6351,
+   "hhi": 1952,
+   "eq": 5.1,
    "k": 45,
    "cov": 1.0
   },
   "imports": {
    "top1": {
     "c": "PHL",
-    "p": 0.0967
+    "p": 0.105
    },
-   "top3": 0.2192,
-   "hhi": 314,
-   "eq": 31.8,
+   "top3": 0.2118,
+   "hhi": 317,
+   "eq": 31.6,
    "k": 98,
    "cov": 1.0
   },
   "stocks": {
    "top1": {
     "c": "CHN",
-    "p": 0.533
+    "p": 0.5408
    },
-   "top3": 0.843,
-   "hhi": 3700,
+   "top3": 0.8402,
+   "hhi": 3723,
    "eq": 2.7,
    "k": 66,
    "cov": 1.0

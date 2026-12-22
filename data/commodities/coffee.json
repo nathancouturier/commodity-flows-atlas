@@ -2,25 +2,25 @@
  "id": "coffee",
  "summary": {
   "production": {
-   "v": 11.38,
+   "v": 11.495,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) production, market year 2026/27, forecast (USDA report of July 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 10.784,
+   "v": 10.761,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) domestic consumption/use, market year 2026/27, forecast (USDA report of July 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)"
+   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)"
   },
   "exports": {
-   "v": 9.532,
+   "v": 9.65,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) exports, market year 2026/27, forecast (USDA report of July 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)"
+   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)"
   },
   "seaborne": {
    "v": 7.29,
@@ -34,15 +34,15 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 11.38,
+  "world": 11.495,
   "rows": [
    {
     "c": "BRA",
-    "v": 4.314
+    "v": 4.35
    },
    {
     "c": "VNM",
-    "v": 1.95
+    "v": 1.992
    },
    {
     "c": "COL",
@@ -54,7 +54,7 @@
    },
    {
     "c": "IDN",
-    "v": 0.6828
+    "v": 0.681
    },
    {
     "c": "UGA",
@@ -62,7 +62,7 @@
    },
    {
     "c": "IND",
-    "v": 0.3684
+    "v": 0.3702
    },
    {
     "c": "HND",
@@ -105,8 +105,12 @@
     "v": 0.072
    },
    {
+    "c": "LAO",
+    "v": 0.0618
+   },
+   {
     "c": "KEN",
-    "v": 0.057
+    "v": 0.06
    },
    {
     "c": "THA",
@@ -119,10 +123,6 @@
    {
     "c": "SLV",
     "v": 0.0325
-   },
-   {
-    "c": "LAO",
-    "v": 0.03
    },
    {
     "c": "VEN",
@@ -150,7 +150,7 @@
    },
    {
     "c": "COD",
-    "v": 0.0096
+    "v": 0.0114
    },
    {
     "c": "BDI",
@@ -197,15 +197,15 @@
     "v": 0.0009
    }
   ],
-  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) production, market year 2026/27, forecast (USDA report of July 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-07",
+  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 10.784,
+  "world": 10.761,
   "rows": [
    {
     "c": "EU27",
@@ -221,19 +221,19 @@
    },
    {
     "c": "JPN",
-    "v": 0.414
-   },
-   {
-    "c": "CHN",
-    "v": 0.405
+    "v": 0.408
    },
    {
     "c": "PHL",
     "v": 0.4035
    },
    {
+    "c": "CHN",
+    "v": 0.3948
+   },
+   {
     "c": "CAN",
-    "v": 0.306
+    "v": 0.315
    },
    {
     "c": "ETH",
@@ -244,16 +244,16 @@
     "v": 0.3
    },
    {
-    "c": "GBR",
-    "v": 0.291
-   },
-   {
     "c": "IDN",
-    "v": 0.2898
+    "v": 0.2892
    },
    {
     "c": "RUS",
     "v": 0.288
+   },
+   {
+    "c": "GBR",
+    "v": 0.285
    },
    {
     "c": "KOR",
@@ -277,35 +277,35 @@
    },
    {
     "c": "TUR",
-    "v": 0.1155
+    "v": 0.114
    },
    {
-    "c": "IND",
-    "v": 0.0948
+    "c": "EGY",
+    "v": 0.09
    },
    {
     "c": "SAU",
     "v": 0.087
    },
    {
-    "c": "CHE",
+    "c": "IND",
     "v": 0.078
    },
    {
-    "c": "EGY",
-    "v": 0.0765
-   },
-   {
-    "c": "UKR",
-    "v": 0.069
+    "c": "CHE",
+    "v": 0.078
    },
    {
     "c": "THA",
     "v": 0.0675
    },
    {
+    "c": "UKR",
+    "v": 0.0675
+   },
+   {
     "c": "MAR",
-    "v": 0.057
+    "v": 0.063
    },
    {
     "c": "GTM",
@@ -313,7 +313,7 @@
    },
    {
     "c": "ARG",
-    "v": 0.0519
+    "v": 0.0534
    },
    {
     "c": "TWN",
@@ -328,10 +328,6 @@
     "v": 0.0492
    },
    {
-    "c": "IRN",
-    "v": 0.0465
-   },
-   {
     "c": "SRB",
     "v": 0.0435
    },
@@ -340,16 +336,20 @@
     "v": 0.0435
    },
    {
+    "c": "IRN",
+    "v": 0.0375
+   },
+   {
     "c": "MYS",
     "v": 0.036
    },
    {
-    "c": "KAZ",
-    "v": 0.0345
-   },
-   {
     "c": "NZL",
     "v": 0.0324
+   },
+   {
+    "c": "KAZ",
+    "v": 0.0315
    },
    {
     "c": "VEN",
@@ -365,15 +365,15 @@
    },
    {
     "c": "SLV",
-    "v": 0.0203
+    "v": 0.0204
+   },
+   {
+    "c": "CRI",
+    "v": 0.0201
    },
    {
     "c": "UGA",
     "v": 0.0201
-   },
-   {
-    "c": "CRI",
-    "v": 0.0192
    },
    {
     "c": "PER",
@@ -397,7 +397,7 @@
    },
    {
     "c": "PAN",
-    "v": 0.012
+    "v": 0.0114
    },
    {
     "c": "NIC",
@@ -412,12 +412,12 @@
     "v": 0.0069
    },
    {
-    "c": "SGP",
+    "c": "COD",
     "v": 0.0066
    },
    {
-    "c": "COD",
-    "v": 0.006
+    "c": "SGP",
+    "v": 0.0066
    },
    {
     "c": "LAO",
@@ -496,15 +496,15 @@
     "v": 0.0003
    }
   ],
-  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) domestic consumption/use, market year 2026/27, forecast (USDA report of July 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)",
-  "rel": "2026-07",
+  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 9.532,
+  "world": 9.65,
   "rows": [
    {
     "c": "BRA",
@@ -512,15 +512,15 @@
    },
    {
     "c": "VNM",
-    "v": 1.737
+    "v": 1.83
    },
    {
     "c": "COL",
-    "v": 0.804
+    "v": 0.7584
    },
    {
     "c": "IDN",
-    "v": 0.483
+    "v": 0.4998
    },
    {
     "c": "ETH",
@@ -532,7 +532,7 @@
    },
    {
     "c": "IND",
-    "v": 0.3731
+    "v": 0.3833
    },
    {
     "c": "EU27",
@@ -572,12 +572,12 @@
     "v": 0.0846
    },
    {
-    "c": "CIV",
-    "v": 0.075
+    "c": "CHN",
+    "v": 0.0825
    },
    {
-    "c": "CHN",
-    "v": 0.072
+    "c": "CIV",
+    "v": 0.075
    },
    {
     "c": "CRI",
@@ -585,7 +585,11 @@
    },
    {
     "c": "KEN",
-    "v": 0.0564
+    "v": 0.0594
+   },
+   {
+    "c": "LAO",
+    "v": 0.0528
    },
    {
     "c": "PNG",
@@ -602,10 +606,6 @@
    {
     "c": "ECU",
     "v": 0.0258
-   },
-   {
-    "c": "LAO",
-    "v": 0.024
    },
    {
     "c": "RWA",
@@ -633,7 +633,7 @@
    },
    {
     "c": "COD",
-    "v": 0.0036
+    "v": 0.0048
    },
    {
     "c": "AGO",
@@ -664,8 +664,8 @@
     "v": 0.0006
    }
   ],
-  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) exports, market year 2026/27, forecast (USDA report of July 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); Customs data (CEPII BACI 2024), the 27 member states together: 0.44 Mt of exports, of which 0.347 Mt to other member states and 0.0929 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-07",
+  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); Customs data (CEPII BACI 2024), the 27 member states together: 0.44 Mt of exports, of which 0.347 Mt to other member states and 0.0929 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -680,7 +680,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 9.051,
+  "world": 9.101,
   "rows": [
    {
     "c": "EU27",
@@ -705,15 +705,15 @@
    },
    {
     "c": "CAN",
-    "v": 0.306
-   },
-   {
-    "c": "GBR",
-    "v": 0.291
+    "v": 0.315
    },
    {
     "c": "RUS",
     "v": 0.288
+   },
+   {
+    "c": "GBR",
+    "v": 0.285
    },
    {
     "c": "CHE",
@@ -732,52 +732,52 @@
     "v": 0.15
    },
    {
+    "c": "VNM",
+    "v": 0.129
+   },
+   {
     "c": "DZA",
     "v": 0.123
    },
    {
-    "c": "COL",
-    "v": 0.1202
+    "c": "TUR",
+    "v": 0.114
    },
    {
-    "c": "TUR",
-    "v": 0.1155
+    "c": "IND",
+    "v": 0.1004
    },
    {
     "c": "MYS",
     "v": 0.096
    },
    {
+    "c": "IDN",
+    "v": 0.0912
+   },
+   {
+    "c": "EGY",
+    "v": 0.09
+   },
+   {
     "c": "SAU",
     "v": 0.087
    },
    {
-    "c": "IDN",
-    "v": 0.0852
-   },
-   {
-    "c": "IND",
-    "v": 0.0834
-   },
-   {
-    "c": "EGY",
-    "v": 0.0765
-   },
-   {
-    "c": "VNM",
-    "v": 0.075
+    "c": "COL",
+    "v": 0.0842
    },
    {
     "c": "UKR",
-    "v": 0.069
+    "v": 0.0675
    },
    {
     "c": "MAR",
-    "v": 0.057
+    "v": 0.063
    },
    {
     "c": "ARG",
-    "v": 0.0519
+    "v": 0.0534
    },
    {
     "c": "TWN",
@@ -800,10 +800,6 @@
     "v": 0.0492
    },
    {
-    "c": "IRN",
-    "v": 0.0465
-   },
-   {
     "c": "SRB",
     "v": 0.0435
    },
@@ -812,12 +808,16 @@
     "v": 0.0435
    },
    {
-    "c": "KAZ",
-    "v": 0.0345
+    "c": "IRN",
+    "v": 0.0375
    },
    {
     "c": "NZL",
     "v": 0.0324
+   },
+   {
+    "c": "KAZ",
+    "v": 0.0315
    },
    {
     "c": "ECU",
@@ -844,12 +844,12 @@
     "v": 0.0096
    },
    {
-    "c": "PAN",
-    "v": 0.0078
-   },
-   {
     "c": "ALB",
     "v": 0.0075
+   },
+   {
+    "c": "PAN",
+    "v": 0.0072
    },
    {
     "c": "CRI",
@@ -900,8 +900,8 @@
     "v": 0.0004
    }
   ],
-  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) imports, market year 2026/27, forecast (USDA report of July 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); Customs data (CEPII BACI 2024), the 27 member states together: 3.44 Mt of imports, of which 0.347 Mt from other member states and 3.09 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-07",
+  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); Customs data (CEPII BACI 2024), the 27 member states together: 3.44 Mt of imports, of which 0.347 Mt from other member states and 3.09 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -1196,11 +1196,11 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 1.577,
+    "world": 1.524,
     "rows": [
      {
       "c": "EU27",
-      "v": 0.558
+      "v": 0.5582
      },
      {
       "c": "USA",
@@ -1208,31 +1208,35 @@
      },
      {
       "c": "BRA",
-      "v": 0.2655
+      "v": 0.2052
      },
      {
       "c": "JPN",
-      "v": 0.138
-     },
-     {
-      "c": "HND",
-      "v": 0.0424
-     },
-     {
-      "c": "IDN",
-      "v": 0.0403
+      "v": 0.1306
      },
      {
       "c": "COL",
-      "v": 0.0402
+      "v": 0.0555
      },
      {
       "c": "VNM",
-      "v": 0.0293
+      "v": 0.0413
+     },
+     {
+      "c": "IDN",
+      "v": 0.0284
      },
      {
       "c": "CHN",
-      "v": 0.024
+      "v": 0.0242
+     },
+     {
+      "c": "HND",
+      "v": 0.0226
+     },
+     {
+      "c": "IND",
+      "v": 0.0221
      },
      {
       "c": "UGA",
@@ -1243,32 +1247,36 @@
       "v": 0.018
      },
      {
-      "c": "IND",
-      "v": 0.013
-     },
-     {
       "c": "TZA",
       "v": 0.0094
      },
      {
       "c": "ETH",
-      "v": 0.0087
+      "v": 0.009
      },
      {
-      "c": "KEN",
-      "v": 0.0072
+      "c": "CRI",
+      "v": 0.0088
+     },
+     {
+      "c": "SLV",
+      "v": 0.0057
      },
      {
       "c": "NIC",
       "v": 0.0051
      },
      {
-      "c": "SLV",
-      "v": 0.0047
+      "c": "KEN",
+      "v": 0.0048
      },
      {
-      "c": "CRI",
-      "v": 0.0041
+      "c": "LAO",
+      "v": 0.0039
+     },
+     {
+      "c": "MEX",
+      "v": 0.0024
      },
      {
       "c": "PNG",
@@ -1289,14 +1297,10 @@
      {
       "c": "CMR",
       "v": 0.0006
-     },
-     {
-      "c": "MEX",
-      "v": 0.0003
      }
     ],
-    "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) ending stocks, market year 2026/27, forecast (USDA report of July 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)",
-    "rel": "2026-07",
+    "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -1307,12 +1311,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-07"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-07"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -1321,8 +1325,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     10.73,
-     11.38
+     10.838,
+     11.495
     ]
    },
    {
@@ -1330,8 +1334,8 @@
     "label": "Arabica",
     "u": "Mt",
     "v": [
-     5.666,
-     6.352
+     5.746,
+     6.465
     ],
     "sub": true
    },
@@ -1340,8 +1344,8 @@
     "label": "Robusta",
     "u": "Mt",
     "v": [
-     5.063,
-     5.028
+     5.092,
+     5.029
     ],
     "sub": true
    },
@@ -1350,8 +1354,8 @@
     "label": "Beginning stocks",
     "u": "Mt",
     "v": [
-     1.321,
-     1.462
+     1.366,
+     1.34
     ]
    },
    {
@@ -1359,8 +1363,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     10.408,
-     10.784
+     10.266,
+     10.761
     ]
    },
    {
@@ -1368,8 +1372,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     8.757,
-     9.532
+     9.063,
+     9.65
     ]
    },
    {
@@ -1377,8 +1381,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     1.462,
-     1.577
+     1.34,
+     1.524
     ]
    },
    {
@@ -1386,8 +1390,8 @@
     "label": "Stocks-to-use",
     "u": "%",
     "v": [
-     14.0,
-     14.6
+     13.0,
+     14.2
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -1398,8 +1402,8 @@
     "label": "Ending stocks, China",
     "u": "Mt",
     "v": [
-     0.024,
-     0.024
+     0.0245,
+     0.0242
     ],
     "sub": true
    },
@@ -1408,8 +1412,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     1.438,
-     1.553
+     1.315,
+     1.5
     ],
     "sub": true,
     "s": "atlas",
@@ -1421,8 +1425,8 @@
     "label": "Stocks-to-use, China",
     "u": "%",
     "v": [
-     6.2,
-     5.9
+     6.5,
+     6.1
     ],
     "sub": true,
     "s": "atlas",
@@ -1434,8 +1438,8 @@
     "label": "Stocks-to-use, world excluding China",
     "u": "%",
     "v": [
-     14.3,
-     15.0
+     13.3,
+     14.5
     ],
     "sub": true,
     "s": "atlas",
@@ -1697,10 +1701,10 @@
   "production": {
    "top1": {
     "c": "BRA",
-    "p": 0.3791
+    "p": 0.3784
    },
-   "top3": 0.6211,
-   "hhi": 1912,
+   "top3": 0.6217,
+   "hhi": 1910,
    "eq": 5.2,
    "k": 40,
    "cov": 1.0
@@ -1708,10 +1712,10 @@
   "exports": {
    "top1": {
     "c": "BRA",
-    "p": 0.3089
+    "p": 0.3051
    },
-   "top3": 0.5754,
-   "hhi": 1489,
+   "top3": 0.5733,
+   "hhi": 1484,
    "eq": 6.7,
    "k": 39,
    "cov": 1.0
@@ -1719,23 +1723,23 @@
   "imports": {
    "top1": {
     "c": "EU27",
-    "p": 0.3315
+    "p": 0.3296
    },
-   "top3": 0.5562,
-   "hhi": 1535,
-   "eq": 6.5,
+   "top3": 0.5531,
+   "hhi": 1519,
+   "eq": 6.6,
    "k": 54,
    "cov": 1.0
   },
   "stocks": {
    "top1": {
     "c": "EU27",
-    "p": 0.3538
+    "p": 0.3663
    },
-   "top3": 0.7391,
-   "hhi": 2113,
+   "top3": 0.7253,
+   "hhi": 2135,
    "eq": 4.7,
-   "k": 24,
+   "k": 25,
    "cov": 1.0
   }
  },
@@ -1743,5 +1747,8 @@
   "Flows are BACI calendar-2024 customs flows; ranked trade tables are USDA PSD market year 2026/27, a forecast (trader reference). Years differ.",
   "PSD coffee exports/imports include roasted and soluble coffee in green-bean equivalent; BACI flows are green beans only (HS 0901.11/12).",
   "Trade of roasted coffee (HS 090121, 090122) and of coffee extracts and soluble coffee (HS 210110) is not among the customs groups of the atlas, so no table of processed coffee is shown yet."
+ ],
+ "discrepancies": [
+  "World exports: USDA PSD 2025/26 9.1 Mt (sum of reporting countries, EU excl. intra-trade) vs BACI 2024 7.7 Mt (+18%); different year and basis (marketing year vs calendar year; BACI includes intra-EU trade, PSD does not); the tables show USDA PSD."
  ]
 }

@@ -1579,8 +1579,11 @@ apply nothing else to the two canals (the draught rule of `vessel_rules.py` is f
 when it costs no more than `CAPE_MAX_EXTRA_DAYS` more days), so no text says that the Atlas compares a ship with a canal's limit: where a text puts a ship's size beside a
 limit, both figures are the pages' and the source lines are theirs. Every
 statement that rests on a page has the passage it rests on quoted, word for word, in
-`pipeline/tests/fixtures/vessel_statements_quotations.json`, and a test holds each figure of the statement to its quotation. The comparison of each
-quotation with its saved page runs only on the machine that holds the saved pages (they are not in the repository), so on GitHub's machines it is skipped:
+`pipeline/tests/fixtures/vessel_statements_quotations.json`, and a test holds each figure of the statement to its quotation. A statement is in the
+atlas's own words: tests hold it to runs of five words at most with its passage, and with the saved page where the machine has it, and every other
+text of the vessel file to such runs with the passages of the fixture, whatever the page; only the EIA's pages, which are public domain, may be
+repeated. The comparison of each quotation with its saved page runs only on the machine that holds the saved pages (they are not in the repository), so on
+GitHub's machines it is skipped:
 there the test holds the figures to the quotations and the Baltic's quotations to the route definitions, and the quotations are compared with the pages by
 hand, at the January reading of the pages (`docs/UPDATING.md`).
 
@@ -1764,8 +1767,8 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   (`summarySrc`); a passage that no page read describes says that it is one of the 28 that IMF PortWatch counts. The passage of the page
   that each sentence of a `limits` text or of an alternative's note rests on is kept word for word, with its page, in
   `pipeline/tests/fixtures/chokepoint_limits_quotations.json`, and a test holds each figure of the text to its quotation. A sentence that
-  rests on a Wikipedia article restates the article's fact in the atlas's own words (the article is under CC BY-SA 4.0: see `NOTICE.md`): a test holds that
-  it shares no run of more than five words with its passage, nor with the saved article where the article is on the machine; the sentences of the EIA's
+  rests on a page restates the page's fact in the atlas's own words (a Wikipedia article is under CC BY-SA 4.0: see `NOTICE.md`): a test holds that
+  it shares no run of more than five words with its passage, nor with the saved page where the page is on the machine; the sentences of the EIA's
   pages, which are public domain, may stay as the page words them. The pages are read by hand each January with the Baltic figures (`docs/UPDATING.md`); no
   encyclopaedia page is watched.
 - **Incremental update of the traffic**: the weekly job keeps the daily table as a working file,

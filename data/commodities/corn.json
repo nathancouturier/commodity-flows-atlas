@@ -2,25 +2,25 @@
  "id": "corn",
  "summary": {
   "production": {
-   "v": 1291.5,
+   "v": 1282.1,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Corn, corn production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Corn, corn production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 1310.0,
+   "v": 1304.1,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Corn, corn domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries"
+   "n": "USDA PSD, Corn, corn domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries"
   },
   "exports": {
-   "v": 209.38,
+   "v": 204.76,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Corn, corn exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 209.9 Mt"
+   "n": "USDA PSD, Corn, corn exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 206.8 Mt"
   },
   "seaborne": {
    "v": 149.36,
@@ -34,7 +34,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 1291.5,
+  "world": 1282.1,
   "rows": [
    {
     "c": "USA",
@@ -53,16 +53,16 @@
     "v": 57.0
    },
    {
-    "c": "IND",
-    "v": 50.0
+    "c": "EU27",
+    "v": 46.5
    },
    {
-    "c": "EU27",
-    "v": 47.5
+    "c": "IND",
+    "v": 46.0
    },
    {
     "c": "UKR",
-    "v": 31.8
+    "v": 30.7
    },
    {
     "c": "MEX",
@@ -70,7 +70,7 @@
    },
    {
     "c": "CAN",
-    "v": 16.8
+    "v": 16.606
    },
    {
     "c": "RUS",
@@ -86,27 +86,27 @@
    },
    {
     "c": "NGA",
-    "v": 11.5
-   },
-   {
-    "c": "ETH",
-    "v": 10.5
+    "v": 11.1
    },
    {
     "c": "PAK",
     "v": 9.8
    },
    {
+    "c": "ETH",
+    "v": 8.5
+   },
+   {
     "c": "PHL",
     "v": 7.85
    },
    {
-    "c": "TUR",
-    "v": 7.4
-   },
-   {
     "c": "TZA",
     "v": 7.3
+   },
+   {
+    "c": "TUR",
+    "v": 7.1
    },
    {
     "c": "EGY",
@@ -158,7 +158,7 @@
    },
    {
     "c": "AGO",
-    "v": 3.0
+    "v": 2.75
    },
    {
     "c": "MMR",
@@ -266,7 +266,7 @@
    },
    {
     "c": "HND",
-    "v": 0.69
+    "v": 0.66
    },
    {
     "c": "BIH",
@@ -310,7 +310,7 @@
    },
    {
     "c": "AUS",
-    "v": 0.42
+    "v": 0.43
    },
    {
     "c": "ALB",
@@ -327,10 +327,6 @@
    {
     "c": "AFG",
     "v": 0.35
-   },
-   {
-    "c": "MDG",
-    "v": 0.3
    },
    {
     "c": "LKA",
@@ -365,6 +361,10 @@
     "v": 0.16
    },
    {
+    "c": "MDG",
+    "v": 0.15
+   },
+   {
     "c": "MKD",
     "v": 0.148
    },
@@ -381,20 +381,12 @@
     "v": 0.11
    },
    {
-    "c": "SWZ",
-    "v": 0.1
-   },
-   {
     "c": "KOR",
     "v": 0.094
    },
    {
     "c": "DOM",
     "v": 0.08
-   },
-   {
-    "c": "LSO",
-    "v": 0.075
    },
    {
     "c": "NAM",
@@ -409,6 +401,10 @@
     "v": 0.07
    },
    {
+    "c": "SWZ",
+    "v": 0.07
+   },
+   {
     "c": "YEM",
     "v": 0.065
    },
@@ -417,11 +413,19 @@
     "v": 0.06
    },
    {
+    "c": "LSO",
+    "v": 0.046
+   },
+   {
     "c": "BWA",
     "v": 0.045
    },
    {
     "c": "BTN",
+    "v": 0.03
+   },
+   {
+    "c": "GBR",
     "v": 0.03
    },
    {
@@ -434,10 +438,6 @@
    },
    {
     "c": "SLE",
-    "v": 0.025
-   },
-   {
-    "c": "GBR",
     "v": 0.025
    },
    {
@@ -497,15 +497,15 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Corn, corn production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Corn, corn production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 1310.0,
+  "world": 1304.1,
   "rows": [
    {
     "c": "USA",
@@ -513,7 +513,7 @@
    },
    {
     "c": "CHN",
-    "v": 322.0
+    "v": 321.0
    },
    {
     "c": "BRA",
@@ -521,19 +521,19 @@
    },
    {
     "c": "EU27",
-    "v": 69.5
-   },
-   {
-    "c": "IND",
-    "v": 52.2
+    "v": 69.7
    },
    {
     "c": "MEX",
     "v": 51.7
    },
    {
+    "c": "IND",
+    "v": 51.0
+   },
+   {
     "c": "EGY",
-    "v": 20.4
+    "v": 19.4
    },
    {
     "c": "VNM",
@@ -541,7 +541,7 @@
    },
    {
     "c": "ARG",
-    "v": 17.7
+    "v": 17.5
    },
    {
     "c": "CAN",
@@ -565,23 +565,19 @@
    },
    {
     "c": "NGA",
-    "v": 12.0
+    "v": 11.7
    },
    {
     "c": "KOR",
-    "v": 11.55
-   },
-   {
-    "c": "TUR",
-    "v": 11.0
+    "v": 11.5
    },
    {
     "c": "PHL",
     "v": 10.9
    },
    {
-    "c": "ETH",
-    "v": 10.45
+    "c": "TUR",
+    "v": 10.2
    },
    {
     "c": "COL",
@@ -596,8 +592,12 @@
     "v": 9.4
    },
    {
+    "c": "ETH",
+    "v": 9.0
+   },
+   {
     "c": "BGD",
-    "v": 7.5
+    "v": 7.6
    },
    {
     "c": "TZA",
@@ -633,7 +633,7 @@
    },
    {
     "c": "MYS",
-    "v": 4.25
+    "v": 4.2
    },
    {
     "c": "KEN",
@@ -656,15 +656,15 @@
     "v": 3.6
    },
    {
-    "c": "NPL",
-    "v": 3.5
-   },
-   {
     "c": "MAR",
     "v": 3.45
    },
    {
     "c": "AGO",
+    "v": 3.4
+   },
+   {
+    "c": "NPL",
     "v": 3.4
    },
    {
@@ -692,15 +692,15 @@
     "v": 2.45
    },
    {
+    "c": "MOZ",
+    "v": 2.4
+   },
+   {
     "c": "GBR",
     "v": 2.4
    },
    {
     "c": "COD",
-    "v": 2.35
-   },
-   {
-    "c": "MOZ",
     "v": 2.35
    },
    {
@@ -728,11 +728,11 @@
     "v": 1.9
    },
    {
-    "c": "HND",
-    "v": 1.875
+    "c": "DOM",
+    "v": 1.85
    },
    {
-    "c": "DOM",
+    "c": "HND",
     "v": 1.85
    },
    {
@@ -740,12 +740,12 @@
     "v": 1.85
    },
    {
-    "c": "ECU",
-    "v": 1.785
+    "c": "CIV",
+    "v": 1.8
    },
    {
-    "c": "CIV",
-    "v": 1.775
+    "c": "ECU",
+    "v": 1.785
    },
    {
     "c": "SLV",
@@ -772,15 +772,15 @@
     "v": 1.125
    },
    {
+    "c": "SEN",
+    "v": 1.125
+   },
+   {
     "c": "JOR",
     "v": 1.11
    },
    {
     "c": "NIC",
-    "v": 1.1
-   },
-   {
-    "c": "SEN",
     "v": 1.1
    },
    {
@@ -817,7 +817,7 @@
    },
    {
     "c": "KGZ",
-    "v": 0.825
+    "v": 0.815
    },
    {
     "c": "SYR",
@@ -825,7 +825,7 @@
    },
    {
     "c": "RWA",
-    "v": 0.67
+    "v": 0.7
    },
    {
     "c": "YEM",
@@ -856,12 +856,12 @@
     "v": 0.5
    },
    {
-    "c": "AFG",
-    "v": 0.399
+    "c": "TCD",
+    "v": 0.415
    },
    {
-    "c": "TCD",
-    "v": 0.39
+    "c": "AFG",
+    "v": 0.399
    },
    {
     "c": "OMN",
@@ -873,7 +873,7 @@
    },
    {
     "c": "AUS",
-    "v": 0.335
+    "v": 0.345
    },
    {
     "c": "AZE",
@@ -888,20 +888,12 @@
     "v": 0.315
    },
    {
-    "c": "MDG",
-    "v": 0.3
-   },
-   {
-    "c": "NAM",
-    "v": 0.275
-   },
-   {
     "c": "NZL",
     "v": 0.275
    },
    {
-    "c": "SWZ",
-    "v": 0.26
+    "c": "NAM",
+    "v": 0.265
    },
    {
     "c": "GEO",
@@ -914,6 +906,10 @@
    {
     "c": "LAO",
     "v": 0.245
+   },
+   {
+    "c": "SWZ",
+    "v": 0.235
    },
    {
     "c": "CAF",
@@ -929,7 +925,11 @@
    },
    {
     "c": "LSO",
-    "v": 0.175
+    "v": 0.17
+   },
+   {
+    "c": "MDG",
+    "v": 0.16
    },
    {
     "c": "MMR",
@@ -1008,19 +1008,19 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Corn, corn domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-  "rel": "2026-11",
+  "n": "USDA PSD, Corn, corn domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 209.38,
+  "world": 204.76,
   "rows": [
    {
     "c": "USA",
-    "v": 83.189
+    "v": 80.649
    },
    {
     "c": "BRA",
@@ -1032,16 +1032,16 @@
    },
    {
     "c": "UKR",
-    "v": 20.0
+    "v": 19.0
    },
    {
     "c": "RUS",
-    "v": 3.5,
+    "v": 3.2,
     "n": "Customs data record 2.24 Mt of corn exports from Russia in 2024 (CEPII BACI), of which 0.0212 Mt is an Atlas estimate (the tonnage computed by the atlas from the declared value where the declared tonnage was implausible: Lebanon 0.0163 Mt, Israel 0.00491 Mt) and 2.22 Mt is as reported; USDA PSD gives 6.6 Mt for 2023/24 and 3 Mt for 2024/25. These flows may rest on importers' declarations alone, so that destinations which do not report are missing; this is not established here. The published customs figure is 66% below the first and 25% below the second. On the tonnage as reported alone (2.22 Mt) the gap is 66% below the first and 26% below the second. Importers that took corn from Russia in 2019 to 2021 and have none recorded in 2024: Iran (0.917 Mt a year on average); the flows and lanes to them are zero in 2024. The flows and lanes carry the customs figures (an Atlas estimate is marked as such); no further tonnage is added to bring them to the USDA figure."
    },
    {
     "c": "CAN",
-    "v": 3.0
+    "v": 2.8
    },
    {
     "c": "PRY",
@@ -1061,10 +1061,6 @@
     "n": "Customs data (CEPII BACI 2024), the 27 member states together: 18.4 Mt of exports, of which 14.4 Mt to other member states and 4.04 Mt to countries outside the EU; the USDA row counts trade outside the EU only"
    },
    {
-    "c": "IND",
-    "v": 1.0
-   },
-   {
     "c": "SRB",
     "v": 1.0
    },
@@ -1079,6 +1075,10 @@
    {
     "c": "TUR",
     "v": 0.6
+   },
+   {
+    "c": "IND",
+    "v": 0.5
    },
    {
     "c": "UGA",
@@ -1125,10 +1125,6 @@
     "v": 0.08
    },
    {
-    "c": "ETH",
-    "v": 0.075
-   },
-   {
     "c": "NGA",
     "v": 0.05
    },
@@ -1141,12 +1137,12 @@
     "v": 0.025
    },
    {
-    "c": "MWI",
+    "c": "KGZ",
     "v": 0.025
    },
    {
-    "c": "CHN",
-    "v": 0.02
+    "c": "MWI",
+    "v": 0.025
    },
    {
     "c": "MEX",
@@ -1154,10 +1150,6 @@
    },
    {
     "c": "CHL",
-    "v": 0.015
-   },
-   {
-    "c": "KGZ",
     "v": 0.015
    },
    {
@@ -1198,6 +1190,10 @@
    },
    {
     "c": "BIH",
+    "v": 0.005
+   },
+   {
+    "c": "CHN",
     "v": 0.005
    },
    {
@@ -1265,8 +1261,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Corn, corn exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 209.9 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 18.4 Mt of exports, of which 14.4 Mt to other member states and 4.04 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Corn, corn exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 206.8 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 18.4 Mt of exports, of which 14.4 Mt to other member states and 4.04 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -1281,7 +1277,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 201.43,
+  "world": 198.85,
   "rows": [
    {
     "c": "MEX",
@@ -1302,11 +1298,11 @@
    },
    {
     "c": "EGY",
-    "v": 13.5
+    "v": 12.5
    },
    {
     "c": "KOR",
-    "v": 11.5
+    "v": 11.3
    },
    {
     "c": "COL",
@@ -1318,10 +1314,6 @@
    },
    {
     "c": "DZA",
-    "v": 5.0
-   },
-   {
-    "c": "CHN",
     "v": 5.0
    },
    {
@@ -1341,8 +1333,12 @@
     "v": 4.15
    },
    {
-    "c": "TUR",
+    "c": "CHN",
     "v": 4.0
+   },
+   {
+    "c": "TUR",
+    "v": 3.5
    },
    {
     "c": "MAR",
@@ -1385,12 +1381,12 @@
     "v": 1.7
    },
    {
-    "c": "VEN",
+    "c": "BGD",
     "v": 1.6
    },
    {
-    "c": "BGD",
-    "v": 1.5
+    "c": "VEN",
+    "v": 1.6
    },
    {
     "c": "ISR",
@@ -1465,16 +1461,16 @@
     "v": 0.5
    },
    {
-    "c": "NPL",
-    "v": 0.4
-   },
-   {
     "c": "OMN",
     "v": 0.35
    },
    {
     "c": "JAM",
     "v": 0.325
+   },
+   {
+    "c": "NPL",
+    "v": 0.3
    },
    {
     "c": "SYR",
@@ -1485,6 +1481,10 @@
     "v": 0.275
    },
    {
+    "c": "AGO",
+    "v": 0.25
+   },
+   {
     "c": "MOZ",
     "v": 0.25
    },
@@ -1493,8 +1493,8 @@
     "v": 0.25
    },
    {
-    "c": "AGO",
-    "v": 0.2
+    "c": "RWA",
+    "v": 0.215
    },
    {
     "c": "BIH",
@@ -1507,10 +1507,6 @@
    {
     "c": "CHE",
     "v": 0.2
-   },
-   {
-    "c": "RWA",
-    "v": 0.175
    },
    {
     "c": "URY",
@@ -1537,15 +1533,15 @@
     "v": 0.125
    },
    {
+    "c": "LSO",
+    "v": 0.125
+   },
+   {
     "c": "ALB",
     "v": 0.12
    },
    {
     "c": "IND",
-    "v": 0.1
-   },
-   {
-    "c": "LSO",
     "v": 0.1
    },
    {
@@ -1681,6 +1677,10 @@
     "v": 0.01
    },
    {
+    "c": "MDG",
+    "v": 0.01
+   },
+   {
     "c": "MLI",
     "v": 0.01
    },
@@ -1741,16 +1741,12 @@
     "v": 0.001
    },
    {
-    "c": "MDG",
-    "v": 0.001
-   },
-   {
     "c": "SGP",
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Corn, corn imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 202.4 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 34.9 Mt of imports, of which 14.4 Mt from other member states and 20.5 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Corn, corn imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 199.4 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 34.9 Mt of imports, of which 14.4 Mt from other member states and 20.5 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -2730,15 +2726,15 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 281.94,
+    "world": 281.36,
     "rows": [
      {
       "c": "CHN",
-      "v": 166.95
+      "v": 166.98
      },
      {
       "c": "USA",
-      "v": 44.667
+      "v": 47.207
      },
      {
       "c": "BRA",
@@ -2746,47 +2742,47 @@
      },
      {
       "c": "UKR",
-      "v": 7.526
-     },
-     {
-      "c": "EU27",
-      "v": 5.049
+      "v": 7.426
      },
      {
       "c": "ARG",
-      "v": 5.012
+      "v": 4.912
      },
      {
-      "c": "IND",
-      "v": 4.722
+      "c": "EU27",
+      "v": 4.654
      },
      {
       "c": "MEX",
       "v": 4.487
      },
      {
-      "c": "ZAF",
-      "v": 2.126
+      "c": "IND",
+      "v": 2.332
      },
      {
-      "c": "KOR",
-      "v": 2.099
+      "c": "ZAF",
+      "v": 2.331
      },
      {
       "c": "EGY",
-      "v": 2.09
+      "v": 2.083
      },
      {
       "c": "ZMB",
       "v": 2.076
      },
      {
+      "c": "KOR",
+      "v": 1.949
+     },
+     {
       "c": "CAN",
-      "v": 1.835
+      "v": 1.841
      },
      {
       "c": "RUS",
-      "v": 1.508
+      "v": 1.808
      },
      {
       "c": "IRN",
@@ -2813,36 +2809,32 @@
       "v": 0.902
      },
      {
-      "c": "ETH",
-      "v": 0.65
-     },
-     {
       "c": "UGA",
       "v": 0.646
      },
      {
       "c": "GHA",
-      "v": 0.611
+      "v": 0.645
      },
      {
       "c": "ZWE",
       "v": 0.563
      },
      {
-      "c": "AGO",
-      "v": 0.475
+      "c": "SAU",
+      "v": 0.47
      },
      {
-      "c": "SAU",
-      "v": 0.455
+      "c": "COL",
+      "v": 0.459
      },
      {
       "c": "PER",
       "v": 0.453
      },
      {
-      "c": "COL",
-      "v": 0.427
+      "c": "AGO",
+      "v": 0.447
      },
      {
       "c": "MLI",
@@ -2865,10 +2857,6 @@
       "v": 0.327
      },
      {
-      "c": "NGA",
-      "v": 0.281
-     },
-     {
       "c": "CMR",
       "v": 0.275
      },
@@ -2881,12 +2869,12 @@
       "v": 0.259
      },
      {
-      "c": "NPL",
-      "v": 0.232
+      "c": "BEN",
+      "v": 0.221
      },
      {
-      "c": "BEN",
-      "v": 0.22
+      "c": "NPL",
+      "v": 0.218
      },
      {
       "c": "MWI",
@@ -2905,16 +2893,28 @@
       "v": 0.191
      },
      {
-      "c": "MAR",
-      "v": 0.186
-     },
-     {
       "c": "URY",
       "v": 0.182
      },
      {
+      "c": "NGA",
+      "v": 0.181
+     },
+     {
+      "c": "GBR",
+      "v": 0.178
+     },
+     {
       "c": "BLR",
       "v": 0.177
+     },
+     {
+      "c": "MAR",
+      "v": 0.177
+     },
+     {
+      "c": "ETH",
+      "v": 0.175
      },
      {
       "c": "PRY",
@@ -2925,36 +2925,40 @@
       "v": 0.174
      },
      {
-      "c": "DOM",
-      "v": 0.173
-     },
-     {
-      "c": "GBR",
-      "v": 0.173
-     },
-     {
       "c": "BFA",
       "v": 0.172
      },
      {
-      "c": "HND",
-      "v": 0.17
+      "c": "SEN",
+      "v": 0.171
      },
      {
-      "c": "SEN",
-      "v": 0.17
+      "c": "HND",
+      "v": 0.165
      },
      {
       "c": "MMR",
       "v": 0.164
      },
      {
+      "c": "DOM",
+      "v": 0.163
+     },
+     {
       "c": "SLV",
       "v": 0.16
      },
      {
+      "c": "CIV",
+      "v": 0.158
+     },
+     {
       "c": "CHL",
       "v": 0.15
+     },
+     {
+      "c": "MYS",
+      "v": 0.146
      },
      {
       "c": "BOL",
@@ -2965,20 +2969,16 @@
       "v": 0.134
      },
      {
-      "c": "CIV",
-      "v": 0.133
-     },
-     {
       "c": "ISR",
       "v": 0.13
      },
      {
       "c": "KEN",
-      "v": 0.129
+      "v": 0.126
      },
      {
-      "c": "MYS",
-      "v": 0.116
+      "c": "BIH",
+      "v": 0.115
      },
      {
       "c": "MDA",
@@ -2997,10 +2997,6 @@
       "v": 0.096
      },
      {
-      "c": "BIH",
-      "v": 0.093
-     },
-     {
       "c": "UZB",
       "v": 0.089
      },
@@ -3010,31 +3006,27 @@
      },
      {
       "c": "GIN",
-      "v": 0.082
+      "v": 0.084
      },
      {
-      "c": "CRI",
-      "v": 0.077
+      "c": "RWA",
+      "v": 0.081
      },
      {
       "c": "KGZ",
       "v": 0.073
      },
      {
-      "c": "RWA",
-      "v": 0.071
-     },
-     {
       "c": "IRQ",
       "v": 0.069
      },
      {
-      "c": "TGO",
-      "v": 0.061
+      "c": "CRI",
+      "v": 0.065
      },
      {
-      "c": "TCD",
-      "v": 0.06
+      "c": "TGO",
+      "v": 0.061
      },
      {
       "c": "ECU",
@@ -3051,6 +3043,10 @@
      {
       "c": "YEM",
       "v": 0.056
+     },
+     {
+      "c": "TCD",
+      "v": 0.05
      },
      {
       "c": "LBN",
@@ -3089,16 +3085,16 @@
       "v": 0.034
      },
      {
-      "c": "NAM",
-      "v": 0.033
-     },
-     {
       "c": "CHE",
       "v": 0.031
      },
      {
       "c": "GEO",
       "v": 0.03
+     },
+     {
+      "c": "NAM",
+      "v": 0.028
      },
      {
       "c": "ALB",
@@ -3117,20 +3113,12 @@
       "v": 0.021
      },
      {
-      "c": "MDG",
-      "v": 0.02
-     },
-     {
       "c": "JOR",
       "v": 0.017
      },
      {
       "c": "TTO",
       "v": 0.012
-     },
-     {
-      "c": "LSO",
-      "v": 0.011
      },
      {
       "c": "CAF",
@@ -3153,20 +3141,28 @@
       "v": 0.008
      },
      {
-      "c": "SWZ",
+      "c": "SSD",
       "v": 0.008
      },
      {
-      "c": "SSD",
+      "c": "LSO",
       "v": 0.007
      },
      {
       "c": "HTI",
       "v": 0.004
+     },
+     {
+      "c": "MDG",
+      "v": 0.004
+     },
+     {
+      "c": "SWZ",
+      "v": 0.003
      }
     ],
-    "n": "USDA PSD, Corn, corn ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Corn, corn ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -3177,12 +3173,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -3191,8 +3187,8 @@
     "label": "Harvested area",
     "u": "Mha",
     "v": [
-     214.76,
-     213.51
+     214.73,
+     212.63
     ]
    },
    {
@@ -3200,8 +3196,8 @@
     "label": "Yield",
     "u": "t/ha",
     "v": [
-     6.21,
-     6.05
+     6.22,
+     6.03
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -3212,8 +3208,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     1334.7,
-     1291.5
+     1334.6,
+     1282.1
     ]
    },
    {
@@ -3221,8 +3217,8 @@
     "label": "Beginning stocks",
     "u": "Mt",
     "v": [
-     295.69,
-     308.31
+     296.37,
+     309.25
     ]
    },
    {
@@ -3230,8 +3226,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     1306.3,
-     1310.0
+     1306.1,
+     1304.1
     ]
    },
    {
@@ -3239,8 +3235,8 @@
     "label": "Feed use",
     "u": "Mt",
     "v": [
-     829.11,
-     823.36
+     828.88,
+     819.38
     ],
     "sub": true
    },
@@ -3249,8 +3245,8 @@
     "label": "Food, seed and industrial use",
     "u": "Mt",
     "v": [
-     477.24,
-     486.6
+     477.23,
+     484.68
     ],
     "sub": true
    },
@@ -3259,8 +3255,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     215.36,
-     209.38
+     216.23,
+     204.76
     ]
    },
    {
@@ -3268,8 +3264,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     308.31,
-     281.94
+     309.25,
+     281.36
     ]
    },
    {
@@ -3277,8 +3273,8 @@
     "label": "Stocks-to-use",
     "u": "%",
     "v": [
-     23.6,
-     21.5
+     23.7,
+     21.6
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -3289,8 +3285,8 @@
     "label": "Ending stocks, China",
     "u": "Mt",
     "v": [
-     176.97,
-     166.95
+     176.99,
+     166.98
     ],
     "sub": true
    },
@@ -3299,8 +3295,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     131.34,
-     114.99
+     132.27,
+     114.38
     ],
     "sub": true,
     "s": "atlas",
@@ -3313,7 +3309,7 @@
     "u": "%",
     "v": [
      55.3,
-     51.8
+     52.0
     ],
     "sub": true,
     "s": "atlas",
@@ -3325,7 +3321,7 @@
     "label": "Stocks-to-use, world excluding China",
     "u": "%",
     "v": [
-     13.3,
+     13.4,
      11.6
     ],
     "sub": true,
@@ -3591,33 +3587,33 @@
   "production": {
    "top1": {
     "c": "USA",
-    "p": 0.3126
+    "p": 0.3149
    },
-   "top3": 0.6595,
-   "hhi": 1730,
-   "eq": 5.8,
+   "top3": 0.6643,
+   "hhi": 1752,
+   "eq": 5.7,
    "k": 115,
    "cov": 1.0
   },
   "exports": {
    "top1": {
     "c": "USA",
-    "p": 0.3973
+    "p": 0.3939
    },
-   "top3": 0.7937,
-   "hhi": 2467,
-   "eq": 4.1,
-   "k": 61,
+   "top3": 0.7992,
+   "hhi": 2470,
+   "eq": 4.0,
+   "k": 60,
    "cov": 1.0
   },
   "imports": {
    "top1": {
     "c": "MEX",
-    "p": 0.1326
+    "p": 0.1343
    },
-   "top3": 0.3212,
-   "hhi": 582,
-   "eq": 17.2,
+   "top3": 0.3254,
+   "hhi": 587,
+   "eq": 17.0,
    "k": 116,
    "cov": 1.0
   },
@@ -3646,10 +3642,10 @@
   "stocks": {
    "top1": {
     "c": "CHN",
-    "p": 0.5921
+    "p": 0.5935
    },
-   "top3": 0.79,
-   "hhi": 3796,
+   "top3": 0.8007,
+   "hhi": 3840,
    "eq": 2.6,
    "k": 108,
    "cov": 1.0
@@ -3661,6 +3657,6 @@
   "Customs data record 2.24 Mt of corn exports from Russia in 2024 (CEPII BACI), of which 0.0212 Mt is an Atlas estimate (the tonnage computed by the atlas from the declared value where the declared tonnage was implausible: Lebanon 0.0163 Mt, Israel 0.00491 Mt) and 2.22 Mt is as reported; USDA PSD gives 6.6 Mt for 2023/24 and 3 Mt for 2024/25. These flows may rest on importers' declarations alone, so that destinations which do not report are missing; this is not established here. The published customs figure is 66% below the first and 25% below the second. On the tonnage as reported alone (2.22 Mt) the gap is 66% below the first and 26% below the second. Importers that took corn from Russia in 2019 to 2021 and have none recorded in 2024: Iran (0.917 Mt a year on average); the flows and lanes to them are zero in 2024. The flows and lanes carry the customs figures (an Atlas estimate is marked as such); no further tonnage is added to bring them to the USDA figure."
  ],
  "discrepancies": [
-  "World exports: USDA PSD 2025/26 215.4 Mt (sum of reporting countries, EU excl. intra-trade) vs BACI 2024 184.7 Mt (+17%); different year and basis (marketing year vs calendar year; BACI includes intra-EU trade, PSD does not); the tables show USDA PSD."
+  "World exports: USDA PSD 2025/26 216.2 Mt (sum of reporting countries, EU excl. intra-trade) vs BACI 2024 184.7 Mt (+17%); different year and basis (marketing year vs calendar year; BACI includes intra-EU trade, PSD does not); the tables show USDA PSD."
  ]
 }

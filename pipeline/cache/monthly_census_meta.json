@@ -1031,8 +1031,8 @@
     "lpg": 7339
    },
    "kept": 3683,
-   "last_modified": "Wed, 04 Nov 2026 13:32:13 GMT",
-   "read": "2026-12-03",
+   "last_modified": "Tue, 08 Dec 2026 13:31:50 GMT",
+   "read": "2026-12-22",
    "rows": 793967,
    "units_sha": "d9b6d9dc4d7cbf3a",
    "vol_zero": 96,
@@ -1094,8 +1094,8 @@
     "lpg": 6295
    },
    "kept": 4156,
-   "last_modified": "Wed, 04 Nov 2026 13:32:05 GMT",
-   "read": "2026-12-03",
+   "last_modified": "Tue, 08 Dec 2026 13:31:50 GMT",
+   "read": "2026-12-22",
    "rows": 915668,
    "units_sha": "d9b6d9dc4d7cbf3a",
    "vol_zero": 145,
@@ -1155,8 +1155,8 @@
     "lpg": 66789
    },
    "kept": 4572,
-   "last_modified": "Wed, 04 Nov 2026 13:32:00 GMT",
-   "read": "2026-12-03",
+   "last_modified": "Tue, 08 Dec 2026 13:31:51 GMT",
+   "read": "2026-12-22",
    "rows": 1022282,
    "units_sha": "d9b6d9dc4d7cbf3a",
    "vol_zero": 193,
@@ -1215,8 +1215,8 @@
     "lpg": 21083
    },
    "kept": 4895,
-   "last_modified": "Wed, 04 Nov 2026 13:32:00 GMT",
-   "read": "2026-12-03",
+   "last_modified": "Tue, 08 Dec 2026 13:31:51 GMT",
+   "read": "2026-12-22",
    "rows": 1115663,
    "units_sha": "d9b6d9dc4d7cbf3a",
    "vol_zero": 229,
@@ -1612,8 +1612,8 @@
    "codes_added": 2,
    "codes_retired": 0,
    "kept": 2380,
-   "last_modified": "Wed, 04 Nov 2026 13:33:47 GMT",
-   "read": "2026-12-02",
+   "last_modified": "Tue, 08 Dec 2026 13:34:04 GMT",
+   "read": "2026-12-22",
    "rows": 1520883,
    "units_sha": "c80e6a37c82fee3e",
    "zero": 971
@@ -1623,8 +1623,8 @@
    "codes_added": 2,
    "codes_retired": 0,
    "kept": 2762,
-   "last_modified": "Wed, 04 Nov 2026 13:33:48 GMT",
-   "read": "2026-12-02",
+   "last_modified": "Tue, 08 Dec 2026 13:34:05 GMT",
+   "read": "2026-12-22",
    "rows": 1771195,
    "units_sha": "c80e6a37c82fee3e",
    "zero": 1431
@@ -1634,8 +1634,8 @@
    "codes_added": 2,
    "codes_retired": 0,
    "kept": 3095,
-   "last_modified": "Wed, 04 Nov 2026 13:33:48 GMT",
-   "read": "2026-12-02",
+   "last_modified": "Tue, 08 Dec 2026 13:34:06 GMT",
+   "read": "2026-12-22",
    "rows": 1994350,
    "units_sha": "c80e6a37c82fee3e",
    "zero": 1725
@@ -1645,8 +1645,8 @@
    "codes_added": 2,
    "codes_retired": 0,
    "kept": 3375,
-   "last_modified": "Wed, 04 Nov 2026 13:33:49 GMT",
-   "read": "2026-12-02",
+   "last_modified": "Tue, 08 Dec 2026 13:34:06 GMT",
+   "read": "2026-12-22",
    "rows": 2193719,
    "units_sha": "c80e6a37c82fee3e",
    "zero": 2010
@@ -1706,16 +1706,8 @@
  "stale": [
   "EXDB2601.ZIP",
   "EXDB2602.ZIP",
-  "EXDB2603.ZIP",
-  "EXDB2604.ZIP",
-  "EXDB2605.ZIP",
-  "EXDB2606.ZIP",
   "IMDB2601.ZIP",
-  "IMDB2602.ZIP",
-  "IMDB2603.ZIP",
-  "IMDB2604.ZIP",
-  "IMDB2605.ZIP",
-  "IMDB2606.ZIP"
+  "IMDB2602.ZIP"
  ],
  "units_sha": "d9b6d9dc4d7cbf3a",
  "window_from": "2025-01"

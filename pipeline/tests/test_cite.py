@@ -41,8 +41,8 @@ def raw(path):
 
 UPDATES = os.path.join(ROOT, "data", "_status", "updates.json")
 
-# The format of the FAO's citation, as its Statistical Database Terms of Use give it, section 3 "Attribution" (the page saved on 1 December 2026,
-# /tmp/claude-0/audit/work/W3L/U5A/fetched/faostat/terms.html, which is not in the repository): "The citation must follow the following format:"
+# The format of the FAO's citation, as its Statistical Database Terms of Use give it, section 3 "Attribution" (the page saved on 1 December 2026 as
+# terms.html, a copy that is not in the repository): "The citation must follow the following format:"
 FAO_FORMAT = "FAO. [YYYY (year of last update)]. [Name of database: Name of dataset OR Name of database]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0."
 # The EIA's example, from its "Copyrights and Reuse" page (read on 25 November 2026): "you should use an acknowledgment, which includes the publication date, such as:"
 EIA_EXAMPLE = "Source: U.S. Energy Information Administration (Oct 2008)."

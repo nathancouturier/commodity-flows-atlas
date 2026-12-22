@@ -2,25 +2,25 @@
  "id": "cotton",
  "summary": {
   "production": {
-   "v": 25.578,
+   "v": 25.234,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Cotton, cotton production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Cotton, cotton production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 26.725,
+   "v": 26.757,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Cotton, cotton domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)"
+   "n": "USDA PSD, Cotton, cotton domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)"
   },
   "exports": {
-   "v": 9.758,
+   "v": 9.894,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Cotton, cotton exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)"
+   "n": "USDA PSD, Cotton, cotton exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)"
   },
   "seaborne": {
    "v": 7.72,
@@ -34,7 +34,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 25.578,
+  "world": 25.234,
   "rows": [
    {
     "c": "CHN",
@@ -42,7 +42,7 @@
    },
    {
     "c": "IND",
-    "v": 5.117
+    "v": 4.899
    },
    {
     "c": "BRA",
@@ -50,7 +50,7 @@
    },
    {
     "c": "USA",
-    "v": 2.869
+    "v": 2.753
    },
    {
     "c": "PAK",
@@ -58,7 +58,7 @@
    },
    {
     "c": "AUS",
-    "v": 0.762
+    "v": 0.8056
    },
    {
     "c": "UZB",
@@ -81,12 +81,12 @@
     "v": 0.2047
    },
    {
-    "c": "MLI",
-    "v": 0.1851
-   },
-   {
     "c": "TKM",
     "v": 0.1742
+   },
+   {
+    "c": "CIV",
+    "v": 0.1611
    },
    {
     "c": "BFA",
@@ -97,8 +97,8 @@
     "v": 0.1448
    },
    {
-    "c": "CIV",
-    "v": 0.1328
+    "c": "MLI",
+    "v": 0.1306
    },
    {
     "c": "TJK",
@@ -109,16 +109,16 @@
     "v": 0.1219
    },
    {
-    "c": "CMR",
-    "v": 0.1154
-   },
-   {
     "c": "AZE",
     "v": 0.1089
    },
    {
     "c": "KAZ",
     "v": 0.1034
+   },
+   {
+    "c": "CMR",
+    "v": 0.0871
    },
    {
     "c": "IRN",
@@ -313,15 +313,15 @@
     "v": 0.0002
    }
   ],
-  "n": "USDA PSD, Cotton, cotton production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Cotton, cotton production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 26.725,
+  "world": 26.757,
   "rows": [
    {
     "c": "CHN",
@@ -329,7 +329,7 @@
    },
    {
     "c": "IND",
-    "v": 5.77
+    "v": 5.879
    },
    {
     "c": "PAK",
@@ -345,7 +345,7 @@
    },
    {
     "c": "TUR",
-    "v": 1.481
+    "v": 1.459
    },
    {
     "c": "UZB",
@@ -353,7 +353,7 @@
    },
    {
     "c": "BRA",
-    "v": 0.7403
+    "v": 0.7185
    },
    {
     "c": "IDN",
@@ -361,7 +361,7 @@
    },
    {
     "c": "USA",
-    "v": 0.3048
+    "v": 0.283
    },
    {
     "c": "EGY",
@@ -404,16 +404,16 @@
     "v": 0.0653
    },
    {
-    "c": "PER",
-    "v": 0.0599
-   },
-   {
     "c": "KOR",
     "v": 0.0544
    },
    {
     "c": "NGA",
     "v": 0.0544
+   },
+   {
+    "c": "PER",
+    "v": 0.049
    },
    {
     "c": "SLV",
@@ -772,23 +772,23 @@
     "v": 0.0002
    }
   ],
-  "n": "USDA PSD, Cotton, cotton domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Cotton, cotton domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 9.758,
+  "world": 9.894,
   "rows": [
    {
     "c": "BRA",
-    "v": 3.484
+    "v": 3.592
    },
    {
     "c": "USA",
-    "v": 2.678
+    "v": 2.722
    },
    {
     "c": "AUS",
@@ -807,11 +807,15 @@
     "v": 0.2068
    },
    {
-    "c": "MLI",
-    "v": 0.196
+    "c": "CIV",
+    "v": 0.1687
    },
    {
-    "c": "CIV",
+    "c": "MLI",
+    "v": 0.1524
+   },
+   {
+    "c": "TUR",
     "v": 0.1524
    },
    {
@@ -819,12 +823,8 @@
     "v": 0.1502
    },
    {
-    "c": "TUR",
-    "v": 0.1306
-   },
-   {
     "c": "CMR",
-    "v": 0.1143
+    "v": 0.1034
    },
    {
     "c": "TJK",
@@ -1011,15 +1011,15 @@
     "v": 0.0002
    }
   ],
-  "n": "USDA PSD, Cotton, cotton exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Cotton, cotton exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "imports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 9.758,
+  "world": 9.894,
   "rows": [
    {
     "c": "VNM",
@@ -1043,7 +1043,7 @@
    },
    {
     "c": "IND",
-    "v": 0.7185
+    "v": 0.8709
    },
    {
     "c": "IDN",
@@ -1082,15 +1082,15 @@
     "v": 0.0544
    },
    {
-    "c": "PER",
-    "v": 0.0544
-   },
-   {
     "c": "UZB",
     "v": 0.0544
    },
    {
     "c": "SLV",
+    "v": 0.0381
+   },
+   {
+    "c": "PER",
     "v": 0.0381
    },
    {
@@ -1350,8 +1350,8 @@
     "v": 0.0002
    }
   ],
-  "n": "USDA PSD, Cotton, cotton imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Cotton, cotton imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "extra": [
@@ -1362,7 +1362,7 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 15.364,
+    "world": 14.745,
     "rows": [
      {
       "c": "CHN",
@@ -1370,19 +1370,19 @@
      },
      {
       "c": "IND",
-      "v": 2.162
-     },
-     {
-      "c": "USA",
-      "v": 0.8056
-     },
-     {
-      "c": "BRA",
-      "v": 0.6987
+      "v": 1.781
      },
      {
       "c": "AUS",
-      "v": 0.6512
+      "v": 0.6948
+     },
+     {
+      "c": "USA",
+      "v": 0.6532
+     },
+     {
+      "c": "BRA",
+      "v": 0.6116
      },
      {
       "c": "ARG",
@@ -1433,20 +1433,12 @@
       "v": 0.0538
      },
      {
-      "c": "MLI",
-      "v": 0.0499
-     },
-     {
       "c": "TZA",
-      "v": 0.0499
+      "v": 0.0488
      },
      {
       "c": "MMR",
       "v": 0.0486
-     },
-     {
-      "c": "CMR",
-      "v": 0.0466
      },
      {
       "c": "TKM",
@@ -1457,12 +1449,24 @@
       "v": 0.0459
      },
      {
+      "c": "MLI",
+      "v": 0.0346
+     },
+     {
       "c": "GRC",
       "v": 0.034
      },
      {
       "c": "ZMB",
       "v": 0.0311
+     },
+     {
+      "c": "CIV",
+      "v": 0.0303
+     },
+     {
+      "c": "CMR",
+      "v": 0.0292
      },
      {
       "c": "NGA",
@@ -1481,10 +1485,6 @@
       "v": 0.0224
      },
      {
-      "c": "TGO",
-      "v": 0.022
-     },
-     {
       "c": "THA",
       "v": 0.0218
      },
@@ -1499,10 +1499,6 @@
      {
       "c": "ISR",
       "v": 0.0185
-     },
-     {
-      "c": "CIV",
-      "v": 0.0183
      },
      {
       "c": "ETH",
@@ -1525,10 +1521,6 @@
       "v": 0.0157
      },
      {
-      "c": "PER",
-      "v": 0.0152
-     },
-     {
       "c": "SYR",
       "v": 0.0139
      },
@@ -1545,12 +1537,20 @@
       "v": 0.0098
      },
      {
+      "c": "PER",
+      "v": 0.0098
+     },
+     {
       "c": "SDN",
       "v": 0.0096
      },
      {
       "c": "SLV",
       "v": 0.0085
+     },
+     {
+      "c": "TGO",
+      "v": 0.0067
      },
      {
       "c": "TWN",
@@ -1594,7 +1594,7 @@
      },
      {
       "c": "KGZ",
-      "v": 0.0035
+      "v": 0.0037
      },
      {
       "c": "RUS",
@@ -1797,8 +1797,8 @@
       "v": 0.0002
      }
     ],
-    "n": "USDA PSD, Cotton, cotton ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
-    "rel": "2026-11",
+    "n": "USDA PSD, Cotton, cotton ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -1809,12 +1809,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -1823,8 +1823,8 @@
     "label": "Harvested area",
     "u": "Mha",
     "v": [
-     29.685,
-     29.535
+     29.702,
+     29.058
     ]
    },
    {
@@ -1832,7 +1832,7 @@
     "label": "Yield",
     "u": "t/ha",
     "v": [
-     0.9,
+     0.89,
      0.87
     ],
     "s": "atlas",
@@ -1844,8 +1844,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     26.569,
-     25.578
+     26.521,
+     25.234
     ]
    },
    {
@@ -1854,7 +1854,7 @@
     "u": "Mt",
     "v": [
      16.344,
-     16.469
+     16.241
     ]
    },
    {
@@ -1862,8 +1862,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     26.292,
-     26.725
+     26.455,
+     26.757
     ]
    },
    {
@@ -1871,8 +1871,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     9.993,
-     9.758
+     10.009,
+     9.894
     ]
    },
    {
@@ -1880,8 +1880,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     16.469,
-     15.364
+     16.241,
+     14.745
     ]
    },
    {
@@ -1889,8 +1889,8 @@
     "label": "Stocks-to-use",
     "u": "%",
     "v": [
-     62.6,
-     57.5
+     61.4,
+     55.1
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -1911,8 +1911,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     8.578,
-     7.707
+     8.351,
+     7.088
     ],
     "sub": true,
     "s": "atlas",
@@ -1937,8 +1937,8 @@
     "label": "Stocks-to-use, world excluding China",
     "u": "%",
     "v": [
-     49.8,
-     43.8
+     48.0,
+     40.2
     ],
     "sub": true,
     "s": "atlas",
@@ -2192,10 +2192,10 @@
   "production": {
    "top1": {
     "c": "CHN",
-    "p": 0.2894
+    "p": 0.2934
    },
-   "top3": 0.6512,
-   "hhi": 1670,
+   "top3": 0.6515,
+   "hhi": 1672,
    "eq": 6.0,
    "k": 69,
    "cov": 1.0001
@@ -2203,21 +2203,21 @@
   "exports": {
    "top1": {
     "c": "BRA",
-    "p": 0.357
+    "p": 0.363
    },
-   "top3": 0.7319,
-   "hhi": 2170,
-   "eq": 4.6,
+   "top3": 0.7372,
+   "hhi": 2212,
+   "eq": 4.5,
    "k": 57,
-   "cov": 1.0001
+   "cov": 1.0
   },
   "imports": {
    "top1": {
     "c": "VNM",
-    "p": 0.1852
+    "p": 0.1826
    },
-   "top3": 0.502,
-   "hhi": 1207,
+   "top3": 0.4951,
+   "hhi": 1198,
    "eq": 8.3,
    "k": 82,
    "cov": 0.9999
@@ -2225,11 +2225,11 @@
   "stocks": {
    "top1": {
     "c": "CHN",
-    "p": 0.4984
+    "p": 0.5193
    },
-   "top3": 0.6915,
-   "hhi": 2782,
-   "eq": 3.6,
+   "top3": 0.6872,
+   "hhi": 2939,
+   "eq": 3.4,
    "k": 108,
    "cov": 1.0
   }

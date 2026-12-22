@@ -12,6 +12,7 @@ What each test catches (the mutation that makes it fail):
   the Panama figure left at fiscal year 2025                      test_the_panama_figure_is_the_one_of_the_quotation_of_the_release
   a `link` record with a figure                                   Refusals.test_a_digit_in_the_text_of_a_link and test_no_text_of_a_link_holds_a_digit
   a sentence that copies the page                                 test_no_text_shares_a_run_of_more_than_five_words_with_its_quotations
+                                                                  and, where the page is saved, SavedPages.test_no_text_shares_a_run_..._saved_page
 
 THE COMPARISON OF THE QUOTATIONS WITH THE SAVED PAGES RUNS ONLY WHERE THE VARIABLE SAVED_PAGES NAMES THE FOLDER THAT HOLDS THE COPIES (see saved_pages.py): where the variable
 is not set, or none of the copies is in the folder, it is skipped; where only some are, it fails and names the missing ones (a partial set never passes as a full
@@ -38,7 +39,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "freight"))
 import saved_pages  # noqa: E402
-from shared_text_runs import MAX_SHARED, longest_shared_run  # noqa: E402
+from shared_text_runs import MAX_SHARED, copies, longest_shared_run  # noqa: E402
 import build_passage_notices as PN  # noqa: E402
 
 SOURCE = os.path.join(ROOT, "pipeline", "freight", "passage_notices.json")
@@ -280,13 +281,19 @@ class Tracked(unittest.TestCase):
         self.assertGreaterEqual(n, 10)
 
     def test_no_text_shares_a_run_of_more_than_five_words_with_its_quotations(self):
+        """The rule of shared_text_runs.py: every record is compared, unless the publisher of its page lets its text be reused."""
+        def beside(rs):
+            return ((f"{pid}[{i}]", r["text"], r["page"]["url"], quotes_of(self.fixture, r["page"]["url"])) for pid, i, r in rs)
+
+        self.assertEqual(copies(beside(records())), [])
+        # the check bites: a record whose text is the longest quotation of its page is refused, by its name, on each authority's site
+        hosts = set()
         for pid, i, r in records():
-            for q in quotes_of(self.fixture, r["page"]["url"]):
-                n, run = longest_shared_run(r["text"], q)
-                self.assertLessEqual(n, MAX_SHARED, f"{pid}[{i}]: {n} words in common with the page: {run!r}")
-        # the check bites: a sentence that copies the release's own words is refused
-        release = quotes_of(self.fixture, "https://pancanal.com/en/panama-canal-reports-growth-in-transits-and-tonnage-in-fiscal-year-2026/")[2]
-        self.assertGreater(longest_shared_run(release, release)[0], MAX_SHARED)
+            longest = max(quotes_of(self.fixture, r["page"]["url"]), key=len)
+            if longest_shared_run(longest, longest)[0] > MAX_SHARED:
+                hosts.add(r["page"]["url"].split("/")[2])
+                self.assertEqual([line.split(":")[0] for line in copies(beside([(pid, i, dict(r, text=longest))]))], [f"{pid}[{i}]"])
+        self.assertLessEqual({"pancanal.com", "www.suezcanal.gov.eg"}, hosts)
 
     def test_no_text_holds_a_word_that_reads_as_a_present_state(self):
         for pid, i, r in records():
@@ -443,6 +450,22 @@ class SavedPages(unittest.TestCase):
             text = page_text(raw) if p["saved"].endswith(".html") else squash(html.unescape(raw))
             for q in p["quotes"]:
                 self.assertTrue(squash(q) in text or q in raw, f"{p['url']}: {q!r} is not on the saved page {p['saved']}")
+
+    def test_no_text_shares_a_run_of_more_than_five_words_with_its_saved_page(self):
+        """Run only where the pages are saved: none saved, skipped; some saved and some not, failed with the missing ones named."""
+        saved = {p["url"]: p["saved"] for p in load(FIXTURE)["pages"]}
+        files = sorted({saved[r["page"]["url"]] for _, _, r in records()})
+        found = {f: saved_pages.find(f) for f in files}
+        missing = [f for f in files if not found[f]]
+        if len(missing) == len(files):
+            self.skipTest(saved_pages.message(*files))
+        self.assertFalse(missing, f"only some of the saved pages are on this machine, missing: {missing}")
+        pages = {}
+        for name, path in found.items():
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                raw = fh.read()
+            pages[name] = page_text(raw) if name.endswith(".html") else squash(html.unescape(raw))
+        self.assertEqual(copies((f"{pid}[{i}]", r["text"], r["page"]["url"], [pages[saved[r["page"]["url"]]]]) for pid, i, r in records()), [])
 
 
 if __name__ == "__main__":

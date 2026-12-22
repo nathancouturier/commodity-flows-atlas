@@ -2,25 +2,25 @@
  "id": "sorghum",
  "summary": {
   "production": {
-   "v": 61.447,
+   "v": 61.434,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Sorghum, sorghum production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Sorghum, sorghum production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 60.556,
+   "v": 61.178,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Sorghum, sorghum domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries"
+   "n": "USDA PSD, Sorghum, sorghum domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries"
   },
   "exports": {
-   "v": 9.548,
+   "v": 10.055,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Sorghum, sorghum exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 9.37 Mt"
+   "n": "USDA PSD, Sorghum, sorghum exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 10.1 Mt"
   },
   "seaborne": {
    "v": 9.54,
@@ -34,19 +34,19 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 61.447,
+  "world": 61.434,
   "rows": [
    {
     "c": "BRA",
     "v": 8.0
    },
    {
-    "c": "NGA",
-    "v": 7.0
-   },
-   {
     "c": "USA",
     "v": 6.953
+   },
+   {
+    "c": "NGA",
+    "v": 6.9
    },
    {
     "c": "IND",
@@ -54,7 +54,7 @@
    },
    {
     "c": "ETH",
-    "v": 4.1
+    "v": 3.8
    },
    {
     "c": "MEX",
@@ -74,7 +74,7 @@
    },
    {
     "c": "AUS",
-    "v": 2.3
+    "v": 2.7
    },
    {
     "c": "BFA",
@@ -109,12 +109,12 @@
     "v": 0.75
    },
    {
-    "c": "EU27",
-    "v": 0.675
+    "c": "SSD",
+    "v": 0.7
    },
    {
-    "c": "SSD",
-    "v": 0.65
+    "c": "EU27",
+    "v": 0.625
    },
    {
     "c": "GHA",
@@ -249,10 +249,6 @@
     "v": 0.02
    },
    {
-    "c": "LSO",
-    "v": 0.015
-   },
-   {
     "c": "VEN",
     "v": 0.015
    },
@@ -289,6 +285,10 @@
     "v": 0.002
    },
    {
+    "c": "LSO",
+    "v": 0.002
+   },
+   {
     "c": "TWN",
     "v": 0.002
    },
@@ -305,19 +305,19 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Sorghum, sorghum production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Sorghum, sorghum production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 60.556,
+  "world": 61.178,
   "rows": [
    {
     "c": "CHN",
-    "v": 10.4
+    "v": 11.0
    },
    {
     "c": "NGA",
@@ -325,23 +325,23 @@
    },
    {
     "c": "BRA",
-    "v": 6.0
+    "v": 5.6
    },
    {
     "c": "IND",
     "v": 4.5
    },
    {
+    "c": "USA",
+    "v": 4.319
+   },
+   {
     "c": "ETH",
-    "v": 4.2
+    "v": 4.0
    },
    {
     "c": "MEX",
     "v": 4.0
-   },
-   {
-    "c": "USA",
-    "v": 3.811
    },
    {
     "c": "SDN",
@@ -377,19 +377,19 @@
    },
    {
     "c": "EU27",
-    "v": 0.819
+    "v": 0.801
    },
    {
     "c": "EGY",
     "v": 0.79
    },
    {
-    "c": "TZA",
-    "v": 0.75
+    "c": "SSD",
+    "v": 0.775
    },
    {
-    "c": "SSD",
-    "v": 0.675
+    "c": "TZA",
+    "v": 0.725
    },
    {
     "c": "GHA",
@@ -408,20 +408,24 @@
     "v": 0.3
    },
    {
-    "c": "RWA",
-    "v": 0.26
-   },
-   {
     "c": "BEN",
     "v": 0.25
    },
    {
-    "c": "UGA",
+    "c": "RWA",
     "v": 0.25
+   },
+   {
+    "c": "UGA",
+    "v": 0.245
    },
    {
     "c": "KEN",
     "v": 0.235
+   },
+   {
+    "c": "AUS",
+    "v": 0.21
    },
    {
     "c": "SEN",
@@ -438,10 +442,6 @@
    {
     "c": "ZAF",
     "v": 0.145
-   },
-   {
-    "c": "AUS",
-    "v": 0.13
    },
    {
     "c": "SAU",
@@ -481,7 +481,7 @@
    },
    {
     "c": "BWA",
-    "v": 0.055
+    "v": 0.06
    },
    {
     "c": "JPN",
@@ -544,10 +544,6 @@
     "v": 0.02
    },
    {
-    "c": "LSO",
-    "v": 0.015
-   },
-   {
     "c": "VEN",
     "v": 0.015
    },
@@ -600,6 +596,10 @@
     "v": 0.002
    },
    {
+    "c": "LSO",
+    "v": 0.002
+   },
+   {
     "c": "DOM",
     "v": 0.001
    },
@@ -608,27 +608,27 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Sorghum, sorghum domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-  "rel": "2026-11",
+  "n": "USDA PSD, Sorghum, sorghum domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 9.548,
+  "world": 10.055,
   "rows": [
    {
+    "c": "BRA",
+    "v": 2.8
+   },
+   {
     "c": "USA",
-    "v": 3.175
+    "v": 2.667
    },
    {
     "c": "AUS",
-    "v": 2.2
-   },
-   {
-    "c": "BRA",
-    "v": 2.1
+    "v": 2.5
    },
    {
     "c": "ARG",
@@ -655,9 +655,8 @@
     "v": 0.03
    },
    {
-    "c": "EU27",
-    "v": 0.01,
-    "n": "Customs data (CEPII BACI 2024), the 27 member states together: 0.254 Mt of exports, of which 0.242 Mt to other member states and 0.0125 Mt to countries outside the EU; the USDA row counts trade outside the EU only"
+    "c": "TZA",
+    "v": 0.025
    },
    {
     "c": "KEN",
@@ -680,11 +679,12 @@
     "v": 0.005
    },
    {
-    "c": "SDN",
-    "v": 0.005
+    "c": "EU27",
+    "v": 0.005,
+    "n": "Customs data (CEPII BACI 2024), the 27 member states together: 0.254 Mt of exports, of which 0.242 Mt to other member states and 0.0125 Mt to countries outside the EU; the USDA row counts trade outside the EU only"
    },
    {
-    "c": "TZA",
+    "c": "SDN",
     "v": 0.005
    },
    {
@@ -704,8 +704,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Sorghum, sorghum exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 9.37 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 0.254 Mt of exports, of which 0.242 Mt to other member states and 0.0125 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Sorghum, sorghum exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 10.1 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 0.254 Mt of exports, of which 0.242 Mt to other member states and 0.0125 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -720,15 +720,19 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 8.61,
+  "world": 9.28,
   "rows": [
    {
     "c": "CHN",
-    "v": 7.2
+    "v": 7.8
    },
    {
     "c": "MEX",
     "v": 0.4
+   },
+   {
+    "c": "ETH",
+    "v": 0.2
    },
    {
     "c": "EU27",
@@ -741,15 +745,11 @@
    },
    {
     "c": "BRA",
-    "v": 0.1
-   },
-   {
-    "c": "ETH",
-    "v": 0.1
+    "v": 0.075
    },
    {
     "c": "RWA",
-    "v": 0.08
+    "v": 0.07
    },
    {
     "c": "JPN",
@@ -808,16 +808,16 @@
     "v": 0.015
    },
    {
+    "c": "BWA",
+    "v": 0.01
+   },
+   {
     "c": "ISR",
     "v": 0.01
    },
    {
     "c": "ZWE",
     "v": 0.01
-   },
-   {
-    "c": "BWA",
-    "v": 0.005
    },
    {
     "c": "CHL",
@@ -872,8 +872,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Sorghum, sorghum imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 8.61 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 0.276 Mt of imports, of which 0.242 Mt from other member states and 0.034 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Sorghum, sorghum imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 9.28 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 0.276 Mt of imports, of which 0.242 Mt from other member states and 0.034 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -1033,7 +1033,7 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 3.868,
+    "world": 3.643,
     "rows": [
      {
       "c": "USA",
@@ -1041,31 +1041,27 @@
      },
      {
       "c": "BRA",
-      "v": 0.562
+      "v": 0.333
+     },
+     {
+      "c": "AUS",
+      "v": 0.302
      },
      {
       "c": "IND",
-      "v": 0.313
+      "v": 0.294
      },
      {
       "c": "CHN",
-      "v": 0.271
+      "v": 0.274
      },
      {
       "c": "MEX",
       "v": 0.208
      },
      {
-      "c": "NGA",
-      "v": 0.205
-     },
-     {
       "c": "MLI",
       "v": 0.191
-     },
-     {
-      "c": "AUS",
-      "v": 0.182
      },
      {
       "c": "ARG",
@@ -1088,6 +1084,10 @@
       "v": 0.115
      },
      {
+      "c": "NGA",
+      "v": 0.105
+     },
+     {
       "c": "TCD",
       "v": 0.087
      },
@@ -1096,12 +1096,12 @@
       "v": 0.073
      },
      {
-      "c": "ZAF",
-      "v": 0.04
+      "c": "TZA",
+      "v": 0.044
      },
      {
-      "c": "TZA",
-      "v": 0.039
+      "c": "ZAF",
+      "v": 0.04
      },
      {
       "c": "SSD",
@@ -1109,7 +1109,7 @@
      },
      {
       "c": "EU27",
-      "v": 0.029
+      "v": 0.024
      },
      {
       "c": "UGA",
@@ -1152,8 +1152,8 @@
       "v": 0.001
      }
     ],
-    "n": "USDA PSD, Sorghum, sorghum ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Sorghum, sorghum ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -1164,12 +1164,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -1178,8 +1178,8 @@
     "label": "Harvested area",
     "u": "Mha",
     "v": [
-     39.732,
-     40.556
+     39.704,
+     40.701
     ]
    },
    {
@@ -1187,8 +1187,8 @@
     "label": "Yield",
     "u": "t/ha",
     "v": [
-     1.59,
-     1.52
+     1.6,
+     1.51
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -1199,8 +1199,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     63.018,
-     61.447
+     63.669,
+     61.434
     ]
    },
    {
@@ -1209,7 +1209,7 @@
     "u": "Mt",
     "v": [
      4.686,
-     3.915
+     4.162
     ]
    },
    {
@@ -1217,8 +1217,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     63.249,
-     60.556
+     63.792,
+     61.178
     ]
    },
    {
@@ -1226,8 +1226,8 @@
     "label": "Feed use",
     "u": "Mt",
     "v": [
-     26.419,
-     23.997
+     26.644,
+     24.765
     ],
     "sub": true
    },
@@ -1236,8 +1236,8 @@
     "label": "Food, seed and industrial use",
     "u": "Mt",
     "v": [
-     36.83,
-     36.559
+     37.148,
+     36.413
     ],
     "sub": true
    },
@@ -1246,8 +1246,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     9.957,
-     9.548
+     9.818,
+     10.055
     ]
    },
    {
@@ -1255,8 +1255,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     3.915,
-     3.868
+     4.162,
+     3.643
     ]
    },
    {
@@ -1264,8 +1264,8 @@
     "label": "Stocks-to-use",
     "u": "%",
     "v": [
-     6.2,
-     6.4
+     6.5,
+     6.0
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -1276,8 +1276,8 @@
     "label": "Ending stocks, China",
     "u": "Mt",
     "v": [
-     0.376,
-     0.271
+     0.379,
+     0.274
     ],
     "sub": true
    },
@@ -1286,8 +1286,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     3.539,
-     3.597
+     3.783,
+     3.369
     ],
     "sub": true,
     "s": "atlas",
@@ -1300,7 +1300,7 @@
     "u": "%",
     "v": [
      3.6,
-     2.6
+     2.5
     ],
     "sub": true,
     "s": "atlas",
@@ -1312,8 +1312,8 @@
     "label": "Stocks-to-use, world excluding China",
     "u": "%",
     "v": [
-     6.7,
-     7.2
+     7.1,
+     6.7
     ],
     "sub": true,
     "s": "atlas",
@@ -1569,30 +1569,30 @@
     "c": "BRA",
     "p": 0.1302
    },
-   "top3": 0.3573,
-   "hhi": 697,
-   "eq": 14.3,
+   "top3": 0.3557,
+   "hhi": 693,
+   "eq": 14.4,
    "k": 67,
    "cov": 1.0
   },
   "exports": {
    "top1": {
-    "c": "USA",
-    "p": 0.3325
+    "c": "BRA",
+    "p": 0.2785
    },
-   "top3": 0.7829,
-   "hhi": 2440,
-   "eq": 4.1,
+   "top3": 0.7923,
+   "hhi": 2386,
+   "eq": 4.2,
    "k": 21,
    "cov": 1.0
   },
   "imports": {
    "top1": {
     "c": "CHN",
-    "p": 0.8362
+    "p": 0.8405
    },
-   "top3": 0.9001,
-   "hhi": 7025,
+   "top3": 0.9052,
+   "hhi": 7095,
    "eq": 1.4,
    "k": 37,
    "cov": 1.0
@@ -1600,11 +1600,11 @@
   "stocks": {
    "top1": {
     "c": "USA",
-    "p": 0.2213
+    "p": 0.235
    },
-   "top3": 0.4475,
-   "hhi": 997,
-   "eq": 10.0,
+   "top3": 0.4093,
+   "hhi": 982,
+   "eq": 10.2,
    "k": 29,
    "cov": 1.0
   }
