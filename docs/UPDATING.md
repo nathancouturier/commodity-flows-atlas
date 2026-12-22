@@ -621,8 +621,8 @@ writes has changed (it reads `raw/`).
 
 ### IMF Primary Commodity Prices (by hand, when a newer answer is wanted)
 
-Four monthly series of the IMF (uranium `PURAN`, cobalt `PCOBA`, palladium `PPALLA`, molybdenum `PLMMODY`; source `imf-pcps`) are read from an answer of the IMF's SDMX data
-service that **a person** asked for and saved. No script of the repository makes a request to the IMF's data service or to any host of imf.org, and no workflow reads these series (IMF PortWatch, a different service of the IMF, has its own weekly job: see "Port traffic" below): the IMF's terms of use "prohibit bulk
+Four monthly series of the IMF (uranium `PURAN`, cobalt `PCOBA`, palladium `PPALLA`, molybdenum `PLMMODY`; source `imf-pcps`) are read from answers of the IMF's SDMX data
+service fetched on 1 December 2026. No script of the repository makes a request to the IMF's data service or to any host of imf.org, and no workflow reads these series (IMF PortWatch, a different service of the IMF, has its own weekly job: see "Port traffic" below): the IMF's terms of use "prohibit bulk
 download of information by automated technology without explicit permission" and list "Copying or downloading IMF Content in any systematic way" among the uses that need
 written permission, no page read says what the two words mean, and the owner has not said whether a scheduled monthly request is acceptable. A scheduled job is not built
 until he does (the choice is listed in `PROGRESS.md`).
@@ -646,15 +646,23 @@ until he does (the choice is listed in `PROGRESS.md`).
    series, and a month already in the cache that moves by more than half. A smaller revision is accepted and printed ("revised: ..."), and a new version of the dataflow is
    printed and kept in the cache.
 3. **Build the series.** `.venv/bin/python -I pipeline/prices/build_prices.py --only imf-uranium-m imf-cobalt-m imf-palladium-m imf-molybdenum-m` (the add-only mode above:
-   it reads the cache and nothing else), then `node web/scripts/validate-data.mjs` and `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_imf_pcps.py"`.
-   Commit the cache, the four series files, `index.json` and `figures.json` together. The values are the IMF's, kept as it gives them: nothing is rounded.
+   it reads the cache and nothing else), then `node web/scripts/validate-data.mjs`.
+   The values are the IMF's, kept as it gives them: nothing is rounded.
 4. **What a refresh still makes a person write.** Nothing in the texts names a month; the unit tests compare the unit of cobalt and of palladium with the USGS annual prices
    of the same years and hold the reading of the cobalt unit (the IMF's code says dollars per pound, its description dollars per ton: the values can only be dollars per
    tonne). If the IMF changes a description or a unit, the fixtures of `pipeline/tests/fixtures/imf_*` and the table `IMF_SERIES` in `pipeline/prices/imf_pcps.py` are read again
-   against the IMF's code list before anything is rebuilt.
+   against the IMF's code list before anything is rebuilt. The day the answers were fetched is typed, though, and a refresh changes it by hand: in `licence` and `access`
+   of the entry in `data/sources.json` (then `.venv/bin/python -I pipeline/common/sources_table.py` writes `DATA_SOURCES.md`), in the IMF bullet of `NOTICE.md`, in the two
+   sentences of the IMF paragraph of `METHODOLOGY.md` that give it and in the first paragraph of this section; `test_imf_pcps.py` holds them to the `read` of the cache.
+   `access` also says how the answers were asked for ("one request for each code"): after a refresh asked as step 1 says, write "one request for the four codes" there, then run
+   `sources_table.py` again. The
+   site's pages read the day from `data/prices/index.json`, which step 3 writes.
+   Then run `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_imf_pcps.py"` and commit the cache, the four series files, `index.json`, `figures.json` and the texts edited above together.
 
 Until a person reads a newer answer the four series stop at the month of the last one, and the site marks each of them late from the 15th of the second month after its last
-month (as it does any monthly series); nothing is recorded in the status file, no issue opens and no e-mail is sent. No download (CSV) of these series is offered: the terms
+month (as it does any monthly series); nothing is recorded in the status file, no issue opens and no e-mail is sent. The line of each of these series under its chart says
+“fetched on” and the day of the cache's `read`, with “no scheduled job reads it”; once late it says “late: not fetched again since” that day in place of “late: no new value
+yet”. No download (CSV) of these series is offered: the terms
 of the sources the IMF names for them are not confirmed.
 
 ### United States customs districts (by hand, when a newer December file is downloaded)
@@ -823,7 +831,10 @@ The "Reserves" table of the Crude oil and Natural gas pages reads `pipeline/cach
 `pipeline/commodities/read_reserves.py` writes from two saved pages of Wikipedia. No scheduled job refreshes them and
 no script asks Wikipedia for anything (the reader holds no network code, and `test_reserves.py` would fail on it);
 look for a newer edition once a year, when the column of the oil list names a new edition of OPEC's bulletin. When
-nothing is done, the cache is in git and the pages keep their tables. The cache and the two registry entries
+nothing is done, the cache is in git and the pages keep their tables.
+The weekly freshness check (`check-staleness.yml`) opens one issue, "Data stale: wikipedia-reserves", once the day in
+`read` is more than 396 days old, and makes no request. If no newer edition is listed then, save and read the pages
+again with the new `--read` date: the cache then changes, and the texts and test days that step 5 lists move with it. The cache and the two registry entries
 (`wikipedia-reserves-oil`, `wikipedia-reserves-gas`) are one unit: the revision ids of the entries must equal those of the
 cache (`test_crude_sources.py` and `test_reserves.py` fail when they differ). From the repository root:
 
@@ -1242,7 +1253,7 @@ node web/scripts/validate-data.mjs
 ```
 
 (`--read` is the day of the reading, recorded in the meta file: no clock is read. `fgis.py --from-dir <folder>` builds the caches from files saved by hand under their names, with a `listing.html` beside
-them, and asks for nothing.) The files stay under `raw/fgis/`, outside the repository. The first run of the step on GitHub is the one thing only a real run answers (see "Only confirmed by a real run on GitHub").
+them, and asks for nothing.) The files stay under `raw/fgis/`, outside the repository, apart from what the tests read: a part of the listing page and rows cut from two of the files (`pipeline/tests/fixtures/fgis_listing.html` and `fgis_sample.csv`). The first run of the step on GitHub is the one thing only a real run answers (see "Only confirmed by a real run on GitHub").
 
 **If the host changes its files.** A new address, a renamed column, another unit or another listing page makes the step fail each week with a reason, and the caches keep what they hold. A person reads
 the pages again (the listing page and one file), then changes, by hand, the files that type what changed, and each of them is read whole by a test:
@@ -1252,7 +1263,7 @@ the pages again (the listing page and one file), then changes, by hand, the file
 - `data/sources.json` (the entry `usda-fgis`: the address, the licence sentences with the days the pages were read) and its mirror `pipeline/freight/sources_season.json` (the same object; a test compares them);
 - `NOTICE.md` (two bullets of the entry, typed by hand; its lists are written by `.venv/bin/python -I pipeline/common/notice_lists.py`, then `--check`) and section 23 of `METHODOLOGY.md`;
 - `pipeline/tests/fixtures/season_sources_quotations.json` (the sentences and addresses of the pages as read, with the day) and the test that compares them with the registry (`test_season_sources.py`), and `web/scripts/licence.test.mjs` (the licence rule applied to the entry, which says no download of these figures is offered: `node --test web/scripts/licence.test.mjs`);
-- `pipeline/tests/fixtures/fgis_listing.html` (the listing page as read) and `fgis_sample.csv` (rows of two files as read), read by `test_season_fgis.py`, `test_season_step.py` and `test_pace_files.py`.
+- `pipeline/tests/fixtures/fgis_listing.html` (a part of the listing page, as the host answered it) and `fgis_sample.csv` (rows of two files, some of their columns), read by `test_season_fgis.py`, `test_season_step.py` (through `test_season_fgis.py`), `test_season_sources.py` and `test_fixtures_notice.py`. The count of rows of the sample is typed in `NOTICE.md` (two places), in section 23 of `METHODOLOGY.md`, in `access` of the registry entry and its mirror (then `sources_table.py` writes `DATA_SOURCES.md`) and in `PROGRESS.md` (the bullet on the pace of the season among the choices made without the owner); the count of columns is typed in the `NOTICE.md` entry of the service, in section 23, in that bullet and, as a word, in `test_season_sources.py`. `test_season_sources.py` and `test_fixtures_notice.py` compare these counts with the file; no test compares those of `PROGRESS.md`.
 
 `DATA_SOURCES.md` is written by `.venv/bin/python -I pipeline/common/sources_table.py` from the registry (then `--check`), not by hand. The pace files are never edited by hand: `pipeline/season/pace.py` writes them from
 the caches, and the guard refuses a file that got shorter. The three caches are written by `fgis.py`, never by hand. The commands run from the repository root, with their interpreter, as above. A later reader of
@@ -1622,10 +1633,11 @@ What a release does today, in this order:
    - `BASE=<address of the built site, with the slash> node web/scripts/check-provenance.mjs` (default `http://localhost:4173/`, the
      preview of the build). It opens a page of each kind (lanes, vessel classes, chokepoints, routes, commodity, country, event,
      assets, the Route finder; every id is read from `data/`, and the commodity pages are the richest of each family: a metal, an
-     energy commodity, a crop) at 1440x900 and 390x844 and checks that every tile and every source
+     energy commodity, a crop, with more until each source of a reserves or capacity table is on one; the countries are the first of
+     the index and the one with the most capacity lines) at 1440x900 and 390x844 and checks that every tile and every source
      line holds a year, a date, a quarter, a half or a fiscal year (a number such as `1850 nm` or `2026 TEU` is not a year, and the
      word `read` alone is not a date), that tiles carry `data-src` and `data-y`, that nothing scrolls sideways, that nothing is
-     stored in the browser and that the address keeps the page. A full run takes under ten minutes.
+     stored in the browser and that the address keeps the page. A full run takes about twelve minutes (201 pages at two widths: 701 s on four cores).
    - `PAGES=quick` runs a tenth of the pages of each kind, for a look after a change. `DATA=<folder>` is the data folder of the site
      at `BASE` when it is not this repository's; `DETAIL=1` lists every failing element; `SHOTS=<folder>` photographs the first page
      of each kind.
@@ -1804,6 +1816,6 @@ weekly prices run after the step that reads them is published; the ECB's front m
 prices run after the release that adds them downloads the four additional EIA spot files (Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB diesel)
 from GitHub's runners for the first time, so that the weekly job reads twelve files; they were downloaded once, from a development machine, on 2 December 2026. A file of the twelve
 that is refused is a failure of the source `eia-spot` like any other file of it, and its error names every file refused ("4 of 12 files refused: <the file codes, comma separated> (<the first reason>)";
-the status file keeps 300 characters of an error, enough for the twelve codes). No run reads the IMF: the four IMF series stand at the month of the answer that a person last read and
+the status file keeps 300 characters of an error, enough for the twelve codes). No run reads the IMF: the four IMF series stand at the month of the last answer read into the cache and
 are marked late by the page from the 15th of the second month after it (see "IMF Primary Commodity Prices"). The BLS series of steel mill products (WPU1017) was asked for once, on
 2 December 2026, and the service refused the request for the quota of its address; it is not read by any job, and the weekly job reads the one BLS series of the freight indicators.

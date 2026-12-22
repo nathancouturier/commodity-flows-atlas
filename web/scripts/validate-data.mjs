@@ -20,10 +20,12 @@
  *    page and the day it was read,
  *  - price-tools/fx-monthly.json (when it exists): source `ecb-fx`, base EUR, first month 1999-01; the six arrays have one entry for each
  *    month from `start` to `to`, positive numbers or `null`, the US dollar without a `null`, `asof` in a later month than `to`,
- *  - the commodity tables list every country once, largest first, within the world total, and the series by year of
- *    data/commodities/history have one entry per year and end on the table of the page (3.9 MB budget for them all),
- *  - the products files of data/commodities/products: a row's products add up to its total within 0.5%, no figure is negative, rows are
- *    listed once each, largest total first, and the world is the source's own figure, not the sum of the rows,
+ *  - the commodity tables list every country once, largest first, within the world total, a reserves or capacity table has at least one row and a
+ *    world total above 0, and the series by year of data/commodities/history have one entry per year and end on the table of the page (3.9 MB
+ *    budget for them all),
+ *  - the products files of data/commodities/products: the demand block is there, with at least 10 rows, its note, its series for every column and
+ *    a world total above 0; a row has a total and its products add up to it within 0.5%, no figure is negative, rows are listed once each,
+ *    largest total first, and the world is the source's own figure, not the sum of the rows,
  *  - every country of the index has a profile file (data/countries/profiles/<ISO3>.json), and no other file is there,
  *    with data or with the words for a territory that has none; shares, ranks, series by year (their years in the one
  *    shared file countries/years.json), partners, passages and the basket are within their bounds; a country file stays
@@ -635,6 +637,11 @@ function checkCommodityTables() {
         sum += r.v;
       });
       if (typeof t.world === 'number' && sum + (t.other ?? 0) > t.world * (1 + 5e-4) + 1e-6) errors.push(`${where}: the lines add up to more than the world total`);
+      // a reserves or capacity table is holders against a world total: emptied, nothing else here refuses it, and the guard skips short lists
+      if (/^(.*-)?(reserves|capacity)$/.test(k)) {
+        if (!rows.length) errors.push(`${where}: no row`);
+        if (!(typeof t.world === 'number' && t.world > 0)) errors.push(`${where}: the world total is not a positive number`);
+      }
       if (t.hidden && t.hidden.k !== rows.length - t.hidden.from) errors.push(`${where}: hidden.k does not match the rows after the first ${t.hidden.from}`);
       // a caveat that holds in some years only names them; `caveatPast` replaces it in the others
       if ((t.caveatYears !== undefined || t.caveatPast !== undefined) && !t.caveat) errors.push(`${where}: caveatYears or caveatPast without a caveat`);
@@ -855,12 +862,20 @@ function checkProducts() {
     const keys = new Set((d.products ?? []).map((p) => p.k));
     if (!Array.isArray(d.products) || keys.size !== d.products.length) errors.push(`${w}: products must be a list of distinct keys`);
     const b = d.demand;
-    if (!b) continue;
+    if (!b) {
+      errors.push(`${w}: no demand block`);
+      continue;
+    }
     if (!sources.has(b.s)) errors.push(`${w} demand: unknown source "${b.s}"`);
     if (!Number.isInteger(b.y) || b.y < 1950 || b.y > new Date().getFullYear() + 1) errors.push(`${w} demand: y ${b.y} is not a year`);
     if (b.u !== 'kb/d') errors.push(`${w} demand: the unit is ${b.u}, expected kb/d`);
     const cols = b.cols ?? [];
     if (!cols.includes('total') || cols.some((k) => k !== 'total' && !keys.has(k))) errors.push(`${w} demand: cols must be products of the file and the total`);
+    for (const k of cols) if (!Array.isArray(b.series?.[k]) || !b.series[k].length) errors.push(`${w} demand: series holds no list for ${k}`);
+    if (!filled(b.n)) errors.push(`${w} demand: no note`);
+    // the builder writes the 25 largest consumers: under 10, the file is not the table
+    const listed = Array.isArray(b.rows) ? b.rows.length : 0;
+    if (listed < 10) errors.push(`${w} demand: ${listed} rows, under 10`);
     const seen = new Set();
     let prev = Infinity;
     let sum = 0;
@@ -873,13 +888,17 @@ function checkProducts() {
         const x = r.v?.[k];
         if (x !== null && (typeof x !== 'number' || !Number.isFinite(x) || x < 0)) errors.push(`${where}: ${k} is ${x}, a figure of at least 0 or null`);
       }
-      if (typeof r.v?.total !== 'number') continue;
+      if (typeof r.v?.total !== 'number') {
+        errors.push(`${where}: no total`);
+        continue;
+      }
       if (!adds(r.v, cols, 0.005)) errors.push(`${where}: the products do not add up to the total within 0.5%`);
       if (r.v.total > prev) errors.push(`${w} demand: rows not sorted by total, largest first (${r.c})`);
       prev = r.v.total;
       sum += r.v.total;
     }
     const world = b.world ?? {};
+    if (!(typeof world.total === 'number' && world.total > 0)) errors.push(`${w} demand world: the total is not a positive number`);
     for (const k of cols) if (world[k] !== null && (typeof world[k] !== 'number' || !Number.isFinite(world[k]) || world[k] < 0)) errors.push(`${w} demand world: ${k} is ${world[k]}`);
     if (!adds(world, cols, 0.005)) errors.push(`${w} demand world: the products do not add up to the total within 0.5%`);
     // the world is EIA's own figure: the rows are the 25 largest, so a world equal to their sum would be a figure the atlas made

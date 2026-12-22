@@ -2536,7 +2536,7 @@ totals of the series by year are the same for every country: they are in one fil
   months, or 120 days for a daily one, behind the newest series of its own source) is marked
   `closed` by the build: it is recorded once in the status of its source (state `closed`, with its last
   period), listed as closed, hidden from the board and no longer checked; a series that is only late
-  keeps raising its alert. The four series of the IMF are read by hand: the page marks each of them late once the month after its last is overdue (the monthly rule above, without its second part, which only the build applies), and no job records it. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
+  keeps raising its alert. The four series of the IMF are read by hand: the page marks each of them late once the month after its last is overdue (the monthly rule above, without its second part, which only the build applies), and no job records it. Their line under the chart says “fetched on” with the day the answers were fetched, and “no scheduled job reads it”; once late it says “late: not fetched again since” that day in place of “late: no new value yet”. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
   than its alert threshold (three for a weekly source) shows the badge "Retrying", with the note that the last check did not complete, and
   its family line says "retrying"; at the threshold the badge reads "Check failing". The annual job rebuilds the prices after a new USGS edition. On a price
   chart an event that names commodities is shown when one of them is charted, or when an alert that covers
@@ -2572,10 +2572,10 @@ totals of the series by year are the same for every country: they are in one fil
   systematic way." and "For material not attributed to the IMF, users should obtain permission directly from the respective third-party copyright holder." The credit line is the
   IMF's own form: "Source: International Monetary Fund, Primary Commodity Price System (PCPS), https://data.imf.org/en/datasets/IMF.RES:PCPS" (the full line is in the About window; the registry names the publisher and the
   dataset, and the source line of a chart names "IMF Primary Commodity Price System (PCPS)"). *No scheduled request, and no download.* The page does not define "bulk" or "systematic", and the atlas does not read them for the IMF. The owner was
-  asked on 1 December 2026 whether one request a month, credited, is acceptable and has not answered: a choice made without the owner, listed in `PROGRESS.md`, is that no job asks the IMF's data service for these series (no script of the repository makes a request to an IMF host; IMF PortWatch, a different service of the IMF whose data sit on another host, is read every week under the owner's decision of 25 November 2026). A person asks the IMF's data service once, saves
-  the answer, and reads it with `imf_pcps.py --from-file` (`docs/UPDATING.md`); the command refuses an answer of another shape, one that returns less than the cache already holds
+  asked on 1 December 2026 whether one request a month, credited, is acceptable and has not answered: a choice made without the owner, listed in `PROGRESS.md`, is that no job asks the IMF's data service for these series (no script of the repository makes a request to an IMF host; IMF PortWatch, a different service of the IMF whose data sit on another host, is read every week under the owner's decision of 25 November 2026). The current answers were fetched on 1 December 2026;
+  a newer one is asked for by hand, saved, and read with `imf_pcps.py --from-file` (`docs/UPDATING.md`); the command refuses an answer of another shape, one that returns less than the cache already holds
   or one that moves a month by more than half. The four series therefore stand at the month of the answers saved on 1 December 2026, and are marked late by the page, like any
-  monthly series, from the 15th of the second month after their last; nothing is recorded in the status file for them. The robots files were tried on 1 December 2026 and none
+  monthly series, from the 15th of the second month after their last; nothing is recorded in the status file for them. The day they were fetched is carried by their entries of `data/prices/index.json` (`read`), from which the line under the chart, the title of a late price on the Price board, a sentence of the Data freshness tab and the publication calendar (“No scheduled job: fetched on” that day) take it. The robots files were tried on 1 December 2026 and none
   could be read: `api.imf.org/robots.txt` answered 502 four times (three attempts by one reader and one by another), `www.imf.org/robots.txt` answered 404 and, once, 429 ("Rate limit
   is exceeded"), and `data.imf.org/robots.txt` answered 404 (a page, no rules). The series are drawn with their credit and no file of them is offered, since the sentence on material
   "not attributed to the IMF" says nothing of whether the owners of the London Metal Exchange and Nuexco figures agreed, and no page read says it (the registry text ends "(terms
@@ -3376,7 +3376,7 @@ repeats the search stays as it is. The two columns are read from the saved pages
 (`docs/UPDATING.md`); the reader writes `pipeline/cache/reserves_oil_gas.json`. The cache holds the revision id of each
 page and the date of that revision, the date the pages were read (`--read`), the unit, the year, and a row per country
 with its figure; `build_commodities.py` reads that cache and nothing else, so that a build needs neither the pages nor
-`raw/`.
+`raw/`. The weekly freshness check opens one issue, without any request, once that date is more than 396 days old.
 
 - **Crude oil**: the column headed "OPEC" of the table "Proven reserves (millions of barrels)". The column's own
   reference is the 2025 edition of OPEC's Annual Statistical Bulletin; the page does not print a year for the figures,

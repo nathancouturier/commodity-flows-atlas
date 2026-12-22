@@ -21,8 +21,9 @@
  * lane that is an estimate and one of the history, every vessel class, every chokepoint, every third route that
  * has a Baltic definition (in file order), 20 generated routes (evenly spaced in file order), the routes with
  * neither a share nor a history nor a definition and the first stand-in route, the richest commodity page of each family (a metal, an energy
- * commodity, a crop), the commodity page that carries the lane table, one country, one event, the first asset of each infrastructure layer and the Route finder on two
- * pairs. At 1440x900 and 390x844 each.
+ * commodity, a crop), the commodity page that carries the lane table, the commodity pages added until each source of a reserves or capacity table is on
+ * one, one country, the country with the most lines under "Capacity, share of world", one event, the first asset of each infrastructure layer and the
+ * Route finder on two pairs. At 1440x900 and 390x844 each.
  *
  * What is checked on each page (the detail panel, and the finder's card for the finder):
  *   scroll       no horizontal scroll (scrollWidth <= clientWidth of the detail panel, and of the document)
@@ -33,6 +34,8 @@
  *   not-stated   the words `year not stated` are printed nowhere: the published data never produce them
  *   bad-text     no `undefined`, `NaN`, `[object` or `Infinity` in the text
  *   expect       the lines a kind of page must have (the lane table's note)
+ *   figure-gap   in the products table (.prp-table), the texts of two neighbouring cells of a row are 4 px apart or more, and no text is wider than
+ *                its cell
  *   console      no console error and no page error
  *   storage      nothing in localStorage, sessionStorage or IndexedDB
  *   hash         every part of the address the check set is still there; the page's own scripts added none
@@ -70,9 +73,9 @@ const BAD = /\bundefined\b|\bNaN\b|\[object |\bInfinity\b/;
 
 const readJson = (dataDir, rel) => JSON.parse(fs.readFileSync(path.join(dataDir, rel), 'utf8'));
 
-/** How much of each large kind a full run takes (a full run of 191 pages at two widths takes about eight minutes on four cores): every
- * customs group, every third route with a Baltic definition, twenty generated routes. Vessel classes, chokepoints and the other kinds
- * are taken whole. Raise a number only with the time in view: the run is meant to stay under ten minutes. */
+/** How much of each large kind a full run takes (a full run of 201 pages at two widths took 701 s, about twelve minutes, on four cores):
+ * every customs group, every third route with a Baltic definition, twenty generated routes. Vessel classes, chokepoints and the other
+ * kinds are taken whole. Raise a number only with the time in view. */
 export const LANE_EVERY = 1;
 export const BALTIC_EVERY = 3;
 export const GENERATED = 20;
@@ -140,8 +143,34 @@ export function buildPages(dataDir, quick = false) {
     for (const f of fs.readdirSync(productsDir).filter((x) => x.endsWith('.json')).sort()) add('commodity-products', f.slice(0, -5), `#c=${f.slice(0, -5)}&sel=commodity:${f.slice(0, -5)}`);
   // the two coal pages that read the coal blocks file (data/commodities/coal/blocks.json): the file's folded blocks are on them
   if (fs.existsSync(path.join(dataDir, 'commodities/coal/blocks.json'))) for (const id of ['thermal-coal', 'met-coal']) add('commodity-coal', id, `#c=${id}&sel=commodity:${id}`);
-  const country = readJson(dataDir, 'countries/index.json')[0];
+  // every source of a reserves or capacity table is seen on a commodity page: a pair (family of the table, source) that no commodity page above carries
+  // brings in the first commodity of the index whose file has it
+  const pairsOf = (id) => {
+    const doc = readJson(dataDir, `commodities/${id}.json`);
+    const tables = [...Object.entries(doc), ...(doc.extra ?? []).map((x) => [x.key, x.table])];
+    return tables.flatMap(([key, t]) => {
+      const family = /^(?:.*-)?(reserves|capacity)$/.exec(key)?.[1];
+      return family && t?.s ? [`${family} ${t.s}`] : [];
+    });
+  };
+  const seen = new Set(pages.filter((p) => p.h.includes('sel=commodity:')).flatMap((p) => pairsOf(p.id)));
+  for (const { id } of index) {
+    const pairs = pairsOf(id);
+    if (pairs.every((x) => seen.has(x))) continue;
+    add('commodity-tables', id, `#c=${id}&sel=commodity:${id}`);
+    pairs.forEach((x) => seen.add(x));
+  }
+  const countries = readJson(dataDir, 'countries/index.json');
+  const country = countries[0];
   if (country) add('country', country.c, `#sel=country:${country.c}`);
+  // the country with the most lines under "Capacity, share of world", the first in index order on a tie
+  let most = null;
+  let lines = 0;
+  for (const c of countries) {
+    const n = readJson(dataDir, `countries/profiles/${c.c}.json`).capacity?.length ?? 0;
+    if (n > lines) [most, lines] = [c.c, n];
+  }
+  if (most) add('country-capacity', most, `#sel=country:${most}`);
   const event = readJson(dataDir, 'freight/events.json')[0];
   if (event) add('event', event.id, `#sel=event:${event.id}`);
 
@@ -215,6 +244,9 @@ export function judge(page, dom, allow, used = new Set()) {
   }
   if (dom.notStated.length) for (const t of dom.notStated) fails.push({ rule: 'not-stated', detail: `"${t.slice(0, 100)}"` });
   for (const t of dom.bad) fails.push({ rule: 'bad-text', detail: `"${t}"` });
+  for (const g of dom.figureGaps ?? [])
+    if (g.gap < 4 || g.wide.length)
+      fails.push({ rule: 'figure-gap', detail: `row "${g.row}": ${g.wide.length ? `wider than its cell: ${g.wide.join(', ')}; ` : ''}the smallest gap is ${g.gap} px${g.at ? ` (${g.at})` : ''}` });
   for (const e of dom.errors) fails.push({ rule: 'console', detail: e });
   if (dom.storage) fails.push({ rule: 'storage', detail: dom.storage });
   for (const m of dom.hashLost) fails.push({ rule: 'hash', detail: `"${m}" was set and is no longer in the address (${dom.hash})` });
@@ -256,6 +288,25 @@ function read(rootSelectors) {
     dy: k.getAttribute('data-y'),
   }));
   const lines = within('.src-line').map((l) => ({ text: text(l) }));
+  // the products table: in each row, the smallest gap between the texts of two neighbouring cells that show (a column that a phone hides has no
+  // width), and the texts that are wider than their cell
+  const figureGaps = within('.prp-table .prp-row').flatMap((row) => {
+    const cells = [...row.querySelectorAll('[role=cell], [role=columnheader]')].flatMap((c) => {
+      const width = c.getBoundingClientRect().width;
+      const range = document.createRange();
+      range.selectNodeContents(c);
+      const box = range.getBoundingClientRect();
+      return width > 0 && box.width > 0 ? [{ t: text(c), left: box.left, right: box.right, wide: box.width > width + 0.5 }] : [];
+    });
+    if (cells.length < 2) return [];
+    let gap = Infinity;
+    let at = '';
+    for (let i = 1; i < cells.length; i++) {
+      const g = cells[i].left - cells[i - 1].right;
+      if (g < gap) [gap, at] = [g, `${cells[i - 1].t} | ${cells[i].t}`];
+    }
+    return [{ row: text(row.firstElementChild), at, gap: Math.round(gap * 100) / 100, wide: cells.filter((c) => c.wide).map((c) => c.t) }];
+  });
   const all = roots.map((r) => r.innerText).join('\n');
   return {
     scroll: [
@@ -264,6 +315,7 @@ function read(rootSelectors) {
     ],
     kpis,
     lines,
+    figureGaps,
     notes: within('.lt-note').map(text),
     notStated: all.split('\n').filter((l) => /year not stated/i.test(l)),
     bad: all.split('\n').filter((l) => /\bundefined\b|\bNaN\b|\[object |\bInfinity\b/.test(l)).slice(0, 5),

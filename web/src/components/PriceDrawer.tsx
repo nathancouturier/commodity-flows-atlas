@@ -18,7 +18,8 @@ import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
 import { altsOf, convLabel, convLine, convertCurrency, convertUnit, convTitle, currencyEligible, firstRateMonth, fxClosingLine, monthLabel, rateNote, type RatesFile, type UnitsFile } from '../lib/priceUnits';
 import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, SEASON_LABEL, SEASON_NOT_ANNUAL, SEASON_NOT_DEVIATION, VOL_LABEL, VOL_TITLE, VOL_UNIT, averageOf, fmtVolatility, volatilityOf } from '../lib/priceAnalysis';
 import { baseIndexes, baseNote as baseNoteOf, baseValues } from '../lib/priceBase';
-import { priceWords } from '../lib/priceWords';
+import { lateLine, priceWords } from '../lib/priceWords';
+import { fmtDate } from '../lib/status';
 import { CsvAction } from './CsvAction';
 import { loadEvents } from '../lib/freight';
 import { eventShownForAny, useAlertEvents } from '../lib/events';
@@ -1086,7 +1087,7 @@ export function PriceDrawer() {
                     {d.meta.basis ? ` · ${shortBasis(withoutCredit(d.meta.basis, sources.value[d.meta.s]))}` : ''}
                     {d.meta.note ? ` · ${d.meta.note}` : ''} · {d.meta.conv ? convLine(d.meta.unit, d.meta.conv) : d.meta.unit} · {FREQ_WORD[d.meta.freq]} {d.meta.start.slice(0, 7)} to {d.meta.end.slice(0, 7)}
                     {d.gaps?.length ? ` · ${d.gaps.length} stretch${d.gaps.length === 1 ? '' : 'es'} ${d.meta.freq === 'M' ? 'with a month that has no value' : 'of more than 7 days without a quote'} left blank` : ''}
-                    {isLate(publishedMeta(d.meta)) ? ' · late: no new value yet' : ''}
+                    {lateLine(isLate(publishedMeta(d.meta)), d.meta.read && fmtDate(d.meta.read))}
                     {d.meta.closed ? ' · closed: no new values' : ''}
                   </span>
                 </div>

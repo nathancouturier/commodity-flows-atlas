@@ -28,6 +28,7 @@ import re
 import sys
 import unittest
 import warnings
+from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -87,7 +88,7 @@ def entries():
 def progress_sections():
     """[(number, date)] of the release sections of PROGRESS.md: '## <Ordinal> release (<d> <Month> <yyyy>)...'."""
     out = []
-    for m in re.finditer(r"(?m)^## (\w+) release \((\d{1,2}) (\w+) (\d{4})\)", read("PROGRESS.md")):
+    for m in re.finditer(r"(?m)^## ([\w-]+) release \((\d{1,2}) (\w+) (\d{4})\)", read("PROGRESS.md")):
         word = m.group(1).lower()
         if word not in ORDINALS or m.group(3) not in MONTHS:
             continue
@@ -119,6 +120,15 @@ class ReleaseFile(unittest.TestCase):
 
 
 class Changelog(unittest.TestCase):
+    def test_the_section_of_a_release_whose_ordinal_has_a_hyphen_is_read(self):
+        """From the twenty-first release the ordinal in the heading of PROGRESS.md has a hyphen."""
+        later = ORDINALS[:19] + "twentieth twenty-first".split()
+        heading = "## Twenty-first release (5 January 2027): what changed\n"
+        with mock.patch.dict(progress_sections.__globals__, read=lambda *parts: heading, ORDINALS=later):
+            self.assertEqual(progress_sections(), [(21, datetime.date(2027, 1, 5))])
+        # the release step appends each new word after the last one, which it finds by that word with its bracket: it stands once in this file
+        self.assertEqual(read("pipeline", "tests", "test_governance.py").count(f'"{ORDINALS[-1]}"]'), 1)
+
     def test_the_entries_run_down_to_release_1(self):
         es = entries()
         self.assertTrue(es)

@@ -2071,7 +2071,8 @@ GROUPS.push([
       'prices:late',
       `with the clock at ${clockAt(17).slice(0, 10)} opened the IMF uranium price (its last month is ${uraniumEnd}), its row on the Price board and the key figure of the uranium page; with the clock at ${clockAt(2).slice(0, 10)} opened the series again`,
       { line: lateLine?.slice(0, 160), boardRows: lateRows.slice(0, 3), keyFigure: figure, lateOnTheSecond: /late/.test(notLate) },
-      /late: no new value yet/.test(lateLine) && lateRows.some((r) => /Uranium|late/i.test(r)) && figure.length > 0 && !/late/.test(notLate),
+      // the IMF series are read by no job: their late words say the day they were fetched, not that nothing new was published
+      /late: not fetched again since \d{1,2} \w{3} \d{4}; no scheduled job reads it/.test(lateLine) && lateRows.some((r) => /Uranium|late/i.test(r)) && figure.length > 0 && !/late/.test(notLate),
     );
     await late.ctx.close();
     await early.ctx.close();

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { DALLAS_WORDS, INDICATORS, LINK_ONLY, NOT_A_RATE, dallasNote, indicatorLineText, indicatorLines, indicatorNote, indicatorOf, indicatorSourceNote, isDeviation, percentOnYear, valueInMonth, yearEarlier } from '../src/lib/freightIndicators.ts';
 import { basisSuffix, withoutCredit } from '../src/lib/credit.ts';
+import { lateTitle } from '../src/lib/priceWords.ts';
 import { CLASSES_NOTE, NO_CHANGE_TITLE, TINY_AGO_TITLE, TINY_MT, addDays, buildDigest, canRank, cargoOver, changeBetween, changeText, countText, isIsoDay, lastWeekEnd, classesNote, leadText, lineText, mtChangeText, mtText, readMarketNow, refusal, rowLines, rowText, sig3, vesselsOver, weekIndex } from '../src/lib/marketNow.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -813,7 +814,8 @@ test('a late series is marked as the price board marks it, on the day the page i
   assert.match(view, /isLate: \(now\) => isLate\(m, now\)\ \}, Date\.now\(\)\)/);
   const board = src('components/PriceBoard.tsx');
   assert.match(board, /\{late \? ' · late' : ''\}/);
-  assert.match(board, /No value since \$\{fmtDate\(st\.last\.t\)\}: this series is late/);
+  assert.match(board, /title=\{late \? lateTitle\(fmtDate\(st\.last\.t\), m\.read && fmtDate\(m\.read\)\) : undefined\}/);
+  assert.equal(lateTitle('D'), 'No value since D: this series is late');
   assert.match(src('lib/prices.ts'), /return now > Date\.UTC\(Number\(y\), Number\(mo\) - 1 \+ 2, 15\);/);
 });
 

@@ -284,6 +284,23 @@ class Notice(unittest.TestCase):
         self.assertIn("pipeline/cache/fgis_monthly.csv", ENTRY["access"])
         self.assertIn("%d rows of them for the tests (pipeline/tests/fixtures/fgis_sample.csv)" % (len(rows) - 1), ENTRY["access"])
 
+    def test_the_maintenance_guide_says_what_the_tests_keep_of_the_files_and_names_the_tests_that_read_it(self):
+        """docs/UPDATING.md: the first load keeps the files outside the repository apart from the two cuts, and the bullet on the cuts names their readers."""
+        guide = read("docs", "UPDATING.md")
+        part = guide[guide.index("### US export inspections"):guide.index("### Latest months of trade: the monthly customs step")]
+        first_load = flat(part[part.index("**The first load, by hand.**"):part.index("**If the host changes its files.**")])
+        self.assertNotIn("outside the repository. The first run", first_load)
+        for name in ("fgis_listing.html", "fgis_sample.csv"):
+            self.assertIn(name, first_load)
+        bullet = part[part.index("- `pipeline/tests/fixtures/fgis_listing.html`"):]
+        bullet = flat(bullet[:bullet.index("\n\n")])
+        # a reader opens one of the two files (its name is an argument of its own, not part of a listed path) or imports from the test that does
+        opens = re.compile(r"""["']fgis_(listing\.html|sample\.csv)["']|^from test_season_fgis import|^import test_season_fgis""", re.M)
+        folder = os.path.join(ROOT, "pipeline", "tests")
+        readers = sorted(n for n in os.listdir(folder) if n.startswith("test_") and n.endswith(".py") and opens.search(read("pipeline", "tests", n)))
+        self.assertGreaterEqual(len(readers), 2)
+        self.assertEqual(sorted(set(re.findall(r"test_\w+\.py", bullet.split("The count of rows")[0]))), readers)
+
     def test_the_question_of_the_host_is_among_the_questions_still_open(self):
         text = flat(read("NOTICE.md"))
         i = text.index("Questions of terms still open")

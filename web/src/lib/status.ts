@@ -292,11 +292,21 @@ export async function loadStatus(now = Date.now()): Promise<StatusView> {
 // ---------------------------------------------------------------- vintages
 
 // One small commodity file per annual source is enough to read the year its figures carry on the site.
-const SAMPLES = ['crude-oil', 'copper', 'wheat', 'cocoa', 'uranium'];
+const SAMPLES = ['crude-oil', 'copper', 'wheat', 'cocoa', 'uranium', 'natural-gas', 'lng'];
+
+/** A period label as a number that sorts by year, then month: a year ("2025"), a marketing year ("2025/26", after every month of the year it starts in)
+ *  or a month of a year ("Oct 2026"). Null for any other label ("1H25", "FY2025"): it does not compare and is left to the figure itself. */
+function periodKey(label: string): number | null {
+  const year = /^(\d{4})(\/\d{2})?$/.exec(label);
+  if (year) return Number(year[1]) * 100 + (year[2] ? 13 : 0);
+  const month = /^([A-Z][a-z]{2}) (\d{4})$/.exec(label);
+  const i = month ? MON.indexOf(month[1]) : -1;
+  return month && i >= 0 ? Number(month[2]) * 100 + i + 1 : null;
+}
 
 /**
- * The latest year (or marketing year, "2025/26") the published figures of each source refer to, read
- * from the figures themselves in a few commodity files: source id -> year. Price series give the last
+ * The latest period (a year, a marketing year "2025/26" or a month "Oct 2026") the published figures of each source refer to, read
+ * from the figures themselves in a few commodity files: source id -> period. Price series give the last
  * period they reach instead ("2026-10", "2026-11-17").
  */
 export async function loadVintages(): Promise<Record<string, string>> {
@@ -307,8 +317,8 @@ export async function loadVintages(): Promise<Record<string, string>> {
     const r = o as Record<string, unknown>;
     if (typeof r.s === 'string' && (typeof r.y === 'number' || typeof r.y === 'string')) {
       const y = String(r.y);
-      // other period labels ("1H25", "FY2025") do not compare: they are left to the figure itself
-      if (/^\d{4}(\/\d{2})?$/.test(y) && (!out[r.s] || y > out[r.s])) out[r.s] = y;
+      const key = periodKey(y);
+      if (key !== null && (!out[r.s] || key > (periodKey(out[r.s]) ?? 0))) out[r.s] = y;
     }
     Object.values(r).forEach(walk);
   };

@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { priceWords } from '../src/lib/priceWords.ts';
+import { fetchedSentence, lateLine, lateTitle, priceWords } from '../src/lib/priceWords.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, rel), 'utf8');
@@ -286,4 +286,30 @@ test('the module is pure: no import, no storage, no location, no colour', () => 
     assert.doesNotMatch(src, /^\s*import\s/m, `${rel} imports nothing, so that node loads it as it is`);
     assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB|location\.|#[0-9a-fA-F]{3,8}\b/, rel);
   }
+});
+
+test('a series that no scheduled job reads says the day it was fetched, and when late that it was not fetched again since; every other keeps its words', () => {
+  assert.equal(lateLine(false), '');
+  assert.equal(lateLine(true), ' · late: no new value yet');
+  assert.equal(lateTitle('Oct 2026'), 'No value since Oct 2026: this series is late');
+  const day = '1 Dec 2026';
+  assert.equal(lateLine(false, day), ' · fetched on 1 Dec 2026; no scheduled job reads it');
+  assert.equal(lateLine(true, day), ' · late: not fetched again since 1 Dec 2026; no scheduled job reads it');
+  assert.equal(lateTitle('Oct 2026', day), 'No value since Oct 2026: this series is late, not fetched again since 1 Dec 2026; no scheduled job reads it');
+  for (const words of [lateLine(true, day), lateTitle('Oct 2026', day)]) assert.ok(!words.includes('no new value yet'), words);
+  assert.equal(fetchedSentence('IMF', ['cobalt', 'palladium', 'uranium'], day, 'Oct 2026'), 'No scheduled job reads the IMF monthly prices of cobalt, palladium and uranium: they were fetched on 1 Dec 2026 and run to Oct 2026.');
+  assert.equal(fetchedSentence('IMF', ['cobalt'], day, 'Oct 2026'), 'No scheduled job reads the IMF monthly prices of cobalt: they were fetched on 1 Dec 2026 and run to Oct 2026.');
+});
+
+test('the series that carry the day they were fetched are those of the IMF, and the About window reads it from the index and types no date', () => {
+  const unread = index.filter((m) => m.read);
+  assert.ok(unread.length > 0, 'the IMF prices say when they were fetched');
+  for (const m of unread) assert.match(m.read, /^\d{4}-\d{2}-\d{2}$/, m.id);
+  assert.deepEqual(unread.map((m) => m.id).sort(), index.filter((m) => m.s === 'imf-pcps').map((m) => m.id).sort());
+  const dialog = read('../src/components/AboutDialog.tsx');
+  assert.match(dialog, /loadPriceIndex\(\)\.then\(\(idx\) => live && setUnread\(idx\.filter\(\(m\) => m\.read\)\)/);
+  assert.match(dialog, /fetchedSentence\(shortSource\(list\[0\]\.s\), list\.map\(\(m\) => m\.name\.split\(','\)\[0\]\.toLowerCase\(\)\), fmtDate\(list\[0\]\.read\), fmtDate\(list\[0\]\.end\)\)/);
+  assert.match(dialog, /<Calendar changes=\{props\.changes\} fetched=\{Object\.fromEntries\(unread\.map\(\(m\) => \[m\.s, m\.read!\]\)\)\} \/>/);
+  const calendar = read('../src/components/AboutFresh.tsx');
+  assert.match(calendar, /fetched\[s\.id\] \? `No scheduled job: fetched on \$\{fmtDate\(fetched\[s\.id\]\)\}` : 'No scheduled job: read when the entry is added or revised'/);
 });

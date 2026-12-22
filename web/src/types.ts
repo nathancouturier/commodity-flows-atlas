@@ -1659,6 +1659,8 @@ export interface PriceSeriesMeta {
   end: string;
   /** e.g. "Updated on November 03, 2026" */
   note?: string;
+  /** "YYYY-MM-DD", only on a series that no scheduled job reads (the IMF's prices): the day its values were fetched */
+  read?: string;
   /** what the price measures, from the source's own description */
   basis?: string;
   /** what the price is when it is not a quote or an average of quotes: a value divided by a quantity, or an index with a base */
