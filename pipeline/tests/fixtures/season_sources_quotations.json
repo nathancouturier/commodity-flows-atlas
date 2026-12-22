@@ -1,11 +1,11 @@
 {
- "about": "The sentences and addresses that the registry entries of the season items (pace of the grain exports, climate, rivers) quote, each with the day its page was read and the path of the saved copy of the page. test_season_sources.py compares every registry text, NOTICE.md and DATA_SOURCES.md with them and, when a saved copy is on the machine, the fixture with the page. Each later item adds its pages under `pages`.",
+ "about": "The sentences and addresses that the registry entries of the season items (pace of the grain exports, climate, rivers) quote, each with the day its page was read and the file name of the saved copy of the page (SAVED_PAGES names its folder; a path that opens with raw/ is in the tree). test_season_sources.py compares every registry text, NOTICE.md and DATA_SOURCES.md with them and, when a saved copy is on the machine, the fixture with the page. Each later item adds its pages under `pages`.",
  "pages": {
   "ams_privacy": {
    "item": "usda-fgis",
    "address": "https://www.ams.usda.gov/about-ams/privacy",
    "read": "2026-12-01",
-   "saved": "/tmp/claude-0/audit/work/W3L/U5A/fetched/oecd/ams_priv.html",
+   "saved": "ams_priv.html",
    "saved_note": "the saved copy no longer exists: the sentences are those the registry entry has quoted since the page was read on 1 December 2026 and are not read again (no request to the AMS web site)",
    "sentences": [
     "Information presented on the AMS web site is considered public information and may be distributed or copied.",

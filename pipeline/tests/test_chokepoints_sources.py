@@ -10,12 +10,12 @@ alternative's note is in fixtures/chokepoint_limits_quotations.json with the pas
 must be in it), and the pages named by `limitsSrc` and `src` are the ones the fixture quotes, with the dates it records. A sentence that is the
 atlas's own (`atlasNote` in the fixture) quotes nothing and holds no figure; where it says that a page gives no such thing, the fixture lists words
 (`notOnPage`) that the saved page must not contain, and where it says that a page gives something, words (`onPage`) that it must contain. A sentence
-that rests on a Wikipedia article restates the article's fact in the atlas's own words and shares no run of more than five words with its passage
-(class AWikipediaArticleIsRestatedNeverCopied): the passages are the words of the page, the sentences are the atlas's.
+that rests on a page states its fact in the atlas's own words and shares no run of more than five words with the passage, unless the page's publisher
+lets its text be reused (class NoSentenceCopiesItsPage, by the rule of shared_text_runs.py): the passages are the words of the page.
 
-THE COMPARISON OF THE QUOTATIONS WITH THE PAGES RUNS ONLY WHERE THE PAGES ARE SAVED. The pages are not in the repository (the EIA's and Wikipedia's
-pages were saved under /tmp/claude-0/audit/work/ when they were read), so on the machines of GitHub, which hold none of them, the two comparisons
-(the EIA's registry quotations, and the limits and alternatives) are skipped and the check that each quotation is on its page is not made there.
+THE COMPARISON OF THE QUOTATIONS WITH THE PAGES RUNS ONLY WHERE THE PAGES ARE SAVED. The pages are not in the repository (SAVED_PAGES names the folders
+that hold the copies, see saved_pages.py), so on the machines of GitHub, which hold none of them, the comparisons (the EIA's registry quotations, and
+the limits and alternatives) are skipped and the check that each quotation is on its page is not made there.
 Where some of the pages are saved and others are not, the test fails and names the missing pages: a partial set never passes as a full comparison.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_chokepoints_sources.py"
@@ -29,7 +29,8 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from shared_text_runs import MAX_SHARED, longest_shared_run, run_words  # noqa: E402
+import saved_pages  # noqa: E402
+from shared_text_runs import MAX_SHARED, copies, longest_shared_run, may_be_quoted, run_words  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CACHE = os.path.join(ROOT, "pipeline", "cache", "eia_steo_security.json")
@@ -40,7 +41,6 @@ SPEC = os.path.join(ROOT, "pipeline", "freight", "chokepoints.json")
 DATA = os.path.join(ROOT, "data", "freight", "chokepoints.json")
 EVENTS = os.path.join(ROOT, "data", "freight", "events.json")
 VALIDATOR = os.path.join(ROOT, "web", "scripts", "validate-freight.mjs")
-SAVED = "/tmp/claude-0/audit/work/7A/C111/dl"
 ID = "eia-steo-security"
 READ = "read 25 November 2026"
 LIMITS_FIXTURE = os.path.join(ROOT, "pipeline", "tests", "fixtures", "chokepoint_limits_quotations.json")
@@ -48,13 +48,14 @@ SUMMARIES_FIXTURE = os.path.join(ROOT, "pipeline", "tests", "fixtures", "chokepo
 PIPELINES = os.path.join(ROOT, "data", "infrastructure", "pipelines.geojson")
 WATCH = os.path.join(ROOT, "pipeline", "common", "release_watch.json")
 SOURCES_FREIGHT = os.path.join(ROOT, "pipeline", "freight", "sources_freight.json")
-# where the pages the sentences rest on were saved (the files are not in the repository: GitHub's machines do not hold them, and the comparison is skipped)
-SAVED_WIKIPEDIA = ["/tmp/claude-0/audit/work/review/GE2/wp", "/tmp/claude-0/audit/work/CF6/wp"]
+# the file names of the copies of the pages the sentences rest on, saved outside the repository (GitHub's machines do not hold them, and the comparison is
+# skipped there). A Wikipedia article is saved under the title of its address.
 SAVED_EIA = {"https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints": "eia_chokepoints.html",
-             "https://www.eia.gov/todayinenergy/detail.php?id=18011": "eia_tie18011.html"}
+             "https://www.eia.gov/todayinenergy/detail.php?id=18011": "eia_tie18011.html",
+             "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php": "eia_energysecurity.html",
+             "https://www.eia.gov/about/copyrights_reuse.php": "eia_copyright.html"}
 # the Panama Canal Authority's release of 14 June 2021, read on 1 December 2026 (the page the vessel pages cite for the Neopanamax draft)
-SAVED_PAGES = {"https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/":
-               "/tmp/claude-0/audit/work/CF8/pca/page-2026-12-01.html"}
+SAVED_OTHER = {"https://pancanal.com/en/panama-canal-extends-maximum-length-overall-and-increases-draft-for-neopanamax-locks/": "page-2026-12-01.html"}
 DATE_FIELDS = ("y", "published", "updated", "read")
 
 
@@ -107,7 +108,7 @@ def require_saved(test, found):
     if not missing:
         return
     if len(missing) == len(found):
-        test.skipTest(f"none of the saved pages is on this machine ({len(missing)} addresses): the comparison with the pages is not made here")
+        test.skipTest(saved_pages.message(*[saved_name(k) or k for k in missing]))
     test.fail(f"{len(missing)} of {len(found)} saved pages are missing, so the comparison with them was not made: {missing}")
 
 
@@ -185,9 +186,7 @@ class TheRowsEqualTheCache(unittest.TestCase):
             self.assertNotIn("Bab el-Mandeb Strait", spec["from"]["row"], cid)
         self.assertNotIn("6", self.cache["tables"], "no cell of the Bab el-Mandeb table is kept")
         # the page's dashes: the quarters the other passages show are dashes in this row (read from the saved page when it is on the machine)
-        saved = os.path.join(SAVED, "eia_energysecurity.html")
-        if not os.path.exists(saved):
-            self.skipTest("the saved page is not on this machine")
+        saved, = saved_pages.require(self, "eia_energysecurity.html")
         import sys
         sys.path.insert(0, os.path.join(ROOT, "pipeline", "freight"))
         import read_eia_security as R
@@ -208,8 +207,7 @@ class TheRowsEqualTheCache(unittest.TestCase):
             self.assertRegex(r["f"]["n"], r"excludes? the flows? through the Kiel Canal")
             self.assertNotIn(footnote, r["f"]["n"], "the note is in the atlas's words, not the page's")
         # the sentence is on the saved page where the page is on the machine (the comparison of every quotation is in TheRegistryEntry)
-        path = os.path.join(SAVED, "eia_energysecurity.html")
-        require_saved(self, {"eia_energysecurity.html": path if os.path.exists(path) else None})
+        path, = saved_pages.require(self, "eia_energysecurity.html")
         self.assertIn(footnote, plain(path))
 
     def test_the_turkish_and_panama_rows_say_which_row_of_the_table_they_are(self):
@@ -388,9 +386,8 @@ class TheRegistryEntry(unittest.TestCase):
         self.assertIn(ID, [w["id"] for w in watch])
 
     def test_the_quotations_are_on_the_saved_pages_when_the_pages_are_on_the_machine(self):
-        files = {"https://www.eia.gov/outlooks/steo/report/energysecurity/article.php": "eia_energysecurity.html",
-                 "https://www.eia.gov/about/copyrights_reuse.php": "eia_copyright.html"}
-        paths = {addr: (os.path.join(SAVED, name) if os.path.exists(os.path.join(SAVED, name)) else None) for addr, name in files.items()}
+        paths = {addr: saved_page(addr) for addr in ("https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+                                                     "https://www.eia.gov/about/copyrights_reuse.php")}
         require_saved(self, paths)
         pages = {addr: plain(path) for addr, path in paths.items()}
         for q in self.fixture["quotations"]:
@@ -580,20 +577,21 @@ class TheDocumentsSayWhereTheFiguresComeFrom(unittest.TestCase):
         self.assertLess(row.index("a PortWatch counter of its own"), row.index("The step also stops"))
 
 
+def saved_name(address):
+    """The file name of the copy of a page a sentence rests on, or None."""
+    if address in SAVED_OTHER:
+        return SAVED_OTHER[address]
+    if address in SAVED_EIA:
+        return SAVED_EIA[address]
+    if address.startswith("https://en.wikipedia.org/wiki/"):
+        return address.rsplit("/", 1)[1] + ".html"
+    return None
+
+
 def saved_page(address):
     """The local copy of a page a sentence rests on, or None."""
-    if address in SAVED_PAGES:
-        return SAVED_PAGES[address] if os.path.exists(SAVED_PAGES[address]) else None
-    if address in SAVED_EIA:
-        path = os.path.join(SAVED, SAVED_EIA[address])
-        return path if os.path.exists(path) else None
-    if address.startswith("https://en.wikipedia.org/wiki/"):
-        title = address.rsplit("/", 1)[1]
-        for folder in SAVED_WIKIPEDIA:
-            path = os.path.join(folder, title + ".html")
-            if os.path.exists(path):
-                return path
-    return None
+    name = saved_name(address)
+    return saved_pages.find(name) if name else None
 
 
 def squeeze(s):
@@ -748,7 +746,7 @@ class TheSentencesOfTheLimitsAndAlternativesStandOnPages(unittest.TestCase):
         self.assertNotIn("its own", note["sentence"])
         path = saved_page(sentence["address"])
         if path is None:
-            self.skipTest("the saved page of the EIA is not on this machine")
+            self.skipTest(saved_pages.message(saved_name(sentence["address"])))
         raw = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", "", text(path))
         words = squeeze(sentence["quotations"][0]).replace("\u2019", "'")
         after = None
@@ -768,12 +766,12 @@ class TheSentencesOfTheLimitsAndAlternativesStandOnPages(unittest.TestCase):
         with self.assertRaises(unittest.SkipTest):
             require_saved(case, {"a": None, "b": None})
         with self.assertRaises(AssertionError) as ctx:
-            require_saved(case, {"https://x/a": "/tmp/a.html", "https://x/b": None, "https://x/c": None})
+            require_saved(case, {"https://x/a": "a.html", "https://x/b": None, "https://x/c": None})
         self.assertIn("2 of 3 saved pages are missing", str(ctx.exception))
         self.assertIn("https://x/b", str(ctx.exception))
         self.assertIn("https://x/c", str(ctx.exception))
         self.assertNotIn("https://x/a", str(ctx.exception))
-        require_saved(case, {"a": "/tmp/a.html", "b": "/tmp/b.html"})
+        require_saved(case, {"a": "a.html", "b": "b.html"})
         require_saved(case, {})
 
 
@@ -966,11 +964,16 @@ class TheSummariesStandOnPages(unittest.TestCase):
                 self.assertIn(squeeze(quote), pages[path], f"{q['key']}: {quote[:80]}")
 
 
-class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
-    """A sentence of a summary, of a limits text or of the note of an alternative that rests on a Wikipedia article states the article's fact in the atlas's
-    own words (the article is licensed CC BY-SA 4.0 and NOTICE.md says that its facts are restated, each with the article named and linked): it shares no
-    run of more than MAX_SHARED words with the passage quoted for it in the fixtures, nor, where the article is saved, with the article. The EIA's pages
-    are public domain: their sentences may stay as the page words them."""
+def records_of(records):
+    """(name, sentence, address, passages) of every record of the two fixtures."""
+    for q in records:
+        yield q["key"], q["sentence"], q["address"], q["quotations"]
+
+
+class NoSentenceCopiesItsPage(unittest.TestCase):
+    """The rule of shared_text_runs.py for the passage pages: a sentence of a summary, of a limits text or of the note of an alternative shares no run of
+    more than MAX_SHARED words with the passage quoted for it in the fixtures, nor, where the page is saved on the machine, with the saved page, whatever
+    the page, unless its publisher lets its text be reused."""
     # sentences the corrected texts replace, as they were: each shares a long run with its quotation (the mutation of this test)
     COPIES = [
         ("The Strait of Hormuz provides the only sea passage from the Persian Gulf to the open ocean.",
@@ -983,8 +986,8 @@ class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.entries = [q for path in (SUMMARIES_FIXTURE, LIMITS_FIXTURE) for q in load(path)["quotations"]
-                       if q["address"].startswith("https://en.wikipedia.org/wiki/") and not q.get("atlasNote")]
+        cls.records = [q for path in (SUMMARIES_FIXTURE, LIMITS_FIXTURE) for q in load(path)["quotations"]]
+        cls.entries = [q for q in cls.records if q["address"].startswith("https://en.wikipedia.org/wiki/") and not q.get("atlasNote")]
 
     def test_the_fixtures_hold_wikipedia_sentences_to_check(self):
         self.assertGreater(len(self.entries), 30)
@@ -992,10 +995,7 @@ class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
                          {"hormuz", "malacca", "singapore", "sunda", "lombok", "bab-el-mandeb", "dover", "cape-horn"})
 
     def test_no_sentence_shares_a_run_of_six_words_with_the_passage_quoted_for_it(self):
-        for q in self.entries:
-            for quote in q["quotations"]:
-                n, run = longest_shared_run(q["sentence"], quote)
-                self.assertLessEqual(n, MAX_SHARED, f"{q['key']}: {n} words in common with the article: {run!r}")
+        self.assertEqual(copies(records_of(self.records)), [])
 
     def test_a_sentence_that_copies_its_quotation_is_found(self):
         for sentence, quotation in self.COPIES:
@@ -1007,15 +1007,20 @@ class AWikipediaArticleIsRestatedNeverCopied(unittest.TestCase):
         self.assertEqual(run_words("A draught of 20.5 m, 300,000 dwt in the so-called post-Malaccamax world's"),
                          ["a", "draught", "of", "20.5", "m", "300,000", "dwt", "in", "the", "so", "called", "post", "malaccamax", "world's"])
 
-    def test_no_sentence_shares_a_run_of_six_words_with_the_saved_article_when_the_article_is_on_the_machine(self):
-        """Run only where the articles are saved (see the header): none saved, skipped; some saved and some not, failed with the missing ones named."""
-        require_saved(self, {a: saved_page(a) for a in sorted({q["address"] for q in self.entries})})
-        pages = {}
-        for q in self.entries:
-            path = saved_page(q["address"])
-            pages.setdefault(path, plain(path))
-            n, run = longest_shared_run(q["sentence"], pages[path])
-            self.assertLessEqual(n, MAX_SHARED, f"{q['key']}: {n} words in common with the saved article: {run!r}")
+    def test_a_sentence_that_copies_a_page_of_any_host_that_is_not_listed_is_found_by_its_key(self):
+        """One record of each host of the two fixtures whose text may not be reused, its passage put in the place of its sentence."""
+        by_host = {q["address"].split("/")[2]: q for q in self.records if not may_be_quoted(q["address"])}
+        self.assertLessEqual({"en.wikipedia.org", "pancanal.com"}, set(by_host))
+        for q in by_host.values():
+            passage = max(q["quotations"], key=len)
+            self.assertEqual([line.split(":")[0] for line in copies(records_of([dict(q, sentence=passage)]))], [q["key"]])
+
+    def test_no_sentence_shares_a_run_of_six_words_with_the_saved_page_when_the_page_is_on_the_machine(self):
+        """Run only where the pages are saved (see the header): none saved, skipped; some saved and some not, failed with the missing ones named."""
+        records = [q for q in self.records if not may_be_quoted(q["address"])]
+        require_saved(self, {a: saved_page(a) for a in sorted({q["address"] for q in records})})
+        pages = {a: plain(saved_page(a)) for a in {q["address"] for q in records}}
+        self.assertEqual(copies((q["key"], q["sentence"], q["address"], [pages[q["address"]]]) for q in records), [])
 
 
 def wikipedia_articles_of_the_passages(passages):

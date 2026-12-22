@@ -2,7 +2,7 @@
  "about": "The four entries of the IMF's code list CL_PCPS_INDICATOR that the atlas reads (data/prices series of source imf-pcps): the fields name and description, word for word. pipeline/prices/imf_pcps.py holds the descriptions in IMF_SERIES and test_imf_pcps.py compares them with these.",
  "address": "https://api.imf.org/external/sdmx/3.0/structure/codelist/IMF.RES/CL_PCPS_INDICATOR/+",
  "read": "2026-12-01",
- "saved": "/tmp/claude-0/audit/work/W3L/U1/fetched/imf_cl_try.json",
+ "saved": "imf_cl_try.json",
  "codes": {
   "PCOBA": {
    "name": "Cobalt, US dollars per pound, Unit prices",

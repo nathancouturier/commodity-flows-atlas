@@ -28,10 +28,12 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "prices"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "common"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
 
 import imf_pcps as I  # noqa: E402
 import build_prices as P  # noqa: E402
 from common import constants  # noqa: E402
+import saved_pages  # noqa: E402
 
 FIXTURES = os.path.join(ROOT, "pipeline", "tests", "fixtures")
 DATA = os.path.join(ROOT, "data", "prices")
@@ -403,10 +405,7 @@ class TheCacheAndTheSeries(unittest.TestCase):
 
     def test_the_cache_is_what_its_own_answers_give_when_they_are_on_the_machine(self):
         """The saved answers a person read are not on GitHub: where they are, the cache is rebuilt from them and compared."""
-        saved = "/tmp/claude-0/audit/work/W3L/U1/fetched"
-        paths = [os.path.join(saved, a["name"]) for a in CACHE["answers"]]
-        if not all(os.path.exists(p) for p in paths):
-            self.skipTest("the saved answers are not on this machine")
+        paths = saved_pages.require(self, *[a["name"] for a in CACHE["answers"]])
         new, source, answers = I.read_files(paths)
         merged, revised = I.merge(I.empty_cache(), new, CACHE["read"], source, answers)
         self.assertEqual(revised, [])
@@ -493,9 +492,8 @@ class TheDescriptionsAreTheImfs(unittest.TestCase):
             self.assertEqual(row[5], CODELIST["codes"][row[0]]["description"], row[0])
 
     def test_the_codelist_quotations_are_what_the_saved_code_list_says_when_it_is_on_the_machine(self):
-        if not os.path.exists(CODELIST["saved"]):
-            self.skipTest("the saved code list is not on this machine")
-        with open(CODELIST["saved"], encoding="utf-8") as f:
+        path, = saved_pages.require(self, CODELIST["saved"])
+        with open(path, encoding="utf-8") as f:
             saved = json.load(f)
         codes = {c["id"]: c for c in saved["data"]["codelists"][0]["codes"]}
         for code, q in CODELIST["codes"].items():
@@ -654,10 +652,13 @@ class TheRegistryAndTheCredit(unittest.TestCase):
         self.assertEqual(set(TERMS["pages"]["terms"]["sentences"]), {"list", "users_may", "transformation", "bulk", "systematic", "third_party"})
 
     def test_the_fixture_is_what_the_saved_pages_say_when_they_are_on_the_machine(self):
+        found = {name: saved_pages.find(page["saved"]) for name, page in TERMS["pages"].items()}
+        if not any(found.values()):
+            self.skipTest(saved_pages.message(*[page["saved"] for page in TERMS["pages"].values()]))
         for name, page in TERMS["pages"].items():
-            if not os.path.exists(page["saved"]):
+            if not found[name]:
                 continue
-            with open(page["saved"], encoding="utf-8") as f:
+            with open(found[name], encoding="utf-8") as f:
                 text = f.read()
             text = flat(re.sub(r"<[^>]+>", " ", text))
             import html as H
