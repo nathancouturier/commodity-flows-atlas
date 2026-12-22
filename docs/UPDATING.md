@@ -1589,8 +1589,8 @@ until the workbook of a newer release is downloaded and the steps below are done
     totals of the four tables, the numbers of countries and the numbers of units that give no capacity figure. These are counted from the extract by hand: read them against
     `data/commodities/lng.json` after the rebuild.
   - `pipeline/tests/test_gem_lng.py` builds its own small workbooks and types the release in them, and reads `EXPECTED_RELEASE` for the tracked extract. Some of its tests of the tracked extract and of the
-    served files also type what the October 2026 release and the atlas's layer of LNG terminals hold, and fail when they hold something else: in one construction table, more than one country without a row,
-    each with one unit that gives no figure; in one construction table, a single country without a row, whose only unit has a capacity that the Mtpa column gives as 0; at most three Pre-FID units in a
+    served files also type what the October 2026 release and the atlas's layer of LNG terminals hold, and fail when they hold something else: in exactly one table, a construction table, more than one country without a row because of units with no figure,
+    each with one unit; in exactly one table, a construction table, a single country without a row, whose only unit has a capacity that the Mtpa column gives as 0; no such country in an operating table; at most three Pre-FID units in a
     table; the Pre-FID units on the lines of Indonesia (Abadi LNG Terminal) and Viet Nam (Son My LNG Terminal, after the count of its one unit with no figure); at least one row that is a floor in the
     operating regasification table; and at least one damaged or suspended asset of the layer in a country with an operating row. Read them against the rebuilt files and change those that no longer hold.
   - `web/scripts/country-capacity.test.mjs` types that Qatar and the United States each have a liquefaction line in operation and one under construction, and that Ras Laffan LNG is damaged on Qatar's

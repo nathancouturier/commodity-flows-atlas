@@ -586,7 +586,7 @@ class TheTrackedExtract(unittest.TestCase):
             by = defaultdict(int)
             for u in units:
                 by[u["FIDStatus"] or ""] += 1
-            pre = [u for us in self.pre_fid(kind).values() for u in us]
+            pre = [u for _, us in sorted(self.pre_fid(kind).items()) for u in us]  # the builder's order: country code, then terminal and unit
             self.assertEqual(len(pre), by["Pre-FID"])
             self.assertLessEqual(len(pre), 3, "more than three are given by their count and total, not by name")
             names = ", and ".join(f"{u['TerminalName']}, {self.B.cname(self.atlas[G.ALIAS.get(u['Country/Area'], u['Country/Area'])])}, {u['CapacityinMtpa']:g} Mtpa" for u in pre)
