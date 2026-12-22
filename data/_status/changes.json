@@ -188,37 +188,13 @@
  },
  "sources": [
   {
-   "id": "bls",
-   "name": "BLS Producer Price Index, deep sea freight transportation (series PCU483111483111)",
-   "data_to": "2026-11",
-   "t": "2026-12-17T01:56:44Z"
-  },
-  {
-   "id": "dallasfed",
-   "name": "Federal Reserve Bank of Dallas, index of global real economic activity (Kilian index)",
-   "data_to": "2026-11",
-   "t": "2026-12-17T01:56:44Z"
-  },
-  {
-   "id": "eia-spot",
-   "name": "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source)",
-   "data_to": "2026-12-15",
-   "t": "2026-12-17T01:56:44Z"
-  },
-  {
-   "id": "portwatch",
-   "name": "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts)",
-   "data_to": "2026-12-13",
-   "t": "2026-12-17T00:56:16Z"
-  },
-  {
-   "id": "portwatch-port-traffic",
-   "name": "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures)",
-   "data_to": "2026-12-11",
-   "t": "2026-12-17T01:01:38Z"
+   "id": "usda-psd",
+   "name": "USDA Production, Supply and Distribution (PSD)",
+   "data_to": "2027",
+   "t": "2026-12-22T09:31:45Z"
   }
  ],
- "sourcesOn": "2026-12-17",
+ "sourcesOn": "2026-12-22",
  "jobs": [
   {
    "id": "update-prices",
@@ -308,12 +284,21 @@
    "nyfed": "2026-11||None|None|None",
    "portwatch": "2026-12-13||None|None|None",
    "portwatch-port-traffic": "2026-12-11||None|None|None",
-   "usda-psd": "2027|a293f2b05b1b|None|None|None",
+   "usda-psd": "2027|cf152aaf2f58|None|None|None",
    "usgs-mcs": "2026|582a0aa231ae|None|696a75d5d4be0228872d3bf8|None",
    "wb-pink": "2026-11||None|None|https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
   }
  },
  "entries": [
+  {
+   "id": "2026-12-22-sources",
+   "kind": "sources",
+   "t": "2026-12-22T09:51:09Z",
+   "title": "Sources that published new data",
+   "lines": [
+    "USDA Production, Supply and Distribution (PSD): new release, checked on 22 Dec 2026"
+   ]
+  },
   {
    "id": "2026-12-17-sources",
    "kind": "sources",
@@ -550,5 +535,5 @@
    ]
   }
  ],
- "generated": "2026-12-17T01:56:44Z"
+ "generated": "2026-12-22T09:51:09Z"
 }

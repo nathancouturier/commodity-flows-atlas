@@ -158,3 +158,19 @@
 {"t":"2026-12-17T16:02:46Z","source":"nyfed","outcome":"ok","note":"updated","records":347,"data_to":"2026-11","consecutive_failures":0}
 {"t":"2026-12-17T16:02:46Z","source":"ecb-fx","outcome":"ok","note":"up to date","records":335,"data_to":"2026-11","consecutive_failures":0}
 {"t":"2026-12-17T16:02:46Z","source":"build-changes","outcome":"ok","note":"updated","records":19,"data_to":"2026-12-17","consecutive_failures":0}
+{"t":"2026-12-22T09:31:45Z","source":"usda-psd","outcome":"ok","note":"updated","records":2097742,"data_to":"2027","consecutive_failures":0}
+{"t":"2026-12-22T09:31:51Z","source":"usgs-mcs","outcome":"ok","note":"unchanged","records":8886,"data_to":"2026","consecutive_failures":0}
+{"t":"2026-12-22T09:31:51Z","source":"eia-intl","outcome":"fail","note":"HTTP 403 for www.eia.gov/opendata/bulk/INTL.zip","records":105082,"data_to":"2026-11-19","consecutive_failures":2}
+{"t":"2026-12-22T09:31:53Z","source":"baci","outcome":"ok","note":"no newer version","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-22T09:31:54Z","source":"build-prices","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-22T09:35:31Z","source":"build-freight","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-22T09:35:32Z","source":"build-alerts","outcome":"ok","note":"rebuilt","records":3,"data_to":"2026-12-13","consecutive_failures":0}
+{"t":"2026-12-22T09:35:38Z","source":"build-customs-monthly","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-22T09:38:32Z","source":"build-monthly","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-22T09:38:32Z","source":"build-commodities","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-22T09:38:33Z","source":"build-coverage","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-22T09:39:09Z","source":"build-profiles","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-22T09:43:50Z","source":"customs-comext","outcome":"fail","note":"1514 request: HTTP 500 after 2 attempts (ec.europa.eu)","records":248784,"data_to":"2026-09","consecutive_failures":2}
+{"t":"2026-12-22T09:51:09Z","source":"customs-census","outcome":"ok","note":"updated","records":22344,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-22T09:51:09Z","source":"build-customs-monthly","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-22T09:51:09Z","source":"build-changes","outcome":"ok","note":"updated","records":20,"data_to":"2026-12-22","consecutive_failures":0}

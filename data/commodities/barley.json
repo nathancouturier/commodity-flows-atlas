@@ -2,25 +2,25 @@
  "id": "barley",
  "summary": {
   "production": {
-   "v": 161.05,
+   "v": 163.16,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Barley, barley production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Barley, barley production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 156.11,
+   "v": 157.5,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Barley, barley domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries"
+   "n": "USDA PSD, Barley, barley domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries"
   },
   "exports": {
-   "v": 33.242,
+   "v": 33.631,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Barley, barley exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 32.9 Mt"
+   "n": "USDA PSD, Barley, barley exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 33.1 Mt"
   },
   "seaborne": {
    "v": 29.47,
@@ -34,27 +34,27 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 161.05,
+  "world": 163.16,
   "rows": [
    {
     "c": "EU27",
-    "v": 52.15
+    "v": 52.45
+   },
+   {
+    "c": "AUS",
+    "v": 20.0
    },
    {
     "c": "RUS",
     "v": 19.0
    },
    {
-    "c": "AUS",
-    "v": 18.0
-   },
-   {
     "c": "CAN",
-    "v": 10.0
+    "v": 10.594
    },
    {
     "c": "TUR",
-    "v": 8.8
+    "v": 9.0
    },
    {
     "c": "UKR",
@@ -62,7 +62,7 @@
    },
    {
     "c": "GBR",
-    "v": 6.1
+    "v": 5.48
    },
    {
     "c": "ARG",
@@ -81,10 +81,6 @@
     "v": 2.518
    },
    {
-    "c": "ETH",
-    "v": 2.5
-   },
-   {
     "c": "MAR",
     "v": 2.4
    },
@@ -97,12 +93,16 @@
     "v": 2.3
    },
    {
+    "c": "ETH",
+    "v": 2.1
+   },
+   {
     "c": "DZA",
     "v": 2.0
    },
    {
     "c": "IND",
-    "v": 1.796
+    "v": 1.846
    },
    {
     "c": "BLR",
@@ -146,7 +146,7 @@
    },
    {
     "c": "ZAF",
-    "v": 0.41
+    "v": 0.4
    },
    {
     "c": "NZL",
@@ -237,16 +237,16 @@
     "v": 0.045
    },
    {
-    "c": "KEN",
-    "v": 0.03
-   },
-   {
     "c": "LBN",
     "v": 0.03
    },
    {
     "c": "YEM",
     "v": 0.03
+   },
+   {
+    "c": "KEN",
+    "v": 0.02
    },
    {
     "c": "ALB",
@@ -277,19 +277,19 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Barley, barley production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Barley, barley production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 156.11,
+  "world": 157.5,
   "rows": [
    {
     "c": "EU27",
-    "v": 46.2
+    "v": 46.7
    },
    {
     "c": "CHN",
@@ -301,23 +301,23 @@
    },
    {
     "c": "TUR",
-    "v": 8.5
+    "v": 8.6
    },
    {
     "c": "CAN",
-    "v": 6.75
+    "v": 7.0
+   },
+   {
+    "c": "AUS",
+    "v": 6.5
    },
    {
     "c": "GBR",
-    "v": 6.05
+    "v": 5.85
    },
    {
     "c": "IRN",
     "v": 5.8
-   },
-   {
-    "c": "AUS",
-    "v": 5.4
    },
    {
     "c": "SAU",
@@ -336,10 +336,6 @@
     "v": 2.85
    },
    {
-    "c": "ETH",
-    "v": 2.6
-   },
-   {
     "c": "DZA",
     "v": 2.3
    },
@@ -348,12 +344,16 @@
     "v": 2.3
    },
    {
+    "c": "ETH",
+    "v": 2.25
+   },
+   {
     "c": "SYR",
     "v": 2.05
    },
    {
     "c": "IND",
-    "v": 1.95
+    "v": 2.0
    },
    {
     "c": "ARG",
@@ -409,11 +409,11 @@
    },
    {
     "c": "SRB",
-    "v": 0.505
+    "v": 0.48
    },
    {
     "c": "ZAF",
-    "v": 0.475
+    "v": 0.45
    },
    {
     "c": "NZL",
@@ -493,7 +493,7 @@
    },
    {
     "c": "AFG",
-    "v": 0.11
+    "v": 0.105
    },
    {
     "c": "THA",
@@ -549,35 +549,35 @@
    },
    {
     "c": "KEN",
-    "v": 0.008
+    "v": 0.005
    },
    {
     "c": "BTN",
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Barley, barley domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-  "rel": "2026-11",
+  "n": "USDA PSD, Barley, barley domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 33.242,
+  "world": 33.631,
   "rows": [
    {
     "c": "AUS",
-    "v": 12.0
+    "v": 12.3
    },
    {
     "c": "EU27",
-    "v": 7.2,
+    "v": 7.3,
     "n": "Customs data (CEPII BACI 2024), the 27 member states together: 15.8 Mt of exports, of which 9.18 Mt to other member states and 6.63 Mt to countries outside the EU; the USDA row counts trade outside the EU only"
    },
    {
     "c": "CAN",
-    "v": 3.3
+    "v": 3.5
    },
    {
     "c": "ARG",
@@ -588,43 +588,51 @@
     "v": 3.2
    },
    {
-    "c": "UKR",
-    "v": 1.7
-   },
-   {
     "c": "KAZ",
     "v": 1.5
    },
    {
+    "c": "UKR",
+    "v": 1.4
+   },
+   {
     "c": "GBR",
-    "v": 0.5
+    "v": 0.35
    },
    {
     "c": "URY",
     "v": 0.2
    },
    {
+    "c": "USA",
+    "v": 0.152
+   },
+   {
     "c": "MDA",
     "v": 0.15
    },
    {
-    "c": "USA",
-    "v": 0.109
+    "c": "TUR",
+    "v": 0.15
    },
    {
     "c": "SRB",
-    "v": 0.06
+    "v": 0.1
    },
    {
-    "c": "TUR",
+    "c": "SAU",
     "v": 0.05
    },
    {
     "c": "KEN",
-    "v": 0.025
+    "v": 0.02
    },
    {
     "c": "MKD",
+    "v": 0.015
+   },
+   {
+    "c": "ZAF",
     "v": 0.015
    },
    {
@@ -640,20 +648,20 @@
     "v": 0.005
    },
    {
-    "c": "ZAF",
-    "v": 0.005
-   },
-   {
     "c": "GEO",
     "v": 0.002
    },
    {
     "c": "BLR",
     "v": 0.001
+   },
+   {
+    "c": "KGZ",
+    "v": 0.001
    }
   ],
-  "n": "USDA PSD, Barley, barley exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 32.9 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 15.8 Mt of exports, of which 9.18 Mt to other member states and 6.63 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Barley, barley exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 33.1 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 15.8 Mt of exports, of which 9.18 Mt to other member states and 6.63 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -668,7 +676,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 31.589,
+  "world": 31.606,
   "rows": [
    {
     "c": "CHN",
@@ -744,15 +752,15 @@
     "v": 0.25
    },
    {
+    "c": "GBR",
+    "v": 0.25
+   },
+   {
     "c": "VNM",
     "v": 0.25
    },
    {
     "c": "KWT",
-    "v": 0.2
-   },
-   {
-    "c": "GBR",
     "v": 0.2
    },
    {
@@ -804,10 +812,6 @@
     "v": 0.07
    },
    {
-    "c": "ZAF",
-    "v": 0.06
-   },
-   {
     "c": "ARM",
     "v": 0.05
    },
@@ -848,6 +852,10 @@
     "v": 0.03
    },
    {
+    "c": "ZAF",
+    "v": 0.03
+   },
+   {
     "c": "TWN",
     "v": 0.03
    },
@@ -864,10 +872,6 @@
     "v": 0.025
    },
    {
-    "c": "AFG",
-    "v": 0.01
-   },
-   {
     "c": "NOR",
     "v": 0.01
    },
@@ -880,7 +884,15 @@
     "v": 0.007
    },
    {
+    "c": "AFG",
+    "v": 0.005
+   },
+   {
     "c": "GEO",
+    "v": 0.005
+   },
+   {
+    "c": "KEN",
     "v": 0.005
    },
    {
@@ -892,10 +904,6 @@
     "v": 0.005
    },
    {
-    "c": "KEN",
-    "v": 0.003
-   },
-   {
     "c": "MKD",
     "v": 0.001
    },
@@ -904,8 +912,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Barley, barley imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 32.0 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 10.7 Mt of imports, of which 9.18 Mt from other member states and 1.54 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Barley, barley imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 32.0 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 10.7 Mt of imports, of which 9.18 Mt from other member states and 1.54 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -1240,47 +1248,47 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 24.46,
+    "world": 25.267,
     "rows": [
      {
       "c": "EU27",
-      "v": 5.883
+      "v": 6.087
      },
      {
       "c": "UKR",
-      "v": 3.499
+      "v": 3.799
      },
      {
       "c": "AUS",
-      "v": 1.911
-     },
-     {
-      "c": "USA",
-      "v": 1.243
+      "v": 2.425
      },
      {
       "c": "RUS",
       "v": 1.212
      },
      {
-      "c": "GBR",
-      "v": 1.087
+      "c": "USA",
+      "v": 1.2
      },
      {
       "c": "CAN",
-      "v": 1.015
+      "v": 1.159
      },
      {
       "c": "TUR",
       "v": 0.979
      },
      {
-      "c": "SAU",
-      "v": 0.893
-     },
-     {
       "c": "ARG",
       "v": 0.877
+     },
+     {
+      "c": "GBR",
+      "v": 0.867
+     },
+     {
+      "c": "SAU",
+      "v": 0.824
      },
      {
       "c": "JOR",
@@ -1308,7 +1316,7 @@
      },
      {
       "c": "ZAF",
-      "v": 0.264
+      "v": 0.306
      },
      {
       "c": "MEX",
@@ -1335,12 +1343,12 @@
       "v": 0.156
      },
      {
-      "c": "BRA",
-      "v": 0.144
-     },
-     {
       "c": "TUN",
       "v": 0.12
+     },
+     {
+      "c": "BRA",
+      "v": 0.119
      },
      {
       "c": "BLR",
@@ -1349,14 +1357,6 @@
      {
       "c": "AZE",
       "v": 0.092
-     },
-     {
-      "c": "ETH",
-      "v": 0.079
-     },
-     {
-      "c": "SRB",
-      "v": 0.069
      },
      {
       "c": "LBY",
@@ -1373,6 +1373,14 @@
      {
       "c": "KGZ",
       "v": 0.056
+     },
+     {
+      "c": "ETH",
+      "v": 0.054
+     },
+     {
+      "c": "SRB",
+      "v": 0.054
      },
      {
       "c": "NZL",
@@ -1451,8 +1459,8 @@
       "v": 0.001
      }
     ],
-    "n": "USDA PSD, Barley, barley ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Barley, barley ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -1463,12 +1471,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -1477,8 +1485,8 @@
     "label": "Harvested area",
     "u": "Mha",
     "v": [
-     44.402,
-     46.845
+     44.412,
+     47.078
     ]
    },
    {
@@ -1486,8 +1494,8 @@
     "label": "Yield",
     "u": "t/ha",
     "v": [
-     3.48,
-     3.44
+     3.47,
+     3.47
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -1498,8 +1506,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     154.4,
-     161.05
+     154.27,
+     163.16
     ]
    },
    {
@@ -1508,7 +1516,7 @@
     "u": "Mt",
     "v": [
      18.313,
-     21.165
+     21.632
     ]
    },
    {
@@ -1516,8 +1524,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     150.17,
-     156.1
+     149.68,
+     157.5
     ]
    },
    {
@@ -1525,8 +1533,8 @@
     "label": "Feed use",
     "u": "Mt",
     "v": [
-     104.41,
-     109.79
+     103.96,
+     111.43
     ],
     "sub": true
    },
@@ -1535,8 +1543,8 @@
     "label": "Food, seed and industrial use",
     "u": "Mt",
     "v": [
-     45.762,
-     46.318
+     45.718,
+     46.065
     ],
     "sub": true
    },
@@ -1545,8 +1553,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     37.067,
-     33.242
+     37.08,
+     33.631
     ]
    },
    {
@@ -1554,8 +1562,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     21.165,
-     24.46
+     21.632,
+     25.267
     ]
    },
    {
@@ -1563,8 +1571,8 @@
     "label": "Stocks-to-use",
     "u": "%",
     "v": [
-     14.1,
-     15.7
+     14.5,
+     16.0
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -1585,8 +1593,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     20.671,
-     24.066
+     21.138,
+     24.873
     ],
     "sub": true,
     "s": "atlas",
@@ -1611,8 +1619,8 @@
     "label": "Stocks-to-use, world excluding China",
     "u": "%",
     "v": [
-     15.5,
-     17.2
+     15.9,
+     17.6
     ],
     "sub": true,
     "s": "atlas",
@@ -1864,10 +1872,10 @@
   "production": {
    "top1": {
     "c": "EU27",
-    "p": 0.3238
+    "p": 0.3215
    },
-   "top3": 0.5536,
-   "hhi": 1452,
+   "top3": 0.5605,
+   "hhi": 1457,
    "eq": 6.9,
    "k": 60,
    "cov": 1.0
@@ -1875,21 +1883,21 @@
   "exports": {
    "top1": {
     "c": "AUS",
-    "p": 0.361
+    "p": 0.3657
    },
-   "top3": 0.6769,
-   "hhi": 2106,
+   "top3": 0.6869,
+   "hhi": 2138,
    "eq": 4.7,
-   "k": 21,
+   "k": 23,
    "cov": 1.0
   },
   "imports": {
    "top1": {
     "c": "CHN",
-    "p": 0.4274
+    "p": 0.4271
    },
-   "top3": 0.6553,
-   "hhi": 2180,
+   "top3": 0.6549,
+   "hhi": 2177,
    "eq": 4.6,
    "k": 58,
    "cov": 1.0
@@ -1897,11 +1905,11 @@
   "stocks": {
    "top1": {
     "c": "EU27",
-    "p": 0.2405
+    "p": 0.2409
    },
-   "top3": 0.4617,
-   "hhi": 1011,
-   "eq": 9.9,
+   "top3": 0.4872,
+   "hhi": 1049,
+   "eq": 9.5,
    "k": 52,
    "cov": 1.0
   }

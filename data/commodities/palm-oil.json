@@ -6,21 +6,21 @@
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oil, Palm, palm oil production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Oil, Palm, palm oil production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 78.011,
+   "v": 78.071,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oil, Palm, palm oil domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries"
+   "n": "USDA PSD, Oil, Palm, palm oil domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries"
   },
   "exports": {
    "v": 43.747,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oil, Palm, palm oil exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
+   "n": "USDA PSD, Oil, Palm, palm oil exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
   },
   "seaborne": {
    "v": 40.97,
@@ -149,15 +149,15 @@
     "v": 0.008
    }
   ],
-  "n": "USDA PSD, Oil, Palm, palm oil production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oil, Palm, palm oil production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 78.011,
+  "world": 78.071,
   "rows": [
    {
     "c": "IDN",
@@ -165,7 +165,7 @@
    },
    {
     "c": "IND",
-    "v": 8.8
+    "v": 8.65
    },
    {
     "c": "MYS",
@@ -189,11 +189,15 @@
    },
    {
     "c": "NGA",
-    "v": 1.915
+    "v": 1.9
    },
    {
     "c": "USA",
     "v": 1.671
+   },
+   {
+    "c": "BGD",
+    "v": 1.595
    },
    {
     "c": "COL",
@@ -202,10 +206,6 @@
    {
     "c": "PHL",
     "v": 1.41
-   },
-   {
-    "c": "BGD",
-    "v": 1.395
    },
    {
     "c": "EGY",
@@ -233,7 +233,7 @@
    },
    {
     "c": "SAU",
-    "v": 0.685
+    "v": 0.71
    },
    {
     "c": "TUR",
@@ -460,8 +460,8 @@
     "v": 0.002
    }
   ],
-  "n": "USDA PSD, Oil, Palm, palm oil domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oil, Palm, palm oil domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
@@ -652,8 +652,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Oil, Palm, palm oil exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 1.61 Mt of exports, of which 1.26 Mt to other member states and 0.355 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oil, Palm, palm oil exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 1.61 Mt of exports, of which 1.26 Mt to other member states and 0.355 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -672,7 +672,7 @@
   "rows": [
    {
     "c": "IND",
-    "v": 8.4
+    "v": 8.2
    },
    {
     "c": "CHN",
@@ -693,7 +693,7 @@
    },
    {
     "c": "BGD",
-    "v": 1.4
+    "v": 1.6
    },
    {
     "c": "PHL",
@@ -968,8 +968,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Oil, Palm, palm oil imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 5.52 Mt of imports, of which 1.26 Mt from other member states and 4.27 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oil, Palm, palm oil imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 5.52 Mt of imports, of which 1.26 Mt from other member states and 4.27 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -1239,7 +1239,7 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 13.771,
+    "world": 13.684,
     "rows": [
      {
       "c": "IDN",
@@ -1247,15 +1247,15 @@
      },
      {
       "c": "MYS",
-      "v": 2.501
+      "v": 2.525
      },
      {
       "c": "IND",
-      "v": 1.743
+      "v": 1.692
      },
      {
       "c": "COL",
-      "v": 0.647
+      "v": 0.586
      },
      {
       "c": "CHN",
@@ -1330,12 +1330,12 @@
       "v": 0.095
      },
      {
-      "c": "SAU",
+      "c": "TUR",
       "v": 0.092
      },
      {
-      "c": "TUR",
-      "v": 0.09
+      "c": "SAU",
+      "v": 0.083
      },
      {
       "c": "MOZ",
@@ -1346,11 +1346,11 @@
       "v": 0.08
      },
      {
-      "c": "IRQ",
-      "v": 0.072
+      "c": "NGA",
+      "v": 0.08
      },
      {
-      "c": "NGA",
+      "c": "IRQ",
       "v": 0.072
      },
      {
@@ -1514,8 +1514,8 @@
       "v": 0.001
      }
     ],
-    "n": "USDA PSD, Oil, Palm, palm oil ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Oil, Palm, palm oil ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -1526,12 +1526,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -1571,7 +1571,7 @@
     "u": "Mt",
     "v": [
      14.941,
-     15.205
+     15.178
     ]
    },
    {
@@ -1579,8 +1579,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     77.224,
-     78.011
+     77.076,
+     78.071
     ]
    },
    {
@@ -1598,8 +1598,8 @@
     "label": "Food use",
     "u": "Mt",
     "v": [
-     48.876,
-     49.141
+     48.728,
+     49.201
     ],
     "sub": true
    },
@@ -1618,7 +1618,7 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     46.756,
+     46.777,
      43.747
     ]
    },
@@ -1627,8 +1627,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     15.205,
-     13.771
+     15.178,
+     13.684
     ]
    },
    {
@@ -1637,7 +1637,7 @@
     "u": "%",
     "v": [
      19.7,
-     17.7
+     17.5
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -1658,8 +1658,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     14.798,
-     13.359
+     14.771,
+     13.272
     ],
     "sub": true,
     "s": "atlas",
@@ -1684,8 +1684,8 @@
     "label": "Stocks-to-use, world excluding China",
     "u": "%",
     "v": [
-     20.1,
-     18.0
+     20.2,
+     17.8
     ],
     "sub": true,
     "s": "atlas",
@@ -1963,21 +1963,21 @@
   "imports": {
    "top1": {
     "c": "IND",
-    "p": 0.2029
+    "p": 0.1981
    },
-   "top3": 0.3768,
-   "hhi": 712,
-   "eq": 14.0,
+   "top3": 0.372,
+   "hhi": 696,
+   "eq": 14.4,
    "k": 74,
    "cov": 0.9746
   },
   "stocks": {
    "top1": {
     "c": "IDN",
-    "p": 0.2603
+    "p": 0.262
    },
-   "top3": 0.5685,
-   "hhi": 1245,
+   "top3": 0.5702,
+   "hhi": 1254,
    "eq": 8.0,
    "k": 68,
    "cov": 1.0

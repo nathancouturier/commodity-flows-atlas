@@ -2,25 +2,25 @@
  "id": "soybeans",
  "summary": {
   "production": {
-   "v": 442.5,
+   "v": 442.82,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oilseed, Soybean, soybeans production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Oilseed, Soybean, soybeans production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 442.8,
+   "v": 442.69,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oilseed, Soybean, soybeans domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries"
+   "n": "USDA PSD, Oilseed, Soybean, soybeans domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries"
   },
   "exports": {
-   "v": 192.55,
+   "v": 193.11,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oilseed, Soybean, soybeans exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
+   "n": "USDA PSD, Oilseed, Soybean, soybeans exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
   },
   "seaborne": {
    "v": 157.21,
@@ -34,7 +34,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 442.5,
+  "world": 442.82,
   "rows": [
    {
     "c": "BRA",
@@ -54,7 +54,7 @@
    },
    {
     "c": "PRY",
-    "v": 11.1
+    "v": 11.5
    },
    {
     "c": "IND",
@@ -66,7 +66,7 @@
    },
    {
     "c": "CAN",
-    "v": 7.8
+    "v": 7.958
    },
    {
     "c": "UKR",
@@ -81,12 +81,12 @@
     "v": 3.1
    },
    {
-    "c": "EU27",
-    "v": 2.7
-   },
-   {
     "c": "ZAF",
     "v": 2.68
+   },
+   {
+    "c": "EU27",
+    "v": 2.55
    },
    {
     "c": "NGA",
@@ -97,12 +97,12 @@
     "v": 0.7
    },
    {
-    "c": "SRB",
-    "v": 0.435
-   },
-   {
     "c": "GHA",
     "v": 0.36
+   },
+   {
+    "c": "SRB",
+    "v": 0.35
    },
    {
     "c": "ZMB",
@@ -174,7 +174,7 @@
    },
    {
     "c": "AUS",
-    "v": 0.043
+    "v": 0.048
    },
    {
     "c": "VNM",
@@ -229,15 +229,15 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Oilseed, Soybean, soybeans production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Soybean, soybeans production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 442.8,
+  "world": 442.69,
   "rows": [
    {
     "c": "CHN",
@@ -245,7 +245,7 @@
    },
    {
     "c": "USA",
-    "v": 78.758
+    "v": 78.214
    },
    {
     "c": "BRA",
@@ -257,11 +257,11 @@
    },
    {
     "c": "EU27",
-    "v": 16.37
+    "v": 16.32
    },
    {
     "c": "IND",
-    "v": 11.85
+    "v": 11.95
    },
    {
     "c": "RUS",
@@ -285,11 +285,15 @@
    },
    {
     "c": "PRY",
-    "v": 3.71
+    "v": 4.02
    },
    {
     "c": "BOL",
     "v": 3.7
+   },
+   {
+    "c": "PAK",
+    "v": 3.575
    },
    {
     "c": "JPN",
@@ -300,16 +304,12 @@
     "v": 3.47
    },
    {
-    "c": "PAK",
-    "v": 3.325
-   },
-   {
     "c": "IDN",
     "v": 3.215
    },
    {
     "c": "DZA",
-    "v": 2.85
+    "v": 2.95
    },
    {
     "c": "TWN",
@@ -320,12 +320,12 @@
     "v": 2.65
    },
    {
-    "c": "BGD",
-    "v": 2.645
+    "c": "ZAF",
+    "v": 2.48
    },
    {
-    "c": "ZAF",
-    "v": 2.485
+    "c": "BGD",
+    "v": 2.445
    },
    {
     "c": "CAN",
@@ -360,16 +360,16 @@
     "v": 0.72
    },
    {
-    "c": "SRB",
-    "v": 0.665
-   },
-   {
     "c": "BLR",
     "v": 0.65
    },
    {
     "c": "TUN",
     "v": 0.6
+   },
+   {
+    "c": "SRB",
+    "v": 0.59
    },
    {
     "c": "BEN",
@@ -508,15 +508,15 @@
     "v": 0.005
    }
   ],
-  "n": "USDA PSD, Oilseed, Soybean, soybeans domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Soybean, soybeans domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 192.55,
+  "world": 193.11,
   "rows": [
    {
     "c": "BRA",
@@ -524,7 +524,7 @@
    },
    {
     "c": "USA",
-    "v": 46.811
+    "v": 47.355
    },
    {
     "c": "PRY",
@@ -609,16 +609,20 @@
     "v": 0.01
    },
    {
+    "c": "AUS",
+    "v": 0.008
+   },
+   {
+    "c": "TWN",
+    "v": 0.006
+   },
+   {
     "c": "MMR",
     "v": 0.005
    },
    {
     "c": "UGA",
     "v": 0.005
-   },
-   {
-    "c": "AUS",
-    "v": 0.004
    },
    {
     "c": "BIH",
@@ -645,8 +649,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Oilseed, Soybean, soybeans exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 1.71 Mt of exports, of which 1.27 Mt to other member states and 0.439 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Soybean, soybeans exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 1.71 Mt of exports, of which 1.27 Mt to other member states and 0.439 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -661,7 +665,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 191.38,
+  "world": 191.92,
   "rows": [
    {
     "c": "CHN",
@@ -693,6 +697,10 @@
     "v": 4.4
    },
    {
+    "c": "PAK",
+    "v": 3.6
+   },
+   {
     "c": "VNM",
     "v": 3.5
    },
@@ -701,16 +709,12 @@
     "v": 3.3
    },
    {
-    "c": "PAK",
-    "v": 3.3
+    "c": "DZA",
+    "v": 3.0
    },
    {
     "c": "IDN",
     "v": 2.925
-   },
-   {
-    "c": "DZA",
-    "v": 2.9
    },
    {
     "c": "TWN",
@@ -718,11 +722,19 @@
    },
    {
     "c": "BGD",
-    "v": 2.5
+    "v": 2.3
    },
    {
     "c": "IRN",
     "v": 2.0
+   },
+   {
+    "c": "IND",
+    "v": 1.2
+   },
+   {
+    "c": "BRA",
+    "v": 1.1
    },
    {
     "c": "KOR",
@@ -733,16 +745,8 @@
     "v": 1.05
    },
    {
-    "c": "BRA",
-    "v": 1.0
-   },
-   {
     "c": "IRQ",
     "v": 1.0
-   },
-   {
-    "c": "IND",
-    "v": 0.9
    },
    {
     "c": "MYS",
@@ -773,12 +777,12 @@
     "v": 0.4
    },
    {
-    "c": "CAN",
-    "v": 0.38
-   },
-   {
     "c": "SAU",
     "v": 0.325
+   },
+   {
+    "c": "CAN",
+    "v": 0.32
    },
    {
     "c": "ISR",
@@ -905,8 +909,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Oilseed, Soybean, soybeans imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 15.9 Mt of imports, of which 1.27 Mt from other member states and 14.6 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Soybean, soybeans imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 15.9 Mt of imports, of which 1.27 Mt from other member states and 14.6 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -1283,7 +1287,7 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 123.5,
+    "world": 124.06,
     "rows": [
      {
       "c": "CHN",
@@ -1291,11 +1295,11 @@
      },
      {
       "c": "BRA",
-      "v": 37.281
+      "v": 37.381
      },
      {
       "c": "ARG",
-      "v": 23.741
+      "v": 23.73
      },
      {
       "c": "USA",
@@ -1303,15 +1307,19 @@
      },
      {
       "c": "EU27",
-      "v": 1.3
+      "v": 1.236
+     },
+     {
+      "c": "IND",
+      "v": 0.846
      },
      {
       "c": "MEX",
       "v": 0.724
      },
      {
-      "c": "IND",
-      "v": 0.641
+      "c": "CAN",
+      "v": 0.663
      },
      {
       "c": "RUS",
@@ -1330,36 +1338,32 @@
       "v": 0.477
      },
      {
-      "c": "CAN",
-      "v": 0.399
-     },
-     {
-      "c": "DZA",
-      "v": 0.392
+      "c": "PRY",
+      "v": 0.462
      },
      {
       "c": "BOL",
       "v": 0.388
      },
      {
-      "c": "PRY",
-      "v": 0.355
+      "c": "DZA",
+      "v": 0.386
+     },
+     {
+      "c": "PAK",
+      "v": 0.377
      },
      {
       "c": "TUR",
       "v": 0.34
      },
      {
-      "c": "PAK",
-      "v": 0.327
-     },
-     {
       "c": "ZAF",
-      "v": 0.3
+      "v": 0.297
      },
      {
       "c": "IDN",
-      "v": 0.296
+      "v": 0.294
      },
      {
       "c": "URY",
@@ -1374,12 +1378,12 @@
       "v": 0.24
      },
      {
-      "c": "COL",
-      "v": 0.219
-     },
-     {
       "c": "IRN",
       "v": 0.218
+     },
+     {
+      "c": "COL",
+      "v": 0.192
      },
      {
       "c": "JPN",
@@ -1387,15 +1391,11 @@
      },
      {
       "c": "NGA",
-      "v": 0.148
-     },
-     {
-      "c": "SRB",
-      "v": 0.096
+      "v": 0.139
      },
      {
       "c": "TWN",
-      "v": 0.096
+      "v": 0.09
      },
      {
       "c": "GBR",
@@ -1407,7 +1407,7 @@
      },
      {
       "c": "MYS",
-      "v": 0.068
+      "v": 0.07
      },
      {
       "c": "ZWE",
@@ -1426,6 +1426,10 @@
       "v": 0.047
      },
      {
+      "c": "SRB",
+      "v": 0.043
+     },
+     {
       "c": "TUN",
       "v": 0.042
      },
@@ -1434,20 +1438,20 @@
       "v": 0.037
      },
      {
+      "c": "VEN",
+      "v": 0.035
+     },
+     {
       "c": "ETH",
       "v": 0.031
      },
      {
-      "c": "VEN",
-      "v": 0.03
+      "c": "SAU",
+      "v": 0.027
      },
      {
       "c": "LBN",
       "v": 0.022
-     },
-     {
-      "c": "SAU",
-      "v": 0.021
      },
      {
       "c": "ARE",
@@ -1470,16 +1474,16 @@
       "v": 0.015
      },
      {
-      "c": "KAZ",
-      "v": 0.012
-     },
-     {
       "c": "ISR",
       "v": 0.011
      },
      {
       "c": "PHL",
       "v": 0.01
+     },
+     {
+      "c": "KAZ",
+      "v": 0.009
      },
      {
       "c": "PRK",
@@ -1491,15 +1495,15 @@
      },
      {
       "c": "AUS",
-      "v": 0.003
+      "v": 0.004
      },
      {
       "c": "UZB",
       "v": 0.003
      }
     ],
-    "n": "USDA PSD, Oilseed, Soybean, soybeans ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Oilseed, Soybean, soybeans ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -1510,12 +1514,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -1524,8 +1528,8 @@
     "label": "Harvested area",
     "u": "Mha",
     "v": [
-     142.62,
-     146.42
+     142.84,
+     146.84
     ]
    },
    {
@@ -1545,8 +1549,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     429.26,
-     442.5
+     430.16,
+     442.82
     ]
    },
    {
@@ -1554,8 +1558,8 @@
     "label": "Beginning stocks",
     "u": "Mt",
     "v": [
-     126.01,
-     124.98
+     126.06,
+     125.11
     ]
    },
    {
@@ -1563,8 +1567,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     433.05,
-     442.8
+     433.63,
+     442.69
     ]
    },
    {
@@ -1572,8 +1576,8 @@
     "label": "Crush",
     "u": "Mt",
     "v": [
-     376.33,
-     386.24
+     376.92,
+     386.07
     ],
     "sub": true
    },
@@ -1582,8 +1586,8 @@
     "label": "Feed and waste use",
     "u": "Mt",
     "v": [
-     30.828,
-     30.631
+     30.871,
+     30.686
     ],
     "sub": true
    },
@@ -1592,7 +1596,7 @@
     "label": "Food use",
     "u": "Mt",
     "v": [
-     25.891,
+     25.846,
      25.933
     ],
     "sub": true
@@ -1602,8 +1606,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     186.63,
-     192.55
+     187.02,
+     193.11
     ]
    },
    {
@@ -1611,8 +1615,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     124.98,
-     123.5
+     125.11,
+     124.06
     ]
    },
    {
@@ -1621,7 +1625,7 @@
     "u": "%",
     "v": [
      28.9,
-     27.9
+     28.0
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -1642,8 +1646,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     80.624,
-     79.245
+     80.752,
+     79.801
     ],
     "sub": true,
     "s": "atlas",
@@ -1668,8 +1672,8 @@
     "label": "Stocks-to-use, world excluding China",
     "u": "%",
     "v": [
-     27.0,
-     25.8
+     26.9,
+     26.0
     ],
     "sub": true,
     "s": "atlas",
@@ -1933,10 +1937,10 @@
   "production": {
    "top1": {
     "c": "BRA",
-    "p": 0.4203
+    "p": 0.42
    },
-   "top3": 0.8146,
-   "hhi": 2730,
+   "top3": 0.8141,
+   "hhi": 2727,
    "eq": 3.7,
    "k": 48,
    "cov": 1.0
@@ -1944,21 +1948,21 @@
   "exports": {
    "top1": {
     "c": "BRA",
-    "p": 0.6128
+    "p": 0.6111
    },
-   "top3": 0.8941,
-   "hhi": 4386,
+   "top3": 0.8943,
+   "hhi": 4374,
    "eq": 2.3,
-   "k": 31,
+   "k": 32,
    "cov": 1.0
   },
   "imports": {
    "top1": {
     "c": "CHN",
-    "p": 0.6009
+    "p": 0.5992
    },
-   "top3": 0.7078,
-   "hhi": 3725,
+   "top3": 0.7058,
+   "hhi": 3705,
    "eq": 2.7,
    "k": 60,
    "cov": 1.0
@@ -1966,11 +1970,11 @@
   "stocks": {
    "top1": {
     "c": "CHN",
-    "p": 0.3584
+    "p": 0.3567
    },
-   "top3": 0.8525,
-   "hhi": 2612,
-   "eq": 3.8,
+   "top3": 0.8493,
+   "hhi": 2593,
+   "eq": 3.9,
    "k": 53,
    "cov": 1.0
   }

@@ -2,25 +2,25 @@
  "id": "sunflower",
  "summary": {
   "production": {
-   "v": 63.164,
+   "v": 62.277,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 61.359,
+   "v": 60.105,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries"
+   "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries"
   },
   "exports": {
-   "v": 3.891,
+   "v": 4.196,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
+   "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
   },
   "seaborne": {
    "v": 2.1,
@@ -34,11 +34,11 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 63.164,
+  "world": 62.277,
   "rows": [
    {
     "c": "RUS",
-    "v": 20.4
+    "v": 20.0
    },
    {
     "c": "UKR",
@@ -50,7 +50,7 @@
    },
    {
     "c": "ARG",
-    "v": 7.8
+    "v": 7.3
    },
    {
     "c": "KAZ",
@@ -102,7 +102,7 @@
    },
    {
     "c": "CAN",
-    "v": 0.072
+    "v": 0.084
    },
    {
     "c": "EGY",
@@ -125,12 +125,12 @@
     "v": 0.035
    },
    {
-    "c": "MAR",
+    "c": "AUS",
     "v": 0.028
    },
    {
-    "c": "AUS",
-    "v": 0.027
+    "c": "MAR",
+    "v": 0.028
    },
    {
     "c": "CHE",
@@ -157,39 +157,39 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 61.359,
+  "world": 60.105,
   "rows": [
    {
     "c": "RUS",
-    "v": 19.005
+    "v": 18.605
    },
    {
     "c": "UKR",
-    "v": 12.775
+    "v": 11.675
    },
    {
     "c": "EU27",
-    "v": 10.215
+    "v": 10.315
    },
    {
     "c": "ARG",
-    "v": 6.775
+    "v": 6.725
+   },
+   {
+    "c": "TUR",
+    "v": 2.9
    },
    {
     "c": "KAZ",
     "v": 2.8
-   },
-   {
-    "c": "TUR",
-    "v": 2.7
    },
    {
     "c": "CHN",
@@ -201,7 +201,7 @@
    },
    {
     "c": "ZAF",
-    "v": 1.037
+    "v": 1.032
    },
    {
     "c": "SRB",
@@ -273,7 +273,7 @@
    },
    {
     "c": "AUS",
-    "v": 0.037
+    "v": 0.038
    },
    {
     "c": "URY",
@@ -308,19 +308,24 @@
     "v": 0.002
    }
   ],
-  "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 3.891,
+  "world": 4.196,
   "rows": [
    {
+    "c": "EU27",
+    "v": 0.65,
+    "n": "Customs data (CEPII BACI 2024), the 27 member states together: 3.23 Mt of exports, of which 2.88 Mt to other member states and 0.35 Mt to countries outside the EU; the USDA row counts trade outside the EU only"
+   },
+   {
     "c": "ARG",
-    "v": 0.9
+    "v": 0.6
    },
    {
     "c": "CHN",
@@ -331,9 +336,8 @@
     "v": 0.6
    },
    {
-    "c": "EU27",
-    "v": 0.55,
-    "n": "Customs data (CEPII BACI 2024), the 27 member states together: 3.23 Mt of exports, of which 2.88 Mt to other member states and 0.35 Mt to countries outside the EU; the USDA row counts trade outside the EU only"
+    "c": "UKR",
+    "v": 0.6
    },
    {
     "c": "MDA",
@@ -352,12 +356,8 @@
     "v": 0.1
    },
    {
-    "c": "UKR",
-    "v": 0.1
-   },
-   {
     "c": "CAN",
-    "v": 0.04
+    "v": 0.045
    },
    {
     "c": "USA",
@@ -396,8 +396,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 3.23 Mt of exports, of which 2.88 Mt to other member states and 0.35 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 3.23 Mt of exports, of which 2.88 Mt to other member states and 0.35 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -412,16 +412,16 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 3.489,
+  "world": 3.784,
   "rows": [
    {
     "c": "EU27",
-    "v": 1.2,
+    "v": 1.3,
     "n": "Customs data (CEPII BACI 2024), the 27 member states together: 3.67 Mt of imports, of which 2.88 Mt from other member states and 0.794 Mt from countries outside the EU; the USDA row counts trade outside the EU only"
    },
    {
     "c": "TUR",
-    "v": 1.0
+    "v": 1.2
    },
    {
     "c": "BLR",
@@ -468,12 +468,12 @@
     "v": 0.035
    },
    {
-    "c": "CAN",
+    "c": "UKR",
     "v": 0.03
    },
    {
-    "c": "UKR",
-    "v": 0.03
+    "c": "CAN",
+    "v": 0.025
    },
    {
     "c": "EGY",
@@ -552,8 +552,8 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 3.67 Mt of imports, of which 2.88 Mt from other member states and 0.794 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 3.67 Mt of imports, of which 2.88 Mt from other member states and 0.794 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -2231,31 +2231,31 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 23.75,
+    "world": 23.155,
     "rows": [
      {
       "c": "RUS",
-      "v": 7.558
+      "v": 7.393
      },
      {
       "c": "UKR",
-      "v": 5.418
+      "v": 4.859
      },
      {
       "c": "EU27",
-      "v": 3.846
+      "v": 3.888
      },
      {
       "c": "ARG",
       "v": 2.674
      },
      {
-      "c": "KAZ",
-      "v": 1.132
+      "c": "TUR",
+      "v": 1.164
      },
      {
-      "c": "TUR",
-      "v": 1.077
+      "c": "KAZ",
+      "v": 1.132
      },
      {
       "c": "ZAF",
@@ -2366,8 +2366,8 @@
       "v": 0.003
      }
     ],
-    "n": "USDA PSD, Oil, Sunflowerseed, sunflower oil production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-    "rel": "2026-11",
+    "n": "USDA PSD, Oil, Sunflowerseed, sunflower oil production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   },
@@ -2378,39 +2378,39 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 21.766,
+    "world": 21.451,
     "rows": [
      {
       "c": "EU27",
-      "v": 5.488
+      "v": 5.463
      },
      {
       "c": "IND",
-      "v": 3.63
+      "v": 3.48
      },
      {
       "c": "RUS",
       "v": 2.7
      },
      {
-      "c": "TUR",
-      "v": 1.415
-     },
-     {
       "c": "CHN",
       "v": 1.411
      },
      {
+      "c": "TUR",
+      "v": 1.34
+     },
+     {
       "c": "IRN",
-      "v": 0.975
+      "v": 1.025
      },
      {
       "c": "EGY",
-      "v": 0.65
+      "v": 0.575
      },
      {
       "c": "IRQ",
-      "v": 0.625
+      "v": 0.575
      },
      {
       "c": "ARG",
@@ -2426,19 +2426,19 @@
      },
      {
       "c": "UZB",
-      "v": 0.345
+      "v": 0.375
      },
      {
       "c": "USA",
       "v": 0.335
      },
      {
-      "c": "KAZ",
-      "v": 0.28
-     },
-     {
       "c": "GBR",
       "v": 0.268
+     },
+     {
+      "c": "KAZ",
+      "v": 0.26
      },
      {
       "c": "SAU",
@@ -2573,8 +2573,8 @@
       "v": 0.006
      }
     ],
-    "n": "USDA PSD, Oil, Sunflowerseed, sunflower oil domestic consumption, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Oil, Sunflowerseed, sunflower oil domestic consumption, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   },
@@ -2585,19 +2585,19 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 25.025,
+    "world": 24.487,
     "rows": [
      {
       "c": "RUS",
-      "v": 7.519
-     },
-     {
-      "c": "UKR",
-      "v": 5.204
+      "v": 7.355
      },
      {
       "c": "EU27",
-      "v": 4.918
+      "v": 4.972
+     },
+     {
+      "c": "UKR",
+      "v": 4.667
      },
      {
       "c": "ARG",
@@ -2605,7 +2605,7 @@
      },
      {
       "c": "TUR",
-      "v": 1.347
+      "v": 1.456
      },
      {
       "c": "KAZ",
@@ -2708,8 +2708,8 @@
       "v": 0.003
      }
     ],
-    "n": "USDA PSD, Meal, Sunflowerseed, sunflower meal production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-    "rel": "2026-11",
+    "n": "USDA PSD, Meal, Sunflowerseed, sunflower meal production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   },
@@ -2720,11 +2720,11 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 23.685,
+    "world": 23.155,
     "rows": [
      {
       "c": "EU27",
-      "v": 6.66
+      "v": 6.71
      },
      {
       "c": "RUS",
@@ -2732,11 +2732,11 @@
      },
      {
       "c": "CHN",
-      "v": 3.391
+      "v": 2.841
      },
      {
       "c": "TUR",
-      "v": 2.3
+      "v": 2.25
      },
      {
       "c": "UKR",
@@ -2747,12 +2747,12 @@
       "v": 0.65
      },
      {
-      "c": "BLR",
-      "v": 0.53
+      "c": "MAR",
+      "v": 0.55
      },
      {
-      "c": "MAR",
-      "v": 0.52
+      "c": "BLR",
+      "v": 0.53
      },
      {
       "c": "GBR",
@@ -2840,7 +2840,7 @@
      },
      {
       "c": "THA",
-      "v": 0.03
+      "v": 0.02
      },
      {
       "c": "PRY",
@@ -2859,8 +2859,8 @@
       "v": 0.012
      }
     ],
-    "n": "USDA PSD, Meal, Sunflowerseed, sunflower meal domestic consumption, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Meal, Sunflowerseed, sunflower meal domestic consumption, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   },
@@ -2871,23 +2871,23 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 4.496,
+    "world": 4.855,
     "rows": [
      {
       "c": "RUS",
       "v": 1.737
      },
      {
+      "c": "UKR",
+      "v": 0.953
+     },
+     {
       "c": "ARG",
-      "v": 0.933
+      "v": 0.783
      },
      {
       "c": "EU27",
-      "v": 0.589
-     },
-     {
-      "c": "UKR",
-      "v": 0.353
+      "v": 0.521
      },
      {
       "c": "CHN",
@@ -2903,11 +2903,11 @@
      },
      {
       "c": "KAZ",
-      "v": 0.079
+      "v": 0.071
      },
      {
       "c": "ZAF",
-      "v": 0.06
+      "v": 0.057
      },
      {
       "c": "MDA",
@@ -2915,11 +2915,11 @@
      },
      {
       "c": "SRB",
-      "v": 0.045
+      "v": 0.031
      },
      {
       "c": "CAN",
-      "v": 0.023
+      "v": 0.025
      },
      {
       "c": "BOL",
@@ -2958,8 +2958,8 @@
       "v": 0.001
      }
     ],
-    "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -2970,12 +2970,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -2984,8 +2984,8 @@
     "label": "Harvested area",
     "u": "Mha",
     "v": [
-     30.269,
-     33.093
+     30.312,
+     33.095
     ]
    },
    {
@@ -2994,7 +2994,7 @@
     "u": "t/ha",
     "v": [
      1.83,
-     1.91
+     1.88
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -3005,8 +3005,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     55.34,
-     63.164
+     55.452,
+     62.277
     ]
    },
    {
@@ -3015,7 +3015,7 @@
     "u": "Mt",
     "v": [
      2.55,
-     3.093
+     3.095
     ]
    },
    {
@@ -3023,8 +3023,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     54.857,
-     61.359
+     54.96,
+     60.105
     ]
    },
    {
@@ -3032,8 +3032,8 @@
     "label": "Crush",
     "u": "Mt",
     "v": [
-     49.991,
-     56.18
+     50.079,
+     54.78
     ],
     "sub": true
    },
@@ -3042,8 +3042,8 @@
     "label": "Feed and waste use",
     "u": "Mt",
     "v": [
-     2.856,
-     3.019
+     2.874,
+     3.165
     ],
     "sub": true
    },
@@ -3052,7 +3052,7 @@
     "label": "Food use",
     "u": "Mt",
     "v": [
-     2.01,
+     2.007,
      2.16
     ],
     "sub": true
@@ -3062,8 +3062,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     4.32,
-     3.891
+     4.391,
+     4.196
     ]
    },
    {
@@ -3071,8 +3071,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     3.093,
-     4.496
+     3.095,
+     4.855
     ]
    },
    {
@@ -3081,7 +3081,7 @@
     "u": "%",
     "v": [
      5.6,
-     7.3
+     8.1
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -3102,8 +3102,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     2.91,
-     4.273
+     2.912,
+     4.632
     ],
     "sub": true,
     "s": "atlas",
@@ -3129,7 +3129,7 @@
     "u": "%",
     "v": [
      5.5,
-     7.2
+     7.9
     ],
     "sub": true,
     "s": "atlas",
@@ -3374,33 +3374,33 @@
   "production": {
    "top1": {
     "c": "RUS",
-    "p": 0.323
+    "p": 0.3211
    },
-   "top3": 0.6827,
-   "hhi": 1909,
-   "eq": 5.2,
+   "top3": 0.686,
+   "hhi": 1903,
+   "eq": 5.3,
    "k": 30,
    "cov": 1.0
   },
   "exports": {
    "top1": {
-    "c": "ARG",
-    "p": 0.2313
+    "c": "EU27",
+    "p": 0.1549
    },
-   "top3": 0.5397,
-   "hhi": 1468,
-   "eq": 6.8,
+   "top3": 0.4409,
+   "hhi": 1274,
+   "eq": 7.9,
    "k": 19,
    "cov": 1.0
   },
   "imports": {
    "top1": {
     "c": "EU27",
-    "p": 0.3439
+    "p": 0.3436
    },
-   "top3": 0.6807,
-   "hhi": 2114,
-   "eq": 4.7,
+   "top3": 0.7069,
+   "hhi": 2279,
+   "eq": 4.4,
    "k": 34,
    "cov": 1.0
   },
@@ -3451,21 +3451,21 @@
   "sunflower-oil-production": {
    "top1": {
     "c": "RUS",
-    "p": 0.3182
+    "p": 0.3193
    },
-   "top3": 0.7083,
-   "hhi": 1973,
-   "eq": 5.1,
+   "top3": 0.697,
+   "hhi": 1932,
+   "eq": 5.2,
    "k": 33,
    "cov": 1.0
   },
   "sunflower-oil-consumption": {
    "top1": {
     "c": "EU27",
-    "p": 0.2521
+    "p": 0.2547
    },
-   "top3": 0.543,
-   "hhi": 1217,
+   "top3": 0.5428,
+   "hhi": 1219,
    "eq": 8.2,
    "k": 48,
    "cov": 1.0
@@ -3473,21 +3473,21 @@
   "sunflower-meal-production": {
    "top1": {
     "c": "RUS",
-    "p": 0.3005
+    "p": 0.3004
    },
-   "top3": 0.7049,
-   "hhi": 1894,
-   "eq": 5.3,
+   "top3": 0.694,
+   "hhi": 1863,
+   "eq": 5.4,
    "k": 30,
    "cov": 1.0
   },
   "sunflower-meal-consumption": {
    "top1": {
     "c": "EU27",
-    "p": 0.2812
+    "p": 0.2898
    },
-   "top3": 0.6291,
-   "hhi": 1601,
+   "top3": 0.6219,
+   "hhi": 1620,
    "eq": 6.2,
    "k": 34,
    "cov": 1.0
@@ -3495,11 +3495,11 @@
   "stocks": {
    "top1": {
     "c": "RUS",
-    "p": 0.3863
+    "p": 0.3578
    },
-   "top3": 0.7249,
-   "hhi": 2214,
-   "eq": 4.5,
+   "top3": 0.7153,
+   "hhi": 2089,
+   "eq": 4.8,
    "k": 21,
    "cov": 1.0
   }
@@ -3520,6 +3520,6 @@
   "The price series is the oil's, not the seed's or the meal's: the Pink Sheet gives sunflower oil only; there is no free series for the seed or the meal."
  ],
  "discrepancies": [
-  "World exports: USDA PSD 2025/26 4.3 Mt (sum of reporting countries, EU excl. intra-trade) vs BACI 2024 5.3 Mt (-19%); different year and basis (marketing year vs calendar year; BACI includes intra-EU trade, PSD does not); the tables show USDA PSD."
+  "World exports: USDA PSD 2025/26 4.4 Mt (sum of reporting countries, EU excl. intra-trade) vs BACI 2024 5.3 Mt (-18%); different year and basis (marketing year vs calendar year; BACI includes intra-EU trade, PSD does not); the tables show USDA PSD."
  ]
 }

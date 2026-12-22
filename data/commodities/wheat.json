@@ -2,25 +2,25 @@
  "id": "wheat",
  "summary": {
   "production": {
-   "v": 827.5,
+   "v": 829.16,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Wheat, wheat production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Wheat, wheat production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 824.74,
+   "v": 824.82,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Wheat, wheat domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries"
+   "n": "USDA PSD, Wheat, wheat domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries"
   },
   "exports": {
-   "v": 208.66,
+   "v": 208.46,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Wheat, wheat exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 209.2 Mt"
+   "n": "USDA PSD, Wheat, wheat exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 209.0 Mt"
   },
   "seaborne": {
    "v": 167.27,
@@ -34,7 +34,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 827.5,
+  "world": 829.16,
   "rows": [
    {
     "c": "CHN",
@@ -42,11 +42,11 @@
    },
    {
     "c": "EU27",
-    "v": 133.0
+    "v": 133.8
    },
    {
     "c": "IND",
-    "v": 121.0
+    "v": 122.06
    },
    {
     "c": "RUS",
@@ -58,7 +58,7 @@
    },
    {
     "c": "CAN",
-    "v": 36.5
+    "v": 37.336
    },
    {
     "c": "AUS",
@@ -73,12 +73,12 @@
     "v": 26.5
    },
    {
-    "c": "TUR",
-    "v": 23.5
+    "c": "ARG",
+    "v": 24.0
    },
    {
-    "c": "ARG",
-    "v": 23.0
+    "c": "TUR",
+    "v": 23.5
    },
    {
     "c": "IRN",
@@ -106,15 +106,15 @@
    },
    {
     "c": "ETH",
-    "v": 6.8
-   },
-   {
-    "c": "BRA",
-    "v": 5.8
+    "v": 5.9
    },
    {
     "c": "IRQ",
     "v": 5.8
+   },
+   {
+    "c": "BRA",
+    "v": 5.0
    },
    {
     "c": "AFG",
@@ -150,7 +150,7 @@
    },
    {
     "c": "ZAF",
-    "v": 1.79
+    "v": 1.7
    },
    {
     "c": "MDA",
@@ -173,10 +173,6 @@
     "v": 1.15
    },
    {
-    "c": "SAU",
-    "v": 1.1
-   },
-   {
     "c": "TKM",
     "v": 1.1
    },
@@ -193,8 +189,16 @@
     "v": 0.88
    },
    {
+    "c": "SAU",
+    "v": 0.85
+   },
+   {
     "c": "KGZ",
     "v": 0.7
+   },
+   {
+    "c": "MNG",
+    "v": 0.52
    },
    {
     "c": "CHE",
@@ -207,10 +211,6 @@
    {
     "c": "NOR",
     "v": 0.42
-   },
-   {
-    "c": "MNG",
-    "v": 0.36
    },
    {
     "c": "SDN",
@@ -245,10 +245,6 @@
     "v": 0.2
    },
    {
-    "c": "ZMB",
-    "v": 0.2
-   },
-   {
     "c": "ARM",
     "v": 0.17
    },
@@ -261,24 +257,24 @@
     "v": 0.14
    },
    {
-    "c": "NGA",
-    "v": 0.14
-   },
-   {
     "c": "KEN",
     "v": 0.13
+   },
+   {
+    "c": "NGA",
+    "v": 0.12
    },
    {
     "c": "YEM",
     "v": 0.11
    },
    {
-    "c": "JOR",
-    "v": 0.08
+    "c": "ZMB",
+    "v": 0.082
    },
    {
-    "c": "TZA",
-    "v": 0.075
+    "c": "JOR",
+    "v": 0.08
    },
    {
     "c": "MMR",
@@ -286,6 +282,10 @@
    },
    {
     "c": "PRK",
+    "v": 0.065
+   },
+   {
+    "c": "TZA",
     "v": 0.065
    },
    {
@@ -297,12 +297,12 @@
     "v": 0.04
    },
    {
-    "c": "KOR",
-    "v": 0.04
+    "c": "MLI",
+    "v": 0.03
    },
    {
-    "c": "MLI",
-    "v": 0.035
+    "c": "KOR",
+    "v": 0.029
    },
    {
     "c": "ERI",
@@ -333,11 +333,11 @@
     "v": 0.009
    },
    {
-    "c": "LSO",
-    "v": 0.007
+    "c": "COL",
+    "v": 0.004
    },
    {
-    "c": "COL",
+    "c": "LSO",
     "v": 0.004
    },
    {
@@ -353,15 +353,15 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Wheat, wheat production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Wheat, wheat production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 824.74,
+  "world": 824.82,
   "rows": [
    {
     "c": "CHN",
@@ -369,11 +369,11 @@
    },
    {
     "c": "EU27",
-    "v": 115.75
+    "v": 115.25
    },
    {
     "c": "IND",
-    "v": 111.4
+    "v": 111.46
    },
    {
     "c": "RUS",
@@ -381,7 +381,7 @@
    },
    {
     "c": "PAK",
-    "v": 30.3
+    "v": 30.5
    },
    {
     "c": "USA",
@@ -397,11 +397,11 @@
    },
    {
     "c": "IRN",
-    "v": 17.25
+    "v": 17.2
    },
    {
     "c": "GBR",
-    "v": 15.2
+    "v": 15.3
    },
    {
     "c": "IDN",
@@ -413,7 +413,7 @@
    },
    {
     "c": "BRA",
-    "v": 12.3
+    "v": 12.5
    },
    {
     "c": "MAR",
@@ -437,19 +437,19 @@
    },
    {
     "c": "CAN",
-    "v": 8.55
+    "v": 8.85
    },
    {
     "c": "KAZ",
     "v": 8.275
    },
    {
-    "c": "ETH",
-    "v": 8.2
-   },
-   {
     "c": "IRQ",
     "v": 8.0
+   },
+   {
+    "c": "ETH",
+    "v": 7.9
    },
    {
     "c": "BGD",
@@ -465,7 +465,7 @@
    },
    {
     "c": "PHL",
-    "v": 7.2
+    "v": 7.35
    },
    {
     "c": "JPN",
@@ -481,7 +481,7 @@
    },
    {
     "c": "SAU",
-    "v": 5.3
+    "v": 5.25
    },
    {
     "c": "YEM",
@@ -605,7 +605,7 @@
    },
    {
     "c": "KGZ",
-    "v": 1.1
+    "v": 1.12
    },
    {
     "c": "SEN",
@@ -689,15 +689,11 @@
    },
    {
     "c": "MNG",
-    "v": 0.55
+    "v": 0.57
    },
    {
     "c": "ZMB",
-    "v": 0.545
-   },
-   {
-    "c": "KWT",
-    "v": 0.525
+    "v": 0.53
    },
    {
     "c": "GIN",
@@ -712,12 +708,12 @@
     "v": 0.5
    },
    {
-    "c": "CUB",
-    "v": 0.475
+    "c": "ALB",
+    "v": 0.49
    },
    {
-    "c": "ALB",
-    "v": 0.47
+    "c": "CUB",
+    "v": 0.475
    },
    {
     "c": "HTI",
@@ -733,6 +729,10 @@
    },
    {
     "c": "BFA",
+    "v": 0.45
+   },
+   {
+    "c": "KWT",
     "v": 0.45
    },
    {
@@ -844,36 +844,36 @@
     "v": 0.11
    },
    {
-    "c": "LSO",
-    "v": 0.062
-   },
-   {
     "c": "GUY",
     "v": 0.06
    },
    {
     "c": "LBR",
     "v": 0.06
+   },
+   {
+    "c": "LSO",
+    "v": 0.059
    }
   ],
-  "n": "USDA PSD, Wheat, wheat domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-  "rel": "2026-11",
+  "n": "USDA PSD, Wheat, wheat domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 208.66,
+  "world": 208.46,
   "rows": [
    {
     "c": "RUS",
-    "v": 39.0,
+    "v": 38.0,
     "n": "Customs data record 34.5 Mt of wheat exports from Russia in 2024 (CEPII BACI), of which 11.6 Mt is an Atlas estimate (the tonnage computed by the atlas from the declared value where the declared tonnage was implausible: Egypt 11.1 Mt, Nigeria 0.55 Mt) and 22.9 Mt is as reported; USDA PSD gives 55.5 Mt for 2023/24 and 43 Mt for 2024/25. These flows may rest on importers' declarations alone, so that destinations which do not report are missing; this is not established here. The published customs figure is 38% below the first and 20% below the second. On the tonnage as reported alone (22.9 Mt) the gap is 59% below the first and 47% below the second. Importers that took wheat from Russia in 2019 to 2021 and have none recorded in 2024: Bangladesh (1.75 Mt a year on average), Iran (1.24 Mt a year on average), Sudan (1 Mt a year on average), Yemen (0.93 Mt a year on average), DR Congo (0.548 Mt a year on average); the flows and lanes to them are zero in 2024. The flows and lanes carry the customs figures (an Atlas estimate is marked as such); no further tonnage is added to bring them to the USDA figure."
    },
    {
     "c": "EU27",
-    "v": 31.0,
+    "v": 32.5,
     "n": "Customs data (CEPII BACI 2024), the 27 member states together: 63.1 Mt of exports, of which 28.7 Mt to other member states and 34.3 Mt to countries outside the EU; the USDA row counts trade outside the EU only"
    },
    {
@@ -890,11 +890,11 @@
    },
    {
     "c": "ARG",
-    "v": 16.5
+    "v": 17.5
    },
    {
     "c": "UKR",
-    "v": 11.5
+    "v": 10.5
    },
    {
     "c": "KAZ",
@@ -909,12 +909,8 @@
     "v": 2.5
    },
    {
-    "c": "IND",
-    "v": 2.0
-   },
-   {
     "c": "BRA",
-    "v": 1.9
+    "v": 1.7
    },
    {
     "c": "EGY",
@@ -923,6 +919,10 @@
    {
     "c": "SRB",
     "v": 1.6
+   },
+   {
+    "c": "IND",
+    "v": 1.5
    },
    {
     "c": "MDA",
@@ -1173,8 +1173,8 @@
     "v": 0.002
    }
   ],
-  "n": "USDA PSD, Wheat, wheat exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 209.2 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 63.1 Mt of exports, of which 28.7 Mt to other member states and 34.3 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Wheat, wheat exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 209.0 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 63.1 Mt of exports, of which 28.7 Mt to other member states and 34.3 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -1189,7 +1189,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 203.85,
+  "world": 204.21,
   "rows": [
    {
     "c": "IDN",
@@ -1197,7 +1197,7 @@
    },
    {
     "c": "EGY",
-    "v": 11.5
+    "v": 11.0
    },
    {
     "c": "DZA",
@@ -1205,11 +1205,11 @@
    },
    {
     "c": "BRA",
-    "v": 7.5
+    "v": 8.0
    },
    {
     "c": "PHL",
-    "v": 7.1
+    "v": 7.3
    },
    {
     "c": "BGD",
@@ -1234,7 +1234,7 @@
    },
    {
     "c": "NGA",
-    "v": 5.6
+    "v": 5.7
    },
    {
     "c": "JPN",
@@ -1257,12 +1257,12 @@
     "v": 4.1
    },
    {
-    "c": "UZB",
-    "v": 4.0
+    "c": "USA",
+    "v": 4.082
    },
    {
-    "c": "USA",
-    "v": 3.946
+    "c": "UZB",
+    "v": 4.0
    },
    {
     "c": "GBR",
@@ -1278,7 +1278,7 @@
    },
    {
     "c": "TUR",
-    "v": 3.5
+    "v": 3.0
    },
    {
     "c": "SDN",
@@ -1297,11 +1297,11 @@
     "v": 2.3
    },
    {
-    "c": "PER",
-    "v": 2.15
+    "c": "ZAF",
+    "v": 2.2
    },
    {
-    "c": "ZAF",
+    "c": "PER",
     "v": 2.15
    },
    {
@@ -1333,6 +1333,10 @@
     "v": 1.7
    },
    {
+    "c": "ETH",
+    "v": 1.6
+   },
+   {
     "c": "TZA",
     "v": 1.6
    },
@@ -1353,10 +1357,6 @@
     "v": 1.4
    },
    {
-    "c": "ETH",
-    "v": 1.4
-   },
-   {
     "c": "TWN",
     "v": 1.39
    },
@@ -1366,6 +1366,10 @@
    },
    {
     "c": "AGO",
+    "v": 1.35
+   },
+   {
+    "c": "PAK",
     "v": 1.35
    },
    {
@@ -1387,10 +1391,6 @@
    {
     "c": "GHA",
     "v": 1.05
-   },
-   {
-    "c": "PAK",
-    "v": 1.0
    },
    {
     "c": "SEN",
@@ -1453,10 +1453,6 @@
     "v": 0.55
    },
    {
-    "c": "KWT",
-    "v": 0.525
-   },
-   {
     "c": "GEO",
     "v": 0.5
    },
@@ -1473,6 +1469,10 @@
     "v": 0.45
    },
    {
+    "c": "KWT",
+    "v": 0.45
+   },
+   {
     "c": "MDG",
     "v": 0.45
    },
@@ -1483,6 +1483,10 @@
    {
     "c": "ZWE",
     "v": 0.45
+   },
+   {
+    "c": "MLI",
+    "v": 0.425
    },
    {
     "c": "ARM",
@@ -1506,10 +1510,6 @@
    },
    {
     "c": "SLV",
-    "v": 0.4
-   },
-   {
-    "c": "MLI",
     "v": 0.4
    },
    {
@@ -1601,10 +1601,6 @@
     "v": 0.2
    },
    {
-    "c": "MNG",
-    "v": 0.2
-   },
-   {
     "c": "NAM",
     "v": 0.2
    },
@@ -1657,6 +1653,10 @@
     "v": 0.075
    },
    {
+    "c": "MNG",
+    "v": 0.075
+   },
+   {
     "c": "GUY",
     "v": 0.06
    },
@@ -1685,8 +1685,8 @@
     "v": 0.007
    }
   ],
-  "n": "USDA PSD, Wheat, wheat imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 204.0 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 41 Mt of imports, of which 28.7 Mt from other member states and 12.3 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Wheat, wheat imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 204.3 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 41 Mt of imports, of which 28.7 Mt from other member states and 12.3 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -3214,7 +3214,7 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 280.82,
+    "world": 282.94,
     "rows": [
      {
       "c": "CHN",
@@ -3222,27 +3222,27 @@
      },
      {
       "c": "IND",
-      "v": 29.5
-     },
-     {
-      "c": "USA",
-      "v": 20.217
+      "v": 31.0
      },
      {
       "c": "RUS",
-      "v": 20.088
+      "v": 21.088
+     },
+     {
+      "c": "USA",
+      "v": 20.353
      },
      {
       "c": "EU27",
-      "v": 11.72
+      "v": 12.031
      },
      {
       "c": "UKR",
-      "v": 7.3
+      "v": 8.3
      },
      {
-      "c": "TUR",
-      "v": 5.273
+      "c": "CAN",
+      "v": 5.285
      },
      {
       "c": "DZA",
@@ -3253,48 +3253,48 @@
       "v": 5.153
      },
      {
-      "c": "CAN",
-      "v": 4.749
+      "c": "TUR",
+      "v": 4.773
      },
      {
       "c": "EGY",
-      "v": 4.255
+      "v": 3.755
      },
      {
       "c": "SAU",
-      "v": 3.889
+      "v": 3.539
      },
      {
       "c": "IRN",
-      "v": 3.561
+      "v": 3.461
      },
      {
       "c": "ARG",
       "v": 2.867
      },
      {
-      "c": "KAZ",
-      "v": 2.529
-     },
-     {
       "c": "PAK",
-      "v": 2.493
+      "v": 2.543
      },
      {
       "c": "GBR",
-      "v": 2.483
+      "v": 2.383
+     },
+     {
+      "c": "KAZ",
+      "v": 2.284
      },
      {
       "c": "IRQ",
       "v": 1.839
      },
      {
-      "c": "BRA",
-      "v": 1.821
-     },
-     {
       "c": "MAR",
       "v": 1.683
+     },
+     {
+      "c": "BRA",
+      "v": 1.526
      },
      {
       "c": "BGD",
@@ -3302,7 +3302,7 @@
      },
      {
       "c": "KOR",
-      "v": 1.428
+      "v": 1.417
      },
      {
       "c": "UZB",
@@ -3310,7 +3310,7 @@
      },
      {
       "c": "IDN",
-      "v": 1.22
+      "v": 1.208
      },
      {
       "c": "JPN",
@@ -3321,16 +3321,12 @@
       "v": 1.064
      },
      {
-      "c": "ETH",
-      "v": 1.033
+      "c": "PHL",
+      "v": 1.03
      },
      {
       "c": "SYR",
       "v": 1.029
-     },
-     {
-      "c": "PHL",
-      "v": 0.98
      },
      {
       "c": "JOR",
@@ -3345,12 +3341,16 @@
       "v": 0.736
      },
      {
+      "c": "ETH",
+      "v": 0.633
+     },
+     {
       "c": "ISR",
       "v": 0.598
      },
      {
       "c": "ZAF",
-      "v": 0.583
+      "v": 0.543
      },
      {
       "c": "BLR",
@@ -3367,6 +3367,10 @@
      {
       "c": "THA",
       "v": 0.462
+     },
+     {
+      "c": "NGA",
+      "v": 0.401
      },
      {
       "c": "MEX",
@@ -3387,10 +3391,6 @@
      {
       "c": "TJK",
       "v": 0.335
-     },
-     {
-      "c": "NGA",
-      "v": 0.321
      },
      {
       "c": "AZE",
@@ -3422,7 +3422,7 @@
      },
      {
       "c": "MYS",
-      "v": 0.241
+      "v": 0.242
      },
      {
       "c": "NZL",
@@ -3434,7 +3434,7 @@
      },
      {
       "c": "KGZ",
-      "v": 0.229
+      "v": 0.23
      },
      {
       "c": "KEN",
@@ -3442,7 +3442,7 @@
      },
      {
       "c": "URY",
-      "v": 0.216
+      "v": 0.213
      },
      {
       "c": "GTM",
@@ -3455,6 +3455,10 @@
      {
       "c": "SEN",
       "v": 0.166
+     },
+     {
+      "c": "AGO",
+      "v": 0.159
      },
      {
       "c": "BOL",
@@ -3477,16 +3481,8 @@
       "v": 0.136
      },
      {
-      "c": "ZMB",
-      "v": 0.136
-     },
-     {
       "c": "ARM",
       "v": 0.133
-     },
-     {
-      "c": "TZA",
-      "v": 0.128
      },
      {
       "c": "LKA",
@@ -3499,6 +3495,10 @@
      {
       "c": "CHE",
       "v": 0.122
+     },
+     {
+      "c": "TZA",
+      "v": 0.118
      },
      {
       "c": "MDA",
@@ -3521,6 +3521,10 @@
       "v": 0.083
      },
      {
+      "c": "ZMB",
+      "v": 0.079
+     },
+     {
       "c": "GEO",
       "v": 0.075
      },
@@ -3533,20 +3537,16 @@
       "v": 0.073
      },
      {
-      "c": "AGO",
-      "v": 0.064
-     },
-     {
       "c": "UGA",
       "v": 0.063
      },
      {
-      "c": "ALB",
-      "v": 0.06
-     },
-     {
       "c": "RWA",
       "v": 0.055
+     },
+     {
+      "c": "ALB",
+      "v": 0.054
      },
      {
       "c": "CRI",
@@ -3558,10 +3558,6 @@
      },
      {
       "c": "LBN",
-      "v": 0.048
-     },
-     {
-      "c": "MLI",
       "v": 0.048
      },
      {
@@ -3583,6 +3579,10 @@
      {
       "c": "MKD",
       "v": 0.046
+     },
+     {
+      "c": "MLI",
+      "v": 0.042
      },
      {
       "c": "SGP",
@@ -3641,8 +3641,8 @@
       "v": 0.005
      }
     ],
-    "n": "USDA PSD, Wheat, wheat ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Wheat, wheat ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -3653,12 +3653,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -3667,8 +3667,8 @@
     "label": "Harvested area",
     "u": "Mha",
     "v": [
-     220.16,
-     215.14
+     220.2,
+     214.65
     ]
    },
    {
@@ -3677,7 +3677,7 @@
     "u": "t/ha",
     "v": [
      3.83,
-     3.85
+     3.86
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -3688,8 +3688,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     844.03,
-     827.5
+     843.8,
+     829.16
     ]
    },
    {
@@ -3697,8 +3697,8 @@
     "label": "Beginning stocks",
     "u": "Mt",
     "v": [
-     260.42,
-     282.86
+     260.89,
+     282.85
     ]
    },
    {
@@ -3706,8 +3706,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     817.93,
-     824.74
+     817.78,
+     824.82
     ]
    },
    {
@@ -3715,7 +3715,7 @@
     "label": "Feed use",
     "u": "Mt",
     "v": [
-     169.16,
+     169.21,
      168.41
     ],
     "sub": true
@@ -3725,8 +3725,8 @@
     "label": "Food, seed and industrial use",
     "u": "Mt",
     "v": [
-     648.77,
-     656.33
+     648.57,
+     656.41
     ],
     "sub": true
    },
@@ -3735,8 +3735,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     226.03,
-     208.66
+     226.36,
+     208.46
     ]
    },
    {
@@ -3744,8 +3744,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     282.86,
-     280.82
+     282.85,
+     282.94
     ]
    },
    {
@@ -3754,7 +3754,7 @@
     "u": "%",
     "v": [
      34.6,
-     34.0
+     34.3
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -3776,7 +3776,7 @@
     "u": "Mt",
     "v": [
      160.65,
-     161.61
+     163.74
     ],
     "sub": true,
     "s": "atlas",
@@ -3802,7 +3802,7 @@
     "u": "%",
     "v": [
      24.1,
-     23.9
+     24.2
     ],
     "sub": true,
     "s": "atlas",
@@ -4067,10 +4067,10 @@
   "production": {
    "top1": {
     "c": "CHN",
-    "p": 0.1704
+    "p": 0.1701
    },
-   "top3": 0.4773,
-   "hhi": 990,
+   "top3": 0.4786,
+   "hhi": 994,
    "eq": 10.1,
    "k": 79,
    "cov": 1.0
@@ -4078,10 +4078,10 @@
   "exports": {
    "top1": {
     "c": "RUS",
-    "p": 0.1869
+    "p": 0.1823
    },
-   "top3": 0.4816,
-   "hhi": 1145,
+   "top3": 0.4845,
+   "hhi": 1154,
    "eq": 8.7,
    "k": 76,
    "cov": 1.0
@@ -4089,11 +4089,11 @@
   "imports": {
    "top1": {
     "c": "IDN",
-    "p": 0.0613
+    "p": 0.0612
    },
-   "top3": 0.1584,
-   "hhi": 237,
-   "eq": 42.3,
+   "top3": 0.1557,
+   "hhi": 236,
+   "eq": 42.4,
    "k": 123,
    "cov": 1.0
   },
@@ -4122,11 +4122,11 @@
   "stocks": {
    "top1": {
     "c": "CHN",
-    "p": 0.4245
+    "p": 0.4213
    },
-   "top3": 0.6015,
-   "hhi": 2065,
-   "eq": 4.8,
+   "top3": 0.6054,
+   "hhi": 2053,
+   "eq": 4.9,
    "k": 106,
    "cov": 1.0
   }

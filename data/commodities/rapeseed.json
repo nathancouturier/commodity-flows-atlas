@@ -2,25 +2,25 @@
  "id": "rapeseed",
  "summary": {
   "production": {
-   "v": 100.25,
+   "v": 98.994,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oilseed, Rapeseed, rapeseed production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Oilseed, Rapeseed, rapeseed production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
-   "v": 98.995,
+   "v": 98.56,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oilseed, Rapeseed, rapeseed domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries"
+   "n": "USDA PSD, Oilseed, Rapeseed, rapeseed domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries"
   },
   "exports": {
-   "v": 20.563,
+   "v": 20.413,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Oilseed, Rapeseed, rapeseed exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
+   "n": "USDA PSD, Oilseed, Rapeseed, rapeseed exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
   },
   "seaborne": {
    "v": 20.05,
@@ -34,11 +34,11 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 100.25,
+  "world": 98.994,
   "rows": [
    {
     "c": "CAN",
-    "v": 22.5
+    "v": 21.3
    },
    {
     "c": "EU27",
@@ -90,11 +90,11 @@
    },
    {
     "c": "PAK",
-    "v": 0.552
+    "v": 0.51
    },
    {
     "c": "ZAF",
-    "v": 0.38
+    "v": 0.37
    },
    {
     "c": "IRN",
@@ -153,15 +153,15 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "consumption": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 98.995,
+  "world": 98.56,
   "rows": [
    {
     "c": "EU27",
@@ -173,11 +173,11 @@
    },
    {
     "c": "CAN",
-    "v": 14.5
+    "v": 14.2
    },
    {
     "c": "IND",
-    "v": 12.425
+    "v": 12.35
    },
    {
     "c": "RUS",
@@ -185,7 +185,7 @@
    },
    {
     "c": "USA",
-    "v": 2.293
+    "v": 2.243
    },
    {
     "c": "JPN",
@@ -233,7 +233,7 @@
    },
    {
     "c": "ZAF",
-    "v": 0.265
+    "v": 0.255
    },
    {
     "c": "CHL",
@@ -284,23 +284,23 @@
     "v": 0.002
    }
   ],
-  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed domestic consumption/use, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+  "rel": "2026-12",
   "yk": "forecast"
  },
  "exports": {
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 20.563,
+  "world": 20.413,
   "rows": [
    {
     "c": "CAN",
-    "v": 7.85
+    "v": 7.5
    },
    {
     "c": "AUS",
-    "v": 6.5
+    "v": 6.65
    },
    {
     "c": "UKR",
@@ -317,12 +317,12 @@
     "n": "Customs data (CEPII BACI 2024), the 27 member states together: 6.03 Mt of exports, of which 5.61 Mt to other member states and 0.423 Mt to countries outside the EU; the USDA row counts trade outside the EU only"
    },
    {
-    "c": "URY",
-    "v": 0.47
+    "c": "USA",
+    "v": 0.495
    },
    {
-    "c": "USA",
-    "v": 0.445
+    "c": "URY",
+    "v": 0.47
    },
    {
     "c": "KAZ",
@@ -353,8 +353,8 @@
     "v": 0.005
    }
   ],
-  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 6.03 Mt of exports, of which 5.61 Mt to other member states and 0.423 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 6.03 Mt of exports, of which 5.61 Mt to other member states and 0.423 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -369,7 +369,7 @@
   "y": "2026/27",
   "s": "usda-psd",
   "u": "Mt",
-  "world": 20.196,
+  "world": 19.996,
   "rows": [
    {
     "c": "EU27",
@@ -378,7 +378,7 @@
    },
    {
     "c": "CHN",
-    "v": 5.0
+    "v": 4.8
    },
    {
     "c": "JPN",
@@ -461,8 +461,8 @@
     "v": 0.002
    }
   ],
-  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 12.4 Mt of imports, of which 5.61 Mt from other member states and 6.75 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
-  "rel": "2026-11",
+  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 12.4 Mt of imports, of which 5.61 Mt from other member states and 6.75 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "rel": "2026-12",
   "yk": "forecast",
   "eu": {
    "y": 2024,
@@ -1879,7 +1879,7 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 38.248,
+    "world": 38.21,
     "rows": [
      {
       "c": "EU27",
@@ -1895,7 +1895,7 @@
      },
      {
       "c": "IND",
-      "v": 4.261
+      "v": 4.223
      },
      {
       "c": "RUS",
@@ -1990,8 +1990,8 @@
       "v": 0.001
      }
     ],
-    "n": "USDA PSD, Oil, Rapeseed, rapeseed oil production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-    "rel": "2026-11",
+    "n": "USDA PSD, Oil, Rapeseed, rapeseed oil production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   },
@@ -2002,7 +2002,7 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 37.732,
+    "world": 37.662,
     "rows": [
      {
       "c": "EU27",
@@ -2018,7 +2018,7 @@
      },
      {
       "c": "IND",
-      "v": 4.28
+      "v": 4.21
      },
      {
       "c": "CAN",
@@ -2145,8 +2145,8 @@
       "v": 0.002
      }
     ],
-    "n": "USDA PSD, Oil, Rapeseed, rapeseed oil domestic consumption, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Oil, Rapeseed, rapeseed oil domestic consumption, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   },
@@ -2157,7 +2157,7 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 54.687,
+    "world": 54.628,
     "rows": [
      {
       "c": "EU27",
@@ -2173,7 +2173,7 @@
      },
      {
       "c": "IND",
-      "v": 6.664
+      "v": 6.605
      },
      {
       "c": "RUS",
@@ -2276,8 +2276,8 @@
       "v": 0.001
      }
     ],
-    "n": "USDA PSD, Meal, Rapeseed, rapeseed meal production, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
-    "rel": "2026-11",
+    "n": "USDA PSD, Meal, Rapeseed, rapeseed meal production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   },
@@ -2288,15 +2288,15 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 54.28,
+    "world": 54.36,
     "rows": [
+     {
+      "c": "CHN",
+      "v": 14.802
+     },
      {
       "c": "EU27",
       "v": 14.7
-     },
-     {
-      "c": "CHN",
-      "v": 14.502
      },
      {
       "c": "USA",
@@ -2304,7 +2304,7 @@
      },
      {
       "c": "IND",
-      "v": 5.32
+      "v": 5.2
      },
      {
       "c": "RUS",
@@ -2312,7 +2312,7 @@
      },
      {
       "c": "CAN",
-      "v": 1.575
+      "v": 1.475
      },
      {
       "c": "GBR",
@@ -2423,8 +2423,8 @@
       "v": 0.001
      }
     ],
-    "n": "USDA PSD, Meal, Rapeseed, rapeseed meal domestic consumption, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Meal, Rapeseed, rapeseed meal domestic consumption, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   },
@@ -2435,27 +2435,27 @@
     "y": "2026/27",
     "s": "usda-psd",
     "u": "Mt",
-    "world": 11.842,
+    "world": 10.985,
     "rows": [
      {
       "c": "CHN",
-      "v": 3.958
+      "v": 3.758
      },
      {
       "c": "EU27",
-      "v": 2.222
+      "v": 2.319
      },
      {
       "c": "CAN",
-      "v": 2.189
-     },
-     {
-      "c": "AUS",
-      "v": 0.779
+      "v": 1.639
      },
      {
       "c": "IND",
-      "v": 0.539
+      "v": 0.659
+     },
+     {
+      "c": "AUS",
+      "v": 0.497
      },
      {
       "c": "RUS",
@@ -2478,16 +2478,16 @@
       "v": 0.161
      },
      {
-      "c": "PAK",
-      "v": 0.158
-     },
-     {
       "c": "BLR",
       "v": 0.156
      },
      {
       "c": "BGD",
       "v": 0.147
+     },
+     {
+      "c": "PAK",
+      "v": 0.116
      },
      {
       "c": "GBR",
@@ -2526,8 +2526,8 @@
       "v": 0.003
      }
     ],
-    "n": "USDA PSD, Oilseed, Rapeseed, rapeseed ending stocks, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries",
-    "rel": "2026-11",
+    "n": "USDA PSD, Oilseed, Rapeseed, rapeseed ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries",
+    "rel": "2026-12",
     "yk": "forecast"
    }
   }
@@ -2538,12 +2538,12 @@
    {
     "y": "2025/26",
     "yk": "estimate",
-    "rel": "2026-11"
+    "rel": "2026-12"
    },
    {
     "y": "2026/27",
     "yk": "forecast",
-    "rel": "2026-11"
+    "rel": "2026-12"
    }
   ],
   "rows": [
@@ -2552,8 +2552,8 @@
     "label": "Harvested area",
     "u": "Mha",
     "v": [
-     44.07,
-     46.817
+     44.072,
+     46.687
     ]
    },
    {
@@ -2562,7 +2562,7 @@
     "u": "t/ha",
     "v": [
      2.18,
-     2.14
+     2.12
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -2573,8 +2573,8 @@
     "label": "Production",
     "u": "Mt",
     "v": [
-     96.035,
-     100.25
+     95.975,
+     98.994
     ]
    },
    {
@@ -2582,8 +2582,8 @@
     "label": "Beginning stocks",
     "u": "Mt",
     "v": [
-     9.937,
-     10.958
+     9.967,
+     10.968
     ]
    },
    {
@@ -2591,8 +2591,8 @@
     "label": "Domestic use",
     "u": "Mt",
     "v": [
-     94.107,
-     98.995
+     94.057,
+     98.56
     ]
    },
    {
@@ -2600,8 +2600,8 @@
     "label": "Crush",
     "u": "Mt",
     "v": [
-     90.134,
-     94.24
+     90.034,
+     94.14
     ],
     "sub": true
    },
@@ -2610,8 +2610,8 @@
     "label": "Feed and waste use",
     "u": "Mt",
     "v": [
-     3.298,
-     4.08
+     3.348,
+     3.745
     ],
     "sub": true
    },
@@ -2630,8 +2630,8 @@
     "label": "Exports",
     "u": "Mt",
     "v": [
-     19.349,
-     20.563
+     19.481,
+     20.413
     ]
    },
    {
@@ -2639,8 +2639,8 @@
     "label": "Ending stocks",
     "u": "Mt",
     "v": [
-     10.958,
-     11.842
+     10.968,
+     10.985
     ]
    },
    {
@@ -2648,8 +2648,8 @@
     "label": "Stocks-to-use",
     "u": "%",
     "v": [
-     11.6,
-     12.0
+     11.7,
+     11.1
     ],
     "s": "atlas",
     "y": "2025/26 and 2026/27",
@@ -2661,7 +2661,7 @@
     "u": "Mt",
     "v": [
      3.583,
-     3.958
+     3.758
     ],
     "sub": true
    },
@@ -2670,8 +2670,8 @@
     "label": "Ending stocks, world excluding China",
     "u": "Mt",
     "v": [
-     7.375,
-     7.884
+     7.385,
+     7.227
     ],
     "sub": true,
     "s": "atlas",
@@ -2684,7 +2684,7 @@
     "u": "%",
     "v": [
      17.7,
-     19.0
+     18.0
     ],
     "sub": true,
     "s": "atlas",
@@ -2697,7 +2697,7 @@
     "u": "%",
     "v": [
      10.0,
-     10.1
+     9.3
     ],
     "sub": true,
     "s": "atlas",
@@ -2958,10 +2958,10 @@
   "production": {
    "top1": {
     "c": "CAN",
-    "p": 0.2244
+    "p": 0.2152
    },
-   "top3": 0.583,
-   "hhi": 1456,
+   "top3": 0.5783,
+   "hhi": 1439,
    "eq": 6.9,
    "k": 29,
    "cov": 1.0
@@ -2969,21 +2969,21 @@
   "exports": {
    "top1": {
     "c": "CAN",
-    "p": 0.3818
+    "p": 0.3674
    },
-   "top3": 0.8243,
-   "hhi": 2686,
-   "eq": 3.7,
+   "top3": 0.8206,
+   "hhi": 2645,
+   "eq": 3.8,
    "k": 14,
    "cov": 1.0
   },
   "imports": {
    "top1": {
     "c": "EU27",
-    "p": 0.3491
+    "p": 0.3526
    },
-   "top3": 0.7031,
-   "hhi": 2082,
+   "top3": 0.7001,
+   "hhi": 2075,
    "eq": 4.8,
    "k": 22,
    "cov": 1.0
@@ -3035,10 +3035,10 @@
   "rapeseed-oil-production": {
    "top1": {
     "c": "EU27",
-    "p": 0.2833
+    "p": 0.2836
    },
-   "top3": 0.6407,
-   "hhi": 1637,
+   "top3": 0.6413,
+   "hhi": 1638,
    "eq": 6.1,
    "k": 27,
    "cov": 1.0
@@ -3046,10 +3046,10 @@
   "rapeseed-oil-consumption": {
    "top1": {
     "c": "EU27",
-    "p": 0.2849
+    "p": 0.2854
    },
-   "top3": 0.6715,
-   "hhi": 1837,
+   "top3": 0.6727,
+   "hhi": 1840,
    "eq": 5.4,
    "k": 35,
    "cov": 1.0
@@ -3057,32 +3057,32 @@
   "rapeseed-meal-production": {
    "top1": {
     "c": "EU27",
-    "p": 0.2689
+    "p": 0.2692
    },
-   "top3": 0.6302,
-   "hhi": 1610,
+   "top3": 0.6308,
+   "hhi": 1611,
    "eq": 6.2,
    "k": 29,
    "cov": 1.0
   },
   "rapeseed-meal-consumption": {
    "top1": {
-    "c": "EU27",
-    "p": 0.2708
+    "c": "CHN",
+    "p": 0.2723
    },
-   "top3": 0.6458,
-   "hhi": 1709,
-   "eq": 5.9,
+   "top3": 0.6503,
+   "hhi": 1728,
+   "eq": 5.8,
    "k": 33,
    "cov": 1.0
   },
   "stocks": {
    "top1": {
     "c": "CHN",
-    "p": 0.3342
+    "p": 0.3421
    },
-   "top3": 0.7067,
-   "hhi": 1913,
+   "top3": 0.7024,
+   "hhi": 1939,
    "eq": 5.2,
    "k": 22,
    "cov": 1.0
@@ -3105,6 +3105,6 @@
   "Customs data record 0.221 Mt of rapeseed exports from Russia in 2024 (CEPII BACI); USDA PSD gives 0.8 Mt for 2023/24 and 0.85 Mt for 2024/25. These flows may rest on importers' declarations alone, so that destinations which do not report are missing; this is not established here. The published customs figure is 72% below the first and 74% below the second. The flows and lanes carry the customs figures (an Atlas estimate is marked as such); no further tonnage is added to bring them to the USDA figure."
  ],
  "discrepancies": [
-  "World exports: USDA PSD 2025/26 19.3 Mt (sum of reporting countries, EU excl. intra-trade) vs BACI 2024 25.0 Mt (-23%); different year and basis (marketing year vs calendar year; BACI includes intra-EU trade, PSD does not); the tables show USDA PSD."
+  "World exports: USDA PSD 2025/26 19.5 Mt (sum of reporting countries, EU excl. intra-trade) vs BACI 2024 25.0 Mt (-22%); different year and basis (marketing year vs calendar year; BACI includes intra-EU trade, PSD does not); the tables show USDA PSD."
  ]
 }
