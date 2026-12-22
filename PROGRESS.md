@@ -476,8 +476,8 @@ of 71 groups).
 
 ## Seventeenth release (4 December 2026): what changed
 
-A release of the look alone. On 4 December 2026 the owner chose the first of three visual styles that had been put to
-him as images, "Nautical": a pale sea, a cream land, navy ink, titles and figures in a serif. The site now has that one
+A release of the look alone. On 4 December 2026 the owner chose the first of three visual styles that had been proposed
+as images, "Nautical": a pale sea, a cream land, navy ink, titles and figures in a serif. The site now has that one
 style, a light one; the dark style is gone and there is no switch between the two. The release closes and opens no point
 of the audit, adds no block, and changes no figure, no text of a page, no layout and no behaviour.
 
@@ -547,12 +547,12 @@ before the publication.
   the sizes the manifest declares and weigh what their caps allow, and the icon script is named by no check. Each rule
   carries a case it must refuse and one it must accept. The tests of the palette, of the colour screens and of the names
   were re-based on the new values. The web suite has 1,313 tests, where it had 1,287 at the sixteenth release.
-- **What differs from the image the owner chose.** He was sent captures of the built site and this list before the
+- **What differs from the image the owner chose.** The owner was sent captures of the built site and this list before the
   publication. The colours of the flows are a little darker (above). The moving dots are dark beads, not white and
   yellow sparks, which were an effect of the dark style's blending. There are no white numbered discs: they were the
   clusters of the site of 22 November, which the site no longer draws. The lines are opaque with a white edge. And the
   map is denser than the image, which was drawn from fewer lines: every layer and every asset is on at the first view,
-  by his earlier decision ("Known limits").
+  by the owner's earlier decision ("Known limits").
 - **What a visitor sees.** The same site, block for block and figure for figure, in light colours: a pale blue sea and a
   cream land, navy text, serif titles and figures, opaque cream panels. On the map the lines have a white edge and carry
   dark beads, the selected line a navy edge, the icons are navy discs. The About window credits Source Serif 4. The
@@ -1186,7 +1186,7 @@ minor points".
   a comment and a message of that test reworded. The fourth was a statement of the builder's report
   on how many lane pages carry the sentence for crude oil; the pages were right and the report wrong: the sentence is on all 11
   crude oil lane pages that show the United States' figures.
-- **What the orchestrator corrected himself, and why.** The documents' second-reading points were corrected one by one, each
+- **What the orchestrator corrected by hand, and why.** The documents' second-reading points were corrected one by one, each
   with a new test seen to fail on the earlier text (eight of nine; the ninth, the line under the commodity table, went to
   the pages). The limits of the checks were raised, because the tests of the monthly customs layer rebuild their files many
   times: with the variables a GitHub machine sets, the Python unit suite of the fourteenth release took 4 minutes 1 second
@@ -1350,7 +1350,7 @@ needed.
   files); the site shows neither, the log has carried that text since the first release, and no secret was found in such a
   text; and an older wording, one second off, for the kind of the other monthly series ("late from 00:00 UTC of the 15th"
   where the code is strictly after that instant), left for the wording of the next release.
-- **What the orchestrator corrected himself.** The whole unit suite on the merged candidate, before either package was
+- **What the orchestrator corrected by hand.** The whole unit suite on the merged candidate, before either package was
   merged (3,704 tests), failed one test: the test that the label "Atlas estimate" is written once in the page code counted
   the comments of the file too, and the page package had added two comments that name the label (neither its builder nor
   its checker had run that test file). The test now counts the label in the code with its comments removed and still fails
@@ -1833,7 +1833,7 @@ The assembled release was then read by five independent reviewers, each on a par
 the explorer computes and its interface; the ten new series against their sources and the words for what a price is;
 the scheduled jobs; the join. None found a value of a published series that differs from its source. Every value of
 the ten new series matched its publisher's file, and every factor, converted price, exchange rate and decimal count
-that the first reviewer recomputed with code of his own agreed with its source or its data file, and every average,
+that the first reviewer recomputed with code of their own agreed with its source or its data file, and every average,
 seasonal index, volatility figure and window statistic that the second recomputed agreed with its stated method; one
 figure that the atlas computes had no meaning, the seasonal index that the fold drew for the two deviation series (the
 first point of the second bullet below). They found twelve important points, twenty-four minor ones and one older one.
@@ -1958,7 +1958,7 @@ finding. Thirty-two of the thirty-seven points were closed at their cause. Four 
 reviewers accepted: the existing indices and deviation series carry no word for their kind, the status line under an
 open IMF series gives the dates of the Pink Sheet and of the EIA only (both under "Known limits"), the rights of the
 London Metal Exchange and of Nuexco over the values that the IMF republishes are a question for the owner (question
-48), and the date of the question put to him about the IMF is right. The thirty-seventh, the sentences that tell the
+48), and the date of the question put to the owner about the IMF is right. The thirty-seventh, the sentences that tell the
 visitor what to do, was closed in part: the title of a row of the price board still said "Open <series> on the chart",
 and the test written to hold the rule could not see it, because it read the files by regular expression and lost its
 place after a template string. The title now says "Opens <series> on the chart"; the test reads the four files with
@@ -1983,7 +1983,7 @@ commodity files, the table of units and the index with the state before the corr
 weekly job in four states of its sources and in six faults (a cut in the freight sources, a cut in the ECB's download,
 a kill between the two writes of the rates, an answer that is not a zip, a month not finished, four EIA files refused)
 and ran the data guard on ten cases, six damaged files and four controls. The second recomputed the seasonal indices
-of every monthly and daily series over four windows with code of his own, tried Escape in thirteen cases at two sizes
+of every monthly and daily series over four windows with code of their own, tried Escape in thirteen cases at two sizes
 and five keyboard cases outside the explorer against the thirteenth release, and swept the axis labels of every series
 (242 labels wrong with a plain formatter, none with the atlas's).
 
@@ -2379,7 +2379,7 @@ what is published.
   data of that morning (four requests each time, all answered, none refused). They carry the credit and the
   reservation of the first eight: "EIA (source: Refinitiv)", no download, "terms to be confirmed". The owner decided
   on 25 November 2026 to keep the first eight series, saying where they come from; the four read since carry the same
-  credit and reservation by a choice made without him (see "Choices made without the owner").
+  credit and reservation by a choice made without the owner (see "Choices made without the owner").
 - **What a series row says.** Every new series has its source, unit, frequency and span on its source line and a basis
   that quotes its publisher's own definition. The page marks a monthly series that its source has not closed "late"
   from the 15th of the second month after its last value: the four IMF series, which end in October 2026, read "IMF ·
@@ -3649,7 +3649,7 @@ release (see "Known limits").
 
 - From 761 to 1,024 px wide and at least 501 px tall, the controls are a column of 276 px at the left and a page
   is a column of 350 to 372 px at the right, one at a time: opening a page folds the controls into their
-  Controls button, closing it gives them back unless the visitor had folded them himself, and the fold is decided
+  Controls button, closing it gives them back unless the visitor had folded them by hand, and the fold is decided
   again when the screen changes layout (a rotation, a resize). The legend lies along
   the bottom; the price drawer and the History bar sit right of the controls column. The phone layout (up to
   760 px wide, and any screen up to 1,024 px wide that is 500 px tall or less) and the desktop layout (1,025 px
@@ -3724,7 +3724,7 @@ release (see "Known limits").
   named documents only (no search, no crawl), one request at a time, a pause of at least 3 seconds counted from
   the end of the previous answer, the robots file honoured (only a 404 or a 410 means that there is none), no
   redirect followed, a stop for good at the first refusal, a budget of requests, and a contact address in the
-  request's header, as the SEC asks of automated tools: the owner agreed on 24 November that his address goes to
+  request's header, as the SEC asks of automated tools: the owner agreed on 24 November that the owner's address goes to
   the SEC and to nobody else; it is read from an environment variable and stands in no file. 83 requests were
   made in all, on 26 and 29 November 2026; none was refused. The program is run by hand and by no scheduled job.
   The registry quotes what sec.gov says of reuse.
@@ -4086,7 +4086,7 @@ answer, and a status entry that would have turned "stale" if it were published b
   selected on it, its heading and the release. Nothing is sent to GitHub before the click; a GitHub account is
   needed to submit; a report arrives as an ordinary issue, without a label, and no job reads it.
   `docs/UPDATING.md` says how reports are handled, and promises no delay.
-- The checks send no request to GitHub. The owner tried the button himself on 25 November 2026 and reports
+- The checks send no request to GitHub. The owner tried the button in person on 25 November 2026 and reports
   that it works. Not tested: the longest address the form accepts (the address is cut at 2,000 characters, an
   Atlas assumption).
 
@@ -4866,14 +4866,14 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     vessels stated in the atlas's own words, each with a link, no index value), with attribution and without
     asking the Baltic Exchange for written consent. The owner was told that the site and the repository are
     public today.
-  - **Alerts.** Issues are enabled on the repository and the owner watches it, so a failing update reaches him
+  - **Alerts.** Issues are enabled on the repository and the owner watches it, so a failing update reaches the owner
     as an issue.
   - **BLS.** The owner opened the BLS copyright page in a browser and reports "Public Domain: Citation
     Requested", the terms the registry already quoted from FRED's page of the series. A free BLS key is created
     only if the keyless quota fails on GitHub: it did not on 25 November 2026 (the BLS answered the job without
     a key), so none is asked for now.
   - **SEC EDGAR.** The owner accepts that a contact address is sent to the SEC, and to nobody else, when its
-    filings are read. He set it himself as an environment variable (`SEC_CONTACT_EMAIL`) that the reading
+    filings are read. The owner set it in person as an environment variable (`SEC_CONTACT_EMAIL`) that the reading
     script takes its `User-Agent` from; the address is written in no file of the repository. The company
     entries without a figure will be read on sec.gov under these rules in a later round.
   - **Pace.** Several packages may run at the same time.
@@ -4910,9 +4910,9 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     are on the page. The terms of the file therefore stay "to be confirmed". The link did not give the file when
     the owner tried it, and the Wayback Machine's availability service, asked the same day, names the capture of
     29 September 2026 as the closest to that day: the atlas already uses the latest archived copy.
-  - **Two choices put to him.** Asked whether the voyage calculator may start from the speed and fuel of the
+  - **Two choices put to the owner.** Asked whether the voyage calculator may start from the speed and fuel of the
     Baltic standard vessels, and whether the port series that read very low (Odesa, Kharg Island) should stay
-    on the pages, the owner answered with a question: why would they not be kept? He was then given the reasons
+    on the pages, the owner answered with a question: why would they not be kept? The owner was then given the reasons
     against (the Baltic Exchange's terms restrict the reuse of its content; a visitor may take a low count for
     the port's real traffic) with the recommendation to keep both, and has not asked for a change since. Both
     stay as they are, with PortWatch's own warning under every series, and both stay listed among the choices
@@ -4921,25 +4921,25 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
 - 3 December 2026:
   - **Eurostat.** The repository keeps Eurostat's answers of the monthly reading as received (the working file
     `pipeline/cache/monthly_comext.csv.gz`: by month, reporter, product code and partner, in hundreds of kilograms), with the
-    source acknowledged (the registry, `NOTICE.md` and the meta file beside the cache). The alternative that was put to him,
-    keeping only the atlas's sums by group, was not chosen. His words, translated: "Eurostat: we keep it, with the source
+    source acknowledged (the registry, `NOTICE.md` and the meta file beside the cache). The alternative that was put to the owner,
+    keeping only the atlas's sums by group, was not chosen. The owner's words, translated: "Eurostat: we keep it, with the source
     mentioned." The site still offers no download of these series.
   - **UN Comtrade's licence agreement and the United Nations' terms of use.** The atlas's own requests to the agreement's page
-    had been refused. The owner opened it, logged in with his free account, and handed over a copy of the page (seven pages,
-    saved on 3 December 2026); the registry, `NOTICE.md` and `METHODOLOGY.md` now quote it. He also saved the United Nations'
+    had been refused. The owner opened it, logged in with a free account, and handed over a copy of the page (seven pages,
+    saved on 3 December 2026); the registry, `NOTICE.md` and `METHODOLOGY.md` now quote it. The owner also saved the United Nations'
     general terms of use (`https://www.un.org/en/about-us/terms-of-use`), which the licence agreement says apply in addition and
-    which the atlas could not read itself (the site refused its request for the robots file twice). These are readings that he
-    made possible, not a decision on what the atlas may publish: see the choice on India's monthly series.
+    which the atlas could not read itself (the site refused its request for the robots file twice). These are readings that
+    the owner made possible, not a decision on what the atlas may publish: see the choice on India's monthly series.
   - **UN Comtrade: no written permission is asked for.** Told that only an answer in writing from the United Nations Statistics
     Division would settle whether the atlas's use needs a permission, and offered a draft of the message, the owner decided not to
-    ask. His words, translated: "we are not going to ask them."
+    ask. The owner's words, translated: "we are not going to ask them."
 - 4 December 2026:
-  - **The visual style.** Of the three proposals put to him as images, the owner chose the first, "Nautical". His words,
-    translated: "the 1 is great!!!", then "for the visual style". The seventeenth release built it. That evening he was sent
-    captures of the built site and asked when the style would be on the site; he was told: this evening, once the checks pass, and
-    he was told where the built site differs from the image (the section of that release).
+  - **The visual style.** Of the three proposals put forward as images, the owner chose the first, "Nautical". The words,
+    translated: "the 1 is great!!!", then "for the visual style". The seventeenth release built it. That evening, sent captures of
+    the built site, the owner asked when the style would be on the site and was told: this evening, once the checks pass; the
+    owner was also told where the built site differs from the image (the section of that release).
   - **The questions of the thematic releases.** Asked the list of questions that the designs of the next releases had left open,
-    the owner gave one answer for all of them. His words, translated: "for the questions do everything for the best, where we can
+    the owner gave one answer for all of them. The words, translated: "for the questions do everything for the best, where we can
     have the most data; make it so that for each question we take the solution that adds information (without making the map
     unreadable: one must click on the button on which one wants more information when it is too niche), provided that we send no
     e-mail or anything; we take as much data as possible without contacting anyone, and give me the links for the things I must
@@ -4947,8 +4947,8 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     more line in the left tab? if it is detailed information, put tabs in the right tab when one clicks on something, like 'news'
     that unfolds when one clicks on it; do the most relevant for the user's ergonomics, with a maximum of data all the same". Read
     as: for every open question the option that adds information; the map stays readable, the niche detail one click away; no
-    message and no request is sent to anyone; what only a person can download, he downloads by hand from a link. The files he
-    downloaded that day are kept outside the repository, each with a note of where it came from, and serve the later releases;
+    message and no request is sent to anyone; what only a person can download, the owner downloads by hand from a link. The files the
+    owner downloaded that day are kept outside the repository, each with a note of where it came from, and serve the later releases;
     none is read by this one.
 - 8 December 2026:
   - **Global Energy Monitor's download form.** The workbooks of Global Energy Monitor are downloaded through a form. Asked whether
@@ -4957,30 +4957,30 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     Nothing is narrowed by this answer; the capacity tables of the LNG page rest on it.
   - **The repository secret for the weekly reading of gas storage.** The owner created the repository secret `GIE_API_KEY`, for a
     weekly reading of gas storage that no release has built yet: no step of the update jobs reads it. The list of secrets cannot
-    be read from here, so this is his word.
+    be read from here, so this is the owner's word.
   - **The study groups' disclaimer pages.** The site of the copper study group refused the atlas's request for its robots file on
-    8 December 2026 (HTTP 403, twice), and nothing was read from it by another route. The owner then saved, in his own browser,
+    8 December 2026 (HTTP 403, twice), and nothing was read from it by another route. The owner then saved, in a browser,
     the disclaimer pages of the copper group and of the lead and zinc group, and handed them over as files. Neither page holds a
     sentence on reuse: each disclaims warranty and liability. They restrict nothing that the groups' copyright pages allow
     (reasonable extracts for the purpose of comment, the group acknowledged as the source), and the figures of the study groups
-    that this release shows stand on that permission. These are readings that he made possible, not a decision on what the atlas
-    may publish: see the choice on the study groups' figures.
+    that this release shows stand on that permission. These are readings that the owner made possible, not a decision on what the
+    atlas may publish: see the choice on the study groups' figures.
 - 9 December 2026:
-  - **What this release holds.** The owner said how far the work should go. His words, translated: "you can finish freight,
+  - **What this release holds.** The owner said how far the work should go. The words, translated: "you can finish freight,
     agriculture, the nineteenth release and the final tidying that was missing; in short, carry on where you were, just enough to
     put the nineteenth release online; for the rest we will take everything up again later". It was read as follows. The release
-    holds the work of the freight and agriculture lines that he names and the work of the metals and energy lines that was
+    holds the work of the freight and agriculture lines that the owner names and the work of the metals and energy lines that was
     already finished, all of it joined, with the corrections that the reading of the joined tree asked for; no further piece of
-    those lines is begun for it. The tidying that he names is of working notes kept outside the repository. The rest waits for
-    his word. He did not name the small points that the reading of the eighteenth release left: leaving them for later is a
-    choice made without him (see the choices of this release).
+    those lines is begun for it. The tidying that the owner names is of working notes kept outside the repository. The rest waits
+    for the owner's word. The owner did not name the small points that the reading of the eighteenth release left: leaving them
+    for later is a choice made without the owner (see the choices of this release).
 - 20 December 2026:
   - **The work is taken up again.** The work on the atlas had stopped on 9 December 2026. On 20 December 2026 the owner wrote,
     translated: "you can pick up where you were and continue", and, a few minutes later, asked that nothing that had happened
     between the two days be forgotten. It was read as follows. This release comes first, with what those days ask of it: the data
     updates of 10 to 17 December are joined to it, the three faults that they showed are corrected, and the EIA's changed file is
-    recorded under Known limits. Then the work that waited for his word since 9 December goes on. The owner may read his words
-    otherwise.
+    recorded under Known limits. Then the work that waited for the owner's word since 9 December goes on. The owner may read
+    these words otherwise.
 
 ## Choices made without the owner, to confirm
 
@@ -5673,7 +5673,7 @@ These were needed to finish the work; each is reversible.
      owner was asked on 1 December 2026 whether one request a month to the IMF's data service, credited, is acceptable
      and has not answered. The IMF's terms of use "prohibit bulk download of information by automated technology
      without explicit permission" and require written permission for "copying or downloading IMF Content in any
-     systematic way", and no page read defines either phrase. Until his answer is in "Decisions of the owner", no job
+     systematic way", and no page read defines either phrase. Until the owner's answer is in "Decisions of the owner", no job
      asks the IMF's data service for these series: there is no workflow line, no status entry and no staleness entry
      for the four series, and no script of the repository makes a request to an IMF host (a host of imf.org). IMF
      PortWatch is another matter: it is a different service of the IMF, its data sit on the host of its map provider,
@@ -5683,11 +5683,11 @@ These were needed to finish the work; each is reversible.
      without the owner, listed in PROGRESS.md)"), the methodology's paragraph on the IMF's monthly series ("a choice
      made without the owner, listed in `PROGRESS.md`, is that no job asks the IMF's data service for these series (no
      script of the repository makes a request to an IMF host; ...)") and the section of `docs/UPDATING.md` on the IMF
-     ("A scheduled job is not built until he does (the choice is listed in `PROGRESS.md`)."). A "no" to this choice,
+     ("A scheduled job is not built until the owner does (the choice is listed in `PROGRESS.md`)."). A "no" to this choice,
      which is a yes to the monthly request, is written in "Decisions of the owner", and the job is then built (a fetch
      step, a rule that asks at most when the cache lacks the month before the current one, its registration in the
      status, staleness and freshness tables and in the workflow, and the registry text); a test that fails when any of
-     those is added without his answer is changed then.
+     those is added without the owner's answer is changed then.
    - **The four more EIA daily series carry the credit and the reservation of the first eight.** US Gulf Coast
      gasoline and ultra-low sulphur diesel, Los Angeles reformulated RBOB gasoline and CARB diesel, read for the first
      time on 2 December 2026, are shown with "EIA (source: Refinitiv)", with no download and with the registry text
@@ -5892,7 +5892,7 @@ These were needed to finish the work; each is reversible.
      series, the heading "Shown now · click to remove", the title of a row of the price board ("Open <series> on the
      chart"), the end of the sentence on the bands of the chart ("hover them") and the name that the sort button of
      the price board gives a screen reader ("Ascending: switch to descending", now "Ascending order"). Question 24
-     asked whether two of them stay ("Hover the chart ..." and "click to remove"); they were reworded before his
+     asked whether two of them stay ("Hover the chart ..." and "click to remove"); they were reworded before the owner's
      answer. Three lines under the explorer's own chart ("Touch the chart to read values · the range buttons zoom",
      "Drag to zoom · double-click resets · Esc closes" and, at the end of the line that lists the kinds of events,
      "click a marker to open the event") were left as they are, since the owner's decision of 24 November keeps the
@@ -6370,11 +6370,11 @@ These were needed to finish the work; each is reversible.
    - **Where the built style differs from the image the owner chose.** The colours of the flows are a little darker, so that
      each line reaches 3:1 on the sea (energy `#ad6702` for `#c77700`, softs `#0d8a49` for `#2f9e5b`, freight `#01859c` for
      `#0a8fa8`); the moving dots are dark beads, not light sparks; there are no white numbered discs; the lines are opaque
-     with a white edge. He was sent captures of the built site and the list of these differences before the publication. A
+     with a white edge. The owner was sent captures of the built site and the list of these differences before the publication. A
      "no" to one of them is a value of the palette or of the map's paint (`web/src/lib/palette.ts`,
      `web/src/styles/tokens.css`, `web/src/map/controller.ts`), with the contrast figures of `METHODOLOGY.md` measured
      again.
-   - **No dark style and no switch.** The site has the one style he chose. A switch would be a setting to remember, and
+   - **No dark style and no switch.** The site has the one style the owner chose. A switch would be a setting to remember, and
      nothing is stored in the browser; a dark style kept beside the light one would double every colour rule and every
      capture to check. A "no" is a second set of tokens and of palette values.
    - **Source Serif 4 for the titles and the figures, in place of IBM Plex Mono for the figures.** The image shows serif
@@ -6384,9 +6384,9 @@ These were needed to finish the work; each is reversible.
      with every line opaque, the selected lane was hard to find among the freight routes. A "no" is the white edge again
      (two expressions of `web/src/map/controller.ts`, one of `web/src/map/modules/infrastructure.ts`, and their test), or
      another way to tell the selected line, such as dimming the freight routes while a lane is open.
-   - **The density of the first view was not reduced.** With every layer and every asset on, as he decided earlier, the
+   - **The density of the first view was not reduced.** With every layer and every asset on, as the owner decided earlier, the
      first view is denser than the image, which was drawn from fewer lines. Nothing was hidden or thinned to come nearer to
-     the image: that would undo his decision or change the width scale of the flows. If he wants a lighter view, the lever
+     the image: that would undo that decision or change the width scale of the flows. If the owner wants a lighter view, the lever
      is the range of the line widths (never the opacity, since the contrast figures are measured on the colours as typed).
 
 23. Eighteenth release, each reversible:
@@ -7436,7 +7436,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
 28. **EIA daily spot prices** (answered on 25 November 2026: kept, with Refinitiv named as the source the EIA
     gives, and without download; see "Decisions of the owner"). Left open: asking the EIA whether its tables of
     spot prices may be redistributed, which is the only thing that would bring the CSV of these twelve series
-    back (the first eight by the decision of 25 November 2026, the four read since by a choice made without him:
+    back (the first eight by the decision of 25 November 2026, the four read since by a choice made without the owner:
     question 48 (e)).
 29. **The World Port Index.** The file is the Internet Archive's copy of 29 September 2026. The publisher's
     page was still in maintenance on 25 November 2026 and offers a link "World Port Index CSV" without terms of
@@ -7477,12 +7477,12 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
 36. **The terms of the USDA's publications.** The site of the USDA Foreign Agricultural Service
     (the source of the grain, oilseed, sugar, cotton and coffee balances) refuses automated reading. Would the
     owner open its page on policies or on the reuse of its data in a browser (from the foot of
-    https://www.fas.usda.gov/) and report what it says, as he did for the BLS? Until then the registry keeps
+    https://www.fas.usda.gov/) and report what it says, as was done for the BLS? Until then the registry keeps
     "Public domain (US Government)" for it, with no quoted page, and its figures are left off the static pages
     (47 (k)). The USGS's page is asked in 47 (k).
 37. **GitHub's scheduled runs.** Answered by the facts: GitHub started both weekly jobs by itself, six to seven
     hours late (see the tenth release). The temporary workflow that was proposed to find out is no longer needed
-    and was never added. Left to him: if he wants the weekly data earlier in the day, the times of the schedules
+    and was never added. Left to the owner: if the weekly data are wanted earlier in the day, the times of the schedules
     can be moved earlier by the delay seen. In the week of 30 November 2026 the five scheduled runs started 14
     hours 35 minutes to 24 hours 53 minutes late: the delay is not the same from week to week, and moving a time
     earlier by one week's delay would not fix the hour.
@@ -7507,7 +7507,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     usual order of arrival); they are reached from the tables and the Search. Should a lane win where a route lies
     on it, or the route's hit area be thinner than the lane's? Default: as built.
 40. **Boundaries.** (a) The map keeps Natural Earth's default view and says so; the disputed areas are not
-    drawn: is that the convention he wants? (b) METHODOLOGY names every area of Natural Earth's disputed layer
+    drawn: is that the convention the owner wants? (b) METHODOLOGY names every area of Natural Earth's disputed layer
     in a table (Crimea, Taiwan, Kashmir, Gibraltar, the Falkland Islands among them), with Natural Earth's own
     notes: keep the table? (c) The wording of the notice. (d) The Method tab says that the trade flows between
     countries come from CEPII BACI, except those of metallurgical coal: should the pair United States to Mexico of
@@ -7683,7 +7683,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     series.** The IMF's terms of use "prohibit bulk download of information by automated technology without explicit
     permission" and require written permission for "copying or downloading IMF Content in any systematic way", and no
     page read defines either phrase. The owner was asked on 1 December 2026 whether one request a month, credited, is
-    acceptable and has not answered; his decision of 25 November 2026 on IMF PortWatch names that service and no
+    acceptable and has not answered; the owner's decision of 25 November 2026 on IMF PortWatch names that service and no
     other. Default: no scheduled request, no workflow line, no status or staleness entry; the four series (uranium,
     cobalt, palladium, molybdenum) are read by hand from a saved answer and read "late" from 15 December 2026 until a
     person reads a newer one. It holds back only the building of that job. A "yes" is written in "Decisions of the
@@ -7759,8 +7759,8 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     done by hand (`fx.py --from-zip`), and a currency then ends at the last month read.
 
 49. **The fifteenth release.** (a) **UN Comtrade's licence agreement and India's series: what remains to confirm.** The owner read
-    UN Comtrade's licence agreement and the United Nations' terms of use himself on 3 December 2026, with his free account, and
-    handed both over as files; he decided that no written permission is asked from UN Comtrade (see "Decisions of the owner").
+    UN Comtrade's licence agreement and the United Nations' terms of use in person on 3 December 2026, with a free account,
+    handed both over as files, and decided that no written permission is asked from UN Comtrade (see "Decisions of the owner").
     The licence agreement (read on 3 December 2026) prohibits "any copying, automated browsing or downloading, redistribution, publication, or commercial
     exploitation" of UN Comtrade's material "without the prior written permission of the United Nations"; the United Nations'
     general terms of use grant only "personal, non-commercial use, without any right to resell or redistribute them or to compile
@@ -7768,8 +7768,8 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     required for a free-of-charge data visualisation application and for limited amounts of data in a few tables and graphs,
     credited "Source: UN Comtrade.". India's monthly series (a chart and a short table, the atlas's sums only, no download,
     nothing scheduled) are published on the atlas's reading of the policy page, which neither the agreement nor the terms of
-    use grants, and he did not ask for their withdrawal when he was told. What remains is that reading: that the policy page
-    governs and that the series are "limited amounts". Does he confirm it? Default: kept, with "terms to be confirmed";
+    use grants, and the owner did not ask for their withdrawal when told. What remains is that reading: that the policy page
+    governs and that the series are "limited amounts". Does the owner confirm it? Default: kept, with "terms to be confirmed";
     revisit only if UN Comtrade answers or the policy page changes. A "no" withdraws India's five reporters and 61
     series (the other two sources do not depend on them), and the few yearly figures of the tin page, published since an
     earlier release on the same reading, would be the next question. (b) **The US Census Bureau's terms for a monthly series.**
@@ -7900,7 +7900,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     publisher (one row, with its own year and terms)? Default: left out, as built. (b) **A CSV file and a tile for the two
     reserves tables.** The two registry entries end "(terms to be confirmed)": the terms of OPEC's bulletin and of the EIA's
     table of reserves were not read, and nobody is asked. So neither table has a download and the static pages print no
-    tile. Would the owner read those terms in a browser, as he did for the BLS, so that either can be offered? Default:
+    tile. Would the owner read those terms in a browser, as was done for the BLS, so that either can be offered? Default:
     none. (c) **The year of the gas table.** The column is headed 2021 while the article's reference for it was retrieved on
     17 January 2019; the table says 2021. Keep the heading's year, or say the year of the retrieval beside it? Default:
     2021. (d) **The grouping of clean products.** Is the atlas's grouping (gasoline, jet fuel and kerosene, and gas oil and
@@ -7918,7 +7918,7 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
     have weight in the Census Bureau's file but no entry in the atlas's country list. Should they be listed as places of
     their own, or stay in "all destinations" only? Default: left out of the destination lists. (d) **The Suez Canal
     Authority's pages.** Its site refused the atlas's requests on 8 December 2026. The atlas does not ask again a site that
-    refused it. Should the owner save the Authority's circulars page in his own browser and hand it over, as he did for
+    refused it. Should the owner save the Authority's circulars page in a browser and hand it over, as was done for
     other pages that refused the atlas, or does the block stay as two links? Default: two links. (e) **The EIA's
     international file.** As the EIA served it on 20 December 2026 (its data file is dated 18 December), it lacks the
     production of refined petroleum products and of LPG by country, the series of two production tables that are both of
