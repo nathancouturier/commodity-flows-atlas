@@ -284,6 +284,7 @@
    "nyfed": "2026-11||None|None|None",
    "portwatch": "2026-12-13||None|None|None",
    "portwatch-port-traffic": "2026-12-11||None|None|None",
+   "usda-fgis": "2026-12-17||None|None|None",
    "usda-psd": "2027|cf152aaf2f58|None|None|None",
    "usgs-mcs": "2026|582a0aa231ae|None|696a75d5d4be0228872d3bf8|None",
    "wb-pink": "2026-11||None|None|https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
