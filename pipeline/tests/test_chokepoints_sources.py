@@ -542,10 +542,27 @@ class TheDocumentsSayWhereTheFiguresComeFrom(unittest.TestCase):
                        "build_freight.py", "--from-file PAGE.html --read YYYY-MM", "nothing is scheduled"):
             self.assertIn(needle, u)
         # the tables the reading keeps, the dash rule, the watcher and the stop of the build when a quarter has moved
-        for needle in ("Tables 2 to 10", "Table 1 is not read", "a dash", "never zero", "no figure", "the monthly watcher says when the next supplement is out", "total of each passage's table equals",
+        for needle in ("Tables 2 to 10", "Table 1 is not read", "a dash", "never zero", "no figure", "the monthly watcher no longer asks the EIA's two pages", "total of each passage's table equals",
                        "Bab el-Mandeb has no LNG row", "billion cubic feet a day"):
             self.assertIn(needle, u)
-        self.assertIn("EIA Global Energy Security Data page", squash(text(os.path.join(ROOT, ".github", "workflows", "watch-releases.yml"))))
+        header = squash(text(os.path.join(ROOT, ".github", "workflows", "watch-releases.yml")).split("\nname:")[0])
+        self.assertIn("EIA Global Energy Security Data page", header)
+        # the EIA's site refuses the update jobs' client since 22 December 2026: the watcher no longer asks its two pages, and no text says it does
+        self.assertIn("The two EIA pages are in the list but are not asked", header)
+        self.assertIn("so the watch is of the two others", header)
+        self.assertNotIn("One request per page", header)
+        m = squash(text(os.path.join(ROOT, "METHODOLOGY.md")))
+        for old in ("watcher says when", "watcher already reads", "watcher also reads"):
+            self.assertNotIn(old, u)
+            self.assertNotIn(old, m)
+        self.assertIn("The two EIA pages are no longer asked", u)
+        self.assertIn("The release watcher no longer asks that page", u)
+        self.assertIn("which the monthly release watcher compared with the page until the EIA's site refused the update jobs' client, on 22 December 2026", m)
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "freight"))
+        import read_eia_security
+        self.assertNotIn("says when)", read_eia_security.__doc__)
+        self.assertIn("nothing says when", squash(read_eia_security.__doc__))
+        self.assertIn("--from-file", read_eia_security.__doc__)
 
     def test_the_table_of_build_failures_has_the_stop_of_build_freight_for_a_quarter_the_cache_lacks(self):
         """The row of "When something fails" for a failed build step says that `build-freight` also stops, with the message the code writes, when the cache

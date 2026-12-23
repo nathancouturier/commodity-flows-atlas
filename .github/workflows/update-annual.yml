@@ -1,4 +1,6 @@
-# Monthly update (15th, after WASDE): USDA PSD, USGS MCS, EIA INTL, FAOSTAT/WNA (every 80 days, and at the next run while their record carries a failure), then rebuild dependent data.
+# Monthly update (15th, after WASDE): USDA PSD, USGS MCS, FAOSTAT/WNA (every 80 days, and at the next run while their record carries a failure), then rebuild dependent data.
+# The EIA's international file (EIA INTL) is no longer read: since 22 December 2026 the EIA's site refuses the update jobs;
+# the job records `eia-intl` as failed and keeps the last file.
 # CEPII BACI is only checked: a newer version opens a "New release available: baci" issue, and the refresh is done by
 # hand on a local machine (docs/UPDATING.md).
 # A step of its own, after the update, reads Eurostat's monthly customs statistics again and the US Census Bureau's monthly export files
@@ -11,7 +13,8 @@
 # The downloads (raw/usda, raw/eia, raw/usgs: not in git) are kept between runs as the workflow artifact "raw-annual"
 # (kept 90 days, uploaded at the end of every run, restored at the start of the next): an unchanged file is then
 # recognised as unchanged, and a source that fails leaves the builders its previous file. With no artifact (first run,
-# or none uploaded for 90 days) every source is downloaded in full.
+# or none uploaded for 90 days) every source that is still read is downloaded in full; the EIA's international file is
+# not asked for and is then missing.
 name: Update annual sources
 
 on:

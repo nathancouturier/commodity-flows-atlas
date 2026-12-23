@@ -26,7 +26,9 @@ redistributed, so the tracked cache holds no more of the tables than the site sh
 
 The result is written to pipeline/cache/eia_steo_security.json (tracked) only when every check passes; otherwise the reason
 is printed and the old file stays; so does a cell that chokepoints.json or EVENT_CELLS names and the page lacks. Nothing is scheduled: the
-script is run by hand after a release (the monthly release watcher, pipeline/common/release_watch.json, says when), and build_freight.py
+script is run by hand after a release, and nothing says when (the monthly release watcher, pipeline/common/release_watch.json, no longer
+asks the EIA's pages, whose site refuses the update jobs' client since 22 December 2026): the page is saved from a browser and given
+with --from-file, and build_freight.py
 reads the cache through fill_shares(), so the numbers of the share rows that cite the table stand in the cache and nowhere else.
 
 Live mode asks through the shared downloader (pipeline/common/fetch.py): the robots file of the host first, then the page only

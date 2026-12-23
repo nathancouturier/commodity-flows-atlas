@@ -8,8 +8,8 @@ The job uploads the three folders as the workflow artifact ``raw-annual`` (kept 
 downloads the newest one that has not expired with the job's own token (``gh api``, as pipeline/freight/restore_portwatch.py
 does; the workflow needs the ``actions: read`` permission) and unpacks it into raw/. Only files under usda/, eia/ and usgs/
 are taken, never a path that leaves them, and a folder already present in raw/ is left as it is. Whatever goes wrong (no
-artifact, expired, corrupt, no network, no ``gh``) leaves raw/ as it was: update_annual.py then downloads every source in
-full, as on a fresh clone. It always exits 0.
+artifact, expired, corrupt, no network, no ``gh``) leaves raw/ as it was: update_annual.py then downloads in full every source
+it still reads, as on a fresh clone; the EIA's international file is not asked for and is then missing. It always exits 0.
 """
 import json
 import os
@@ -71,7 +71,8 @@ def main():
         listing = json.loads(RP.gh("api", f"repos/{repo}/actions/artifacts?name={NAME}&per_page=20").stdout)
         art = RP.newest_usable(listing, datetime.now(timezone.utc), max_age_days=MAX_AGE_DAYS, name=NAME)
         if not art:
-            print("restore: no usable artifact (none yet, or expired): every annual source will be downloaded in full")
+            print("restore: no usable artifact (none yet, or expired): "
+                  "every annual source that is still read will be downloaded in full")
             return
         with tempfile.TemporaryDirectory() as tmp:
             zpath = os.path.join(tmp, "a.zip")
@@ -80,7 +81,8 @@ def main():
             moved = install(zpath, RAW, tmp)
         print(f"restore: {moved or 'nothing (the folders exist already)'} from artifact {art['id']} made {art['created_at']}")
     except Exception as e:  # noqa: BLE001  (never fails the job)
-        print(f"restore: not restored ({e.__class__.__name__}: {e}); every annual source will be downloaded in full")
+        print(f"restore: not restored ({e.__class__.__name__}: {e}); "
+              "every annual source that is still read will be downloaded in full")
 
 
 if __name__ == "__main__":

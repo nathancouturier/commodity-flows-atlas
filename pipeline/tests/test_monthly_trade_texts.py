@@ -691,11 +691,12 @@ class TheJobsOfTheStatusFile(unittest.TestCase):
 
 # ---------------------------------------------------------------------------------------------------------------- the fixtures hold no path and no answer of a service
 FIXTURES = os.path.join(ROOT, "pipeline", "tests", "fixtures")
-QUOTATION_FIXTURES = ("customs_terms_quotations.json", "census_terms_quotations.json", "un_terms_quotations.json")
+QUOTATION_FIXTURES = ("customs_terms_quotations.json", "census_terms_quotations.json", "un_terms_quotations.json", "eia_api_terms_quotations.json")
 # the folders of a machine that an author worked on and the two common nouns of such work; written in pieces so that this file does not hold the words it searches for
 WORKING_FOLDER_WORDS = (r"/tmp/" "claude", r"audit/" "work", r"\bthe " "brief\\b", r"\bthe " "orchestrator\\b")
 FILES_WITHOUT_A_WORKING_FOLDER = ("test_monthly_trade.py", "test_comtrade_builder.py", "test_comtrade_monthly.py", "test_monthly_trade_texts.py", "test_census_first_load.py",
-                                  "test_census_imports.py", "saved_pages.py")
+                                  "test_census_imports.py", "saved_pages.py", "test_eia_api_terms.py", "test_eia_api.py", "test_eia_spot_window.py",
+                                  "test_weekly_prices_job.py")
 
 
 def strings(node):

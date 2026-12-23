@@ -83,7 +83,15 @@ It does not cover data. Data files kept in the repository follow the terms of th
     `comext_crude_oil_answer.json`, `comext_lng_answer.json`, `comext_first_load_answers.json` and
     `comext_cut_two_reporters_2025.json` (cuts of answers of its Comext service) and `eurostat_robots.txt` (the robots
     file of its host); of the EIA, `eia_steo_security_tables.html` (the release dates and Tables 2 to 10 of its page on
-    energy security); of the European Central Bank, `eurofxref_hist_excerpt.csv` (the header and 65 daily rows of its
+    energy security), `eia_api_spot_window.json` and `eia_api_henry_hub_window.json` (two answers of its programmatic
+    interface, whole: the daily spot prices of eleven petroleum series and of Henry Hub from 10 November to 15 December
+    2026, prices that the EIA credits to Refinitiv, the same days that the site already draws),
+    `eia_api_spot_rows_0_99.json` and `eia_api_spot_rows_100_176.json` (the two pages of another answer for the same
+    eleven series, from 23 November 2026), `eia_api_other_answers.json` (eight more answers of the interface, each as
+    received: two that refuse a key, one that refuses a request, a server fault, an answer with no row, an answer asked
+    past its last row, ten rows of the Brent series, and the refusal page of its host cut after its heading, the lines
+    that follow it not kept) and `eia_spot_served_days.json` (the days from 1 October 2026 on of the twelve daily
+    series that the site serves, with their values: a cut of `data/prices`); of the European Central Bank, `eurofxref_hist_excerpt.csv` (the header and 65 daily rows of its
     file of reference rates); of the Federal Grain Inspection Service, `fgis_listing.html` and `fgis_sample.csv` (a part
     of its listing page and 112 rows of its files); of the IMF, `imf_pcps_answer.json` (four series and two months of an
     answer of its data service); of the World Port Index, `wpi_ras_lanuf_entries.json` (the names and positions of two
@@ -527,7 +535,14 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   No button offers a CSV file or a copy of them, and no text of the atlas calls them public domain. The owner decided on 25 November
   2026 to keep the first eight, saying where they come from; the four read since (US Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles
   reformulated RBOB gasoline and CARB diesel) carry the same credit and the same reservation, a choice made without the owner, listed in PROGRESS.md. Terms to be confirmed; the pages read, with their quotations, are in the registry
-  entry `eia-spot` and in DATA_SOURCES.md.
+  entry `eia-spot` and in DATA_SOURCES.md. The atlas now reads the twelve series through the EIA's programmatic interface (api.eia.gov), with a key that the owner
+  registered. The EIA's API Terms of Service Agreement, read by the owner in a browser on 22 December 2026, asks of a service that uses the interface that it name
+  the EIA as the source of what it shows, that it not use the EIA's names to suggest that the EIA endorses or approves it, that it not use the EIA's logo, and
+  that it not change the content or misrepresent it while still naming the EIA as the source; it says that the use may be subject to limits, and gives no figure.
+  The atlas names the EIA wherever it shows these series, uses no logo of the EIA, keeps the EIA's values as it read them, and asks the interface two requests a
+  run (one more for each after a server fault or no answer), twice a week. What it computes from the series is its own arithmetic, not a figure of the EIA
+  (METHODOLOGY.md lists what). The atlas is not endorsed or approved by the EIA. The agreement names neither Refinitiv nor these prices, so the reservation above
+  stands; its sentences are quoted in the registry entry `eia-spot`.
 - **Queensland Government** (the Metallurgical coal page, and the coal blocks of both coal pages): the dataset "Quarterly coal reports", workbook "Quarterly Coal Sales" (exports by country and
   by port), CC BY 4.0. Credit as the workbook gives it: "Source: Department of Natural Resources and Mines, Manufacturing and Regional and Rural
   Development (NRMMRRD)". The workbook reads "Data through to 30 June 2026" and "Current as at October 2026", and says that the data may be revised and
