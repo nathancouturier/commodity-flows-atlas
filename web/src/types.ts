@@ -78,6 +78,10 @@ export interface Ranked {
   hidden?: { v: number; k: number; from: number; n: string };
   /** the world total the source publishes, when `world` (the sum the shares use) differs from it */
   worldPublished?: number;
+  /** the source of `world` where the table only takes it (the apparent-consumption tables: source `atlas`, world of `usgs-mcs`): the figure is
+   * printed as the file holds it. `worldSum`: it is the sum of that source's lines, not the total the source publishes */
+  worldSrc?: string;
+  worldSum?: true;
   /** `EU`: a table of the European Union's member states, whose `world` is the total of the 27 (shares are of the EU, not of the world) */
   scope?: 'EU';
   /** a scope table: the name of the scope, for a total row or a column of the table ("EU member states"); `world` is the scope's total */
@@ -416,6 +420,8 @@ export interface ProductDef {
 export interface DemandRow {
   c: string;
   v: Record<string, number | null>;
+  /** what a figure of the row leaves out, by column: a column that adds several EIA series, one of which is below zero */
+  n?: Record<string, string>;
 }
 
 /** Demand by product, the 25 largest consumers and the world: the columns `cols` of every row, the EIA series each column adds in `series`. */

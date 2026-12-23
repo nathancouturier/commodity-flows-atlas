@@ -35,19 +35,25 @@ def load(path):
         return json.load(f)
 
 
-def raw_year(sid, year):
-    """The value of one annual series of the EIA file for a year, or None when there is none or it is not above zero (the builder's helper
-    reads positive values only: EIA gives a few small negative or zero figures for kerosene, which are no figure here). Read line by line,
-    not through the builder's class."""
+def raw_signed(sid, year):
+    """The number of one annual series of the EIA file for a year, whatever its sign, or None when there is none. Read line by line, not
+    through the builder's class."""
     key = f'"series_id":"{sid}"'
     with open(INTL, encoding="utf-8") as f:
         for line in f:
             if key in line[:80]:
                 for p, v in json.loads(line)["data"]:
                     if p == str(year):
-                        return float(v) if isinstance(v, (int, float)) and v > 0 else None
+                        return float(v) if isinstance(v, (int, float)) else None
                 return None
     return None
+
+
+def raw_year(sid, year):
+    """raw_signed, but None for a value that is not above zero: the builder's helper reads positive values only (EIA gives a few small
+    negative or zero figures for kerosene, which are no figure here)."""
+    v = raw_signed(sid, year)
+    return v if v is not None and v > 0 else None
 
 
 def within(a, b, tol):
@@ -70,12 +76,17 @@ class Fake:
     def country_values(self, key, year):
         return [(c, v[year]) for c, v in self.s[key].items() if c != "WORL" and year in v and v[year] > 0]
 
+    def country_below_zero(self, key, year):
+        return [(c, v[year]) for c, v in self.s[key].items() if c != "WORL" and year in v and v[year] < 0]
+
 
 def fake(rows, year=2025):
-    """`rows`: {code: {column: value or None}} -> the seven series of the demand table (the jet column is 63-2 and 64-2, the first only here)."""
+    """`rows`: {code: {column: value or None}} -> the seven series of the demand table. The jet column is 63-2 and 64-2: a row's `jet` is
+    written to the first and its `kerosene`, when it has one, to the second."""
     key = {"gasoline": ("62-2", "TBPD"), "jet": ("63-2", "TBPD"), "gasoil": ("65-2", "TBPD"), "fueloil": ("66-2", "TBPD"),
            "lpg": ("67-2", "TBPD"), "other": ("68-2", "TBPD"), "total": ("5-2", "TBPD")}
-    s = {k: {} for k in list(key.values()) + [("64-2", "TBPD")]}
+    key["kerosene"] = ("64-2", "TBPD")
+    s = {k: {} for k in key.values()}
     for code, v in rows.items():
         for col, x in v.items():
             if x is not None:
@@ -171,6 +182,19 @@ class AgainstTheEiaFile(unittest.TestCase):
             self.assertAlmostEqual(r["v"]["jet"], jet + kero, delta=0.101, msg=f"{r['c']}: 63-2 and 64-2 added")
             self.assertGreater(r["v"]["jet"], jet + 0.5 * kero - 0.1, r["c"])
 
+    def test_a_row_has_a_jet_note_exactly_when_a_jet_or_kerosene_value_of_its_year_is_below_zero(self):
+        """Read by this test's own reader, which also gives a value of zero or less. Mutation: a note left out, a note on a row with no such
+        value, or another value in the note. No country is named: a revision or the next year moves the rows that have one."""
+        y = self.d["y"]
+        for r in self.d["rows"]:
+            signed = [raw_signed(f"INTL.{s}-{r['c']}-TBPD.A", y) for s in ("63-2", "64-2")]
+            below = [v for v in signed if v is not None and v < 0]
+            note = r.get("n", {}).get("jet")
+            self.assertEqual(note is not None, bool(below), r["c"])
+            for v in below:
+                self.assertIn("below zero" if round(v, 2) == 0 else f"{v:.2f} kb/d", note, r["c"])
+            self.assertLessEqual(set(r.get("n", {})), {"jet"}, r["c"])
+
     def test_every_figure_of_every_row_is_the_series_of_its_column(self):
         """Mutation: a column read from the wrong series, or a unit converted."""
         y = self.d["y"]
@@ -240,6 +264,29 @@ class Block(unittest.TestCase):
         self.assertEqual(b["series"]["jet"], ["63-2", "64-2"])
         self.assertIn("EIA does not say what 'other' holds", b["n"])
         self.assertIn("two EIA series added", b["n"])
+
+    def test_a_row_whose_kerosene_is_below_zero_says_so_and_no_other_row_does(self):
+        """Mutation: no note; a note for a zero or for no kerosene figure; a note that names the pair and not the series that was added."""
+        row = {"gasoline": 400.0, "jet": 100.0, "gasoil": 300.0, "fueloil": 50.0, "lpg": 60.0, "other": 90.0, "total": 1000.0}
+        rows = {"AAA": dict(row, kerosene=-0.07), "BBB": dict(row, kerosene=0.0, total=999.0), "CCC": dict(row, total=998.0)}
+        b, _ = self.block(rows)
+        got = {r["c"]: r.get("n") for r in b["rows"]}
+        self.assertEqual(sorted(got), ["AAA", "BBB", "CCC"])
+        self.assertEqual(got["AAA"], {"jet": f"EIA's kerosene series ({b['series']['jet'][1]}) is -0.07 kb/d for this country in {b['y']}; "
+                                             "a figure of zero or less is not used, so this figure is jet fuel alone."})
+        self.assertEqual((got["BBB"], got["CCC"]), (None, None))
+        self.assertNotIn("n", next(r for r in b["rows"] if r["c"] == "BBB"), "no empty field on a row that needs none")
+        self.assertEqual(next(r for r in b["rows"] if r["c"] == "AAA")["v"]["jet"], 100.0, "the figure is the jet series alone, unchanged")
+
+    def test_the_note_names_the_series_that_the_figure_adds(self):
+        """Mutation: "jet fuel alone" typed; a value that rounds to zero printed as -0.00; "alone" said when there is no figure."""
+        self.assertEqual(OP.left_out_note(2031, [("63-2", -1.5)], ["64-2"]),
+                         "EIA's jet fuel series (63-2) is -1.50 kb/d for this country in 2031; a figure of zero or less is not used, so this figure is kerosene alone.")
+        self.assertEqual(OP.left_out_note(2031, [("64-2", -0.001)], ["63-2"]),
+                         "EIA's kerosene series (64-2) is below zero for this country in 2031; a figure of zero or less is not used, so this figure is jet fuel alone.")
+        self.assertEqual(OP.left_out_note(2031, [("63-2", -2.0), ("64-2", -0.25)], []),
+                         "EIA's jet fuel series (63-2) is -2.00 kb/d for this country in 2031; EIA's kerosene series (64-2) is -0.25 kb/d for this country in 2031; "
+                         "a figure of zero or less is not used, so there is no figure.")
 
     def test_without_the_eia_reading_the_function_returns_none(self):
         self.assertIsNone(OP.demand_block(OP.Ctx(None)))
@@ -323,6 +370,10 @@ class Notes(unittest.TestCase):
         self.assertIn("one code for refined products", one_code)
         self.assertIn("LR2, LR1, MR", one_code)
         grouping = next(n for n in notes if "Atlas grouping" in n)
+        # naphtha is in neither group: the table has no column for it, and its clean share counts three products
+        self.assertIn("motor gasoline, jet fuel and kerosene, and gas oil and diesel as clean products", grouping)
+        self.assertIn("naphtha, LPG and other products are in neither group, and the clean share of the table counts none of them", grouping)
+        self.assertNotIn("motor gasoline, naphtha", grouping)
         self.assertIn("fuel oil as dirty", grouping)
         self.assertIn("LPG and other products are in neither group", grouping)
         self.assertIn("not a figure of any source", grouping)
@@ -351,12 +402,6 @@ class Series(unittest.TestCase):
             with self.assertRaises(ValueError) as e:
                 I.eia_content(I.eia_found(without), need)
             self.assertIn(f"INTL.{key[0]}-*-{key[1]}.A", str(e.exception))
-
-    def test_the_new_series_are_the_last_elements_of_the_set_in_the_source_text(self):
-        """The set is edited by appending to its last line: the two keys are on their own line under their comment."""
-        with open(os.path.join(ROOT, "pipeline", "commodities", "build_commodities.py"), encoding="utf-8") as f:
-            text = f.read()
-        self.assertRegex(text, re.compile(r'# demand of kerosene and of the other products, for the table "Products by country"\n\s+\("64-2", "TBPD"\), \("68-2", "TBPD"\)\}'))
 
 
 if __name__ == "__main__":

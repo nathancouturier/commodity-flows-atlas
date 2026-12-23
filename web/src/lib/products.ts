@@ -10,7 +10,7 @@ import type { DemandBlock, ProductDef } from '../types';
 /** The commodity pages that have a products file: no other page asks for it. */
 export const PRODUCT_PAGES = new Set(['refined-products']);
 
-/** The products of the clean group that the demand table has a column for (EIA's file has no series for naphtha: the table has no column for it). */
+/** The clean group, as in the products file (naphtha is in neither group, and the demand table has no column for it: EIA's file has no series for it). */
 export const CLEAN = ['gasoline', 'jet', 'gasoil'];
 /** The dirty product. */
 const DIRTY = 'fueloil';
@@ -20,7 +20,7 @@ export const NO_FIGURE = 'no figure';
 
 /**
  * The clean share of a row, in per cent (0 to 100): (gasoline + jet fuel and kerosene + gas oil and diesel) divided by those and fuel oil.
- * LPG and other products are in neither group. A share needs its four terms: `null` when one is missing or the denominator is zero.
+ * Naphtha, LPG and other products are in neither group. A share needs its four terms: `null` when one is missing or the denominator is zero.
  */
 export function cleanShare(v: Record<string, number | null | undefined>): number | null {
   const terms = [...CLEAN, DIRTY].map((k) => v[k]);
@@ -65,13 +65,29 @@ const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 /** The number of EIA series of the block's product columns (the total's own series is not one of them). */
 const seriesCount = (b: DemandBlock) => new Set(Object.entries(b.series).filter(([k]) => k !== 'total').flatMap(([, ks]) => ks)).size;
 
+const word = (n: number) => WORDS[n] ?? `${n}`;
+
+/** A product's name inside a sentence: its first letter lower-cased, an abbreviation ("LPG") keeps its capitals. */
+const inSentence = (name: string) => (/^[A-Z]{2}/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
+
+/** " (two of them are added in the column ...)" for the columns that add several series, "" when none does. */
+function addedColumns(b: DemandBlock, products: ProductDef[]): string {
+  const parts = b.cols
+    .filter((k) => k !== 'total' && (b.series[k]?.length ?? 0) > 1)
+    .map((k, i) => `${word(b.series[k].length)}${i ? '' : ' of them are added'} in the column ${inSentence(colName(k, products))}`);
+  if (!parts.length) return '';
+  const last = parts.pop()!;
+  return ` (${parts.length ? `${parts.join(', ')} and ${last}` : last})`;
+}
+
 /**
- * The sentence under the table, built from the block: the EIA series of the columns add up to the total of each row, and what the
- * "Clean" column is a share of (its base, which a title cannot give on a phone). What EIA does not say about "other" is the block's note.
+ * The sentence under the table, built from the block: how many EIA series the product columns are built from and which column adds several (the
+ * series of the columns add up to the total of each row), and what the "Clean" column is a share of (its base, which a title cannot give on a
+ * phone). What EIA does not say about "other" is the block's note.
  */
-export function slateLine(b: DemandBlock): string {
-  const n = seriesCount(b);
-  return `The ${WORDS[n] ?? n} EIA product series add up to total oil demand, all liquids. Clean is gasoline, jet fuel and kerosene, and gas oil and diesel as a share of those and fuel oil; LPG, other products and naphtha (EIA has no series for it) are not in it (Atlas grouping).`;
+export function slateLine(b: DemandBlock, products: ProductDef[]): string {
+  const n = b.cols.filter((k) => k !== 'total').length;
+  return `The ${word(n)} products of the table are built from ${word(seriesCount(b))} EIA series${addedColumns(b, products)} and add up to total oil demand, all liquids. Clean is gasoline, jet fuel and kerosene, and gas oil and diesel as a share of those and fuel oil; LPG, other products and naphtha (EIA has no series for it) are not in it (Atlas grouping).`;
 }
 
 /** The line shown on a narrow screen only, where the LPG and Other columns are hidden. */

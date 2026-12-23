@@ -3025,8 +3025,8 @@ source; where the atlas converts a figure or estimates it, the figure says so.
     the remainder is "Countries not listed", and the note names the largest of those countries by
     customs net imports (imports minus exports, arithmetic on the customs figures): their apparent
     consumption is that plus their own production, which is not known and is not counted as zero. Stock
-    changes are not known. The world total is the USGS world production of the same year (trade nets
-    out in the world), on which the shares and "Countries not listed" are computed. Rows carry the
+    changes are not known. The world total is USGS's world production of the same year (trade nets
+    out in the world): the total USGS publishes, or the sum of its lines where that sum and the total differ by more than 0.05% (a lower sum only where there is an 'Other countries' line) or where USGS gives no total; each table says which, and the shares and "Countries not listed" are computed on it. Rows carry the
     source id `atlas`, three significant digits in the file and two on the page, and their three
     inputs in the note. The United States apparent consumption that USGS states (a different
     definition for each product, given beside it) and its net import reliance (Fig2 of the Mineral
@@ -3063,7 +3063,7 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   - **Iron content** of iron ore (production and reserves) is the USGS table as published.
   - **Apparent consumption of alumina** (the bauxite page) is built as that of copper, aluminium and steel above, for one more product whose
     production and trade are in one unit: alumina refinery output (USGS, calcined-equivalent weight, the file's own words) plus imports minus
-    exports of alumina (HS 281820, gross weight, CEPII BACI), by country, for the year of both the USGS column and the customs data. Its unit
+    exports of alumina (HS 281820, gross weight, CEPII BACI), by country, for the year of both the USGS column and the customs data. Its world total is taken by the same rule. Its unit
     is "Mt alumina", so that the map's legend and the tooltips do not read as bauxite, and it is an Atlas estimate (`atlas`) that is not a
     ranking. Trade in HS 281820 includes alumina sold for chemicals and other non-metallurgical uses and production is refinery output, so
     the result is alumina taken up by smelters and chemical plants, not metal and not the use of aluminium. A country with a refinery line
@@ -3483,14 +3483,14 @@ already written. The monthly job (`.github/workflows/update-annual.yml`) downloa
   assumption, and the validator holds every row, and the world, to it again. A product with no series for a country is printed "no figure", never zero.
 - **A figure of zero or less is no figure.** The builder reads the countries with the helper that the other EIA tables use, which drops a value of
   zero or less. EIA's kerosene series for Germany is slightly negative in the latest year (-0.07 kb/d; EIA does not say why), so the Germany row shows
-  its jet fuel (192.6 kb/d) without that term. The figure is the series' own value, not one the atlas changed.
+  its jet fuel (192.6 kb/d) without that term, which the CSV file and the cell's title say on the row. The figure is the series' own value, not one the atlas changed.
 - **The world is EIA's own.** The world row is EIA's world figure of each series (the sum of the two for jet fuel and kerosene), never the sum of the
   25 rows: the rows together are 84,501.0 kb/d of the world's 104,800.5 kb/d of total demand in this release. The world products add up to the total
   within the same 0.5%.
 - **Naphtha has no column.** EIA has no series for naphtha; where it is counted, EIA does not say, and the note of the table says that EIA does not
   say what "other" holds.
-- **Clean and dirty are the atlas's grouping.** The file says "Atlas grouping" and the page says it too: clean is motor gasoline, naphtha, jet fuel and
-  kerosene, and gas oil and diesel; dirty is fuel oil; LPG and other products are in neither group. The grouping rests on no source: no sentence
+- **Clean and dirty are the atlas's grouping.** The file says "Atlas grouping" and the page says it too: clean is motor gasoline, jet fuel and
+  kerosene, and gas oil and diesel; dirty is fuel oil; naphtha, LPG and other products are in neither group. The grouping rests on no source: no sentence
   of a source is quoted for it, and it is not a figure of EIA. The "clean share" column is an Atlas calc: gasoline plus jet fuel and kerosene plus gas
   oil and diesel, over those three and fuel oil, in per cent to one decimal. Naphtha, LPG and other products are not counted, and the share is "no
   figure" when a term is missing or the denominator is zero. It is not the share of the clean products in the total demand, and the sentence under the table says so in words (clean against

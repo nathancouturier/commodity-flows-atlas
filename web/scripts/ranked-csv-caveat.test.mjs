@@ -5,6 +5,10 @@
  *
  * The test types no figure and no sentence of the warning: it reads them from data/commodities/*.json and from data/sources.json.
  *
+ * Also here, the world total of a table that takes it from a source (`worldSrc`, the apparent-consumption tables of the metals): the World row of
+ * its CSV file and the words of the line under it (src/lib/worldTotal.ts), and that the table of the page (RankedBars in
+ * src/components/ui.tsx) draws those words in its source line. Which table is a sum of the source's lines is read from the file.
+ *
  *     node --test web/scripts/ranked-csv-caveat.test.mjs
  */
 import assert from 'node:assert/strict';
@@ -21,12 +25,25 @@ const root = path.resolve(web, '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ranked-csv-'));
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
 const out = path.join(tmp, 'ranked-csv.mjs');
+// ui.tsx alone gets hooks that keep nothing, so that a test can call RankedBars and read what it draws
+const noHooks = {
+  name: 'no-hooks',
+  setup(bundle) {
+    bundle.onResolve({ filter: /^preact\/hooks$/ }, (a) => (path.basename(a.importer) === 'ui.tsx' ? { path: 'hooks', namespace: 'no-hooks' } : undefined));
+    bundle.onLoad({ filter: /.*/, namespace: 'no-hooks' }, () => ({
+      contents: 'export const useState = (v) => [v, () => {}]; export const useEffect = () => {}; export const useLayoutEffect = () => {}; export const useRef = (v) => ({ current: v });',
+      loader: 'js',
+    }));
+  },
+};
 await build({
   stdin: {
-    contents: "export { rankedCsv, csvCaveat } from './lib/rankedCsv.ts'; export { sources } from './lib/data.ts';",
+    contents:
+      "export { rankedCsv, csvCaveat } from './lib/rankedCsv.ts'; export { worldWords } from './lib/worldTotal.ts'; export { sources } from './lib/data.ts'; export { RankedBars, SourceLine } from './components/ui.tsx';",
     resolveDir: path.join(web, 'src'),
     loader: 'ts',
   },
+  plugins: [noHooks],
   bundle: true,
   format: 'esm',
   platform: 'node',
@@ -42,7 +59,7 @@ await build({
     js: 'globalThis.window ??= globalThis; globalThis.document ??= { documentElement: { dataset: {} }, addEventListener() {}, querySelector() { return null; } }; globalThis.location ??= { hash: "", search: "" }; globalThis.localStorage ??= { getItem() { return null; }, setItem() {} }; globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, addListener() {} }); globalThis.addEventListener ??= () => {};',
   },
 });
-const { rankedCsv, csvCaveat, sources } = await import(out);
+const { rankedCsv, csvCaveat, worldWords, sources, RankedBars, SourceLine } = await import(out);
 
 const json = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
 const registry = json('data/sources.json');
@@ -97,4 +114,74 @@ test('csvCaveat: the short form, or nothing where the table has none or its shor
   assert.equal(csvCaveat({ caveat: cited, caveatShort: 'on tanker tracking data' }), undefined);
   assert.equal(csvCaveat({ caveat: 'plain', caveatShort: 'short' }), 'plain');
   assert.equal(csvCaveat({}), undefined);
+});
+
+/** The records of a CSV text of this module: no cell of the World row holds a line break. */
+function worldRow(text) {
+  const lines = text.replace(/\r\n$/, '').split('\r\n');
+  const cells = (line) => [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)].slice(0, -1).map((m) => (m[1].startsWith('"') ? m[1].slice(1, -1).replaceAll('""', '"') : m[1]));
+  const head = cells(lines[0].replace(/^\uFEFF/, ''));
+  const row = lines.map(cells).find((c) => c[3] === 'WLD');
+  return Object.fromEntries(head.map((h, i) => [h, row[i]]));
+}
+/** A figure as the pages print it: a comma between thousands, at most one decimal from 10 up. */
+const printed = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 1 });
+
+/** The World row and the words of a table with a source of its world, against the fields of the table itself. */
+function checkWorld(t, where) {
+  const row = worldRow(rankedCsv(t, 'Apparent consumption').text);
+  const words = worldWords(t);
+  assert.equal(row.value, String(t.world), `${where}: the value the file holds, not rounded again`);
+  assert.equal(row.estimate, '', `${where}: not an estimate of the atlas`);
+  assert.equal(row.unit, t.u);
+  const src = registry.find((s) => s.id === t.worldSrc);
+  assert.ok(row.source.startsWith(src.name), `${where}: ${row.source}`);
+  assert.equal(row.licence, src.licence, where);
+  assert.ok(words.startsWith(`world ${printed(t.world)} ${t.u}`), `${where}: ${words}`);
+  for (const text of [row.note, words]) assert.equal(text.includes("sum of USGS's lines"), t.worldSum === true, `${where}: ${text}`);
+  assert.equal(row.source.endsWith('; sum made by the atlas'), t.worldSum === true, `${where}: ${row.source}`);
+  assert.ok(row.note.startsWith(t.worldSum ? "sum of USGS's lines, the base of the shares" : "USGS's world total, the base of the shares"), `${where}: ${row.note}`);
+  if (t.worldSum) assert.ok(!words.includes("USGS's world total"), `${where}: a sum is not presented as USGS's total: ${words}`);
+  if (t.worldPublished != null) for (const text of [row.note, words]) assert.ok(text.includes(`USGS publishes ${printed(t.worldPublished)} ${t.u}`), `${where}: ${text}`);
+}
+
+const CONSUMPTION = ['bauxite', 'copper', 'aluminium', 'steel'];
+
+test('the World row and the line of each apparent-consumption table say whose figure the world is, and a sum says that it is a sum', () => {
+  for (const id of CONSUMPTION) {
+    const t = json(`data/commodities/${id}.json`).consumption;
+    assert.equal(t.worldSrc, 'usgs-mcs', id);
+    checkWorld(t, id);
+  }
+});
+
+test('a made table whose world is a sum is never presented as the total of the source, with or without a published total; one with a total is', () => {
+  const t = json('data/commodities/steel.json').consumption;
+  const sum = { ...t, world: 1234, worldSum: true, worldPublished: 1300 };
+  checkWorld(sum, 'a sum');
+  assert.equal(worldWords(sum), `world 1,234 ${t.u}, the sum of USGS's lines (USGS publishes 1,300 ${t.u})`);
+  const none = { ...sum };
+  delete none.worldPublished;
+  checkWorld(none, 'a sum, no published total');
+  assert.equal(worldWords(none), `world 1,234 ${t.u}, the sum of USGS's lines`);
+  const total = { ...none };
+  delete total.worldSum;
+  checkWorld(total, 'a published total');
+  assert.equal(worldWords(total), `world 1,234 ${t.u} (USGS's world total)`);
+});
+
+/** The words that the table of the page gives to its source line, read from the nodes that RankedBars returns. */
+function lineUnder(data) {
+  const find = (n) => (Array.isArray(n) ? n.map(find).find(Boolean) : n && typeof n === 'object' && n.props ? (n.type === SourceLine ? n : find(n.props.children)) : undefined);
+  return find(RankedBars({ data })).props.n;
+}
+
+test('the line under a table with a source of its world is drawn with those words, and without the clause of the other tables', () => {
+  const steel = json('data/commodities/steel.json').consumption;
+  const made = { ...steel, world: 1234, worldSum: true, worldPublished: 1300 };
+  for (const t of [...CONSUMPTION.map((id) => json(`data/commodities/${id}.json`).consumption), made]) {
+    const n = lineUnder(t);
+    assert.ok(`${n} · `.startsWith(`${t.u} · ${worldWords(t)} · `), n);
+    assert.doesNotMatch(n, /the source publishes/);
+  }
 });

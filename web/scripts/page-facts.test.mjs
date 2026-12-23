@@ -1131,6 +1131,17 @@ test('the key figure "World reserves" prints the short name that the reserves ta
   assert.equal(factSource({ s: 'baci', y: 2024 }, { baci: { publisher: 'CEPII' } }), 'CEPII \u00b7 2024');
 });
 
+test('a key-figure tile takes the whole row when it is asked to and while its note is open, so that an opened note is not a tall narrow column', () => {
+  assert.match(text('components/ui.tsx'), /class=\{`kpi\$\{props\.span \|\| open \? ' kpi-span' : ''\}`\}/);
+});
+
+test('a key-figure tile whose note is opened is brought into view (a tile of the right column moves to the next row when it takes the whole width), and the panel itself is left at its top', () => {
+  const ui = text('components/ui.tsx');
+  // the call scrolls the panel too where its list reaches below it, so the panel is put back after the call, not before
+  assert.match(ui, /useLayoutEffect\(\(\) => \{\s*const tile = tileRef\.current;\s*if \(!open \|\| !tile\) return;\s*tile\.scrollIntoView\(\{ block: 'nearest' \}\);\s*(?:\/\/[^\n]*\s*)?const panel = tile\.closest\('\.detail-panel'\);\s*if \(panel\) panel\.scrollTop = 0;\s*\}, \[open\]\);/);
+  assert.match(ui, /<div ref=\{tileRef\} class=\{`kpi\$/);
+});
+
 test('the commodity page of the app and the pages share altKpi and exportsLabel: the view imports them and no longer defines them', () => {
   const view = text('components/views/CommodityView.tsx');
   assert.match(view, /import \{ altKpi, exportsLabel \} from '\.\.\/\.\.\/lib\/pageFacts'/);

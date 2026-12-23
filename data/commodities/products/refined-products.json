@@ -10,7 +10,7 @@
   {
    "k": "naphtha",
    "name": "Naphtha",
-   "g": "clean"
+   "g": "other"
   },
   {
    "k": "jet",
@@ -204,6 +204,9 @@
      "lpg": 78.3,
      "other": 290.1,
      "total": 2027.7
+    },
+    "n": {
+     "jet": "EIA's kerosene series (64-2) is -0.07 kb/d for this country in 2025; a figure of zero or less is not used, so this figure is jet fuel alone."
     }
    },
    {

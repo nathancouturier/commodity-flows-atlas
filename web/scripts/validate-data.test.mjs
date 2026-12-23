@@ -710,6 +710,27 @@ try {
     productsFails((doc) => (doc.products = doc.products.filter((p) => p.k !== 'lpg')), /cols must be products of the file and the total/); // a column with no product behind it
     productsFails((doc) => doc.products.push(doc.products[0]), /products must be a list of distinct keys/);
   });
+  ok('a note on a row of the products table is accepted on a column and refused on anything else', () => {
+    const undo = edit(productsRel, (doc) => (doc.demand.rows[0].n = { jet: 'a note of the test' }));
+    const r = run();
+    undo();
+    assert.equal(r.status, 0, r.stderr.split('\n').filter((l) => !l.startsWith('freight:')).join('\n').slice(0, 3000));
+    productsFails((doc) => (doc.demand.rows[0].n = { naphtha: 'a note of the test' }), /demand [A-Z]{3}: a note on naphtha, which must be a column of the table with a text/);
+    productsFails((doc) => (doc.demand.rows[1].n = { jet: '' }), /demand [A-Z]{3}: a note on jet, which must be a column of the table with a text/);
+  });
+  ok('a world total taken from a source names a source of the registry; worldSum is true or absent', () => {
+    const rel = 'commodities/steel.json';
+    const fails = (change, pattern) => {
+      const undo = edit(rel, change);
+      const r = run();
+      undo();
+      assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+      assert.match(r.stderr, pattern);
+    };
+    fails((doc) => (doc.consumption.worldSrc = 'nowhere'), /steel\.json consumption: worldSrc "nowhere" is a source of the registry/);
+    fails((doc) => (doc.consumption.worldSum = 'yes'), /steel\.json consumption: worldSum is true or absent/);
+    fails((doc) => ((doc.consumption.worldSum = true), delete doc.consumption.worldSrc), /steel\.json consumption: worldSum is true or absent, on a table with worldSrc/);
+  });
   ok('a products file of a page that has no commodity file is refused', () => {
     const stray = path.join(productsDir, 'no-such-page.json');
     fs.writeFileSync(stray, JSON.stringify({ id: 'no-such-page', grouping: 'Atlas grouping', products: [] }));
