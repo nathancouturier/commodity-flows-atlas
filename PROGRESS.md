@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-20, after the nineteenth release, ports, canal notices, customs districts, metals, coal and grain inspections_
+_Last updated: 2026-12-23, after the twentieth release, corrections of texts, LNG capacity, world totals, vessel size ranges and the update jobs_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -20,7 +20,106 @@ reviewer and corrected before it is released. This file is updated at each relea
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Proved reserves of crude oil and natural gas by country, with a "Reserves" colouring of the map (42 and 101 countries, one column of a Wikipedia list each); four tables of LNG capacity by country, in operation and under construction (Global Energy Monitor, October 2026 release); the demand for refined products by product for the 25 largest consumers and the world in 2025 (EIA), with the share of clean products against fuel oil (eighteenth release, 8 December 2026). Pages for 83 more of the ports that the lanes name, official notices on the Panama Canal and Suez Canal pages, the EIA's quarterly flows through eight passages, the share of the United States' exports by customs district, coal by type, pair, port and rank, the study groups' world totals of copper, lead and zinc, output against capacity for aluminium, and the pace of the weekly export inspections of wheat, corn, soybeans and sorghum (nineteenth release, 20 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026). The site has one light style, and two test files hold its rules by reading the style sheets and the small files of the shell: every colour that is set as text reaches 4.5:1 on the grounds it is set on, no style sheet but the token file holds a colour, nothing glows and nothing blurs what is behind a panel, and the page, the manifest, the icons and the page for a missing address carry the colours of the tokens; the web suite has 1,313 tests (seventeenth release, 4 December 2026). The budget of the scripts of the site is 800 kB since the eighteenth release (they measured 702 kB then), and the web suite had 1,339 tests (eighteenth release, 8 December 2026). The weekly prices job reads the US grain export inspections in a step of its own, which can fail without failing the job, and the job's limit is 65 minutes; the before-and-after guard judges the histories inside the rows of the country profiles once over the folder; a monthly series that the weekly job reads is called late from the 25th of the second month after its latest month, not the 15th; the scripts measure 729 kB and the web suite has 1,438 tests (nineteenth release, 20 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026). The site has one light style, and two test files hold its rules by reading the style sheets and the small files of the shell: every colour that is set as text reaches 4.5:1 on the grounds it is set on, no style sheet but the token file holds a colour, nothing glows and nothing blurs what is behind a panel, and the page, the manifest, the icons and the page for a missing address carry the colours of the tokens; the web suite has 1,313 tests (seventeenth release, 4 December 2026). The budget of the scripts of the site is 800 kB since the eighteenth release (they measured 702 kB then), and the web suite had 1,339 tests (eighteenth release, 8 December 2026). The weekly prices job reads the US grain export inspections in a step of its own, which can fail without failing the job, and the job's limit is 65 minutes; the before-and-after guard judges the histories inside the rows of the country profiles once over the folder; a monthly series that the weekly job reads is called late from the 25th of the second month after its latest month, not the 15th; the scripts measure 729 kB and the web suite had 1,438 tests (nineteenth release, 20 December 2026). The validator of the data refuses emptied tables and world totals whose source is not registered; the browser check of sources and years opens 201 pages and measures the gap between figures; the weekly freshness check also watches the two reserves lists read by hand; a run whose update is dropped as a whole no longer counts against its sources, and a refused update prints what the failed checks said; the scripts measure 733 kB and the web suite has 1,471 tests (twentieth release, 23 December 2026) |
+
+## Twentieth release (23 December 2026): what changed
+
+A release of corrections: it corrects what the site and its update jobs already do, and adds no subject. It takes the
+points that the readings of the eighteenth and of the nineteenth release had left (the 19 small points of the eighteenth
+among them), the limit of the nineteenth on texts that followed a page's wording, what the update runs of 22 December
+2026 showed, and what a last reading of the joined corrections found.
+
+What it does not do: it adds no commodity, no layer and no source, no workflow, no job, no `cron` line and no step of a
+scheduled job, and no script of the repository asks an address that it did not ask before. Steps of the existing jobs
+change what they do (the one that finishes a data job, the monthly customs step and the weekly check of freshness), and
+the monthly job asks FAOSTAT and the World Nuclear Association again sooner after a failure.
+
+The figures of the site were renewed by the two update jobs on 22 December 2026, both started by hand, before this
+release and apart from it: the monthly sources (the USDA's crop balances of December and the United States' customs
+months to October 2026 among them) and the week's export grain inspections, to 17 December 2026. What the jobs could not
+read that day is still so: the EIA's site answered HTTP 403 for the international series and for the twelve files of
+daily spot prices, and one code of the European customs data answered HTTP 500. This release changes no figure of a
+source: the files that its corrections build again change marks, labels, notes, links and the order of lines, and four
+tables of apparent consumption give their world total to three significant digits, where it was two.
+
+It does not bring the EIA's daily spot prices back: a reader of them through the EIA's interface for programs is the
+next piece of work, and a reader of the EIA's international series follows; nothing of it is in this release, no
+workflow reads the secret `EIA_API_KEY`, and the two sources stay as they are until the reader is published.
+
+- **Texts that followed a page's wording are restated.** Two statements of the vessel pages on the very large and
+  mid-size gas carriers, two on the chemical and handy tankers, the size notes of the Newcastlemax and chemical tanker
+  pages, the note of the Simandou route and the impact line of its event are now in the atlas's own words; no figure
+  changed. Tests hold every text of the built vessel class file to runs of five words at most with the passages kept of
+  its pages, the EIA's excepted, and every text of the Simandou route and event to the same length with the sentences
+  kept of the two news articles on that cargo.
+- **Vessel size ranges name the atlas's own ends.** Under the tile “Size range” of the Capesize and the LNG carrier the
+  line now says “lower end: Atlas convention”, of the VLGC “upper end: Atlas convention”, and the Newcastlemax band as a
+  whole reads “Atlas convention”, where a publisher was credited for both ends. The static pages of the Capesize, the
+  LNG carrier and the Newcastlemax say the same, and the “Size band” fold of the Newcastlemax keeps the credit of the
+  article that its note restates. No end of a band changed.
+- **LNG capacity: floors are marked and missing countries are named.** A country total that leaves out units with no
+  capacity figure is marked “≥” before the figure in the tables of the LNG page (8 rows, in three of the four tables);
+  the count of the units left out stays in the row's note, which the CSV and the country page give. The notes of the two
+  construction tables name the countries that have no row, because their units give no capacity figure or one that the
+  workbook gives as 0, and count the units by final investment decision status.
+- **LNG capacity on the country pages and the note on damaged plants.** The two liquefaction lines, and the two
+  regasification lines, stand together, the operating one first; the operating lines of Qatar and Russia name the plants
+  that the atlas's map of LNG terminals marks as damaged or suspended, with the date of the mark, and say that the
+  figure counts the units that GEM lists as operating; the lines under construction name the units that GEM marks
+  Pre-FID. The note of the LNG page names together the plants of one country that share a status and its date.
+- **Refined products.** The sentence under Products by country says that its six products are built from seven EIA
+  series, two of them added in the column jet fuel and kerosene; Germany's figure of that column says that it is jet
+  fuel alone, in the cell's mouse-over and in the CSV note; naphtha is in neither the clean nor the dirty group, and the
+  page says that EIA has no series for it, so that the table of products by country has no column for it.
+- **Concentration rows and key-figure tiles.** On Metallurgical coal, Potash and Refined products, the rows of the
+  Concentration block that carried the name of another row are told apart (the two coke tables, the two potassium
+  sulphate tables, four tables of top consumers), and Potash's two production rows name their basis. A key-figure tile
+  whose note is opened takes the whole row, shows its note whole and is scrolled into view.
+- **World totals of the apparent consumption.** For alumina, copper, aluminium and steel the line under the table prints
+  the world total to three significant digits, where it was rounded a second time, to two (alumina 142 Mt and not 140,
+  steel 1,820 Mt and not 1,800), and says whether it is USGS's world total or the atlas's sum of USGS's lines (USGS
+  publishes 1,880 Mt for steel); the World row of the CSV file gives the same figure under USGS's name, no longer marked
+  as an Atlas estimate. The notes under steel and alumina gave the sum as the world production as USGS gives it; they
+  now say that it is the sum of USGS's lines. USGS's total for steel is 3.6% more than its lines add to and its table
+  gives no reason; for alumina the two print the same figure.
+- **Data years and the IMF's prices.** About > Sources gives the year of the data of five more sources of gas figures.
+  The IMF's four monthly series say the day they were fetched, 1 December 2026, under the chart, in the mouse-over of
+  their late price on the Price board and in About, and once late that they have not been fetched again since that day;
+  the register of sources and the documents say that they were fetched, and no longer that a person saved the answers.
+- **Route ends.** “Tianjin” on routes that carry no LNG opens the port of Tianjin, which now lists those routes, and no
+  longer an LNG terminal; the port of Lagos lists the routes that name Apapa, and the port of Samarinda those that name
+  Samarinda, Kalimantan; on the LNG route from Western Australia, “Jurong” opens the Jurong Island LNG terminal.
+- **Update jobs: a refusal says why.** When the data checks refuse an update, both checks are run, and the log of the
+  run and the issue give the last 8 lines of each check that failed.
+- **Update jobs: a dropped update no longer counts against its sources.** A run whose update was dropped as a whole,
+  refused by the checks or not pushed, is counted apart from a source's own failures: it does not count towards “Data
+  update failing”, “Check failing” or staleness. The issue of a dropped update is closed only once no source is still
+  recorded as dropped.
+- **Update jobs: partial readings and earlier retries.** FAOSTAT and the pages of the World Nuclear Association are read
+  again at the next monthly run while their record carries a failure. A partial reading of the customs data, European or
+  of the United States, stays one failure and records the latest month that the site holds; the European one also says
+  how many codes were read; About > New data dates a customs source whose entry carries a failure by its last attempt.
+- **Checks before and after a publication.** The validator of the data refuses an emptied reserves, capacity or products
+  table, a products row without a total and a world total whose source is not registered. The browser check of sources
+  and years opens the Natural gas, LNG, Uranium and Aluminium pages and Canada's country page too (201 pages in all) and
+  measures the gap between the figures of the products table. The weekly freshness check opens an issue once the two
+  reserves lists read by hand were read more than 396 days ago (they were read on 2 December 2026).
+- **Tests and documents.** No test and no browser script names a path of one machine, and a test refuses one; saved
+  copies of pages are found by their file names through `SAVED_PAGES`. The documents and this record name the owner and
+  a visitor without a pronoun, the summary of the sanctions event of 6 April 2018 repeats a name where it used a
+  pronoun, and a test fails on such a word in any text file of the repository. Five checks of the browser scripts of the
+  eighteenth and of the nineteenth release asked for a form or a sentence that this release replaces, and were reworded
+  to ask for the new one. This record counted the company entries of the two lists together (435, 120 with a dated
+  figure) under the commodity pages: each list now has its own count, and the records of past releases keep theirs.
+
+### Checks
+
+The whole web suite was run on the last commit of code (`16a9a35`): 1,471 tests, 1,470 pass and 1 skipped, none fails;
+the size check gives 733 kB for the other scripts (budget 800).
+
+The whole unit suite, the rehearsal of GitHub's checks on a fresh clone and the checks of the published site come after
+this record was written: their results are written in the record of the publication, which is added to this section once
+they have ended.
 
 ## Nineteenth release (20 December 2026): what changed
 
@@ -4797,13 +4896,14 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
   - 80 disruption events from 2008 to 2026, each text read against the pages it cites, linked to
     commodities, countries and assets, and three alert banners whose severity and lists follow the
     data.
-  - 31 shipping companies by segment.
+  - 31 shipping companies by segment (12 with a dated figure).
   - The shares of the largest customs districts of export on the lane pages of the United States' exports, for 12
     customs groups (a statistic of the country's exports, not of the lane's cargo); official notices on the Panama
     Canal and Suez Canal pages; the EIA's quarterly flows through eight passages.
 - **51 commodities**: production and reserves (USGS, EIA), agriculture (USDA PSD, FAOSTAT), trade
   and flows (CEPII BACI 2024, and the latest months as declared), every country in every table, series by country and year, monthly
-  energy series, crop balances, metals consumption estimates, 435 company entries (120 with a dated figure).
+  energy series, crop balances, metals consumption estimates, 404 company entries (108 with a dated figure; a
+company listed on several pages counts once on each).
   On their pages since the nineteenth release: coal by type, by pair and by port on the two coal pages and production
   by rank on the Thermal coal page, the pace of the weekly US export inspections of wheat, corn, soybeans and sorghum,
   the study groups' seven world figures of copper, lead and zinc, and output against capacity for aluminium.
@@ -4981,6 +5081,20 @@ coal" wording; licence files (MIT for code, CC BY 4.0 for the atlas's own figure
     updates of 10 to 17 December are joined to it, the three faults that they showed are corrected, and the EIA's changed file is
     recorded under Known limits. Then the work that waited for the owner's word since 9 December goes on. The owner may read
     these words otherwise.
+- 22 December 2026:
+  - **The EIA's key and its agreement.** The owner created the key of the EIA's interface for programs and says it is stored as
+    the repository secret `EIA_API_KEY`. The owner handed over the text of the EIA's Application Programming Interface Terms of
+    Service Agreement, read in a browser that day, and confirmed that it was copied from the page that the register of sources
+    has cited since 25 November 2026 (https://www.eia.gov/opendata/terms-of-service.php, read by the owner in a browser on 22
+    December 2026). No program asks that page, and nobody compared the page with the text: this rests on the owner's word.
+  - **The program that reads the interface.** The owner was asked whether the reader may call the program curl under its own
+    name, since the edge of the EIA's interface refuses the client name that the update jobs send and accepts curl, and left the
+    choice to the orchestrator (the owner's answer, translated: “do what is best for the project”), which kept curl: it is the
+    EIA's own interface for programs, used with the key that the owner registered, and its terms allow a service that retrieves
+    and displays EIA data; curl names itself truthfully and no other name is ever tried; the load is two requests a run, spaced,
+    with no retry of a refusal; without it no scheduled job can read the EIA and the daily prices would stay frozen. With it go
+    these limits: a refusal of curl is recorded and nothing works around it; the exception to the rule of the downloader is
+    written in the open when the reader is published; it is withdrawn at the first objection of the EIA.
 
 ## Choices made without the owner, to confirm
 
@@ -6532,6 +6646,29 @@ These were needed to finish the work; each is reversible.
      in the headings of this release here and in `CHANGELOG.md`, and in the three rows of the first table of this file
      that date the release.
 
+25. Twentieth release, each reversible:
+   - **Vessel size ranges keep their figures.** The page says which end of a band is the atlas's own, and no other
+     source was sought for it. A “no” is to find a publisher for the two ends, or to take the band off the page.
+   - **The mark of a floor in the LNG capacity tables is “≥”** before the figure, with the count of the units with no
+     figure left in the note of the row. A “no” is another mark, or words in the cell, which take width on a phone.
+   - **A country whose only unit under construction has a capacity that GEM's Mtpa column gives as 0** (Antigua and
+     Barbuda) is named in the note beside the countries whose units give no figure. A “no” is to name only the latter.
+   - **The titles of the two construction tables keep “(construction)”**, although GEM's status includes units with no
+     final investment decision; the notes say so. A “no” is another title.
+   - **Germany's jet fuel and kerosene figure stays the jet fuel series alone**, and its cell now says so and gives the
+     value that is left out; naphtha is in neither the clean nor the dirty group. A “no” is to add the negative value,
+     or to name naphtha among the clean products again.
+   - **An opened key-figure tile takes the whole row** and shows its note whole, and the page scrolls to it. A “no” is
+     to keep the two columns and fold the note inside the narrow tile.
+   - **The note under steel says that USGS's table gives no reason** for a world total 3.6% above its lines. A “no” is
+     to state the two totals with nothing about a reason.
+   - **No row of the Data freshness tab for the two reserves lists read by hand:** the weekly issue is the reminder. A
+     “no” is a row in the table.
+   - **No scheduled request to the IMF:** the page says the day the four series were fetched. A “no” is the scheduled
+     request of question 48 (a).
+   - **The documents and this record name the owner without a pronoun.** The owner's pronouns were never stated, so the
+     texts say “the owner” and a test keeps them so; the owner may ask for another wording.
+
 ## Known limits
 
 - Baltic Exchange index values are proprietary and are not shown.
@@ -6608,11 +6745,12 @@ These were needed to finish the work; each is reversible.
   ship's arrival is linked from the event's page.
 - The description of the "Physical flows" switch and the Method tab name the exception of metallurgical coal but
   not the few arcs that are Atlas estimates (rice, LPG), which the hover labels as such.
-- **Company figures.** 315 of the 435 entries have no figure. The figures read on sec.gov are those of the
-  latest annual reports as first filed: two amended filings (Mosaic's 10-K/A of March 2026, Cosan's
-  20-F/A of October 2026) were not read. 13 of the 83 requests followed the previous answer by less than 3
-  seconds (the pause was then counted from the start of a request; the program now counts it from the end). The
-  older fleet figures of seven shipping companies cite documents that were not read again.
+- **Company figures.** 315 of the 435 entries of the two company lists have no figure (404 on the commodity pages, where
+  a company listed on several pages counts once on each, and 31 on the vessel-class pages). The figures read on sec.gov
+  are those of the latest annual reports as first filed: two amended filings (Mosaic's 10-K/A of March 2026, Cosan's
+  20-F/A of October 2026) were not read. 13 of the 83 requests followed the previous answer by less than 3 seconds (the
+  pause was then counted from the start of a request; the program now counts it from the end). The older fleet figures
+  of seven shipping companies cite documents that were not read again.
 - IMF PortWatch's own total of a year's volume at a passage is not always the sum of its five ship types (the
   largest gap seen is 0.0008 Mt a year); the atlas keeps PortWatch's total.
 - **The weekly PortWatch step has 25 minutes**: at its slowest pace that leaves room for a table of about
@@ -6738,14 +6876,15 @@ These were needed to finish the work; each is reversible.
   pages read the October 2026 release (file of 25 November 2026), downloaded by hand: they say "Oct 2026" until a newer
   workbook is downloaded, and no watcher tells anyone that a release is out, since the publisher's site refuses scripts.
   A figure is a nameplate capacity, not output or exports. A unit counts as operating as the workbook says, though it
-  may be damaged or idle: the notes name the assets that the atlas's own layer records as damaged or suspended (damaged:
-  Ras Laffan LNG (Qatargas / RasGas); suspended: Vysotsk LNG, Portovaya LNG) and say that the atlas does not match the
-  workbook's units to the assets of its layer. A country's sum is a floor where units have no capacity figure in the
-  workbook (1 unit of the liquefaction table in operation, 11 units of the regasification table in operation, 5 units of
-  the regasification table under construction). 0.1 Mtpa in Gibraltar, not in the atlas's list of countries, is left out
-  of the regasification table and named in its note. The tables have no start year, no utilisation and no point on the
-  map, and the "at least" note of a row is a mouse-over title, which a phone does not show (the note of the table and
-  the country pages say it in full).
+  may be damaged or idle: the notes and the country pages name the plants that the atlas's map of LNG terminals marks as
+  damaged or suspended (damaged: Ras Laffan LNG (Qatargas / RasGas); suspended: Vysotsk LNG, Portovaya LNG) and say that
+  the atlas does not match the workbook's units to those terminals. A country's sum is a floor where units have no
+  capacity figure in the workbook (1 unit of the liquefaction table in operation, 11 units of the regasification table
+  in operation, 5 units of the regasification table under construction); its row is marked “≥”, while the “Rest of
+  world” row of a collapsed table and the world total include such floors and are not marked. GEM's construction status
+  includes units with no final investment decision information and units marked Pre-FID; both stay counted, and the
+  notes count them. 0.1 Mtpa in Gibraltar, not in the atlas's list of countries, is left out of the regasification table
+  and named in its note. The tables have no start year, no utilisation and no point on the map.
 - **The products table is one year, 25 countries and the world, and its share is the atlas's own grouping.** It gives
   the EIA's consumption of 2025 as the series give it. A product with no series for a country is "no figure", and so is
   a figure of zero or less: the EIA's kerosene series for Germany is slightly negative in 2025, so the jet fuel and
@@ -6958,17 +7097,19 @@ These were needed to finish the work; each is reversible.
   site is not republished), and a server that sends a byte every few seconds is stopped only by the step's 25 minutes,
   which costs `ecb-fx` alone because the rates are read last.
 - **The IMF's four monthly series are read by hand.** They end in October 2026 and the page marks them "late" from 15
-  December 2026 (the 15th of the second month after the last), until a person reads a newer answer of the IMF's data
-  service (`docs/UPDATING.md`); nothing is recorded for them in the status file, no issue opens and the freshness
-  table has no row. No download is offered: the IMF's page says that for material not attributed to the IMF permission
-  must be obtained from the third-party holder, and its documentation names the London Metal Exchange and Nuexco among
-  its sources, whose rights over the values are open. The chart's source line names the dataset ("IMF Primary
-  Commodity Price System (PCPS)") and not "International Monetary Fund"; the full credit line is in the About window.
-  The status line under an open IMF series gives the dates of the Pink Sheet and the EIA only. The uranium series is
-  the Nuexco restricted price and runs 18 to 21% below another published industry spot price in 2022 to 2025 (18.1,
-  21.3, 18.1 and 19.8%; the methodology records the comparison); the unit of cobalt is the atlas's reading (dollars
-  per tonne where the IMF's code says per pound); molybdenum's last two months carry the same value; the four series
-  have no `dp` and are printed by magnitude.
+  December 2026 (the 15th of the second month after the last), until a newer answer of the IMF's data service is fetched
+  by hand (`docs/UPDATING.md`); the page says the day they were fetched, 1 December 2026. Nothing is recorded for them
+  in the status file, no issue opens and the freshness table has no row, although the Data freshness tab still opens on
+  a sentence that says each source is read by one of the scheduled jobs. The Price board gives the day they were fetched
+  only in the mouse-over of a late price, which a touch screen does not show. No download is offered: the IMF's page
+  says that for material not attributed to the IMF permission must be obtained from the third-party holder, and its
+  documentation names the London Metal Exchange and Nuexco among its sources, whose rights over the values are open. The
+  chart's source line names the dataset ("IMF Primary Commodity Price System (PCPS)") and not "International Monetary
+  Fund"; the full credit line is in the About window. The status line under an open IMF series gives the dates of the
+  Pink Sheet and the EIA only. The uranium series is the Nuexco restricted price and runs 18 to 21% below another
+  published industry spot price in 2022 to 2025 (18.1, 21.3, 18.1 and 19.8%; the methodology records the comparison);
+  the unit of cobalt is the atlas's reading (dollars per tonne where the IMF's code says per pound); molybdenum's last
+  two months carry the same value; the four series have no `dp` and are printed by magnitude.
 - **Steel has five annual values and no monthly series.** The BLS monthly index of steel mill products was asked for
   once, on 2 December 2026 at 09:37 UTC, and refused (the BLS answered that the daily threshold of requests had been
   reached; the request carried no key), so it is not built; the keyless service gives the last three years only, and
@@ -7045,8 +7186,10 @@ These were needed to finish the work; each is reversible.
   the freight index, five texts that say the older years came through FRED (the notice, the methodology, the table of
   sources, the About window and the registry entry of the BLS) must be rewritten; the test fails in every other run
   until then. Nothing of this changes what the site shows.
-- **Five test files read pages or answers saved on the machine where the work was done** (the chokepoint sources, the
-  IMF's answers, the references looked at, the route notes, the vessel classes) and skip where the files are absent;
+- **Comparisons with pages saved outside the repository run only where the copies are.** Several test files compare
+  texts with pages or answers saved on the machine where the work was done (those of the chokepoint sources, the IMF's
+  answers, the references looked at, the route notes and the vessel classes among them). They find the copies through
+  `SAVED_PAGES` (the reserves notes through `RESERVES_SAVED_PAGES`) and skip where the files are absent, as on GitHub;
   they could be given fixtures. The site is not affected: these tests hold texts against the pages they quote.
 
 - **What the monthly layer reaches.** The importing member states of the European Union and the Union as a bloc (Eurostat
@@ -7138,10 +7281,8 @@ These were needed to finish the work; each is reversible.
   stand-in, excluded by name from the test that refuses a hand-defined port under another place's code. The map's glyph file for
   the accent of Príncipe was rebuilt from a system copy of the font, because the font file that the byte-for-byte comparison
   uses is not in the repository; the comparison runs where that file exists.
-- **Older tests keep habits of absolute paths** (the tests of price references, chokepoint sources, citations, IMF series, route
-  notes, vessel classes, gateways and the quotation fixtures of the ECB, the EIA and the IMF); only the tests of the monthly layer
-  were changed to find pages saved outside the repository through one variable and to skip when it is unset. The guard's behaviour
-  on a deleted monthly file is untested, and the remedy `--from-zip` was run only as far as the month check on a copy.
+- **Two things of the monthly layer are untested.** The guard's behaviour on a deleted monthly file is untested, and the
+  remedy `--from-zip` was run only as far as the month check on a copy.
 - **A pair under 500 kt a year carries no comparison sentence**, however far apart its two figures are: a pair is tested when
   the larger of its two sides, the declared figure or the atlas's extract of CEPII BACI, reaches `PAIR_KT` (500 kt). Where the
   foreign exports of a group are large the page's sentence gives the two totals, and the atlas does not establish why a lane
@@ -7259,14 +7400,6 @@ These were needed to finish the work; each is reversible.
   and the name of a series in the chip of the price drawer is cut ("Brent crude, daily spot (FOB)" needs 154 px and has 140).
   The buttons of the top bar are 34 px on a phone, under the 44 px that touch guidelines ask for; the text of the legend is
   about 10 px; the share pills of a colouring pile on each other in Europe and in the Middle East.
-- **The Data freshness tab has no row for the weekly inspections until the site is published again after the first
-  weekly run on the published code.** The row "usda-fgis" and its family "Season and climate" are drawn from
-  `data/_status/updates.json`, which has no entry for the source until the step `season` of the weekly prices job has
-  run once (Wednesdays at 21:43 UTC and Thursdays at 09:43 UTC; the scheduled trigger of GitHub can be hours late). The
-  published site shows the row only at its next publication after that run: a run that changes nothing but the status
-  files pushes them without publishing the site again. Until then the block of each page gives the week of its last
-  figure and its source, the tab names the inspections in its first sentence and in its calendar, and the Sources tab
-  lists the source.
 - **The weekly inspections and the pace of the season.** Four grains only (wheat, corn, soybeans, sorghum); the other
   exporters have no pace: Canada's file ended early and the host reset the connection, the EU's weekly trade is a
   dashboard, Brazil's statistics are CC BY-ND, Malaysia's board reserves its rights, and Australia's statistics office
@@ -7279,12 +7412,9 @@ These were needed to finish the work; each is reversible.
   offshore vessels (Priolo, Siracha, Kwinana, the Liza FPSOs and Prigorodnoye); Gibraltar is undecided, and 146
   countries have a lane but only 83 a port page. The positions and codes of the 83 new ports were not compared with the
   PortWatch table by the independent readers.
-- **The ends of the routes.** On 16 routes that carry no LNG (steel, sugar, sulphur, potash, palm oil, cotton, ammonium
-  sulphate, NPK and ferro-chromium), the end named Tianjin opens the page of the LNG terminal Tianjin LNG (Sinopec,
-  Nangang) and not the new port page of Tianjin, which lists no route: an entry of `ALIAS` in
-  `pipeline/infrastructure/route_assets.py`, older than this release, is read before the cargo. 20 route ends carry no
-  link, among them the held ports Kuantan, Kwinana, Mina Sulman, Beni Saf and Siracha, and two names whose port has a
-  page under another name (Apapa, a part of Lagos, and Samarinda, Kalimantan).
+- **The ends of the routes.** Where the route file names no asset for an end, the route page opens a lane through the
+  port when it has one, and prints plain text where it has neither: Boke, Thames, Kaarsto, Immingham, Port Jerome, and
+  Kwinana on the rapeseed route.
 - **The split by customs district is of the United States only.** No other country has an equivalent file in the atlas.
   The lane is drawn through one gateway port, with one distance and one vessel class; the shares are a statistic of the
   whole country's exports for the group and destination, not of the lane's cargo, and a district groups several ports.
@@ -7314,25 +7444,38 @@ These were needed to finish the work; each is reversible.
   2026 unchanged. The reader of the monthly update refuses a file that lacks these families, and also one that holds
   fewer than nine tenths of the records of the last file it accepted (105,082 records, 104,434 of them series; the new
   file holds 82,579, of which 82,023 series), so the EIA's international figures of the site do not move until the EIA
-  restores most of what it removed, the two families among it, or the reader is changed. If the EIA still serves such a
-  file at the next monthly update (scheduled for 15 January 2027), that update is expected to keep the edition of 19
-  November 2026, to record the second failure in a row of `eia-intl` (the discarded update of 16 December 2026 counts as
-  the first, and the issue opens at the second) and to open an issue "Data update failing: eia-intl", which stays open
-  while the file is refused.
-- **The log and the issue of a refused update.** When the data checks refuse an update, the step that runs them ends
-  before it prints their output (`.github/actions/finish-data-update/action.yml`, step "Validate data"), so the job's
-  log shows nothing of it. The first line that names the fault is kept in the status file and in the issue, and by the
-  action's code the issue is opened with the first twelve lines of that output (the body of 16 December 2026 is not on
-  record); the next data update that runs while the issue is open then replaces those lines with its own output, as an
-  update of 17 December 2026 did. That is why the second line of 16 December 2026 can be read today only in the offline
-  rebuild. Not corrected in this release.
-- **Statements that follow a source's wording.** The statements of the vessel pages on the very large and on the
-  mid-size gas carriers repeat most of the words of the two sentences of Wilhelmsen's page that they rest on (runs of 15
-  and of 10 words in common), with the page named and linked, and two restated facts on the first Simandou cargo keep a
-  run of six and of eight words of their articles. The tests that bound such runs at five words cover other passages
-  (those of Wikipedia and of the Panama Canal Authority's releases among them), not these. `NOTICE.md` now says both, in
-  its rows for Wilhelmsen and for the press reports. The statements are to be restated and the tests extended to every
-  page whose terms restrict copying or state no terms of reuse. Not corrected in this release.
+  restores most of what it removed, the two families among it, or the reader is changed. On 22 December 2026 the monthly
+  job was refused the file itself (HTTP 403). That was the second failure in a row of `eia-intl` (the first was the
+  discarded update of 16 December 2026), and the job opened an issue “Data update failing: eia-intl”, which stays open
+  while the source fails. Where a later run gets such a file, it refuses it and keeps the edition of 19 November 2026.
+- **A source's own failure in a dropped run is not counted.** When the update of a run is dropped as a whole, the status
+  file is put back, so a failure that a source had of its own in that run is not counted.
+- **What is kept of a refusal is the last 8 lines of each failed check.** Where a check has few faults to print, these
+  lines include warnings printed before them, and the status file names the first of them that holds a word the step
+  searches for (such as “error” or “missing”), which may be a warning's and not the fault's.
+- **Records made before the twentieth release keep their counts.** `customs-comext` and `eia-intl` show “Check failing”
+  until their next success, the European customs data show September 2026 until the next run records the source, and
+  `faostat-wna` keeps a count of one that a refused update made, so that one failure of its own would open its issue.
+- **The issue of a dropped update can stay open long.** It is closed only once no source is still recorded as dropped,
+  so it stays open as long as one source of that run has not succeeded again, also where that source then fails for a
+  reason of its own.
+- **What the wording rule covers.** Tests hold every text of the vessel class file, and the summaries, limits,
+  alternatives' notes and official notices of the passage pages, to runs of five words at most with the passages kept of
+  their pages, the EIA's excepted, and the texts of the Simandou route and event to the same length with the sentences
+  kept of the two news articles on that cargo. A whole saved page is compared only where `SAVED_PAGES` names its folder,
+  and the reserves notes of the crude oil and natural gas pages only with their two saved articles, where
+  `RESERVES_SAVED_PAGES` names the folder. The route definitions of the Baltic's routes are not compared with the Baltic
+  Exchange's guide, of which no copy is kept.
+- **The EIA's site refuses the update jobs.** Since 22 December 2026 it answers HTTP 403 for the bulk file of the
+  international series and for the twelve files of daily spot prices: the daily spot prices end on 15 December 2026 and
+  the international series stay at the edition of 19 November 2026. Each page shows the date of its last figure, and the
+  Data freshness tab says so once its rules call a source late or failing. Nothing works around the refusal.
+- **An opened key-figure tile on a short phone.** With the details sheet at its lowest, an opened tile is taller than
+  the visible list, and its note button can be out of sight until the list is scrolled.
+- **The mouse-over of the tile “Size range”** names the source without saying which end of the band is the atlas's; the
+  line under the figure says it.
+- **One test types the month a Baltic reference ship was read** (`pipeline/tests/test_vessel_classes.py`): the January
+  reading that `docs/UPDATING.md` asks for would fail it until the month is changed there too.
 
 ## Open questions for the owner
 
@@ -7943,8 +8086,9 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
   the guard refuses the files or when it is stopped by a signal; the freshness table calls these two sources late only from the 18th, three days after the
   day of the reading). India's monthly imports from UN Comtrade are read by hand: no job reads them. Each job also writes the "What
   changed" digest and its Atom feed.
-- Data freshness check: Mondays at 13:37 UTC (a monthly series that the weekly job reads is late from the 25th of the
-  second month after its latest month). Watcher of the yearly pages read by hand: the 3rd of each month.
+- Data freshness check: Mondays at 13:37 UTC (a monthly series that the weekly job reads is late from the 25th of
+  the second month after its latest month). It also opens an issue once the two reserves lists read by hand were
+  read more than 396 days ago. Watcher of the yearly pages read by hand: the 3rd of each month.
 - The three update jobs share one queue and commit only the paths they write; the checks run before each
   publication; a data job always ends green.
 - Signals, all as GitHub issues, never an e-mail from a failed run of a data job: "Data update failing: <source>"
@@ -7952,6 +8096,10 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
   update not pushed", "Site not republished: a check failed", "Data stale: <source>", "Watcher failing:
   <workflow>", "New release available: <source>". A push to `main` whose checks or deployment fail is red and
   GitHub e-mails the person who pushed, as for any repository.
+- A run whose update is dropped as a whole, refused by the data checks or not pushed, is counted apart: it does not
+  count towards a source's failures, and the issue of a dropped update is closed once no source is still recorded as
+  dropped. FAOSTAT and the World Nuclear Association's pages, read about every 80 days, are read again at the next
+  monthly run while their record carries a failure.
 - `docs/UPDATING.md` describes each job, the monthly customs step and what to look at when its build fails, the yearly refresh of
   CEPII BACI by hand, and what to look at.
 - If `main` is ever protected, GitHub Actions must be allowed to push to it.
