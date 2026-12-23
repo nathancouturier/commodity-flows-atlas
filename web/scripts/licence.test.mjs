@@ -138,7 +138,9 @@ assert.ok(comtradeMonthly.update.includes('nothing is scheduled'), 'comtrade-mon
 
 // The EIA's daily spot prices: the EIA's pages give Refinitiv as their source and no page read says whether they may be redistributed, so the
 // registry says what was read and "terms to be confirmed", no text calls them public domain and no file of them is offered. The quotations are
-// those of the pages read on 25 November 2026, each typed here once and compared with the registry text.
+// those of the pages read on 25 November 2026, each typed here once and compared with the registry text, and four sentences of the EIA's API
+// Terms of Service Agreement, which the owner read in a browser on 22 December 2026: those are typed once in the tree, in the fixture
+// pipeline/tests/fixtures/eia_api_terms_quotations.json, and read from it here (pipeline/tests/test_eia_api_terms.py compares them with the agreement).
 const spot = registry.find((s) => s.id === 'eia-spot');
 assert.ok(spot && refused.includes('eia-spot'), 'eia-spot: no permission, so no file');
 assert.equal(licenceAllows(spot.licence), false);
@@ -162,6 +164,21 @@ for (const q of [
   '"Source: U.S. Energy Information Administration"',
   '25 November 2026',
 ]) assert.ok(spot.licence.includes(q), `eia-spot: the licence text holds ${q}`);
+const eiaTerms = JSON.parse(fs.readFileSync(path.join(root, '..', 'pipeline/tests/fixtures/eia_api_terms_quotations.json'), 'utf8'));
+const eiaQuoted = eiaTerms.quotations.filter((q) => q.where === 'data/sources.json');
+assert.deepEqual(eiaQuoted.map((q) => q.key), ['use', 'attribution', 'modification', 'third-party'], 'eia-spot: the four sentences of the agreement that the registry quotes');
+for (const q of [
+  ...eiaQuoted.map((x) => `"${x.quotation}"`),
+  'read by the owner in a browser on 22 December 2026',
+  'is not endorsed or approved by the EIA',
+  "the atlas's arithmetic on the EIA's values, not a figure of the EIA",
+]) assert.ok(spot.licence.includes(q), `eia-spot: the licence text holds ${q}`);
+// these terms were read: the text does not carry the words that the site keeps for terms nobody read
+assert.ok(!/\bnot read\b/i.test(spot.licence), 'eia-spot: the text does not say "not read"');
+// the order of the text: the pages read on 25 November 2026 and their conclusion, then the reading through the interface and the agreement, then the credit
+const spotOrder = ['No page read says whether', 'The atlas now reads the same series', 'The atlas shows these prices with this credit'].map((w) => spot.licence.indexOf(w));
+assert.ok(spotOrder.every((i) => i >= 0) && spotOrder[0] < spotOrder[1] && spotOrder[1] < spotOrder[2], 'eia-spot: the three parts of the text stand in their order');
+assert.ok(!spot.licence.includes('Since then') && !spot.licence.includes('holder of the key'), 'eia-spot: the text dates no reading through the interface and names no holder of a key');
 assert.ok(/EIA's sentence on its own publications, not a statement about these prices/.test(spot.licence), 'eia-spot: the quoted sentence is said to be EIA\'s on its own publications');
 assert.ok(!/public domain/i.test(spot.licence.replace('"U.S. government publications are in the public domain and are not subject to copyright protection."', '')), 'eia-spot: "public domain" appears only inside the quotation of the EIA\'s sentence');
 assert.ok(!/decided|accepted/i.test(spot.licence), 'eia-spot: nobody decided anything, a page was read');

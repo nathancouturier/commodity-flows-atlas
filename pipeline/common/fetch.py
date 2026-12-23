@@ -5,7 +5,9 @@ Polite, robust downloader shared by the update scripts.
 
 Features
   * ``requests`` with connect/read timeouts and a plain, truthful User-Agent (``USER_AGENT``: what the client is,
-    no browser name, no project or personal name, no address); every update script downloads through this module;
+    no browser name, no project or personal name, no address); every update script downloads through this module,
+    with one exception: the EIA's programmatic interface is read by common/eia_api.py, which calls curl under curl's own
+    name with the key the owner created for that interface;
   * retries with exponential backoff + jitter (default 4 attempts) on network errors, HTTP 408/425/429/5xx;
   * a service that names a delay (the ``Retry-After`` header of an HTTP 429, "Retry after N sec" in the body of an HTTP 429 that
     has no such header, or in an ArcGIS error body: a quota answer) is not asked again sooner than that delay plus QUOTA_MARGIN,
@@ -33,6 +35,8 @@ import requests
 
 # The one place the identification is set. A site that refuses this client is not worked around: its update becomes a
 # step done by hand (docs/UPDATING.md). Naming the project or a contact page here is the owner's decision.
+# The EIA's programmatic interface is the exception named in the docstring: common/eia_api.py reads it with curl, under
+# curl's own name, and a refusal of curl is not worked around either.
 USER_AGENT = "data-update-script/1.0 (python-requests)"
 CONNECT_TIMEOUT = 20
 READ_TIMEOUT = 90

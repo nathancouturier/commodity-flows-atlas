@@ -1,0 +1,40 @@
+{
+  "about": "The sentences of the EIA's API Terms of Service Agreement that the registry entry eia-spot and docs/UPDATING.md quote, each typed here once. The owner of the atlas read the page (the field page) in a browser on 22 December 2026; its text is kept outside the repository. A test compares each sentence with that text when SAVED_PAGES names the folder that holds it. Nothing else of the agreement is copied.",
+  "title": "U. S. Energy Information Administration Application Programming Interface Terms of Service Agreement",
+  "page": "https://www.eia.gov/opendata/terms-of-service.php",
+  "read": "2026-12-22",
+  "saved": "eia_api_terms.txt",
+  "digest": "b500a895b4e51192",
+  "quotations": [
+    {
+      "key": "use",
+      "heading": "Use",
+      "where": "data/sources.json",
+      "quotation": "You may use the EIA API to develop a service to search, display, analyze, retrieve, view and otherwise \"get\" information from EIA data."
+    },
+    {
+      "key": "attribution",
+      "heading": "Attribution",
+      "where": "data/sources.json",
+      "quotation": "You should use the \"EIA\" or the \"U.S. Energy Information Administration\" names in order to identify the source of API content subject to these rules. You may not use the EIA names, or the like to imply endorsement or approval of any product, service, or entity, not-for-profit, commercial or otherwise."
+    },
+    {
+      "key": "modification",
+      "heading": "Modification or False Representation of Content",
+      "where": "data/sources.json",
+      "quotation": "You may not modify or falsely represent content accessed through the API and still claim the source is the EIA."
+    },
+    {
+      "key": "third-party",
+      "heading": "General Representations",
+      "where": "data/sources.json",
+      "quotation": "use of the API will not infringe or misappropriate the intellectual property rights of any third party"
+    },
+    {
+      "key": "limits",
+      "heading": "Right to Limit",
+      "where": "docs/UPDATING.md",
+      "quotation": "If the EIA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use the API may be temporarily or permanently blocked."
+    }
+  ]
+}
