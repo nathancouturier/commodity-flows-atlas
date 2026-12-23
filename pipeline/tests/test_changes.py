@@ -346,6 +346,33 @@ class Sources(unittest.TestCase):
         same = {"sources": {"customs-census": {"last_success": "2027-02-15T22:30:00Z", "data_to": "2026-10", "state": {"files": 23, "read": 0}}}}
         self.assertEqual(C.published(same, registry, C.published(later, registry, None)[1])[0], [])
 
+    def test_a_customs_reading_that_got_only_a_part_is_dated_by_the_run_that_read_it_not_by_the_last_success(self):
+        registry = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
+        for key, sid in (("customs-comext", "eurostat-comext"), ("customs-census", "census-trade-monthly")):
+            name = next(s["name"] for s in registry if s["id"] == sid)
+            whole = {"last_success": "2026-12-15T22:30:00Z", "last_attempt": "2026-12-15T22:30:00Z", "consecutive_failures": 0,
+                     "data_to": "2026-09", "state": {}}
+            _, prints = C.published({"sources": {key: whole}}, registry, None)
+            # one code or file refused a month later: a failure on record, the latest month of what was accepted, the success kept
+            part = {**whole, "last_attempt": "2027-01-15T22:30:00Z", "consecutive_failures": 1, "data_to": "2026-10", "last_error": "x"}
+            items, later = C.published({"sources": {key: part}}, registry, prints)
+            self.assertEqual(C.lines_sources(items), [f"{name}: data to Oct 2026, checked on 15 Jan 2027"], key)
+            # a run that then fails, or is dropped, without reading anything moves nothing: nothing to tell
+            failed = {**part, "last_attempt": "2027-02-15T22:30:00Z", "consecutive_failures": 2}
+            self.assertEqual(C.published({"sources": {key: failed}}, registry, later)[0], [], key)
+
+    def test_a_reading_not_yet_told_and_followed_by_a_check_that_failed_keeps_the_day_of_the_success(self):
+        registry = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
+        old = {"last_success": "2026-12-15T22:30:00Z", "last_attempt": "2026-12-15T22:30:00Z", "consecutive_failures": 0,
+               "state": {"version": "V202601"}}
+        _, prints = C.published({"sources": {"baci": old}}, registry, None)
+        # a new release installed by hand on the 12th, then the check of the version refused on the 15th: the check read nothing
+        new = {"last_success": "2027-01-12T09:00:00Z", "last_attempt": "2027-01-15T22:20:00Z", "consecutive_failures": 1,
+               "state": {"version": "V202701"}, "last_error": "x"}
+        name = next(s["name"] for s in registry if s["id"] == "baci")
+        items, _ = C.published({"sources": {"baci": new}}, registry, prints)
+        self.assertEqual(C.lines_sources(items), [f"{name}: new release, checked on 12 Jan 2027"])
+
 
 class Digest(unittest.TestCase):
     def run_build(self, prices, prev, now, updates, series):

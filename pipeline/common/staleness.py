@@ -1,13 +1,14 @@
 """
 Staleness check of the scheduled sources: a source can stop being updated without ever failing (a workflow that
-GitHub disabled, a schedule that stopped, a publisher that keeps serving the same old file). This check reads only
+GitHub disabled, a schedule that stopped, a publisher that keeps serving the same old file). This check reads
 data/_status/updates.json and compares, for each source, the date of its last successful check and the date its data
 reach with the cadence the atlas expects. It uses the same rules as the "Data freshness" table of the site
-(web/src/lib/status.ts), so that an issue and the table never disagree:
+(web/src/lib/status.ts), so that an issue and the table never disagree on a source that has a row there (a source read by
+hand has none, see below):
 
-  last successful check   none yet, once the source has failed as many runs as its alert threshold (before that it is retrying),
-                          or older than 16 days for a weekly source, 64 days for a monthly one (two runs missed plus a
-                          margin), 80 + 64 days for FAOSTAT/WNA (checked every 80 days)
+  last successful check   none yet, once the runs of its own that failed (those dropped as a whole left out) are as many as
+                          its alert threshold (before that it is retrying), or older than 16 days for a weekly source, 64 days for a monthly one (two runs missed plus a
+                          margin), 80 + 64 days for FAOSTAT/WNA (checked every 80 days, and at the next run while their record carries a failure)
   daily data (EIA spot, PortWatch, the grain inspections)   the last day is more than 21 days old
   monthly data (Pink Sheet, the BLS, Dallas Fed and New York Fed freight indicators, the ECB's monthly rates)
                                      month M is late once month M+1 should have been published and read: the 15th of M+2 is the day by which
@@ -34,7 +35,12 @@ reach with the cadence the atlas expects. It uses the same rules as the "Data fr
   CEPII BACI version VYYYYMM         late after 31 March of YYYY+1 with no newer version installed (one version a year,
                                      in January; the refresh is done by hand: docs/UPDATING.md)
 
-    python pipeline/common/staleness.py            prints {"stale": {source: reason}, "fresh": [source, ...]} as JSON
+A source read by hand has no scheduled job, no entry in the status file and no row in the table of the site: HAND_READ names the
+tracked cache that holds the day it was read, and ``check_hand_read`` calls it stale when that day is more than the days it names
+in the past, without any request (the two reserves lists of Wikipedia: once a year, docs/UPDATING.md).
+
+    python pipeline/common/staleness.py            prints {"stale": {source: reason}, "fresh": [source, ...],
+                                                   "by_hand": {source read by hand: the day it was read, or null}} as JSON
 
 Run weekly by .github/workflows/check-staleness.yml, which opens one "Data stale: <source>" issue per stale source and
 closes it when the source is fresh again. Exits 0.
@@ -49,6 +55,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import status  # noqa: E402
 
+ROOT = status.ROOT
 WEEKLY = 16
 MONTHLY = 64
 DAY_LAG = 21
@@ -98,6 +105,11 @@ TRACKED = {
 }
 
 
+# the sources read by hand: source -> (its tracked cache, the key of the day it was read, the days after which a reading is due again). They are
+# not in TRACKED: the "Data freshness" table of the site has no row for them
+HAND_READ = {"wikipedia-reserves": ("pipeline/cache/reserves_oil_gas.json", "read", 396)}
+
+
 def _date(s):
     try:
         return datetime.strptime(str(s)[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
@@ -118,9 +130,10 @@ def reason(source, entry, now):
     checked = _iso(entry.get("last_success")) if entry.get("last_success") else None
     if checked is None and max_age is not None:
         # a source whose first runs failed fewer times than its alert threshold is retrying, not stale (the issue "Data update failing" and
-        # the table's "failing" take over at the threshold)
+        # the table's "failing" take over at the threshold, which the runs dropped as a whole, ``discards``, do not count towards)
         limit = int(entry.get("alert_after") or status.ALERT_AFTER_SOURCE.get(source, status.ALERT_AFTER))
-        if 0 < int(entry.get("consecutive_failures") or 0) < limit:
+        fails = int(entry.get("consecutive_failures") or 0)
+        if fails > 0 and fails - int(entry.get("discards") or 0) < limit:
             return None
         return "no successful check recorded"
     age = (now - checked).days if checked else 0
@@ -167,5 +180,36 @@ def check(doc=None, now=None):
     return out
 
 
+def read_day(root, path, key):
+    """The day the cache ``path`` says it was read (``key``, YYYY-MM-DD), or None when the file, the key or the date cannot be read."""
+    try:
+        with open(os.path.join(root, *path.split("/")), encoding="utf-8") as fh:
+            day = json.load(fh)[key]
+        return _date(day) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def check_hand_read(root=ROOT, now=None):
+    """The shape of ``check`` for the sources read by hand (HAND_READ): stale when the reading is older than its days, or has no date."""
+    now = now or datetime.now(timezone.utc)
+    out = {"stale": {}, "fresh": []}
+    for src, (path, key, max_age) in HAND_READ.items():
+        day = read_day(root, path, key)
+        if day is None:
+            out["stale"][src] = "no read date found"
+        elif (now - day).days > max_age:
+            out["stale"][src] = f"the pages were read on {day:%Y-%m-%d}, more than {max_age} days ago; read them again"
+        else:
+            out["fresh"].append(src)
+    return out
+
+
 if __name__ == "__main__":
-    print(json.dumps(check(), indent=1))
+    result = check()
+    by_hand = check_hand_read()
+    result["stale"].update(by_hand["stale"])
+    result["fresh"].extend(by_hand["fresh"])
+    days = {src: read_day(ROOT, path, key) for src, (path, key, _) in HAND_READ.items()}
+    result["by_hand"] = {src: f"{day:%Y-%m-%d}" if day else None for src, day in days.items()}
+    print(json.dumps(result, indent=1))

@@ -90,6 +90,21 @@ test('a source that succeeded is judged by its last check and its data, failing 
   assert.equal(retry.retrying, true);
 });
 
+test('a run whose update was dropped as a whole does not count towards the threshold, and still did not complete', async () => {
+  const good = { consecutive_failures: 2, discards: 1, alert_after: 2, last_success: '2026-11-25T19:30:00Z', data_to: '2026-11-20', state: {} };
+  const one = await row(KEY, good);
+  assert.deepEqual([one.health, one.retrying], ['ok', true], 'one failure of its own of two: not failing, and the note stays');
+  const two = await row(KEY, { ...good, consecutive_failures: 3 });
+  assert.deepEqual([two.health, two.retrying], ['failing', false]);
+  assert.equal(two.why, 'The last 3 scheduled checks did not complete. The site keeps the last good data.');
+  // never succeeded: dropped runs alone, however many, leave the source retrying; one dropped run too
+  for (const [n, discards] of [[1, 1], [3, 3], [4, 2]]) {
+    const r = await row(KEY, failed(n, { discards }));
+    assert.deepEqual([r.health, r.retrying], ['retrying', true], `${discards} dropped of ${n}`);
+  }
+  assert.equal((await row(KEY, failed(4, { discards: 1 }))).health, 'failing');
+});
+
 // ---- monthly sources: the table of cases that pipeline/common/staleness.py is run over too (pipeline/tests/test_update_jobs.py)
 const { monthLate, MONTH_LAG, fmtDate } = await import(`${out}?lag`);
 const lagCases = JSON.parse(fs.readFileSync(path.join(here, '../../pipeline/tests/fixtures/month_lag_cases.json'), 'utf8')).cases;

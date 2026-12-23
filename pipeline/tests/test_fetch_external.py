@@ -203,7 +203,7 @@ class JobRecord(Sandbox):
     def job(self, stdout):
         """The job's run of the source with the fetcher's output a test sets (the fetcher itself is not run)."""
         get = self.status.get
-        # the job downloads at most every 80 days: the earlier run is taken for an old one
+        # a source read less than 80 days ago is left alone unless its record carries a failure: the earlier run is taken for an old one
         with mock.patch.object(self.UA, "run", lambda cmd, timeout, annotate=False: stdout), \
                 mock.patch.object(self.status, "get", lambda s: {k: v for k, v in get(s).items() if k != "last_success"}):
             res = self.UA.src_external(None)

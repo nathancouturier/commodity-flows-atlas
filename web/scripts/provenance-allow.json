@@ -192,7 +192,8 @@
     "kind": "page",
     "element": "kpi",
     "pages": [
-      "country"
+      "country",
+      "country-capacity"
     ],
     "label": "World top-10 in",
     "skip": [
@@ -380,13 +381,15 @@
       "commodity",
       "commodity-products",
       "commodity-coal",
+      "commodity-tables",
+      "country-capacity",
       "lane-table"
     ],
     "textHas": "ranked within each type among figures of the same kind",
     "skip": [
       "line-year"
     ],
-    "reason": "The block credit line of the infrastructure lists of a commodity page: each row carries its own year or the month it was read (entries C-067 and C-028 of the audit)."
+    "reason": "The block credit line of the infrastructure lists of a commodity page or a country page: each row carries its own year or the month it was read (entries C-067 and C-028 of the audit)."
   },
   {
     "kind": "page",
@@ -399,5 +402,41 @@
       "line-year"
     ],
     "reason": "The definitions of the rows of the Main flows block of the Metallurgical coal page (the words of the exporters' own files, built from pipeline/cache/metcoal_meta.json): a description under the flows, not a credit line; the flows above it carry their year and their source. The page was not in the sample of the browser check before the coal blocks were added to it."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "country-capacity"
+    ],
+    "textHas": "the operator field of each asset as the infrastructure layer of the atlas gives it",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The block credit line of the list of operators of a country page: the list holds names and links, no figure, and the line says that each asset's page gives its source and year."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "commodity-tables"
+    ],
+    "textStart": "Exports of LNG as ",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The note of a table of the LNG page, folded under the table's credit line, which names the sources with their year: it says what the figures are and is not a credit line."
+  },
+  {
+    "kind": "page",
+    "element": "line",
+    "pages": [
+      "commodity-tables"
+    ],
+    "textStart": "EIA International Energy Data, nuclear electricity installed capacity",
+    "skip": [
+      "line-year"
+    ],
+    "reason": "The note of the table of nuclear generating capacity of the Uranium page, folded under the table's credit line, which carries the source and the year: it is a definition, not a credit line."
   }
 ]

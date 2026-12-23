@@ -645,7 +645,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   newyorkfed.org. The GSCPI is not an official estimate of the Federal Reserve Bank of New York, its President, the
   Federal Reserve System, or the Federal Open Market Committee.
 - **International Monetary Fund** (the Primary Commodity Price System, https://data.imf.org/en/datasets/IMF.RES:PCPS; the uranium, cobalt, palladium and molybdenum prices): four monthly
-  series, packed from answers of the IMF's data service that a person saved by hand (no script asks the IMF for them and no scheduled job reads it). The IMF's terms of use for
+  series, packed from answers of the IMF's data service fetched on 1 December 2026 (no script asks the IMF for them and no scheduled job reads it). The IMF's terms of use for
   statistical data (https://www.imf.org/en/About/Copyright-and-Terms, read on 1 December 2026) list "Primary Commodity Prices;" among the Data and say: "Users may download, extract,
   copy, create derivative works, publish, distribute, and use Data obtained from IMF Sites subject to these conditions: Distributed or reproduced Data must appear accurately with
   attribution to the IMF as the source, e.g. “Source: International Monetary Fund, Database Name, <<link to the dataset>>.”" and "If material transformation occurs, it must be
@@ -869,13 +869,13 @@ and shows no figure of the port's own beside them. What the atlas does not publi
 no daily row, no vessel, no position or track, no time finer than a day. No row of the table is kept in the repository (no
 file under `pipeline/cache/`, nothing under `raw/`) or as a workflow artifact: the published weekly files are the only state
 that the weekly step reads back. Pace: the same as for the chokepoint table, one request at a time with a pause of 8 to 14
-seconds before the next (the script's reading of the owner's rule of 25 November 2026, not his figure), the first load in
+seconds before the next (the script's reading of the owner's rule of 25 November 2026, not the owner's figure), the first load in
 small sittings; the weekly step, which runs after the chokepoint step of the same job on Wednesdays, reads only recent weeks of the ports and a longer stretch of a part of them in turn, and waits one such pause before its first request, because the
 chokepoint step asks the same host from another process; the counts of requests are those of the script and of `docs/UPDATING.md`. The terms are those quoted above, with the same two
 open points (PortWatch is not named among the page's examples of statistical data; the sentence on bulk download), which
 now cover the chokepoint series, the ports database and the port series alike. The CSV of a port series is offered as the CSV
 of a chokepoint series is, with its source and licence columns, because the registry licence text of the three PortWatch
-entries opens with the same words: a choice made without the owner, listed in PROGRESS.md (he was asked how PortWatch is read
+entries opens with the same words: a choice made without the owner, listed in PROGRESS.md (the owner was asked how PortWatch is read
 by script, not about the CSV).
 
 Ports database. The ports of the infrastructure layer take their position and UN/LOCODE from the PortWatch ports
@@ -997,9 +997,9 @@ heading and the release.
   ODbL's share-alike clause, or should be re-sourced.
 - Terms of the Norwegian Offshore Directorate, Natural Resources Canada, Wilhelmsen and Cochilco.
 - Whether the EIA's daily spot prices, which the EIA credits to Refinitiv, may be redistributed (registry entry `eia-spot`): the
-  twelve series stay on the site with that credit and are served as JSON for the charts, without a CSV button (the first eight by his decision of 25 November 2026, the other four by a choice made without him).
+  twelve series stay on the site with that credit and are served as JSON for the charts, without a CSV button (the first eight by the owner's decision of 25 November 2026, the other four by a choice made without the owner).
 - Whether a scheduled monthly request to the IMF's data service for the four commodity series is acceptable, given the IMF's sentences on bulk download by automated technology and
-  on copying "in any systematic way" (the owner was asked on 1 December 2026; no job exists until he answers), and whether the IMF's terms cover the third-party content of the four
+  on copying "in any systematic way" (the owner was asked on 1 December 2026; no job exists until the owner answers), and whether the IMF's terms cover the third-party content of the four
   series (the prices of the London Metal Exchange and Nuexco; registry entry `imf-pcps`), which is why no file of them is offered.
 - Whether the atlas may show three prices that the pages read leave unsettled, none of which is shown: the EU LNG assessment of ACER (its legal notice says both that downloading and
   republication are prohibited and that its webpages' material may be reproduced for commercial and non-commercial purposes with the Agency acknowledged), the Western Canadian

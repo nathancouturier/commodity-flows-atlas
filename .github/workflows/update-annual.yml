@@ -1,4 +1,4 @@
-# Monthly update (15th, after WASDE): USDA PSD, USGS MCS, EIA INTL, FAOSTAT/WNA (every 80 days), then rebuild dependent data.
+# Monthly update (15th, after WASDE): USDA PSD, USGS MCS, EIA INTL, FAOSTAT/WNA (every 80 days, and at the next run while their record carries a failure), then rebuild dependent data.
 # CEPII BACI is only checked: a newer version opens a "New release available: baci" issue, and the refresh is done by
 # hand on a local machine (docs/UPDATING.md).
 # A step of its own, after the update, reads Eurostat's monthly customs statistics again and the US Census Bureau's monthly export files

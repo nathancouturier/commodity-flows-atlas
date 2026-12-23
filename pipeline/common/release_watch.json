@@ -28,7 +28,7 @@
   "rule": "text",
   "pattern": "Updated\\s+\\w+,\\s+(\\d+ \\w+ \\d{4})",
   "known": "23 October 2026",
-  "todo": ["Run the annual job by hand (Actions, Update annual sources) or wait for it: it reads this table at most every 80 days (pipeline/commodities/fetch_external.py)",
+  "todo": ["Run the annual job by hand (Actions, Update annual sources) or wait for it: it reads this table about every 80 days (pipeline/commodities/fetch_external.py)",
            "Set known in pipeline/common/release_watch.json to the new date once pipeline/cache/wna_uranium.json shows it"]
  },
  {

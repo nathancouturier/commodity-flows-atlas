@@ -18,6 +18,7 @@ longer refuses the write; an alias list that raises on an unused row; a damaged-
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_gem_lng.py"
 """
 import copy
+import glob
 import gzip
 import hashlib
 import json
@@ -98,6 +99,20 @@ def build_workbook(path, units=UNITS, release="October 2026", licence=True, cita
         out = dict(row, Owner=OWNER_WORDS[0], Parent=OWNER_WORDS[1], Operator=OWNER_WORDS[2])
         ws.append([out[h] for h in header])
     wb.save(path)
+
+
+def same_extract(a, b):
+    """Two gzipped extracts by content: the compressed bytes depend on the zlib that wrote them, the rows do not."""
+    return gzip.decompress(a) == gzip.decompress(b)
+
+
+def unit(country, kind, status, mtpa, terminal="Test Terminal", fid=None, capacity=None, units="mtpa", uid="G001"):
+    """One row of the extract as load_units gives it; `capacity` is the workbook's own figure (the Mtpa figure when not given)."""
+    u = {c: None for c in G.COLUMNS}
+    u.update({"UnitID": uid, "Country/Area": country, "TerminalName": terminal, "FacilityType": kind, "Status": status, "CapacityinMtpa": mtpa,
+              "Capacity": capacity if capacity is not None else mtpa, "CapacityUnits": units if mtpa is not None else None, "FIDStatus": fid,
+              "LastUpdated": "2026-09-01"})
+    return u
 
 
 def read_folder(folder):
@@ -210,6 +225,34 @@ class ReaderOnASmallWorkbook(unittest.TestCase):
         extra = [dict(self.units[0], **{"Country/Area": name, "CapacityinMtpa": 0, "Capacity": 0, "UnitID": "G900"}) for name in (None, "Atlantis")]
         t = G.country_table(self.units + extra, "export", "operating", self.atlas)
         self.assertEqual(t["rows"], self.table("export", "operating")["rows"])
+
+    def test_a_country_with_no_row_is_listed_by_why_it_has_none(self):
+        add = lambda country, mtpa, **kw: unit(country, "import", "construction", mtpa, **kw)
+        more = [add("Spain", None),                                   # its only unit has no figure
+                add("Japan", None),                                   # beside the sized unit of Bay Two
+                add("Gibraltar", None),                               # a place that is not in the list
+                add("Spain", 0, capacity=7, units="tpa"),             # a country that is listed for the unit with no figure already
+                add("Japan", 0, capacity=7, units="tpa"),             # a country that has a row
+                add("Qatar", 0, capacity=100, units="tpa"),           # Mtpa 0 and a capacity above 0
+                add("Dominican Republic", 0, capacity=0),             # Mtpa 0 and no capacity
+                add(None, 0, capacity=5), add("Atlantis", 0, capacity=5), add("Gibraltar", 0, capacity=5)]  # passed over, never raising
+        t = G.country_table(self.units + more, "import", "construction", self.atlas)
+        self.assertEqual(t["no_row"], ["ESP"])
+        self.assertEqual(t["zero"], [{"c": "QAT", "capacity": 100, "unit": "tpa"}])
+        self.assertEqual([r["c"] for r in t["rows"]], ["JPN"])
+        self.assertEqual(t["rows"], self.table("import", "construction")["rows"][:0] + [{"c": "JPN", "v": 1.5, "n": 1}])
+        self.assertEqual(t["unsized"], {"ESP": 1, "JPN": 1})
+        self.assertEqual(t["units"], {"ATG": 1, "DOM": 1, "ESP": 2, "JPN": 3, "QAT": 1})
+
+    def test_the_fid_status_of_the_units_that_make_the_rows_is_counted(self):
+        add = lambda country, mtpa, fid, terminal: unit(country, "export", "construction", mtpa, fid=fid, terminal=terminal)
+        more = [add("Spain", 1.25, "FID", "A"), add("Spain", 2.5, "Pre-FID", "B"), add("Spain", 4.0, None, "C"), add("Spain", None, "Pre-FID", "D"),
+                add("Gibraltar", 8.0, "Pre-FID", "E"), add("Japan", 0, "Pre-FID", "F")]
+        base = [u for u in self.units if not (u["FacilityType"] == "export" and u["Status"] == "construction")]
+        t = G.country_table(base + more, "export", "construction", self.atlas)
+        self.assertEqual(t["fid"], {"FID": {"n": 1, "mtpa": 1.25}, "Pre-FID": {"n": 1, "mtpa": 2.5}, "": {"n": 1, "mtpa": 4.0}})
+        self.assertEqual(t["pre_fid"], [{"c": "ESP", "terminal": "B", "unit": None, "mtpa": 2.5}])
+        self.assertEqual(t["rows"], [{"c": "ESP", "v": 7.75, "n": 1}], "`n` still counts the units with no figure and nothing else")
 
     def test_the_extract_has_the_columns_in_order_and_no_owner_parent_or_operator(self):
         with gzip.open(os.path.join(self.cache, "gem_lng_units.csv.gz"), "rt", encoding="utf-8") as f:
@@ -358,6 +401,8 @@ class TheAboutSheetIsChecked(unittest.TestCase):
 class TheTrackedExtract(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        import build_commodities as B
+        cls.B = B
         cls.units = G.load_units()
         cls.meta = G.meta()
         cls.atlas = G.atlas_countries()
@@ -378,7 +423,21 @@ class TheTrackedExtract(unittest.TestCase):
     def test_the_extract_is_byte_identical_when_written_again_from_its_own_rows(self):
         rows = [[u[c] for c in G.COLUMNS] for u in self.units]
         with open(G.UNITS_FILE, "rb") as f:
-            self.assertEqual(G.gz_bytes(G.csv_bytes(rows)), f.read())
+            self.assertTrue(same_extract(f.read(), G.gz_bytes(G.csv_bytes(rows))), "the rows, written again, are the tracked file's content")
+
+    def test_the_extract_check_does_not_depend_on_the_compressor(self):
+        with open(G.UNITS_FILE, "rb") as f:
+            tracked = f.read()
+        content = gzip.decompress(tracked)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "other.csv.gz")
+            with open(path, "wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=6, mtime=0) as g:
+                g.write(content)
+            with open(path, "rb") as f:
+                other = f.read()
+        self.assertNotEqual(other, tracked, "another level gives other bytes")
+        self.assertTrue(same_extract(tracked, other))
+        self.assertFalse(same_extract(tracked, G.gz_bytes(content.replace(b"export", b"exporT", 1))))
 
     def test_the_extract_holds_no_address_and_no_time_stamp(self):
         with open(G.UNITS_FILE, "rb") as f:
@@ -403,7 +462,10 @@ class TheTrackedExtract(unittest.TestCase):
             made = G.build(path, cache=tmp)
             for name in ("gem_lng_units.csv.gz", "gem_lng_meta.json"):
                 with open(os.path.join(tmp, name), "rb") as a, open(os.path.join(ROOT, "pipeline", "cache", name), "rb") as b:
-                    self.assertEqual(a.read(), b.read(), name)
+                    if name.endswith(".gz"):
+                        self.assertTrue(same_extract(a.read(), b.read()), name)
+                    else:
+                        self.assertEqual(a.read(), b.read(), name)
         self.assertEqual(made["sha256"], self.meta["sha256"])
 
     def test_four_tables_in_the_order_the_page_draws_them(self):
@@ -421,12 +483,152 @@ class TheTrackedExtract(unittest.TestCase):
             self.assertEqual([(r["c"], r["v"]) for r in table["rows"]], [(r["c"], r["v"]) for r in t["rows"]], key)
             self.assertEqual(table["world"], t["world"], key)
             self.assertEqual(table["world"], round(sum(r["v"] for r in table["rows"]), 2), f"{key}: the world total is the sum of the rows")
-            self.assertEqual({r["c"] for r in table["rows"] if "n" in r}, {r["c"] for r in t["rows"] if "n" in r}, key)
+            # a row has a note for units with no figure, for a Pre-FID unit counted in it (construction) or for an asset of the atlas's layer (operating)
+            unsized = {r["c"]: r["n"] for r in t["rows"] if "n" in r}
+            pre = self.pre_fid(kind) if status == "construction" else {}
+            layer = self.layer_clauses(table) if status == "operating" else {}
+            self.assertEqual({r["c"] for r in table["rows"] if "n" in r}, set(unsized) | set(pre) | set(layer), key)
             for r in table["rows"]:
-                self.assertIn(r["c"], {v for v in self.atlas.values()}, f"{key}: {r['c']} is in the atlas's list")
-                if "n" in r:
-                    k = next(x for x in t["rows"] if x["c"] == r["c"])["n"]
-                    self.assertIn(f"at least: {k} {status} unit", r["n"])
+                c, said = r["c"], r.get("n", "")
+                self.assertIn(c, {v for v in self.atlas.values()}, f"{key}: {c} is in the atlas's list")
+                if c in unsized:
+                    self.assertTrue(said.startswith(f"at least: {unsized[c]} {status} unit"), (key, c, said))
+                else:
+                    self.assertNotIn("at least", said)
+                if c in pre:
+                    k = len(pre[c])
+                    lead = ". Includes" if c in unsized else "includes"
+                    want = f"{lead} {k} unit{'s' if k != 1 else ''} that GEM marks Pre-FID: " + ", and ".join(f"{x['TerminalName']}, {x['CapacityinMtpa']:g} Mtpa" for x in pre[c])
+                    self.assertTrue(said.endswith(want) if c in unsized else said == want, (key, c, said))
+                else:
+                    self.assertNotIn("Pre-FID", said)
+                if c in layer:
+                    want = ". ".join(layer[c])
+                    self.assertTrue(said.endswith(". " + want) if c in unsized else said == want, (key, c, said))
+                else:
+                    self.assertNotIn("atlas's own layer", said)
+
+    def pre_fid(self, kind):
+        """{ISO3: the extract's Pre-FID construction units of that kind that have a figure above 0, in a country of the list}."""
+        out = defaultdict(list)
+        for u in sorted(self.units, key=lambda u: (u["TerminalName"] or "", u["UnitName"] or "")):
+            if (u["FacilityType"], u["Status"], u["FIDStatus"]) == (kind, "construction", "Pre-FID") and (u["CapacityinMtpa"] or 0) > 0 and u["Country/Area"] not in G.OUTSIDE:
+                out[self.atlas[G.ALIAS.get(u["Country/Area"], u["Country/Area"])]].append(u)
+        return out
+
+    def layer_clauses(self, table):
+        """{ISO3: the clauses of the table's note about assets of the atlas's layer in that country, in the note's order}."""
+        out = defaultdict(list)
+        for c in table["n"].split("; "):
+            if "in the atlas's own layer" in c:
+                out[self.atlas[c.split(": ")[0]]].append(c)
+        return out
+
+    def test_the_rows_that_are_a_floor_are_the_rows_of_countries_with_a_unit_with_no_figure(self):
+        flagged = 0
+        for key, e in self.tables.items():
+            what, status = key.split("-")[1:3]
+            t = G.country_table(self.units, "export" if what == "liquefaction" else "import", status, self.atlas)
+            table = e["table"]
+            floors = {r["c"] for r in table["rows"] if "floor" in r}
+            self.assertEqual(floors, {r["c"] for r in t["rows"] if "n" in r}, key)
+            self.assertTrue(all(r["floor"] is True for r in table["rows"] if "floor" in r), key)
+            self.assertEqual("marked ≥" in table["n"], bool(floors), key)
+            if t["missing"]:
+                k = len(t["missing"])
+                self.assertIn(f"{k} {status} unit{'s' if k != 1 else ''} give{'' if k != 1 else 's'} no capacity figure in the workbook and add{'' if k != 1 else 's'} nothing, "
+                              "so a row whose country has such a unit is a floor" + (" and is marked ≥" if floors else ""), table["n"].split("; "), key)
+            flagged += len(floors)
+        self.assertGreater(flagged, 0)
+
+    def test_the_construction_notes_name_the_countries_that_have_no_row(self):
+        name = {v: k for k, v in self.atlas.items()}
+        iso = lambda u: self.atlas.get(G.ALIAS.get(u["Country/Area"], u["Country/Area"]))
+        found = []
+        for key, e in self.tables.items():
+            what, status = key.split("-")[1:3]
+            kind = "export" if what == "liquefaction" else "import"
+            units = [u for u in self.units if (u["FacilityType"], u["Status"]) == (kind, status) and iso(u)]
+            have = {r["c"] for r in e["table"]["rows"]}
+            unsized = {iso(u) for u in units if u["CapacityinMtpa"] is None} - have
+            zero = [u for u in units if u["CapacityinMtpa"] == 0 and (u["Capacity"] or 0) > 0 and iso(u) not in have | unsized]
+            clauses = [c for c in e["table"]["n"].split("; ") if c.startswith("no row for ")]
+            said_unsized = [c for c in clauses if c.endswith("no capacity figure in the workbook")]
+            said_zero = [c for c in clauses if c.endswith("which GEM's Mtpa column gives as 0")]
+            self.assertEqual(len(said_unsized) + len(said_zero), len(clauses), key)
+            listed = lambda cs: self.B._and(sorted(name[c] for c in cs))
+            if unsized:
+                # today: more than one country, each with one unit of the kind and status
+                self.assertEqual(said_unsized, [f"no row for {listed(unsized)}: their only units under construction give no capacity figure in the workbook"], key)
+                self.assertEqual(sum(1 for u in units if iso(u) in unsized), len(unsized))
+                found.append("unsized")
+            else:
+                self.assertEqual(said_unsized, [], key)
+            if zero:
+                self.assertEqual(len(zero), 1)
+                self.assertEqual(sum(1 for u in units if iso(u) == iso(zero[0])), 1)
+                self.assertEqual(said_zero, [f"no row for {listed([iso(zero[0])])}: its only unit under construction has a capacity of "
+                                             f"{zero[0]['Capacity']:,} {zero[0]['CapacityUnits']}, which GEM's Mtpa column gives as 0"], key)
+                found.append("zero")
+            else:
+                self.assertEqual(said_zero, [], key)
+        self.assertEqual(sorted(found), ["unsized", "zero"], "one table of the four has each clause")
+
+    def test_the_construction_notes_count_the_units_by_fid_status(self):
+        for key, e in self.tables.items():
+            what, status = key.split("-")[1:3]
+            kind = "export" if what == "liquefaction" else "import"
+            clauses = [c for c in e["table"]["n"].split("; ") if "FID" in c or "final investment decision" in c]
+            if status == "operating":
+                self.assertEqual(clauses, [], key)
+                continue
+            units = [u for u in self.units if (u["FacilityType"], u["Status"]) == (kind, status) and (u["CapacityinMtpa"] or 0) > 0 and u["Country/Area"] not in G.OUTSIDE]
+            by = defaultdict(int)
+            for u in units:
+                by[u["FIDStatus"] or ""] += 1
+            pre = [u for _, us in sorted(self.pre_fid(kind).items()) for u in us]  # the builder's order: country code, then terminal and unit
+            self.assertEqual(len(pre), by["Pre-FID"])
+            self.assertLessEqual(len(pre), 3, "more than three are given by their count and total, not by name")
+            names = ", and ".join(f"{u['TerminalName']}, {self.B.cname(self.atlas[G.ALIAS.get(u['Country/Area'], u['Country/Area'])])}, {u['CapacityinMtpa']:g} Mtpa" for u in pre)
+            parts = []
+            if by["FID"]:
+                parts.append(f"{by['FID']} {'is' if by['FID'] == 1 else 'are'} marked FID")
+            if by["Pre-FID"]:
+                verb = "" if by["FID"] else ("is marked " if by["Pre-FID"] == 1 else "are marked ")
+                parts.append(f"{by['Pre-FID']} {verb}Pre-FID (decision not yet taken: {names})")
+            if by[""]:
+                parts.append(f"{by['']} {'carries' if by[''] == 1 else 'carry'} no FID information")
+            self.assertEqual(clauses, [f"'Construction' is GEM's status for a unit being built, whether or not a final investment decision has been taken: "
+                                       f"of the {len(units)} units counted {self.B._and(parts)}"], key)
+
+    def test_the_country_lines_under_construction_name_the_pre_fid_units(self):
+        lines = {}
+        for iso in ("IDN", "VNM"):
+            with open(os.path.join(ROOT, "data", "countries", "profiles", f"{iso}.json"), encoding="utf-8") as f:
+                lines[iso] = {e.get("label"): e.get("n", "") for e in json.load(f)["capacity"]}
+        for iso, key, label in (("IDN", "lng-liquefaction-construction-capacity", "Liquefaction capacity (construction)"),
+                                ("VNM", "lng-regasification-construction-capacity", "Regasification capacity (construction)")):
+            self.assertEqual(lines[iso][label], next(r["n"] for r in self.tables[key]["table"]["rows"] if r["c"] == iso))
+        self.assertIn("that GEM marks Pre-FID: Abadi LNG Terminal", lines["IDN"]["Liquefaction capacity (construction)"])
+        self.assertRegex(lines["VNM"]["Regasification capacity (construction)"],
+                         r"^at least: 1 construction unit has no capacity figure in the workbook\. Includes 1 unit that GEM marks Pre-FID: Son My LNG Terminal, ")
+
+    def test_an_asset_of_the_layer_is_on_its_countrys_operating_line_and_on_no_other(self):
+        want = {}
+        for key, label in (("lng-liquefaction-operating-capacity", "Liquefaction capacity (operating)"), ("lng-regasification-operating-capacity", "Regasification capacity (operating)")):
+            for iso, clauses in self.layer_clauses(self.tables[key]["table"]).items():
+                want[(iso, label)] = clauses
+        self.assertTrue(want)
+        got = {}
+        for path in sorted(glob.glob(os.path.join(ROOT, "data", "countries", "profiles", "*.json"))):
+            with open(path, encoding="utf-8") as f:
+                p = json.load(f)
+            for e in p.get("capacity") or []:
+                if "atlas's own layer" in e.get("n", ""):
+                    got[(p["c"], e["label"])] = e["n"]
+        self.assertEqual(set(got), set(want))
+        for k, clauses in want.items():
+            self.assertTrue(got[k].endswith(". ".join(clauses)), k)
 
     def test_the_counts_in_the_notes_are_the_units_counted(self):
         for key, e in self.tables.items():
@@ -527,12 +729,134 @@ class DamagedAndSuspendedAssets(unittest.TestCase):
         self.assertNotIn(self.sentence(outside["properties"], "damaged", "2026-11"), clauses)
         self.assertNotIn(self.sentence(wrong_kind["properties"], "damaged", "2026-11"), clauses)
 
+    def row_notes(self, key, layer):
+        tables, _ = self.B.lng_capacity_tables(self.units, self.meta, layer)
+        return {r["c"]: r.get("n", "") for r in next(t["table"]["rows"] for t in tables if t["key"] == key)}
+
+    def asset(self, iso, name, kind="export", status="damaged"):
+        return {"properties": {"type": f"lng-{kind}", "status": status, "statusAsOf": "2026-11", "c": iso, "name": name}}
+
+    def test_the_sentence_of_an_asset_is_the_note_of_its_countrys_operating_row(self):
+        counted = [r["c"] for r in G.country_table(self.units, "export", "operating", self.atlas)["rows"] if "n" not in r]
+        iso, other = counted[0], counted[1]
+        layer = [self.asset(iso, "First Test"), self.asset(other, "Other Test", status="suspended"), self.asset(iso, "Second Test")]
+        notes = self.row_notes("lng-liquefaction-operating-capacity", layer)
+        a, b, c = (self.sentence(f["properties"], f["properties"]["status"], "2026-11") for f in layer)
+        self.assertEqual(notes[iso], f"{a}. {c}")
+        self.assertEqual(notes[other], b)
+        self.assertEqual([k for k, v in notes.items() if "atlas's own layer" in v], [k for k in notes if k in (iso, other)])
+        self.assertEqual([x for x in self.notes_of("lng-liquefaction-operating-capacity", layer) if "atlas's own layer" in x], [a, b, c], "the note keeps the layer's order")
+        for key in ("lng-liquefaction-construction-capacity", "lng-regasification-construction-capacity", "lng-regasification-operating-capacity"):
+            self.assertEqual([v for v in self.row_notes(key, layer).values() if "atlas's own layer" in v], [], key)
+
+    def test_the_count_of_units_with_no_figure_stays_first_in_a_rows_note(self):
+        row = next(r for r in G.country_table(self.units, "import", "operating", self.atlas)["rows"] if "n" in r)
+        layer = [self.asset(row["c"], "Test", kind="import")]
+        note = self.row_notes("lng-regasification-operating-capacity", layer)[row["c"]]
+        self.assertTrue(note.startswith(f"at least: {row['n']} operating unit"), note)
+        self.assertTrue(note.endswith("in the workbook. " + self.sentence(layer[0]["properties"], "damaged", "2026-11")), note)
+
     def test_the_construction_tables_do_not_name_assets_of_the_layer(self):
         layer = copy.deepcopy(self.layer)
         for f in layer:
             f["properties"]["status"], f["properties"]["statusAsOf"] = "suspended", "2026-11"
         for key in ("lng-liquefaction-construction-capacity", "lng-regasification-construction-capacity"):
             self.assertEqual([c for c in self.notes_of(key, layer) if "in the atlas's own layer" in c], [])
+
+
+def built(units):
+    """The four tables of the builder on made-up units and no layer: {key: (table, clauses of its note)}."""
+    import build_commodities as B
+    tables, _ = B.lng_capacity_tables(units, B.GEM.meta(), [])
+    return {t["key"]: (t["table"], t["table"]["n"].split("; ")) for t in tables}
+
+
+class APlaceOutsideTheCountryList(unittest.TestCase):
+    """A place that is not in the atlas's list has no row and is in no total: the note of the table says how much it leaves out, under construction as
+    in operation."""
+
+    def setUp(self):
+        self.place = sorted(G.OUTSIDE)[0]
+        self.units = [unit(c, "import", s, v) for s in ("operating", "construction") for c, v in (("Japan", 2.0), (self.place, 0.4))]
+        self.said = f"0.4 Mtpa in {self.place}, not in the atlas's list of countries, is not in the table"
+
+    def test_the_place_has_no_row_and_the_note_of_each_table_says_how_much_is_left_out(self):
+        tables = built(self.units)
+        for status in ("operating", "construction"):
+            table, clauses = tables[f"lng-regasification-{status}-capacity"]
+            self.assertEqual([(r["c"], r["v"]) for r in table["rows"]], [("JPN", 2.0)], status)
+            self.assertEqual(table["world"], 2.0, status)
+            self.assertEqual([c for c in clauses if self.place in c], [self.said], status)
+            self.assertNotIn(self.place, " ".join(tables[f"lng-liquefaction-{status}-capacity"][1]))
+
+    def test_a_unit_of_the_place_with_no_figure_is_counted_and_has_no_row(self):
+        tables = built(self.units + [unit(self.place, "import", s, None) for s in ("operating", "construction")])
+        for status in ("operating", "construction"):
+            table, clauses = tables[f"lng-regasification-{status}-capacity"]
+            self.assertIn(f"1 {status} unit gives no capacity figure in the workbook and adds nothing, so a row whose country has such a unit is a floor", clauses)
+            self.assertEqual([r for r in table["rows"] if "n" in r or "floor" in r], [], status)
+            self.assertEqual([r["c"] for r in table["rows"]], ["JPN"], status)
+            self.assertEqual([c for c in clauses if c.startswith("no row for")], [], status)
+
+    def test_a_place_that_is_no_longer_listed_as_outside_stops_the_build(self):
+        with mock.patch.object(G, "OUTSIDE", set()), self.assertRaises(ValueError):
+            built(self.units)
+
+
+class TheWordsOfTheConstructionNotes(unittest.TestCase):
+    """The forms of the clauses that count units, on made-up units: one and several, a status with no unit, the Pre-FID units by name or by total."""
+
+    def construction(self, *units):
+        table, clauses = built(list(units))["lng-liquefaction-construction-capacity"]
+        head = "'Construction' is GEM's status for a unit being built, whether or not a final investment decision has been taken: "
+        return {r["c"]: r.get("n") for r in table["rows"]}, [c[len(head):] for c in clauses if c.startswith(head)], clauses
+
+    def add(self, mtpa, fid, terminal="T", country="Spain"):
+        return unit(country, "export", "construction", mtpa, fid=fid, terminal=terminal)
+
+    def test_one_unit_of_each_status(self):
+        units = [self.add(1.25, "FID", "A"), self.add(2.5, "Pre-FID", "B"), self.add(4.0, None, "C")]
+        notes, said, _ = self.construction(*units)
+        self.assertEqual(said, ["of the 3 units counted 1 is marked FID, 1 Pre-FID (decision not yet taken: B, Spain, 2.5 Mtpa) and 1 carries no FID information"])
+        self.assertEqual(notes, {"ESP": "includes 1 unit that GEM marks Pre-FID: B, 2.5 Mtpa"})
+        fid = G.country_table(units, "export", "construction")["fid"]
+        self.assertEqual({k: v["n"] for k, v in fid.items()}, {"FID": 1, "Pre-FID": 1, "": 1})
+
+    def test_with_no_pre_fid_unit_the_clause_has_no_pre_fid_count_and_no_name(self):
+        notes, said, _ = self.construction(self.add(1.25, "FID"), self.add(1.0, "FID"), self.add(4.0, None), self.add(3.0, None))
+        self.assertEqual(said, ["of the 4 units counted 2 are marked FID and 2 carry no FID information"])
+        self.assertEqual(notes, {"ESP": None})
+        self.assertEqual(self.construction(self.add(4.0, None))[1], ["of the 1 unit counted 1 carries no FID information"])
+
+    def test_two_pre_fid_units_of_one_country_are_both_named(self):
+        notes, said, _ = self.construction(self.add(2.5, "Pre-FID", "B"), self.add(1.5, "Pre-FID", "A"))
+        self.assertEqual(said, ["of the 2 units counted 2 are marked Pre-FID (decision not yet taken: A, Spain, 1.5 Mtpa, and B, Spain, 2.5 Mtpa)"])
+        self.assertEqual(notes, {"ESP": "includes 2 units that GEM marks Pre-FID: A, 1.5 Mtpa, and B, 2.5 Mtpa"})
+
+    def test_more_than_three_pre_fid_units_are_given_by_their_count_and_total(self):
+        notes, said, _ = self.construction(*[self.add(v, "Pre-FID", t) for v, t in ((1.0, "A"), (2.0, "B"), (3.0, "C"), (4.5, "D"))])
+        self.assertEqual(said, ["of the 4 units counted 4 are marked Pre-FID (decision not yet taken: 4 units, 10.5 Mtpa in all)"])
+        self.assertEqual(notes, {"ESP": "includes 4 units that GEM marks Pre-FID: 10.5 Mtpa in all"})
+
+    def test_a_status_that_the_note_has_no_words_for_stops_the_build(self):
+        with self.assertRaises(ValueError):
+            self.construction(self.add(1.0, "Post-FID"))
+
+    def test_the_clause_on_countries_with_no_row_agrees_with_their_units(self):
+        none = lambda country: unit(country, "export", "construction", None)
+        zero = lambda country, cap: unit(country, "export", "construction", 0, capacity=cap, units="tpa")
+        said = lambda *u: [c for c in self.construction(*u)[2] if c.startswith("no row for")]
+        self.assertEqual(said(none("Japan")), ["no row for Japan: its only unit under construction gives no capacity figure in the workbook"])
+        self.assertEqual(said(none("Japan"), none("Japan")), ["no row for Japan: its only units under construction give no capacity figure in the workbook"])
+        self.assertEqual(said(none("Japan"), zero("Japan", 0)), ["no row for Japan: besides units of 0 Mtpa, its units under construction give no capacity figure in the workbook"])
+        self.assertEqual(said(zero("Japan", 2000)), ["no row for Japan: its only unit under construction has a capacity of 2,000 tpa, which GEM's Mtpa column gives as 0"])
+        self.assertEqual(said(zero("Japan", 100), zero("Japan", 0)),
+                         ["no row for Japan: the only capacity above 0 of its units under construction is 100 tpa, which GEM's Mtpa column gives as 0"])
+        self.assertEqual(said(zero("Spain", 50), zero("Japan", 100)),
+                         ["no row for Japan and Spain: the capacities above 0 of their units under construction are 100 tpa and 50 tpa, which GEM's Mtpa column gives as 0"])
+        rows, _, clauses = self.construction(none("Japan"), self.add(1.0, "FID"), none("Spain"))
+        self.assertEqual(list(rows), ["ESP"], "a country with a row is not in the clause")
+        self.assertIn("no row for Japan: its only unit under construction gives no capacity figure in the workbook", clauses)
 
 
 if __name__ == "__main__":

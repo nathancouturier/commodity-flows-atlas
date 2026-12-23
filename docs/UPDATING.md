@@ -10,7 +10,7 @@ one GitHub issue.
 |---|---|---|
 | `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve files), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); then, a step of its own, the weekly export grain inspections (the listing page of the Federal Grain Inspection Service, a year's file only when its "last updated" text changed) -> `pipeline/cache/fgis_*` and `data/commodities/pace` (see "US export inspections" below); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
-| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL, FAOSTAT and WNA (every 80 days), a check of the CEPII BACI version, then the rebuilds that depend on them; then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
+| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL, FAOSTAT and WNA (every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version, then the rebuilds that depend on them; then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
 | `watch-releases.yml` | the 3rd, 14:41 | compares the yearly pages read by hand with the release recorded; opens "New release available: <id>" |
 | `ci.yml` | every pull request, by hand, and before each publication (called by `deploy.yml`); not on a push to a working branch | type check, node tests, data validators, Python unit suite, build and size budget |
@@ -61,14 +61,14 @@ and files on purpose, the site never copies it, and the test that no published t
 | What | Recorded as | Issue |
 |---|---|---|
 | a source fails (download refused, file malformed, a column, commodity or series missing) | a failure of that source; the previous files are kept | "Data update failing: <source>" after 3 runs in a row for a weekly source, 2 for a monthly one |
-| the monthly customs step: a code is refused by one of its checks, the host refuses or stops, or the time is up | a failure of `customs-comext` that names the first code and its check; the codes that passed are written, the others keep their rows | "Data update failing: customs-comext" after 2 runs in a row |
-| the monthly Census step: the host refuses the robots file, the listing page, a head or a file, a file fails a check of the reader (a layout, a unit, a mark, a month), three requests in a row fail, or the time is up | a failure of `customs-census` whose message gives why the run stopped and the first files refused, each with its month, its status and its reason; the files already read are written, the others keep their rows, and a file the Bureau posted again and that was not read yet is listed as `stale` in the meta of the cache and read at the next run | "Data update failing: customs-census" after 2 runs in a row |
+| the monthly customs step: a code is refused by one of its checks, the host refuses or stops, or the time is up | a failure of `customs-comext` that names the first code and its check and says how many of the planned codes were read; the codes that passed are written, the others keep their rows, and `data_to` and `records` move with the codes that passed | "Data update failing: customs-comext" after 2 runs in a row |
+| the monthly Census step: the host refuses the robots file, the listing page, a head or a file, a file fails a check of the reader (a layout, a unit, a mark, a month), three requests in a row fail, or the time is up | a failure of `customs-census` whose message gives why the run stopped and the first files refused, each with its month, its status and its reason; the files already read are written, the others keep their rows, and a file the Bureau posted again and that was not read yet is listed as `stale` in the meta of the cache and read at the next run; `data_to` and `records` are those of the cache that is in the tree | "Data update failing: customs-census" after 2 runs in a row |
 | the weekly season step: the host refuses or stops (the listing page or a year's file), the listing names no year file, a file is not what was read (a column missing, a web page in place of the file, tonnes that disagree with pounds, fewer than half of the weekly rows the cache holds for the year, a latest Thursday older than the cache's, a certificate dated in another year), or the caches are empty | a failure of `usda-fgis` whose message says which; the three caches and the four pace files stay exactly as they were (a year's file that is not published yet, an answer 404, is not a failure: nothing new) | "Data update failing: usda-fgis" after 3 runs in a row |
-| the monthly files fail their own validation or the guard, or the builder fails | the previous files are put back, and so is the reading they were built from (the two caches); `customs-comext` and `customs-census` are recorded as sources that answered, with the mark `set_aside` in their state; a failure of `build-customs-monthly` | "Data update failing: build-customs-monthly" at once |
+| the monthly files fail their own validation or the guard, or the builder fails | the previous files are put back, and so is the reading they were built from (the two caches); `customs-comext` and `customs-census` are recorded as sources that answered, with the mark `set_aside` in their state (a reading that had got only a part stays one failure, with the records and the latest month of the cache in the tree); a failure of `build-customs-monthly` | "Data update failing: build-customs-monthly" at once |
 | a build step fails (`build-freight`, `build-commodities`, `build-coverage`, ...) | a failure of the step; its previous outputs are restored (for `build-coverage`: the previous `data/coverage.json`; the other steps still run). `build-freight` also stops, with a message that names the passage and the year, when a passage that carries estimates and a PortWatch counter of its own has no full year for the year of the estimates (a revised PortWatch table with fewer than 365 days of that year): the previous files are kept, and a CEPII BACI refresh made in the same run is taken back (its previous caches put back, the steps after `build-freight` recorded as not run) and waits until PortWatch's table is whole. The step also stops, with a message that names the passage, the share and the quarter (`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), when the cache of the EIA's table (`pipeline/cache/eia_steo_security.json`) no longer holds a quarter that a row of `pipeline/freight/chokepoints.json` names: the previous files are kept, and the row is changed or removed by hand (see "Pages read by hand") | at the first failure (`build-market-now`: after 3 runs in a row, see "Freight market digest") |
 | a step times out, crashes (an import error after a failed `pip install`) or is cancelled | the finish action records a failure for each source the step had begun and not recorded (`status.py interrupted`); when it had begun none, for each source it always runs | as above |
-| the data checks refuse the result (`web/scripts/validate-data.mjs`, or `guard-data.mjs`: see "The before-and-after guard" below; the guard's coverage rule is one of them: a page that lost a block of `coverage_floor.json`, see "The coverage matrix") | the whole update is discarded, path by path; a failure of every source of the job, so that its builds run again. If the checks still fail after the discard, nothing is committed, not even the failure | one "Data update discarded by the data checks", with the output of the checks (at once when nothing could be committed) |
-| the update cannot be pushed (a conflict with a newer commit, or a refused push) | the update is dropped; a failure of every source of the job, pushed alone | one "Data update not pushed" (at once when not even the failure could be pushed) |
+| the data checks refuse the result (`web/scripts/validate-data.mjs`, or `guard-data.mjs`: see "The before-and-after guard" below; the guard's coverage rule is one of them: a page that lost a block of `coverage_floor.json`, see "The coverage matrix") | the whole update is discarded, path by path; a failure of every source of the job, so that its builds run again, counted apart in `discards` (`status.py discard`): it does not count towards "Data update failing". The discard also puts the status file back, so a failure that a source had of its own in that run is not counted. If the checks still fail after the discard, nothing is committed, not even the failure | one "Data update discarded by the data checks" (at once when nothing could be committed). It keeps the output of the run that refused: the last lines of each check that failed, while the run log prints the whole output of both checks; a later run whose checks pass does not rewrite it, and a run whose checks still failed after the discard, which commits nothing, never closes it |
+| the update cannot be pushed (a conflict with a newer commit, or a refused push) | the update is dropped; a failure of every source of the job, pushed alone, counted apart in `discards` as for a refusal | one "Data update not pushed" (at once when not even the failure could be pushed) |
 | the site is not republished after a data update (a check of `ci.yml`, the build or the Pages deployment failed) | nothing: the data is on `main`, the site still shows the previous data | one "Site not republished: a check failed", with the run and the failed steps; closed by the next run that publishes |
 | a watcher cannot run (`check-staleness.yml`, `watch-releases.yml`: Python, its dependency or its script failing) | nothing | one "Watcher failing: <workflow name>", closed when it runs again |
 | a source stops being updated without failing (a disabled workflow, the same old file served again) | nothing | "Data stale: <source>" from the weekly staleness check, with the same rules as the site's "Data freshness" table |
@@ -623,11 +623,11 @@ writes has changed (it reads `raw/`).
 
 ### IMF Primary Commodity Prices (by hand, when a newer answer is wanted)
 
-Four monthly series of the IMF (uranium `PURAN`, cobalt `PCOBA`, palladium `PPALLA`, molybdenum `PLMMODY`; source `imf-pcps`) are read from an answer of the IMF's SDMX data
-service that **a person** asked for and saved. No script of the repository makes a request to the IMF's data service or to any host of imf.org, and no workflow reads these series (IMF PortWatch, a different service of the IMF, has its own weekly job: see "Port traffic" below): the IMF's terms of use "prohibit bulk
+Four monthly series of the IMF (uranium `PURAN`, cobalt `PCOBA`, palladium `PPALLA`, molybdenum `PLMMODY`; source `imf-pcps`) are read from answers of the IMF's SDMX data
+service fetched on 1 December 2026. No script of the repository makes a request to the IMF's data service or to any host of imf.org, and no workflow reads these series (IMF PortWatch, a different service of the IMF, has its own weekly job: see "Port traffic" below): the IMF's terms of use "prohibit bulk
 download of information by automated technology without explicit permission" and list "Copying or downloading IMF Content in any systematic way" among the uses that need
 written permission, no page read says what the two words mean, and the owner has not said whether a scheduled monthly request is acceptable. A scheduled job is not built
-until he does (the choice is listed in `PROGRESS.md`).
+until the owner does (the choice is listed in `PROGRESS.md`).
 
 1. **Ask once.** One request for the four codes, made by a person, from three months before the last month of the cache (`pipeline/cache/imf/pcps.json`: its `obs` hold each
    code's months), so that the months the IMF revises come with it:
@@ -648,15 +648,23 @@ until he does (the choice is listed in `PROGRESS.md`).
    series, and a month already in the cache that moves by more than half. A smaller revision is accepted and printed ("revised: ..."), and a new version of the dataflow is
    printed and kept in the cache.
 3. **Build the series.** `.venv/bin/python -I pipeline/prices/build_prices.py --only imf-uranium-m imf-cobalt-m imf-palladium-m imf-molybdenum-m` (the add-only mode above:
-   it reads the cache and nothing else), then `node web/scripts/validate-data.mjs` and `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_imf_pcps.py"`.
-   Commit the cache, the four series files, `index.json` and `figures.json` together. The values are the IMF's, kept as it gives them: nothing is rounded.
+   it reads the cache and nothing else), then `node web/scripts/validate-data.mjs`.
+   The values are the IMF's, kept as it gives them: nothing is rounded.
 4. **What a refresh still makes a person write.** Nothing in the texts names a month; the unit tests compare the unit of cobalt and of palladium with the USGS annual prices
    of the same years and hold the reading of the cobalt unit (the IMF's code says dollars per pound, its description dollars per ton: the values can only be dollars per
    tonne). If the IMF changes a description or a unit, the fixtures of `pipeline/tests/fixtures/imf_*` and the table `IMF_SERIES` in `pipeline/prices/imf_pcps.py` are read again
-   against the IMF's code list before anything is rebuilt.
+   against the IMF's code list before anything is rebuilt. The day the answers were fetched is typed, though, and a refresh changes it by hand: in `licence` and `access`
+   of the entry in `data/sources.json` (then `.venv/bin/python -I pipeline/common/sources_table.py` writes `DATA_SOURCES.md`), in the IMF bullet of `NOTICE.md`, in the two
+   sentences of the IMF paragraph of `METHODOLOGY.md` that give it and in the first paragraph of this section; `test_imf_pcps.py` holds them to the `read` of the cache.
+   `access` also says how the answers were asked for ("one request for each code"): after a refresh asked as step 1 says, write "one request for the four codes" there, then run
+   `sources_table.py` again. The
+   site's pages read the day from `data/prices/index.json`, which step 3 writes.
+   Then run `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_imf_pcps.py"` and commit the cache, the four series files, `index.json`, `figures.json` and the texts edited above together.
 
 Until a person reads a newer answer the four series stop at the month of the last one, and the site marks each of them late from the 15th of the second month after its last
-month (as it does any monthly series); nothing is recorded in the status file, no issue opens and no e-mail is sent. No download (CSV) of these series is offered: the terms
+month (as it does any monthly series); nothing is recorded in the status file, no issue opens and no e-mail is sent. The line of each of these series under its chart says
+“fetched on” and the day of the cache's `read`, with “no scheduled job reads it”; once late it says “late: not fetched again since” that day in place of “late: no new value
+yet”. No download (CSV) of these series is offered: the terms
 of the sources the IMF names for them are not confirmed.
 
 ### United States customs districts (by hand, when a newer December file is downloaded)
@@ -825,7 +833,10 @@ The "Reserves" table of the Crude oil and Natural gas pages reads `pipeline/cach
 `pipeline/commodities/read_reserves.py` writes from two saved pages of Wikipedia. No scheduled job refreshes them and
 no script asks Wikipedia for anything (the reader holds no network code, and `test_reserves.py` would fail on it);
 look for a newer edition once a year, when the column of the oil list names a new edition of OPEC's bulletin. When
-nothing is done, the cache is in git and the pages keep their tables. The cache and the two registry entries
+nothing is done, the cache is in git and the pages keep their tables.
+The weekly freshness check (`check-staleness.yml`) opens one issue, "Data stale: wikipedia-reserves", once the day in
+`read` is more than 396 days old, and makes no request. If no newer edition is listed then, save and read the pages
+again with the new `--read` date: the cache then changes, and the texts and test days that step 5 lists move with it. The cache and the two registry entries
 (`wikipedia-reserves-oil`, `wikipedia-reserves-gas`) are one unit: the revision ids of the entries must equal those of the
 cache (`test_crude_sources.py` and `test_reserves.py` fail when they differ). From the repository root:
 
@@ -846,7 +857,7 @@ cache (`test_crude_sources.py` and `test_reserves.py` fail when they differ). Fr
    constants at the head of the reader (`KINDS`) only for what the page now says, and run the reader again. Read the lines of rows moved and check them against the page.
 5. **Rebuild.** `.venv/bin/python -I pipeline/commodities/build_commodities.py`, then `build_profiles.py`, `build_coverage.py` and
    `build_coverage.py --raise-floor` of the same folder (each twice: the second run changes no byte). Edit by hand the two entries of
-   `data/sources.json` and of `pipeline/freight/sources_crude_oil.json` (the two files hold the same objects). The `url` holds the revision id. The
+   `data/sources.json` and of `pipeline/freight/sources_crude_oil.json` (the two files hold the same objects). The `url` holds the revision id. `access` names the day the pages were read and how they were obtained ("as fetched on <day> (one request, after the site's robots file)"): write the new day; for pages saved by hand in a browser (step 1), say that instead, and change with it the words that `test_reserves.py` expects (`test_the_access_of_the_two_entries_says_how_the_pages_were_read_and_not_that_a_person_saved_them`), in both entries of both files. The
    `licence` is typed by hand from its first word to its last: read all of it against the saved page, and edit the revision id, the dates, the quoted
    words, the number of the article's reference ("reference 10" for oil, "reference 6" for gas: the reference that the column's heading cites) and
    the sentences on the publisher's own terms (what was requested and what no page read gives). The `name` holds the edition or the column's year.
@@ -1036,7 +1047,7 @@ the whole data folder separately). From 90% of it (3,150 kB) the summary of ever
 the status entry: how many kB the folder holds, how many it grows by in a week (each file gains one week a week) and in how many weeks the
 stop would be reached. Raising the stop is a decision for the owner; at the stop a weekly run refuses everything and records a failure.
 
-**When it fails.** After three weekly runs in a row, "Data update failing: portwatch-port-traffic" opens, with the last error of the run.
+**When it fails.** After three weekly runs in a row (a run whose update was dropped as a whole is not counted), "Data update failing: portwatch-port-traffic" opens, with the last error of the run.
 The usual ones and what to do: the service refused for its quota (the script waits 65 seconds once per page, or the delay the service names plus 5 seconds when that is
 longer, and stops at a second refusal, at a delay of more than five minutes and at a wait that would end after its 12 minutes; the
 downloader, for the other scripts, does the same for an HTTP 429 with the delay in its body and no header; look again next week); the service returned fewer rows than expected or the table ends earlier than before (the service is behind or
@@ -1046,7 +1057,7 @@ last good version in every case. "Data update discarded by the data checks" afte
 and, with it, the chokepoint update of the same job: open the output of the checks in the issue. The entry of the source in `data/_status/updates.json` was
 written by the scheduled run that GitHub started on 26 November 2026 at 02:11 UTC (it asked for 23 requests and wrote no file). While the
 status file holds no entry of a source, neither the staleness check nor the About window says anything about it, and a first run that fails
-shows the source in the "Data freshness" table with the badge "Retrying" (never "On time", and not stale), with the note that the last check did not complete; it turns "Check failing" at the third run in a row. What a failed run
+shows the source in the "Data freshness" table with the badge "Retrying" (never "On time", and not stale), with the note that the last check did not complete; it turns "Check failing" at the third failed run of its own in a row (a run whose update was dropped as a whole is not counted). What a failed run
 records: a failure whenever the status file already holds an entry of the source; while it holds none, the failure is printed and recorded
 nowhere when some port has neither a file nor an entry of `none` (the first load is not finished), and recorded when every port is accounted
 for (the first scheduled runs of a source, retrying until the third). Leave
@@ -1117,7 +1128,7 @@ five can be ranked; the new digest would end on a date earlier than the file pub
 (a passage mapped lately, which has fewer than 104 weeks) is not a refusal: it is left out of the ranking, the output names it
 ("left out of the ranking: <passage>.json starts on ..."), and the digest is built from the others. The file is not rewritten when its content is the same, so a week without new data
 makes no commit. After three failed runs in a row (not at the first, which is the rule of the other build steps: its inputs change every week and
-a short week heals with the next) "Data update failing: build-market-now" opens, with the last error. The usual cause is a week that PortWatch
+a short week heals with the next) "Data update failing: build-market-now" opens, with the last error (a run whose update was dropped as a whole is not counted). The usual cause is a week that PortWatch
 did not deliver: look at `data/freight/portwatch` (the last `y` of each file, and the number of weeks since `start`); the next weekly run
 rebuilds the digest from the files it finds.
 
@@ -1162,7 +1173,7 @@ twice, a value that is not a positive number, a newest rate older than the one t
 in the cache that has gone or has moved by more than 0.5% (an assumption: no page read says that the ECB never revises a rate). A download that is refused or times out is a
 failure of `ecb-fx` as well, with the downloader's words. Whatever the rates do, the other sources of the job are recorded as they would have been: the rates are read apart from the prices, after them and in the same step of the workflow (not in `rebuild()`, which restores `data/prices`), the data file is built from the cache in the same `try` that wrote the cache (when that fails, the cache and
 the data file are put back as they were), and the record of `ecb-fx` is written last. The converted series of the drawer end at the last month that has a rate. After three failed
-runs in a row (the Wednesday run, the Thursday run and the next Wednesday's: each run counts, so about seven days after the first) "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
+runs in a row (the Wednesday run, the Thursday run and the next Wednesday's: each run counts, one whose update was dropped as a whole apart, so about seven days after the first) "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
 check says nothing about it and the About window has no row for it until it has a record.
 
 **The rates come last, and the data file heals.** `main()` fetches the Pink Sheet, the EIA files and the three freight sources, rebuilds `data/prices`, checks the late series and
@@ -1231,7 +1242,7 @@ file; the next run removes it). A refusal keeps all seven files byte for byte an
 - the caches are empty (the first load has not been made);
 - a write that fails (the files are put back).
 
-Three failures in a row (the Wednesday run, the Thursday run, the next Wednesday's) open "Data update failing: usda-fgis", the weekly rule. A source that is not updated without failing
+Three failures in a row (the Wednesday run, the Thursday run, the next Wednesday's) open "Data update failing: usda-fgis", the weekly rule (a run whose update was dropped as a whole is not counted). A source that is not updated without failing
 (the host never changes its listing text, or answers 404 for every file it lists) shows in the freshness table of the About window, in the family "Season and climate", as late when the latest
 Thursday (`data_to`) is older than the limit of `pipeline/common/staleness.py`, and in the weekly staleness check.
 
@@ -1244,7 +1255,7 @@ node web/scripts/validate-data.mjs
 ```
 
 (`--read` is the day of the reading, recorded in the meta file: no clock is read. `fgis.py --from-dir <folder>` builds the caches from files saved by hand under their names, with a `listing.html` beside
-them, and asks for nothing.) The files stay under `raw/fgis/`, outside the repository. The first run of the step on GitHub is the one thing only a real run answers (see "Only confirmed by a real run on GitHub").
+them, and asks for nothing.) The files stay under `raw/fgis/`, outside the repository, apart from what the tests read: a part of the listing page and rows cut from two of the files (`pipeline/tests/fixtures/fgis_listing.html` and `fgis_sample.csv`). The first run of the step on GitHub is the one thing only a real run answers (see "Only confirmed by a real run on GitHub").
 
 **If the host changes its files.** A new address, a renamed column, another unit or another listing page makes the step fail each week with a reason, and the caches keep what they hold. A person reads
 the pages again (the listing page and one file), then changes, by hand, the files that type what changed, and each of them is read whole by a test:
@@ -1254,7 +1265,7 @@ the pages again (the listing page and one file), then changes, by hand, the file
 - `data/sources.json` (the entry `usda-fgis`: the address, the licence sentences with the days the pages were read) and its mirror `pipeline/freight/sources_season.json` (the same object; a test compares them);
 - `NOTICE.md` (two bullets of the entry, typed by hand; its lists are written by `.venv/bin/python -I pipeline/common/notice_lists.py`, then `--check`) and section 23 of `METHODOLOGY.md`;
 - `pipeline/tests/fixtures/season_sources_quotations.json` (the sentences and addresses of the pages as read, with the day) and the test that compares them with the registry (`test_season_sources.py`), and `web/scripts/licence.test.mjs` (the licence rule applied to the entry, which says no download of these figures is offered: `node --test web/scripts/licence.test.mjs`);
-- `pipeline/tests/fixtures/fgis_listing.html` (the listing page as read) and `fgis_sample.csv` (rows of two files as read), read by `test_season_fgis.py`, `test_season_step.py` and `test_pace_files.py`.
+- `pipeline/tests/fixtures/fgis_listing.html` (a part of the listing page, as the host answered it) and `fgis_sample.csv` (rows of two files, some of their columns), read by `test_season_fgis.py`, `test_season_step.py` (through `test_season_fgis.py`), `test_season_sources.py` and `test_fixtures_notice.py`. The count of rows of the sample is typed in `NOTICE.md` (two places), in section 23 of `METHODOLOGY.md`, in `access` of the registry entry and its mirror (then `sources_table.py` writes `DATA_SOURCES.md`) and in `PROGRESS.md` (the bullet on the pace of the season among the choices made without the owner); the count of columns is typed in the `NOTICE.md` entry of the service, in section 23, in that bullet and, as a word, in `test_season_sources.py`. `test_season_sources.py` and `test_fixtures_notice.py` compare these counts with the file; no test compares those of `PROGRESS.md`.
 
 `DATA_SOURCES.md` is written by `.venv/bin/python -I pipeline/common/sources_table.py` from the registry (then `--check`), not by hand. The pace files are never edited by hand: `pipeline/season/pace.py` writes them from
 the caches, and the guard refuses a file that got shorter. The three caches are written by `fgis.py`, never by hand. The commands run from the repository root, with their interpreter, as above. A later reader of
@@ -1298,8 +1309,8 @@ assumption of the atlas, named at the top of that file. A code that fails one ke
 - base year: an answer with no value in the base year of the lane file of its group.
 The host is stopped for the run, and nothing more is asked, by an answer of HTTP 403 or 429 (the site refuses the client: it is not worked around), by a robots file that
 disallows the path or cannot be read, and by three codes in a row that were not accepted. The step records the failure of `customs-comext` with a
-short message that names the first code and its check, how many more were refused and how many were not asked, and **returns 0**: the job stays
-green, and "Data update failing: customs-comext" opens after two failed runs in a row.
+short message that names the first code and its check, how many of the planned codes were read, how many more were refused and how many were not asked, and **returns 0**: the job stays
+green, and "Data update failing: customs-comext" opens after two failed runs in a row (a run whose update was dropped as a whole is not counted). The failure is recorded after the build, so `data_to` and `records` say what the tree holds: they move with the codes that passed (and stay where they were when a failed build set the reading aside).
 
 **The build.** When the cache changed, or when the last build failed, the step copies `data/freight/lanes-monthly` and
 `pipeline/cache/monthly_trade_checks.json` aside, runs `build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs`, then `node web/scripts/guard-data.mjs data/freight/lanes-monthly` (the step runs the
@@ -1313,7 +1324,7 @@ files of the two caches (`monthly_comext.csv.gz` and its meta, `monthly_census.c
 it, so that the tree after a failed build is the tree before the step and the rebuild check passes on it; the finish action commits nothing but the
 status files. The two sources are recorded as ones that answered (`last_success` is the day of the run, no failure is counted for them, so no issue
 "failing" opens on their account), with the end of the data of the cache that is in the tree and `state.set_aside`, the day of the reading that was set
-aside; the next success of the source takes the mark off. The next run reads again and builds again, even if the reading is the same bytes as the
+aside; the next success of the source takes the mark off. A reading that had got only a part is not recorded so (it stays one failure, with the records and the latest month of the cache in the tree). The next run reads again and builds again, even if the reading is the same bytes as the
 cache. A step stopped by the limit of the workflow leaves the tree it found: the first SIGINT or SIGTERM is turned into an exception that puts the monthly files,
 the comparison file and the four cache files back, one file at a time, each through a temporary file and a replacement; a later signal does nothing, so it
 cannot cut the put-back short, and a stop while the copies are being taken changes nothing. The builder writes each of its files the same way (whole,
@@ -1426,7 +1437,7 @@ first file and by `status-freshness.test.mjs` for the second, so that the two ne
 the infrastructure layer lies inside its country, with a warning. The checks before a publication install them and run it.)
 If either refuses a file, the action discards every path the job owns (`data/commodities`, `data/freight`, `data/prices`, `pipeline/cache`, ...) and
 records a failure for every source of the job: the update of the other sources of the run goes with it, and one issue, "Data update discarded by
-the data checks", opens. That is what happens today for any refused file (the port step of the weekly job is the precedent), and it is why the
+the data checks", opens. Those failures are counted apart (`discards`): they do not count towards the "Data update failing" issue of a source. That is what happens today for any refused file (the port step of the weekly job is the precedent), and it is why the
 monthly step validates its own files first, runs the same guard on its own files (`guard-data.mjs data/freight/lanes-monthly`, with the same
 `DATA_GUARD` as the finish step), and puts the previous files back when either refuses: the finish action should never meet a file of this
 step that the step itself would refuse. The guard's rule for the monthly files holds the lane series, the first month and the last month (see
@@ -1488,7 +1499,7 @@ with no new workflow and no new cron line.
   download, and the log of the first run that downloads one shows it.
 - **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
   about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow. `customs-census` is recorded for the step (a success when no file was
-  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs and is judged late from the 18th of the third month
+  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs (one whose update was dropped as a whole is not counted) and is judged late from the 18th of the third month
   after its latest month. `--dry-run` prints its plan. The finish action's `sources` and `steps` lists name it; `build-customs-monthly` rebuilds the files when either cache changed.
   On a runner the downloads take as long as the runner's link makes them: the log of a run that downloads shows it (the run started by hand on
   4 December 2026 had none to make).
@@ -1548,7 +1559,7 @@ and no script, log or command prints it; a job on GitHub has none. A reading is 
 
 Global Energy Monitor publishes the Global Gas Infrastructure Tracker in releases; the atlas reads the workbook of its LNG terminals, one row per unit, into the four capacity tables of
 the LNG page and the "capacity" lines of the country pages. Nothing is scheduled and nothing is fetched by a script: the project page
-(`https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker`) gives the workbook behind a download form, and **the owner opens it and fills the form himself; no script and no tool fills it**.
+(`https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker`) gives the workbook behind a download form, and **the owner opens it and fills the form in person; no script and no tool fills it**.
 `pipeline/common/release_watch.json` holds no entry for Global Energy Monitor (the site refuses scripts), so no watcher tells anyone that a release is out, and the page says "Oct 2026"
 until the workbook of a newer release is downloaded and the steps below are done. The workbook's licence is CC BY 4.0 (the sentence of its About sheet): the atlas's tables are adapted material and say so.
 
@@ -1559,7 +1570,7 @@ until the workbook of a newer release is downloaded and the steps below are done
 - **What it refuses.** It prints "refused, nothing written" and writes nothing when the About sheet no longer holds the licence sentence (Creative Commons Attribution 4.0 International) or the
   recommended citation, or no longer gives the file creation date; when either sentence names a release other than `EXPECTED_RELEASE` of `gem_lng.py`; when a column of the extract is not in the
   header row or holds a value of the wrong kind (text where a number is). A country of a unit that a table counts and that is neither in the atlas's list, nor in `ALIAS`, nor in `OUTSIDE` of
-  `gem_lng.py` is not refused by the reader but stops `build_commodities.py`, with the name, so that no country is lost silently. A newer release is therefore a decision made on
+  `gem_lng.py` is not refused by the reader but stops `build_commodities.py`, with the name, so that no country is lost silently. So does a `FIDStatus` other than FID, Pre-FID or an empty cell on a unit of a construction table, with the value, because the table's note has no words for it. A newer release is therefore a decision made on
   purpose: read the new About sheet and the licence page again before changing `EXPECTED_RELEASE`.
 - **After.** Rebuild the pages and the files that read the extract, in this order:
   `.venv/bin/python -I pipeline/commodities/build_commodities.py`, `.venv/bin/python -I pipeline/commodities/build_profiles.py`, `.venv/bin/python -I pipeline/commodities/build_coverage.py`
@@ -1577,10 +1588,17 @@ until the workbook of a newer release is downloaded and the steps below are done
   - `METHODOLOGY.md`, sections 10 ("LNG capacity by country") and 11 ("LNG terminals of Global Energy Monitor: the tracked extract"): the release, the file's date, the day it was downloaded, the world
     totals of the four tables, the numbers of countries and the numbers of units that give no capacity figure. These are counted from the extract by hand: read them against
     `data/commodities/lng.json` after the rebuild.
-  - `pipeline/tests/test_gem_lng.py` builds its own small workbooks and types the release in them; it reads `EXPECTED_RELEASE` for the tracked extract and needs no change.
+  - `pipeline/tests/test_gem_lng.py` builds its own small workbooks and types the release in them, and reads `EXPECTED_RELEASE` for the tracked extract. Some of its tests of the tracked extract and of the
+    served files also type what the October 2026 release and the atlas's layer of LNG terminals hold, and fail when they hold something else: in exactly one table, a construction table, more than one country without a row because of units with no figure,
+    each with one unit; in exactly one table, a construction table, a single country without a row, whose only unit has a capacity that the Mtpa column gives as 0; no such country in an operating table; at most three Pre-FID units in a
+    table; the Pre-FID units on the lines of Indonesia (Abadi LNG Terminal) and Viet Nam (Son My LNG Terminal, after the count of its one unit with no figure); at least one row that is a floor in the
+    operating regasification table; and at least one damaged or suspended asset of the layer in a country with an operating row. Read them against the rebuilt files and change those that no longer hold.
+  - `web/scripts/country-capacity.test.mjs` types that Qatar and the United States each have a liquefaction line in operation and one under construction, and that Ras Laffan LNG is damaged on Qatar's
+    operating line: change it when the rebuilt profiles no longer say so. `web/scripts/ranked-floor.test.mjs` needs at least one row that is a floor, and at least one row with a note that is not one.
 - **Written by the builders, not by hand:** `pipeline/cache/gem_lng_units.csv.gz` and `gem_lng_meta.json` (the reader), `data/commodities/lng.json`, `pipeline/commodities/QA.md`, the "capacity" lines of
   `data/countries/profiles/*.json`, and `DATA_SOURCES.md`.
-- **The tests.** `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_gem_lng.py"` (and `test_gas_sources.py`, `test_lng_reference.py`), and `node --test web/scripts/licence.test.mjs`.
+- **The tests.** `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_gem_lng.py"` (and `test_gas_sources.py`, `test_lng_reference.py`, `test_profiles.py`), and
+  `node --test web/scripts/licence.test.mjs web/scripts/country-capacity.test.mjs web/scripts/ranked-floor.test.mjs`.
 
 ## Releasing
 
@@ -1624,10 +1642,11 @@ What a release does today, in this order:
    - `BASE=<address of the built site, with the slash> node web/scripts/check-provenance.mjs` (default `http://localhost:4173/`, the
      preview of the build). It opens a page of each kind (lanes, vessel classes, chokepoints, routes, commodity, country, event,
      assets, the Route finder; every id is read from `data/`, and the commodity pages are the richest of each family: a metal, an
-     energy commodity, a crop) at 1440x900 and 390x844 and checks that every tile and every source
+     energy commodity, a crop, with more until each source of a reserves or capacity table is on one; the countries are the first of
+     the index and the one with the most capacity lines) at 1440x900 and 390x844 and checks that every tile and every source
      line holds a year, a date, a quarter, a half or a fiscal year (a number such as `1850 nm` or `2026 TEU` is not a year, and the
      word `read` alone is not a date), that tiles carry `data-src` and `data-y`, that nothing scrolls sideways, that nothing is
-     stored in the browser and that the address keeps the page. A full run takes under ten minutes.
+     stored in the browser and that the address keeps the page. A full run takes about twelve minutes (201 pages at two widths: 701 s on four cores).
    - `PAGES=quick` runs a tenth of the pages of each kind, for a look after a change. `DATA=<folder>` is the data folder of the site
      at `BASE` when it is not this repository's; `DETAIL=1` lists every failing element; `SHOTS=<folder>` photographs the first page
      of each kind.
@@ -1806,6 +1825,6 @@ weekly prices run after the step that reads them is published; the ECB's front m
 prices run after the release that adds them downloads the four additional EIA spot files (Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB diesel)
 from GitHub's runners for the first time, so that the weekly job reads twelve files; they were downloaded once, from a development machine, on 2 December 2026. A file of the twelve
 that is refused is a failure of the source `eia-spot` like any other file of it, and its error names every file refused ("4 of 12 files refused: <the file codes, comma separated> (<the first reason>)";
-the status file keeps 300 characters of an error, enough for the twelve codes). No run reads the IMF: the four IMF series stand at the month of the answer that a person last read and
+the status file keeps 300 characters of an error, enough for the twelve codes). No run reads the IMF: the four IMF series stand at the month of the last answer read into the cache and
 are marked late by the page from the 15th of the second month after it (see "IMF Primary Commodity Prices"). The BLS series of steel mill products (WPU1017) was asked for once, on
 2 December 2026, and the service refused the request for the quota of its address; it is not read by any job, and the weekly job reads the one BLS series of the freight indicators.

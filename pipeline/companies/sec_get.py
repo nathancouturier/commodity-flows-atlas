@@ -4,7 +4,7 @@
 
 - Hosts allowed: www.sec.gov and data.sec.gov, https only. Anything else is refused before any request.
 - The contact that sec.gov asks automated readers to declare is read from the environment variable
-  SEC_CONTACT_EMAIL, which the owner sets himself. It goes into the User-Agent header after a generic client name and
+  SEC_CONTACT_EMAIL, which only the owner sets. It goes into the User-Agent header after a generic client name and
   NOWHERE else: it is never printed, never written to a file, never put in a URL. Without the variable nothing is
   fetched.
 - One request at a time, at least 3 seconds after the END of the previous one (a stamp file keeps the time at which the

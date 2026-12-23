@@ -1,6 +1,6 @@
 /**
  * Nothing is stored in the browser, and the address is written by one file. This is a rule of the owner, made enforceable: the list of exceptions
- * is empty, and an entry in it needs his word.
+ * is empty, and an entry in it needs the owner's word.
  *
  *     node --test web/scripts/no-storage.test.mjs
  */
