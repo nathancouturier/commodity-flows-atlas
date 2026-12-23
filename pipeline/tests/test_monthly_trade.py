@@ -2974,6 +2974,122 @@ class TheFailedBuildLeavesTheTreeAsItWas(StepSandbox):
         self.assertNotEqual(self.digests(), before)
 
 
+@unittest.skipUnless(HAS_NODE, "node is not installed: the monthly files are validated with validate-freight.mjs")
+class AReadingThatGotOnlyAPart(StepSandbox):
+    """One code of the plan, or one request to the Census Bureau, fails among good ones: the source stays failed, counted once, and its entry says
+    what the tree holds when the step ends (the records and the latest month of the cache): the accepted part when the files were built from it, what
+    was there before when a failed build set the reading aside."""
+
+    BROKEN = [("builder", [sys.executable, "-c", "import sys; sys.exit(1)"])]
+    listing = TheFailedBuildLeavesTheTreeAsItWas.listing
+    host = TheFailedBuildLeavesTheTreeAsItWas.host
+    fake_read = TheFailedBuildLeavesTheTreeAsItWas.fake_read
+
+    def one_code_fails(self):
+        answers = self.answers(extra=1)
+        bad = self.codes()[1]
+        answers[bad] = fetch.FetchError("HTTP 500 after 2 attempts (ec.europa.eu)")
+        return answers, bad
+
+    def comext_entry(self, bad):
+        e = self.entry(U.SOURCE)
+        records, to = U.comext_facts(self.paths)
+        now = F.read_cache(self.paths.csv, self.paths.meta)
+        self.assertEqual((records, to), (sum(len(v) for v in now.rows.values()), max(now.meta["to"].values())))
+        self.assertEqual((e["consecutive_failures"], e["data_to"], e["records"]), (1, to, records))
+        planned = len(self.codes())
+        self.assertEqual(e["last_error"], f"{bad} request: HTTP 500 after 2 attempts (ec.europa.eu); {planned - 1} of {planned} codes read")
+        return e
+
+    def test_after_a_success_one_code_that_fails_leaves_the_latest_month_and_the_rows_of_the_tree(self):
+        self.step(self.answers(), read=self.same_day())
+        before = self.entry(U.SOURCE)
+        self.assertEqual((before["consecutive_failures"], before["data_to"]), (0, max(self.cache.meta["to"].values())))
+        answers, bad = self.one_code_fails()
+        res, _ = self.step(answers)
+        self.assertTrue(res["changed"] and res["built"] is True, res)
+        e = self.comext_entry(bad)
+        self.assertEqual(e["data_to"], add_months(before["data_to"], 1), "the codes that passed carry the new month")
+        self.assertEqual(e["last_success"], before["last_success"])
+
+    def test_one_code_that_fails_and_a_build_that_fails_leave_what_was_there_and_one_failure(self):
+        was = (sum(len(v) for v in self.cache.rows.values()), max(self.cache.meta["to"].values()))
+        answers, bad = self.one_code_fails()
+        res, _ = self.step(answers, cmds=self.BROKEN)
+        self.assertEqual((res["built"], res["set_aside"]), (False, []), "a source that failed is not turned into one that answered")
+        e = self.comext_entry(bad)
+        self.assertEqual((e["records"], e["data_to"]), was)
+        self.assertIsNone(e["last_success"])
+        with open(STATUS.LOG, encoding="utf-8") as f:
+            self.assertEqual([(l["source"], l["outcome"]) for l in map(json.loads, f)], [(U.BUILD, "fail"), (U.SOURCE, "fail")])
+
+    def test_the_count_of_the_codes_read_is_not_cut_off(self):
+        refused = [{"code": f"27090{i}", "check": "unit trap", "status": "refused", "why": "w" * 100} for i in range(5)]
+        unasked = [{"code": "310420"}] * 40
+        with mock.patch.object(U, "MESSAGE_CODES", len(refused)):     # a message longer than what the status file keeps
+            message = U.failure_message(refused, unasked, "s" * 200, planned=60)
+        self.assertGreater(len(message), STATUS.ERROR_CHARS)
+        self.assertIn("; 15 of 60 codes read; ", message[:STATUS.ERROR_CHARS])
+
+    # ------------------------------------------------------------------------------------------ the Census Bureau
+    def census_tree(self):
+        for name in ("monthly_census.csv.gz", "monthly_census_meta.json"):
+            dst = os.path.join(self.tmp, "pipeline", "cache", name)
+            if os.path.islink(dst):
+                os.remove(dst)
+            shutil.copy2(os.path.join(ROOT, "pipeline", "cache", name), dst)
+        self.census = CM.read_cache(self.paths.census_csv, self.paths.census_meta)
+        self.latest = {f: max(self.census.months(f)) for f in ("X", "M")}
+        self.groups = {f: sorted(CM.groups_and_bases(self.tmp, f)[0])[0] for f in ("X", "M")}
+        self.work = os.path.join(self.tmp, "work")
+        os.makedirs(self.work)
+
+    def one_head_fails(self, cmds=None):
+        """The step with a new month of each flow from both sources, and one HEAD of an earlier file that the Census Bureau's host does not answer."""
+        host, rec = self.host(), Scripted(self.answers(extra=1))
+        failed = CM.file_url(add_months(self.latest["X"], -3), "X")
+        answered = host.head
+
+        def head(url, **kw):
+            if url == failed:
+                raise fetch.FetchError("HTTP 500 after 2 attempts (census.gov)")
+            return answered(url, **kw)
+
+        census = dict(get_text=host.get_text, head=head, download=host.download, workdir=self.work, free=lambda p: 50 * 1024 ** 3)
+        with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month, kw.get("flow", "X"))):
+            res = U.run(self.paths, groups=STEP_GROUPS, get_text=rec.get_text, get_json=rec.get_json, read="2027-01-15", census=census,
+                        with_census=True, cmds=cmds)
+        self.assertEqual([(o["status"], o["month"]) for o in res["census"]["refused"]], [("head failed", add_months(self.latest["X"], -3))])
+        return res
+
+    def census_entry(self):
+        e = self.entry(U.CENSUS)
+        records, to = U.census_facts(self.paths)
+        self.assertEqual((e["consecutive_failures"], e["data_to"], e["records"]), (1, to, records))
+        self.assertEqual(e["last_error"], f"{add_months(self.latest['X'], -3)} head failed: HTTP 500 after 2 attempts (census.gov)")
+        return e
+
+    def test_after_a_success_one_census_request_that_fails_leaves_the_latest_month_and_the_rows_of_the_tree(self):
+        self.census_tree()
+        records, to = U.census_facts(self.paths)
+        STATUS.record_success(U.CENSUS, records=records, data_to=to)
+        res = self.one_head_fails()
+        self.assertIs(res["built"], True, res)
+        e = self.census_entry()
+        self.assertEqual(e["data_to"], add_months(to, 1))
+        self.assertNotEqual(e["records"], records)
+
+    def test_one_census_request_that_fails_and_a_build_that_fails_leave_what_was_there_and_one_failure(self):
+        self.census_tree()
+        was = U.census_facts(self.paths)
+        res = self.one_head_fails(cmds=self.BROKEN)
+        self.assertEqual((res["built"], res["set_aside"]), (False, [U.SOURCE]), "Comext's good reading is set aside, the Census one stays failed")
+        e = self.census_entry()
+        self.assertEqual((e["records"], e["data_to"]), was)
+        with open(STATUS.LOG, encoding="utf-8") as f:
+            self.assertEqual([(l["source"], l["outcome"]) for l in map(json.loads, f)], [(U.SOURCE, "ok"), (U.BUILD, "fail"), (U.CENSUS, "fail")])
+
+
 class TheDryRun(StepSandbox):
     def test_it_asks_for_nothing_writes_nothing_and_prints_the_plans_count(self):
         import contextlib

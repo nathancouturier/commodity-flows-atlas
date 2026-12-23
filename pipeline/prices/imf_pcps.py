@@ -1,6 +1,6 @@
 """
 The IMF's monthly prices of uranium, cobalt, palladium and molybdenum (Primary Commodity Price System, PCPS), read from
-answers of the IMF's SDMX 3.0 data service that a person saved: this module makes no request of any kind.
+saved answers of the IMF's SDMX 3.0 data service: this module makes no request of any kind.
 
     python pipeline/prices/imf_pcps.py --from-file <answer.json> [<answer.json> ...] --read YYYY-MM-DD
 
@@ -238,7 +238,7 @@ def empty_cache():
 
 def merge(cache, new, read, source=None, answers=None):
     """(the cache with the answer's months in it, [(code, month, before, after)] of the months it revised). The cache argument is not changed.
-    `read` is the day a person saved the answer (YYYY-MM-DD, never the clock); `source` the dict of describe(); `answers` the files read,
+    `read` is the day the answers were saved (YYYY-MM-DD, never the clock); `source` the dict of describe(); `answers` the files read,
     [{"name", "bytes"}]."""
     out = json.loads(json.dumps(cache if cache else empty_cache()))
     for k, v in empty_cache().items():
@@ -295,7 +295,8 @@ def save_cache(doc, path=None):
 def series(meta_of, cache=None):
     """[(doc, meta)] of the four series of IMF_SERIES that the cache holds (a code the cache lacks gives no series: the previous file stays).
     The document is the packed monthly one, {"id", "freq": "M", "start", "v"}, with one value a month and None for a gap; the entry
-    carries the IMF's description in quotes as its basis and, when the last two values are the same number, says so in its note."""
+    carries the IMF's description in quotes as its basis and, when the last two values are the same number, says so in its note. It also
+    carries `read`, the day the answers were fetched: no scheduled job reads these series, and the site says from when they are."""
     cache = load_cache() if cache is None else cache
     out = []
     for code, sid, k, name, unit, description, reading in IMF_SERIES:
@@ -313,7 +314,7 @@ def series(meta_of, cache=None):
         if len(present) > 1 and values[-1] is not None and values[-1] == values[-2]:
             note += f"; {SAME_LAST_TWO}"
         doc = {"id": sid, "freq": "M", "start": months[0], "v": values}
-        out.append((doc, meta_of(sid, k, name, unit, "M", SOURCE, months[0], months[-1], note=note, basis=basis)))
+        out.append((doc, meta_of(sid, k, name, unit, "M", SOURCE, months[0], months[-1], note=note, basis=basis, read=cache.get("read"))))
     return out
 
 
@@ -349,7 +350,7 @@ def read_files(paths):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Read saved answers of the IMF's PCPS data service into pipeline/cache/imf/pcps.json (no request is made).")
-    ap.add_argument("--from-file", nargs="+", required=True, metavar="ANSWER.json", help="answers a person saved")
+    ap.add_argument("--from-file", nargs="+", required=True, metavar="ANSWER.json", help="saved answers")
     ap.add_argument("--read", required=True, metavar="YYYY-MM-DD", help="the day the answers were saved (never the clock)")
     ap.add_argument("--cache", help="the cache file (default: pipeline/cache/imf/pcps.json)")
     args = ap.parse_args(argv)

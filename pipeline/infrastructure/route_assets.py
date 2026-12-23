@@ -8,7 +8,9 @@ The infrastructure asset that each port of a freight route is, so that the route
 A route port ({"name", "c"} in pipeline/freight/routes_def.json) is the asset of the same country whose name, or a part
 of it (before " (", either side of " / ", or inside the brackets), is the route's name for the port: "Tubarao" is
 "Tubarao (Vitoria)", "Shanghai" is "Shanghai". ALIAS names the assets whose name differs from the routes' word for the
-place ("Basra" is the Basrah Oil Terminal, "Barrow Island" is Gorgon LNG). A port that is no asset gets None.
+place ("Basra" is the Basrah Oil Terminal, "Barrow Island" is Gorgon LNG); an entry that names an LNG terminal applies
+only to a route that carries LNG, and for any other cargo the name is searched ("Tianjin" is then the port, not the gas
+terminal). A port that is no asset gets None.
 
 The order in which the types are tried depends on the cargo. For a route that carries LNG the LNG terminals of the
 country are tried first, by the name itself and then by a part of it (so "Qalhat" is "Oman LNG (Qalhat)" for an LNG
@@ -49,6 +51,8 @@ ALIAS = {
     ("Portland", "USA"): "port:portland-oregon",
     ("Stabroek FPSOs", "GUY"): "field:stabroek",
     ("Jamnagar", "IND"): "refinery:jamnagar",
+    ("Apapa", "NGA"): "port:lagos",  # Apapa is a part of that port
+    ("Samarinda, Kalimantan", "IDN"): "port:samarinda",
     # LNG terminals named by their place
     ("Sabine Pass", "USA"): "lng-export:sabine-pass-lng",
     ("Cameron", "USA"): "lng-export:cameron-lng",
@@ -64,6 +68,7 @@ ALIAS = {
     ("Hazira", "IND"): "lng-import:hazira-lng",
     ("Incheon", "KOR"): "lng-import:incheon-lng",
     ("Tianjin", "CHN"): "lng-import:tianjin-sinopec-lng",
+    ("Jurong", "SGP"): "lng-import:jurong-slng",
     # the spellings of the trade engine's port table, which the generated routes use
     ("Pusan", "KOR"): "port:busan",
     ("Port Kelang", "MYS"): "port:port-klang",
@@ -113,7 +118,7 @@ def load_assets(infra_dir=INFRA):
 def asset_of(name, c, cargoes, feats):
     """"type:id" of the asset a route port is, or None."""
     key = ALIAS.get((name, c))
-    if key:
+    if key and (key.partition(":")[0] not in LNG_TYPES or "lng" in (cargoes or [])):
         t, _, i = key.partition(":")
         return key if (t, i) in feats else None
     n = _norm(name)

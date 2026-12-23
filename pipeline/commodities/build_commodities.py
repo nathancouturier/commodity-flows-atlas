@@ -3460,7 +3460,7 @@ def update_sources():
          "url": "https://www.fao.org/faostat/en/data/QCL", "licence": FAOSTAT_LICENCE, "update": "annual"},
         {"id": "faostat-rfb", "name": "FAOSTAT Fertilizers by Product (RFB)", "publisher": "Food and Agriculture Organization of the United Nations",
          "url": "https://www.fao.org/faostat/en/data/RFB", "licence": FAOSTAT_LICENCE, "update": "annual",
-         "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, at most every 80 days (pipeline/commodities/fetch_external.py)",
+         "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, about every 80 days (pipeline/commodities/fetch_external.py)",
          "use": "Urea production in tonnes of product; potassium chloride production as a check on the potash units"},
         {"id": "icco", "name": "ICCO Quarterly Bulletin of Cocoa Statistics (news pages)", "publisher": "International Cocoa Organization",
          "url": "https://www.icco.org/statistics/", "licence": "Copyright ICCO; only the world total of production is cited, with attribution, and none of its tables is copied (its country tables are sold by subscription)",
@@ -3547,10 +3547,10 @@ def update_sources():
     fixes = {"baci": {"licence": BACI_LICENCE},
              "faostat": {"licence": FAOSTAT_LICENCE,
                          "use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
-                         "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download at most every 80 days; the cocoa rows and the "
+                         "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download about every 80 days; the cocoa rows and the "
                                    "EU member-state crop rows are kept in pipeline/cache (pipeline/commodities/fetch_external.py --only crops)"},
              # the same FAO terms govern the fertiliser dataset: FAOSTAT is one of the databases the page's Annex 1 lists
-             "faostat-rfb": {"licence": FAOSTAT_LICENCE},
+             "faostat-rfb": {"licence": FAOSTAT_LICENCE, "access": next(s["access"] for s in new if s["id"] == "faostat-rfb")},
              "icco": {"use": "World cocoa production per crop year, beside the FAOSTAT table, and the world grindings of the latest crop year",
                       "licence": "Copyright ICCO; only the world totals of production and of grindings are cited, with attribution, and none of its tables is copied (its country tables are sold by subscription)"},
              "worldsteel": {"name": "worldsteel: World Steel in Figures and crude steel production press releases",
@@ -4068,6 +4068,69 @@ LNG_CAPACITY = [("liquefaction", "export", "operating"), ("liquefaction", "expor
                 ("regasification", "import", "operating"), ("regasification", "import", "construction")]
 
 
+def _cap(text):
+    return text[0].upper() + text[1:]
+
+
+def _lng_pre_fid_names(units, country=False):
+    """The Pre-FID units by terminal (and country) when there are at most three, else how much they add up to."""
+    if len(units) > 3:
+        return f"{math.fsum(u['mtpa'] for u in units):g} Mtpa in all"
+    return ", and ".join(f"{u['terminal']}, " + (f"{cname(u['c'])}, " if country else "") + f"{u['mtpa']:g} Mtpa" for u in units)
+
+
+def _lng_construction_clause(fid, pre_fid):
+    """What GEM's status "construction" covers, counted by GEM's FIDStatus over the units that make the rows."""
+    head = "'Construction' is GEM's status for a unit being built, whether or not a final investment decision has been taken"
+    unknown = set(fid) - {"FID", "Pre-FID", ""}
+    if unknown:
+        raise ValueError(f"GEM's FIDStatus holds a value that the note has no words for: {sorted(unknown)}")
+    n_fid, n_pre, n_none = (fid.get(k, {}).get("n", 0) for k in ("FID", "Pre-FID", ""))
+    total = n_fid + n_pre + n_none
+    if not total:
+        return head
+    parts = []
+    if n_fid:
+        parts.append(f"{n_fid} {'is' if n_fid == 1 else 'are'} marked FID")
+    if n_pre:
+        verb = "" if n_fid else f"{'is' if n_pre == 1 else 'are'} marked "  # "34 are marked FID, 1 Pre-FID"
+        count = f"{n_pre} units, " if n_pre > 3 else ""
+        parts.append(f"{n_pre} {verb}Pre-FID (decision not yet taken: {count}{_lng_pre_fid_names(pre_fid, country=True)})")
+    if n_none:
+        parts.append(f"{n_none} carr{'ies' if n_none == 1 else 'y'} no FID information")
+    return f"{head}: of the {total} unit{'s' if total != 1 else ''} counted {_and(parts)}"
+
+
+def _lng_no_row_clauses(t, word):
+    """The countries that a table has no row for although the workbook lists a unit of theirs: no figure for it, or a capacity that GEM's Mtpa
+    column gives as 0."""
+    out = []
+    only = lambda many: f"only operating unit{'s' if many else ''}" if word == "operating" else f"only unit{'s' if many else ''} {word}"
+    units = "operating units" if word == "operating" else f"units {word}"
+    if t["no_row"]:
+        cs = sorted(t["no_row"], key=cname)
+        whose = "its" if len(cs) == 1 else "their"
+        if any(t["units"][c] > t["unsized"][c] for c in cs):  # a country that also has a unit of 0 Mtpa: "only" would not be true
+            said = f"besides units of 0 Mtpa, {whose} {units} give no capacity figure in the workbook"
+        else:
+            many = sum(t["unsized"][c] for c in cs) > 1
+            said = f"{whose} {only(many)} give{'' if many else 's'} no capacity figure in the workbook"
+        out.append(f"no row for {_and([cname(c) for c in cs])}: {said}")
+    if t["zero"]:
+        zero = sorted(t["zero"], key=lambda z: (cname(z["c"]), z["capacity"]))
+        cs = sorted({z["c"] for z in zero}, key=cname)
+        caps = [f"{int(z['capacity']) if z['capacity'] == int(z['capacity']) else z['capacity']:,} {z['unit'] or ''}".rstrip() for z in zero]
+        whose = "its" if len(cs) == 1 else "their"
+        if len(zero) == 1 and t["units"][cs[0]] == 1:
+            said = f"its {only(False)} has a capacity of {caps[0]}"
+        elif len(caps) == 1:
+            said = f"the only capacity above 0 of {whose} {units} is {caps[0]}"
+        else:
+            said = f"the capacities above 0 of {whose} {units} are {_and(caps)}"
+        out.append(f"no row for {_and([cname(c) for c in cs])}: {said}, which GEM's Mtpa column gives as 0")
+    return out
+
+
 def lng_capacity_tables(units=None, meta=None, layer=None):
     """The four capacity tables of the LNG page (liquefaction and regasification, in service and under construction), summed by country from the unit
     rows of Global Energy Monitor's LNG terminals workbook, with their notes. Reads the tracked extract (pipeline/cache/gem_lng_*) and the atlas's own
@@ -4075,7 +4138,10 @@ def lng_capacity_tables(units=None, meta=None, layer=None):
     Notes section. units, meta, layer (the features of lng.geojson): given by a test, read from the files otherwise.
 
     The note of a table is one sentence per clause, joined by "; ", so that the clauses that two tables share are printed once in the Notes section
-    (CommodityView sharedNotes). Every figure in it is read from the extract, the meta file or the layer."""
+    (CommodityView sharedNotes). Every figure in it is read from the extract, the meta file or the layer.
+
+    A row has `floor` when its country has a unit with no capacity figure (its sum is a floor), and a note `n` that says so, that names the
+    Pre-FID units counted in it (construction) or that repeats the note's clauses on assets of the layer in that country (operating)."""
     units = GEM.load_units() if units is None else units
     meta = GEM.meta() if meta is None else meta
     if layer is None:
@@ -4089,30 +4155,41 @@ def lng_capacity_tables(units=None, meta=None, layer=None):
     for what, kind, status in LNG_CAPACITY:
         t = GEM.country_table(units, kind, status, atlas)
         word = "operating" if status == "operating" else "under construction"
+        # the assets of the atlas's layer that contradict "operating", in layer order: clauses of the table's note and the note of their country's row
+        layer_clauses = []
+        if status == "operating":
+            counted = {r["c"] for r in t["rows"]}
+            for f in layer:
+                p = f["properties"]
+                if p.get("type") == f"lng-{kind}" and p.get("status") in LAYER_NOT_RUNNING and p.get("c") in counted:
+                    layer_clauses.append((p["c"], f"{cname(p['c'])}: {p['name']} is {p['status']} in the atlas's own layer ({p['statusAsOf']}), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"))
         rows = []
         for r in t["rows"]:
             k = r.get("n", 0)
-            rows.append({"c": r["c"], "v": r["v"], **({"n": f"at least: {k} {status} unit{'s' if k != 1 else ''} {'have' if k != 1 else 'has'} no capacity figure in the workbook"} if k else {})})
+            said = [f"at least: {k} {status} unit{'s' if k != 1 else ''} {'have' if k != 1 else 'has'} no capacity figure in the workbook"] if k else []
+            pre = [u for u in t["pre_fid"] if u["c"] == r["c"]] if status == "construction" else []
+            if pre:
+                said.append(f"includes {len(pre)} unit{'s' if len(pre) != 1 else ''} that GEM marks Pre-FID: {_lng_pre_fid_names(pre)}")
+            said += [c for iso, c in layer_clauses if iso == r["c"]]
+            note = ". ".join([said[0]] + [_cap(x) for x in said[1:]]) if said else None
+            rows.append({"c": r["c"], "v": r["v"], **({"n": note} if note else {}), **({"floor": True} if k else {})})
         clauses = [f"Nameplate capacity of the {what} units that Global Energy Monitor lists as {word}, summed by country by the atlas from the unit rows of its LNG "
                    f"terminals workbook ({meta['release']} release, file of {filed}): data adapted, {meta['licence']}",
                    "a capacity, not output or exports"]
         if t["missing"]:
             k = len(t["missing"])
             clauses.append(f"{k} {status} unit{'s' if k != 1 else ''} give{'' if k != 1 else 's'} no capacity figure in the workbook and add{'' if k != 1 else 's'} nothing, "
-                           "so a country's sum is a floor")
+                           "so a row whose country has such a unit is a floor" + (" and is marked ≥" if any(r.get("floor") for r in rows) else ""))
+        clauses += _lng_no_row_clauses(t, word)
         if t["dated"]:
             clauses.append(f"GEM's statuses are its own and each unit was last researched on the date GEM gives (between {t['dated'][0]} and {t['dated'][1]})"
                            + (": a unit it lists as operating may be damaged or idle" if status == "operating" else ""))
         if status == "operating":
-            counted = {r["c"] for r in rows}
-            for f in layer:
-                p = f["properties"]
-                if p.get("type") == f"lng-{kind}" and p.get("status") in LAYER_NOT_RUNNING and p.get("c") in counted:
-                    clauses.append(f"{cname(p['c'])}: {p['name']} is {p['status']} in the atlas's own layer ({p['statusAsOf']}), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets")
-            for name, v in t["outside"]:
-                clauses.append(f"{v:g} Mtpa in {name}, not in the atlas's list of countries, is not in the table")
+            clauses += [c for _, c in layer_clauses]
         else:
-            clauses += ["'Construction' is GEM's status for a unit being built", "the start years are GEM's latest plans and are not part of this table"]
+            clauses += [_lng_construction_clause(t["fid"], t["pre_fid"]), "the start years are GEM's latest plans and are not part of this table"]
+        for name, v in t["outside"]:
+            clauses.append(f"{v:g} Mtpa in {name}, not in the atlas's list of countries, is not in the table")
         # a clause is one piece of the note: the page splits the note at "; "
         assert not any("; " in c for c in clauses), clauses
         tables.append({"key": f"lng-{what}-{status}-capacity", "title": f"{what.capitalize()} capacity ({status}) — Mtpa, GEM {short}",

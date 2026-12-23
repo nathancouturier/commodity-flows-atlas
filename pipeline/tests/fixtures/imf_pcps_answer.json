@@ -1,5 +1,5 @@
 {
- "about": "A cut of an answer of the IMF's SDMX 3.0 data service (api.imf.org, dataflow IMF.RES:PCPS), saved by a person on 1 December 2026: the series of the four codes the atlas reads (the answer also held PLITH, PMANGELE and PREODOM, left out here), the months 2026-M09 and 2026-M10, in the order the answer lists them (alphabetical by code, not the order of the request). Nothing else was changed. test_imf_pcps.py parses it.",
+ "about": "A cut of an answer of the IMF's SDMX 3.0 data service (api.imf.org, dataflow IMF.RES:PCPS), fetched on 1 December 2026: the series of the four codes the atlas reads (the answer also held PLITH, PMANGELE and PREODOM, left out here), the months 2026-M09 and 2026-M10, in the order the answer lists them (alphabetical by code, not the order of the request). Nothing else was changed. test_imf_pcps.py parses it.",
  "meta": {},
  "data": {
   "dataSets": [

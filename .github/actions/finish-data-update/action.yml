@@ -5,7 +5,9 @@ description: >
   commits and pushes the paths the job owns to the default branch (rebasing on a newer commit without overwriting it;
   when that is impossible, records a failure of the job's sources and pushes that alone), and opens/updates/closes the
   issues "Data update failing: <source>", "Data update discarded by the data checks", "Data update not pushed" and
-  "New release available: <source>". Never fails the job.
+  "New release available: <source>". A run whose update is dropped as a whole (refused by the checks, or not pushed) is
+  a failure of every source of the job, counted apart (discards): it does not count towards "Data update failing".
+  Never fails the job.
 inputs:
   sources:
     description: Space-separated status source ids this workflow updates (a failure is recorded for them when validation fails).
@@ -54,11 +56,19 @@ runs:
       continue-on-error: true
       shell: bash
       run: |
-        # the validators, then the comparison with the last commit (a table that lost rows, a price that jumped)
+        # the validators, then the comparison with the last commit (a table that lost rows, a price that jumped). This shell
+        # stops at the first command that fails: each check writes its own file and its status is kept, so that both run
         log="$RUNNER_TEMP/data-validation.log"
-        node web/scripts/validate-data.mjs > "$log" 2>&1; v=$?
-        node web/scripts/guard-data.mjs >> "$log" 2>&1; g=$?
+        refused="$RUNNER_TEMP/data-validation-refused.log"
+        : > "$refused"
+        v=0; node web/scripts/validate-data.mjs > "$log.validate" 2>&1 || v=$?
+        g=0; node web/scripts/guard-data.mjs > "$log.guard" 2>&1 || g=$?
+        cat "$log.validate" "$log.guard" > "$log"
         cat "$log"
+        # the last lines of each check that failed, where both print their findings, and nothing of a check that passed: what
+        # the discard and the issue read
+        if [ $v -ne 0 ]; then { grep . "$log.validate" || true; } | tail -n 8 >> "$refused"; fi
+        if [ $g -ne 0 ]; then { grep . "$log.guard" || true; } | tail -n 8 >> "$refused"; fi
         [ $v -eq 0 ] && [ $g -eq 0 ]
 
     - name: Discard invalid data
@@ -71,14 +81,18 @@ runs:
         SOURCES: ${{ inputs.sources }}
       run: |
         echo "::warning::Data validation failed: discarding this update and keeping the previous data."
-        first=$(grep -m1 -iE 'error|missing|invalid|unknown|lost|moved|shrank|revised|removed|frequency|outside' "$RUNNER_TEMP/data-validation.log" | cut -c1-140)
+        # the finding the failure record names, from the checks that failed, their summary lines left out: the first line with
+        # one of these words, else the last line. A search that finds nothing must not end the step
+        findings=$(grep -vE 'data error\(s\)|change\(s\) refused' "$RUNNER_TEMP/data-validation-refused.log" || true)
+        first=$(grep -m1 -iE 'error|missing|invalid|unknown|lost|moved|shrank|revised|removed|frequency|outside' <<< "$findings" | cut -c1-140 || true)
+        [ -n "$first" ] || first=$(tail -n 1 <<< "$findings" | cut -c1-140)
         # path by path: one path with no tracked file (removed, or new and never committed) must not stop the others
         for p in $PATHS; do
           git checkout -- "$p" 2> /dev/null || true
           git clean -fdq -- "$p"
         done
         for s in $SOURCES; do
-          python pipeline/common/status.py fail "$s" "update discarded: data validation failed: ${first:-see the run log}"
+          python pipeline/common/status.py discard "$s" "update discarded: data validation failed: ${first:-see the run log}"
         done
         # what is left to commit must be the last commit plus the status files: otherwise nothing is committed
         left=$(git status --porcelain --untracked-files=all -- $PATHS | grep -v ' data/_status/' || true)
@@ -120,17 +134,19 @@ runs:
           // 2 for a source checked monthly, 3 for a weekly one); closed again when the source recovers. One issue per
           // source whose publisher lists a newer release than the one in use (state.available, e.g. BACI). An update
           // that the data checks discarded counts as a failure of every source of the job (so that its builds run
-          // again), but opens a single issue, with the output of the checks. The same for an update that could not be
-          // pushed (a conflict with a newer commit). When not even the failure record could be committed or pushed,
-          // that issue opens at once, whatever the thresholds.
+          // again), but opens a single issue, with the output of the checks of the run that refused it. The same for an
+          // update that could not be pushed (a conflict with a newer commit). When not even the failure record could be
+          // committed or pushed, that issue opens at once, whatever the thresholds. Such a run is also counted apart
+          // (discards): the threshold of "Data update failing" is held against the source's own failures.
           const fs = require('fs');
           try {
             const doc = JSON.parse(fs.readFileSync('data/_status/updates.json', 'utf8'));
             let validation = '';
             try {
-              validation = fs.readFileSync(`${process.env.RUNNER_TEMP}/data-validation.log`, 'utf8').split('\n')
-                .filter((l) => l.trim()).slice(0, 12).join('\n').slice(0, 1500);
-            } catch (e) { /* no validation log */ }
+              // the lines of the checks that failed in this run: empty when they passed, and an open issue keeps what it says
+              validation = fs.readFileSync(`${process.env.RUNNER_TEMP}/data-validation-refused.log`, 'utf8').split('\n')
+                .filter((l) => l.trim()).slice(0, 16).map((l) => l.slice(0, 200)).join('\n');
+            } catch (e) { /* the checks did not run */ }
             const label = 'data-update';
             try {
               await github.rest.issues.createLabel({ ...context.repo, name: label, color: 'd93f0b', description: 'Automatic data update problems' });
@@ -145,6 +161,8 @@ runs:
               const title = `Data update failing: ${source}`;
               const existing = open.find((i) => i.title === title && !i.pull_request);
               const n = Number(s.consecutive_failures || 0);
+              const discards = Number(s.discards || 0);
+              const own = n - discards; // the failures of the source itself: the runs dropped as a whole left out
               const limit = Number(s.alert_after || 3);
               const err = String(s.last_error || '');
               const line = `- \`${source}\`: ${s.last_error} (${n} run${n > 1 ? 's' : ''} in a row, last success ${s.last_success || 'never'})`;
@@ -152,14 +170,15 @@ runs:
                 discardedSources.push(line);
               } else if (n > 0 && err.startsWith('update not pushed') && (n >= limit || pushFailed)) {
                 notPushedSources.push(line);
-              } else if (n >= limit) {
+              } else if (own >= limit) {
                 const body = [
-                  `The data source \`${source}\` has failed **${n} run${n > 1 ? 's' : ''} in a row**. The site keeps serving the last good data.`,
+                  `The data source \`${source}\` has failed **${own} run${own > 1 ? 's' : ''}** since its last success. The site keeps serving the last good data.`,
                   '',
                   `- Last error: ${s.last_error || 'unknown'}`,
                   `- Last attempt: ${s.last_attempt}`,
                   `- Last success: ${s.last_success || 'never'}`,
                   `- Data covered up to: ${s.data_to || 'unknown'}`,
+                  ...(discards ? [`- Updates dropped as a whole since its last success (refused by the data checks or not pushed), not counted above: ${discards}`] : []),
                   `- Latest run: ${runUrl}`,
                   '',
                   'This issue is updated on every run and closes automatically when the source succeeds again. See `data/_status/updates.json`, `data/_status/log.jsonl` and docs/UPDATING.md.',
@@ -213,7 +232,7 @@ runs:
               ].join('\n');
               if (!dIssue) await github.rest.issues.create({ ...context.repo, title: dTitle, body, labels: [label] });
               else if (validation && dIssue.body !== body) await github.rest.issues.update({ ...context.repo, issue_number: dIssue.number, body });
-            } else if (dIssue) {
+            } else if (dIssue && !notCommitted) {
               await github.rest.issues.createComment({ ...context.repo, issue_number: dIssue.number, body: 'The sources updated again. Closing.' });
               await github.rest.issues.update({ ...context.repo, issue_number: dIssue.number, state: 'closed', state_reason: 'completed' });
             }

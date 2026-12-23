@@ -131,7 +131,7 @@ test('a tablet that becomes a desktop with a page open gives back what the fold 
   assert.equal(s.collapsed, false);
 });
 
-test('a panel the visitor folded himself is never unfolded by a change of layout', () => {
+test('a panel the visitor folded by hand is never unfolded by a change of layout', () => {
   const s = session({ collapsed: true });
   s.openPage(true);
   s.step(true, false);

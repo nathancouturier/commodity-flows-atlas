@@ -341,7 +341,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'prices:late',
         term: 'Late series',
-        text: 'A series whose source has published nothing new by the date it is due is marked late: the line under the chart ends with “late: no new value yet”, and its row on the Price board and the key figure of its commodity page carry the word late.',
+        text: 'A series whose source has published nothing new by the date it is due is marked late: the line under the chart ends with “late: no new value yet”, and its row on the Price board and the key figure of its commodity page carry the word late. No scheduled job reads the monthly prices of the IMF: their line says when they were fetched and, once late, that they have not been fetched again since that day.',
         covers: 'prices:late',
       },
       {

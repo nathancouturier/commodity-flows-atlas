@@ -16,9 +16,10 @@ In this order
   2. The five checks of fetch_comext (shape, empty, behind, fewer series, unit trap) and the check of the base year run on each answer. A
      code that fails one keeps its previous rows in the cache; the others are replaced. The cache is written (its two files, each through a
      temporary file) only when what it holds changed.
-  3. ``customs-comext`` is recorded: a success (records, the latest month, the number of codes) when every code was accepted; otherwise a
-     failure whose short message names the first code refused and its check, how many more were, and how many codes were not asked. The codes
-     that were accepted stay in the cache either way.
+  3. ``customs-comext`` is recorded, after the build (step 4): a success (records, the latest month, the number of codes) when every code was
+     accepted; otherwise a failure whose short message names the first code refused and its check, how many of the planned codes were read, how
+     many more were refused and how many were not asked. The codes that were accepted stay in the cache either way, and the failure is recorded
+     with the records and the latest month of the cache that is in the tree.
   3b. ``customs-census`` begins and ends in the same way (fetch_census_monthly.run_live): the robots file, the listing page once, then for the
      exports and for the imports a HEAD of each file of the window and of the file of December of each base year, at least 3 seconds apart; then
      at most MAX_DOWNLOADS files of each flow, one at a time, the files the cache lacks first and then those the Bureau posted again (newest month
@@ -41,7 +42,8 @@ In this order
      while the files are being copied aside leaves the tree as it is, since nothing was changed yet.
      After a failed build the statuses say what the tree holds: ``customs-comext`` and ``customs-census``, whose reading was
      set aside, are recorded as sources that answered (no failure of their own, so no issue "failing" opens on their account), with the end of the
-     data of the cache that is in the tree and ``set_aside`` (the date of the reading) in their state; the failure of ``build-customs-monthly``
+     data of the cache that is in the tree and ``set_aside`` (the date of the reading) in their state; a reading that had already got only a part
+     stays one failure, with the records and the latest month of that cache; the failure of ``build-customs-monthly``
      names the first error of the command that refused (the validator and the guard list their findings first, and print a warning only after
      them) and says that the new reading is set aside, and opens its issue at once. The next run reads again and builds again. The records of the two
      readings are made after the build, so that they never say more than the tree holds. A group that a later reading puts outside the band of
@@ -170,9 +172,10 @@ def short(text, n):
     return text if len(text) <= n else text[:n - 1] + "…"
 
 
-def failure_message(refused, unasked, stopped):
+def failure_message(refused, unasked, stopped, planned=None):
     """One short sentence for the status file: why the host or the clock stopped the run, the first code refused with its check, and how many
-    codes were refused or not asked besides."""
+    codes were refused or not asked besides. ``planned`` (the number of codes of the plan) adds how many of them were read, after the first part,
+    where the cut of the status file cannot reach it."""
     parts = []
     if stopped is not None:
         parts.append(short(stopped, 80))
@@ -182,6 +185,8 @@ def failure_message(refused, unasked, stopped):
         parts.append(f"{len(refused) - MESSAGE_CODES} more refused")
     if unasked:
         parts.append(f"{len(unasked)} codes not asked, from {unasked[0]['code']}")
+    if planned is not None and parts:
+        parts.insert(1, f"{planned - len(refused) - len(unasked)} of {planned} codes read")
     return "; ".join(parts) or "no code was read"
 
 
@@ -329,9 +334,11 @@ def census_failure_message(refused, stopped):
     return "; ".join(parts) or "no file was read"
 
 
-def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_at=None, census=None, defer=None):
+def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_at=None, census=None, defer=None, partial=None):
     """The reading of the US Census Bureau's files. ``census`` carries the downloader of a test (get_text, head, download, workdir, free). ``defer``
-    (a list): the record of a success is appended to it as a function, to be called after the build, instead of being made here. Returns {"outcomes", "refused", "stopped", "changed", "message", "requests", "stale"}; never raises."""
+    (a list): the record of a success is appended to it as a function, to be called after the build, instead of being made here. ``partial`` (a
+    list): the failure of a reading that got only a part is appended to it (record_partial), to be recorded after the build, instead of being made
+    here. Returns {"outcomes", "refused", "stopped", "changed", "message", "requests", "stale"}; never raises."""
     res = {"outcomes": [], "refused": [], "stopped": None, "changed": False, "message": None, "requests": [], "stale": [], "error": None}
     st.begin(CENSUS)
     try:
@@ -358,7 +365,10 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
         if res["refused"] or res["stopped"]:
             res["message"] = census_failure_message(res["refused"], res["stopped"])
             print(f"{CENSUS}: {res['message']}")
-            st.record_failure(CENSUS, res["message"])
+            if partial is None:
+                record_partial(st, paths, [(CENSUS, res["message"], census_facts)])
+            else:
+                partial.append((CENSUS, res["message"], census_facts))
         else:
             to = census_to(cache)
             n = sum(1 for o in res["outcomes"] if o["status"] == "read")
@@ -496,6 +506,23 @@ def settle(deferred):
         deferred.pop(0)[2]()
 
 
+def record_partial(st, paths, partial):
+    """Make the failure records of the readings that got only a part (each once): ``partial`` holds (source, message, facts). Called after the
+    build, so that the records and the end of the data are those of the cache that is in the tree: the codes and files that were accepted, or,
+    after a build that failed, what was there before. The source stays failed: these records are not among those that set_aside turns into
+    successes."""
+    while partial:
+        source, message, facts = partial.pop(0)
+        previous = dict(status.get(source))
+        try:
+            records, to = facts(paths)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+            records, to = None, None
+        previous.update({k: v for k, v in (("records", records), ("data_to", to)) if v is not None})
+        st.record_failure(source, message, previous=previous)
+
+
 SET_ASIDE = "reading set aside: the monthly files could not be built from it"
 
 
@@ -532,8 +559,9 @@ def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=
     st = Status(record)
     res = {"requests": 0, "outcomes": [], "refused": [], "unasked": [], "stopped": None, "changed": False, "built": None, "error": None,
            "message": None, "build_message": None, "census": None, "set_aside": [], "put_back": [], "read": read or FC.today_utc()}
-    # the successes of the two readings are recorded after the build, so that what they say is what the tree holds when the step ends
-    deferred = []
+    # the records of the two readings are made after the build, so that what they say is what the tree holds when the step ends: the successes,
+    # and apart from them the failures of a reading that got only a part, which a failed build never turns into a success
+    deferred, partial = [], []
     begun = clock()
     st.begin(SOURCE)
     try:
@@ -561,9 +589,9 @@ def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=
         if stopped:
             print(f"{SOURCE}: stopped: {stopped}")
         if res["refused"] or res["unasked"]:
-            res["message"] = failure_message(res["refused"], res["unasked"], stopped)
+            res["message"] = failure_message(res["refused"], res["unasked"], stopped, planned=len(requests))
             print(f"{SOURCE}: {res['message']}")
-            st.record_failure(SOURCE, res["message"])
+            partial.append((SOURCE, res["message"], comext_facts))
         else:
             rows = sum(len(v) for v in cache.rows.values())
             to = latest_month(cache)
@@ -578,7 +606,7 @@ def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=
         st.record_failure(SOURCE, res["message"])
 
     if with_census and not answers_dir:
-        res["census"] = run_census(paths, st, record=record, read=read, clock=clock, stop_at=begun + read_seconds, census=census, defer=deferred)
+        res["census"] = run_census(paths, st, record=record, read=read, clock=clock, stop_at=begun + read_seconds, census=census, defer=deferred, partial=partial)
     changed = res["changed"] or bool(res["census"] and res["census"]["changed"])
     st.begin(BUILD)
     try:
@@ -614,6 +642,7 @@ def _run(paths, kept, *, groups=None, answers_dir=None, get_text=None, get_json=
             traceback.print_exc()
         settle(deferred)
         st.record_failure(BUILD, res["build_message"] + ("; the new reading is set aside" if res["put_back"] else ""))
+    record_partial(st, paths, partial)
     return res
 
 

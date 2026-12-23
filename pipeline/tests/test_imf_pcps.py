@@ -436,6 +436,18 @@ class TheCacheAndTheSeries(unittest.TestCase):
             self.assertNotIn("closed", entry)
             self.assertNotIn("dp", entry, "the values keep the IMF's digits: more decimals than the decimals rule counts")
 
+    def test_the_index_entries_carry_the_day_the_answers_were_fetched(self):
+        """No scheduled job reads the IMF, so the site says when the series were fetched: each entry has the `read` of the cache."""
+        imf = [m for m in INDEX.values() if m["s"] == "imf-pcps"]
+        self.assertEqual(sorted(m["id"] for m in imf), sorted(TABLE_IDS))
+        for m in imf:
+            self.assertEqual(m.get("read"), CACHE["read"], m["id"])
+        # the builder takes it from the cache it is given, and the key figures, which print no date, do not copy it
+        other = dict(copy.deepcopy(CACHE), read="2027-03-04")
+        self.assertEqual({meta["read"] for _, meta in I.series(P.meta_of, other)}, {"2027-03-04"})
+        self.assertEqual([m["id"] for m in jload("data", "prices", "figures.json").values() if "read" in m], [])
+        self.assertEqual([i for i, m in INDEX.items() if "read" in m and m["s"] != "imf-pcps"], [])
+
     def test_a_code_the_cache_lacks_gives_no_series_and_the_previous_file_stays(self):
         less = copy.deepcopy(CACHE)
         del less["obs"]["PLMMODY"]
@@ -716,14 +728,58 @@ class TheRegistryAndTheCredit(unittest.TestCase):
         for field in ("name", "use", "access", "update"):
             self.assertIsNone(NO_CLAIM.search(self.ENTRY[field]), field)
 
+    def fetched_on(self):
+        """The words of the day the answers were fetched, from the cache's `read`."""
+        day = date.fromisoformat(CACHE["read"])
+        return f"fetched on {day.day} {day:%B} {day.year}"
+
     def test_the_access_says_what_runs_and_gives_no_count_of_requests(self):
         access = self.ENTRY["access"]
-        for words in ("saved by a person", "pipeline/prices/imf_pcps.py --from-file", "pipeline/cache/imf/pcps.json", "no scheduled job", "listed in PROGRESS.md", "a choice made without the owner"):
+        self.assertNotIn("saved by a person", access)
+        for words in (self.fetched_on(), "pipeline/prices/imf_pcps.py --from-file", "pipeline/cache/imf/pcps.json", "no scheduled job", "listed in PROGRESS.md", "a choice made without the owner"):
             self.assertIn(words, access)
         self.assertNotIn("request a month", access)
         self.assertNotIn("twice", access)
         self.assertNotIn("at most", access)
         self.assertIsNone(re.search(r"\b\d+ (requests?|a month)", access))
+
+    def test_no_text_says_that_a_person_saved_or_reads_the_answers_of_the_cache(self):
+        """The answers of the cache were requested by a tool and saved as files: the texts say when, and do not say that a person asked for them,
+        saved them or reads them. The steps of a future refresh in docs/UPDATING.md, which a person makes, are not these."""
+        licence = self.ENTRY["licence"]
+        self.assertNotIn("a person reads", licence)
+        self.assertIn(self.fetched_on(), licence)
+        notice = flat(read("NOTICE.md"))
+        notice = notice[notice.index("**International Monetary Fund**"):notice.index("**Unit definitions**")]
+        self.assertNotIn("that a person saved", notice)
+        self.assertIn(self.fetched_on(), notice)
+        meth = flat(read("METHODOLOGY.md"))
+        meth = meth[meth.index("**Monthly prices of the IMF.**"):meth.index("Baltic Exchange freight indices are proprietary")]
+        self.assertNotIn("A person asks", meth)
+        self.assertIn("The current answers were " + self.fetched_on(), meth)
+        self.assertIn("the answers saved on " + self.fetched_on().removeprefix("fetched on "), meth)
+        self.assertNotIn("that a person saved", flat(I.__doc__))
+        updating = flat(read("docs", "UPDATING.md"))
+        section = updating[updating.index("### IMF Primary Commodity Prices"):updating.index("### United States customs districts")]
+        self.assertNotIn("asked for and saved", section)
+        self.assertIn(self.fetched_on(), section)
+        self.assertNotIn("a person last read", updating)
+
+    def test_the_steps_of_a_refresh_change_the_typed_texts_before_they_test_and_commit(self):
+        """The unit tests hold the typed day to the cache's `read`: a refresh runs them and commits only after step 4 has changed the texts. `access` also
+        says how the answers were asked for, and step 1 of a refresh asks otherwise: step 4 names those words."""
+        updating = flat(read("docs", "UPDATING.md"))
+        section = updating[updating.index("### IMF Primary Commodity Prices"):updating.index("### United States customs districts")]
+        step3 = section[section.index("3. **Build the series.**"):section.index("4. **What a refresh")]
+        step4 = section[section.index("4. **What a refresh"):section.index("Until a person reads a newer answer")]
+        self.assertNotIn("test_imf_pcps.py", step3)
+        self.assertNotIn("Commit", step3)
+        run = step4.index('-p "test_imf_pcps.py"')
+        self.assertGreater(run, step4.index("in the first paragraph of this section"))
+        self.assertIn("commit the cache, the four series files, `index.json`, `figures.json` and the texts edited above together", step4[run:])
+        asked = re.search(r"one request for (?:each code|the four codes)", self.ENTRY["access"])
+        self.assertIsNotNone(asked)
+        self.assertIn(asked.group(0), step4)
 
     def licence_of(self, text):
         node = shutil.which("node")

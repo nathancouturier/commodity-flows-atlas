@@ -11,6 +11,7 @@ import { select, year } from '../lib/store';
 import { statusClassOf, statusText } from '../lib/infra';
 import { downloadRanked, rankedSources } from '../lib/rankedCsv';
 import { gapLabel, gapTitle } from '../lib/gapRow';
+import { floorMark } from '../lib/floorMark';
 import { worldWords } from '../lib/worldTotal';
 import { pageDateText, pageDateToken } from '../lib/provenance';
 import { CsvAction } from './CsvAction';
@@ -737,6 +738,7 @@ export function RankedBars(props: { data: Ranked; color?: string; limit?: number
         {rows.map((r, i) => {
           // a row that is not a country of the index (USDA's European Union) has no page to open: plain text
           const Row = isCountry(r.c) ? 'button' : 'div';
+          const floor = floorMark(r);
           return (
             <Row class={`bar-row${tr}`} key={r.c} onClick={Row === 'button' ? () => select({ kind: 'country', id: r.c }) : undefined} title={r.n ?? r.name}>
               <span class="bar-rank">{data.norank ? '' : i + 1}</span>
@@ -752,6 +754,12 @@ export function RankedBars(props: { data: Ranked; color?: string; limit?: number
               </span>
               {rowTrend(r.c)}
               <span class="bar-value">
+                {floor && (
+                  <>
+                    <span aria-hidden="true">{floor.sign} </span>
+                    <span class="sr-only">{floor.words} </span>
+                  </>
+                )}
                 {val(r.v, r.est)}
                 {value}
                 {world ? share(pct(r.v / world)) : null}

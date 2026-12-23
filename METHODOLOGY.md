@@ -1854,7 +1854,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     PortWatch; no ship name or number, no position or track, no time finer than a day and no signal is read, stored or shown, and
     no daily row is kept in the repository, in a cache or as a workflow artifact: the published weekly files are the only state the
     weekly step reads back.
-  - **Pace** (the owner's decision of 25 November 2026, in his words, translated: "behave like a human, download little by little,
+  - **Pace** (the owner's decision of 25 November 2026, in the owner's words, translated: "behave like a human, download little by little,
     move slowly on the page, one request at a time, and we will mention them"). The script asks one request at a time, with a pause
     of 8 to 14 seconds before the next (the chokepoint script's figures, read from its code; the seconds are the script's reading of
     "slowly", not the owner's figure), and waits out a quota answer of the service for the delay it names. The weekly run of the job
@@ -1967,7 +1967,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     fails because of it, when: a file is not the series its name says or has no estimated cargo; its lists are missing or of different lengths;
     its first week is not a Monday; a value is not a finite number, is negative or has more decimals than the weekly files carry (one for a vessel count, four for the cargo in Mt a day; the page's own check of the files says the same); a week is missing or extra (wherever the series would rank);
     fewer than five series exist, or fewer than five can be ranked (a series that does not reach back far enough is only left out of the ranking, see the paragraph on the five passages above); or `to` is earlier than the one published. The file is not rewritten when its content is the same, so a week
-    without new data makes no commit. The step alerts after three failed runs in a row, as a weekly source does: it runs on inputs that change every week,
+    without new data makes no commit. The step alerts after three failed runs in a row (a run whose update was dropped as a whole is not counted), as a weekly source does: it runs on inputs that change every week,
     and a short PortWatch week heals with the next one. The validator of the data checks the shape only (keys, five rows a type, finite numbers
     that are not negative, the two changes a number or null, two dates 364 days apart, the ranking figure not increasing) and reads no other file, so that it is never stricter than the
     builder. The step follows the alert banners in the weekly PortWatch job and comes before the digest of changes; the annual job rebuilds neither the weekly series nor this file. The digest
@@ -2068,7 +2068,7 @@ totals of the series by year are the same for every country: they are in one fil
   The page prints two key figures. **"Largest export, all goods"** is the first heading of the basket
   below (four-digit HS, every chapter), with its share of the country's merchandise exports.
   **"Largest raw-material export"** is the largest of the export lines, among the atlas's commodities
-  only. Production, consumption and reserves are ordered by share of the world total. Exports that
+  only. Production, consumption and reserves are ordered by share of the world total. Stocks and capacity are too, except that the LNG capacity lines of one kind stand together, the operating one before the one under construction, at the place of the operating line's share. Exports that
   customs data do not record are not estimated: the caveat the engine writes for that origin is shown
   under the exports (Iranian crude oil, for example), and the basket and both key figures say that
   their totals and shares leave those exports out.
@@ -2539,8 +2539,8 @@ totals of the series by year are the same for every country: they are in one fil
   months, or 120 days for a daily one, behind the newest series of its own source) is marked
   `closed` by the build: it is recorded once in the status of its source (state `closed`, with its last
   period), listed as closed, hidden from the board and no longer checked; a series that is only late
-  keeps raising its alert. The four series of the IMF are read by hand: the page marks each of them late once the month after its last is overdue (the monthly rule above, without its second part, which only the build applies), and no job records it. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
-  than its alert threshold (three for a weekly source) shows the badge "Retrying", with the note that the last check did not complete, and
+  keeps raising its alert. The four series of the IMF are read by hand: the page marks each of them late once the month after its last is overdue (the monthly rule above, without its second part, which only the build applies), and no job records it. Their line under the chart says “fetched on” with the day the answers were fetched, and “no scheduled job reads it”; once late it says “late: not fetched again since” that day in place of “late: no new value yet”. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
+  than its alert threshold (three for a weekly source; a run whose update was dropped as a whole, refused by the data checks or not pushed, is not counted towards it) shows the badge "Retrying", with the note that the last check did not complete, and
   its family line says "retrying"; at the threshold the badge reads "Check failing". The annual job rebuilds the prices after a new USGS edition. On a price
   chart an event that names commodities is shown when one of them is charted, or when an alert that covers
   one points to it, and an event that names none is always shown (the rule of the timeline). `web/scripts/validate-data.mjs` checks that the series files agree with the index.
@@ -2575,10 +2575,10 @@ totals of the series by year are the same for every country: they are in one fil
   systematic way." and "For material not attributed to the IMF, users should obtain permission directly from the respective third-party copyright holder." The credit line is the
   IMF's own form: "Source: International Monetary Fund, Primary Commodity Price System (PCPS), https://data.imf.org/en/datasets/IMF.RES:PCPS" (the full line is in the About window; the registry names the publisher and the
   dataset, and the source line of a chart names "IMF Primary Commodity Price System (PCPS)"). *No scheduled request, and no download.* The page does not define "bulk" or "systematic", and the atlas does not read them for the IMF. The owner was
-  asked on 1 December 2026 whether one request a month, credited, is acceptable and has not answered: a choice made without the owner, listed in `PROGRESS.md`, is that no job asks the IMF's data service for these series (no script of the repository makes a request to an IMF host; IMF PortWatch, a different service of the IMF whose data sit on another host, is read every week under the owner's decision of 25 November 2026). A person asks the IMF's data service once, saves
-  the answer, and reads it with `imf_pcps.py --from-file` (`docs/UPDATING.md`); the command refuses an answer of another shape, one that returns less than the cache already holds
+  asked on 1 December 2026 whether one request a month, credited, is acceptable and has not answered: a choice made without the owner, listed in `PROGRESS.md`, is that no job asks the IMF's data service for these series (no script of the repository makes a request to an IMF host; IMF PortWatch, a different service of the IMF whose data sit on another host, is read every week under the owner's decision of 25 November 2026). The current answers were fetched on 1 December 2026;
+  a newer one is asked for by hand, saved, and read with `imf_pcps.py --from-file` (`docs/UPDATING.md`); the command refuses an answer of another shape, one that returns less than the cache already holds
   or one that moves a month by more than half. The four series therefore stand at the month of the answers saved on 1 December 2026, and are marked late by the page, like any
-  monthly series, from the 15th of the second month after their last; nothing is recorded in the status file for them. The robots files were tried on 1 December 2026 and none
+  monthly series, from the 15th of the second month after their last; nothing is recorded in the status file for them. The day they were fetched is carried by their entries of `data/prices/index.json` (`read`), from which the line under the chart, the title of a late price on the Price board, a sentence of the Data freshness tab and the publication calendar (“No scheduled job: fetched on” that day) take it. The robots files were tried on 1 December 2026 and none
   could be read: `api.imf.org/robots.txt` answered 502 four times (three attempts by one reader and one by another), `www.imf.org/robots.txt` answered 404 and, once, 429 ("Rate limit
   is exceeded"), and `data.imf.org/robots.txt` answered 404 (a page, no rules). The series are drawn with their credit and no file of them is offered, since the sentence on material
   "not attributed to the IMF" says nothing of whether the owners of the London Metal Exchange and Nuexco figures agreed, and no page read says it (the registry text ends "(terms
@@ -3379,7 +3379,7 @@ repeats the search stays as it is. The two columns are read from the saved pages
 (`docs/UPDATING.md`); the reader writes `pipeline/cache/reserves_oil_gas.json`. The cache holds the revision id of each
 page and the date of that revision, the date the pages were read (`--read`), the unit, the year, and a row per country
 with its figure; `build_commodities.py` reads that cache and nothing else, so that a build needs neither the pages nor
-`raw/`.
+`raw/`. The weekly freshness check opens one issue, without any request, once that date is more than 396 days old.
 
 - **Crude oil**: the column headed "OPEC" of the table "Proven reserves (millions of barrels)". The column's own
   reference is the 2025 edition of OPEC's Annual Statistical Bulletin; the page does not print a year for the figures,
@@ -3428,14 +3428,14 @@ the note of each table says "data adapted".
   words, "operating" and "construction"), the column `CapacityinMtpa` of the unit rows, by country. That column is GEM's own conversion into
   Mtpa of a capacity it publishes in another unit (bcm a year, million cubic feet a day); the atlas takes it as given. A unit of another
   status (proposed, shelved, cancelled, idled, mothballed, retired) is never counted, and the tables show no start year: GEM's start years
-  are its latest plans, not dates.
+  are its latest plans, not dates. "Construction" does not say that a final investment decision has been taken: the note of a construction table counts the units that make its rows by GEM's `FIDStatus` (FID, Pre-FID, which is a decision not yet taken, or no information), and that note and the note of the country's row name the Pre-FID ones, or give their total when there are more than three.
 - **A capacity, not output or exports.** The tables are nameplate capacity; the notes of the page say so, and the page's note on production
   says that liquefaction output is not in the loaded sources. There is no utilisation (output over capacity): the page holds no production table, and the nameplate
   of October 2026 and the customs tonnes of a past year do not share a year or a basis.
-- **Units that give no figure.** A unit with no capacity figure in the workbook adds nothing, and a country that has some is a floor: its row says
-  "at least" and how many units give no figure, and the note of the table gives the total, counted from the extract (1 operating liquefaction
-  unit, 11 operating and 5 under construction regasification units, none under construction for liquefaction, in this release). A unit
-  whose capacity is 0 enters no table. The workbook's name for a place that is not in the atlas's list of countries (Gibraltar: 0.1 Mtpa of
+- **Units that give no figure.** A unit with no capacity figure in the workbook adds nothing, and a country that has some is a floor: its row carries ≥
+  on the page and, in its mouse-over, "at least" and how many units give no figure (the CSV note column and the country-page line say it in words), and the note of the table gives the total, counted from the extract (1 operating liquefaction
+  unit, 11 operating and 5 under construction regasification units, none under construction for liquefaction, in this release). The note also names the countries that are left with no row, either because the units they have give no figure or because the capacity of one is above 0 in the workbook's own unit and 0 in the Mtpa column. A unit
+  whose capacity is 0 in that column enters no table. The workbook's name for a place that is not in the atlas's list of countries (Gibraltar: 0.1 Mtpa of
   operating regasification) is not added and is not an error: the note of the table says how much capacity it leaves out. A name that is
   neither in the list, nor in the table of four aliases (Antigua and Barbuda, Dominican Republic, Republic of the Congo, Türkiye), nor in the
   list of places left out stops the build, so that a country is never lost silently.
@@ -3448,7 +3448,7 @@ the note of each table says "data adapted".
   LNG terminals (`data/infrastructure/lng.geojson`) records some assets as `damaged` or `suspended` with a date; for every such asset of a country
   whose GEM capacity is counted as operating, of the same kind (a liquefaction table reads the export assets, a regasification table the import
   assets), the note says "{country}: {asset} is {status} in the atlas's own layer ({date}), and the country's figure counts the units that GEM lists as
-  operating, which the atlas does not match to the layer's assets". The statuses and dates are read from the layer at build time. The atlas never
+  operating, which the atlas does not match to the layer's assets". The same sentence is the note of that country's operating row, and so of its line on the country page. The statuses and dates are read from the layer at build time. The atlas never
   matches a GEM unit to an asset: the sentence names the country and the layer's asset, says only that the country's figure counts the units GEM
   lists as operating, and does not say in its own voice that any unit, or any unit of that asset, operates.
 - **Files.** `pipeline/infrastructure/gem_lng.py` reads the workbook and writes the tracked extract (`pipeline/cache/gem_lng_units.csv.gz`,
@@ -3456,7 +3456,7 @@ the note of each table says "data adapted".
   so a build on GitHub, which has no `raw/`, gives the same tables. The title and the year of the tables ("Oct 2026") are read from the meta
   file. The country profiles take the four tables as lines "Liquefaction capacity (operating)", "Regasification capacity (construction)" and so on
   in their "capacity" section (the share of the world total and the rank among the countries of the table); the series by year of
-  the pages draws none for them (a table of one release has no past year).
+  the pages draws none for them (a table of one release has no past year). There the two lines of one kind (liquefaction or regasification) stand together, the operating one first, at the place that the operating line's share gives them.
 - **The share of customs tonnage.** The head sentence of the customs caveat of the LNG page now says what share the customs world total is of the
   industry total of the same year: customs tonnage divided by the GIIGNL world-trade figure of that year, both of which the page already cites
   (an Atlas calc, to the whole percent: 91% of the 406 Mt of 2024 in this release). It is written only when a GIIGNL row of the year exists in
@@ -4023,7 +4023,7 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   and the citation name the brand there). The title, the description and the label of the phone's sheet ("Commodities, freight,
   route finder, map layers") are a choice made without the owner, listed in PROGRESS.md. Nothing is stored in the browser: the owner
   decided that nothing about the Controls and the Legend is kept between visits, and the atlas holds to that for everything else (a
-  choice made without him, listed in PROGRESS.md). `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service
+  choice made without the owner, listed in PROGRESS.md). `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service
   worker or `window.name` in any file of `web/src`, and its list of exceptions is empty. After a new deploy an open tab may ask for a script chunk that no longer exists; it
   then reloads once, by asking the page's own navigation entry whether the page is itself the result of a reload
   (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the part
@@ -4549,7 +4549,7 @@ page as it was.
 A second form exists and is off: the same block as an ordinary element under the app, invisible for half a second and then shown until
 the app has painted its first screen, which then removes it. It would put a sentence on the first screen of the visitors who run
 scripts, so it is the owner's to accept, and it is built behind one constant (`INTRO_WHILE_LOADING` in `site-build.mjs`) and tested in both
-forms. Its measure is given to him with the question. This is a choice made without the owner, listed in PROGRESS.md: the block is
+forms. Its measure is given to the owner with the question. This is a choice made without the owner, listed in PROGRESS.md: the block is
 inside `<noscript>`.
 
 *Assumption, named as such.* Whether a search engine reads the links of a `<noscript>` block in the first document, and whether it
@@ -4628,7 +4628,7 @@ publisher's own terms page with its address and the date it was read. A test app
 wording, "read 25 November 2026" or "read on 25 November 2026"), and fails when the registry and the list disagree, so that the list is not
 kept by habit. `portwatch`, `portwatch-ports` and `portwatch-port-traffic` (IMF
 PortWatch): the owner decided how the atlas reads PortWatch, not that its figures may be printed on pages that a search engine copies;
-they stay in the app and leave the list only by his answer. This is a choice made without the owner, listed in PROGRESS.md. What it costs
+they stay in the app and leave the list only by the owner's answer. This is a choice made without the owner, listed in PROGRESS.md. What it costs
 is counted from the data by `web/scripts/page-facts.test.mjs`, which prints, by source, the figures the pages leave out; no count is
 written here.
 

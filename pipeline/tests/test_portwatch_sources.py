@@ -164,7 +164,7 @@ class Registry(unittest.TestCase):
         for sid in PORTWATCH:
             self.assertIn("the script's reading of the owner's rule of 25 November 2026", REGISTRY[sid]["access"], sid)
         notice = flat(read("NOTICE.md"))
-        self.assertIn(f"one request at a time with a pause of {lo:g} to {hi:g} seconds before the next (the script's reading of the owner's rule of 25 November 2026, not his figure)",
+        self.assertIn(f"one request at a time with a pause of {lo:g} to {hi:g} seconds before the next (the script's reading of the owner's rule of 25 November 2026, not the owner's figure)",
                       notice)
 
     def test_the_notice_names_what_the_atlas_publishes_of_the_port_table_and_what_it_does_not_keep(self):

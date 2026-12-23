@@ -273,10 +273,14 @@ def country_table(units, kind, status, atlas=None):
 
     Returns {"rows": [{"c": ISO3, "v": Mtpa to two decimals, "n": count}], "world": the sum of the rows, "missing": the unit rows of this kind and
     status that give no figure, "outside": [(name, Mtpa)] for the countries that are not in the atlas's list, "dated": [earliest, latest `LastUpdated`]
-    of the units that make the rows (None when there is none)}. The rows are in descending order of capacity. `n` is the number of units of that
+    of the units that make the rows (None when there is none), "no_row": the countries of the atlas with a unit that gives no figure and no row,
+    "unsized": {ISO3: units with no figure}, "units": {ISO3: every unit of this kind and status}, "zero": [{"c": ISO3, "capacity": Capacity,
+    "unit": CapacityUnits}] for the countries with no row, not in "no_row", that have a unit whose Mtpa is 0 although `Capacity` is above 0,
+    "fid": {FIDStatus or "": {"n": units, "mtpa": sum}} of the units that make the rows, "pre_fid": [{"c", "terminal", "unit", "mtpa"}] of those
+    marked Pre-FID}. The rows are in descending order of capacity. `n` is the number of units of that
     country with no figure (the key is absent when there is none): the sum of a country that has some is a floor. A unit whose capacity is 0 enters
-    nothing. The names are matched on the units the table uses only: a used unit whose country is not ALIAS, OUTSIDE or a name of the atlas raises
-    ValueError with the name; a unit of another kind or status is never looked at."""
+    nothing (`zero` looks its country up without ever raising). The names are matched on the units the table uses only: a used unit whose country
+    is not ALIAS, OUTSIDE or a name of the atlas raises ValueError with the name; a unit of another kind or status is never looked at."""
     if kind not in KINDS:
         raise ValueError(f"kind {kind!r}: export or import")
     atlas = atlas if atlas is not None else atlas_countries()
@@ -291,11 +295,18 @@ def country_table(units, kind, status, atlas=None):
         return iso
 
     sums, none, outside, dates, missing = {}, {}, {}, [], []
+    count, zeros, entered = {}, [], []
     for u in units:
         if u["FacilityType"] != kind or u["Status"] != status:
             continue
         mt = u["CapacityinMtpa"]
+        name = u["Country/Area"]
+        known = atlas.get(ALIAS.get(name, name)) if name and name not in OUTSIDE else None
+        if known:
+            count[known] = count.get(known, 0) + 1
         if mt is not None and mt <= 0:
+            if mt == 0 and known and (u["Capacity"] or 0) > 0:
+                zeros.append({"c": known, "capacity": u["Capacity"], "unit": u["CapacityUnits"]})
             continue
         iso = iso_of(u)
         if mt is None:
@@ -306,6 +317,7 @@ def country_table(units, kind, status, atlas=None):
             outside.setdefault(u["Country/Area"], []).append(mt)
         else:
             sums.setdefault(iso, []).append(mt)
+            entered.append((iso, u))
             if u["LastUpdated"]:
                 dates.append(u["LastUpdated"])
     rows = []
@@ -314,8 +326,19 @@ def country_table(units, kind, status, atlas=None):
         if v > 0:
             rows.append({"c": iso, "v": v, **({"n": none[iso]} if iso in none else {})})
     rows.sort(key=lambda r: (-r["v"], r["c"]))
+    have = {r["c"] for r in rows}
+    counted = [(iso, u) for iso, u in entered if iso in have]
+    fid = {}
+    for _, u in counted:
+        fid.setdefault(u["FIDStatus"] or "", []).append(u["CapacityinMtpa"])
+    pre_fid = sorted(({"c": iso, "terminal": u["TerminalName"], "unit": u["UnitName"], "mtpa": u["CapacityinMtpa"]} for iso, u in counted if u["FIDStatus"] == "Pre-FID"),
+                     key=lambda p: (p["c"], p["terminal"] or "", p["unit"] or ""))
+    no_row = sorted(iso for iso in none if iso not in have)
     return {"rows": rows, "world": round(math.fsum(r["v"] for r in rows), 2), "missing": missing,
-            "outside": sorted((n, round(math.fsum(vs), 2)) for n, vs in outside.items()), "dated": [min(dates), max(dates)] if dates else None}
+            "outside": sorted((n, round(math.fsum(vs), 2)) for n, vs in outside.items()), "dated": [min(dates), max(dates)] if dates else None,
+            "no_row": no_row, "unsized": none, "units": count,
+            "zero": sorted((z for z in zeros if z["c"] not in have and z["c"] not in no_row), key=lambda z: (z["c"], z["capacity"])),
+            "fid": {k: {"n": len(v), "mtpa": round(math.fsum(v), 2)} for k, v in fid.items()}, "pre_fid": pre_fid}
 
 
 def report(units=None):

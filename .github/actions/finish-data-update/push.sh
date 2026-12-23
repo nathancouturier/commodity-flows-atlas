@@ -10,9 +10,10 @@
 #   - the digest built from them (data/_status/changes.json, web/public/changes.atom) is taken from the new tip and
 #     rebuilt on top of it with pipeline/common/changes.py;
 #   - any other conflict stops: the rebase is aborted and nothing is forced. The run's data is then dropped, and on the
-#     newer tip a failure "update not pushed: ..." is recorded for each source of the job ($SOURCES, space-separated)
-#     and pushed alone (the status files merge entry by entry), so the next run does the update again and the alert
-#     step opens one issue "Data update not pushed". The same happens when the push is refused five times.
+#     newer tip a failure "update not pushed: ..." is recorded for each source of the job ($SOURCES, space-separated;
+#     status.py discard: counted apart from the source's own failures) and pushed alone (the status files merge entry
+#     by entry), so the next run does the update again and the alert step opens one issue "Data update not pushed".
+#     The same happens when the push is refused five times.
 # Writes result=pushed|nothing|recorded|failed to $GITHUB_OUTPUT (recorded: the failure record was pushed; failed: not
 # even that could be pushed). Exits 0 in every case (the job must stay green).
 set -u
@@ -111,7 +112,7 @@ record_not_pushed() {
   git fetch -q origin "$branch" || return 1
   git reset -q --hard FETCH_HEAD || return 1
   for s in $SOURCES; do
-    "$py" pipeline/common/status.py fail "$s" "update not pushed: $reason" || return 1
+    "$py" pipeline/common/status.py discard "$s" "update not pushed: $reason" || return 1
   done
   git add -A -- data/_status
   git diff --cached --quiet && return 1

@@ -469,6 +469,46 @@ class KeyFigures(unittest.TestCase):
         self.assertFalse([w for w in warns if w.startswith("The United States")])
 
 
+class CapacityOrder(unittest.TestCase):
+    """In the capacity section, what is in service comes before what is being built, for each kind of LNG capacity."""
+
+    def test_the_operating_line_precedes_the_construction_line_on_every_page(self):
+        pairs, wrong = 0, []
+        for path in sorted(glob.glob(os.path.join(DATA, "countries", "profiles", "*.json"))):
+            with open(path, encoding="utf-8") as f:
+                p = json.load(f)
+            labels = [e["label"] for e in p.get("capacity") or [] if e["k"] == "lng"]
+            for what in ("Liquefaction", "Regasification"):
+                ours, theirs = f"{what} capacity (operating)", f"{what} capacity (construction)"
+                if ours in labels and theirs in labels:
+                    pairs += 1
+                    if labels.index(ours) > labels.index(theirs):
+                        wrong.append((p["c"], what))
+        self.assertGreater(pairs, 0)
+        self.assertEqual(wrong, [])
+
+    def test_a_group_is_placed_by_the_share_of_its_operating_line(self):
+        line = lambda t, share, k="lng": {"t": t, "k": k, "share": share}
+        liq_c = line("lng-liquefaction-construction-capacity", 0.42)
+        nuclear = line("nuclear-capacity", 0.25, "uranium")
+        liq_o = line("lng-liquefaction-operating-capacity", 0.24)
+        regas_c = line("lng-regasification-construction-capacity", 0.30)
+        aluminium = line("capacity", 0.05, "aluminium")
+        steel = line("capacity", 0.02, "steel")
+        foo_c, foo_o = line("lng-foo-construction-capacity", 0.50), line("lng-foo-operating-capacity", 0.03)
+        given = [foo_c, liq_c, regas_c, nuclear, liq_o, aluminium, foo_o, steel]
+        # aluminium and steel share the table key "capacity" and are each a line of their own: the line between them stays between them
+        self.assertEqual(P.order_capacity(given), [regas_c, nuclear, liq_o, liq_c, aluminium, foo_o, foo_c, steel])
+        # a group of two lines is placed by its operating line, not by the larger share of the two
+        regas_o = line("lng-regasification-operating-capacity", 0.04)
+        self.assertEqual(P.order_capacity([liq_c, regas_c, nuclear, liq_o, aluminium, regas_o]), [nuclear, liq_o, liq_c, aluminium, regas_o, regas_c])
+
+    def test_ties_keep_the_order_given(self):
+        a, b = {"t": "capacity", "k": "aluminium", "share": 0.1}, {"t": "capacity", "k": "steel", "share": 0.1}
+        self.assertEqual(P.order_capacity([a, b]), [a, b])
+        self.assertEqual(P.order_capacity([b, a]), [b, a])
+
+
 class History(unittest.TestCase):
     def test_rank_of_a_year_follows_the_past_table_rule(self):
         h = {"years": [2020, 2021, 2022], "world": [10.0, 20.0, 10.0],

@@ -11,6 +11,7 @@ import { sourceLabel, sources } from '../lib/data';
 import { GROUP_LABEL, GROUP_ORDER, FREQ_WORD, fmtPct, fmtSeriesValue, groupOf, isLate, priceIndex, type PriceGroup, type PriceMeta } from '../lib/prices';
 import { fmtDate, loadStatus, type Freshness } from '../lib/status';
 import { INK } from '../lib/palette';
+import { lateTitle } from '../lib/priceWords';
 import { CloseIcon } from './ui';
 import '../styles/price-board.css';
 
@@ -199,7 +200,7 @@ export function PriceBoard(props: { onClose: () => void; onOpen: (id: string) =>
                           {m.unit} · {FREQ_WORD[m.freq]}
                         </small>
                       </th>
-                      <td class="pb-last num" title={late ? `No value since ${fmtDate(st.last.t)}: this series is late` : undefined}>
+                      <td class="pb-last num" title={late ? lateTitle(fmtDate(st.last.t), m.read && fmtDate(m.read)) : undefined}>
                         {fmtSeriesValue(m, st.last.v)}
                         <small>
                           {fmtDate(st.last.t)}

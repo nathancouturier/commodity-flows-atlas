@@ -15,6 +15,7 @@ import { LEGEND, gapText, laneScaleTitle, mixedTitle, rampCaption } from '../src
 import { FAMILY_LABEL, SEGMENT_LABEL } from '../src/lib/figureText.ts';
 import { baseHead, reporterLabel } from '../src/lib/monthlyTrade.ts';
 import { AVG_DAYS, AVG_MIN_QUOTES, AVG_MONTHS, movingAverage12 } from '../src/lib/priceAnalysis.ts';
+import { lateLine } from '../src/lib/priceWords.ts';
 import ts from 'typescript';
 import { IMPERATIVE_STARTS, breaks, sentencesOf } from './text-rules.mjs';
 
@@ -698,7 +699,7 @@ test('the names and units of the price series and the sentences of the table of 
   // either read or named
   const READ = ['name', 'unit', 'at'];
   const NOT_READ = ['note', 'basis', 'breaks'];
-  const NO_SENTENCE = ['id', 'k', 'freq', 's', 'start', 'end', 'dp', 'stats', 'real', 'hidden', 'realOf', 'est', 'fam', 'annual', 'kind', 'closed', 'monthly'];
+  const NO_SENTENCE = ['id', 'k', 'freq', 's', 'start', 'end', 'dp', 'stats', 'real', 'hidden', 'realOf', 'est', 'fam', 'annual', 'kind', 'closed', 'monthly', 'read'];
   const fields = new Set(index.flatMap((m) => Object.keys(m)));
   assert.deepEqual([...fields].filter((k) => ![...READ, ...NOT_READ, ...NO_SENTENCE].includes(k)), [], 'every field of a series is read, named as not read, or holds no sentence');
   for (const m of index) for (const k of NO_SENTENCE) assert.ok(typeof m[k] !== 'string' || !/\s/.test(m[k]), `${m.id}.${k} is one word, not a text: ${m[k]}`);
@@ -1094,7 +1095,11 @@ test('the CSV button and the line that takes its place, and the word late, are t
   assert.match(csvActionSource, /No download: terms of/);
   assert.match(priceDrawer, /`CSV · \$\{fileOf\.offered\.length\} of \$\{data\.length\}`/);
   assert.ok(priceText['prices:csv'].includes('No download') && priceText['prices:csv'].includes('CSV with the number offered and the number charted'));
-  assert.match(priceDrawer, /late: no new value yet/);
+  // the words are the module's, and the drawer calls it with the series' lateness and the day it was fetched, when it has one
+  assert.match(priceDrawer, /\{lateLine\(isLate\(publishedMeta\(d\.meta\)\), d\.meta\.read && fmtDate\(d\.meta\.read\)\)\}/);
+  assert.equal(lateLine(true), ' · late: no new value yet');
+  assert.ok(lateLine(true, 'D').includes('not fetched again since D'));
+  assert.ok(priceText['prices:late'].includes('when they were fetched and, once late, that they have not been fetched again since that day'));
   assert.match(priceBoardSource, /late \? ' · late'/);
   assert.match(stripComments(read('../src/components/PriceFigure.tsx')), /late \? ' · late'/);
   assert.ok(priceText['prices:late'].includes('late: no new value yet'));
