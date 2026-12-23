@@ -15,9 +15,9 @@
   "bls": {
    "consecutive_failures": 0,
    "data_to": "2026-11",
-   "last_attempt": "2026-12-22T10:32:31Z",
+   "last_attempt": "2026-12-23T22:30:41Z",
    "last_error": null,
-   "last_success": "2026-12-22T10:32:31Z",
+   "last_success": "2026-12-23T22:30:41Z",
    "records": 462,
    "state": {}
   },
@@ -32,11 +32,11 @@
   },
   "build-changes": {
    "consecutive_failures": 0,
-   "data_to": "2026-12-22",
-   "last_attempt": "2026-12-22T10:32:37Z",
+   "data_to": "2026-12-23",
+   "last_attempt": "2026-12-23T22:30:42Z",
    "last_error": null,
-   "last_success": "2026-12-22T10:32:37Z",
-   "records": 20,
+   "last_success": "2026-12-23T22:30:42Z",
+   "records": 22,
    "state": {
     "refused": []
    }
@@ -148,18 +148,18 @@
   "dallasfed": {
    "consecutive_failures": 0,
    "data_to": "2026-11",
-   "last_attempt": "2026-12-22T10:32:31Z",
+   "last_attempt": "2026-12-23T22:30:41Z",
    "last_error": null,
-   "last_success": "2026-12-22T10:32:31Z",
+   "last_success": "2026-12-23T22:30:41Z",
    "records": 707,
    "state": {}
   },
   "ecb-fx": {
    "consecutive_failures": 0,
    "data_to": "2026-11",
-   "last_attempt": "2026-12-22T10:32:32Z",
+   "last_attempt": "2026-12-23T22:30:41Z",
    "last_error": null,
-   "last_success": "2026-12-22T10:32:32Z",
+   "last_success": "2026-12-23T22:30:41Z",
    "records": 335,
    "state": {
     "asof": "2026-12-02"
@@ -178,28 +178,27 @@
    }
   },
   "eia-spot": {
-   "alert_after": 3,
-   "consecutive_failures": 1,
-   "data_to": "2026-12-15",
-   "last_attempt": "2026-12-22T10:32:31Z",
-   "last_error": "12 of 12 files refused: RBRTEd, RWTCd, RNGWHHDd, EER_EPMRU_PF4_Y35NY_DPGd, EER_EPD2DXL0_PF4_Y35NY_DPGd, EER_EPD2F_PF4_Y35NY_DPGd, EER_EPJK_PF4_RGC_DPGd, EER_EPLLPA_PF4_Y44MB_DPGd, EER_EPMRU_PF4_RGC_DPGd, EER_EPMRR_PF4_Y05LA_DPGd, EER_EPD2DXL0_PF4_RGC_DPGd, EER_EPD2DC_PF4_Y05LA_DPGd (HTTP 403 for www",
-   "last_success": "2026-12-17T16:02:46Z",
-   "records": 90772,
+   "consecutive_failures": 0,
+   "data_to": "2026-12-22",
+   "last_attempt": "2026-12-23T22:30:41Z",
+   "last_error": null,
+   "last_success": "2026-12-23T22:30:41Z",
+   "records": 90832,
    "state": {
     "closed": {},
     "last": {
-     "EER_EPD2DC_PF4_Y05LA_DPGd": "2026-12-15",
-     "EER_EPD2DXL0_PF4_RGC_DPGd": "2026-12-15",
-     "EER_EPD2DXL0_PF4_Y35NY_DPGd": "2026-12-15",
-     "EER_EPD2F_PF4_Y35NY_DPGd": "2026-12-15",
-     "EER_EPJK_PF4_RGC_DPGd": "2026-12-15",
-     "EER_EPLLPA_PF4_Y44MB_DPGd": "2026-12-15",
-     "EER_EPMRR_PF4_Y05LA_DPGd": "2026-12-15",
-     "EER_EPMRU_PF4_RGC_DPGd": "2026-12-15",
-     "EER_EPMRU_PF4_Y35NY_DPGd": "2026-12-15",
-     "RBRTEd": "2026-12-15",
-     "RNGWHHDd": "2026-12-15",
-     "RWTCd": "2026-12-15"
+     "EER_EPD2DC_PF4_Y05LA_DPGd": "2026-12-22",
+     "EER_EPD2DXL0_PF4_RGC_DPGd": "2026-12-22",
+     "EER_EPD2DXL0_PF4_Y35NY_DPGd": "2026-12-22",
+     "EER_EPD2F_PF4_Y35NY_DPGd": "2026-12-22",
+     "EER_EPJK_PF4_RGC_DPGd": "2026-12-22",
+     "EER_EPLLPA_PF4_Y44MB_DPGd": "2026-12-22",
+     "EER_EPMRR_PF4_Y05LA_DPGd": "2026-12-22",
+     "EER_EPMRU_PF4_RGC_DPGd": "2026-12-22",
+     "EER_EPMRU_PF4_Y35NY_DPGd": "2026-12-22",
+     "RBRTEd": "2026-12-22",
+     "RNGWHHDd": "2026-12-22",
+     "RWTCd": "2026-12-22"
     }
    }
   },
@@ -225,9 +224,9 @@
   "nyfed": {
    "consecutive_failures": 0,
    "data_to": "2026-11",
-   "last_attempt": "2026-12-22T10:32:31Z",
+   "last_attempt": "2026-12-23T22:30:41Z",
    "last_error": null,
-   "last_success": "2026-12-22T10:32:31Z",
+   "last_success": "2026-12-23T22:30:41Z",
    "records": 347,
    "state": {}
   },
@@ -266,9 +265,9 @@
   "usda-fgis": {
    "consecutive_failures": 0,
    "data_to": "2026-12-17",
-   "last_attempt": "2026-12-22T10:32:37Z",
+   "last_attempt": "2026-12-23T22:30:42Z",
    "last_error": null,
-   "last_success": "2026-12-22T10:32:37Z",
+   "last_success": "2026-12-23T22:30:42Z",
    "records": 1277,
    "state": {}
   },
@@ -300,9 +299,9 @@
   "wb-pink": {
    "consecutive_failures": 0,
    "data_to": "2026-11",
-   "last_attempt": "2026-12-22T10:32:31Z",
+   "last_attempt": "2026-12-23T22:30:41Z",
    "last_error": null,
-   "last_success": "2026-12-22T10:32:31Z",
+   "last_success": "2026-12-23T22:30:41Z",
    "records": 803,
    "state": {
     "closed": {
@@ -313,5 +312,5 @@
    }
   }
  },
- "updated": "2026-12-22T10:32:37Z"
+ "updated": "2026-12-23T22:30:42Z"
 }
