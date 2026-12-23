@@ -94,9 +94,27 @@ it, and that curl is on them.
 The whole web suite was run on the last commit of code (`9cd62f1`): 1,471 tests, 1,470 pass and 1 skipped, none fails;
 the size check gives 733 kB for the other scripts (budget 800).
 
-The whole unit suite, the rehearsal of GitHub's checks on a fresh clone and the checks of the published site come after
-this record was written: their results are written in the record of the publication, which is added to this section once
-they have ended.
+**Published on 23 December 2026 at 20:38 UTC** (commit `1e80bf2`; GitHub's checks and deployment green in 33 minutes).
+Before the push the checks that GitHub runs on a commit were rehearsed on a fresh clone that holds that commit alone:
+the TypeScript check, 1,471 web tests (1,470 pass and 1 skipped), the validator of the data, 4,797 unit tests (186
+skipped), the build, the size budget and the validator of the static pages. None fails. In the work tree, which also
+holds the files downloaded from the publishers, the whole unit suite passes (4,797 tests, 74 skipped), and the 25 unit
+files and the 8 web files that hold the record to its rules pass (1,537 unit tests and 178 web tests) as the tree is and
+with the variables of a machine of GitHub. The first step of the monthly update job was rehearsed on a fresh clone of
+that commit with the downloads that job makes: every step ended without error and no data file changed outside the
+status files (`usda-psd` answered: unchanged; `usgs-mcs` answered: unchanged; `baci` answered: no newer version;
+`eia-intl` was recorded as failed with the reason that its file is not read, and the earlier files were kept (see Known
+limits)). On a served copy of the build of that commit the four browser scripts of a release pass (126 checks), the
+scripts of the fourteenth, of the fifteenth, of the eighteenth, of the nineteenth and of the twentieth release pass (52,
+153, 96, 292 and 143 checks), the script of this release passes (52 checks), and so does the script that sets nothing
+but the clock of the page (39 checks; the About window says release 21). On the public site the same scripts make the
+same checks and none fails: 126 for the four, 52, 153, 96, 292 and 143 for those of the fourteenth, of the fifteenth, of
+the eighteenth, of the nineteenth and of the twentieth release, 52 for that of this release and 39 for the clock. The
+build of this publication was given, as the ref of its checkout, the full hash of the release commit (GitHub's run
+51426299630, the log of its build job), while the checkout of the checks was given no ref: the commit that the checks
+noted reached the build on the road of a push. The road of a data update, which calls the deployment from its own
+workflow, is shown by the first data update that publishes. The list of released route and lane ids was renewed from
+that commit (the same 168 generated routes and 3,792 main lanes of 71 groups).
 
 ## Twentieth release (23 December 2026): what changed
 
