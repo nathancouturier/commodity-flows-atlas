@@ -483,7 +483,7 @@ class TheTrackedExtract(unittest.TestCase):
             self.assertEqual([(r["c"], r["v"]) for r in table["rows"]], [(r["c"], r["v"]) for r in t["rows"]], key)
             self.assertEqual(table["world"], t["world"], key)
             self.assertEqual(table["world"], round(sum(r["v"] for r in table["rows"]), 2), f"{key}: the world total is the sum of the rows")
-            # a row has a note for units with no figure, for a Pre-FID unit counted in it (construction) or for an asset of the atlas's layer (operating)
+            # a row has a note for units with no figure, for a Pre-FID unit counted in it (construction) or for an asset of the atlas's map (operating)
             unsized = {r["c"]: r["n"] for r in t["rows"] if "n" in r}
             pre = self.pre_fid(kind) if status == "construction" else {}
             layer = self.layer_clauses(table) if status == "operating" else {}
@@ -506,7 +506,7 @@ class TheTrackedExtract(unittest.TestCase):
                     want = ". ".join(layer[c])
                     self.assertTrue(said.endswith(". " + want) if c in unsized else said == want, (key, c, said))
                 else:
-                    self.assertNotIn("atlas's own layer", said)
+                    self.assertNotIn("map of LNG terminals", said)
 
     def pre_fid(self, kind):
         """{ISO3: the extract's Pre-FID construction units of that kind that have a figure above 0, in a country of the list}."""
@@ -517,11 +517,13 @@ class TheTrackedExtract(unittest.TestCase):
         return out
 
     def layer_clauses(self, table):
-        """{ISO3: the clauses of the table's note about assets of the atlas's layer in that country, in the note's order}."""
+        """{ISO3: the sentences of the table's note about assets of the atlas's map in that country, in the note's order, each without the country's name
+        that opens it in the table's note}."""
         out = defaultdict(list)
         for c in table["n"].split("; "):
-            if "in the atlas's own layer" in c:
-                out[self.atlas[c.split(": ")[0]]].append(c)
+            if "map of LNG terminals" in c:
+                country, sentence = c.split(": ", 1)
+                out[self.atlas[country]].append(sentence)
         return out
 
     def test_the_rows_that_are_a_floor_are_the_rows_of_countries_with_a_unit_with_no_figure(self):
@@ -624,11 +626,25 @@ class TheTrackedExtract(unittest.TestCase):
             with open(path, encoding="utf-8") as f:
                 p = json.load(f)
             for e in p.get("capacity") or []:
-                if "atlas's own layer" in e.get("n", ""):
+                if "map of LNG terminals" in e.get("n", ""):
                     got[(p["c"], e["label"])] = e["n"]
         self.assertEqual(set(got), set(want))
         for k, clauses in want.items():
             self.assertTrue(got[k].endswith(". ".join(clauses)), k)
+
+    def test_no_served_capacity_note_speaks_of_a_layer(self):
+        """A visitor knows a map of LNG terminals, not a layer of the atlas: neither the four tables of the LNG page nor a country's capacity line says "own layer"."""
+        notes = []
+        for key, e in self.tables.items():
+            notes.append((key, e["table"]["n"]))
+            notes += [(f"{key} {r['c']}", r["n"]) for r in e["table"]["rows"] if "n" in r]
+        for path in sorted(glob.glob(os.path.join(ROOT, "data", "countries", "profiles", "*.json"))):
+            with open(path, encoding="utf-8") as f:
+                p = json.load(f)
+            notes += [(f"{p['c']} {e.get('label')}", e["n"]) for e in p.get("capacity") or [] if e.get("s") == "gem-ggit-lng" and e.get("n")]
+        self.assertGreater(len(notes), 4)
+        for where, n in notes:
+            self.assertNotRegex(n, r"own layer|layer's assets", where)
 
     def test_the_counts_in_the_notes_are_the_units_counted(self):
         for key, e in self.tables.items():
@@ -665,8 +681,9 @@ class TheTrackedExtract(unittest.TestCase):
 
 
 class DamagedAndSuspendedAssets(unittest.TestCase):
-    """The note of an operating table names each asset of the atlas's own layer that the layer records as damaged or suspended, in a country whose GEM
-    capacity is counted as operating, and says that the country's figure counts the units GEM lists as operating, without matching them to the asset (it asserts nothing of the asset's own units)."""
+    """The note of an operating table names each asset of the atlas's map of LNG terminals that the map records as damaged or suspended, in a country
+    whose GEM capacity is counted as operating, and says that the country's figure counts the units GEM lists as operating, without matching them to the
+    asset (it asserts nothing of the asset's own units). The assets of one country that share a status and its date are named in one sentence."""
 
     @classmethod
     def setUpClass(cls):
@@ -690,8 +707,22 @@ class DamagedAndSuspendedAssets(unittest.TestCase):
                 return f
         self.fail("no operating asset of a counted country in the layer")
 
-    def sentence(self, p, status, as_of):
-        return f"{self.B.cname(p['c'])}: {p['name']} is {status} in the atlas's own layer ({as_of}), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"
+    TAIL = "and the country's figure counts the units that GEM lists as operating, which the atlas does not match to"
+
+    def sentence(self, names, status, as_of):
+        """The sentence of the assets `names` of one country that share a status and its date, as a row's note and a country's line print it."""
+        one = len(names) == 1
+        who = names[0] if one else ", ".join(names[:-1]) + " and " + names[-1]
+        return (f"{who} {'is' if one else 'are'} marked {status} on the atlas's map of LNG terminals ({as_of}), "
+                f"{self.TAIL} {'that terminal' if one else 'those terminals'}")
+
+    def clause(self, iso, names, status, as_of):
+        """The same sentence in the note of a table, which holds many countries: it opens with the country's name."""
+        return f"{self.B.cname(iso)}: {self.sentence(names, status, as_of)}"
+
+    @staticmethod
+    def said_of_the_map(clauses):
+        return [c for c in clauses if "map of LNG terminals" in c]
 
     def test_an_asset_set_to_suspended_is_named_and_one_set_to_damaged_too(self):
         for status in ("suspended", "damaged"):
@@ -699,24 +730,31 @@ class DamagedAndSuspendedAssets(unittest.TestCase):
             f = self.candidate("export")
             target = next(x for x in layer if x["properties"]["id"] == f["properties"]["id"] and x["properties"]["type"] == f["properties"]["type"])
             target["properties"]["status"], target["properties"]["statusAsOf"] = status, "2026-11"
-            self.assertIn(self.sentence(target["properties"], status, "2026-11"), self.notes_of("lng-liquefaction-operating-capacity", layer))
+            p = target["properties"]
+            said = self.said_of_the_map(self.notes_of("lng-liquefaction-operating-capacity", layer))
+            mine = [c for c in said if p["name"] in c]
+            self.assertEqual(len(mine), 1, said)
+            self.assertRegex(mine[0], rf"^{re.escape(self.B.cname(p['c']))}: .*marked {status} on the atlas's map of LNG terminals \(2026-11\), ")
 
     def test_every_asset_the_published_layer_records_as_damaged_or_suspended_in_a_counted_country_is_named(self):
         for key, kind in (("lng-liquefaction-operating-capacity", "export"), ("lng-regasification-operating-capacity", "import")):
             rows = {r["c"] for r in G.country_table(self.units, kind, "operating", self.atlas)["rows"]}
-            want = [self.sentence(f["properties"], f["properties"]["status"], f["properties"]["statusAsOf"]) for f in self.layer
-                    if f["properties"]["type"] == f"lng-{kind}" and f["properties"]["status"] in ("damaged", "suspended") and f["properties"]["c"] in rows]
-            clauses = self.notes_of(key, self.layer)
-            self.assertEqual([c for c in clauses if "in the atlas's own layer" in c], want)
+            together = {}
+            for f in self.layer:
+                p = f["properties"]
+                if p["type"] == f"lng-{kind}" and p["status"] in ("damaged", "suspended") and p["c"] in rows:
+                    together.setdefault((p["c"], p["status"], p["statusAsOf"]), []).append(p["name"])
+            want = [self.clause(iso, names, status, as_of) for (iso, status, as_of), names in together.items()]
+            self.assertEqual(self.said_of_the_map(self.notes_of(key, self.layer)), want)
 
     def test_the_sentence_claims_nothing_of_the_assets_own_units(self):
         """The workbook's terminal names are not the layer's asset names (Vysotsk's three unit rows are idled, no terminal of Qatar is called Ras Laffan), and
         the atlas matches no unit to an asset: the clause says what the country's figure counts, and never that the workbook counts the asset as operating."""
         for key in ("lng-liquefaction-operating-capacity", "lng-regasification-operating-capacity"):
-            for c in [c for c in self.notes_of(key, self.layer) if "in the atlas's own layer" in c]:
+            for c in self.said_of_the_map(self.notes_of(key, self.layer)):
                 self.assertNotRegex(c, r"(?i)workbook counts (it|the asset|them)")
                 self.assertIn("the country's figure counts the units that GEM lists as operating", c)
-                self.assertIn("does not match to the layer's assets", c)
+                self.assertRegex(c, r"which the atlas does not match to (that terminal|those terminals)$")
 
     def test_an_operating_asset_and_an_asset_of_a_country_without_capacity_are_not_named(self):
         layer = copy.deepcopy(self.layer)
@@ -725,9 +763,9 @@ class DamagedAndSuspendedAssets(unittest.TestCase):
         outside["properties"]["status"], outside["properties"]["statusAsOf"] = "damaged", "2026-11"
         wrong_kind = next(f for f in layer if f["properties"]["type"] == "lng-import" and f["properties"]["c"] in counted)
         wrong_kind["properties"]["status"], wrong_kind["properties"]["statusAsOf"] = "damaged", "2026-11"
-        clauses = self.notes_of("lng-liquefaction-operating-capacity", layer)
-        self.assertNotIn(self.sentence(outside["properties"], "damaged", "2026-11"), clauses)
-        self.assertNotIn(self.sentence(wrong_kind["properties"], "damaged", "2026-11"), clauses)
+        said = " ".join(self.said_of_the_map(self.notes_of("lng-liquefaction-operating-capacity", layer)))
+        self.assertNotIn(outside["properties"]["name"], said)
+        self.assertNotIn(wrong_kind["properties"]["name"], said)
 
     def row_notes(self, key, layer):
         tables, _ = self.B.lng_capacity_tables(self.units, self.meta, layer)
@@ -741,27 +779,45 @@ class DamagedAndSuspendedAssets(unittest.TestCase):
         iso, other = counted[0], counted[1]
         layer = [self.asset(iso, "First Test"), self.asset(other, "Other Test", status="suspended"), self.asset(iso, "Second Test")]
         notes = self.row_notes("lng-liquefaction-operating-capacity", layer)
-        a, b, c = (self.sentence(f["properties"], f["properties"]["status"], "2026-11") for f in layer)
-        self.assertEqual(notes[iso], f"{a}. {c}")
-        self.assertEqual(notes[other], b)
-        self.assertEqual([k for k, v in notes.items() if "atlas's own layer" in v], [k for k in notes if k in (iso, other)])
-        self.assertEqual([x for x in self.notes_of("lng-liquefaction-operating-capacity", layer) if "atlas's own layer" in x], [a, b, c], "the note keeps the layer's order")
+        both = self.sentence(["First Test", "Second Test"], "damaged", "2026-11")
+        one = self.sentence(["Other Test"], "suspended", "2026-11")
+        self.assertEqual(notes[iso], both)
+        self.assertEqual(notes[other], one)
+        self.assertEqual([k for k, v in notes.items() if "map of LNG terminals" in v], [k for k in notes if k in (iso, other)])
+        self.assertEqual(self.said_of_the_map(self.notes_of("lng-liquefaction-operating-capacity", layer)),
+                         [self.clause(iso, ["First Test", "Second Test"], "damaged", "2026-11"), self.clause(other, ["Other Test"], "suspended", "2026-11")],
+                         "the note keeps the layer's order")
         for key in ("lng-liquefaction-construction-capacity", "lng-regasification-construction-capacity", "lng-regasification-operating-capacity"):
-            self.assertEqual([v for v in self.row_notes(key, layer).values() if "atlas's own layer" in v], [], key)
+            self.assertEqual([v for v in self.row_notes(key, layer).values() if "map of LNG terminals" in v], [], key)
+
+    def test_assets_of_one_country_keep_a_sentence_each_where_their_status_or_its_date_differs(self):
+        iso = next(r["c"] for r in G.country_table(self.units, "export", "operating", self.atlas)["rows"] if "n" not in r)
+        for change in ({"status": "suspended"}, {"statusAsOf": "2025-01"}):
+            layer = [self.asset(iso, "First Test"), self.asset(iso, "Second Test")]
+            layer[1]["properties"].update(change)
+            a, b = (self.sentence([f["properties"]["name"]], f["properties"]["status"], f["properties"]["statusAsOf"]) for f in layer)
+            self.assertEqual(self.row_notes("lng-liquefaction-operating-capacity", layer)[iso], f"{a}. {b}", change)
+
+    def test_three_assets_of_one_status_and_date_are_named_with_commas_and_and(self):
+        iso = next(r["c"] for r in G.country_table(self.units, "export", "operating", self.atlas)["rows"] if "n" not in r)
+        layer = [self.asset(iso, f"{w} Test") for w in ("First", "Second", "Third")]
+        note = self.row_notes("lng-liquefaction-operating-capacity", layer)[iso]
+        self.assertTrue(note.startswith("First Test, Second Test and Third Test are marked damaged on the atlas's map of LNG terminals (2026-11), "), note)
+        self.assertEqual(note.count("the country's figure counts"), 1, note)
 
     def test_the_count_of_units_with_no_figure_stays_first_in_a_rows_note(self):
         row = next(r for r in G.country_table(self.units, "import", "operating", self.atlas)["rows"] if "n" in r)
         layer = [self.asset(row["c"], "Test", kind="import")]
         note = self.row_notes("lng-regasification-operating-capacity", layer)[row["c"]]
         self.assertTrue(note.startswith(f"at least: {row['n']} operating unit"), note)
-        self.assertTrue(note.endswith("in the workbook. " + self.sentence(layer[0]["properties"], "damaged", "2026-11")), note)
+        self.assertTrue(note.endswith("in the workbook. " + self.sentence(["Test"], "damaged", "2026-11")), note)
 
     def test_the_construction_tables_do_not_name_assets_of_the_layer(self):
         layer = copy.deepcopy(self.layer)
         for f in layer:
             f["properties"]["status"], f["properties"]["statusAsOf"] = "suspended", "2026-11"
         for key in ("lng-liquefaction-construction-capacity", "lng-regasification-construction-capacity"):
-            self.assertEqual([c for c in self.notes_of(key, layer) if "in the atlas's own layer" in c], [])
+            self.assertEqual(self.said_of_the_map(self.notes_of(key, layer)), [])
 
 
 def built(units):

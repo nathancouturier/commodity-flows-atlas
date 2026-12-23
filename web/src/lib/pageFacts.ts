@@ -872,6 +872,8 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
   const range = z.min > 0 ? `${fmt(z.min)}–${fmt(z.max)} ${u}` : `up to ${fmt(z.max)} ${u}`;
   const rangeSource = `${bandSource === 'atlas' ? 'Atlas convention' : shortSource(bandSource, sources)} · ${figureYear({ y: z.y, read: z.read })}`;
   const sa = (s: string) => (shareAlike(s, sources) ? ` (${shareAlike(s, sources)})` : '');
+  // where one end of the band is the atlas's own, the row says which: the page named before it does not give that end
+  const ownEnd = z.own ? ` · ${z.own} end: Atlas convention` : '';
   const bandWhy = printableReason({ s: bandSource, y: bandYear, v: z.max }, sources);
   if (bandWhy) p.skip(`vessel:${id}:size`, bandWhy, bandSource);
   else {
@@ -882,7 +884,7 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
     const kept = said.filter((t) => !namesHeldSource(t));
     printedWords.push(...kept);
     if (kept.length < said.length) p.skip(`vessel:${id}:size:note`, 'note names a source the rule leaves out', bandSource, 0);
-    p.add('Size', { label: 'Size range', value: range, source: `${rangeSource}${sa(bandSource)}`, note: kept.join(' ') || undefined, fact: `vessel:${id}:size`, kind: 'range', refs: [{ s: bandSource, y: bandYear }] });
+    p.add('Size', { label: 'Size range', value: range, source: `${rangeSource}${sa(bandSource)}${ownEnd}`, note: kept.join(' ') || undefined, fact: `vessel:${id}:size`, kind: 'range', refs: [{ s: bandSource, y: bandYear }] });
   }
   const typicalS = z.typicalS ?? v.s;
   const typicalWhy = printableReason({ s: typicalS, y: z.typicalY ?? z.typicalRead, v: z.typical }, sources);

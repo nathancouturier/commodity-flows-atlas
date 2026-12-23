@@ -232,7 +232,7 @@ runs:
               ].join('\n');
               if (!dIssue) await github.rest.issues.create({ ...context.repo, title: dTitle, body, labels: [label] });
               else if (validation && dIssue.body !== body) await github.rest.issues.update({ ...context.repo, issue_number: dIssue.number, body });
-            } else if (dIssue && !notCommitted) {
+            } else if (dIssue && !notCommitted && !Object.values(doc.sources || {}).some((s) => Number(s.discards || 0) > 0 || String(s.last_error || '').startsWith('update discarded'))) {
               await github.rest.issues.createComment({ ...context.repo, issue_number: dIssue.number, body: 'The sources updated again. Closing.' });
               await github.rest.issues.update({ ...context.repo, issue_number: dIssue.number, state: 'closed', state_reason: 'completed' });
             }

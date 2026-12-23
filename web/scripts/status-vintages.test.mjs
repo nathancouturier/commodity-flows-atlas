@@ -39,10 +39,20 @@ async function vintages(serve) {
 }
 const served = (p) => (fs.existsSync(path.join(DATA, p)) ? JSON.parse(fs.readFileSync(path.join(DATA, p), 'utf8')) : undefined);
 
+/** A file of pipeline/cache/: what the builders write the tables of the pages from. */
+const cached = (p) => JSON.parse(fs.readFileSync(path.join(DATA, '../pipeline/cache', p), 'utf8'));
+
+// neither value is typed here: a refresh by hand changes them (docs/UPDATING.md), and the cache it writes says what the pages must then give
 test('the gas reserves list and the LNG terminals tracker have the year of their own figures', async () => {
   const v = await vintages(served);
-  assert.equal(v['wikipedia-reserves-gas'], '2021');
-  assert.equal(v['gem-ggit-lng'], 'Oct 2026');
+  // pipeline/cache/reserves_oil_gas.json, `gas.y`: the year in the heading of the gas column, which the reserves table of the Natural gas page takes
+  const year = cached('reserves_oil_gas.json').gas.y;
+  assert.ok(Number.isInteger(year), `the year of the gas column: ${year}`);
+  assert.equal(v['wikipedia-reserves-gas'], String(year));
+  // pipeline/cache/gem_lng_meta.json, `release` ("October 2026"): the capacity tables of the LNG page print it with the month cut to three letters
+  const { release } = cached('gem_lng_meta.json');
+  assert.match(release, /^[A-Z][a-z]+ \d{4}$/);
+  assert.equal(v['gem-ggit-lng'], release.replace(/^([A-Z][a-z]{2})[a-z]*/, '$1'));
 });
 
 test('periods compare by year, then month, never as strings', async () => {

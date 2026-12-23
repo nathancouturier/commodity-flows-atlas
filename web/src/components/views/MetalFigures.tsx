@@ -42,6 +42,10 @@ export function shortKey(d: CommodityData, key: string): string {
   const basis = (key === 'exports' || key === 'imports' ? d[key]?.basis : undefined)?.replace(/,?\s*gross weight$/i, '').trim();
   // a capacity table keeps the status in its label ("Liquefaction capacity (operating)"): two rows would otherwise read the same, and a mouse-over title is not on a phone
   if (x && /-capacity$/.test(key)) return x.title.split(' — ')[0];
+  // "Production" beside a row of "Top producers" (the same production on another basis, as potash chloride and K2O content): each label says its basis
+  const producers = (e: { key: string; title: string }) => /^Top producers\b/.test(e.title) && !!d.concentration?.[e.key];
+  if (key === 'production' && d.production?.basis && d.extra?.some(producers)) return `Production, ${d.production.basis}`;
+  if (x && d.concentration?.production && producers(x) && x.table.basis) return `Production, ${x.table.basis}${/as published by USGS$/.test(x.title) ? ' (USGS)' : ''}`;
   return base[key] ? (basis ? `${base[key]}, ${basis}` : base[key]) : x ? shortTitle(x.title) : key;
 }
 

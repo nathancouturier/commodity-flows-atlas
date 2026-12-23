@@ -884,6 +884,51 @@ test('a vessel class page whose printed words name Wikipedia credits it with its
   dataCheck(n > 0, 'static pages: no vessel page names Wikipedia');
 });
 
+test('the range row of a vessel class page says which bound of the band is the atlas\'s, so that the page under it is not credited with that bound', () => {
+  const withOwn = vessels.filter((v) => v.size.own);
+  for (const v of withOwn) assert.ok(['lower', 'upper'].includes(v.size.own), v.id);
+  let n = 0;
+  for (const { c, f } of vesselPages) {
+    const row = f?.blocks.flatMap((b) => b.rows).find((r) => r.fact === `vessel:${c.id}:size`);
+    if (!row) continue;
+    const end = c.size.own;
+    if (end) {
+      n++;
+      assert.ok(row.source.endsWith(` · ${end} end: Atlas convention`), `${c.id}: ${row.source}`);
+    } else assert.doesNotMatch(row.source, / end: Atlas convention/, c.id);
+    // a band the atlas set as a whole carries the label and no page
+    assert.equal(row.source.startsWith('Atlas convention'), c.size.s === 'atlas', `${c.id}: ${row.source}`);
+  }
+  for (const id of ['capesize', 'lng']) {
+    const c = vessels.find((v) => v.id === id);
+    assert.equal(c.size.own, 'lower', id);
+    const row = vesselPages.find((p) => p.c.id === id).f.blocks.flatMap((b) => b.rows).find((r) => r.fact === `vessel:${id}:size`);
+    assert.equal(row.source, `Wikipedia · read ${c.size.read.slice(0, 4)} (CC BY-SA 4.0) · lower end: Atlas convention`, id);
+  }
+  assert.equal(vessels.find((v) => v.id === 'newcastlemax').size.s, 'atlas');
+  dataCheck(n >= 2, `static pages: ${n} vessel pages with a bound of the atlas's own`);
+});
+
+test('the tile "Size range" of the vessel panel says which end is the atlas\'s, as the static page does', () => {
+  const view = text('components/views/VesselView.tsx');
+  assert.match(view, /const rangeSub = [^\n]*\$\{z\.own \? ` · \$\{z\.own\} end: Atlas convention` : ''\}`;/);
+  assert.match(view, /<Kpi label="Size range"[^\n]*sub=\{rangeSub\}/);
+});
+
+test('the "Size band" fold of the panel credits the article of the typical size under a band the atlas set as a whole: its note restates that article', () => {
+  const view = text('components/views/VesselView.tsx');
+  const fold = view.match(/<Section key=\{`\$\{v\.id\}-band`\} fold title="Size band">[\s\S]*?<\/Section>/)?.[0] ?? '';
+  assert.match(fold, /\{z\.s === 'atlas' && z\.typicalS === 'wikipedia' && <PageLine s=\{z\.typicalS\} url=\{z\.typicalUrl\} y=\{z\.typicalY\} read=\{z\.typicalRead\} \/>\}/);
+  // the line prints the licence of an article beside its name
+  assert.match(view, /`Wikipedia, \$\{[^\n]*\} \(CC BY-SA 4\.0\)`/);
+  // the class that meets the condition, with the article its note opens on
+  assert.deepEqual(vessels.filter((v) => v.size.s === 'atlas' && v.size.typicalS === 'wikipedia').map((v) => v.id), ['newcastlemax']);
+  const z = vessels.find((v) => v.id === 'newcastlemax').size;
+  assert.match(z.n, /^Wikipedia \(Bulk carrier,/);
+  assert.equal(z.typicalUrl, 'https://en.wikipedia.org/wiki/Bulk_carrier');
+  assert.match(z.typicalRead, /^\d{4}-(0[1-9]|1[0-2])$/);
+});
+
 test('a vessel class page prints the note of its size band under the range from its second sentence on when the first is the lede, sentence by sentence through the guard on held-back sources', () => {
   const reg = { ...madeReg(), baltic: { id: 'baltic', publisher: 'The Baltic Exchange', licence: "The site's terms restrict copying and sharing." } };
   const note = 'Wikipedia (read in November 2026) puts the class at 80,000 dwt and over. The Atlas starts it at 85,000 dwt, where its next band ends. The typical size is that of the Baltic Exchange\'s reference ship.';

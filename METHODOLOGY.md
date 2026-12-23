@@ -1136,7 +1136,7 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
     date of the package's changelog for the version used. It does not say when the sea was surveyed.
   - *Atlas assumption*: a value the atlas chose (the laden speed of a class, the typical port, the typical class). The year is the
     year it was set.
-  - *Atlas convention*: a bound the atlas set so that bands neither overlap nor leave a gap. The year is the year it was set.
+  - *Atlas convention*: a bound the atlas set, so that bands neither overlap nor leave a gap, or because no page read gives it. The year is the year it was set.
   - *read YYYY*: a page that carries no date of its own, read in that year; the year is always said to be the year read.
 
   The year of a figure is, by kind: the customs year, the marketing year, a quarter (`2Q26`), a span of days ("28 days to" a
@@ -1538,9 +1538,11 @@ a trade splits between vessel classes (that would take ship-by-ship tracking, wh
 class of a lane, a country pair or a route is a rule, not a measurement.
 
 Class pages. Each size band names the page that supports it and the year of that page (Wikipedia's ship-size
-articles, the Wilhelmsen page of LPG carrier sizes); where the Atlas sets a bound itself, so that the bands of one
-segment neither overlap nor leave a gap, the band is labelled "Atlas convention" and its note says which page gives
-what. Classes defined by a port or a cargo (Newcastlemax, Kamsarmax, LR2, chemical tanker) sit inside or beside the
+articles, the Wilhelmsen page of LPG carrier sizes); where the Atlas sets a whole band itself, so that the bands of one
+segment neither overlap nor leave a gap, or because no page read gives a band, the band is labelled "Atlas convention";
+where it sets one end only, the line keeps the page and its year and adds which end is the atlas's ("lower end: Atlas
+convention", "upper end: Atlas convention"). The band's note says which page gives what.
+Classes defined by a port or a cargo (Newcastlemax, Kamsarmax, LR2, chemical tanker) sit inside or beside the
 size steps on purpose; large gas carriers (50,000 to 70,000 cbm) are left out because no lane rule uses them. The
 typical size is a page's figure where one is given (a Baltic Exchange standard vessel, a Wikipedia article:
 Newcastlemax takes the article's 185,000 dwt), else an Atlas convention, labelled so (Panamax 74,000 dwt and Supramax
@@ -3447,10 +3449,11 @@ the note of each table says "data adapted".
   note of a table gives the earliest and the latest). A unit GEM lists as operating may be damaged or idle. The atlas's hand-made layer of
   LNG terminals (`data/infrastructure/lng.geojson`) records some assets as `damaged` or `suspended` with a date; for every such asset of a country
   whose GEM capacity is counted as operating, of the same kind (a liquefaction table reads the export assets, a regasification table the import
-  assets), the note says "{country}: {asset} is {status} in the atlas's own layer ({date}), and the country's figure counts the units that GEM lists as
-  operating, which the atlas does not match to the layer's assets". The same sentence is the note of that country's operating row, and so of its line on the country page. The statuses and dates are read from the layer at build time. The atlas never
-  matches a GEM unit to an asset: the sentence names the country and the layer's asset, says only that the country's figure counts the units GEM
-  lists as operating, and does not say in its own voice that any unit, or any unit of that asset, operates.
+  assets), the note says "{country}: {asset} is marked {status} on the atlas's map of LNG terminals ({date}), and the country's figure counts the units that GEM lists as
+  operating, which the atlas does not match to that terminal". The assets of one country that share a status and its date are named together in one sentence
+  ("... are marked {status} ... does not match to those terminals"). The same sentence, without the country's name, is the note of that country's operating row, and so of its line on the country page. The statuses and dates are read from the layer at build time. The atlas never
+  matches a GEM unit to an asset: the sentence names the layer's assets, says only that the country's figure counts the units GEM
+  lists as operating, and does not say in its own voice that any unit, or any unit of those assets, operates.
 - **Files.** `pipeline/infrastructure/gem_lng.py` reads the workbook and writes the tracked extract (`pipeline/cache/gem_lng_units.csv.gz`,
   `gem_lng_meta.json`: see section 11); `build_commodities.py` (`lng_capacity_tables`) reads the extract and the atlas's layer and nothing else,
   so a build on GitHub, which has no `raw/`, gives the same tables. The title and the year of the tables ("Oct 2026") are read from the meta
