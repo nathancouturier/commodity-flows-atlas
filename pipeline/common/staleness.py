@@ -6,9 +6,9 @@ reach with the cadence the atlas expects. It uses the same rules as the "Data fr
 (web/src/lib/status.ts), so that an issue and the table never disagree on a source that has a row there (a source read by
 hand has none, see below):
 
-  last successful check   none yet, once the source has failed as many runs as its alert threshold (before that it is retrying),
-                          or older than 16 days for a weekly source, 64 days for a monthly one (two runs missed plus a
-                          margin), 80 + 64 days for FAOSTAT/WNA (checked every 80 days)
+  last successful check   none yet, once the runs of its own that failed (those dropped as a whole left out) are as many as
+                          its alert threshold (before that it is retrying), or older than 16 days for a weekly source, 64 days for a monthly one (two runs missed plus a
+                          margin), 80 + 64 days for FAOSTAT/WNA (checked every 80 days, and at the next run while their record carries a failure)
   daily data (EIA spot, PortWatch, the grain inspections)   the last day is more than 21 days old
   monthly data (Pink Sheet, the BLS, Dallas Fed and New York Fed freight indicators, the ECB's monthly rates)
                                      month M is late once month M+1 should have been published and read: the 15th of M+2 is the day by which
@@ -130,9 +130,10 @@ def reason(source, entry, now):
     checked = _iso(entry.get("last_success")) if entry.get("last_success") else None
     if checked is None and max_age is not None:
         # a source whose first runs failed fewer times than its alert threshold is retrying, not stale (the issue "Data update failing" and
-        # the table's "failing" take over at the threshold)
+        # the table's "failing" take over at the threshold, which the runs dropped as a whole, ``discards``, do not count towards)
         limit = int(entry.get("alert_after") or status.ALERT_AFTER_SOURCE.get(source, status.ALERT_AFTER))
-        if 0 < int(entry.get("consecutive_failures") or 0) < limit:
+        fails = int(entry.get("consecutive_failures") or 0)
+        if fails > 0 and fails - int(entry.get("discards") or 0) < limit:
             return None
         return "no successful check recorded"
     age = (now - checked).days if checked else 0

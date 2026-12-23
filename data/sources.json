@@ -342,7 +342,7 @@
   "url": "https://www.fao.org/faostat/en/data/QCL",
   "licence": "CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): \"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, say that the citation must follow a format they give (\"FAO. [YYYY (year of last update)]. [Name of database: Name of dataset]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0.\"), and say that a database may hold data of third parties under other terms.",
   "update": "annual",
-  "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download at most every 80 days; the cocoa rows and the EU member-state crop rows are kept in pipeline/cache (pipeline/commodities/fetch_external.py --only crops)",
+  "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download about every 80 days; the cocoa rows and the EU member-state crop rows are kept in pipeline/cache (pipeline/commodities/fetch_external.py --only crops)",
   "use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
   "cite": "FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0."
  },
@@ -353,7 +353,7 @@
   "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production",
   "licence": "Copyright World Nuclear Association; figures cited with attribution (terms to be confirmed)",
   "update": "annual",
-  "access": "Web page, scraped, at most every 80 days",
+  "access": "Web page, scraped, about every 80 days",
   "use": "Uranium production by country"
  },
  {
@@ -600,7 +600,7 @@
   "url": "https://www.fao.org/faostat/en/data/RFB",
   "licence": "CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): \"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0) available here as complemented by the Terms of Use outlined below.\" The additional terms bar a use that promotes a commercial enterprise or suggests that the FAO endorses it, say that the citation must follow a format they give (\"FAO. [YYYY (year of last update)]. [Name of database: Name of dataset]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0.\"), and say that a database may hold data of third parties under other terms.",
   "update": "annual",
-  "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, at most every 80 days (pipeline/commodities/fetch_external.py)",
+  "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, about every 80 days (pipeline/commodities/fetch_external.py)",
   "use": "Urea production in tonnes of product; potassium chloride production as a check on the potash units",
   "cite": "FAO. 2026. FAOSTAT: Fertilizers by Product. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/RFB Licence: CC-BY-4.0."
  },

@@ -358,7 +358,8 @@ class TheFiguresAreTheConstantsOfTheCode(unittest.TestCase):
         self.assertEqual(status.ALERT_AFTER, 3)
         self.assertNotIn("build-market-now", status.ALERT_AFTER_SOURCE)
         self.assertIn("build-market-now", status.BUILD_STEPS)
-        self.assertIn(f"alerts after {NUMBER_WORDS[status.ALERT_AFTER]} failed runs in a row", P["method"])
+        self.assertIn(f"alerts after {NUMBER_WORDS[status.ALERT_AFTER]} failed runs in a row (a run whose update was dropped as a whole is not counted)",
+                      P["method"])
         self.assertIn(f"`{BM.SOURCE}`", P["method"])
 
     def test_the_files_and_the_status_source_named_are_the_builders(self):

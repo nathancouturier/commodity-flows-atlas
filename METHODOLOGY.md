@@ -1964,7 +1964,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     fails because of it, when: a file is not the series its name says or has no estimated cargo; its lists are missing or of different lengths;
     its first week is not a Monday; a value is not a finite number, is negative or has more decimals than the weekly files carry (one for a vessel count, four for the cargo in Mt a day; the page's own check of the files says the same); a week is missing or extra (wherever the series would rank);
     fewer than five series exist, or fewer than five can be ranked (a series that does not reach back far enough is only left out of the ranking, see the paragraph on the five passages above); or `to` is earlier than the one published. The file is not rewritten when its content is the same, so a week
-    without new data makes no commit. The step alerts after three failed runs in a row, as a weekly source does: it runs on inputs that change every week,
+    without new data makes no commit. The step alerts after three failed runs in a row (a run whose update was dropped as a whole is not counted), as a weekly source does: it runs on inputs that change every week,
     and a short PortWatch week heals with the next one. The validator of the data checks the shape only (keys, five rows a type, finite numbers
     that are not negative, the two changes a number or null, two dates 364 days apart, the ranking figure not increasing) and reads no other file, so that it is never stricter than the
     builder. The step follows the alert banners in the weekly PortWatch job and comes before the digest of changes; the annual job rebuilds neither the weekly series nor this file. The digest
@@ -2537,7 +2537,7 @@ totals of the series by year are the same for every country: they are in one fil
   `closed` by the build: it is recorded once in the status of its source (state `closed`, with its last
   period), listed as closed, hidden from the board and no longer checked; a series that is only late
   keeps raising its alert. The four series of the IMF are read by hand: the page marks each of them late once the month after its last is overdue (the monthly rule above, without its second part, which only the build applies), and no job records it. Their line under the chart says “fetched on” with the day the answers were fetched, and “no scheduled job reads it”; once late it says “late: not fetched again since” that day in place of “late: no new value yet”. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
-  than its alert threshold (three for a weekly source) shows the badge "Retrying", with the note that the last check did not complete, and
+  than its alert threshold (three for a weekly source; a run whose update was dropped as a whole, refused by the data checks or not pushed, is not counted towards it) shows the badge "Retrying", with the note that the last check did not complete, and
   its family line says "retrying"; at the threshold the badge reads "Check failing". The annual job rebuilds the prices after a new USGS edition. On a price
   chart an event that names commodities is shown when one of them is charted, or when an alert that covers
   one points to it, and an event that names none is always shown (the rule of the timeline). `web/scripts/validate-data.mjs` checks that the series files agree with the index.

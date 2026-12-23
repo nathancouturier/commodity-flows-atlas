@@ -6,7 +6,7 @@ atlas and is never shown by the site.
     pass as `last_error` of an entry of the status file.
   * The same texts fail anywhere else: under `state` of the same entry, under a `last_error` that is not directly in an entry of `sources`, under
     `last_error` in a file of another name, in an ordinary data file.
-  * The texts as the recorder writes them (`status.record_failure`, and `status.py fail <source> "<message>"` as the finish action runs it) pass.
+  * The texts as the recorder writes them (`status.record_failure`, and `status.py discard <source> "<message>"` as the finish action runs it) pass.
   * The monthly step's own failures (a build the guard refuses, a build the validator refuses), recorded in its sandbox, pass on the sandbox's data folder.
   * The status module and docs/UPDATING.md say what `last_error` is.
 
@@ -156,7 +156,7 @@ class TheTextsAsTheRecorderWritesThem(Folder):
         os.makedirs(os.path.join(tree, "pipeline", "common"))
         shutil.copy(os.path.join(ROOT, "pipeline", "common", "status.py"), os.path.join(tree, "pipeline", "common", "status.py"))
         for source in ("build-customs-monthly", "customs-census"):
-            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(tree, "pipeline", "common", "status.py"), "fail", source, FINISH],
+            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(tree, "pipeline", "common", "status.py"), "discard", source, FINISH],
                                cwd=tree, env=env, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
         written = os.path.join(tree, "data", "_status", "updates.json")

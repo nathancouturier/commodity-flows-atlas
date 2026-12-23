@@ -221,7 +221,13 @@ def published(updates, registry, seen):
     compared with it. The fingerprints returned are the stored ones, with those of the sources that the status file holds with a
     success written over them, in the order of their keys. The fingerprint of a source that this reading does not find (the source
     left the status file, its entry holds no success, or the file could not be read and gives no source at all) is therefore kept:
-    its change is told when the source comes back, and a reading that finds nothing forgets nothing."""
+    its change is told when the source comes back, and a reading that finds nothing forgets nothing.
+
+    The day of an item (``t``, "checked on" in the feed and in the About window) is that of the last success; of a customs source whose
+    entry carries a failure it is that of the last attempt: a reading that got only a part records a failure and moves ``data_to``, and
+    that run is the one that read the data. A run that was dropped leaves ``data_to`` as it was. A customs reading that was refused or
+    stopped with nothing accepted still records the end of the cache that is in the tree: that moves only an entry that was behind its
+    cache, and the item is then dated by that run."""
     names = {s["id"]: s["name"] for s in registry}
     stored = seen if isinstance(seen, dict) else {}
     prints, items = dict(stored), []
@@ -231,7 +237,8 @@ def published(updates, registry, seen):
         prints[key] = fingerprint(e)
         if key in stored and stored[key] != prints[key]:
             name = " and ".join(names.get(s, s) for s in SOURCES_OF.get(key, [key]))
-            items.append({"id": key, "name": name, "data_to": e.get("data_to"), "t": e["last_success"]})
+            read = e["last_attempt"] if key.startswith("customs-") and e.get("consecutive_failures") else e["last_success"]
+            items.append({"id": key, "name": name, "data_to": e.get("data_to"), "t": read})
     return items, dict(sorted(prints.items()))
 
 

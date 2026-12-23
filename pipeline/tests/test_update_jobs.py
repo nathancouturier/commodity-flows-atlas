@@ -129,6 +129,47 @@ class Thresholds(StatusSandbox):
         status.record_success("customs-comext", records=1, data_to="2026-09")
         self.assertEqual(sorted(status.failing()), ["build-customs-monthly"], "a success closes it")
 
+    def test_a_run_dropped_as_a_whole_is_a_failure_that_the_threshold_leaves_out(self):
+        status.record_failure("customs-comext", "update discarded: data validation failed: x", dropped=True)
+        status.record_failure("customs-comext", "HTTP 500")
+        self.assertEqual(status.failing(), {}, "one failure of its own: the discard does not make it two")
+        e = status.get("customs-comext")
+        self.assertEqual((e["consecutive_failures"], e["discards"], e["alert_after"]), (2, 1, 2))
+        status.record_failure("customs-comext", "HTTP 500")
+        self.assertEqual(list(status.failing()), ["customs-comext"], "the second failure of its own")
+        status.record_success("customs-comext")
+        self.assertNotIn("discards", status.get("customs-comext"))
+        with open(status.LOG, encoding="utf-8") as fh:
+            self.assertEqual([json.loads(ln)["outcome"] for ln in fh], ["discarded", "fail", "fail", "ok"])
+
+
+class AFailureOnRecordIsReadAgain(StatusSandbox):
+    def test_faostat_and_wna_read_less_than_80_days_ago_are_read_again_while_their_record_carries_a_failure(self):
+        import update_annual as UA
+        cache = os.path.join(self.tmp, "cache")
+        os.makedirs(cache)
+        for name in ("wna_uranium.json", "faostat_cocoa_production.csv", "faostat_eu_crops.csv", "faostat_fertilizer_production.csv"):
+            with open(os.path.join(cache, name), "w") as fh:
+                fh.write("x" * 300)
+        calls = []
+        with mock.patch.object(UA, "status", status), mock.patch.object(UA, "CACHE", cache), \
+                mock.patch.object(UA, "run", lambda cmd, timeout, **kw: calls.append(cmd) or ""):
+            status.record_success("faostat-wna")
+            self.assertTrue(UA.src_external(None)["skip"])
+            self.assertEqual(calls, [], "read today, with nothing on record: not asked again")
+            status.record_failure("faostat-wna", "update discarded: data validation failed: x", dropped=True)
+            res = UA.src_external(None)
+        self.assertNotIn("skip", res)
+        self.assertEqual([os.path.basename(c[-1]) for c in calls], ["fetch_external.py"])
+
+    def test_no_text_on_the_sources_gives_80_days_as_the_least_time_between_two_readings_and_stops_there(self):
+        """With a failure on record they are read again at the next monthly run: "at most every 80 days" holds only with that said."""
+        for rel in ("data/sources.json", "DATA_SOURCES.md", "README.md", "pipeline/common/release_watch.json",
+                    "pipeline/commodities/build_commodities.py"):
+            self.assertIsNone(re.search("at most every 80 days(?!, and at the next run while their record carries a failure)",
+                                        _text(*rel.split("/"))), rel)
+        self.assertIn("(checked every 80 days, and at the next run while their record carries a failure)", _text("pipeline", "common", "staleness.py"))
+
 
 class TwoJobsWriteTheStatus(StatusSandbox):
     """Two workflows that ran at the same time both rewrote updates.json and log.jsonl: the merge keeps everything."""
@@ -224,6 +265,16 @@ class Staleness(unittest.TestCase):
         self.assertEqual(sorted(r["stale"]), ["eia-spot", "portwatch", "usda-psd", "wb-pink"])
         self.assertIn("no successful check for 31 days", r["stale"]["eia-spot"])
         self.assertIn("2026-11-20", r["stale"]["portwatch"])
+
+    def test_a_source_that_never_succeeded_and_has_dropped_runs_on_record_is_retrying_not_stale(self):
+        now = datetime(2026, 12, 22, tzinfo=timezone.utc)
+        never = {"last_success": None, "alert_after": 3}
+        for entry in ({**never, "consecutive_failures": 1, "discards": 1},          # one dropped run and no failure of its own
+                      {**never, "consecutive_failures": 3, "discards": 3},          # as many dropped runs as the threshold
+                      {**never, "consecutive_failures": 4, "discards": 2}):         # two failures of its own of four
+            self.assertIsNone(S.reason("eia-spot", entry, now), entry)
+        self.assertEqual(S.reason("eia-spot", {**never, "consecutive_failures": 4, "discards": 1}, now), "no successful check recorded")
+        self.assertEqual(S.reason("eia-spot", {**never, "consecutive_failures": 0}, now), "no successful check recorded")
 
     def test_yearly_releases_are_stale_after_their_month_plus_a_margin(self):
         april = datetime(2027, 4, 10, tzinfo=timezone.utc)
@@ -586,7 +637,7 @@ class WorkflowSignals(unittest.TestCase):
         self.assertIn("if: steps.validate.outcome != 'failure' || steps.discard.outputs.clean == 'true'", action)
         self.assertIn("const pTitle = 'Data update not pushed';", action)
         push = self.read("actions", "finish-data-update", "push.sh")
-        self.assertIn('status.py fail "$s" "update not pushed: $reason"', push)
+        self.assertIn('status.py discard "$s" "update not pushed: $reason"', push)
         self.assertNotIn("push -f", push)
         self.assertNotIn("--force", push)
 
@@ -615,8 +666,9 @@ def workflow_steps(text, job="update"):
     return steps, job_limit
 
 
-def run_block(text, step_name):
-    """The shell of the ``run: |`` of the step ``step_name`` of a workflow or an action file, dedented."""
+def run_block(text, step_name, key="run"):
+    """The shell of the ``run: |`` of the step ``step_name`` of a workflow or an action file, dedented (``key="script"``: the
+    program of its ``script: |``)."""
     lines = text.splitlines()
     i = next(k for k, ln in enumerate(lines) if ln.strip() == f"- name: {step_name}")
     indent = len(lines[i]) - len(lines[i].lstrip())
@@ -624,7 +676,7 @@ def run_block(text, step_name):
         ln = lines[k]
         if ln.strip().startswith("- name:") and len(ln) - len(ln.lstrip()) == indent:
             break
-        if ln.strip() == "run: |":
+        if ln.strip() == f"{key}: |":
             base = len(ln) - len(ln.lstrip()) + 2
             out = []
             for m in lines[k + 1:]:
@@ -647,6 +699,27 @@ class JobLimits(unittest.TestCase):
             self.assertTrue(limits, name)
             self.assertIsNotNone(job_limit, name)
             self.assertGreaterEqual(job_limit, sum(limits) + 15, f"{name}: the job stops at {job_limit} minutes, its steps may take {sum(limits)}")
+
+
+# The alert step as actions/github-script runs it: its program is the body of an async function that is given github, context, core and
+# require. The GitHub of the test lists the issues it is told are open and keeps what the program asks to create, change or comment.
+ALERT_HARNESS = r"""
+const fs = require('fs');
+const [program, issues] = [process.argv[1], process.argv[2]];
+const open = JSON.parse(fs.readFileSync(issues, 'utf8'));
+const calls = [];
+const keep = (name) => async (args) => { calls.push({ ...args, call: name }); return { data: {} }; };
+const github = { paginate: async () => open, rest: { issues: { createLabel: async () => ({}), listForRepo: () => {}, create: keep('create'),
+  update: keep('update'), createComment: keep('comment') } } };
+const context = { repo: { owner: 'o', repo: 'r' }, serverUrl: 'https://example.invalid', runId: 1 };
+const warnings = [];
+const core = { warning: (m) => warnings.push(m) };
+const AsyncFunction = (async () => {}).constructor;
+new AsyncFunction('github', 'context', 'core', 'require', fs.readFileSync(program, 'utf8'))(github, context, core, require)
+  .then(() => process.stdout.write(JSON.stringify({ calls, warnings })));
+"""
+DISCARDED = "Data update discarded by the data checks"
+NOT_PUSHED = "Data update not pushed"
 
 
 class PortStepInTheJob(unittest.TestCase):
@@ -774,7 +847,8 @@ class PortStepInTheJob(unittest.TestCase):
         self.env["STATUS_JOURNAL"] = os.path.join(box, "journal")
         for ln in (["git", "reset", "-q", "--hard", self.base], ["git", "clean", "-fdq"], ["git", "push", "-q", "-f", "origin", f"{self.base}:main"]):
             subprocess.run(ln, cwd=self.repo, check=True, capture_output=True)
-        for f in ("out.txt", "journal", "data-validation.log"):
+        for f in ("out.txt", "journal", "data-validation.log", "data-validation.log.validate", "data-validation.log.guard",
+                  "data-validation-refused.log"):
             if os.path.exists(os.path.join(box, f)):
                 os.remove(os.path.join(box, f))
         # when the simulated job begins: after every record the committed status file holds (the weekly job writes them, and the checks run after it),
@@ -784,6 +858,33 @@ class PortStepInTheJob(unittest.TestCase):
     def sh(self, script, **env):
         r = subprocess.run(["bash", "-c", script], cwd=self.repo, env={**self.env, **env}, capture_output=True, text=True)
         return r
+
+    def block(self, step_name, **env):
+        """The shell of a step of the finish action, run as GitHub runs a composite step with ``shell: bash``: it stops at the first
+        command that fails, in a pipe too."""
+        return subprocess.run(["bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", run_block(self.action, step_name)],
+                              cwd=self.repo, env={**self.env, **env}, capture_output=True, text=True)
+
+    def temp_file(self, name):
+        with open(os.path.join(self.env["RUNNER_TEMP"], name), encoding="utf-8") as fh:
+            return fh.read()
+
+    def alert(self, open_issues=(), sources=None, **env):
+        """Run the program of the alert step under node; ``sources`` replaces the status file. Returns what it asked of GitHub."""
+        if sources is not None:
+            with open(os.path.join(self.repo, "data", "_status", "updates.json"), "w", encoding="utf-8") as fh:
+                json.dump({"sources": sources}, fh)
+        program, issues = (os.path.join(self.env["RUNNER_TEMP"], n) for n in ("alert.js", "issues.json"))
+        with open(program, "w", encoding="utf-8") as fh:
+            fh.write(run_block(self.action, "Alert on repeated failures", key="script"))
+        with open(issues, "w", encoding="utf-8") as fh:
+            json.dump([{"number": n, "title": title, "body": body} for n, (title, body) in enumerate(open_issues, 1)], fh)
+        r = subprocess.run(["node", "-e", ALERT_HARNESS, program, issues], cwd=self.repo,
+                           env={**self.env, "NOT_COMMITTED": "false", "PUSH_RESULT": "pushed", **env}, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        done = json.loads(r.stdout)
+        self.assertEqual(done["warnings"], [], "the step ran to its end")
+        return done["calls"]
 
     def py(self, code):
         r = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, 'pipeline/common'); import status\n" + code], cwd=self.repo,
@@ -817,18 +918,18 @@ class PortStepInTheJob(unittest.TestCase):
         sources = re.search(r'^\s+sources: "([^"]+)"', self.wf, re.M).group(1)
         paths = paths or re.search(r'^\s+paths: "([^"]+)"', self.wf, re.M).group(1)
         res = {}
-        self.sh(run_block(self.action, "Record a failure for an update step that did not finish"), STEPS=steps_arg, SINCE=self.since)
-        v = self.sh(run_block(self.action, "Validate data"))
+        self.block("Record a failure for an update step that did not finish", STEPS=steps_arg, SINCE=self.since)
+        v = self.block("Validate data")
         res["validate"] = v.returncode
         res["validation"] = v.stdout + v.stderr
         out = os.path.join(self.env["RUNNER_TEMP"], "out.txt")
         if v.returncode != 0:
-            d = self.sh(run_block(self.action, "Discard invalid data"), PATHS=paths, SOURCES=sources)
+            d = self.block("Discard invalid data", PATHS=paths, SOURCES=sources)
             res["discard"] = d.stdout + d.stderr
             res["clean"] = "clean=true" in open(out).read() if os.path.exists(out) else None
         if v.returncode == 0 or res.get("clean"):
-            c = self.sh(run_block(self.action, "Commit and push"), MESSAGE="data: update PortWatch", DEFAULT_BRANCH="main", PATHS=paths,
-                        SOURCES=sources, GITHUB_ACTION_PATH=os.path.join(self.repo, ".github", "actions", "finish-data-update"))
+            c = self.block("Commit and push", MESSAGE="data: update PortWatch", DEFAULT_BRANCH="main", PATHS=paths,
+                           SOURCES=sources, GITHUB_ACTION_PATH=os.path.join(self.repo, ".github", "actions", "finish-data-update"))
             res["push"] = c.stdout + c.stderr
         return res
 
@@ -844,7 +945,7 @@ class PortStepInTheJob(unittest.TestCase):
         """The record of ``source`` in the status file the simulation starts from, which is the committed one: whatever the weekly job left there
         (a source that never ran, one that succeeded, one that failed once or twice) is the state a test must hold on, so the tests count from it."""
         e = self.status().get(source) or {}
-        return {"failures": e.get("consecutive_failures") or 0, "last_success": e.get("last_success")}
+        return {"failures": e.get("consecutive_failures") or 0, "discards": e.get("discards") or 0, "last_success": e.get("last_success")}
 
     def a_port_file(self):
         d = os.path.join(self.repo, "data", "freight", "port-traffic")
@@ -915,6 +1016,7 @@ class PortStepInTheJob(unittest.TestCase):
         is put back to the last commit and a failure is recorded for each source of the job."""
         sources = ("portwatch", self.PORTS, "build-alerts", "build-market-now", "build-changes")
         before = {source: self.before(source)["failures"] for source in sources}      # the committed record: the discard puts it back, then adds the failure
+        dropped = {source: self.before(source)["discards"] for source in sources}
         path, text = self.chokepoint_update()
         port = self.a_port_file()
         with open(port, encoding="utf-8") as fh:
@@ -932,6 +1034,7 @@ class PortStepInTheJob(unittest.TestCase):
         st = json.loads(self.remote_file("data/_status/updates.json"))["sources"]
         for source in sources:
             self.assertEqual(st[source]["consecutive_failures"], before[source] + 1, source)
+            self.assertEqual(st[source]["discards"], dropped[source] + 1, source)
             self.assertTrue(st[source]["last_error"].startswith("update discarded: data validation failed"), source)
 
     def test_a_port_file_that_lost_weeks_is_refused_by_the_guard_in_the_same_way(self):
@@ -955,6 +1058,160 @@ class PortStepInTheJob(unittest.TestCase):
         # the same files, a hand reading accepted on purpose: the override lets the guard through (the validators have nothing to say)
         guard = self.sh("node web/scripts/guard-data.mjs data/freight/port-traffic", DATA_GUARD="off")
         self.assertEqual(guard.returncode, 0, guard.stdout + guard.stderr)
+
+    # ------------------------------------------------------------------------------------------ what a refusal leaves to read
+    JOB_SOURCES = ("portwatch", PORTS, "build-alerts", "build-market-now", "build-changes")
+
+    def rewrite_a_week(self):
+        """One value of the first week of a port file changed: only the guard refuses it, in words that hold none of those the
+        discard searches for. Returns the path of the file under data/."""
+        port = self.a_port_file()
+        with open(port, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        doc["calls"]["tanker"][0] += 1
+        with open(port, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, separators=(",", ":"))
+        return os.path.relpath(port, os.path.join(self.repo, "data")).replace(os.sep, "/")
+
+    def the_rewritten_week(self, res, rel):
+        lines = [ln for ln in res["validation"].splitlines() if "was rewritten" in ln]
+        self.assertEqual(len(lines), 1, res["validation"])
+        self.assertTrue(lines[0].startswith(f"{rel}: week 1 (calls tanker) is older than the "), lines[0])
+        self.assertIsNone(re.search("error|missing|invalid|unknown|lost|moved|shrank|revised|removed|frequency|outside", lines[0], re.I))
+        return lines[0]
+
+    def test_a_refusal_that_holds_none_of_the_searched_words_is_discarded_and_recorded_with_its_finding(self):
+        dropped = {source: self.before(source)["discards"] for source in self.JOB_SOURCES}
+        self.chokepoint_update()
+        rel = self.rewrite_a_week()
+        res = self.finish({"fetch": "success", "ports": "success", "alerts": "success", "changes": "success"})
+        self.assertNotEqual(res["validate"], 0)
+        finding = self.the_rewritten_week(res, rel)
+        self.assertTrue(res["clean"], res["discard"])
+        st = json.loads(self.remote_file("data/_status/updates.json"))["sources"]
+        for source in self.JOB_SOURCES:
+            self.assertEqual(st[source]["last_error"], "update discarded: data validation failed: " + finding, source)
+            self.assertEqual(st[source]["discards"], dropped[source] + 1, source)
+
+    def test_the_finding_of_the_guard_reaches_the_refused_file_and_the_issue_past_twenty_warnings(self):
+        with open(os.path.join(self.repo, "web", "scripts", "validate-data.mjs"), "w", encoding="utf-8") as fh:
+            fh.write("for (let i = 1; i <= 20; i++) console.warn(`warning ${i}: a point outside its country`);\n")
+        self.chokepoint_update()
+        rel = self.rewrite_a_week()
+        res = self.finish({"fetch": "success", "ports": "success", "alerts": "success", "changes": "success"})
+        self.assertNotEqual(res["validate"], 0)
+        finding = self.the_rewritten_week(res, rel)
+        refused = self.temp_file("data-validation-refused.log")
+        self.assertIn(finding, refused.splitlines())
+        self.assertNotIn("warning ", refused, "nothing of the check that passed")
+        self.assertIn("warning 20: ", res["validation"], "the run log prints the whole output of both checks")
+        self.assertEqual(self.status()["portwatch"]["last_error"], "update discarded: data validation failed: " + finding)
+        made = [c for c in self.alert() if c["call"] == "create" and c["title"] == DISCARDED]
+        self.assertEqual(len(made), 1)
+        self.assertIn(finding, made[0]["body"].splitlines())
+        self.assertNotIn("warning ", made[0]["body"])
+
+    def test_the_refused_file_holds_the_last_eight_lines_of_each_check_that_failed_and_the_issue_cuts_each_line(self):
+        for name, prefix in (("validate-data.mjs", "v"), ("guard-data.mjs", "g")):
+            with open(os.path.join(self.repo, "web", "scripts", name), "w", encoding="utf-8") as fh:
+                fh.write("for (let i = 1; i <= 12; i++) console.error(`" + prefix + "${i} ` + 'x'.repeat(300));\nprocess.exit(1);\n")
+        v = self.block("Validate data")
+        self.assertNotEqual(v.returncode, 0)
+        want = [f"{p}{i} " + "x" * 300 for p in "vg" for i in range(5, 13)]
+        self.assertEqual(self.temp_file("data-validation-refused.log").splitlines(), want, "both checks ran, the last 8 lines of each")
+        sources = {"build-freight": self.record(1, 1, 1, "update discarded: data validation failed: x")}
+        (made,) = self.alert(sources=sources)
+        self.assertEqual(made["body"].split("```")[1].strip().splitlines(), [ln[:200] for ln in want])
+
+    def stub_check(self, name, program):
+        with open(os.path.join(self.repo, "web", "scripts", name), "w", encoding="utf-8") as fh:
+            fh.write(program)
+
+    def discard(self):
+        paths = re.search(r'^\s+paths: "([^"]+)"', self.wf, re.M).group(1)
+        return self.block("Discard invalid data", PATHS=paths, SOURCES=" ".join(self.JOB_SOURCES))
+
+    def test_checks_that_fail_and_print_nothing_end_neither_step_and_the_record_points_to_the_run_log(self):
+        for name in ("validate-data.mjs", "guard-data.mjs"):
+            self.stub_check(name, "process.exit(1);\n")
+        v = self.block("Validate data")
+        self.assertNotEqual(v.returncode, 0)
+        self.assertEqual(self.temp_file("data-validation-refused.log"), "")
+        d = self.discard()
+        self.assertEqual(d.returncode, 0, d.stdout + d.stderr)
+        for source in self.JOB_SOURCES:
+            self.assertEqual(self.status()[source]["last_error"], "update discarded: data validation failed: see the run log", source)
+
+    def test_a_validator_that_fails_and_prints_nothing_does_not_keep_the_finding_of_the_guard_out(self):
+        finding, summary = "a.json: week 1 is not the week it was", "data guard: 1 change(s) refused against the last commit; the previous data is kept"
+        self.stub_check("validate-data.mjs", "process.exit(1);\n")
+        self.stub_check("guard-data.mjs", f"console.error({finding!r});\nconsole.error({chr(10) + summary!r});\nprocess.exit(1);\n")
+        v = self.block("Validate data")
+        self.assertNotEqual(v.returncode, 0)
+        self.assertEqual(self.temp_file("data-validation-refused.log").splitlines(), [finding, summary])
+        d = self.discard()
+        self.assertEqual(d.returncode, 0, d.stdout + d.stderr)
+        self.assertEqual(self.status()["portwatch"]["last_error"], "update discarded: data validation failed: " + finding)
+
+    @staticmethod
+    def record(failures, discards, alert_after, error):
+        entry = {"consecutive_failures": failures, "alert_after": alert_after, "last_error": error, "last_success": "2026-12-08T18:00:00Z",
+                 "last_attempt": "2026-12-22T09:00:00Z", "data_to": None}
+        return {**entry, "discards": discards} if discards else entry
+
+    def test_after_checks_that_passed_an_open_discard_issue_keeps_the_output_it_has(self):
+        v = self.block("Validate data")
+        self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
+        self.assertEqual(self.temp_file("data-validation-refused.log"), "")
+        sources = {"build-freight": self.record(1, 1, 1, "update discarded: data validation failed: x")}
+        self.assertEqual(self.alert([(DISCARDED, "the output of the run that refused")], sources), [])
+
+    def test_a_run_that_refused_and_committed_nothing_does_not_close_the_discard_issue(self):
+        sources = {"build-freight": self.record(0, 0, 1, None)}
+        self.assertEqual(self.alert([(DISCARDED, "b")], sources, NOT_COMMITTED="true"), [])
+        calls = self.alert([(DISCARDED, "b")], sources)
+        self.assertEqual([(c["call"], c.get("state")) for c in calls], [("comment", None), ("update", "closed")])
+
+    def test_a_source_dropped_with_its_job_is_listed_whatever_its_own_count(self):
+        """A build step alerts at its first failure: its only failure is the dropped run, which the issue of the whole update names."""
+        for error, title in (("update discarded: data validation failed: x", DISCARDED), ("update not pushed: a refused push", NOT_PUSHED)):
+            calls = self.alert(sources={"build-freight": self.record(1, 1, 1, error)})
+            self.assertEqual([(c["call"], c["title"]) for c in calls], [("create", title)], error)
+            self.assertIn("`build-freight`: " + error, calls[0]["body"])
+
+    def test_the_issue_of_a_source_counts_its_own_failures_and_not_the_runs_dropped_as_a_whole(self):
+        title = "Data update failing: eia-intl"
+        error = "HTTP 403 for a file"
+        self.assertEqual(self.alert(sources={"eia-intl": self.record(2, 1, 2, error)}), [], "one failure of its own of two")
+        (made,) = self.alert(sources={"eia-intl": self.record(3, 1, 2, error)})
+        self.assertEqual((made["call"], made["title"]), ("create", title))
+        self.assertIn("has failed **2 runs** since its last success.", made["body"])
+        self.assertEqual([ln for ln in made["body"].splitlines() if "dropped as a whole" in ln],
+                         ["- Updates dropped as a whole since its last success (refused by the data checks or not pushed), not counted above: 1"])
+        (made,) = self.alert(sources={"eia-intl": self.record(2, 0, 2, error)})
+        self.assertIn("has failed **2 runs** since its last success.", made["body"])
+        self.assertNotIn("dropped as a whole", made["body"])
+
+    def test_an_update_that_cannot_be_pushed_is_recorded_as_a_run_dropped_for_each_source(self):
+        before = {source: self.before(source) for source in self.JOB_SOURCES}
+        d = os.path.join(self.repo, "data", "freight", "portwatch")
+        rel = "data/freight/portwatch/" + sorted(f for f in os.listdir(d) if f.endswith(".json"))[0]
+        with open(os.path.join(self.repo, rel), "w", encoding="utf-8") as fh:        # a newer commit on the file the job rewrites
+            fh.write('{"a newer commit": true}')
+        for ln in (["git", "add", rel], ["git", "commit", "-q", "-m", "newer"], ["git", "push", "-q", "origin", "HEAD:main"],
+                   ["git", "reset", "-q", "--hard", self.base]):
+            subprocess.run(ln, cwd=self.repo, check=True, capture_output=True)
+        self.chokepoint_update()
+        self.env["PUSH_RETRY_PAUSE"] = "0"
+        res = self.finish({"fetch": "success", "ports": "success", "alerts": "success", "changes": "success"})
+        self.assertEqual(res["validate"], 0, res["validation"])
+        self.assertIn("result=recorded", self.temp_file("out.txt").splitlines(), res["push"])
+        self.assertEqual(self.remote_file(rel), '{"a newer commit": true}', "nothing was forced")
+        st = json.loads(self.remote_file("data/_status/updates.json"))["sources"]
+        for source in self.JOB_SOURCES:
+            e = st[source]
+            self.assertEqual((e["consecutive_failures"], e["discards"]), (before[source]["failures"] + 1, before[source]["discards"] + 1), source)
+            self.assertEqual(e["last_error"], f"update not pushed: conflict with a newer commit in {rel}", source)
 
 
 class MonthlyCustomsStepInTheJob(unittest.TestCase):
@@ -1273,6 +1530,8 @@ class MonthlyCustomsAreRegistered(unittest.TestCase):
         self.assertNotIn("build-customs-monthly", status.WEEKLY_BUILD_STEPS)
         self.assertEqual(status.ALERT_AFTER_SOURCE["customs-comext"], 2)
         self.assertEqual(status.ALERT_AFTER_SOURCE["build-customs-monthly"], 1)
+        self.assertIn('"Data update failing: customs-comext" opens after two failed runs in a row (a run whose update was dropped as a whole '
+                      "is not counted).", " ".join(_text("docs", "UPDATING.md").split()))
 
     def test_python_and_typescript_name_the_same_source_with_the_same_kind_and_the_same_lags(self):
         ts = _text("web", "src", "lib", "status.ts")
@@ -1304,6 +1563,8 @@ class MonthlyCensusIsRegistered(unittest.TestCase):
         self.assertIn("customs-census", status.MONTHLY_SOURCES)
         self.assertEqual(status.ALERT_AFTER_SOURCE["customs-census"], 2)
         self.assertEqual(S.TRACKED["customs-census"], ("month-lag3", S.MONTHLY))
+        self.assertIn("alerts after two failed runs (one whose update was dropped as a whole is not counted)",
+                      " ".join(_text("docs", "UPDATING.md").split()))
 
     def test_the_mirror_in_the_about_window_and_the_calendar(self):
         ts = _text("web", "src", "lib", "status.ts")

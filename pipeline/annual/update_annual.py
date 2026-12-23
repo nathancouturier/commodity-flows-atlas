@@ -18,7 +18,8 @@ Sources (each independent; one failure never stops the others; all recorded in d
              and downloaded (2.4 GB, resumable) ONLY when newer than the version recorded in the status file;
              it is then reduced with trade/extract_baci.py into pipeline/cache/baci_flows.csv.gz, and with
              trade/extract_hs4.py into the HS4 tables of the country profiles (pipeline/cache/hs4_*).
-  faostat-wna  pipeline/commodities/fetch_external.py (FAOSTAT cocoa and EU member-state crops, WNA uranium), at most every 80 days.
+  faostat-wna  pipeline/commodities/fetch_external.py (FAOSTAT cocoa and EU member-state crops, WNA uranium), at most every 80 days,
+               and at the next run while its record carries a failure (a run that did not finish, an update that was dropped).
 Each download is validated (type, size, format, row count not collapsing, the columns, commodities and series the
 builders read: common/inputs.py) before it replaces the previous file; otherwise the previous good file is kept and the
 failure is recorded. Each source has its own time limit (SOURCE_MIN), so that one hung download cannot use the time of
@@ -413,7 +414,8 @@ def src_external(opts):
         return {"changed": False, "note": "script absent", "skip": True}
     prev = status.get("faostat-wna")
     last = prev.get("last_success")
-    if last and (datetime.now(timezone.utc) - datetime.strptime(last, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)).days < 80:
+    # read less than 80 days ago: left alone, unless its record carries a failure (a run that did not finish, a dropped update), which only a reading clears
+    if last and not pending("faostat-wna") and (datetime.now(timezone.utc) - datetime.strptime(last, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)).days < 80:
         return {"changed": False, "note": "checked recently", "skip": True}
     files = [os.path.join(CACHE, "wna_uranium.json"), os.path.join(CACHE, "faostat_cocoa_production.csv"), os.path.join(CACHE, "faostat_eu_crops.csv"),
              os.path.join(CACHE, "faostat_fertilizer_production.csv")]
