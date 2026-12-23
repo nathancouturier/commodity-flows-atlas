@@ -297,11 +297,11 @@ class WorldOfConsumption(unittest.TestCase):
 
         iso = staticmethod(lambda c: c)
 
-    def table(self, published, lines, other):
+    def table(self, published, lines, other, wnote=None):
         """The copper table built on a world line `published` (or None), countries AAA and BBB adding up to `lines` and an 'Other countries'
-        line `other`, in kt."""
+        line `other`, in kt; `wnote` is what the file notes on its world line."""
         us = B.Usgs.__new__(B.Usgs)  # no file: `table` gives the made lines, `ranked` is the builder's own
-        us.table = lambda com, det, year=None, factor=1.0: {"rows": [("AAA", lines * 0.75), ("BBB", lines * 0.25)], "world": published, "wnote": None,
+        us.table = lambda com, det, year=None, factor=1.0: {"rows": [("AAA", lines * 0.75), ("BBB", lines * 0.25)], "world": published, "wnote": wnote,
                                                              "missing": [], "other": other, "estimated": False, "est_isos": set(), "other_est": False}
         docs = {"copper": {"labels": {}}}
         with mock.patch.object(B, "cname", side_effect=lambda c: c), mock.patch.object(B, "warn"):
@@ -320,25 +320,53 @@ class WorldOfConsumption(unittest.TestCase):
         t = self.table(1100.0, 900.0, 100.0)
         self.assertEqual((t["world"], t["worldSum"], t["worldPublished"]), (1000, True, 1100))
         self.assertIn("World: the sum of USGS's country lines and its 'Other countries' line for the same product in 2024 "
-                      "(1,000 kt; USGS's rounded world total is 1,100 kt)", t["n"])
+                      "(1,000 kt; USGS prints a world total of 1,100 kt, which is 10.0% more than its lines add to, and its table gives no reason): ", t["n"])
+        self.assertNotIn("rounded world total", t["n"])
         self.assertNotIn("as USGS gives it", t["n"])
 
     def test_a_sum_that_rounds_to_the_published_total_is_still_a_sum_and_stores_no_second_figure(self):
         t = self.table(1420.0, 1300.0, 118.5)  # 1,418.5 kt, 0.11% below the total; 1,420 to three digits
         self.assertEqual((t["world"], t["worldSum"]), (1420, True))
         self.assertNotIn("worldPublished", t)
-        self.assertIn("the sum of USGS's country lines and its 'Other countries' line for the same product in 2024 (1,420 kt; USGS's rounded world total is 1,420 kt)", t["n"])
+        # the two figures print the same: the published total is not given as a second figure
+        self.assertIn("the sum of USGS's country lines and its 'Other countries' line for the same product in 2024 (1,420 kt, which is also USGS's world total): ", t["n"])
+        self.assertEqual(t["n"].count("1,420 kt"), 1)
 
     def test_the_sum_of_the_lines_when_they_are_above_the_total_by_more(self):
         t = self.table(1000.0, 900.0, 110.0)
         self.assertEqual((t["world"], t["worldSum"], t["worldPublished"]), (1010, True, 1000))
         self.assertIn("the sum of USGS's country lines", t["n"])
+        self.assertIn("(1,010 kt; USGS prints a world total of 1,000 kt, which is 1.0% less than its lines add to, and its table gives no reason)", t["n"])
+
+    def test_a_note_the_file_gives_on_its_world_line_is_said_and_the_table_is_not_said_to_give_no_reason(self):
+        t = self.table(1100.0, 900.0, 100.0, wnote="Made note on the world line.")
+        self.assertIn("(1,000 kt; USGS prints a world total of 1,100 kt, which is 10.0% more than its lines add to; "
+                      "the note on that line: Made note on the world line): ", t["n"])
+        self.assertNotIn("gives no reason", t["n"])
 
     def test_the_sum_of_the_lines_when_usgs_gives_no_total(self):
         t = self.table(None, 900.0, 0.0)
         self.assertEqual((t["world"], t["worldSum"]), (900, True))
         self.assertNotIn("worldPublished", t)
         self.assertIn("World: the sum of USGS's country lines for the same product in 2024 (900 kt)", t["n"])
+
+    def test_the_served_steel_and_alumina_notes_give_two_figures_only_where_two_show(self):
+        notes = {}
+        for cid in ("steel", "bauxite"):
+            with open(os.path.join(COMMOD, cid + ".json"), encoding="utf-8") as f:
+                notes[cid] = json.load(f)["consumption"]
+            self.assertTrue(notes[cid].get("worldSum"), cid)
+            self.assertNotIn("USGS's rounded world total is", notes[cid]["n"], cid)
+        steel, alumina = notes["steel"], notes["bauxite"]
+        # the gap is that of USGS's lines, not of the table's three-digit world: the series by country keeps the sum of the lines and the published total
+        with open(os.path.join(COMMOD, "history", "steel.json"), encoding="utf-8") as f:
+            h = json.load(f)["t"]["production"]
+        i = h["years"].index(int(B.BACI_YEAR))
+        lines, published = h["world"][i], h["pub"][i]
+        self.assertGreater(published, lines)
+        self.assertIn(f"({M._n(steel['world'])} Mt; USGS prints a world total of {B._nf(published)} Mt, which is {published / lines - 1:.1%} more than its lines add to, "
+                      "and its table gives no reason)", steel["n"])
+        self.assertIn(f"({M._n(alumina['world'])} Mt, which is also USGS's world total)", alumina["n"])
 
     def test_every_served_table_says_whose_world_it_holds(self):
         """No table is named as a sum: a new USGS edition may change which one is."""

@@ -377,8 +377,10 @@ class Notes(unittest.TestCase):
         self.assertIn("fuel oil as dirty", grouping)
         self.assertIn("LPG and other products are in neither group", grouping)
         self.assertIn("not a figure of any source", grouping)
-        # the table has no column for naphtha, so its "Clean" column leaves it out, and the note says why (EIA's file has no series for it)
-        self.assertIn('The column "Clean" of the table "Products by country" leaves naphtha out because EIA has no series for it', grouping)
+        # the table has no column for naphtha, and the note says why (EIA's file has no series for it); what the clean share leaves out is the grouping's
+        # doing, said above, so the missing series is not given as the reason for it
+        self.assertIn('EIA has no series for naphtha, so the table "Products by country" has no column for it.', grouping)
+        self.assertNotRegex(grouping, r"leaves naphtha out because")
         self.assertNotIn("inside other", grouping)
         for n in (world, prod, one_code, grouping):
             self.assertNotRegex(n, r"\b(see|click|choose|select)\b", "no sentence tells the visitor what to do")

@@ -1184,6 +1184,28 @@ class PortStepInTheJob(unittest.TestCase):
         calls = self.alert([(DISCARDED, "b")], sources)
         self.assertEqual([(c["call"], c.get("state")) for c in calls], [("comment", None), ("update", "closed")])
 
+    def test_another_jobs_good_run_does_not_close_the_discard_issue_while_a_refused_source_has_not_succeeded(self):
+        """A refused prices run leaves its sources at one failure of three, and the issue is opened for build-changes, which alerts at its first. The next
+        good run of another job records build-changes as passed: nothing is left to list, and the refused sources are still not updated."""
+        refused = "update discarded: data validation failed: x"
+        sources = {"eia-spot": self.record(1, 1, 3, refused), "fao-prices": self.record(1, 1, 3, refused), "build-changes": self.record(0, 0, 1, None)}
+        self.assertEqual(self.alert([(DISCARDED, "b")], sources), [], "no comment and no closing")
+        # once each of them has succeeded, the same run closes it
+        sources = {source: self.record(0, 0, 3, None) for source in sources}
+        calls = self.alert([(DISCARDED, "b")], sources)
+        self.assertEqual([(c["call"], c.get("state")) for c in calls], [("comment", None), ("update", "closed")])
+
+    def test_a_refused_source_that_then_failed_for_another_reason_keeps_the_discard_issue_open(self):
+        """A later failure of its own replaces the text of the last error, and the data of the refused run are still missing: the count of dropped runs
+        since the last success says so."""
+        sources = {"eia-spot": self.record(2, 1, 3, "HTTP 503 for a file"), "build-changes": self.record(0, 0, 1, None)}
+        self.assertEqual(self.alert([(DISCARDED, "b")], sources), [])
+
+    def test_a_refusal_recorded_without_a_count_of_dropped_runs_keeps_the_discard_issue_open_too(self):
+        """A record written before dropped runs were counted says it by the text of its last error alone."""
+        sources = {"faostat-wna": self.record(1, 0, 2, "update discarded: data validation failed: x"), "build-changes": self.record(0, 0, 1, None)}
+        self.assertEqual(self.alert([(DISCARDED, "b")], sources), [])
+
     def test_a_source_dropped_with_its_job_is_listed_whatever_its_own_count(self):
         """A build step alerts at its first failure: its only failure is the dropped run, which the issue of the whole update names."""
         for error, title in (("update discarded: data validation failed: x", DISCARDED), ("update not pushed: a refused push", NOT_PUSHED)):

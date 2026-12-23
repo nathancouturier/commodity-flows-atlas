@@ -110,3 +110,43 @@ test('on every commodity page that has a Concentration block, no two rows carry 
     dataCheck(twice.length === 0, `commodities/${d.id}.json: two rows of the Concentration block read ${twice.join(' and ')}`);
   }
 });
+
+/** The keys of a block's rows of an extra table that ranks producers, beside the row of the page's own production table. */
+const producerRows = (d) => (d.concentration.production ? (d.extra ?? []).filter((e) => d.concentration[e.key] && /^Top producers\b/.test(e.title)) : []);
+
+test('on Potash the two production rows of the Concentration block are told apart by their basis', () => {
+  const potash = pages.find((d) => d.id === 'potash');
+  const twins = producerRows(potash);
+  assert.deepEqual(twins.map((e) => e.key), ['k2o-production']);
+  const main = shortKey(potash, 'production');
+  const other = shortKey(potash, 'k2o-production');
+  assert.equal(main, `Production, ${potash.production.basis}`);
+  assert.equal(other, `Production, ${potash.extra.find((e) => e.key === 'k2o-production').table.basis} (USGS)`);
+  assert.notEqual(main, other);
+});
+
+test('no block holds a row "Production" and a row of producers that says nothing of its basis', () => {
+  let n = 0;
+  for (const d of pages) {
+    const twins = producerRows(d);
+    if (!twins.length) continue;
+    n++;
+    for (const key of ['production', ...twins.map((e) => e.key)]) {
+      const label = shortKey(d, key);
+      dataCheck(/^Production, \S/.test(label), `commodities/${d.id}.json: the row ${key} of the Concentration block reads "${label}", with no basis`);
+    }
+  }
+  dataCheck(n > 0, 'no page holds the production twins that the rule is for');
+});
+
+test('the rule reads what the tables hold: a made page, and pages where one of the two rows is absent keep their labels', () => {
+  const extra = [{ key: 'made-production', title: 'Top producers — Mt of metal content, as published by USGS', table: { basis: 'metal content' } }];
+  const made = { production: { basis: 'gross weight' }, extra, concentration: { production: {}, 'made-production': {} } };
+  assert.equal(shortKey(made, 'production'), 'Production, gross weight');
+  assert.equal(shortKey(made, 'made-production'), 'Production, metal content (USGS)');
+  // a title that names no publisher gets none
+  assert.equal(shortKey({ ...made, extra: [{ ...extra[0], title: 'Top producers — Mt of metal content' }] }, 'made-production'), 'Production, metal content');
+  // no row of the page's own production, or no row of the other table: each keeps the label it had
+  assert.equal(shortKey({ ...made, concentration: { 'made-production': {} } }, 'made-production'), 'Top producers');
+  assert.equal(shortKey({ ...made, concentration: { production: {} } }, 'production'), 'Production');
+});

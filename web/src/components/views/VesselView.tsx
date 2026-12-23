@@ -171,7 +171,8 @@ export default function VesselView({ id }: { id: string }) {
   // the year of a figure, or "read 2026" where its page carries no date: a reading year is never printed as the year of the figure
   const rangeYear = figureYear({ y: z.y, read: z.read });
   const typicalYear = figureYear({ y: z.typicalY, read: z.typicalRead });
-  const rangeSub = `${u} · ${z.s === 'atlas' ? 'Atlas convention' : short(z.s ?? v.s)} · ${rangeYear}`;
+  // where one end of the band is the atlas's own, the line says which: the page named before it does not give that end
+  const rangeSub = `${u} · ${z.s === 'atlas' ? 'Atlas convention' : short(z.s ?? v.s)} · ${rangeYear}${z.own ? ` · ${z.own} end: Atlas convention` : ''}`;
   const typicalSub = `${z.typicalS === 'atlas' ? 'Atlas convention' : short(z.typicalS ?? v.s)} · ${typicalYear}`;
   return (
     <>
@@ -197,6 +198,8 @@ export default function VesselView({ id }: { id: string }) {
           <Section key={`${v.id}-band`} fold title="Size band">
             <p class="prose small">{z.n}</p>
             <PageLine s={z.s} url={z.url} y={z.y} read={z.read} />
+            {/* under a band the atlas set as a whole, the note still restates the article the typical size comes from: its credit and licence stay */}
+            {z.s === 'atlas' && z.typicalS === 'wikipedia' && <PageLine s={z.typicalS} url={z.typicalUrl} y={z.typicalY} read={z.typicalRead} />}
           </Section>
         )}
         {v.std && (

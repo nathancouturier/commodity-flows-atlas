@@ -701,12 +701,12 @@
      {
       "c": "QAT",
       "v": 77.1,
-      "n": "Qatar: Ras Laffan LNG (Qatargas / RasGas) is damaged in the atlas's own layer (2026-03), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"
+      "n": "Ras Laffan LNG (Qatargas / RasGas) is marked damaged on the atlas's map of LNG terminals (2026-03), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to that terminal"
      },
      {
       "c": "RUS",
       "v": 41.7,
-      "n": "Russia: Vysotsk LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets. Russia: Portovaya LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"
+      "n": "Vysotsk LNG and Portovaya LNG are marked suspended on the atlas's map of LNG terminals (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to those terminals"
      },
      {
       "c": "MYS",
@@ -791,7 +791,7 @@
       "v": 0.2
      }
     ],
-    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as operating, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 1 operating unit gives no capacity figure in the workbook and adds nothing, so a row whose country has such a unit is a floor and is marked ≥; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-04-09 and 2026-09-17): a unit it lists as operating may be damaged or idle; Qatar: Ras Laffan LNG (Qatargas / RasGas) is damaged in the atlas's own layer (2026-03), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets; Russia: Vysotsk LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets; Russia: Portovaya LNG is suspended in the atlas's own layer (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"
+    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as operating, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 1 operating unit gives no capacity figure in the workbook and adds nothing, so a row whose country has such a unit is a floor and is marked ≥; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-04-09 and 2026-09-17): a unit it lists as operating may be damaged or idle; Qatar: Ras Laffan LNG (Qatargas / RasGas) is marked damaged on the atlas's map of LNG terminals (2026-03), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to that terminal; Russia: Vysotsk LNG and Portovaya LNG are marked suspended on the atlas's map of LNG terminals (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to those terminals"
    }
   },
   {

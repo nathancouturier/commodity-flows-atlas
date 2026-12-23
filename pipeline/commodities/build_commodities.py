@@ -2054,7 +2054,7 @@ def main():
                          "distance. The table \"Products by country\" gives the split by product where a source gives it.")
             notes.append("The atlas groups motor gasoline, jet fuel and kerosene, and gas oil and diesel as clean products and fuel oil as dirty (\"Atlas grouping\"); "
                          "naphtha, LPG and other products are in neither group, and the clean share of the table counts none of them. "
-                         "The column \"Clean\" of the table \"Products by country\" leaves naphtha out because EIA has no series for it. "
+                         "EIA has no series for naphtha, so the table \"Products by country\" has no column for it. "
                          "The grouping is the atlas's own, not a figure of any source.")
             # Russia's exports as customs data show them, beside what the EIA says (its own unit and year: no conversion)
             ru = baci.df[(baci.df["group"] == g) & (baci.df["o"] == "RUS") & (baci.df["d"] == "ARE")].groupby("year")["t"].sum() / 1e6
@@ -4072,6 +4072,23 @@ def _cap(text):
     return text[0].upper() + text[1:]
 
 
+def _lng_layer_sentences(layer, kind, counted):
+    """[(ISO3, sentence)] for the LNG terminals of `kind` that the atlas's map records as damaged or suspended in a country of `counted`, in the map
+    layer's order: one sentence for the terminals of one country that share a status and its date. The sentence does not open with the country's name
+    (a country's own line prints it as it is, the note of a table puts the name before it)."""
+    together = {}
+    for f in layer:
+        p = f["properties"]
+        if p.get("type") == f"lng-{kind}" and p.get("status") in LAYER_NOT_RUNNING and p.get("c") in counted:
+            together.setdefault((p["c"], p["status"], p["statusAsOf"]), []).append(p["name"])
+    out = []
+    for (iso, status, as_of), names in together.items():
+        one = len(names) == 1
+        out.append((iso, f"{_and(names)} {'is' if one else 'are'} marked {status} on the atlas's map of LNG terminals ({as_of}), and the country's figure counts "
+                         f"the units that GEM lists as operating, which the atlas does not match to {'that terminal' if one else 'those terminals'}"))
+    return out
+
+
 def _lng_pre_fid_names(units, country=False):
     """The Pre-FID units by terminal (and country) when there are at most three, else how much they add up to."""
     if len(units) > 3:
@@ -4155,14 +4172,9 @@ def lng_capacity_tables(units=None, meta=None, layer=None):
     for what, kind, status in LNG_CAPACITY:
         t = GEM.country_table(units, kind, status, atlas)
         word = "operating" if status == "operating" else "under construction"
-        # the assets of the atlas's layer that contradict "operating", in layer order: clauses of the table's note and the note of their country's row
-        layer_clauses = []
-        if status == "operating":
-            counted = {r["c"] for r in t["rows"]}
-            for f in layer:
-                p = f["properties"]
-                if p.get("type") == f"lng-{kind}" and p.get("status") in LAYER_NOT_RUNNING and p.get("c") in counted:
-                    layer_clauses.append((p["c"], f"{cname(p['c'])}: {p['name']} is {p['status']} in the atlas's own layer ({p['statusAsOf']}), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to the layer's assets"))
+        # the assets of the atlas's layer that contradict "operating", in layer order: clauses of the table's note and the note of their country's row.
+        # The assets of one country that share a status and its date are named in one sentence
+        layer_clauses = _lng_layer_sentences(layer, kind, {r["c"] for r in t["rows"]}) if status == "operating" else []
         rows = []
         for r in t["rows"]:
             k = r.get("n", 0)
@@ -4185,7 +4197,7 @@ def lng_capacity_tables(units=None, meta=None, layer=None):
             clauses.append(f"GEM's statuses are its own and each unit was last researched on the date GEM gives (between {t['dated'][0]} and {t['dated'][1]})"
                            + (": a unit it lists as operating may be damaged or idle" if status == "operating" else ""))
         if status == "operating":
-            clauses += [c for _, c in layer_clauses]
+            clauses += [f"{cname(iso)}: {c}" for iso, c in layer_clauses]
         else:
             clauses += [_lng_construction_clause(t["fid"], t["pre_fid"]), "the start years are GEM's latest plans and are not part of this table"]
         for name, v in t["outside"]:

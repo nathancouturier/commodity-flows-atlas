@@ -853,6 +853,72 @@ class TypicalSize(unittest.TestCase):
                         self.assertTrue(part[k].startswith(hosts), (cid, k, part[k]))
 
 
+class TheAtlasOwnBounds(unittest.TestCase):
+    """The tile "Size range" credits the source of the band: where the note of the band says that the band, or one end of it, is the atlas's own, the
+    record says it too (`s` atlas for the whole band, `own` "lower" or "upper" for one end), so that no page is credited with a bound it does not
+    give. What the note says of the TYPICAL size being the atlas's says nothing of the band."""
+
+    @staticmethod
+    def said(note):
+        """What a note of a band says is the atlas's: "band" for the whole of it, else the set of its ends ("lower", "upper")."""
+        sentences = [x for x in re.split(r"(?:(?<=\.)|(?<=\.\)))\s+(?=[A-Z(])", note) if not x.startswith(("The typical size", "Typical size"))]
+        number = r"(\d{1,3}(?:,\d{3})+)"
+        # the figures of the sentences that speak for a page: a bound the atlas starts or ends the class at is the page's when the page gives it
+        page = {x for t in sentences if not t.startswith("The Atlas") for x in re.findall(number, t)}
+        ends = set()
+        for t in sentences:
+            if re.match(r"An Atlas convention:|The band(, .*?,)? is an Atlas convention", t):
+                return "band"
+            m = re.match(r"The (lower|upper) end, .*? is an Atlas convention", t)
+            if m:
+                ends.add(m.group(1))
+            elif "Atlas convention" in t:
+                raise AssertionError(f"a sentence on an Atlas convention that this test does not read: {t}")
+            if t.startswith("The Atlas"):
+                for verb, end in ((r"starts (?:the class|it) at", "lower"), (r"ends (?:the class|it) at", "upper")):
+                    ends.update(end for x in re.findall(f"{verb} {number}", t) if x not in page)
+        return ends
+
+    def test_a_note_that_says_a_bound_is_the_atlas_has_a_record_that_says_it(self):
+        found = {}
+        for cid, c in CLASSES.items():
+            z = c["size"]
+            said = self.said(z["n"])
+            self.assertIn(z.get("own"), (None, "lower", "upper"), cid)
+            if z["s"] == "atlas":
+                self.assertNotIn("own", z, cid)  # the whole band carries the label already
+                continue
+            self.assertNotEqual(said, "band", cid)
+            self.assertEqual({z["own"]} if "own" in z else set(), said, (cid, "the end the note says is the atlas's, and no other"))
+            if said:
+                found[cid] = z["own"]
+        self.assertEqual(found, {"capesize": "lower", "lng": "lower", "vlgc": "upper"})
+
+    def test_the_rule_reads_the_band_and_not_the_typical_size(self):
+        for cid in ("panamax", "supramax", "chemical-tanker", "mgc", "container"):
+            self.assertEqual(self.said(CLASSES[cid]["size"]["n"]), set(), cid)
+        self.assertEqual(self.said(CLASSES["newcastlemax"]["size"]["n"]), "band")
+        self.assertEqual(self.said("The Atlas starts the class at 85,000 dwt and ends it at 200,000 dwt, where its next band starts. Wikipedia gives 80,000 dwt."),
+                         {"lower", "upper"})
+        # either verb names the class or says "it"
+        self.assertEqual(self.said("Wikipedia gives 80,000 dwt. The Atlas starts it at 85,000 dwt."), {"lower"})
+        self.assertEqual(self.said("Wikipedia gives 80,000 dwt. The Atlas ends the class at 190,000 dwt."), {"upper"})
+
+    def test_the_four_classes_whose_band_is_the_atlas_in_whole_or_in_part(self):
+        nc = CLASSES["newcastlemax"]["size"]
+        self.assertEqual((nc["s"], nc.get("y"), "url" in nc, "read" in nc, "own" in nc), ("atlas", 2026, False, False, False))
+        # the typical size keeps its page
+        self.assertEqual((nc["typicalS"], nc["typicalUrl"]), ("wikipedia", "https://en.wikipedia.org/wiki/Bulk_carrier"))
+        self.assertRegex(nc["typicalRead"], MONTH)
+        for cid, source, end in (("capesize", "wikipedia", "lower"), ("lng", "wikipedia", "lower"), ("vlgc", "wilhelmsen-lpg-sizes", "upper")):
+            z = CLASSES[cid]["size"]
+            self.assertEqual((z["s"], z.get("own")), (source, end), cid)
+            self.assertTrue(z["url"].startswith("https://"), cid)
+        built = {c["id"]: c for c in load("data", "freight", "vessel-classes.json")}
+        for cid in ("newcastlemax", "capesize", "lng", "vlgc"):
+            self.assertEqual(built[cid]["size"], CLASSES[cid]["size"], cid)
+
+
 class RoutesOfAClass(unittest.TestCase):
     def test_a_route_the_class_also_serves_exists_and_the_vegetable_oil_route_is_not_handy(self):
         built = {r["id"]: r for r in load("data", "freight", "routes.json")}
