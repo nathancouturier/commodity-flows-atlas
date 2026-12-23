@@ -117,9 +117,30 @@ workflow reads the secret `EIA_API_KEY`, and the two sources stay as they are un
 The whole web suite was run on the last commit of code (`16a9a35`): 1,471 tests, 1,470 pass and 1 skipped, none fails;
 the size check gives 733 kB for the other scripts (budget 800).
 
-The whole unit suite, the rehearsal of GitHub's checks on a fresh clone and the checks of the published site come after
-this record was written: their results are written in the record of the publication, which is added to this section once
-they have ended.
+**Published on 23 December 2026 at 13:24 UTC** (commit `4289472`; GitHub's checks and deployment green in 34 minutes).
+Before the push the checks that GitHub runs on a commit were rehearsed on a fresh clone that holds that commit alone:
+the TypeScript check, 1,471 web tests (1,470 pass and 1 skipped), the validator of the data, 4,697 unit tests (185
+skipped), the build, the size budget and the validator of the static pages. None fails. In the work tree, which also
+holds the files downloaded from the publishers, the whole unit suite passes (4,697 tests, 73 skipped), and the 25 unit
+files and the 8 web files that hold the record to its rules pass (1,520 unit tests and 178 web tests) as the tree is and
+with the variables of a machine of GitHub. The first step of the monthly update job was rehearsed on a fresh clone of
+that commit with the downloads that job makes: every step ended without error and no data file changed outside the
+status files (`usda-psd` answered: unchanged; `usgs-mcs` answered: unchanged; `baci` answered: no newer version; the
+file of `faostat-wna` was refused by its reader, which kept the earlier files (see Known limits)). On a served copy of
+the build of that commit the four browser scripts of a release pass (126 checks), the scripts of the fourteenth, of the
+fifteenth, of the eighteenth and of the nineteenth release pass (52, 153, 96 and 292 checks), the script of this release
+passes (143 checks), and so does the script that sets nothing but the clock of the page (39 checks; the About window
+says release 20). On the public site the same scripts make the same checks and none fails: 126 for the four, 52, 153, 96
+and 292 for those of the fourteenth, of the fifteenth, of the eighteenth and of the nineteenth release, 143 for that of
+this release and 39 for the clock. One of the four was run twice there: in its first run, a few minutes after the
+deployment, one of the 163 requests of the script of the "Weekly port traffic" block for a port's traffic file was not
+answered with the file and one check of 29 failed; asked again by hand, the file came with the bytes of the commit, and
+the second run of the script, whose count is in the figures above, passed. In the rehearsal of the monthly job the
+reader of `faostat-wna` stopped on the World Nuclear Association's page of uranium mine production, which was rebuilt on
+8 December 2026 and holds no table any more: the uranium production figures of the site stay those read on 22 November
+2026 until the reader is corrected, and FAOSTAT's files, which that reader asks after the page, are not read again
+either. The list of released route and lane ids was renewed from that commit (the same 168 generated routes and 3,792
+main lanes of 71 groups).
 
 ## Nineteenth release (20 December 2026): what changed
 
