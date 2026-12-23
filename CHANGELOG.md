@@ -4,6 +4,62 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 20 (2026-12-23)
+
+### Added
+- Proved reserves of oil and gas: the weekly freshness check also watches the two lists that are read by hand, and opens
+  an issue once they were read more than 396 days ago.
+
+### Changed
+- Before a publication, the data validator refuses an emptied reserves, capacity or products table, and a world total
+  whose source is not registered.
+- The browser check of sources and years also opens the Natural gas, LNG, Uranium and Aluminium pages and Canada's
+  country page (201 pages in all), and measures the gap between the figures of the products table.
+- FAOSTAT and the pages of the World Nuclear Association are read again at the next monthly run while their record
+  carries a failure, rather than only once 80 days have passed.
+- The documents and the project record name the owner of the atlas, and a visitor, without a pronoun, and a test keeps
+  them so; the summary of the sanctions event of 6 April 2018 repeats a name where it used a pronoun.
+
+### Corrected
+- Texts of five vessel pages (the very large and mid-size gas carriers, the chemical and handy tankers, the
+  Newcastlemax), of the Simandou route and of its event, which followed the wording of a page, are restated in the
+  atlas's own words. No figure changed.
+- Vessel class pages: the line under “Size range” says which end of the band is the atlas's own (the Newcastlemax band
+  as a whole; the lower end for the Capesize and the LNG carrier; the upper end for the VLGC), where it credited a
+  publisher for it. The bands are unchanged.
+- LNG capacity: in the tables of the LNG page, a country total that leaves out units with no capacity figure is marked
+  “≥” (the count of these units stays in the row's note, in the CSV and on the country page); the notes of the two
+  construction tables name the countries that have no row and count the units by final investment decision status.
+- LNG capacity on country pages: the two liquefaction lines, and the two regasification lines, stand together, the
+  operating one first; the operating lines of Qatar and Russia name the plants that the atlas's map marks as damaged or
+  suspended, and the lines under construction name the units that GEM marks Pre-FID.
+- Refined products: the sentence under Products by country says that its six products are built from seven EIA series,
+  where it spoke of seven product series; Germany's jet fuel and kerosene figure says, in the mouse-over of the cell and
+  in the CSV file, that it is jet fuel alone; naphtha is in neither the clean nor the dirty group, and the page says
+  that EIA has no series for it.
+- Apparent consumption of alumina, copper, aluminium and steel: the world total is no longer rounded to two digits
+  (alumina 142 Mt, not 140; steel 1,820 Mt, not 1,800) and says whether it is USGS's world total or the atlas's sum of
+  USGS's lines; the World row of the CSV file carries the same figure under USGS's name, no longer rounded to two digits
+  or marked as an Atlas estimate; the notes under steel and alumina now call the figure the sum of USGS's lines, where
+  they gave it as USGS's world production, and the note under steel gives USGS's own 1,880 Mt.
+- Concentration blocks of Metallurgical coal, Potash and Refined products: rows that carried the name of another row are
+  told apart, and Potash's two production rows name their basis.
+- A key-figure tile whose note is opened takes the whole row and is scrolled into view, where it became a tall, narrow
+  column.
+- About > Sources gives the year of the data of five more sources of gas figures.
+- The IMF's four monthly price series say the day they were fetched and, once late, that they have not been fetched
+  again since that day; the register of sources no longer says that a person saved the answers.
+- “Tianjin” on routes that carry no LNG opens the port of Tianjin, not an LNG terminal; the port of Lagos lists the
+  routes that name Apapa, and the port of Samarinda those that name Samarinda, Kalimantan; on the LNG route from Western
+  Australia, “Jurong” opens the Jurong Island LNG terminal.
+- Update jobs: when the data checks refuse an update, the log of the run and the issue give what the failed checks
+  printed.
+- Update jobs: an update dropped as a whole, refused by the data checks or not pushed, no longer counts towards “Data
+  update failing”, “Check failing” or staleness for the sources of that run.
+- Update jobs: a partial reading of the customs data, European or of the United States, stays one failure and records
+  the latest month that the site holds; the European one also says how many codes were read; About > New data dates a
+  customs source whose entry carries a failure by its last attempt.
+
 ## Release 19 (2026-12-20)
 
 ### Added
