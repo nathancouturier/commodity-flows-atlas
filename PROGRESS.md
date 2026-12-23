@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-23, after the twentieth release, corrections of texts, LNG capacity, world totals, vessel size ranges and the update jobs_
+_Last updated: 2026-12-23, after the twenty-first release, the EIA's daily spot prices read through its programmatic interface_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -20,7 +20,83 @@ reviewer and corrected before it is released. This file is updated at each relea
 | 5 | Hand-curated layers | infrastructure, events (23 November); Baltic benchmark routes, vessel classes, ports and terminals, companies (fifth release, 24 November). Left: a page per index, refineries, pipelines, fields and processing plants still a sample, a page per company |
 | 6 | Additions | search, lists by kind, CSV downloads, copy link and citation (fourth release); two long freight indicators and the freight series under its own name (fifth release). 12 commodity pages and 29 customs groups with sea lanes from data on disk (sixth release). A release number with release notes, a way to report an error, a coverage table of the commodity pages, a voyage calculator on the route pages and port facts from the World Port Index (eighth release, 25 November). Weekly traffic per port from IMF PortWatch, loaded little by little and slowly as the owner decided on 25 November, shown on the port pages and read each week by the PortWatch job (ninth release, 25 November). A page on the state of the freight market, as far as free and republishable data go (tenth release, 26 November). Static pages that a search engine can read for every commodity and route and for 13 of the 30 passages, 18 of the 20 vessel classes, 43 of the 80 events and 223 of the 239 countries, a list of the routes, the events and the countries and a sitemap, built from the same data and the same figure rules as the application, closing with the citation that the FAO's, CEPII's and the EIA's terms ask for, and checked by a validator; an About window that opens on what the atlas is, a page title and description that say freight, and a Guide in its second tab (thirteenth release, 2 December 2026). A price explorer with a log scale, a unit written on each axis, the decimals each source publishes, units for 54 series (pounds, bushels, grams, barrels, tonnes, megawatt hours, US cents per pound) and a currency for 54 monthly series in dollars (euro, yuan, yen, rupee, Australian dollar, real, at the European Central Bank's monthly average rates), a 12-month average, a seasonal pattern and a volatility figure; ten new series (the IMF's monthly uranium, cobalt, palladium and molybdenum, four more daily EIA product prices, the USGS's annual index of steel mill products and the EIA's annual export unit value of metallurgical coal), the words that say whether a value is a price, a unit value or an index, and the place where a price is quoted for 11 series; the Guide describes the explorer (fourteenth release, 3 December 2026). The latest months of trade as the reporting countries declare them, month by month beside the yearly flows of 2024, on the lane pages (a block under the tiles) and on the commodity pages (a folded table of the largest partners): the importing member states of the European Union and the Union as a bloc (Eurostat Comext, 41 groups), the United States as exporter and as importer (the US Census Bureau, 35 groups; domestic exports only) and India as importer of five energy groups (UN Comtrade, read by hand); a figure is the sum of the months that have a record, with the count of its months, and says whether it was declared or estimated (the United States' crude oil and LNG are Atlas estimates, a share of India's weights is estimated by UN Comtrade); the figures are never added to the yearly flows and none is offered as a download; where the United States' exports leave out goods of foreign origin that reach 1 % of the Bureau's exports of a group (crude oil, direct reduced iron, monoammonium phosphate and potash), a sentence under the figures says so and gives the two totals; the yearly job of the 15th has a step that reads the two scheduled sources, judges its own files with the data guard and puts its files back when its build fails (fifteenth release, 4 December 2026). Proved reserves of crude oil and natural gas by country, with a "Reserves" colouring of the map (42 and 101 countries, one column of a Wikipedia list each); four tables of LNG capacity by country, in operation and under construction (Global Energy Monitor, October 2026 release); the demand for refined products by product for the 25 largest consumers and the world in 2025 (EIA), with the share of clean products against fuel oil (eighteenth release, 8 December 2026). Pages for 83 more of the ports that the lanes name, official notices on the Panama Canal and Suez Canal pages, the EIA's quarterly flows through eight passages, the share of the United States' exports by customs district, coal by type, pair, port and rank, the study groups' world totals of copper, lead and zinc, output against capacity for aluminium, and the pace of the weekly export inspections of wheat, corn, soybeans and sorghum (nineteenth release, 20 December 2026). Left: freight rates in USD per tonne (for none of the sources it has read has the atlas established that the rates may be republished), forecasts, the other commodities the audit names (cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils, critical minerals), a scheduled reading of the IMF's monthly series (waiting for the owner), a monthly steel index (the one request to the BLS, made without a key, was refused: the BLS answered that the daily threshold of requests had been reached), prices for crude oil, LNG, coal and refined products from the references that were read and could not be shown, a longer annual history, the monthly reading of China (UN Comtrade has no month of China after December 2024), Brazil (the licence of the ministry's statistics forbids derivatives and says nothing on a sum or a conversion), Japan, Korea, Canada, Australia and Argentina (nothing was found that can be read without an account), the monthly series of the United States' liquefied petroleum gas, a mark on the lanes that broke in 2025 and 2026 |
 | 7 | The map and the screens it is read on | names on the map (countries, seas, ports and assets), the whole trading world on a phone's first view, a "Reset view" button, a scale bar, particles on both sides of the Pacific, the system's reduced-motion setting followed by the camera, a notice on the boundaries the map draws, a layout for tablets, a dash pattern per vessel class on the freight routes and other cues that do not rest on colour (eleventh release, 1 December). What a screen reader and the keyboard get (a text for every chart that draws a series, a table for every annual chart, a description of the map, a status line, the keyboard focus after a choice, a statement when a part of the atlas cannot be loaded) and what is loaded at the start (at the default start, one overview file of lanes instead of ten, asked for as soon as the page's script runs); six small defects of the map and the interface (an icon wins the click, the search above the drawers, passage markers on a tablet, reduced motion in the Route finder) (thirteenth release, 2 December 2026). Left: the disputed areas are not drawn in any way of their own, a globe or a view centred on the Pacific, a test with a screen reader, a visible Table button, what the owner decides on the questions the releases raise |
-| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026). The site has one light style, and two test files hold its rules by reading the style sheets and the small files of the shell: every colour that is set as text reaches 4.5:1 on the grounds it is set on, no style sheet but the token file holds a colour, nothing glows and nothing blurs what is behind a panel, and the page, the manifest, the icons and the page for a missing address carry the colours of the tokens; the web suite has 1,313 tests (seventeenth release, 4 December 2026). The budget of the scripts of the site is 800 kB since the eighteenth release (they measured 702 kB then), and the web suite had 1,339 tests (eighteenth release, 8 December 2026). The weekly prices job reads the US grain export inspections in a step of its own, which can fail without failing the job, and the job's limit is 65 minutes; the before-and-after guard judges the histories inside the rows of the country profiles once over the folder; a monthly series that the weekly job reads is called late from the 25th of the second month after its latest month, not the 15th; the scripts measure 729 kB and the web suite had 1,438 tests (nineteenth release, 20 December 2026). The validator of the data refuses emptied tables and world totals whose source is not registered; the browser check of sources and years opens 201 pages and measures the gap between figures; the weekly freshness check also watches the two reserves lists read by hand; a run whose update is dropped as a whole no longer counts against its sources, and a refused update prints what the failed checks said; the scripts measure 733 kB and the web suite has 1,471 tests (twentieth release, 23 December 2026) |
+| all | Update jobs, validator, tests before publication, documentation | fifth release: no silent failure, a staleness check, one writer at a time, a before-and-after guard, the checks run before every publication, 1,077 unit tests; 1,403 unit tests and 50 web tests at the sixth release, 1,562 and 75 at the seventh, 1,899 and 138 at the eighth, 2,018 and 165 at the ninth, 2,121 and 207 at the tenth, 2,252 and 410 at the eleventh, 2,446 and 504 at the twelfth, 2,488 and 933 at the thirteenth, 2,874 and 1,134 at the fourteenth, 3,756 and 1,283 at the fifteenth (3,757 unit tests with a test added after it), 3,780 and 1,287 at the sixteenth, which all pass without the raw downloads, as on GitHub. The checks ran on GitHub for the first time when the fifth release was pushed (all green, about three minutes, then build and deployment). The two weekly update jobs ran on GitHub in their new form for the first time on 25 November 2026 and ended green; they were started by hand, because GitHub had not started the scheduled run an hour after its time (see the ninth release). GitHub then started both scheduled runs by itself, about seven and six hours after their times, in the night of 25 to 26 November; both ended green (see the tenth release). Every figure of the lane, route, vessel-class and passage pages shows its source and its year, guarded by a scan of the views and a check of the rendered pages (twelfth release, 2 December). The static pages are checked by a validator that fails a pull request and warns in a scheduled update, the script budget of the site is 700 kB, and the Guide has a hand run before a release (thirteenth release, 2 December 2026). The weekly prices job reads the ECB's reference rates when a new month is due, last and in the same step as the other prices, so that a fault in them costs one source and no price, and twelve EIA files instead of eight (fourteenth release, 3 December 2026). The monthly customs step of the yearly job judges its own files with the validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails or the guard refuses them, also when it is stopped by a signal; the checks of every commit give the Python unit suite 45 minutes and their job 60; the freshness table and the weekly check call the two customs sources late from 00:00 UTC of the 17th of the fourth month after their latest month for Eurostat and of the third for the Census Bureau; the rule that keeps repository paths and code names out of the published texts does not read the raw error of a failed run in the status file, which the site never prints; the tests of the monthly layer start from a state they build themselves and assert nothing that holds only in the committed one; the whole suites were run on the tree to be published, with and without the raw downloads (fifteenth release, 4 December 2026). The two customs sources are called late from 00:00 UTC of the 18th, a day later, GitHub having started scheduled jobs up to 24 hours 53 minutes after their set times; every sort that pandas runs for the builders is stable, and the rankings built from the customs data break their ties by stated keys, so that no ranking of the builders depends on the processor or on the hash seed of the machine that builds it (four whole rebuilds under three settings of numpy gave the same bytes), which a test holds by reading every sort and every directory listing and by running the rankings under those three settings; the digest of changes does not list a source that it reads for the first time, and keeps the print of a source that a reading does not find (sixteenth release, 4 December 2026). The site has one light style, and two test files hold its rules by reading the style sheets and the small files of the shell: every colour that is set as text reaches 4.5:1 on the grounds it is set on, no style sheet but the token file holds a colour, nothing glows and nothing blurs what is behind a panel, and the page, the manifest, the icons and the page for a missing address carry the colours of the tokens; the web suite has 1,313 tests (seventeenth release, 4 December 2026). The budget of the scripts of the site is 800 kB since the eighteenth release (they measured 702 kB then), and the web suite had 1,339 tests (eighteenth release, 8 December 2026). The weekly prices job reads the US grain export inspections in a step of its own, which can fail without failing the job, and the job's limit is 65 minutes; the before-and-after guard judges the histories inside the rows of the country profiles once over the folder; a monthly series that the weekly job reads is called late from the 25th of the second month after its latest month, not the 15th; the scripts measure 729 kB and the web suite had 1,438 tests (nineteenth release, 20 December 2026). The validator of the data refuses emptied tables and world totals whose source is not registered; the browser check of sources and years opens 201 pages and measures the gap between figures; the weekly freshness check also watches the two reserves lists read by hand; a run whose update is dropped as a whole no longer counts against its sources, and a refused update prints what the failed checks said; the scripts measure 733 kB and the web suite had 1,471 tests (twentieth release, 23 December 2026). The weekly prices job reads the EIA's daily spot series through the EIA's programmatic interface, with a key that one step receives, and no scheduled job asks the EIA's web site; a deployment in progress is no longer cancelled, and each deployment builds the commit that its checks ran on; the scripts measure 733 kB and the web suite has 1,471 tests (twenty-first release, 23 December 2026) |
+
+## Twenty-first release (23 December 2026): what changed
+
+A release of the update jobs: it changes how they read one publisher, the U.S. Energy Information Administration (EIA),
+whose web site has refused them since 22 December 2026 (HTTP 403). The daily spot prices are now asked of the EIA's
+programmatic interface, and no scheduled job asks the EIA's web site. The release also changes the publication: a
+deployment in progress is no longer cancelled, and each deployment builds the commit that its checks ran on.
+
+What it does not do: it adds no commodity, no layer, no page and no source, no workflow, no job and no `cron` line, and
+the files of the scheduled workflows gain no step; the checks job that runs before each publication, also after a data
+update, gains one, which notes the commit that is checked. Of the requests that the scripts of the jobs make, it removes
+those to the EIA's web site (the twelve spreadsheet files of each weekly run, the file of the international series each
+month and the two pages that the release watcher asked) and adds those to one host, `api.eia.gov`: two a run of the
+weekly prices job, and one more for each after a server fault or no answer. One step of that job receives a secret. It
+reads no international series through the interface: that reader is the next piece of work on the EIA.
+
+No page of the site changes but the licence text of one source in About > Sources, and no figure of the site changes
+with this release. Not known when it was written, and shown only by the first run of the weekly prices job on GitHub:
+that the secret is there and that the interface accepts it, that the interface answers GitHub's machines when curl calls
+it, and that curl is on them.
+
+- **The weekly reader of the daily spot prices.** `pipeline/prices/fetch_prices.py` reads the twelve series through
+  `pipeline/common/eia_api.py`, on the routes `petroleum/pri/spt` and `natural-gas/pri/fut`: two requests a run, 6
+  seconds apart, twice a week. The history on the site is kept: it comes from the EIA's spreadsheet files, last
+  downloaded on 17 December 2026; at each run the interface's values replace those of the last 35 days of each series.
+  Before a series is written, the rows are checked (the unit, one description, no day twice, a latest day not older than
+  the one held, at least half of the served days of the window found again and at least half of those with the served
+  value). A series that fails keeps its files, the source records “<n> of 12 series refused (<reason>): <codes>”, and
+  the run stays green; after a key error or a refusal by the host nothing more is asked in that run.
+- **The key.** The interface asks for a key registered with the EIA. It is the repository secret `EIA_API_KEY`, which
+  only the step “Fetch prices and rebuild data/prices” of `update-prices.yml` receives; the reader hands it to curl on
+  its standard input, as a header, never in an address, a command line, a file or a log. Should a text repeat the key
+  (an answer of the interface could), one filter takes it out before the text is shortened: the client passes through it
+  what it prints of a request and the text of the errors of its own classes, and the reader passes through it the reason
+  that it records and prints for a refused series (a reason can quote fields of a row) and the description of a series,
+  which the builder writes into `data/prices`. A run by hand needs the variable; without it, as on a fresh clone, the
+  daily prices keep the committed files and `eia-spot` is recorded as failed.
+- **The program that asks.** On 22 December 2026 the edge of the interface refused the client name that the update jobs
+  send and accepted curl, so the reader calls curl, which names itself. It is the one exception to the rule that the
+  update scripts download through `pipeline/common/fetch.py`, written in the docstring of that file and in
+  `docs/UPDATING.md`; a refusal of curl is recorded and nothing works around it.
+- **The release watcher and the monthly job.** The watcher no longer asks the two pages of the EIA's web site on its
+  list (oil transit chokepoints, energy security data) and reports them as not asked. The monthly job asks nothing of
+  the EIA: each month it records `eia-intl` as failed, with the reason that the file is not read, and the pages keep the
+  last file read.
+- **The registry.** The entry of the daily spot prices says how they are now read, and where the key is kept; its
+  licence text quotes four passages of the EIA's API Terms of Service Agreement, which the owner read in a browser on 22
+  December 2026. The entry of the international series says that its file is no longer read. The reservation on the
+  prices stays: the EIA gives Refinitiv as their source and no page read says whether they may be redistributed, so they
+  keep their credit and have no download.
+- **The quotations.** The passages of the agreement that the registry and the update guide quote are kept in
+  `pipeline/tests/fixtures/eia_api_terms_quotations.json`, and tests hold the texts that quote them to it.
+- **The documents.** `docs/UPDATING.md` has a new section, “The EIA interface and its key” (what is asked and why with
+  such care, the secret, the failure texts and what to do, a run that sends nothing); the methodology says how the daily
+  series are now made and what such a reading does not pick up; the README says which program reads the interface and
+  under which agreement, and `NOTICE.md` what the agreement asks of the atlas.
+- **The publication.** `deploy.yml` no longer cancels a deployment in progress (`cancel-in-progress: false` for its
+  group `pages`): a push that arrives while a data update is being published, or a data update that ends while a push is
+  being published, waits for the deployment in progress. The deployment of a data update names the branch, not a commit:
+  with that change alone, its build would have taken a commit pushed while its checks ran, before that run had checked
+  it. So `ci.yml` notes the commit that it checked out (a new step and an output `commit`) and the build job of
+  `deploy.yml` checks out that commit, not the tip that the branch has reached since. `docs/UPDATING.md`, “One writer at
+  a time”, says what waits, what is published and what a build or deployment job that is run again alone publishes. The
+  issue “Site not republished: a check failed” now says to start “Deploy site” by hand, not to re-run the failed jobs,
+  and promises a new try only of a data update that pushes new data; the notice of a repository where Pages is not
+  enabled sends to the same start by hand. Only a run on GitHub shows that the noted commit reaches the build: the first
+  is this release's own publication (see the known limits).
+
+### Checks
+
+The whole web suite was run on the last commit of code (`9cd62f1`): 1,471 tests, 1,470 pass and 1 skipped, none fails;
+the size check gives 733 kB for the other scripts (budget 800).
+
+The whole unit suite, the rehearsal of GitHub's checks on a fresh clone and the checks of the published site come after
+this record was written: their results are written in the record of the publication, which is added to this section once
+they have ended.
 
 ## Twentieth release (23 December 2026): what changed
 
@@ -5115,7 +5191,8 @@ company listed on several pages counts once on each).
     and displays EIA data; curl names itself truthfully and no other name is ever tried; the load is two requests a run, spaced,
     with no retry of a refusal; without it no scheduled job can read the EIA and the daily prices would stay frozen. With it go
     these limits: a refusal of curl is recorded and nothing works around it; the exception to the rule of the downloader is
-    written in the open when the reader is published; it is withdrawn at the first objection of the EIA.
+    written in the open, in the docstring of `pipeline/common/fetch.py` and in `docs/UPDATING.md` ("A site that refuses
+    the downloader"); it is withdrawn at the first objection of the EIA.
 
 ## Choices made without the owner, to confirm
 
@@ -5832,7 +5909,7 @@ These were needed to finish the work; each is reversible.
      reformulated RBOB gasoline and CARB diesel) carry the same credit and the same reservation, a choice made without
      the owner, listed in PROGRESS.md") and the methodology's paragraph on the daily series ("carry the same credit
      and the same reservation: a choice made without the owner, listed in PROGRESS.md"). Of the twelve spot files,
-     three give "Source: U.S. Energy Information Administration" in their Contents sheet and nine leave the cell
+     three gave "Source: U.S. Energy Information Administration" in their Contents sheet and nine left the cell
      empty; the registry counts them, and that changes nothing about the reservation. A "no" removes four entries of
      the EIA table of `build_prices.py` and their files (their rows on the board, in the picker and in the digest go
      with them) and the two lines in the registry, the notice and the methodology that name the four.
@@ -6006,8 +6083,9 @@ These were needed to finish the work; each is reversible.
      asks again at the next run (a file cannot be known to hold the month without being downloaded), the file's
      Last-Modified header is recorded, a fault counts only for the source `ecb-fx`, and the data file is made to match
      the cache at every run. A source of the prices job alerts at its third failed run, about seven days after the
-     first. The error of the EIA step names how many and which files were refused, and the status file keeps 300
-     characters of an error for every source. A "no" to the scheduled reading removes the ECB block of
+     first. The error of the EIA step names how many series were refused, the first reason and as many of the file
+     codes as fit, and the status file keeps 300 characters of an error for every source. A "no" to the scheduled
+     reading removes the ECB block of
      `fetch_prices.py` and its paragraph of `docs/UPDATING.md`; the rates are then read by hand (`fx.py --from-zip`)
      and a currency ends at the last month read.
    - **Escape and the focus in the price explorer.** The order is a Controls menu, the series picker, the Units
@@ -6690,6 +6768,28 @@ These were needed to finish the work; each is reversible.
    - **The documents and this record name the owner without a pronoun.** The owner's pronouns were never stated, so the
      texts say “the owner” and a test keeps them so; the owner may ask for another wording.
 
+26. Twenty-first release, each reversible:
+   - **The served history of the daily spot prices is kept.** The days published up to 15 December 2026 are kept; at
+     each run only the last 35 days of each series are read again from the interface, whose values then replace the
+     served ones of those days (at the first runs these reach back before 15 December 2026), and the fuller history
+     that the interface carries is not adopted. A “no” reads the whole history from the interface in a later release,
+     which adds days already past and can change published values.
+   - **The measures of the reader are the atlas's own.** 6 seconds between two requests, a window of 35 days, 120
+     seconds for an answer and 150 for the curl process, one new try 30 seconds after a server fault or no answer: no
+     page or answer read gives an EIA figure for them. A “no” changes a constant of `pipeline/common/eia_api.py` or of
+     `pipeline/prices/fetch_prices.py`, its test and the sentence of the update guide.
+   - **No scheduled job asks the EIA's web site.** The release watcher no longer asks its two pages there and the
+     monthly job no longer asks for the international file: a request that is known to be refused is not made. A “no”
+     takes the host out of `NOT_ASKED` in `pipeline/common/watch_releases.py` and gives `update_annual.py` its download
+     back, and each request is refused again for as long as the site refuses the jobs.
+   - **A deployment in progress is no longer cancelled, and a deployment builds the commit that its checks ran on.**
+     Until this release `deploy.yml` set `cancel-in-progress: true`: a deployment that started while another was in
+     progress cancelled it, whether a data update ended during the publication of a push or a push arrived during the
+     publication of a data update, and the run of the cancelled one showed as cancelled. Now the next one waits, and
+     the build takes the commit that the checks ran on, not a newer one. A “no” sets `cancel-in-progress: true` again
+     in `deploy.yml`, with its tests and the sentences of `docs/UPDATING.md` on what waits and on cancelled runs; the
+     build can go on taking the commit that the checks ran on either way.
+
 ## Known limits
 
 - Baltic Exchange index values are proprietary and are not shown.
@@ -6914,9 +7014,9 @@ These were needed to finish the work; each is reversible.
   of clean products against fuel oil is not the clean share of all demand (the world's is 91.2% against fuel oil and
   62.0% of all liquids), and it rests on no source. The table is demand, not trade: the lanes of the page carry one
   customs code, HS 2710, and do not split gasoline from diesel. The CSV file holds the product figures and the totals,
-  not the share. The table follows the EIA's file: the monthly job downloads it and builds the table again when one of
-  its sources changed, so that a monthly run can change the year and the figures of the table between two releases of
-  the atlas.
+  not the share. The table follows the EIA's file, which the monthly job no longer downloads (the EIA's site has
+  refused the update jobs since 22 December 2026): a monthly run that builds the commodity pages builds this table
+  again from the last file read, so that its year and its figures stay.
 - Cocoa and coffee have no product tables yet (beans, butter, powder, roasted), although the customs groups
   exist.
 - CEPII BACI is refreshed by hand once a year: the publisher can refuse automated downloads; a monthly check
@@ -7141,10 +7241,8 @@ These were needed to finish the work; each is reversible.
   estimated, read by hand from the EIA's bulk file and not watched for lateness; the EIA's quarterly series (to a
   later quarter) is not shown because the atlas has no quarterly frequency, and the premium hard coking coal series of
   the Resources and Energy Quarterly (monthly, ending in November 2023) is third-party content and is not shown.
-- **The four new EIA daily series have run once on GitHub's machines.** The weekly job downloads twelve files; the
-  four new ones were read by hand on 2 December 2026 and by the job at the first run after publication, on 3 December
-  2026 (each of the twelve to 1 December 2026); while one of the twelve has no recorded last day the source's
-  `data_to` stays unset. They carry the credit and the reservation of the first eight, and no CSV.
+- **The four EIA daily series added at the fourteenth release** carry the credit and the reservation of the first eight,
+  and no CSV; while one of the twelve series has no recorded latest day, the source's `data_to` stays unset.
 - **What has a unit or a currency.** 54 series have a unit alternative and 54 monthly series in dollars a currency. A
   currency is not offered for a daily or an annual series, a series in US cents, an index or a deviation; a unit
   alternative is offered for the 54 series that the table of units lists, daily and annual ones among them, and for no
@@ -7460,15 +7558,13 @@ These were needed to finish the work; each is reversible.
   products (`INTL.54-1-*-TBPD.A`, the production table of the Refined products page) and of liquefied petroleum gases
   (`INTL.67-1-*-TBPD.A`, the production table of the LPG page). Both tables are of 2014, the last year of the EIA's
   series, as their titles say ("Top producers — refined petroleum products, EIA 2014" and "Top producers — LPG, EIA
-  2014"), and what a refusal holds back is whatever the new file revises in the EIA's other figures. No monthly update
-  has met this file yet: the job of 16 December 2026 ran two days before its date and found the edition of 19 November
-  2026 unchanged. The reader of the monthly update refuses a file that lacks these families, and also one that holds
-  fewer than nine tenths of the records of the last file it accepted (105,082 records, 104,434 of them series; the new
-  file holds 82,579, of which 82,023 series), so the EIA's international figures of the site do not move until the EIA
-  restores most of what it removed, the two families among it, or the reader is changed. On 22 December 2026 the monthly
-  job was refused the file itself (HTTP 403). That was the second failure in a row of `eia-intl` (the first was the
-  discarded update of 16 December 2026), and the job opened an issue “Data update failing: eia-intl”, which stays open
-  while the source fails. Where a later run gets such a file, it refuses it and keeps the edition of 19 November 2026.
+  2014"), and what keeping the older file holds back is whatever the newer one revises in the EIA's other figures. The
+  atlas has not installed that file. The monthly job's checks for it are kept in `update_annual.py` and are not called
+  while no file is downloaded: they refuse a file that lacks these families, and also one that holds fewer than nine
+  tenths of the records of the last file accepted (105,082 records, 104,434 of them series; the file of 20 December
+  holds 82,579, of which 82,023 series). On 22 December 2026 the monthly job was refused the file itself (HTTP 403), the
+  second failure in a row of `eia-intl` (the first was the discarded update of 16 December 2026), and the job opened an
+  issue “Data update failing: eia-intl”.
 - **A source's own failure in a dropped run is not counted.** When the update of a run is dropped as a whole, the status
   file is put back, so a failure that a source had of its own in that run is not counted.
 - **What is kept of a refusal is the last 8 lines of each failed check.** Where a check has few faults to print, these
@@ -7478,8 +7574,13 @@ These were needed to finish the work; each is reversible.
   until their next success, the European customs data show September 2026 until the next run records the source, and
   `faostat-wna` keeps a count of one that a refused update made, so that one failure of its own would open its issue.
 - **The issue of a dropped update can stay open long.** It is closed only once no source is still recorded as dropped,
-  so it stays open as long as one source of that run has not succeeded again, also where that source then fails for a
-  reason of its own.
+  so, where the drop was recorded, it stays open as long as one source of that run has not succeeded again, also where
+  that source then fails for a reason of its own. `eia-intl` cannot succeed until a reader of the international series
+  exists: after a monthly run that was dropped as a whole and recorded, the issue of the dropped update, once open (the
+  sources dropped by a refusal of the data checks open it, those of a run that was not pushed do not), stays open until
+  a reader exists or it is closed by hand. Closed by hand after a recorded refusal of the monthly job opened it, before
+  that job has run again, it is opened again by the next run of another update job (`docs/UPDATING.md`, “When something
+  fails”).
 - **What the wording rule covers.** Tests hold every text of the vessel class file, and the summaries, limits,
   alternatives' notes and official notices of the passage pages, to runs of five words at most with the passages kept of
   their pages, the EIA's excepted, and the texts of the Simandou route and event to the same length with the sentences
@@ -7487,16 +7588,86 @@ These were needed to finish the work; each is reversible.
   and the reserves notes of the crude oil and natural gas pages only with their two saved articles, where
   `RESERVES_SAVED_PAGES` names the folder. The route definitions of the Baltic's routes are not compared with the Baltic
   Exchange's guide, of which no copy is kept.
-- **The EIA's site refuses the update jobs.** Since 22 December 2026 it answers HTTP 403 for the bulk file of the
-  international series and for the twelve files of daily spot prices: the daily spot prices end on 15 December 2026 and
-  the international series stay at the edition of 19 November 2026. Each page shows the date of its last figure, and the
-  Data freshness tab says so once its rules call a source late or failing. Nothing works around the refusal.
+- **The EIA's web site refuses the update jobs.** Since 22 December 2026 it answers them HTTP 403, and nothing works
+  around the refusal. No scheduled job asks it any more: the daily spot prices are asked of the EIA's programmatic
+  interface, and the international series stay at the file whose newest series date is 19 November 2026. Each page shows
+  the date of its last figure, and the Data freshness tab says so once its rules call a source late or failing.
 - **An opened key-figure tile on a short phone.** With the details sheet at its lowest, an opened tile is taller than
   the visible list, and its note button can be out of sight until the list is scrolled.
 - **The mouse-over of the tile “Size range”** names the source without saying which end of the band is the atlas's; the
   line under the figure says it.
 - **One test types the month a Baltic reference ship was read** (`pipeline/tests/test_vessel_classes.py`): the January
   reading that `docs/UPDATING.md` asks for would fail it until the month is changed there too.
+- **What only the first run on GitHub can show.** Not known when the reader of the EIA's interface was published: that
+  the secret `EIA_API_KEY` exists and that the interface accepts it, that the edge of the interface answers GitHub's
+  machines when they call curl (it was seen from a development machine only), and that curl is on them. A missing or
+  refused key is recorded as `API_KEY_MISSING` or `API_KEY_INVALID`, a refusal of the edge as “HTTP 403 for
+  api.eia.gov/... (Access Denied page)” and a missing program as “curl is not installed”; `docs/UPDATING.md`, “The EIA
+  interface and its key”, says what to do.
+- **What the reading of the daily spot prices does not pick up.** A correction by the EIA older than 35 days. A day that
+  the interface carries and the EIA's files did not, before that window, is not added: between their first and last days
+  the twelve series lack from 21 to 1,777 such days each, as the interface was read on 22 December 2026 (those of 2026
+  are 3 July and 7 September, for Henry Hub and WTI). And the interface has lacked a few days that the files carried (up
+  to nine a series, the latest 13 October 2025), so a later day can be missing in the same way.
+- **Two things the reader of the daily spot prices cannot do.** A correction by the EIA of more than half of the served
+  days of a series' window is refused at every run until a maintainer decides what the file must hold. A new EIA daily
+  series cannot be added by a line of the builder's table alone: no program of the repository reads the history of a
+  daily series from the interface.
+- **The EIA's international series are not read.** Until a reader through the interface exists, the pages keep the last
+  file read (newest series date 19 November 2026), the monthly job records `eia-intl` as failed each month, its issue
+  “Data update failing” stays open, its row of Data freshness says “Check failing”, and the publication calendar of
+  About > Data freshness still lists the source under the monthly job. Once its last successful check, of 8 December
+  2026, is more than 64 days old, the weekly freshness check also opens “Data stale: eia-intl”: that is expected.
+- **The release watcher no longer watches two pages of the EIA.** It does not ask the page on the oil transit
+  chokepoints or that of the energy security data: nobody is told when a new edition is out, nor when the site takes the
+  update jobs again. A maintainer opens them in a browser (`docs/UPDATING.md`), and an issue “New release available”
+  still open for one of them is closed by hand.
+- **Figures that the atlas computed stand beside the EIA's name** in six places with no words there to say that the
+  atlas computed them: in the price explorer, the “Change” tile and column, the volatility tile and the year-on-year
+  figure of a looked-up row; the figure “Change on one year” of a commodity page; the price lines of What changed; and
+  those of its feed. The methodology and the licence text say that such figures are the atlas's arithmetic; a later
+  release adds the words where the figures are shown.
+- **The privacy statement and security policy that the EIA's agreement names were not read** for the atlas.
+- **A rebuild from a fresh clone stops.** No program downloads the EIA's international file (`raw/eia/INTL.txt`) any
+  more, and `pipeline/commodities/build_commodities.py` reads it: where it is not there, `bash pipeline/bootstrap.sh`
+  stops at its step “commodity pages”, the steps after it are not run and the committed commodity pages stay as they
+  are. README.md and `docs/UPDATING.md` say so; the header of `pipeline/bootstrap.sh` still presents the script as a
+  rebuild from a fresh clone.
+- **The monthly job can lose the EIA's file from its kept downloads.** After a run that could restore nothing, the job
+  downloads its other sources but not this file, the downloads it then keeps hold no `raw/eia`, and in the runs that
+  follow the step that builds the commodity pages keeps failing, the committed pages staying. While an older copy of the
+  downloads (kept 90 days) still holds the file, delete the newer ones and start the monthly job by hand before the
+  older one expires (`docs/UPDATING.md`, “Rebuilding everything from a fresh clone”).
+- **The reader of the uranium production page stops.** The World Nuclear Association's page “World Uranium Mining
+  Production” was rebuilt on 8 December 2026 and holds no table any more: a script of another host draws its charts in a
+  browser. The reader takes the first table of the page, so the monthly job records `faostat-wna` as failed and keeps
+  the earlier files; FAOSTAT's files, which the same reader asks after that page, are not read again while it fails. On
+  the site the uranium production figures stay those read on 22 November 2026, with their source and year. At a second
+  failure in a row (its record already counts one, from the update dropped on 16 December 2026), which the monthly run
+  of January 2027 brings unless the reader is corrected before, the job opens “Data update failing” for the source and
+  its row of Data freshness says “Check failing”. This release changes nothing about it.
+- **A publication job that is run again alone publishes the commit that its run's checks ran on.** The build of “Deploy
+  site” takes the commit that the checks of the run ran on: a build or a deployment job run again with “Re-run failed
+  jobs” publishes that commit, also where `main` has moved on since, and the site can then show an older state than
+  `main`, or than what was online, until the next deployment that publishes. Start “Deploy site” by hand instead, which
+  checks and publishes the tip (`docs/UPDATING.md`, “One writer at a time”).
+- **GitHub keeps one waiting deployment.** While a deployment is in progress the next one waits; a third one takes the
+  place of the one that waits, which then shows as cancelled. Where the third comes from a later push, a later data
+  update or a start by hand, its commit already contains that of the replaced deployment: nothing is lost once it
+  publishes. A job that is run again alone is another matter: it publishes the commit of its own run, whatever has been
+  published since (the entry above).
+- **Not seen on GitHub when this was written: that the build receives the commit that the checks ran on.** Tests hold
+  the two workflow files to each other (the step that notes the commit, the two outputs, the `ref` of the build), but
+  only a run on GitHub shows that the noted commit reaches the build. The first one is this release's own publication, a
+  push: the record of the publication, which is added to this release's checks once they have ended, is to say which ref
+  its build was given. A data update calls the deployment from its own workflow, one level deeper: the first data update
+  that publishes after this release shows that road. Should the output come empty, the build takes the ref that the
+  workflow was given: for a push or a start by hand the commit of the event, which the checks ran on; for a data update
+  the tip of the branch, which may then hold a commit that the checks did not run on.
+- **A reader that is run by hand still asks the EIA's web site in its live mode.** Without `--from-file`,
+  `pipeline/freight/read_eia_security.py` asks the EIA's web site (its robots file first) through the shared downloader,
+  whose client that site has refused since 22 December 2026. Nothing schedules it; `docs/UPDATING.md` says to save the
+  page from a browser and to give it with `--from-file`.
 
 ## Open questions for the owner
 
@@ -7543,8 +7714,9 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
    scouts); nothing is asked unless the owner wants it.
 10. **Free accounts and keys**: a free UN Comtrade account is needed for a reading by hand (India's monthly series); the key is
     kept outside the repository and written in no file. The few yearly figures of the tin page were read from UN Comtrade's public
-    preview, which answers without a key, slowly. The US Census monthly files are free downloads, and the EIA bulk files cover
-    what the API would. The `FRED_API_KEY` secret is no longer read and can be deleted.
+    preview, which answers without a key, slowly. The US Census monthly files are free downloads. The EIA's programmatic
+    interface is read with the key that the owner registered, kept as the repository secret `EIA_API_KEY`. The
+    `FRED_API_KEY` secret is no longer read and can be deleted.
 11. **Files the owner could download by hand**: Global Energy Monitor's other inventories (CC BY 4.0, behind
     a form with an e-mail address, a form that sets no condition beyond the licence) to move the
     infrastructure layer from a sample to an inventory (its LNG workbook has been read since the eighteenth
@@ -8093,15 +8265,17 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
 
 ## Update jobs
 
-- Prices (World Bank, twelve EIA files, the three freight indicators, and, when a new month is due, the ECB's
-  reference rates, read last): Wednesdays at 21:43 UTC, after the EIA's weekly release, with a retry on
+- Prices (World Bank, twelve EIA daily series read through the EIA's programmatic interface, the three freight
+  indicators, and, when a new month is due, the ECB's reference rates, read last): Wednesdays at 21:43 UTC, after
+  the EIA's weekly release, with a retry on
   Thursdays at 09:43 UTC; then, in a step of its own, the weekly export grain inspections of the USDA's
   Federal Grain Inspection Service (the listing page, and a year's file only when its "last updated" text
   changed; a refusal keeps the caches and is a failure of that source only). The IMF's four series, the USGS's
   steel index, the EIA's metallurgical coal unit value and the table of units are read by hand: no job reads
-  them. PortWatch: Wednesdays at 19:17 UTC. Yearly sources
-  and the check of the CEPII BACI version: the 15th of each month at 22:17 UTC, followed by a step that reads Eurostat's
-  monthly customs statistics and the US Census Bureau's monthly export and import files and rebuilds the monthly lane files
+  them. PortWatch: Wednesdays at 19:17 UTC. Yearly sources (the file of the EIA's international series is no longer
+  asked for) and the check of the CEPII BACI version: the 15th of each month at 22:17 UTC, followed by a step that
+  reads Eurostat's monthly customs statistics and the US Census Bureau's monthly export and import files and rebuilds
+  the monthly lane files
   (it reads for at most 30 minutes inside a limit of 40, ends with success whatever happens, checks its lane files with the
   validator and the data guard, and puts its two caches, their meta files and the lane files back when its build fails, when
   the guard refuses the files or when it is stopped by a signal; the freshness table calls these two sources late only from the 18th, three days after the
@@ -8109,7 +8283,8 @@ copyright page and on SEC EDGAR were answered on 24 November 2026: see "Decision
   changed" digest and its Atom feed.
 - Data freshness check: Mondays at 13:37 UTC (a monthly series that the weekly job reads is late from the 25th of
   the second month after its latest month). It also opens an issue once the two reserves lists read by hand were
-  read more than 396 days ago. Watcher of the yearly pages read by hand: the 3rd of each month.
+  read more than 396 days ago. Watcher of the yearly pages read by hand: the 3rd of each month (the
+  two pages of the EIA's web site on its list are not asked).
 - The three update jobs share one queue and commit only the paths they write; the checks run before each
   publication; a data job always ends green.
 - Signals, all as GitHub issues, never an e-mail from a failed run of a data job: "Data update failing: <source>"
