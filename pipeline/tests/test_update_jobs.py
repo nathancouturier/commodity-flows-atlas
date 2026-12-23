@@ -1166,6 +1166,18 @@ class PortStepInTheJob(unittest.TestCase):
         sources = {"build-freight": self.record(1, 1, 1, "update discarded: data validation failed: x")}
         self.assertEqual(self.alert([(DISCARDED, "the output of the run that refused")], sources), [])
 
+    def test_a_refusal_with_a_discard_issue_already_open_updates_that_issue_with_the_finding_of_this_run(self):
+        finding = "a.json: week 1 was rewritten"
+        with open(os.path.join(self.env["RUNNER_TEMP"], "data-validation-refused.log"), "w", encoding="utf-8") as fh:
+            fh.write(finding + "\n")
+        sources = {"build-freight": self.record(1, 1, 1, "update discarded: data validation failed: x")}
+        calls = self.alert([(DISCARDED, "the output of an earlier run")], sources)
+        self.assertEqual([(c["call"], c.get("issue_number")) for c in calls], [("update", 1)], "the open issue is changed, no second one is made")
+        (call,) = calls
+        self.assertNotIn("state", call, "it stays open")
+        self.assertIn(finding, call["body"].splitlines())
+        self.assertNotIn("the output of an earlier run", call["body"])
+
     def test_a_run_that_refused_and_committed_nothing_does_not_close_the_discard_issue(self):
         sources = {"build-freight": self.record(0, 0, 1, None)}
         self.assertEqual(self.alert([(DISCARDED, "b")], sources, NOT_COMMITTED="true"), [])

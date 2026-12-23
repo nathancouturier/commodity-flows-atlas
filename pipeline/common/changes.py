@@ -223,7 +223,7 @@ def published(updates, registry, seen):
     left the status file, its entry holds no success, or the file could not be read and gives no source at all) is therefore kept:
     its change is told when the source comes back, and a reading that finds nothing forgets nothing.
 
-    The day of an item (``t``, "checked on" in the feed and in the About window) is that of the last success; of a customs source whose
+    The day of an item (``t``, "checked on" in the feed, "checked" in the About window) is that of the last success; of a customs source whose
     entry carries a failure it is that of the last attempt: a reading that got only a part records a failure and moves ``data_to``, and
     that run is the one that read the data. A run that was dropped leaves ``data_to`` as it was. A customs reading that was refused or
     stopped with nothing accepted still records the end of the cache that is in the tree: that moves only an entry that was behind its
