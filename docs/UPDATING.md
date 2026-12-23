@@ -12,7 +12,7 @@ one GitHub issue.
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
 | `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version, then the rebuilds that depend on them; then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
-| `watch-releases.yml` | the 3rd, 14:41 | compares the yearly pages read by hand with the release recorded; opens "New release available: <id>" |
+| `watch-releases.yml` | the 3rd, 14:41 | compares the yearly pages read by hand with the release recorded; opens "New release available: <id>" (the two EIA pages among them are not asked since 22 December 2026: they are looked at by hand, see "Pages read by hand") |
 | `ci.yml` | every pull request, by hand, and before each publication (called by `deploy.yml`); not on a push to a working branch | type check, node tests, data validators, Python unit suite, build and size budget |
 | `deploy.yml` | every push to `main`, and after a data update | the checks of `ci.yml`, then the build and the publication on GitHub Pages; opens "Site not republished: a check failed" when a data update could not be published |
 
@@ -23,6 +23,16 @@ Every workflow can also be started by hand: Actions tab, select the workflow, "R
 The three update workflows share one concurrency group, `data-update`: a run waits for the one in progress. GitHub
 keeps one waiting run per group; a newer one replaces it (the replaced run shows as cancelled, and the next scheduled
 run does its work).
+
+The publication has its own group, `pages` (`deploy.yml`): one deployment at a time, and a deployment in progress is never
+cancelled. A push to `main` that arrives while a data update is being published, or a data update that ends while a push is
+being published, waits for the deployment in progress; its own checks then run, and it publishes the commit that they ran
+on, which holds the other's. The build never takes a commit that the checks did not run on: `ci.yml` notes the commit that
+it checked out (its output `commit`) and the build job of `deploy.yml` checks out that commit, not the tip that `main` has
+reached since. So a build or a deployment job that is run again alone ("Re-run failed jobs") publishes the commit that the
+checks of that run noted, also where `main` has moved on since: start "Deploy site" by hand instead (Actions tab, "Run
+workflow"), which checks and publishes the tip. GitHub keeps one waiting deployment too: a third one takes its place, and
+the replaced one shows as cancelled.
 
 Each job commits only the paths it writes (`paths` in the workflow; a hand edit elsewhere in `data/` is never part of
 it). When its push is refused because another commit arrived first, `.github/actions/finish-data-update/push.sh`
@@ -67,7 +77,7 @@ and files on purpose, the site never copies it, and the test that no published t
 | the monthly files fail their own validation or the guard, or the builder fails | the previous files are put back, and so is the reading they were built from (the two caches); `customs-comext` and `customs-census` are recorded as sources that answered, with the mark `set_aside` in their state (a reading that had got only a part stays one failure, with the records and the latest month of the cache in the tree); a failure of `build-customs-monthly` | "Data update failing: build-customs-monthly" at once |
 | a build step fails (`build-freight`, `build-commodities`, `build-coverage`, ...) | a failure of the step; its previous outputs are restored (for `build-coverage`: the previous `data/coverage.json`; the other steps still run). `build-freight` also stops, with a message that names the passage and the year, when a passage that carries estimates and a PortWatch counter of its own has no full year for the year of the estimates (a revised PortWatch table with fewer than 365 days of that year): the previous files are kept, and a CEPII BACI refresh made in the same run is taken back (its previous caches put back, the steps after `build-freight` recorded as not run) and waits until PortWatch's table is whole. The step also stops, with a message that names the passage, the share and the quarter (`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), when the cache of the EIA's table (`pipeline/cache/eia_steo_security.json`) no longer holds a quarter that a row of `pipeline/freight/chokepoints.json` names: the previous files are kept, and the row is changed or removed by hand (see "Pages read by hand") | at the first failure (`build-market-now`: after 3 runs in a row, see "Freight market digest") |
 | a step times out, crashes (an import error after a failed `pip install`) or is cancelled | the finish action records a failure for each source the step had begun and not recorded (`status.py interrupted`); when it had begun none, for each source it always runs | as above |
-| the data checks refuse the result (`web/scripts/validate-data.mjs`, or `guard-data.mjs`: see "The before-and-after guard" below; the guard's coverage rule is one of them: a page that lost a block of `coverage_floor.json`, see "The coverage matrix") | the whole update is discarded, path by path; a failure of every source of the job, so that its builds run again, counted apart in `discards` (`status.py discard`): it does not count towards "Data update failing". The discard also puts the status file back, so a failure that a source had of its own in that run is not counted. If the checks still fail after the discard, nothing is committed, not even the failure | one "Data update discarded by the data checks" (at once when nothing could be committed). It keeps the output of the run that refused: the last lines of each check that failed, while the run log prints the whole output of both checks; a later run whose checks pass does not rewrite it, and a run whose checks still failed after the discard, which commits nothing, never closes it. It is closed once no source is still dropped (no count in `discards`, and no last error that starts "update discarded"), that is once each such source has succeeded again: the good run of another job does not close it, unless the drop was never recorded (a run that could commit or push nothing): such a drop does not hold it open, and the next good run of any job closes it when no other drop is recorded, so read the refused run's log |
+| the data checks refuse the result (`web/scripts/validate-data.mjs`, or `guard-data.mjs`: see "The before-and-after guard" below; the guard's coverage rule is one of them: a page that lost a block of `coverage_floor.json`, see "The coverage matrix") | the whole update is discarded, path by path; a failure of every source of the job, so that its builds run again, counted apart in `discards` (`status.py discard`): it does not count towards "Data update failing". The discard also puts the status file back, so a failure that a source had of its own in that run is not counted. If the checks still fail after the discard, nothing is committed, not even the failure | one "Data update discarded by the data checks" (at once when nothing could be committed). It keeps the output of the run that refused: the last lines of each check that failed, while the run log prints the whole output of both checks; a later run whose checks pass does not rewrite it, and a run whose checks still failed after the discard, which commits nothing, never closes it. It is closed once no source is still dropped (no count in `discards`, and no last error that starts "update discarded"), that is once each such source has succeeded again: the good run of another job does not close it, unless the drop was never recorded (a run that could commit or push nothing): such a drop does not hold it open, and the next good run of any job closes it when no other drop is recorded, so read the refused run's log. While no reader of the EIA's international series exists, `eia-intl` cannot succeed (the monthly job records it as not read at each run): after a monthly run that was dropped as a whole and recorded (refused by the data checks, or not pushed), `eia-intl` stays counted in `discards`, so this issue, once open (the sources dropped by a refusal open it, those of a run that was not pushed do not), stays open until a reader exists or it is closed by hand, and while it is open a later refusal opens no new one (its text is rewritten). Closed by hand after a recorded refusal of the monthly job opened it, before that job has run again, it is opened again by the next run of another job |
 | the update cannot be pushed (a conflict with a newer commit, or a refused push) | the update is dropped; a failure of every source of the job, pushed alone, counted apart in `discards` as for a refusal | one "Data update not pushed" (at once when not even the failure could be pushed) |
 | the site is not republished after a data update (a check of `ci.yml`, the build or the Pages deployment failed) | nothing: the data is on `main`, the site still shows the previous data | one "Site not republished: a check failed", with the run and the failed steps; closed by the next run that publishes |
 | a watcher cannot run (`check-staleness.yml`, `watch-releases.yml`: Python, its dependency or its script failing) | nothing | one "Watcher failing: <workflow name>", closed when it runs again |
@@ -1776,8 +1786,10 @@ The downloader (`pipeline/common/fetch.py`) identifies itself plainly, with the 
 (`data-update-script/1.0 (python-requests)`): no browser name, no project or personal name, no address. Every update
 script downloads through it. If a site refuses it, it is not worked around: the source fails, the issue opens, and
 its update becomes a step done by hand (download the file in a browser into `raw/`, then run the script, which uses a
-complete file already on disk where it can). One source is read by another program: the EIA's programmatic interface, which
-`pipeline/common/eia_api.py` reads with curl under curl's own name (next section); a refusal of curl is not worked around either.
+complete file already on disk where it can). Of the sources that the jobs read, one is read by another program: the EIA's
+programmatic interface, which `pipeline/common/eia_api.py` reads with curl under curl's own name (next section); a refusal of
+curl is not worked around either. (The SEC's filings, which no job reads, are read by hand with a program of their own,
+`pipeline/companies/sec_get.py`.)
 
 ## The EIA interface and its key
 
@@ -1808,8 +1820,12 @@ or changes the reader reads it again and gives the new day in the registry. That
 of `eia-spot`; `DATA_SOURCES.md` is then written again by `.venv/bin/python -I pipeline/common/sources_table.py`), in this section,
 in the EIA row of `NOTICE.md`, in `pipeline/tests/fixtures/eia_api_terms_quotations.json` (`read` and `about`; `digest` and the
 quotations too when the text has changed) and in the two tests that hold these texts to it, `pipeline/tests/test_eia_api_terms.py`
-and `web/scripts/licence.test.mjs`: `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_eia_api_terms.py"` and
-`node --test web/scripts/licence.test.mjs` say what was missed.
+and `web/scripts/licence.test.mjs`. The new text of the agreement is saved first, in a folder outside the repository, under the name
+that the fixture gives (`saved`: `eia_api_terms.txt`). Then
+`SAVED_PAGES=<that folder> .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_eia_api_terms.py"`
+and `node --test web/scripts/licence.test.mjs` say what was missed, and `.venv/bin/python -I pipeline/common/sources_table.py --check`
+says whether `DATA_SOURCES.md` was written again; without the variable the first command skips the comparison of the quotations
+with the saved text, and says so.
 
 **The secret `EIA_API_KEY`.** The owner creates the key on the registration page that the interface's own answer names
 (`https://www.eia.gov/opendata/register.php`) and stores it as the repository's Actions secret `EIA_API_KEY`; of the jobs, only the
@@ -1827,7 +1843,24 @@ and printed in the log of the step; the run stays green.
 - "curl is not installed": the machine of the job has no curl. The series keep the days they have until the machine has it.
 - "rows do not match the served series": the rows that came under the name of a series are not that series (fewer than half of
   the served days of the window were found, or fewer than half of those carry the served value). That series alone is refused
-  and keeps its file; compare its id in the table `EIA` of `pipeline/prices/build_prices.py` with what the interface gives.
+  and keeps its file; compare its id in the table `EIA` of `pipeline/prices/build_prices.py` with what the interface gives. A
+  correction by the EIA of more than half of the served days of the window gives the same text, and gives it again at every run:
+  the served file does not move, so the same days are compared again, and nothing in the code accepts such a correction. A
+  maintainer then compares the rows of the interface with the served file (no program of the repository saves or prints the
+  rows of a refused series) and decides what the file must hold: the series is taken again at the first run whose rows pass
+  both of these counts and the reader's other checks.
+- "no served series to extend": the table `EIA` names a series whose file in `data/prices` is missing or cannot be used (not
+  JSON, no days, or not one value for each day). The reader asks nothing for it and writes no window for it, and without a
+  window the builder skips it: the present code reads only the recent days of a series that is already served, and no program
+  of the repository reads the history of a daily series from the interface. A new EIA daily series therefore cannot be added
+  by a line of that table alone.
+- "EIA_API_KEY is not usable: unexpected characters": the secret holds a character that cannot stand in the header line (a space,
+  a double quotation mark, a backslash, a control character such as a line break, or a character outside ASCII). Nothing is
+  asked; the owner stores the key again, with nothing around it.
+- "HTTP 5xx for api.eia.gov/... after 2 attempts" (the status in full, 500 to 599) and "no answer from api.eia.gov/... (<reason>)
+  after 2 attempts" (the reason is "curl exit <code>", "process limit" or "no status"): the interface failed or did not answer,
+  twice, 30 seconds apart. The series of that request keep the days they have, the other request is still made, and the next run
+  asks again.
 
 **Seeing what would be asked, without asking.** `.venv/bin/python -I pipeline/common/eia_api.py --dry-run v2/natural-gas/pri/fut/data
 frequency=daily data=value facets.series=RNGWHHD start=2026-11-10` prints the address and the text that curl would be given (with

@@ -325,7 +325,8 @@ def get(route, params):
                 if body.lstrip().startswith("<"):
                     note = ACCESS_DENIED_NOTE
                 elif _error_text(doc):
-                    note = ": " + _error_text(doc)[:ERROR_TEXT_CHARS]
+                    # the key is taken out before the cut: a text that repeated it across the cut would leave a part of it
+                    note = ": " + clean(_error_text(doc), None)[:ERROR_TEXT_CHARS]
                 if 300 <= status <= 499:
                     raise EiaRefused(f"HTTP {status} for {where}{note}")
                 raise EiaAnswerError(f"HTTP {status} for {where}{note}")

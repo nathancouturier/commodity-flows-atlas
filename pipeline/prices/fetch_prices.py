@@ -274,12 +274,13 @@ def fetch_eia(stage):
                 description, rows, latest = check_window([r for r in got if r["series"] + "d" == code], EIA_UNITS[EIA[code][3]], starts[code],
                                                          served[code], prev.get(code))
                 with open(tmp, "w", encoding="utf-8") as f:
-                    json.dump({"series": code[:-1], "description": description, "units": EIA_UNITS[EIA[code][3]], "route": route,
+                    json.dump({"series": code[:-1], "description": eia_api.clean(description, None), "units": EIA_UNITS[EIA[code][3]], "route": route,
                                "start": starts[code], "rows": rows}, f, separators=(",", ":"))
                 n = len(merge_daily(served[code], rows, starts[code])[0])
             except ValueError as e:
-                errors.append((code, str(e)))
-                print("  EIA", code, "failed:", e)
+                said = eia_api.clean(e, None)  # a reason of check_window quotes fields of a row: the key is taken out of it too
+                errors.append((code, said))
+                print("  EIA", code, "failed:", said)
                 continue
             install(tmp, os.path.join(RAW_EIA, code + ".json"))
             last[code], total, updated = latest, total + n, updated + 1

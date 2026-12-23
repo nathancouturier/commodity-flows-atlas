@@ -65,6 +65,13 @@ class EiaApiTerms(unittest.TestCase):
             self.assertIn(q["where"], self.texts, q["key"])
             self.assertEqual(self.texts[q["where"]].count(f'"{q["quotation"]}"'), 1, f"{q['key']}: once, word for word, in {q['where']}")
         self.assertEqual(self.licence.count("read by the owner in a browser on 22 December 2026"), 1)
+        # the guide gives the same day of reading, and its command for a new reading names the folder of the saved text
+        self.assertEqual(self.texts["docs/UPDATING.md"].count("read by the owner in a browser on 22 December 2026"), 1)
+        self.assertIn(f'`{saved_pages.VARIABLE}=<that folder> .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_eia_api_terms.py"`',
+                      self.texts["docs/UPDATING.md"])
+        self.assertIn(f"under the name that the fixture gives (`saved`: `{self.fixture['saved']}`)", self.texts["docs/UPDATING.md"])
+        self.assertIn("`.venv/bin/python -I pipeline/common/sources_table.py --check` says whether `DATA_SOURCES.md` was written again",
+                      self.texts["docs/UPDATING.md"])
         self.assertIn("nobody read, for the atlas, the privacy statement and security policy", self.licence)
         self.assertIn("is not endorsed or approved by the EIA", self.licence)
         self.assertTrue(self.licence.startswith("Not settled"))
