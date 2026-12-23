@@ -89,7 +89,7 @@ jobs:
       - name: Pages not enabled notice
         if: steps.pages.outcome != 'success'
         run: |
-          echo "::notice::GitHub Pages is not enabled for this repository. Enable it in Settings > Pages > Source: GitHub Actions, then re-run this workflow."
+          echo "::notice::GitHub Pages is not enabled for this repository. Enable it in Settings > Pages > Source: GitHub Actions, then start \"Deploy site\" by hand (Actions tab, \"Run workflow\")."
           echo "### Site built but not deployed: enable GitHub Pages (Settings > Pages > Source: GitHub Actions)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         id: upload
@@ -194,7 +194,7 @@ jobs:
                 `- Failed: ${failed.join(', ')}`,
                 `- Run: ${runUrl}`,
                 '',
-                'Open the run, read the log of the failed step, fix the cause (after a passing hiccup of npm, pip or Pages, start "Deploy site" by hand: Actions tab, "Run workflow"). Every data update tries to publish again, and this issue closes automatically when a run publishes. See docs/UPDATING.md.',
+                'Open the run, read the log of the failed step, fix the cause (after a passing hiccup of npm, pip or Pages, start "Deploy site" by hand: Actions tab, "Run workflow"). Every data update that pushes new data tries to publish again, and this issue closes automatically when a run publishes. See docs/UPDATING.md.',
               ].join('\n');
               const existing = await findOpen();
               if (!existing) await github.rest.issues.create({ ...context.repo, title, body, labels: [label] });

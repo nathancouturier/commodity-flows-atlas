@@ -1163,12 +1163,22 @@ class WorkflowSignals(unittest.TestCase):
     def test_the_issue_of_an_unpublished_site_sends_to_a_start_by_hand_not_to_jobs_run_again(self):
         """A build or a deployment job that is run again alone publishes the commit that the checks of its run ran on, and a whole data
         update that is run again asks its sources again: the issue sends to a start of the deployment by hand, as the guide does, and the
-        guide's line on cancelled runs names the group of the publication too."""
+        guide's line on cancelled runs names the group of the publication too. The notice of a repository where Pages is not enabled
+        sends to the same start by hand. And the issue promises a new try only of a data update that pushes new data: the update
+        workflows call the deployment when the output `deploy` of the finishing action is 'true'."""
         wf = self.read("workflows", "deploy.yml")
         self.assertEqual(wf.count("fix the cause (after a passing hiccup of npm, pip or Pages, start \"Deploy site\" by hand: Actions tab, "
-                                  "\"Run workflow\"). Every data update tries to publish again, and this issue closes automatically when a "
-                                  "run publishes."), 1)
+                                  "\"Run workflow\"). Every data update that pushes new data tries to publish again, and this issue closes "
+                                  "automatically when a run publishes."), 1)
         self.assertNotIn("re-run the failed jobs", wf)
+        self.assertNotIn("re-run this workflow", wf)
+        self.assertEqual(wf.count("Enable it in Settings > Pages > Source: GitHub Actions, then start \\\"Deploy site\\\" by hand (Actions tab, "
+                                  "\\\"Run workflow\\\").\"\n"), 1)
+        for name in ("update-prices", "update-portwatch", "update-annual"):
+            caller = self.read("workflows", name + ".yml")
+            self.assertEqual(caller.count("  deploy:\n    needs: update\n    if: needs.update.outputs.deploy == 'true'\n"), 1, name)
+        action = self.read("actions", "finish-data-update", "action.yml")
+        self.assertEqual(action.count("    description: \"'true' when site data (not just the status files) changed and was pushed.\"\n"), 1)
         self.assertEqual(wf.count("  workflow_dispatch:\n"), 1, "the deployment can be started by hand")
         guide = " ".join(_text("docs", "UPDATING.md").split())
         self.assertIn("start \"Deploy site\" by hand instead (Actions tab, \"Run workflow\"), which checks and publishes the tip.", guide)
