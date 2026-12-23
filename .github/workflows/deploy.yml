@@ -194,7 +194,7 @@ jobs:
                 `- Failed: ${failed.join(', ')}`,
                 `- Run: ${runUrl}`,
                 '',
-                'Open the run, read the log of the failed step, fix the cause (or re-run the failed jobs if it was a passing hiccup of npm, pip or Pages). Every data update tries to publish again, and this issue closes automatically when a run publishes. See docs/UPDATING.md.',
+                'Open the run, read the log of the failed step, fix the cause (after a passing hiccup of npm, pip or Pages, start "Deploy site" by hand: Actions tab, "Run workflow"). Every data update tries to publish again, and this issue closes automatically when a run publishes. See docs/UPDATING.md.',
               ].join('\n');
               const existing = await findOpen();
               if (!existing) await github.rest.issues.create({ ...context.repo, title, body, labels: [label] });

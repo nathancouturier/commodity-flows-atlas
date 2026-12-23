@@ -1160,6 +1160,21 @@ class WorkflowSignals(unittest.TestCase):
                       "other's.", guide)
         self.assertIn("GitHub keeps one waiting deployment too: a third one takes its place, and the replaced one shows as cancelled.", guide)
 
+    def test_the_issue_of_an_unpublished_site_sends_to_a_start_by_hand_not_to_jobs_run_again(self):
+        """A build or a deployment job that is run again alone publishes the commit that the checks of its run ran on, and a whole data
+        update that is run again asks its sources again: the issue sends to a start of the deployment by hand, as the guide does, and the
+        guide's line on cancelled runs names the group of the publication too."""
+        wf = self.read("workflows", "deploy.yml")
+        self.assertEqual(wf.count("fix the cause (after a passing hiccup of npm, pip or Pages, start \"Deploy site\" by hand: Actions tab, "
+                                  "\"Run workflow\"). Every data update tries to publish again, and this issue closes automatically when a "
+                                  "run publishes."), 1)
+        self.assertNotIn("re-run the failed jobs", wf)
+        self.assertEqual(wf.count("  workflow_dispatch:\n"), 1, "the deployment can be started by hand")
+        guide = " ".join(_text("docs", "UPDATING.md").split())
+        self.assertIn("start \"Deploy site\" by hand instead (Actions tab, \"Run workflow\"), which checks and publishes the tip.", guide)
+        self.assertIn("- **Cancelled runs** (a waiting run replaced by a newer one, in the `data-update` group or in the publication's group "
+                      "`pages`) are not failures.", guide)
+
     def test_a_deployment_builds_the_commit_that_its_checks_ran_on(self):
         """A data update passes a branch, and each checkout of a branch takes its tip of that moment. A push that arrives during the checks of a
         data update's deployment now waits (the deployment is not cancelled): were the build to check the branch out again, it would publish

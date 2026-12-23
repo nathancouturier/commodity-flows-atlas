@@ -185,7 +185,8 @@ for a scheduled run, to the person who last changed its schedule.
   the red run is the signal). A later run that publishes closes an open "Site not republished" issue.
 - **Pull requests:** a failed check e-mails the person who pushed, as for any failed workflow. A push to another
   branch runs nothing.
-- **Cancelled runs** (a waiting run replaced by a newer one in the `data-update` group) are not failures.
+- **Cancelled runs** (a waiting run replaced by a newer one, in the `data-update` group or in the publication's group
+  `pages`) are not failures.
 
 ## Reports from visitors
 
