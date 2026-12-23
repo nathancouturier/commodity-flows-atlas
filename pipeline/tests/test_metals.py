@@ -9,6 +9,7 @@ import os
 import re
 import sys
 import unittest
+from unittest import mock
 
 import pandas as pd
 
@@ -20,6 +21,7 @@ for sub in ("commodities", "trade"):
 
 import metals as M  # noqa: E402
 import checks as K  # noqa: E402
+import build_commodities as B  # noqa: E402
 
 COMMOD = os.path.join(ROOT, "data", "commodities")
 
@@ -280,6 +282,79 @@ class LeftOutWords(unittest.TestCase):
         self.assertEqual(seen, 8)
         bauxite = json.load(open(os.path.join(COMMOD, "bauxite.json"), encoding="utf-8"))["consumption"]["n"]
         self.assertIn("; 1 is left out because the result is negative (Indonesia).", bauxite)
+
+
+class WorldOfConsumption(unittest.TestCase):
+    """The world of an apparent-consumption table is USGS's published total where the shares rest on it, and the sum of USGS's lines where
+    they do not: `consumption_tables` on made USGS lines, with a `ranked` of the real builder around them."""
+
+    class Baci:
+        df = pd.DataFrame([("copper-7403", 2024, "AAA", "BBB", 10_000.0, 0.0), ("copper-7403", 2024, "BBB", "AAA", 5_000.0, 0.0)],
+                          columns=["group", "year", "o", "d", "t", "t_est"])
+
+        def group(self, g, year=2024):
+            return self.df[(self.df["group"] == g) & (self.df["year"] == year)]
+
+        iso = staticmethod(lambda c: c)
+
+    def table(self, published, lines, other):
+        """The copper table built on a world line `published` (or None), countries AAA and BBB adding up to `lines` and an 'Other countries'
+        line `other`, in kt."""
+        us = B.Usgs.__new__(B.Usgs)  # no file: `table` gives the made lines, `ranked` is the builder's own
+        us.table = lambda com, det, year=None, factor=1.0: {"rows": [("AAA", lines * 0.75), ("BBB", lines * 0.25)], "world": published, "wnote": None,
+                                                             "missing": [], "other": other, "estimated": False, "est_isos": set(), "other_est": False}
+        docs = {"copper": {"labels": {}}}
+        with mock.patch.object(B, "cname", side_effect=lambda c: c), mock.patch.object(B, "warn"):
+            M.consumption_tables(B, docs, us, self.Baci())
+        return docs["copper"]["consumption"]
+
+    def test_the_published_total_when_the_lines_agree_with_it(self):
+        t = self.table(1000.0, 900.0, 100.2)  # the lines are above the total by 0.02%, within the 0.05% of a rounding
+        self.assertEqual((t["world"], t["worldSrc"]), (1000, "usgs-mcs"))
+        self.assertNotIn("worldSum", t)
+        self.assertNotIn("worldPublished", t)
+        self.assertIn("World: USGS's world total of the same product in 2024 (1,000 kt)", t["n"])
+        self.assertNotIn("sum of USGS's", t["n"])
+
+    def test_the_sum_of_the_lines_when_they_are_below_the_total_by_more(self):
+        t = self.table(1100.0, 900.0, 100.0)
+        self.assertEqual((t["world"], t["worldSum"], t["worldPublished"]), (1000, True, 1100))
+        self.assertIn("World: the sum of USGS's country lines and its 'Other countries' line for the same product in 2024 "
+                      "(1,000 kt; USGS's rounded world total is 1,100 kt)", t["n"])
+        self.assertNotIn("as USGS gives it", t["n"])
+
+    def test_a_sum_that_rounds_to_the_published_total_is_still_a_sum_and_stores_no_second_figure(self):
+        t = self.table(1420.0, 1300.0, 118.5)  # 1,418.5 kt, 0.11% below the total; 1,420 to three digits
+        self.assertEqual((t["world"], t["worldSum"]), (1420, True))
+        self.assertNotIn("worldPublished", t)
+        self.assertIn("the sum of USGS's country lines and its 'Other countries' line for the same product in 2024 (1,420 kt; USGS's rounded world total is 1,420 kt)", t["n"])
+
+    def test_the_sum_of_the_lines_when_they_are_above_the_total_by_more(self):
+        t = self.table(1000.0, 900.0, 110.0)
+        self.assertEqual((t["world"], t["worldSum"], t["worldPublished"]), (1010, True, 1000))
+        self.assertIn("the sum of USGS's country lines", t["n"])
+
+    def test_the_sum_of_the_lines_when_usgs_gives_no_total(self):
+        t = self.table(None, 900.0, 0.0)
+        self.assertEqual((t["world"], t["worldSum"]), (900, True))
+        self.assertNotIn("worldPublished", t)
+        self.assertIn("World: the sum of USGS's country lines for the same product in 2024 (900 kt)", t["n"])
+
+    def test_every_served_table_says_whose_world_it_holds(self):
+        """No table is named as a sum: a new USGS edition may change which one is."""
+        for cid in M.CONSUMPTION:
+            with open(os.path.join(COMMOD, cid + ".json"), encoding="utf-8") as f:
+                t = json.load(f)["consumption"]
+            self.assertEqual(t["worldSrc"], "usgs-mcs", cid)
+            if "worldPublished" in t:
+                self.assertNotEqual(t["worldPublished"], t["world"], cid)
+            self.assertNotIn("as USGS gives it", t["n"], cid)
+            if t.get("worldSum"):
+                self.assertIn("sum of USGS's", t["n"], cid)
+                self.assertNotIn("USGS's world total of the same product", t["n"], cid)
+            else:
+                self.assertIn("USGS's world total of the same product", t["n"], cid)
+                self.assertNotIn("the sum of its countries", t["n"], cid)
 
 
 class BuiltFiles(unittest.TestCase):

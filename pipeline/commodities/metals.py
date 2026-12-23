@@ -313,6 +313,16 @@ def not_listed(production, imports, exports, k=6):
     return sorted((x for x in out if x[1] > 0), key=lambda x: (-x[1], x[0]))[:k]  # equal net: the code, never the order of a set
 
 
+def world_words(B, world, published, world_sum, other, y, u):
+    """What the world total of an apparent-consumption table is, for its note: USGS's own total of the product, or, where `world_sum` is set, the
+    sum of USGS's lines (`other`: an 'Other countries' line is one of them), with USGS's total beside it where it publishes one."""
+    if not world_sum:
+        return f"USGS's world total of the same product in {y} ({B._nf(published)} {u})"
+    lines = "country lines" + (" and its 'Other countries' line" if other else "")
+    total = f"; USGS's rounded world total is {B._nf(published)} {u}" if published is not None else ""
+    return f"the sum of USGS's {lines} for the same product in {y} ({_n(world)} {u}{total})"
+
+
 def consumption_tables(B, docs, us, baci):
     """Apparent consumption of the three products. Returns a report {id: (n listed, n missing, n negative)}.
     Imports and exports are summed from the cleaned customs frame in full precision (not from the rounded tables), so that no country
@@ -338,6 +348,9 @@ def consumption_tables(B, docs, us, baci):
         u = spec["unit"]
         per = {"kt": 1e3, "Mt": 1e6}[u]  # tonnes in one unit of the table
         world = us.ranked(com, det, pu, fac, spec["prod_label"], year=y)[0]["world"]
+        # the world of the shares is USGS's published total of the table read above, or else the sum of its lines (us.ranked): said from the two figures
+        published = t["world"]
+        world_sum = published is None or world != B.rnd(published)
         e = {c: v[0] / per for c, v in ex_t.items()}
         i = {c: v[0] / per for c, v in im_t.items()}
         rows, missing, negative = apparent_consumption(prod, i, e)
@@ -358,12 +371,17 @@ def consumption_tables(B, docs, us, baci):
                      + ", ".join(f"{B.cname(c)} {_n(v)} {u}" for c, v in nl)
                      + f". Their apparent consumption is that plus their own production, which USGS does not name (it may sit in its 'Other countries' line): "
                        "they are absent because the table needs a production figure, not because they consume less than the countries listed.")
-        n.append(f"World: the world production of the same product in {y} as USGS gives it ({_n(world)} {u}, the sum of its countries and its 'Other countries' line): "
+        n.append(f"World: {world_words(B, world, published, world_sum, t['other'], y, u)}: "
                  "trade nets out in the world, so apparent consumption of the world is its production apart from changes in stocks, which are not known. "
                  "The shares are computed on it, and 'Countries not listed' is the world total minus the countries listed.")
         tab = B.ranked(out_rows, int(y), "atlas", spec.get("ulabel", u), world=world, n=" ".join(n), digits=3)
         tab["est"] = True
         tab["norank"] = True
+        tab["worldSrc"] = "usgs-mcs"
+        if world_sum:
+            tab["worldSum"] = True
+        if published is not None and B.rnd(published) != tab["world"]:
+            tab["worldPublished"] = B.rnd(published)  # USGS's own world total, where the three-digit world of the table is another figure
         B.set_basis(tab, spec["basis"])
         d["consumption"] = tab
         d.setdefault("labels", {})["consumption"] = spec["title"].format(y=y)

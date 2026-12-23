@@ -11,6 +11,7 @@ import { select, year } from '../lib/store';
 import { statusClassOf, statusText } from '../lib/infra';
 import { downloadRanked, rankedSources } from '../lib/rankedCsv';
 import { gapLabel, gapTitle } from '../lib/gapRow';
+import { worldWords } from '../lib/worldTotal';
 import { pageDateText, pageDateToken } from '../lib/provenance';
 import { CsvAction } from './CsvAction';
 import { openAbout } from './AboutHost';
@@ -588,8 +589,18 @@ export function Kpi(props: {
   const title = props.title ?? (f ? `${f.s} · ${f.y}${f.n ? ' · ' + f.n : ''}` : undefined);
   const note = props.note;
   const long = !!note && note.length > 90;
+  // a tile of the right column moves to the next row when it takes the whole width, which on a phone can be below the screen: it is brought into view
+  const tileRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const tile = tileRef.current;
+    if (!open || !tile) return;
+    tile.scrollIntoView({ block: 'nearest' });
+    // the call also scrolls the panel itself where its list reaches below it (a short phone window, the sheet at its lowest), and the visitor cannot scroll that back
+    const panel = tile.closest('.detail-panel');
+    if (panel) panel.scrollTop = 0;
+  }, [open]);
   return (
-    <div class={`kpi${props.span ? ' kpi-span' : ''}`} title={title} data-src={f?.s ?? props.s} data-y={f ? String(f.y) : props.y != null ? String(props.y) : undefined}>
+    <div ref={tileRef} class={`kpi${props.span || open ? ' kpi-span' : ''}`} title={title} data-src={f?.s ?? props.s} data-y={f ? String(f.y) : props.y != null ? String(props.y) : undefined}>
       <div class="kpi-label">{props.label}</div>
       <div class="kpi-value" ref={valueRef}>{valueText}</div>
       {(f || props.sub) && (
@@ -690,7 +701,9 @@ export function RankedBars(props: { data: Ranked; color?: string; limit?: number
   const notByTitle = gapTitle(data, totalWord, !!other);
   const trendAt = props.at ?? (hist ? hist.years.length - 1 : null);
   const longNote = !!data.n && data.n.length > 130;
-  const published = data.worldPublished != null && data.worldPublished !== world ? data.worldPublished : null;
+  // a table that takes its world total from a source says whose figure it is, and prints it unrounded (lib/worldTotal.ts)
+  const published = !data.worldSrc && data.worldPublished != null && data.worldPublished !== world ? data.worldPublished : null;
+  const worldLine = !world ? '' : data.worldSrc ? worldWords(data) : `${data.scope === 'EU' ? 'EU total' : (data.shareOf ?? 'world')} ${val(world)} ${data.u}`;
   // the accessible name of a row reads "China 980 Mt, 53.8% of world", not "China 98053.8%": the unit and the separator are for screen readers
   const value = <span class="sr-only"> {data.u},</span>;
   const share = (p: string) => (
@@ -801,7 +814,7 @@ export function RankedBars(props: { data: Ranked; color?: string; limit?: number
       {data.srcs ? <SourcesLine items={data.srcs.map((s) => ({ s, y: data.y }))} n={`${props.unitLabel ?? data.u}${data.n && !longNote ? ' · ' + data.n : ''}`} /> : <SourceLine
         s={data.s}
         y={data.y}
-        n={`${props.unitLabel ?? data.u}${world ? ` · ${data.scope === 'EU' ? 'EU total' : (data.shareOf ?? 'world')} ${val(world)} ${data.u}` : ''}${published != null ? ` (the source publishes ${fmt(published)} ${data.u}; shares are of the sum of its lines)` : ''}${data.n && !longNote ? ' · ' + data.n : ''}`}
+        n={`${props.unitLabel ?? data.u}${worldLine ? ` · ${worldLine}` : ''}${published != null ? ` (the source publishes ${fmt(published)} ${data.u}; shares are of the sum of its lines)` : ''}${data.n && !longNote ? ' · ' + data.n : ''}`}
         mark={kind === 'est' ? <EstMark /> : kind === 'conv' ? <EstMark label="Atlas conversion" title={CONV_TITLE} /> : data.conv ? <EstMark label="Atlas conversion" title={`${data.conv}: ${CONV_TITLE}`} /> : undefined}
       />}
       {/* a long note folds to three lines and opens on a tap, as the estimate notes do */}

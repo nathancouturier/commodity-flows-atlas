@@ -1,8 +1,8 @@
 /**
- * The row labels of the Concentration block (shortKey in src/components/views/MetalFigures.tsx), read for the real file of the LNG page: its rows
- * carry different labels, and a capacity table keeps its status ("Liquefaction capacity (operating)", "(construction)") in the label, because the
- * mouse-over title, which also says it, is not there on a phone.
- * (The met-coal page has two rows of the same label already, its two coke tables; this test does not cover it.)
+ * The row labels of the Concentration block (shortKey in src/components/views/MetalFigures.tsx): no two rows of a block carry the same label,
+ * because the mouse-over title, which tells them apart, is not there on a phone. A capacity table keeps its status ("Liquefaction capacity
+ * (operating)", "(construction)") in the label. The label of a title is tested on titles typed here; on the real files of every page, the labels
+ * of a block are pairwise different (a warning with PAGES_CHECKS=warn, which the data updates set).
  * The block is bundled with esbuild (a dependency of vite) into a temporary folder, with its stylesheets left out.
  *
  *     node --test web/scripts/concentration-labels.test.mjs
@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { build } from 'esbuild';
+import { dataCheck } from './pages-checks.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const web = path.resolve(here, '..');
@@ -68,5 +69,44 @@ test('the four LNG capacity rows keep their status in the label', () => {
     const label = shortKey(lng, k);
     assert.ok(label.endsWith(`(${status})`), `${k}: ${label}`);
     assert.ok(!/ — /.test(label), `${k}: ${label}`);
+  }
+});
+
+/** The label of an extra table of this title, on a made page. */
+const labelOf = (title, key = 'made') => shortKey({ extra: [{ key, title }] }, key);
+
+test('a title with its material in a bracket before "exporters" or "importers", and a table of consumers by product, keep what tells them apart', () => {
+  const forms = [
+    ['Coke and semi-coke (customs data) exporters', 'Coke and semi-coke exports (customs data)'],
+    ['Coke and semi-coke (customs data) importers', 'Coke and semi-coke imports (customs data)'],
+    ['Potassium sulphate (SOP) exporters', 'Potassium sulphate exports (SOP)'],
+    ['Potassium sulphate (SOP) importers', 'Potassium sulphate imports (SOP)'],
+    ['Top consumers — motor gasoline, EIA 2026', 'Top consumers, motor gasoline'],
+    ['Top consumers — distillate fuel oil, EIA 2026', 'Top consumers, distillate fuel oil'],
+    ['Top consumers — jet fuel, EIA 2026', 'Top consumers, jet fuel'],
+    ['Top consumers — residual fuel oil, EIA 2026', 'Top consumers, residual fuel oil'],
+  ];
+  for (const [title, label] of forms) assert.equal(labelOf(title), label, title);
+});
+
+test('the other titles keep the label they had', () => {
+  const forms = [
+    ['Metallurgical coke exporters, EIA 2026', 'Metallurgical coke exporters, EIA 2026'],
+    ['All coal exporters, customs data 2025', 'All coal exporters, customs data 2025'],
+    ['Top producers — LPG, EIA 2014', 'Top producers'],
+    ['Top consumers — oil demand, all liquids', 'Top consumers'],
+    ['Unwrought aluminium exporters: not alloyed (HS 760110)', 'Exports, not alloyed (HS 760110)'],
+  ];
+  for (const [title, label] of forms) assert.equal(labelOf(title), label, title);
+  // a capacity table keeps its status
+  assert.equal(labelOf('Liquefaction capacity (operating) — Mt a year', 'made-capacity'), 'Liquefaction capacity (operating)');
+});
+
+test('on every commodity page that has a Concentration block, no two rows carry the same label', () => {
+  assert.ok(pages.length > 0, 'pages with a Concentration block');
+  for (const d of pages) {
+    const labels = Object.keys(d.concentration).map((k) => shortKey(d, k));
+    const twice = [...new Set(labels.filter((l, i) => labels.indexOf(l) !== i))];
+    dataCheck(twice.length === 0, `commodities/${d.id}.json: two rows of the Concentration block read ${twice.join(' and ')}`);
   }
 });

@@ -681,6 +681,20 @@ class Eia:
             out.append((iso, vals[year]))
         return out
 
+    def country_below_zero(self, key, year):
+        """The countries whose value of one series and year is below zero, with that value, which country_values() leaves out: the same
+        regions skipped, the same codes mapped."""
+        out = []
+        for code, vals in self.s[key].items():
+            if year not in vals or vals[year] >= 0:
+                continue
+            if code in EIA_SKIP or EIA_SKIP_RE.match(code):
+                continue
+            iso = EIA_OVERRIDE.get(code, code)
+            if iso in ISO_SET:
+                out.append((iso, vals[year]))
+        return out
+
     def ranked(self, key, u, factor, label, year=None, n_extra=None):
         year = year or self.latest_year(key)
         rows = [(c, v * factor) for c, v in self.country_values(key, year)]
@@ -2038,8 +2052,9 @@ def main():
             notes.append("Customs flows, lanes and routes of this page are one commodity, HS 2710: customs data have one code for refined products, so a lane does not say "
                          "whether it carries gasoline, diesel or fuel oil, and the tanker class shown on a lane (LR2, LR1, MR) is the atlas's rule from the lane's size and "
                          "distance. The table \"Products by country\" gives the split by product where a source gives it.")
-            notes.append("The atlas groups motor gasoline, naphtha, jet fuel and kerosene, and gas oil and diesel as clean products and fuel oil as dirty (\"Atlas grouping\"); "
-                         "LPG and other products are in neither group. The column \"Clean\" of the table \"Products by country\" leaves naphtha out because EIA has no series for it. "
+            notes.append("The atlas groups motor gasoline, jet fuel and kerosene, and gas oil and diesel as clean products and fuel oil as dirty (\"Atlas grouping\"); "
+                         "naphtha, LPG and other products are in neither group, and the clean share of the table counts none of them. "
+                         "The column \"Clean\" of the table \"Products by country\" leaves naphtha out because EIA has no series for it. "
                          "The grouping is the atlas's own, not a figure of any source.")
             # Russia's exports as customs data show them, beside what the EIA says (its own unit and year: no conversion)
             ru = baci.df[(baci.df["group"] == g) & (baci.df["o"] == "RUS") & (baci.df["d"] == "ARE")].groupby("year")["t"].sum() / 1e6

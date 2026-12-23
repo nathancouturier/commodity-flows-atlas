@@ -635,6 +635,9 @@ function checkCommodityTables() {
         sum += r.v;
       });
       if (typeof t.world === 'number' && sum + (t.other ?? 0) > t.world * (1 + 5e-4) + 1e-6) errors.push(`${where}: the lines add up to more than the world total`);
+      // a world total that the table takes from a source (the apparent-consumption tables): the source is one of the registry; `worldSum` says that it is the sum of its lines
+      if (t.worldSrc !== undefined && !(sources.has(t.worldSrc) && typeof t.world === 'number')) errors.push(`${where}: worldSrc "${t.worldSrc}" is a source of the registry, on a table with a world total`);
+      if (t.worldSum !== undefined && !(t.worldSum === true && t.worldSrc)) errors.push(`${where}: worldSum is true or absent, on a table with worldSrc`);
       if (t.hidden && t.hidden.k !== rows.length - t.hidden.from) errors.push(`${where}: hidden.k does not match the rows after the first ${t.hidden.from}`);
       // a caveat that holds in some years only names them; `caveatPast` replaces it in the others
       if ((t.caveatYears !== undefined || t.caveatPast !== undefined) && !t.caveat) errors.push(`${where}: caveatYears or caveatPast without a caveat`);
@@ -873,6 +876,8 @@ function checkProducts() {
         const x = r.v?.[k];
         if (x !== null && (typeof x !== 'number' || !Number.isFinite(x) || x < 0)) errors.push(`${where}: ${k} is ${x}, a figure of at least 0 or null`);
       }
+      // the note of a row says what a figure leaves out, by column
+      for (const [k, text] of Object.entries(r.n ?? {})) if (!cols.includes(k) || typeof text !== 'string' || !text) errors.push(`${where}: a note on ${k}, which must be a column of the table with a text`);
       if (typeof r.v?.total !== 'number') continue;
       if (!adds(r.v, cols, 0.005)) errors.push(`${where}: the products do not add up to the total within 0.5%`);
       if (r.v.total > prev) errors.push(`${w} demand: rows not sorted by total, largest first (${r.c})`);

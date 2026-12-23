@@ -1,13 +1,15 @@
 /**
- * The table "Products by country" of the Refined products page: the pure module src/lib/products.ts against the real file
- * (data/commodities/products/refined-products.json). Every expected figure is recomputed here from the rows of the file with this test's own
- * arithmetic; nothing is typed: the countries, the years and the figures come from the file.
+ * The table "Products by country" of the Refined products page: the pure module src/lib/products.ts and the component
+ * src/components/ProductBalance.tsx against the real file (data/commodities/products/refined-products.json). Every expected figure is recomputed
+ * here from the rows of the file with this test's own arithmetic; no figure is typed: the countries, the years and the figures come from the
+ * file. The sentence under the table is typed whole. What the table draws is read from the nodes the component returns, and what it asks for from
+ * the requests it makes, never from its source text.
  *
  *     node --test web/scripts/product-table.test.mjs
  *
  * Mutations each test catches: a share with LPG (or "other") in the denominator or the numerator; a missing product printed as 0; a world row that
  * is a share of the rows; PRODUCT_PAGES with the LPG page (or any page other than the Refined products one); a request made before the page is
- * checked against PRODUCT_PAGES.
+ * checked against PRODUCT_PAGES; the total counted as a series; a narrow line, a row header or a title of the share head that is not drawn.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,12 +28,27 @@ const root = path.resolve(web, '..');
 const file = JSON.parse(read('../../data/commodities/products/refined-products.json'));
 const b = file.demand;
 
-// blockCsv.ts bundled with esbuild (a dependency of vite) into a temporary folder, as lane-csv.test.mjs does for the lane table
+// blockCsv.ts and ProductBalance.tsx bundled with esbuild (a dependency of vite) into a temporary folder, as lane-csv.test.mjs does for the lane
+// table and concentration-labels.test.mjs for the metals blocks. ProductBalance alone gets a `useLoaded` that runs the request and keeps nothing:
+// it has no hook left, so a test can call it and see what it asks for.
+const requestOnly = {
+  name: 'request-only',
+  setup(bundle) {
+    bundle.onResolve({ filter: /^\.\/views\/shared$/ }, (a) => (path.basename(a.importer) === 'ProductBalance.tsx' ? { path: 'useLoaded', namespace: 'request-only' } : undefined));
+    bundle.onLoad({ filter: /.*/, namespace: 'request-only' }, () => ({ contents: 'export const useLoaded = (fn) => { fn(); return null; };', loader: 'js' }));
+  },
+};
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'product-csv-'));
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
 const out = path.join(tmp, 'block-csv.mjs');
 await build({
-  stdin: { contents: "export { productsCsv } from './lib/blockCsv.ts'; export { sources } from './lib/data.ts';", resolveDir: path.join(web, 'src'), loader: 'ts' },
+  stdin: {
+    contents:
+      "export { productsCsv } from './lib/blockCsv.ts'; export { sources, countries } from './lib/data.ts'; export { Demand, ProductBalance } from './components/ProductBalance.tsx'; export { CsvAction } from './components/CsvAction.tsx';",
+    resolveDir: path.join(web, 'src'),
+    loader: 'ts',
+  },
+  plugins: [requestOnly],
   bundle: true,
   format: 'esm',
   platform: 'node',
@@ -47,9 +64,24 @@ await build({
     js: 'globalThis.window ??= globalThis; globalThis.document ??= { documentElement: { dataset: {} }, addEventListener() {}, querySelector() { return null; } }; globalThis.location ??= { hash: "", search: "" }; globalThis.localStorage ??= { getItem() { return null; }, setItem() {} }; globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, addListener() {} }); globalThis.addEventListener ??= () => {};',
   },
 });
-const { productsCsv, sources } = await import(out);
+const { productsCsv, sources, countries, Demand, ProductBalance, CsvAction } = await import(out);
 const registry = JSON.parse(fs.readFileSync(path.join(root, 'data/sources.json'), 'utf8'));
 sources.value = Object.fromEntries(registry.map((x) => [x.id, x]));
+countries.value = Object.fromEntries(JSON.parse(read('../../data/countries/index.json')).map((c) => [c.c, c]));
+
+/** Every element of a returned tree. A component (SourceLine, CsvAction) is an element with its props; it is not run. */
+function elements(node, out = []) {
+  if (Array.isArray(node)) for (const n of node) elements(n, out);
+  else if (node && typeof node === 'object' && node.props) {
+    out.push(node);
+    elements(node.props.children, out);
+  }
+  return out;
+}
+/** The text an element draws. */
+const textOf = (n) => (Array.isArray(n) ? n.map(textOf).join('') : n == null || typeof n === 'boolean' ? '' : typeof n === 'object' ? textOf(n.props?.children) : String(n));
+/** What the component draws for a demand block. */
+const drawn = (block = b) => elements(Demand({ id: 'refined-products', f: file, b: block }));
 
 /** A CSV text read back into records (quoted cells, doubled quotes, CRLF). */
 function parseCsv(text) {
@@ -149,23 +181,41 @@ test('the words of the table: the share is the atlas grouping, the jet column sa
   assert.equal(file.grouping, 'Atlas grouping');
   for (const k of b.cols.filter((x) => x !== 'total')) assert.ok(file.products.some((p) => p.k === k), `${k} is a product of the file`);
   assert.equal(file.products.find((p) => p.k === 'fueloil').g, 'dirty');
-  assert.deepEqual(file.products.filter((p) => p.g === 'clean').map((p) => p.k).sort(), ['gasoil', 'gasoline', 'jet', 'naphtha']);
+  // the clean group of the file is what the share counts: naphtha, which has no column, is not in it
+  assert.deepEqual(file.products.filter((p) => p.g === 'clean').map((p) => p.k).sort(), ['gasoil', 'gasoline', 'jet']);
+  assert.deepEqual(file.products.filter((p) => p.g === 'clean').map((p) => p.k).sort(), [...CLEAN].sort());
 });
 
 // the words that give the base of the "Clean" column, typed here (not read back from the function)
 const BASE_WORDS =
   'Clean is gasoline, jet fuel and kerosene, and gas oil and diesel as a share of those and fuel oil; LPG, other products and naphtha (EIA has no series for it) are not in it (Atlas grouping).';
 
-test('the sentence under the table is built from the block: the number of EIA series, no typed count, and the base of the clean share in words', () => {
-  const n = new Set(Object.entries(b.series).filter(([k]) => k !== 'total').flatMap(([, ks]) => ks)).size;
-  const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-  assert.equal(slateLine(b), `The ${words[n]} EIA product series add up to total oil demand, all liquids. ${BASE_WORDS}`);
-  const fewer = { ...b, series: { ...b.series, other: [] } };
-  assert.notEqual(slateLine(fewer), slateLine(b));
+test('the sentence under the table, whole: the products, the EIA series they are built from, and the column that adds two of them', () => {
+  assert.equal(
+    slateLine(b, file.products),
+    `The six products of the table are built from seven EIA series (two of them are added in the column jet fuel and kerosene) and add up to total oil demand, all liquids. ${BASE_WORDS}`,
+  );
+});
+
+test('the sentence is built from the block: a second series in another column, none that adds, an abbreviation, three columns that add', () => {
+  const made = (series) => slateLine({ ...b, series: { ...b.series, ...series } }, file.products);
+  assert.equal(
+    made({ gasoline: ['62-2', '60-2'] }),
+    `The six products of the table are built from eight EIA series (two of them are added in the column motor gasoline and two in the column jet fuel and kerosene) and add up to total oil demand, all liquids. ${BASE_WORDS}`,
+  );
+  assert.equal(made({ jet: ['63-2'] }), `The six products of the table are built from six EIA series and add up to total oil demand, all liquids. ${BASE_WORDS}`);
+  assert.equal(
+    made({ jet: ['63-2'], lpg: ['67-2', '60-2'] }),
+    `The six products of the table are built from seven EIA series (two of them are added in the column LPG) and add up to total oil demand, all liquids. ${BASE_WORDS}`,
+  );
+  assert.equal(
+    made({ gasoline: ['62-2', '60-2'], fueloil: ['66-2', '61-2', '59-2'] }),
+    `The six products of the table are built from ten EIA series (two of them are added in the column motor gasoline, two in the column jet fuel and kerosene and three in the column fuel oil) and add up to total oil demand, all liquids. ${BASE_WORDS}`,
+  );
 });
 
 test("the base of the clean share is visible text under the table, once, and what EIA does not say about 'other' is said once in the block", () => {
-  const line = slateLine(b);
+  const line = slateLine(b, file.products);
   assert.ok(line.includes('as a share of those and fuel oil'));
   assert.ok(line.includes('naphtha (EIA has no series for it)'));
   assert.equal(line.split('as a share of those and fuel oil').length, 2, 'said once');
@@ -176,8 +226,15 @@ test("the base of the clean share is visible text under the table, once, and wha
 
 test('the narrow screens, where LPG and Other are hidden, get a line that says they are in the total and in the CSV', () => {
   assert.equal(NARROW_LINE, 'LPG and other products are in the total and in the CSV file.');
-  const src = read('../src/components/ProductBalance.tsx');
-  assert.match(src, /<div class="muted small prp-note prp-narrow">\{NARROW_LINE\}<\/div>/);
+  // under the table, two lines: the sentence, then the line that the style sheet shows on a narrow screen only
+  const notes = drawn().filter((n) => n.type === 'div' && /\bprp-note\b/.test(n.props.class ?? ''));
+  assert.deepEqual(
+    notes.map((n) => [n.props.class, textOf(n)]),
+    [
+      ['muted small prp-note', slateLine(b, file.products)],
+      ['muted small prp-note prp-narrow', NARROW_LINE],
+    ],
+  );
   const css = read('../src/styles/products.css');
   assert.match(css, /\.prp-narrow \{\s*display: none;/);
   assert.match(css, /@media \(max-width: 430px\) \{[\s\S]*\.prp-narrow \{\s*display: block;/);
@@ -200,9 +257,11 @@ test('the CSV button says what the file holds, not "every figure"', () => {
   assert.doesNotMatch(t, /every figure/i);
   assert.match(t, /^The six product figures and the total of each row, with source and licence, as a CSV file$/);
   assert.equal(b.cols.filter((k) => k !== 'total').length, 6);
-  const src = read('../src/components/ProductBalance.tsx');
-  assert.match(src, /title=\{csvTitle\(b\)\}/);
-  assert.doesNotMatch(src, /Every figure/);
+  const [button, ...more] = drawn().filter((n) => n.type === CsvAction);
+  assert.deepEqual(more, []);
+  assert.equal(button.props.title, t);
+  assert.deepEqual(button.props.sources, [b.s]);
+  assert.doesNotMatch(read('../src/components/ProductBalance.tsx'), /Every figure/);
 });
 
 test('the CSV of the table: the jet rows carry the note of the two series, the World row carries the table\'s note, no clean share is added', () => {
@@ -225,6 +284,44 @@ test('the CSV of the table: the jet rows carry the note of the two series, the W
   assert.ok(g.note.startsWith('no figure in the EIA file') && g.note.includes(JET_TITLE));
 });
 
+/**
+ * What a demand block says on its rows of a figure that leaves something out (`n`, by column): the note is in the CSV record of that country and
+ * product, and is the title of that cell, and no other record or cell holds it. No country is named: a data update moves the rows that carry one.
+ */
+function checkRowNotes(block) {
+  const lines = [{ c: 'WLD' }, ...block.rows];
+  const all = lines.flatMap((l) => Object.values(l.n ?? {}));
+  const records = parseCsv(productsCsv('Refined products', 'Demand by product', block, file.products).text);
+  const rows = drawn(block).filter((n) => n.props.role === 'row' && !/\bprp-head\b/.test(n.props.class));
+  assert.equal(rows.length, lines.length);
+  for (const [i, line] of lines.entries()) {
+    for (const k of block.cols) {
+      const note = line.n?.[k];
+      const record = records.find((r) => r.code === line.c && r.product === colName(k, file.products));
+      if (note) assert.ok(record.note.includes(note), `${line.c} ${k}: the note is in the CSV record`);
+      for (const other of all) if (other !== note) assert.ok(!record.note.includes(other), `${line.c} ${k}: no note of another cell`);
+      if (k === 'total') continue;
+      const [cell] = elements(rows[i]).filter((n) => n.props.role === 'cell' && new RegExp(`\\bprp-${k}\\b`).test(n.props.class));
+      assert.equal(cell.props.title, note, `${line.c} ${k}: the title of the cell`);
+    }
+  }
+}
+
+test('a row note is in the CSV record and is the title of the cell of its country and product, and of no other (a note made by the test)', () => {
+  const made = structuredClone(b);
+  const at = made.rows.findIndex((r) => !r.n);
+  made.rows[at].n = { jet: 'a note made by this test' };
+  checkRowNotes(made);
+  const records = parseCsv(productsCsv('Refined products', 'Demand by product', made, file.products).text);
+  const holding = records.filter((r) => r.note.includes('a note made by this test'));
+  assert.deepEqual(holding.map((r) => [r.code, r.product]), [[made.rows[at].c, colName('jet', file.products)]]);
+  assert.equal(holding[0].note, `${JET_TITLE}; a note made by this test`, 'after the sentence on the two series');
+});
+
+test('the row notes of the file, when it has any, are in their CSV records and cells and in no others', () => {
+  checkRowNotes(b);
+});
+
 test('only the Refined products page has a products file (mutation: PRODUCT_PAGES with the LPG page)', () => {
   assert.deepEqual([...PRODUCT_PAGES], ['refined-products']);
   assert.ok(!PRODUCT_PAGES.has('lpg') && !PRODUCT_PAGES.has('crude-oil'));
@@ -234,16 +331,37 @@ test('only the Refined products page has a products file (mutation: PRODUCT_PAGE
   for (const id of PRODUCT_PAGES) assert.ok(files.includes(id), `${id} is a page of the set and has a file`);
 });
 
-test('the block asks for its file only after the page is checked, imports nothing of EnergyMonthly and stores nothing', () => {
-  const src = read('../src/components/ProductBalance.tsx');
-  assert.match(src, /PRODUCT_PAGES\.has\(id\) \? loadOptional/);
-  assert.doesNotMatch(src, /from '\.\/EnergyMonthly'/);
-  assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB|location\.hash/);
+test('the block asks for its file on the page that has one and on no other, and imports nothing of EnergyMonthly', () => {
+  const asked = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (address) => {
+    asked.push(String(address));
+    return Promise.resolve({ ok: true, json: () => Promise.resolve(file) });
+  };
+  try {
+    ProductBalance({ id: 'crude-oil' });
+    ProductBalance({ id: 'lpg' });
+    assert.deepEqual(asked, []);
+    ProductBalance({ id: 'refined-products' });
+    assert.deepEqual(asked, ['./data/commodities/products/refined-products.json']);
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.doesNotMatch(read('../src/components/ProductBalance.tsx'), /from '\.\/EnergyMonthly'/);
 });
 
 test('the role of a country name is on the cell, the button is inside it, and the head of the share says in its accessible name what its title says', () => {
-  const src = read('../src/components/ProductBalance.tsx');
-  assert.doesNotMatch(src, /<button[^>]*role="rowheader"/);
-  assert.match(src, /<span class="prp-name" role="rowheader" title=\{l\.name\}>\s*\{l\.c && isCountry\(l\.c\) \? \(\s*<button class="prp-link"/);
-  assert.match(src, /title=\{CLEAN_TITLE\} aria-label=\{CLEAN_TITLE\}/);
+  const nodes = drawn();
+  const names = nodes.filter((n) => n.props.role === 'rowheader');
+  assert.equal(names.length, b.rows.length + 1, 'the world and every country');
+  for (const [i, cell] of names.entries()) {
+    assert.equal(cell.type, 'span');
+    const buttons = elements(cell.props.children).filter((n) => n.type === 'button');
+    assert.equal(buttons.length, i === 0 ? 0 : 1, `${textOf(cell)}: ${i === 0 ? 'the world has no page' : 'a button to the page of the country'}`);
+    if (i > 0) assert.equal(textOf(buttons[0]), countries.value[b.rows[i - 1].c].name);
+  }
+  assert.ok(!nodes.some((n) => n.type === 'button' && n.props.role), 'no button carries the role of the cell');
+  const head = nodes.find((n) => n.props.role === 'columnheader' && /\bprp-clean\b/.test(n.props.class));
+  assert.equal(head.props.title, CLEAN_TITLE);
+  assert.equal(head.props['aria-label'], head.props.title);
 });

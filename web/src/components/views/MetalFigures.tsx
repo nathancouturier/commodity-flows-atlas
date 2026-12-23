@@ -21,10 +21,16 @@ export function fmtUsd(v: number): string {
 /** USD per tonne to three significant digits ("2,540"). */
 export const fmtUv = (v: number) => Number(v.toPrecision(3)).toLocaleString('en-US');
 
-/** A tab or row label from the title of an extra table: "Exports, not alloyed (HS 760110)" for "…exporters: not alloyed (HS 760110)", else its words up to the first dash or bracket. */
+/** A tab or row label from the title of an extra table: "Exports, not alloyed (HS 760110)" for "…exporters: not alloyed (HS 760110)", else its words
+ * up to the first dash or bracket. Two forms whose words up to there would name several rows alike keep what tells them apart: "Coke and semi-coke
+ * exports (customs data)" for "Coke and semi-coke (customs data) exporters", "Top consumers, motor gasoline" for "Top consumers — motor gasoline, EIA 2025". */
 const shortTitle = (t: string) => {
   const m = t.match(/(exporters|importers)(?: —[^:]*)?: (.+)$/i);
   if (m) return `${/exporters/i.test(m[1]) ? 'Exports' : 'Imports'}, ${m[2]}`;
+  const bracket = t.match(/^(.+?) (\([^()]*\)) (exporters|importers)$/i);
+  if (bracket) return `${bracket[1]} ${/exporters/i.test(bracket[3]) ? 'exports' : 'imports'} ${bracket[2]}`;
+  const consumers = t.match(/^(Top consumers) — (.+), [^,]*\b\d{4}$/);
+  if (consumers) return `${consumers[1]}, ${consumers[2]}`;
   return t.split(/ — | \(/)[0].replace(/ (exporters|importers)$/i, (x) => (/exporters/i.test(x) ? ' exports' : ' imports'));
 };
 

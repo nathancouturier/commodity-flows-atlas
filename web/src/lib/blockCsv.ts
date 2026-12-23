@@ -138,18 +138,19 @@ export function downloadMonthly(
 
 /**
  * The demand table of the Products by country block: one row per country (and the world, "World"), product and year; a product EIA has no series for is left empty
- * and says so. The note column: the jet column says that it is two EIA series added (a country may report one only), the World row carries the table's own note.
+ * and says so. The note column: the jet column says that it is two EIA series added (a country may report one only), then what the row's figure leaves out
+ * where the row says so, and the World row carries the table's own note.
  * The clean share is not a line: it is the atlas's own ratio, not a figure of the EIA file that the file credits.
  */
 export function productsCsv(commodity: string, title: string, b: DemandBlock, products: ProductDef[]): { name: string; text: string } {
   const src = sourceColumn();
   const lic = licenceColumn();
   const out: Cell[][] = [];
-  const rows = [{ code: 'WLD', name: 'World', v: b.world }, ...b.rows.map((r) => ({ code: r.c, name: countryName(r.c), v: r.v }))];
+  const rows = [{ code: 'WLD', name: 'World', v: b.world, n: undefined }, ...b.rows.map((r) => ({ code: r.c, name: countryName(r.c), v: r.v, n: r.n }))];
   for (const r of rows)
     for (const k of b.cols) {
       const v = r.v[k] ?? null;
-      const note = [v == null ? 'no figure in the EIA file' : '', k === 'jet' ? JET_TITLE : '', r.code === 'WLD' ? b.n : ''].filter(Boolean).join('; ');
+      const note = [v == null ? 'no figure in the EIA file' : '', k === 'jet' ? JET_TITLE : '', r.n?.[k] ?? '', r.code === 'WLD' ? b.n : ''].filter(Boolean).join('; ');
       out.push([commodity, title, r.code, r.name, colName(k, products), v, b.u, b.y, note, src(sourceName(b.s), publisherOf(b.s)), lic(...licenceTexts([b.s]))]);
     }
   const head = ['commodity', 'table', 'code', 'name', 'product', 'value', 'unit', 'year', 'note', 'source', 'licence'];

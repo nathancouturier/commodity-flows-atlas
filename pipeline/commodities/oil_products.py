@@ -24,11 +24,11 @@ ID = "refined-products"
 SOURCE = "eia-intl"
 
 # The atlas's grouping of the products, which the file says ("Atlas grouping"): it is the atlas's own, not a figure of any source.
-# clean = motor gasoline, naphtha, jet fuel and kerosene, gas oil and diesel; dirty = fuel oil; LPG and other products are in neither group.
+# clean = motor gasoline, jet fuel and kerosene, gas oil and diesel; dirty = fuel oil; naphtha, LPG and other products are in neither group.
 GROUPING = "Atlas grouping"
 PRODUCTS = [
     {"k": "gasoline", "name": "Motor gasoline", "g": "clean"},
-    {"k": "naphtha", "name": "Naphtha", "g": "clean"},
+    {"k": "naphtha", "name": "Naphtha", "g": "other"},
     {"k": "jet", "name": "Jet fuel and kerosene", "g": "clean"},
     {"k": "gasoil", "name": "Gas oil and diesel", "g": "clean"},
     {"k": "fueloil", "name": "Fuel oil", "g": "dirty"},
@@ -49,6 +49,8 @@ DEMAND_KEYS = {
     "total": [("5-2", "TBPD")],
 }
 DEMAND_COLS = ["gasoline", "jet", "gasoil", "fueloil", "lpg", "other", "total"]
+# what each series of a column that adds several is, for the note of a row whose figure leaves one out (PRODUCTS names only the pair)
+SERIES_WORDS = {"63-2": "jet fuel", "64-2": "kerosene"}
 # Atlas assumptions: the table lists the 25 largest consumers, and keeps a row whose products add up to its total within 0.5%
 # (the series are rounded by EIA and a country may leave a product out; a row that disagrees by more is left out and warned about).
 DEMAND_ROWS = 25
@@ -73,6 +75,15 @@ def _r1(v):
     return None if v is None else round(v, 1)
 
 
+def left_out_note(year, negative, added):
+    """The note of a row for a column that adds several series when one is below zero: `negative` the (series id, value) pairs that are not used,
+    `added` the ids of the series that the figure does add."""
+    said = "; ".join(f"EIA's {SERIES_WORDS[s]} series ({s}) is {'below zero' if round(v, 2) == 0 else f'{v:.2f} kb/d'} for this country in {year}" for s, v in negative)
+    names = " and ".join(SERIES_WORDS[s] for s in added)
+    end = f"this figure is {names}{' alone' if len(added) == 1 else ''}" if added else "there is no figure"
+    return f"{said}; a figure of zero or less is not used, so {end}."
+
+
 def demand_block(ctx):
     """The demand table of the latest year every series has, or None without an `Eia` instance."""
     eia = ctx.eia
@@ -83,6 +94,8 @@ def demand_block(ctx):
     # the countries of the helper: it drops the regions of the file and maps the codes of the atlas
     value = {col: [dict(eia.country_values(k, y)) for k in ks] for col, ks in DEMAND_KEYS.items()}
     total = value["total"][0]
+    # a column that adds several series says on the row which one the helper did not use: a value below zero (a zero changes no sum)
+    below = {col: [dict(eia.country_below_zero(k, y)) for k in ks] for col, ks in DEMAND_KEYS.items() if len(ks) > 1}
 
     def of(col, code):
         """The product of a country: the sum of the series that exist, None when none does (Mexico has 63-2 and no 64-2: its jet is 63-2 alone)."""
@@ -98,7 +111,12 @@ def demand_block(ctx):
             ctx.warnings.append(f"products by country: {code} left out of the demand table, its products add up to {have:,.1f} kb/d against a total of {total[code]:,.1f} ({gap / total[code]:+.2%})")
             continue
         v["total"] = total[code]
-        rows.append({"c": code, "v": {col: _r1(v[col]) for col in DEMAND_COLS}})
+        notes = {}
+        for col, got in below.items():
+            negative = [(k[0], d[code]) for k, d in zip(DEMAND_KEYS[col], got) if code in d]
+            if negative:
+                notes[col] = left_out_note(y, negative, [k[0] for k, d in zip(DEMAND_KEYS[col], value[col]) if code in d])
+        rows.append({"c": code, "v": {col: _r1(v[col]) for col in DEMAND_COLS}, **({"n": notes} if notes else {})})
         if len(rows) == DEMAND_ROWS:
             break
     # the world is EIA's own figure of each series, never the sum of the rows
